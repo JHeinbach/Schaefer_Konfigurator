@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kundenportal – SCHÄFER Konfigurator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4' width='22' height='24' rx='3' fill='%231D1D1B'/%3E%3Crect x='9' y='8' width='14' height='3' rx='1' fill='%23009FE3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/base.css">
+<style>
+  .login-wrap { min-height: calc(100vh - var(--hdr) - 140px); display: grid; place-items: center; padding: 40px 16px; }
+  .login-card { width: min(980px, 100%); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .login-card .side { padding: 40px; background: var(--ink); color: var(--bg); display: grid; align-content: space-between; gap: 30px; }
+  .login-card .side p { color: color-mix(in srgb, var(--bg) 75%, transparent); }
+  .login-card .side ul { padding-left: 18px; display: grid; gap: 8px; color: color-mix(in srgb, var(--bg) 85%, transparent); }
+  .login-card form { padding: 40px; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; padding: 40px 0 24px; }
+  .head h1 { font-size: 2.1rem; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .filters button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--bg); font-weight: 600; color: var(--ink-2); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .list { display: grid; gap: 14px; }
+  .item { display: grid; grid-template-columns: 180px 1fr auto; gap: 20px; padding: 16px; align-items: center; }
+  .item .thumb { aspect-ratio: 16/10; border-radius: var(--r); background: var(--bg-stage); overflow: hidden; display: grid; place-items: center; color: var(--ink-4); }
+  .item .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .item h3 { margin: 4px 0; }
+  .item .meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--ink-3); font-size: .88rem; margin-top: 6px; }
+  .item .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 330px; }
+  .empty { text-align: center; padding: 60px 20px; }
+  .msg { padding: 12px 14px; border-radius: var(--r-lg); background: var(--fill-3); margin-bottom: 10px; }
+  .msg.mine { background: var(--brand-soft); margin-left: 40px; }
+  .msg .who { font-size: .8rem; color: var(--ink-3); margin-bottom: 4px; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 36px; }
+  .legend div { font-size: .86rem; color: var(--ink-2); display: grid; gap: 4px; }
+  @media (max-width: 860px) { .login-card { grid-template-columns: 1fr; } .item { grid-template-columns: 1fr; } .item .acts { justify-content: flex-start; max-width: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { $, $$, esc, icon, api, toast, openDialog, openSheet, confirmDialog, session, loadSession, headerHtml, footerHtml, bindHeader, changePassword, logout, fmtEUR, fmtDateTime, relTime, statusBadge, download } from '/assets/js/ui.js';
+await loadSession();
+let filter = 'alle', data = { items: [], statuses: {} };
+if (!session.user || session.user.kind !== 'kunde') renderLogin(); else { if (session.user.mustChange) await changePassword({ first: true }); await reload(); }
+
+function renderLogin() {
+  const staff = session.user && session.user.kind === 'mitarbeiter';
+  $('#app').innerHTML = `${headerHtml({ sub: 'Kundenportal' })}
+  <main class="login-wrap"><div class="card login-card">
+    <div class="side"><div><h2>Kundenportal</h2><p style="margin-top:10px">Ihre Konfigurationen an einem Ort – gespeichert, geteilt und an SCHÄFER übermittelt.</p></div>
+      <ul><li>Konfigurationen speichern und später weiterbearbeiten</li><li>Ihre individuellen Konditionen sehen</li><li>Bearbeitungsstand und Angebote verfolgen</li><li>Rückfragen direkt beantworten</li><li>Stücklisten als Excel oder für SAP herunterladen</li></ul>
+      <p class="small">Noch kein Zugang? Ihr Ansprechpartner richtet ihn ein: <a href="tel:+492741283770" style="color:inherit">+49 2741 283-770</a></p></div>
+    <form id="lf" novalidate>
+      <h2>Anmelden</h2><p class="muted" style="margin:6px 0 24px">Mit Kundennummer und Passwort bzw. Zugangscode.</p>
+      ${staff ? `<div class="note" style="margin-bottom:16px">${icon('info')}<span>Sie sind als Mitarbeiter angemeldet. <a href="/intern">Zum Mitarbeiterbereich</a></span></div>` : ''}
+      <div class="field"><label for="lNr">Kundennummer</label><input id="lNr" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="lPw">Passwort oder Zugangscode</label><input id="lPw" type="password" autocomplete="current-password" required></div>
+      <div class="note err" id="lErr" hidden>${icon('warn')}<span></span></div>
+      <button class="btn primary lg block" type="submit" style="margin-top:8px">${icon('user', 's')} Anmelden</button>
+      <p class="small muted" style="margin-top:16px">Passwort vergessen? Ihr Ansprechpartner erstellt Ihnen einen neuen Zugangscode.</p>
+    </form></div></main>${footerHtml()}`;
+  bindHeader();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const err = $('#lErr'); err.hidden = true;
+    try { const r = await api('/api/auth/kunde', { method: 'POST', body: { kundennummer: $('#lNr').value, passwort: $('#lPw').value } }); await loadSession(); if (r.mustChange) await changePassword({ first: true }); await reload(); }
+    catch (ex) { err.hidden = false; $('span', err).textContent = ex.message; }
+  };
+}
+async function reload() { data = await api('/api/meine/konfigurationen'); render(); }
+function render() {
+  const u = session.user;
+  const items = data.items.filter(i => filter === 'alle' || (filter === 'offen' ? ['entwurf', 'rueckfrage'].includes(i.status) : filter === 'bearbeitung' ? ['uebermittelt', 'in_bearbeitung'].includes(i.status) : ['angebot', 'bestellt', 'abgelehnt'].includes(i.status)));
+  const cnt = k => data.items.filter(i => k === 'alle' || (k === 'offen' ? ['entwurf', 'rueckfrage'].includes(i.status) : k === 'bearbeitung' ? ['uebermittelt', 'in_bearbeitung'].includes(i.status) : ['angebot', 'bestellt', 'abgelehnt'].includes(i.status))).length;
+  $('#app').innerHTML = `${headerHtml({ sub: 'Kundenportal' })}
+  <main class="wrap">
+    <div class="head"><div><div class="muted">${esc(u.firma)} · Kundennummer ${esc(u.kundennummer)}${u.rabatt ? ` · Ihr Rabatt ${esc(u.rabatt)} %` : ''}</div><h1>Meine Konfigurationen</h1></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="/">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="bPw">${icon('key', 's')} Passwort ändern</button><button class="btn ghost" id="bOut">${icon('logout', 's')} Abmelden</button></div></div>
+    ${data.items.some(i => i.status === 'rueckfrage') ? `<div class="note warn" style="margin-bottom:18px">${icon('chat')}<span><b>Es gibt eine Rückfrage von SCHÄFER.</b> Bitte öffnen Sie die Nachrichten der markierten Konfiguration.</span></div>` : ''}
+    <div class="filters">${[['alle', 'Alle'], ['offen', 'Zu erledigen'], ['bearbeitung', 'Bei SCHÄFER in Bearbeitung'], ['fertig', 'Abgeschlossen']].map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n} (${cnt(k)})</button>`).join('')}</div>
+    <div class="list">${items.map(item).join('') || `<div class="card empty">${icon('inbox', 'xl')}<h3 style="margin-top:12px">Noch keine Konfigurationen</h3><p class="muted" style="margin:8px 0 18px">Starten Sie in der Produktwelt und speichern Sie Ihre Konfiguration hier.</p><a class="btn primary" href="/">Zur Produktwelt</a></div>`}</div>
+    <div class="legend">${Object.entries(data.statuses).filter(([k]) => k !== 'archiviert').map(([k, s]) => `<div>${statusBadge(k, s.name)}<span>${esc(s.hint)}</span></div>`).join('')}</div>
+  </main>${footerHtml()}`;
+  bindHeader();
+  $('#bOut').onclick = () => logout('/portal'); $('#bPw').onclick = () => changePassword();
+  $$('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  $$('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act, b.dataset.id));
+}
+function item(c) {
+  const s = c.summary || {};
+  const net = s.bom && s.bom.complete ? fmtEUR(s.bom.net * c.quantity) : 'auf Anfrage';
+  return `<div class="card item">
+    <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube', 'xl')}</div>
+    <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${statusBadge(c.status, c.statusName)}<span class="muted small">${esc(c.id)}</span></div>
+      <h3>${esc(c.title || s.productName)}</h3>
+      <div class="muted small">${esc(s.productName || '')} · Endproduktnummer <span class="mono">${esc(c.nummer || '–')}</span></div>
+      <div class="meta"><span>${c.quantity} Stück</span><span>${esc(net)} netto</span><span>geändert ${esc(relTime(c.updatedAt))}</span>${c.submittedAt ? `<span>übermittelt ${esc(fmtDateTime(c.submittedAt))}</span>` : ''}</div>
+      <p class="small muted" style="margin-top:6px">${esc(c.statusHint)}</p></div>
+    <div class="acts">
+      ${c.productId !== 'it-rack' ? `<a class="btn ${c.customerEdit ? 'dark' : 'ghost'} sm" href="/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}">${icon(c.customerEdit ? 'edit' : 'eye', 's')} ${c.customerEdit ? 'Bearbeiten' : 'Ansehen'}</a>` : ''}
+      ${c.customerEdit ? `<button class="btn primary sm" data-act="submit" data-id="${esc(c.id)}">${icon('send', 's')} Übermitteln</button>` : ''}
+      <button class="btn ghost sm" data-act="msgs" data-id="${esc(c.id)}">${icon('chat', 's')} Verlauf</button>
+      <button class="btn ghost sm" data-act="export" data-id="${esc(c.id)}">${icon('download', 's')} Export</button>
+      ${c.productId !== 'it-rack' ? `<button class="btn ghost sm" data-act="copy" data-id="${esc(c.id)}">${icon('copy', 's')} Kopie</button>` : ''}
+      ${c.status === 'entwurf' ? `<button class="btn danger sm" data-act="del" data-id="${esc(c.id)}">${icon('trash', 's')}</button>` : ''}
+    </div></div>`;
+}
+async function act(a, id) {
+  const c = data.items.find(x => x.id === id);
+  try {
+    if (a === 'submit') {
+      const d = openDialog({ title: 'An SCHÄFER übermitteln', cls: 'narrow', body: `<p>„${esc(c.title)}“ wird an Ihren Ansprechpartner übermittelt. Danach ist sie schreibgeschützt.</p><div class="field" style="margin-top:14px"><label for="sk">Kommentar (optional)</label><textarea id="sk" class="input">${esc(c.kommentar || '')}</textarea></div>`, foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="sgo">Übermitteln</button>` });
+      d.$('#sgo').onclick = async () => { await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/uebermitteln`, { method: 'POST', body: { kommentar: d.$('#sk').value } }); d.close(); toast('Übermittelt – vielen Dank!', { kind: 'ok' }); reload(); };
+    } else if (a === 'copy') { const r = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/kopieren`, { method: 'POST' }); toast(`Kopie ${r.item.id} angelegt.`, { kind: 'ok' }); reload(); }
+    else if (a === 'del') { if (await confirmDialog({ title: 'Entwurf löschen?', text: `„${esc(c.title)}“ wird endgültig gelöscht.`, ok: 'Löschen', danger: true })) { await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}`, { method: 'DELETE' }); reload(); } }
+    else if (a === 'export') {
+      const d = openDialog({ title: 'Exportieren', cls: 'narrow', body: `<div style="display:grid;gap:8px">${[['xlsx', 'table', 'Excel-Stückliste (.xlsx)'], ['csv', 'sap', 'SAP-Upload (.csv)'], ['json', 'file', 'Konfiguration (.json)']].map(([f, i, n]) => `<button class="btn ghost" data-fmt="${f}" style="justify-content:flex-start">${icon(i, 's')} ${n}</button>`).join('')}</div>` });
+      $$('[data-fmt]', d.el).forEach(b => b.onclick = async () => { try { await download(`/api/konfigurationen/${encodeURIComponent(id)}/export?format=${b.dataset.fmt}`); d.close(); } catch (e) { toast(e.message, { kind: 'err' }); } });
+    } else if (a === 'msgs') showMessages(id);
+  } catch (e) { toast(e.message, { kind: 'err' }); }
+}
+async function showMessages(id) {
+  const r = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}`);
+  const evHtml = evs => evs.map(e => `<div class="msg ${e.actor_kind === 'kunde' ? 'mine' : ''}"><div class="who">${esc(e.actor_kind === 'kunde' ? 'Sie' : e.actor_name)} · ${esc(fmtDateTime(e.at))}</div>${e.type === 'status' ? `Status: <b>${esc((data.statuses[e.to_status] || {}).name || e.to_status)}</b>${e.text ? ' – ' + esc(e.text) : ''}` : esc(e.text || '')}</div>`).join('');
+  const sh = openSheet({ title: 'Verlauf & Nachrichten', sub: `${esc(r.item.id)} · ${esc(r.item.title)}`, body: `<div id="evs">${evHtml(r.events)}</div>`,
+    foot: `<textarea id="mt" class="input" placeholder="Ihre Nachricht an SCHÄFER" style="min-height:70px"></textarea><button class="btn primary" id="ms">${icon('send', 's')} Senden</button>` });
+  sh.$('#ms').onclick = async () => { const t = sh.$('#mt').value.trim(); if (!t) return; const x = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/nachricht`, { method: 'POST', body: { text: t } }); sh.$('#evs').innerHTML = evHtml(x.events); sh.$('#mt').value = ''; toast('Nachricht gesendet.', { kind: 'ok' }); };
+}
+</script>
+</body>
+</html>

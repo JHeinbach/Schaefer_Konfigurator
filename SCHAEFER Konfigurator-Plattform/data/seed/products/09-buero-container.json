@@ -1,0 +1,233 @@
+{
+ "schema": 1,
+ "id": "buero-container",
+ "name": "Büro-Container",
+ "family": "buero",
+ "category": "Container",
+ "brand": "SCHÄFER Betriebseinrichtungen",
+ "tagline": "Roll-, Stand- und Hochcontainer – grifflos oder mit Bügelgriff",
+ "_seedStatus": "entwurf",
+ "description": "Gehäuse aus geschweißtem Stahlblech mit widerstandsfähiger Abdeckplatte. Grifflos mit seitlicher Griffnut oder mit Bügelgriff; Teilauszüge mit Selbsteinzug oder gedämpfte Vollauszüge. Höhen 9 HE, 13 HE (720 mm) und 24 HE.",
+ "facts": [
+  {
+   "label": "Höhen",
+   "value": "9 / 13 / 24 HE"
+  }
+ ],
+ "dataStatus": "entwurf",
+ "sources": [
+  {
+   "title": "Website „Büro“ (Text und Bilder) – Artikelnummern und Preise fehlen noch",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/buero/",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/buero-container.jpg"
+ ],
+ "groups": [
+  {
+   "id": "modell",
+   "name": "Modell"
+  },
+  {
+   "id": "ausstattung",
+   "name": "Ausstattung"
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe & Platte"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "art",
+   "name": "Art",
+   "group": "modell",
+   "type": "choice",
+   "display": "cards",
+   "default": "roll",
+   "values": [
+    {
+     "id": "roll",
+     "name": "Rollcontainer",
+     "code": "RC",
+     "h": 600,
+     "w": 430
+    },
+    {
+     "id": "stand",
+     "name": "Standcontainer (720 mm)",
+     "code": "SC",
+     "h": 720,
+     "w": 430
+    },
+    {
+     "id": "hoch",
+     "name": "Hochcontainer (Apothekerauszug)",
+     "code": "HC",
+     "h": 1100,
+     "w": 430
+    }
+   ]
+  },
+  {
+   "id": "schuebe",
+   "name": "Schubladen",
+   "group": "ausstattung",
+   "type": "choice",
+   "display": "cards",
+   "default": "u3",
+   "values": [
+    {
+     "id": "u3",
+     "name": "Utensilienauszug + 3 Schübe",
+     "code": "U3"
+    },
+    {
+     "id": "4",
+     "name": "4 Schübe",
+     "code": "4S"
+    },
+    {
+     "id": "u2h",
+     "name": "Utensilienauszug + Schub + Hängeregister",
+     "code": "U2H"
+    }
+   ]
+  },
+  {
+   "id": "griff",
+   "name": "Griffe",
+   "group": "ausstattung",
+   "type": "choice",
+   "display": "buttons",
+   "default": "buegel",
+   "values": [
+    {
+     "id": "buegel",
+     "name": "Bügelgriff",
+     "code": "BG"
+    },
+    {
+     "id": "griffnut",
+     "name": "grifflos (Griffnut)",
+     "code": "GN"
+    }
+   ]
+  },
+  {
+   "id": "korpus",
+   "name": "Farbe Korpus",
+   "group": "farbe",
+   "type": "choice",
+   "display": "swatches",
+   "default": "9016",
+   "values": [
+    {
+     "id": "9016",
+     "name": "Verkehrsweiß RAL 9016",
+     "code": "9016"
+    },
+    {
+     "id": "7035",
+     "name": "Lichtgrau RAL 7035",
+     "code": "7035"
+    },
+    {
+     "id": "9006",
+     "name": "Weißaluminium RAL 9006",
+     "code": "9006"
+    }
+   ]
+  },
+  {
+   "id": "platte",
+   "name": "Abdeckplatte",
+   "group": "farbe",
+   "type": "choice",
+   "display": "buttons",
+   "default": "eiche",
+   "values": [
+    {
+     "id": "eiche",
+     "name": "Eiche-Dekor",
+     "code": "EI"
+    },
+    {
+     "id": "weiss",
+     "name": "Weiß",
+     "code": "WS"
+    },
+    {
+     "id": "ahorn",
+     "name": "Ahorn-Dekor",
+     "code": "AH"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "message": "Der Hochcontainer hat einen Apothekerauszug statt Schubladen.",
+   "when": [
+    {
+     "c": "art",
+     "in": [
+      "hoch"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schuebe",
+    "only": [
+     "4"
+    ]
+   }
+  }
+ ],
+ "positions": [
+  {
+   "id": "container",
+   "role": "main",
+   "name": "Container",
+   "group": "Container",
+   "qty": 1,
+   "keys": [
+    "art",
+    "schuebe",
+    "griff",
+    "korpus",
+    "platte"
+   ],
+   "rows": [],
+   "restrict": false
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": ""
+ },
+ "numbering": {
+  "prefix": "BC"
+ },
+ "model": {
+  "type": "builder",
+  "builder": "container",
+  "params": {
+   "type": "{art}",
+   "width": "{art.w}",
+   "depth": 600,
+   "height": "{art.h}",
+   "drawers": "{schuebe}",
+   "bodyColor": "{korpus}",
+   "frontColor": "{korpus}",
+   "topDecor": "{platte}",
+   "handle": "{griff}",
+   "lock": true
+  }
+ },
+ "presets": [],
+ "_sort": 80
+}

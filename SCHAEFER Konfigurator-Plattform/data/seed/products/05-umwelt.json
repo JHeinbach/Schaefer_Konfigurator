@@ -1,0 +1,1421 @@
+{
+ "schema": 1,
+ "id": "umwelt",
+ "name": "Umwelt- & Gefahrstoffschrank",
+ "family": "betrieb",
+ "category": "Umwelt- & Gefahrstoffschränke",
+ "brand": "SCHÄFER Betriebseinrichtungen",
+ "tagline": "Gefahrstoffe normgerecht lagern – mit Auffangwannen (WHG), belüfteten Türen und T30-Sicherheitsfach",
+ "description": "Umweltschränke mit Auffangwannen für die sichere Lagerung wassergefährdender Stoffe in Kleingebinden am Arbeitsplatz, Gefahrstoffschränke mit feuerresistentem Sicherheitsfach Typ 30, belüftete Ausführungen sowie Öl- und Chemikalienschränke. Breiten 600, 950 und 1.200 mm, Tiefe 500 mm.",
+ "facts": [
+  {
+   "label": "Breiten",
+   "value": "600 / 950 / 1.200 mm"
+  },
+  {
+   "label": "Höhen",
+   "value": "1.585 / 1.935 mm"
+  },
+  {
+   "label": "Tiefe",
+   "value": "500 mm"
+  },
+  {
+   "label": "Wannen",
+   "value": "Standard und WHG"
+  }
+ ],
+ "dataStatus": "shop",
+ "sources": [
+  {
+   "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+   "url": "https://www.schaefer-shop.de",
+   "date": "2026-10-06"
+  },
+  {
+   "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/umwelt.jpg"
+ ],
+ "groups": [
+  {
+   "id": "modell",
+   "name": "Schranktyp"
+  },
+  {
+   "id": "masse",
+   "name": "Maße"
+  },
+  {
+   "id": "ausstattung",
+   "name": "Ausstattung"
+  },
+  {
+   "id": "farbe",
+   "name": "Türfarbe"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "typ",
+   "name": "Schranktyp",
+   "group": "modell",
+   "type": "choice",
+   "display": "cards",
+   "default": "umwelt",
+   "values": [
+    {
+     "id": "umwelt",
+     "name": "Umweltschrank mit Auffangwannen",
+     "code": "UW",
+     "korpus": "7035",
+     "t30": "nein",
+     "warn": "umwelt",
+     "vent": "unten",
+     "description": "Korpus lichtgrau, Türen in 5 Farben, Wannen als Standard- oder WHG-Ausführung."
+    },
+    {
+     "id": "t30",
+     "name": "Gefahrstoffschrank mit Sicherheitsfach Typ 30",
+     "code": "T30",
+     "korpus": "7035",
+     "t30": "ja",
+     "warn": "gefahrstoff",
+     "vent": "unten",
+     "description": "Zusätzliches Sicherheitsfach, feuerresistent für 30 Minuten."
+    },
+    {
+     "id": "belueftet",
+     "name": "Gefahrstoffschrank belüftet (MSI-US)",
+     "code": "BL",
+     "korpus": "5010",
+     "t30": "nein",
+     "warn": "gefahrstoff",
+     "vent": "oben-unten",
+     "description": "Belüftungsschlitze, Wannen 20 l. Entspricht Art. R5 162/R5 170, NF X08.003, ISO 3864, Richtlinie 92/58/EWG."
+    },
+    {
+     "id": "chemikalien",
+     "name": "Pflanzenschutzmittel- & Chemikalienschrank",
+     "code": "CH",
+     "korpus": "6016",
+     "t30": "nein",
+     "warn": "umwelt",
+     "vent": "oben-unten",
+     "description": "Türkisgrün, 4 Wannen à 20 l (Standard oder WHG)."
+    },
+    {
+     "id": "oel",
+     "name": "Ölschrank FS",
+     "code": "OE",
+     "korpus": "7035",
+     "t30": "nein",
+     "warn": "oel",
+     "vent": "none",
+     "description": "Für 2 Fässer à 60 l und 8 Kanister à 20 l: Auffangwanne GFK, Wanneneinlaufbleche, Gitterrostböden."
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "950",
+   "values": [
+    {
+     "id": "600",
+     "name": "600 mm",
+     "code": "600"
+    },
+    {
+     "id": "950",
+     "name": "950 mm",
+     "code": "950"
+    },
+    {
+     "id": "1055",
+     "name": "1.055 mm",
+     "code": "1055"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1935",
+   "values": [
+    {
+     "id": "1585",
+     "name": "1.585 mm",
+     "code": "1585"
+    },
+    {
+     "id": "1935",
+     "name": "1.935 mm",
+     "code": "1935"
+    },
+    {
+     "id": "1950",
+     "name": "1.950 mm",
+     "code": "1950"
+    }
+   ]
+  },
+  {
+   "id": "ausstattung",
+   "name": "Wannen & Böden",
+   "group": "ausstattung",
+   "type": "choice",
+   "display": "cards",
+   "default": "4whg",
+   "values": [
+    {
+     "id": "3whg",
+     "name": "3 WHG-Wannen",
+     "code": "3W",
+     "wannen": 3,
+     "boeden": 0
+    },
+    {
+     "id": "3plus1",
+     "name": "3 Wannen + 1 WHG-Wanne",
+     "code": "3+1",
+     "wannen": 4,
+     "boeden": 0
+    },
+    {
+     "id": "4whg",
+     "name": "4 WHG-Wannen",
+     "code": "4W",
+     "wannen": 4,
+     "boeden": 0
+    },
+    {
+     "id": "4std",
+     "name": "4 Standard-Wannen",
+     "code": "4S",
+     "wannen": 4,
+     "boeden": 0
+    },
+    {
+     "id": "3x20",
+     "name": "3 Wannen à 20 l",
+     "code": "3x20",
+     "wannen": 3,
+     "boeden": 0
+    },
+    {
+     "id": "4x20",
+     "name": "4 Böden mit Wannen à 20 l",
+     "code": "4x20",
+     "wannen": 4,
+     "boeden": 0
+    },
+    {
+     "id": "t30-2w",
+     "name": "2 Wannen (inkl. WHG) + Sicherheitsfach",
+     "code": "T30-2W",
+     "wannen": 2,
+     "boeden": 0
+    },
+    {
+     "id": "t30-2b1w",
+     "name": "2 Böden + 1 Wanne + Sicherheitsfach",
+     "code": "T30-2B",
+     "wannen": 1,
+     "boeden": 2
+    },
+    {
+     "id": "t30-3w",
+     "name": "3 Wannen + Sicherheitsfach",
+     "code": "T30-3W",
+     "wannen": 3,
+     "boeden": 0
+    },
+    {
+     "id": "oel",
+     "name": "Öl: GFK-Wanne + 3 Gitterrostböden",
+     "code": "OEL",
+     "wannen": 1,
+     "boeden": 3
+    }
+   ]
+  },
+  {
+   "id": "tuerfarbe",
+   "name": "Türfarbe",
+   "group": "farbe",
+   "type": "choice",
+   "display": "swatches",
+   "default": "1004",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau RAL 7035",
+     "code": "7035"
+    },
+    {
+     "id": "5010",
+     "name": "Enzianblau RAL 5010",
+     "code": "5010"
+    },
+    {
+     "id": "1004",
+     "name": "Goldgelb RAL 1004",
+     "code": "1004"
+    },
+    {
+     "id": "3003",
+     "name": "Rubinrot RAL 3003",
+     "code": "3003"
+    },
+    {
+     "id": "6016",
+     "name": "Türkisgrün RAL 6016",
+     "code": "6016"
+    }
+   ]
+  },
+  {
+   "id": "zusatzwanne",
+   "name": "Zusätzliche Auffangwannen (verzinkt, 50 kg)",
+   "group": "ausstattung",
+   "type": "quantity",
+   "display": "stepper",
+   "min": 0,
+   "max": 3,
+   "step": 1,
+   "default": 0,
+   "code": "ZW"
+  },
+  {
+   "id": "entlueftung",
+   "name": "Entlüftungsaufsatz",
+   "group": "ausstattung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "EL"
+    }
+   ],
+   "default": "nein"
+  }
+ ],
+ "rules": [],
+ "positions": [
+  {
+   "id": "schrank",
+   "role": "main",
+   "name": "Umwelt-/Gefahrstoffschrank",
+   "group": "Schrank",
+   "qty": 1,
+   "keys": [
+    "typ",
+    "breite",
+    "hoehe",
+    "ausstattung",
+    "tuerfarbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "132500",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 l, lichtgrau/goldgelb",
+     "price": 499
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "132501",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 Liter, lichtgrau/goldgelb",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "132502",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 Liter, lichtgrau/goldgelb",
+     "price": 649
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404794",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 Liter, lichtgrau/rubinrot",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404798",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 Liter, lichtgrau/enzianblau",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404800",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 Liter, lichtgrau/türkisgrün",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404801",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 3 Wannen à 18 Liter + WHG-Wanne 11 Liter, lichtgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404802",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 3 Wannen à 18 Liter + WHG-Wanne 11 Liter, lichtgrau/goldgelb",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404803",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 3 Wannen à 18 Liter + WHG-Wanne 11 Liter, lichtgrau/rubinrot",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404804",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 3 Wannen à 18 Liter + WHG-Wanne 11 Liter, lichtgrau/enzianblau",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404805",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 3 Wannen à 18 Liter + WHG-Wanne 11 Liter, lichtgrau/türkisgrün",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404806",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 WHG-Wannen à 11 Liter, lichtgrau",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404807",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 WHG-Wannen à 11 Liter, lichtgrau/goldgelb",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404808",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 WHG-Wannen à 11 Liter, lichtgrau/rubinrot",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404809",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 WHG-Wannen à 11 Liter, lichtgrau/enzianblau",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404810",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 WHG-Wannen à 11 Liter, lichtgrau/türkisgrün",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404811",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 Liter, lichtgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404813",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 Liter, lichtgrau/rubinrot",
+     "price": 649
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404814",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 Liter, lichtgrau/enzianblau",
+     "price": 649
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404815",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 Wannen à 23 Liter, lichtgrau/türkisgrün",
+     "price": 649
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404816",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 3 Wannen à 23 Liter + WHG-Wanne 14 Liter, lichtgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404817",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 3 Wannen à 23 Liter + WHG-Wanne 14 Liter, lichtgrau/goldgelb",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404818",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 3 Wannen à 23 Liter + WHG-Wanne 14 Liter, lichtgrau/rubinrot",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404819",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 3 Wannen à 23 Liter + WHG-Wanne 14 Liter, lichtgrau/enzianblau",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404820",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 3 Wannen à 23 Liter + WHG-Wanne 14 Liter, lichtgrau/türkisgrün",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404821",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 WHG-Wannen à 14 Liter, lichtgrau",
+     "price": 949
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404822",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 WHG-Wannen à 14 Liter, lichtgrau/goldgelb",
+     "price": 949
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404823",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 WHG-Wannen à 14 Liter, lichtgrau/rubinrot",
+     "price": 949
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404824",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 WHG-Wannen à 14 Liter, lichtgrau/enzianblau",
+     "price": 949
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404825",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1935 mm, 4 WHG-Wannen à 14 Liter, lichtgrau/türkisgrün",
+     "price": 949
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404846",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1585 mm, 3 WHG-Wannen à 14 Liter, lichtgrau",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404847",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1585 mm, 3 WHG-Wannen à 14 Liter, lichtgrau/goldgelb",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404848",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1585 mm, 3 WHG-Wannen à 14 Liter, lichtgrau/rubinrot",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404849",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 Liter, lichtgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404850",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 Liter, lichtgrau/rubinrot",
+     "price": 499
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404851",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 Liter, lichtgrau/türkisgrün",
+     "price": 499
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404852",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 3 Wannen à 11 Liter + WHG-Wanne 7 Liter, lichtgrau/goldgelb",
+     "price": 549
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404853",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 3 Wannen à 11 Liter + WHG-Wanne 7 Liter, lichtgrau/rubinrot",
+     "price": 549
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404854",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 WHG-Wannen à 7 Liter, lichtgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404855",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 WHG-Wannen à 7 Liter, lichtgrau/goldgelb",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404856",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 WHG-Wannen à 7 Liter, lichtgrau/rubinrot",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404857",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 WHG-Wannen à 7 Liter, lichtgrau/türkisgrün",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "440740",
+     "text": "Umweltschrank, B 600 x T 500 x H 1585 mm, 3 WHG-Wannen à 7 Liter, lichtgrau",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "440741",
+     "text": "Umweltschrank, B 600 x T 500 x H 1585 mm, 3 WHG-Wannen à 7 Liter, lichtgrau/goldgelb",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "440742",
+     "text": "Umweltschrank, B 600 x T 500 x H 1585 mm, 3 WHG-Wannen à 7 Liter, lichtgrau/rubinrot",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "440743",
+     "text": "Umweltschrank, B 600 x T 500 x H 1585 mm, 3 WHG-Wannen à 7 Liter, lichtgrau/enzianblau",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "440744",
+     "text": "Umweltschrank, B 600 x T 500 x H 1585 mm, 3 WHG-Wannen à 7 Liter, lichtgrau/türkisgrün",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "440755",
+     "text": "Umweltschrank, B 950 x T 500 x H 1585 mm, 3 WHG-Wannen à 11 Liter, lichtgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "440756",
+     "text": "Umweltschrank, B 950 x T 500 x H 1585 mm, 3 WHG-Wannen à 11 Liter, lichtgrau/goldgelb",
+     "price": 679
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "440757",
+     "text": "Umweltschrank, B 950 x T 500 x H 1585 mm, 3 WHG-Wannen à 11 Liter, lichtgrau/rubinrot",
+     "price": 679
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "440758",
+     "text": "Umweltschrank, B 950 x T 500 x H 1585 mm, 3 WHG-Wannen à 11 Liter, lichtgrau/enzianblau",
+     "price": 679
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "440759",
+     "text": "Umweltschrank, B 950 x T 500 x H 1585 mm, 3 WHG-Wannen à 11 Liter, lichtgrau/türkisgrün",
+     "price": 679
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "440773",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1585 mm, 3 WHG-Wannen à 14 Liter, lichtgrau/enzianblau",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "1200",
+      "hoehe": "1585",
+      "ausstattung": "3whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "440774",
+     "text": "Umweltschrank, B 1200 x T 500 x H 1585 mm, 3 WHG-Wannen à 14 Liter, lichtgrau/türkisgrün",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "440778",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 Wannen à 11 Liter, lichtgrau/enzianblau",
+     "price": 499
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "440780",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 3 Wannen à 11 Liter + WHG-Wanne 7 Liter, lichtgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "440783",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 3 Wannen à 11 Liter + WHG-Wanne 7 Liter, lichtgrau/enzianblau",
+     "price": 549
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "3plus1",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "440784",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 3 Wannen à 11 Liter + WHG-Wanne 7 Liter, lichtgrau/türkisgrün",
+     "price": 549
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "600",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "440788",
+     "text": "Umweltschrank, B 600 x T 500 x H 1935 mm, 4 WHG-Wannen à 7 Liter, lichtgrau/enzianblau",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "umwelt",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "440790",
+     "text": "Umweltschrank, B 950 x T 500 x H 1935 mm, 4 Wannen à 18 Liter, lichtgrau",
+     "price": 595
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "t30-3w",
+      "tuerfarbe": "3003"
+     },
+     "sap": "842632113117",
+     "shop": "22080",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1935 mm, 3 Wannen, Sicherheitsfach Typ 30, lichtgrau/rubinrot",
+     "price": 1599
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "t30-2b1w",
+      "tuerfarbe": "3003"
+     },
+     "sap": "842632112117",
+     "shop": "133370",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1935 mm,  2 Böden, 1 Wanne, Sicherheitsfach Typ 30, lichtgrau/rubinrot",
+     "price": 1499
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "t30-2w",
+      "tuerfarbe": "7035"
+     },
+     "sap": "",
+     "shop": "404831",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1585 mm, 2 Wannen inkl. WHG‑Wanne 11 Liter, Sicherheitsfach Typ 30, lichtgrau",
+     "price": 1499
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "t30-2w",
+      "tuerfarbe": "1004"
+     },
+     "sap": "",
+     "shop": "404832",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1585 mm, 2 Wannen inkl. WHG‑Wanne 11 Liter, Sicherheitsfach Typ 30, lichtgrau/goldgelb",
+     "price": 1499
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "t30-2w",
+      "tuerfarbe": "3003"
+     },
+     "sap": "",
+     "shop": "404833",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1585 mm, 2 Wannen inkl. WHG‑Wanne 11 Liter, Sicherheitsfach Typ 30, lichtgrau/rubinrot",
+     "price": 1499
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "t30-2w",
+      "tuerfarbe": "5010"
+     },
+     "sap": "",
+     "shop": "404834",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1585 mm, 2 Wannen inkl. WHG‑Wanne 11 Liter, Sicherheitsfach Typ 30, lichtgrau/enzianblau",
+     "price": 1499
+    },
+    {
+     "v": {
+      "typ": "t30",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "t30-2w",
+      "tuerfarbe": "6016"
+     },
+     "sap": "",
+     "shop": "404835",
+     "text": "Gefahrstoffschrank, B 950 x T 500 x H 1585 mm, 2 Wannen inkl. WHG‑Wanne 11 Liter, Sicherheitsfach Typ 30, lichtgrau/türkisgrün",
+     "price": 1499
+    },
+    {
+     "v": {
+      "typ": "belueftet",
+      "breite": "950",
+      "hoehe": "1585",
+      "ausstattung": "3x20",
+      "tuerfarbe": "7035"
+     },
+     "sap": "842642111901",
+     "shop": "131315",
+     "text": "Gefahrstoffschrank MSI-US, belüftet, B 950 × T 500 × H 1.585, 3 Wannen 20 l",
+     "price": 459
+    },
+    {
+     "v": {
+      "typ": "belueftet",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4x20",
+      "tuerfarbe": "7035"
+     },
+     "sap": "842632110900",
+     "shop": "22079",
+     "text": "Gefahrstoffschrank MSI-US, belüftet, B 950 × T 500 × H 1.935, 4 Böden, 4 Wannen 20 l",
+     "price": 549
+    },
+    {
+     "v": {
+      "typ": "chemikalien",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4std",
+      "tuerfarbe": "6016"
+     },
+     "sap": "842632110902",
+     "shop": "22066",
+     "text": "Pflanzenschutzmittel- und Chemikalienschrank, 4 Standard-Wannen 20 l",
+     "price": 699
+    },
+    {
+     "v": {
+      "typ": "chemikalien",
+      "breite": "950",
+      "hoehe": "1935",
+      "ausstattung": "4whg",
+      "tuerfarbe": "6016"
+     },
+     "sap": "842632116901",
+     "shop": "22067",
+     "text": "Pflanzenschutzmittel- und Chemikalienschrank, 4 WHG-Wannen 20 l",
+     "price": 779
+    },
+    {
+     "v": {
+      "typ": "oel",
+      "breite": "1055",
+      "hoehe": "1950",
+      "ausstattung": "oel",
+      "tuerfarbe": "3003"
+     },
+     "sap": "845600500117",
+     "shop": "401725",
+     "text": "Ölschrank FS 1055 × 520 × 1950: Auffangwanne GFK, 2 Wanneneinlaufbleche, 3 Gitterrostfachböden",
+     "price": 999
+    }
+   ],
+   "restrict": true
+  },
+  {
+   "id": "wanne",
+   "name": "Auffangwanne verzinkt",
+   "group": "Ausstattung",
+   "when": [
+    {
+     "c": "zusatzwanne",
+     "min": 1
+    }
+   ],
+   "qty": "{zusatzwanne}",
+   "keys": [
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "600"
+     },
+     "sap": "842800090000",
+     "shop": "132616",
+     "text": "Auffangwanne verzinkt 50 kg, B 600",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "950"
+     },
+     "sap": "842800091000",
+     "shop": "131318",
+     "text": "Auffangwanne verzinkt 50 kg, B 950",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "1200"
+     },
+     "sap": "842800094000",
+     "shop": "132618",
+     "text": "Auffangwanne verzinkt 50 kg, B 1200",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "entlueftung",
+   "name": "Entlüftungsaufsatz",
+   "group": "Ausstattung",
+   "when": [
+    {
+     "c": "entlueftung",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "22093",
+     "text": "Entlüftungsaufsatz für Gefahrstoffschränke",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": "SCHÄFER Shop netto, Stand 06.10.2026"
+ },
+ "numbering": {
+  "prefix": "UW"
+ },
+ "model": {
+  "type": "builder",
+  "builder": "cabinet",
+  "params": {
+   "width": "{breite}",
+   "height": "{hoehe}",
+   "depth": 500,
+   "bodyColor": "{typ.korpus}",
+   "frontColor": "{tuerfarbe}",
+   "front": "doors",
+   "doorStyle": "inset",
+   "handle": "drehmuschel",
+   "lock": "zylinder",
+   "base": "sockel",
+   "shelves": "{ausstattung.boeden}",
+   "shelfType": "gitterrost",
+   "sumps": "{ausstattung.wannen} + {zusatzwanne}",
+   "sumpColor": "zink",
+   "t30": "{typ.t30}",
+   "warning": "{typ.warn}",
+   "ventDoor": "{typ.vent}",
+   "contents": "chemie",
+   "nameplate": false
+  }
+ },
+ "presets": [
+  {
+   "id": "labor",
+   "name": "Chemikalienschrank Labor",
+   "description": "950 × 500 × 1.935 mm, 4 WHG-Wannen, goldgelb.",
+   "values": {
+    "typ": "umwelt",
+    "breite": "950",
+    "hoehe": "1935",
+    "ausstattung": "4whg",
+    "tuerfarbe": "1004"
+   }
+  },
+  {
+   "id": "t30",
+   "name": "Gefahrstoffschrank mit T30-Fach",
+   "description": "950 × 500 × 1.935 mm, 3 Wannen, Sicherheitsfach.",
+   "values": {
+    "typ": "t30",
+    "breite": "950",
+    "hoehe": "1935",
+    "ausstattung": "t30-3w",
+    "tuerfarbe": "3003"
+   }
+  },
+  {
+   "id": "oel",
+   "name": "Ölschrank",
+   "description": "1.055 × 520 × 1.950 mm.",
+   "values": {
+    "typ": "oel",
+    "breite": "1055",
+    "hoehe": "1950",
+    "ausstattung": "oel",
+    "tuerfarbe": "3003"
+   }
+  }
+ ],
+ "_sort": 50
+}

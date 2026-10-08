@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "rack", "runtimeExecutable": "python3", "runtimeArgs": ["tools/devserver.py"], "port": 5178, "autoPort": true }
+  ]
+}

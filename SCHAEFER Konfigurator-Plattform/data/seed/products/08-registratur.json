@@ -1,0 +1,252 @@
+{
+ "schema": 1,
+ "id": "registratur",
+ "name": "Hängeregistraturschrank MS",
+ "family": "buero",
+ "category": "Büroschränke & Regale",
+ "brand": "SCHÄFER Betriebseinrichtungen",
+ "tagline": "4 Schubladen für Hängemappen – ein- oder zweibahnig, mit Rahmen oder geschlossener Wanne",
+ "description": "Hängeregistraturschränke der MS-Serie mit kugelgelagerten Vollauszügen, Einzelauszugsperre und Zentralverschluss. Einbahnig (B 425 mm) oder zweibahnig (B 780 mm), Schubladen als offener Rahmen oder geschlossene Wanne. Höhe 1.350 mm.",
+ "facts": [
+  {
+   "label": "Breiten",
+   "value": "425 / 780 mm"
+  },
+  {
+   "label": "Höhe",
+   "value": "1.350 mm"
+  },
+  {
+   "label": "Schübe",
+   "value": "4"
+  },
+  {
+   "label": "Farben",
+   "value": "Lichtgrau, Weißaluminium"
+  }
+ ],
+ "dataStatus": "shop",
+ "sources": [
+  {
+   "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+   "url": "https://www.schaefer-shop.de",
+   "date": "2026-10-06"
+  },
+  {
+   "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/registratur.jpg"
+ ],
+ "groups": [
+  {
+   "id": "ausfuehrung",
+   "name": "Ausführung"
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "bahnen",
+   "name": "Bahnen",
+   "group": "ausfuehrung",
+   "type": "choice",
+   "display": "cards",
+   "default": "2",
+   "values": [
+    {
+     "id": "1",
+     "name": "einbahnig (B 425 mm)",
+     "code": "1B",
+     "w": 425
+    },
+    {
+     "id": "2",
+     "name": "zweibahnig (B 780 mm)",
+     "code": "2B",
+     "w": 780
+    }
+   ]
+  },
+  {
+   "id": "ausfuehrung",
+   "name": "Schubladen",
+   "group": "ausfuehrung",
+   "type": "choice",
+   "display": "cards",
+   "default": "rahmen",
+   "values": [
+    {
+     "id": "rahmen",
+     "name": "Offener Rahmen",
+     "code": "R"
+    },
+    {
+     "id": "wanne",
+     "name": "Geschlossene Wanne",
+     "code": "W",
+     "description": "Geschlossener Schubladenboden – auch für lose Unterlagen."
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "farbe",
+   "type": "choice",
+   "display": "swatches",
+   "default": "7035",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau RAL 7035",
+     "code": "7035"
+    },
+    {
+     "id": "9006",
+     "name": "Weißaluminium RAL 9006",
+     "code": "9006"
+    }
+   ]
+  }
+ ],
+ "rules": [],
+ "positions": [
+  {
+   "id": "schrank",
+   "role": "main",
+   "name": "Hängeregistraturschrank",
+   "group": "Schrank",
+   "qty": 1,
+   "keys": [
+    "bahnen",
+    "ausfuehrung",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "bahnen": "1",
+      "ausfuehrung": "rahmen",
+      "farbe": "7035"
+     },
+     "sap": "",
+     "shop": "194058",
+     "text": "Hängeregistraturschrank MS iCONOMY 1-bahnig, offener Rahmen, lichtgrau",
+     "price": 359
+    },
+    {
+     "v": {
+      "bahnen": "1",
+      "ausfuehrung": "rahmen",
+      "farbe": "9006"
+     },
+     "sap": "",
+     "shop": "194059",
+     "text": "Hängeregistraturschrank MS iCONOMY 1-bahnig, offener Rahmen, weißaluminium",
+     "price": 359
+    },
+    {
+     "v": {
+      "bahnen": "1",
+      "ausfuehrung": "wanne",
+      "farbe": "7035"
+     },
+     "sap": "",
+     "shop": "194060",
+     "text": "Hängeregistraturschrank MS iCONOMY 1-bahnig, geschlossene Wanne, lichtgrau",
+     "price": 369
+    },
+    {
+     "v": {
+      "bahnen": "1",
+      "ausfuehrung": "wanne",
+      "farbe": "9006"
+     },
+     "sap": "",
+     "shop": "194061",
+     "text": "Hängeregistraturschrank MS iCONOMY 1-bahnig, geschlossene Wanne, weißaluminium",
+     "price": 369
+    },
+    {
+     "v": {
+      "bahnen": "2",
+      "ausfuehrung": "rahmen",
+      "farbe": "7035"
+     },
+     "sap": "",
+     "shop": "194062",
+     "text": "Hängeregistraturschrank MS iCONOMY 2-bahnig, offener Rahmen, lichtgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "bahnen": "2",
+      "ausfuehrung": "rahmen",
+      "farbe": "9006"
+     },
+     "sap": "",
+     "shop": "194063",
+     "text": "Hängeregistraturschrank MS iCONOMY 2-bahnig, offener Rahmen, weißaluminium",
+     "price": 549
+    },
+    {
+     "v": {
+      "bahnen": "2",
+      "ausfuehrung": "wanne",
+      "farbe": "7035"
+     },
+     "sap": "",
+     "shop": "194064",
+     "text": "Hängeregistraturschrank MS iCONOMY 2-bahnig, geschlossene Wanne, lichtgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "bahnen": "2",
+      "ausfuehrung": "wanne",
+      "farbe": "9006"
+     },
+     "sap": "",
+     "shop": "194065",
+     "text": "Hängeregistraturschrank MS iCONOMY 2-bahnig, geschlossene Wanne, weißaluminium",
+     "price": 579
+    }
+   ],
+   "restrict": true
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": "SCHÄFER Shop netto, Stand 06.10.2026"
+ },
+ "numbering": {
+  "prefix": "HR"
+ },
+ "model": {
+  "type": "builder",
+  "builder": "container",
+  "params": {
+   "type": "registratur",
+   "width": "{bahnen.w}",
+   "depth": 580,
+   "height": 1350,
+   "drawers": "h4",
+   "bahnen": "{bahnen}",
+   "bodyColor": "{farbe}",
+   "frontColor": "{farbe}",
+   "topDecor": "none",
+   "handle": "buegel",
+   "lock": true
+  }
+ },
+ "presets": [],
+ "_sort": 70
+}

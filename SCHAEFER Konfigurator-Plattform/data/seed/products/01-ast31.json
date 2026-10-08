@@ -1,0 +1,2103 @@
+{
+ "schema": 1,
+ "id": "ast31",
+ "name": "Arbeitstisch AST31",
+ "family": "betrieb",
+ "category": "Arbeitsplätze",
+ "brand": "SCHÄFER Betriebseinrichtungen",
+ "tagline": "Modularer Arbeitsplatz – manuell oder elektrisch höhenverstellbar, mit Aufbauportal und Zubehör",
+ "description": "Der Arbeitstisch AST31 ist als Baukastensystem konzipiert: manuell (Rohr-in-Rohr, 800–1.030 mm, bis 500 kg) oder elektrisch höhenverstellbar (T-Fuß, 725–1.150 mm, bis 400 kg). Direkt angebundene Aufbauportale nehmen Lochwände, Verstellböden, Laufschienen, LED-Leuchte, Energieleiste sowie Monitor-, Tablet- und Smartphonehalter auf.",
+ "facts": [
+  {
+   "label": "Breiten",
+   "value": "750 / 1.500 / 2.000 mm"
+  },
+  {
+   "label": "Tiefe",
+   "value": "800 mm"
+  },
+  {
+   "label": "Arbeitshöhe",
+   "value": "725–1.150 mm"
+  },
+  {
+   "label": "Traglast",
+   "value": "bis 500 kg"
+  },
+  {
+   "label": "Platten",
+   "value": "Melamin 25 mm / Multiplex 30 mm"
+  }
+ ],
+ "dataStatus": "katalog",
+ "sources": [
+  {
+   "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+   "date": "2026-10-06"
+  },
+  {
+   "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+   "url": "https://www.schaefer-shop.de",
+   "date": "2026-10-06"
+  },
+  {
+   "title": "Offizieller AST31-Konfigurator (Regeln, Preise Grundtisch)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/konfigurator/ast",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/ast31.jpg"
+ ],
+ "groups": [
+  {
+   "id": "tisch",
+   "name": "Tisch"
+  },
+  {
+   "id": "aufbau",
+   "name": "Aufbauportal"
+  },
+  {
+   "id": "unterbau",
+   "name": "Unterbau"
+  },
+  {
+   "id": "zubehoer",
+   "name": "Zubehör"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "tisch",
+   "type": "choice",
+   "display": "buttons",
+   "sapName": "AST_BREITE",
+   "default": "1500",
+   "help": "Tiefe immer 800 mm.",
+   "values": [
+    {
+     "id": "750",
+     "name": "750 mm",
+     "code": "7,5x8"
+    },
+    {
+     "id": "1500",
+     "name": "1.500 mm",
+     "code": "15x8"
+    },
+    {
+     "id": "2000",
+     "name": "2.000 mm",
+     "code": "20x8"
+    }
+   ]
+  },
+  {
+   "id": "gestell",
+   "name": "Gestell",
+   "group": "tisch",
+   "type": "choice",
+   "display": "cards",
+   "sapName": "AST_GESTELL",
+   "default": "ast31",
+   "values": [
+    {
+     "id": "ast31",
+     "name": "Manuell höhenverstellbar",
+     "code": "AST31",
+     "frame": "manuell",
+     "description": "Stahlrohrgestell mit Rohr-in-Rohr-Technik, Arbeitshöhe 800–1.030 mm, Traglast bis 500 kg, Bodenausgleichsfüße."
+    },
+    {
+     "id": "ast31-el",
+     "name": "Elektrisch höhenverstellbar",
+     "code": "AST31-EL",
+     "frame": "elektrisch",
+     "description": "T-Fuß-Gestell aus Aluminium mit Spindelhubantrieb und Synchronsteuerung, 725–1.150 mm per Knopfdruck, Traglast bis 400 kg."
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Gestellfarbe",
+   "group": "tisch",
+   "type": "choice",
+   "display": "swatches",
+   "sapName": "AST_FARBE",
+   "default": "9006",
+   "values": [
+    {
+     "id": "7035",
+     "name": "Lichtgrau RAL 7035",
+     "code": "G7035",
+     "ral": "7035"
+    },
+    {
+     "id": "9006",
+     "name": "Weißaluminium RAL 9006",
+     "code": "G9006",
+     "ral": "9006"
+    }
+   ]
+  },
+  {
+   "id": "platte",
+   "name": "Arbeitsplatte",
+   "group": "tisch",
+   "type": "choice",
+   "display": "cards",
+   "sapName": "AST_PLATTE",
+   "default": "d11",
+   "values": [
+    {
+     "id": "d11",
+     "name": "Melaminharzplatte 25 mm",
+     "code": "D11",
+     "top": "melamin",
+     "description": "Beidseitig kunststoffbeschichtet mit 2-mm-ABS-Kante – kratz-, stoß- und abriebfest, pflegeleicht. Für trockene Arbeitsbereiche mit normaler Beanspruchung."
+    },
+    {
+     "id": "mp",
+     "name": "Multiplexplatte Buche 30 mm",
+     "code": "MP",
+     "top": "multiplex",
+     "description": "Querverleimtes Buchen-Multiplex mit abgerundeten Kanten, wasserfest verleimt – hohe Tragkraft, gut verschraubbar, stoßfest. Für Werkstattbereiche mit intensiver mechanischer Belastung."
+    }
+   ]
+  },
+  {
+   "id": "arbeitshoehe",
+   "name": "Arbeitshöhe (Einstellung)",
+   "group": "tisch",
+   "type": "quantity",
+   "display": "slider",
+   "unit": "mm",
+   "min": 725,
+   "max": 1150,
+   "step": 5,
+   "default": 900,
+   "affectsNumber": false,
+   "liveAnim": "hoehe",
+   "help": "Nur zur Ansicht: Die Höhe ist am Tisch jederzeit verstellbar und ändert den Artikel nicht."
+  },
+  {
+   "id": "seitenblende",
+   "name": "Seitenblenden (gelocht)",
+   "group": "tisch",
+   "type": "choice",
+   "display": "buttons",
+   "sapName": "AST_SEITENBLENDE",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "",
+     "qty": 0,
+     "side": "none"
+    },
+    {
+     "id": "links",
+     "name": "links",
+     "code": "SBL",
+     "qty": 1,
+     "side": "left"
+    },
+    {
+     "id": "rechts",
+     "name": "rechts",
+     "code": "SBR",
+     "qty": 1,
+     "side": "right"
+    },
+    {
+     "id": "beide",
+     "name": "links + rechts",
+     "code": "SB2",
+     "qty": 2,
+     "side": "both"
+    }
+   ],
+   "help": "Multifunktionsblende mit Lochraster 38 × 10 mm zur Aussteifung und als Sichtschutz."
+  },
+  {
+   "id": "seitenfarbe",
+   "name": "Farbe Seitenblenden",
+   "group": "tisch",
+   "type": "choice",
+   "display": "swatches",
+   "default": "7016",
+   "showIf": [
+    {
+     "c": "seitenblende",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "values": [
+    {
+     "id": "7016",
+     "name": "Anthrazitgrau RAL 7016",
+     "code": "7016"
+    },
+    {
+     "id": "5010",
+     "name": "Enzianblau RAL 5010",
+     "code": "5010"
+    },
+    {
+     "id": "7035",
+     "name": "Lichtgrau RAL 7035",
+     "code": "7035"
+    },
+    {
+     "id": "9006",
+     "name": "Weißaluminium RAL 9006",
+     "code": "9006"
+    }
+   ]
+  },
+  {
+   "id": "aufbau",
+   "name": "Aufbauportal",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "cards",
+   "sapName": "AST_AUFBAU",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne Aufbau",
+     "code": "",
+     "portal": "none"
+    },
+    {
+     "id": "1000",
+     "name": "Aufbauportal niedrig",
+     "code": "P1000",
+     "portal": "1000",
+     "description": "Aufbausäulen 1.035 mm (RAL 7016, ESD-leitfähig) – für Lochwände, Verstellböden, Monitor-, Tablet- und Smartphonehalter."
+    },
+    {
+     "id": "1600",
+     "name": "Aufbauportal hoch",
+     "code": "P1600",
+     "portal": "1600",
+     "description": "Aufbausäulen 1.615 mm mit Auslegern – zusätzlich für Laufschienen und LED-Leuchte."
+    }
+   ]
+  },
+  {
+   "id": "lochwaende",
+   "name": "Lochwände (380 mm hoch)",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "neutral": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "keine",
+     "code": ""
+    },
+    {
+     "id": "1",
+     "name": "1",
+     "code": "LW1"
+    },
+    {
+     "id": "2",
+     "name": "2",
+     "code": "LW2"
+    },
+    {
+     "id": "3",
+     "name": "3",
+     "code": "LW3"
+    }
+   ],
+   "help": "Farbe wie Gestell. Lochraster 38 × 10 mm für Haken und Halter."
+  },
+  {
+   "id": "boeden",
+   "name": "Verstellböden (Tiefe 400 mm)",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "neutral": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "keine",
+     "code": ""
+    },
+    {
+     "id": "1",
+     "name": "1",
+     "code": "VB1"
+    },
+    {
+     "id": "2",
+     "name": "2",
+     "code": "VB2"
+    },
+    {
+     "id": "3",
+     "name": "3",
+     "code": "VB3"
+    },
+    {
+     "id": "4",
+     "name": "4",
+     "code": "VB4"
+    }
+   ],
+   "help": "In Tiefe und Neigung stufenlos einstellbar, bis 30 kg je Boden."
+  },
+  {
+   "id": "laufschienen",
+   "name": "Laufschienen",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "buttons",
+   "default": "0",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1600"
+     ]
+    }
+   ],
+   "neutral": "0",
+   "values": [
+    {
+     "id": "0",
+     "name": "keine",
+     "code": ""
+    },
+    {
+     "id": "1",
+     "name": "1",
+     "code": "LS1"
+    },
+    {
+     "id": "2",
+     "name": "2",
+     "code": "LS2"
+    }
+   ],
+   "help": "Werkzeugnahe Führung und Aufhängung, bis 25 kg."
+  },
+  {
+   "id": "zubehoerset",
+   "name": "Zubehörset Laufschiene (5-teilig)",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "ZS"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "laufschienen",
+     "notIn": [
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Leuchte LightBar Matrix",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "LED"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1600"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "energie",
+   "name": "Energieleiste (anschlussfertig)",
+   "group": "aufbau",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "E"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "help": "750 mm: 2 Steckdosen + Schalter; 1.500/2.000 mm: 4 Steckdosen + Schalter."
+  },
+  {
+   "id": "container",
+   "name": "Schubladenblock 411 (2 Schübe, abschließbar)",
+   "group": "unterbau",
+   "type": "choice",
+   "display": "buttons",
+   "sapName": "AST_CONTAINER",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "",
+     "qty": 0,
+     "side": "none"
+    },
+    {
+     "id": "links",
+     "name": "links",
+     "code": "CL",
+     "qty": 1,
+     "side": "left"
+    },
+    {
+     "id": "rechts",
+     "name": "rechts",
+     "code": "CR",
+     "qty": 1,
+     "side": "right"
+    },
+    {
+     "id": "beide",
+     "name": "links + rechts",
+     "code": "C2",
+     "qty": 2,
+     "side": "both"
+    }
+   ],
+   "help": "Kugelgelagerte Vollauszüge, bis 50 kg. Maße 522 × 394 × 293 mm."
+  },
+  {
+   "id": "containerfront",
+   "name": "Farbe Schubladenfronten",
+   "group": "unterbau",
+   "type": "choice",
+   "display": "swatches",
+   "default": "7016",
+   "showIf": [
+    {
+     "c": "container",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "values": [
+    {
+     "id": "gestell",
+     "name": "wie Gestell",
+     "code": "BG",
+     "color": "gestell"
+    },
+    {
+     "id": "5010",
+     "name": "Enzianblau RAL 5010",
+     "code": "B5010",
+     "color": "5010"
+    },
+    {
+     "id": "7016",
+     "name": "Anthrazitgrau RAL 7016",
+     "code": "B7016",
+     "color": "7016"
+    }
+   ]
+  },
+  {
+   "id": "einsatz",
+   "name": "Einsatzkastenset für Schubladen",
+   "group": "unterbau",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "EK"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "container",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ablageboden",
+   "name": "Ablageboden (Fußbereich)",
+   "group": "unterbau",
+   "type": "choice",
+   "display": "buttons",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "",
+     "model": "none"
+    },
+    {
+     "id": "melamin",
+     "name": "Melamin lichtgrau",
+     "code": "AB-D11",
+     "model": "melamin"
+    },
+    {
+     "id": "multiplex",
+     "name": "Multiplex Buche",
+     "code": "AB-MP",
+     "model": "multiplex"
+    }
+   ],
+   "help": "Stabile Ablage für Koffer und Kartons, bis 30 kg – nur beim manuell höhenverstellbaren Gestell."
+  },
+  {
+   "id": "monitor",
+   "name": "Monitorhalter",
+   "group": "zubehoer",
+   "type": "choice",
+   "display": "buttons",
+   "default": "ohne",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "monitor",
+     "name": "Monitorhalter",
+     "code": "MH"
+    },
+    {
+     "id": "monitor-tastatur",
+     "name": "mit Tastaturablage",
+     "code": "MHT"
+    }
+   ],
+   "help": "360° drehbar, neig- und schwenkbar, VESA."
+  },
+  {
+   "id": "tablet",
+   "name": "Tablethalter",
+   "group": "zubehoer",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "TH"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "handy",
+   "name": "Smartphonehalter",
+   "group": "zubehoer",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "SH"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "becher",
+   "name": "Universalhalter (Becher/Werkzeug)",
+   "group": "zubehoer",
+   "type": "choice",
+   "display": "buttons",
+   "default": "ohne",
+   "showIf": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "offen",
+     "name": "offen",
+     "code": "UHO"
+    },
+    {
+     "id": "geschlossen",
+     "name": "geschlossen",
+     "code": "UHG"
+    }
+   ]
+  },
+  {
+   "id": "rollwagen",
+   "name": "Rollwagen AST31 (3 Etagen)",
+   "group": "zubehoer",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "RW"
+    }
+   ],
+   "default": "nein",
+   "help": "2 Lochplatten, bis 240 kg, Schiebegriff, RAL 9006/7016."
+  }
+ ],
+ "rules": [
+  {
+   "message": "Das elektrische Gestell gibt es nur in Weißaluminium (RAL 9006).",
+   "when": [
+    {
+     "c": "gestell",
+     "in": [
+      "ast31-el"
+     ]
+    }
+   ],
+   "then": {
+    "c": "farbe",
+    "only": [
+     "9006"
+    ]
+   }
+  },
+  {
+   "message": "Seitenblenden passen nur an das manuell höhenverstellbare Gestell.",
+   "when": [
+    {
+     "c": "gestell",
+     "in": [
+      "ast31-el"
+     ]
+    }
+   ],
+   "then": {
+    "c": "seitenblende",
+    "only": [
+     "ohne"
+    ]
+   }
+  },
+  {
+   "message": "Der Ablageboden passt nur an das manuell höhenverstellbare Gestell.",
+   "when": [
+    {
+     "c": "gestell",
+     "in": [
+      "ast31-el"
+     ]
+    }
+   ],
+   "then": {
+    "c": "ablageboden",
+    "only": [
+     "ohne"
+    ]
+   }
+  },
+  {
+   "message": "Am manuellen Gestell ist die Arbeitshöhe 800–1.030 mm einstellbar.",
+   "when": [
+    {
+     "c": "gestell",
+     "in": [
+      "ast31"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "arbeitshoehe",
+     "min": 800
+    },
+    {
+     "c": "arbeitshoehe",
+     "max": 1030
+    }
+   ]
+  },
+  {
+   "message": "Beim Tisch mit 750 mm Breite passt ein Schubladenblock nur links oder rechts.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "750"
+     ]
+    }
+   ],
+   "then": {
+    "c": "container",
+    "not": [
+     "beide"
+    ]
+   }
+  },
+  {
+   "message": "Das niedrige Aufbauportal nimmt höchstens zwei Lochwände auf.",
+   "when": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1000"
+     ]
+    }
+   ],
+   "then": {
+    "c": "lochwaende",
+    "not": [
+     "3"
+    ]
+   }
+  },
+  {
+   "message": "Am niedrigen Portal ist neben den Lochwänden Platz für höchstens zwei Verstellböden.",
+   "when": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1000"
+     ]
+    },
+    {
+     "c": "lochwaende",
+     "in": [
+      "0",
+      "1"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boeden",
+    "only": [
+     "0",
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "message": "Zwei Lochwände füllen das niedrige Portal – dann ist kein Verstellboden möglich.",
+   "when": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1000"
+     ]
+    },
+    {
+     "c": "lochwaende",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boeden",
+    "only": [
+     "0"
+    ]
+   }
+  },
+  {
+   "message": "Mit zwei Lochwänden ist am hohen Portal Platz für höchstens zwei Verstellböden.",
+   "when": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1600"
+     ]
+    },
+    {
+     "c": "lochwaende",
+     "in": [
+      "2"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boeden",
+    "only": [
+     "0",
+     "1",
+     "2"
+    ]
+   }
+  },
+  {
+   "message": "Drei Lochwände füllen das hohe Portal – dann ist kein Verstellboden möglich.",
+   "when": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1600"
+     ]
+    },
+    {
+     "c": "lochwaende",
+     "in": [
+      "3"
+     ]
+    }
+   ],
+   "then": {
+    "c": "boeden",
+    "only": [
+     "0"
+    ]
+   }
+  }
+ ],
+ "positions": [
+  {
+   "id": "grundtisch",
+   "role": "main",
+   "name": "Grundtisch",
+   "group": "Grundtisch",
+   "qty": 1,
+   "keys": [
+    "breite",
+    "gestell",
+    "farbe",
+    "platte"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "750",
+      "gestell": "ast31",
+      "farbe": "7035",
+      "platte": "d11"
+     },
+     "sap": "403871",
+     "shop": "403871",
+     "text": "AST 31 7,5x8 G7035 D11",
+     "price": 399
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "gestell": "ast31",
+      "farbe": "7035",
+      "platte": "d11"
+     },
+     "sap": "403879",
+     "shop": "403879",
+     "text": "AST 31 15x8 G7035 D11",
+     "price": 419
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "gestell": "ast31",
+      "farbe": "7035",
+      "platte": "d11"
+     },
+     "sap": "403883",
+     "shop": "403883",
+     "text": "AST 31 20x8 G7035 D11",
+     "price": 499
+    },
+    {
+     "v": {
+      "breite": "750",
+      "gestell": "ast31",
+      "farbe": "7035",
+      "platte": "mp"
+     },
+     "sap": "403872",
+     "shop": "403872",
+     "text": "AST 31 7,5x8 G7035 MP",
+     "price": 419
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "gestell": "ast31",
+      "farbe": "7035",
+      "platte": "mp"
+     },
+     "sap": "403880",
+     "shop": "403880",
+     "text": "AST 31 15x8 G7035 MP",
+     "price": 499
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "gestell": "ast31",
+      "farbe": "7035",
+      "platte": "mp"
+     },
+     "sap": "403884",
+     "shop": "403884",
+     "text": "AST 31 20x8 G7035 MP",
+     "price": 529
+    },
+    {
+     "v": {
+      "breite": "750",
+      "gestell": "ast31",
+      "farbe": "9006",
+      "platte": "d11"
+     },
+     "sap": "403873",
+     "shop": "403873",
+     "text": "AST 31 7,5x8 G9006 D11",
+     "price": 399
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "gestell": "ast31",
+      "farbe": "9006",
+      "platte": "d11"
+     },
+     "sap": "403881",
+     "shop": "403881",
+     "text": "AST 31 15x8 G9006 D11",
+     "price": 419
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "gestell": "ast31",
+      "farbe": "9006",
+      "platte": "d11"
+     },
+     "sap": "403885",
+     "shop": "403885",
+     "text": "AST 31 20x8 G9006 D11",
+     "price": 499
+    },
+    {
+     "v": {
+      "breite": "750",
+      "gestell": "ast31",
+      "farbe": "9006",
+      "platte": "mp"
+     },
+     "sap": "403874",
+     "shop": "403874",
+     "text": "AST 31 7,5x8 G9006 MP",
+     "price": 419
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "gestell": "ast31",
+      "farbe": "9006",
+      "platte": "mp"
+     },
+     "sap": "403882",
+     "shop": "403882",
+     "text": "AST 31 15x8 G9006 MP",
+     "price": 499
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "gestell": "ast31",
+      "farbe": "9006",
+      "platte": "mp"
+     },
+     "sap": "403886",
+     "shop": "403886",
+     "text": "AST 31 20x8 G9006 MP",
+     "price": 529
+    },
+    {
+     "v": {
+      "breite": "750",
+      "gestell": "ast31-el",
+      "farbe": "9006",
+      "platte": "d11"
+     },
+     "sap": "403887",
+     "shop": "403887",
+     "text": "AST 31-EL 7,5x8 G9006 D11",
+     "price": 2799
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "gestell": "ast31-el",
+      "farbe": "9006",
+      "platte": "d11"
+     },
+     "sap": "403891",
+     "shop": "403891",
+     "text": "AST 31-EL 15x8 G9006 D11",
+     "price": 2899
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "gestell": "ast31-el",
+      "farbe": "9006",
+      "platte": "d11"
+     },
+     "sap": "403893",
+     "shop": "403893",
+     "text": "AST 31-EL 20x8 G9006 D11",
+     "price": 2949
+    },
+    {
+     "v": {
+      "breite": "750",
+      "gestell": "ast31-el",
+      "farbe": "9006",
+      "platte": "mp"
+     },
+     "sap": "403888",
+     "shop": "403888",
+     "text": "AST 31-EL 7,5x8 G9006 MP",
+     "price": 2799
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "gestell": "ast31-el",
+      "farbe": "9006",
+      "platte": "mp"
+     },
+     "sap": "403892",
+     "shop": "403892",
+     "text": "AST 31-EL 15x8 G9006 MP",
+     "price": 2899
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "gestell": "ast31-el",
+      "farbe": "9006",
+      "platte": "mp"
+     },
+     "sap": "403894",
+     "shop": "403894",
+     "text": "AST 31-EL 20x8 G9006 MP",
+     "price": 2949
+    }
+   ],
+   "restrict": true
+  },
+  {
+   "id": "seitenblende",
+   "name": "Seitenblende AST31",
+   "group": "Tisch",
+   "when": [
+    {
+     "c": "seitenblende",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": "{seitenblende.qty}",
+   "keys": [
+    "seitenfarbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "seitenfarbe": "7035"
+     },
+     "sap": "B845220014020",
+     "shop": "403818",
+     "text": "PST AST31 SV G7035 Seitenblende",
+     "price": 52.99
+    },
+    {
+     "v": {
+      "seitenfarbe": "9006"
+     },
+     "sap": "B845220014023",
+     "shop": "403820",
+     "text": "PST AST31 SV G9006 Seitenblende",
+     "price": 52.99
+    },
+    {
+     "v": {
+      "seitenfarbe": "7016"
+     },
+     "sap": "B845220014021",
+     "shop": "403824",
+     "text": "PST AST31 SV G7016 Seitenblende",
+     "price": 52.99
+    },
+    {
+     "v": {
+      "seitenfarbe": "5010"
+     },
+     "sap": "B845220014011",
+     "shop": "403822",
+     "text": "PST AST31 SV G5010 Seitenblende",
+     "price": 52.99
+    }
+   ]
+  },
+  {
+   "id": "saeulen",
+   "name": "Aufbausäulen (2 Stück)",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "aufbau"
+   ],
+   "rows": [
+    {
+     "v": {
+      "aufbau": "1000"
+     },
+     "sap": "",
+     "shop": "403808",
+     "text": "Aufbausäulen H 1035 mm, RAL 7016, ESD, 2 Stück",
+     "price": 94.99
+    },
+    {
+     "v": {
+      "aufbau": "1600"
+     },
+     "sap": "",
+     "shop": "403809",
+     "text": "Aufbausäulen H 1615 mm, RAL 7016, ESD, 2 Stück",
+     "price": 165
+    }
+   ]
+  },
+  {
+   "id": "lochwand",
+   "name": "Lochwand 380 mm",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "lochwaende",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "qty": "{lochwaende}",
+   "keys": [
+    "breite",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "750",
+      "farbe": "7035"
+     },
+     "sap": "B845220028020",
+     "shop": "403810",
+     "text": "PST AST-PL3 Lochwand 380x750 G7035",
+     "price": 52.99
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "farbe": "7035"
+     },
+     "sap": "B845220029020",
+     "shop": "403812",
+     "text": "PST AST-PL3 Lochwand 380x1500 G7035",
+     "price": 62.99
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "farbe": "7035"
+     },
+     "sap": "B845220030020",
+     "shop": "403813",
+     "text": "PST AST-PL3 Lochwand 380x2000 G7035",
+     "price": 72.99
+    },
+    {
+     "v": {
+      "breite": "750",
+      "farbe": "9006"
+     },
+     "sap": "B845220028023",
+     "shop": "403814",
+     "text": "PST AST-PL3 Lochwand 380x750 G9006",
+     "price": 52.99
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "farbe": "9006"
+     },
+     "sap": "B845220029023",
+     "shop": "403816",
+     "text": "PST AST-PL3 Lochwand 380x1500 G9006",
+     "price": 62.99
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "farbe": "9006"
+     },
+     "sap": "B845220030023",
+     "shop": "403817",
+     "text": "PST AST-PL3 Lochwand 380x2000 G9006",
+     "price": 72.99
+    }
+   ]
+  },
+  {
+   "id": "verstellboden",
+   "name": "Verstellboden",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "aufbau",
+     "notIn": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "boeden",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "qty": "{boeden}",
+   "keys": [
+    "breite",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "750",
+      "farbe": "7035"
+     },
+     "sap": "B845220045020",
+     "shop": "402975",
+     "text": "PST AST31 Verstellboden 750 G7035",
+     "price": 105
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "farbe": "7035"
+     },
+     "sap": "B845220046020",
+     "shop": "402977",
+     "text": "PST AST31 Verstellboden 1500 G7035",
+     "price": 115
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "farbe": "7035"
+     },
+     "sap": "B845220047020",
+     "shop": "402979",
+     "text": "PST AST31 Verstellboden 2000 G7035",
+     "price": 125
+    },
+    {
+     "v": {
+      "breite": "750",
+      "farbe": "9006"
+     },
+     "sap": "B845220045023",
+     "shop": "402976",
+     "text": "PST AST31 Verstellboden 750 G9006",
+     "price": 105
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "farbe": "9006"
+     },
+     "sap": "B845220046023",
+     "shop": "402978",
+     "text": "PST AST31 Verstellboden 1500 G9006",
+     "price": 115
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "farbe": "9006"
+     },
+     "sap": "B845220047023",
+     "shop": "402980",
+     "text": "PST AST31 Verstellboden 2000 G9006",
+     "price": 125
+    }
+   ]
+  },
+  {
+   "id": "laufschiene",
+   "name": "Laufschienenset",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "aufbau",
+     "in": [
+      "1600"
+     ]
+    },
+    {
+     "c": "laufschienen",
+     "notIn": [
+      "0"
+     ]
+    }
+   ],
+   "qty": "{laufschienen}",
+   "keys": [
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "750"
+     },
+     "sap": "B845220034021",
+     "shop": "402964",
+     "text": "PST AST31 Laufschienenset 750 G7016",
+     "price": 105
+    },
+    {
+     "v": {
+      "breite": "1500"
+     },
+     "sap": "B845220035021",
+     "shop": "402965",
+     "text": "PST AST31 Laufschienenset 1500 G7016",
+     "price": 135
+    },
+    {
+     "v": {
+      "breite": "2000"
+     },
+     "sap": "B845220036021",
+     "shop": "402966",
+     "text": "PST AST31 Laufschienenset 2000 G7016",
+     "price": 135
+    }
+   ]
+  },
+  {
+   "id": "zubehoerset",
+   "name": "Zubehörset Laufschiene",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "zubehoerset",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "sap": "B845220037000",
+   "shop": "402967",
+   "text": "PST AST31 Zubehörset Laufschiene (5-teilig)",
+   "rows": [
+    {
+     "v": {},
+     "sap": "B845220037000",
+     "shop": "402967",
+     "text": "PST AST31 Zubehörset Laufschiene (5-teilig)",
+     "price": 135
+    }
+   ]
+  },
+  {
+   "id": "leuchte",
+   "name": "LED-Leuchte",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "157090",
+     "shop": "157090",
+     "text": "Lampe LED LightBar Matrix",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "leuchte-bef",
+   "name": "Befestigung LightBar",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "leuchte",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "157094",
+     "shop": "157094",
+     "text": "Befestigung LightBar",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "energie",
+   "name": "Energieleiste",
+   "group": "Aufbauportal",
+   "when": [
+    {
+     "c": "energie",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "750"
+     },
+     "sap": "B845220031050",
+     "shop": "402961",
+     "text": "PST AST31 Energieleiste 750 weiß (2 Steckdosen, Schalter)",
+     "price": 579
+    },
+    {
+     "v": {
+      "breite": "1500"
+     },
+     "sap": "B845220032050",
+     "shop": "402962",
+     "text": "PST AST31 Energieleiste 1500 weiß (4 Steckdosen, Schalter)",
+     "price": 679
+    },
+    {
+     "v": {
+      "breite": "2000"
+     },
+     "sap": "B845220033050",
+     "shop": "402963",
+     "text": "PST AST31 Energieleiste 2000 weiß (4 Steckdosen, Schalter)",
+     "price": 679
+    }
+   ]
+  },
+  {
+   "id": "container",
+   "name": "Schubladenblock 411",
+   "group": "Unterbau",
+   "when": [
+    {
+     "c": "container",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": "{container.qty}",
+   "keys": [
+    "farbe",
+    "containerfront"
+   ],
+   "rows": [
+    {
+     "v": {
+      "farbe": "7035",
+      "containerfront": "gestell"
+     },
+     "sap": "B845220048020",
+     "shop": "404791",
+     "text": "Schubladenblock 18x27E 2S-H100 G7035 B7035",
+     "price": 369
+    },
+    {
+     "v": {
+      "farbe": "7035",
+      "containerfront": "5010"
+     },
+     "sap": "B845220048111",
+     "shop": "404792",
+     "text": "Schubladenblock 18x27E 2S-H100 G7035 B5010",
+     "price": 369
+    },
+    {
+     "v": {
+      "farbe": "7035",
+      "containerfront": "7016"
+     },
+     "sap": "B845220048120",
+     "shop": "404795",
+     "text": "Schubladenblock 18x27E 2S-H100 G7035 B7016",
+     "price": 369
+    },
+    {
+     "v": {
+      "farbe": "9006",
+      "containerfront": "gestell"
+     },
+     "sap": "B845220048023",
+     "shop": "404799",
+     "text": "Schubladenblock 18x27E 2S-H100 G9006 B9006",
+     "price": 369
+    },
+    {
+     "v": {
+      "farbe": "9006",
+      "containerfront": "5010"
+     },
+     "sap": "B845220048211",
+     "shop": "404797",
+     "text": "Schubladenblock 18x27E 2S-H100 G9006 B5010",
+     "price": 369
+    },
+    {
+     "v": {
+      "farbe": "9006",
+      "containerfront": "7016"
+     },
+     "sap": "B845220048210",
+     "shop": "404796",
+     "text": "Schubladenblock 18x27E 2S-H100 G9006 B7016",
+     "price": 369
+    }
+   ]
+  },
+  {
+   "id": "einsatz",
+   "name": "Einrichtung Sortimentskästen",
+   "group": "Unterbau",
+   "when": [
+    {
+     "c": "einsatz",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "container",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": "{container.qty}",
+   "rows": [
+    {
+     "v": {},
+     "sap": "B845220050000",
+     "shop": "",
+     "text": "Einrichtung Sortimentskästen 18x27E H75",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "ablageboden",
+   "name": "Ablageboden",
+   "group": "Unterbau",
+   "when": [
+    {
+     "c": "ablageboden",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "breite",
+    "ablageboden"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "750",
+      "ablageboden": "melamin"
+     },
+     "sap": "B845220051000",
+     "shop": "400039",
+     "text": "PST AST-31 Ablageboden 750 D11",
+     "price": 115
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "ablageboden": "melamin"
+     },
+     "sap": "B845220052000",
+     "shop": "400049",
+     "text": "PST AST-31 Ablageboden 1500 D11",
+     "price": 165
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "ablageboden": "melamin"
+     },
+     "sap": "B845220053000",
+     "shop": "400059",
+     "text": "PST AST-31 Ablageboden 2000 D11",
+     "price": 189
+    },
+    {
+     "v": {
+      "breite": "750",
+      "ablageboden": "multiplex"
+     },
+     "sap": "B845220020100",
+     "shop": "403834",
+     "text": "PST AST-PL3 Ablageboden 750 MP",
+     "price": 109
+    },
+    {
+     "v": {
+      "breite": "1500",
+      "ablageboden": "multiplex"
+     },
+     "sap": "B845220022100",
+     "shop": "403836",
+     "text": "PST AST-PL3 Ablageboden 1500 MP",
+     "price": 159
+    },
+    {
+     "v": {
+      "breite": "2000",
+      "ablageboden": "multiplex"
+     },
+     "sap": "B845220023100",
+     "shop": "403837",
+     "text": "PST AST-PL3 Ablageboden 2000 MP",
+     "price": 179
+    }
+   ]
+  },
+  {
+   "id": "monitor",
+   "name": "Monitorhalter",
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "monitor",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "monitor"
+   ],
+   "rows": [
+    {
+     "v": {
+      "monitor": "monitor"
+     },
+     "sap": "B845220040024",
+     "shop": "402970",
+     "text": "PST AST31 Monitorhalter",
+     "price": 249
+    },
+    {
+     "v": {
+      "monitor": "monitor-tastatur"
+     },
+     "sap": "B845220041024",
+     "shop": "402971",
+     "text": "PST AST31 Monitorhalter m. Tastatur",
+     "price": 399
+    }
+   ]
+  },
+  {
+   "id": "tablet",
+   "name": "Tablethalter",
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "tablet",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "B845220039024",
+     "shop": "402969",
+     "text": "PST AST31 Tablethalter",
+     "price": 199
+    }
+   ]
+  },
+  {
+   "id": "handy",
+   "name": "Smartphonehalter",
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "handy",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "B845220038024",
+     "shop": "402968",
+     "text": "PST AST31 Handyhalter",
+     "price": 62.99
+    }
+   ]
+  },
+  {
+   "id": "becher",
+   "name": "Universalhalter",
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "becher",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "becher"
+   ],
+   "rows": [
+    {
+     "v": {
+      "becher": "offen"
+     },
+     "sap": "B845220042024",
+     "shop": "402972",
+     "text": "PST AST31 Becherhalter offen",
+     "price": 38.99
+    },
+    {
+     "v": {
+      "becher": "geschlossen"
+     },
+     "sap": "B845220043024",
+     "shop": "402973",
+     "text": "PST AST31 Becherhalter geschlossen",
+     "price": 38.99
+    }
+   ]
+  },
+  {
+   "id": "rollwagen",
+   "name": "Rollwagen AST31",
+   "group": "Zubehör",
+   "when": [
+    {
+     "c": "rollwagen",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "B845220049210",
+     "shop": "402952",
+     "text": "AST31 Rollwagen RAL 9006/7016",
+     "price": 399
+    }
+   ]
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": "SCHÄFER Shop netto, Stand 06.10.2026; Grundtisch manuell und Multiplex-Ablageboden laut offiziellem AST31-Konfigurator"
+ },
+ "numbering": {
+  "prefix": "AST",
+  "typeKeyPrefix": "",
+  "typeKeyOrder": [
+   "gestell",
+   "breite",
+   "farbe",
+   "platte"
+  ]
+ },
+ "model": {
+  "type": "builder",
+  "builder": "workbench",
+  "params": {
+   "width": "{breite}",
+   "depth": 800,
+   "workHeight": "{arbeitshoehe}",
+   "frame": "{gestell.frame}",
+   "frameColor": "{farbe}",
+   "top": "{platte.top}",
+   "sidePanels": "{seitenblende.side}",
+   "sidePanelColor": "{seitenfarbe}",
+   "portal": "{aufbau.portal}",
+   "panelColor": "{farbe}",
+   "perfPanels": "{lochwaende}",
+   "shelves": "{boeden}",
+   "rails": "{laufschienen}",
+   "energy": "{energie}",
+   "light": "{leuchte}",
+   "bottomShelf": "{ablageboden.model}",
+   "drawerUnit": "{container.side}",
+   "drawerColor": "{containerfront.color}",
+   "monitor": "{monitor}",
+   "tablet": "{tablet}",
+   "phone": "{handy}",
+   "cup": "{becher}",
+   "cart": "{rollwagen}",
+   "bins": true,
+   "tools": true
+  }
+ },
+ "presets": [
+  {
+   "id": "montage",
+   "name": "Montagearbeitsplatz",
+   "description": "Manuell, 1.500 mm, Multiplex, hohes Portal mit Lochwand, 2 Verstellböden, Laufschiene, Leuchte, Energieleiste, Schubladenblock rechts.",
+   "values": {
+    "breite": "1500",
+    "gestell": "ast31",
+    "farbe": "9006",
+    "platte": "mp",
+    "seitenblende": "beide",
+    "seitenfarbe": "7016",
+    "aufbau": "1600",
+    "lochwaende": "1",
+    "boeden": "2",
+    "laufschienen": "1",
+    "leuchte": "ja",
+    "energie": "ja",
+    "container": "rechts",
+    "containerfront": "7016",
+    "becher": "geschlossen"
+   }
+  },
+  {
+   "id": "pruef",
+   "name": "Prüf- und Packplatz",
+   "description": "Manuell, 2.000 mm, Melamin, niedriges Portal mit 1 Lochwand und 2 Verstellböden, Ablageboden.",
+   "values": {
+    "breite": "2000",
+    "gestell": "ast31",
+    "farbe": "7035",
+    "platte": "d11",
+    "aufbau": "1000",
+    "lochwaende": "1",
+    "boeden": "2",
+    "ablageboden": "melamin",
+    "energie": "ja"
+   }
+  },
+  {
+   "id": "ergonomie",
+   "name": "Ergonomischer Sitz-Steh-Platz",
+   "description": "Elektrisch, 1.500 mm, hohes Portal, Monitorhalter mit Tastatur, LED-Leuchte, Schubladenblock.",
+   "values": {
+    "breite": "1500",
+    "gestell": "ast31-el",
+    "farbe": "9006",
+    "platte": "d11",
+    "aufbau": "1600",
+    "lochwaende": "1",
+    "boeden": "1",
+    "laufschienen": "2",
+    "leuchte": "ja",
+    "energie": "ja",
+    "monitor": "monitor-tastatur",
+    "handy": "ja",
+    "container": "rechts",
+    "containerfront": "7016"
+   }
+  },
+  {
+   "id": "basis",
+   "name": "Grundtisch kompakt",
+   "description": "Manuell, 750 mm, Melamin, ohne Aufbau.",
+   "values": {
+    "breite": "750",
+    "gestell": "ast31",
+    "farbe": "7035",
+    "platte": "d11"
+   }
+  }
+ ],
+ "_sort": 10
+}

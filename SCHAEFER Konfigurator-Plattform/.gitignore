@@ -1,0 +1,6 @@
+data/plattform.sqlite*
+data/uploads/
+node_modules/
+.DS_Store
+backups/
+data/dev-aufnahmen/

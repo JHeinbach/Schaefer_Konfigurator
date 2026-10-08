@@ -1,0 +1,5439 @@
+{
+ "schema": 1,
+ "id": "fs-serie",
+ "name": "Werkstattschrank FS",
+ "family": "betrieb",
+ "category": "Werkstatt- & Materialschränke",
+ "brand": "SCHÄFER Betriebseinrichtungen",
+ "tagline": "Baukasten aus 2 Höhen, 3 Breiten, 3 Tiefen – als Regal, Vollblech- oder Sichtfensterschrank, auch für Schwerlast",
+ "description": "Die FS-Serie ist ein Baukastensystem: Gehäuse in zwei Höhen, drei Breiten und drei Tiefen, als Regalschrank oder Flügeltürenschrank mit Vollblech- oder Sichtfenstertüren in sechs Farbvarianten. Fachböden im Raster 26,5 mm, Lüftungslöcher im Sockel, 25 mm Bodenausgleich, Schränke seitlich verbindbar, 30 Jahre Garantie.",
+ "facts": [
+  {
+   "label": "Höhen",
+   "value": "1.105 / 1.950 mm"
+  },
+  {
+   "label": "Breiten",
+   "value": "545 / 1.055 / 1.343 mm"
+  },
+  {
+   "label": "Tiefen",
+   "value": "420 / 520 / 620 mm"
+  },
+  {
+   "label": "Fachböden",
+   "value": "50–200 kg"
+  },
+  {
+   "label": "Garantie",
+   "value": "30 Jahre"
+  }
+ ],
+ "dataStatus": "katalog",
+ "sources": [
+  {
+   "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+   "date": "2026-10-06"
+  },
+  {
+   "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+   "url": "https://www.schaefer-shop.de",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/fs-serie.jpg"
+ ],
+ "groups": [
+  {
+   "id": "modell",
+   "name": "Modell"
+  },
+  {
+   "id": "masse",
+   "name": "Maße"
+  },
+  {
+   "id": "farbe",
+   "name": "Front & Farbe"
+  },
+  {
+   "id": "einrichtung",
+   "name": "Einrichtung"
+  },
+  {
+   "id": "sicherheit",
+   "name": "Schloss"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "modell",
+   "name": "Baureihe",
+   "group": "modell",
+   "type": "choice",
+   "display": "cards",
+   "default": "werkstatt",
+   "sapName": "FS_MODELL",
+   "values": [
+    {
+     "id": "werkstatt",
+     "name": "Werkstattschrank FS",
+     "code": "FS",
+     "boden": "verzinkt",
+     "description": "Verzinkte, höhenverstellbare Fachböden (Raster 26,5 mm): 50 kg bei 545 mm, 100 kg bei 1.055 mm, 150 kg bei 1.343 mm Breite."
+    },
+    {
+     "id": "schwerlast",
+     "name": "Schwerlastschrank FS",
+     "code": "FS-SL",
+     "boden": "profiliert",
+     "description": "Profilierte Fachböden mit 200 kg Traglast je Boden, bis 1.000 kg gesamt. Breite 1.055 mm, Höhe 1.950 mm."
+    }
+   ]
+  },
+  {
+   "id": "tiefe",
+   "name": "Tiefe",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "520",
+   "sapName": "FS_TIEFE",
+   "values": [
+    {
+     "id": "420",
+     "name": "420 mm",
+     "code": "420"
+    },
+    {
+     "id": "520",
+     "name": "520 mm",
+     "code": "520"
+    },
+    {
+     "id": "620",
+     "name": "620 mm",
+     "code": "620"
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1950",
+   "sapName": "FS_HOEHE",
+   "values": [
+    {
+     "id": "1105",
+     "name": "1.105 mm · 3 Ordnerhöhen",
+     "code": "1105",
+     "fb": 2
+    },
+    {
+     "id": "1950",
+     "name": "1.950 mm · 5 Ordnerhöhen",
+     "code": "1950",
+     "fb": 4
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1055",
+   "sapName": "FS_BREITE",
+   "values": [
+    {
+     "id": "545",
+     "name": "545 mm",
+     "code": "545"
+    },
+    {
+     "id": "1055",
+     "name": "1.055 mm",
+     "code": "1055"
+    },
+    {
+     "id": "1343",
+     "name": "1.343 mm",
+     "code": "1343"
+    }
+   ]
+  },
+  {
+   "id": "front",
+   "name": "Ausführung",
+   "group": "farbe",
+   "type": "choice",
+   "display": "cards",
+   "default": "vollblech",
+   "sapName": "FS_FRONT",
+   "values": [
+    {
+     "id": "offen",
+     "name": "Offenes Regal",
+     "code": "R",
+     "model": "open",
+     "description": "Ohne Türen – schneller Zugriff."
+    },
+    {
+     "id": "vollblech",
+     "name": "Flügeltüren Vollblech",
+     "code": "VB",
+     "model": "doors",
+     "description": "Innenliegende Scharniere, 110° Öffnungswinkel, Türbegrenzer, Gummipuffer, Drehmuschelgriff mit Zylinderschloss (2 Schlüssel)."
+    },
+    {
+     "id": "sichtfenster",
+     "name": "Flügeltüren mit Sichtfenster",
+     "code": "SF",
+     "model": "window",
+     "description": "Wie Vollblech, mit Sichtfenstern zur schnellen Inhaltskontrolle."
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe Korpus / Türen",
+   "group": "farbe",
+   "type": "choice",
+   "display": "swatches",
+   "default": "120",
+   "sapName": "FS_FARBE",
+   "values": [
+    {
+     "id": "020",
+     "name": "Lichtgrau / Lichtgrau",
+     "korpus": "7035",
+     "front": "7035",
+     "sap": "020",
+     "shop": "1",
+     "code": "020"
+    },
+    {
+     "id": "111",
+     "name": "Lichtgrau / Enzianblau",
+     "korpus": "7035",
+     "front": "5010",
+     "sap": "111",
+     "shop": "2",
+     "code": "111"
+    },
+    {
+     "id": "120",
+     "name": "Lichtgrau / Anthrazitgrau",
+     "korpus": "7035",
+     "front": "7016",
+     "sap": "120",
+     "shop": "5",
+     "code": "120"
+    },
+    {
+     "id": "023",
+     "name": "Weißaluminium / Weißaluminium",
+     "korpus": "9006",
+     "front": "9006",
+     "sap": "023",
+     "shop": "9",
+     "code": "023"
+    },
+    {
+     "id": "211",
+     "name": "Weißaluminium / Enzianblau",
+     "korpus": "9006",
+     "front": "5010",
+     "sap": "211",
+     "shop": "7",
+     "code": "211"
+    },
+    {
+     "id": "210",
+     "name": "Weißaluminium / Anthrazitgrau",
+     "korpus": "9006",
+     "front": "7016",
+     "sap": "210",
+     "shop": "6",
+     "code": "210"
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Schließsystem",
+   "group": "sicherheit",
+   "type": "choice",
+   "display": "cards",
+   "default": "zylinder",
+   "showIf": [
+    {
+     "c": "front",
+     "notIn": [
+      "offen"
+     ]
+    }
+   ],
+   "neutral": "zylinder",
+   "values": [
+    {
+     "id": "zylinder",
+     "name": "Drehmuschelgriff mit Zylinderschloss",
+     "code": "",
+     "lock": "zylinder",
+     "description": "Serienausstattung, 2 Schlüssel."
+    },
+    {
+     "id": "code",
+     "name": "Zahlenschloss QLEO.Code",
+     "code": "QC",
+     "lock": "code",
+     "description": "Elektronisches PIN-Schloss: Master- und Benutzercode, Privat- und Mehrbenutzermodus, Batteriebetrieb bis 30.000 Schließzyklen."
+    },
+    {
+     "id": "rfid",
+     "name": "RFID-Schloss QLEO.RFID",
+     "code": "QR",
+     "lock": "rfid",
+     "description": "Öffnen mit RFID-Karte: Master-, Manager- und Benutzerkarten, Belegt-Anzeige, Batteriebetrieb."
+    }
+   ]
+  },
+  {
+   "id": "zusatzboeden",
+   "name": "Zusätzliche Fachböden",
+   "group": "einrichtung",
+   "type": "quantity",
+   "display": "stepper",
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "default": 0,
+   "code": "ZFB",
+   "help": "Zusätzlich zu den serienmäßigen Fachböden (2 bzw. 4)."
+  },
+  {
+   "id": "schubladen",
+   "name": "Schubladen",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "cards",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne Schubladen",
+     "code": "",
+     "n": 0,
+     "type": "ecoschub"
+    },
+    {
+     "id": "eco3",
+     "name": "Schubladenblock EcoSchub (3 Schubladen)",
+     "code": "ECO3",
+     "n": 3,
+     "type": "ecoschub",
+     "description": "Verzinkt, Vollauszug, 50 kg je Schublade, im Raster 26,5 mm einsetzbar. Nur für Schranktiefe 520 mm, Breite 545/1.055 mm."
+    },
+    {
+     "id": "eco1",
+     "name": "EcoSchub H100 (1 Schublade)",
+     "code": "ECO1",
+     "n": 1,
+     "type": "ecoschub",
+     "description": "Einzelne verzinkte Schublade, Vollauszug, 50 kg."
+    },
+    {
+     "id": "fs100",
+     "name": "Schublade FS H100",
+     "code": "S100",
+     "n": 1,
+     "type": "fs",
+     "description": "Pulverbeschichtet RAL 9006, Doppelauszugssperre, 60 kg. Für Breite 1.055/1.343 mm, Tiefe 520/620 mm."
+    },
+    {
+     "id": "fs200",
+     "name": "Schublade FS H200",
+     "code": "S200",
+     "n": 1,
+     "type": "fs200",
+     "description": "Wie H100, mit 200 mm Höhe."
+    }
+   ]
+  },
+  {
+   "id": "schubladenanzahl",
+   "name": "Anzahl (Blöcke bzw. Schubladen)",
+   "group": "einrichtung",
+   "type": "quantity",
+   "display": "stepper",
+   "min": 1,
+   "max": 4,
+   "step": 1,
+   "default": 1,
+   "showIf": [
+    {
+     "c": "schubladen",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "neutral": 1,
+   "affectsNumber": true,
+   "code": "N"
+  },
+  {
+   "id": "tablar",
+   "name": "Tablarauszug",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "buttons",
+   "default": "ohne",
+   "values": [
+    {
+     "id": "ohne",
+     "name": "ohne",
+     "code": "",
+     "model": "none"
+    },
+    {
+     "id": "stahl",
+     "name": "Stahl RAL 9006",
+     "code": "TS",
+     "model": "stahl"
+    },
+    {
+     "id": "holz",
+     "name": "Buche geölt",
+     "code": "TH",
+     "model": "holz"
+    }
+   ],
+   "help": "Vollauszug, 50 kg. Für Tiefe 520 mm und Breite 1.055/1.343 mm."
+  },
+  {
+   "id": "lochraster",
+   "name": "Lochrasterwandset (Türinnenseiten)",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "LR"
+    }
+   ],
+   "default": "nein",
+   "help": "2 verzinkte Lochrasterwände für Haken, Halter und Türregalböden. Tiefe 520 mm, Breite 545/1.055 mm."
+  },
+  {
+   "id": "tuerregal",
+   "name": "Türregalböden (10 Stück)",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "TRB"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "lochraster",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "orgaset",
+   "name": "Orgaset (Montagehilfe)",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "OS"
+    }
+   ],
+   "default": "nein",
+   "help": "Zur Befestigung von Kleiderstange, Abfallsammler und Sichtlagerkästen; bis 15 kg. Tiefe 520 mm."
+  },
+  {
+   "id": "kleiderstange",
+   "name": "Kleiderstange mit 3 Haken",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "KS"
+    }
+   ],
+   "default": "nein",
+   "showIf": [
+    {
+     "c": "orgaset",
+     "in": [
+      "ja"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "geraetehalter",
+   "name": "Gerätehalterleiste (4 Halter)",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "GH"
+    }
+   ],
+   "default": "nein"
+  },
+  {
+   "id": "abfall",
+   "name": "Abfallsammler",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "AS"
+    }
+   ],
+   "default": "nein"
+  },
+  {
+   "id": "inhalt",
+   "name": "Beispiel-Inhalt in der Ansicht",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "buttons",
+   "scene": true,
+   "affectsNumber": false,
+   "default": "werkzeug",
+   "values": [
+    {
+     "id": "leer",
+     "name": "leer",
+     "model": "none"
+    },
+    {
+     "id": "werkzeug",
+     "name": "Werkzeug",
+     "model": "werkzeug"
+    },
+    {
+     "id": "material",
+     "name": "Material",
+     "model": "material"
+    },
+    {
+     "id": "ordner",
+     "name": "Ordner",
+     "model": "ordner"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "message": "Offene Regale gibt es in Lichtgrau oder Weißaluminium.",
+   "when": [
+    {
+     "c": "front",
+     "in": [
+      "offen"
+     ]
+    }
+   ],
+   "then": {
+    "c": "farbe",
+    "only": [
+     "020",
+     "023"
+    ]
+   }
+  },
+  {
+   "message": "Schubladenblöcke EcoSchub passen nur in Schränke mit 520 mm Tiefe.",
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "420",
+      "620"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schubladen",
+    "not": [
+     "eco3",
+     "eco1"
+    ]
+   }
+  },
+  {
+   "message": "EcoSchub gibt es für 545 und 1.055 mm Schrankbreite.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "1343"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schubladen",
+    "not": [
+     "eco3",
+     "eco1"
+    ]
+   }
+  },
+  {
+   "message": "Schubladen FS gibt es für 1.055 und 1.343 mm Breite und 520/620 mm Tiefe.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "545"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schubladen",
+    "not": [
+     "fs100",
+     "fs200"
+    ]
+   }
+  },
+  {
+   "message": "Schubladen FS gibt es für 520 und 620 mm Tiefe.",
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "420"
+     ]
+    }
+   ],
+   "then": {
+    "c": "schubladen",
+    "not": [
+     "fs100",
+     "fs200"
+    ]
+   }
+  },
+  {
+   "message": "Tablarauszüge gibt es für Schranktiefe 520 mm.",
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "420",
+      "620"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tablar",
+    "only": [
+     "ohne"
+    ]
+   }
+  },
+  {
+   "message": "Tablarauszüge gibt es für 1.055 und 1.343 mm Breite.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "545"
+     ]
+    }
+   ],
+   "then": {
+    "c": "tablar",
+    "only": [
+     "ohne"
+    ]
+   }
+  },
+  {
+   "message": "Das Lochrasterwandset ist für Schranktiefe 520 mm.",
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "420",
+      "620"
+     ]
+    }
+   ],
+   "then": {
+    "c": "lochraster",
+    "only": [
+     "nein"
+    ]
+   }
+  },
+  {
+   "message": "Das Lochrasterwandset gibt es für 545 und 1.055 mm Breite.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "1343"
+     ]
+    }
+   ],
+   "then": {
+    "c": "lochraster",
+    "only": [
+     "nein"
+    ]
+   }
+  },
+  {
+   "message": "Orgaset, Gerätehalterleiste und Abfallsammler sind für Schranktiefe 520 mm.",
+   "when": [
+    {
+     "c": "tiefe",
+     "in": [
+      "420",
+      "620"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "orgaset",
+     "only": [
+      "nein"
+     ]
+    },
+    {
+     "c": "geraetehalter",
+     "only": [
+      "nein"
+     ]
+    },
+    {
+     "c": "abfall",
+     "only": [
+      "nein"
+     ]
+    }
+   ]
+  },
+  {
+   "message": "Die Kleiderstange passt in Schränke mit 545 und 1.055 mm Breite.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "1343"
+     ]
+    }
+   ],
+   "then": {
+    "c": "kleiderstange",
+    "only": [
+     "nein"
+    ]
+   }
+  },
+  {
+   "message": "Im Schwerlastschrank sind nur Fachböden vorgesehen.",
+   "when": [
+    {
+     "c": "modell",
+     "in": [
+      "schwerlast"
+     ]
+    }
+   ],
+   "then": [
+    {
+     "c": "schubladen",
+     "only": [
+      "ohne"
+     ]
+    },
+    {
+     "c": "tablar",
+     "only": [
+      "ohne"
+     ]
+    }
+   ]
+  }
+ ],
+ "positions": [
+  {
+   "id": "schrank",
+   "role": "main",
+   "name": "Werkstattschrank FS",
+   "group": "Schrank",
+   "qty": 1,
+   "keys": [
+    "modell",
+    "tiefe",
+    "hoehe",
+    "breite",
+    "front",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600700020",
+     "shop": "402551",
+     "text": "Werkstattschrank FS 545x420x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 269
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600700023",
+     "shop": "402559",
+     "text": "Werkstattschrank FS 545x420x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 269
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600702020",
+     "shop": "402561",
+     "text": "Werkstattschrank FS 1055x420x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 299
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600702023",
+     "shop": "402569",
+     "text": "Werkstattschrank FS 1055x420x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 299
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600703020",
+     "shop": "402571",
+     "text": "Werkstattschrank FS 1343x420x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600703023",
+     "shop": "402579",
+     "text": "Werkstattschrank FS 1343x420x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600710020",
+     "shop": "402641",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600710111",
+     "shop": "402642",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600710120",
+     "shop": "402645",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600710023",
+     "shop": "402649",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600710211",
+     "shop": "402647",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600710210",
+     "shop": "402646",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 349
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600712020",
+     "shop": "402651",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600712111",
+     "shop": "402652",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600712120",
+     "shop": "402655",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600712023",
+     "shop": "402659",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600712211",
+     "shop": "402657",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600712210",
+     "shop": "402656",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600713020",
+     "shop": "402661",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600713111",
+     "shop": "402662",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600713120",
+     "shop": "402665",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600713023",
+     "shop": "402669",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600713211",
+     "shop": "402667",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600713210",
+     "shop": "402666",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600714020",
+     "shop": "402671",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 409
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600714111",
+     "shop": "402672",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 409
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600714120",
+     "shop": "402675",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 409
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600714023",
+     "shop": "402679",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 409
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600714211",
+     "shop": "402677",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 409
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600714210",
+     "shop": "402676",
+     "text": "Werkstattschrank FS 545x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 409
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600716020",
+     "shop": "402681",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600716111",
+     "shop": "402682",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600716120",
+     "shop": "402685",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600716023",
+     "shop": "402689",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600716211",
+     "shop": "402687",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600716210",
+     "shop": "402686",
+     "text": "Werkstattschrank FS 1055x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600717020",
+     "shop": "402691",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600717111",
+     "shop": "402692",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600717120",
+     "shop": "402695",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600717023",
+     "shop": "402699",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600717211",
+     "shop": "402697",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600717210",
+     "shop": "402696",
+     "text": "Werkstattschrank FS 1343x420x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600704020",
+     "shop": "406281",
+     "text": "Werkstattschrank FS 545x420x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 339
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600704023",
+     "shop": "407249",
+     "text": "Werkstattschrank FS 545x420x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 339
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600706020",
+     "shop": "406221",
+     "text": "Werkstattschrank FS 1055x420x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600706023",
+     "shop": "406229",
+     "text": "Werkstattschrank FS 1055x420x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 379
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600707020",
+     "shop": "406231",
+     "text": "Werkstattschrank FS 1343x420x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 419
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600707023",
+     "shop": "406239",
+     "text": "Werkstattschrank FS 1343x420x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 419
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600720020",
+     "shop": "402701",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600720111",
+     "shop": "402702",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600720120",
+     "shop": "402705",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600720023",
+     "shop": "402709",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600720211",
+     "shop": "402707",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600720210",
+     "shop": "402706",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600722020",
+     "shop": "402711",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600722111",
+     "shop": "402712",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600722120",
+     "shop": "402715",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600722023",
+     "shop": "402719",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600722211",
+     "shop": "402717",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600722210",
+     "shop": "402716",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600723020",
+     "shop": "402721",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600723111",
+     "shop": "402722",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600723120",
+     "shop": "402725",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600723023",
+     "shop": "402729",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600723211",
+     "shop": "402727",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600723210",
+     "shop": "402726",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600724020",
+     "shop": "402731",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600724111",
+     "shop": "402732",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600724120",
+     "shop": "402735",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600724023",
+     "shop": "402739",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600724211",
+     "shop": "402737",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600724210",
+     "shop": "402736",
+     "text": "Werkstattschrank FS 545x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600726020",
+     "shop": "402741",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600726111",
+     "shop": "402742",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600726120",
+     "shop": "402745",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600726023",
+     "shop": "402749",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600726211",
+     "shop": "402747",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600726210",
+     "shop": "402746",
+     "text": "Werkstattschrank FS 1055x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600727020",
+     "shop": "402751",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600727111",
+     "shop": "402752",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600727120",
+     "shop": "402755",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600727023",
+     "shop": "402759",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600727211",
+     "shop": "402757",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600727210",
+     "shop": "402756",
+     "text": "Werkstattschrank FS 1343x420x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600130020",
+     "shop": "401730",
+     "text": "Werkstattschrank FS 545x520x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 299
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600130023",
+     "shop": "401731",
+     "text": "Werkstattschrank FS 545x520x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 299
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600110020",
+     "shop": "401734",
+     "text": "Werkstattschrank FS 1055x520x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 339
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600110023",
+     "shop": "401735",
+     "text": "Werkstattschrank FS 1055x520x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 339
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600100020",
+     "shop": "401736",
+     "text": "Werkstattschrank FS 1343x520x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 399
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600100023",
+     "shop": "401737",
+     "text": "Werkstattschrank FS 1343x520x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 399
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600210020",
+     "shop": "401781",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600210111",
+     "shop": "401782",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600210120",
+     "shop": "401785",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600210023",
+     "shop": "401789",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600210211",
+     "shop": "401787",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600210210",
+     "shop": "401786",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600190020",
+     "shop": "401761",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600190111",
+     "shop": "401762",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600190120",
+     "shop": "401765",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600190023",
+     "shop": "401769",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600190211",
+     "shop": "401767",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600190210",
+     "shop": "401766",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600180020",
+     "shop": "401751",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600180111",
+     "shop": "401752",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600180120",
+     "shop": "401755",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600180023",
+     "shop": "401759",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600180211",
+     "shop": "401757",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600180210",
+     "shop": "401756",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600290020",
+     "shop": "401861",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 459
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600290111",
+     "shop": "401862",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 459
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600290120",
+     "shop": "401865",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 459
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600290023",
+     "shop": "401869",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 459
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600290211",
+     "shop": "401867",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 459
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600290210",
+     "shop": "401866",
+     "text": "Werkstattschrank FS 545x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 459
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600270020",
+     "shop": "401841",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600270111",
+     "shop": "401842",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600270120",
+     "shop": "401845",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600270023",
+     "shop": "401849",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600270211",
+     "shop": "401847",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600270210",
+     "shop": "401846",
+     "text": "Werkstattschrank FS 1055x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600260020",
+     "shop": "401831",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600260111",
+     "shop": "401832",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600260120",
+     "shop": "401835",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600260023",
+     "shop": "401839",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600260211",
+     "shop": "401837",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600260210",
+     "shop": "401836",
+     "text": "Werkstattschrank FS 1343x520x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600170020",
+     "shop": "401738",
+     "text": "Werkstattschrank FS 545x520x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600170023",
+     "shop": "401739",
+     "text": "Werkstattschrank FS 545x520x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 389
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600150020",
+     "shop": "401742",
+     "text": "Werkstattschrank FS 1055x520x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600150023",
+     "shop": "401743",
+     "text": "Werkstattschrank FS 1055x520x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600140020",
+     "shop": "401744",
+     "text": "Werkstattschrank FS 1343x520x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 479
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600140023",
+     "shop": "401745",
+     "text": "Werkstattschrank FS 1343x520x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 479
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600250020",
+     "shop": "401821",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 489
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600250111",
+     "shop": "401822",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 489
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600250120",
+     "shop": "401825",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 489
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600250023",
+     "shop": "401829",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 489
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600250211",
+     "shop": "401827",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 489
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600250210",
+     "shop": "401826",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 489
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600230020",
+     "shop": "401801",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600230111",
+     "shop": "401802",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600230120",
+     "shop": "401805",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600230023",
+     "shop": "401809",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600230211",
+     "shop": "401807",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600230210",
+     "shop": "401806",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600220020",
+     "shop": "401791",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600220111",
+     "shop": "401792",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600220120",
+     "shop": "401795",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600220023",
+     "shop": "401799",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600220211",
+     "shop": "401797",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600220210",
+     "shop": "401796",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600330020",
+     "shop": "401901",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600330111",
+     "shop": "401902",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600330120",
+     "shop": "401905",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600330023",
+     "shop": "401909",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600330211",
+     "shop": "401907",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600330210",
+     "shop": "401906",
+     "text": "Werkstattschrank FS 545x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 549
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600310020",
+     "shop": "401881",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600310111",
+     "shop": "401882",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600310120",
+     "shop": "401885",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600310023",
+     "shop": "401889",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600310211",
+     "shop": "401887",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600310210",
+     "shop": "401886",
+     "text": "Werkstattschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600300020",
+     "shop": "401871",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600300111",
+     "shop": "401872",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600300120",
+     "shop": "401875",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600300023",
+     "shop": "401879",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600300211",
+     "shop": "401877",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600300210",
+     "shop": "401876",
+     "text": "Werkstattschrank FS 1343x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600735020",
+     "shop": "406411",
+     "text": "Werkstattschrank FS 545x620x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600735023",
+     "shop": "401649",
+     "text": "Werkstattschrank FS 545x620x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600734020",
+     "shop": "409981",
+     "text": "Werkstattschrank FS 1055x620x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600734023",
+     "shop": "401569",
+     "text": "Werkstattschrank FS 1055x620x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600732020",
+     "shop": "401951",
+     "text": "Werkstattschrank FS 1343x620x1105 offenes Regal Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600732023",
+     "shop": "401629",
+     "text": "Werkstattschrank FS 1343x620x1105 offenes Regal Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600755020",
+     "shop": "402761",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600755111",
+     "shop": "402762",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600755120",
+     "shop": "402765",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600755023",
+     "shop": "402769",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600755211",
+     "shop": "402767",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600755210",
+     "shop": "402766",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 429
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600750020",
+     "shop": "402771",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600750111",
+     "shop": "402772",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600750120",
+     "shop": "402775",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600750023",
+     "shop": "402779",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600750211",
+     "shop": "402777",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600750210",
+     "shop": "402776",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 469
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600740020",
+     "shop": "402781",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600740111",
+     "shop": "402782",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600740120",
+     "shop": "402785",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600740023",
+     "shop": "402789",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600740211",
+     "shop": "402787",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600740210",
+     "shop": "402786",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600775020",
+     "shop": "402791",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600775111",
+     "shop": "402792",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600775120",
+     "shop": "402795",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600775023",
+     "shop": "402799",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600775211",
+     "shop": "402797",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600775210",
+     "shop": "402796",
+     "text": "Werkstattschrank FS 545x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600770020",
+     "shop": "402801",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600770111",
+     "shop": "402802",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600770120",
+     "shop": "402805",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600770023",
+     "shop": "402809",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600770211",
+     "shop": "402807",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600770210",
+     "shop": "402806",
+     "text": "Werkstattschrank FS 1055x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600760020",
+     "shop": "402811",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600760111",
+     "shop": "402812",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600760120",
+     "shop": "402815",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600760023",
+     "shop": "402819",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600760211",
+     "shop": "402817",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1105",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600760210",
+     "shop": "402816",
+     "text": "Werkstattschrank FS 1343x620x1105 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600335020",
+     "shop": "400061",
+     "text": "Werkstattschrank FS 545x620x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 419
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600335023",
+     "shop": "400069",
+     "text": "Werkstattschrank FS 545x620x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 419
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600334020",
+     "shop": "401746",
+     "text": "Werkstattschrank FS 1055x620x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 449
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600334023",
+     "shop": "401747",
+     "text": "Werkstattschrank FS 1055x620x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 449
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600332020",
+     "shop": "401748",
+     "text": "Werkstattschrank FS 1343x620x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600332023",
+     "shop": "401749",
+     "text": "Werkstattschrank FS 1343x620x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600355020",
+     "shop": "402821",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600355111",
+     "shop": "402822",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600355120",
+     "shop": "402825",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600355023",
+     "shop": "402829",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600355211",
+     "shop": "402827",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600355210",
+     "shop": "402826",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600350020",
+     "shop": "401921",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600350111",
+     "shop": "401922",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600350120",
+     "shop": "401925",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600350023",
+     "shop": "401929",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600350211",
+     "shop": "401927",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600350210",
+     "shop": "401926",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600340020",
+     "shop": "401911",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600340111",
+     "shop": "401912",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600340120",
+     "shop": "401915",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600340023",
+     "shop": "401919",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600340211",
+     "shop": "401917",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600340210",
+     "shop": "401916",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600375020",
+     "shop": "402831",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600375111",
+     "shop": "402832",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600375120",
+     "shop": "402835",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600375023",
+     "shop": "402839",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600375211",
+     "shop": "402837",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "545",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600375210",
+     "shop": "402836",
+     "text": "Werkstattschrank FS 545x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 599
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600370020",
+     "shop": "401941",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600370111",
+     "shop": "401942",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600370120",
+     "shop": "401945",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600370023",
+     "shop": "401949",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600370211",
+     "shop": "401947",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600370210",
+     "shop": "401946",
+     "text": "Werkstattschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 679
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600360020",
+     "shop": "401931",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 779
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600360111",
+     "shop": "401932",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 779
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600360120",
+     "shop": "401935",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 779
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600360023",
+     "shop": "401939",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 779
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600360211",
+     "shop": "401937",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 779
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1343",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600360210",
+     "shop": "401936",
+     "text": "Werkstattschrank FS 1343x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 779
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600400020",
+     "shop": "401726",
+     "text": "Schwerlastschrank FS 1055x520x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600400023",
+     "shop": "401727",
+     "text": "Schwerlastschrank FS 1055x520x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 499
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "020"
+     },
+     "sap": "845600410020",
+     "shop": "401728",
+     "text": "Schwerlastschrank FS 1055x620x1950 offenes Regal Lichtgrau / Lichtgrau",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "offen",
+      "farbe": "023"
+     },
+     "sap": "845600410023",
+     "shop": "401729",
+     "text": "Schwerlastschrank FS 1055x620x1950 offenes Regal Weißaluminium / Weißaluminium",
+     "price": 529
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600420020",
+     "shop": "402351",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600420111",
+     "shop": "402352",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600420120",
+     "shop": "402355",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600420023",
+     "shop": "402359",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600420211",
+     "shop": "402357",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600420210",
+     "shop": "402356",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 579
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "020"
+     },
+     "sap": "845600430020",
+     "shop": "402361",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren Vollblech Lichtgrau / Lichtgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "111"
+     },
+     "sap": "845600430111",
+     "shop": "402362",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren Vollblech Lichtgrau / Enzianblau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "120"
+     },
+     "sap": "845600430120",
+     "shop": "402365",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren Vollblech Lichtgrau / Anthrazitgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "023"
+     },
+     "sap": "845600430023",
+     "shop": "402369",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren Vollblech Weißaluminium / Weißaluminium",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "211"
+     },
+     "sap": "845600430211",
+     "shop": "402367",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren Vollblech Weißaluminium / Enzianblau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "vollblech",
+      "farbe": "210"
+     },
+     "sap": "845600430210",
+     "shop": "402366",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren Vollblech Weißaluminium / Anthrazitgrau",
+     "price": 649
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600450020",
+     "shop": "402371",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600450111",
+     "shop": "402372",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600450120",
+     "shop": "402375",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600450023",
+     "shop": "402379",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600450211",
+     "shop": "402377",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600450210",
+     "shop": "402376",
+     "text": "Schwerlastschrank FS 1055x520x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": 699
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "020"
+     },
+     "sap": "845600450020",
+     "shop": "402381",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "111"
+     },
+     "sap": "845600450111",
+     "shop": "402382",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "120"
+     },
+     "sap": "845600450120",
+     "shop": "402385",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Lichtgrau / Anthrazitgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "023"
+     },
+     "sap": "845600450023",
+     "shop": "402389",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "211"
+     },
+     "sap": "845600450211",
+     "shop": "402387",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Enzianblau",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "hoehe": "1950",
+      "breite": "1055",
+      "front": "sichtfenster",
+      "farbe": "210"
+     },
+     "sap": "845600450210",
+     "shop": "402386",
+     "text": "Schwerlastschrank FS 1055x620x1950 Flügeltüren mit Sichtfenster Weißaluminium / Anthrazitgrau",
+     "price": null
+    }
+   ],
+   "restrict": true
+  },
+  {
+   "id": "zusatzboden",
+   "name": "Zusätzlicher Fachboden",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "zusatzboeden",
+     "min": 1
+    }
+   ],
+   "qty": "{zusatzboeden}",
+   "keys": [
+    "modell",
+    "tiefe",
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "breite": "545"
+     },
+     "sap": "",
+     "shop": "403866",
+     "text": "Fachboden FS 50 kg vz, für 545x420",
+     "price": 29.99
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "403867",
+     "text": "Fachboden FS 100 kg vz, für 1055x420",
+     "price": 39.99
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "420",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "403868",
+     "text": "Fachboden FS 150 kg vz, für 1343x420",
+     "price": 49.99
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "breite": "545"
+     },
+     "sap": "",
+     "shop": "402399",
+     "text": "Fachboden FS 50 kg vz, für 545x520",
+     "price": 34.99
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402403",
+     "text": "Fachboden FS 100 kg vz, für 1055x520",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "520",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "402405",
+     "text": "Fachboden FS 150 kg vz, für 1343x520",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "breite": "545"
+     },
+     "sap": "",
+     "shop": "402400",
+     "text": "Fachboden FS 50 kg vz, für 545x620",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402404",
+     "text": "Fachboden FS 100 kg vz, für 1055x620",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "werkstatt",
+      "tiefe": "620",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "402406",
+     "text": "Fachboden FS 150 kg vz, für 1343x620",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "520",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402407",
+     "text": "Fachboden FS 200 kg vz (profiliert), für 1055x520",
+     "price": null
+    },
+    {
+     "v": {
+      "modell": "schwerlast",
+      "tiefe": "620",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402408",
+     "text": "Fachboden FS 200 kg vz (profiliert), für 1055x620",
+     "price": null,
+     "note": "Katalog nennt „42408“ – vermutlich 402408, bitte prüfen"
+    }
+   ]
+  },
+  {
+   "id": "schubladen",
+   "name": "Schubladen",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "schubladen",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": "{schubladenanzahl}",
+   "keys": [
+    "schubladen",
+    "tiefe",
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schubladen": "eco3",
+      "tiefe": "520",
+      "breite": "545"
+     },
+     "sap": "",
+     "shop": "403851",
+     "text": "x.5.05 EcoSchub 3-fach vz",
+     "price": 199
+    },
+    {
+     "v": {
+      "schubladen": "eco3",
+      "tiefe": "520",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "403853",
+     "text": "x5.10 EcoSchub 3-fach vz",
+     "price": 259
+    },
+    {
+     "v": {
+      "schubladen": "eco1",
+      "tiefe": "520",
+      "breite": "545"
+     },
+     "sap": "",
+     "shop": "403852",
+     "text": "x5.05 EcoSchub H100 vz",
+     "price": 69.99
+    },
+    {
+     "v": {
+      "schubladen": "eco1",
+      "tiefe": "520",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "403854",
+     "text": "x5.10 EcoSchub H100 vz",
+     "price": 89.99
+    },
+    {
+     "v": {
+      "schubladen": "fs100",
+      "tiefe": "520",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402391",
+     "text": "x5.10 Schublade FS H100 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs200",
+      "tiefe": "520",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402392",
+     "text": "x5.10 Schublade FS H200 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs100",
+      "tiefe": "520",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "402393",
+     "text": "x.5.13 Schublade FS H100 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs200",
+      "tiefe": "520",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "402394",
+     "text": "x.5.13 Schublade FS H200 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs100",
+      "tiefe": "620",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402395",
+     "text": "x.6.10 Schublade FS H100 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs200",
+      "tiefe": "620",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "402396",
+     "text": "x.6.10 Schublade FS H200 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs100",
+      "tiefe": "620",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "402397",
+     "text": "x6.13 Schublade FS H100 inkl. Doppelauszugssperre",
+     "price": null
+    },
+    {
+     "v": {
+      "schubladen": "fs200",
+      "tiefe": "620",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "402398",
+     "text": "x6.13 Schublade FS H200 inkl. Doppelauszugssperre",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "tablar",
+   "name": "Tablarauszug",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "tablar",
+     "notIn": [
+      "ohne"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "tablar",
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "tablar": "stahl",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "403861",
+     "text": "x5.10 Tablarauszug Stahl",
+     "price": 149
+    },
+    {
+     "v": {
+      "tablar": "stahl",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "403862",
+     "text": "x5.13 Tablarauszug Stahl",
+     "price": null
+    },
+    {
+     "v": {
+      "tablar": "holz",
+      "breite": "1055"
+     },
+     "sap": "",
+     "shop": "403863",
+     "text": "x.5.10 Tablarauszug Holz",
+     "price": 369
+    },
+    {
+     "v": {
+      "tablar": "holz",
+      "breite": "1343"
+     },
+     "sap": "",
+     "shop": "403864",
+     "text": "x.5.13 Tablarauszug Holz",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "lochraster",
+   "name": "Lochrasterwandset",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "lochraster",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "403858",
+     "text": "Lochrasterwandset FS (Außenwand/Innentür), 2 Wände",
+     "price": 89.99
+    }
+   ]
+  },
+  {
+   "id": "tuerregal",
+   "name": "Türregalböden",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "tuerregal",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "lochraster",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "155557",
+     "text": "Türregalböden MS-M 2512 (10 Stück)",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "orgaset",
+   "name": "Orgaset",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "orgaset",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "403850",
+     "text": "x.5.x Orgaset FS",
+     "price": 49.99
+    }
+   ]
+  },
+  {
+   "id": "kleiderstange",
+   "name": "Kleiderstange",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "kleiderstange",
+     "in": [
+      "ja"
+     ]
+    },
+    {
+     "c": "orgaset",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "403855",
+     "text": "x.5.05 Kleiderstange FS (3 Haken)",
+     "price": 9.99
+    }
+   ]
+  },
+  {
+   "id": "geraetehalter",
+   "name": "Gerätehalterleiste",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "geraetehalter",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "403856",
+     "text": "x.5.x Gerätehalterleiste (4 Halter)",
+     "price": 29.99
+    }
+   ]
+  },
+  {
+   "id": "abfall",
+   "name": "Abfallsammler",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "abfall",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "rows": [
+    {
+     "v": {},
+     "sap": "",
+     "shop": "403865",
+     "text": "Abfallsammler (Orgaset/Lochrasterset)",
+     "price": 149
+    }
+   ]
+  },
+  {
+   "id": "schloss",
+   "name": "Elektronikschloss",
+   "group": "Schloss",
+   "when": [
+    {
+     "c": "schloss",
+     "in": [
+      "code",
+      "rfid"
+     ]
+    },
+    {
+     "c": "front",
+     "notIn": [
+      "offen"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "schloss"
+   ],
+   "rows": [
+    {
+     "v": {
+      "schloss": "code"
+     },
+     "sap": "",
+     "shop": "",
+     "text": "Zahlenkombinationsschloss QLEO.Code statt Zylinderschloss",
+     "price": null
+    },
+    {
+     "v": {
+      "schloss": "rfid"
+     },
+     "sap": "",
+     "shop": "",
+     "text": "RFID-Schloss QLEO.RFID statt Zylinderschloss",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": "SCHÄFER Shop netto, Stand 06.10.2026"
+ },
+ "numbering": {
+  "prefix": "FS",
+  "typeKeyPrefix": "",
+  "typeKeyOrder": [
+   "modell",
+   "breite",
+   "tiefe",
+   "hoehe",
+   "front",
+   "farbe"
+  ]
+ },
+ "model": {
+  "type": "builder",
+  "builder": "cabinet",
+  "params": {
+   "width": "{breite}",
+   "height": "{hoehe}",
+   "depth": "{tiefe}",
+   "bodyColor": "{farbe.korpus}",
+   "frontColor": "{farbe.front}",
+   "front": "{front.model}",
+   "doorStyle": "inset",
+   "handle": "drehmuschel",
+   "lock": "{schloss.lock}",
+   "base": "sockel-lueftung",
+   "shelves": "{hoehe.fb} + {zusatzboeden}",
+   "shelfType": "{modell.boden}",
+   "drawers": "{schubladen.n} * {schubladenanzahl}",
+   "drawerType": "{schubladen.type}",
+   "pullout": "{tablar.model}",
+   "perforatedDoors": "{lochraster}",
+   "hangingRail": "{kleiderstange}",
+   "contents": "{inhalt.model}",
+   "nameplate": true
+  }
+ },
+ "presets": [
+  {
+   "id": "werkzeug",
+   "name": "Werkzeugschrank Instandhaltung",
+   "description": "1.055 × 520 × 1.950 mm, Vollblech lichtgrau/anthrazit, 2 Schubladen FS, Lochraster an den Türen.",
+   "values": {
+    "modell": "werkstatt",
+    "tiefe": "520",
+    "hoehe": "1950",
+    "breite": "1055",
+    "front": "vollblech",
+    "farbe": "120",
+    "schubladen": "fs100",
+    "schubladenanzahl": 2,
+    "lochraster": "ja",
+    "inhalt": "werkzeug"
+   }
+  },
+  {
+   "id": "putz",
+   "name": "Putzmittelschrank",
+   "description": "1.055 mm, Orgaset, Gerätehalterleiste, Abfallsammler.",
+   "values": {
+    "modell": "werkstatt",
+    "tiefe": "520",
+    "hoehe": "1950",
+    "breite": "1055",
+    "front": "vollblech",
+    "farbe": "020",
+    "orgaset": "ja",
+    "geraetehalter": "ja",
+    "abfall": "ja",
+    "inhalt": "material"
+   }
+  },
+  {
+   "id": "sicht",
+   "name": "Sichtfensterschrank",
+   "description": "1.343 × 520 × 1.950 mm, weißalu/enzianblau, 2 Zusatzböden.",
+   "values": {
+    "modell": "werkstatt",
+    "tiefe": "520",
+    "hoehe": "1950",
+    "breite": "1343",
+    "front": "sichtfenster",
+    "farbe": "211",
+    "zusatzboeden": 2,
+    "inhalt": "material"
+   }
+  },
+  {
+   "id": "schwer",
+   "name": "Schwerlastschrank",
+   "description": "1.055 × 620 × 1.950 mm, 4 Fachböden à 200 kg.",
+   "values": {
+    "modell": "schwerlast",
+    "tiefe": "620",
+    "hoehe": "1950",
+    "breite": "1055",
+    "front": "vollblech",
+    "farbe": "210",
+    "inhalt": "material"
+   }
+  },
+  {
+   "id": "regal",
+   "name": "Regalschrank niedrig",
+   "description": "1.055 × 420 × 1.105 mm, offen.",
+   "values": {
+    "modell": "werkstatt",
+    "tiefe": "420",
+    "hoehe": "1105",
+    "breite": "1055",
+    "front": "offen",
+    "farbe": "020",
+    "inhalt": "ordner"
+   }
+  }
+ ],
+ "_sort": 20
+}

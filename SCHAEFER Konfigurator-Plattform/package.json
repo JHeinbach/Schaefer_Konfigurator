@@ -1,0 +1,21 @@
+{
+  "name": "schaefer-konfigurator-plattform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SCHÄFER Konfigurator-Plattform: 3D-Produktkonfigurator für Betriebs- und Büroeinrichtung mit Kundenportal, Mitarbeiterbereich und No-Code-Produktpflege",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "build": "node tools/build-konfigurator.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
+    "seed": "node tools/build-seed.mjs",
+    "reset": "rm -f data/plattform.sqlite data/plattform.sqlite-wal data/plattform.sqlite-shm && echo 'Datenbank zurückgesetzt – beim nächsten Start neu befüllt.'",
+    "smoke": "node tools/smoke-test.mjs",
+    "samples": "node tools/build-samples.mjs",
+    "backup": "node --disable-warning=ExperimentalWarning tools/backup.mjs"
+  }
+}
