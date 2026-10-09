@@ -108,13 +108,23 @@ export function buildWorkbench(p) {
       const bw = 480, bd = 640, bh = 245;
       const x = sx * (W / 2 - 60 - bw / 2 - (el ? 60 : 0));
       const z = D / 2 - 40 - bd / 2;
-      block(upper, fc, x - bw / 2, x + bw / 2, yF - 60 - bh, yF - 60, z - bd / 2, z + bd / 2, { r: 2, name: 'Schubladenblock' });
+      // Offener Blechkorpus statt eines massiven Blocks: Auszüge bleiben innen sichtbar.
+      for (const edge of [-1,1]) block(upper, fc, x + edge * bw / 2 - 1, x + edge * bw / 2 + 1, yF - 60 - bh, yF - 60, z - bd / 2, z + bd / 2, { r: 0, name: 'Schubladenblock-Seite' });
+      for (const yy of [yF - 60 - bh,yF - 62]) block(upper,fc,x-bw/2,x+bw/2,yy,yy+2,z-bd/2,z+bd/2,{r:0,name:'Schubladenblock-Boden/Deckel'});
+      block(upper,fc,x-bw/2,x+bw/2,yF-60-bh,yF-60,z-bd/2,z-bd/2+2,{r:0,name:'Schubladenblock-Rueckwand'});
       for (let i = 0; i < 2; i++) {
         const g = new THREE.Group(); g.userData.dynamic = true; g.name = 'Schublade'; upper.add(g);
         const y1 = yF - 70 - i * 115, y0 = y1 - 108;
         block(g, powder(p.drawerColor), x - bw / 2 + 8, x + bw / 2 - 8, y0, y1, z + bd / 2, z + bd / 2 + 16, { r: 2, name: 'Schubladenfront' });
         block(g, M.alu, x - bw / 2 + 40, x + bw / 2 - 40, y1 - 26, y1 - 12, z + bd / 2 + 16, z + bd / 2 + 30, { r: 5, name: 'Griffleiste' });
         block(g, M.zinc, x - bw / 2 + 14, x + bw / 2 - 14, y0 + 4, y0 + 6, z - bd / 2 + 20, z + bd / 2, { r: 0 });
+        for (const edge of [-1,1]) {
+          const xx=x+edge*(bw/2-15);
+          block(g,M.zinc,xx-1,xx+1,y0+6,y1-12,z-bd/2+20,z+bd/2,{r:0,name:'Schubladen-Seite'});
+          block(upper,M.zinc,xx-5,xx-2,y0+20,y0+38,z-bd/2+24,z+bd/2-20,{r:1,name:'Fuehrungsschiene'});
+          block(g,M.zinc,xx-2,xx,y0+23,y0+35,z-bd/2+24,z+bd/2-20,{r:1,name:'Auszugsschiene'});
+        }
+        block(g,M.zinc,x-bw/2+14,x+bw/2-14,y0+6,y1-12,z-bd/2+20,z-bd/2+22,{r:0,name:'Schubladen-Rueckwand'});
         if (p.bins) for (let k = 0; k < 4; k++) { const b = bin(100, 55, 150, i ? 'rot' : 'blau'); b.position.set(MM(x - bw / 2 + 70 + k * 110), MM(y0 + 6), MM(z + 120)); g.add(b); }
         drawers.push({ g, i });
       }
@@ -186,7 +196,7 @@ export function buildWorkbench(p) {
       block(g, sm, -colX + 30, colX - 30, -30, 2, 0, 2, { r: 0.5 });
       for (const sx of [-1, 1]) { const br = extrude(s => { s.moveTo(0, 0); s.lineTo(380, 0); s.lineTo(380, 40); s.lineTo(60, 130); s.lineTo(0, 130); s.lineTo(0, 0); }, 3); const bm = new THREE.Mesh(br, M.zinc); bm.rotation.y = -Math.PI / 2; bm.position.set(MM(sx * (colX - 28) + (sx < 0 ? 3 : 0)), MM(-128), 0); bm.castShadow = true; g.add(bm); }
       if (p.bins) { const r = rng(i + 3); let x = -colX + 60; while (x < colX - 160) { const b = bin(105, 75, 165, r() > 0.75 ? 'rot' : 'blau'); b.position.set(MM(x + 52), MM(2), MM(200)); g.add(b); x += 110 + (r() > 0.85 ? 140 : 0); } }
-      else if (i === nS - 1) { const b = box(380, 160, 280); b.position.set(MM(colX * 0.4), MM(2), MM(200)); g.add(b); }
+      else if (p.tools && i === nS - 1) { const b = box(380, 160, 280); b.position.set(MM(colX * 0.4), MM(2), MM(200)); g.add(b); }
     });
     // Laufschienen (nur hoher Aufbau)
     if (p.portal === '1600') {
@@ -215,13 +225,22 @@ export function buildWorkbench(p) {
       block(arm, M.plasticBlack, x - 30, x + 30, y - 40, y + 40, colFront, colFront + 30, { r: 4 });
       block(arm, M.alu, x - 20, x + 20, y - 15, y + 15, colFront + 30, colFront + 300, { r: 6, name: 'Monitorarm' });
       block(arm, M.plasticBlack, x - 90, x + 90, y - 60, y + 60, colFront + 300, colFront + 320, { r: 8 });
+      if (p.tools) {
       block(arm, M.plasticBlack, x - 290, x + 290, y + 20 - 170, y + 20 + 170, colFront + 320, colFront + 345, { r: 6, name: 'Monitor' });
       block(arm, M.screen, x - 280, x + 280, y + 20 - 160, y + 20 + 160, colFront + 345, colFront + 346, { r: 0 });
-      if (p.monitor === 'monitor-tastatur') { block(arm, M.plasticBlack, x - 260, x + 120, y - 250, y - 238, colFront + 300, colFront + 520, { r: 4, name: 'Tastaturablage' }); block(arm, M.plastic('#2B2D30'), x - 230, x + 90, y - 238, y - 222, colFront + 360, colFront + 500, { r: 4 }); }
+      }
+      if (p.monitor === 'monitor-tastatur') { block(arm, M.plasticBlack, x - 260, x + 120, y - 250, y - 238, colFront + 300, colFront + 520, { r: 4, name: 'Tastaturablage' }); if (p.tools) block(arm, M.plastic('#2B2D30'), x - 230, x + 90, y - 238, y - 222, colFront + 360, colFront + 500, { r: 4 }); }
     }
-    if (p.tablet) { const x = -colX, y = yTop + 560; block(upper, M.plasticBlack, x + 14, x + 34, y - 20, y + 20, colFront, colFront + 120, { r: 4 }); const tb = new THREE.Group(); block(tb, M.plasticBlack, -120, 120, -85, 85, 0, 9, { r: 8 }); block(tb, M.screen, -112, 112, -77, 77, 9, 9.5, { r: 0 }); tb.position.set(MM(x + 60), MM(y), MM(colFront + 120)); tb.rotation.y = 0.5; upper.add(tb); }
-    if (p.phone) { const x = -colX, y = yTop + 380; block(upper, M.plasticBlack, x + 14, x + 30, y - 15, y + 15, colFront, colFront + 80, { r: 3 }); const ph = new THREE.Group(); block(ph, M.plasticBlack, -38, 38, -78, 78, 0, 8, { r: 8 }); block(ph, M.screen, -34, 34, -74, 74, 8, 8.5, { r: 0 }); ph.position.set(MM(x + 50), MM(y), MM(colFront + 80)); ph.rotation.y = 0.5; upper.add(ph); }
-    if (p.cup && p.cup !== 'none') { const x = -colX - 40, y = yTop + 200; upper.add(mesh(cyl(45, 110, 28), M.plasticBlack, x, y, colFront + 50)); if (p.cup === 'offen') upper.add(mesh(cyl(41, 104, 28), M.plastic('#F2F2EE'), x, y + 6, colFront + 50)); }
+    if (p.tablet) { const x = -colX, y = yTop + 560; block(upper, M.plasticBlack, x + 14, x + 34, y - 20, y + 20, colFront, colFront + 120, { r: 4 }); const tb = new THREE.Group(); block(tb, M.plasticBlack, -120, 120, -85, 85, 0, 9, { r: 8, name: 'Tablethalter' }); if (p.tools) block(tb, M.screen, -112, 112, -77, 77, 9, 9.5, { r: 0 }); tb.position.set(MM(x + 60), MM(y), MM(colFront + 120)); tb.rotation.y = 0.5; upper.add(tb); }
+    if (p.phone) { const x = -colX, y = yTop + 380; block(upper, M.plasticBlack, x + 14, x + 30, y - 15, y + 15, colFront, colFront + 80, { r: 3 }); const ph = new THREE.Group(); block(ph, M.plasticBlack, -38, 38, -78, 78, 0, 8, { r: 8, name: 'Smartphonehalter' }); if (p.tools) block(ph, M.screen, -34, 34, -74, 74, 8, 8.5, { r: 0 }); ph.position.set(MM(x + 50), MM(y), MM(colFront + 80)); ph.rotation.y = 0.5; upper.add(ph); }
+    if (p.cup && p.cup !== 'none') {
+      const x = -colX - 40, y = yTop + 200;
+      const wallMaterial = M.plasticBlack.clone(); wallMaterial.side = THREE.DoubleSide; wallMaterial.userData.ownMaterial = true;
+      const wall = new THREE.CylinderGeometry(MM(45), MM(45), MM(110), 28, 1, true);
+      const holder = mesh(wall, wallMaterial, x, y, colFront + 50); holder.name = 'Getränkehalter'; holder.userData.keep = true; holder.userData.ownGeometry = true; holder.userData.ownMaterial = true; upper.add(holder);
+      if (p.cup !== 'offen') upper.add(mesh(cyl(45, 3, 28), M.plasticBlack, x, y - 54, colFront + 50));
+      if (p.tools) upper.add(mesh(cyl(41, 104, 28), M.plastic('#F2F2EE'), x, y + 6, colFront + 50));
+    }
   }
   // Kleinigkeiten auf der Platte
   if (p.tools) { const r = rng(W); const c = caseBox(300, 110, 220, '#2B6CB0'); c.position.set(MM(-W / 2 + 260), MM(yTop), MM(D / 2 - 220)); c.rotation.y = 0.3; upper.add(c); if (W > 1000) { const t = tool('zange', r); t.rotation.set(-Math.PI / 2, 0, 0.6); t.position.set(MM(120), MM(yTop + 6), MM(80)); upper.add(t); } }
@@ -242,7 +261,7 @@ export function buildWorkbench(p) {
   }
 
   // Höhe einstellen (Animation ohne Neuaufbau)
-  const setH = v => { upper.position.y = MM((range[1] - range[0]) * v); };
+  const setH = v => { upper.position.y = MM((range[1] - range[0]) * Math.max(0, Math.min(1, v))); };
   anims.hoehe = { label: 'Arbeitshöhe', value: Math.max(0, Math.min(1, ((p.workHeight || range[0]) - range[0]) / (range[1] - range[0]))), set: setH, range };
   // Beinlänge: Außenrohre wandern mit, Innenrohre bleiben stehen – Innenrohr lang genug für die höchste Stellung
   mergeStatic(upper); mergeStatic(root);

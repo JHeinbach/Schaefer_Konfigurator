@@ -1204,6 +1204,8 @@ html.embed { --gh-h: 0px; }
 .fld-txt:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
 .st-badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--fill); color: var(--ink-2); }
 .st-badge.blau { background: var(--brand-soft); color: var(--brand-ink); } .st-badge.gelb { background: var(--warn-soft); color: var(--warn); } .st-badge.gruen { background: var(--ok-soft); color: var(--ok); } .st-badge.rot { background: var(--err-soft); color: var(--err); }
+body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
+.pw-image-note{display:block;font-size:11px;color:var(--ink-3);padding:8px 12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1213,13 +1215,14 @@ html.embed { --gh-h: 0px; }
     <span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span>
     <h1 class="t-webgl">Ihr Browser kann die 3D-Ansicht nicht darstellen</h1>
     <h1 class="t-load">Der Konfigurator konnte nicht geladen werden</h1>
+    <p><a href="/index.html" class="btn ghost">Produktkatalog ohne 3D öffnen</a></p>
     <p class="t-webgl">Der Konfigurator benötigt WebGL 2 – enthalten in aktuellen Versionen von Chrome, Edge, Firefox und Safari. Bitte aktualisieren Sie Ihren Browser oder schalten Sie in den Browser-Einstellungen die Hardwarebeschleunigung ein.</p>
     <p class="t-load">Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.</p>
     <div class="rk-fail-acts"><button class="btn primary t-load" type="button" onclick="location.reload()">Seite neu laden</button><a class="btn ghost" data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt aufnehmen</a></div>
     <p class="rk-fail-c">Beratung: <a href="tel:+492741283770">+49 2741 283-770</a></p>
   </div>
 </div>
-<noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770</p></div></div></noscript>
+<noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770. <a href="/index.html">Produktkatalog ohne 3D öffnen</a></p></div></div></noscript>
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
   <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span><span>Konfigurator</span></a>

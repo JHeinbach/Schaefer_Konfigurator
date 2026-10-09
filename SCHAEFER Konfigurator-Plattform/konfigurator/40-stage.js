@@ -853,6 +853,7 @@ const Stage = (() => {
   function disposeGroup(g, keep = geometriesIn(root)) {
     g.traverse(o => {
       if (o.isInstancedMesh) o.dispose();
+      if (o.userData.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) mat?.dispose();
       const geo = o.geometry; if (!geo || keep.has(geo)) return;
       if (o.userData.batch || o.userData.dispose || o.userData.instanced || !geo.userData.shared) geo.dispose();
     });

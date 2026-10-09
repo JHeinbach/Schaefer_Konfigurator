@@ -9,6 +9,8 @@ import { openDialog, confirmDialog, fmtEUR, fmtDateTime, relTime, debounce, data
 import { evaluate, validateDefinition, describeRule, describeCond, combinationCount, charById, defaultOf, nameOf, renderTemplate } from '/shared/engine.js';
 import { BUILDERS, builderById, RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
 
+import { DraftWriter } from './draft-writer.js';
+
 const STEPS = [
   { id: 'grund', name: 'Grunddaten', areas: ['Grunddaten'], icon: 'file' },
   { id: 'darstellung', name: 'Bilder & 3D', areas: ['Darstellung'], icon: 'cube' },
@@ -26,37 +28,47 @@ const E = {};
 
 export async function render(el, { id }) {
   const r = await api('/api/intern/produkte/' + encodeURIComponent(id));
-  Object.assign(E, { el, id, def: r.definition, product: r.product, versions: r.versions, issues: r.issues, combos: r.combinations, step: (E.id === id && E.step) || app.params.query.get('schritt') || 'grund', savedAt: r.product.draftUpdatedAt, saving: false, pending: false, readOnly: !can('produkte'), artPage: 0, artFilter: {}, openChars: new Set() });
+  if (!el.isConnected) return;
+  if (E.writer) E.writer.dispose();
+  Object.assign(E, { el, id, history: r.history || [], def: r.definition, product: r.product, versions: r.versions, issues: r.issues, combos: r.combinations, step: (E.id === id && E.step) || app.params.query.get('schritt') || 'grund', savedAt: r.product.draftUpdatedAt, saving: false, pending: false, readOnly: !can('produkte'), artPage: 0, artFilter: {}, openChars: new Set() });
   delete E.def._draft; delete E.def._version; delete E.def._publishedAt;
+  E.modelInfo = null; E.modelInfoUrl = null;
   E.liveDef = null;
+  E.saveError = null;
+  const writer = new DraftWriter({ revision: r.product.revision,
+    send: body => api('/api/intern/produkte/' + encodeURIComponent(id), { method: 'PUT', body }),
+    onSaved: result => { if (E.writer !== writer) return; E.issues = result.issues; E.combos = result.combinations; E.savedAt = result.savedAt; E.product.hasDraft = true; E.product.revision = result.revision; },
+    onState: state => { if (E.writer !== writer) return; E.pending = state.dirty; E.saving = !!state.running; E.saveError = state.error; paintSaveState(); paintSteps(); }
+  });
+  E.writer = writer;
   if (E.ac) E.ac.abort();
   E.ac = new AbortController(); const o = { signal: E.ac.signal };
   el.addEventListener('input', onInput, o);
   el.addEventListener('change', onChange, o);
   el.addEventListener('click', onClick, o);
+  el.addEventListener('dragover', e => { if (e.target.closest('.dropzone')) e.preventDefault(); }, o);
+  el.addEventListener('drop', e => { const zone = e.target.closest('.dropzone'); const input = zone && $('input[data-file]', zone); if (!input) return; e.preventDefault(); if (!E.readOnly) upload(input.dataset.file, [...e.dataTransfer.files]); }, o);
   el.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.char) { if (d.open) E.openChars.add(d.dataset.char); else E.openChars.delete(d.dataset.char); } }, { ...o, capture: true });
   window.addEventListener('beforeunload', e => { if (E.pending || E.saving) { e.preventDefault(); e.returnValue = ''; } }, o);
-  app.leaveGuard = async () => { await flush(); return true; };
-  app.cleanup = () => { if (E.pending) save(); if (E.preview) { E.preview.dispose(); E.preview = null; } if (E.ac) { E.ac.abort(); E.ac = null; } };
+  app.leaveGuard = async () => {
+    try { await flush(); return true; }
+    catch (err) { toast('Die Seite bleibt geöffnet: ' + err.message, { kind: 'err', ms: 9000 }); return false; }
+  };
+  app.cleanup = () => { if (E.writer) E.writer.dispose(); if (E.preview) { E.preview.dispose(); E.preview = null; } if (E.ac) { E.ac.abort(); E.ac = null; } };
   paint();
 }
 
 /* ---------------- Speichern ---------------- */
-const scheduleSave = debounce(() => save(), 900);
-function changed() { if (E.readOnly) return; E.pending = true; paintSaveState(); scheduleSave(); }
-async function save() {
-  if (!E.pending || E.saving) return;
-  E.saving = true; E.pending = false; paintSaveState();
-  try {
-    const r = await api('/api/intern/produkte/' + encodeURIComponent(E.id), { method: 'PUT', body: { definition: E.def } });
-    E.issues = r.issues; E.combos = r.combinations; E.savedAt = r.savedAt; E.product.hasDraft = true;
-  } catch (e) { E.pending = true; toast('Speichern fehlgeschlagen: ' + e.message, { kind: 'err' }); }
-  E.saving = false; paintSaveState(); paintSteps();
-  if (E.pending) scheduleSave();
+const scheduleSave = debounce(writer => { if (!writer.disposed) save(writer); }, 900);
+function changed() { if (E.readOnly) return; E.writer.mark(E.def); scheduleSave(E.writer); }
+async function save(writer = E.writer) {
+  try { await writer.flush(); }
+  catch (err) { if (writer === E.writer) toast(err.message, { kind: 'err', ms: 8000 }); }
 }
-async function flush() { if (E.pending) { E.saving = false; await save(); } }
+async function flush() { if (E.writer) await E.writer.flush(); }
 function paintSaveState() {
   const s = $('#saveState'); if (!s) return;
+  if (E.saveError) { s.innerHTML = `<span role="alert" class="save-error">${icon('warn', 's')} ${E.saveError.status === 409 ? 'Gleichzeitig geändert. Ihre Eingaben sind erhalten.' : 'Noch nicht gespeichert.'}</span><button class="btn quiet sm" data-act="${E.saveError.status === 409 ? 'compareConflict' : 'saveNow'}">${E.saveError.status === 409 ? 'Stand vergleichen' : 'Erneut speichern'}</button><button class="btn quiet sm" data-act="backupDraft">Eingaben sichern</button>`; return; }
   s.innerHTML = E.readOnly ? `${icon('lock', 's')} Nur ansehen (keine Bearbeitungsrechte)` : E.saving || E.pending ? `<span class="dot busy"></span> Wird gespeichert …` : `<span class="dot"></span> Entwurf gespeichert ${E.savedAt ? esc(relTime(E.savedAt)) : ''}`;
 }
 
@@ -65,7 +77,7 @@ function paint() {
   const d = E.def, p = E.product;
   E.el.innerHTML = `${pageHead({ crumbs: '<a href="/intern/produkte">Produkte</a> / ' + esc(d.name), title: esc(d.name),
     lead: `${p.live ? '<span class="badge gruen">live</span>' : '<span class="badge gelb">nicht live</span>'} ${p.publishedVersion ? `Version ${p.publishedVersion} ist veröffentlicht.` : 'Noch nie freigegeben.'} ${p.hasDraft ? 'Sie bearbeiten den <b>Entwurf</b>.' : 'Der Entwurf entspricht der Live-Version.'}`,
-    acts: `<a class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank">${icon('eye', 's')} Vorschau öffnen</a>${can('freigabe') ? `<button class="btn primary" data-step="freigabe">${icon('flag', 's')} Freigeben …</button>` : ''}` })}
+    acts: `${!E.readOnly ? `<button class="btn ghost" data-act="saveNow">${icon('save', 's')} Speichern</button>` : ''}<a class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank">${icon('eye', 's')} Vorschau öffnen</a>${can('freigabe') ? `<button class="btn primary" data-step="freigabe">${icon('flag', 's')} Freigeben …</button>` : ''}` })}
     <div class="editor"><nav class="steps" id="steps"></nav><section id="stepBody"></section></div>`;
   paintSteps(); paintStep();
 }
@@ -81,8 +93,9 @@ function paintStep() {
   const body = $('#stepBody');
   const i = STEPS.findIndex(s => s.id === E.step);
   body.innerHTML = (RENDER[E.step] || RENDER.grund)() + `<div class="ed-foot">${i > 0 ? `<button class="btn ghost lg" data-step="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${esc(STEPS[i - 1].name)}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn dark lg" data-step="${STEPS[i + 1].id}">Weiter: ${esc(STEPS[i + 1].name)} ${icon('arrowR', 's')}</button>` : ''}</div>`;
+  $$('.field', body).forEach((field,index) => { const label = $('label',field), control = $('input:not([type=hidden]),select,textarea',field); if (label && control && !label.htmlFor) { control.id ||= 'editor-field-' + index; label.htmlFor = control.id; } });
   if (E.readOnly) $$('input, select, textarea, [data-act]', body).forEach(x => { if (!x.dataset.ro) x.disabled = true; });
-  if (E.step === 'darstellung') initPreview();
+  if (E.step === 'darstellung') { initPreview(); inspectCurrentModel(); }
   if (E.step === 'pruefen') runChecks();
 }
 
@@ -113,12 +126,13 @@ function onInput(e) {
   const el = e.target.closest('[data-bind]'); if (!el || el.tagName === 'SELECT' || el.type === 'checkbox') return;
   const v = readVal(el); if (v === SKIP) return;
   setPath(E.def, el.dataset.bind, v); changed();
+  if (el.dataset.bind?.startsWith('model.')) schedulePreview();
   if (el.dataset.live) refreshLive(el.dataset.live);
 }
 function onChange(e) {
   if (special(e.target)) return;
   const el = e.target.closest('[data-bind]');
-  if (el && (el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'number')) { const v = readVal(el); if (v === SKIP) return; setPath(E.def, el.dataset.bind, v); changed(); if (el.dataset.rerender !== undefined) paintStep(); else if (el.dataset.live) refreshLive(el.dataset.live); return; }
+  if (el && (el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'number')) { const v = readVal(el); if (v === SKIP) return; setPath(E.def, el.dataset.bind, v); changed(); if (el.dataset.bind?.startsWith('model.')) schedulePreview(); if (el.dataset.rerender !== undefined) paintStep(); else if (el.dataset.live) refreshLive(el.dataset.live); return; }
   const f = e.target.closest('[data-file]'); if (f && f.files.length) { upload(f.dataset.file, [...f.files]); f.value = ''; }
   const fl = e.target.closest('[data-filter]'); if (fl) { if (fl.value === '') delete E.artFilter[fl.dataset.filter]; else E.artFilter[fl.dataset.filter] = fl.value; E.artPage = 0; paintStep(); }
 }
@@ -126,7 +140,8 @@ function refreshLive(what) { if (what === 'preview') schedulePreview(); }
 function onClick(e) {
   const st = e.target.closest('[data-step]'); if (st) { E.step = st.dataset.step; history.replaceState(null, '', `/intern/produkte/${encodeURIComponent(E.id)}?schritt=${E.step}`); paintSteps(); paintStep(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const a = e.target.closest('[data-act]'); if (!a || E.readOnly && !a.dataset.ro) return;
-  const fn = ACT[a.dataset.act]; if (fn) { e.preventDefault(); fn(a.dataset.arg, a); }
+  if (a.dataset.act === 'previewMotion') { E.preview?.toggle(a.dataset.arg); return; }
+  const fn = ACT[a.dataset.act]; if (fn) { e.preventDefault(); Promise.resolve(fn(a.dataset.arg, a)).catch(err => toast(err.message, { kind: 'err', ms: 8000 })); }
 }
 const opts = (list, cur, { empty } = {}) => (empty !== undefined ? `<option value="">${esc(empty)}</option>` : '') + list.map(([v, n]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('');
 const chars = () => E.def.characteristics || (E.def.characteristics = []);
@@ -179,13 +194,13 @@ RENDER.darstellung = () => {
   } else if (m.type === 'glb') {
     model = `<div class="card ed-card"><h3>3D-Modell (GLB)</h3><p class="sub">Exportieren Sie das Modell aus CAD/Blender als <b>.glb</b> (Maßeinheit Meter, Boden = 0). Benennen Sie Bauteile, die je Auswahl erscheinen sollen, sprechend (z. B. „Tuer_links“).</p>
       ${m.url ? `<p>Aktuelles Modell: <a href="${esc(m.url)}" target="_blank">${esc(m.url)}</a></p>` : ''}
-      <label class="dropzone" style="display:block">${icon('upload', 'l')}<div style="margin-top:8px"><b>GLB-Datei auswählen</b> oder hierher ziehen</div><input type="file" accept=".glb" data-file="glb" hidden></label>
+      <button class="btn ghost" data-act="pickModel">3D-Modell aus Medienbibliothek wählen</button><label class="dropzone" style="display:block;margin-top:12px">${icon('upload', 'l')}<div style="margin-top:8px"><b>GLB-Datei auswählen</b> oder hierher ziehen</div><input type="file" accept=".glb" data-file="glb" hidden></label>
       <div class="grid2" style="margin-top:14px"><div class="field"><label>Maßstab (1 = Meter, 0.001 = Millimeter)</label><input data-bind="model.scale" data-type="number" value="${esc(m.scale ?? 1)}" data-live="preview"></div><div class="field"><label>Drehung um die Hochachse (Grad)</label><input data-bind="model.rotateY" data-type="number" value="${esc(m.rotateY ?? 0)}" data-live="preview"></div></div>
       <h4 style="margin:12px 0 6px">Bauteile ein-/ausblenden <button class="btn quiet sm" data-act="addNode">${icon('plus', 's')} Regel</button></h4>
       ${(m.nodes || []).map((n, i) => `<div class="rulecard"><div class="grid2"><div class="field"><label>Bauteilname im Modell</label><input data-bind="model.nodes.${i}.name" value="${esc(n.name)}" list="glbNodes"></div><div class="field"><label>sichtbar, wenn</label>${condEditor(`model.nodes.${i}.showIf`, n.showIf || [])}</div></div><button class="btn danger sm" data-act="delNode" data-arg="${i}">${icon('trash', 's')} Entfernen</button></div>`).join('') || '<p class="muted small">Keine – alle Bauteile werden immer gezeigt.</p>'}
       <h4 style="margin:12px 0 6px">Farben aus der Auswahl <button class="btn quiet sm" data-act="addMat">${icon('plus', 's')} Farbzuordnung</button></h4>
-      ${(m.materials || []).map((x, i) => `<div class="maprow"><div class="lbl">Material im Modell<small>Name wie in Blender/CAD</small></div><input class="input" data-bind="model.materials.${i}.name" value="${esc(x.name)}"><div style="display:flex;gap:8px"><select class="input" data-bind="model.materials.${i}.colorFrom">${opts(colorSources(), x.colorFrom, { empty: 'Farbe aus …' })}</select><button class="icn del" data-act="delMat" data-arg="${i}">${icon('trash', 's')}</button></div></div>`).join('')}
-      <datalist id="glbNodes"></datalist><div class="preview3d" id="pv" style="margin-top:16px"></div></div>`;
+      ${(m.materials || []).map((x, i) => `<div class="maprow"><div class="lbl">Material im Modell<small>Name wie in Blender/CAD</small></div><input class="input" list="glbMaterials" data-bind="model.materials.${i}.name" value="${esc(x.name)}"><div style="display:flex;gap:8px"><select class="input" data-bind="model.materials.${i}.colorFrom">${opts(colorSources(), x.colorFrom, { empty: 'Farbe aus …' })}</select><button class="icn del" data-act="delMat" data-arg="${i}">${icon('trash', 's')}</button></div></div>`).join('')}
+      ${modelFunctions(m)}<datalist id="glbNodes"></datalist><datalist id="glbMaterials"></datalist><datalist id="glbAnimations"></datalist><div id="modelInspection" class="model-inspection" role="status"></div><div class="preview3d" id="pv" style="margin-top:16px"></div></div>`;
   } else if (m.type === 'images') {
     model = `<div class="card ed-card"><h3>Bild je Auswahl <button class="btn quiet sm" data-act="addImgRule">${icon('plus', 's')} Bildregel</button></h3><p class="sub">Das erste passende Bild wird gezeigt. Ohne passende Regel erscheint das erste Produktbild. Tipp: Bilder können auch direkt an Werten hinterlegt werden (Schritt 3).</p>
       ${(m.images || []).map((x, i) => `<div class="rulecard"><div class="grid2"><div class="field"><label>Bild</label><select class="input" data-bind="model.images.${i}.url">${opts((d.images || []).map(u => [u, u.split('/').pop()]), x.url, { empty: '– Bild wählen –' })}</select></div><div class="field"><label>zeigen, wenn</label>${condEditor(`model.images.${i}.when`, x.when || [])}</div></div><button class="btn danger sm" data-act="delImgRule" data-arg="${i}">${icon('trash', 's')}</button></div>`).join('') || '<p class="muted small">Noch keine Bildregeln.</p>'}</div>`;
@@ -198,6 +213,21 @@ RENDER.darstellung = () => {
   <div class="card ed-card"><h3>Darstellung im Konfigurator</h3><div class="big-choice">${types.map(([k, i, t, s]) => `<button data-act="setModelType" data-arg="${k}" aria-pressed="${m.type === k}">${icon(i, 'l')}<b>${t}</b><span>${s}</span></button>`).join('')}</div></div>
   ${model}`;
 };
+function modelFunctions(m) {
+  return `<div class="model-functions"><h4 style="margin-top:20px">Bewegungsfunktionen <button class="btn quiet sm" data-act="addMovement">${icon('plus','s')} Funktion hinzufügen</button></h4><p class="sub">Für Türen, Schubladen und Hubmechanik. Maße in Millimetern, Winkel in Grad. Der Drehpunkt muss zur tatsächlichen Konstruktion passen.</p>
+  ${(m.movements || []).map((a,i) => `<div class="rulecard"><div class="grid2"><div class="field"><label>Bezeichnung für Kunden</label><input data-bind="model.movements.${i}.label" value="${esc(a.label)}"></div><div class="field"><label>Bauteil im 3D-Modell</label><input list="glbNodes" data-bind="model.movements.${i}.name" value="${esc(a.name)}"></div><div class="field"><label>Funktion</label><select data-bind="model.movements.${i}.kind">${opts([['door','Tür'],['slide','Schublade / Auszug'],['height','Höhenverstellung'],['custom','Andere Bewegung']],a.kind || (a.type === 'translate' ? 'slide' : 'door'))}</select></div><div class="field"><label>Bewegung</label><select data-bind="model.movements.${i}.type">${opts([['rotate','Drehen (Tür)'],['translate','Verschieben (Schublade / Hub)']],a.type)}</select></div><div class="field"><label>Achse im Bauteil</label><select data-bind="model.movements.${i}.axis">${opts([['x','X'],['y','Y (Hochachse)'],['z','Z']],a.axis)}</select></div><div class="field"><label>Geschlossen / Anfang (Grad oder mm)</label><input data-type="number" data-bind="model.movements.${i}.from" value="${esc(a.from)}"></div><div class="field"><label>Geöffnet / Ende (Grad oder mm)</label><input data-type="number" data-bind="model.movements.${i}.to" value="${esc(a.to)}"></div></div><details><summary>Drehpunkt im Bauteil einstellen (mm)</summary><div class="grid3">${['X','Y','Z'].map((n,j)=>`<div class="field"><label>${n}</label><input data-type="number" data-bind="model.movements.${i}.pivot.${j}" value="${esc((a.pivot||[])[j] || 0)}"></div>`).join('')}</div><p class="small muted">0 / 0 / 0 verwendet den im Modell angelegten Bauteilursprung.</p></details><button class="btn danger sm" data-act="delMovement" data-arg="${i}">Funktion entfernen</button></div>`).join('')}
+  <h4 style="margin-top:20px">Animationen aus dem Modell <button class="btn quiet sm" data-act="addAnimation">${icon('plus','s')} Animation zuordnen</button></h4><p class="sub">Eine bereits im Modell enthaltene Animation wählen und verständlich benennen.</p>${(m.animations || []).map((a,i)=>`<div class="rulecard"><div class="grid2"><div class="field"><label>Animation im Modell</label><input list="glbAnimations" data-bind="model.animations.${i}.clip" value="${esc(a.clip)}"></div><div class="field"><label>Bezeichnung für Kunden</label><input data-bind="model.animations.${i}.label" value="${esc(a.label)}"></div></div><button class="btn danger sm" data-act="delAnimation" data-arg="${i}">Zuordnung entfernen</button></div>`).join('')}${m.animations===undefined ? '<small>Ohne eigene Zuordnung werden vorhandene Modellanimationen automatisch angeboten.</small>' : ''}</div>`;
+}
+async function inspectCurrentModel() {
+  const url=E.def.model?.url, id=E.id;
+  const host=$('#modelInspection'); if(!host || !url) return;
+  try {
+    if(E.modelInfoUrl!==url){ const match=/^\/media\/([a-z0-9]+)$/i.exec(url);if(!match){host.textContent='Für die Bauteilanalyse bitte ein Modell in die Medienbibliothek hochladen.';return;}const r=await api('/api/intern/medien/'+match[1]+'/analyse');if(E.id!==id||E.def.model?.url!==url)return;E.modelInfo=r.inspection;E.modelInfoUrl=url; }
+    const info=E.modelInfo;if(!info)return;
+    for(const [selector,list] of [['#glbNodes',info.nodes],['#glbMaterials',info.materials],['#glbAnimations',info.animations]]){const dl=$(selector);if(dl)dl.innerHTML=list.filter(n=>n.name).map(n=>`<option value="${esc(n.name)}">`).join('');}
+    const current=$('#modelInspection');if(current)current.innerHTML=`<b>${info.nodes.length} Bauteile · ${info.materials.length} Materialien · ${info.animations.length} Animationen erkannt</b><small>${info.warnings.map(esc).join('<br>') || 'Bauteile und Materialien können jetzt aus den Vorschlagslisten gewählt werden.'}</small>`;
+  } catch(err){const current=$('#modelInspection');if(current)current.textContent=err.message;}
+}
 function colorSources() {
   const out = [];
   for (const c of chars()) { if (c.type === 'quantity') continue; out.push([`{${c.id}}`, `${c.name} (Wert)`]); for (const a of attrsOf(c)) out.push([`{${c.id}.${a}}`, `${c.name} → ${a}`]); }
@@ -219,13 +249,14 @@ function mapRow(p, cur) {
 function numberSources() { return chars().filter(c => c.type === 'quantity').map(c => [`{${c.id}}`, `${c.name} (Anzahl)`]); }
 
 /* Live-3D-Vorschau im Editor */
-let pvTimer = 0;
+let pvTimer = 0, previewGeneration = 0;
 function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 250); }
 async function initPreview() {
-  const host = $('#pv'); if (!host) return;
+  const host = $('#pv'); if (!host) return; const generation = ++previewGeneration; const productId = E.id;
   const sel = $('#pvPreset'); if (sel) sel.onchange = () => updatePreview();
   try {
     const [{ Stage }, mod] = await Promise.all([import('../stage.js'), import('../builders/index.js')]);
+    if (generation !== previewGeneration || productId !== E.id || !host.isConnected || E.step !== 'darstellung') return;
     E.buildModel = mod.buildModel;
     if (E.preview) E.preview.dispose();
     E.preview = new Stage(host, { quality: 'standard' });
@@ -235,14 +266,19 @@ async function initPreview() {
   } catch (e) { host.innerHTML = `<div style="padding:20px" class="muted">3D-Vorschau nicht verfügbar: ${esc(e.message)}</div>`; }
 }
 async function updatePreview(first) {
-  if (!E.preview || !E.buildModel) return;
+  if (!E.preview || !E.buildModel || E.step !== 'darstellung') return;
+  const stage = E.preview, generation = ++previewGeneration, def = structuredClone(E.def);
   try {
     const sel = $('#pvPreset'); const pr = sel && sel.value ? (E.def.presets || []).find(p => p.id === sel.value) : null;
-    const ev = evaluate(E.def, pr ? pr.values : {});
-    const g = await E.buildModel(E.def, ev.values);
-    if (g) E.preview.setModel(g, { keepView: !first });
-    if (E.def.model.type === 'glb' && g) { const names = []; g.traverse(o => { if (o.name && o.name !== 'Scene') names.push(o.name); }); const dl = $('#glbNodes'); if (dl) dl.innerHTML = [...new Set(names)].map(n => `<option value="${esc(n)}">`).join(''); }
-  } catch (e) { console.warn(e); toast('Vorschau: ' + e.message, { kind: 'err' }); }
+    const ev = evaluate(def, pr ? pr.values : {});
+    const g = await E.buildModel(def, ev.values);
+    if (generation !== previewGeneration || E.preview !== stage || stage.disposed || E.step !== 'darstellung') { if (g) { const { disposeOwned } = await import('../stage.js'); disposeOwned(g); } return; }
+    if (g) stage.setModel(g, { keepView: !first });
+    let controls = $('#modelFunctionControls');
+    if (!controls) { controls = document.createElement('div'); controls.id = 'modelFunctionControls'; controls.className = 'toolbar'; stage.host.after(controls); }
+    controls.innerHTML = Object.entries(stage.anims).map(([id,a]) => `<button class="btn ghost" data-ro="1" data-act="previewMotion" data-arg="${esc(id)}">${esc(a.label || id)} testen</button>`).join('');
+    if (E.def.model.type === 'glb' && g) { const names = []; g.traverse(o => { if (o.name && o.name !== 'Scene') names.push(o.userData.sourceNodeName || o.name); }); const dl = $('#glbNodes'); if (dl) dl.innerHTML = [...new Set(names)].map(n => `<option value="${esc(n)}">`).join(''); }
+  } catch (e) { if (generation !== previewGeneration || stage.disposed) return; console.warn(e); toast('Vorschau: ' + e.message, { kind: 'err' }); }
 }
 function onModeChange(sel) {
   const pid = sel.dataset.actMode; if (!pid) return;
@@ -403,18 +439,21 @@ RENDER.freigabe = () => {
   const p = E.product; const err = (E.issues || []).filter(i => i.level === 'fehler').length;
   return `${helpBox('Freigeben', 'Mit der Freigabe wird der Entwurf zur neuen Live-Version – Kunden sehen sie sofort (oder ab dem gewählten Datum). Gespeicherte Kundenkonfigurationen behalten ihre Version. Jede frühere Version können Sie als Entwurf zurückholen.')}
   <div class="card ed-card"><h3>Status</h3><dl class="kv"><dt>Sichtbarkeit</dt><dd>${p.live ? '<span class="badge gruen">live – für Kunden sichtbar</span>' : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht live</span>'}</dd><dt>Live-Version</dt><dd>${p.publishedVersion || '–'}</dd><dt>Entwurf</dt><dd>${p.hasDraft ? `geändert ${esc(relTime(E.savedAt))}` : 'keine offenen Änderungen'}</dd>${p.liveFrom ? `<dt>live ab</dt><dd>${esc(fmtDateTime(p.liveFrom))}</dd>` : ''}</dl>
-    ${diffHtml()}</div>
+    ${p.planned ? `<div class="note info" style="margin-top:14px"><span>Version ${p.planned.version}: ${p.planned.state === 'planned' ? 'Veröffentlichung' : 'Veröffentlicht'} am ${esc(fmtDateTime(p.planned.publishAt))}${p.planned.expireAt ? ' · Ende ' + esc(fmtDateTime(p.planned.expireAt)) : ''}.</span>${can('freigabe') ? '<button class="btn ghost sm" data-act="cancelPlan">Planung aufheben</button>' : ''}</div>` : ''}
+    <div id="releaseDiff">${diffHtml()}</div></div>
   ${can('freigabe') ? `<div class="card ed-card"><h3>Entwurf freigeben</h3>
     ${err ? `<div class="note err" style="margin-bottom:14px">${icon('err')}<span>Es gibt noch <b>${err} Fehler</b>. Bitte unter „Prüfen &amp; Testen“ beheben.</span></div>` : ''}
-    <div class="grid2"><div class="field"><label for="relNote">Was hat sich geändert? (für das Protokoll)</label><input id="relNote" class="input" placeholder="z. B. Preise 2027 übernommen, neue Farbe Enzianblau"></div><div class="field"><label for="relFrom">Live ab (optional)</label><input id="relFrom" class="input" type="datetime-local"><div class="help">Leer = sofort.</div></div></div>
+    <div class="grid2"><div class="field"><label for="relNote">Was hat sich geändert? (für das Protokoll)</label><input id="relNote" class="input" placeholder="z. B. Preise 2027 übernommen, neue Farbe Enzianblau"></div><div class="field"><label for="relFrom">Live ab (optional)</label><input id="relFrom" class="input" type="datetime-local"><div class="help">Leer = sofort.</div><div class="field"><label for="relUntil">Sichtbar bis (optional, Ortszeit)</label><input id="relUntil" class="input" type="datetime-local"><small>Ohne Enddatum bleibt das Produkt sichtbar.</small></div></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary lg" data-act="publish" ${err ? 'disabled' : ''}>${icon('flag', 's')} Jetzt freigeben</button>${p.publishedVersion && p.hasDraft ? `<button class="btn ghost lg" data-act="discard">${icon('undo', 's')} Entwurf verwerfen</button>` : ''}</div></div>
   <div class="card ed-card"><h3>Sichtbarkeit</h3><div style="display:flex;gap:10px;flex-wrap:wrap">${p.live ? `<button class="btn ghost" data-act="setStatus" data-arg="offline">${icon('eyeOff', 's')} Offline nehmen</button>` : p.publishedVersion ? `<button class="btn ghost" data-act="setStatus" data-arg="live">${icon('eye', 's')} Wieder live schalten</button>` : ''}${p.status !== 'archiviert' ? `<button class="btn danger" data-act="setStatus" data-arg="archiviert">${icon('trash', 's')} Archivieren</button>` : ''}
     <div class="field" style="margin:0 0 0 auto;min-width:200px"><label>Reihenfolge in der Produktwelt</label><input id="sortNo" class="input" type="number" value="${esc(p.sort)}"></div><button class="btn quiet" data-act="saveSort" style="align-self:end">Übernehmen</button></div></div>` : ''}
-  <div class="card ed-card"><h3>Versionen</h3><div class="table-wrap"><table class="table"><thead><tr><th>Version</th><th>Freigegeben</th><th>von</th><th>Änderung</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td><b>${v.version}</b>${v.version === p.publishedVersion ? ' <span class="badge gruen">live</span>' : ''}</td><td>${esc(fmtDateTime(v.published_at))}</td><td>${esc(v.published_by || '')}</td><td>${esc(v.note || '')}</td><td>${can('produkte') ? `<button class="btn quiet sm" data-act="restore" data-arg="${v.version}">${icon('undo', 's')} Als Entwurf zurückholen</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Noch keine Version.</td></tr>'}</tbody></table></div></div>`;
+  <div class="card ed-card"><h3>Gesicherte Arbeitsstände</h3><p class="sub">Beim Bearbeiten und Zurücksetzen werden vorherige Entwürfe erhalten. Zurückholen ändert die Kundenversion nicht.</p>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Arbeitsstand</th><th>Gespeichert</th><th>Bearbeiter</th><th></th></tr></thead><tbody>${E.history.map(h => `<tr><td>${h.revision}</td><td>${esc(fmtDateTime(h.savedAt))}</td><td>${esc(h.savedBy)}</td><td>${can('produkte') ? `<button class="btn quiet sm" data-act="restoreWorking" data-arg="${h.id}">Zurückholen</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="4">Noch keine früheren Arbeitsstände.</td></tr>'}</tbody></table></div></div>
+  <div class="card ed-card"><h3>Versionen</h3><div class="table-wrap"><table class="table"><thead><tr><th>Version</th><th>Freigegeben</th><th>von</th><th>Änderung</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td><b>${v.version}</b>${v.version === p.publishedVersion && p.live ? ' <span class="badge gruen">live</span>' : ''}</td><td>${esc(fmtDateTime(v.published_at))}</td><td>${esc(v.published_by || '')}</td><td>${esc(v.note || '')}</td><td>${can('produkte') ? `<button class="btn quiet sm" data-act="restore" data-arg="${v.version}">${icon('undo', 's')} Als Entwurf zurückholen</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Noch keine Version.</td></tr>'}</tbody></table></div></div>`;
 };
 function diffHtml() {
   if (!E.product.publishedVersion) return '<p class="muted" style="margin-top:12px">Noch nie freigegeben – mit der ersten Freigabe wird das Produkt für Kunden sichtbar.</p>';
-  if (!E.liveDef) { api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version/${E.product.publishedVersion}`).then(r => { E.liveDef = r.definition; if (E.step === 'freigabe') paintStep(); }).catch(() => {}); return '<p class="muted" style="margin-top:12px"><span class="spinner"></span> Änderungen werden ermittelt …</p>'; }
+  if (!E.liveDef) { api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version/${E.product.publishedVersion}`).then(r => { E.liveDef = r.definition; if (E.step === 'freigabe' && $('#releaseDiff')) $('#releaseDiff').innerHTML = diffHtml(); }).catch(() => {}); return '<p class="muted" style="margin-top:12px"><span class="spinner"></span> Änderungen werden ermittelt …</p>'; }
   const a = E.liveDef, b = E.def, out = [];
   const ids = l => new Set((l || []).map(x => x.id));
   const ca = ids(a.characteristics), cb = ids(b.characteristics);
@@ -434,6 +473,23 @@ function diffHtml() {
    Aktionen
    ===================================================================== */
 const ACT = {
+  addMovement() { (E.def.model.movements ||= []).push({id:uniqueId('funktion-'+(E.def.model.movements.length+1),E.def.model.movements),name:'',label:'Neue Funktion',kind:'door',type:'rotate',axis:'y',from:0,to:90,pivot:[0,0,0]});changed();paintStep(); },
+  delMovement(i) { E.def.model.movements.splice(+i,1);changed();paintStep(); },
+  addAnimation() { (E.def.model.animations ||= []).push({id:uniqueId('animation-'+(E.def.model.animations.length+1),E.def.model.animations),clip:'',label:'Neue Animation'});changed();paintStep(); },
+  delAnimation(i) { E.def.model.animations.splice(+i,1);changed();paintStep(); },
+  async pickModel() { const r=await api('/api/intern/medien?art=modell');const d=openDialog({title:'3D-Modell auswählen',body:`<div class="list">${r.items.map(m=>`<button class="row-item" data-model="${esc(m.url)}">${icon('cube')}<span><b>${esc(m.name)}</b><small>${Math.round(m.size/1024)} KB</small></span></button>`).join('')||'<p>Noch keine Modelle. Laden Sie zuerst eine GLB-Datei hoch.</p>'}</div>`});$$('[data-model]',d.el).forEach(b=>b.onclick=()=>{E.def.model.url=b.dataset.model;E.modelInfo=null;E.modelInfoUrl=null;changed();d.close();paintStep();}); },
+  async saveNow() { await flush(); toast('Alle Änderungen sind gespeichert.', { kind: 'ok' }); },
+  backupDraft() { const url = URL.createObjectURL(new Blob([JSON.stringify(E.def, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = E.id + '-entwurf.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); },
+  async compareConflict() {
+    const latest = await api('/api/intern/produkte/' + encodeURIComponent(E.id));
+    const dialog = openDialog({ title: 'Gleichzeitige Bearbeitung', body: `<p>Der Serverstand wurde von <b>${esc(latest.product.draftUpdatedBy || 'einer anderen Person')}</b> geändert. Ihre Eingaben bleiben im Editor. Sie können sie als eigene Produktkopie sichern, ohne den anderen Stand zu überschreiben.</p><dl class="kv"><dt>Ihr Produktname</dt><dd>${esc(E.def.name)}</dd><dt>Aktueller Produktname</dt><dd>${esc(latest.definition.name)}</dd></dl><pre style="max-height:240px;overflow:auto;font-size:12px">${esc(JSON.stringify(latest.definition, null, 2))}</pre><button class="btn primary" id="conflictCopy">Meine Eingaben als Produktkopie sichern</button>` });
+    $('#conflictCopy', dialog.el).onclick = async () => {
+      try { const r = await api('/api/intern/produkte', { method: 'POST', body: { name: E.def.name + ' (Arbeitskopie)', definition: E.def } }); E.writer.saved = E.writer.generation; dialog.close(); toast('Ihre Eingaben sind in einer eigenen Arbeitskopie gesichert.', { kind: 'ok' }); go('/intern/produkte/' + r.id); }
+      catch (err) { toast(err.message, { kind: 'err' }); }
+    };
+  },
+  async cancelPlan() { await flush(); if (!(await confirmDialog({ title: 'Planung aufheben?', text: 'Der bereits sichtbare Kundenstand bleibt erhalten. Die geplante Version bleibt in der Versionshistorie.', ok: 'Planung aufheben' }))) return; await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/planung-aufheben`, { method: 'POST', body: { expectedRevision: E.writer.revision } }); await render(E.el, { id: E.id }); },
+  async restoreWorking(historyId) { await flush(); if (!(await confirmDialog({ title: 'Arbeitsstand zurückholen?', text: 'Ihr bisheriger gespeicherter Entwurf bleibt in der Historie. Kunden sehen weiterhin ihre freigegebene Version.', ok: 'Zurückholen' }))) return; await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/arbeitsstand`, { method: 'POST', body: { historyId: Number(historyId), expectedRevision: E.writer.revision } }); await render(E.el, { id: E.id }); },
   addFact() { (E.def.facts = E.def.facts || []).push({ label: '', value: '' }); changed(); paintStep(); },
   delFact(i) { E.def.facts.splice(+i, 1); changed(); paintStep(); },
   addSource() { (E.def.sources = E.def.sources || []).push({ title: '', url: '', date: new Date().toISOString().slice(0, 10) }); changed(); paintStep(); },
@@ -539,13 +595,13 @@ const ACT = {
     if (!(await confirmDialog({ title: 'Jetzt freigeben?', text: 'Der Entwurf wird zur neuen Live-Version. Kunden sehen die Änderungen ' + ($('#relFrom').value ? 'ab dem gewählten Zeitpunkt.' : 'sofort.'), ok: 'Freigeben' }))) return;
     try {
       const from = $('#relFrom').value ? new Date($('#relFrom').value).toISOString() : null;
-      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/freigeben`, { method: 'POST', body: { notiz: $('#relNote').value, liveAb: from } });
-      toast(`Version ${r.version} ist freigegeben.`, { kind: 'ok' }); render(E.el, { id: E.id });
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/freigeben`, { method: 'POST', body: { notiz: $('#relNote').value, liveAb: from, liveBis: $('#relUntil').value ? new Date($('#relUntil').value).toISOString() : null, expectedRevision: E.writer.revision } });
+      toast(r.scheduled ? `Version ${r.version} ist eingeplant. Der bisherige Kundenstand bleibt bis dahin erhalten.` : `Version ${r.version} ist veröffentlicht.`, { kind: 'ok' }); render(E.el, { id: E.id });
     } catch (e) { toast(e.message, { kind: 'err', ms: 8000 }); if (e.details && e.details.issues) { E.issues = e.details.issues; E.step = 'pruefen'; paintSteps(); paintStep(); } }
   },
-  async discard() { if (!(await confirmDialog({ title: 'Entwurf verwerfen?', text: 'Alle Änderungen seit der letzten Freigabe gehen verloren. Der Entwurf entspricht danach wieder der Live-Version.', ok: 'Verwerfen', danger: true }))) return; E.pending = false; await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/verwerfen`, { method: 'POST' }); toast('Entwurf verworfen.', { kind: 'ok' }); render(E.el, { id: E.id }); },
-  async restore(v) { if (!(await confirmDialog({ title: `Version ${v} zurückholen?`, text: 'Der aktuelle Entwurf wird durch diese Version ersetzt. Live ändert sich erst nach einer Freigabe.', ok: 'Zurückholen' }))) return; await flush(); await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/zurueckholen`, { method: 'POST', body: { version: Number(v) } }); toast(`Version ${v} ist jetzt der Entwurf.`, { kind: 'ok' }); render(E.el, { id: E.id }); },
-  async setStatus(s) { const txt = { offline: 'Das Produkt verschwindet aus der Produktwelt. Gespeicherte Konfigurationen bleiben erhalten.', live: 'Das Produkt erscheint wieder in der Produktwelt.', archiviert: 'Das Produkt wird archiviert und ist für Kunden nicht mehr sichtbar.' }[s]; if (!(await confirmDialog({ title: 'Sichtbarkeit ändern?', text: txt, ok: 'Ändern', danger: s === 'archiviert' }))) return; await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status: s } }); render(E.el, { id: E.id }); },
+  async discard() { if (!(await confirmDialog({ title: 'Entwurf verwerfen?', text: 'Alle Änderungen seit der letzten Freigabe gehen verloren. Der Entwurf entspricht danach wieder der Live-Version.', ok: 'Verwerfen', danger: true }))) return; await flush(); await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/verwerfen`, { method: 'POST', body: { expectedRevision: E.writer.revision } }); toast('Entwurf verworfen.', { kind: 'ok' }); render(E.el, { id: E.id }); },
+  async restore(v) { if (!(await confirmDialog({ title: `Version ${v} zurückholen?`, text: 'Der aktuelle Entwurf wird durch diese Version ersetzt. Live ändert sich erst nach einer Freigabe.', ok: 'Zurückholen' }))) return; await flush(); await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/zurueckholen`, { method: 'POST', body: { version: Number(v), expectedRevision: E.writer.revision } }); toast(`Version ${v} ist jetzt der Entwurf.`, { kind: 'ok' }); render(E.el, { id: E.id }); },
+  async setStatus(s) { const txt = { offline: 'Das Produkt verschwindet aus der Produktwelt. Gespeicherte Konfigurationen bleiben erhalten.', live: 'Das Produkt erscheint wieder in der Produktwelt.', archiviert: 'Das Produkt wird archiviert und ist für Kunden nicht mehr sichtbar.' }[s]; if (!(await confirmDialog({ title: 'Sichtbarkeit ändern?', text: txt, ok: 'Ändern', danger: s === 'archiviert' }))) return; await flush(); await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status: s, expectedRevision: E.writer.revision } }); render(E.el, { id: E.id }); },
   async saveSort() { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { sort: Number($('#sortNo').value) } }); toast('Reihenfolge gespeichert.', { kind: 'ok' }); },
 };
 // Auswahlfelder ohne data-bind (Bedingungen, Wirkungen, Tabellenzellen, Mengen, Modus fest/aus Auswahl)
@@ -602,7 +658,7 @@ async function upload(kind, files) {
   for (const f of files) {
     try {
       const r = await api(`/api/intern/medien?name=${encodeURIComponent(f.name)}&produkt=${encodeURIComponent(E.id)}`, { method: 'POST', raw: f, headers: { 'Content-Type': f.type || 'application/octet-stream' } });
-      if (kind === 'glb') { E.def.model.url = r.item.url; toast('3D-Modell hochgeladen.', { kind: 'ok' }); }
+      if (kind === 'glb') { E.def.model.url = r.item.url; E.modelInfo = r.inspection; E.modelInfoUrl = r.item.url; toast('3D-Modell hochgeladen.', { kind: 'ok' }); }
       else { E.def.images = [...(E.def.images || []), r.item.url]; }
       changed();
     } catch (e) { toast(`${f.name}: ${e.message}`, { kind: 'err' }); }

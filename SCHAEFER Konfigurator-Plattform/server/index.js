@@ -14,6 +14,7 @@ import { currentUser } from './lib/auth.js';
 import { registerPublic } from './api/public.js';
 import { registerIntern } from './api/intern.js';
 import { seedIfEmpty, syncSeedProducts } from './seed.js';
+import { runDueReleases } from './lib/product-workflow.js';
 import { BUILDERS } from '../shared/builders-meta.js';
 import { buildKonfigurator, needsBuild } from '../tools/build-konfigurator.mjs';
 
@@ -31,6 +32,9 @@ syncSeedProducts({ root: ROOT });
 // Konfigurator-Seite aus den Quelltexten (konfigurator/) erzeugen, wenn eine Quelle neuer ist
 if (needsBuild()) buildKonfigurator();
 
+runDueReleases();
+const releaseTimer = setInterval(() => { try { runDueReleases(); } catch (err) { console.error('Veröffentlichungsplanung:', err); } }, 15000);
+releaseTimer.unref();
 const router = createRouter();
 registerPublic(router, ctx);
 registerIntern(router, ctx);
@@ -94,8 +98,8 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/intern' || pathname === '/intern/') { if (serveStatic(req, res, PUBLIC, '/intern/index.html')) return; }
     if (pathname.startsWith('/intern/') && !path.extname(pathname)) { if (serveStatic(req, res, PUBLIC, '/intern/index.html')) return; }
     // Konfigurator: nach Änderungen an konfigurator/ beim nächsten Aufruf neu zusammensetzen (nur Dateizeiten werden geprüft)
-    if ((pathname === '/konfigurator' || pathname === '/konfigurator.html') && needsBuild()) buildKonfigurator({ quiet: true });
-    if (serveStatic(req, res, PUBLIC, pathname === '/' ? '/index.html' : pathname)) return;
+    if ((pathname === '/' || pathname === '/konfigurator' || pathname === '/konfigurator.html') && needsBuild()) buildKonfigurator({ quiet: true });
+    if (serveStatic(req, res, PUBLIC, pathname === '/' ? '/konfigurator.html' : pathname)) return;
     if (!path.extname(pathname) && serveStatic(req, res, PUBLIC, pathname + '.html')) return;
     throw new HttpError(404, 'Seite nicht gefunden.');
   } catch (err) {
@@ -105,4 +109,4 @@ const server = http.createServer(async (req, res) => {
     else { securityHeaders(res, { html: true }); res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(`<!doctype html><meta charset="utf-8"><title>${status}</title><body style="font:16px system-ui;padding:48px;color:#1D1D1B"><h1>${status === 404 ? 'Seite nicht gefunden' : 'Fehler'}</h1><p>${String(err.message).replace(/</g, '&lt;')}</p><p><a href="/">Zur Startseite</a></p>`); }
   }
 });
-server.listen(PORT, () => console.log(`SCHÄFER Konfigurator-Plattform läuft: http://localhost:${PORT}  (Mitarbeiterbereich: /intern)`));
+server.listen(PORT, () => console.log(`SCHÄFER Konfigurator-Plattform läuft: http://localhost:${server.address().port}  (Mitarbeiterbereich: /intern)`));

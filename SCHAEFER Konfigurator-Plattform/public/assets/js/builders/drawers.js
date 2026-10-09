@@ -92,7 +92,7 @@ export function buildDrawers(p) {
       block(g, body, x0 + 8, x1 - 8, ya + 4, ya + 6, zF - dd, zF - 18, { r: 0 });
       block(g, body, x0 + 8, x0 + 10, ya + 4, ya + h * 0.7, zF - dd, zF - 18, { r: 0 }); block(g, body, x1 - 10, x1 - 8, ya + 4, ya + h * 0.7, zF - dd, zF - 18, { r: 0 });
       block(g, body, x0 + 8, x1 - 8, ya + 4, ya + h * 0.7, zF - dd, zF - dd + 2, { r: 0 });
-      if (h > 60 && (x1 - x0) > 250) { const n = Math.floor((x1 - x0 - 30) / 110); for (let b2 = 0; b2 < n; b2++) { const bx = bin(100, Math.min(60, h * 0.55), 150, ['blau', 'rot', 'grau'][Math.floor(r() * 3)]); bx.position.set(MM(x0 + 20 + 50 + b2 * 110), MM(ya + 6), MM(zF - 120)); g.add(bx); } }
+      if (p.exampleContents && h > 60 && (x1 - x0) > 250) { const n = Math.floor((x1 - x0 - 30) / 110); for (let b2 = 0; b2 < n; b2++) { const bx = bin(100, Math.min(60, h * 0.55), 150, ['blau', 'rot', 'grau'][Math.floor(r() * 3)]); bx.position.set(MM(x0 + 20 + 50 + b2 * 110), MM(ya + 6), MM(zF - 120)); g.add(bx); } }
       groups.push({ g, i, c, dd });
       y -= h;
     });

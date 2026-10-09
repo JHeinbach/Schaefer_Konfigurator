@@ -248,7 +248,7 @@ nummer    = PRÄFIX-RUMPF-PRÜF            z. B. FS-0R53YMAW-9
 
 - Ist die Stückliste genau **ein Grundartikel mit Menge 1**, ist die Endproduktnummer die **SAP-Nummer** (sonst Shop-Nummer) dieses Artikels.
 - Das Prüfzeichen erkennt **jeden** einzelnen Zeichenfehler und **jeden** Zahlendreher benachbarter Zeichen (die Quasigruppe ist total antisymmetrisch; per Test vollständig nachgeprüft). `checkEndNumber()` akzeptiert Klein-/Großschreibung und liest O/I/L als 0/1.
-- 40 Bit ≈ 1,1 Billionen Nummern je Präfix. Kollisionen sind praktisch ausgeschlossen. Das Register `product_numbers` würde eine Kollision erkennen.
+- 40 Bit ≈ 1,1 Billionen Nummern je Präfix. Wegen des Geburtstagsproblems sind Kollisionen bei vielen Varianten möglich. Das Register prüft die vollständige kanonische Konfiguration; bei einer Kollision erzeugt es eine längere Referenz (80, 120, … Bit) mit neu berechnetem Prüfzeichen und prüft erneut. Bereits registrierte Referenzen bleiben stabil. Diese Referenzen sind keine automatisch angelegten SAP-Materialstämme.
 - **Typenschlüssel:** Präfix + Codes der Werte in `typeKeyOrder`, z. B. `FS 1055 520 1950 VB 120`.
 
 ---

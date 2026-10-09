@@ -28,6 +28,7 @@ export async function create(el) {
     el.innerHTML = `${pageHead({ crumbs: '<a href="/intern/produkte">Produkte</a> / Neu', title: 'Neues Produkt anlegen', lead: 'Wählen Sie, womit Sie starten möchten. Alles lässt sich danach im Editor ändern. Das Produkt ist zunächst ein Entwurf und für Kunden unsichtbar.' })}
       <div class="card box"><h2>1. Womit möchten Sie starten?</h2><div class="big-choice">
         ${[['schrank', 'box', 'Schrank (3D-Baukasten)', 'Für Stahlschränke aller Art. Maße, Farben, Türen und Einrichtung werden automatisch als 3D-Modell dargestellt.'],
+           ['glb', 'cube', 'Eigenes 3D-Modell hochladen', 'GLB aus CAD oder Blender: Bauteile, Farben, Türen, Schubladen und Hub im Editor zuordnen.'],
            ['kopie', 'copy', 'Kopie eines Produkts', 'Ein vorhandenes Produkt als Vorlage – ideal für eine neue Baureihe mit ähnlichen Optionen.'],
            ['sap', 'sap', 'Aus SAP-Liste', 'Materialliste (Excel/CSV) hochladen – Auswahlmöglichkeiten und Artikeltabelle entstehen automatisch.'],
            ['bilder', 'image', 'Nur mit Bildern', 'Ohne 3D: Sie laden Fotos hoch und ordnen sie den Auswahlmöglichkeiten zu.'],
@@ -52,9 +53,9 @@ export async function create(el) {
         const res = await api('/api/intern/produkte', { method: 'POST', body });
         // Bereich setzen (im Entwurf)
         const d = await api('/api/intern/produkte/' + res.id); d.definition.family = $('#fm').value;
-        await api('/api/intern/produkte/' + res.id, { method: 'PUT', body: { definition: d.definition } });
+        await api('/api/intern/produkte/' + res.id, { method: 'PUT', body: { definition: d.definition, expectedRevision: d.product.revision } });
         toast('Entwurf angelegt. Sie können jetzt Schritt für Schritt alles einstellen.', { kind: 'ok' });
-        go('/intern/produkte/' + res.id, { replace: true });
+        go('/intern/produkte/' + res.id + (st.art === 'glb' ? '?schritt=darstellung' : ''), { replace: true });
       } catch (e) { err.hidden = false; $('span', err).textContent = e.message; }
     };
   };

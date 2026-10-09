@@ -1204,6 +1204,8 @@ html.embed { --gh-h: 0px; }
 .fld-txt:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
 .st-badge { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--fill); color: var(--ink-2); }
 .st-badge.blau { background: var(--brand-soft); color: var(--brand-ink); } .st-badge.gelb { background: var(--warn-soft); color: var(--warn); } .st-badge.gruen { background: var(--ok-soft); color: var(--ok); } .st-badge.rot { background: var(--err-soft); color: var(--err); }
+body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
+.pw-image-note{display:block;font-size:11px;color:var(--ink-3);padding:8px 12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1213,13 +1215,14 @@ html.embed { --gh-h: 0px; }
     <span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span>
     <h1 class="t-webgl">Ihr Browser kann die 3D-Ansicht nicht darstellen</h1>
     <h1 class="t-load">Der Konfigurator konnte nicht geladen werden</h1>
+    <p><a href="/index.html" class="btn ghost">Produktkatalog ohne 3D öffnen</a></p>
     <p class="t-webgl">Der Konfigurator benötigt WebGL 2 – enthalten in aktuellen Versionen von Chrome, Edge, Firefox und Safari. Bitte aktualisieren Sie Ihren Browser oder schalten Sie in den Browser-Einstellungen die Hardwarebeschleunigung ein.</p>
     <p class="t-load">Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.</p>
     <div class="rk-fail-acts"><button class="btn primary t-load" type="button" onclick="location.reload()">Seite neu laden</button><a class="btn ghost" data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt aufnehmen</a></div>
     <p class="rk-fail-c">Beratung: <a href="tel:+492741283770">+49 2741 283-770</a></p>
   </div>
 </div>
-<noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770</p></div></div></noscript>
+<noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770. <a href="/index.html">Produktkatalog ohne 3D öffnen</a></p></div></div></noscript>
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
   <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span><span>Konfigurator</span></a>
@@ -1354,8 +1357,8 @@ let DEF = null;
 
 async function loadSessionUser() { try { P.user = (await API.call('/api/auth/ich')).user; } catch (e) { P.user = null; } return P.user; }
 async function loadCatalog() { try { P.catalog = (await API.call('/api/katalog')).items || []; } catch (e) { P.catalog = []; } return P.catalog; }
-async function loadProduct(id, { draft = false } = {}) {
-  const r = await API.call(`/api/produkt/${encodeURIComponent(id)}${draft ? '?entwurf=1' : ''}`);
+async function loadProduct(id, { draft = false, stored = null } = {}) {
+  const r = stored?.summary?.definition ? { definition: stored.summary.definition, priceList: stored.priceList, discount: stored.discount, preview: false } : await API.call(`/api/produkt/${encodeURIComponent(id)}${draft ? '?entwurf=1' : ''}`);
   P.id = id; P.def = r.definition; P.priceList = r.priceList || {}; P.discount = r.discount || 0; P.preview = !!r.preview; P.texte = r.texte || {};
   DEF = P.def;
   buildSections();
@@ -2361,6 +2364,7 @@ const Stage = (() => {
   function disposeGroup(g, keep = geometriesIn(root)) {
     g.traverse(o => {
       if (o.isInstancedMesh) o.dispose();
+      if (o.userData.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) mat?.dispose();
       const geo = o.geometry; if (!geo || keep.has(geo)) return;
       if (o.userData.batch || o.userData.dispose || o.userData.instanced || !geo.userData.shared) geo.dispose();
     });
@@ -3212,12 +3216,12 @@ function renderCatalog() {
     return cur ? `<button class="rc" data-act="pwPreset" data-arg="${esc(pr.id)}" aria-pressed="${loaded}">${body}</button>` : `<a class="rc" href="${href(p, `&vorlage=${encodeURIComponent(pr.id)}`)}">${body}</a>`;
   };
   page.innerHTML = `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}
-    <div class="page-h"><div><h1>Produktwelt</h1><p>${plural(own.length, 'Produktfamilie', 'Produktfamilien')} von SCHÄFER – Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und Registraturen, jede im Konfigurator frei einstellbar. Dazu ${plural(total, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für typische Einsatzzwecke. Nur lieferbare Kombinationen mit Artikelnummer, Endproduktnummer und Preis; Datenstand ${esc(BRAND.dataDate)}.</p></div>
+    <div class="page-h"><div><h1>Produktwelt</h1><p>${plural(own.length, 'Produktfamilie', 'Produktfamilien')} von SCHÄFER – Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und Registraturen, mit Auswahlmöglichkeiten im Konfigurator. Dazu ${plural(total, 'Konfigurationsvorlage', 'Konfigurationsvorlagen')} für typische Einsatzzwecke. Auswahlregeln, Artikelnummern und Preise nach den hinterlegten Produktdaten; Datenstand ${esc(BRAND.dataDate)}.</p></div>
       ${P.def ? `<button class="btn ghost" data-go="config">${icon('cube', 's')} Zum Konfigurator</button>` : ''}</div>
     <nav class="pw-nav" aria-label="Produkte">${list.map((p, i) => `<button class="chip" data-act="pwJump" data-arg="pw-${esc(p.id)}" aria-pressed="${i === 0}">${esc(p.name)}</button>`).join('')}</nav>
     ${list.map(p => { const cur = p.id === P.id, presets = p.presets || [], src = (p.sources || [])[0]; return `<section class="pw-model" id="pw-${esc(p.id)}" aria-labelledby="pwh-${esc(p.id)}">
       <div class="pw-head">
-        <div class="pw-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div>
+        <div><div class="pw-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div><small class="pw-image-note">Produktabbildung kann Beispielausstattung enthalten. Maßgeblich ist Ihre gewählte Konfiguration.</small></div>
         <div class="pw-info">
           <span class="pw-fam">${esc([FAMILIES[p.family], p.category].filter(Boolean).join(' · '))}${cur ? ' · <b>aktuelles Produkt</b>' : ''}${!p.live ? ' · <b>Entwurf</b>' : ''}</span>
           <h2 id="pwh-${esc(p.id)}">${esc(p.name)}</h2>
@@ -3779,10 +3783,10 @@ const Shell = (() => {
     const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
-      const u = App.ui, anims = Stage.Doors.list.filter(d => d.door);
+      const u = App.ui, anims = Stage.Doors.list;
       inner.innerHTML = `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
-        ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, 'Zu'], [`${d.id}|1`, 'Offen']], `${d.id}|${d.target > 0.5 ? 1 : 0}`)}</div>`).join('')}
+        ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
     }
     function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
@@ -3896,7 +3900,9 @@ const Shell = (() => {
     closeSummary: () => summary.close(),
     clearSearch: () => search.clear(),
     spScene: k => { setScene(k); scenePanel.refresh(); },
-    spAnim: arg => { const [id, v] = arg.split('|'); if (views.mode !== '3d') views.setMode('3d'); Stage.Doors.set(id, Number(v)); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
+    spAnim: arg => { const [id, v] = arg.split('|'); const animation = Stage.Doors.list.find(d => d.id === id);
+      if (id === 'hoehe' && animation?.range && DEF.model?.builder === 'workbench') { const match = /^\{([a-z0-9_-]+)\}$/.exec(DEF.model.params?.workHeight || ''); if (match) { set({[match[1]]:animation.range[Number(v) > .5 ? 1 : 0]}); scenePanel.refresh(); return; } }
+       if (views.mode !== '3d') views.setMode('3d'); Stage.Doors.set(id, Number(v)); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
@@ -4415,6 +4421,7 @@ const QS = new URLSearchParams(location.search);
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;
+  document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');
   $('#catalogPage').classList.toggle('on', v === 'catalog');
   $('#projectsPage').classList.toggle('on', v === 'projects');
@@ -4585,7 +4592,15 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   const pid = QS.get('p') || QS.get('produkt');
   // Ohne Produkt: Produktwelt des Konfigurators
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
-  try { await loadProduct(pid, { draft: QS.get('entwurf') === '1' && isStaff() }); }
+  let storedItem = null;
+  if (QS.get('vorgang')) {
+    try {
+      const key = encodeURIComponent(QS.get('vorgang'));
+      storedItem = (await API.call(isStaff() ? `/api/intern/konfigurationen/${key}` : `/api/meine/konfigurationen/${key}`)).item;
+      if (storedItem && storedItem.productId !== pid) { location.replace(`/konfigurator?p=${encodeURIComponent(storedItem.productId)}&vorgang=${key}`); return; }
+    } catch (e) { toast(e.message, {kind:'err'}); showView('catalog'); return; }
+  }
+  try { await loadProduct(pid, { stored: storedItem, draft: QS.get('entwurf') === '1' && isStaff() }); }
   catch (e) {
     window.__rkOk && window.__rkOk(); showView('catalog');
     toast(e.status === 404 ? 'Dieses Produkt ist derzeit nicht verfügbar – bitte wählen Sie ein anderes.' : e.message, { kind: 'err', ms: 7000 });
@@ -4598,9 +4613,10 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   const vg = QS.get('vorgang');
   if (vg) {
     try {
-      const it = await openSavedConfig(vg); if (!it) return;
+      const it = storedItem || await openSavedConfig(vg); if (!it) return;
       start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
       saved = { id: it.id, status: it.status, staff: isStaff(), dirtyFrom: JSON.stringify(normalize(start)) };
+      if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
       if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Vorgang <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)} (${esc(it.kunde.kundennummer)})` : ''} im Auftrag. <a href="/intern/vorgaenge/${esc(it.id)}">Zurück zum Vorgang</a>`);
     } catch (e) { toast('Der gespeicherte Vorgang konnte nicht geladen werden: ' + e.message, { kind: 'err', ms: 7000 }); }
   }

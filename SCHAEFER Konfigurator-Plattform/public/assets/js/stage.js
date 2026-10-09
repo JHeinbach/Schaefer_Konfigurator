@@ -51,7 +51,7 @@ export class Stage {
 
     this.scene = new THREE.Scene();
     this.bg = new THREE.Color('#ECEEF0'); this.scene.background = this.bg;
-    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(studioEnvironment(), 0.035).texture; pm.dispose();
+    const pm = new THREE.PMREMGenerator(r); this.environmentTarget = pm.fromScene(this.studioScene = studioEnvironment(), 0.035); this.scene.environment = this.environmentTarget.texture; pm.dispose();
     this.scene.environmentIntensity = 0.95;
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.02, 60);
     this.camera.position.set(2.6, 1.7, 3.6);
@@ -90,7 +90,8 @@ export class Stage {
     this.resize();
     r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; host.classList.add('lost'); });
     r.domElement.addEventListener('webglcontextrestored', () => { this.lost = false; host.classList.remove('lost'); this.invalidate(); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.invalidate(); });
+    this.visibilityHandler = () => { if (!document.hidden) this.invalidate(); };
+    document.addEventListener('visibilitychange', this.visibilityHandler);
     this.invalidate();
   }
 
@@ -146,7 +147,7 @@ export class Stage {
   setModel(group, { keepView = true } = {}) {
     const old = this.model;
     if (old) { this.scene.remove(old); disposeOwned(old); }
-    this.model = group; this.scene.add(group);
+    this.tweens = []; this.model = group; this.scene.add(group);
     group.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
     this.anims = group.userData.anims || {};
     for (const a of Object.values(this.anims)) a.set(a.value || 0);
@@ -320,13 +321,27 @@ export class Stage {
     const clone = this.model.clone(true); clone.name = name;
     return new Promise((resolve, reject) => ex.parse(clone, buf => resolve(new Blob([buf], { type: 'model/gltf-binary' })), reject, { binary: true, onlyVisible: true }));
   }
-  dispose() { this.disposed = true; this.ro.disconnect(); this.controls.dispose(); this.renderer.dispose(); this.host.innerHTML = ''; }
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true; clearTimeout(this.hiddenTimer); this.ro.disconnect(); this.controls.dispose();
+    document.removeEventListener('visibilitychange', this.visibilityHandler);
+    if (this.model) disposeOwned(this.model);
+    if (this.dims) this.dims.traverse(o => {o.element?.remove();o.geometry?.dispose();o.material?.dispose();});
+    for (const pass of this.composer.passes) pass.dispose?.();
+    this.composer.dispose(); this.environmentTarget?.dispose();
+    this.studioScene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
+    this.floor.geometry.dispose();this.floor.material.dispose();this.key.shadow.map?.dispose();
+    this.cs.rt.dispose();this.cs.rtBlur.dispose();this.cs.plane.geometry.dispose();
+    for (const mat of [this.cs.plane.material,this.cs.depth,this.cs.hb,this.cs.vb]) mat.dispose();
+    this.renderer.dispose();this.host.innerHTML = '';
+  }
 }
 
-function disposeOwned(root) {
+export function disposeOwned(root) {
   root.traverse(o => {
     if (o.isMesh && o.name && o.name.startsWith('zusammengefasst:')) o.geometry.dispose();
     if (o.userData && o.userData.ownGeometry && o.geometry) o.geometry.dispose();
+    if (o.userData?.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) mat?.dispose();
     if (o.element) o.element.remove();
   });
 }

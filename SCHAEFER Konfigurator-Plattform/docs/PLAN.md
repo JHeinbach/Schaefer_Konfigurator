@@ -1,5 +1,7 @@
 # Gesamtplan – SCHÄFER Konfigurator-Plattform
 
+> **Fortschreibung 09.10.2026:** Der [ausführliche Umsetzungsplan](UMSETZUNGSPLAN-2026-10-09.md) ergänzt diesen historischen Stand um geprüfte Lücken, CAD-/SAP-Architektur, aktuelle Anforderungen und Umsetzungsetappen. Aussagen zu SAP-Anbindung oder Produktionsreife unten sind am neuen Prüfstand zu messen. Laufender Projektstatus: Obsidian-Notiz `SCHÄFER Konfigurator` in `/Users/jakobheinbach/Documents/Obsidian Vault/01 Projekte/`.
+
 Stand: 06.10.2026 · Version 1.0
 
 Dieser Plan beschreibt, was die Plattform heute kann, wie sie im Alltag betrieben wird, wie neue Produkte ohne Programmierung dazukommen, wie SAP angebunden wird und in welchen Schritten die Einführung erfolgt.

@@ -57,6 +57,10 @@
   {
    "id": "farbe",
    "name": "Türfarbe"
+  },
+  {
+   "id": "ansicht",
+   "name": "Ansicht (nicht im Lieferumfang)"
   }
  ],
  "characteristics": [
@@ -321,6 +325,28 @@
     }
    ],
    "default": "nein"
+  },
+  {
+   "id": "inhalt",
+   "name": "Beispiel-Inhalt (nicht im Lieferumfang)",
+   "group": "ansicht",
+   "type": "choice",
+   "display": "buttons",
+   "scene": true,
+   "affectsNumber": false,
+   "default": "leer",
+   "values": [
+    {
+     "id": "leer",
+     "name": "Leer",
+     "model": "none"
+    },
+    {
+     "id": "chemie",
+     "name": "Kanister und Flaschen",
+     "model": "chemie"
+    }
+   ]
   }
  ],
  "rules": [],
@@ -1375,7 +1401,7 @@
    "t30": "{typ.t30}",
    "warning": "{typ.warn}",
    "ventDoor": "{typ.vent}",
-   "contents": "chemie",
+   "contents": "{inhalt.model}",
    "nameplate": false
   }
  },

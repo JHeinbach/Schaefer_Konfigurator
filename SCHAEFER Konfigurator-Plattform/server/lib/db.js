@@ -43,6 +43,20 @@ const SCHEMA = [
    CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS imports (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, by TEXT, filename TEXT, kind TEXT, rows INTEGER, result TEXT);
    CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);`,
+  // Version 2: additive CMS migration; existing products and releases remain intact.
+  `ALTER TABLE products ADD COLUMN draft_revision INTEGER NOT NULL DEFAULT 0;
+   CREATE TABLE product_draft_history (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT NOT NULL, revision INTEGER NOT NULL,
+     definition TEXT NOT NULL, saved_at TEXT NOT NULL, saved_by TEXT, reason TEXT NOT NULL,
+     UNIQUE(product_id, revision));
+   CREATE TABLE product_release_jobs (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, product_id TEXT NOT NULL, version INTEGER NOT NULL,
+     publish_at TEXT NOT NULL, expire_at TEXT, state TEXT NOT NULL DEFAULT 'planned',
+     created_at TEXT NOT NULL, created_by TEXT, completed_at TEXT, error TEXT);
+   CREATE INDEX ix_release_due ON product_release_jobs(state, publish_at);
+   CREATE INDEX ix_draft_history ON product_draft_history(product_id, revision);`,
+  // Version 3: stable identity lookup for legacy and extended configuration references.
+  `CREATE INDEX IF NOT EXISTS product_number_identity ON product_numbers(product_id, canonical);`,
 ];
 
 export function openDb(dataDir) {

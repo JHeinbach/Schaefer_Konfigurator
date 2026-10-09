@@ -37,6 +37,10 @@
   {
    "id": "farbe",
    "name": "Farbe & Platte"
+  },
+  {
+   "id": "ansicht",
+   "name": "Ansicht (nicht im Lieferumfang)"
   }
  ],
  "characteristics": [
@@ -165,6 +169,28 @@
      "code": "AH"
     }
    ]
+  },
+  {
+   "id": "beispielinhalt",
+   "name": "Beispielausstattung (nicht im Lieferumfang)",
+   "group": "ansicht",
+   "type": "choice",
+   "display": "buttons",
+   "scene": true,
+   "affectsNumber": false,
+   "default": "aus",
+   "values": [
+    {
+     "id": "aus",
+     "name": "Aus",
+     "show": false
+    },
+    {
+     "id": "an",
+     "name": "Ein",
+     "show": true
+    }
+   ]
   }
  ],
  "rules": [
@@ -225,7 +251,8 @@
    "frontColor": "{korpus}",
    "topDecor": "{platte}",
    "handle": "{griff}",
-   "lock": true
+   "lock": true,
+   "exampleContents": "{beispielinhalt.show}"
   }
  },
  "presets": [],

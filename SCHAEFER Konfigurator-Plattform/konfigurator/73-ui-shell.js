@@ -406,10 +406,10 @@ const Shell = (() => {
     const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
-      const u = App.ui, anims = Stage.Doors.list.filter(d => d.door);
+      const u = App.ui, anims = Stage.Doors.list;
       inner.innerHTML = `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
-        ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, 'Zu'], [`${d.id}|1`, 'Offen']], `${d.id}|${d.target > 0.5 ? 1 : 0}`)}</div>`).join('')}
+        ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
     }
     function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
@@ -523,7 +523,9 @@ const Shell = (() => {
     closeSummary: () => summary.close(),
     clearSearch: () => search.clear(),
     spScene: k => { setScene(k); scenePanel.refresh(); },
-    spAnim: arg => { const [id, v] = arg.split('|'); if (views.mode !== '3d') views.setMode('3d'); Stage.Doors.set(id, Number(v)); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
+    spAnim: arg => { const [id, v] = arg.split('|'); const animation = Stage.Doors.list.find(d => d.id === id);
+      if (id === 'hoehe' && animation?.range && DEF.model?.builder === 'workbench') { const match = /^\{([a-z0-9_-]+)\}$/.exec(DEF.model.params?.workHeight || ''); if (match) { set({[match[1]]:animation.range[Number(v) > .5 ? 1 : 0]}); scenePanel.refresh(); return; } }
+       if (views.mode !== '3d') views.setMode('3d'); Stage.Doors.set(id, Number(v)); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 

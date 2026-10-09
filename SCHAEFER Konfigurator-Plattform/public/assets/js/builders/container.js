@@ -47,8 +47,8 @@ export function buildContainer(p) {
     if (pt[0] === 'h' || pt[0] === 'a') {
       block(g, M.zinc, -W / 2 + 14, W / 2 - 14, y - h + 6, y - h + 8, -D / 2 + 30, fz, { r: 0 });
       const n = Math.floor((D - 120) / 26);
-      if (pt[0] === 'h') for (let k = 0; k < n; k++) block(g, M.plastic(['#E8B800', '#C3262E', '#2F8A3C', '#1F5FB4'][k % 4]), -W / 2 + 22, W / 2 - 22, y - h + 30, y - 22, -D / 2 + 50 + k * 26, -D / 2 + 52 + k * 26, { r: 0 });
-      else for (let k = 0; k < 3; k++) for (let m = 0; m < 5; m++) { const f = folder(300, 60, 250, ['#1F5FB4', '#2B2D30', '#C3262E'][k]); f.rotation.y = Math.PI / 2; f.position.set(MM(0), MM(y0 + 20 + k * (H - y0) / 3.1), MM(-D / 2 + 70 + m * 66)); f.scale.setScalar(Math.min(1, (H / 3.3) / 320)); g.add(f); }
+      if (pt[0] === 'h' && p.exampleContents) for (let k = 0; k < n; k++) block(g, M.plastic(['#E8B800', '#C3262E', '#2F8A3C', '#1F5FB4'][k % 4]), -W / 2 + 22, W / 2 - 22, y - h + 30, y - 22, -D / 2 + 50 + k * 26, -D / 2 + 52 + k * 26, { r: 0 });
+      else if (pt[0] === 'a' && p.exampleContents) for (let k = 0; k < 3; k++) for (let m = 0; m < 5; m++) { const f = folder(300, 60, 250, ['#1F5FB4', '#2B2D30', '#C3262E'][k]); f.rotation.y = Math.PI / 2; f.position.set(MM(0), MM(y0 + 20 + k * (H - y0) / 3.1), MM(-D / 2 + 70 + m * 66)); f.scale.setScalar(Math.min(1, (H / 3.3) / 320)); g.add(f); }
     }
     drawers.push({ g, i, d: D - 80 });
     y -= h + 4;

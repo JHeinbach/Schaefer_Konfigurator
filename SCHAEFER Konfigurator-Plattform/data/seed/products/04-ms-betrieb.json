@@ -345,7 +345,7 @@
    "display": "buttons",
    "scene": true,
    "affectsNumber": false,
-   "default": "material",
+   "default": "leer",
    "values": [
     {
      "id": "leer",

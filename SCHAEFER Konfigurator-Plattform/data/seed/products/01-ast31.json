@@ -66,6 +66,10 @@
   {
    "id": "zubehoer",
    "name": "Zubehör"
+  },
+  {
+   "id": "ansicht",
+   "name": "Ansicht (nicht im Lieferumfang)"
   }
  ],
  "characteristics": [
@@ -774,6 +778,28 @@
    ],
    "default": "nein",
    "help": "2 Lochplatten, bis 240 kg, Schiebegriff, RAL 9006/7016."
+  },
+  {
+   "id": "beispielinhalt",
+   "name": "Beispielausstattung (nicht im Lieferumfang)",
+   "group": "ansicht",
+   "type": "choice",
+   "display": "buttons",
+   "scene": true,
+   "affectsNumber": false,
+   "default": "aus",
+   "values": [
+    {
+     "id": "aus",
+     "name": "Aus",
+     "show": false
+    },
+    {
+     "id": "an",
+     "name": "Ein",
+     "show": true
+    }
+   ]
   }
  ],
  "rules": [
@@ -2023,8 +2049,8 @@
    "phone": "{handy}",
    "cup": "{becher}",
    "cart": "{rollwagen}",
-   "bins": true,
-   "tools": true
+   "bins": "{beispielinhalt.show}",
+   "tools": "{beispielinhalt.show}"
   }
  },
  "presets": [

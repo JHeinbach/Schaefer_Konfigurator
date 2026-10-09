@@ -801,6 +801,18 @@ const products = [ast31(), fsWerkstatt(), fsMaterial(), addFbAttr(msBetrieb()), 
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (f.endsWith('.json')) fs.unlinkSync(path.join(OUT, f));
 products.forEach((p, i) => {
+  for (const c of p.characteristics) if (c.id === 'inhalt' && c.scene) c.default = 'leer';
+  if (p.model.type === 'builder' && ['workbench','bench','drawers','container'].includes(p.model.builder)) {
+    p.groups.push({id:'ansicht',name:'Ansicht (nicht im Lieferumfang)'});
+    p.characteristics.push({id:'beispielinhalt',name:'Beispielausstattung (nicht im Lieferumfang)',group:'ansicht',type:'choice',display:'buttons',scene:true,affectsNumber:false,default:'aus',values:[{id:'aus',name:'Aus',show:false},{id:'an',name:'Ein',show:true}]});
+    for (const key of (p.model.builder === 'workbench' ? ['bins','tools'] : ['exampleContents'])) p.model.params[key] = '{beispielinhalt.show}';
+  }
+  if (p.id === 'umwelt') {
+    p.groups.push({id:'ansicht',name:'Ansicht (nicht im Lieferumfang)'});
+    p.characteristics.push({id:'inhalt',name:'Beispiel-Inhalt (nicht im Lieferumfang)',group:'ansicht',type:'choice',display:'buttons',scene:true,affectsNumber:false,default:'leer',values:[{id:'leer',name:'Leer',model:'none'},{id:'chemie',name:'Kanister und Flaschen',model:'chemie'}]});
+    p.model.params.contents = '{inhalt.model}';
+  }
+
   // Titelbild: aus dem 3D-Modell gerendert (public/assets/produkte/<id>.jpg, erzeugt über den Editor „Als Produktbild übernehmen“)
   if (!p.images.length && fs.existsSync(path.join(ROOT, 'public/assets/produkte', p.id + '.jpg'))) p.images = [`/assets/produkte/${p.id}.jpg`];
   const file = path.join(OUT, `${String(i + 1).padStart(2, '0')}-${p.id}.json`);

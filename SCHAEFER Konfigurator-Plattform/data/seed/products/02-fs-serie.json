@@ -564,7 +564,7 @@
    "display": "buttons",
    "scene": true,
    "affectsNumber": false,
-   "default": "werkzeug",
+   "default": "leer",
    "values": [
     {
      "id": "leer",

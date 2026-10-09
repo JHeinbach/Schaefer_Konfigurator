@@ -1,8 +1,9 @@
 /* Fachlogik des Servers: Produkte laden, Konfigurationen berechnen und speichern, Status, Nummern */
 import crypto from 'node:crypto';
 import { q, now, parse, tx, nextCounter, getSetting, audit } from './db.js';
-import { evaluate, summarize, validateDefinition } from '../../shared/engine.js';
+import { evaluate, summarize, validateDefinition, extendedNumber } from '../../shared/engine.js';
 import { HttpError } from './http.js';
+import { writeDraft, releaseProduct, plannedRelease } from './product-workflow.js';
 
 export const STATUS = {
   entwurf:        { name: 'Entwurf', hint: 'Nur für den Kunden sichtbar, noch nicht übermittelt.', color: 'grau', customerEdit: true },
@@ -59,19 +60,25 @@ export function computeConfiguration(def, values, customer) {
 }
 export function registerNumber(def, ev) {
   const n = ev.numbers;
-  const existing = q.get('SELECT * FROM product_numbers WHERE nummer = ?', n.endNumber);
-  if (existing && existing.canonical !== n.canonical && !n.isCatalogItem) {
-    // äußerst unwahrscheinliche Kollision: Nummer um ein Zeichen verlängern
-    const alt = n.endNumber + 'X';
-    q.run('INSERT OR IGNORE INTO product_numbers(nummer, product_id, canonical, base, type_key, created_at) VALUES(?,?,?,?,?,?)', alt, def.id, n.canonical, n.base, n.typeKey, now());
-    return alt;
+  // Keep registered legacy references stable, and never let a collision alias another product.
+  const registered = q.get('SELECT * FROM product_numbers WHERE product_id=? AND canonical=? ORDER BY created_at LIMIT 1', def.id, n.canonical);
+  if (registered) { n.endNumber=registered.nummer; n.isCatalogItem=n.isCatalogItem && n.endNumber===n.base; return n.endNumber; }
+  let candidate=n.endNumber;
+  const prefix=n.configuredNumber.split('-')[0];
+  for (let bytes=10; bytes<=30; bytes+=5) {
+    const existing=q.get('SELECT * FROM product_numbers WHERE nummer=?',candidate);
+    if (!existing) {
+      q.run('INSERT INTO product_numbers(nummer, product_id, canonical, base, type_key, created_at) VALUES(?,?,?,?,?,?)',candidate,def.id,n.canonical,n.base || '',n.typeKey || '',now());
+      n.endNumber=candidate;n.isCatalogItem=n.isCatalogItem && candidate===n.base;return candidate;
+    }
+    if (existing.product_id===def.id && existing.canonical===n.canonical) return candidate;
+    candidate=extendedNumber(prefix,n.canonical,bytes);
   }
-  if (!existing) q.run('INSERT INTO product_numbers(nummer, product_id, canonical, base, type_key, created_at) VALUES(?,?,?,?,?,?)', n.endNumber, def.id, n.canonical, n.base, n.typeKey, now());
-  return n.endNumber;
+  throw new HttpError(409,'Konfigurationsreferenz konnte nicht eindeutig registriert werden.');
 }
 export function buildSummary(def, ev, rows) {
   return {
-    productName: def.name, version: def._version || null,
+    productName: def.name, version: def._version || null, definition: def, technicalRows: rows,
     rows: rows.map(r => ({ g: r.group, n: r.name, v: r.valueName, c: r.c, val: r.value, code: r.code })),
     bom: ev.bom, numbers: ev.numbers, adjustments: ev.adjustments, problems: ev.problems,
   };
@@ -84,15 +91,21 @@ export function addEvent(configId, actor, type, data = {}) {
     configId, now(), actor ? actor.kind : 'system', actor ? actor.id : null, actor ? (actor.kind === 'kunde' ? (actor.firma || actor.name) : actor.name) : 'System', type, data.from || null, data.to || null, data.text || null, data.public === false ? 0 : 1);
 }
 /** Datensatz für die Ausgabe (Kunde sieht keine internen Felder) */
-export function configOut(c, { internal = false } = {}) {
+export function configOut(c, { internal = false, withDefinition = false } = {}) {
   if (!c) return null;
   const s = parse(c.summary, {});
+  if (withDefinition) s.definition ||= c.product_version ? publishedDefinition(c.product_id,c.product_version) : null;
+  else { delete s.definition; delete s.technicalRows; }
   const out = {
     id: c.id, nummer: c.nummer, productId: c.product_id, productVersion: c.product_version, title: c.title, values: parse(c.vals, {}), quantity: c.quantity,
     status: c.status, statusName: statusName(c.status), statusHint: (STATUS[c.status] || {}).hint || '', customerEdit: !!(STATUS[c.status] || {}).customerEdit,
     kommentar: c.kommentar || '', thumb: c.thumb || null, source: c.source, createdAt: c.created_at, updatedAt: c.updated_at, submittedAt: c.submitted_at,
     summary: s,
   };
+  if (withDefinition && s.definition) {
+    out.priceList = priceListFor(s.definition);
+    out.discount = c.customer_id ? (q.get('SELECT rabatt FROM customers WHERE id=?',c.customer_id)?.rabatt || 0) / 100 : 0;
+  }
   if (internal) {
     out.internNotiz = c.intern_notiz || ''; out.bearbeiterId = c.bearbeiter_id; out.kontakt = parse(c.kontakt, null); out.customerId = c.customer_id;
     if (c.customer_id) { const k = q.get('SELECT id, kundennummer, firma, ansprechpartner, email, telefon, rabatt FROM customers WHERE id = ?', c.customer_id); out.kunde = k; }
@@ -104,7 +117,11 @@ export function configOut(c, { internal = false } = {}) {
 export function saveConfiguration({ id, customer, productId, values, title, quantity, kommentar, thumb, status, source, kontakt, actor, useDraft }) {
   const p = productRow(productId);
   if (!p) throw new HttpError(404, 'Das Produkt gibt es nicht (mehr).');
-  const def = useDraft ? draftDefinition(productId) : publishedDefinition(productId);
+  const old = id ? q.get('SELECT * FROM configurations WHERE id = ?', id) : null;
+  if (id && !old) throw new HttpError(404, 'Konfiguration nicht gefunden.');
+  if (old && old.product_id !== productId) throw new HttpError(409, 'Das Produkt einer gespeicherten Konfiguration kann nicht gewechselt werden.');
+  const snapshot = old ? parse(old.summary, {}) : null;
+  const def = useDraft ? draftDefinition(productId) : old ? (snapshot.definition || (old.product_version ? publishedDefinition(productId, old.product_version) : null)) : publishedDefinition(productId);
   if (!def) throw new HttpError(409, 'Dieses Produkt ist derzeit nicht freigegeben.');
   const { ev, rows } = computeConfiguration(def, values, customer);
   const nummer = registerNumber(def, ev);
@@ -139,31 +156,16 @@ export function changeStatus(conf, to, actor, text, { notify = true } = {}) {
 }
 
 /* ---------------- Produktverwaltung ---------------- */
-export function saveDraft(id, def, actor) {
-  const t = now();
-  delete def._draft; delete def._version; delete def._publishedAt;
-  q.run('UPDATE products SET draft = ?, draft_updated_at = ?, draft_updated_by = ?, name = ?, family = ? WHERE id = ?', JSON.stringify(def), t, actor ? actor.name : '', def.name || id, def.family || null, id);
+export function saveDraft(id, def, actor, expectedRevision) {
+  return writeDraft(id, def, actor, expectedRevision);
 }
-export function publishProduct(id, actor, note) {
-  const p = productRow(id); if (!p) throw new HttpError(404, 'Produkt nicht gefunden.');
-  const def = p.draft ? parse(p.draft) : publishedDefinition(id);
-  if (!def) throw new HttpError(409, 'Es gibt keinen Entwurf zum Freigeben.');
-  const issues = validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list });
-  const errors = issues.filter(i => i.level === 'fehler');
-  if (errors.length) throw new HttpError(422, `Freigabe nicht möglich: ${errors.length} Fehler. Bitte zuerst „Prüfen“ öffnen und die Punkte beheben.`, { issues });
-  const version = (q.get('SELECT MAX(version) v FROM product_versions WHERE product_id = ?', id).v || 0) + 1;
-  delete def._draft; delete def._version; delete def._publishedAt;
-  tx(() => {
-    q.run('INSERT INTO product_versions(product_id, version, definition, published_at, published_by, note) VALUES(?,?,?,?,?,?)', id, version, JSON.stringify(def), now(), actor ? actor.name : 'System', note || '');
-    q.run("UPDATE products SET published_version = ?, status = 'live', draft = NULL, draft_updated_at = NULL, name = ?, family = ? WHERE id = ?", version, def.name, def.family || null, id);
-  });
-  if (actor) audit(actor.username, 'freigabe', id, { version, note });
-  return version;
+export function publishProduct(id, actor, note, options) {
+  return releaseProduct(id, actor, note, options).version;
 }
-export function productListItem(p) {
-  const def = p.draft ? parse(p.draft, {}) : (publishedDefinition(p.id) || {});
+export function productListItem(p, definition) {
+  const def = definition || (p.draft ? parse(p.draft, {}) : (publishedDefinition(p.id) || {}));
   return {
-    id: p.id, name: p.name, family: p.family, status: p.status, sort: p.sort, publishedVersion: p.published_version, hasDraft: !!p.draft,
+    id: p.id, name: def.name || p.name, family: def.family || p.family, revision: p.draft_revision, planned: plannedRelease(p.id), status: p.status, sort: p.sort, publishedVersion: p.published_version, hasDraft: !!p.draft,
     draftUpdatedAt: p.draft_updated_at, draftUpdatedBy: p.draft_updated_by, liveFrom: p.live_from, image: (def.images || [])[0] || def.thumb || null,
     tagline: def.tagline || '', category: def.category || '', modelType: def.model ? def.model.type : 'none', builder: def.model ? def.model.builder : null,
     characteristics: (def.characteristics || []).length, articles: (def.positions || []).reduce((s, x) => s + (x.rows || []).length, 0), dataStatus: def.dataStatus || '',

@@ -32,6 +32,24 @@ const GUIDES = [
     ] },
   ] },
   { sec: 'Produkte pflegen (ohne Programmieren)', items: [
+    {t:'Eigenes 3D-Modell mit Türen, Auszügen oder Hub pflegen',k:'glb modell upload tür schublade bewegung animation modular',steps:[
+      '„Produkte pflegen“ → „Produkt anlegen“ → „Eigenes 3D-Modell hochladen“. Bestehendes Produkt: „Bearbeiten“ → Schritt 2 „Bilder &amp; 3D“.',
+      'GLB-Datei hochladen oder aus der Medienbibliothek wählen. Alle Texturen müssen eingebettet sein. Die Prüfung erkennt Bauteile, Materialien und Animationen.',
+      'Unter „Bauteile ein-/ausblenden“ die Auswahlbedingungen festlegen. Unter „Farben“ das Material mit dem gewünschten Farbmerkmal verbinden.',
+      '„Funktion hinzufügen“: benanntes Bauteil wählen, verständliche Bezeichnung, Drehen oder Verschieben, Achse und Grenzen eingeben. Wege/Drehpunkte in mm, Winkel in Grad.',
+      'Unter der 3D-Vorschau die Funktion testen. Bei einer Tür muss der Ursprung oder eingetragene Drehpunkt am Scharnier liegen; bei einem Auszug die Verschieberichtung prüfen.',
+      'Schritte 3 bis 7 für Auswahl, zulässige Kombinationen, Artikel und Prüfung bearbeiten. Erst danach Schritt 8 freigeben.'
+    ],tip:'Speichern veröffentlicht noch nichts. Rote Fehler müssen vor der Freigabe behoben werden. Geprüfte technische Unterlagen bleiben für Maße und Mechanik erforderlich.'},
+    {t:'Gleichzeitige Bearbeitung und Arbeitsstände',k:'konflikt speichern historie version wiederherstellen',steps:[
+      'Bei „Gleichzeitig geändert“ bleiben Ihre Eingaben auf dem Bildschirm erhalten. „Stand vergleichen“ zeigt den neueren Stand.',
+      '„Eingaben sichern“ speichert Ihre Eingaben als Datei. Sie können Ihren Stand auch als separates Produkt kopieren.',
+      'Schritt 8 enthält freigegebene Versionen und gespeicherte Arbeitsstände. „Zurückholen“ erstellt einen Entwurf; Kunden sehen weiter die veröffentlichte Version.'
+    ]},
+    {t:'Eine Veröffentlichung terminieren',k:'planen veröffentlichen termin kalender freigabe',steps:[
+      'Schritt 8 → „Veröffentlichen ab“ und optional „Sichtbar bis“ einstellen. Ohne Startzeit erfolgt die Freigabe sofort.',
+      'Die bestehende Kundenversion bleibt bis zum Termin sichtbar. „Veröffentlichungen“ zeigt den Plan.',
+      '„Planung aufheben“ stoppt den geplanten Wechsel. Die Version bleibt in der Historie erhalten.'
+    ]},
     { t: 'Das Prinzip: Entwurf → Vorschau → Freigeben', k: 'entwurf freigabe live version prinzip', steps: [
       'Jede Änderung an einem Produkt landet zuerst im <b>Entwurf</b>. Kunden sehen weiter den bisherigen Stand.',
       'Gespeichert wird automatisch (Anzeige links unten im Editor: „Entwurf gespeichert“).',

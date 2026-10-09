@@ -261,7 +261,7 @@
    "display": "buttons",
    "scene": true,
    "affectsNumber": false,
-   "default": "ordner",
+   "default": "leer",
    "values": [
     {
      "id": "leer",

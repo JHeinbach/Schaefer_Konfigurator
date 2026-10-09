@@ -1,3 +1,4 @@
+import { modelIssues } from './model-contract.js';
 /* =====================================================================
    SCHÄFER Konfigurator-Plattform – Konfigurations-Engine
    Läuft unverändert im Browser (Konfigurator, Mitarbeiterbereich) und auf dem
@@ -424,6 +425,13 @@ export function computeNumbers(def, values, state, bom) {
   const typeKey = buildTypeKey(def, values, state, base);
   return { canonical, base, typeKey, endNumber: onlyMain && base ? base : configured, configuredNumber: configured, isCatalogItem: !!(onlyMain && base) };
 }
+/** Extended collision-safe reference; catalogue materials remain separate BOM fields. */
+export function extendedNumber(prefix, canonical, bytes = 10) {
+  const hash = sha256Bytes(canonical); let number = 0n;
+  for (let i=0;i<bytes;i++) number = (number << 8n) | BigInt(hash[i]);
+  const body = toBase32(number, bytes * 8 / 5);
+  return `${prefix}-${body}-${checkChar(body)}`;
+}
 function buildTypeKey(def, values, state, base) {
   const tpl = def.numbering && def.numbering.typeKey;
   if (tpl) return renderTemplate(tpl, def, values).replace(/\s+/g, ' ').trim();
@@ -456,7 +464,7 @@ export function checkEndNumber(num) {
   if (parts.length !== 3 || !/^[A-Z0-9]{1,6}$/.test(parts[0])) return false;
   const norm = x => x.replace(/O/g, '0').replace(/[IL]/g, '1');
   const body = norm(parts[1]), chk = norm(parts[2]);
-  if (!/^[0-9A-HJKMNP-TV-Z]{8}$/.test(body) || chk.length !== 1) return false;
+  if (!/^[0-9A-HJKMNP-TV-Z]{8}(?:[0-9A-HJKMNP-TV-Z]{8}){0,5}$/.test(body) || chk.length !== 1) return false;
   return checkChar(body) === chk;
 }
 
@@ -528,6 +536,7 @@ export function validateDefinition(def, opts = {}) {
   if (!def.name || !String(def.name).trim()) add('fehler', 'Grunddaten', 'Der Produktname fehlt.');
   if (!def.description) add('hinweis', 'Grunddaten', 'Eine kurze Beschreibung hilft Kundinnen und Kunden bei der Auswahl.');
   if (def.externalUrl) { if (!/^(\/|https:\/\/)/.test(def.externalUrl)) add('fehler', 'Grunddaten', 'Die Adresse des externen Konfigurators muss mit / oder https:// beginnen.'); return out; }
+  out.push(...modelIssues(def.model));
   const chars = def.characteristics || [];
   if (!chars.length) add('fehler', 'Auswahlmöglichkeiten', 'Es ist noch keine Auswahlmöglichkeit (Merkmal) angelegt.');
   const ids = new Set();

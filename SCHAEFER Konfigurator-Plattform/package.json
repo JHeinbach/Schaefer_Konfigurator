@@ -17,5 +17,8 @@
     "smoke": "node tools/smoke-test.mjs",
     "samples": "node tools/build-samples.mjs",
     "backup": "node --disable-warning=ExperimentalWarning tools/backup.mjs"
+  },
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10"
   }
 }

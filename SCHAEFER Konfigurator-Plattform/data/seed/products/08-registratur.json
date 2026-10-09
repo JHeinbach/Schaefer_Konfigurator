@@ -49,6 +49,10 @@
   {
    "id": "farbe",
    "name": "Farbe"
+  },
+  {
+   "id": "ansicht",
+   "name": "Ansicht (nicht im Lieferumfang)"
   }
  ],
  "characteristics": [
@@ -112,6 +116,28 @@
      "id": "9006",
      "name": "Weißaluminium RAL 9006",
      "code": "9006"
+    }
+   ]
+  },
+  {
+   "id": "beispielinhalt",
+   "name": "Beispielausstattung (nicht im Lieferumfang)",
+   "group": "ansicht",
+   "type": "choice",
+   "display": "buttons",
+   "scene": true,
+   "affectsNumber": false,
+   "default": "aus",
+   "values": [
+    {
+     "id": "aus",
+     "name": "Aus",
+     "show": false
+    },
+    {
+     "id": "an",
+     "name": "Ein",
+     "show": true
     }
    ]
   }
@@ -244,7 +270,8 @@
    "frontColor": "{farbe}",
    "topDecor": "none",
    "handle": "buegel",
-   "lock": true
+   "lock": true,
+   "exampleContents": "{beispielinhalt.show}"
   }
  },
  "presets": [],

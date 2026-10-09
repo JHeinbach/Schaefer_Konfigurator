@@ -11,12 +11,18 @@ import { analyzeTable, buildProductFromTable, mergeTableIntoProduct, mergeCharac
 import { listToXlsx } from '../lib/exporters.js';
 import { validateDefinition, evaluate, combinationCount } from '../../shared/engine.js';
 
+import { releaseProduct, plannedRelease, runDueReleases, assertRevision, retainDraft, cancelReleaseJobs, restoreDraftHistory, discardDraft } from '../lib/product-workflow.js';
+
+import { modelIssues } from '../../shared/model-contract.js';
+import { inspectGlb, validateGlb } from '../lib/glb-inspect.js';
+
 const importCache = new Map();   // Token → eingelesene Tabelle (30 Minuten)
 
 export function registerIntern(r, ctx) {
   /* ---------- Übersicht ---------- */
   r.get('/api/intern/uebersicht', async (req, res, { user }) => {
     requireStaff(user);
+    runDueReleases();
     const counts = Object.fromEntries(Object.keys(STATUS).map(s => [s, 0]));
     for (const row of q.all('SELECT status, COUNT(*) n FROM configurations GROUP BY status')) counts[row.status] = row.n;
     const neu = q.all("SELECT * FROM configurations WHERE status IN ('uebermittelt') ORDER BY submitted_at DESC LIMIT 8").map(c => listItem(c));
@@ -97,7 +103,7 @@ export function registerIntern(r, ctx) {
   r.get('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');
     const c = q.get('SELECT * FROM configurations WHERE id = ?', params.id); if (!c) fail(404, 'Vorgang nicht gefunden.');
-    sendJson(res, 200, { item: configOut(c, { internal: true }), events: eventsFor(c.id, true), statuses: STATUS, users: q.all('SELECT id, name FROM users WHERE active = 1 ORDER BY name') });
+    sendJson(res, 200, { item: configOut(c, { internal: true, withDefinition: true }), events: eventsFor(c.id, true), statuses: STATUS, users: q.all('SELECT id, name FROM users WHERE active = 1 ORDER BY name') });
   });
   r.put('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');
@@ -133,6 +139,7 @@ export function registerIntern(r, ctx) {
   /* ---------- Produkte (No-Code-Pflege) ---------- */
   r.get('/api/intern/produkte', async (req, res, { user }) => {
     requireStaff(user);
+    runDueReleases();
     const rows = q.all('SELECT * FROM products ORDER BY sort, name');
     sendJson(res, 200, { items: rows.map(p => ({ ...productListItem(p), live: isLive(p), anzahlVorgaenge: q.get('SELECT COUNT(*) n FROM configurations WHERE product_id = ?', p.id).n })), builders: ctx.builders });
   });
@@ -141,7 +148,7 @@ export function registerIntern(r, ctx) {
     const p = productRow(params.id); if (!p) fail(404, 'Produkt nicht gefunden.');
     const def = draftDefinition(p.id);
     const versions = q.all('SELECT version, published_at, published_by, note FROM product_versions WHERE product_id = ? ORDER BY version DESC', p.id);
-    sendJson(res, 200, { product: { ...productListItem(p), live: isLive(p) }, definition: def, versions, issues: validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list }), combinations: combinationCount(def), builders: ctx.builders });
+    sendJson(res, 200, { history: q.all('SELECT id,revision,saved_at AS savedAt,saved_by AS savedBy,reason FROM product_draft_history WHERE product_id=? ORDER BY revision DESC LIMIT 50', p.id), product: { ...productListItem(p), live: isLive(p) }, definition: def, versions, issues: [...validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list }), ...inspectProductModel(def.model, ctx)], combinations: combinationCount(def), builders: ctx.builders });
   });
   r.get('/api/intern/produkte/:id/version/:v', async (req, res, { user, params }) => {
     requireStaff(user);
@@ -169,36 +176,36 @@ export function registerIntern(r, ctx) {
     const b = await readJson(req, 16 * 1024 * 1024);
     if (!b.definition || typeof b.definition !== 'object') fail(400, 'Keine Produktdaten übermittelt.');
     const def = b.definition; def.id = p.id;
-    saveDraft(p.id, def, user);
+    const saved = saveDraft(p.id, def, user, b.expectedRevision);
     if (p.status === 'archiviert') q.run("UPDATE products SET status = 'entwurf' WHERE id = ?", p.id);
-    sendJson(res, 200, { ok: true, savedAt: now(), issues: validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list }), combinations: combinationCount(def) });
+    sendJson(res, 200, { ok: true, ...saved, issues: [...validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list }), ...inspectProductModel(def.model, ctx)], combinations: combinationCount(def) });
   });
   r.post('/api/intern/produkte/:id/pruefen', async (req, res, { user, params }) => {
     requireStaff(user);
     const b = await readJson(req, 16 * 1024 * 1024);
     const def = b.definition || draftDefinition(params.id);
-    sendJson(res, 200, { issues: validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list }), combinations: combinationCount(def) });
+    sendJson(res, 200, { issues: [...validateDefinition(def, { priceList: getSetting('priceList', { list: {} }).list }), ...inspectProductModel(def.model, ctx)], combinations: combinationCount(def) });
   });
   r.post('/api/intern/produkte/:id/freigeben', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
     const b = await readJson(req);
-    const version = publishProduct(params.id, user, String(b.notiz || '').slice(0, 500));
-    if (b.liveAb !== undefined) q.run('UPDATE products SET live_from = ? WHERE id = ?', b.liveAb || null, params.id);
-    sendJson(res, 200, { version });
+    const model = draftDefinition(params.id)?.model;
+    const modelErrors = inspectProductModel(model, ctx);
+    if (modelErrors.some(i => i.level === 'fehler')) fail(422, 'Die Modellzuordnungen müssen vor der Veröffentlichung korrigiert werden.', { issues: modelErrors });
+    const result = releaseProduct(params.id, user, String(b.notiz || '').slice(0, 500), { liveAb: b.liveAb, liveBis: b.liveBis, expectedRevision: b.expectedRevision });
+    sendJson(res, 200, result);
   });
   r.post('/api/intern/produkte/:id/verwerfen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
-    const p = productRow(params.id); if (!p) fail(404, 'Produkt nicht gefunden.');
-    if (!p.published_version) fail(409, 'Dieses Produkt war noch nie live – der Entwurf ist der einzige Stand. Zum Entfernen „Archivieren“ verwenden.');
-    q.run('UPDATE products SET draft = NULL, draft_updated_at = NULL WHERE id = ?', p.id);
-    audit(user.username, 'entwurf-verworfen', p.id);
+    const b = await readJson(req);
+    discardDraft(params.id, user, b.expectedRevision);
     sendJson(res, 200, { ok: true });
   });
   r.post('/api/intern/produkte/:id/zurueckholen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req);
     const def = publishedDefinition(params.id, Number(b.version)); if (!def) fail(404, 'Version nicht gefunden.');
-    saveDraft(params.id, def, user);
+    saveDraft(params.id, def, user, b.expectedRevision);
     audit(user.username, 'version-zurueckgeholt', params.id, { version: b.version });
     sendJson(res, 200, { ok: true });
   });
@@ -206,12 +213,19 @@ export function registerIntern(r, ctx) {
     requireStaff(user, 'freigabe');
     const p = productRow(params.id); if (!p) fail(404, 'Produkt nicht gefunden.');
     const b = await readJson(req);
-    if (b.status === 'archiviert') q.run("UPDATE products SET status = 'archiviert' WHERE id = ?", p.id);
-    else if (b.status === 'live') { if (!p.published_version) fail(409, 'Bitte zuerst freigeben.'); q.run("UPDATE products SET status = 'live' WHERE id = ?", p.id); }
-    else if (b.status === 'offline') q.run("UPDATE products SET status = 'entwurf' WHERE id = ?", p.id);
-    if (b.sort !== undefined) q.run('UPDATE products SET sort = ? WHERE id = ?', Number(b.sort) || 100, p.id);
-    if (b.liveAb !== undefined) q.run('UPDATE products SET live_from = ? WHERE id = ?', b.liveAb || null, p.id);
-    audit(user.username, 'produkt-status', p.id, b);
+    assertRevision(p, b.expectedRevision);
+    if (b.status && !['archiviert','live','offline'].includes(b.status)) fail(400, 'Unbekannter Produktstatus.');
+    if (b.status === 'live' && !p.published_version) fail(409, 'Bitte zuerst freigeben.');
+    if (b.liveAb !== undefined) fail(400, 'Veröffentlichung bitte unter „Freigeben & Versionen“ einplanen.');
+    if (b.sort !== undefined && (!Number.isInteger(b.sort) || b.sort < 0 || b.sort > 99999)) fail(400, 'Reihenfolge muss eine ganze Zahl von 0 bis 99999 sein.');
+    tx(() => {
+      if (b.status) {
+        cancelReleaseJobs(p.id, user);
+        q.run('UPDATE products SET status=?,live_from=NULL,draft_revision=draft_revision+1 WHERE id=?', b.status === 'offline' ? 'entwurf' : b.status, p.id);
+      }
+      if (b.sort !== undefined) q.run('UPDATE products SET sort=? WHERE id=?', b.sort, p.id);
+      audit(user.username, 'produkt-status', p.id, b);
+    });
     sendJson(res, 200, { product: productListItem(productRow(p.id)) });
   });
   r.post('/api/intern/produkte/:id/testen', async (req, res, { user, params }) => {
@@ -220,7 +234,9 @@ export function registerIntern(r, ctx) {
     const b = await readJson(req, 16 * 1024 * 1024);
     const def = b.definition || draftDefinition(params.id);
     const out = { gesamt: 0, ohneArtikel: 0, ohnePreis: 0, angepasst: 0, beispiele: [] };
-    const chars = (def.characteristics || []).filter(c => (c.type || 'choice') === 'choice');
+    const errors = validateDefinition(def).filter(i => i.level === 'fehler');
+    if (errors.length) fail(422, 'Bitte zuerst die aufgeführten Produktfehler beheben.', { issues: errors });
+    const chars = (def.characteristics || []).filter(c => (c.type || 'choice') === 'choice' && c.values?.length);
     for (let i = 0; i < 500; i++) {
       const inp = {}; for (const c of chars) inp[c.id] = c.values[Math.floor(Math.random() * c.values.length)].id;
       const ev = evaluate(def, inp); out.gesamt++;
@@ -229,6 +245,25 @@ export function registerIntern(r, ctx) {
       if (ev.adjustments.length) out.angepasst++;
     }
     sendJson(res, 200, out);
+  });
+
+  /* Publication calendar and recoverable working copies. */
+  r.get('/api/intern/planung', async (req, res, { user }) => {
+    requireStaff(user); runDueReleases();
+    const items = q.all("SELECT j.*, p.name AS productName FROM product_release_jobs j JOIN products p ON p.id=j.product_id ORDER BY j.publish_at DESC LIMIT 200");
+    sendJson(res, 200, { items });
+  });
+  r.post('/api/intern/produkte/:id/planung-aufheben', async (req, res, { user, params }) => {
+    requireStaff(user, 'freigabe');
+    const b = await readJson(req); const p = productRow(params.id);
+    if (!p) fail(404, 'Produkt nicht gefunden.'); assertRevision(p, b.expectedRevision);
+    tx(() => { cancelReleaseJobs(p.id, user); q.run('UPDATE products SET draft_revision=draft_revision+1 WHERE id=?', p.id); });
+    sendJson(res, 200, { ok: true });
+  });
+  r.post('/api/intern/produkte/:id/arbeitsstand', async (req, res, { user, params }) => {
+    requireStaff(user, 'produkte'); const b = await readJson(req);
+    const saved = restoreDraftHistory(params.id, Number(b.historyId), user, b.expectedRevision);
+    sendJson(res, 200, { ok: true, ...saved });
   });
 
   /* ---------- SAP-Import ---------- */
@@ -297,24 +332,32 @@ export function registerIntern(r, ctx) {
     if (!kinds[ext]) fail(415, 'Dieser Dateityp wird nicht unterstützt. Erlaubt: Bilder (JPG, PNG, WebP), 3D-Modelle (GLB) und PDF.');
     const buf = await readBody(req, kinds[ext] === 'modell' ? 80 * 1024 * 1024 : 20 * 1024 * 1024);
     if (!buf.length) fail(400, 'Die Datei ist leer.');
-    if (ext === '.glb' && buf.readUInt32LE(0) !== 0x46546C67) fail(400, 'Die Datei ist kein gültiges GLB-Modell.');
+    if (ext === '.gltf') fail(415, 'Bitte als eingebettete GLB-Datei exportieren. Einzelne glTF-Dateien werden nicht unterstützt.');
+    let inspection;
+    if (ext === '.glb') { try { inspection = await validateGlb(buf); } catch (err) { fail(400, err.message); } }
     if (ext === '.svg' && /<script|on\w+=/i.test(buf.toString('utf8'))) fail(400, 'SVG-Dateien mit Skripten sind nicht erlaubt.');
     const sha = crypto.createHash('sha256').update(buf).digest('hex');
     const dup = q.get('SELECT * FROM assets WHERE sha256 = ?', sha);
-    if (dup) { sendJson(res, 200, { item: assetOut(dup), vorhanden: true }); return; }
+    if (dup) { sendJson(res, 200, { item: assetOut(dup), vorhanden: true, inspection }); return; }
     const id = randomId(12); const file = id + ext;
     fs.mkdirSync(ctx.uploadDir, { recursive: true });
     fs.writeFileSync(path.join(ctx.uploadDir, file), buf);
     const { MIME } = await import('../lib/http.js');
     q.run('INSERT INTO assets(id, name, mime, size, sha256, kind, file, product_id, created_at, created_by) VALUES(?,?,?,?,?,?,?,?,?,?)', id, name, MIME[ext] || 'application/octet-stream', buf.length, sha, kinds[ext], file, query.get('produkt') || null, now(), user.name);
     audit(user.username, 'medium-hochgeladen', name, { id, groesse: buf.length });
-    sendJson(res, 200, { item: assetOut(q.get('SELECT * FROM assets WHERE id = ?', id)) });
+    sendJson(res, 200, { item: assetOut(q.get('SELECT * FROM assets WHERE id = ?', id)), inspection });
   });
   r.get('/api/intern/medien', async (req, res, { user, query }) => {
     requireStaff(user);
     const kind = query.get('art'); const pr = query.get('produkt');
     const rows = q.all(`SELECT * FROM assets WHERE 1=1 ${kind ? 'AND kind = ?' : ''} ${pr ? 'AND (product_id = ? OR product_id IS NULL)' : ''} ORDER BY created_at DESC LIMIT 500`, ...[kind, pr].filter(Boolean));
     sendJson(res, 200, { items: rows.map(assetOut) });
+  });
+  r.get('/api/intern/medien/:id/analyse', async (req, res, { user, params }) => {
+    requireStaff(user); const asset = q.get('SELECT * FROM assets WHERE id=?', params.id);
+    if (!asset || path.extname(asset.file).toLowerCase() !== '.glb') fail(404, 'GLB-Modell nicht gefunden.');
+    try { sendJson(res, 200, { inspection: inspectGlb(fs.readFileSync(path.join(ctx.uploadDir, asset.file))) }); }
+    catch (err) { fail(422, err.message); }
   });
   r.del('/api/intern/medien/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'medien');
@@ -414,8 +457,20 @@ export function blankDefinition(vorlage, name) {
       { id: 'fachboeden', name: 'Fachböden', group: 'ausstattung', type: 'choice', display: 'buttons', values: [{ id: '4', name: '4 Fachböden', code: '' }], default: '4' },
     ];
     base.positions[0].keys = ['breite', 'hoehe', 'tiefe', 'farbe'];
+  } else if (vorlage === 'glb') {
+    base.model = { type: 'glb', url: '', scale: 1, rotateY: 0, nodes: [], materials: [], movements: [], animations: [] };
   } else if (vorlage === 'bilder') {
     base.model = { type: 'images', images: [] };
   }
   return base;
+}
+
+function inspectProductModel(model, ctx) {
+  if (!model || model.type !== 'glb' || !model.url) return [];
+  const match=/^\/media\/([a-z0-9]+)$/i.exec(model.url);
+  if (!match) return [{level:'fehler',area:'Darstellung',message:'Bitte das GLB-Modell in die Medienbibliothek hochladen, damit Zuordnungen geprüft werden können.'}];
+  const asset=q.get('SELECT file FROM assets WHERE id=?',match[1]);
+  if (!asset) return [{level:'fehler',area:'Darstellung',message:'Das zugeordnete Modell ist nicht in der Medienbibliothek vorhanden.'}];
+  try { return modelIssues(model,inspectGlb(fs.readFileSync(path.join(ctx.uploadDir,asset.file)))); }
+  catch(err) { return [{level:'fehler',area:'Darstellung',message:err.message}]; }
 }

@@ -7,13 +7,14 @@ import { $, $$, esc, icon, api, toast, session, loadSession, changePassword, log
 
 export const app = { el: null, path: '', params: {}, user: null, counts: {} };
 const ROUTES = [
+  { re: /^\/intern\/planung\/?$/, mod: './planning.js', nav: 'planung' },
   { re: /^\/intern\/?$/, mod: './dashboard.js', nav: 'uebersicht' },
   { re: /^\/intern\/vorgaenge\/?$/, mod: './vorgaenge.js', nav: 'vorgaenge' },
   { re: /^\/intern\/vorgaenge\/([^/]+)$/, mod: './vorgaenge.js', nav: 'vorgaenge', fn: 'detail' },
   { re: /^\/intern\/kunden\/?$/, mod: './kunden.js', nav: 'kunden', perm: 'kunden' },
   { re: /^\/intern\/kunden\/neu$/, mod: './kunden.js', nav: 'kunden', fn: 'create', perm: 'kunden' },
   { re: /^\/intern\/kunden\/(\d+)$/, mod: './kunden.js', nav: 'kunden', fn: 'detail', perm: 'kunden' },
-  { re: /^\/intern\/produkte\/?$/, mod: './produkte.js', nav: 'produkte' },
+  { re: /^\/intern\/produkte\/?$/, mod: './product-library.js', nav: 'produkte' },
   { re: /^\/intern\/produkte\/neu$/, mod: './produkte.js', nav: 'produkte', fn: 'create', perm: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './editor.js', nav: 'produkte', fn: 'render' },
   { re: /^\/intern\/import\/?$/, mod: './import.js', nav: 'import', perm: 'import' },
@@ -30,6 +31,7 @@ const NAV = [
   { id: 'kunden', href: '/intern/kunden', icon: 'users', name: 'Kunden', perm: 'kunden' },
   { sec: 'Produkte' },
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte pflegen' },
+  { id: 'planung', href: '/intern/planung', icon: 'flag', name: 'Veröffentlichungen' },
   { id: 'import', href: '/intern/import', icon: 'sap', name: 'SAP-Liste importieren', perm: 'import' },
   { id: 'medien', href: '/intern/medien', icon: 'image', name: 'Bilder & 3D-Modelle' },
   { sec: 'Verwaltung' },
@@ -52,7 +54,7 @@ async function start() {
     if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault(); go(a.getAttribute('href'));
   });
-  window.addEventListener('popstate', () => route());
+  window.addEventListener('popstate', async () => { if (app.leaveGuard && !(await app.leaveGuard())) { history.pushState(null, '', app.currentHref || app.path); return; } app.leaveGuard = null; route(); });
   route();
 }
 function applyPrefs() {
@@ -69,20 +71,27 @@ export async function go(href, { replace = false } = {}) {
   if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
   route();
 }
+let routeGeneration = 0;
 async function route() {
+  const generation = ++routeGeneration;
   if (app.cleanup) { try { app.cleanup(); } catch { /* egal */ } app.cleanup = null; }
   const path = location.pathname.replace(/\/$/, '') || '/intern';
   const r = ROUTES.find(x => x.re.test(path)) || ROUTES[0];
   const m = path.match(r.re);
+  app.currentHref = location.pathname + location.search;
   app.path = path; app.params = { id: m && m[1] ? decodeURIComponent(m[1]) : null, query: new URLSearchParams(location.search) };
   renderShell(r.nav);
-  const el = $('#content');
+  const previous = $('#content'), el = previous.cloneNode(false); previous.replaceWith(el);
+  const params = app.params;
   if (r.perm && !can(r.perm)) { el.innerHTML = `<div class="helpbox">${icon('lock')}<div><b>Keine Berechtigung</b>Ihre Rolle „${esc(app.user.roleName)}“ darf diesen Bereich nicht öffnen. Bitte wenden Sie sich an die Verwaltung.</div></div>`; return; }
   try {
     const mod = await import(r.mod);
-    await mod[r.fn || 'render'](el, app.params);
+    if (generation !== routeGeneration) return;
+    await mod[r.fn || 'render'](el, params);
+    if (generation !== routeGeneration) return;
     el.focus({ preventScroll: true });
   } catch (e) {
+    if (generation !== routeGeneration) return;
     console.error(e);
     el.innerHTML = `<div class="note err">${icon('warn')}<div><b>Diese Seite konnte nicht geladen werden.</b><br>${esc(e.message)}</div></div>`;
   }
@@ -93,15 +102,17 @@ async function refreshCounts() {
 }
 function renderShell(active) {
   if (!$('.shell')) {
-    $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><span class="logo-mark">SCHÄFER<small style="display:block;font-size:8.5px;letter-spacing:.14em;color:var(--ink-2);margin-top:3px">WERKE GRUPPE</small></span><small>Mitarbeiterbereich</small></div><nav class="nav" id="nav"></nav>
+    $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><span class="logo-mark">SCHÄFER<small style="display:block;font-size:8.5px;letter-spacing:.14em;color:var(--ink-2);margin-top:3px">WERKE GRUPPE</small></span><small>Mitarbeiterbereich</small></div><button class="btn ghost cms-nav-toggle" id="cmsNavToggle" aria-controls="nav" aria-expanded="false">Menü</button><nav class="nav" id="nav" aria-label="Mitarbeiterbereiche"></nav>
       <div class="me"><b>${esc(app.user.name)}</b><span class="muted small">${esc(app.user.roleName)}</span>
         <label class="check small" style="padding:2px 0"><input type="checkbox" id="prefBig" ${app.user.prefs && app.user.prefs.grosseSchrift ? 'checked' : ''}> Große Schrift</label>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn quiet sm" id="bPw">${icon('key', 's')} Passwort</button><button class="btn quiet sm" id="bOut">${icon('logout', 's')} Abmelden</button></div>
         <a class="small" href="/" target="_blank">Produktwelt öffnen ↗</a></div></aside>
       <main class="content" id="content" tabindex="-1"></main></div>`;
+    $('#cmsNavToggle').onclick = e => { const open = $('.side').classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded',String(open)); };
     $('#bOut').onclick = () => logout('/intern'); $('#bPw').onclick = () => changePassword();
     $('#prefBig').onchange = e => savePref('grosseSchrift', e.target.checked);
   }
+  $('.side').classList.remove('menu-open'); $('#cmsNavToggle').setAttribute('aria-expanded','false');
   $('#nav').innerHTML = NAV.filter(n => !n.perm || can(n.perm)).map(n => n.sec ? `<div class="sec">${esc(n.sec)}</div>` : `<a href="${n.href}" ${n.id === active ? 'aria-current="page"' : ''}>${icon(n.icon)}<span>${esc(n.name)}</span>${n.count ? `<span class="cnt" data-count="${n.count}" hidden></span>` : ''}</a>`).join('');
   $('#content').innerHTML = '<div style="padding:60px;display:grid;place-items:center"><span class="spinner"></span></div>';
   window.scrollTo(0, 0);

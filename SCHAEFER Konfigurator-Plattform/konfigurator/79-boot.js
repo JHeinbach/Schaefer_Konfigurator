@@ -8,6 +8,7 @@ const QS = new URLSearchParams(location.search);
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;
+  document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');
   $('#catalogPage').classList.toggle('on', v === 'catalog');
   $('#projectsPage').classList.toggle('on', v === 'projects');
@@ -178,7 +179,15 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   const pid = QS.get('p') || QS.get('produkt');
   // Ohne Produkt: Produktwelt des Konfigurators
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
-  try { await loadProduct(pid, { draft: QS.get('entwurf') === '1' && isStaff() }); }
+  let storedItem = null;
+  if (QS.get('vorgang')) {
+    try {
+      const key = encodeURIComponent(QS.get('vorgang'));
+      storedItem = (await API.call(isStaff() ? `/api/intern/konfigurationen/${key}` : `/api/meine/konfigurationen/${key}`)).item;
+      if (storedItem && storedItem.productId !== pid) { location.replace(`/konfigurator?p=${encodeURIComponent(storedItem.productId)}&vorgang=${key}`); return; }
+    } catch (e) { toast(e.message, {kind:'err'}); showView('catalog'); return; }
+  }
+  try { await loadProduct(pid, { stored: storedItem, draft: QS.get('entwurf') === '1' && isStaff() }); }
   catch (e) {
     window.__rkOk && window.__rkOk(); showView('catalog');
     toast(e.status === 404 ? 'Dieses Produkt ist derzeit nicht verfügbar – bitte wählen Sie ein anderes.' : e.message, { kind: 'err', ms: 7000 });
@@ -191,9 +200,10 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   const vg = QS.get('vorgang');
   if (vg) {
     try {
-      const it = await openSavedConfig(vg); if (!it) return;
+      const it = storedItem || await openSavedConfig(vg); if (!it) return;
       start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
       saved = { id: it.id, status: it.status, staff: isStaff(), dirtyFrom: JSON.stringify(normalize(start)) };
+      if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
       if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Vorgang <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)} (${esc(it.kunde.kundennummer)})` : ''} im Auftrag. <a href="/intern/vorgaenge/${esc(it.id)}">Zurück zum Vorgang</a>`);
     } catch (e) { toast('Der gespeicherte Vorgang konnte nicht geladen werden: ' + e.message, { kind: 'err', ms: 7000 }); }
   }

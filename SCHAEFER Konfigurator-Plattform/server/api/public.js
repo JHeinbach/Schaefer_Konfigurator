@@ -4,6 +4,7 @@ import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { hashPassword, verifyPassword, checkPasswordPolicy, createSession, destroySession, requireCustomer, requireStaff, checkThrottle, noteFailure, noteSuccess, clientIp } from '../lib/auth.js';
 import { productRow, publishedDefinition, draftDefinition, isLive, priceListFor, saveConfiguration, changeStatus, configOut, eventsFor, addEvent, computeConfiguration, registerNumber, STATUS, productListItem } from '../lib/services.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
+import { runDueReleases } from '../lib/product-workflow.js';
 import { combinationCount } from '../../shared/engine.js';
 
 /** „ab“-Preis eines Produkts: günstigster Grundartikel der Artikeltabelle (Preisliste vor Produktdaten), netto ohne Kundenrabatt */
@@ -61,6 +62,7 @@ export function registerPublic(r, ctx) {
 
   /* ---------- Katalog ---------- */
   r.get('/api/katalog', async (req, res, { user }) => {
+    runDueReleases();
     const staff = user && user.kind === 'mitarbeiter';
     const rows = q.all('SELECT * FROM products ORDER BY sort, name');
     const items = [];
@@ -68,12 +70,15 @@ export function registerPublic(r, ctx) {
       if (!isLive(p) && !staff) continue;
       const def = isLive(p) ? publishedDefinition(p.id) : draftDefinition(p.id);
       if (!def) continue;
-      items.push({ ...productListItem(p), live: isLive(p), description: def.description || '', facts: def.facts || [], images: def.images || [], combinations: combinationCount(def), brand: def.brand || '', external: def.externalUrl || null,
+      const meta = productListItem(p, def);
+      if (!staff) for (const key of ['hasDraft','draftUpdatedAt','draftUpdatedBy','revision','planned','dataStatus']) delete meta[key];
+      items.push({ ...meta, live: isLive(p), description: def.description || '', facts: def.facts || [], images: def.images || [], combinations: combinationCount(def), brand: def.brand || '', external: def.externalUrl || null,
         presets: (def.presets || []).map(x => ({ id: x.id, name: x.name, description: x.description || '' })), sources: (def.sources || []).slice(0, 2), priceFrom: priceFrom(def) });
     }
     sendJson(res, 200, { items, families: getSetting('families', []) });
   });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
+    runDueReleases();
     const p = productRow(params.id); if (!p) fail(404, 'Dieses Produkt gibt es nicht.');
     let def = null; const wantDraft = query.get('entwurf') === '1';
     if (wantDraft) { requireStaff(user, null); def = draftDefinition(p.id); }
@@ -112,7 +117,7 @@ export function registerPublic(r, ctx) {
   r.get('/api/meine/konfigurationen/:id', async (req, res, { user, params }) => {
     requireCustomer(user);
     const c = q.get('SELECT * FROM configurations WHERE id = ? AND customer_id = ?', params.id, user.id); if (!c) fail(404, 'Konfiguration nicht gefunden.');
-    sendJson(res, 200, { item: configOut(c), events: eventsFor(c.id, false) });
+    sendJson(res, 200, { item: configOut(c, { withDefinition: true }), events: eventsFor(c.id, false) });
   });
   r.post('/api/meine/konfigurationen', async (req, res, { user }) => {
     requireCustomer(user);
@@ -194,10 +199,13 @@ export function registerPublic(r, ctx) {
     const c = q.get('SELECT * FROM configurations WHERE id = ?', params.id); if (!c) fail(404, 'Konfiguration nicht gefunden.');
     if (user.kind === 'kunde' && c.customer_id !== user.id) fail(404, 'Konfiguration nicht gefunden.');
     if (c.product_id === 'it-rack') { sendFile(res, Buffer.from(JSON.stringify({ vorgang: c.id, zustand: parse(c.vals), zusammenfassung: parse(c.summary) }, null, 2)), { type: 'application/json', name: `${c.id}.json` }); return; }
-    const def = publishedDefinition(c.product_id, c.product_version) || draftDefinition(c.product_id);
+    const snapshot = parse(c.summary, {});
+    const def = snapshot.definition || (c.product_version ? publishedDefinition(c.product_id, c.product_version) : null);
     if (!def) fail(404, 'Produktdefinition nicht gefunden.');
     const customer = c.customer_id ? q.get('SELECT * FROM customers WHERE id = ?', c.customer_id) : null;
-    const { ev, rows } = computeConfiguration(def, parse(c.vals, {}), customer ? { rabatt: customer.rabatt } : null);
+    // Saved BOM/prices are the export authority; later price imports cannot alter an offer.
+    const ev = snapshot.bom && snapshot.numbers ? { bom: snapshot.bom, numbers: snapshot.numbers } : computeConfiguration(def, parse(c.vals, {}), customer ? { rabatt: customer.rabatt } : null).ev;
+    const rows = snapshot.technicalRows || (snapshot.rows || []).map(r => ({ group:r.g,c:r.c,name:r.n,value:r.val,valueName:r.v,code:r.code }));
     const p = exportPacket({ conf: c, def, ev, rows, customer, settings: { company: getSetting('company') } });
     p.nummern.endproduktnummer = c.nummer || p.nummern.endproduktnummer;
     const fmt = query.get('format') || 'json';

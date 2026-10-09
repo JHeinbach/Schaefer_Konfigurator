@@ -91,7 +91,7 @@ export const BUILDERS = [
       en('drawerUnit', 'Schubladenblock', [['none', 'ohne'], ['left', 'links'], ['right', 'rechts'], ['both', 'links + rechts']], 'none'), ral('drawerColor', 'Farbe Schubladenfronten', '7016'),
       en('monitor', 'Monitorhalter', [['none', 'ohne'], ['monitor', 'Monitorhalter'], ['monitor-tastatur', 'mit Tastaturablage']], 'none'),
       bool('tablet', 'Tablethalter', false), bool('phone', 'Smartphonehalter', false), en('cup', 'Becherhalter', [['none', 'ohne'], ['offen', 'offen'], ['geschlossen', 'geschlossen']], 'none'),
-      bool('cart', 'Rollwagen daneben', false), bool('bins', 'Sichtlagerkästen (Darstellung)', true), bool('tools', 'Werkzeug an Lochwand (Darstellung)', true),
+      bool('cart', 'Rollwagen daneben', false), bool('bins', 'Sichtlagerkästen (nur Beispielinhalt)', false), bool('tools', 'Werkzeug an Lochwand (nur Beispielinhalt)', false),
     ],
   },
   {
@@ -106,7 +106,7 @@ export const BUILDERS = [
       ral('bodyColor', 'Farbe Korpus', '9016'), ral('frontColor', 'Farbe Fronten', '9016'),
       en('topDecor', 'Abdeckplatte', [['none', 'ohne (Stahl)'], ['eiche', 'Eiche-Dekor'], ['ahorn', 'Ahorn-Dekor'], ['buche', 'Buche-Dekor'], ['weiss', 'Weiß'], ['grau', 'Lichtgrau']], 'eiche'),
       en('handle', 'Griffe', [['buegel', 'Bügelgriffe'], ['griffnut', 'grifflos mit Griffnut']], 'buegel'),
-      bool('lock', 'Zentralverschluss', true),
+      bool('lock', 'Zentralverschluss', true), bool('exampleContents', 'Beispielinhalt (nicht im Lieferumfang)', false),
     ],
   },
   {
@@ -122,7 +122,7 @@ export const BUILDERS = [
       en('handle', 'Griff', [['leiste', 'Aluminium-Griffleiste (durchgehend)'], ['etikett', 'Griff mit Etikettenfeld']], 'leiste'),
       en('base', 'Unterbau', [['sockel', 'Sockel'], ['rollen', 'Lenkrollen (fahrbar)']], 'sockel'),
       en('top', 'Abdeckung', [['blech', 'Stahl'], ['gummimatte', 'Stahlwanne mit Gummimatte'], ['multiplex', 'Multiplexplatte Buche']], 'blech'),
-      bool('lock', 'Zentralverriegelung', true), bool('nameplate', 'Typenschild', true),
+      bool('lock', 'Zentralverriegelung', true), bool('nameplate', 'Typenschild', true), bool('exampleContents', 'Beispielinhalt (nicht im Lieferumfang)', false),
     ],
   },
   {
@@ -134,7 +134,7 @@ export const BUILDERS = [
       text('layout', 'Aufteilung Unterbau', 'T,T,T', 'von links: T = Türschrank, ST = Schublade + Tür, S3 = 3 Schubladen, S9 = Schubladen 90/180/270, O = offenes Fach'),
       en('top', 'Arbeitsplatte', [['multiplex', 'Buche-Multiplex'], ['stahlkante', 'Multiplex mit Stahlkante'], ['stahlabdeckung', 'Multiplex mit Stahlabdeckung'], ['mdf', 'MDF']], 'multiplex'),
       ral('frameColor', 'Farbe Gestell/Korpus', '7035'), ral('frontColor', 'Farbe Fronten', '7035'),
-      bool('mobile', 'fahrbar (Lenkrollen)', false),
+      bool('mobile', 'fahrbar (Lenkrollen)', false), bool('exampleContents', 'Beispielinhalt (nicht im Lieferumfang)', false),
     ],
   },
   {

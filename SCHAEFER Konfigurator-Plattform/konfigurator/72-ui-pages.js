@@ -54,12 +54,12 @@ function renderCatalog() {
     return cur ? `<button class="rc" data-act="pwPreset" data-arg="${esc(pr.id)}" aria-pressed="${loaded}">${body}</button>` : `<a class="rc" href="${href(p, `&vorlage=${encodeURIComponent(pr.id)}`)}">${body}</a>`;
   };
   page.innerHTML = `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}
-    <div class="page-h"><div><h1>Produktwelt</h1><p>${plural(own.length, 'Produktfamilie', 'Produktfamilien')} von SCHÄFER – Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und Registraturen, jede im Konfigurator frei einstellbar. Dazu ${plural(total, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für typische Einsatzzwecke. Nur lieferbare Kombinationen mit Artikelnummer, Endproduktnummer und Preis; Datenstand ${esc(BRAND.dataDate)}.</p></div>
+    <div class="page-h"><div><h1>Produktwelt</h1><p>${plural(own.length, 'Produktfamilie', 'Produktfamilien')} von SCHÄFER – Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und Registraturen, mit Auswahlmöglichkeiten im Konfigurator. Dazu ${plural(total, 'Konfigurationsvorlage', 'Konfigurationsvorlagen')} für typische Einsatzzwecke. Auswahlregeln, Artikelnummern und Preise nach den hinterlegten Produktdaten; Datenstand ${esc(BRAND.dataDate)}.</p></div>
       ${P.def ? `<button class="btn ghost" data-go="config">${icon('cube', 's')} Zum Konfigurator</button>` : ''}</div>
     <nav class="pw-nav" aria-label="Produkte">${list.map((p, i) => `<button class="chip" data-act="pwJump" data-arg="pw-${esc(p.id)}" aria-pressed="${i === 0}">${esc(p.name)}</button>`).join('')}</nav>
     ${list.map(p => { const cur = p.id === P.id, presets = p.presets || [], src = (p.sources || [])[0]; return `<section class="pw-model" id="pw-${esc(p.id)}" aria-labelledby="pwh-${esc(p.id)}">
       <div class="pw-head">
-        <div class="pw-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div>
+        <div><div class="pw-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div><small class="pw-image-note">Produktabbildung kann Beispielausstattung enthalten. Maßgeblich ist Ihre gewählte Konfiguration.</small></div>
         <div class="pw-info">
           <span class="pw-fam">${esc([FAMILIES[p.family], p.category].filter(Boolean).join(' · '))}${cur ? ' · <b>aktuelles Produkt</b>' : ''}${!p.live ? ' · <b>Entwurf</b>' : ''}</span>
           <h2 id="pwh-${esc(p.id)}">${esc(p.name)}</h2>

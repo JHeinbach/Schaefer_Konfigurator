@@ -78,7 +78,7 @@ export function buildBench(p) {
       for (const s of [-1, 1]) block(g, M.alu, xc + s * 52 - 5, xc + s * 52 + 5, yb - 51, yb - 41, zF + 18, zF + 32, { r: 2 });
       const c = mesh(cyl(8, 6, 16), M.chrome, xb - 30, yb - 46, zF + 21); c.rotation.x = Math.PI / 2; g.add(c);
       block(root, body, x0 + 4, x1 - 4, (ya + yb) / 2 - 1, (ya + yb) / 2 + 1, zB + 4, zF - 4, { r: 0, name: 'Fachboden' });
-      if ((yb - ya) > 300) { const cb = caseBox(Math.min(395, cw - 60), Math.min(160, (yb - ya) / 2 - 30), 280, ['#2B6CB0', '#E3E5E2', '#2B2D30'][Math.floor(r() * 3)]); cb.position.set(MM(xc), MM(ya + 6), MM(-40)); root.add(cb); }
+      if (p.exampleContents && (yb - ya) > 300) { const cb = caseBox(Math.min(395, cw - 60), Math.min(160, (yb - ya) / 2 - 30), 280, ['#2B6CB0', '#E3E5E2', '#2B2D30'][Math.floor(r() * 3)]); cb.position.set(MM(xc), MM(ya + 6), MM(-40)); root.add(cb); }
       moving.push({ kind: 'door', pv });
     };
     const drawer = (ya, yb) => {
@@ -94,7 +94,7 @@ export function buildBench(p) {
     else if (kind === 'S9') { let y = yc1 - 3; for (const f of [1, 2, 3]) { const hh = hTot * f / 6; drawer(y - hh, y); y -= hh; } }
     else if (kind === 'O') {
       block(root, body, x0 + 4, x1 - 4, (yc0 + yc1) / 2 - 1, (yc0 + yc1) / 2 + 1, zB + 4, zF - 4, { r: 0, name: 'Fachboden' });
-      const b = box(Math.min(320, cw - 60), Math.min(200, hTot / 2 - 30), 300); b.position.set(MM(xc), MM((yc0 + yc1) / 2 + 2), MM(-20)); root.add(b);
+      if (p.exampleContents) { const b = box(Math.min(320, cw - 60), Math.min(200, hTot / 2 - 30), 300); b.position.set(MM(xc), MM((yc0 + yc1) / 2 + 2), MM(-20)); root.add(b); }
     }
   });
   // Rahmen um die Fronten
