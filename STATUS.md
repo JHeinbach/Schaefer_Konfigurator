@@ -1,0 +1,32 @@
+# SCHÄFER Konfigurator – Übergabestatus
+
+Stand 09.10.2026, 15:08 (Europe/Berlin), Codex.
+
+Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
+
+## Aktueller Stand
+
+- Privates Repository JHeinbach/Schaefer_Konfigurator; Checkout `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/Schaefer_Konfigurator`.
+- Branch `codex/cms-production-workflow`; Ausgangscommit `c9f6f920e87b3ff01124635cff5110c91c50c15b`. Code und Dokumentation lokal/uncommittet; kein Commit, Push oder Deployment.
+- Modularer CMS-Ausbau: Produktbibliothek, GLB-Assistent/Upload/Zuordnungen, Bewegungsfunktionen, serielle Speicherung mit Konfliktschutz, Arbeitsstandhistorie, Versionsfreigabe und Zeitplanung. Neue und bestehende Produkte werden im selben Editor gepflegt.
+- Produktwelt im Konfiguratorstil; Plattform-Beispielobjekte standardmäßig aus. AST31-Schubladen und Höhenregler verbessert; GLB-Gelenke berücksichtigen lokale Achsen, Drehpunkte und mm-Maßstab.
+- Konfigurationsstände und Exporte behalten Version, Stückliste und gespeicherte Preise. Nummernkollisionen werden gegen vollständige Konfiguration geprüft; alte registrierte Nummern erhalten.
+- **31/31 Tests, 33/33 Serverprüfungen auf isoliertem Port 5181; Build und Diff-Prüfung erfolgreich.** Browser: Modell-Upload/Türzuordnung, Tischhub/Auszug, Laptop-CMS und Mobilnavigation geprüft. Kein vollständiger Last-/Sicherheits-/Geometrieaudit.
+- Hauptvorschau [Produktwelt](http://localhost:5180/) und [Mitarbeiterbereich](http://localhost:5180/intern) aktualisiert, Migration 3. Backup vor Umbau `work/safety-backups/2026-10-09_1408`; Inhalts-Hashes von sechs Konfigurationen, zwei Kunden und vier Benutzern unverändert. Rack-Weg und Nutzer-Tab funktional unverändert.
+
+## Dokumente
+
+- [Umsetzungsplan](SCHAEFER%20Konfigurator-Plattform/docs/UMSETZUNGSPLAN-2026-10-09.md): Gesamtprojekt, SAP/Shop, Modellinfrastruktur und Trio-Workflow.
+- [Implementierung und verbleibende Arbeit](SCHAEFER%20Konfigurator-Plattform/docs/IMPLEMENTIERUNG-2026-10-09.md).
+- [Bedienung und Modellvertrag](SCHAEFER%20Konfigurator-Plattform/docs/CMS-MODELLPFLEGE.md).
+- [Datenbeschaffung](SCHAEFER%20Konfigurator-Plattform/docs/DATENBESCHAFFUNG-2026-10-09.md).
+
+## Nächster Schritt
+
+CAD, Zeichnungen, Kataloge, Konfigurationsregeln und SAP-Testinformationen erwartet Dienstag 13.10.2026. Pilotfamilie wählen, Quellen revisionsbezogen aufnehmen, Geometrie fachlich freigeben und SAP-KMAT-/LO-VC-/AVC-Auftragsablauf prüfen.
+
+Noch offen: Fertigungsgenauigkeit aller Modelle, Kollisions-/Kabelphysik, echte SAP-/Shop-Übernahme, konfigurationsgenaue Angebote/CAD-Datenblätter, serverseitige Bewertung im separaten Rack-Weg, Enterprise-Betrieb/SSO/Last/Sicherheit/Wiederherstellung. Das Schulungs-GLB ist ausdrücklich keine SCHÄFER-Fertigungsgeometrie. Lokale Tests sind keine Produktionsfreigabe.
+
+## Prüfungen wiederholen
+
+Im Plattformordner `npm test` und `npm run build`. Mutierende Smoke-Prüfungen nur gegen eigenes Testsystem: `BASE=http://localhost:5181 npm run smoke`, zuvor Server mit getrenntem `DATA_DIR` starten. Hauptvorschau verwendet `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/schaefer-preview-data`; Testvorschau `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/cms-test-data`. Keine Demo-Zugänge in Statusnotizen kopieren.
