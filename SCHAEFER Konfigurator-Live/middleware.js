@@ -31,7 +31,8 @@ export default async function middleware(request) {
   }
   if (await verifyGateToken(secret, gateTokenFromCookieHeader(request.headers.get('cookie')))) return next({ headers: NOINDEX });
   const url = new URL(request.url);
-  const isPage = (request.headers.get('accept') || '').includes('text/html') && !/\.[a-z0-9]+$/i.test(url.pathname.replace(/\.html$/, ''));
-  if (isPage && request.method === 'GET') return rewrite(new URL('/zugang.html', request.url), { headers: NOINDEX });
+  // Seitenaufruf = HTML erwartet, keine Schnittstelle/Datei. Ziel „/zugang“ (mit cleanUrls liefert Vercel zugang.html unter dieser Adresse)
+  const isPage = (request.headers.get('accept') || '').includes('text/html') && !/^\/(api|media)\//.test(url.pathname) && !/\.[a-z0-9]+$/i.test(url.pathname.replace(/\.html$/, ''));
+  if (isPage && request.method === 'GET') return rewrite(new URL('/zugang', request.url), { headers: NOINDEX });
   return new Response(JSON.stringify({ fehler: 'Diese Umgebung ist durch ein Entwicklerpasswort geschützt.', hinweis: 'Bitte die Seite neu laden und das Entwicklerpasswort eingeben.', code: 'zugang' }), { status: 401, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...NOINDEX } });
 }
