@@ -34,7 +34,7 @@
       "name": "live",
       "runtimeExecutable": "node",
       "runtimeArgs": [
-        "SCHAEFER Konfigurator-Live/server/local.js"
+        "schaefer-konfigurator-live/server/local.js"
       ],
       "port": 5190,
       "autoPort": true

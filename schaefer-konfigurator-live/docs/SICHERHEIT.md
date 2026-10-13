@@ -1,6 +1,6 @@
 # IT-Sicherheit – SCHÄFER Konfigurator Live
 
-Stand: 13.10.2026 · gilt für den Ordner `SCHAEFER Konfigurator-Live`
+Stand: 13.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 
 ## Inhalt
 

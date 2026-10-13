@@ -6,6 +6,17 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 
 
 ## Aktueller Stand
 
+## Live: Vercel-Pfadkorrektur – 13.10.2026, 19:04 (Europe/Berlin), Codex
+
+- Vercel-Build von `main`/`c198b32` erfolgreich; Veröffentlichung scheiterte am Funktionsnamen `SCHAEFER Konfigurator-Live/middleware.js` wegen Leerzeichen.
+- Live-Ordner in `schaefer-konfigurator-live` umbenannt; Workflow-Pfade, lokale Startkonfiguration und Live-Dokumentation angepasst. Vercel-CLI-Schritte des manuellen Workflows laufen vom Repository-Root und beachten das Vercel Root Directory.
+- Nur Live und zugehörige Konfiguration geändert. Plattform/Rack bleiben auf ihrem Repository-Stand; Browser-Entwurf mit mehrfachen Umbenennungen wird nicht übernommen.
+- Repository `JHeinbach/Schaefer_Konfigurator`, isolierter Checkout `/Users/jakobheinbach/.codex/worktrees/live-vercel/Schäfer IT Systeme`, Basis `c198b32`. Hauptcheckout mit vorhandenen uncommitteten Plattform-Änderungen erhalten.
+- Prüfung: `npm ci` erfolgreich/0 gemeldete Schwachstellen, Formatprüfung ohne Befunde, 24/24 Tests bestanden, Build erfolgreich.
+- Commit/Push und Vercel-Veröffentlichung folgen nach dieser Prüfung. Vercel-Projekt `jheinbach-7102/konfigurator-betriebseinrichtungen`: Root Directory auf `schaefer-konfigurator-live` setzen; Umgebungsvariablen, Datenbank/Blob und Domain noch prüfen/einrichten.
+- Gemeinsame Projektnotiz: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
+
+
 - Privates Repository JHeinbach/Schaefer_Konfigurator; Checkout `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/Schaefer_Konfigurator`.
 - Branch `codex/cms-production-workflow`; Ausgangscommit `c9f6f920e87b3ff01124635cff5110c91c50c15b`. Code und Dokumentation lokal/uncommittet; kein Commit, Push oder Deployment.
 - Modularer CMS-Ausbau: Produktbibliothek, GLB-Assistent/Upload/Zuordnungen, Bewegungsfunktionen, serielle Speicherung mit Konfliktschutz, Arbeitsstandhistorie, Versionsfreigabe und Zeitplanung. Neue und bestehende Produkte werden im selben Editor gepflegt.

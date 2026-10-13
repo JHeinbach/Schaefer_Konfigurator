@@ -112,7 +112,7 @@ Eigene Bausteine ohne Fremdbibliothek: HTTP-Router, CSV/XLSX-Export, Regel-Engin
 ## 6. Ordnerstruktur
 
 ```
-SCHAEFER Konfigurator-Live/
+schaefer-konfigurator-live/
 ├─ api/index.js              Vercel-Funktion (Einstieg für /api und /media)
 ├─ middleware.js             Entwickler-Zugangsschutz (Vercel Routing Middleware)
 ├─ vercel.json               Hosting: Build, Umleitungen, Sicherheits-Kopfzeilen, Region

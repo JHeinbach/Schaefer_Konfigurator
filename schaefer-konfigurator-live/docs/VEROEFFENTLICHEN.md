@@ -15,7 +15,7 @@ Stand: 13.10.2026
 
 Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet die Seite absichtlich mit „noch nicht eingerichtet“.
 
-1. **Vercel-Projekt** im Team „chilloball's projects“ anlegen: Name `schaefer-konfig`, Framework „Other“. Die Einstellungen für Build und Ausgabe kommen aus `vercel.json`. Die automatische Git-Verbindung ist nicht nötig: Veröffentlicht wird über GitHub Actions.
+1. **Vercel-Projekt** im Team „jheinbach-7102's projects“ anlegen: Name `konfigurator-betriebseinrichtungen`, Framework „Other“. Die Einstellungen für Build und Ausgabe kommen aus `vercel.json`. GitHub-Repository `JHeinbach/Schaefer_Konfigurator` verbinden, Production-Branch `main`, Root Directory `schaefer-konfigurator-live` (ohne Leerzeichen), Node.js `24.x`. Bei der Git-Verbindung veröffentlicht Vercel neue Commits auf `main` automatisch; der manuelle GitHub-Workflow ist eine zusätzliche Möglichkeit.
 2. **Datenbank**: Vercel → Storage → Marketplace → **Neon** → Region *Frankfurt (eu-central-1)* → mit dem Projekt verbinden. Dadurch entsteht `DATABASE_URL`. Das Schema legt die Anwendung beim ersten Aufruf selbst an.
 3. **Dateispeicher**: Vercel → Storage → **Blob** → Zugriff **Private** → mit dem Projekt verbinden. Dadurch entsteht `BLOB_READ_WRITE_TOKEN`.
 4. **Umgebungsvariablen** (Settings → Environment Variables, für Production *und* Preview):
@@ -26,9 +26,9 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    | `ERSTER_ADMIN_EMAIL` | E-Mail des ersten Verwaltungskontos (z. B. Jakob) |
    | `MITARBEITER_DOMAINS` | optional, z. B. `schaefer-werke.de` (kommagetrennt) |
    | `OEFFENTLICHE_URL` | `https://konfig.hnbdev.de` (für Einladungslinks) |
-5. **Domain**: Projekt → Settings → Domains → `konfig.hnbdev.de` hinzufügen. Da `hnbdev.de` schon über Vercel-DNS läuft, wird der Eintrag automatisch gesetzt.
+5. **Domain**: Projekt → Settings → Domains → `konfig.hnbdev.de` hinzufügen. Den von Vercel angezeigten DNS-Eintrag beim zuständigen DNS-Anbieter setzen; erst „Valid Configuration“ bestätigt die korrekte Zuordnung.
 6. **GitHub-Secrets** im Repository `JHeinbach/Schaefer_Konfigurator` (Settings → Secrets and variables → Actions):
-   - `VERCEL_TOKEN`: unter vercel.com → Account Settings → Tokens; Bereich nur „chilloball's projects“, mit Ablaufdatum.
+   - `VERCEL_TOKEN`: unter vercel.com → Account Settings → Tokens; Bereich nur „jheinbach-7102's projects“, mit Ablaufdatum.
    - `VERCEL_ORG_ID`: Team-ID (`team_…`).
    - `VERCEL_PROJECT_ID`: Projekt-ID (`prj_…`, Projekt → Settings → General).
 
@@ -77,6 +77,7 @@ DATABASE_URL="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
+| „A Serverless Function has an invalid name“ | Leerzeichen im Ordnerpfad der Funktion | Live-Ordner `schaefer-konfigurator-live` und identisches Root Directory in Vercel verwenden; neuesten Commit von `main` deployen |
 | „Es fehlen Repository-Secrets …“ | GitHub-Secrets nicht gesetzt | Abschnitt 1, Schritt 6 |
 | „Formatprüfung fehlgeschlagen“ | Zeichensalat, Leerzeichen, Syntaxfehler oder fehlendes Inhaltsverzeichnis in einer Datei | lokal `npm run check`, gemeldete Datei:Zeile korrigieren |
 | Seite zeigt „Zugangsschutz nicht eingerichtet“ | `ZUGANG_PASSWORT`/`ZUGANG_SCHLUESSEL` fehlen | Abschnitt 1, Schritt 4, danach neu veröffentlichen |
