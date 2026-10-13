@@ -1,10 +1,21 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 10.10.2026, 00:36 (Europe/Berlin), Codex. Aktuelle Integration im Hauptcheckout; frühere CMS-Arbeit im Verlauf.
+Stand 13.10.2026, 18:00 (Europe/Berlin), Claude Code. Neu: Live-Umgebung `SCHAEFER Konfigurator-Live`; Plattform-Stand darunter unverändert.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+**Live-Umgebung 13.10.2026, 18:00 (Europe/Berlin), Claude Code:** Neuer Ordner `SCHAEFER Konfigurator-Live/` (Prompt #60868) – schlankes Grundgerüst mit einem Produkt (Kleiderspind) für Kunden und Vertrieb, vorbereitet für Vercel unter `konfig.hnbdev.de`.
+
+- Postgres (Neon über `DATABASE_URL`, lokal/Test PGlite), privater Vercel Blob, Vercel Function + Middleware (Entwickler-Zugangsschutz, fail closed). Konfigurator, Engine und Baukästen aus der Plattform übernommen; Engine um genaue Begründungen erweitert.
+- Eigene Konten: Vertrieb beantragt selbst, Verwaltung schaltet frei; Kunden per Selbstregistrierung oder Einladungslink. Konfigurationen an Kunden senden, gemeinsam bearbeiten mit Revisions-Konfliktschutz.
+- Produkt-Assistent (6 Schritte, Live-Prüfung mit Lösungshinweisen, „Zeilen für alle Kombinationen erzeugen“), GLB-Upload mit verlustfreier Optimierung (web/ultra), Ultra-Darstellung bis 3-fache Pixeldichte.
+- GitHub Actions `.github/workflows/konfig-live.yml`: Prüfung bei jedem Push, Veröffentlichen per „Run workflow“ (vorschau/produktion).
+- Doku: `SCHAEFER Konfigurator-Live/README.md`, `docs/SICHERHEIT.md`, `docs/INFRASTRUKTUR.md`, `docs/VEROEFFENTLICHEN.md`, `docs/BEDIENUNG.md`.
+- Geprüft (lokal): `npm test` 24/24, `npm run check` ohne Befunde, `npm run build` ok, `npm audit --omit=dev` 0 Schwachstellen, Browserprüfung der Hauptabläufe. **Nicht** committet, gepusht oder veröffentlicht; Vercel-Projekt, Neon, Blob, Secrets und Domain sind noch einzurichten (Anleitung in `docs/VEROEFFENTLICHEN.md`).
+- `.claude/launch.json` um den Eintrag `live` (Port 5190) ergänzt.
+
 
 **Betriebsstand 10.10.2026, 08:05 (Europe/Berlin):** Auf Jakobs Wunsch lokale Vorschau aus dem aktuellen Hauptcheckout `/Users/jakobheinbach/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Plattform` erneut gestartet (`PORT=5180 npm start`, vorhandenes `data/` verwendet). Mitarbeiterbereich `http://localhost:5180/intern`: HTTP 200; `/api/status`: ok. Branch `main`, HEAD `ee4bd7785e9d7a56848ac8b9c43f850f0dd3f671`; bestehende uncommittete AST31-Änderungen erhalten. Keine fachlichen Codeänderungen, kein neuer Commit/Push/Deployment. Server nur für lokale Ansicht gestartet; bisherige fachliche offene Punkte bleiben bestehen.
 
