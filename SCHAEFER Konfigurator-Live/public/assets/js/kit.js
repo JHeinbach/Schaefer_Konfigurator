@@ -1,0 +1,272 @@
+/* =====================================================================
+   3D-Baukasten: Materialien, prozedurale Texturen und Geometrie-Helfer
+   Einheiten: Eingaben in Millimetern, Szene in Metern.
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Einheiten und Grundfunktionen (MM, RAL-Farben)
+     2. Shader-Erweiterung Pulverbeschichtung
+     3. Materialien (powder, M)
+     4. Prozedurale Texturen (Holz, Lochblech, Etiketten)
+     5. Geometrie-Helfer (rbox, block, profile, extrude …)
+   ===================================================================== */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RAL_COLORS } from '/shared/builders-meta.js';
+
+export const MM = v => v / 1000;
+const cache = new Map();
+// zwischengespeicherte Geometrien sind „geteilt“: Bühne und Vorschaubilder geben sie beim Modellwechsel nicht frei
+const memo = (k, fn) => { let v = cache.get(k); if (v === undefined) { v = fn(); if (v && v.isBufferGeometry) v.userData.shared = true; cache.set(k, v); } return v; };
+let maxAniso = 8;
+export function initKit(renderer) { maxAniso = renderer.capabilities.getMaxAnisotropy(); }
+export function ralHex(code) { const c = RAL_COLORS[String(code)]; return c ? c.hex : (/^#?[0-9a-f]{6}$/i.test(code) ? (code[0] === '#' ? code : '#' + code) : '#C8CBC8'); }
+
+/* ---------- Shader-Erweiterung: Pulverbeschichtung (feine Orangenhaut) ---------- */
+const NOISE = `varying vec3 vWPos;
+float sk_h(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float sk_n(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(sk_h(i), sk_h(i+vec3(1,0,0)), f.x), mix(sk_h(i+vec3(0,1,0)), sk_h(i+vec3(1,1,0)), f.x), f.y),
+             mix(mix(sk_h(i+vec3(0,0,1)), sk_h(i+vec3(1,0,1)), f.x), mix(sk_h(i+vec3(0,1,1)), sk_h(i+vec3(1,1,1)), f.x), f.y), f.z); }`;
+const WPOS = `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vWPos = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+#else
+  vWPos = (modelMatrix * vec4(position, 1.0)).xyz;
+#endif`;
+function powderPatch(m, scale = 650, rough = 0.06, bump = 0.03) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>', WPOS);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + (sk_n(vWPos * ${scale.toFixed(1)}) - 0.5) * ${rough.toFixed(3)}, 0.04, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 q = vWPos * ${scale.toFixed(1)}; float n0 = sk_n(q), nx = sk_n(q + vec3(0.37,0.0,0.0)), ny = sk_n(q + vec3(0.0,0.37,0.0));
+          normal = normalize(normal + vec3(nx - n0, ny - n0, 0.0) * ${bump.toFixed(3)} * 10.0); }`);
+  };
+  m.customProgramCacheKey = () => `powder${scale}${rough}${bump}`;
+  return m;
+}
+function zincPatch(m) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>', WPOS);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { float s = sk_n(vWPos * 34.0) * 0.6 + sk_n(vWPos * 105.0) * 0.4; diffuseColor.rgb *= 0.94 + 0.1 * s; }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + (sk_n(vWPos * 34.0 + 7.0) - 0.5) * 0.14, 0.05, 1.0);`);
+  };
+  m.customProgramCacheKey = () => 'zinc';
+  return m;
+}
+
+/* ---------- Materialien ---------- */
+export function powder(code, opt = {}) {
+  const c = RAL_COLORS[String(code)] || {};
+  const metallic = !!c.metallic;
+  return memo('pw' + code + (opt.matte ? 'm' : ''), () => powderPatch(new THREE.MeshPhysicalMaterial({
+    name: `Pulverbeschichtung RAL ${code}${c.name ? ' ' + c.name : ''}`, color: ralHex(code),
+    roughness: metallic ? 0.45 : (opt.matte ? 0.62 : 0.48), metalness: metallic ? 0.28 : 0.0,   // Weißaluminium: hell silbrig wie auf den Fotos
+    clearcoat: metallic ? 0.15 : 0.28, clearcoatRoughness: 0.42, envMapIntensity: 1.0,
+  }), metallic ? 900 : 650, 0.04, metallic ? 0.008 : 0.012));   // feine, ruhige Pulverstruktur wie auf den Fotos
+}
+export const M = {};
+export function defineMaterials() {
+  if (M.zinc) return M;
+  // Bandverzinkter Stahl wie auf den Produktfotos: hell, silbrig, leicht matt
+  M.zinc = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt', color: '#C4CAD0', metalness: 0.7, roughness: 0.38, envMapIntensity: 0.95 }));
+  M.zincDark = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt (Innen)', color: '#9FA5AB', metalness: 0.82, roughness: 0.45, envMapIntensity: 0.6 }));
+  M.chrome = new THREE.MeshStandardMaterial({ name: 'Chrom', color: '#F2F4F6', metalness: 1, roughness: 0.08 });
+  M.alu = new THREE.MeshStandardMaterial({ name: 'Aluminium', color: '#C9CDD1', metalness: 0.95, roughness: 0.3 });
+  M.steel = new THREE.MeshStandardMaterial({ name: 'Stahl blank', color: '#9EA4AA', metalness: 0.95, roughness: 0.28 });
+  M.stainless = new THREE.MeshStandardMaterial({ name: 'Edelstahl', color: '#D3D7DB', metalness: 1, roughness: 0.22 });
+  M.plasticBlack = new THREE.MeshPhysicalMaterial({ name: 'Kunststoff schwarz', color: '#18191B', roughness: 0.45, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.5 });
+  M.plasticMatte = new THREE.MeshStandardMaterial({ name: 'Kunststoff matt', color: '#202124', roughness: 0.8 });
+  M.plasticGrey = new THREE.MeshStandardMaterial({ name: 'Kunststoff grau', color: '#8C9095', roughness: 0.6 });
+  M.plasticWhite = new THREE.MeshStandardMaterial({ name: 'Kunststoff weiß', color: '#F1F2F0', roughness: 0.5 });
+  M.rubber = new THREE.MeshStandardMaterial({ name: 'Gummi', color: '#111214', roughness: 0.92 });
+  M.glass = new THREE.MeshPhysicalMaterial({ name: 'Sichtfenster (Acrylglas)', color: '#E9F1F3', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5, ior: 1.49, specularIntensity: 1 });
+  M.screen = new THREE.MeshPhysicalMaterial({ name: 'Bildschirm', color: '#08090B', roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06 });
+  M.ledWhite = new THREE.MeshStandardMaterial({ name: 'LED', color: '#FFFFFF', emissive: '#FFF6E8', emissiveIntensity: 2.2, roughness: 0.4 });
+  M.cardboard = new THREE.MeshStandardMaterial({ name: 'Karton', color: '#C49A6C', roughness: 0.9 });
+  M.cardboardDark = new THREE.MeshStandardMaterial({ name: 'Karton dunkel', color: '#A9825A', roughness: 0.92 });
+  M.paper = new THREE.MeshStandardMaterial({ name: 'Papier', color: '#F4F2EC', roughness: 0.85 });
+  M.textile = c => memo('tx' + c, () => new THREE.MeshStandardMaterial({ name: 'Textil', color: c, roughness: 0.95 }));
+  M.plastic = c => memo('pl' + c, () => new THREE.MeshPhysicalMaterial({ name: 'Kunststoff ' + c, color: c, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4 }));
+  M.melamine = c => memo('mel' + c, () => new THREE.MeshStandardMaterial({ name: 'Melaminharz', color: c, roughness: 0.55, metalness: 0 }));
+  M.floor = new THREE.MeshStandardMaterial({ name: 'Boden', color: '#ECEEF0', roughness: 0.95 });
+  return M;
+}
+
+/* ---------- Prozedurale Texturen ---------- */
+function canvasTex(w, h, draw, { srgb = true, repeat = true } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.needsUpdate = true; return t;
+}
+function rnd(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/** Holzmaserung (Buche/Eiche/Ahorn) für Arbeitsplatten und Abdeckplatten */
+export function woodMaterial(kind = 'buche') {
+  return memo('wood' + kind, () => {
+    const base = { buche: ['#D8A97A', '#C99263', '#E3B88A'], eiche: ['#C8A57A', '#B08A5C', '#D7B88F'], ahorn: ['#E6CFA6', '#D8BC8E', '#EFDDBA'], kirsche: ['#B5704A', '#9E5B38', '#C98560'] }[kind] || ['#D8A97A', '#C99263', '#E3B88A'];
+    const map = canvasTex(1024, 1024, (g, w, h) => {
+      const r = rnd(kind.length * 977);
+      g.fillStyle = base[0]; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) {
+        const y = r() * h, amp = 2 + r() * 10, lw = 0.6 + r() * 2.6;
+        g.strokeStyle = r() > 0.5 ? base[1] : base[2]; g.globalAlpha = 0.12 + r() * 0.3; g.lineWidth = lw;
+        g.beginPath(); for (let x = 0; x <= w; x += 16) { const yy = y + Math.sin(x * 0.006 + i) * amp + Math.sin(x * 0.021 + i * 3) * amp * 0.3; x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy); } g.stroke();
+      }
+      g.globalAlpha = 0.07; for (let i = 0; i < 4000; i++) { g.fillStyle = r() > 0.5 ? '#7A5230' : '#F5D9B5'; g.fillRect(r() * w, r() * h, 1 + r() * 6, 1); }
+      if (kind === 'buche') { g.globalAlpha = 0.18; for (let i = 0; i < 160; i++) { g.fillStyle = '#9C6A3E'; g.fillRect(r() * w, r() * h, 1, 2 + r() * 3); } }
+      g.globalAlpha = 1;
+    });
+    return new THREE.MeshPhysicalMaterial({ name: `Holz ${kind}`, map, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.45 });
+  });
+}
+/** Multiplex-Kante: sichtbare Furnierlagen */
+export function plyEdgeMaterial() {
+  return memo('ply', () => {
+    const map = canvasTex(64, 256, (g, w, h) => {
+      const r = rnd(42); const n = 21;
+      for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? '#C79362' : '#E2B98B'; if (r() > 0.85) g.fillStyle = '#B47F4E'; g.fillRect(0, i * h / n, w, h / n + 1); }
+    });
+    map.wrapS = THREE.RepeatWrapping; map.wrapT = THREE.ClampToEdgeWrapping;
+    return new THREE.MeshStandardMaterial({ name: 'Multiplex Kante', map, roughness: 0.7 });
+  });
+}
+/** Lochung als echte Durchbrüche (Alphamaske, kantenglättend über Alpha-to-Coverage) */
+export function perforated(code, { shape = 'square', hole = 10, pitch = 38, stagger = false, side = THREE.DoubleSide, metal = false } = {}) {
+  const key = ['perf', code, shape, hole, pitch, stagger].join('|');
+  return memo(key, () => {
+    const S = 128;
+    const tileW = pitch, tileH = stagger ? pitch * Math.sqrt(3) : pitch;   // versetzt 60°: zwei Löcher je Kachel
+    const holes = stagger ? [[0.5, 0.25], [0, 0.75], [1, 0.75]] : [[0.5, 0.5]];
+    const ch = Math.round(S * tileH / tileW);
+    const alpha = canvasTex(S, ch, (g, w, h) => {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000';
+      for (const [hx, hy] of holes) {
+        const cx = hx * w, cy = hy * h, rr = (hole / tileW) * w / 2;
+        if (shape === 'round') { g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.fill(); }
+        else if (shape === 'slot') { const lw = rr * 0.55, lh = rr * 2.2; g.beginPath(); g.roundRect(cx - lh / 2, cy - lw / 2, lh, lw, lw / 2); g.fill(); }
+        else if (shape === 'vslot') { const lw = rr * 0.5, lh = rr * 1.6; g.fillRect(cx - lw / 2, cy - lh / 2, lw, lh); }
+        else if (shape === 'louvre') { const lw = w * 0.86, lh = rr * 0.9; g.beginPath(); g.roundRect(cx - lw / 2, cy - lh / 2, lw, lh, lh / 2); g.fill(); }
+        else g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+      }
+    }, { srgb: false });
+    const base = metal ? { color: '#C7CCD1', metalness: 0.88, roughness: 0.34 } : { color: ralHex(code), metalness: (RAL_COLORS[code] || {}).metallic ? 0.5 : 0, roughness: 0.5 };
+    const m = new THREE.MeshPhysicalMaterial({ name: `Lochblech ${metal ? 'verzinkt' : 'RAL ' + code}`, ...base, alphaMap: alpha, alphaTest: 0.5, side, clearcoat: metal ? 0 : 0.2, clearcoatRoughness: 0.45 });
+    m.alphaToCoverage = true;
+    m.userData.tile = [tileW, tileH];
+    return m;
+  });
+}
+/** UV einer Fläche so setzen, dass die Lochteilung maßstäblich ist (w, h in mm) */
+export function perfGeometry(w, h, mat, offset = [0, 0]) {
+  const g = new THREE.PlaneGeometry(MM(w), MM(h));
+  const [tw, th] = mat.userData.tile || [38, 38];
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tw + offset[0], uv.getY(i) * h / th + offset[1]);
+  uv.needsUpdate = true;
+  return g;
+}
+/** Etikett / Schild als Textur */
+export function labelMaterial(kind, opt = {}) {
+  return memo('lbl' + kind + JSON.stringify(opt), () => {
+    const t = canvasTex(512, kind === 'plate' ? 128 : 512, (g, w, h) => {
+      if (kind === 'plate') { g.fillStyle = '#26292C'; g.fillRect(0, 0, w, h); g.fillStyle = '#E8EAEC'; g.font = 'bold 72px Inter, Arial'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(opt.text || 'SCHÄFER', w / 2, h / 2 + 3); return; }
+      if (kind === 't30') {
+        // runder Aufkleber des Sicherheitsfachs Typ 30: weiße Scheibe, Kreistext, Verbotszeichen „Feuer verboten“ und Warnzeichen „entzündbar“
+        g.clearRect(0, 0, w, h); g.fillStyle = '#F4F5F2'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#9DA1A4'; g.lineWidth = 6; g.stroke();
+        g.save(); g.translate(w / 2, h / 2); g.fillStyle = '#5B5F62'; g.font = 'bold 26px Arial'; g.textAlign = 'center';
+        const txt = 'SICHERHEITSSCHRANK · TYP 30 · FEUERWIDERSTAND 30 MIN · '; for (let i = 0; i < txt.length; i++) { g.save(); g.rotate(-Math.PI * 0.95 + i * (Math.PI * 1.9 / txt.length)); g.fillText(txt[i], 0, -w / 2 + 40); g.restore(); }
+        g.restore();
+        const cx1 = w / 2 - 78, cy = h / 2 - 6; g.fillStyle = '#fff'; g.beginPath(); g.arc(cx1, cy, 62, 0, Math.PI * 2); g.fill(); g.lineWidth = 16; g.strokeStyle = '#D0021B'; g.stroke();
+        g.fillStyle = '#111'; g.beginPath(); g.moveTo(cx1 - 10, cy + 34); g.quadraticCurveTo(cx1 - 30, cy, cx1 + 4, cy - 34); g.quadraticCurveTo(cx1 + 26, cy + 4, cx1 + 10, cy + 34); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(cx1 - 44, cy + 44); g.lineTo(cx1 + 44, cy - 44); g.lineWidth = 14; g.strokeStyle = '#D0021B'; g.stroke();
+        const cx2 = w / 2 + 78; g.fillStyle = '#F9B800'; g.beginPath(); g.moveTo(cx2, cy - 60); g.lineTo(cx2 + 66, cy + 54); g.lineTo(cx2 - 66, cy + 54); g.closePath(); g.fill(); g.lineWidth = 10; g.strokeStyle = '#111'; g.lineJoin = 'round'; g.stroke();
+        g.fillStyle = '#111'; g.beginPath(); g.moveTo(cx2 - 18, cy + 40); g.quadraticCurveTo(cx2 - 30, cy + 4, cx2 + 2, cy - 30); g.quadraticCurveTo(cx2 + 2, cy + 2, cx2 + 18, cy + 4); g.quadraticCurveTo(cx2 + 26, cy + 26, cx2 + 18, cy + 40); g.closePath(); g.fill();
+        g.fillStyle = '#5B5F62'; g.font = 'bold 44px Arial'; g.textAlign = 'center'; g.fillText('20', w / 2, h / 2 + 118);
+        return;
+      }
+      if (kind === 'name') { g.fillStyle = '#FAFAF7'; g.fillRect(0, 0, w, h); g.strokeStyle = '#B8BBBE'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); return; }
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      if (kind === 'gefahrstoff' || kind === 'oel') {
+        // Warndreieck (ISO 7010 W001-ähnlich)
+        g.fillStyle = '#F9B800'; g.beginPath(); g.moveTo(w / 2, 40); g.lineTo(w - 40, h - 70); g.lineTo(40, h - 70); g.closePath(); g.fill();
+        g.lineWidth = 26; g.strokeStyle = '#111'; g.lineJoin = 'round'; g.stroke();
+        g.fillStyle = '#111'; g.font = 'bold 230px Arial'; g.textAlign = 'center'; g.fillText('!', w / 2, h - 110);
+      } else if (kind === 'umwelt') {
+        // Raute (GHS-ähnlich) mit Symbol
+        g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillStyle = '#fff'; g.fillRect(-150, -150, 300, 300); g.lineWidth = 26; g.strokeStyle = '#D0021B'; g.strokeRect(-150, -150, 300, 300); g.restore();
+        g.fillStyle = '#111'; g.beginPath(); g.moveTo(w / 2 - 60, h / 2 + 70); g.lineTo(w / 2, h / 2 - 80); g.lineTo(w / 2 + 60, h / 2 + 70); g.closePath(); g.fill();
+        g.fillStyle = '#fff'; g.fillRect(w / 2 - 40, h / 2 + 20, 80, 20);
+      }
+      if (opt.text) { g.fillStyle = '#111'; g.font = 'bold 40px Inter, Arial'; g.textAlign = 'center'; g.fillText(opt.text, w / 2, h - 18); }
+    });
+    return new THREE.MeshStandardMaterial({ name: 'Schild ' + kind, map: t, roughness: 0.5, transparent: kind === 't30', alphaTest: kind === 't30' ? 0.5 : 0 });
+  });
+}
+
+/* ---------- Geometrie ---------- */
+/** Quader mit gerundeten Kanten (realistische Glanzkanten). Maße in mm, Mittelpunkt im Ursprung */
+export function rbox(w, h, d, r = 1.5) {
+  const rr = Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01);
+  return memo(`rb${w.toFixed(1)}|${h.toFixed(1)}|${d.toFixed(1)}|${rr.toFixed(2)}`, () => rr > 0.2 ? new RoundedBoxGeometry(MM(w), MM(h), MM(d), 2, MM(rr)) : new THREE.BoxGeometry(MM(w), MM(h), MM(d)));
+}
+export function boxGeo(w, h, d) { return memo(`bx${w.toFixed(1)}|${h.toFixed(1)}|${d.toFixed(1)}`, () => new THREE.BoxGeometry(MM(w), MM(h), MM(d))); }
+export function cyl(r, h, seg = 24, r2) { return memo(`cy${r}|${h}|${seg}|${r2}`, () => new THREE.CylinderGeometry(MM(r2 ?? r), MM(r), MM(h), seg)); }
+/** Mesh platzieren: Position der Mitte in mm */
+export function mesh(geo, mat, x = 0, y = 0, z = 0, name) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(MM(x), MM(y), MM(z)); m.castShadow = true; m.receiveShadow = true; if (name) m.name = name; return m;
+}
+/** Quader von Ecke zu Ecke (x0..x1, y0..y1, z0..z1 in mm) */
+export function block(parent, mat, x0, x1, y0, y1, z0, z1, { r = 1.2, name } = {}) {
+  const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0);
+  if (w < 0.05 || h < 0.05 || d < 0.05) return null;
+  const m = mesh(r > 0 ? rbox(w, h, d, r) : boxGeo(w, h, d), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, name);
+  parent.add(m); return m;
+}
+/** Rechteckrohr / abgerundetes Profil entlang einer Achse */
+export function profile(parent, mat, x0, x1, y0, y1, z0, z1, r = 3) { return block(parent, mat, x0, x1, y0, y1, z0, z1, { r }); }
+/** Ebene Fläche (z. B. Lochblech) – Mitte, Größe in mm, Ausrichtung über rot (Euler) */
+export function plane(parent, geo, mat, x, y, z, rot = [0, 0, 0], name) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(MM(x), MM(y), MM(z)); m.rotation.set(...rot); m.castShadow = true; m.receiveShadow = true; if (name) m.name = name; parent.add(m); return m;
+}
+/** Gruppe mit Drehpunkt (für Türen, Klappen) */
+export function pivot(parent, x, y, z, name) { const g = new THREE.Group(); g.position.set(MM(x), MM(y), MM(z)); if (name) g.name = name; parent.add(g); return g; }
+export function extrude(shapeFn, depth, { bevel = 0.6 } = {}) {
+  const s = new THREE.Shape(); shapeFn(s);
+  const g = new THREE.ExtrudeGeometry(s, { depth: MM(depth), bevelEnabled: bevel > 0, bevelThickness: MM(bevel), bevelSize: MM(bevel), bevelSegments: 2, curveSegments: 10 });
+  g.scale(0.001, 0.001, 1); return g;
+}
+export const shape = { roundRect(s, x, y, w, h, r) { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); } };
+
+/** Statische Teile gleichen Materials zusammenfassen (weniger Zeichenaufrufe) */
+export function mergeStatic(group) {
+  const byMat = new Map(); const remove = [];
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  group.traverse(o => {
+    if (!o.isMesh || o.userData.keep || o.material.transparent || o.material.alphaTest > 0) return;
+    let p = o.parent, dyn = false; while (p && p !== group) { if (p.userData.dynamic) { dyn = true; break; } p = p.parent; } if (dyn) return;
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    g.applyMatrix4(m);
+    if (m.determinant() < 0) { const pos = g.attributes.position; for (let i = 0; i < pos.count; i += 3) for (const a of [pos, g.attributes.normal, g.attributes.uv]) { if (!a) continue; for (let c = 0; c < a.itemSize; c++) { const t = a.getComponent(i + 1, c); a.setComponent(i + 1, c, a.getComponent(i + 2, c)); a.setComponent(i + 2, c, t); } } }
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(g); remove.push(o);
+  });
+  for (const o of remove) o.parent.remove(o);
+  for (const [mat, geos] of byMat) {
+    if (!geos.length) continue;
+    const merged = mergeGeometries(geos, false); if (!merged) continue;
+    const m = new THREE.Mesh(merged, mat); m.castShadow = true; m.receiveShadow = true; m.name = 'zusammengefasst:' + (mat.name || ''); group.add(m);
+    geos.forEach(g => g.dispose());
+  }
+}
+export { THREE };

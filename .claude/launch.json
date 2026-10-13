@@ -1,8 +1,43 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "rack", "runtimeExecutable": "python3", "runtimeArgs": ["SCHAEFER Rack-Konfigurator/tools/devserver.py"], "port": 5178, "autoPort": true },
-    { "name": "plattform", "runtimeExecutable": "node", "runtimeArgs": ["--disable-warning=ExperimentalWarning", "SCHAEFER Konfigurator-Plattform/server/index.js"], "port": 5180, "autoPort": true },
-    { "name": "plattform-dev", "runtimeExecutable": "node", "runtimeArgs": ["--disable-warning=ExperimentalWarning", "SCHAEFER Konfigurator-Plattform/tools/dev-server.mjs"], "port": 5181, "autoPort": true }
+    {
+      "name": "rack",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "SCHAEFER Rack-Konfigurator/tools/devserver.py"
+      ],
+      "port": 5178,
+      "autoPort": true
+    },
+    {
+      "name": "plattform",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--disable-warning=ExperimentalWarning",
+        "SCHAEFER Konfigurator-Plattform/server/index.js"
+      ],
+      "port": 5180,
+      "autoPort": true
+    },
+    {
+      "name": "plattform-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--disable-warning=ExperimentalWarning",
+        "SCHAEFER Konfigurator-Plattform/tools/dev-server.mjs"
+      ],
+      "port": 5181,
+      "autoPort": true
+    },
+    {
+      "name": "live",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "SCHAEFER Konfigurator-Live/server/local.js"
+      ],
+      "port": 5190,
+      "autoPort": true
+    }
   ]
 }
