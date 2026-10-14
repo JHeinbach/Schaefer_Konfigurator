@@ -156,3 +156,12 @@ svg.i.s { width: 16px; height: 16px; } svg.i.l { width: 26px; height: 26px; } sv
 .ftr a { color: var(--ink-2); text-decoration: none; } .ftr a:hover { text-decoration: underline; }
 .wrap { max-width: 1360px; margin: 0 auto; padding: 0 var(--gut); }
 @media (max-width: 760px) { :root { --gut: 16px; } h1 { font-size: 1.6rem; } }
+/* Handy: Kopfzeile passt immer in die Breite (Symbole statt Beschriftungen), nichts läuft seitlich über */
+@media (max-width: 640px) {
+  .hide-sm, .logo-sub { display: none !important; }
+  .hdr { grid-template-columns: auto 1fr auto; gap: 4px; }
+  .hdr .logo { justify-self: center; }
+  .hbtn { padding: 0 10px; }
+}
+html { scrollbar-gutter: stable; }
+body { overflow-x: clip; }

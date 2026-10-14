@@ -304,6 +304,8 @@ export async function toDto(c, { staff = false, withDefinition = false } = {}) {
     summen: { vollstaendig: c.prices_complete, listenpreis: num(c.subtotal_net), rabatt: num(c.discount_total), netto: num(c.total_net), brutto: num(c.total_gross), rabattProzent: Number(c.discount_percent), waehrung: c.currency },
   };
   if (withDefinition) {
+    // Gespeicherte Belegpositionen – genau das, was Export, SAP und Angebot verwenden
+    out.positionen = await itemsOf(c.id);
     // Bearbeitbar: aktueller Kundenrabatt (so rechnet auch das nächste Speichern); abgeschlossen: der gespeicherte
     const editable = !LOCKED_QUOTE_STATUSES.includes(/** @type {any} */ (c.status));
     out.discount = (editable ? Number(await customers.discountPercent(c.customer_id)) : Number(c.discount_percent)) / 100; out.priceList = {};
@@ -317,6 +319,13 @@ export async function toDto(c, { staff = false, withDefinition = false } = {}) {
       rabatt: Number(k.discount_percent), loginStatus: PORTAL_STATUS.api(k.portal_status), ownerId: k.assigned_sales_user_id } : null;
   }
   return out;
+}
+/** Belegpositionen in Schnittstellenform @param {string} quoteId */
+export async function itemsOf(quoteId) {
+  const rows = await q.all('SELECT * FROM quote_items WHERE quote_id = $1 ORDER BY position_nr', quoteId);
+  return rows.map(i => ({ position: i.position_nr, rolle: i.item_role === 'MAIN' ? 'main' : 'option', gruppe: i.item_group, artikel: i.sap_material_nr_snapshot || i.shop_article_nr_snapshot || '',
+    sapMaterial: i.sap_material_nr_snapshot || '', shopArtikel: i.shop_article_nr_snapshot || '', bezeichnung: i.description, mengeJeStueck: i.quantity_per_unit, menge: i.quantity,
+    listenpreis: num(i.unit_price_snapshot), rabattProzent: Number(i.discount_percent), einzelpreis: num(i.net_unit_price), gesamtpreis: num(i.line_total_net), aufAnfrage: i.price_on_request, ohneArtikel: i.is_material_missing }));
 }
 /** @param {string | null} v */
 const num = v => (v === null || v === undefined ? null : Number(v));

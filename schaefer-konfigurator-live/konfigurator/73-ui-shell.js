@@ -144,8 +144,8 @@ const Shell = (() => {
       const h = $('#dragHint'); clearTimeout(hintT);
       if (!on) { h.classList.remove('on'); return; }
       const t = h.querySelector('.dh-t'), sm = h.querySelector('small');
-      if (t) t.textContent = touch() ? 'Ziehen Sie zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
-      if (sm) sm.textContent = touch() ? 'Zwei Finger: zoomen und verschieben' : 'Rechte Maustaste: verschieben · Mausrad: zoomen';
+      if (t) t.textContent = touch() ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
+      if (sm) sm.textContent = touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : `Rechte Maustaste: verschieben · ${/Mac/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad: zoomen`;
       const loaderUp = !$('#stageLoader').classList.contains('hide');
       hintT = setTimeout(() => { h.classList.add('on'); hintT = setTimeout(() => h.classList.remove('on'), 2800); }, loaderUp ? 750 : 0);
     };
@@ -439,9 +439,11 @@ const Shell = (() => {
   const summary = (() => {
     const el = $('#sumSheet');
     let heroTok = 0;
-    const bomTable = b => `<table class="spec bom"><thead><tr><th>Pos.</th><th>Artikel-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel</th><th class="r">Gesamt</th></tr></thead><tbody>${b.lines.map((l, i) => `<tr><td>${i + 1}</td><td class="num">${esc(l.id || '–')}${l.sap && l.shop ? `<br><small>Shop ${esc(l.shop)}</small>` : ''}</td><td><b>${esc(l.name)}</b>${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}</td><td class="r num">${fmtNum(l.qty)}</td><td class="r num">${l.unit != null ? fmtPrice(l.unit * priceFactor()) : 'auf Anfrage'}</td><td class="r num">${l.total != null ? fmtPrice(l.total * priceFactor()) : '–'}</td></tr>`).join('')}</tbody></table>`;
+    // Stückliste und Summen aus offerData() – exakt dieselben Zahlen wie in der Angebotsunterlage (PDF) und beim Speichern
+    const bomTable = o => `<table class="spec bom"><thead><tr><th>Pos.</th><th>Artikel-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel netto</th><th class="r">Gesamt netto</th></tr></thead><tbody>${o.lines.map(l => `<tr><td class="num">${l.position}</td><td class="num">${esc(l.artikel || '–')}${l.sap && l.shop ? `<br><small>Shop ${esc(l.shop)}</small>` : ''}</td><td><b>${esc(l.name)}</b>${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}${o.menge > 1 && l.qtyPerUnit !== 1 ? `<br><small>${fmtNum(l.qtyPerUnit)} je Stück</small>` : ''}</td><td class="r num">${fmtNum(l.qty)}</td><td class="r num">${l.unit != null ? fmtPrice(l.unit) : 'auf Anfrage'}${o.rabattProzent && l.listUnit != null ? `<br><small><s>${fmtPrice(l.listUnit)}</s></small>` : ''}</td><td class="r num">${l.total != null ? fmtPrice(l.total) : '–'}</td></tr>`).join('')}</tbody></table>`;
+    const qtyBox = o => `<div class="sum-qty"><label for="sumQty">Stückzahl</label><div class="stepper"><button type="button" data-act="sumQty" data-arg="-1" aria-label="Eins weniger" ${o.menge <= 1 ? 'disabled' : ''}>−</button><input id="sumQty" type="number" inputmode="numeric" min="1" max="9999" value="${o.menge}" aria-label="Stückzahl"><button type="button" data-act="sumQty" data-arg="1" aria-label="Eins mehr">+</button></div></div>`;
     function render() {
-      const s = App.state, b = App.bom, r = App.report, st = articleStatus(s), dl = delivery(s);
+      const s = App.state, b = App.bom, r = App.report, st = articleStatus(s), dl = delivery(s), o = offerData();
       const hero = views.thumbFull('hero');
       const gal = ['front', 'open', 'side', 'top'].filter(id => views.available(id)).slice(0, 4);
       el.innerHTML = `<div class="sum-in">
@@ -453,10 +455,12 @@ const Shell = (() => {
             <div class="p-eyebrow">${esc(FAMILIES[DEF.family] || 'SCHÄFER')} · Endproduktnummer <span class="num">${esc(st.art)}</span></div>
             <h1>${esc(configTitleShort(s))}</h1>
             <div class="p-sub">${esc(dl.label)} · ${esc(dl.days)}</div>
-            <div class="sum-price">${b.complete ? `
-              <div class="row2"><span>Summe netto</span><span class="num">${fmtPrice(b.net)}</span></div>
-              <div class="row2"><span>zzgl. MwSt. ${Math.round(BRAND.vat * 100)} %</span><span class="num">${fmtPrice(b.vat)}</span></div>
-              <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(b.gross)}</b></div>` : `
+            ${qtyBox(o)}
+            <div class="sum-price">${o.vollstaendig ? `
+              ${o.rabattProzent ? `<div class="row2"><span>Listenpreise netto</span><span class="num">${fmtPrice(o.summen.listenpreis)}</span></div><div class="row2"><span>Ihr Rabatt ${fmtPct(o.rabattProzent / 100)}</span><span class="num">– ${fmtPrice(o.summen.rabatt)}</span></div>` : ''}
+              <div class="row2"><span>Summe netto${o.menge > 1 ? ` (${fmtNum(o.menge)} Stück)` : ''}</span><span class="num">${fmtPrice(o.summen.netto)}</span></div>
+              <div class="row2"><span>zzgl. MwSt. ${Math.round(o.mwstSatz * 100)} %</span><span class="num">${fmtPrice(o.summen.mwst)}</span></div>
+              <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(o.summen.brutto)}</b></div>` : `
               <div class="big"><span>Gesamtpreis</span><b class="num">Auf Anfrage</b></div>
               <p class="p-legal" style="margin:6px 0 0">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis.</p>`}
             </div>
@@ -468,11 +472,12 @@ const Shell = (() => {
         </div>
         <div class="sum-grid">
           <section><h2>Technische Daten</h2><dl class="kv">${techRows(s).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
-          <section><h2>Stückliste</h2>${bomTable(b)}</section>
+          <section><h2>Stückliste${o.menge > 1 ? ` für ${fmtNum(o.menge)} Stück` : ''}</h2><div class="tscroll">${bomTable(o)}</div></section>
           <section><h2>Technische Zeichnung</h2><div class="drawing">${drawingSVG()}</div></section>
           <section><h2>Export</h2><div class="exports">${[...EXPORTS, ...SAVED_EXPORTS.filter(x => !x.staff || isStaff())].map(e => `<button class="exp" data-act="export" data-arg="${e.k}"><span class="ext">${e.ext}</span><span><span class="t">${e.t}</span><br><span class="d">${e.d}</span></span></button>`).join('')}</div></section>
         </div></div>`;
       hydrateIcons(el);
+      const qi = $('#sumQty'); if (qi) qi.addEventListener('change', () => setQty(qi.value));
       const tok = ++heroTok;
       if (!hero) views.ensure('hero').then(u => { if (!u || tok !== heroTok || !el.classList.contains('on')) return; const h = $('#sumHero'); if (h) h.innerHTML = `<img src="${u}" alt="Rendering der Konfiguration">`; });
       (async () => { for (const id of gal) { if (views.thumbFull(id)) continue; const u = await views.ensure(id); if (tok !== heroTok || !el.classList.contains('on')) return; const g = el.querySelector(`.sg[data-v="${id}"]`); if (u && g) g.innerHTML = `<img src="${u}" alt="">`; } })();

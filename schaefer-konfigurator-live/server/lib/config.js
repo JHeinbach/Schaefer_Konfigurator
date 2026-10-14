@@ -40,6 +40,13 @@ export const ON_VERCEL = !!env.VERCEL;
    --------------------------------------------------------------------- */
 const list = v => String(v || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const bool = (v, fallback) => v === undefined || v === '' ? fallback : /^(1|ja|true|an)$/i.test(String(v));
+/** Supabase-Datenbanken (*.supabase.co / *.pooler.supabase.com) sind mit „Supabase Root 2021 CA“ signiert.
+    Das öffentliche Stammzertifikat liegt im Projekt (server/certs/, SHA-256 80:70:25:AD:…:CA:FA, gültig bis 26.04.2031)
+    und wird automatisch verwendet – DATABASE_CA_CERT ist bei Supabase nur noch zum Überschreiben nötig. */
+function supabaseCa(url) {
+  if (!/\.supabase\.(co|com)\b/.test(url)) return '';
+  try { return fs.readFileSync(path.join(ROOT, 'server', 'certs', 'supabase-root-2021-ca.pem'), 'utf8'); } catch { return ''; }
+}
 /** PEM-Zertifikat aus einer Umgebungsvariablen: wörtlich, mit „\n“ statt Zeilenumbrüchen oder Base64-kodiert */
 function pem(v) {
   const s = String(v || '').trim();
@@ -58,7 +65,7 @@ export const config = {
   /* Datenbank: DATABASE_URL (Postgres: Supabase, Neon, eigener Server) – ohne Angabe lokale PGlite-Datenbank im Ordner data/ */
   databaseUrl: env.DATABASE_URL || env.POSTGRES_URL || '',
   /* Zertifikat der Zertifizierungsstelle der Datenbank (Supabase: „SSL Certificate“ im Dashboard), PEM oder Base64 */
-  databaseCaCert: pem(env.DATABASE_CA_CERT),
+  databaseCaCert: pem(env.DATABASE_CA_CERT) || supabaseCa(env.DATABASE_URL || env.POSTGRES_URL || ''),
   localDbDir: env.PGLITE_DIR === 'memory' ? 'memory://' : path.resolve(ROOT, env.DATA_DIR || 'data', 'pglite'),
 
   /* Dateiablage: Vercel Blob (privat), sobald ein Token vorhanden ist – sonst lokaler Ordner */
@@ -95,7 +102,7 @@ export function configProblems() {
     if (config.gate.secret.length < 32) out.push('ZUGANG_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen (zufälliger Wert, z. B. mit „openssl rand -base64 48“ erzeugen).');
   }
   if (ON_VERCEL && !config.databaseUrl) out.push('DATABASE_URL fehlt: Bitte die Verbindungsadresse der Postgres-Datenbank (Supabase) im Vercel-Projekt hinterlegen.');
-  if (/\.supabase\.(co|com)\b/.test(config.databaseUrl) && !config.databaseCaCert) out.push('DATABASE_CA_CERT fehlt: Supabase signiert die Verbindung mit einer eigenen Zertifizierungsstelle. Das Zertifikat unter Supabase → Project Settings → Database → SSL Configuration herunterladen und als DATABASE_CA_CERT hinterlegen (siehe docs/DATABASE_AND_SAP_ARCHITECTURE.md).');
+  if (/\.supabase\.(co|com)\b/.test(config.databaseUrl) && !config.databaseCaCert) out.push('Supabase-Zertifikat fehlt: server/certs/supabase-root-2021-ca.pem ist nicht im Deployment (vercel.json → includeFiles) oder DATABASE_CA_CERT ist leer.');
   if (process.env.DATABASE_CA_CERT && !config.databaseCaCert) out.push('DATABASE_CA_CERT ist gesetzt, enthält aber kein PEM-Zertifikat („-----BEGIN CERTIFICATE-----“ oder Base64 davon).');
   if (ON_VERCEL && !config.blobToken) out.push('BLOB_READ_WRITE_TOKEN fehlt: Bitte einen privaten Vercel-Blob-Speicher mit dem Projekt verbinden.');
   return out;

@@ -11,6 +11,7 @@
      4. Team (nur Verwaltung)               /api/intern/team …
         Registrierungen freischalten, Rolle ändern, sperren, SAP-Vertriebscode, Passwort-Link
      5. Produkte (Produkt-Assistent)        /api/intern/produkte …
+        5b. KI-Import                       /api/intern/ki-import/vorlage | pruefen | uebernehmen
      6. Katalog (Materialstamm, Regeln, Datenqualität)  /api/intern/katalog …
      7. Medien (Bilder, GLB)                /api/intern/medien …
      8. Protokoll (nur Verwaltung)          GET /api/intern/protokoll
@@ -19,8 +20,11 @@
    Eingang (noch niemandem zugeordnet). Fremde Datensätze werden wie „nicht gefunden“ behandelt.
    Datenzugriff ausschließlich über server/lib/data/ – hier steht kein SQL.
    ===================================================================== */
+import fs from 'node:fs';
+import path from 'node:path';
 import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
-import { config } from '../lib/config.js';
+import { config, ROOT } from '../lib/config.js';
+import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
 import { requireStaff, can, ROLES, normEmail, validEmail, createLinkToken, endSessionsOf } from '../lib/auth.js';
 import { audit, auditList } from '../lib/data/system.js';
 import * as catalog from '../lib/data/catalogService.js';
@@ -294,6 +298,28 @@ export function registerStaff(r) {
   });
 
   /* ---------------------------------------------------------------
+     5b. KI-Import: Prompt holen, Antwort prüfen, als Entwurf übernehmen
+     --------------------------------------------------------------- */
+  r.get('/api/intern/ki-import/vorlage', async (req, res, { user, query }) => {
+    requireStaff(user, 'produkte');
+    sendJson(res, 200, { format: IMPORT_FORMAT, version: IMPORT_VERSION, prompt: buildPrompt({ produktname: clip(query.get('produktname'), 120), hinweise: clip(query.get('hinweise'), 4000), beispiel: aiExample() }) });
+  });
+  r.post('/api/intern/ki-import/pruefen', async (req, res, { user }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 5 * 1024 * 1024);
+    sendJson(res, 200, readAiImport(b));
+  });
+  r.post('/api/intern/ki-import/uebernehmen', async (req, res, { user }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 5 * 1024 * 1024);
+    const x = readAiImport(b);   // Server prüft selbst – dem Browser wird nichts geglaubt
+    if (x.bericht.issues.some(i => i.level === 'fehler' && i.area === 'Grunddaten')) fail(422, 'Die Grunddaten sind ungültig – so kann kein Entwurf angelegt werden.', { hinweis: 'Die gemeldeten Grunddaten-Fehler korrigieren (Korrektur-Prompt an die KI geben) und erneut prüfen.', code: 'ki_grunddaten', details: { issues: x.bericht.issues } });
+    if (!x.bericht.ok && !b.trotzFehlern) fail(409, `Die Daten enthalten noch ${x.bericht.counts.fehler} Fehler.`, { hinweis: 'Entweder mit dem Korrektur-Prompt von der KI verbessern lassen oder bewusst „Trotzdem als Entwurf anlegen“ wählen und im Produkt-Assistenten korrigieren. Veröffentlichen ist erst ohne Fehler möglich.', code: 'ki_fehler', details: { issues: x.bericht.issues } });
+    const target = b.ziel && b.ziel !== 'neu' ? clip(b.ziel, 60) : null;
+    sendJson(res, 200, { ok: true, ...(await catalog.importDraft(x.definition, user, { targetId: target, expectedRevision: b.expectedRevision })) });
+  });
+
+  /* ---------------------------------------------------------------
      6. Katalog (abgeleitete Sicht, nur lesen)
      --------------------------------------------------------------- */
   r.get('/api/intern/katalog/materialien', async (req, res, { user, query }) => {
@@ -372,6 +398,22 @@ export function registerStaff(r) {
 /* ---------------------------------------------------------------------
    Hilfen
    --------------------------------------------------------------------- */
+/** Antwort eines KI-Werkzeugs lesen und prüfen: { text } (Rohantwort) oder { definition } (Objekt) */
+function readAiImport(b) {
+  let parsed;
+  try { parsed = b.definition && typeof b.definition === 'object' ? b.definition : extractJson(b.text); }
+  catch (e) { if (e instanceof ImportError) fail(422, e.message, { hinweis: e.hint, code: 'ki_json' }); throw e; }
+  let n;
+  try { n = normalizeImport(parsed); }
+  catch (e) { if (e instanceof ImportError) fail(422, e.message, { hinweis: e.hint, code: 'ki_format' }); throw e; }
+  const bericht = analyzeImport(n.definition);
+  return { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht, korrekturPrompt: correctionPrompt(bericht) };
+}
+let exampleCache = null;
+function aiExample() {
+  if (!exampleCache) { try { exampleCache = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ki-import', 'beispiel-produkt.json'), 'utf8')); } catch { exampleCache = null; } }
+  return exampleCache;
+}
 /** GLB-Zuordnungen gegen den Optimierungsbericht prüfen (Bauteil-, Material-, Animationsnamen) */
 async function modelCheck(model) {
   if (!model || model.type !== 'glb') return [];

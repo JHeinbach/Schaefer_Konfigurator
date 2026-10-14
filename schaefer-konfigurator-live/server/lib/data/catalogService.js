@@ -239,6 +239,35 @@ export async function restoreVersion(id, version, actor, expectedRevision) {
 }
 
 /* ---------------------------------------------------------------------
+   4b. KI-Import: Produktdefinition aus einem KI-Werkzeug als ENTWURF übernehmen
+   Prüfung: shared/ai-import.js (identisch im Browser). Veröffentlicht wird nur über publishProduct.
+   --------------------------------------------------------------------- */
+/**
+ * @param {ProductDefinition} def bereits normalisierte Definition
+ * @param {Editor} actor
+ * @param {{ targetId?: string | null, expectedRevision?: number }} opts targetId = Entwurf eines bestehenden Produkts ersetzen
+ * @returns {Promise<{ id: string, revision: number, neu: boolean }>}
+ */
+export async function importDraft(def, actor, { targetId = null, expectedRevision } = {}) {
+  if (targetId) {
+    const p = await productRow(targetId);
+    if (!p) throw new HttpError(404, 'Das Zielprodukt gibt es nicht mehr.', { code: 'produkt_fehlt' });
+    const r = await saveDraft(targetId, { ...def, id: targetId }, actor, expectedRevision);
+    await audit(actor.email, 'produkt-ki-import', targetId, { ziel: 'entwurf-ersetzt' });
+    return { id: targetId, revision: r.revision, neu: false };
+  }
+  let id = slug(def.id || def.name), k = 2;
+  while (await productRow(id)) id = `${slug(def.id || def.name)}-${k++}`;
+  const json = JSON.stringify({ ...def, id });
+  if (json.length > MAX_DEF_BYTES) throw new HttpError(413, 'Die Produktdaten sind zu umfangreich (über 4 MB).', { code: 'zu_gross' });
+  await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by) VALUES($1,$2,'DRAFT',500,$3,1,now(),$4,$4)",
+    id, String(def.name || id).slice(0, 120), json, actor.name);
+  await syncProjection(id);
+  await audit(actor.email, 'produkt-ki-import', id, { ziel: 'neu' });
+  return { id, revision: 1, neu: true };
+}
+
+/* ---------------------------------------------------------------------
    5. Katalog-Projektion
    --------------------------------------------------------------------- */
 /** @param {string} id @returns {Promise<import('./database.types.js').Functions['catalog_sync_projection']['returns']>} */

@@ -75,7 +75,7 @@ async function afterAuth() {
   await loadSessionUser();
   if (P.id) { try { const r = await API.call(`/api/produkt/${encodeURIComponent(P.id)}${P.preview ? '?entwurf=1' : ''}`); P.discount = r.discount || 0; evMemo.clear(); applyState(App.state, { rebuild: false }); } catch (e) {} }
   renderAccount(); closeOverlays();
-  toast(`Angemeldet – willkommen, ${P.user.name || P.user.firma}.${P.discount ? ` Ihr Rabatt von ${Math.round(P.discount * 100)} % ist eingerechnet.` : ''}`);
+  toast(`Angemeldet – willkommen, ${P.user.name || P.user.firma}.${P.discount ? ` Ihr Rabatt von ${fmtPct(P.discount)} ist eingerechnet.` : ''}`);
   const then = App.afterLogin; App.afterLogin = null; if (then) then();
 }
 
@@ -109,13 +109,19 @@ function setSaveState(st) {
 function saveSoon() {
   if (!P.id || !App.state) return;
   clearTimeout(saveT);
-  saveT = setTimeout(() => { LS.set(draftKey(), JSON.stringify({ v: App.state, t: Date.now(), name: $('#projName').value || '' })); if (App.saved && App.saved.id && App.saved.dirtyFrom !== JSON.stringify(App.state)) { App.saved.dirty = true; setSaveState('dirty'); } }, 400);
+  saveT = setTimeout(() => { LS.set(draftKey(), JSON.stringify({ v: App.state, t: Date.now(), name: $('#projName').value || '' })); if (isDirty()) { App.saved.dirty = true; setSaveState('dirty'); } else if (App.saved && App.saved.dirty) { App.saved.dirty = false; setSaveState('saved'); } }, 400);
 }
 function heroThumb() {
   return new Promise(res => {
     const hero = Shell.views.thumbFull('hero'); if (!hero) { res(null); return; }
     const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = 480; c.height = 300; const sc = Math.max(480 / im.width, 300 / im.height); c.getContext('2d').drawImage(im, (480 - im.width * sc) / 2, (300 - im.height * sc) / 2, im.width * sc, im.height * sc); res(c.toDataURL('image/jpeg', 0.82)); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = hero;
   });
+}
+/** Stückzahl ändern (Zusammenfassung): Angebotszahlen sofort neu, gespeicherter Vorgang wird als geändert markiert */
+function setQty(v) {
+  const q = Math.max(1, Math.min(9999, Math.round(Number(v) || 1)));
+  if (q === (App.ui.qty || 1)) { Shell.summary.refresh(); return; }
+  App.ui.qty = q; saveSoon(); Shell.summary.refresh();
 }
 const cfgTitle = () => ($('#projName').value || '').trim() || DEF.name;
 const savedEditable = () => App.saved && App.saved.id && (isStaff() ? !['angebot', 'bestellt', 'abgelehnt', 'archiviert'].includes(App.saved.status) : ['entwurf', 'rueckfrage'].includes(App.saved.status));
@@ -127,7 +133,8 @@ async function saveNow({ submit = false, kommentar = '', asCopy = false } = {}) 
     const body = { productId: P.id, values: App.state, title: cfgTitle(), quantity: App.ui.qty || 1, thumb: await heroThumb(), submit, kommentar };
     if (!asCopy && savedEditable()) { body.id = App.saved.id; body.revision = App.saved.revision; }
     const r = await API.call('/api/meine/konfigurationen', { method: 'POST', body });
-    App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, dirtyFrom: JSON.stringify(App.state) };
+    App.ui.qty = r.item.quantity || App.ui.qty || 1;
+    App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, qty: App.ui.qty, dirtyFrom: JSON.stringify(App.state) };
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(r.item.id)}`);
     setSaveState('saved'); refreshProjCount(); renderFoot();
     return r.item;
@@ -206,8 +213,10 @@ function doneDialog(vorgang, nummer, title, text) {
 async function openStaffSave() {
   let kunden = [];
   try { kunden = (await API.call('/api/intern/kunden?filter=meine')).items || []; } catch (e) { toast(errText(e), { kind: 'err' }); }
-  const upd = App.saved && App.saved.staff && App.saved.id;
-  $('#modal').innerHTML = `<div class="dh"><div><h2>${upd ? `Konfiguration ${esc(App.saved.id)} aktualisieren` : 'Für einen Kunden speichern'}</h2><p>${esc(DEF.name)} · ${esc(articleStatus().art)}${P.preview ? ' · <b>Entwurfsstand des Produkts</b>' : ''}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+  // Abgeschlossene Vorgänge (Angebot, bestellt …) bleiben unverändert – gespeichert wird dann ein neuer Vorgang
+  const upd = App.saved && App.saved.staff && App.saved.id && savedEditable();
+  const copyOf = App.saved && App.saved.staff && App.saved.id && !upd ? App.saved.id : null;
+  $('#modal').innerHTML = `<div class="dh"><div><h2>${upd ? `Konfiguration ${esc(App.saved.id)} aktualisieren` : copyOf ? `Neuer Vorgang (auf Basis von ${esc(copyOf)})` : 'Für einen Kunden speichern'}</h2><p>${esc(DEF.name)} · ${esc(articleStatus().art)}${P.preview ? ' · <b>Entwurfsstand des Produkts</b>' : ''}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
     <form class="db" id="stForm" style="padding-top:18px">
       ${upd ? '' : `<div class="field"><label for="stK">Kunde</label><select id="stK"><option value="">– noch ohne Kunde –</option>${kunden.map(k => `<option value="${k.id}" ${String(k.id) === new URLSearchParams(location.search).get('kunde') ? 'selected' : ''}>${esc(k.firma)}${k.ansprechpartner ? ' · ' + esc(k.ansprechpartner) : ''}</option>`).join('')}</select>${kunden.length ? '' : '<p class="hint">Noch keine eigenen Kunden – im Mitarbeiterbereich unter „Kunden“ anlegen.</p>'}</div>`}
       <div class="grid2"><div class="field"><label for="stT">Bezeichnung</label><input id="stT" value="${esc(cfgTitle())}"></div><div class="field"><label for="stQ">Menge</label><input id="stQ" type="number" min="1" max="999" value="${App.ui.qty || 1}"></div></div>
@@ -221,7 +230,8 @@ async function openStaffSave() {
       const title = $('#stT').value.trim() || DEF.name, quantity = Math.max(1, Number($('#stQ').value) || 1), thumb = await heroThumb();
       const r = upd ? await API.call(`/api/intern/konfigurationen/${encodeURIComponent(App.saved.id)}`, { method: 'PUT', body: { values: App.state, title, quantity, thumb, revision: App.saved.revision } })
         : await API.call('/api/intern/konfigurationen', { method: 'POST', body: { customerId: $('#stK').value || null, productId: P.id, values: App.state, title, quantity, thumb, entwurf: P.preview } });
-      App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, staff: true, dirtyFrom: JSON.stringify(App.state) };
+      App.ui.qty = r.item.quantity || quantity;
+      App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, staff: true, qty: App.ui.qty, dirtyFrom: JSON.stringify(App.state) };
       closeOverlays(); setSaveState('saved'); renderFoot();
       toast(`Konfiguration ${r.item.id} gespeichert.`, { ms: 8000, action: { act: 'openIntern', arg: r.item.id, t: 'Im Mitarbeiterbereich öffnen' } });
     } catch (x) {

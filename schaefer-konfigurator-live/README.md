@@ -61,7 +61,7 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 | `npm run typecheck` | TypeScript-Prüfung des Service-Layers (JSDoc, strict) |
 | `npm run check` | nur Formatprüfung (Zeichensalat, Leerzeichen, JSON, Syntax, Inhaltsverzeichnisse) |
 | `npm run admin -- --email … --name …` | Verwaltungskonto anlegen oder zurücksetzen |
-| `npm run migrate` | Schema, Startprodukte und Katalog-Projektion (mit `DATABASE_URL` + `DATABASE_CA_CERT` gegen Supabase) |
+| `npm run migrate` | Schema, Startprodukte und Katalog-Projektion (mit `DATABASE_URL` gegen Supabase) |
 | `npm run db:seed-sql` | `supabase/seed.sql` (Katalog + fiktive Testdaten) neu erzeugen |
 | `npm run catalog:import` | Produkte aus der Plattform übernehmen (ohne AST31) |
 | `npm run glb -- modell.glb [ordner]` | GLB vorab optimieren und Bericht erzeugen |

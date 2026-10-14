@@ -6,6 +6,17 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 
 
 ## Aktueller Stand
 
+## Live: Angebotsdaten, Bedienbarkeit, KI-Import – 14.10.2026, 09:40 (Europe/Berlin), Claude Code
+
+- **Auftrag** (#77048, 14.10.): Angebotsunterlagen exakt aus der aktuellen Konfiguration; Bedienbarkeit/Scrollen bis ins Detail; KI-Import-Schnittstelle mit fertigem Prompt; Supabase-Datenbank auf Jakobs Konto.
+- **Ort:** Worktree `Schaefer_Konfigurator_supabase`, Branch `feat/live-supabase` – **nicht committet, nicht gepusht, nicht veröffentlicht.**
+- **Angebotsunterlagen:** eine Quelle `offerData()` (Konfigurator) für Zusammenfassung, PDF, CSV, JSON; Stückzahl, Positionen 10/20, Listen-/Rabatt-/Netto-/MwSt-Summen (Cent-genau, `bomTotals`, per Test gegen DB-Summen geprüft); Maße aus dem gebauten 3D-Modell; Server-Exporte nur für gespeicherten Stand; Mitarbeiterbereich/Portal zeigen gespeicherte Positionen und Summen.
+- **Bedienbarkeit:** Mausrad/Touch über dem 3D-Bereich scrollt die Seite (Zoom mit Strg/⌘ bzw. zwei Fingern, Hinweis), `overscroll-behavior` in Dialogen, stabile Scrollleiste, keine Querscroll-Fallen mobil, breite Tabellen scrollen in sich, Inhalte nicht mehr unsichtbar durch Einblend-Animation.
+- **KI-Import:** Mitarbeiterbereich → Produkte → „Mit KI importieren“; Prompt automatisch aus Baukästen/Parametern/RAL-Farben + gültigem Beispiel; Prüfung (JSON-Fehlerstelle, Normalisierung, Bezüge, Artikeltabellen, 3D-Stichprobe), Korrektur-Prompt, Übernahme nur als Entwurf; API `/api/intern/ki-import/*`; CLI `npm run ki -- prompt|pruefen`. Doku `docs/KI-IMPORT.md`.
+- **Supabase:** Stammzertifikat eingebaut (`server/certs/`, `DATABASE_CA_CERT` nur optional). Projekt **noch nicht angelegt** – Agent darf sich nicht anmelden; Jakob muss den Supabase-Connector verbinden oder sich selbst anmelden.
+- **Prüfungen:** 50/50 Tests, Typprüfung, Formatprüfung, Build; Browser KI-Import Desktop + 375 px.
+- **Nächste Schritte:** Supabase-Projekt (Frankfurt, unter JHeinbach) anlegen + `0001` anwenden; `DATABASE_URL` in Vercel; Commit/PR auf Freigabe.
+
 ## Live: Supabase-/SAP-Datenbankarchitektur – 14.10.2026, 03:55 (Europe/Berlin), Claude Code
 
 Auftrag (Prompt #65676, Entscheidungen Jakob 14.10.: nur Konfigurator Live, eigene Anmeldung, TypeScript einfache Variante, AST31 bleibt draußen). Worktree `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase`, Branch `feat/live-supabase` (Basis `origin/main` f3663c3). **Lokal, nicht committet, nicht gepusht, nicht veröffentlicht.**

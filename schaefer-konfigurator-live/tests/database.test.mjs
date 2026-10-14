@@ -20,7 +20,7 @@ const quotes = await import('../server/lib/data/quoteService.js');
 const customers = await import('../server/lib/data/customerService.js');
 const profiles = await import('../server/lib/data/profileService.js');
 const { ROLES } = await import('../server/lib/permissions.js');
-const { evaluate } = await import('../shared/engine.js');
+const { evaluate, bomTotals } = await import('../shared/engine.js');
 
 await openDb();
 await catalog.ensureSeed();
@@ -110,6 +110,10 @@ test('Stichprobe je Produkt: Datenbank und Engine rechnen Listenpreis, Rabatt 12
       assert.equal(saved.prices_complete, ev.bom.complete);
       assert.equal(saved.total_net === null ? null : Math.round(Number(saved.total_net) * 100), ev.bom.complete ? ev.bom.netCents * 3 : null);
       assert.deepEqual(saved.ui_config_state.values, ev.values);
+      // Angebotsunterlage im Browser (bomTotals) = gespeicherte Belegsummen, Position für Position
+      const t = bomTotals(ev.bom, 3), c = v => (v === null ? null : Math.round(Number(v) * 100));
+      assert.deepEqual([t.listCents, t.discountCents, t.netCents, t.grossCents], [c(saved.subtotal_net), c(saved.discount_total), c(saved.total_net), c(saved.total_gross)], `${def.id}: Summen der Unterlage`);
+      assert.deepEqual(t.lines.map(l => [l.position, l.qtyTotal, l.lineTotalCents]), items.map(i => [i.position_nr, i.quantity, c(i.line_total_net)]));
       checked++;
     }
   }

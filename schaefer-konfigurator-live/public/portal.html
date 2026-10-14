@@ -135,7 +135,7 @@ function render() {
 }
 function item(c) {
   const s = c.summary || {};
-  const net = s.bom && s.bom.complete ? fmtEUR(s.bom.net * c.quantity) : 'auf Anfrage';
+  const net = c.summen && c.summen.vollstaendig ? fmtEUR(c.summen.netto) : 'auf Anfrage';
   const fromRep = c.source === 'vertrieb' && c.betreuung;
   return `<div class="card item">
     <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube', 'xl')}</div>

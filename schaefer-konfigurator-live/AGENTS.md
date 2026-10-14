@@ -56,7 +56,7 @@ schaefer-konfigurator-live/
 ├─ public/                       statische Seiten: konfigurator.html (erzeugt), portal.html, intern/, zugang.html
 │  └─ assets/js/                 ui.js, stage.js, builders/ (3D-Baukästen), intern/ (Mitarbeiterbereich)
 ├─ shared/                       läuft in Browser UND Server: engine.js (Regel-Engine), product-check.js,
-│                                model-contract.js, builders-meta.js, gate-token.js
+│                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import)
 ├─ server/
 │  ├─ app.js, local.js           Anfrageverarbeitung (Vercel + lokal), lokaler Server
 │  ├─ api/                       Routen: auth.js, public.js (Katalog, Portal, Export), staff.js (Mitarbeiterbereich)
@@ -72,9 +72,11 @@ schaefer-konfigurator-live/
 │  ├─ seed.sql                   ERZEUGT: Katalog + fiktive Testdaten (npm run db:seed-sql)
 │  └─ legacy/                    Upgrade der ersten Live-Datenbank
 ├─ data/seed/products/*.json     Produktdefinitionen (Quelle der Erstbefüllung; _seedStatus, _sort)
-├─ tools/                        build, check-format, migrate, admin, optimize-glb, catalog/import-plattform, db/build-seed-sql
-├─ tests/                        api, database, legacy-upgrade, schema-files, engine, assets
-└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG
+├─ data/ki-import/               Beispielprodukt für den KI-Prompt (muss fehlerfrei bleiben)
+├─ server/certs/                 öffentliches Supabase-Stammzertifikat (TLS-Prüfung ohne DATABASE_CA_CERT)
+├─ tools/                        build, check-format, migrate, admin, optimize-glb, catalog/import-plattform, catalog/ki-import, db/build-seed-sql
+├─ tests/                        api, database, legacy-upgrade, schema-files, engine, assets, ki-import
+└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, KI-IMPORT, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG
 ```
 
 ## 6. Wichtige Befehle
@@ -87,9 +89,10 @@ npm test                   # alle Tests
 npm run typecheck          # TypeScript-Prüfung (strict, checkJs) des Service-Layers
 npm run check              # Formatprüfung (auch Teil von build)
 npm run build              # Build für Vercel
-npm run migrate            # Migrationen + Startprodukte + Katalog-Projektion (DATABASE_URL, DATABASE_CA_CERT)
+npm run migrate            # Migrationen + Startprodukte + Katalog-Projektion (DATABASE_URL)
 npm run db:seed-sql        # supabase/seed.sql neu erzeugen
 npm run catalog:import     # Produkte aus der Plattform übernehmen (ohne AST31)
+npm run ki -- prompt|pruefen …  # KI-Import: Prompt erzeugen, KI-Antwort offline prüfen (docs/KI-IMPORT.md)
 npm run admin -- --email name@firma.de --name "Vor Nachname" --datei ~/admin.txt
 ```
 
@@ -101,7 +104,9 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 |---|---|
 | Neues Feld am Kunden | Migration (Spalte) → `database.types.d.ts` → `customerService` (`toDto`, `create`, `update`) → `public/assets/js/intern/kunden.js` (FIELDS) → Test |
 | Neuer Vorgangsstatus | Migration (CHECK `quotes.status`) → `codes.js` (`QUOTE_STATUS`) → `quoteService.STATUS` → ggf. `quote_is_locked`/`LOCKED_QUOTE_STATUSES` → Farben in `ui.js`, `konfigurator/72-ui-pages.js`, `portal.html` |
-| Neues Produkt | Produkt-Assistent im Mitarbeiterbereich (bevorzugt) oder JSON in `data/seed/products/` (+ `_seedStatus`) → `npm run db:seed-sql` |
+| Neues Produkt | Produkt-Assistent im Mitarbeiterbereich (bevorzugt), KI-Import (`docs/KI-IMPORT.md`) oder JSON in `data/seed/products/` (+ `_seedStatus`) → `npm run db:seed-sql` |
+| Neuer 3D-Parameter | nur `shared/builders-meta.js` + Baukasten – KI-Prompt und Prüfung ziehen automatisch nach |
+| Angebotsunterlagen | Immer aus `offerData()` (`konfigurator/10-product.js`) bzw. gespeicherten Positionen (`quote_items`) – nie eigene Summen rechnen |
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |
 | Neue Route | `server/api/*.js` registrieren, Rechte mit `requireStaff(user, 'recht')`, Logik in einen Dienst |

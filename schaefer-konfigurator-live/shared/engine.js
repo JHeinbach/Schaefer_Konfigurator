@@ -443,6 +443,28 @@ export function computeBom(def, values, state, opts = {}) {
   return { lines, net: netCents / 100, netCents, complete, gross: grossCents / 100, grossCents, vat, currency: (def.pricing && def.pricing.currency) || 'EUR', mainMissing, discount: opts.discount || 0 };
 }
 
+/**
+ * Angebotszahlen für eine Menge – exakt wie die Datenbank (save_quote_atomic / quote_recalculate_totals):
+ * Positionsmenge = Menge je Einheit × Stückzahl, Zeilensumme = Nettoeinzelpreis × Positionsmenge,
+ * Listenpreis-, Rabatt-, Netto- und Bruttosumme über alle Positionen; Brutto = round(Netto × (1 + MwSt.)).
+ * Unvollständig (Preis auf Anfrage oder kein Artikel) → Summen null.
+ */
+export function bomTotals(bom, quantity = 1) {
+  const q = Math.max(1, Math.min(9999, Math.round(Number(quantity) || 1)));
+  const lines = bom.lines.map((l, i) => {
+    const qty = Math.round(l.qty * q);
+    return { ...l, position: (i + 1) * 10, qtyPerUnit: l.qty, qtyTotal: qty,
+      lineListCents: l.listUnitCents === null ? null : l.listUnitCents * qty,
+      lineTotalCents: l.unitCents === null ? null : l.unitCents * qty };
+  });
+  const complete = bom.complete && lines.every(l => l.lineTotalCents !== null && !l.missing);
+  const listCents = complete ? lines.reduce((s, l) => s + l.lineListCents, 0) : null;
+  const netCents = complete ? lines.reduce((s, l) => s + l.lineTotalCents, 0) : null;
+  const grossCents = netCents === null ? null : applyBasisPoints(netCents, -toBasisPoints(bom.vat));
+  return { quantity: q, lines, complete, listCents, discountCents: complete ? listCents - netCents : null, netCents,
+    vatCents: grossCents === null ? null : grossCents - netCents, grossCents, vat: bom.vat, discount: bom.discount, currency: bom.currency };
+}
+
 /* ---------------------------------------------------------------------
    Nummern: Typenschlüssel, Basisartikel, Endproduktnummer
    --------------------------------------------------------------------- */

@@ -43,6 +43,8 @@ Der Assistent hat sechs Schritte. Links steht an jedem Schritt, wie viele Punkte
 | 5 Artikel & Preise | Merkmale wählen, die die Artikelnummer bestimmen → **„Zeilen für alle Kombinationen erzeugen“** (mit Muster wie `KS-{abteile.code}{abteilbreite.code}` und Startpreis) → nicht lieferbare Zeilen löschen. Alternativ „Aus Excel einfügen“, „Preise gesammelt setzen“. Aufpreise für Zubehör. | „Es ist noch keine Artikelnummer hinterlegt“ |
 | 6 Prüfen & Veröffentlichen | Befundliste mit „Beheben“, Stichprobe (500 zufällige Auswahlen), Vorlagen, Vorschau im Konfigurator, **Jetzt veröffentlichen**, Versionen, offline/archivieren | – |
 
+**Schneller mit KI:** **Produkte → „Mit KI importieren“** → Prompt kopieren → in ChatGPT, Claude, Gemini o. ä. mit Katalog/Preisliste/Fotos einfügen → Antwort zurück einfügen → **Prüfen**. Der Prüfbericht nennt jeden Fehler mit Lösung; „Korrektur-Prompt kopieren“ gibt der KI alles, was sie verbessern muss. Danach **Als Entwurf anlegen** und im Assistenten wie oben fertigstellen. Die KI darf keine Nummern oder Preise erfinden – Fehlendes steht unter „Offene Fragen der KI“. Details: `docs/KI-IMPORT.md`.
+
 Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt eine Zeile in der Artikeltabelle, erklärt der Konfigurator Kunden automatisch, welche Auswahl nicht zusammenpasst. Regeln braucht es, wenn der Grund genauer erklärt oder eine Auswahl automatisch gesetzt werden soll.
 
 ## 4. Für die Verwaltung

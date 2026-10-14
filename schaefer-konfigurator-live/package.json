@@ -18,7 +18,8 @@
     "glb": "node tools/optimize-glb.mjs",
     "migrate": "node tools/migrate.mjs",
     "db:seed-sql": "node tools/db/build-seed-sql.mjs",
-    "catalog:import": "node tools/catalog/import-plattform.mjs"
+    "catalog:import": "node tools/catalog/import-plattform.mjs",
+    "ki": "node tools/catalog/ki-import.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

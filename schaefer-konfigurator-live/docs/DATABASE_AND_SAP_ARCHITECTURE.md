@@ -379,7 +379,7 @@ WHERE quote_number = 'K26-00001';
 
 - **RLS ist auf allen 24 Tabellen aktiv** – bewusst **ohne** Freigabe-Policy. Zusätzlich werden `anon` und `authenticated` alle Rechte an Tabellen, Sequenzen und Funktionen entzogen (auch für künftig angelegte Objekte). Die Supabase-Daten-API (PostgREST) liefert damit nichts.
 - Der Server verbindet sich als **Tabellenbesitzer** (`postgres`); für Besitzer gilt RLS nicht. Fachliche Rechte (Vertrieb sieht eigene Kunden und den Eingang, Kunden nur eigene geteilte Vorgänge, Produktmanagement keine Kundendaten) prüft der Service-Layer (`staffScope`, `loadVisible`, `loadForUser`) – getestet in `tests/api.test.mjs`.
-- Verbindung nur per TLS mit Zertifikatsprüfung (`DATABASE_CA_CERT` für Supabase).
+- Verbindung nur per TLS mit Zertifikatsprüfung (Supabase-Stammzertifikat in `server/certs/`, überschreibbar mit `DATABASE_CA_CERT`).
 - Unveränderlichkeit: Produktversionen, Angebotspositionen und abgeschlossene Belege sind per Trigger geschützt; die Katalog-Projektion ist schreibgeschützt.
 - Ausschließlich parametrisierte Abfragen; Passwörter scrypt; Sitzungen und Links nur als Hash.
 
@@ -389,16 +389,16 @@ Weitere Punkte: [`docs/SICHERHEIT.md`](SICHERHEIT.md).
 
 1. **Projekt anlegen**: supabase.com → New project → Region **Frankfurt (eu-central-1)** → starkes Datenbankpasswort (Passwortmanager).
 2. **Verbindungsadresse**: Project Settings → Database → Connection string → **Transaction pooler** (Port 6543, für Vercel/Serverless). Benutzer `postgres.<projekt-ref>`. Das ist `DATABASE_URL`.
-3. **Zertifikat**: Project Settings → Database → SSL Configuration → *Download certificate*. Inhalt (PEM) oder Base64 davon als `DATABASE_CA_CERT` hinterlegen. Fehlt es bei einer Supabase-Adresse, beantwortet der Server alle API-Aufrufe mit einer Einrichtungsmeldung (HTTP 503, Code `einrichtung`), statt unverschlüsselt oder ungeprüft zu verbinden.
+3. **Zertifikat**: nichts zu tun. Das öffentliche Stammzertifikat „Supabase Root 2021 CA“ liegt in `server/certs/` und wird für `*.supabase.co`/`*.supabase.com` automatisch verwendet (TLS mit voller Prüfung). `DATABASE_CA_CERT` nur setzen, um es zu überschreiben (Supabase → Project Settings → Database → SSL Configuration → *Download certificate*). Fehlt das Zertifikat, beantwortet der Server alle API-Aufrufe mit einer Einrichtungsmeldung (HTTP 503, Code `einrichtung`), statt ungeprüft zu verbinden.
 4. **Schema anlegen** – eine der Möglichkeiten:
-   - **Automatisch** (empfohlen): Server/`npm run migrate` mit `DATABASE_URL` + `DATABASE_CA_CERT` ausführen. Führt `0001` aus, legt die Startprodukte an und baut die Projektion.
+   - **Automatisch** (empfohlen): Server/`npm run migrate` mit `DATABASE_URL` ausführen (z. B. in `.env.local`). Führt `0001` aus, legt die Startprodukte an und baut die Projektion.
    - **SQL-Editor**: Inhalt von `supabase/migrations/0001_initial_schema.sql` einfügen → Run (eine Transaktion). Danach startet der Server ohne erneute Migration (Eintrag in `schema_migrations`).
    - **Supabase CLI**: `supabase link` → `supabase db push`.
 5. **Startdaten**:
    - Produktion: nichts tun – die App legt den Katalog beim ersten Start an (Spind sichtbar, übrige Produkte offline bis zur Freigabe im Mitarbeiterbereich).
    - Test-/Entwicklungsprojekt: zusätzlich `supabase/seed.sql` im SQL-Editor ausführen (Katalog + fiktive Testdaten; mehrfach ausführbar). **Nie in die Produktion.**
-6. **Vercel**: Project → Settings → Environment Variables: `DATABASE_URL`, `DATABASE_CA_CERT` (Production + Preview). Neu veröffentlichen (`docs/VEROEFFENTLICHEN.md`).
-7. **Erstes Verwaltungskonto**: `ERSTER_ADMIN_EMAIL` setzen und registrieren **oder** lokal `DATABASE_URL=… DATABASE_CA_CERT=… npm run admin -- --email … --name "…" --datei ~/admin.txt`.
+6. **Vercel**: Project → Settings → Environment Variables: `DATABASE_URL` (Production + Preview) – oder die offizielle Supabase-Integration im Vercel-Marketplace verbinden, die `POSTGRES_URL` setzt (wird ebenfalls erkannt). Neu veröffentlichen (`docs/VEROEFFENTLICHEN.md`).
+7. **Erstes Verwaltungskonto**: `ERSTER_ADMIN_EMAIL` setzen und registrieren **oder** lokal `DATABASE_URL=… npm run admin -- --email … --name "…" --datei ~/admin.txt`.
 8. **Prüfen**: `npm run migrate` zeigt Schema, Produkte, Materialien; im SQL-Editor `SELECT * FROM v_catalog_data_issues;`.
 9. **Sicherung**: Supabase → Database → Backups (tägliche Sicherung, PITR je Tarif); vor Umbauten zusätzlich `pg_dump` (Abschnitt 12).
 

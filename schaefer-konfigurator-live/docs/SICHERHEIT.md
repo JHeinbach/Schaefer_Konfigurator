@@ -109,7 +109,7 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 ## 7. Daten: Datenbank, Dateien, Geheimnisse
 
-- **Datenbank**: PostgreSQL bei Supabase (Region Frankfurt). Verbindung nur per TLS mit Zertifikatsprüfung (`DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
+- **Datenbank**: PostgreSQL bei Supabase (Region Frankfurt). Verbindung nur per TLS mit Zertifikatsprüfung (eingebautes Supabase-Stammzertifikat, überschreibbar mit `DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
 - **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer.
 - **Integrität in der Datenbank**: freigegebene Produktversionen, gespeicherte Angebotspositionen und abgeschlossene Vorgänge sind per Trigger unveränderlich; Geld als NUMERIC mit CHECK-geprüften Formeln; Katalog-Projektion schreibgeschützt.
 - **Migrationen**: nummerierte Dateien `supabase/migrations/`; laufen in einer Transaktion unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.

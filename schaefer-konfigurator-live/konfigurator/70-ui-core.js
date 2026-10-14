@@ -165,7 +165,7 @@ let buildTimer = null, buildToken = 0;
 function scheduleBuild(fit) { App.building = true; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit), 16); }
 // Neues Modell aufbauen, Shader im Hintergrund kompilieren – erst dann tauschen
 async function build3D(fit) {
-  const token = ++buildToken;
+  const token = ++buildToken, stateKey = JSON.stringify(App.state);
   const t0 = performance.now();
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
@@ -177,7 +177,11 @@ async function build3D(fit) {
     while (Stage.exporting && token === buildToken) await new Promise(r => setTimeout(r, 150));
     if (token !== buildToken) return;
     App.perf = { build: Math.round(performance.now() - t0) };
-    Stage.setContent(root); root = null;
+    Stage.setContent(root);
+    // Maße des gebauten Modells für genau diese Auswahl merken → Kopfzeile, Kennwerte, Unterlage zeigen dieselben Maße wie die Zeichnung
+    const md = root.userData && root.userData.dims, prevDims = App.modelDims && JSON.stringify(App.modelDims.dims);
+    App.modelDims = { key: stateKey, dims: md || null }; root = null;
+    if (md && JSON.stringify(md) !== prevDims) { try { renderHead(); renderAcc(); Shell.summary.refresh(); } catch (e) { console.error(e); } }
   } catch (e) {
     if (token !== buildToken) return;
     Stage.Doors.restore(doorsBefore);
@@ -315,7 +319,7 @@ function renderFoot() {
   animatePrice(shownTotal(b));
   renderInlineSummary();
   $('#undoBtn').disabled = !App.hist.length; $('#redoBtn').disabled = !App.fut.length;
-  const rq = $('#reqBtn'); rq.textContent = isStaff() ? (App.saved && App.saved.staff ? 'Vorgang aktualisieren' : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
+  const rq = $('#reqBtn'); rq.textContent = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
 }
 
 /* ---------- Zusammenfassung am Ende der Spalte (Porsche: „Ihr Traum wird Realität“) ---------- */

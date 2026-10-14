@@ -24,6 +24,7 @@ const ROUTES = [
   { re: /^\/intern\/kunden\/neu$/, mod: './kunden.js', fn: 'create', nav: 'kunden', perm: 'kunden' },
   { re: /^\/intern\/kunden\/([0-9a-f-]{36})$/, mod: './kunden.js', fn: 'detail', nav: 'kunden', perm: 'kunden' },
   { re: /^\/intern\/produkte$/, mod: './produkte.js', nav: 'produkte' },
+  { re: /^\/intern\/produkte\/ki-import$/, mod: './ki-import.js', nav: 'produkte', perm: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './assistent.js', nav: 'produkte' },
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },
   { re: /^\/intern\/protokoll$/, mod: './protokoll.js', nav: 'protokoll', perm: 'protokoll' },
@@ -71,6 +72,19 @@ export async function go(href, { replace = false } = {}) {
   route();
 }
 let generation = 0;
+/* Breite Tabellen scrollen auf schmalen Bildschirmen in sich selbst – die Seite läuft nie seitlich über */
+function wrapWideTables(root) {
+  for (const t of root.querySelectorAll('table')) {
+    if (t.parentElement && t.parentElement.classList.contains('tscroll')) continue;
+    const w = document.createElement('div'); w.className = 'tscroll'; t.replaceWith(w); w.append(t);
+  }
+}
+let tableWatch = null;
+function watchTables() {
+  const el = document.getElementById('content'); if (!el || tableWatch) return;
+  tableWatch = new MutationObserver(() => wrapWideTables(el)); tableWatch.observe(el, { childList: true, subtree: true });
+  wrapWideTables(el);
+}
 async function route() {
   const gen = ++generation;
   if (app.cleanup) { try { app.cleanup(); } catch { /* egal */ } app.cleanup = null; }
@@ -80,7 +94,7 @@ async function route() {
   app.currentHref = location.pathname + location.search;
   app.params = { id: m && m[1] ? decodeURIComponent(m[1]) : null, query: new URLSearchParams(location.search) };
   renderShell(r.nav);
-  const el = $('#content');
+  const el = $('#content'); if (tableWatch) tableWatch.disconnect(); tableWatch = null; watchTables();
   if (r.perm && !can(r.perm)) { el.innerHTML = noteBox('lock', 'Keine Berechtigung', `Ihre Rolle „${esc(app.user.roleName)}“ darf diesen Bereich nicht öffnen. Wenn Sie ihn brauchen, bitten Sie die Verwaltung, Ihre Rolle anzupassen.`); return; }
   try {
     const mod = await import(r.mod);
