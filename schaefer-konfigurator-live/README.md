@@ -94,7 +94,7 @@ Jede Datei beginnt mit einem Kopfkommentar samt **Inhaltsverzeichnis** (die Form
 | Thema | Datei |
 |---|---|
 | Anfrage → Antwort (Zugangsschutz, CSRF, Fehlerformat) | `server/app.js` |
-| Schema (Tabellen, Funktionen, Sichten, RLS) | `supabase/migrations/0001_initial_schema.sql` |
+| Schema (Tabellen, Funktionen, Sichten, RLS) | `supabase/migrations/0001_initial_schema.sql`, `0002_security_hardening.sql` |
 | Datenbank-Treiber, Migrationen | `server/lib/db.js` |
 | Service-Layer (einziger Ort für SQL) | `server/lib/data/*.js`, Typen `server/lib/data/*.d.ts` |
 | Anmeldung, Rollen, Sitzungen, Drossel | `server/lib/auth.js`, `server/lib/permissions.js`, `server/api/auth.js` |

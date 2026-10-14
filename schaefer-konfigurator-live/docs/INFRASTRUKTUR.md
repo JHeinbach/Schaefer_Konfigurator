@@ -1,6 +1,6 @@
 # Infrastruktur – SCHÄFER Konfigurator Live
 
-Stand: 13.10.2026
+Stand: 14.10.2026
 
 ## Inhalt
 
@@ -27,7 +27,7 @@ flowchart LR
     CDN[CDN<br/>Seiten, Skripte, 3D-Baukästen]
     FN[Vercel Function api/index.js<br/>Node 24: Anmeldung, Rechte,<br/>Regel-Engine, GLB-Optimierung]
   end
-  DB[(Supabase PostgreSQL – Frankfurt<br/>Konten, Kunden, Angebote,<br/>Katalog, SAP-Sichten)]
+  DB[(Supabase PostgreSQL – West EU/Irland<br/>Konten, Kunden, Angebote,<br/>Katalog, SAP-Sichten)]
   BL[(Vercel Blob – privat<br/>Bilder, GLB-Varianten)]
   GH[GitHub JHeinbach/Schaefer_Konfigurator<br/>Code + Actions]
   K --> MW
@@ -42,6 +42,8 @@ flowchart LR
 
 **Adresse:** `https://konfig.hnbdev.de` (Domain `hnbdev.de` liegt bereits im Vercel-Team „chilloball's projects“ mit Vercel-DNS).
 
+> **Stand 14.10.2026:** Supabase-Projekt angelegt und mit Schema 0001 + Katalog befüllt (0002 lokal fertig). In Vercel ist das Projekt `schaefer-konfig` (Team „chilloball's projects“) mit Produktion vom Branch `konfig-live` (Commit `2fb8754`) vorhanden; `konfig.hnbdev.de` ist dort eingetragen, aber noch nicht verifiziert. `VEROEFFENTLICHEN.md` nennt als Ziel das Projekt `konfigurator-betriebseinrichtungen` (Team „jheinbach-7102's projects“) – welches Projekt künftig produktiv ist, ist noch festzulegen.
+
 ## 2. Systeme und wofür sie da sind
 
 | System | Aufgabe | Wer verwaltet | Zugang |
@@ -49,7 +51,7 @@ flowchart LR
 | **GitHub** – Repository `JHeinbach/Schaefer_Konfigurator` (privat) | Quellcode, Änderungsverlauf, automatische Prüfung, Veröffentlichen per Knopf | Jakob (Besitzer), Philipp (Mitarbeiter) | GitHub-Konten |
 | **GitHub Actions** – Workflow „Konfigurator Live“ | Prüft jede Änderung (Format, Tests, Sicherheitslücken); veröffentlicht auf Wunsch | automatisch | Actions-Tab im Repository |
 | **Vercel** – Team „chilloball's projects“, Projekt `schaefer-konfig` | Hosting: CDN für Seiten, Serverfunktion für Schnittstellen, Middleware für den Zugangsschutz, Domain | Jakob | vercel.com |
-| **Supabase** (nur PostgreSQL, Region Frankfurt) | Datenbank: Konten, Kunden, Angebote mit Belegpositionen, Katalog, Protokoll, SAP-Sichten – Schema siehe [DATABASE_AND_SAP_ARCHITECTURE.md](DATABASE_AND_SAP_ARCHITECTURE.md). Supabase Auth und Daten-API werden **nicht** genutzt. | Jakob | supabase.com |
+| **Supabase** (nur PostgreSQL) – Projekt `ptjyuuzmysfyryaprtop`, Region West EU (Irland), Postgres 17 | Datenbank: Konten, Kunden, Angebote mit Belegpositionen, Katalog, Protokoll, SAP-Sichten – Schema siehe [DATABASE_AND_SAP_ARCHITECTURE.md](DATABASE_AND_SAP_ARCHITECTURE.md). Supabase Auth und Daten-API werden **nicht** genutzt. | Jakob | supabase.com |
 | **Vercel Blob (privat)** | Dateien: Produktbilder, optimierte 3D-Modelle (web/ultra), Originale | über Vercel | Vercel → Storage |
 | **AgentHub + Obsidian** (lokal auf Jakobs Mac) | Abstimmung der KI-Agenten, Projektnotiz, automatische private Code-Sicherung auf GitHub | Jakob | lokal |
 
@@ -75,7 +77,7 @@ sequenceDiagram
   participant V as Vercel
   E->>G: git push (Branch oder main)
   G->>A: Workflow „Konfigurator Live“
-  A->>A: npm ci · Formatprüfung · 24 Tests · npm audit
+  A->>A: npm ci · Format · Typen · 50 Tests · npm audit
   E->>A: Actions → Run workflow → Ziel: vorschau | produktion
   A->>A: Prüfung erneut
   A->>V: vercel pull · vercel build · vercel deploy --prebuilt
@@ -124,7 +126,7 @@ schaefer-konfigurator-live/
 │     │                      assets, storage (lokal/Blob), glb-optimize, glb-inspect, exporters, tables, http
 │     └─ data/               Service-Layer (einziger Ort für SQL): catalog-, quote-, customer-, profile-,
 │                            ruleEngine-, security-, assetService, system, codes, legacyUpgrade + Typen (*.d.ts)
-├─ supabase/                 migrations/0001_initial_schema.sql, seed.sql (erzeugt), legacy/ (Upgrade v1)
+├─ supabase/                 migrations/0001_initial_schema.sql + 0002_security_hardening.sql, seed.sql (erzeugt), legacy/ (Upgrade v1)
 ├─ shared/                   läuft in Browser UND Server: engine.js, product-check.js, gate-token.js, builders-meta.js
 ├─ konfigurator/             Quelltexte des Konfigurators (werden zu public/konfigurator.html gebaut)
 ├─ public/                   alles, was das CDN ausliefert

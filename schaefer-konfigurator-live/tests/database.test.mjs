@@ -32,15 +32,21 @@ const admin = { kind: 'staff', id: adminRow.id, name: adminRow.full_name, email:
 const seeds = catalog.seedProducts();
 
 /* 1. Schema */
-test('Schema 0001 ist eingetragen, RLS ist auf jeder Tabelle aktiv, keine PostgreSQL-18-Funktionen', async () => {
-  assert.deepEqual((await q.all('SELECT version FROM schema_migrations')).map(r => r.version), ['0001']);
+test('Alle Migrationen sind eingetragen, RLS auf jeder Tabelle, feste search_path, keine PostgreSQL-18-Funktionen', async () => {
+  const { migrationFiles } = await import('../server/lib/db.js');
+  assert.deepEqual((await q.all('SELECT version FROM schema_migrations ORDER BY 1')).map(r => r.version), migrationFiles().map(m => m.version));
   const noRls = await q.all("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relrowsecurity");
   assert.deepEqual(noRls, [], 'Tabellen ohne RLS: ' + noRls.map(r => r.relname).join(', '));
+  // Supabase-Prüfung „Function Search Path Mutable“: jede eigene Funktion hat eine feste search_path
+  const openPath = await q.all("SELECT proname FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND NOT coalesce(proconfig::text, '') LIKE '%search_path=%'");
+  assert.deepEqual(openPath, [], 'Funktionen ohne feste search_path: ' + openPath.map(r => r.proname).join(', '));
   const views = await q.all("SELECT viewname FROM pg_views WHERE schemaname = 'public' ORDER BY 1");
   assert.deepEqual(views.map(v => v.viewname), ['v_catalog_data_issues', 'v_sap_quote_characteristics', 'v_sap_quote_export']);
   const fs = await import('node:fs');
-  const sql = fs.readFileSync(new URL('../supabase/migrations/0001_initial_schema.sql', import.meta.url), 'utf8');
-  for (const pg18 of ['uuidv7', 'uuidv4(', 'OLD.* RETURNING', 'VIRTUAL']) assert.ok(!sql.includes(pg18), `Supabase (PostgreSQL 15/17) kennt ${pg18} nicht`);
+  for (const m of migrationFiles()) {
+    const sql = fs.readFileSync(m.file, 'utf8');
+    for (const pg18 of ['uuidv7', 'uuidv4(', 'OLD.* RETURNING', 'VIRTUAL']) assert.ok(!sql.includes(pg18), `Supabase (PostgreSQL 15/17) kennt ${pg18} nicht (${m.version})`);
+  }
 });
 
 /* 2. Erstbefüllung und Projektion */

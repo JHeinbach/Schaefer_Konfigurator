@@ -1,6 +1,6 @@
 # IT-Sicherheit – SCHÄFER Konfigurator Live
 
-Stand: 13.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
+Stand: 14.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 
 ## Inhalt
 
@@ -47,12 +47,12 @@ Grundsätze:
 | Anmeldung | scrypt-Passworthashes, Drossel nach 6 Fehlversuchen (Konto **und** Adresse), keine Auskunft über existierende Konten | `server/lib/auth.js`, `server/api/auth.js` |
 | Sitzungen | Zufallstoken (256 Bit), HttpOnly, Secure, SameSite=Lax, `__Host-`-Präfix; in der DB nur SHA-256 | `server/lib/auth.js` |
 | Mitarbeiterkonten | Selbstregistrierung nur als „wartet“, Freischaltung durch Verwaltung; optional nur Firmen-Domains | `server/api/auth.js`, `server/api/staff.js` |
-| Rechte | Rollen Verwaltung / Produktmanagement / Vertrieb; Datensatz-Sichtbarkeit pro Betreuer | `server/lib/auth.js`, `server/lib/configs.js` |
+| Rechte | Rollen Verwaltung / Produktmanagement / Vertrieb; Datensatz-Sichtbarkeit pro Betreuer | `server/lib/auth.js`, `server/lib/permissions.js`, `server/lib/data/quoteService.js` (`staffScope`, `loadForUser`), `server/lib/data/customerService.js` (`loadVisible`) |
 | CSRF | Ändernde Aufrufe nur mit Kopfzeile `X-SKP: 1` und gleicher Herkunft (Origin) | `server/app.js` |
 | XSS | Ausgaben werden konsequent maskiert (`esc`), Content-Security-Policy ohne fremde Quellen | `public/assets/js/*`, `server/lib/http.js`, `vercel.json` |
 | SQL-Injection | Ausschließlich parametrisierte Abfragen | `server/lib/db.js` und alle Aufrufer |
-| Konflikte | Revisionen bei Produkten und Konfigurationen – veraltete Stände werden abgelehnt statt überschrieben | `server/lib/products.js`, `server/lib/configs.js` |
-| Preise | Server rechnet Stückliste/Preise neu; gespeicherte Angebote ändern sich nicht nachträglich | `server/lib/configs.js` |
+| Konflikte | Revisionen bei Produkten und Konfigurationen – veraltete Stände werden abgelehnt statt überschrieben | `server/lib/data/catalogService.js`, `server/lib/data/quoteService.js`, `save_quote_atomic` (SK409) |
+| Preise | Server rechnet Stückliste/Preise neu; gespeicherte Angebote ändern sich nicht nachträglich | `server/lib/data/ruleEngineService.js`, `server/lib/data/quoteService.js`, Trigger auf `quote_items` |
 | Uploads | Typ-Whitelist, Größenlimits, Khronos-Validierung, Bilder neu kodiert, privater Speicher | `server/lib/assets.js`, `server/lib/glb-*.js`, `server/lib/storage.js` |
 | Exporte | Schutz vor Formel-Einschleusung in CSV (Excel) | `server/lib/tables.js` |
 | Transport | HTTPS mit HSTS, TLS zur Datenbank (Zertifikat wird geprüft) | `vercel.json`, `server/lib/db.js` |
@@ -109,7 +109,7 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 ## 7. Daten: Datenbank, Dateien, Geheimnisse
 
-- **Datenbank**: PostgreSQL bei Supabase (Region Frankfurt). Verbindung nur per TLS mit Zertifikatsprüfung (eingebautes Supabase-Stammzertifikat, überschreibbar mit `DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
+- **Datenbank**: PostgreSQL bei Supabase (Projekt `ptjyuuzmysfyryaprtop`, Region West EU/Irland). Verbindung nur per TLS mit Zertifikatsprüfung (eingebautes Supabase-Stammzertifikat, überschreibbar mit `DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
 - **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer.
 - **Integrität in der Datenbank**: freigegebene Produktversionen, gespeicherte Angebotspositionen und abgeschlossene Vorgänge sind per Trigger unveränderlich; Geld als NUMERIC mit CHECK-geprüften Formeln; Katalog-Projektion schreibgeschützt.
 - **Migrationen**: nummerierte Dateien `supabase/migrations/`; laufen in einer Transaktion unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
@@ -126,7 +126,7 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 ## 9. Veröffentlichung und Lieferkette
 
-- Veröffentlichen nur über GitHub Actions nach bestandener Prüfung (Format, 24 Tests, `npm audit`). Jede Veröffentlichung ist mit Person, Zeit und Commit belegt.
+- Veröffentlichen nur über GitHub Actions nach bestandener Prüfung (Format, Typen, 50 Tests, `npm audit`). Jede Veröffentlichung ist mit Person, Zeit und Commit belegt.
 - Actions auf feste Commit-Kennungen gepinnt, Repository-Token nur mit Leserecht, keine Secrets für Pull-Requests aus Forks.
 - Abhängigkeiten mit festen Versionen und `package-lock.json`; nur Versionen, die mindestens zwei Wochen alt sind (Schutz vor frisch kompromittierten Paketen).
 - Vercel-Token nur für das Team, mit Ablaufdatum anlegen; bei Verlust sofort widerrufen.
@@ -175,7 +175,7 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 
 ## 15. Nachweise (Tests)
 
-`npm test` prüft u. a. (Stand 13.10.2026: 24 Tests, alle bestanden):
+`npm test` prüft u. a. (Stand 14.10.2026: 50 Tests, alle bestanden):
 
 - Zugangsschutz sperrt Schnittstellen, falsches Passwort wird abgelehnt, Token sind fälschungssicher und laufen ab
 - Rollen: Vertrieb darf weder Team verwalten noch Produkte veröffentlichen; Verwaltung kann sich nicht selbst aussperren

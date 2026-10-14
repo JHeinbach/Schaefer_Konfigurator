@@ -1,6 +1,6 @@
 # Datenbank- und SAP-Architektur – SCHÄFER Konfigurator Live
 
-Stand: 14.10.2026 · Schema-Version `0001` · gilt für den Ordner `schaefer-konfigurator-live/`
+Stand: 14.10.2026 · Schema-Version `0002` · gilt für den Ordner `schaefer-konfigurator-live/`
 
 Dieses Dokument beschreibt das Datenbankschema, die JSONB-Strukturen, die Regel-Engine, die SAP-Vorbereitung und die Einrichtung (Supabase, später eigener SCHÄFER-Server). Für Arbeitsregeln von Entwicklern und KI-Agenten siehe [`AGENTS.md`](../AGENTS.md).
 
@@ -30,7 +30,7 @@ Dieses Dokument beschreibt das Datenbankschema, die JSONB-Strukturen, die Regel-
 
 | Thema | Entscheidung | Begründung |
 |---|---|---|
-| Datenbank | **PostgreSQL** bei Supabase (Region Frankfurt). Lokal und in Tests PGlite (Postgres als WebAssembly). | Gleiche SQL-Sprache überall; kein Anbieter-Lock-in. |
+| Datenbank | **PostgreSQL** bei Supabase (Projekt `ptjyuuzmysfyryaprtop`, Region West EU/Irland; Frankfurt war geplant, beides EU). Lokal und in Tests PGlite (Postgres als WebAssembly). | Gleiche SQL-Sprache überall; kein Anbieter-Lock-in. |
 | Zugriff | **Nur der Node-Server** spricht mit der Datenbank (`pg`, Verbindungsadresse `DATABASE_URL`). Kein `supabase-js`, keine Supabase-Daten-API. | Preise/Regeln werden serverseitig neu gerechnet („dem Browser wird nichts geglaubt“). Umzug = nur andere `DATABASE_URL`. |
 | Anmeldung | **Eigene Anmeldung** (scrypt, Sitzungs-Cookies), kein Supabase Auth. | Kundenportal mit Einladungen und Freischaltung durch die Verwaltung; unabhängig von Supabase. |
 | Datenmodell Katalog | **SAP-Variantenkonfiguration**: Merkmale/Werte, Regeln „wenn … dann …“, Artikeltabellen (Kombination → Material + Preis). | So sind die Produktdaten aufgebaut; ein reines Bauteil-Modell („A erfordert B“) würde Informationen verlieren. |
@@ -62,7 +62,7 @@ Ablauf „Konfiguration speichern“:
 
 ## 3. Tabellen, Beziehungen, Indizes
 
-Vollständige Definition mit Kommentaren: [`supabase/migrations/0001_initial_schema.sql`](../supabase/migrations/0001_initial_schema.sql). Spalten-Typen für den Code: [`server/lib/data/database.types.d.ts`](../server/lib/data/database.types.d.ts) (ein Test prüft, dass beide übereinstimmen).
+Vollständige Definition mit Kommentaren: [`supabase/migrations/0001_initial_schema.sql`](../supabase/migrations/0001_initial_schema.sql), Absicherung nach der Supabase-Prüfung in [`0002_security_hardening.sql`](../supabase/migrations/0002_security_hardening.sql). Spalten-Typen für den Code: [`server/lib/data/database.types.d.ts`](../server/lib/data/database.types.d.ts) (ein Test prüft, dass beide übereinstimmen).
 
 ```mermaid
 erDiagram
@@ -379,6 +379,8 @@ WHERE quote_number = 'K26-00001';
 
 - **RLS ist auf allen 24 Tabellen aktiv** – bewusst **ohne** Freigabe-Policy. Zusätzlich werden `anon` und `authenticated` alle Rechte an Tabellen, Sequenzen und Funktionen entzogen (auch für künftig angelegte Objekte). Die Supabase-Daten-API (PostgREST) liefert damit nichts.
 - Der Server verbindet sich als **Tabellenbesitzer** (`postgres`); für Besitzer gilt RLS nicht. Fachliche Rechte (Vertrieb sieht eigene Kunden und den Eingang, Kunden nur eigene geteilte Vorgänge, Produktmanagement keine Kundendaten) prüft der Service-Layer (`staffScope`, `loadVisible`, `loadForUser`) – getestet in `tests/api.test.mjs`.
+- **Feste `search_path`** für alle eigenen Funktionen (`public, pg_temp`, Migration 0002); ein Test prüft, dass keine Funktion ohne feste `search_path` hinzukommt. Die von Supabase angelegte Hilfsfunktion `rls_auto_enable()` (Ereignis-Trigger `ensure_rls`, aktiviert RLS für neue Tabellen) ist für `anon`/`authenticated` nicht mehr aufrufbar.
+- Erwartete Hinweise der Supabase-Prüfung: „RLS Enabled No Policy“ (24×, INFO) ist gewollt; „Unused Index“ verschwindet mit echter Nutzung; `products_published_version_fk` bleibt ohne eigenen Index (Begründung in 0002).
 - Verbindung nur per TLS mit Zertifikatsprüfung (Supabase-Stammzertifikat in `server/certs/`, überschreibbar mit `DATABASE_CA_CERT`).
 - Unveränderlichkeit: Produktversionen, Angebotspositionen und abgeschlossene Belege sind per Trigger geschützt; die Katalog-Projektion ist schreibgeschützt.
 - Ausschließlich parametrisierte Abfragen; Passwörter scrypt; Sitzungen und Links nur als Hash.
@@ -387,12 +389,12 @@ Weitere Punkte: [`docs/SICHERHEIT.md`](SICHERHEIT.md).
 
 ## 11. Einrichtung Schritt für Schritt (Supabase)
 
-1. **Projekt anlegen**: supabase.com → New project → Region **Frankfurt (eu-central-1)** → starkes Datenbankpasswort (Passwortmanager).
+1. **Projekt anlegen**: supabase.com → New project → Region in der EU – bevorzugt **Frankfurt (eu-central-1)**; das bestehende Projekt `ptjyuuzmysfyryaprtop` liegt in West EU (Irland) → starkes Datenbankpasswort (Passwortmanager).
 2. **Verbindungsadresse**: Project Settings → Database → Connection string → **Transaction pooler** (Port 6543, für Vercel/Serverless). Benutzer `postgres.<projekt-ref>`. Das ist `DATABASE_URL`.
 3. **Zertifikat**: nichts zu tun. Das öffentliche Stammzertifikat „Supabase Root 2021 CA“ liegt in `server/certs/` und wird für `*.supabase.co`/`*.supabase.com` automatisch verwendet (TLS mit voller Prüfung). `DATABASE_CA_CERT` nur setzen, um es zu überschreiben (Supabase → Project Settings → Database → SSL Configuration → *Download certificate*). Fehlt das Zertifikat, beantwortet der Server alle API-Aufrufe mit einer Einrichtungsmeldung (HTTP 503, Code `einrichtung`), statt ungeprüft zu verbinden.
 4. **Schema anlegen** – eine der Möglichkeiten:
-   - **Automatisch** (empfohlen): Server/`npm run migrate` mit `DATABASE_URL` ausführen (z. B. in `.env.local`). Führt `0001` aus, legt die Startprodukte an und baut die Projektion.
-   - **SQL-Editor**: Inhalt von `supabase/migrations/0001_initial_schema.sql` einfügen → Run (eine Transaktion). Danach startet der Server ohne erneute Migration (Eintrag in `schema_migrations`).
+   - **Automatisch** (empfohlen): Server/`npm run migrate` mit `DATABASE_URL` ausführen (z. B. in `.env.local`). Führt alle fehlenden Migrationen aus (`0001`, `0002` …), legt die Startprodukte an und baut die Projektion.
+   - **SQL-Editor**: Inhalt jeder Datei aus `supabase/migrations/` in Reihenfolge einfügen → Run (je eine Transaktion). Danach startet der Server ohne erneute Migration (Eintrag in `schema_migrations`).
    - **Supabase CLI**: `supabase link` → `supabase db push`.
 5. **Startdaten**:
    - Produktion: nichts tun – die App legt den Katalog beim ersten Start an (Spind sichtbar, übrige Produkte offline bis zur Freigabe im Mitarbeiterbereich).

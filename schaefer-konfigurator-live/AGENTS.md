@@ -69,6 +69,7 @@ schaefer-konfigurator-live/
 │     ├─ config.js, http.js      Umgebungsvariablen, HTTP-Baukasten
 ├─ supabase/
 │  ├─ migrations/0001_initial_schema.sql   Schema (Tabellen, Funktionen, Sichten, RLS)
+│  ├─ migrations/0002_security_hardening.sql  search_path, FK-Indizes, Supabase-Hilfsfunktion
 │  ├─ seed.sql                   ERZEUGT: Katalog + fiktive Testdaten (npm run db:seed-sql)
 │  └─ legacy/                    Upgrade der ersten Live-Datenbank
 ├─ data/seed/products/*.json     Produktdefinitionen (Quelle der Erstbefüllung; _seedStatus, _sort)

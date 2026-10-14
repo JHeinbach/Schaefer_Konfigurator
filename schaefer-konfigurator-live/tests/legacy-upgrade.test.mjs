@@ -60,13 +60,13 @@ const updatedAt = '2026-10-12T08:30:00.000Z';
 }
 
 /* 2. Öffnen = Upgrade */
-const { openDb, closeDb, q } = await import('../server/lib/db.js');
+const { openDb, closeDb, q, migrationFiles } = await import('../server/lib/db.js');
 await openDb({ url: '', dir });
 test.after(async () => { await closeDb(); fs.rmSync(dir, { recursive: true, force: true }); });
 
 /* 3. Prüfungen */
-test('Upgrade: Schema 0001 aktiv, alte Tabellen als Sicherung in legacy_v1', async () => {
-  assert.deepEqual((await q.all('SELECT version FROM schema_migrations')).map(r => r.version), ['0001']);
+test('Upgrade: alle Migrationen aktiv, alte Tabellen als Sicherung in legacy_v1', async () => {
+  assert.deepEqual((await q.all('SELECT version FROM schema_migrations ORDER BY 1')).map(r => r.version), migrationFiles().map(m => m.version));
   assert.equal((await q.one("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'legacy_v1'")).n, 15);
   assert.equal(await q.one("SELECT to_regclass('public.staff') AS r").then(r => r.r), null);
 });

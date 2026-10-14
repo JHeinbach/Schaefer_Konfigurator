@@ -20,7 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const { PGlite } = await import('@electric-sql/pglite');
 const db = await PGlite.create();
-await db.exec(read('supabase/migrations/0001_initial_schema.sql'));
+for (const f of fs.readdirSync(path.join(ROOT, 'supabase/migrations')).filter(f => f.endsWith('.sql')).sort()) await db.exec(read(`supabase/migrations/${f}`));
 test.after(() => db.close());
 
 /* 1. seed.sql */

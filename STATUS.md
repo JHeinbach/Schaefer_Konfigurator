@@ -6,6 +6,17 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 
 
 ## Aktueller Stand
 
+## Live: Supabase-Datenbank eingerichtet – 14.10.2026, 12:02 (Europe/Berlin), Claude Code
+
+- **Auftrag** (#78355, 14.10.): „weiter mit Supabase … arbeite jetzt alles für die Datenbank ab“.
+- **Projekt:** Supabase `ptjyuuzmysfyryaprtop` (Konto JHeinbach, Free, **West EU / Irland** statt geplant Frankfurt – EU, unkritisch), Postgres 17.11. MCP-Server `supabase` in `.mcp.json` (Hauptordner) verbunden.
+- **Ersteinrichtung:** Jakob hat `npm run migrate` mit der Transaction-Pooler-Adresse (Port 6543) selbst ausgeführt (Agent-Aufrufe `apply_migration` wurden von der Rechteprüfung abgelehnt). Ergebnis: Schema 0001, 9 Produkte (Spind LIVE, 6 offline mit Version 1, Container/Lochblech Entwurf), 832 Materialien (151 aktiv), 864 Artikeltabellenzeilen, 59 Merkmale, 27 Regeln; keine Konten/Kunden/Vorgänge.
+- **Geprüft in Supabase:** Struktur-Prüfsummen (Spalten, Prüfregeln, Indizes, Trigger, Funktionsrümpfe, Sichten, Kommentare, RLS) identisch mit lokaler PGlite-Referenz; RLS auf allen 24 Tabellen, 0 Rechte für anon/authenticated, Besitzer postgres. Datenqualität unverändert: 26 SAP-Nummern / 6 Shop-Nummern mehrfach (`v_catalog_data_issues`).
+- **Supabase-Prüfung → Migration `0002_security_hardening.sql`** (lokal, uncommittet): feste `search_path` für 12 Funktionen (WARN), Indizes für 3 Fremdschlüssel (INFO), Ausführungsrecht der Supabase-Hilfsfunktion `rls_auto_enable()` (SECURITY DEFINER, Ereignis-Trigger `ensure_rls`) für anon/authenticated entzogen (WARN). `products_published_version_fk` bewusst ohne Index (Index würde beim Neon-Upgrade in derselben Transaktion an „pending trigger events“ scheitern – per Test gefunden). „RLS Enabled No Policy“ ist gewollt.
+- **Tests angepasst:** Migrationsliste statt fest `0001`, neue Prüfung „keine Funktion ohne feste search_path“, Schema-Test wendet alle Migrationen an. **50/50 Tests, Typprüfung, Formatprüfung, Build, `git diff --check` ok.** Doku: DATABASE_AND_SAP_ARCHITECTURE (Abschn. 3, 10, 11), README, AGENTS, INFRASTRUKTUR.
+- **Doku 14.10., 12:45:** Erklär-Handbuch für Kollegen in Obsidian (`03 Ressourcen/SCHÄFER Konfigurator Live – Technik-Handbuch.md`); Repo-Doku nachgezogen (INFRASTRUKTUR: Supabase-/Vercel-Stand, SICHERHEIT: Dateiverweise auf Service-Layer, 50 Tests; DATABASE/VEROEFFENTLICHEN: Region West EU). Vercel: Projekt `schaefer-konfig` (chilloball) produktiv von `konfig-live`/`2fb8754`, `konfig.hnbdev.de` nicht verifiziert; Zielprojekt (`konfigurator-betriebseinrichtungen`?) festlegen.
+- **Offen:** 0002 in Supabase anwenden (erneut `npm run migrate`) und Prüfung wiederholen; `DATABASE_URL` in Vercel (Production + Preview); erstes Verwaltungskonto; Commit/PR auf Freigabe; SAP-/Shop-Nummern fachlich klären.
+
 ## Live: Angebotsdaten, Bedienbarkeit, KI-Import – 14.10.2026, 09:40 (Europe/Berlin), Claude Code
 
 - **Auftrag** (#77048, 14.10.): Angebotsunterlagen exakt aus der aktuellen Konfiguration; Bedienbarkeit/Scrollen bis ins Detail; KI-Import-Schnittstelle mit fertigem Prompt; Supabase-Datenbank auf Jakobs Konto.
