@@ -48,7 +48,10 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 ## 4. Für die Verwaltung
 
 - **Team & Freischaltung**: Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten. Sperren beendet alle Sitzungen sofort. „Passwort-Link“ für vergessene Passwörter.
-- **Kunden** → Betreuung neu zuordnen.
+- **Zugangscodes**: „Code erstellen“ → für wen, Zugangsdauer (Standard 1 Stunde), einlösbar innerhalb von, Anzahl. Code oder Link sofort kopieren bzw. per E-Mail öffnen – er wird nur dieses eine Mal angezeigt. Die Person öffnet den Link und klickt „Vorschau starten“; unten links sieht sie die Restzeit. In der Liste sehen Sie, wann, von welcher Adresse und mit welchem Gerät eingelöst wurde. „Zugang beenden“/„Widerrufen“ sperrt sofort. „Neuer Code“ erstellt einen weiteren Code für dieselbe Person.
+- **Konten aus Zugangscodes** (auf derselben Seite): Wer sich während der Vorschau als Kunde registriert oder ein Mitarbeiterkonto beantragt, erscheint hier – öffnen, sperren/entsperren, Passwort-Link erstellen oder endgültig löschen. In Kunden- und Teamlisten sind diese Konten mit „über Zugangscode“ markiert.
+- **Kunden** → Betreuung neu zuordnen; Kunde endgültig löschen (Konfigurationen bleiben ohne Kundenbezug erhalten).
+- **Team** → Konten auch endgültig löschen (betreute Kunden landen im Eingang); zum vorübergehenden Ausschließen besser sperren.
 - **Protokoll**: Anmeldungen, Fehlversuche, Freigaben, Veröffentlichungen.
 
 ## 5. Gemeinsam an einer Konfiguration arbeiten

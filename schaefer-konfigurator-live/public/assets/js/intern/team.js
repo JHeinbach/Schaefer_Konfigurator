@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Wartende Registrierungen zuerst: Rolle wählen und freischalten oder ablehnen (sperren)
-     2. Alle Teammitglieder: Rolle ändern, sperren/entsperren, Link zum Passwort-Neusetzen
+     2. Alle Teammitglieder: Rolle ändern, sperren/entsperren, Link zum Passwort-Neusetzen, löschen
+        (Konten, die während eines Einmal-Code-Zugangs beantragt wurden, sind markiert)
      3. Erklärung der Rollen
    ===================================================================== */
 import { app, pageHead, helpBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
@@ -13,9 +14,10 @@ export async function render(el) {
   const r = await api('/api/intern/team');
   const waiting = r.items.filter(u => u.status === 'wartet'), rest = r.items.filter(u => u.status !== 'wartet');
   const roleSel = u => `<select class="input" data-role="${u.id}" ${u.id === app.user.id ? 'disabled' : ''}>${Object.entries(r.rollen).map(([k, x]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
-  const pending = waiting.map(u => `<div class="row-item" style="grid-template-columns:1fr 220px auto"><span><span class="t">${esc(u.name)}</span><br><span class="s">${esc(u.email)} · beantragt ${relTime(u.createdAt)}</span></span>${roleSel(u)}<span style="display:flex;gap:8px"><button class="btn primary sm" data-ok="${u.id}">${icon('check', 's')} Freischalten</button><button class="btn danger sm" data-no="${u.id}">Ablehnen</button></span></div>`).join('');
-  const actions = u => u.id === app.user.id ? '' : `<button class="btn ghost sm" data-pw="${u.id}">${icon('key', 's')} Passwort-Link</button> <button class="btn ${u.status === 'aktiv' ? 'danger' : 'ghost'} sm" data-lock="${u.id}" data-to="${u.status === 'aktiv' ? 'gesperrt' : 'aktiv'}">${u.status === 'aktiv' ? 'Sperren' : 'Entsperren'}</button>`;
-  const rows = rest.map(u => `<tr><td><b>${esc(u.name)}</b>${u.id === app.user.id ? ' <span class="small muted">(Sie)</span>' : ''}<br><span class="small muted">${esc(u.email)}</span></td><td>${roleSel(u)}</td><td>${u.status === 'aktiv' ? '<span class="badge gruen">aktiv</span>' : '<span class="badge rot">gesperrt</span>'}</td><td class="small">${u.lastLogin ? relTime(u.lastLogin) : 'noch nie'}</td><td style="white-space:nowrap">${actions(u)}</td></tr>`).join('');
+  const viaCode = u => u.zugangscode ? ' <a class="badge plain gelb" href="/intern/zugangscodes" title="Während eines Einmal-Code-Zugangs beantragt">über Zugangscode</a>' : '';
+  const pending = waiting.map(u => `<div class="row-item" style="grid-template-columns:1fr 220px auto"><span><span class="t">${esc(u.name)}</span>${viaCode(u)}<br><span class="s">${esc(u.email)} · beantragt ${relTime(u.createdAt)}</span></span>${roleSel(u)}<span style="display:flex;gap:8px"><button class="btn primary sm" data-ok="${u.id}">${icon('check', 's')} Freischalten</button><button class="btn danger sm" data-no="${u.id}">Ablehnen</button></span></div>`).join('');
+  const actions = u => u.id === app.user.id ? '' : `<button class="btn ghost sm" data-pw="${u.id}">${icon('key', 's')} Passwort-Link</button> <button class="btn ${u.status === 'aktiv' ? 'danger' : 'ghost'} sm" data-lock="${u.id}" data-to="${u.status === 'aktiv' ? 'gesperrt' : 'aktiv'}">${u.status === 'aktiv' ? 'Sperren' : 'Entsperren'}</button> <button class="btn quiet sm" data-del="${u.id}" title="Konto löschen" aria-label="Konto löschen">${icon('x', 's')}</button>`;
+  const rows = rest.map(u => `<tr><td><b>${esc(u.name)}</b>${u.id === app.user.id ? ' <span class="small muted">(Sie)</span>' : ''}${viaCode(u)}<br><span class="small muted">${esc(u.email)}</span></td><td>${roleSel(u)}</td><td>${u.status === 'aktiv' ? '<span class="badge gruen">aktiv</span>' : '<span class="badge rot">gesperrt</span>'}</td><td class="small">${u.lastLogin ? relTime(u.lastLogin) : 'noch nie'}</td><td style="white-space:nowrap">${actions(u)}</td></tr>`).join('');
   el.innerHTML = pageHead({ title: 'Team & Freischaltung', lead: 'Neue Kolleginnen und Kollegen beantragen ihr Konto selbst unter /intern („Konto beantragen“). Hier schalten Sie sie frei und legen die Rolle fest.' })
     + (waiting.length
       ? `<section class="card box" style="margin-bottom:20px"><h2>Warten auf Freischaltung (${waiting.length})</h2>${pending}${helpBox('Vor dem Freischalten prüfen', 'Ist die Person wirklich bei SCHÄFER beschäftigt und ist die E-Mail-Adresse ihre dienstliche? Im Zweifel kurz anrufen. Freigeschaltete Konten sehen Kundendaten.')}</section>`
@@ -31,6 +33,11 @@ export async function render(el) {
     put(b.dataset.lock, { status: b.dataset.to }, b.dataset.to === 'gesperrt' ? 'Gesperrt.' : 'Entsperrt.');
   });
   $$('select[data-role]').forEach(s => { if (rest.some(u => String(u.id) === s.dataset.role)) s.onchange = () => put(s.dataset.role, { role: s.value }, 'Rolle geändert – die Person muss sich neu anmelden.'); });
+  $$('[data-del]').forEach(b => b.onclick = async () => {
+    const u = r.items.find(x => String(x.id) === b.dataset.del);
+    if (!(await confirmDialog({ title: 'Konto endgültig löschen?', text: `Das Konto von ${esc(u.name)} (${esc(u.email)}) wird gelöscht und sofort abgemeldet. Betreute Kunden und Konfigurationen landen im Eingang. Das lässt sich nicht rückgängig machen – zum vorübergehenden Ausschließen besser „Sperren“.`, ok: 'Endgültig löschen', danger: true }))) return;
+    try { await api(`/api/intern/team/${u.id}`, { method: 'DELETE' }); toast('Konto gelöscht.', { kind: 'ok' }); reload(); } catch (e) { fail(e); }
+  });
   $$('[data-pw]').forEach(b => b.onclick = async () => {
     try {
       const u = r.items.find(x => String(x.id) === b.dataset.pw);

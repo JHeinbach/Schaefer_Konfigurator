@@ -8,7 +8,8 @@
         2b Entwickler-Zugangsschutz (Gate) – zweite Verteidigungslinie hinter der Middleware
         2c Schutz vor fremden Seiten (CSRF): eigene Kopfzeile X-SKP + gleiche Herkunft
         2d Anmeldung lesen, Route ausführen, Fehler einheitlich beantworten
-     3. gateOk(req): prüft das Zugangs-Cookie (auch vom lokalen Server genutzt)
+     3. gateOk(req): prüft das Zugangs-Cookie (auch vom lokalen Server genutzt);
+        Zugänge über Einmal-Codes zusätzlich gegen die Datenbank (widerrufen?)
 
    Ablauf auf Vercel: Middleware (middleware.js) schützt alle Seiten →
    statische Dateien kommen vom CDN → /api/* und /media/* landen über
@@ -23,7 +24,8 @@ import { serveAsset } from './lib/assets.js';
 import { registerAuth } from './api/auth.js';
 import { registerPublic } from './api/public.js';
 import { registerStaff } from './api/staff.js';
-import { verifyGateToken, gateTokenFromCookieHeader } from '../shared/gate-token.js';
+import { readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../shared/gate-token.js';
+import { codeStillValid } from './lib/access-codes.js';
 
 /* ---------------------------------------------------------------------
    1. Router
@@ -35,16 +37,33 @@ registerStaff(router);
 router.get('/api/status', async (req, res) => sendJson(res, 200, { ok: true, zeit: new Date().toISOString(), umgebung: config.stage }));
 
 // Ohne Zugangs-Cookie erreichbar (sonst könnte man sich nicht anmelden)
-const GATE_OPEN = new Set(['/api/zugang', '/api/status']);
+const GATE_OPEN = new Set(['/api/zugang', '/api/zugang/status', '/api/status']);
 // Vercel Blob meldet abgeschlossene Uploads ohne Browser-Kopfzeilen; die Route prüft die Signatur selbst
 const CSRF_EXEMPT = new Set(['/api/intern/medien/blob-token']);
 
 /* ---------------------------------------------------------------------
    3. Zugangs-Cookie prüfen
    --------------------------------------------------------------------- */
-export async function gateOk(req) {
-  if (!config.gate.active) return true;
-  return verifyGateToken(config.gate.secret, gateTokenFromCookieHeader(req.headers.cookie));
+export async function gateOk(req) { return (await gateCheck(req)).ok; }
+/** { ok, grund: 'fehlt' | 'ungueltig' | 'abgelaufen' | 'widerrufen' } */
+async function gateCheck(req) {
+  if (!config.gate.active) return { ok: true };
+  const raw = gateTokenFromCookieHeader(req.headers.cookie);
+  if (!raw) return { ok: false, grund: 'fehlt' };
+  const t = await readGateToken(config.gate.secret, raw);
+  if (!t) return { ok: false, grund: 'ungueltig' };
+  if (t.abgelaufen) return { ok: false, grund: 'abgelaufen' };
+  if (t.codeId && !(await codeStillValid(t.codeId))) return { ok: false, grund: 'widerrufen' };
+  return { ok: true };
+}
+/** Unbrauchbares Zugangs-Cookie löschen. Wichtig bei widerrufenen Einmal-Codes: Die Middleware prüft nur
+    die Signatur und ließe die Seite weiter durch – ohne Cookie zeigt sie beim Neuladen die Zugangsseite
+    (sonst Endlosschleife „Schnittstelle 401 → neu laden“). Kurzlebiger Hinweis-Cookie für die Zugangsseite. */
+function clearGateCookie(res, grund) {
+  const attrs = `Path=/; SameSite=Lax${config.secure ? '; Secure' : ''}`;
+  const out = [`${config.secure ? GATE_COOKIE_SECURE : GATE_COOKIE_LOCAL}=; ${attrs}; HttpOnly; Max-Age=0`];
+  if (grund === 'widerrufen') out.push(`skl_zugang_info=beendet; ${attrs}; Max-Age=600`);
+  res.setHeader('Set-Cookie', out);
 }
 
 /* ---------------------------------------------------------------------
@@ -62,7 +81,9 @@ export async function handleApi(req, res) {
     await ensureSeed();
 
     // 2b Zugangsschutz
-    if (!GATE_OPEN.has(pathname) && !(await gateOk(req))) throw new HttpError(401, 'Diese Umgebung ist durch ein Entwicklerpasswort geschützt.', { hinweis: 'Bitte die Seite neu laden und das Entwicklerpasswort eingeben.', code: 'zugang' });
+    const gate = GATE_OPEN.has(pathname) ? { ok: true } : await gateCheck(req);
+    if (!gate.ok && gate.grund !== 'fehlt') clearGateCookie(res, gate.grund);
+    if (!gate.ok) throw new HttpError(401, 'Diese Umgebung ist durch ein Entwicklerpasswort geschützt.', { hinweis: 'Bitte die Seite neu laden und das Entwicklerpasswort eingeben.', code: 'zugang' });
 
     // 2c CSRF: Ändernde Aufrufe nur mit eigener Kopfzeile (fremde Formulare können sie nicht setzen) und aus derselben Herkunft
     if (!['GET', 'HEAD'].includes(req.method) && !CSRF_EXEMPT.has(pathname)) {
