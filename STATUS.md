@@ -1,10 +1,20 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 14.10.2026, 12:34 (Europe/Berlin), Codex. Neu: Gemini-Quellenpaket für das Erklär-PDF; bisherige Entwicklungsstände darunter erhalten.
+Stand 14.10.2026, 14:17 (Europe/Berlin), Claude Code. Neu: Einmal-Zugangscodes und Kontenverwaltung im Konfigurator Live; bisherige Entwicklungsstände darunter erhalten.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Einmal-Zugangscodes und Kontenverwaltung (Konfigurator Live) – 14.10.2026, 14:17 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #81756):** Einmal-Codes, die nur 1 Stunde gelten, damit sich jemand die Vorschau einmal ansehen kann; Anlegen/Generieren in der Entwickleroberfläche; Konten dieser Personen verwalten können.
+- **Umgesetzt in `SCHAEFER Konfigurator-Live/`:** Mitarbeiterbereich → Verwaltung → **Zugangscodes** (nur Rolle Verwaltung, neues Recht `zugang`). Code erstellen (für wen, Dauer 15 Min.–8 Std., Standard 1 Std., einlösbar 1–30 Tage, 1–20 Codes), Code + Link (`/zugang?code=…`) einmalig anzeigen/kopieren/E-Mail. Liste mit Status (offen, Zugang läuft bis, genutzt, widerrufen, verfallen), Einlösezeit/Adresse/Gerät, „Zugang beenden/Widerrufen“, „Neuer Code“, Löschen (nicht bei Codes mit Konten).
+- **Konten aus Code-Zugängen:** Kundenregistrierung bzw. Antrag auf Mitarbeiterkonto während eines Code-Zugangs speichern die Code-Herkunft (`access_code_id`). Gesammelte Liste mit Öffnen, Sperren/Entsperren, Passwort-Link, endgültig Löschen; Badge „über Zugangscode“ in Kunden-/Teamansicht. Neu allgemein: Kunde löschen (Verwaltung) und Teammitglied löschen (nicht sich selbst).
+- **Technik:** Migration 2 (`access_codes`, nur SHA-256 des Codes gespeichert), `server/lib/access-codes.js`, signiertes Gate-Cookie `v2` mit Code-Nummer (`shared/gate-token.js`), Einlösen atomar genau einmal, Widerruf wird bei jeder Schnittstelle geprüft; ungültige/widerrufene Cookies löscht die API (verhindert auf Vercel eine Neulade-Schleife, da die Middleware ohne DB nur Signatur/Ablauf prüft). `/zugang` mit Code-Modus und Hinweis bei Ablauf/Widerruf; Restzeit-Anzeige unten links (`public/assets/js/zugang-hinweis.js`) in Konfigurator, Portal und Mitarbeiterbereich. Doku: `docs/SICHERHEIT.md` §3/§15, `docs/BEDIENUNG.md` §4.
+- **Prüfungen:** `npm test` **29/29 bestanden** (24 bestehende + 5 neue in `tests/zugangscodes.test.mjs`), `npm run check` ohne Befunde, `npm run build` ok. Browser lokal (eigener Testserver Port 5192 mit Zugangsschutz, temporäre Testdaten im Scratchpad, danach gelöscht): Code erstellt, über Link eingelöst → Konfigurator mit Restzeitanzeige, Widerruf → Zugangsseite mit Hinweis, Kundenregistrierung im Code-Zugang erscheint unter „Konten aus Zugangscodes“ und mit Badge im Kundendetail. Nicht geprüft: echter Vercel-Betrieb/Middleware, Mobilansicht der neuen Seite.
+- **Status:** lokal geändert und getestet; **nicht** committet, gepusht oder veröffentlicht. Bei der nächsten Veröffentlichung läuft Migration 2 automatisch.
+- **Nächste Schritte:** auf Wunsch Commit/Deployment auf konfig.hnbdev.de; danach einen Code live einlösen und Widerruf im Vercel-Betrieb prüfen.
 
 ## Gemini-Quellenpaket für Kollegen-Erklärung – 14.10.2026, 12:34 (Europe/Berlin), Codex
 

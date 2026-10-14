@@ -70,6 +70,15 @@ Solange die Umgebung nicht für Kunden freigegeben ist, ist **die ganze Seite** 
 - **Alle ausgegebenen Zugänge sofort ungültig machen:** `ZUGANG_SCHLUESSEL` in Vercel ändern und neu veröffentlichen.
 - Öffentlicher Start: `ZUGANG_AKTIV=0` setzen (bewusste Entscheidung, siehe Checkliste).
 
+**Einmal-Zugangscodes (seit 14.10.2026):** Die Verwaltung legt im Mitarbeiterbereich unter „Zugangscodes“ Codes für Personen an, die die Vorschau ansehen sollen, ohne das Entwicklerpasswort zu kennen.
+
+- Code: 12 Zeichen ohne verwechselbare Zeichen (≈ 2^59 Möglichkeiten), zusätzlich gedrosselt wie das Passwort. In der Datenbank steht nur der SHA-256-Hash; der Klartext wird genau einmal beim Anlegen angezeigt.
+- Einlösen ist **einmalig** (ein atomares Datenbank-Update – bei zwei gleichzeitigen Versuchen gewinnt genau einer) und nur innerhalb des Einlösezeitraums (1–30 Tage). Danach gilt der Zugang auf diesem Gerät für die gewählte Dauer (Standard **1 Stunde**, wählbar 15 Min. bis 8 Std.).
+- Das Cookie (`v2`) ist wie beim Passwort signiert und enthält zusätzlich die Code-Nummer; Ablaufzeit und Cookie-Lebensdauer entsprechen der Zugangsdauer.
+- **Widerrufen** beendet einen laufenden Zugang: Die Schnittstellen prüfen bei jedem Aufruf in der Datenbank, ob der Code noch gilt, und löschen ein ungültiges Cookie. Die Vercel-Middleware prüft ohne Datenbank nur Signatur und Ablauf – bereits geladene statische Seiten bleiben also höchstens bis zum Ablauf sichtbar, funktionieren aber ohne Schnittstellen nicht.
+- Konten, die während eines Code-Zugangs angelegt werden (Kundenregistrierung, Antrag auf Mitarbeiterkonto), merken sich den Code. Die Verwaltung sieht sie gesammelt und kann sie öffnen, sperren, mit Passwort-Link versorgen oder löschen. Mitarbeiterkonten brauchen weiterhin die Freischaltung.
+- Ein Konto ersetzt den Zugangsschutz nicht: Nach Ablauf des Codes braucht die Person für einen erneuten Besuch einen neuen Code (oder das Passwort).
+
 Warum nicht Vercels eigener Passwortschutz? Der ist an den kostenpflichtigen Pro-Plan mit Zusatzoption gebunden und schützt nur die Seiten, nicht zusätzlich die Schnittstellen. Die eigene Lösung ist kostenlos, testbar und schützt beides.
 
 ## 4. Konten, Passwörter, Sitzungen
@@ -173,9 +182,10 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 
 ## 15. Nachweise (Tests)
 
-`npm test` prüft u. a. (Stand 13.10.2026: 24 Tests, alle bestanden):
+`npm test` prüft u. a. (Stand 14.10.2026: 29 Tests, alle bestanden):
 
 - Zugangsschutz sperrt Schnittstellen, falsches Passwort wird abgelehnt, Token sind fälschungssicher und laufen ab
+- Einmal-Codes: nur die Verwaltung legt sie an, Klartext nie in Listen, Einlösen genau einmal, Zugang läuft nach der gewählten Zeit ab, Widerruf beendet laufende Zugänge, gefälschte Code-Nummern im Cookie wirkungslos; Konten aus Code-Zugängen werden zugeordnet und sind verwaltbar
 - Rollen: Vertrieb darf weder Team verwalten noch Produkte veröffentlichen; Verwaltung kann sich nicht selbst aussperren
 - Kunden sind nur für die betreuende Person sichtbar; fremde Datensätze = „nicht gefunden“
 - Einladungslinks funktionieren genau einmal; interne Felder bleiben für Kunden verborgen

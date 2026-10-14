@@ -26,6 +26,7 @@ const ROUTES = [
   { re: /^\/intern\/produkte$/, mod: './produkte.js', nav: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './assistent.js', nav: 'produkte' },
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },
+  { re: /^\/intern\/zugangscodes$/, mod: './zugang.js', nav: 'zugang', perm: 'zugang' },
   { re: /^\/intern\/protokoll$/, mod: './protokoll.js', nav: 'protokoll', perm: 'protokoll' },
 ];
 const NAV = [
@@ -37,6 +38,7 @@ const NAV = [
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte' },
   { sec: 'Verwaltung', perm: 'team' },
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },
+  { id: 'zugang', href: '/intern/zugangscodes', icon: 'key', name: 'Zugangscodes', perm: 'zugang' },
   { id: 'protokoll', href: '/intern/protokoll', icon: 'log', name: 'Protokoll', perm: 'protokoll' },
 ];
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));

@@ -29,7 +29,7 @@ const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
    1. Rollen und Rechte
    --------------------------------------------------------------------- */
 export const ROLES = {
-  admin:    { name: 'Verwaltung', hint: 'Alle Rechte: Team freischalten, alle Kunden und Konfigurationen, Produkte, Protokoll.', can: ['team', 'kunden_alle', 'kunden', 'konfigurationen', 'produkte', 'freigabe', 'medien', 'protokoll'] },
+  admin:    { name: 'Verwaltung', hint: 'Alle Rechte: Team freischalten, Zugangscodes, alle Kunden und Konfigurationen, Produkte, Protokoll.', can: ['team', 'zugang', 'kunden_alle', 'kunden', 'konfigurationen', 'produkte', 'freigabe', 'medien', 'protokoll'] },
   produkt:  { name: 'Produktmanagement', hint: 'Produkte anlegen, pflegen und veröffentlichen. Keine Kundendaten.', can: ['produkte', 'freigabe', 'medien'] },
   vertrieb: { name: 'Vertrieb', hint: 'Eigene Kunden und deren Konfigurationen; neue Anfragen übernehmen.', can: ['kunden', 'konfigurationen'] },
 };
