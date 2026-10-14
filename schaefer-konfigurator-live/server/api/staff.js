@@ -9,7 +9,9 @@
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
         Status, Nachrichten, Kopie
      4. Team (nur Verwaltung)               /api/intern/team …
-        Registrierungen freischalten, Rolle ändern, sperren, Passwort-Link
+        Registrierungen freischalten, Rolle ändern, sperren, Passwort-Link, löschen
+     4b Einmal-Zugangscodes (Verwaltung)    /api/intern/zugangscodes …
+        anlegen (auch mehrere), widerrufen, löschen; Konten aus Code-Zugängen
      5. Produkte (Produkt-Assistent)        /api/intern/produkte …
      6. Medien (Bilder, GLB)                /api/intern/medien …
      7. Protokoll (nur Verwaltung)          GET /api/intern/protokoll
@@ -29,6 +31,7 @@ import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLO
 import { evaluate, combinationCount, charById, nameOf } from '../../shared/engine.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
+import { createCodes, listCodes, listCodeAccounts, codeOut, MINUTEN, TAGE } from '../lib/access-codes.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const linkUrl = (req, token, page) => `${config.publicUrl || `${config.secure ? 'https' : 'http'}://${req.headers.host}`}/${page}?link=${encodeURIComponent(token)}`;
@@ -48,7 +51,7 @@ async function loadCustomer(user, id, { write = false } = {}) {
 }
 function customerOut(k) {
   return { id: k.id, kundennummer: k.kundennummer || '', firma: k.firma, ansprechpartner: k.ansprechpartner, email: k.email || '', telefon: k.telefon, strasse: k.strasse, plz: k.plz, ort: k.ort, land: k.land,
-    rabatt: Number(k.rabatt) || 0, notiz: k.notiz, ownerId: k.owner_id, owner: k.owner_name || null, loginStatus: k.login_status, source: k.source, createdAt: k.created_at, lastLogin: k.last_login,
+    rabatt: Number(k.rabatt) || 0, notiz: k.notiz, ownerId: k.owner_id, owner: k.owner_name || null, loginStatus: k.login_status, source: k.source, createdAt: k.created_at, lastLogin: k.last_login, zugangscode: k.access_code_id || null,
     anzahl: k.anzahl !== undefined ? Number(k.anzahl) : undefined };
 }
 function listItem(c) {
@@ -163,6 +166,18 @@ export function registerStaff(r) {
     await audit(user.email, b.gesperrt ? 'kunde-gesperrt' : 'kunde-entsperrt', String(k.id));
     sendJson(res, 200, { ok: true, loginStatus: st });
   });
+  // Kunde löschen (nur Verwaltung): Konto und Kundendaten weg; Konfigurationen bleiben ohne Kundenbezug erhalten
+  r.del('/api/intern/kunden/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'kunden_alle');
+    const k = await loadCustomer(user, params.id);
+    await tx(async () => {
+      await q.run("DELETE FROM sessions WHERE kind = 'kunde' AND subject_id = $1", k.id);
+      await q.run("DELETE FROM tokens WHERE kind = 'kunde' AND subject_id = $1", k.id);
+      await q.run('DELETE FROM customers WHERE id = $1', k.id);
+    });
+    await audit(user.email, 'kunde-geloescht', String(k.id), { firma: k.firma, email: k.email });
+    sendJson(res, 200, { ok: true });
+  });
 
   /* ---------------------------------------------------------------
      3. Konfigurationen
@@ -274,7 +289,7 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/team', async (req, res, { user }) => {
     requireStaff(user, 'team');
-    const items = await q.all('SELECT id, email, name, phone, role, status, created_at AS "createdAt", approved_at AS "approvedAt", last_login AS "lastLogin" FROM staff ORDER BY status, name');
+    const items = await q.all('SELECT id, email, name, phone, role, status, created_at AS "createdAt", approved_at AS "approvedAt", last_login AS "lastLogin", access_code_id AS "zugangscode" FROM staff ORDER BY status, name');
     sendJson(res, 200, { items, rollen: ROLES });
   });
   r.put('/api/intern/team/:id', async (req, res, { user, params }) => {
@@ -298,6 +313,57 @@ export function registerStaff(r) {
     const token = await createLinkToken({ purpose: 'passwort', kind: 'staff', subjectId: u.id, createdBy: user.id });
     await audit(user.email, 'mitarbeiter-passwortlink', u.email);
     sendJson(res, 200, { link: linkUrl(req, token, 'intern/'), gueltigTage: 2 });
+  });
+  // Teammitglied löschen: nicht sich selbst; betreute Kunden und Konfigurationen kommen in den Eingang
+  r.del('/api/intern/team/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'team');
+    const u = await q.one('SELECT * FROM staff WHERE id = $1', Number(params.id) || 0);
+    if (!u) fail(404, 'Dieses Teammitglied gibt es nicht.', { code: 'mitarbeiter_fehlt' });
+    if (u.id === user.id) fail(409, 'Sie können Ihr eigenes Konto nicht löschen.', { hinweis: 'Bitten Sie eine andere Person aus der Verwaltung.', code: 'selbst' });
+    await tx(async () => {
+      await q.run("DELETE FROM sessions WHERE kind = 'staff' AND subject_id = $1", u.id);
+      await q.run("DELETE FROM tokens WHERE kind = 'staff' AND subject_id = $1", u.id);
+      await q.run('DELETE FROM staff WHERE id = $1', u.id);
+    });
+    await audit(user.email, 'mitarbeiter-geloescht', u.email, { name: u.name, role: u.role });
+    sendJson(res, 200, { ok: true });
+  });
+
+  /* ---------------------------------------------------------------
+     4b. Einmal-Zugangscodes (Verwaltung)
+     --------------------------------------------------------------- */
+  r.get('/api/intern/zugangscodes', async (req, res, { user }) => {
+    requireStaff(user, 'zugang');
+    sendJson(res, 200, { items: await listCodes(), konten: await listCodeAccounts(), schutzAktiv: config.gate.active, minuten: MINUTEN, tage: TAGE });
+  });
+  r.post('/api/intern/zugangscodes', async (req, res, { user }) => {
+    requireStaff(user, 'zugang');
+    const b = await readJson(req, 8192);
+    const minutes = Number(b.minuten) || 60, days = Number(b.tage) || 7, count = Math.trunc(Number(b.anzahl) || 1);
+    if (!MINUTEN.includes(minutes)) fail(400, 'Bitte eine der angebotenen Zugangsdauern wählen.', { code: 'dauer' });
+    if (!TAGE.includes(days)) fail(400, 'Bitte einen der angebotenen Einlösezeiträume wählen.', { code: 'einloesbar' });
+    if (count < 1 || count > 20) fail(400, 'Es lassen sich 1 bis 20 Codes auf einmal anlegen.', { code: 'anzahl' });
+    const rows = await createCodes({ count, label: clip(b.label, 120), notiz: clip(b.notiz, 1000), minutes, days, staffId: user.id });
+    const base = config.publicUrl || `${config.secure ? 'https' : 'http'}://${req.headers.host}`;
+    await audit(user.email, 'zugangscode-erstellt', rows.map(x => '#' + x.id).join(', '), { label: clip(b.label, 120), minuten: minutes, tage: days, anzahl: count });
+    sendJson(res, 200, { codes: rows.map(x => ({ ...codeOut(x), code: x.code, link: `${base}/zugang?code=${encodeURIComponent(x.code)}` })) });
+  });
+  r.post('/api/intern/zugangscodes/:id/widerrufen', async (req, res, { user, params }) => {
+    requireStaff(user, 'zugang');
+    const n = await q.run('UPDATE access_codes SET revoked_at = now(), revoked_by = $1 WHERE id = $2 AND revoked_at IS NULL', user.id, Number(params.id) || 0);
+    if (!n) fail(404, 'Dieser Code ist nicht mehr vorhanden oder bereits widerrufen.', { hinweis: 'Bitte die Liste neu laden.', code: 'code_fehlt' });
+    await audit(user.email, 'zugangscode-widerrufen', '#' + params.id);
+    sendJson(res, 200, { ok: true });
+  });
+  r.del('/api/intern/zugangscodes/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'zugang');
+    // Herkunft der Konten bleibt nachvollziehbar: Codes mit Konten nur widerrufen, nicht löschen
+    const used = await q.one('SELECT (SELECT COUNT(*) FROM customers WHERE access_code_id = $1) + (SELECT COUNT(*) FROM staff WHERE access_code_id = $1) AS n', Number(params.id) || 0);
+    if (Number(used.n)) fail(409, 'Mit diesem Code wurden Konten angelegt – er bleibt deshalb in der Liste.', { hinweis: 'Zum Beenden des Zugangs „Widerrufen“ wählen. Die Konten verwalten oder löschen Sie unten unter „Konten aus Zugangscodes“.', code: 'code_hat_konten' });
+    const n = await q.run('DELETE FROM access_codes WHERE id = $1', Number(params.id) || 0);
+    if (!n) fail(404, 'Dieser Code ist nicht mehr vorhanden.', { hinweis: 'Bitte die Liste neu laden.', code: 'code_fehlt' });
+    await audit(user.email, 'zugangscode-geloescht', '#' + params.id);
+    sendJson(res, 200, { ok: true });
   });
 
   /* ---------------------------------------------------------------
