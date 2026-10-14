@@ -1,0 +1,384 @@
+/* =====================================================================
+   SCHÄFER Konfigurator Live – Schnittstellen: Mitarbeiterbereich
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Übersicht (Startseite)              GET  /api/intern/uebersicht
+     2. Kunden (eigene + Eingang)           /api/intern/kunden …
+        anlegen, ändern, übernehmen, einladen (Link), sperren, zuordnen
+     3. Konfigurationen                     /api/intern/konfigurationen …
+        anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
+        Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge
+     4. Team (nur Verwaltung)               /api/intern/team …
+        Registrierungen freischalten, Rolle ändern, sperren, SAP-Vertriebscode, Passwort-Link
+     5. Produkte (Produkt-Assistent)        /api/intern/produkte …
+     6. Katalog (Materialstamm, Regeln, Datenqualität)  /api/intern/katalog …
+     7. Medien (Bilder, GLB)                /api/intern/medien …
+     8. Protokoll (nur Verwaltung)          GET /api/intern/protokoll
+
+   Rechte: siehe server/lib/permissions.js. Vertrieb sieht nur eigene Kunden und den gemeinsamen
+   Eingang (noch niemandem zugeordnet). Fremde Datensätze werden wie „nicht gefunden“ behandelt.
+   Datenzugriff ausschließlich über server/lib/data/ – hier steht kein SQL.
+   ===================================================================== */
+import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
+import { config } from '../lib/config.js';
+import { requireStaff, can, ROLES, normEmail, validEmail, createLinkToken, endSessionsOf } from '../lib/auth.js';
+import { audit, auditList } from '../lib/data/system.js';
+import * as catalog from '../lib/data/catalogService.js';
+import * as quotes from '../lib/data/quoteService.js';
+import * as customers from '../lib/data/customerService.js';
+import * as profiles from '../lib/data/profileService.js';
+import * as assetsDb from '../lib/data/assetService.js';
+import { sampleTest } from '../lib/data/ruleEngineService.js';
+import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.js';
+import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
+import { combinationCount } from '../../shared/engine.js';
+import { modelIssues } from '../../shared/model-contract.js';
+import { listToXlsx } from '../lib/exporters.js';
+import { toCsv } from '../lib/tables.js';
+
+const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+const origin = req => config.publicUrl || `${config.secure ? 'https' : 'http'}://${req.headers.host}`;
+const linkUrl = (req, token, page) => `${origin(req)}/${page}?link=${encodeURIComponent(token)}`;
+
+export function registerStaff(r) {
+  /* ---------------------------------------------------------------
+     1. Übersicht
+     --------------------------------------------------------------- */
+  r.get('/api/intern/uebersicht', async (req, res, { user }) => {
+    requireStaff(user);
+    const out = { user, rollen: ROLES };
+    if (can(user, 'konfigurationen')) Object.assign(out, await quotes.stats(user), await customers.stats(user));
+    if (can(user, 'team')) out.wartend = await profiles.countPending();
+    if (can(user, 'produkte')) out.produkte = await catalog.listForStaff();
+    sendJson(res, 200, out);
+  });
+
+  /* ---------------------------------------------------------------
+     2. Kunden
+     --------------------------------------------------------------- */
+  r.get('/api/intern/kunden', async (req, res, { user, query }) => {
+    requireStaff(user, 'kunden');
+    sendJson(res, 200, { items: await customers.list(user, { filter: query.get('filter') || 'meine', search: query.get('suche') || '' }) });
+  });
+  r.get('/api/intern/kunden/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'kunden');
+    const k = await customers.loadVisible(user, params.id);
+    sendJson(res, 200, { item: await customers.detail(k.id), konfigurationen: await quotes.listForCustomerRecord(k.id), team: can(user, 'kunden_alle') ? await profiles.assignableTeam() : null });
+  });
+  r.post('/api/intern/kunden', async (req, res, { user }) => {
+    requireStaff(user, 'kunden');
+    const b = await readJson(req, 16 * 1024);
+    const email = b.email ? normEmail(b.email) : null;
+    if (email && !validEmail(email)) fail(400, 'Die E-Mail-Adresse ist ungültig.', { code: 'email_ungueltig' });
+    const item = await customers.create(user, b, email);
+    await audit(user.email, 'kunde-angelegt', item.id, { firma: item.firma });
+    sendJson(res, 200, { item });
+  });
+  r.put('/api/intern/kunden/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'kunden');
+    const k = await customers.loadVisible(user, params.id, { write: true });
+    const b = await readJson(req, 16 * 1024);
+    const email = b.email !== undefined ? (b.email ? normEmail(b.email) : null) : k.email;
+    if (email && !validEmail(email)) fail(400, 'Die E-Mail-Adresse ist ungültig.', { code: 'email_ungueltig' });
+    const item = await customers.update(user, k, b, email);
+    await audit(user.email, 'kunde-geaendert', k.id);
+    sendJson(res, 200, { item });
+  });
+  r.post('/api/intern/kunden/:id/uebernehmen', async (req, res, { user, params }) => {
+    requireStaff(user, 'kunden');
+    const k = await customers.loadVisible(user, params.id);
+    await customers.takeOver(user, k);
+    await audit(user.email, 'kunde-uebernommen', k.id);
+    sendJson(res, 200, { ok: true });
+  });
+  r.post('/api/intern/kunden/:id/einladen', async (req, res, { user, params }) => {
+    requireStaff(user, 'kunden');
+    const k = await customers.loadVisible(user, params.id, { write: true });
+    if (!k.email) fail(400, 'Für eine Einladung braucht der Kunde eine E-Mail-Adresse.', { hinweis: 'Bitte zuerst die E-Mail-Adresse der Ansprechperson eintragen.', code: 'email_fehlt' });
+    if (k.portal_status === 'LOCKED') fail(409, 'Das Kundenkonto ist gesperrt.', { hinweis: 'Zuerst entsperren.', code: 'gesperrt' });
+    const purpose = k.portal_status === 'ACTIVE' ? 'passwort' : 'einladung';
+    const token = await createLinkToken({ purpose, kind: 'kunde', subjectId: k.id, createdBy: user.id });
+    if (purpose === 'einladung') await customers.setPortalStatus(k.id, 'eingeladen');
+    await audit(user.email, purpose === 'einladung' ? 'kunde-eingeladen' : 'kunde-passwortlink', k.id);
+    sendJson(res, 200, { link: linkUrl(req, token, 'portal'), zweck: purpose, gueltigTage: purpose === 'einladung' ? 14 : 2 });
+  });
+  r.post('/api/intern/kunden/:id/sperren', async (req, res, { user, params }) => {
+    requireStaff(user, 'kunden');
+    const k = await customers.loadVisible(user, params.id, { write: true });
+    const b = await readJson(req, 1024);
+    const st = await customers.setLocked(k, !!b.gesperrt);
+    if (b.gesperrt) await endSessionsOf('kunde', k.id);
+    await audit(user.email, b.gesperrt ? 'kunde-gesperrt' : 'kunde-entsperrt', k.id);
+    sendJson(res, 200, { ok: true, loginStatus: st });
+  });
+
+  /* ---------------------------------------------------------------
+     3. Konfigurationen
+     --------------------------------------------------------------- */
+  r.get('/api/intern/konfigurationen', async (req, res, { user, query }) => {
+    requireStaff(user, 'konfigurationen');
+    const items = await quotes.listForStaff(user, { filter: query.get('filter') || 'meine', status: query.get('status') || '', customerId: query.get('kunde') || '', search: query.get('suche') || '' });
+    if (query.get('format') === 'xlsx') { sendFile(res, listToXlsx(items.map(i => ({ ...i, product_id: i.productId, submitted_at: i.submittedAt, bearbeiter: i.owner, base: '' }))), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name: `Konfigurationen_${new Date().toISOString().slice(0, 10)}.xlsx` }); return; }
+    sendJson(res, 200, { items, statuses: quotes.STATUS });
+  });
+  /* SAP-Export (v_sap_quote_export) aller sichtbaren Vorgänge mit SAP-Status „bereit für SAP“ oder ausgewählter Nummern */
+  r.get('/api/intern/sap-export', async (req, res, { user, query }) => {
+    requireStaff(user, 'konfigurationen');
+    const wanted = String(query.get('vorgaenge') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 200);
+    const rows = await quotes.sapExportForStaff(user, wanted);
+    const head = ['quote_number', 'quote_version', 'quote_status', 'sap_debitor_id', 'customer_company', 'sap_sales_person_code', 'position_nr', 'sap_material_nr', 'shop_article_nr', 'description', 'quantity', 'unit_of_measure', 'list_unit_price', 'discount_percent', 'net_unit_price', 'line_total_net', 'currency', 'end_product_number', 'base_material', 'type_key'];
+    sendFile(res, Buffer.from(toCsv([head, ...rows.map(x => head.map(h => x[h] === null || x[h] === undefined ? '' : (/price|total|percent/.test(h) ? Number(x[h]) : x[h])))]), 'utf8'), { type: 'text/csv; charset=utf-8', name: `SAP_Export_${new Date().toISOString().slice(0, 10)}.csv` });
+  });
+  r.get('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    sendJson(res, 200, { item: await quotes.toDto(c, { staff: true, withDefinition: true }), events: await quotes.eventsFor(c.id, true), statuses: quotes.STATUS });
+  });
+  r.post('/api/intern/konfigurationen', async (req, res, { user }) => {
+    requireStaff(user, 'konfigurationen');
+    const b = await readJson(req, 600 * 1024);
+    const customerId = b.customerId ? (await customers.loadVisible(user, b.customerId, { write: true })).id : null;
+    const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, thumb: b.thumb, customerId, ownerId: user.id, shared: false, source: 'vertrieb', actor: user, useDraft: !!b.entwurf });
+    sendJson(res, 200, { item: await quotes.toDto(c, { staff: true }) });
+  });
+  r.put('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    let c = await quotes.loadForUser(user, params.id);
+    const b = await readJson(req, 600 * 1024);
+    if (b.values) c = await quotes.save({ number: c.quote_number, expectedRevision: b.revision, values: b.values, title: b.title, quantity: b.quantity, thumb: b.thumb, kommentar: b.kommentar, actor: user });
+    else if (b.title !== undefined || b.quantity !== undefined) c = await quotes.updateTitleAndQuantity(c, b, user);
+    if (b.customerId !== undefined) {
+      const cid = b.customerId ? (await customers.loadVisible(user, b.customerId, { write: true })).id : null;
+      if (cid !== c.customer_id) c = await quotes.setCustomer(c, cid, user);
+    }
+    if (b.status && b.status !== quotes.toApiStatus(c)) c = await quotes.changeStatus(c, b.status, user, clip(b.statusText, 500));
+    const fresh = await quotes.loadForUser(user, c.quote_number);
+    sendJson(res, 200, { item: await quotes.toDto(fresh, { staff: true, withDefinition: true }), events: await quotes.eventsFor(c.id, true) });
+  });
+  /* An den Kunden senden: Kunde sieht die Konfiguration im Portal und kann mitarbeiten */
+  r.post('/api/intern/konfigurationen/:id/teilen', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    if (!c.customer_id) fail(400, 'Bitte zuerst einen Kunden zuordnen.', { hinweis: 'Oben bei „Kunde“ den Kunden wählen oder neu anlegen. Danach kann die Konfiguration geteilt werden.', code: 'kunde_fehlt' });
+    const k = await customers.loadVisible(user, c.customer_id, { write: true });
+    const b = await readJson(req, 4096);
+    if (b.teilen === false) { await quotes.setShared(c, false, user); sendJson(res, 200, { ok: true, shared: false }); return; }
+    await quotes.setShared(c, true, user);
+    let link = null, zweck = null;
+    if (k.email && ['NONE', 'INVITED'].includes(k.portal_status)) {
+      const token = await createLinkToken({ purpose: 'einladung', kind: 'kunde', subjectId: k.id, quoteId: c.id, createdBy: user.id });
+      await customers.setPortalStatus(k.id, 'eingeladen');
+      link = linkUrl(req, token, 'portal'); zweck = 'einladung';
+    } else if (k.portal_status === 'ACTIVE') link = `${origin(req)}/konfigurator?p=${encodeURIComponent(c.product_id)}&vorgang=${encodeURIComponent(c.quote_number)}`;
+    await audit(user.email, 'konfiguration-geteilt', c.quote_number, { kunde: k.id });
+    sendJson(res, 200, { ok: true, shared: true, link, zweck, email: k.email || '', hinweis: !k.email ? 'Der Kunde hat noch keine E-Mail-Adresse. Bitte beim Kunden eintragen, dann kann er eingeladen werden.' : '' });
+  });
+  r.post('/api/intern/konfigurationen/:id/uebernehmen', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    await quotes.takeOver(await quotes.loadForUser(user, params.id), user);
+    sendJson(res, 200, { ok: true });
+  });
+  r.post('/api/intern/konfigurationen/:id/nachricht', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    const b = await readJson(req, 16 * 1024);
+    const text = clip(b.text, 4000); if (!text) fail(400, 'Bitte einen Text eingeben.', { code: 'text_fehlt' });
+    if (!b.intern && !c.is_shared_with_customer && c.customer_id) fail(409, 'Der Kunde sieht diese Konfiguration noch nicht.', { hinweis: 'Zuerst „An Kunden senden“ wählen – oder die Nachricht als interne Notiz speichern.', code: 'nicht_geteilt' });
+    await quotes.addEvent(c.id, user, b.intern ? 'notiz' : 'nachricht', text, !!b.intern);
+    if (!b.intern && b.rueckfrage && c.status !== 'CLARIFICATION') await quotes.changeStatus(c, 'rueckfrage', user, 'Rückfrage an den Kunden');
+    await quotes.touch(c);
+    sendJson(res, 200, { events: await quotes.eventsFor(c.id, true) });
+  });
+  r.post('/api/intern/konfigurationen/:id/kopieren', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    const n = await quotes.copy(c, user, { customerId: c.customer_id, ownerId: user.id, shared: false, source: 'vertrieb' });
+    sendJson(res, 200, { item: await quotes.toDto(n, { staff: true }) });
+  });
+
+  /* ---------------------------------------------------------------
+     4. Team (Verwaltung)
+     --------------------------------------------------------------- */
+  r.get('/api/intern/team', async (req, res, { user }) => {
+    requireStaff(user, 'team');
+    sendJson(res, 200, { items: await profiles.listTeam(), rollen: ROLES });
+  });
+  r.put('/api/intern/team/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'team');
+    const u = await profiles.findById(params.id);
+    if (!u) fail(404, 'Dieses Teammitglied gibt es nicht.', { code: 'mitarbeiter_fehlt' });
+    const current = profiles.toDto(u);
+    const b = await readJson(req, 4096);
+    const role = b.role !== undefined ? b.role : current.role, status = b.status !== undefined ? b.status : current.status;
+    if (!ROLES[role]) fail(400, 'Unbekannte Rolle.', { code: 'rolle' });
+    if (!['wartet', 'aktiv', 'gesperrt'].includes(status)) fail(400, 'Unbekannter Status.', { code: 'status' });
+    if (u.id === user.id && (role !== 'admin' || status !== 'aktiv')) fail(409, 'Sie können sich nicht selbst sperren oder Ihre Verwaltungsrolle entfernen.', { hinweis: 'Das schützt davor, dass niemand mehr verwalten kann. Bitten Sie eine andere Person aus der Verwaltung.', code: 'selbst' });
+    let sapCode;
+    if (b.sapCode !== undefined) {
+      sapCode = clip(b.sapCode, 20);
+      if (sapCode && !/^[A-Za-z0-9_-]{1,20}$/.test(sapCode)) fail(400, 'Der SAP-Vertriebscode darf nur Buchstaben, Ziffern, _ und - enthalten (höchstens 20 Zeichen).', { code: 'sap_code' });
+      if (sapCode && await profiles.sapCodeTaken(sapCode, u.id)) fail(409, `Der SAP-Vertriebscode ${sapCode} ist bereits vergeben.`, { code: 'sap_code_vorhanden' });
+    }
+    await profiles.updateMember(u.id, { role, status, sapCode }, user.id);
+    if (status !== 'aktiv' || role !== current.role) await endSessionsOf('staff', u.id);
+    await audit(user.email, 'mitarbeiter-geaendert', u.email, { role, status, ...(sapCode !== undefined ? { sapCode } : {}) });
+    sendJson(res, 200, { ok: true });
+  });
+  r.post('/api/intern/team/:id/passwort-link', async (req, res, { user, params }) => {
+    requireStaff(user, 'team');
+    const u = await profiles.findById(params.id);
+    if (!u) fail(404, 'Dieses Teammitglied gibt es nicht.', { code: 'mitarbeiter_fehlt' });
+    const token = await createLinkToken({ purpose: 'passwort', kind: 'staff', subjectId: u.id, createdBy: user.id });
+    await audit(user.email, 'mitarbeiter-passwortlink', u.email);
+    sendJson(res, 200, { link: linkUrl(req, token, 'intern/'), gueltigTage: 2 });
+  });
+
+  /* ---------------------------------------------------------------
+     5. Produkte
+     --------------------------------------------------------------- */
+  r.get('/api/intern/produkte', async (req, res, { user }) => {
+    requireStaff(user);
+    sendJson(res, 200, { items: await catalog.listForStaff(), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe') });
+  });
+  r.get('/api/intern/produkte/:id', async (req, res, { user, params }) => {
+    requireStaff(user);
+    const p = await catalog.productRow(params.id); if (!p) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
+    const def = await catalog.draftDefinition(p.id);
+    sendJson(res, 200, { product: catalog.productListItem(p, def), definition: def, revision: p.draft_revision, versions: await catalog.versions(p.id), issues: await catalog.issuesFor(def, await modelCheck(def.model)), combinations: combinationCount(def), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe') });
+  });
+  r.get('/api/intern/produkte/:id/version/:v', async (req, res, { user, params }) => {
+    requireStaff(user);
+    const def = await catalog.publishedDefinition(params.id, Number(params.v)); if (!def) fail(404, 'Diese Version gibt es nicht.', { code: 'version_fehlt' });
+    sendJson(res, 200, { definition: def });
+  });
+  r.post('/api/intern/produkte', async (req, res, { user }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 16 * 1024);
+    sendJson(res, 200, { id: await catalog.createProduct({ name: b.name, vorlage: b.vorlage, kopieVon: b.kopieVon }, user) });
+  });
+  r.put('/api/intern/produkte/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 5 * 1024 * 1024);
+    const saved = await catalog.saveDraft(params.id, b.definition, user, b.expectedRevision);
+    sendJson(res, 200, { ok: true, ...saved, issues: await catalog.issuesFor(b.definition, await modelCheck(b.definition.model)), combinations: combinationCount(b.definition) });
+  });
+  r.post('/api/intern/produkte/:id/testen', async (req, res, { user, params }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 5 * 1024 * 1024);
+    const def = b.definition || await catalog.draftDefinition(params.id);
+    if (!def) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
+    sendJson(res, 200, sampleTest(def));
+  });
+  r.post('/api/intern/produkte/:id/veroeffentlichen', async (req, res, { user, params }) => {
+    requireStaff(user, 'freigabe');
+    const b = await readJson(req, 8192);
+    const def = await catalog.draftDefinition(params.id);
+    sendJson(res, 200, { ok: true, ...(await catalog.publishProduct(params.id, user, b.notiz, b.expectedRevision, def ? await modelCheck(def.model) : [])) });
+  });
+  r.post('/api/intern/produkte/:id/status', async (req, res, { user, params }) => {
+    requireStaff(user, 'freigabe');
+    const b = await readJson(req, 4096);
+    await catalog.setProductStatus(params.id, b.status, user, b.expectedRevision);
+    sendJson(res, 200, { ok: true });
+  });
+  r.post('/api/intern/produkte/:id/verwerfen', async (req, res, { user, params }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 4096);
+    await catalog.discardDraft(params.id, user, b.expectedRevision);
+    sendJson(res, 200, { ok: true });
+  });
+  r.post('/api/intern/produkte/:id/version', async (req, res, { user, params }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 4096);
+    sendJson(res, 200, { ok: true, ...(await catalog.restoreVersion(params.id, b.version, user, b.expectedRevision)) });
+  });
+
+  /* ---------------------------------------------------------------
+     6. Katalog (abgeleitete Sicht, nur lesen)
+     --------------------------------------------------------------- */
+  r.get('/api/intern/katalog/materialien', async (req, res, { user, query }) => {
+    requireStaff(user);
+    sendJson(res, 200, { items: await catalog.listComponents({ search: query.get('suche') || '', productId: query.get('produkt') || '' }) });
+  });
+  r.get('/api/intern/katalog/regeln/:produkt', async (req, res, { user, params }) => {
+    requireStaff(user);
+    sendJson(res, 200, { items: await catalog.listRules(params.produkt) });
+  });
+  r.get('/api/intern/katalog/datenqualitaet', async (req, res, { user }) => {
+    requireStaff(user);
+    sendJson(res, 200, { items: await catalog.dataIssues() });
+  });
+
+  /* ---------------------------------------------------------------
+     7. Medien
+     --------------------------------------------------------------- */
+  r.get('/api/intern/medien', async (req, res, { user, query }) => {
+    requireStaff(user);
+    const art = ['bild', 'modell'].includes(query.get('art')) ? query.get('art') : null;
+    sendJson(res, 200, { items: await listAssets(art), modus: storageMode() });
+  });
+  r.get('/api/intern/medien/:id', async (req, res, { user, params }) => {
+    requireStaff(user);
+    const a = await assetsDb.findById(params.id);
+    if (!a) fail(404, 'Diese Datei gibt es nicht.', { code: 'datei_fehlt' });
+    sendJson(res, 200, { item: assetOut(a) });
+  });
+  /* lokal: Datei direkt im Anfragekörper (bis 150 MB) */
+  r.post('/api/intern/medien', async (req, res, { user, query }) => {
+    requireStaff(user, 'medien');
+    if (storageMode() === 'blob') fail(400, 'Auf dem Server werden Dateien direkt in den Speicher geladen.', { hinweis: 'Bitte die Seite neu laden – der Upload wählt dann automatisch den richtigen Weg.', code: 'falscher_weg' });
+    const name = clip(query.get('name'), 160);
+    const t = UPLOAD_TYPES[(name.match(/\.[a-z0-9]+$/i) || [''])[0].toLowerCase()];
+    const buf = await readBody(req, t ? t.max : 25 * 1024 * 1024);
+    sendJson(res, 200, await ingestAsset(buf, name, user, { productId: clip(query.get('produkt'), 60) || null }));
+  });
+  /* Vercel: Upload-Token für den direkten Browser-Upload (und Bestätigung von Vercel Blob) */
+  r.post('/api/intern/medien/blob-token', async (req, res, { user }) => {
+    const b = await readJson(req, 64 * 1024);
+    if (b.type === 'blob.generate-client-token') {
+      requireStaff(user, 'medien');
+      if (req.headers['x-skp'] !== '1') fail(403, 'Anfrage abgelehnt (Herkunft).', { code: 'herkunft' });
+    } else if (b.type !== 'blob.upload-completed') fail(400, 'Unbekannte Upload-Anfrage.', { code: 'upload_typ' });
+    try { sendJson(res, 200, await handleBlobUploadToken(req, b, user || { id: 0 })); }
+    catch (e) { fail(400, 'Der Upload wurde abgelehnt: ' + e.message, { hinweis: 'Erlaubt sind JPG, PNG, WebP (bis 25 MB) und GLB (bis 150 MB).', code: 'upload_abgelehnt' }); }
+  });
+  r.post('/api/intern/medien/start', async (req, res, { user }) => {
+    requireStaff(user, 'medien');
+    const b = await readJson(req, 4096);
+    const ext = (String(b.name || '').match(/\.[a-z0-9]+$/i) || [''])[0].toLowerCase();
+    if (!UPLOAD_TYPES[ext]) fail(415, `Der Dateityp „${ext || 'ohne Endung'}“ wird nicht unterstützt.`, { hinweis: 'Erlaubt sind Bilder (JPG, PNG, WebP) und 3D-Modelle im Format GLB.', code: 'dateityp' });
+    sendJson(res, 200, { modus: storageMode(), pfad: storageMode() === 'blob' ? newUploadName(ext) : null });
+  });
+  r.post('/api/intern/medien/registrieren', async (req, res, { user }) => {
+    requireStaff(user, 'medien');
+    const b = await readJson(req, 4096);
+    const key = String(b.pfad || '');
+    if (!/^eingang\/[a-z0-9]{20}\.[a-z]{3,4}$/.test(key)) fail(400, 'Ungültiger Upload.', { code: 'pfad_ungueltig' });
+    const buf = await getObjectBuffer(key);
+    if (!buf) fail(404, 'Die hochgeladene Datei wurde nicht gefunden.', { hinweis: 'Der Upload ist vermutlich abgebrochen. Bitte erneut hochladen.', code: 'upload_fehlt' });
+    try { sendJson(res, 200, await ingestAsset(buf, clip(b.name, 160) || key.split('/')[1], user, { productId: clip(b.produkt, 60) || null })); }
+    finally { await deleteObject(key); }
+  });
+
+  /* ---------------------------------------------------------------
+     8. Protokoll
+     --------------------------------------------------------------- */
+  r.get('/api/intern/protokoll', async (req, res, { user, query }) => {
+    requireStaff(user, 'protokoll');
+    sendJson(res, 200, { items: await auditList(query.get('suche') || '') });
+  });
+}
+
+/* ---------------------------------------------------------------------
+   Hilfen
+   --------------------------------------------------------------------- */
+/** GLB-Zuordnungen gegen den Optimierungsbericht prüfen (Bauteil-, Material-, Animationsnamen) */
+async function modelCheck(model) {
+  if (!model || model.type !== 'glb') return [];
+  const issues = modelIssues(model).map(i => ({ ...i, step: 'darstellung' }));
+  if (!model.assetId) return issues;
+  const report = await assetsDb.modelReport(model.assetId);
+  if (!report) return [...issues, { level: 'fehler', area: 'Darstellung', step: 'darstellung', message: 'Das zugeordnete 3D-Modell ist nicht mehr vorhanden.', hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }];
+  const meta = { nodes: (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
+  return [...issues, ...modelIssues(model, meta).filter(i => !issues.some(x => x.message === i.message))].map(i => ({ ...i, step: 'darstellung', hint: i.hint || 'Im Schritt „3D-Darstellung“ die Zuordnung neu wählen.' }));
+}
