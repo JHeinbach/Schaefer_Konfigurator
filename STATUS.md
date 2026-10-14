@@ -1,10 +1,20 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 13.10.2026, 18:00 (Europe/Berlin), Claude Code. Neu: Live-Umgebung `SCHAEFER Konfigurator-Live`; Plattform-Stand darunter unverändert.
+Stand 14.10.2026, 12:34 (Europe/Berlin), Codex. Neu: Gemini-Quellenpaket für das Erklär-PDF; bisherige Entwicklungsstände darunter erhalten.
 
-Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
+Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Gemini-Quellenpaket für Kollegen-Erklärung – 14.10.2026, 12:34 (Europe/Berlin), Codex
+
+- **Ziel/Ergebnis:** Auf Jakobs Auftrag höchstens zehn Dateien für Gemini und einen ausführlichen PDF-Prompt zusammengestellt; das Erklär-PDF erstellt anschließend Gemini. Fertiges Paket: `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/Gemini-Projektuebersicht-2026-10-14/SCHAEFER_Gemini_Paket.zip`. Zehn Upload-TXT im Unterordner `UPLOAD_DIESE_10_DATEIEN`, `GEMINI_PROMPT.txt` als Nachricht kopieren (kein elfter Anhang), `SO_BENUTZEN.txt` und lokales Quellenmanifest.
+- **Inhalt:** 85 Quellnachweise (77 vollständige nummerierte Originalblöcke plus 8 Originaldatei-Nachweise für vier A/B-Vergleiche), ca. 1,48 MB Uploadtext; 3D-Klickkette, Spinddefinition/Engine, Geometriebaukästen, aktive Kamera/Rendering, GLB und Gelenke/Optimierung, Server/Speichern/Rechte, neuer DB-/SAP-Entwicklungsstand und vorhandenes Infrastruktur-Handbuch. Prompt verlangt anschauliche Vektordiagramme, genaue Beispiele, Quellenbelege, ca. 26–36 Seiten, mindestens 25 kritische Fragen und Antworten sowie Prüfung des PDF-Layouts.
+- **Quellstände getrennt:** A `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live`, Branch `konfig-live`, HEAD `2fb875498c4c6c8f2e6f74abbfcc9098cbeff74d`; B `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live`, Branch `feat/live-supabase`, HEAD `f3663c3ad627a1861e8d393e5eeb8bda32a04566` plus umfangreiche bestehende lokale Änderungen. Beide ausschließlich gelesen, vorhandene fremde Änderungen erhalten. Repository privat `JHeinbach/Schaefer_Konfigurator`.
+- **Konkrete Erkenntnisse für Gemini:** Spind baut Teile parametrisch neu (`W=n*cw+30`), generisches GLB hat keine automatische variable Breite; AST31-Assets fehlen in Live. A hat abweichende Nenn-/Buildermaße (Standard 900×1700×500 gegenüber Builder 930×1800×500 mm); B gleicht Anzeigewege auf Buildermaße ab, Herstellermaßhaltigkeit dadurch nicht bewiesen. Regelreaktion hängt von gepinntem Klick ab (4×400 kann 4×300 oder 3×400 ergeben). Textureinschränkung von geometrischer Genauigkeit getrennt. Cloud-/Domainbefunde ausdrücklich nur aus früherer Dokumentation, nicht erneut extern verifiziert.
+- **Prüfungen:** Vorhandene A-Tests erneut ausgeführt, **24/24 bestanden**; erster Sandboxversuch ohne erlaubten lokalen Listener scheiterte an EPERM, anschließender erlaubter lokaler Testlauf erfolgreich. Spind-Engine/Parameterauflösung mit sechs echten Auswertungen geprüft, Ergebnisse im Paket. Alle 85 Originalprüfsummen und 77 eingebetteten Originalblöcke gegen Dateien geprüft; genau zehn Uploaddateien; Suche nach verbreiteten Zugangsdatenmustern ohne Treffer; ZIP-Inhalt/Integrität geprüft (13 Dateien, 455.534 Bytes). Keine erneute Browser-/GPU-/Last-/Cloud-/Hersteller-CAD-Prüfung; B-Tests nicht erneut ausgeführt.
+- **Änderungs-/Veröffentlichungsstatus:** Nur neues lokales Dokumentations-/Uploadpaket, STATUS und diese Notiz/Journal; Anwendungscode unverändert. Paket/Status uncommittet; kein Commit, kein manueller Push, kein Deployment. Automatische Sicherung durch AgentHub ist getrennt davon möglich; hier kein neuer Sicherungserfolg behauptet.
+- **Nächster Schritt:** ZIP entpacken, genau zehn TXT an Gemini anhängen, Inhalt von GEMINI_PROMPT.txt als Nachricht einfügen. Gemini-PDF anschließend fachlich/visuell prüfen. Vorhandene Entwicklungs-/Betriebsaufgaben bleiben bestehen.
 
 **Live-Umgebung 13.10.2026, 18:00 (Europe/Berlin), Claude Code:** Neuer Ordner `SCHAEFER Konfigurator-Live/` (Prompt #60868) – schlankes Grundgerüst mit einem Produkt (Kleiderspind) für Kunden und Vertrieb, vorbereitet für Vercel unter `konfig.hnbdev.de`.
 
