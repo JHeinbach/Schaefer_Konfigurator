@@ -22,7 +22,7 @@ const ROUTES = [
   { re: /^\/intern\/konfigurationen\/([^/]+)$/, mod: './konfigurationen.js', fn: 'detail', nav: 'konfigurationen', perm: 'konfigurationen' },
   { re: /^\/intern\/kunden$/, mod: './kunden.js', nav: 'kunden', perm: 'kunden' },
   { re: /^\/intern\/kunden\/neu$/, mod: './kunden.js', fn: 'create', nav: 'kunden', perm: 'kunden' },
-  { re: /^\/intern\/kunden\/(\d+)$/, mod: './kunden.js', fn: 'detail', nav: 'kunden', perm: 'kunden' },
+  { re: /^\/intern\/kunden\/([0-9a-f-]{36})$/, mod: './kunden.js', fn: 'detail', nav: 'kunden', perm: 'kunden' },
   { re: /^\/intern\/produkte$/, mod: './produkte.js', nav: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './assistent.js', nav: 'produkte' },
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },

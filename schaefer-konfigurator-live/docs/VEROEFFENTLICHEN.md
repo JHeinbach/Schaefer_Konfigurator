@@ -16,11 +16,13 @@ Stand: 13.10.2026
 Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet die Seite absichtlich mit „noch nicht eingerichtet“.
 
 1. **Vercel-Projekt** im Team „jheinbach-7102's projects“ anlegen: Name `konfigurator-betriebseinrichtungen`, Framework „Other“. Die Einstellungen für Build und Ausgabe kommen aus `vercel.json`. GitHub-Repository `JHeinbach/Schaefer_Konfigurator` verbinden, Production-Branch `main`, Root Directory `schaefer-konfigurator-live` (ohne Leerzeichen), Node.js `24.x`. Bei der Git-Verbindung veröffentlicht Vercel neue Commits auf `main` automatisch; der manuelle GitHub-Workflow ist eine zusätzliche Möglichkeit.
-2. **Datenbank**: Vercel → Storage → Marketplace → **Neon** → Region *Frankfurt (eu-central-1)* → mit dem Projekt verbinden. Dadurch entsteht `DATABASE_URL`. Das Schema legt die Anwendung beim ersten Aufruf selbst an.
+2. **Datenbank (Supabase)**: Projekt in Region *Frankfurt (eu-central-1)* anlegen, Verbindungsadresse „Transaction pooler“ (Port 6543) als `DATABASE_URL` und das SSL-Zertifikat als `DATABASE_CA_CERT` übernehmen – Schritt für Schritt in [DATABASE_AND_SAP_ARCHITECTURE.md, Abschnitt 11](DATABASE_AND_SAP_ARCHITECTURE.md#11-einrichtung-schritt-für-schritt-supabase). Schema und Katalog legt die Anwendung beim ersten Aufruf selbst an (`supabase/seed.sql` nur für Test-Projekte). Läuft noch eine ältere Neon-Datenbank, wird sie beim ersten Start der neuen Version verlustfrei überführt (Abschnitt 13 dort).
 3. **Dateispeicher**: Vercel → Storage → **Blob** → Zugriff **Private** → mit dem Projekt verbinden. Dadurch entsteht `BLOB_READ_WRITE_TOKEN`.
 4. **Umgebungsvariablen** (Settings → Environment Variables, für Production *und* Preview):
    | Variable | Wert |
    |---|---|
+   | `DATABASE_URL` | Supabase-Verbindungsadresse (Transaction pooler) |
+   | `DATABASE_CA_CERT` | Supabase-SSL-Zertifikat (PEM oder Base64) |
    | `ZUGANG_PASSWORT` | Entwicklerpasswort, mind. 12 Zeichen. Nur an das Entwicklungsteam geben. |
    | `ZUGANG_SCHLUESSEL` | zufällig, mind. 32 Zeichen: `openssl rand -base64 48` |
    | `ERSTER_ADMIN_EMAIL` | E-Mail des ersten Verwaltungskontos (z. B. Jakob) |
@@ -55,21 +57,21 @@ Nach der ersten Veröffentlichung:
 
 Das funktioniert nur, solange es noch keine Verwaltung gibt. Alternativ von einem Rechner mit Zugriff auf die Datenbank:
 ```bash
-DATABASE_URL="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
+DATABASE_URL="…" DATABASE_CA_CERT="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
 ```
 
 ## 4. Zurück auf einen früheren Stand
 
 - **Code**: Vercel → Deployments → älteren Stand → „Promote to Production“. Oder in GitHub den gewünschten Commit wählen und den Workflow mit diesem Branch/Commit erneut starten.
 - **Produktdaten**: im Produkt-Assistenten → Schritt 6 → Versionen → „Als Entwurf zurückholen“ und erneut veröffentlichen.
-- Das Datenbankschema wird nur additiv erweitert; ein älterer Code-Stand läuft mit einem neueren Schema weiter.
+- Das Datenbankschema wird über nummerierte Migrationen (`supabase/migrations/`) erweitert. Achtung: Code-Stände vor Schema 0001 (Tabellen `staff`, `configurations`) laufen nicht mit dem neuen Schema; nach dem Upgrade nicht auf einen solchen Stand zurückrollen (die alten Tabellen liegen als Sicherung in `legacy_v1`).
 
 ## 5. Datenbank sichern und wiederherstellen
 
-- Neon hält automatisch eine Wiederherstellung auf beliebige Zeitpunkte vor (Dauer je nach Tarif): Neon-Konsole → Branches → Restore.
+- Supabase sichert täglich (Pro-Tarif), optional mit Wiederherstellung auf beliebige Zeitpunkte (PITR): Supabase → Database → Backups.
 - Zusätzliche Sicherung vor größeren Umbauten (mit installiertem PostgreSQL-Client):
   ```bash
-  pg_dump "$DATABASE_URL" --no-owner --format=custom --file=konfig-$(date +%F).dump
+  pg_dump "$DATABASE_URL" --schema=public --no-owner --format=custom --file=konfig-$(date +%F).dump
   ```
   Die Datei enthält Kundendaten: verschlüsselt ablegen, nicht ins Repository.
 
@@ -81,5 +83,6 @@ DATABASE_URL="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
 | „Es fehlen Repository-Secrets …“ | GitHub-Secrets nicht gesetzt | Abschnitt 1, Schritt 6 |
 | „Formatprüfung fehlgeschlagen“ | Zeichensalat, Leerzeichen, Syntaxfehler oder fehlendes Inhaltsverzeichnis in einer Datei | lokal `npm run check`, gemeldete Datei:Zeile korrigieren |
 | Seite zeigt „Zugangsschutz nicht eingerichtet“ | `ZUGANG_PASSWORT`/`ZUGANG_SCHLUESSEL` fehlen | Abschnitt 1, Schritt 4, danach neu veröffentlichen |
-| API meldet „Die Umgebung ist noch nicht vollständig eingerichtet“ | `DATABASE_URL` oder `BLOB_READ_WRITE_TOKEN` fehlen | Neon/Blob mit dem Projekt verbinden (Schritte 2–3) |
+| API meldet „Die Umgebung ist noch nicht vollständig eingerichtet“ | `DATABASE_URL`, `DATABASE_CA_CERT` (Supabase) oder `BLOB_READ_WRITE_TOKEN` fehlen | Supabase/Blob einrichten (Schritte 2–4); der Hinweistext nennt die fehlende Variable |
+| „self-signed certificate in certificate chain“ im Funktionsprotokoll | Supabase-Zertifikat fehlt oder falsch | `DATABASE_CA_CERT` mit dem heruntergeladenen Zertifikat setzen |
 | Upload: „Der Upload wurde abgelehnt“ | Dateityp/Größe nicht erlaubt | JPG/PNG/WebP bis 25 MB, GLB bis 150 MB |

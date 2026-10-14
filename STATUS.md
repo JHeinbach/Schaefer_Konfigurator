@@ -6,6 +6,17 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 
 
 ## Aktueller Stand
 
+## Live: Supabase-/SAP-Datenbankarchitektur – 14.10.2026, 03:55 (Europe/Berlin), Claude Code
+
+Auftrag (Prompt #65676, Entscheidungen Jakob 14.10.: nur Konfigurator Live, eigene Anmeldung, TypeScript einfache Variante, AST31 bleibt draußen). Worktree `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase`, Branch `feat/live-supabase` (Basis `origin/main` f3663c3). **Lokal, nicht committet, nicht gepusht, nicht veröffentlicht.**
+
+- Schema `schaefer-konfigurator-live/supabase/migrations/0001_initial_schema.sql`: profiles, customers (SAP-Debitor, feste Betreuung), Katalog (product_categories, products, product_versions unveränderlich, components, Merkmale/Werte, compatibility_rules, bom_positions, variant_table_rows – abgeleitet über `catalog_sync_projection`), quotes/quote_items/quote_characteristic_values (SAP-Belegkopf/-positionen/Merkmalsbewertung), `save_quote_atomic`, Sichten `v_sap_quote_export`, `v_sap_quote_characteristics`, `v_catalog_data_issues`, RLS auf allen 24 Tabellen.
+- Service-Layer `server/lib/data/` (einziger Ort für SQL), TS-Typen `*.d.ts` + `npm run typecheck`; API-Verträge unverändert. Engine rechnet in Cent, Datenbank in NUMERIC.
+- Katalog: Plattform-Produkte ohne AST31/IT-Rack übernommen (Spind live, 6 offline, Container/Lochblech Entwurf). `supabase/seed.sql` (Katalog + fiktive Testdaten). Verlustfreies Upgrade einer bestehenden Live-/Neon-Datenbank (`legacy_v1`).
+- Doku: `AGENTS.md`, `CLAUDE.md`, `docs/DATABASE_AND_SAP_ARCHITECTURE.md`; README/INFRASTRUKTUR/VEROEFFENTLICHEN/SICHERHEIT auf Supabase umgestellt; CI um Typprüfung ergänzt.
+- Geprüft lokal: 41/41 Tests, Typprüfung 0 Fehler, Formatprüfung, Build, `npm audit --omit=dev` 0, `git diff --check`; Browser (Port 5191): Konfigurator, Kunden-/Vorgangsdetail, Team, SAP-Export, IDoc.
+- Offen: echtes Supabase-Projekt + Vercel-Variablen (`DATABASE_URL`, `DATABASE_CA_CERT`), Commit/PR, 26 mehrfach vergebene SAP- und 6 Shop-Nummern fachlich klären, Freischaltung weiterer Produkte.
+
 ## Live: Vercel-Pfadkorrektur – 13.10.2026, 19:04 (Europe/Berlin), Codex
 
 - Vercel-Build von `main`/`c198b32` erfolgreich; Veröffentlichung scheiterte am Funktionsnamen `SCHAEFER Konfigurator-Live/middleware.js` wegen Leerzeichen.

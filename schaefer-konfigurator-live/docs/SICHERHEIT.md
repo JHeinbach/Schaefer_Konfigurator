@@ -109,11 +109,13 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 ## 7. Daten: Datenbank, Dateien, Geheimnisse
 
-- **Datenbank**: PostgreSQL (empfohlen: Neon über den Vercel Marketplace, Region Frankfurt). Verbindung nur per TLS mit Zertifikatsprüfung. Lokal und in Tests PGlite (gleiche SQL-Sprache).
-- **Migrationen**: versioniert und additiv; laufen unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
+- **Datenbank**: PostgreSQL bei Supabase (Region Frankfurt). Verbindung nur per TLS mit Zertifikatsprüfung (`DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
+- **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer.
+- **Integrität in der Datenbank**: freigegebene Produktversionen, gespeicherte Angebotspositionen und abgeschlossene Vorgänge sind per Trigger unveränderlich; Geld als NUMERIC mit CHECK-geprüften Formeln; Katalog-Projektion schreibgeschützt.
+- **Migrationen**: nummerierte Dateien `supabase/migrations/`; laufen in einer Transaktion unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
 - **Dateien**: privater Vercel-Blob-Speicher – keine öffentlich erreichbaren Adressen. Auslieferung nur über `/media/…` nach Rechteprüfung; Entwürfe nur für Mitarbeiter.
 - **Geheimnisse**: nur als Vercel Environment Variables (verschlüsselt gespeichert) bzw. lokal `.env.local` (per `.gitignore` ausgeschlossen). Die AgentHub-GitHub-Sicherung schließt Zugangsdaten-Dateien zusätzlich aus.
-- **Sicherung**: Neon bietet Point-in-Time-Recovery (Dauer je nach Tarif). Vor größeren Änderungen zusätzlich `pg_dump` (siehe `docs/VEROEFFENTLICHEN.md`).
+- **Sicherung**: Supabase-Backups (Pro: täglich, optional PITR). Vor größeren Änderungen zusätzlich `pg_dump` (siehe `docs/VEROEFFENTLICHEN.md`). Testdaten aus `supabase/seed.sql` nie in die Produktion.
 
 ## 8. Uploads (Bilder und 3D-Modelle)
 
@@ -138,7 +140,7 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 - Gespeicherte personenbezogene Daten: Name, E-Mail, Telefon, Firma/Adresse der Kunden; Name/E-Mail der Mitarbeiter; Netzwerkadresse und Browserkennung bei Sitzungen und im Protokoll.
 - Einwilligung bei Gast-Anfragen und Kundenregistrierung (Pflichtfeld mit Link zur Datenschutzerklärung).
 - Datensparsamkeit: Vertrieb sieht nur eigene Kunden; Produktmanagement keine Kundendaten; Bilder ohne Metadaten.
-- **Vor dem Produktivbetrieb mit echten Kundendaten zu klären** (Datenschutz-/IT-Verantwortliche von SCHÄFER): Auftragsverarbeitungsverträge (AVV/DPA) mit Vercel und Neon, Regionen (Funktionen `fra1`, Datenbank `eu-central-1`, Blob-Speicher in der EU), Löschfristen für Protokoll und inaktive Konten, Eintrag im Verzeichnis der Verarbeitungstätigkeiten.
+- **Vor dem Produktivbetrieb mit echten Kundendaten zu klären** (Datenschutz-/IT-Verantwortliche von SCHÄFER): Auftragsverarbeitungsverträge (AVV/DPA) mit Vercel und Supabase, Regionen (Funktionen `fra1`, Datenbank `eu-central-1`, Blob-Speicher in der EU), Löschfristen für Protokoll und inaktive Konten, Eintrag im Verzeichnis der Verarbeitungstätigkeiten.
 
 ## 12. Bekannte Restrisiken und offene Punkte
 
@@ -150,11 +152,11 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 | Registrierung verrät, ob eine Kunden-E-Mail schon existiert | geringes Risiko, gedrosselt | akzeptiert (übliche Abwägung zugunsten verständlicher Meldungen) |
 | Vercel Hobby-Plan | Laut Vercel-Bedingungen nur für nicht-kommerzielle Nutzung | Für den Betrieb für SCHÄFER auf **Vercel Pro** wechseln |
 | Streaming großer Modelle über die Funktion | Web-Varianten sind meist < 5 MB; sehr große Ultra-Varianten noch nicht unter Last getestet | Nach erster Veröffentlichung mit großem Modell prüfen |
-| Datenbank-Rolle mit vollen Rechten | Standard bei Neon | Für Produktion eigene Rolle ohne DDL-Rechte für die Anwendung anlegen |
+| Datenbank-Rolle mit vollen Rechten | Die Anwendung verbindet sich als Besitzer `postgres` (nötig für Migrationen beim Start) | Für Produktion Migrationen getrennt ausführen (`npm run migrate`) und der Anwendung eine eigene Besitzer-Rolle ohne Superuser-Rechte geben |
 
 ## 13. Checkliste vor dem öffentlichen Start
 
-- [ ] Vercel **Pro**, AVV mit Vercel und Neon abgeschlossen, Regionen EU geprüft
+- [ ] Vercel **Pro**, AVV mit Vercel und Supabase abgeschlossen, Regionen EU geprüft
 - [ ] `MITARBEITER_DOMAINS` auf SCHÄFER-Domains gesetzt
 - [ ] Alle Teammitglieder freigeschaltet, Testkonten gesperrt
 - [ ] Zwei-Faktor/SSO für Mitarbeiter
@@ -166,7 +168,7 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 ## 14. Was tun bei einem Sicherheitsvorfall?
 
 1. **Eindämmen**: betroffenes Konto unter *Team* bzw. *Kunden* sperren (beendet Sitzungen sofort). Bei Verdacht auf ganze Umgebung: `ZUGANG_SCHLUESSEL` ändern und neu veröffentlichen (alle Entwicklerzugänge ungültig) oder Vercel-Projekt pausieren.
-2. **Geheimnisse wechseln**: Datenbank-Passwort (Neon), `BLOB_READ_WRITE_TOKEN`, `ZUGANG_PASSWORT`, Vercel-Token in GitHub.
+2. **Geheimnisse wechseln**: Datenbank-Passwort (Supabase), `BLOB_READ_WRITE_TOKEN`, `ZUGANG_PASSWORT`, Vercel-Token in GitHub.
 3. **Spuren sichern**: Protokoll (Mitarbeiterbereich) und Vercel-Logs exportieren, Zeitpunkt notieren.
 4. **Informieren**: IT-Sicherheit/Datenschutz bei SCHÄFER. Bei personenbezogenen Daten gilt die 72-Stunden-Meldepflicht (Art. 33 DSGVO) – die Entscheidung trifft der Datenschutz.
 5. **Beheben und nachweisen**: Ursache beheben, Test ergänzen, über GitHub veröffentlichen.

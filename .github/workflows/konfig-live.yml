@@ -6,7 +6,7 @@
 #      • jeder Push/Pull-Request, der „schaefer-konfigurator-live/“ ändert → nur prüfen
 #      • manuell („Actions“ → „Konfigurator Live“ → „Run workflow“) → prüfen UND veröffentlichen,
 #        Ziel wählbar: vorschau (eigene Vorschau-Adresse) oder produktion (konfig.hnbdev.de)
-#   2. Job „pruefen“: Formatprüfung, alle Tests, Sicherheitsprüfung der Abhängigkeiten
+#   2. Job „pruefen“: Formatprüfung, Typprüfung (TypeScript/JSDoc), alle Tests, Sicherheitsprüfung der Abhängigkeiten
 #   3. Job „veroeffentlichen“: nur nach bestandener Prüfung; baut mit der Vercel-CLI und lädt hoch
 #
 # Wer darf veröffentlichen? Jede Person mit Schreibrecht im Repository (derzeit JHeinbach und
@@ -65,6 +65,8 @@ jobs:
       - run: npm ci
       - name: Formatprüfung
         run: npm run check
+      - name: Typprüfung (Service-Layer, strict)
+        run: npm run typecheck
       - name: Tests
         run: npm test
       - name: Bekannte Sicherheitslücken in Abhängigkeiten
