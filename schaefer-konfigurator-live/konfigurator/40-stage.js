@@ -496,24 +496,39 @@ const Stage = (() => {
   // Mausrad mit Rastung: jeden Zoomschritt über einige Bilder verteilen (gleitet wie ein Trackpad).
   // Trackpad und Pinch liefern bereits feine Schritte und gehen unverändert durch.
   let wheelQ = null;
-  // Seite statt Modell: Mausrad und Trackpad-Wischen scrollen die Seite. Zoomen mit Strg/⌘ + Mausrad, Trackpad-Pinch
-  // (meldet sich als Strg + Rad) oder im Vollbild. So bleibt die große, mitlaufende 3D-Ansicht keine Scroll-Falle.
-  let hintT = 0;
-  function zoomHint() {
-    const wrap = renderer.domElement.closest('.stage-wrap'); if (!wrap) return;
-    let h = wrap.querySelector('.zoom-hint');
-    if (!h) { h = document.createElement('div'); h.className = 'zoom-hint'; h.innerHTML = `<span>Zum Zoomen ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad oder zwei Finger</span>`; wrap.append(h); }
-    h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), 1400);
-  }
+  /* Zeiger über der 3D-Ansicht: alle Eingaben gelten der Ansicht. Mausrad und Trackpad zoomen das Modell (die Seite
+     scrollt dort nicht), Strg/⌘ + Mausrad, Trackpad-Pinch und Strg/⌘ + Plus/Minus/0 zoomen ebenfalls nur das Modell –
+     nie die ganze Seite im Browser. Außerhalb der Ansicht bleibt alles wie gewohnt. */
   renderer.domElement.addEventListener('wheel', e => {
-    if (e.__smooth || !controls.enabled) return;
-    if (!e.ctrlKey && !e.metaKey && !document.fullscreenElement && !document.webkitFullscreenElement) { e.stopImmediatePropagation(); zoomHint(); return; }
+    if (e.__smooth) return;
+    e.preventDefault();
+    if (!controls.enabled) { e.stopImmediatePropagation(); return; }
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY;
-    if (Math.abs(px) < 50) return;
-    e.preventDefault(); e.stopImmediatePropagation();
+    if (Math.abs(px) < 50) return;   // Trackpad/Pinch: feine Schritte gehen direkt an die Steuerung
+    e.stopImmediatePropagation();
     wheelQ = { dy: (wheelQ && Math.sign(wheelQ.dy) === Math.sign(px) ? wheelQ.dy : 0) + px, x: e.clientX, y: e.clientY };
     lastInput = performance.now(); invalidate();
   }, { capture: true, passive: false });
+  const wrapEl = host.parentElement;
+  // Überlagerungen der Bühne (Klickpunkte, Werkzeugleiste, Hinweise): Rad an das Modell weiterreichen statt an die Seite
+  wrapEl.addEventListener('wheel', e => {
+    if (e.target === renderer.domElement || e.__smooth || (e.target.closest && e.target.closest('.scene-panel'))) return;
+    e.preventDefault();
+    renderer.domElement.dispatchEvent(new WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, clientX: e.clientX, clientY: e.clientY, ctrlKey: e.ctrlKey, metaKey: e.metaKey, cancelable: true }));
+  }, { passive: false });
+  // Safari: Pinch-Geste über der Ansicht ist Modell-Zoom, kein Seitenzoom
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) wrapEl.addEventListener(t, e => e.preventDefault(), { passive: false });
+  let overStage = false;
+  wrapEl.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') overStage = true; });
+  wrapEl.addEventListener('pointerleave', () => { overStage = false; });
+  addEventListener('keydown', e => {
+    if (!overStage || !(e.ctrlKey || e.metaKey) || !controls.enabled || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+    if (!['+', '=', '-', '0'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === '0') { applyShot(SHOTS[current] ? current : 'hero', { dur: 700 }); return; }
+    const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
+    stepTo(t.clone().addScaledVector(base.clone().sub(t), e.key === '-' ? 1.18 : 0.85), t.clone());
+  }, { capture: true });
   function stepWheel() {
     if (!wheelQ) return false;
     const d = Math.abs(wheelQ.dy) < 3 ? wheelQ.dy : wheelQ.dy * 0.3; wheelQ.dy -= d;

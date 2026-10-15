@@ -232,7 +232,7 @@ function renderAll() { if (!App.state) return; renderHead(); renderAcc(); render
 function renderHead() {
   const s = App.state, st = articleStatus(s), dl = delivery(s), dims = nominalDims(s);
   $('#cfgSeries').textContent = [FAMILIES[DEF.family] || 'SCHÄFER', DEF.category].filter(Boolean).join(' · ');
-  $('#cfgTitle').innerHTML = `<span>${esc(configTitleShort(s))}</span>${st.catalog ? '<span class="p-tag cat">Katalogartikel</span>' : ''}${P.preview ? '<span class="p-tag">Entwurf</span>' : ''}`;
+  $('#cfgTitle').innerHTML = `<span>${esc(DEF.name)}</span>${P.preview ? '<span class="p-tag">Entwurf</span>' : ''}`;
   // Kennwerte unter dem Titel (wie Rack: Maße · HE · Farbe): ausdrücklich markierte Merkmale, sonst die sichtbaren Farben
   const vis = visibleChars(s), marked = vis.filter(c => c.headline);
   const key = (marked.length ? marked : vis.filter(c => c.display === 'swatches').slice(0, 2)).map(c => nameOfV(c, s[c.id]));
@@ -337,13 +337,25 @@ async function renderSummaryCutout() {
   try {
     await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 }));
     if (App.building || k !== Shell.views.keyFor(1.5)) return;
-    const url = Stage.render(1100, 820, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 8 });
+    // Freisteller in Bildschirmschärfe (bis 2-fache Pixeldichte) und mit mehr Glättungsdurchläufen – das Bild soll Lust auf das Produkt machen
+    const k2 = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
+    const url = Stage.render(cw, chh, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 16 });
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
   } catch (e) { console.warn('Freisteller', e); } finally { sumCut.busy = false; }
 }
 // Wort hinter dem Produkt: kurzer Serien-/Produktname (FS, MS, AST31 …)
 function seriesWord() { return DEF.word || (DEF.name.match(/\b(AST ?31|FS|MS|TETRIS|PW[i]?|SF|WSK|SB)\b/i) || [DEF.name.split(' ')[0]])[0].toUpperCase().replace(' ', ''); }
+/* Schriftfeld unter dem Produktbild (wie auf einer technischen Zeichnung): Außenmaße, Farben mit RAL-Feld und die
+   wichtigsten weiteren Merkmale – höchstens sechs Felder, alles Weitere steht in der Liste darunter */
+function summaryTitleBlock(s) {
+  const dims = nominalDims(s), vis = visibleChars(s).filter(c => (c.type || 'choice') === 'choice');
+  const cells = [];
+  if (dims) cells.push([ 'Maße B × H × T', esc(fmtDims(dims)) ]);
+  for (const c of vis.filter(c => c.display === 'swatches')) { const bg = swatchBg(c, s[c.id]); cells.push([esc(c.name), `<i class="sw" style="background:${bg}"></i>${esc(nameOfV(c, s[c.id]))}`]); }
+  for (const c of vis.filter(c => c.display !== 'swatches')) { if (cells.length >= 6) break; cells.push([esc(c.name), esc(nameOfV(c, s[c.id]))]); }
+  return cells.length ? `<div class="sum-tb">${cells.slice(0, 6).map(([k, v]) => `<div><span class="k-label">${k}</span><b>${v}</b></div>`).join('')}</div>` : '';
+}
 const GROUP_SEC = {};
 function renderInlineSummaryNow() {
   const el = $('#pSum'); if (!el || !App.state) return;
@@ -356,10 +368,11 @@ function renderInlineSummaryNow() {
   const line = l => `<div class="sli"><span class="th">${l.role === 'main' && cut ? `<img src="${cut}" alt="" style="object-fit:contain">` : icon(l.role === 'main' ? 'cube' : 'layers')}</span><span class="nm">${l.qty > 1 ? `${fmtNum(l.qty)} × ` : ''}${esc(l.name)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span><span class="art">${l.id ? esc(l.id) : ''}</span><span class="p num">${l.total != null ? fmtPrice(l.total * f) : 'auf Anfrage'}</span><button class="ch" data-step-go="${esc(secOfLine(l))}">Ändern ${icon('right', 's')}</button></div>`;
   patchHTML(el, `<div class="sum-l">
       <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
+      ${summaryTitleBlock(s)}
       <div class="sum-eq"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
     </div>
     <aside class="sum-side">
-      <h2><span>${esc(configTitleShort(s))}</span>${st.catalog ? '<span class="p-tag cat">Katalogartikel</span>' : ''}</h2>
+      <h2><span>${esc(configTitleShort(s))}</span></h2>
       <div><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
       <div class="sum-pr">
         <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
