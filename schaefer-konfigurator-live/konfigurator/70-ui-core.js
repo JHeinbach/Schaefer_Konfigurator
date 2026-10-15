@@ -254,15 +254,17 @@ function renderAcc() {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
+    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
     Motion.reveal();
   }
   for (const st of ACC) {
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
-    const c = el.querySelector('.cat-b');
-    if (closed) { if (catHtml[st.id]) { c.innerHTML = ''; catHtml[st.id] = ''; } continue; }
+    const b = el.querySelector('.cat-b'), c = b.querySelector('.cat-bi');
+    b.inert = closed;
+    // eingeklappt: Inhalt bleibt stehen, damit er weich zusammenfahren kann – beim Aufklappen wird er aktualisiert
+    if (closed) continue;
     let html; try { html = renderSection(st.id); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
     el.hidden = !html;
     if (html === catHtml[st.id]) continue;
@@ -270,12 +272,16 @@ function renderAcc() {
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
   Previews.observe(box);
+  Motion.glide(box);
 }
 const renderBody = () => renderAcc();
 function toggleCat(id) {
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
   renderAcc();
+  // Glaskarte gibt beim Auf- und Zuklappen kurz federnd nach (wie eine Flüssigkeit)
+  const el = $(`#pbody [data-sec="${id}"]`);
+  if (el && !Motion.reduce) { el.classList.remove('squish'); void el.offsetWidth; el.classList.add('squish'); }
 }
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
@@ -339,7 +345,9 @@ async function renderSummaryCutout() {
     if (App.building || k !== Shell.views.keyFor(1.5)) return;
     // Freisteller in Bildschirmschärfe (bis 2-fache Pixeldichte) und mit mehr Glättungsdurchläufen – das Bild soll Lust auf das Produkt machen
     const k2 = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const url = Stage.render(cw, chh, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 16 });
+    // auf das Produkt zugeschnitten: es steht dann genau auf Schatten und Spiegelung der Bühne
+    const url = await Previews.trim(Stage.render(cw, chh, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 16 }));
+    if (k !== Shell.views.keyFor(1.5)) return;
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
   } catch (e) { console.warn('Freisteller', e); } finally { sumCut.busy = false; }
@@ -348,13 +356,15 @@ async function renderSummaryCutout() {
 function seriesWord() { return DEF.word || (DEF.name.match(/\b(AST ?31|FS|MS|TETRIS|PW[i]?|SF|WSK|SB)\b/i) || [DEF.name.split(' ')[0]])[0].toUpperCase().replace(' ', ''); }
 /* Schriftfeld unter dem Produktbild (wie auf einer technischen Zeichnung): Außenmaße, Farben mit RAL-Feld und die
    wichtigsten weiteren Merkmale – höchstens sechs Felder, alles Weitere steht in der Liste darunter */
+// Datenkacheln aus Glas: Symbol (bzw. RAL-Feld), Kleinbeschriftung, Wert
+const TILE_ICON = [[/abteil|fach|anzahl/i, 'locker'], [/breite|höhe|tiefe|maß/i, 'ruler'], [/unterbau|sockel|gestell|fuß/i, 'layers'], [/verschluss|schloss|schließ/i, 'lock'], [/tür|front/i, 'door'], [/schub|auszug/i, 'drawer'], [/platte|fläche/i, 'table']];
 function summaryTitleBlock(s) {
   const dims = nominalDims(s), vis = visibleChars(s).filter(c => (c.type || 'choice') === 'choice');
-  const cells = [];
-  if (dims) cells.push([ 'Maße B × H × T', esc(fmtDims(dims)) ]);
-  for (const c of vis.filter(c => c.display === 'swatches')) { const bg = swatchBg(c, s[c.id]); cells.push([esc(c.name), `<i class="sw" style="background:${bg}"></i>${esc(nameOfV(c, s[c.id]))}`]); }
-  for (const c of vis.filter(c => c.display !== 'swatches')) { if (cells.length >= 6) break; cells.push([esc(c.name), esc(nameOfV(c, s[c.id]))]); }
-  return cells.length ? `<div class="sum-tb">${cells.slice(0, 6).map(([k, v]) => `<div><span class="k-label">${k}</span><b>${v}</b></div>`).join('')}</div>` : '';
+  const cells = [], ic = name => (TILE_ICON.find(([re]) => re.test(name)) || [0, 'sliders'])[1];
+  if (dims) cells.push(['Maße B × H × T', esc(fmtDims(dims)), `<span class="ti">${icon('ruler')}</span>`]);
+  for (const c of vis.filter(c => c.display === 'swatches')) { const bg = swatchBg(c, s[c.id]); cells.push([esc(c.name), esc(nameOfV(c, s[c.id])), `<span class="ti sw" style="background:${bg}"></span>`]); }
+  for (const c of vis.filter(c => c.display !== 'swatches')) { if (cells.length >= 6) break; cells.push([esc(c.name), esc(nameOfV(c, s[c.id])), `<span class="ti">${icon(ic(c.name))}</span>`]); }
+  return cells.length ? `<div class="sum-tb">${cells.slice(0, 6).map(([k, v, i]) => `<div class="sum-tile">${i}<span class="k-label">${k}</span><b title="${v}">${v}</b></div>`).join('')}</div>` : '';
 }
 const GROUP_SEC = {};
 function renderInlineSummaryNow() {
@@ -367,19 +377,20 @@ function renderInlineSummaryNow() {
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
   const line = l => `<div class="sli"><span class="th">${l.role === 'main' && cut ? `<img src="${cut}" alt="" style="object-fit:contain">` : icon(l.role === 'main' ? 'cube' : 'layers')}</span><span class="nm">${l.qty > 1 ? `${fmtNum(l.qty)} × ` : ''}${esc(l.name)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span><span class="art">${l.id ? esc(l.id) : ''}</span><span class="p num">${l.total != null ? fmtPrice(l.total * f) : 'auf Anfrage'}</span><button class="ch" data-step-go="${esc(secOfLine(l))}">Ändern ${icon('right', 's')}</button></div>`;
   patchHTML(el, `<div class="sum-l">
-      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
+      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-refl" aria-hidden="true">${cut ? `<img src="${cut}" alt="">` : ''}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div>
+        <div class="sum-badges"><span class="sum-badge">${icon('cube')}Endprodukt <span class="num">${esc(st.art)}</span></span>${App.report.errs ? '' : `<span class="sum-badge"><span class="ok">${icon('check')}</span>Lieferbare Kombination</span>`}</div></div>
       ${summaryTitleBlock(s)}
-      <div class="sum-eq"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
+      <div class="sum-eq sum-glass"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
     </div>
     <aside class="sum-side">
       <h2><span>${esc(configTitleShort(s))}</span></h2>
       <div><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
-      <div class="sum-pr">
+      <div class="sum-pr sum-glass">
         <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
         ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${b.net - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
       <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
-      <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
+      <div class="sum-links sum-glass"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
       <p class="sum-legal">${esc(priceLegal(b))}. Endproduktnummer <span class="num">${esc(st.art)}</span> · Typenschlüssel <span class="num">${esc(st.typeKey)}</span>. Angaben nach ${esc(st.src)}; technische Änderungen vorbehalten.</p>
     </aside>`);
   if (!renderInlineSummaryNow.io) { renderInlineSummaryNow.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) renderSummaryCutout(); }, { rootMargin: '300px 0px' }); renderInlineSummaryNow.io.observe(el); }

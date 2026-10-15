@@ -34,7 +34,7 @@ const Stage = (() => {
 
   const labels = new CSS2DRenderer({ element: document.getElementById('stageLabels') });
   const scene = new THREE.Scene();
-  const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7') };
+  const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7'), halle: new THREE.Color('#D3D7DA'), sozial: new THREE.Color('#ECE8E2') };
   scene.background = BG.studio.clone();
   let envName = 'studio';
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
@@ -135,6 +135,8 @@ const Stage = (() => {
   /* ---------- Szenen ----------
      Studio: heller Lichtkegel auf nahtlosem Boden. Werkstatt: geschliffener Betonboden mit Fugen,
      hellgraue Wände mit Sockel und Deckenleuchten. Büro: Holzboden (Eiche), weiße Wände.
+     Belebte Räume mit Requisiten (kulissen.js): Werkhalle (Regal, Werkbank, Stützen, Fässer, Hubwagen) und
+     Sozialraum (Lamellenwand, Sitzbank, Jacken, Pflanze, Spiegel, Uhr).
      Alle Texturen prozedural; der Raum wächst mit dem Produkt. */
   const Scenery = (() => {
     const rnd = (seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; })(7);
@@ -204,9 +206,31 @@ const Stage = (() => {
       x.strokeStyle = 'rgba(70,70,66,.45)'; x.lineWidth = 2.5; x.strokeRect(1, 1, w - 2, h - 2);
       for (const fx of [0.125, 0.375, 0.625, 0.875]) for (const fy of [0.25, 0.75]) { const g = x.createRadialGradient(fx * w, fy * h, 2, fx * w, fy * h, 15); g.addColorStop(0, '#3E3F3D'); g.addColorStop(0.55, '#5B5C59'); g.addColorStop(1, 'rgba(150,150,146,0)'); x.fillStyle = g; x.beginPath(); x.arc(fx * w, fy * h, 15, 0, Math.PI * 2); x.fill(); }
     }, { repeat: true });
+    // Werkhalle: Epoxidharzboden (hellgrau, seidenmatt, leichte Fahrspuren) und Sandwichpaneele mit Sicken alle 250 mm (Textur = 1 m)
+    const epoxy = GFX.canvasTex('halleFloor', 2048, 2048, (x, w, h) => {
+      x.fillStyle = '#AEB3B6'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 200; i++) { const cx0 = rnd() * w, cy0 = rnd() * h, g = x.createRadialGradient(cx0, cy0, 0, cx0, cy0, 80 + rnd() * 280); const a = 0.02 + rnd() * 0.035; g.addColorStop(0, rnd() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+      speckle(x, w, h, 50000, 'rgba(0,0,0,.05)', 'rgba(255,255,255,.1)');
+      for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(30,32,34,${0.025 + rnd() * 0.035})`; x.lineWidth = 2 + rnd() * 5; x.beginPath(); const yy = rnd() * h; x.moveTo(-10, yy); x.bezierCurveTo(w * 0.3, yy + (rnd() - 0.5) * 80, w * 0.7, yy + (rnd() - 0.5) * 80, w + 10, yy); x.stroke(); }
+    }, { repeat: true });
+    const sandwich = GFX.canvasTex('halleWall', 1024, 1024, (x, w, h) => {
+      x.fillStyle = '#DCE0E3'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4; i++) { const a = i * w / 4, g = x.createLinearGradient(a, 0, a + w / 4, 0); g.addColorStop(0, 'rgba(0,0,0,.12)'); g.addColorStop(0.07, 'rgba(255,255,255,.28)'); g.addColorStop(0.15, 'rgba(0,0,0,0)'); g.addColorStop(0.9, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.07)'); x.fillStyle = g; x.fillRect(a, 0, w / 4, h); }
+      speckle(x, w, h, 12000, 'rgba(0,0,0,.02)', 'rgba(255,255,255,.04)');
+    }, { repeat: true });
+    // Sozialraum: heller Terrazzo mit Zuschlag in Sand- und Grautönen (Textur = 2,4 m)
+    const terrazzo = GFX.canvasTex('sozialFloor', 2048, 2048, (x, w, h) => {
+      x.fillStyle = '#D9D4CC'; x.fillRect(0, 0, w, h);
+      const cols = ['#BAB3A8', '#8E877D', '#EFEBE4', '#A7A39C', '#6F6A63', '#C9B9A2', '#E2D9CB'];
+      for (let i = 0; i < 9000; i++) { x.fillStyle = cols[Math.floor(rnd() * cols.length)]; const r = 2 + rnd() * rnd() * 13; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, r, r * (0.5 + rnd() * 0.5), rnd() * 3, 0, Math.PI * 2); x.fill(); }
+      speckle(x, w, h, 40000, 'rgba(0,0,0,.04)', 'rgba(255,255,255,.08)');
+    }, { repeat: true });
     const rooms = {};
-    // Raumarten: Boden, Wand, Höhe, Leuchtenraster; der Spind steht immer direkt vor der Rückwand
+    // Raumarten: Boden, Wand, Höhe, Leuchtenraster; der Spind steht immer direkt vor der Rückwand.
+    // props: belebte Räume mit Requisiten links und rechts des Produkts (kulissen.js)
     const KINDS = {
+      halle: { name: 'Werkhalle', floor: () => epoxy, tile: 4, fr: 0.3, wall: () => sandwich, wallTile: [1, 0], skirt: null, band: '#9EA4A9', H: 6.2, light: [0.18, 3.2], step: 3.6, props: 'halle' },
+      sozial: { name: 'Sozialraum', floor: () => terrazzo, tile: 2.4, fr: 0.36, wall: () => wallTex('sozWall', '#F2EFEA', null), wallTile: [2.4, 0], skirt: '#E4DFD7', band: null, H: 3.0, light: [0.62, 0.62], step: 2.4, props: 'sozial' },
       werkstatt: { name: 'Werkstatt', floor: () => concrete, tile: 3, fr: 0.48, wall: () => wallTex('werkWall', '#E4E6E7', 'rgba(0,0,0,0)'), wallTile: [2.4, 0], skirt: '#5E6469', band: '#C9CDD0', H: 4.2, light: [0.25, 2.4], step: 3 },
       buero: { name: 'Büro', floor: () => oak, tile: 2.9, fr: 0.55, wall: () => wallTex('bueroWall', '#F3F2EF', null), wallTile: [2.4, 0], skirt: '#FFFFFF', band: null, H: 3.0, light: [0.62, 0.62], step: 2.4 },
       umkleide: { name: 'Umkleide', floor: () => tilesFloor, tile: 2.4, fr: 0.32, wall: () => tilesWall, wallTile: [2.4, 2.4], wallRough: 0.22, skirt: '#2E3133', band: null, H: 3.0, light: [1.2, 0.3], step: 2.4 },
@@ -255,6 +279,15 @@ const Stage = (() => {
       x2.clearRect(0, 0, 256, 256); x2.fillStyle = '#000'; x2.fillRect(0, 0, 256, 256); x2.filter = `blur(${Math.round(0.07 * kx)}px)`; x2.fillStyle = '#9a9a9a';
       x2.fillRect(m * kx, m * ky * 0.6, s.x * kx, (s.y + 0.02) * ky + 40); x2.filter = 'none'; wallAoTex.needsUpdate = true;
       wallAo.scale.set(ww, hh, 1); wallAo.position.set(c.x, hh / 2 - 0.01, zb + 0.002); u.walls.add(wallAo);
+      // Requisiten nur neu aufbauen, wenn sich Lage oder Größe des Produkts ändert (nicht bei Farbe, Schloss …)
+      if (k.props) {
+        const key = [box.min.x, box.max.x, box.min.z, box.max.z, box.max.y, R].map(v => v.toFixed(2)).join('|');
+        if (u.propsKey !== key) {
+          if (u.props) { g.remove(u.props); disposeKulisse(u.props); u.props = null; }
+          try { u.props = buildKulisse(k.props, { box, zb, cx, cz, R, H }); if (u.props) g.add(u.props); } catch (e) { console.warn('Kulisse', e); }
+          u.propsKey = key;
+        }
+      }
     }
     // Weicher Umgebungsschatten um die Aufstellfläche (Studio-Look: Objekt steht sichtbar auf dem Boden)
     const aoCanvas = document.createElement('canvas'); aoCanvas.width = aoCanvas.height = 512;
