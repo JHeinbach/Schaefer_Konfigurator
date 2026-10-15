@@ -122,7 +122,7 @@ $('#tCompare').addEventListener('click', () => runSafe(Shell.openCompare));
 function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
 $('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.invalidate(true); applyToggles(); });
 // „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
-// keine eigene 3D-Taste mehr: die Bühne ist immer frei drehbar
+$('#tMode').addEventListener('click', () => Shell.views.enter3D());
 $('#tFull').addEventListener('click', () => {
   const el = $('#stageWrap');
   try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}

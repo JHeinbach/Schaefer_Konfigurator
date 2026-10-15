@@ -173,12 +173,11 @@ function rows(items, { multi = false } = {}) {
 }
 // Maßwahl als Chips (ausgegraut = erfordert Änderungen, trotzdem wählbar)
 function chips(items) {
-  return `<div class="chs">${items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return `<div class="chp ${it.on ? 'on' : ''} ${r.st}" role="radio" ${attrs} title="${r.st === 'conflict' ? 'Erfordert Änderungen – anklicken für Details' : r.st === 'adjust' ? 'Passt mit automatischer Anpassung' : ''}">${it.t}${it.s ? `<small>${it.s}</small>` : ''}</div>`; }).join('')}<i class="chs-th" aria-hidden="true"></i></div>`;
+  return `<div class="chs">${items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return `<div class="chp ${it.on ? 'on' : ''} ${r.st}" role="radio" ${attrs} title="${r.st === 'conflict' ? 'Erfordert Änderungen – anklicken für Details' : r.st === 'adjust' ? 'Passt mit automatischer Anpassung' : ''}">${it.t}${it.s ? `<small>${it.s}</small>` : ''}</div>`; }).join('')}</div>`;
 }
 // Untergruppe (aufklappbar wie bei Porsche)
 function grp(title, val, inner, id) {
-  // Kennwerte (Nummern, Typenschlüssel, Quelle) zunächst eingeklappt: erst wenig zeigen, Details auf Wunsch
-  const key = id || title, closed = App.ui.grpClosed && App.ui.grpClosed[key] !== undefined ? App.ui.grpClosed[key] : key === 'kennwerte';
+  const key = id || title, closed = App.ui.grpClosed && App.ui.grpClosed[key];
   return `<details class="grp" ${closed ? '' : 'open'} data-grp="${esc(key)}"><summary><span class="gt">${title}</span><span class="gv">${val || ''}</span><span class="gchev">${icon('down', 's')}</span></summary><div class="gb">${inner}</div></details>`;
 }
 // Farbfeld: einfarbig oder Korpus/Front als Diagonale
