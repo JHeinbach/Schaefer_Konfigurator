@@ -1,0 +1,27 @@
+# Zeilenenden einheitlich LF – auf MacBook und Windows-Laptop gleich,
+# unabhängig von core.autocrlf (Formatprüfung „npm run check“ verlangt LF).
+* text=auto eol=lf
+
+# Beispiel-Vorlagen für Excel: bewusst mit Windows-Zeilenenden, unverändert lassen
+SCHAEFER[[:space:]]Konfigurator-Plattform/public/vorlagen/*.csv -text
+
+# Binärdateien: nie umwandeln, keine Text-Diffs
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.pdf    binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.glb    binary
+*.bin    binary
+*.xlsx   binary
+*.zip    binary
+*.gz     binary
+*.pyc    binary
+*.sqlite binary
+*.db     binary
