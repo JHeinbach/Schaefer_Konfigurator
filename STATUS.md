@@ -6,6 +6,13 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 
 
 ## Aktueller Stand
 
+## Live: Kleiderspind 3D in Genius-Detailtreue – 15.10.2026 (Europe/Berlin), Claude (Windows)
+
+- Branch `feat/spind-3d-detail` (gepusht, noch kein PR/Merge). Nur Live geändert: `public/assets/js/builders/locker.js` (neu), `builders/garderobe.js` (neu: Jacke, Helm, Schuhe), `kit.js` (Holz physikalisch, `woodBlock`), Bühne `konfigurator/40-stage.js` (Klickpunkte je Tür, Räume Umkleide/Sichtbeton, Produkt an der Wand), Szene-Panel/Hinweise, Zusammenfassung.
+- Produktdaten/Datenbank unverändert; Inhalte (Kleidung) sind reine Darstellung. Standbild-Cache `pv4`.
+- Prüfung an LF-Kopie des Commits: Formatprüfung ohne Befunde, 58/58 Tests, Typprüfung, Build erfolgreich. Im Windows-Checkout melden Formatprüfung und 2 Seed-Tests nur Zeilenende-Abweichungen (`core.autocrlf=true`).
+- Leistung (4 Abteile, Sitzbank): geschlossen ~100 Zeichenaufrufe / 95 k Dreiecke; alle Türen offen ~230 Aufrufe / ~300 k Dreiecke.
+
 ## Live: Vercel-Pfadkorrektur – 13.10.2026, 19:04 (Europe/Berlin), Codex
 
 - Vercel-Build von `main`/`c198b32` erfolgreich; Veröffentlichung scheiterte am Funktionsnamen `SCHAEFER Konfigurator-Live/middleware.js` wegen Leerzeichen.

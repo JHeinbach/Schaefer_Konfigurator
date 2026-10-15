@@ -38,7 +38,7 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'pv3';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'pv4';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
@@ -145,7 +145,8 @@ const Shell = (() => {
       if (!on) { h.classList.remove('on'); return; }
       const t = h.querySelector('.dh-t'), sm = h.querySelector('small');
       if (t) t.textContent = touch() ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
-      if (sm) sm.textContent = touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : `Rechte Maustaste: verschieben · ${/Mac/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad: zoomen`;
+      const dots = Stage.Doors.list.some(d => d.anim.group) ? (touch() ? ' · Punkte antippen: Türen öffnen' : ' · Punkte oder Türen anklicken: öffnen') : '';
+      if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : `Rechte Maustaste: verschieben · ${/Mac/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad: zoomen`) + dots;
       const loaderUp = !$('#stageLoader').classList.contains('hide');
       hintT = setTimeout(() => { h.classList.add('on'); hintT = setTimeout(() => h.classList.remove('on'), 2800); }, loaderUp ? 750 : 0);
     };
@@ -411,13 +412,21 @@ const Shell = (() => {
     { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E4E6E9)' },
     { k: 'werkstatt', t: 'Werkstatt', bg: 'linear-gradient(180deg, #E4E6E7 0 55%, #A9ADAF 55% 100%)' },
     { k: 'buero', t: 'Büro', bg: 'linear-gradient(180deg, #F3F2EF 0 55%, #C8A77F 55% 100%)' },
+    { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 55%, #3E4245 55% 100%), repeating-linear-gradient(0deg, #F1F3F3 0 7px, #C9CDCF 7px 8px)' },
+    { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 55%, #C29E74 55% 100%)' },
   ];
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
     const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
-      const u = App.ui, anims = Stage.Doors.list;
+      // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
+      const u = App.ui, anims = [], seen = new Set();
+      for (const d of Stage.Doors.list) {
+        const gid = d.anim.group; if (!gid) { anims.push(d); continue; } if (seen.has(gid)) continue; seen.add(gid);
+        const all = Stage.Doors.list.filter(x => x.anim.group === gid);
+        anims.push({ id: '@' + gid, label: 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
+      }
       inner.innerHTML = `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
@@ -541,7 +550,9 @@ const Shell = (() => {
     spScene: k => { setScene(k); scenePanel.refresh(); },
     spAnim: arg => { const [id, v] = arg.split('|'); const animation = Stage.Doors.list.find(d => d.id === id);
       if (id === 'hoehe' && animation?.range && DEF.model?.builder === 'workbench') { const match = /^\{([a-z0-9_-]+)\}$/.exec(DEF.model.params?.workHeight || ''); if (match) { set({[match[1]]:animation.range[Number(v) > .5 ? 1 : 0]}); scenePanel.refresh(); return; } }
-       if (views.mode !== '3d') views.setMode('3d'); Stage.Doors.set(id, Number(v)); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
+       if (views.mode !== '3d') views.setMode('3d');
+       if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
+       Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
