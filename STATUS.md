@@ -1,10 +1,21 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 14.10.2026, 14:17 (Europe/Berlin), Claude Code. Neu: Einmal-Zugangscodes und Kontenverwaltung im Konfigurator Live; bisherige Entwicklungsstände darunter erhalten.
+Stand 15.10.2026, 11:29 (Europe/Berlin), Codex. Neu: tatsächlichen GitHub-Hauptstand für die technische Erklärung analysiert; Anwendungscode unverändert. Frühere Entwicklungsstände darunter erhalten.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Code-Erklärung des GitHub-Hauptstands – 15.10.2026, 11:29 (Europe/Berlin), Codex
+
+- **Auftrag/Ziel:** Aktuellen hochgeladenen Konfigurator elementweise erklären (3D, Bewegung, Geometrie/JSON/GLB, Platzierung, Maße, Materialien, Szenen, Nummern, Angebotsunterlagen). Dauerhafte Anforderung: 3D-Rendering auf dem Endgerät; im geprüften Browsercode bereits erfüllt.
+- **Geprüfter Quellstand:** Privates Repository https://github.com/JHeinbach/Schaefer_Konfigurator, Branch `main`, Commit `333c62ff7a4030b289a82ddb3afeca4d83aa731a` direkt über GitHub gelesen. Schwerpunkt `schaefer-konfigurator-live/`; dieser Stand enthält bereits Supabase/Service-Layer, `offerData()` und Katalog. Frühere lokale/Neon-Stände dürfen damit nicht vermischt werden. Tatsächlichen aktuellen Deployment-Commit nicht geprüft.
+- **Technik belegt:** Vanilla JavaScript und Three.js `WebGLRenderer` im Browser; parametrische Builder und optional GLB-Lader. `06-spind.json` liefert Auswahl/Regeln/Artikeltabelle/Parameterbindung; `locker.js` baut Geometrie nach Formeln (`W=n*cw+30`) und relative Positionen. Türgruppe um Band rechts, 0–100°; im Spind öffnet die Demonstration nur das ausgewählte mittlere Abteil. Gedämpfte Federbewegung, keine allgemeine Kollisionsprüfung. Oberflächen überwiegend prozedural; Werkstatt/Büro als berechnete Raumgeometrie. Generisches GLB hat keine automatische parametrische Breitenänderung.
+- **Nummern/Unterlagen:** Endproduktnummer bevorzugt Katalognummer, sonst kanonische Auswahl → SHA-256 → Base32 + Prüfzeichen; Registrierung mit Kollisionsverlängerung. Typenschlüssel, Vorgangsnummer und komprimierter Teilen-Link sind unterschiedliche Dinge. PDF-Druckansicht entsteht aktuell aus `offerData()` + neuem Browser-Rendering + HTML-Druckvorlage; gespeicherte Server-Exporte lesen `quote_items` und Merkmalsbewertungen. `save_quote_atomic` speichert Kopf/Auswahl/Positionen/Merkmale gemeinsam, Preise als Snapshot. Die als technische Zeichnung bezeichnete SVG-Ausgabe zeigt lediglich bemaßte Außenrechtecke.
+- **Tatsächlich geprüft:** Fünf Auswertungen mit lokalem, per Git-Blob-Hash als inhaltsgleich zum GitHub-Stand bestätigtem Engine-/Metadaten-/Spindcode: Standard 3×300 → 930×1800×500 mm, 3×400 → 1230×1800×500 mm, unzulässige 4×400 je gepinntem Klick → 4×300 oder 3×400, Sitzbank → 930×2080×830 mm. Standardartikel 137044 und interner Code KS-7BR06W79-Z; 3 Stück ohne Rabatt → 1647,00 EUR netto / 1959,93 EUR brutto (hinterlegte Beispieldaten, keine aktuelle Preisbestätigung).
+- **Offener Befund:** Sitzbank-Angaben in der Produktdefinition nennen 2120 mm Höhe/820 mm Tiefe, Builder ergibt bei 1700-mm-Korpus 2080/830 mm. Fachlich abgleichen; keine Hersteller-Maßhaltigkeit oder vollständige Kollisionsprüfung behaupten. AST31 ist bewusst nicht im Live-Katalog.
+- **Lokale Pfade/Änderungsstatus:** Hauptcheckout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `konfig-live`, HEAD `2fb875498c4c6c8f2e6f74abbfcc9098cbeff74d`, umfangreiche vorher bestehende Änderungen erhalten. Vergleich/Auswertung nur lesend in `Schaefer_Konfigurator_supabase/schaefer-konfigurator-live` (Branch `feat/live-supabase`, HEAD `f3663c3`, vorhandene lokale Änderungen). Hier nur Dokumentation aktualisiert; Anwendungscode unverändert, keine vollständige Testsuite/Browser-/GPU-/Live-Datenbankprüfung, kein Commit, manueller Push oder Deployment.
+- **Nächste Schritte:** Erklärung im Chat; Sitzbankmaße bei späterem Änderungsauftrag fachlich vereinheitlichen, Hersteller-CAD/Zeichnungen weiter abgleichen. Bestehende offene Arbeiten bleiben erhalten.
 
 ## Einmal-Zugangscodes und Kontenverwaltung (Konfigurator Live) – 14.10.2026, 14:17 (Europe/Berlin), Claude Code
 
