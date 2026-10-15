@@ -7,9 +7,9 @@
    ---------------------------------------------------------------------
    Inhalt
      1. buildWorkbench(p, detail): Gestell, Platte, Aufbauten, Unterbau, Zubehör
-     2. Höhenverstellung als Bewegung (fest/bewegt getrennt)
+     2. Höhenverstellung als Bewegung (fest/bewegt getrennt); Schubladen einzeln klickbar, mit Klickpunkt
    ===================================================================== */
-import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, mesh, rbox, cyl, woodMaterial, plyEdgeMaterial, mergeStatic, extrude } from '../kit.js';
+import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, mesh, rbox, cyl, woodMaterial, plyEdgeMaterial, mergeStatic, extrude, clickTarget } from '../kit.js';
 import { bin, box, tool, rng, caseBox } from './props.js';
 import { ast31HeightRange } from '/shared/ast31-model.js';
 
@@ -26,7 +26,7 @@ export function buildWorkbench(p, detailed = null) {
   const yTop = h0;                                        // Plattenoberkante in unterster Stellung (Gruppe wird verschoben)
   const legX = W / 2 - 45, legZ = D / 2 - 55;
 
-  const anims = {};
+  const anims = {}, hotspots = [];
   const yF = yTop - topT;
   if (detailed) root.add(detailed.group);
   if (!detailed) {
@@ -134,12 +134,15 @@ export function buildWorkbench(p, detailed = null) {
         }
         block(g,M.zinc,x-bw/2+14,x+bw/2-14,y0+6,y1-12,z-bd/2+20,z-bd/2+22,{r:0,name:'Schubladen-Rueckwand'});
         if (p.bins) for (let k = 0; k < 4; k++) { const b = bin(100, 55, 150, i ? 'rot' : 'blau'); b.position.set(MM(x - bw / 2 + 70 + k * 110), MM(y0 + 6), MM(z + 120)); g.add(b); }
+        // jede Schublade einzeln: Klick auf die Front oder den Punkt öffnet sie (folgt der Höhenverstellung)
+        const id = 'schublade' + (drawers.length + 1), label = `Schublade ${sides.length > 1 ? (sx < 0 ? 'links ' : 'rechts ') : ''}${i ? 'unten' : 'oben'}`;
+        hotspots.push(clickTarget(g, id, label, x - bw / 2 + 8, x + bw / 2 - 8, y0, y1, z + bd / 2, z + bd / 2 + 30, [x, (y0 + y1 - 26) / 2, z + bd / 2 + 19]));
+        anims[id] = { label, group: 'schubladen', groupLabel: 'Schubladen', value: 0, openWithView: !drawers.length, set: v => { g.position.z = MM(420 * v); } };
         drawers.push({ g, i });
       }
       // Zylinderschloss
       const c = mesh(cyl(9, 6, 18), M.chrome, x + bw / 2 - 40, yF - 72, z + bd / 2 + 18); c.rotation.x = Math.PI / 2; upper.add(c);
     }
-    anims.schubladen = { label: 'Schubladen', value: 0, set: v => drawers.forEach(({ g, i }) => { g.position.z = MM(420 * Math.max(0, Math.min(1, v * 1.4 - i * 0.25))); }) };
   }
 
   /* ---------- Aufbauportal ---------- */
@@ -274,6 +277,7 @@ export function buildWorkbench(p, detailed = null) {
   // Beinlänge: Außenrohre wandern mit, Innenrohre bleiben stehen – Innenrohr lang genug für die höchste Stellung
   mergeStatic(upper); mergeStatic(root);
   root.userData.anims = anims;
+  root.userData.hotspots = hotspots;
   if (detailed) root.userData.detailModel = detailed.group.userData.modelSource;
   root.userData.dims = { w: W + (p.cart ? 0 : 0), d: D, h: undefined };
   root.userData.defaultView = 'perspektive';

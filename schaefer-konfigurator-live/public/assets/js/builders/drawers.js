@@ -9,9 +9,9 @@
    ---------------------------------------------------------------------
    Inhalt
      1. parseDrawerHeights: Schubladenhöhen aus Text
-     2. buildDrawers(p): Korpus, Frontrahmen, Schubladen mit Auszug
+     2. buildDrawers(p): Korpus, Frontrahmen, Schubladen mit Auszug (jede einzeln klickbar, mit Klickpunkt)
    ===================================================================== */
-import { THREE, MM, M, powder, block, plane, mesh, rbox, cyl, labelMaterial, mergeStatic, woodMaterial } from '../kit.js';
+import { THREE, MM, M, powder, block, plane, mesh, rbox, cyl, labelMaterial, mergeStatic, woodMaterial, clickTarget } from '../kit.js';
 import { bin, rng } from './props.js';
 
 /** „2 x 75, 4 x 100, 1 x 150 mm“ → [75, 75, 100, 100, 100, 100, 150] */
@@ -28,7 +28,7 @@ export function buildDrawers(p) {
   const body = powder(p.bodyColor), front = powder(p.frontColor);
   const mobile = p.base === 'rollen';
   const cols = String(p.columns) === '2' ? 2 : 1;
-  const anims = {};
+  const anims = {}, hotspots = [];
   /* ---------- Unterbau ---------- */
   let y0 = 0;
   if (mobile) {
@@ -97,19 +97,23 @@ export function buildDrawers(p) {
       block(g, body, x0 + 8, x0 + 10, ya + 4, ya + h * 0.7, zF - dd, zF - 18, { r: 0 }); block(g, body, x1 - 10, x1 - 8, ya + 4, ya + h * 0.7, zF - dd, zF - 18, { r: 0 });
       block(g, body, x0 + 8, x1 - 8, ya + 4, ya + h * 0.7, zF - dd, zF - dd + 2, { r: 0 });
       if (p.exampleContents && h > 60 && (x1 - x0) > 250) { const n = Math.floor((x1 - x0 - 30) / 110); for (let b2 = 0; b2 < n; b2++) { const bx = bin(100, Math.min(60, h * 0.55), 150, ['blau', 'rot', 'grau'][Math.floor(r() * 3)]); bx.position.set(MM(x0 + 20 + 50 + b2 * 110), MM(ya + 6), MM(zF - 120)); g.add(bx); } }
+      // jede Schublade einzeln: Klick auf die Front oder den Punkt öffnet sie; die oberste links zeigt die Ansicht „offen“
+      const num = groups.length + 1, id = 'schublade' + num, label = `Schublade ${num}`;
+      hotspots.push(clickTarget(g, id, label, x0, x1, ya, yz, zF - 18, zF + 16, [(x0 + x1) / 2, (ya + yz - 24) / 2, zF + 3]));
+      anims[id] = { label, group: 'schubladen', groupLabel: 'Schubladen', value: 0, openWithView: c === 0 && i === 0, set: v => { g.position.z = MM(dd * 0.75 * v); } };
       groups.push({ g, i, c, dd });
       y -= h;
     });
   }
-  anims.schubladen = { label: 'Schubladen', value: 0, openWithView: true, set: v => groups.forEach(({ g, i, dd }) => { g.position.z = MM(dd * 0.75 * Math.max(0, Math.min(1, v * 1.6 - i * 0.14))); }) };
   /* Zentralverriegelung oben rechts, Typenschild oben links */
   if (p.lock !== false) { const lx = W / 2 - fw - 40, ly = yt - topRail / 2; const c = mesh(cyl(9, 6, 20), M.chrome, lx, ly, D / 2 + 3); c.rotation.x = Math.PI / 2; root.add(c); block(root, M.plasticBlack, lx - 1.2, lx + 1.2, ly - 5, ly + 5, D / 2 + 6, D / 2 + 6.6, { r: 0.3 }); }
   if (p.nameplate !== false) plane(root, new THREE.PlaneGeometry(MM(58), MM(11)), labelMaterial('plate', { text: 'SCHÄFER' }), -W / 2 + fw + 40, yt - topRail / 2, D / 2 + 0.6);
   mergeStatic(root);
   root.userData.anims = anims;
+  root.userData.hotspots = hotspots;
   root.userData.dims = { w: W, h: H + (p.top === 'gummimatte' ? 26 : p.top === 'multiplex' ? 30 : 0), d: D };
   root.userData.views = [
-    { id: 'innen', name: 'Schubladen offen', dir: [0.35, 0.55, 1], zoom: 0.95, open: true },
+    { id: 'innen', name: 'Schublade offen', dir: [0.35, 0.55, 1], zoom: 0.95, open: true },
     { id: 'detail', name: 'Griffleiste & Schloss', dir: [0.45, 0.2, 1], zoom: 0.4, dy: MM(H) * 0.32, open: false },
   ];
   return root;

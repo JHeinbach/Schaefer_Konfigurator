@@ -51,14 +51,14 @@ const Shell = (() => {
     const lbl = v => v.label;
     let prevEntry = {};
     function renderStrip() {
-      patchHTML(strip, VL().map((v, i) => { const e = entry[v.id] || prevEntry[v.id]; return `<button class="vw${entry[v.id] ? '' : ' wait'}" style="--vi:${i}" role="tab" data-view="${v.id}" aria-selected="${mode === 'gallery' && v.id === cur}" title="${esc(lbl(v))}"><img src="${e ? e.thumb : ''}" alt="" draggable="false"><span class="vl">${esc(lbl(v))}</span><i class="vp"></i></button>`; }).join(''));
+      patchHTML(strip, VL().map((v, i) => { const e = entry[v.id] || prevEntry[v.id]; return `<button class="vw${entry[v.id] ? '' : ' wait'}" style="--vi:${i}" role="tab" data-view="${v.id}" aria-selected="${v.id === cur}" title="${esc(lbl(v))}"><img src="${e ? e.thumb : ''}" alt="" draggable="false"><span class="vl">${esc(lbl(v))}</span><i class="vp"></i></button>`; }).join(''));
     }
     function updateThumb(id) {
       const b = strip.querySelector(`[data-view="${id}"]`); if (!b) return renderStrip();
       const e = entry[id] || prevEntry[id]; b.classList.toggle('wait', !entry[id]);
       const im = b.querySelector('img'); if (e && im.getAttribute('src') !== e.thumb) im.src = e.thumb;
     }
-    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', mode === 'gallery' && b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
     function counter() { const c = $('#gCount'); if (c) c.textContent = `${idx() + 1} / ${VL().length}`; const l = $('#gLabel'); const v = VL()[idx()]; if (l && v) l.textContent = lbl(v); }
     async function showImage(url, dir = 0) {
       const next = imgs[flip ^ 1], prev = imgs[flip];
@@ -94,17 +94,13 @@ const Shell = (() => {
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
-      const from3d = mode === '3d', prev = cur;
       cur = id;
       const sh = Stage.shots[id];
       App.ui.doors = sh.doors === 'open';
-      if (from3d) setMode('gallery', { animate });
-      else if (animate && (prev !== id || flying) && canFly()) flyTo(id);
-      else {
-        endFly();
-        Stage.applyShot(id, { dur: 0 });
-        if (entry[id]) showImage(entry[id].full, dir); else { Stage.renderOnce(); hideImage(); }
-      }
+      // Die Bühne ist immer live und frei drehbar: feste Ansichten sind Kamerafahrten, keine Bildwechsel
+      if (mode !== '3d') setMode('3d', { animate: false });
+      Stage.applyShot(id, { dur: animate && canFly() ? 'auto' : 0 });
+      hideImage();
       markSelected(); counter();
       $('#tDoors').setAttribute('aria-pressed', App.ui.doors);
       App.camView = id;
@@ -131,7 +127,9 @@ const Shell = (() => {
         }, dur + 40);
       }));
     }
-    function suggest(id, opts) { if (mode === 'gallery' && id !== cur && Stage.shots[id]) show(id, opts); }
+    // Ausstattung rechts gewählt bzw. Abschnitt erreicht: passende feste Ansicht anfliegen (auch zurück aus freier Drehung).
+    // Nicht, solange jemand gerade selbst im Modell dreht oder zoomt.
+    function suggest(id, opts) { if (Stage.shots[id] && Stage.idleMs > 900) show(id, opts); }
     const decoded = new Set();
     function preloadNeighbours() {
       const i = idx(), L = VL(); if (!L.length) return;
@@ -145,8 +143,9 @@ const Shell = (() => {
       if (!on) { h.classList.remove('on'); return; }
       const t = h.querySelector('.dh-t'), sm = h.querySelector('small');
       if (t) t.textContent = touch() ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
-      const dots = Stage.Doors.list.some(d => d.anim.group) ? (touch() ? ' · Punkte antippen: Türen öffnen' : ' · Punkte oder Türen anklicken: öffnen') : '';
-      if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : `Rechte Maustaste: verschieben · ${/Mac/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad: zoomen`) + dots;
+      const gl = [...new Set(Stage.Doors.list.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))], what = gl.length === 1 ? gl[0] : 'Türen und Auszüge';
+      const dots = gl.length ? (touch() ? ` · Punkte antippen: ${what} öffnen` : ` · Punkte oder ${what} anklicken: öffnen`) : '';
+      if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : 'Mausrad: zoomen · rechte Maustaste: verschieben') + dots;
       const loaderUp = !$('#stageLoader').classList.contains('hide');
       hintT = setTimeout(() => { h.classList.add('on'); hintT = setTimeout(() => h.classList.remove('on'), 2800); }, loaderUp ? 750 : 0);
     };
@@ -323,7 +322,7 @@ const Shell = (() => {
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
     $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
     Previews.observe(box);
   }
@@ -425,7 +424,7 @@ const Shell = (() => {
       for (const d of Stage.Doors.list) {
         const gid = d.anim.group; if (!gid) { anims.push(d); continue; } if (seen.has(gid)) continue; seen.add(gid);
         const all = Stage.Doors.list.filter(x => x.anim.group === gid);
-        anims.push({ id: '@' + gid, label: 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
+        anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
       inner.innerHTML = `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>

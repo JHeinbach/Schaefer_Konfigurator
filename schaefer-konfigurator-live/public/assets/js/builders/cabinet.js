@@ -4,10 +4,10 @@
    Rollladentüren, offene Regale). Maße in mm, Ursprung: Boden, Mitte.
    ---------------------------------------------------------------------
    Inhalt
-     1. buildCabinet(p): Korpus, Fronten, Einteilung
+     1. buildCabinet(p): Korpus, Fronten, Einteilung; jede Tür, Schublade und jeder Auszug einzeln klickbar (Klickpunkte)
      2. buildLeaf: einzelner Türflügel (Vollblech, Sichtfenster, Glas, Lüftung)
    ===================================================================== */
-import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, pivot, mesh, rbox, cyl, labelMaterial, mergeStatic, woodMaterial, extrude, shape } from '../kit.js';
+import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, pivot, mesh, rbox, cyl, labelMaterial, mergeStatic, woodMaterial, extrude, shape, clickTarget } from '../kit.js';
 import { bin, fillZone, tool, rng, drum, canister } from './props.js';
 
 export function buildCabinet(p) {
@@ -24,7 +24,8 @@ export function buildCabinet(p) {
   const num = (v, d) => (v === undefined || v === null || v === '' || !isFinite(Number(v)) ? d : Number(v));
   const baseH = num(p.baseHeight, { 'sockel-lueftung': 75, sockel: 95, sockelblende: 80, fuesse: 110, none: 18 }[p.base] ?? 75);
   const fw = overlay ? t : num(p.frameSide, 8), topRail = overlay ? t : num(p.frameTop, 14), botRail = 0;
-  const anims = {};
+  const anims = {}, hotspots = [];   // jede Tür, Schublade, jeder Auszug: eigene Bewegung + Klickpunkt
+  let pullouts = 0;
   const dyn = []; // bewegliche Gruppen (nicht zusammenfassen)
 
   /* ---------- Korpus ---------- */
@@ -109,11 +110,14 @@ export function buildCabinet(p) {
         block(g, fm, a + 3, b - 3, y0 + dh - 14, y0 + dh, iz0 + 8 + dd, iz0 + 20 + dd, { r: 2, name: 'Griffleiste' });
         block(g, M.paper, (a + b) / 2 - 30, (a + b) / 2 + 30, y0 + dh * 0.35, y0 + dh * 0.6, iz0 + 8.1 + dd, iz0 + 8.5 + dd, { r: 0 });
         if (p.contents !== 'none' && dw > 300) for (let k = 0; k < Math.floor(dw / 110); k++) { const bx = bin(Math.min(100, dw / Math.floor(dw / 110) - 6), Math.min(55, dh * 0.5), 140, 'rot'); bx.position.set(MM(a + 8 + 55 + k * (dw / Math.floor(dw / 110))), MM(y0 + 2), MM(iz0 + 80)); g.add(bx); }
+        // jede Schublade einzeln klickbar (hinter geschlossener Tür verdeckt); die oberste links zeigt die Ansicht „Innen“
+        const id = 'schublade' + (drawerGroups.length + 1), label = `Schublade ${drawerGroups.length + 1}`, zf = iz0 + 6 + dd;
+        hotspots.push(clickTarget(g, id, label, a + 3, b - 3, y0, y0 + dh, zf, zf + 14, [(a + b) / 2 + 70, y0 + dh * 0.45, zf + 3]));
+        anims[id] = { label, group: 'schubladen', groupLabel: 'Schubladen', value: 0, openWithView: hi === 0 && i === count - 1, set: v => { g.position.z = MM(dd * 0.62 * v); } };
         drawerGroups.push({ g, i, dd });
       }
       yCursor = Math.max(yCursor, innerFloorY + 4 + count * (dh + 6));
     });
-    anims.schubladen = { label: 'Schubladen', value: 0, set: v => drawerGroups.forEach(({ g, i, dd }) => { const k = Math.max(0, Math.min(1, v * 1.6 - i * 0.12)); g.position.z = MM(dd * 0.62 * k); }) };
   }
   /* Auffangwannen (Umwelt/Gefahrstoff) – ersetzen Fachböden */
   const nSump = Math.max(0, Math.min(6, p.sumps | 0));
@@ -157,7 +161,10 @@ export function buildCabinet(p) {
       const mt = p.pullout === 'holz' ? woodMaterial('buche') : powder('9006');
       block(g, mt, a + 30, b - 30, y, y + 22, iz0 + 20, iz1 - 14, { r: 2 });
       block(g, M.zinc, a + 6, a + 30, y - 10, y + 10, iz0 + 20, iz1 - 14, { r: 0.5 }); block(g, M.zinc, b - 30, b - 6, y - 10, y + 10, iz0 + 20, iz1 - 14, { r: 0.5 });
-      anims.auszug = { label: 'Tablarauszug', value: 0, set: v => { g.position.z = MM((iz1 - iz0) * 0.7 * v); } };
+      // je Hälfte ein eigener Tablarauszug (bei Mitteltrennwand zwei)
+      const id = 'auszug' + (pullouts++ || ''), label = halves.length > 1 ? `Tablarauszug ${a < 0 ? 'links' : 'rechts'}` : 'Tablarauszug';
+      hotspots.push(clickTarget(g, id, label, a + 30, b - 30, y - 10, y + 22, iz1 - 34, iz1 - 14, [(a + b) / 2, y + 11, iz1 - 12]));
+      anims[id] = { label, group: 'tablare', groupLabel: 'Tablarauszug', value: 0, openWithView: true, set: v => { g.position.z = MM((iz1 - iz0) * 0.7 * v); } };
       zones.push({ x0: a + 34, x1: b - 34, y: y + 22, z0: iz0 + 24, z1: iz1 - 20, moving: g });
     }
   }
@@ -230,7 +237,9 @@ export function buildCabinet(p) {
         else if (isHandleLeaf) addLock(g, p, x0 + 50, Math.min(1080, (y0 + y1) / 2), doorZ);
         if (main && p.perforatedDoors && p.contents === 'werkzeug') hangDoorBins(g, x0, x1, y0, y1, doorZ - 20, i);
         if (main && p.warning && p.warning !== 'none' && (i === nDoors - 1)) { const lab = labelMaterial(p.warning, { text: p.warning === 'oel' ? 'ÖL' : '' }); plane(g, new THREE.PlaneGeometry(MM(150), MM(150)), lab, (x0 + x1) / 2, Math.min(y1 - 260, 1450), doorZ + 0.6); }
-        leaves.push({ pv, dir: hingeLeft ? -1 : 1 });
+        const label = (nDoors === 1 ? 'Tür' : i === 0 ? 'Tür links' : 'Tür rechts') + (lowerKind ? (main ? ' oben' : ' unten') : '');
+        const hs = clickTarget(g, 'tuer' + (leaves.length + 1), label, x0, x1, y0, y1, doorZ - 20, doorZ + 30, [hingeLeft ? x1 - 140 : x0 + 140, hy, doorZ + 3]);
+        leaves.push({ pv, dir: hingeLeft ? -1 : 1, hs });
       }
     } else if (kind === 'sliding') {
       const lw = (doorX1 - doorX0) / 2 + 20;
@@ -242,7 +251,9 @@ export function buildCabinet(p) {
         if (p.handle === 'buegel') addBarHandle(g, i ? x1 - 40 : x0 + 40, hy, z1, false);
         else block(g, M.plasticBlack, i ? x1 - 34 : x0 + 14, i ? x1 - 14 : x0 + 34, hy - 90, hy + 90, z1, z1 + 1.2, { r: 3 });
         if (i && p.lock !== 'none') addCylinder(g, x1 - 24, Math.min(y1 - 60, hy + 130), z1);
-        slides.push({ g, lw });
+        // vordere Tür (rechts) gleitet nach links, hintere (links) nach rechts hinter die vordere
+        const hs = clickTarget(g, 'schiebetuer' + (i + 1), i ? 'Schiebetür rechts' : 'Schiebetür links', x0, x1, y0, y1, z1 - 18, z1 + 32, [i ? x1 - 110 : x0 + 110, hy, z1 + 3]);
+        slides.push({ g, lw, front: i === 1, hs });
       }
       block(root, body, -W / 2, W / 2, y1, y1 + 4, D / 2 - 50, D / 2, { r: 0 });
     } else if (kind === 'roller') {
@@ -256,7 +267,9 @@ export function buildCabinet(p) {
         m.position.set(MM(sd * -half / 2), MM((y0 + y1) / 2), MM(doorZ - 8)); m.castShadow = m.receiveShadow = true; inner.add(m);
         block(inner, M.alu, sd < 0 ? half - 18 : -half, sd < 0 ? half : -half + 18, y0, y1, doorZ - 4, doorZ + 6, { r: 2, name: 'Griffleiste' });
         if (sd > 0 && p.lock !== 'none') addCylinder(inner, -half + 9, (y0 + y1) / 2 + 60, doorZ + 6);
-        rollers.push({ g });
+        // Trefferkörper und Punkt im Rollladen: schrumpfen beim Öffnen mit zur Seite
+        const hs = clickTarget(inner, 'rollladen' + (sd < 0 ? 1 : 2), sd < 0 ? 'Rollladen links' : 'Rollladen rechts', sd < 0 ? 0 : -half, sd < 0 ? half : 0, y0, y1, doorZ - 13, doorZ + 6, [sd < 0 ? half - 50 : -half + 50, (y0 + y1) / 2, doorZ + 8]);
+        rollers.push({ g, hs });
       }
     } else if (kind === 'hr') {
       // Hängeregistratur-Auszüge (Vollauszug), Bügelgriff waagerecht, Schloss im obersten Auszug
@@ -272,7 +285,8 @@ export function buildCabinet(p) {
         block(g, M.zinc, doorX0 + 20, doorX1 - 20, ya + 30, ya + 32, -D / 2 + 30, doorZ - 20, { r: 0 });
         const nf = Math.floor((D - 120) / 28);
         for (let k = 0; k < nf; k++) block(g, M.plastic(['#E8B800', '#C3262E', '#2F8A3C', '#1F5FB4'][k % 4]), doorX0 + 30, doorX1 - 30, ya + 40, yb - 50, -D / 2 + 50 + k * 28, -D / 2 + 52 + k * 28, { r: 0 });
-        hrs.push({ g, i });
+        const hs = clickTarget(g, 'hr' + (hrs.length + 1), `Auszug ${hrs.length + 1}`, doorX0, doorX1, ya, yb, doorZ - 20, doorZ + 24, [xc, (ya + hy) / 2, doorZ + 3]);
+        hrs.push({ g, i, hs });
       }
     }
   }
@@ -283,12 +297,14 @@ export function buildCabinet(p) {
     frontSection(lowerKind, doorH0, split - 12, false);
     frontSection(p.front, split + 12, doorH1, true);
   } else frontSection(p.front, doorH0, doorH1, true);
-  if (leaves.length || slides.length || rollers.length) anims.tueren = { label: rollers.length && !leaves.length ? 'Rollladen' : slides.length && !leaves.length ? 'Schiebetür' : 'Türen', value: 0, openWithView: true, set: v => {
-    leaves.forEach(({ pv, dir }, k) => { const vv = Math.max(0, Math.min(1, v * 1.15 - k * 0.12)); pv.rotation.y = dir * THREE.MathUtils.degToRad(110) * ease(vv); });
-    slides.forEach(({ g, lw }, k) => { if (k % 2 === 1) g.position.x = -MM((lw - 40) * ease(v)); });
-    rollers.forEach(({ g }) => { g.scale.x = 1 - 0.9 * ease(v); });
-  } };
-  if (hrs.length) anims.schubladen = { ...(anims.schubladen || {}), label: 'Auszüge', value: 0, openWithView: !leaves.length, set: v => hrs.forEach(({ g, i }) => { g.position.z = MM((D - 100) * 0.75 * Math.max(0, Math.min(1, v * 1.4 - i * 0.2))); }) };
+  /* Bewegungen der Front: jede Tür einzeln (Klick auf die Tür oder ihren Punkt). Die Ansicht „Innen“ öffnet alle
+     Flügel- und Rollladentüren, von Schiebetüren die vordere, von Hängeregistraturen (ohne Türen) den obersten Auszug. */
+  const doorGroup = rollers.length && !leaves.length ? 'Rollladen' : slides.length && !leaves.length ? 'Schiebetüren' : 'Türen';
+  const addMove = (hs, openWithView, set, group = 'tueren', groupLabel = doorGroup) => { hotspots.push(hs); anims[hs.anim] = { label: hs.label, group, groupLabel, value: 0, openWithView, set }; };
+  for (const { pv, dir, hs } of leaves) addMove(hs, true, v => { pv.rotation.y = dir * THREE.MathUtils.degToRad(110) * ease(v); });
+  for (const { g, lw, front, hs } of slides) addMove(hs, front, v => { g.position.x = (front ? -1 : 1) * MM((lw - 40) * ease(v)); });
+  for (const { g, hs } of rollers) addMove(hs, true, v => { g.scale.x = 1 - 0.9 * ease(v); });
+  for (const { g, i, hs } of hrs) addMove(hs, i === 0 && !leaves.length, v => { g.position.z = MM((D - 100) * 0.75 * v); }, 'auszuege', 'Auszüge');
   /* Abdeckplatte (Büro: Holzdekor, Weiß, Lichtgrau) */
   if (topT) block(root, decorMaterial(p.topPlate) || M.melamine('#F1F1EE'), -W / 2 - 2, W / 2 + 2, H, H + topT, -D / 2 - 2, D / 2 + (overlay ? 22 : 2), { r: 2, name: 'Abdeckplatte' });
   /* Typenschild */
@@ -297,7 +313,9 @@ export function buildCabinet(p) {
 
   // statische Teile zusammenfassen (schneller), Bewegliches bleibt beweglich
   mergeStatic(root);
-  root.userData.anims = anims;
+  // Türen zuerst (Reihenfolge im Szene-Panel), danach Schubladen und Auszüge im Innenraum
+  root.userData.anims = Object.fromEntries(Object.entries(anims).sort(([, a], [, b]) => (a.group === 'tueren' ? 0 : 1) - (b.group === 'tueren' ? 0 : 1)));
+  root.userData.hotspots = hotspots;
   root.userData.dims = { w: W, h: H + topT, d: D + (overlay ? 20 : 0) };
   root.userData.views = [
     { id: 'innen', name: 'Innen', dir: [0.15, 0.12, 1], zoom: 1.0, open: true },

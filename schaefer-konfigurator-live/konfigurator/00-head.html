@@ -156,23 +156,26 @@ body { overflow-x: clip; overflow-y: visible; }
 #stage { position: absolute; inset: 0; }
 #stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
 #stageLabels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-/* Klickpunkte an beweglichen Teilen (nur 3D-Modus): weißer Punkt mit blauem Kern, ruhiger Puls, Beschriftung beim Überfahren */
+/* Klickpunkte an beweglichen Teilen: Milchglas-Ring mit weißem Kern, ruhiger Puls, Beschriftung beim Überfahren.
+   Am Rechner nur sichtbar, solange der Mauszeiger über der Ansicht ist (Bild bleibt sonst frei); auf Touch-Geräten immer. */
 .hp-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .25s var(--ease), visibility 0s linear .25s; }
-#stage.live .hp-layer { opacity: 1; visibility: visible; transition: opacity .45s var(--ease) .2s; }
-.hp { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px; padding: 0; border: 0; background: none; pointer-events: auto; display: grid; place-items: center; will-change: transform; -webkit-tap-highlight-color: transparent; }
+#stage.live .hp-layer { opacity: 1; visibility: visible; transition: opacity .35s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .stage-wrap:not(:hover) #stage.live .hp-layer { opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s; } }
+.hp { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; padding: 0; border: 0; background: none; pointer-events: auto; display: grid; place-items: center; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .hp.off { visibility: hidden; pointer-events: none; }
-.hp i { position: relative; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(20,24,28,.10), 0 3px 10px rgba(20,24,28,.32); transition: transform .3s var(--spring); }
-.hp i::after { content: ''; position: absolute; inset: 4.5px; border-radius: 50%; background: var(--brand); transition: inset .3s var(--spring), border-radius .3s var(--ease), background .2s; }
-.hp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid rgba(0,159,227,.7); animation: hpPulse 2.6s var(--ease-out) infinite; pointer-events: none; }
-@keyframes hpPulse { 0% { transform: scale(1); opacity: .95; } 70%, 100% { transform: scale(2.5); opacity: 0; } }
-.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: scale(1.28); }
+.hp i { position: relative; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.26); -webkit-backdrop-filter: blur(8px) saturate(1.4); backdrop-filter: blur(8px) saturate(1.4); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.92), 0 4px 14px rgba(10,14,20,.22); transition: transform .35s var(--spring), background .25s var(--ease); }
+.hp i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(10,14,20,.25); transition: transform .35s var(--spring), width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
+.hp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); animation: hpPulse 2.8s var(--ease-out) infinite; pointer-events: none; }
+@keyframes hpPulse { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: scale(1.14); background: rgba(255,255,255,.4); }
 .hp:focus-visible { outline: none; }
-.hp:focus-visible i { box-shadow: 0 0 0 3px var(--brand-ring), 0 3px 10px rgba(20,24,28,.32); }
-.hp.open i::after { inset: 5.5px; border-radius: 1.5px; background: #1D1D1B; }
+.hp:focus-visible i { box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px var(--brand-ring), 0 4px 14px rgba(10,14,20,.22); }
+.hp.open i::after { width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 1px; }
 .hp.open::before { animation: none; opacity: 0; }
-.hp span { position: absolute; left: 34px; top: 50%; transform: translate(-6px, -50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(20,24,28,.84); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .01em; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .3s var(--ease-out); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.hp span { position: absolute; left: 40px; top: 50%; transform: translate(-6px, -50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.82); color: #1D1D1B; font-size: 12px; font-weight: 600; letter-spacing: .01em; box-shadow: 0 6px 18px rgba(10,14,20,.16); opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .3s var(--ease-out); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .hp:hover span, .hp.hot span, .hp:focus-visible span { opacity: 1; transform: translate(0, -50%); }
 @media (prefers-reduced-motion: reduce) { .hp::before { animation: none; opacity: 0; } }
+@media (max-width: 640px) { .hp { width: 30px; height: 30px; margin: -15px 0 0 -15px; } .hp i, .hp::before { width: 18px; height: 18px; } .hp::before { margin: -9px 0 0 -9px; } .hp i::after { width: 6px; height: 6px; margin: -3px 0 0 -3px; } .hp.open i::after { width: 8px; height: 2px; margin: -1px 0 0 -4px; } .hp span { display: none; } }
 #stageLoader { position: absolute; inset: 0; display: grid; place-items: center; background: #ECEEF0; z-index: 8; transition: opacity .6s var(--ease), visibility 0s linear .6s; }
 #stageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .loader { display: grid; justify-items: center; gap: 16px; color: #6B6F75; font-size: 13px; }
@@ -1248,6 +1251,158 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
   /* Begründung im Anpassungsdialog („Warum ändert sich das?“) */
   .frow .why { display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; font-size: .86rem; color: var(--ink-2, #555); line-height: 1.35; }
   .frow .why .i { flex: none; margin-top: 2px; }
+
+/* ===================================================================
+   SCHÄFER Präzision – eigene Designsprache (letzte Ebene, überlagert die Grundgestaltung)
+   Leitidee: Werkstattpräzision statt Autohaus. Ruhige weiße Flächen, Haarlinien statt Schlagschatten,
+   nummerierte Arbeitsschritte, technische Kleinbeschriftung (Versalien, gesperrt), tabellarische Ziffern,
+   helle Milchglas-Werkzeuge auf der Bühne. SCHÄFER-Blau ist die einzige Akzentfarbe: Auswahl, Handlung,
+   Schrittnummern. Farbfelder zeigen exakt den RAL-Ton – gewählt wird nur über den dunklen Rahmen.
+   Grundsatz: wenig zeigen, sauber aufgeräumt – Details (Nummern, technische Daten) auf Wunsch.
+   =================================================================== */
+:root { --hair: rgba(20,24,28,.10); --hair-2: rgba(20,24,28,.18); --r-card: 16px; --label: 600 11px/1.25 'Inter', system-ui, sans-serif; --glass: rgba(255,255,255,.74); }
+:root[data-theme="dark"] { --hair: rgba(255,255,255,.10); --hair-2: rgba(255,255,255,.18); --glass: rgba(28,31,36,.72); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hair: rgba(255,255,255,.10); --hair-2: rgba(255,255,255,.18); --glass: rgba(28,31,36,.72); } }
+.k-label { font: var(--label); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+
+/* Konfigurationsleiste: Preis mit Kleinbeschriftung, klare Abstände zwischen Preis und Knöpfen */
+.cbar { gap: 4px; }
+.cbar .spacer { min-width: 24px; }
+.cb-price { margin-right: 24px; gap: 3px; }
+.cb-price small { order: -1; font: var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.cb-price b { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.cbar .btn { height: 44px; padding: 0 20px; border-radius: 12px; }
+#sumBtn { margin-right: 8px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--hair-2); }
+#sumBtn:hover { background: var(--bg); box-shadow: inset 0 0 0 1px var(--ink); }
+.cb-search { margin-left: 12px; }
+.cbar.stuck { box-shadow: 0 1px 0 var(--hair); }
+
+/* Bühne: feiner Rahmen, helle Milchglas-Werkzeugleiste statt dunkler Pille */
+.stage-wrap { border-radius: 20px; }
+.stage-wrap::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(20,24,28,.06); pointer-events: none; z-index: 9; }
+.pill-tools { --pt-h: 40px; --pt-pad: 5px; border-radius: 16px; background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: 0 0 0 1px var(--hair), 0 14px 36px rgba(20,24,28,.12); }
+.pt { color: var(--ink); border-radius: 11px; font-size: 13px; font-weight: 600; }
+.pt:hover { background: rgba(20,24,28,.06); }
+.pt[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.pill-tools .sep { background: var(--hair-2); }
+.pill-tools.open #tScene { background: rgba(20,24,28,.06); }
+.sp-grid { color: var(--ink); padding: 18px 14px 18px; }
+.sp-l { font: var(--label); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.sp-bg { border-radius: 14px; }
+.sp-bg i { border-radius: 11px; box-shadow: inset 0 0 0 1px var(--hair); }
+.sp-bg:hover { box-shadow: inset 0 0 0 2px var(--hair-2); }
+.sp-bg[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand); }
+.sp-seg { background: rgba(20,24,28,.06); }
+.sp-seg button { color: var(--ink); height: 38px; font-weight: 600; font-size: 13px; }
+.sp-seg button:hover { background: rgba(20,24,28,.05); }
+.sp-seg button[aria-pressed="true"] { background: var(--bg); box-shadow: 0 1px 4px rgba(20,24,28,.14); }
+.drag-hint > div { color: var(--ink); background: var(--glass); box-shadow: 0 0 0 1px var(--hair), 0 18px 44px rgba(20,24,28,.16); border-radius: 18px; padding: 20px 26px; }
+.drag-hint small { color: var(--ink-2); opacity: 1; }
+.drag-hint svg { color: var(--brand); }
+/* Bildleiste: feste Ansichten als Kacheln, aktive Ansicht mit blauer Marke */
+.views { gap: 10px; }
+.vw { width: 104px; border-radius: 10px; outline: none; box-shadow: inset 0 0 0 1px var(--hair); }
+.vw::before { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); transform: scaleY(0); transform-origin: bottom; transition: transform .35s var(--e-out); z-index: 2; }
+.vw[aria-selected="true"] { outline: none; box-shadow: inset 0 0 0 1px var(--hair-2); }
+.vw[aria-selected="true"]::before { transform: none; }
+@media (hover: hover) { .vw:hover { outline: none; box-shadow: inset 0 0 0 1px var(--hair-2); } }
+
+/* Kopf der Konfigurationsspalte: nur der Produktname */
+.p-eyebrow, .p-sub, #cfgTag, .pm-sep { display: none !important; }
+.p-title { margin: 0; font-size: 42px; line-height: 1.05; font-weight: 600; letter-spacing: -.032em; }
+.p-meta { margin-top: 10px; }
+.p-meta.clean { display: none; }
+.p-foot { margin: 22px 0 0; justify-content: center; }
+.p-foot .lnk { font-size: 13px; color: var(--ink-2); }
+
+/* Empfehlungen: drei echte Vorlagen nebeneinander, gestaffelt, in hoher Auflösung */
+.reco { margin-top: 22px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'img img' 'txt chev'; gap: 12px 14px; padding: 14px 16px 16px; border-radius: var(--r-card); background: linear-gradient(180deg, var(--fill-3), var(--fill)); box-shadow: inset 0 0 0 1px var(--hair); }
+.reco:hover { background: linear-gradient(180deg, var(--fill-3), var(--fill-2)); }
+.reco .rimg { grid-area: img; height: 178px; display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 4px 8px 0; }
+.reco .rimg > span { position: relative; height: 100%; flex: 1 1 0; max-width: 33%; display: grid; place-items: end center; transition: transform .5s var(--e-out); }
+.reco .rimg > span img { position: static; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 10px rgba(20,24,28,.16)); }
+.reco .rimg > span:nth-child(2) { z-index: 1; } .reco .rimg > span:nth-child(1), .reco .rimg > span:nth-child(3) { height: 88%; }
+.reco .rimg > span:empty { border-radius: 10px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent) rgba(20,24,28,.04) no-repeat; background-size: 240px 100%; animation: shimmer 1.3s linear infinite; height: 80%; }
+.reco:hover .rimg > span:nth-child(1) { transform: translateX(-5px); } .reco:hover .rimg > span:nth-child(3) { transform: translateX(5px); } .reco:hover .rimg > span:nth-child(2) { transform: translateY(-3px); }
+.reco > span:nth-child(2) { grid-area: txt; }
+.reco .chev { grid-area: chev; align-self: center; box-shadow: 0 0 0 1px var(--hair); }
+.ptog { margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+.ptog .switch { width: 38px; height: 22px; box-shadow: inset 0 0 0 1.5px var(--hair-2); }
+.ptog .switch::after { left: 3px; top: 3px; background: var(--ink-3); }
+.ptog[aria-checked="true"] .switch { background: var(--brand); box-shadow: none; }
+.ptog[aria-checked="true"] .switch::after { background: #fff; transform: translateX(16px); }
+.qsearch input { height: 46px; border-radius: 12px; background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--hair); font-size: 14px; }
+.qsearch input:hover { box-shadow: inset 0 0 0 1px var(--hair-2); }
+.qsearch input:focus { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px var(--brand-ring); }
+.qsearch > svg { top: 13px; }
+
+/* Arbeitsschritte: nummerierte Karten mit Haarlinie */
+.cats { counter-reset: step; gap: 12px; margin-top: 22px; }
+.cat { border-radius: var(--r-card); box-shadow: 0 0 0 1px var(--hair); transition: box-shadow .3s var(--ease); }
+.cat:hover { box-shadow: 0 0 0 1px var(--hair-2); }
+.cat-h { padding: 20px 20px 12px; gap: 12px; }
+.cat-h h2 { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 600; letter-spacing: -.016em; }
+.cat-h h2::before { counter-increment: step; content: counter(step, decimal-leading-zero); flex: none; font: 700 11px/1 'Inter', system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .06em; color: var(--brand-ink); background: var(--brand-soft); padding: 6px 7px; border-radius: 7px; }
+.cat.closed .cat-h h2::before { color: var(--ink-3); background: var(--fill); }
+.cat-h .n { background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--hair); }
+.cat-b { padding: 0 20px 18px; }
+.grp + .grp > summary { border-top: 1px solid var(--hair); }
+.grp > summary { padding: 14px 0 10px; }
+.grp .gt { font-size: 14px; font-weight: 600; }
+.grp .gv { font-size: 13px; color: var(--ink-3); }
+/* Auswahl: SCHÄFER-Blau (Chips, Zeilen, Karten) */
+.chp { border-radius: 11px; box-shadow: inset 0 0 0 1px var(--hair-2); font-weight: 600; font-size: 14px; height: 46px; transition: box-shadow .2s var(--ease), background .2s var(--ease), color .2s var(--ease); }
+.chp:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.chp.on { background: var(--brand-soft); color: var(--brand-ink); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.chp.on small { color: var(--brand-ink); opacity: .8; }
+.rw { border-radius: 10px; }
+.rw.on .rw-c { box-shadow: inset 0 0 0 7px var(--brand); }
+.rw.multi.on .rw-c { background-color: var(--brand); }
+.tile { border-radius: 14px; border-color: var(--hair-2); }
+.tile[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+/* Farbfelder: exakter RAL-Ton ohne Glanzverlauf; Auswahl ausschließlich über den dunklen Rahmen – die Farbe selbst bleibt unverändert */
+.swatches { gap: 10px; }
+.swatch { border-radius: 12px; padding: 4px; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .2s var(--ease); scale: none !important; }
+.swatch i, .swatch:hover i, .swatch:active i { background-image: none !important; transform: none !important; filter: none !important; opacity: 1; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.10); transition: none; }
+.swatch:hover { box-shadow: inset 0 0 0 2px var(--hair-2); }
+.swatch[aria-pressed="true"], .swatch[aria-pressed="true"]:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.swatch.conflict i { opacity: 1; }
+.swatch.conflict { outline: 1.5px dashed var(--ink-4); outline-offset: -1px; }   /* Farbe bleibt exakt; gestrichelt = passt nur mit Anpassung */
+.to-sum .btn { background: var(--bg); box-shadow: inset 0 0 0 1px var(--hair-2); border-radius: 12px; }
+.to-sum .btn:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+
+/* Zusammenfassung: Produktbühne mit großem Schriftzug, technischer Schriftfeld-Leiste, Preis als ruhige Karte */
+.sumsec { padding-top: 88px; }
+.sumsec .sum-hero { aspect-ratio: 16 / 9.4; border-radius: 22px; background: radial-gradient(130% 95% at 50% 0%, #FFFFFF 0%, #F0F2F4 44%, #E0E3E7 100%); box-shadow: inset 0 0 0 1px var(--hair); }
+.sumsec .sum-kick { top: 6.5%; font: var(--label); letter-spacing: .2em; color: var(--brand-ink); }
+.sumsec .sum-word { top: calc(6.5% + 24px); left: 1.5%; right: 1.5%; font-size: min(280px, calc(176cqw / var(--n, 8))); letter-spacing: -.055em; background: linear-gradient(180deg, #B9BEC5 0%, #CDD1D6 50%, rgba(224,227,231,0) 96%); -webkit-background-clip: text; background-clip: text; }
+.sumsec .sum-car { width: 74%; height: 79%; bottom: 4.5%; }
+.sumsec .sum-hero::after { left: 20%; right: 20%; bottom: 4%; height: 8%; }
+.sum-tb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+.sum-tb > div { padding: 14px 18px 15px; box-shadow: -1px 0 0 var(--hair), 0 -1px 0 var(--hair); min-width: 0; }
+.sum-tb .k-label { display: block; margin-bottom: 6px; }
+.sum-tb b { display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum-tb .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.sumsec .sum-eq { margin-top: 12px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--hair); padding: 22px 24px 10px; }
+.sumsec .sum-eq > h3 { font-size: 18px; letter-spacing: -.01em; }
+.sli { border-top-color: var(--hair); }
+.sumsec .sum-side { gap: 18px; }
+.sumsec .sum-side h2 { font-size: 30px; font-weight: 600; letter-spacing: -.028em; }
+.sumsec .sum-pr { border-top: 0; padding: 20px 20px 18px; border-radius: 16px; background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--hair); }
+.sumsec .sum-pr .l small, .sumsec .sum-pr .l2 div small { font: var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.sumsec .sum-pr .l b { font-size: 32px; font-weight: 600; letter-spacing: -.025em; }
+.sumsec .sum-pr .l2 { border-top-color: var(--hair); grid-template-columns: 1fr 1fr; }
+.sum-btns .btn { border-radius: 12px; }
+.sum-btns .btn.grey { background: var(--bg); box-shadow: inset 0 0 0 1px var(--hair-2); }
+.sum-btns .btn.grey:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+
+/* Fußzeile: SCHÄFER-Wortmarke mittig, Links darunter */
+.lfoot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; padding: 44px var(--gut) 36px; border-top: 1px solid var(--hair); }
+.lfoot .lf-logo { display: inline-grid; justify-items: center; text-decoration: none; }
+.lfoot .lf-logo .gh-word b { font-size: 30px; } .lfoot .lf-logo .gh-word small { font-size: 9.6px; }
+.lfoot nav { justify-content: center; }
+.lfoot .lf-copy { font-size: 12px; color: var(--ink-3); }
+@media (max-width: 640px) { .sum-tb { grid-template-columns: repeat(2, minmax(0, 1fr)); } .p-title { font-size: 32px; } .reco .rimg { height: 104px; } .sumsec .sum-word { font-size: calc(170cqw / var(--n, 8)); } }
 </style>
 </head>
 <body>
@@ -1297,7 +1452,6 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
         <div class="pt-row">
         <button class="pt" id="tScene" aria-expanded="false" aria-controls="scenePanel" title="Szene anpassen" aria-label="Szene anpassen"><svg class="i" data-ic="up"></svg><span class="lbl">Szene anpassen</span></button>
         <button class="pt" id="tCompare" title="Vergleichen" aria-label="Vergleichen"><svg class="i" data-ic="compare"></svg><span class="lbl">Vergleichen</span></button>
-        <button class="pt mode" id="tMode" aria-pressed="false" title="3D-Ansicht: frei drehen, verschieben und zoomen – feste Positionen unten in der Bildleiste" aria-label="3D-Ansicht"><svg class="i" data-ic="orbit"></svg><span class="lbl">3D-Ansicht</span></button>
         <button class="pt only3d" id="tDoors" aria-pressed="false" title="Türen öffnen (T)" hidden><svg class="i" data-ic="door"></svg><span class="lbl">Türen</span></button>
         <span class="sep"></span>
         <button class="pt icon" id="tDownload" aria-haspopup="menu" title="Bilder und Export" aria-label="Bilder und Export"><svg class="i" data-ic="download"></svg></button>
@@ -1317,13 +1471,13 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
     <div class="p-eyebrow"><span id="cfgSeries">SCHÄFER</span><span aria-hidden="true">·</span><label class="sr" for="projName">Name der Konfiguration</label><input id="projName" value="" autocomplete="off" spellcheck="false" title="Namen der Konfiguration ändern" placeholder="Meine Konfiguration"></div>
     <h1 class="p-title" id="cfgTitle">Konfigurator</h1>
     <div class="p-sub" id="cfgSub"></div>
-    <div class="p-links"><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
     <div class="p-meta"><button class="pm-check" id="checkBtn" aria-haspopup="dialog"><span class="ic"><svg class="i s" data-ic="check"></svg></span><span id="checkTxt">Konfiguration geprüft</span></button><span class="pm-sep"></span><span id="cfgTag"></span></div>
     <button class="reco" data-act="recos"><span class="rimg" id="recoImgs"></span><span><b>Konfigurations&shy;empfehlungen entdecken</b><small id="recoSub">Geprüfte Vorlagen für typische Einsatzfälle</small></span><span class="chev"><svg class="i s" data-ic="right"></svg></span></button>
     <button class="ptog" id="grossTog" role="switch" aria-checked="false" data-act="gross"><span class="switch"></span>Preise inkl. MwSt. anzeigen</button>
     <div class="qsearch" id="qsearch"><svg class="i" data-ic="search"></svg><label class="sr" for="optQ">Ausstattungssuche</label><input id="optQ" type="search" placeholder="Ausstattungssuche" autocomplete="off"><button class="clr" data-act="clearSearch" aria-label="Suche leeren"><svg class="i s" data-ic="x"></svg></button></div>
     <div class="sres" id="searchRes"></div>
     <div class="cats" id="pbody"></div>
+    <div class="p-links p-foot"><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
     <div class="to-sum"><button class="btn" data-act="toSummary"><svg class="i s" data-ic="down"></svg> Zusammenfassung</button></div>
   </aside>
 </main>
@@ -1331,7 +1485,7 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produktwelt"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><span>SCHÄFER Betriebseinrichtungen · Konfigurator</span><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktwelt"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>
