@@ -51,14 +51,14 @@ const Shell = (() => {
     const lbl = v => v.label;
     let prevEntry = {};
     function renderStrip() {
-      patchHTML(strip, VL().map((v, i) => { const e = entry[v.id] || prevEntry[v.id]; return `<button class="vw${entry[v.id] ? '' : ' wait'}" style="--vi:${i}" role="tab" data-view="${v.id}" aria-selected="${v.id === cur}" title="${esc(lbl(v))}"><img src="${e ? e.thumb : ''}" alt="" draggable="false"><span class="vl">${esc(lbl(v))}</span><i class="vp"></i></button>`; }).join(''));
+      patchHTML(strip, VL().map((v, i) => { const e = entry[v.id] || prevEntry[v.id]; return `<button class="vw${entry[v.id] ? '' : ' wait'}" style="--vi:${i}" role="tab" data-view="${v.id}" aria-selected="${mode === 'gallery' && v.id === cur}" title="${esc(lbl(v))}"><img src="${e ? e.thumb : ''}" alt="" draggable="false"><span class="vl">${esc(lbl(v))}</span><i class="vp"></i></button>`; }).join(''));
     }
     function updateThumb(id) {
       const b = strip.querySelector(`[data-view="${id}"]`); if (!b) return renderStrip();
       const e = entry[id] || prevEntry[id]; b.classList.toggle('wait', !entry[id]);
       const im = b.querySelector('img'); if (e && im.getAttribute('src') !== e.thumb) im.src = e.thumb;
     }
-    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', mode === 'gallery' && b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
     function counter() { const c = $('#gCount'); if (c) c.textContent = `${idx() + 1} / ${VL().length}`; const l = $('#gLabel'); const v = VL()[idx()]; if (l && v) l.textContent = lbl(v); }
     async function showImage(url, dir = 0) {
       const next = imgs[flip ^ 1], prev = imgs[flip];
@@ -94,13 +94,17 @@ const Shell = (() => {
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
+      const from3d = mode === '3d', prev = cur;
       cur = id;
       const sh = Stage.shots[id];
       App.ui.doors = sh.doors === 'open';
-      // Die Bühne ist immer live und frei drehbar: feste Ansichten sind Kamerafahrten, keine Bildwechsel
-      if (mode !== '3d') setMode('3d', { animate: false });
-      Stage.applyShot(id, { dur: animate && canFly() ? 450 : 0 });
-      hideImage();
+      if (from3d) setMode('gallery', { animate });
+      else if (animate && (prev !== id || flying) && canFly()) flyTo(id);
+      else {
+        endFly();
+        Stage.applyShot(id, { dur: 0 });
+        if (entry[id]) showImage(entry[id].full, dir); else { Stage.renderOnce(); hideImage(); }
+      }
       markSelected(); counter();
       $('#tDoors').setAttribute('aria-pressed', App.ui.doors);
       App.camView = id;
@@ -127,9 +131,7 @@ const Shell = (() => {
         }, dur + 40);
       }));
     }
-    // Ausstattung rechts gewählt bzw. Abschnitt erreicht: passende feste Ansicht anfliegen (auch zurück aus freier Drehung).
-    // Nicht, solange jemand gerade selbst im Modell dreht oder zoomt.
-    function suggest(id, opts) { if (Stage.shots[id] && Stage.idleMs > 900) show(id, opts); }
+    function suggest(id, opts) { if (mode === 'gallery' && id !== cur && Stage.shots[id]) show(id, opts); }
     const decoded = new Set();
     function preloadNeighbours() {
       const i = idx(), L = VL(); if (!L.length) return;
@@ -145,7 +147,7 @@ const Shell = (() => {
       if (t) t.textContent = touch() ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
       const gl = [...new Set(Stage.Doors.list.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))], what = gl.length === 1 ? gl[0] : 'Türen und Auszüge';
       const dots = gl.length ? (touch() ? ` · Punkte antippen: ${what} öffnen` : ` · Punkte oder ${what} anklicken: öffnen`) : '';
-      if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : 'Mausrad: zoomen · rechte Maustaste: verschieben') + dots;
+      if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : `Rechte Maustaste: verschieben · ${/Mac/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad: zoomen`) + dots;
       const loaderUp = !$('#stageLoader').classList.contains('hide');
       hintT = setTimeout(() => { h.classList.add('on'); hintT = setTimeout(() => h.classList.remove('on'), 2800); }, loaderUp ? 750 : 0);
     };
@@ -319,15 +321,11 @@ const Shell = (() => {
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
-  /* Bis zu drei Vorlagen, gleichwertig und in ihrer Katalogreihenfolge. */
   function renderRecoCard() {
-    const list = DEF.presets || [], box = $('#recoBox'), shown = list.slice(0, 3);
-    box.hidden = !shown.length;
-    patchHTML($('#recoDeck'), shown.map(p => {
-      const pr = presetPrice(p), key = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {})));
-      return `<button class="dk" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage „${esc(p.name)}“ übernehmen"><span class="dk-img" data-pv-trim data-pv="${esc(key)}"></span><span class="dk-cap"><b>${esc(p.name)}</b><small>${pr != null ? fmtPrice(pr * priceFactor()) : 'Preis auf Anfrage'}</small></span></button>`;
-    }).join(''));
-    $('#recoSub').textContent = 'Geprüfte Konfigurationen als Ausgangspunkt';
+    const list = DEF.presets || [], box = $('.reco');
+    box.hidden = !list.length;
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
+    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
     Previews.observe(box);
   }
 
@@ -413,8 +411,6 @@ const Shell = (() => {
   /* ---------- Szene anpassen: die Pille klappt nach oben auf (wie Porsche) ---------- */
   const SCENES = [
     { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E4E6E9)' },
-    { k: 'halle', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 14%, #E0661C 14% 17%, transparent 17% 40%, #E0661C 40% 43%, transparent 43%) 0 34% / 100% 4px no-repeat, linear-gradient(90deg, #0E4C92 0 4%, transparent 4% 46%, #0E4C92 46% 50%, transparent 50%) 0 0 / 100% 58% no-repeat, linear-gradient(180deg, #DCE0E3 0 58%, #F0B400 58% 61%, #AEB3B6 61% 100%)' },
-    { k: 'sozial', t: 'Sozialraum', bg: 'radial-gradient(circle at 78% 40%, #3E6B35 0 9%, transparent 10%), repeating-linear-gradient(90deg, #B8895A 0 3px, #2B2C2E 3px 4px) 0 0 / 55% 58% no-repeat, linear-gradient(180deg, #F2EFEA 0 58%, #D9D4CC 58% 100%)' },
     { k: 'werkstatt', t: 'Werkstatt', bg: 'linear-gradient(180deg, #E4E6E7 0 55%, #A9ADAF 55% 100%)' },
     { k: 'buero', t: 'Büro', bg: 'linear-gradient(180deg, #F3F2EF 0 55%, #C8A77F 55% 100%)' },
     { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 55%, #3E4245 55% 100%), repeating-linear-gradient(0deg, #F1F3F3 0 7px, #C9CDCF 7px 8px)' },
@@ -433,7 +429,7 @@ const Shell = (() => {
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
       inner.innerHTML = `<div class="sp-grid">
-        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
+        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
     }
@@ -510,11 +506,11 @@ const Shell = (() => {
     let holdUntil = 0, t = null, last = null, scrolledAt = -1e9;
     addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
     const io = new IntersectionObserver(es => {
-      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== '3d' || App.building) return;
+      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== 'gallery') return;
       const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
       clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
     }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { clearTimeout(t); holdUntil = performance.now() + ms; } };
+    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -561,14 +557,12 @@ const Shell = (() => {
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
-  // Die passende Kamera erst nach dem abgeschlossenen Modellaufbau anwenden.
+  // Nach jedem Neuaufbau: Ansicht beibehalten, Standbilder aktualisieren
   let firstBuild = true;
-  function onBuild(fit, requestedView) {
+  function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
-    spy.hold(900);
-    if (requestedView) views.show(requestedView);
-    else if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit) Stage.reframe(450);
+    if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
+    else if (fit) Stage.reframe(700);
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);

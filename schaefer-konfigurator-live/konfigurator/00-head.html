@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="light">
+<html lang="de" data-theme="light" class="intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -156,26 +156,23 @@ body { overflow-x: clip; overflow-y: visible; }
 #stage { position: absolute; inset: 0; }
 #stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
 #stageLabels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-/* Klickpunkte an beweglichen Teilen: Milchglas-Ring mit weißem Kern, ruhiger Puls, Beschriftung beim Überfahren.
-   Am Rechner nur sichtbar, solange der Mauszeiger über der Ansicht ist (Bild bleibt sonst frei); auf Touch-Geräten immer. */
+/* Klickpunkte an beweglichen Teilen (nur 3D-Modus): weißer Punkt mit blauem Kern, ruhiger Puls, Beschriftung beim Überfahren */
 .hp-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .25s var(--ease), visibility 0s linear .25s; }
-#stage.live .hp-layer { opacity: 1; visibility: visible; transition: opacity .35s var(--ease); }
-@media (hover: hover) and (pointer: fine) { .stage-wrap:not(:hover) #stage.live .hp-layer { opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s; } }
-.hp { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; padding: 0; border: 0; background: none; pointer-events: auto; display: grid; place-items: center; will-change: transform; -webkit-tap-highlight-color: transparent; }
+#stage.live .hp-layer { opacity: 1; visibility: visible; transition: opacity .45s var(--ease) .2s; }
+.hp { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -18px 0 0 -18px; padding: 0; border: 0; background: none; pointer-events: auto; display: grid; place-items: center; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .hp.off { visibility: hidden; pointer-events: none; }
-.hp i { position: relative; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.26); -webkit-backdrop-filter: blur(8px) saturate(1.4); backdrop-filter: blur(8px) saturate(1.4); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.92), 0 4px 14px rgba(10,14,20,.22); transition: transform .35s var(--spring), background .25s var(--ease); }
-.hp i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(10,14,20,.25); transition: transform .35s var(--spring), width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
-.hp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); animation: hpPulse 2.8s var(--ease-out) infinite; pointer-events: none; }
-@keyframes hpPulse { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
-.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: scale(1.14); background: rgba(255,255,255,.4); }
+.hp i { position: relative; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(20,24,28,.10), 0 3px 10px rgba(20,24,28,.32); transition: transform .3s var(--spring); }
+.hp i::after { content: ''; position: absolute; inset: 4.5px; border-radius: 50%; background: var(--brand); transition: inset .3s var(--spring), border-radius .3s var(--ease), background .2s; }
+.hp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid rgba(0,159,227,.7); animation: hpPulse 2.6s var(--ease-out) infinite; pointer-events: none; }
+@keyframes hpPulse { 0% { transform: scale(1); opacity: .95; } 70%, 100% { transform: scale(2.5); opacity: 0; } }
+.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: scale(1.28); }
 .hp:focus-visible { outline: none; }
-.hp:focus-visible i { box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px var(--brand-ring), 0 4px 14px rgba(10,14,20,.22); }
-.hp.open i::after { width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 1px; }
+.hp:focus-visible i { box-shadow: 0 0 0 3px var(--brand-ring), 0 3px 10px rgba(20,24,28,.32); }
+.hp.open i::after { inset: 5.5px; border-radius: 1.5px; background: #1D1D1B; }
 .hp.open::before { animation: none; opacity: 0; }
-.hp span { position: absolute; left: 40px; top: 50%; transform: translate(-6px, -50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.82); color: #1D1D1B; font-size: 12px; font-weight: 600; letter-spacing: .01em; box-shadow: 0 6px 18px rgba(10,14,20,.16); opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .3s var(--ease-out); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.hp span { position: absolute; left: 34px; top: 50%; transform: translate(-6px, -50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(20,24,28,.84); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .01em; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .3s var(--ease-out); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .hp:hover span, .hp.hot span, .hp:focus-visible span { opacity: 1; transform: translate(0, -50%); }
 @media (prefers-reduced-motion: reduce) { .hp::before { animation: none; opacity: 0; } }
-@media (max-width: 640px) { .hp { width: 30px; height: 30px; margin: -15px 0 0 -15px; } .hp i, .hp::before { width: 18px; height: 18px; } .hp::before { margin: -9px 0 0 -9px; } .hp i::after { width: 6px; height: 6px; margin: -3px 0 0 -3px; } .hp.open i::after { width: 8px; height: 2px; margin: -1px 0 0 -4px; } .hp span { display: none; } }
 #stageLoader { position: absolute; inset: 0; display: grid; place-items: center; background: #ECEEF0; z-index: 8; transition: opacity .6s var(--ease), visibility 0s linear .6s; }
 #stageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .loader { display: grid; justify-items: center; gap: 16px; color: #6B6F75; font-size: 13px; }
@@ -1015,8 +1012,75 @@ body.paged .cfg, body.paged .sumsec, body.paged .site-foot { display: none; }
   .recos { padding: 16px; }
 }
 
+/* ===================================================================
+   Bewegung nach Apple-Prinzip: wenige, ruhige, physikalisch wirkende Bewegungen.
+   Nur transform, opacity und filter (laufen auf der GPU), Zeitkurven mit langem, weichem Auslauf.
+   Der Auftakt (html.intro) läuft einmal beim Laden; danach bewegt sich nur, was sich ändert.
+   =================================================================== */
 :root { --e-out: cubic-bezier(.22,1,.36,1); --e-soft: cubic-bezier(.28,.11,.32,1); --e-io: cubic-bezier(.65,0,.35,1); }
+@keyframes mRise { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+@keyframes mDrop { from { opacity: 0; transform: translate3d(0, -12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes mStage { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes mPop { 0% { transform: scale(.3); opacity: 0; } 55% { transform: scale(1.14); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes mCatIn { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes mBump { 0% { transform: translateY(-4px); opacity: .55; } 100% { transform: none; opacity: 1; } }
+
+/* Auftakt: Kopfzeile → Bühne → Ausstattungsspalte, gestaffelt */
+html.intro .gh { animation: mDrop .8s var(--e-out) both; }
+html.intro .cbar { animation: mDrop .8s var(--e-out) .08s both; }
+html.intro .stage-wrap { animation: mStage 1.2s var(--e-out) .14s both; }
+html.intro .pill-tools { animation: mRise .9s var(--e-out) .55s both; }
+html.intro .vstrip .vw { animation: mRise .9s var(--e-out) both; animation-delay: calc(.5s + var(--vi, 0) * 50ms); }
+html.intro .panel > :is(.p-eyebrow, .p-title, .p-sub, .p-links, .p-meta, .reco, .ptog, .qsearch) { animation: mRise 1s var(--e-out) both; }
+html.intro .panel > .p-eyebrow { animation-delay: .2s; } html.intro .panel > .p-title { animation-delay: .25s; }
+html.intro .panel > .p-sub { animation-delay: .3s; } html.intro .panel > .p-links { animation-delay: .34s; }
+html.intro .panel > .p-meta { animation-delay: .38s; } html.intro .panel > .reco { animation-delay: .44s; }
+html.intro .panel > .ptog { animation-delay: .5s; } html.intro .panel > .qsearch { animation-delay: .55s; }
+
+/* Ausstattungskarten erscheinen beim Hineinscrollen (einmalig), im ersten Bild gestaffelt */
+.cat.rv { opacity: 0; transform: translate3d(0, 14px, 0); }
+.cat.rv.in { opacity: 1; transform: none; transition: opacity .35s var(--e-out), transform .45s var(--e-out); transition-delay: var(--d, 0s); }
+html.intro .cat.rv.in { transition-delay: calc(var(--d, 0s) + .55s); }
+/* Aufklappen einer Kategorie: Inhalt gleitet herein */
+.cat:not(.closed) .cat-b { animation: mCatIn .55s var(--e-out); }
+
+/* Auswahl: taktiles Nachgeben beim Drücken, Auswahlzeichen federt ein */
+:is(.card, .opt, .model, .var, .tile, .reco, .sr-i) { transition: border-color .3s var(--e-soft), box-shadow .35s var(--e-soft), background-color .3s var(--e-soft), opacity .3s var(--e-soft), scale .45s var(--e-out); }
+.seg button { transition: background-color .3s var(--e-soft), border-color .3s var(--e-soft), color .3s var(--e-soft), scale .45s var(--e-out); }
+:is(.card, .opt, .model, .var, .tile, .reco, .seg button, .swatch, .vw, .btn, .chipbtn):active:not(:disabled) { scale: .975; transition-duration: .12s; }
+.card[aria-pressed="true"] .check, .card[aria-checked="true"] .check, .model.on .mcheck { animation: mPop .5s var(--e-out); }
+.swatch i { transition: outline-color .3s var(--e-soft), transform .5s var(--e-out); }
+.vw { transition: outline-color .35s var(--e-soft), scale .45s var(--e-out); }
+.vw img { transition: opacity .5s var(--e-soft), transform .8s var(--e-out); }
+@media (hover: hover) { .vw:hover img { transform: scale(1.05); } }
+
+/* Bühne: Bildwechsel mit langem, weichem Auslauf; Werkzeugleiste und Pfeile gleiten */
+.photo img { transition: opacity .75s var(--e-soft), transform 1.2s var(--e-out); }
+.pt { transition: background-color .25s var(--e-soft), color .25s var(--e-soft); }
+.pt:active { scale: .96; }
 .pt[hidden] { display: none; }
+.gnav { transition: opacity .4s var(--e-soft), transform .5s var(--e-out), background-color .2s; }
+.drag-hint > div { transition: transform .8s var(--e-out); transform: translateY(8px); }
+.drag-hint.on > div { transform: none; }
+
+/* Preis: kurzes Nachschwingen bei Änderung (zusätzlich zur Zählanimation) */
+.cb-price.bump b { animation: mBump .6s var(--e-out); }
+
+/* Einblendungen der Oberfläche mit Federkurve */
+.toast { transition: opacity .35s var(--e-soft), transform .6s var(--e-out); transform: translate(-50%, 24px) scale(.96); }
+.toast.on { transform: translate(-50%, 0) scale(1); }
+.modal { transition: opacity .35s var(--e-soft), transform .6s var(--e-out); }
+.drawer, .drawer.on { transition-timing-function: var(--e-out); transition-duration: .6s; }
+
+/* Zusammenfassung: scrollgebundene Inszenierung (wo der Browser Scroll-Zeitleisten kennt) */
+@supports (animation-timeline: view()) {
+  @keyframes mWord { from { opacity: 0; transform: translateY(60px) scale(.9); } to { opacity: 1; transform: none; } }
+  @keyframes mCar { from { opacity: 0; transform: translateY(80px) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes mRow { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .sum-word { animation: mWord linear both; animation-timeline: view(); animation-range: entry 5% cover 42%; }
+  .sum-car img { animation: mCar linear both; animation-timeline: view(); animation-range: entry 10% cover 48%; }
+  .sli, .seg-h { animation: mRow linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+}
 
 /* ===================================================================
    Feinschliff nach Porsche: kräftigere, ruhige Typografie (Inter, nie unter 400),
@@ -1184,139 +1248,6 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
   /* Begründung im Anpassungsdialog („Warum ändert sich das?“) */
   .frow .why { display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; font-size: .86rem; color: var(--ink-2, #555); line-height: 1.35; }
   .frow .why .i { flex: none; margin-top: 2px; }
-
-/* ===================================================================
-   SCHÄFER B2B – klare Flächen, eindeutige Auswahl, technische Hierarchie.
-   Inhalt: 1. System 2. Bühne 3. Vorlagen 4. Optionen 5. Übersicht 6. Mobil
-   =================================================================== */
-:root { --r-sm: 3px; --r: 5px; --r-lg: 6px; --r-xl: 8px; --line: #E1E5E9; --line-2: #C7CDD4; --fill: #F1F3F5; --fill-2: #E7EBEF; --fill-3: #F7F8FA; --ink: #20262D; --ink-2: #4D5864; --ink-3: #63707D; --brand-ink: #0075A8; --shadow-1: none; --shadow-2: 0 8px 24px rgba(20,30,40,.1); --shadow-3: 0 16px 48px rgba(20,30,40,.16); }
-body { background: var(--bg); }
-.k-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--ink-3); text-transform: uppercase; }
-.gh { border-bottom: 1px solid var(--line); }
-.cbar, .cbar.stuck { background: var(--bg); box-shadow: 0 1px 0 var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.cb-price { gap: 3px; margin-right: 20px; }
-.cb-price b { font-size: 20px; font-weight: 600; }
-.btn, .cb, .chp, .tl, .rc { transition: background-color .15s, border-color .15s, color .15s; }
-.btn.primary { background: #0089C4; box-shadow: none; }
-.btn.primary:hover { background: #0076AA; }
-.btn.grey, .btn.ghost, #sumBtn { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
-.btn.grey:hover, .btn.ghost:hover, #sumBtn:hover { background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--ink-3); }
-.btn:active:not(:disabled), .btn:hover { transform: none; }
-.cfg { gap: 0 32px; padding-top: 24px; }
-.stage-col { padding-top: 0; }
-.stage-wrap { border: 1px solid var(--line); border-radius: 6px; }
-.pill-tools { --pt-h: 36px; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 4px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--bg); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.pt { border-radius: 3px; color: var(--ink-2); font-size: 12px; font-weight: 500; }
-.pt:hover, .pill-tools.open #tScene { background: var(--fill); color: var(--ink); }
-.pt[aria-pressed="true"], .pt.mode[aria-pressed="true"], .pt.mode[aria-pressed="true"]:hover { background: var(--brand-soft); color: var(--brand-ink); box-shadow: none; }
-.pill-tools .sep { background: var(--line); }
-.sp-grid { color: var(--ink); }
-.sp-l { color: var(--ink-2); }
-.sp-seg { background: var(--fill); }
-.sp-seg button { color: var(--ink-2); }
-.sp-seg button:hover { background: var(--fill-2); }
-.sp-seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
-.sp-bg { color: var(--ink-2); }
-.sp-bg[aria-pressed="true"] { color: var(--brand-ink); }
-.sp-bg[aria-pressed="true"] i { outline-color: var(--brand-ink); }
-.views { gap: 8px; padding-top: 12px; }
-.vw { border-radius: 4px; box-shadow: none; outline: 1px solid var(--line); }
-.vw[aria-selected="true"] { outline: 2px solid var(--brand-ink); outline-offset: -2px; box-shadow: none; }
-.vw:hover { outline-color: var(--ink-3); }
-.vw span { font-size: 11px; font-weight: 500; }
-.gnav, .drag-hint > div { background: var(--bg); color: var(--ink); border: 1px solid var(--line-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.drag-hint > div { border-radius: 6px; }
-.drag-hint small { color: var(--ink-2); }
-.hp::before { display: none; }
-.hp i { background: #fff; border: 1px solid #A8B5C1; box-shadow: 0 1px 3px rgba(0,0,0,.12); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.hp i::after { background: #0075A8; box-shadow: none; }
-.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: none; }
-.hp span { border-radius: 4px; background: #fff; color: #20262D; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-.p-eyebrow { font-size: 11px; letter-spacing: .06em; margin-bottom: 8px; }
-.p-title { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
-.p-sub { font-size: 12px; line-height: 1.6; margin-top: 10px; color: var(--ink-3); }
-#cfgTag, .pm-sep { display: none; }
-.p-meta.clean { display: none; }
-.p-foot { margin-top: 18px; justify-content: flex-start; }
-.p-foot .lnk { font-size: 12px; color: var(--ink-2); }
-/* Nur die Vorlagen selbst sind Kacheln. Die Gruppe hat keine Kartenfläche. */
-.recs { margin: 24px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.recs-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.recs-h h3 { margin: 0; font-size: 14px; font-weight: 600; }
-.recs-all { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 5px 0 5px 8px; background: none; color: var(--brand-ink); font-size: 12px; font-weight: 500; }
-.recs-all:hover { text-decoration: underline; }
-.deck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.dk { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--bg); text-align: left; }
-.dk:hover { border-color: var(--ink-3); }
-.dk[aria-pressed="true"] { border-color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--brand-ink); }
-.dk-img { position: relative; display: block; width: 100%; height: 116px; padding: 12px; background: var(--fill-3); }
-.dk-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.dk-cap { display: flex; flex: 1; flex-direction: column; gap: 7px; padding: 10px; }
-.dk-cap b { font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.dk-cap small { margin-top: auto; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.recs-sub { margin: 8px 0 0; color: var(--ink-3); font-size: 11px; }
-.recos { perspective: none; gap: 16px; }
-.rc { border: 1px solid var(--line); border-radius: 6px; box-shadow: none; }
-.rc:hover { border-color: var(--ink-3); transform: none; box-shadow: none; }
-.rc[aria-pressed="true"] { border-color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--brand-ink); }
-.rc .ri { background: var(--fill-3); }
-.rc .ri img { filter: none; }
-.qsearch { margin-top: 24px; }
-.qsearch input { background: var(--bg); border: 1px solid var(--line-2); border-radius: 5px; box-shadow: none; }
-.cats { gap: 0; margin-top: 24px; }
-.cat { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
-.cat-h, .cat.closed .cat-h { padding: 18px 0; }
-.cat-h h2 { font-size: 17px; line-height: 1.4; font-weight: 600; }
-.cat-h h2::before { content: none; }
-.cat-h .chev { width: 26px; height: 26px; border-radius: 3px; }
-.cat-b { padding: 0 0 24px; }
-.cat:not(.closed) .cat-b { animation: none; }
-.cat.closed .cat-b { display: none; }
-.cat-sum { padding: 0 0 18px; margin-top: -9px; }
-.chs { gap: 8px; }
-.chp { min-height: 40px; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
-.chp.on { background: var(--brand-soft); color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--brand-ink); }
-.chp:hover { transform: none; }
-.tl { border-radius: 5px; }
-.tl-img { background: var(--fill-3); }
-.tl-img.cut img { filter: none; }
-.tl:hover .tl-img img { transform: none; }
-.tl.on::after { box-shadow: inset 0 0 0 2px var(--brand-ink); }
-.tl.on .tl-ck, .rw.on .rw-c { box-shadow: inset 0 0 0 7px var(--brand-ink); }
-.tl[role="checkbox"].on .tl-ck { background: var(--brand-ink); box-shadow: none; }
-.rw.multi.on .rw-c { background-color: var(--brand-ink); box-shadow: none; }
-.tl .ib { background: var(--bg); backdrop-filter: none; }
-.tl-b { padding: 12px 12px 40px; }
-.tl-t { font-size: 13px; font-weight: 500; }
-.tl .pr { font-size: 12px; }
-.tl-ck { width: 20px; height: 20px; }
-.swatch, .swatch i { border-radius: 3px; }
-.swatch i { background-image: none; }
-.swatch[aria-checked="true"], .swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--brand-ink); }
-.swatch:hover i { transform: none; }
-.swatch[aria-checked="true"] i { outline-color: var(--brand-ink); }
-.sumsec { padding-top: 48px; border-top: 1px solid var(--line); }
-.sumsec .sum-hero { background: var(--fill-3); border: 1px solid var(--line); border-radius: 6px; }
-.sum-hero::after { display: none; }
-.sum-word, .sum-refl, .sum-badges { display: none; }
-.sum-kick { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
-.sum-car img { animation: none; filter: none; }
-.sum-tb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.sum-tile { display: grid; gap: 5px; padding: 16px 12px 16px 0; min-width: 0; }
-.sum-tile > svg { display: none; }
-.sum-tile b { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.sum-glass { background: var(--bg); border-radius: 5px; box-shadow: none; }
-.sum-pr { border: 1px solid var(--line); padding: 20px; }
-.sum-pr .l b { font-size: 28px; }
-.sum-side h2 { font-size: 26px; }
-.sum-eq h3 { font-size: 20px; }
-.sum-word, .sum-car img, .sli, .seg-h, .sum-tb, .sum-side, .rv { animation: none; opacity: 1; filter: none; }
-.sli { transform: none; }
-.overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
-.menu, .dialog, .fly, .sheet { border-radius: 6px; }
-@media (max-width: 920px) { .cfg { gap: 20px; padding-top: 16px; } .p-title { font-size: 28px; } .stage-col { min-height: 340px; } }
-@media (max-width: 640px) { .cfg { padding-top: 12px; } .p-title { font-size: 26px; } .dk-img { height: 105px; padding: 10px; } .dk-cap { padding: 9px; } .pill-tools { left: 8px; bottom: 8px; max-width: calc(100% - 16px); --pt-h: 36px; } .sum-tb { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sumsec { padding-top: 32px; } .cb-price { display: grid; margin-right: 8px; } .cb-price b { font-size: 17px; } .cb-price small { font-size: 10px; } }
-
 </style>
 </head>
 <body>
@@ -1366,6 +1297,7 @@ body { background: var(--bg); }
         <div class="pt-row">
         <button class="pt" id="tScene" aria-expanded="false" aria-controls="scenePanel" title="Szene anpassen" aria-label="Szene anpassen"><svg class="i" data-ic="up"></svg><span class="lbl">Szene anpassen</span></button>
         <button class="pt" id="tCompare" title="Vergleichen" aria-label="Vergleichen"><svg class="i" data-ic="compare"></svg><span class="lbl">Vergleichen</span></button>
+        <button class="pt mode" id="tMode" aria-pressed="false" title="3D-Ansicht: frei drehen, verschieben und zoomen – feste Positionen unten in der Bildleiste" aria-label="3D-Ansicht"><svg class="i" data-ic="orbit"></svg><span class="lbl">3D-Ansicht</span></button>
         <button class="pt only3d" id="tDoors" aria-pressed="false" title="Türen öffnen (T)" hidden><svg class="i" data-ic="door"></svg><span class="lbl">Türen</span></button>
         <span class="sep"></span>
         <button class="pt icon" id="tDownload" aria-haspopup="menu" title="Bilder und Export" aria-label="Bilder und Export"><svg class="i" data-ic="download"></svg></button>
@@ -1385,13 +1317,13 @@ body { background: var(--bg); }
     <div class="p-eyebrow"><span id="cfgSeries">SCHÄFER</span><span aria-hidden="true">·</span><label class="sr" for="projName">Name der Konfiguration</label><input id="projName" value="" autocomplete="off" spellcheck="false" title="Namen der Konfiguration ändern" placeholder="Meine Konfiguration"></div>
     <h1 class="p-title" id="cfgTitle">Konfigurator</h1>
     <div class="p-sub" id="cfgSub"></div>
+    <div class="p-links"><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
     <div class="p-meta"><button class="pm-check" id="checkBtn" aria-haspopup="dialog"><span class="ic"><svg class="i s" data-ic="check"></svg></span><span id="checkTxt">Konfiguration geprüft</span></button><span class="pm-sep"></span><span id="cfgTag"></span></div>
-    <section class="recs" id="recoBox" aria-labelledby="recoH"><div class="recs-h"><div><h3 id="recoH">Vorlagen</h3></div><button class="recs-all" data-act="recos">Alle ansehen <svg class="i s" data-ic="right"></svg></button></div><div class="deck" id="recoDeck"></div><p class="recs-sub" id="recoSub">Geprüfte Vorlagen für typische Einsatzfälle</p></section>
+    <button class="reco" data-act="recos"><span class="rimg" id="recoImgs"></span><span><b>Konfigurations&shy;empfehlungen entdecken</b><small id="recoSub">Geprüfte Vorlagen für typische Einsatzfälle</small></span><span class="chev"><svg class="i s" data-ic="right"></svg></span></button>
     <button class="ptog" id="grossTog" role="switch" aria-checked="false" data-act="gross"><span class="switch"></span>Preise inkl. MwSt. anzeigen</button>
     <div class="qsearch" id="qsearch"><svg class="i" data-ic="search"></svg><label class="sr" for="optQ">Ausstattungssuche</label><input id="optQ" type="search" placeholder="Ausstattungssuche" autocomplete="off"><button class="clr" data-act="clearSearch" aria-label="Suche leeren"><svg class="i s" data-ic="x"></svg></button></div>
     <div class="sres" id="searchRes"></div>
     <div class="cats" id="pbody"></div>
-    <div class="p-links p-foot"><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
     <div class="to-sum"><button class="btn" data-act="toSummary"><svg class="i s" data-ic="down"></svg> Zusammenfassung</button></div>
   </aside>
 </main>
@@ -1399,7 +1331,7 @@ body { background: var(--bg); }
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produktwelt"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktwelt"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
+<footer class="lfoot" id="legalFoot"><span>SCHÄFER Betriebseinrichtungen · Konfigurator</span><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>

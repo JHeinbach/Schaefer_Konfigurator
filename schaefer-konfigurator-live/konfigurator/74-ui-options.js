@@ -177,8 +177,7 @@ function chips(items) {
 }
 // Untergruppe (aufklappbar wie bei Porsche)
 function grp(title, val, inner, id) {
-  // Kennwerte (Nummern, Typenschlüssel, Quelle) zunächst eingeklappt: erst wenig zeigen, Details auf Wunsch
-  const key = id || title, closed = App.ui.grpClosed && App.ui.grpClosed[key] !== undefined ? App.ui.grpClosed[key] : key === 'kennwerte';
+  const key = id || title, closed = App.ui.grpClosed && App.ui.grpClosed[key];
   return `<details class="grp" ${closed ? '' : 'open'} data-grp="${esc(key)}"><summary><span class="gt">${title}</span><span class="gv">${val || ''}</span><span class="gchev">${icon('down', 's')}</span></summary><div class="gb">${inner}</div></details>`;
 }
 // Farbfeld: einfarbig oder Korpus/Front als Diagonale

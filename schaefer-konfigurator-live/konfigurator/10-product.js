@@ -126,7 +126,7 @@ function mainLine(values = App.state) { return bom(values).lines.find(l => l.rol
 function delivery(values = App.state) {
   const a = articleStatus(values), ml = mainLine(values);
   const lz = ml && DEF.lieferzeiten ? DEF.lieferzeiten[ml.shop] || DEF.lieferzeiten[ml.sap] : null;
-  return a.catalog ? { label: 'Standardausführung', days: lz || 'Lieferzeit auf Anfrage' } : { label: 'Konfiguration', days: lz ? `Grundartikel ${lz}` : 'Lieferzeit auf Anfrage' };
+  return a.catalog ? { label: 'Katalogartikel', days: lz || 'Lieferzeit auf Anfrage' } : { label: 'Konfiguration', days: lz ? `Grundartikel ${lz}` : 'Lieferzeit auf Anfrage' };
 }
 // Außenmaße B × H × T. Maßgeblich sind die Maße des gebauten 3D-Modells für genau diese Auswahl (Baukästen rechnen
 // Seitenwände, Sockel, Platten mit – z. B. Spind 3 × 400 mm = 1.230 mm breit, mit Sockel 1.800 mm hoch, wie im Shop).
@@ -159,7 +159,7 @@ const CHECK_CATS = { artikel: { name: 'Artikel & Nummer' }, preis: { name: 'Prei
 function checkReport(values = App.state) {
   const ev = evalState(values), b = ev.bom, items = [];
   items.push(b.mainMissing ? { cat: 'artikel', level: 'err', title: 'Kein Grundartikel', detail: 'Für diese Kombination ist kein Artikel hinterlegt. Bitte eine andere Auswahl treffen oder beim Vertrieb anfragen.' }
-    : { cat: 'artikel', level: 'ok', title: ev.numbers.isCatalogItem ? 'Standardausführung' : 'Lieferbare Kombination', detail: `Endproduktnummer ${ev.numbers.endNumber}` });
+    : { cat: 'artikel', level: 'ok', title: ev.numbers.isCatalogItem ? 'Katalogartikel' : 'Lieferbare Kombination', detail: `Endproduktnummer ${ev.numbers.endNumber}` });
   const missing = b.lines.filter(l => l.unit === null || l.unit === undefined);
   items.push(missing.length ? { cat: 'preis', level: 'info', title: `${missing.length} Position${missing.length === 1 ? '' : 'en'} auf Anfrage`, detail: missing.map(l => l.text).join(', ') } : { cat: 'preis', level: 'ok', title: 'Alle Positionen mit Preis', detail: fmtPrice(b.net) + ' netto' });
   for (const p of ev.problems || []) if (p.level === 'fehler' && !/Grundartikel/.test(p.message)) items.push({ cat: 'regeln', level: 'err', title: 'Hinweis', detail: p.message });
