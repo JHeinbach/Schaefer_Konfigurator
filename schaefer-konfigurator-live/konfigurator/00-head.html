@@ -1403,6 +1403,98 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 .lfoot nav { justify-content: center; }
 .lfoot .lf-copy { font-size: 12px; color: var(--ink-3); }
 @media (max-width: 640px) { .sum-tb { grid-template-columns: repeat(2, minmax(0, 1fr)); } .p-title { font-size: 32px; } .reco .rimg { height: 104px; } .sumsec .sum-word { font-size: calc(170cqw / var(--n, 8)); } }
+/* Inhalt: ruhige Materialität, Vorlagenstapel, einheitliche Konturen und Abschlussaufnahme. */
+:root { --motion-precise: cubic-bezier(.22,1,.36,1); }
+/* Ganze Pixel und echte Rahmen: keine ungleichmäßig gerasterten 1,5-px-Innenkonturen. */
+.chp, .chp:hover, .chp.on, .chp.on:hover { border: 1px solid var(--hair-2); box-shadow: none; transition: border-color .2s, background-color .2s, color .2s; }
+.chp.on, .chp.on:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+.chp:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; box-shadow: none; }
+.tl, .tl.on { border: 1px solid var(--hair); box-shadow: none !important; }
+.tl:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.tl.on { border-color: var(--brand); background: var(--brand-soft); }
+:is(.btn, .chp, .tl, .reco, .rc):active:not(:disabled) { scale: .99; }
+.cat:not(.closed) .cat-b, .grp .gb, .cat.closed .cat-sum { animation: none; }
+.cat-h .chev, .grp .gchev { transition: transform .38s var(--motion-precise), background-color .2s; }
+.grp { box-sizing: border-box; }
+.grp[data-closing] .gchev { transform: none; }
+/* Drei ruhige Produktkarten, übereinandergelegt. Bewegung nur auf bewusste Interaktion. */
+.reco { padding: 20px; gap: 17px; border: 1px solid var(--hair); border-radius: 16px; box-shadow: none; background: #f6f7f8; }
+.reco:hover { background: #f3f5f7; }
+.reco .rimg { position: relative; height: 168px; padding: 0; display: block; perspective: 900px; }
+.reco .rimg > .reco-card { position: absolute; left: 50%; top: 4px; width: 116px; max-width: 36%; height: 154px; padding: 12px 15px; border: 1px solid #dfe3e7; border-radius: 11px; background: #fff; box-shadow: 0 6px 16px -8px #25324940; display: grid; place-items: center; transform-origin: 50% 100%; transition: transform .65s var(--motion-precise), box-shadow .5s; }
+.reco .rimg > .reco-card:nth-child(1) { z-index: 1; height: 146px; transform: translateX(-114%) rotate(-9deg); }
+.reco .rimg > .reco-card:nth-child(2) { z-index: 3; transform: translateX(-50%) translateY(-3px); }
+.reco .rimg > .reco-card:nth-child(3) { z-index: 2; height: 146px; transform: translateX(14%) rotate(9deg); }
+.reco .rimg > .reco-card img { position: absolute; left: 15px; top: 12px; min-height: 0; min-width: 0; max-height: calc(100% - 24px); width: calc(100% - 30px); height: calc(100% - 24px); object-fit: contain; object-position: center; filter: drop-shadow(0 4px 4px #19243515); }
+.reco:is(:hover,:focus-visible) .rimg > .reco-card:nth-child(1) { transform: translateX(-132%) rotate(-12deg) translateY(-2px); }
+.reco:is(:hover,:focus-visible) .rimg > .reco-card:nth-child(2) { transform: translateX(-50%) translateY(-9px); }
+.reco:is(:hover,:focus-visible) .rimg > .reco-card:nth-child(3) { transform: translateX(32%) rotate(12deg) translateY(-2px); }
+.reco b { font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+.reco small { font-size: 12px; margin-top: 5px; line-height: 1.5; }
+.reco .chev { width: 32px; height: 32px; background: #fff; transition: transform .3s var(--motion-precise); }
+.reco:hover .chev { transform: translateX(2px); }
+.reco-eyebrow { display: block; font-size: 11px; font-weight: 600; color: var(--brand-ink); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+.modal:has(.recos) { width: min(980px, calc(100vw - 40px)); border-radius: 20px; }
+.modal:has(.recos) .dh { padding: 28px 28px 20px; align-items: flex-start; border-bottom: 1px solid var(--hair); }
+.modal:has(.recos) h2 { font-size: clamp(23px, 3vw, 30px); letter-spacing: -.035em; font-weight: 600; }
+.modal:has(.recos) .dh p { max-width: 54ch; line-height: 1.6; margin-top: 10px; }
+.modal:has(.recos) .db { padding: 0; }
+.modal:has(.recos) .rgrp { display: none; }
+.recos { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; padding: 24px 28px 28px; }
+.rc { position: relative; border: 1px solid var(--hair); border-radius: 12px; background: #fff; transition: transform .4s var(--motion-precise), border-color .2s, box-shadow .3s; }
+.rc:hover { transform: translateY(-4px); border-color: #b8c0c8; box-shadow: 0 10px 24px -16px #19243555; }
+.rc[aria-pressed="true"] { border-color: var(--brand); box-shadow: none; }
+.rc .ri { height: 220px; margin: 7px; border-radius: 7px; padding: 20px; background: #f3f5f6; }
+.rc .ri img { min-height: 0; min-width: 0; width: 100%; height: 100%; max-height: 180px; max-width: 100%; filter: drop-shadow(0 7px 6px #17212c20); }
+.rc .rb { padding: 13px 18px 19px; gap: 8px; }
+.rc .rt { font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.rc .rd { min-height: 3em; font-size: 12px; line-height: 1.6; }
+.rc .rp { border-top: 1px solid var(--hair); padding-top: 14px; margin-top: 7px; font-weight: 500; gap: 10px; flex-wrap: wrap; }
+.rc:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.tl-img img { transition: opacity .3s, transform .55s var(--motion-precise); }
+/* Fotografie mit echtem Boden ersetzt Freisteller plus künstlichem Schatten. */
+.sumsec .sum-hero { aspect-ratio: 1100 / 820; border-radius: 16px; background: #eceef0; }
+.sumsec .sum-hero::after { display: none; }
+.sumsec .sum-car { inset: 0; transform: none; width: 100%; height: 100%; display: block; z-index: 0; }
+.sumsec .sum-car img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
+.sumsec .sum-car .wait { position: absolute; inset: 20% 35%; width: auto; height: auto; }
+.sumsec .sum-kick { z-index: 2; top: 28px; left: 30px; right: auto; text-align: left; color: #4e6474; font-size: 10px; letter-spacing: .14em; background: #ffffffde; border: 1px solid #ffffff80; border-radius: 5px; padding: 7px 10px; }
+.sum-caption { position: absolute; bottom: 25px; left: 30px; right: auto; max-width: calc(100% - 60px); padding: 13px 17px; border-radius: 8px; background: #fffffff2; z-index: 2; font-size: clamp(20px, 2.5vw, 30px); font-weight: 600; letter-spacing: -.035em; color: #20292e; }
+.sum-caption small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; margin-top: 5px; color: #56616b; }
+.sumsec .sum-tb { margin-top: 20px; border-radius: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); box-shadow: none; gap: 0 24px; }
+.sumsec .sum-tb > div { box-shadow: none; padding: 19px 0; border-bottom: 1px solid var(--hair); }
+.sumsec .sum-tb > div:nth-last-child(-n+3) { border-bottom: 0; }
+.sumsec .sum-tb b { font-size: 14px; white-space: normal; line-height: 1.5; font-weight: 500; }
+.sumsec .sum-tb .k-label { font-size: 10px; letter-spacing: .1em; margin-bottom: 7px; }
+.sumsec .sum-eq { border-radius: 0; box-shadow: none; padding: 28px 0 10px; margin-top: 0; }
+.sumsec .sum-side { padding-top: 8px; }
+@media (max-width: 760px) {
+ .recos { grid-template-columns: 1fr; padding: 18px; }
+ .rc { grid-template-columns: 120px 1fr; grid-template-rows: auto; align-items: center; }
+ .rc .ri { height: 166px; padding: 12px; }
+ .rc .ri img { max-height: 140px; }
+ .rc .rb { padding: 16px 14px 16px 5px; }
+ .rc .rd { min-height: 0; }
+ .modal:has(.recos) .dh { padding: 24px 20px 18px; }
+ .sumsec .sum-tb { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 18px; }
+ .sumsec .sum-tb > div:nth-last-child(-n+3) { border-bottom: 1px solid var(--hair); }
+ .sumsec .sum-tb > div:nth-last-child(-n+2) { border-bottom: 0; }
+ .sumsec .sum-kick { top: 16px; left: 16px; font-size: 9px; }
+ .sum-caption { left: 18px; bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* Der Inhalt bleibt beim Schließen vorhanden: Rasterhöhe und Transparenz laufen zusammen. */
+.cat .cat-b, .cat.closed .cat-b { display: grid; grid-template-rows: 1fr; padding: 0 20px; transition: grid-template-rows .4s var(--motion-precise); }
+.cat.closed .cat-b { grid-template-rows: 0fr; }
+.cat-bi { min-height: 0; overflow: hidden; }
+.cat-bi::after { content: ''; display: block; height: 18px; }
+.cat-bi > * { opacity: 1; transition: opacity .25s, transform .4s var(--motion-precise); }
+.cat.closed .cat-bi > * { opacity: 0; transform: translateY(-6px); }
+
 </style>
 </head>
 <body>
@@ -1472,7 +1564,7 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
     <h1 class="p-title" id="cfgTitle">Konfigurator</h1>
     <div class="p-sub" id="cfgSub"></div>
     <div class="p-meta"><button class="pm-check" id="checkBtn" aria-haspopup="dialog"><span class="ic"><svg class="i s" data-ic="check"></svg></span><span id="checkTxt">Konfiguration geprüft</span></button><span class="pm-sep"></span><span id="cfgTag"></span></div>
-    <button class="reco" data-act="recos"><span class="rimg" id="recoImgs"></span><span><b>Konfigurations&shy;empfehlungen entdecken</b><small id="recoSub">Geprüfte Vorlagen für typische Einsatzfälle</small></span><span class="chev"><svg class="i s" data-ic="right"></svg></span></button>
+    <button class="reco" data-act="recos"><span class="rimg" id="recoImgs"></span><span><b>Ein guter Ausgangspunkt</b><small id="recoSub">Geprüfte Vorlagen für typische Einsatzfälle</small></span><span class="chev"><svg class="i s" data-ic="right"></svg></span></button>
     <button class="ptog" id="grossTog" role="switch" aria-checked="false" data-act="gross"><span class="switch"></span>Preise inkl. MwSt. anzeigen</button>
     <div class="qsearch" id="qsearch"><svg class="i" data-ic="search"></svg><label class="sr" for="optQ">Ausstattungssuche</label><input id="optQ" type="search" placeholder="Ausstattungssuche" autocomplete="off"><button class="clr" data-act="clearSearch" aria-label="Suche leeren"><svg class="i s" data-ic="x"></svg></button></div>
     <div class="sres" id="searchRes"></div>

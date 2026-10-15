@@ -94,13 +94,14 @@ export function buildLocker(p) {
     const c = buildContents(s, { tiers, zc, innerD, seed: s.i * 2 + s.k });
     c.userData.dynamic = true; c.visible = false; root.add(c); contentsOf.set(`${s.i}|${s.k}`, c);
   }
-  let num = 0;
+  let num = 0, lockTarget = null;
   for (let k = 0; k < tiers; k++) for (let i = 0; i < n; i++) {
     num++;
     const xa = fx0 + i * cw + (i === 0 ? GAP : MID), xb = fx0 + (i + 1) * cw - (i === n - 1 ? GAP : MID);
     const ya = tiers === 2 ? (k === 0 ? y0 + BOTF + GAP : yMid + 12 + GAP) : y0 + BOTF + GAP;
     const yb = tiers === 2 ? (k === 0 ? yMid - 12 - GAP : yT - TOPF - GAP) : yT - TOPF - GAP;
     const z0 = zF - DT;
+    if (i === openIdx && k === 0) lockTarget = [MM(xa + 31), MM(ya + (yb - ya) * 0.53), MM(zF + 8)];
     // Band rechts (Drehpunkt an der Rückkante der Tür), Verschluss links
     const pv = pivot(root, xb, 0, z0, `Tür ${num}`); pv.userData.dynamic = true;
     const g = new THREE.Group(); g.position.set(MM(-xb), 0, MM(-z0)); pv.add(g);
@@ -133,7 +134,7 @@ export function buildLocker(p) {
   root.userData.dims = { w: W, h: yT, d: D + (bench ? BD : 0) };
   const views = [
     { id: 'innen', name: 'Abteil', dir: [0.22, 0.12, 1], zoom: 0.6, open: true },
-    { id: 'detail', name: 'Verschluss', dir: [0.42, 0.06, 1], zoom: 0.2, dy: MM(y0 + BOTF + (HB - BOTF - TOPF) * 0.53) - MM(yT) / 2, open: false },
+    { id: 'detail', name: 'Verschluss', dir: [0.22, 0.04, 1], target: lockTarget, span: 0.24, zoom: 0.2, dy: MM(y0 + BOTF + (HB - BOTF - TOPF) * 0.53) - MM(yT) / 2, open: false },
   ];
   if (bench) views.push({ id: 'bank', name: 'Sitzbank', dir: [0.75, 0.42, 1], zoom: 0.42, dy: MM(y0 * 0.7) - MM(yT) / 2, open: false });
   root.userData.views = views;

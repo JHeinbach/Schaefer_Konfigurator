@@ -1,10 +1,30 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 09.10.2026, 15:08 (Europe/Berlin), Codex.
+Stand 15.10.2026, 23:19 (Europe/Berlin), Codex.
 
-Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
+Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Abschluss der UI-/3D-Verfeinerung – 15.10.2026, 23:23 (Europe/Berlin), Codex
+
+- **Fertig umgesetzt und gesichert:** Alle zehn angefragten Bereiche in `schaefer-konfigurator-live/` überarbeitet. Codecommit `9a8326a` auf `codex/refined-configurator` im privaten Repository `JHeinbach/Schaefer_Konfigurator` gepusht; Entwurfs-PR https://github.com/JHeinbach/Schaefer_Konfigurator/pull/9. Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`. Dokumentation wird anschließend auf demselben Branch gesichert.
+- **Abschlussprüfung:** 61/61 Gesamttests; drei Kamera-Regressionstests nach der Abschlussbereinigung erneut bestanden. Typprüfung, Formatprüfung, Build und Diff-Prüfung erfolgreich. Desktop und Mobil 390×844 geprüft: Vorlagen/Dialog, Kategorie-/Untergruppenanimationen, schnelle Wechsel 4→3→4 Abteile, Farbwechsel samt Anpassungsdialog, Scrollkamera nach manueller Drehung, echte Verschluss-Nahbilder sowie Umkleide/Büro und Abschlussfoto. Cursorzoom praktisch bestätigt: anvisierter Verschluss bleibt beim Zoomen unter dem Mauszeiger. Keine Browserfehler beobachtet. Ruhiger heller Laminatboden ersetzt das zunächst erprobte verwitterte Dielenmaterial; Quellen und MD5 aller sechs eingebundenen PBR-Karten dokumentiert.
+- **Vorschau:** http://localhost:5195/ mit isolierter PGlite-Testdatenbank im Speicher; kein Online-Abgleich. Belegbild `/private/tmp/schaefer-refined-final.jpg`; Vorschau im Browser bleibt offen.
+- **Veröffentlichungsstatus:** committed und auf Feature-Branch gepusht, PR ist Entwurf; kein Merge und kein Produktivdeployment veranlasst. Vor Veröffentlichung visuellen Stand durch Jakob abnehmen; bestehende fachliche Maßabweichungen bleiben offen. Keine vollständige Geräte-/GPU-Matrix geprüft.
+
+
+## Verfeinerung von Oberfläche und 3D-Ansicht – 15.10.2026, 23:19 (Europe/Berlin), Codex
+
+- **Auftrag:** Zehn konkrete UI-/3D-Verbesserungen in ruhiger, moderner Gestaltung; Empfehlungen als hochwertiger Kartenstapel, flüssige Animationen, gleichmäßige blaue Konturen, realistischere Räume, Detailbilder, zuverlässige Scrollkamera, bodenverankertes Abschlussfoto, klarere Zusammenfassung und Zoom zur Mausposition.
+- **Checkout:** `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Repository `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`, Basis `16d4c6b` (bestehender `porsche-stand`, vor Arbeit fetch/pull erfolgreich). Kein neuer Checkout; alter Hauptordner `Schäfer IT Systeme` mit fremden Änderungen erhalten.
+- **Umgesetzt:** Ruhiger animierter Vorlagenstapel und neuer Desktop-/Mobildialog; 1-px-Auswahlrahmen statt ungleichmäßigem 1,5-px-Innenschatten; Kategorien klappen über Rasterhöhe auf/zu und behalten Inhalte, Untergruppen über abbrechbare gemessene Animationen. Reduzierte Bewegung berücksichtigt.
+- **3D:** Cursorzoom aktiviert; Schlosskamera zielt auf die tatsächliche Verschlussposition auch bei wechselnder Abteilzahl; Options-/Infobilder verwenden passende Detailausschnitte. Scrollkamera funktioniert im freien 3D-Modus, verfolgt Lesefokus statt flüchtiger Intersection-Einträge und hält den jüngsten Kamerawunsch während Modellaufbau/Bedienung vor. Alte asynchrone Modellaufbauten werden bereits beim Planen entwertet. Studio mit echter Bodenebene; Räume mit Fenstern, Heizkörpern, Bänken/Werkbank/Akustiklamellen und angepasstem Licht; lokal ausgelieferte Poly-Haven-CC0-Böden samt Rauheits-/Normalenkarten und Quellen/Prüfsummen. High: 4096-px-Schatten und 20 Standbilddurchläufe.
+- **Zusammenfassung:** Echte Abschlussaufnahme einschließlich Boden und Umgebung ersetzt schwebenden transparenten Freisteller/CSS-Schatten; ruhige Merkmalsübersicht mit klaren Trennlinien und lesbarer Bildbeschriftung.
+- **Prüfungen:** `npm test` 61/61; Typprüfung, Formatprüfung, Build und Diff-Prüfung erfolgreich. Browser: Vorlagen übernehmen, Kategorie/Untergruppen auf/zu, Konfiguration ändern, Scrollkamera Sitzbank/Verschluss, Schloss-Nahbilder, Umkleide/Büro und Abschlussfoto. Mobil 390×844: Kartenstapel und Dialog ohne horizontalen Überlauf. Keine Browser-Fehler beobachtet. Sechs PBR-Dateien gegen Quellen-MD5 geprüft.
+- **Zwischenstand:** Lokal geändert und getestet, noch uncommittet; kein Push/Merge/Produktivdeployment. Vorschau `http://localhost:5195/` mit isolierter PGlite-Testdatenbank im Speicher, kein Online-Datenabgleich.
+- **Offen/nächste Schritte:** Finale Zoom-/Szenen-/Diffprüfung und Feature-Branch sichern. Bestehende fachliche Abweichung zwischen Nenn- und Buildermaßen unverändert; keine neue Herstellerfreigabe.
+
 
 ## Live: Designsystem „SCHÄFER Präzision · Glas“ und belebte 3D-Räume – 15.10.2026 (Europe/Berlin), Claude (Windows)
 

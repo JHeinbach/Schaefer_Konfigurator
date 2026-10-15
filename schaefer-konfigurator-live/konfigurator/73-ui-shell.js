@@ -38,13 +38,13 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'pv4';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'refined6';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
     const strip = $('#views'), photo = $('#photo'), imgs = [...photo.querySelectorAll('img')], wrap = $('#stageWrap');
     const aspectBucket = () => { const [w, h] = Stage.size; return Math.round(Math.min(1.5, w / Math.max(1, h)) * 10) / 10; };
-    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
+    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, materials: Stage.materialRevision, s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
     const rasterSamples = () => ({ standard: 8, high: 16, ultra: 32 }[GFX.quality.level] || 16);
     const VL = () => Stage.shotOrder.map(id => ({ id, label: Stage.shots[id].label }));
     const idx = () => Math.max(0, VL().findIndex(v => v.id === cur));
@@ -58,7 +58,7 @@ const Shell = (() => {
       const e = entry[id] || prevEntry[id]; b.classList.toggle('wait', !entry[id]);
       const im = b.querySelector('img'); if (e && im.getAttribute('src') !== e.thumb) im.src = e.thumb;
     }
-    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); if (b) { const left = b.offsetLeft, right = left + b.offsetWidth; if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: left - (strip.clientWidth - b.offsetWidth) / 2, behavior: reduced() ? 'instant' : 'smooth' }); } }
     function counter() { const c = $('#gCount'); if (c) c.textContent = `${idx() + 1} / ${VL().length}`; const l = $('#gLabel'); const v = VL()[idx()]; if (l && v) l.textContent = lbl(v); }
     async function showImage(url, dir = 0) {
       const next = imgs[flip ^ 1], prev = imgs[flip];
@@ -91,6 +91,7 @@ const Shell = (() => {
       pump();
     }
     function show(id, { animate = true, dir = 0 } = {}) {
+      follower.cancel();
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
@@ -129,7 +130,12 @@ const Shell = (() => {
     }
     // Ausstattung rechts gewählt bzw. Abschnitt erreicht: passende feste Ansicht anfliegen (auch zurück aus freier Drehung).
     // Nicht, solange jemand gerade selbst im Modell dreht oder zoomt.
-    function suggest(id, opts) { if (Stage.shots[id] && Stage.idleMs > 900) show(id, opts); }
+    const follower = createViewFollower({
+      isActive: () => App.view === 'config',
+      isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && Stage.idleMs >= 280,
+      show: (id, opts) => show(Stage.shots[id] ? id : 'hero', opts),
+    });
+    const suggest = (id, opts) => follower.suggest(id, opts);
     const decoded = new Set();
     function preloadNeighbours() {
       const i = idx(), L = VL(); if (!L.length) return;
@@ -312,17 +318,17 @@ const Shell = (() => {
   /* ---------- Empfehlungen: geprüfte Vorlagen des Produkts ---------- */
   function presetState(p) { return normalize({ ...App.state, ...(p.values || {}) }, Object.keys(p.values || {})); }
   function presetPrice(p) { try { const b = bom(presetState(p)); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (p, cur) => { const pr = presetPrice(p), k = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))); return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}"><span class="ri" data-pv="${esc(k)}"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === p.id ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  const presetCard = (p, cur) => { const pr = presetPrice(p), k = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))); return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}"><span class="ri" data-pv-trim data-pv="${esc(k)}"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === p.id ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
   function openRecos() {
     const list = DEF.presets || [];
-    $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationsempfehlungen</h2><p>Geprüfte Vorlagen für typische Einsatzzwecke – als Ausgangspunkt übernehmen und anpassen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Mit einer guten Idee beginnen.</h2><p>Wählen Sie eine Vorlage und passen Sie jedes Detail an Ihren Bedarf an.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span class="reco-card" data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
     $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
     Previews.observe(box);
   }
@@ -501,14 +507,30 @@ const Shell = (() => {
 
   /* ---------- Scroll-Spy: feste Positionen folgen der Kategorie im Blick ---------- */
   const spy = (() => {
-    let holdUntil = 0, t = null, last = null, scrolledAt = -1e9;
-    addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
-    const io = new IntersectionObserver(es => {
-      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== 'gallery') return;
-      const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
-      clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
-    }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; } };
+    let holdUntil = 0, timer = null, last = null, raf = 0;
+    function update() {
+      raf = 0;
+      if (performance.now() < holdUntil || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on')) return;
+      const panel = $('#pbody').getBoundingClientRect();
+      if (panel.top > innerHeight || panel.bottom < 90) return;
+      const focus = Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * 0.3);
+      const cats = [...document.querySelectorAll('#pbody .cat')].filter(e => !e.hidden);
+      const hit = focusSection(cats.map(el => ({ el, ...rect(el) })), focus);
+      if (!hit) return;
+      const groups = [...hit.el.querySelectorAll('.grp')].filter(e => e.getBoundingClientRect().height > 0);
+      const group = focusSection(groups.map(el => ({ el, ...rect(el) })), focus);
+      const sec = hit.el.dataset.sec, feature = group?.el.dataset.grp;
+      const ch = feature ? charById(feature) : null, view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
+      const key = `${sec}:${feature || ''}:${view}`;
+      if (key === last) return;
+      last = key; App.step = ACC.findIndex(a => a.id === sec); views.suggest(view);
+    }
+    const rect = el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+    function schedule() { if (!raf) raf = requestAnimationFrame(update); }
+    // Laufende Positionsprüfung erfasst lange Abschnitte, Rückwärtsscrollen und schnelle Sprünge.
+    addEventListener('scroll', schedule, { passive: true, capture: true });
+    addEventListener('resize', () => { last = null; schedule(); }, { passive: true });
+    return { observe() { last = null; }, hold(ms) { holdUntil = performance.now() + ms; clearTimeout(timer); timer = setTimeout(() => { last = null; schedule(); }, ms + 20); } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -560,7 +582,8 @@ const Shell = (() => {
   function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit) Stage.reframe(700);
+    else if (fit && !App.focusFeature) Stage.reframe(700);
+    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group])); }
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);

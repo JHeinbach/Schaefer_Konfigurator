@@ -36,11 +36,11 @@ const Stage = (() => {
   const scene = new THREE.Scene();
   const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7') };
   scene.background = BG.studio.clone();
-  let envName = 'studio';
+  let envName = 'studio', materialRevision = 0;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
   camera.position.set(3.4, 2.1, 4.6);
   const controls = new OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, { enableDamping: true, dampingFactor: 0.075, minDistance: 0.25, maxDistance: 40, zoomToCursor: false, enablePan: true, minPolarAngle: 0, maxPolarAngle: Math.PI, rotateSpeed: 0.55, zoomSpeed: 0.9, panSpeed: 0.8, screenSpacePanning: true });
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.075, minDistance: 0.08, maxDistance: 40, zoomToCursor: true, enablePan: true, minPolarAngle: 0, maxPolarAngle: Math.PI, rotateSpeed: 0.55, zoomSpeed: 0.9, panSpeed: 0.8, screenSpacePanning: true });
   controls.target.set(0, 1, 0);
   /* Freies Drehen wie in Blender: linke (oder mittlere) Maustaste ziehen → stufenlos rundherum, auch über und unter
      das Objekt; rechte Maustaste bzw. Shift + Ziehen → verschieben; Strg/⌘ + Mausrad, Trackpad-Pinch, zwei Finger oder Vollbild → zoomen
@@ -173,8 +173,8 @@ const Stage = (() => {
       g.addColorStop(0, '#F9FAFB'); g.addColorStop(0.45, '#F2F3F5'); g.addColorStop(1, '#ECEEF0');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
     });
-    const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: spotTex, toneMapped: false, depthWrite: false }));
-    spot.position.y = -0.002; spot.renderOrder = -1; spot.name = 'Studioboden'; scenery.add(spot);
+    const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#ECEEF0', roughness: 0.72, metalness: 0, envMapIntensity: 0.6 }));
+    spot.position.y = -0.002; spot.receiveShadow = true; spot.renderOrder = -1; spot.name = 'Studioboden'; scenery.add(spot);
     // Umkleide: Wandfliesen 600 × 300 mm weiß (Textur = 2,4 × 2,4 m), Bodenfliesen 600 × 600 mm anthrazit (Textur = 2,4 m)
     const tilesWall = GFX.canvasTex('umkWall', 2048, 2048, (x, w, h) => {
       const tw = w / 4, th = h / 8, gr = 1.6;
@@ -218,6 +218,20 @@ const Stage = (() => {
       const g = new THREE.Group(); g.name = k.name;
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ name: 'Boden', map: k.floor(), roughness: k.fr, metalness: 0, envMapIntensity: 0.7 }));
       floor.position.y = -0.001; floor.name = 'Boden'; g.add(floor);
+      // Fotografische CC0-Materialien von Poly Haven, lokal ausgeliefert (Quellen in sources.json).
+      const asset = kind === 'werkstatt' ? 'concrete_floor_02' : ['buero', 'beton'].includes(kind) ? 'laminate_floor_02' : null;
+      if (asset) {
+        const loader = new THREE.TextureLoader(), material = floor.material;
+        const loadMap = (role, slot, color = false) => loader.load(`/assets/materials/rooms/${asset}_${role}.jpg`, tex => {
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = GFX.maxAniso();
+          if (color) tex.colorSpace = THREE.SRGBColorSpace;
+          const map = material.map; tex.repeat.copy(map.repeat); tex.offset.copy(map.offset);
+          material[slot] = tex; material.needsUpdate = true; invalidate(true);
+          ++materialRevision; window.dispatchEvent(new Event('stage-materials-ready'));
+        }, undefined, () => {});
+        loadMap('Rough', 'roughnessMap'); loadMap('nor_gl', 'normalMap'); loadMap('Diffuse', 'map', true);
+        material.normalScale = new THREE.Vector2(0.35, 0.35); material.roughness = 0.9;
+      }
       const wallMap = k.wall(); const wallMat = new THREE.MeshStandardMaterial({ name: 'Wand', map: wallMap, roughness: k.wallRough ?? 0.93, envMapIntensity: k.wallRough != null && k.wallRough < 0.4 ? 0.9 : 0.6 });
       const skirt = k.skirt ? new THREE.MeshStandardMaterial({ name: 'Sockelleiste', color: k.skirt, roughness: 0.6 }) : null;
       const band = k.band ? new THREE.MeshStandardMaterial({ name: 'Wandband', color: k.band, roughness: 0.85 }) : null;
@@ -231,16 +245,18 @@ const Stage = (() => {
     // Umgebungsschatten an der Wand hinter dem Produkt (weicher Übergang Spind → Wand)
     const wallAoCanvas = document.createElement('canvas'); wallAoCanvas.width = wallAoCanvas.height = 256;
     const wallAoTex = new THREE.CanvasTexture(wallAoCanvas);
-    const wallAo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, alphaMap: wallAoTex, opacity: 0.55 }));
+    const wallAo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, alphaMap: wallAoTex, opacity: 0.25 }));
     wallAo.name = 'Wandschatten'; wallAo.userData.noAO = true; wallAo.renderOrder = 1;
     function fitRoom(g, box, dist) {
       const u = g.userData, k = u.k, c = box.getCenter(new THREE.Vector3());
+      const layoutKey = [...box.min.toArray(), ...box.max.toArray(), dist].map(v => v.toFixed(3)).join('|');
+      if (u.layoutKey === layoutKey) return; u.layoutKey = layoutKey;
       const R = Math.max(4.5, Math.ceil((dist * 1.1 + 0.8) / 1.5) * 1.5), H = k.H;
       // Rückwand 12 mm hinter dem Produkt, Raum davor
       const zb = box.min.z - 0.012, cx = Math.round(c.x / 0.5) * 0.5, cz = zb + R;
       u.floor.scale.set(2 * R, 1, 2 * R); u.floor.position.set(cx, -0.001, cz);
-      const fm = u.floor.material.map; fm.repeat.set(2 * R / k.tile, 2 * R / k.tile); fm.offset.set(0, (zb % k.tile) / k.tile); fm.needsUpdate = true;
-      for (const o of [...u.walls.children, ...u.lights.children]) { if (o === wallAo) { o.parent.remove(o); continue; } o.parent.remove(o); o.geometry.dispose(); }
+      for (const slot of ['map', 'roughnessMap', 'normalMap']) { const fm = u.floor.material[slot]; if (!fm) continue; fm.repeat.set(2 * R / k.tile, 2 * R / k.tile); fm.offset.set(0, (zb % k.tile) / k.tile); fm.needsUpdate = true; }
+      for (const o of [...u.walls.children, ...u.lights.children]) { if (o === wallAo) { o.parent.remove(o); continue; } o.parent.remove(o); o.traverse(child => { child.geometry?.dispose(); if (child.userData.roomMaterial) child.material.dispose(); }); }
       const wm = u.wallMat.map; wm.repeat.set(2 * R / k.wallTile[0], k.wallTile[1] ? H / k.wallTile[1] : 1); wm.offset.set(((cx - R) % k.wallTile[0]) / k.wallTile[0], 0); wm.needsUpdate = true;
       for (let i = 0; i < 4; i++) {
         const a = i * Math.PI / 2, nx = -Math.sin(a), nz = -Math.cos(a), px = cx + nx * R, pz = cz + nz * R;
@@ -250,6 +266,46 @@ const Stage = (() => {
       }
       const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(Math.PI / 2), u.ceilMat); ceil.position.set(cx, H, cz); u.walls.add(ceil);
       for (let x = -R + k.step / 2; x < R; x += k.step) for (let z = k.step / 2; z < 2 * R; z += k.step) { const l = new THREE.Mesh(new THREE.PlaneGeometry(k.light[0], k.light[1]).rotateX(Math.PI / 2), u.lightMat); l.position.set(cx + x, H - 0.005, zb + z); u.lights.add(l); }
+      // Architektur im menschlichen Maßstab: Fensterlaibung, Rahmen, Heizkörper und passende Einrichtung.
+      // Alles bleibt reale Geometrie; Perspektive, Schatten und Reflexe folgen derselben Kamera.
+      const props = new THREE.Group(); props.name = 'Raumausstattung'; u.walls.add(props);
+      const mat = (color, roughness = 0.65, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+      const chalk = mat('#f3f1ed'), frame = mat('#4a5054', 0.38, 0.4), timber = mat('#bf9b71', 0.55), dark = mat('#303638', 0.48, 0.3);
+      const cube = (w, h, d, x, y, z, material) => {
+        const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.roomMaterial = true; props.add(o); return o;
+      };
+      const s0 = box.getSize(new THREE.Vector3()), wx = c.x - Math.max(1.9, s0.x / 2 + 1.1), wz = zb + 0.055;
+      const sky = new THREE.MeshBasicMaterial({ color: '#dce8ed' });
+      cube(1.55, 1.65, 0.035, wx, 1.87, wz, sky);
+      for (const x of [-0.8, 0, 0.8]) cube(0.045, 1.76, 0.10, wx + x, 1.87, wz + 0.03, frame);
+      for (const y of [1.01, 2.73]) cube(1.65, 0.045, 0.10, wx, y, wz + 0.03, frame);
+      cube(1.79, 0.045, 0.24, wx, 0.99, wz + 0.08, chalk);
+      // Diffuse skyline and fine horizontal shading give the glass a quiet, plausible depth.
+      const far = mat('#c0ced0');
+      for (let j = 0; j < 5; j++) cube(0.15 + j * 0.035, 0.18 + (j % 3) * 0.08, 0.012, wx - 0.6 + j * 0.29, 1.2, wz + 0.025, far);
+      for (let j = 0; j < 13; j++) cube(1.55, 0.012, 0.032, wx, 2.67 - j * 0.038, wz + 0.07, chalk);
+      cube(1.15, 0.48, 0.09, wx, 0.51, zb + 0.10, chalk);
+      for (let j = 0; j < 18; j++) cube(0.018, 0.44, 0.014, wx - 0.53 + j * 0.062, 0.51, zb + 0.154, chalk);
+      const px = c.x + Math.max(1.5, s0.x / 2 + 0.85), pz = zb + 0.30;
+      if (g.name === 'Umkleide') {
+        for (let j = 0; j < 4; j++) cube(1.2, 0.028, 0.085, px, 0.46, pz + j * 0.1, timber);
+        for (const x of [-0.48, 0.48]) for (const z of [0.02, 0.30]) cube(0.028, 0.44, 0.028, px + x, 0.22, pz + z, dark);
+        cube(1.15, 0.12, 0.024, px, 1.66, zb + 0.04, timber);
+        for (let j = 0; j < 5; j++) { cube(0.018, 0.065, 0.05, px - 0.46 + j * 0.23, 1.64, zb + 0.075, frame); cube(0.018, 0.024, 0.028, px - 0.46 + j * 0.23, 1.68, zb + 0.10, frame); }
+      } else if (g.name === 'Werkstatt') {
+        cube(1.4, 0.04, 0.64, px, 0.88, zb + 0.4, timber);
+        for (const x of [-0.59, 0.59]) for (const z of [0.14, 0.66]) cube(0.035, 0.86, 0.035, px + x, 0.43, zb + z, frame);
+        cube(1.35, 0.65, 0.035, px, 1.43, zb + 0.04, mat('#858f96'));
+        for (let x = -0.6; x <= 0.6; x += 0.06) for (let y = 1.16; y < 1.72; y += 0.06) cube(0.008, 0.008, 0.004, px + x, y, zb + 0.06, dark);
+        cube(1.3, 0.022, 0.18, px, 1.81, zb + 0.1, frame);
+      } else {
+        // Oak acoustic slats and a low upholstered bench: calm office / architectural setting.
+        for (let j = 0; j < 17; j++) cube(0.035, 2.45, 0.035, px - 0.6 + j * 0.075, 1.35, zb + 0.04, timber);
+        const fabric = mat(g.name === 'Büro' ? '#929c91' : '#8d8780', 0.96);
+        cube(1.35, 0.13, 0.50, px, 0.43, zb + 0.4, fabric);
+        for (const x of [-0.54, 0.54]) for (const z of [0.21, 0.59]) cube(0.025, 0.36, 0.025, px + x, 0.18, zb + z, dark);
+      }
+
       // Wandschatten: weich auslaufendes Rechteck um die Silhouette des Produkts
       const s = box.getSize(new THREE.Vector3()), m = 0.35, ww = s.x + 2 * m, hh = s.y + m, x2 = wallAoCanvas.getContext('2d'), kx = 256 / ww, ky = 256 / hh;
       x2.clearRect(0, 0, 256, 256); x2.fillStyle = '#000'; x2.fillRect(0, 0, 256, 256); x2.filter = `blur(${Math.round(0.07 * kx)}px)`; x2.fillStyle = '#9a9a9a';
@@ -272,13 +328,13 @@ const Stage = (() => {
     let cur = 'studio', last = null;
     return {
       set(name) {
-        cur = name; spot.visible = false;
+        cur = name; spot.visible = name === 'studio';
         for (const [k, g] of Object.entries(rooms)) g.visible = k === name;
         if (name !== 'studio') { const g = room(name); if (!g.parent) scenery.add(g); g.visible = true; if (last) fitRoom(g, last[0], last[2]); }
       },
       fit(box, racks, dist) {
         last = [box, racks, dist]; fitAO(box);
-        const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), r = Math.max(s.x, s.z) * 1.1 + 2.6;
+        const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), r = Math.max(30, Math.max(s.x, s.z) * 1.1 + 2.6);
         spot.scale.set(r * 2, 1, r * 2); spot.position.set(c.x, -0.002, c.z);
         if (cur !== 'studio') fitRoom(room(cur), box, dist);
       },
@@ -340,7 +396,7 @@ const Stage = (() => {
     stillPR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 3) : Math.min(dpr, 2);
     setGlbOptions({ quality: q, maxAnisotropy: GFX.maxAniso() });
     renderer.setPixelRatio(stillPR); renderer.setSize(W, H, false);
-    key.shadow.mapSize.set(q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024, q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024);
+    key.shadow.mapSize.set(q === 'ultra' ? 4096 : q === 'high' ? 4096 : 1024, q === 'ultra' ? 4096 : q === 'high' ? 4096 : 1024);
     if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
     if (gtao) gtao.enabled = q !== 'standard';
     sizeComposers();
@@ -677,7 +733,7 @@ const Stage = (() => {
   const REST_MS = 140;   // so lange ohne Änderung gilt die Ansicht als ruhend → Standbild wird verfeinert
   const FADE = 6;        // Standbild-Durchläufe, über die aus dem Live-Bild überblendet wird
   const DAMP = 0.07;     // Dämpfung je Bild bei 60 Bilder/s (wird auf die tatsächliche Bildrate umgerechnet)
-  const accSamples = () => ({ standard: 4, high: 12, ultra: 32 }[GFX.quality.level] || 12);
+  const accSamples = () => ({ standard: 4, high: 20, ultra: 32 }[GFX.quality.level] || 12);
   function invalidate(shadows = false) { dirty = true; acc = 0; if (shadows) { renderer.shadowMap.needsUpdate = true; CS.mark(); } }
   controls.addEventListener('change', () => invalidate());
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -819,7 +875,7 @@ const Stage = (() => {
      steht die Live-Kamera exakt an derselben Stelle, sodass Ziehen/Zoomen nahtlos übernimmt. */
   const SHOT_ASPECT = 1.5;
   const BASE_SHOTS = {
-    hero: { dir: [0.9, 0.34, 1.3], doors: 'closed', pad: 1.15, label: 'Perspektive' },
+    hero: { dir: [0.72, 0.23, 1.4], doors: 'closed', pad: 1.15, label: 'Perspektive' },
     front: { dir: [0, 0.06, 1], doors: 'closed', pad: 1.12, label: 'Front' },
     open: { dir: [0.52, 0.24, 1], doors: 'open', pad: 1.16, label: 'Innenraum' },
     side: { dir: [1, 0.1, 0.34], doors: 'closed', pad: 1.22, label: 'Seite' },
@@ -837,14 +893,21 @@ const Stage = (() => {
     const cOpen = custom.find(v => v.open);
     if (cOpen) add('open', { dir: cOpen.dir, doors: 'open', zoom: cOpen.zoom, dy: cOpen.dy || 0, pad: 1.16, label: cOpen.name || 'Innenraum' });
     else if (canOpen) add('open', BASE_SHOTS.open);
-    for (const v of custom) if (v !== cOpen) add('v-' + v.id, { dir: v.dir, doors: v.open ? 'open' : 'closed', zoom: v.zoom, dy: v.dy || 0, pad: 1.16, label: v.name || v.id, detail: (v.zoom || 1) < 0.5 });
+    for (const v of custom) if (v !== cOpen) add('v-' + v.id, { dir: v.dir, doors: v.open ? 'open' : 'closed', zoom: v.zoom, dy: v.dy || 0, target: v.target, span: v.span, pad: 1.16, label: v.name || v.id, detail: (v.zoom || 1) < 0.5 });
     add('side', BASE_SHOTS.side); add('top', BASE_SHOTS.top); add('back', BASE_SHOTS.back);
+    SHOTS.finish = { dir: [0.65, 0.16, 1.4], doors: 'closed', pad: 1.27, label: 'Abschluss' };
   }
   function anchorPoint() { return null; }
   const mirrored = () => false;
   function shotDoors(id) { return SHOTS[id] && SHOTS[id].doors; }
   function shotPose(id, aspect = camera.aspect) {
     const sh = SHOTS[id]; if (!sh || !baseBox || baseBox.isEmpty()) return null;
+    if (sh.target && sh.span) {
+      const target = new THREE.Vector3(...sh.target), dir = new THREE.Vector3(...sh.dir).normalize();
+      const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * aspect);
+      const dist = sh.span / (2 * Math.tan(Math.min(vf, hf) / 2));
+      return { target, position: target.clone().addScaledVector(dir, dist) };
+    }
     const box = baseBox.clone(), hh = box.max.y - box.min.y; box.max.y += hh * 0.02; box.min.y -= hh * 0.08;   // unten Platz für die Werkzeugleiste
     const p = poseForBox(box, sh.dir, sh.pad || 1.06, Math.min(SHOT_ASPECT, aspect));
     if (!sh.zoom && !sh.dy) return p;
@@ -1029,8 +1092,17 @@ const Stage = (() => {
     const room = envName !== 'studio';
     scene.environment = ENV.studio;
     scene.background = BG[envName].clone();
-    scene.environmentIntensity = room ? 0.85 : 1.0;
-    hemi.intensity = room ? 0.32 : 0.35; key.intensity = room ? 1.75 : 1.9; rim.intensity = 0.5; rim.color.set('#f4f6fa');
+    const light = {
+      studio: { env: 1, hemi: 0.35, key: 1.9, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.08 },
+      umkleide: { env: 0.78, hemi: 0.48, key: 2.3, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
+      werkstatt: { env: 0.72, hemi: 0.38, key: 2.5, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
+      buero: { env: 0.85, hemi: 0.43, key: 2.0, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },
+      beton: { env: 0.72, hemi: 0.4, key: 2.4, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
+    }[envName];
+    scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
+    SUN.set(room ? -3 : 3, 8, 5); shadowKey = ''; fitShadow();
+    hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
+    rim.intensity = room ? 0.7 : 0.5; rim.color.set(light.rim);
     floorShadow.visible = true; floorShadow.material.opacity = room ? 0.22 : 0.16;
     Scenery.set(envName);
     bloom.strength = bloomLive.strength = 0.35; bloomLive.enabled = false;
@@ -1296,7 +1368,8 @@ const Stage = (() => {
     // laufende Kamerafahrt an der aktuellen Stelle anhalten (Nutzer greift während des Flugs ein)
     halt() { tween = null; invalidate(); },
     // Grafikkontext: 'lost' · 'restored' · 'failed' (nicht wiederhergestellt)
-    onContext(fn) { ctxFns.push(fn); }, get contextLost() { return glLost(); }, get contextEpoch() { return ctxEpoch; }, get exporting() { return exporting; },
+    onContext(fn) { ctxFns.push(fn); }, get materialRevision() { return materialRevision; },
+    get contextLost() { return glLost(); }, get contextEpoch() { return ctxEpoch; }, get exporting() { return exporting; },
     get idleMs() { return performance.now() - lastInput; },
     ready() { document.getElementById('stageLoader')?.classList.add('hide'); },
   };
