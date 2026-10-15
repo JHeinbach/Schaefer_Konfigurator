@@ -34,7 +34,7 @@ const Stage = (() => {
 
   const labels = new CSS2DRenderer({ element: document.getElementById('stageLabels') });
   const scene = new THREE.Scene();
-  const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1') };
+  const BG = { studio: new THREE.Color('#ECEEF0'), werkstatt: new THREE.Color('#DADDDF'), buero: new THREE.Color('#E9E6E1'), umkleide: new THREE.Color('#E6E8E9'), beton: new THREE.Color('#C9CAC7') };
   scene.background = BG.studio.clone();
   let envName = 'studio';
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
@@ -175,40 +175,86 @@ const Stage = (() => {
     });
     const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: spotTex, toneMapped: false, depthWrite: false }));
     spot.position.y = -0.002; spot.renderOrder = -1; spot.name = 'Studioboden'; scenery.add(spot);
+    // Umkleide: Wandfliesen 600 × 300 mm weiß (Textur = 2,4 × 2,4 m), Bodenfliesen 600 × 600 mm anthrazit (Textur = 2,4 m)
+    const tilesWall = GFX.canvasTex('umkWall', 2048, 2048, (x, w, h) => {
+      const tw = w / 4, th = h / 8, gr = 1.6;
+      x.fillStyle = '#D2D6D8'; x.fillRect(0, 0, w, h);
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
+        const off = r % 2 ? tw / 2 : 0, v = 236 + Math.round(rnd() * 8), g = x.createLinearGradient(0, r * th, 0, (r + 1) * th);
+        g.addColorStop(0, `rgb(${v + 3},${v + 4},${v + 4})`); g.addColorStop(1, `rgb(${v - 4},${v - 3},${v - 2})`);
+        for (const dx of [0, -w]) { x.fillStyle = g; x.fillRect(c * tw + off + dx + gr, r * th + gr, tw - 2 * gr, th - 2 * gr); }
+      }
+      speckle(x, w, h, 14000, 'rgba(0,0,0,.025)', 'rgba(255,255,255,.05)');
+    }, { repeat: true });
+    const tilesFloor = GFX.canvasTex('umkFloor', 2048, 2048, (x, w, h) => {
+      const t = w / 4, gr = 4;
+      x.fillStyle = '#2E3133'; x.fillRect(0, 0, w, h);
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+        const v = 74 + Math.round((rnd() - 0.5) * 8); x.fillStyle = `rgb(${v},${v + 3},${v + 5})`; x.fillRect(c * t + gr, r * t + gr, t - 2 * gr, t - 2 * gr);
+        for (let i = 0; i < 40; i++) { const gg = x.createRadialGradient(c * t + rnd() * t, r * t + rnd() * t, 0, c * t + rnd() * t, r * t + rnd() * t, 30 + rnd() * 90); gg.addColorStop(0, `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + rnd() * 0.03})`); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(c * t + gr, r * t + gr, t - 2 * gr, t - 2 * gr); }
+      }
+      speckle(x, w, h, 60000, 'rgba(0,0,0,.08)', 'rgba(255,255,255,.07)');
+    }, { repeat: true });
+    // Sichtbeton: Schaltafeln 2,5 × 1,25 m mit Stößen und Ankerlöchern (Textur = eine Tafel), Wolken und Lunker
+    const betonWall = GFX.canvasTex('betonWall', 2048, 1024, (x, w, h) => {
+      x.fillStyle = '#BDBEBB'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 380; i++) { const cx0 = rnd() * w, cy0 = rnd() * h, g = x.createRadialGradient(cx0, cy0, 0, cx0, cy0, 60 + rnd() * 300); const a = 0.012 + rnd() * 0.026; g.addColorStop(0, rnd() < 0.5 ? `rgba(60,58,54,${a})` : `rgba(255,255,250,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+      speckle(x, w, h, 90000, 'rgba(0,0,0,.07)', 'rgba(255,255,255,.12)');
+      for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(40,40,38,${0.25 + rnd() * 0.4})`; x.beginPath(); x.arc(rnd() * w, rnd() * h, 0.6 + rnd() * 1.8, 0, Math.PI * 2); x.fill(); }   // Lunker
+      x.strokeStyle = 'rgba(70,70,66,.45)'; x.lineWidth = 2.5; x.strokeRect(1, 1, w - 2, h - 2);
+      for (const fx of [0.125, 0.375, 0.625, 0.875]) for (const fy of [0.25, 0.75]) { const g = x.createRadialGradient(fx * w, fy * h, 2, fx * w, fy * h, 15); g.addColorStop(0, '#3E3F3D'); g.addColorStop(0.55, '#5B5C59'); g.addColorStop(1, 'rgba(150,150,146,0)'); x.fillStyle = g; x.beginPath(); x.arc(fx * w, fy * h, 15, 0, Math.PI * 2); x.fill(); }
+    }, { repeat: true });
     const rooms = {};
+    // Raumarten: Boden, Wand, Höhe, Leuchtenraster; der Spind steht immer direkt vor der Rückwand
+    const KINDS = {
+      werkstatt: { name: 'Werkstatt', floor: () => concrete, tile: 3, fr: 0.48, wall: () => wallTex('werkWall', '#E4E6E7', 'rgba(0,0,0,0)'), wallTile: [2.4, 0], skirt: '#5E6469', band: '#C9CDD0', H: 4.2, light: [0.25, 2.4], step: 3 },
+      buero: { name: 'Büro', floor: () => oak, tile: 2.9, fr: 0.55, wall: () => wallTex('bueroWall', '#F3F2EF', null), wallTile: [2.4, 0], skirt: '#FFFFFF', band: null, H: 3.0, light: [0.62, 0.62], step: 2.4 },
+      umkleide: { name: 'Umkleide', floor: () => tilesFloor, tile: 2.4, fr: 0.32, wall: () => tilesWall, wallTile: [2.4, 2.4], wallRough: 0.22, skirt: '#2E3133', band: null, H: 3.0, light: [1.2, 0.3], step: 2.4 },
+      beton: { name: 'Sichtbeton', floor: () => oak, tile: 2.9, fr: 0.5, wall: () => betonWall, wallTile: [2.5, 1.25], wallRough: 0.86, skirt: null, band: null, H: 3.4, light: [0.12, 1.6], step: 2.2 },
+    };
     function room(kind) {
       if (rooms[kind]) return rooms[kind];
-      const g = new THREE.Group(); g.name = kind === 'buero' ? 'Büro' : 'Werkstatt';
-      const office = kind === 'buero';
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ name: office ? 'Eichendielen' : 'Betonboden', map: office ? oak : concrete, roughness: office ? 0.55 : 0.48, metalness: 0, envMapIntensity: 0.7 }));
+      const k = KINDS[kind] || KINDS.werkstatt;
+      const g = new THREE.Group(); g.name = k.name;
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ name: 'Boden', map: k.floor(), roughness: k.fr, metalness: 0, envMapIntensity: 0.7 }));
       floor.position.y = -0.001; floor.name = 'Boden'; g.add(floor);
-      const wallMat = new THREE.MeshStandardMaterial({ name: 'Wand', map: office ? wallTex('bueroWall', '#F3F2EF', null) : wallTex('werkWall', '#E4E6E7', 'rgba(0,0,0,0)'), roughness: 0.93 });
-      const skirt = new THREE.MeshStandardMaterial({ name: 'Sockelleiste', color: office ? '#FFFFFF' : '#5E6469', roughness: 0.6 });
-      const band = new THREE.MeshStandardMaterial({ name: 'Wandband', color: office ? '#E6E1D8' : '#C9CDD0', roughness: 0.85 });
+      const wallMap = k.wall(); const wallMat = new THREE.MeshStandardMaterial({ name: 'Wand', map: wallMap, roughness: k.wallRough ?? 0.93, envMapIntensity: k.wallRough != null && k.wallRough < 0.4 ? 0.9 : 0.6 });
+      const skirt = k.skirt ? new THREE.MeshStandardMaterial({ name: 'Sockelleiste', color: k.skirt, roughness: 0.6 }) : null;
+      const band = k.band ? new THREE.MeshStandardMaterial({ name: 'Wandband', color: k.band, roughness: 0.85 }) : null;
       const ceilMat = new THREE.MeshStandardMaterial({ name: 'Decke', color: '#F1F2F3', roughness: 0.95 });
       const lightMat = new THREE.MeshBasicMaterial({ name: 'Leuchte', color: new THREE.Color('#FFFFFF').multiplyScalar(1.6) });
       const walls = new THREE.Group(); walls.name = 'Wände'; g.add(walls);
       const lights = new THREE.Group(); lights.name = 'Deckenleuchten'; g.add(lights);
-      g.userData = { floor, walls, lights, wallMat, skirt, band, ceilMat, lightMat, office };
+      g.userData = { floor, walls, lights, wallMat, skirt, band, ceilMat, lightMat, k };
       rooms[kind] = g; return g;
     }
+    // Umgebungsschatten an der Wand hinter dem Produkt (weicher Übergang Spind → Wand)
+    const wallAoCanvas = document.createElement('canvas'); wallAoCanvas.width = wallAoCanvas.height = 256;
+    const wallAoTex = new THREE.CanvasTexture(wallAoCanvas);
+    const wallAo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, alphaMap: wallAoTex, opacity: 0.55 }));
+    wallAo.name = 'Wandschatten'; wallAo.userData.noAO = true; wallAo.renderOrder = 1;
     function fitRoom(g, box, dist) {
-      const u = g.userData, c = box.getCenter(new THREE.Vector3());
-      const R = Math.max(4.5, Math.ceil((dist * 1.1 + 0.8) / 1.5) * 1.5), H = u.office ? 3.0 : 4.2;
-      const cx = Math.round(c.x / 0.5) * 0.5, cz = Math.round(c.z / 0.5) * 0.5;
+      const u = g.userData, k = u.k, c = box.getCenter(new THREE.Vector3());
+      const R = Math.max(4.5, Math.ceil((dist * 1.1 + 0.8) / 1.5) * 1.5), H = k.H;
+      // Rückwand 12 mm hinter dem Produkt, Raum davor
+      const zb = box.min.z - 0.012, cx = Math.round(c.x / 0.5) * 0.5, cz = zb + R;
       u.floor.scale.set(2 * R, 1, 2 * R); u.floor.position.set(cx, -0.001, cz);
-      const fm = u.floor.material.map, tile = u.office ? 2.9 : 3; fm.repeat.set(2 * R / tile, 2 * R / tile); fm.needsUpdate = true;
-      for (const o of [...u.walls.children, ...u.lights.children]) { o.parent.remove(o); o.geometry.dispose(); }
-      u.wallMat.map.repeat.set(2 * R / 2.4, 1);
+      const fm = u.floor.material.map; fm.repeat.set(2 * R / k.tile, 2 * R / k.tile); fm.offset.set(0, (zb % k.tile) / k.tile); fm.needsUpdate = true;
+      for (const o of [...u.walls.children, ...u.lights.children]) { if (o === wallAo) { o.parent.remove(o); continue; } o.parent.remove(o); o.geometry.dispose(); }
+      const wm = u.wallMat.map; wm.repeat.set(2 * R / k.wallTile[0], k.wallTile[1] ? H / k.wallTile[1] : 1); wm.offset.set(((cx - R) % k.wallTile[0]) / k.wallTile[0], 0); wm.needsUpdate = true;
       for (let i = 0; i < 4; i++) {
-        const a = i * Math.PI / 2, nx = -Math.sin(a), nz = -Math.cos(a);
-        const w = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, H), u.wallMat); w.name = 'Wand'; w.position.set(cx + nx * R, H / 2, cz + nz * R); w.rotation.y = a; u.walls.add(w);
-        const sk = new THREE.Mesh(new THREE.BoxGeometry(2 * R, u.office ? 0.06 : 0.12, 0.02), u.skirt); sk.position.set(cx + nx * (R - 0.01), u.office ? 0.03 : 0.06, cz + nz * (R - 0.01)); sk.rotation.y = a; u.walls.add(sk);
-        if (!u.office) { const b2 = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 1.2), u.band); b2.position.set(cx + nx * (R - 0.004), 0.72, cz + nz * (R - 0.004)); b2.rotation.y = a; u.walls.add(b2); }
+        const a = i * Math.PI / 2, nx = -Math.sin(a), nz = -Math.cos(a), px = cx + nx * R, pz = cz + nz * R;
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, H), u.wallMat); w.name = 'Wand'; w.position.set(px, H / 2, pz); w.rotation.y = a; w.receiveShadow = true; u.walls.add(w);
+        if (u.skirt) { const sk = new THREE.Mesh(new THREE.BoxGeometry(2 * R, k.H < 3.2 ? 0.06 : 0.12, 0.02), u.skirt); sk.position.set(cx + nx * (R - 0.01), k.H < 3.2 ? 0.03 : 0.06, cz + nz * (R - 0.01)); sk.rotation.y = a; sk.receiveShadow = true; u.walls.add(sk); }
+        if (u.band) { const b2 = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 1.2), u.band); b2.position.set(cx + nx * (R - 0.004), 0.72, cz + nz * (R - 0.004)); b2.rotation.y = a; b2.receiveShadow = true; u.walls.add(b2); }
       }
       const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(Math.PI / 2), u.ceilMat); ceil.position.set(cx, H, cz); u.walls.add(ceil);
-      const lp = u.office ? [0.62, 0.62] : [0.25, 2.4], step = u.office ? 2.4 : 3;
-      for (let x = -R + step / 2; x < R; x += step) for (let z = -R + step; z < R; z += step) { const l = new THREE.Mesh(new THREE.PlaneGeometry(lp[0], lp[1]).rotateX(Math.PI / 2), u.lightMat); l.position.set(cx + x, H - 0.005, cz + z); u.lights.add(l); }
+      for (let x = -R + k.step / 2; x < R; x += k.step) for (let z = k.step / 2; z < 2 * R; z += k.step) { const l = new THREE.Mesh(new THREE.PlaneGeometry(k.light[0], k.light[1]).rotateX(Math.PI / 2), u.lightMat); l.position.set(cx + x, H - 0.005, zb + z); u.lights.add(l); }
+      // Wandschatten: weich auslaufendes Rechteck um die Silhouette des Produkts
+      const s = box.getSize(new THREE.Vector3()), m = 0.35, ww = s.x + 2 * m, hh = s.y + m, x2 = wallAoCanvas.getContext('2d'), kx = 256 / ww, ky = 256 / hh;
+      x2.clearRect(0, 0, 256, 256); x2.fillStyle = '#000'; x2.fillRect(0, 0, 256, 256); x2.filter = `blur(${Math.round(0.07 * kx)}px)`; x2.fillStyle = '#9a9a9a';
+      x2.fillRect(m * kx, m * ky * 0.6, s.x * kx, (s.y + 0.02) * ky + 40); x2.filter = 'none'; wallAoTex.needsUpdate = true;
+      wallAo.scale.set(ww, hh, 1); wallAo.position.set(c.x, hh / 2 - 0.01, zb + 0.002); u.walls.add(wallAo);
     }
     // Weicher Umgebungsschatten um die Aufstellfläche (Studio-Look: Objekt steht sichtbar auf dem Boden)
     const aoCanvas = document.createElement('canvas'); aoCanvas.width = aoCanvas.height = 512;
@@ -482,6 +528,54 @@ const Stage = (() => {
     tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1, t0: controls.target.clone(), t1: point.clone() };
     invalidate();
   }
+  /* ---------- Klickpunkte (nur im 3D-Modus) ----------
+     Der Baukasten meldet bewegliche Teile mit Punkt (userData.hotspots: { anim, obj, at, n, label }). Ein kleiner,
+     ruhig pulsierender Punkt zeigt, was sich anklicken lässt; er folgt dem Teil (auch der aufschwingenden Tür) und
+     verschwindet, wenn die Fläche von der Kamera abgewandt ist. Klick öffnet bzw. schließt. Keine Last im Ruhezustand:
+     Positionen werden nur in Bildern berechnet, die ohnehin neu entstehen. */
+  const HS = (() => {
+    const layer = document.createElement('div'); layer.className = 'hp-layer'; host.appendChild(layer);
+    let list = [], onHit = () => {};
+    const p = new THREE.Vector3(), nw = new THREE.Vector3(), toCam = new THREE.Vector3(), camDir = new THREE.Vector3();
+    // Verdeckung (Strahl Kamera → Punkt gegen sichtbare Geometrie): höchstens alle 150 ms, nie im Ruhezustand wiederholt
+    const occRay = new THREE.Raycaster(); let occT = 0;
+    function occluded(world) {
+      const dir = world.clone().sub(camera.position), dist = dir.length(); occRay.set(camera.position, dir.normalize()); occRay.far = dist - 0.004;
+      for (const hit of occRay.intersectObject(root, true)) { let o = hit.object, ok = true; while (o) { if (!o.visible) { ok = false; break; } o = o.parent; } if (ok && !(hit.object.material && hit.object.material.alphaTest > 0)) return true; }
+      return false;
+    }
+    function set(items) {
+      layer.textContent = '';
+      list = (items || []).map(h => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hp'; b.innerHTML = '<i></i><span></span>';
+        b.addEventListener('pointerdown', e => e.stopPropagation());
+        b.addEventListener('click', e => { e.stopPropagation(); onHit(h); });
+        layer.append(b); return { ...h, el: b, lbl: b.querySelector('span') };
+      });
+      update();
+    }
+    function update(force = false) {
+      if (!list.length) return;
+      camera.updateMatrixWorld();
+      const now = performance.now(), occ = force || now - occT > 150; if (occ) occT = now;
+      camera.getWorldDirection(camDir);
+      for (const h of list) {
+        h.obj.updateWorldMatrix(true, false);
+        p.copy(h.at).applyMatrix4(h.obj.matrixWorld); nw.copy(h.n).transformDirection(h.obj.matrixWorld);
+        toCam.copy(camera.position).sub(p);
+        const ahead = -toCam.dot(camDir) > camera.near * 4, facing = ahead && nw.dot(toCam.normalize()) > 0.12;   // vor der Kamera und ihr zugewandt
+        if (occ) h.hidden = facing && occluded(p);
+        p.project(camera);
+        const vis = facing && !h.hidden && p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.94;
+        h.el.classList.toggle('off', !vis);
+        if (vis) h.el.style.transform = `translate3d(${((p.x + 1) / 2 * W).toFixed(1)}px, ${((1 - p.y) / 2 * H).toFixed(1)}px, 0)`;
+        const d = Doors.list.find(x => x.id === h.anim), open = !!d && d.target > 0.5;
+        if (h.open !== open) { h.open = open; h.el.classList.toggle('open', open); const t = `${h.label} ${open ? 'schließen' : 'öffnen'}`; h.el.setAttribute('aria-label', t); h.lbl.textContent = t; }
+      }
+    }
+    function hover(anim) { for (const h of list) h.el.classList.toggle('hot', !!anim && h.anim === anim); }
+    return { set, update, hover, onHit(fn) { onHit = fn; } };
+  })();
   renderer.domElement.addEventListener('pointerup', e => {
     const d = down; down = null;
     if (!d || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
@@ -665,7 +759,7 @@ const Stage = (() => {
       }
       lastLiveT = now; lastChange = now; stats.scale = dyn;
       for (const s of spinners) s.rotation.z += dt * s.userData.spin;
-      fitShadow(); CS.render(); renderLive(!morph); renderLabels();
+      fitShadow(); CS.render(); renderLive(!morph); renderLabels(); HS.update();
       if (morph) {
         const k = Math.min(1, (now - morph.t0) / 420);
         fadeMat.uniforms.tLive.value = morphRT.texture; fadeMat.uniforms.tAcc.value = liveComp.readBuffer.texture; fadeMat.uniforms.uMix.value = easeOut(k);
@@ -679,7 +773,7 @@ const Stage = (() => {
     if (acc < accSamples()) {
       const size = renderer.getDrawingBufferSize(tmpSize);
       const rt = accTarget(size.x, size.y);
-      if (acc === 0) { aoFor(stillComp, camera.position.distanceTo(controls.target)); CS.render(); }
+      if (acc === 0) { aoFor(stillComp, camera.position.distanceTo(controls.target)); CS.render(); HS.update(true); }
       accumulate(stillComp, acc, size.x, size.y, rt);
       acc++; stats.acc++;
       fadeMat.uniforms.tLive.value = liveComp.readBuffer.texture; fadeMat.uniforms.tAcc.value = rt.texture;
@@ -710,8 +804,8 @@ const Stage = (() => {
      steht die Live-Kamera exakt an derselben Stelle, sodass Ziehen/Zoomen nahtlos übernimmt. */
   const SHOT_ASPECT = 1.5;
   const BASE_SHOTS = {
-    hero: { dir: [0.9, 0.34, 1.3], doors: 'closed', pad: 1.24, label: 'Perspektive' },
-    front: { dir: [0, 0.06, 1], doors: 'closed', pad: 1.2, label: 'Front' },
+    hero: { dir: [0.9, 0.34, 1.3], doors: 'closed', pad: 1.15, label: 'Perspektive' },
+    front: { dir: [0, 0.06, 1], doors: 'closed', pad: 1.12, label: 'Front' },
     open: { dir: [0.52, 0.24, 1], doors: 'open', pad: 1.16, label: 'Innenraum' },
     side: { dir: [1, 0.1, 0.34], doors: 'closed', pad: 1.22, label: 'Seite' },
     top: { dir: [0.7, 0.78, 1], doors: 'closed', pad: 1.14, label: 'Von oben' },
@@ -905,6 +999,7 @@ const Stage = (() => {
     Doors.reset();
     for (const [id, a] of Object.entries(group.userData.anims || {})) { const d = Doors.register(id, a); if (was.has(id) && d.door) { d.target = was.get(id); d.ang = d.target; a.value = d.ang; try { a.set(d.ang); } catch (e) {} } }
     buildShots(group);
+    HS.set(group.userData.hotspots);
     const b = new THREE.Box3().setFromObject(root);
     CS.fit(b);
     baseBox = contentBox();
@@ -1168,7 +1263,7 @@ const Stage = (() => {
       if (!dur || !live) { tween = null; camera.position.copy(pos); controls.target.copy(target); controls.update(); invalidate(true); return; }
       tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: target }; invalidate();
     },
-    onPick(fn) { onPick = fn; }, onHover(fn) { onHover = fn; },
+    onPick(fn) { onPick = fn; }, onHover(fn) { onHover = fn; }, onHotspot(fn) { HS.onHit(fn); }, hoverHotspot: a => HS.hover(a),
     set autoRotate(v) { controls.autoRotate = v; controls.autoRotateSpeed = 0.5; },
     pause(v) { paused = v; },
     // Ein einzelnes aktuelles Bild auf die Bühne (z. B. solange das geglättete Standbild noch entsteht) – ein Durchlauf, keine Dauerlast

@@ -204,7 +204,8 @@ function applyToggles(fresh = false) {
   if (fresh && u.doors) Stage.Doors.setAll('all', true);
   drawDims();
   const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door); td.setAttribute('aria-pressed', u.doors);
-  const tl = td.querySelector('.lbl'); if (tl) { const f = Stage.Doors.list.find(d => d.door && d.openWithView) || Stage.Doors.list.find(d => d.door); tl.textContent = f ? f.label : 'Türen'; }
+  // mehrere einzeln klickbare Türen (Gruppe) → „Türen“ öffnet alle; sonst Bezeichnung der einen Bewegung
+  const tl = td.querySelector('.lbl'); if (tl) { const ds = Stage.Doors.list.filter(d => d.door), f = ds.find(d => d.openWithView) || ds[0]; tl.textContent = ds.length > 1 && ds.some(d => d.anim.group) ? 'Türen' : f ? f.label : 'Türen'; }
 }
 // Technische Bemaßung: Außenmaße aus dem Modell (Breite, Höhe, Tiefe)
 function drawDims() {
@@ -354,7 +355,7 @@ function renderInlineSummaryNow() {
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
   const line = l => `<div class="sli"><span class="th">${l.role === 'main' && cut ? `<img src="${cut}" alt="" style="object-fit:contain">` : icon(l.role === 'main' ? 'cube' : 'layers')}</span><span class="nm">${l.qty > 1 ? `${fmtNum(l.qty)} × ` : ''}${esc(l.name)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span><span class="art">${l.id ? esc(l.id) : ''}</span><span class="p num">${l.total != null ? fmtPrice(l.total * f) : 'auf Anfrage'}</span><button class="ch" data-step-go="${esc(secOfLine(l))}">Ändern ${icon('right', 's')}</button></div>`;
   patchHTML(el, `<div class="sum-l">
-      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
+      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
       <div class="sum-eq"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
     </div>
     <aside class="sum-side">

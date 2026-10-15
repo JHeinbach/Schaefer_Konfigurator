@@ -169,12 +169,15 @@ document.addEventListener('keydown', e => {
   else if (/^[1-9]$/.test(k) && Shell.views.list[+k - 1]) Shell.views.show(Shell.views.list[+k - 1].id);
 });
 
-/* ---------- 3D: Klick auf eine Tür/Schublade öffnet bzw. schließt sie ---------- */
-Stage.onHover(() => {});
-Stage.onPick(h => {
-  if (!h || !h.info) return;
-  if (h.info.anim) { const d = Stage.Doors.list.find(x => x.id === h.info.anim); if (d) { Stage.Doors.toggle(d); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(x => x.door && x.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); Shell.scenePanel.refresh(); } }
-});
+/* ---------- 3D: Klick auf eine Tür/Schublade (oder ihren Klickpunkt) öffnet bzw. schließt sie ---------- */
+function toggleAnim(id) {
+  const d = Stage.Doors.list.find(x => x.id === id); if (!d) return;
+  Stage.Doors.toggle(d); Stage.invalidate(true);
+  App.ui.doors = Stage.Doors.list.some(x => x.door && x.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); Shell.scenePanel.refresh();
+}
+Stage.onHover(h => { const a = h && h.info && h.info.anim; Stage.renderer.domElement.style.cursor = a ? 'pointer' : ''; Stage.hoverHotspot(a || null); });
+Stage.onPick(h => { if (h && h.info && h.info.anim) toggleAnim(h.info.anim); });
+Stage.onHotspot(h => toggleAnim(h.anim));
 
 /* ---------- Hinweisleisten: Entwurfsvorschau, Bearbeitung eines Vorgangs im Auftrag ---------- */
 function topBar(html) { const el = document.createElement('div'); el.className = 'preview-bar'; el.innerHTML = html; hydrateIcons(el); $('#cbar').before(el); }

@@ -106,24 +106,111 @@ function canvasTex(w, h, draw, { srgb = true, repeat = true } = {}) {
 }
 function rnd(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/** Holzmaserung (Buche/Eiche/Ahorn) für Arbeitsplatten und Abdeckplatten */
+/* Wertrauschen (2D, kachelbar über die Periode px/py) für prozedurale Holz-, Leder- und Stoffoberflächen */
+function hash2(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+export function vnoise(x, y, px, py, s = 0) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const X0 = ((xi % px) + px) % px, X1 = (X0 + 1) % px, Y0 = ((yi % py) + py) % py, Y1 = (Y0 + 1) % py;
+  const a = hash2(X0, Y0, s), b = hash2(X1, Y0, s), c = hash2(X0, Y1, s), d = hash2(X1, Y1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+/** Bildpunkte einer kachelbaren Fläche berechnen: fn(x, y) → [r, g, b] (0–255) bzw. Grauwert */
+export function pixelTex(w, h, fn, { srgb = true, gray = false } = {}) {
+  return canvasTex(w, h, (g) => {
+    const img = g.createImageData(w, h), d = img.data;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      const c = fn(x, y);
+      if (gray) { d[i] = d[i + 1] = d[i + 2] = c; } else { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
+      d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }, { srgb });
+}
+
+/** Holz (Buche/Eiche/Ahorn/Kirsche) – physikalisch: Farbe, Relief (Poren, Jahresringe) und Rauheit aus einer gemeinsamen Maserung.
+ *  Textur 2048 × 512 px kachelbar, Faser entlang U (1 Kachel ≈ 1.000 × 250 mm bei maßstäblichen UV). Buche mit den
+ *  typischen kleinen, dunklen Holzstrahlen („Spiegel“), Eiche mit langen Porenrillen. */
 export function woodMaterial(kind = 'buche') {
   return memo('wood' + kind, () => {
-    const base = { buche: ['#D8A97A', '#C99263', '#E3B88A'], eiche: ['#C8A57A', '#B08A5C', '#D7B88F'], ahorn: ['#E6CFA6', '#D8BC8E', '#EFDDBA'], kirsche: ['#B5704A', '#9E5B38', '#C98560'] }[kind] || ['#D8A97A', '#C99263', '#E3B88A'];
-    const map = canvasTex(1024, 1024, (g, w, h) => {
-      const r = rnd(kind.length * 977);
-      g.fillStyle = base[0]; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 260; i++) {
-        const y = r() * h, amp = 2 + r() * 10, lw = 0.6 + r() * 2.6;
-        g.strokeStyle = r() > 0.5 ? base[1] : base[2]; g.globalAlpha = 0.12 + r() * 0.3; g.lineWidth = lw;
-        g.beginPath(); for (let x = 0; x <= w; x += 16) { const yy = y + Math.sin(x * 0.006 + i) * amp + Math.sin(x * 0.021 + i * 3) * amp * 0.3; x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy); } g.stroke();
-      }
-      g.globalAlpha = 0.07; for (let i = 0; i < 4000; i++) { g.fillStyle = r() > 0.5 ? '#7A5230' : '#F5D9B5'; g.fillRect(r() * w, r() * h, 1 + r() * 6, 1); }
-      if (kind === 'buche') { g.globalAlpha = 0.18; for (let i = 0; i < 160; i++) { g.fillStyle = '#9C6A3E'; g.fillRect(r() * w, r() * h, 1, 2 + r() * 3); } }
-      g.globalAlpha = 1;
+    const P = {
+      buche: { early: [222, 178, 132], late: [196, 140, 96], ring: 9, pores: 0.25, rays: 1, warp: 7 },
+      eiche: { early: [205, 166, 116], late: [158, 116, 72], ring: 6, pores: 1, rays: 0.25, warp: 10 },
+      ahorn: { early: [236, 214, 176], late: [214, 186, 142], ring: 10, pores: 0.12, rays: 0.4, warp: 5 },
+      kirsche: { early: [190, 120, 82], late: [150, 86, 54], ring: 8, pores: 0.3, rays: 0.3, warp: 8 },
+    }[kind] || null;
+    const p = P || { early: [222, 178, 132], late: [196, 140, 96], ring: 9, pores: 0.25, rays: 1, warp: 7 };
+    const W = 2048, H = 512, seed = kind.length * 31 + 7;
+    // Holzstrahlen (Buche): kleine linsenförmige Flecken quer zur Faser – vorab als Liste, damit Farbe und Relief übereinstimmen
+    const rays = new Float32Array(W * H);
+    { const r = rnd(seed * 13); const n = Math.round(9000 * p.rays);
+      for (let k = 0; k < n; k++) { const cx = r() * W, cy = r() * H, len = 2 + r() * 7, wid = 0.8 + r() * 1.4, a = 0.35 + r() * 0.65;
+        for (let dy = -Math.ceil(len); dy <= Math.ceil(len); dy++) for (let dx = -2; dx <= 2; dx++) {
+          const q = (dx / wid) ** 2 + (dy / len) ** 2; if (q >= 1) continue;
+          const X = ((Math.round(cx + dx) % W) + W) % W, Y = ((Math.round(cy + dy) % H) + H) % H; rays[Y * W + X] = Math.max(rays[Y * W + X], a * (1 - q)); } } }
+    // gemeinsame Maserung: Jahresringe (verzogen), Fasern entlang U, Poren
+    const field = new Float32Array(W * H * 3);   // [ring 0..1, faser −1..1, pore 0..1]
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 3;
+      const warp = (vnoise(x / 256, y / 64, 8, 8, seed) - 0.5) * p.warp * 3 + (vnoise(x / 64, y / 16, 32, 32, seed + 1) - 0.5) * p.warp;
+      const yy = y + warp;
+      const ringPos = yy / H * p.ring * 4 + vnoise(x / 512, y / 128, 4, 4, seed + 2) * 1.5;
+      const f = ringPos - Math.floor(ringPos);
+      const ring = Math.pow(Math.sin(Math.PI * f), 6) * 0.65 + Math.pow(f, 10) * 0.35;   // Spätholz-Band mit weichem Auslauf
+      const fiber = (vnoise(x / 40, yy / 1.6, W / 40, H / 1.6, seed + 3) - 0.5) * 0.7 + (vnoise(x / 9, yy / 0.9, W / 9, Math.round(H / 0.9), seed + 4) - 0.5) * 0.3;
+      const pore = vnoise(x / 3, yy / 0.7, Math.round(W / 3), Math.round(H / 0.7), seed + 5) > 1 - 0.035 * (0.6 + p.pores * 2) ? 1 : 0;
+      field[i] = ring; field[i + 1] = fiber; field[i + 2] = pore;
+    }
+    const mix = (a, b, t) => a + (b - a) * t;
+    const map = pixelTex(W, H, (x, y) => {
+      const i = (y * W + x) * 3, ring = field[i], fiber = field[i + 1], pore = field[i + 2], ray = rays[y * W + x];
+      const tone = 1 + fiber * 0.12 + (vnoise(x / 700, y / 300, 3, 2, seed + 6) - 0.5) * 0.12;
+      const t = Math.min(1, ring * 0.85);
+      return [0, 1, 2].map(c => {
+        let v = mix(p.early[c], p.late[c], t) * tone;
+        v = mix(v, p.late[c] * 0.62, ray * 0.55);          // Holzstrahlen dunkler
+        v = mix(v, p.late[c] * 0.55, pore * 0.5 * (0.4 + p.pores));
+        return Math.max(0, Math.min(255, v));
+      });
     });
-    return new THREE.MeshPhysicalMaterial({ name: `Holz ${kind}`, map, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.45 });
+    const bump = pixelTex(W, H, (x, y) => {
+      const i = (y * W + x) * 3; return Math.max(0, Math.min(255, 150 - field[i] * 26 + field[i + 1] * 30 - field[i + 2] * 90 * (0.4 + p.pores) + rays[y * W + x] * 28));
+    }, { srgb: false, gray: true });
+    const rough = pixelTex(W / 2, H / 2, (x, y) => {
+      const i = (y * 2 * W + x * 2) * 3; return Math.max(0, Math.min(255, 120 + field[i] * 30 + field[i + 2] * 70 + field[i + 1] * 20));
+    }, { srgb: false, gray: true });
+    for (const t of [map, bump, rough]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    // geölte/lackierte Oberfläche: leichter Klarlack, Rauheit aus der Maserung (Poren matter)
+    return new THREE.MeshPhysicalMaterial({ name: `Holz ${kind}`, map, bumpMap: bump, bumpScale: 0.9, roughnessMap: rough, roughness: 0.62, clearcoat: 0.35, clearcoatRoughness: 0.32, sheen: 0.15, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffe7c8') });
   });
+}
+/** Hirnholz für Stirnseiten (konzentrische Jahresringe) */
+export function endGrainMaterial(kind = 'buche') {
+  return memo('endgrain' + kind, () => {
+    const base = kind === 'eiche' ? [[200, 160, 110], [150, 108, 66]] : [[214, 168, 122], [180, 126, 86]];
+    const map = pixelTex(256, 256, (x, y) => {
+      const r = Math.hypot(x - 40, y + 260) / 7 + vnoise(x / 20, y / 20, 13, 13, 9) * 1.4;
+      const f = r - Math.floor(r), t = Math.pow(Math.sin(Math.PI * f), 4), n = (vnoise(x / 2, y / 2, 128, 128, 4) - 0.5) * 0.15;
+      return [0, 1, 2].map(c => Math.max(0, Math.min(255, (base[0][c] + (base[1][c] - base[0][c]) * t) * (0.92 + n))));
+    });
+    return new THREE.MeshStandardMaterial({ name: `Hirnholz ${kind}`, map, roughness: 0.78 });
+  });
+}
+/** Quader aus Holz mit maßstäblichen UV (Faser entlang der längsten Kante, 1 Kachel = 1.000 × 250 mm) und Versatz je Teil,
+ *  damit benachbarte Leisten nicht identisch aussehen. Eigene Geometrie (wird beim Modellwechsel freigegeben). */
+export function woodBlock(parent, mat, x0, x1, y0, y1, z0, z1, { r = 2, name, offset = 0 } = {}) {
+  const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0);
+  const g = (r > 0.2 ? new RoundedBoxGeometry(MM(w), MM(h), MM(d), 3, MM(Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01))) : new THREE.BoxGeometry(MM(w), MM(h), MM(d))).toNonIndexed();
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+  const longX = w >= d && w >= h, longZ = d > w && d >= h;
+  for (let i = 0; i < pos.count; i++) {
+    const X = pos.getX(i) * 1000, Y = pos.getY(i) * 1000, Z = pos.getZ(i) * 1000, nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+    const L = longX ? X : longZ ? Z : Y;                       // Faserrichtung
+    const across = longX ? (ny > nz ? Z : Y) : longZ ? (ny > nx ? X : Y) : (nx > nz ? Z : X);
+    uv.setXY(i, L / 1000 + offset, across / 250 + offset * 3.7);
+  }
+  const m = new THREE.Mesh(g, mat); m.position.set(MM((x0 + x1) / 2), MM((y0 + y1) / 2), MM((z0 + z1) / 2));
+  m.castShadow = m.receiveShadow = true; if (name) m.name = name; parent.add(m); return m;
 }
 /** Multiplex-Kante: sichtbare Furnierlagen */
 export function plyEdgeMaterial() {
