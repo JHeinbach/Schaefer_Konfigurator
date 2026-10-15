@@ -45,9 +45,10 @@ const Previews = (() => {
     camera = new THREE.PerspectiveCamera(26, W / H, 0.005, 60);
   }
   // Schlüssel je Auswahl (gleiche Auswahl → gleiches Bild, auch über Kacheln, Dialoge und Vorlagen hinweg)
-  function keyFor(values) { const k = 'pv' + fnv(JSON.stringify([P.id, P.preview ? 1 : 0, values])); if (!states.has(k)) states.set(k, clone(values)); return k; }
+  function keyFor(values, feature = '') { const k = 'pv6' + fnv(JSON.stringify([P.id, P.preview ? 1 : 0, values, feature])); if (!states.has(k)) states.set(k, { values: clone(values), feature }); return k; }
   async function renderKey(k) {
-    const values = states.get(k); if (!values || !DEF) return null;
+    const spec = states.get(k); if (!spec || !DEF) return null;
+    const { values, feature } = spec;
     init();
     const g = await buildModel(DEF, values); if (!g) return null;
     // Türen und Schubladen geschlossen, Live-Bewegungen auf ihrem Wert
@@ -64,7 +65,15 @@ const Previews = (() => {
         const p = new THREE.Vector3(x, y, z).sub(c); const depth = p.dot(dir);
         dist = Math.max(dist, Math.abs(p.dot(right)) / Math.tan(hF / 2) + depth, Math.abs(p.dot(up2)) / Math.tan(vF / 2) + depth);
       }
-      camera.position.copy(c).addScaledVector(dir, dist * 1.06); camera.lookAt(c);
+      const ch = charById(feature), custom = g.userData.views || [];
+      let shot = null;
+      if (/verschluss|schloss|lock|riegel/i.test(`${feature} ${ch?.name || ''}`)) shot = custom.find(v => /verschluss|schloss|griff|detail/i.test(`${v.id} ${v.name}`));
+      else if (/bank|unterbau|base/i.test(`${feature} ${ch?.name || ''}`)) shot = custom.find(v => /bank/i.test(`${v.id} ${v.name}`));
+      const target = shot?.target ? new THREE.Vector3(...shot.target) : c.clone();
+      if (shot?.target && shot.span) {
+        dir.set(...shot.dir).normalize(); dist = shot.span / (2 * Math.tan(Math.min(vF, hF) / 2));
+      } else if (shot) { target.y += shot.dy || 0; dir.set(...shot.dir).normalize(); dist *= shot.zoom || 1; }
+      camera.position.copy(target).addScaledVector(dir, dist * 1.06); camera.lookAt(target);
       camera.near = Math.max(0.005, dist * 0.01); camera.far = dist * 10 + size.length() * 4; camera.updateProjectionMatrix();
       renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
       return renderer.domElement.toDataURL('image/webp', 0.92);

@@ -142,6 +142,20 @@ $('#fileIn').addEventListener('change', async e => {
 
 // Optionen (Kacheln/Zeilen/Chips) per Tastatur wählen; Aufklappzustand der Untergruppen merken
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('click', e => {
+  const summary = e.target.closest?.('details.grp > summary'); if (!summary) return;
+  e.preventDefault();
+  const d = summary.parentElement, running = disclosureAnimations.get(d);
+  const opening = d.dataset.closing === '1' || !d.open, from = d.getBoundingClientRect().height;
+  running?.cancel(); delete d.dataset.closing;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = opening; return; }
+  d.open = true;
+  const to = opening ? d.getBoundingClientRect().height : summary.getBoundingClientRect().height;
+  if (!opening) d.dataset.closing = '1';
+  const anim = d.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+  disclosureAnimations.set(d, anim);
+  anim.onfinish = () => { if (disclosureAnimations.get(d) !== anim) return; d.open = opening; delete d.dataset.closing; disclosureAnimations.delete(d); };
+});
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.grp')) { App.ui.grpClosed = App.ui.grpClosed || {}; App.ui.grpClosed[d.dataset.grp] = !d.open; } }, true);
 
 /* ---------- Tastatur ---------- */
@@ -247,3 +261,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   exposeDebug();
 })().catch(e => { console.error('Start fehlgeschlagen', e); window.__rkFailLoad && window.__rkFailLoad(); });
 function exposeDebug() { window.SKP = { App, P, set, Stage, Shell, Previews, Feas, Engine, GFX, THREE, normalize, bom, checkReport, articleStatus, showView, goStep }; }
+
+// Neue Raumtexturen entwerten auch die gerasterten Ansichten und das Abschlussfoto.
+let materialRefresh = null;
+addEventListener('stage-materials-ready', () => { clearTimeout(materialRefresh); materialRefresh = setTimeout(() => { Shell.views.refreshKey(); renderInlineSummary(); renderSummaryCutout(); }, 120); });

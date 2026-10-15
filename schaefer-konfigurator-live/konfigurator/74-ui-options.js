@@ -93,7 +93,7 @@ async function trySet(patch, label) {
 function patchVisual(patch, next) {
   const [k, v] = Object.entries(patch)[0] || []; const ch = charById(k); if (!ch) return {};
   if (ch.display === 'swatches') return { swatch: swatchBg(ch, v), info: `${k}:${v}` };
-  if (ch.display === 'cards' && next) return { pv: Previews.keyFor(next), info: `${k}:${v}`, cut: true };
+  if (ch.display === 'cards' && next) return { pv: Previews.keyFor(next, k), info: `${k}:${v}`, cut: true };
   return { info: ch.type === 'choice' || !ch.type ? `${k}:${v}` : '' };
 }
 function openFeas(patch, next, label) {
@@ -152,7 +152,7 @@ function feasAttr(patch, label, checked) {
 function tiles(items, cls = '', { multi = false } = {}) {
   return `<div class="tiles ${cls}">${items.map(it => {
     const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.checked);
-    const pv = it.pv || (r.state ? Previews.keyFor(r.state) : it.checked ? Previews.keyFor(App.state) : null);
+    const pv = it.pv || (r.state ? Previews.keyFor(r.state, Object.keys(it.patch)[0]) : it.checked ? Previews.keyFor(App.state, Object.keys(it.patch)[0]) : null);
     return `<div class="tl ${it.checked ? 'on' : ''} ${r.st}" role="${multi ? 'checkbox' : 'radio'}" ${attrs}>
       <span class="tl-img cut"${pv ? ` data-pv="${esc(pv)}"` : ''}>${it.img ? `<img src="${it.img}" alt="" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}</span>
       ${it.info ? `<button class="ib" data-info="${esc(it.info)}" aria-label="Mehr Informationen über ${esc(String(it.t).replace(/<[^>]+>/g, ''))}">${icon('info', 's')}</button>` : ''}
@@ -253,9 +253,9 @@ function openInfo(spec) {
   const why = r.st === 'conflict' ? optionReason(s, patch) : '';
   const imgs = [];
   if (info.ch.display === 'swatches') imgs.push({ swatch: swatchBg(info.ch, value) });
+  if (r.state) imgs.push({ pv: Previews.keyFor(r.state, key), cut: true });
   if (info.v.image) imgs.push({ u: info.v.image });
-  if (r.state) imgs.push({ pv: Previews.keyFor(r.state), cut: true });
-  if (cur) for (const vId of [SEC_VIEW[info.ch.group] || 'hero', 'front', 'open'].filter((x, k, a) => a.indexOf(x) === k)) { const u = Shell.views.thumbFull(vId); if (u) imgs.push({ u, cut: false }); }
+  if (cur) for (const vId of [featureView(info.ch, Stage.shots, SEC_VIEW[info.ch.group])].filter((x, k, a) => a.indexOf(x) === k)) { const u = Shell.views.thumbFull(vId); if (u) imgs.push({ u, cut: false }); }
   if (!imgs.length) imgs.push({ pv: Previews.keyFor(s), cut: true });
   App.infoImgs = imgs;
   const sh = $('#infoSheet');

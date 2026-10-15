@@ -128,6 +128,7 @@ function set(patch, opts = {}) {
   if (eq(next, prev)) { if (opts.always) renderAll(); return false; }
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const live = liveAnimOnly(prev, next);
+  App.focusFeature = pinned.find(k => charById(k)) || null;
   applyState(next, { fit: true, rebuild: !live });
   if (live) syncLiveAnims(true);
   const adj = (ev.adjustments || []).filter(a => !a.hidden && !pinned.includes(a.c));
@@ -162,10 +163,10 @@ function redo() { if (!App.fut.length) return; App.hist.push(App.state); const n
 
 /* ---------- 3D-Abgleich ---------- */
 let buildTimer = null, buildToken = 0;
-function scheduleBuild(fit) { App.building = true; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit), 16); }
+function scheduleBuild(fit) { App.building = true; const token = ++buildToken; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit, token), 16); }
 // Neues Modell aufbauen, Shader im Hintergrund kompilieren – erst dann tauschen
-async function build3D(fit) {
-  const token = ++buildToken, stateKey = JSON.stringify(App.state);
+async function build3D(fit, token = ++buildToken) {
+  const stateKey = JSON.stringify(App.state);
   const t0 = performance.now();
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
@@ -254,15 +255,16 @@ function renderAcc() {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
+    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
     Motion.reveal();
   }
   for (const st of ACC) {
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
-    const c = el.querySelector('.cat-b');
-    if (closed) { if (catHtml[st.id]) { c.innerHTML = ''; catHtml[st.id] = ''; } continue; }
+    const region = el.querySelector('.cat-b'), c = region.querySelector('.cat-bi');
+    region.inert = closed; region.setAttribute('aria-hidden', String(closed));
+    if (closed) continue;
     let html; try { html = renderSection(st.id); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
     el.hidden = !html;
     if (html === catHtml[st.id]) continue;
@@ -272,6 +274,7 @@ function renderAcc() {
   Previews.observe(box);
 }
 const renderBody = () => renderAcc();
+const disclosureAnimations = new WeakMap();
 function toggleCat(id) {
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
@@ -326,8 +329,7 @@ function renderFoot() {
 /* ---------- Zusammenfassung am Ende der Spalte (Porsche: „Ihr Traum wird Realität“) ---------- */
 let inlineSumT = null;
 function renderInlineSummary() { clearTimeout(inlineSumT); inlineSumT = setTimeout(renderInlineSummaryNow, 60); }
-/* Freisteller für „Ihre Konfiguration ist bereit“: einmalig (klein, 8 Durchläufe) gerechnet, sobald die
-   Zusammenfassung sichtbar wird – keine Dauerlast. */
+/* Abschlussfoto mit realem Boden und gewählter Umgebung: einmalig beim Sichtbarwerden gerendert. */
 const sumCut = { key: null, url: null, busy: false };
 function summaryCutout() { return sumCut.key === Shell.views.keyFor(1.5) ? sumCut.url : null; }
 async function renderSummaryCutout() {
@@ -337,12 +339,12 @@ async function renderSummaryCutout() {
   try {
     await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 }));
     if (App.building || k !== Shell.views.keyFor(1.5)) return;
-    // Freisteller in Bildschirmschärfe (bis 2-fache Pixeldichte) und mit mehr Glättungsdurchläufen – das Bild soll Lust auf das Produkt machen
+    // Abschlusskamera in Bildschirmschärfe (bis 2-fache Pixeldichte), einschließlich echter Bodenschatten.
     const k2 = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const url = Stage.render(cw, chh, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 16 });
+    const url = Stage.render(cw, chh, { transparent: false, pose: Stage.shotPose('finish', 1100 / 820), samples: 24 });
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
-  } catch (e) { console.warn('Freisteller', e); } finally { sumCut.busy = false; }
+  } catch (e) { console.warn('Abschlussaufnahme', e); } finally { sumCut.busy = false; }
 }
 // Wort hinter dem Produkt: kurzer Serien-/Produktname (FS, MS, AST31 …)
 function seriesWord() { return DEF.word || (DEF.name.match(/\b(AST ?31|FS|MS|TETRIS|PW[i]?|SF|WSK|SB)\b/i) || [DEF.name.split(' ')[0]])[0].toUpperCase().replace(' ', ''); }
@@ -367,7 +369,7 @@ function renderInlineSummaryNow() {
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
   const line = l => `<div class="sli"><span class="th">${l.role === 'main' && cut ? `<img src="${cut}" alt="" style="object-fit:contain">` : icon(l.role === 'main' ? 'cube' : 'layers')}</span><span class="nm">${l.qty > 1 ? `${fmtNum(l.qty)} × ` : ''}${esc(l.name)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span><span class="art">${l.id ? esc(l.id) : ''}</span><span class="p num">${l.total != null ? fmtPrice(l.total * f) : 'auf Anfrage'}</span><button class="ch" data-step-go="${esc(secOfLine(l))}">Ändern ${icon('right', 's')}</button></div>`;
   patchHTML(el, `<div class="sum-l">
-      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
+      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-caption">${esc(DEF.name)}<small>Für Ihren Raum. Nach Ihren Vorstellungen.</small></div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
       ${summaryTitleBlock(s)}
       <div class="sum-eq"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
     </div>
