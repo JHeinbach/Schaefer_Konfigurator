@@ -319,16 +319,10 @@ const Shell = (() => {
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
-  /* Kartenfächer im Kopf der Spalte: bis zu drei Vorlagen als übereinanderliegende Karten (Mitte oben).
-     --i = Lage im Fächer (−1 … 1), --a = Abstand zur Mitte (für Tiefe und Reihenfolge). Klick übernimmt die Vorlage. */
   function renderRecoCard() {
-    const list = DEF.presets || [], box = $('#recoBox'), shown = list.slice(0, 3), n = shown.length;
-    box.hidden = !n;
-    const order = n === 3 ? [1, 0, 2] : shown.map((_, k) => k);   // die erste Vorlage liegt oben in der Mitte
-    $('#recoDeck').innerHTML = order.map((k, slot) => {
-      const p = shown[k], i = n === 1 ? 0 : slot - (n - 1) / 2, pr = presetPrice(p), key = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {})));
-      return `<button class="dk" style="--i:${i};--a:${Math.abs(i)}" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage „${esc(p.name)}“ übernehmen"><span class="dk-no num">${String(k + 1).padStart(2, '0')}</span><span class="dk-img" data-pv-trim data-pv="${esc(key)}"></span><span class="dk-cap"><b>${esc(p.name)}</b><small><span>${pr != null ? fmtPrice(pr * priceFactor()) : 'Preis auf Anfrage'}</span><em>Übernehmen ›</em></small></span><i class="dk-glare"></i></button>`;
-    }).join('');
+    const list = DEF.presets || [], box = $('.reco');
+    box.hidden = !list.length;
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
     $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
     Previews.observe(box);
   }
@@ -415,8 +409,6 @@ const Shell = (() => {
   /* ---------- Szene anpassen: die Pille klappt nach oben auf (wie Porsche) ---------- */
   const SCENES = [
     { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E4E6E9)' },
-    { k: 'halle', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 14%, #E0661C 14% 17%, transparent 17% 40%, #E0661C 40% 43%, transparent 43%) 0 34% / 100% 4px no-repeat, linear-gradient(90deg, #0E4C92 0 4%, transparent 4% 46%, #0E4C92 46% 50%, transparent 50%) 0 0 / 100% 58% no-repeat, linear-gradient(180deg, #DCE0E3 0 58%, #F0B400 58% 61%, #AEB3B6 61% 100%)' },
-    { k: 'sozial', t: 'Sozialraum', bg: 'radial-gradient(circle at 78% 40%, #3E6B35 0 9%, transparent 10%), repeating-linear-gradient(90deg, #B8895A 0 3px, #2B2C2E 3px 4px) 0 0 / 55% 58% no-repeat, linear-gradient(180deg, #F2EFEA 0 58%, #D9D4CC 58% 100%)' },
     { k: 'werkstatt', t: 'Werkstatt', bg: 'linear-gradient(180deg, #E4E6E7 0 55%, #A9ADAF 55% 100%)' },
     { k: 'buero', t: 'Büro', bg: 'linear-gradient(180deg, #F3F2EF 0 55%, #C8A77F 55% 100%)' },
     { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 55%, #3E4245 55% 100%), repeating-linear-gradient(0deg, #F1F3F3 0 7px, #C9CDCF 7px 8px)' },
@@ -435,7 +427,7 @@ const Shell = (() => {
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
       inner.innerHTML = `<div class="sp-grid">
-        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
+        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
     }
