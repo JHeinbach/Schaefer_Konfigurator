@@ -128,7 +128,8 @@ function set(patch, opts = {}) {
   if (eq(next, prev)) { if (opts.always) renderAll(); return false; }
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const live = liveAnimOnly(prev, next);
-  App.focusFeature = pinned.find(k => charById(k)) || null;
+  App.focusView = opts.focusView || null;
+  App.focusFeature = App.focusView ? null : pinned.find(k => charById(k)) || null;
   applyState(next, { fit: true, rebuild: !live });
   if (live) syncLiveAnims(true);
   const adj = (ev.adjustments || []).filter(a => !a.hidden && !pinned.includes(a.c));
@@ -229,7 +230,7 @@ function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h
 function canonicalState(s) { return { p: P.id, v: s, d: P.preview ? 1 : 0 }; }
 
 /* ---------- Konfigurationsspalte: Kopf, Kategorien, Preis ---------- */
-function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.search.refresh(); }
+function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.search.refresh(); Shell.refreshRecoSelection(); }
 function renderHead() {
   const s = App.state, st = articleStatus(s), dl = delivery(s), dims = nominalDims(s);
   $('#cfgSeries').textContent = [FAMILIES[DEF.family] || 'SCHÄFER', DEF.category].filter(Boolean).join(' · ');
@@ -276,6 +277,7 @@ function renderAcc() {
 const renderBody = () => renderAcc();
 const disclosureAnimations = new WeakMap();
 function toggleCat(id) {
+  App.motionUntil = performance.now() + 460;
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
   renderAcc();
@@ -339,9 +341,13 @@ async function renderSummaryCutout() {
   try {
     await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 }));
     if (App.building || k !== Shell.views.keyFor(1.5)) return;
-    // Abschlusskamera in Bildschirmschärfe (bis 2-fache Pixeldichte), einschließlich echter Bodenschatten.
-    const k2 = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const url = Stage.render(cw, chh, { transparent: false, pose: Stage.shotPose('finish', 1100 / 820), samples: 24 });
+    // Abschlusskamera in Bildschirmschärfe (bis 1,5-fache Pixeldichte), einschließlich echter Bodenschatten.
+    const k2 = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
+    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 16, chunk: 1, allowPaused: true, alive: () => !App.building && k === Shell.views.keyFor(1.5), gate: async () => { while (performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
+    if (!canvas || k !== Shell.views.keyFor(1.5)) return;
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
+    if (!blob || k !== Shell.views.keyFor(1.5)) return;
+    const url = URL.createObjectURL(blob); if (sumCut.url?.startsWith('blob:')) URL.revokeObjectURL(sumCut.url);
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
   } catch (e) { console.warn('Abschlussaufnahme', e); } finally { sumCut.busy = false; }

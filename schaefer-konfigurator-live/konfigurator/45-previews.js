@@ -11,8 +11,8 @@
      3. Freigestellte Bilder je Option, Vorlage und Produkt
    ===================================================================== */
 const Previews = (() => {
-  // doppelte Pixeldichte: Vorlagen- und Optionsbilder bleiben auch auf Retina-/4K-Bildschirmen gestochen scharf
-  const W = 560, H = 420, PR = 2;
+  // Passende Pixeldichte für kleine Vorlagen- und Optionsbilder, ohne unnötig große Renderflächen
+  const W = 480, H = 360, PR = 1.5;
   let renderer = null, scene = null, camera = null, envRT = null, lost = false, idleT = null;
   const cache = new Map(), states = new Map(), waiting = new Map(), queue = [];
   let running = false;
@@ -76,7 +76,7 @@ const Previews = (() => {
       camera.position.copy(target).addScaledVector(dir, dist * 1.06); camera.lookAt(target);
       camera.near = Math.max(0.005, dist * 0.01); camera.far = dist * 10 + size.length() * 4; camera.updateProjectionMatrix();
       renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      return renderer.domElement.toDataURL('image/webp', 0.92);
+      return await new Promise(resolve => renderer.domElement.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : null), 'image/webp', 0.92));
     } finally {
       scene.remove(g);
       g.traverse(o => { const geo = o.geometry; if (geo && !geo.userData.shared) geo.dispose(); });
@@ -87,6 +87,7 @@ const Previews = (() => {
     try {
       while (queue.length) {
         if (document.hidden) { await new Promise(r => setTimeout(r, 400)); continue; }
+        while (App.building || (App.view === 'config' && Stage.cameraMoving) || performance.now() < (App.motionUntil || 0) || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 200) await new Promise(r => setTimeout(r, 120));
         const k = queue.shift(); if (cache.has(k)) { flush(k); continue; }
         let url = null; try { url = await renderKey(k); } catch (e) { console.warn('Vorschaubild', e); }
         if (url && !isLost()) cache.set(k, url); else if (isLost()) { lost = false; release(); }
@@ -131,5 +132,5 @@ const Previews = (() => {
   // Sichtbare Platzhalter füllen: was im Bild ist, zuerst
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); request(e.target.dataset.pv); } }, { rootMargin: '400px 0px' });
   function observe(root = document) { root.querySelectorAll('[data-pv]').forEach(el => { const k = el.dataset.pv; if (cache.has(k)) flush(k); else if (!el.dataset.pvObs || el.dataset.pvObs !== k) { el.dataset.pvObs = k; io.observe(el); } }); }
-  return { keyFor, request, observe, url: k => cache.get(k) || null, clear() { cache.clear(); states.clear(); } };
+  return { keyFor, request, observe, url: k => cache.get(k) || null, clear() { for (const url of cache.values()) if (url.startsWith('blob:')) URL.revokeObjectURL(url); cache.clear(); states.clear(); trimmed.clear(); } };
 })();

@@ -1480,7 +1480,9 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
  .sumsec .sum-tb > div:nth-last-child(-n+3) { border-bottom: 1px solid var(--hair); }
  .sumsec .sum-tb > div:nth-last-child(-n+2) { border-bottom: 0; }
  .sumsec .sum-kick { top: 16px; left: 16px; font-size: 9px; }
- .sum-caption { left: 18px; bottom: 18px; }
+ .sumsec .sum-hero { aspect-ratio: auto; display: flex; flex-direction: column; }
+ .sumsec .sum-car { position: relative; inset: auto; height: auto; aspect-ratio: 1100 / 820; order: 0; }
+ .sum-caption { position: relative; left: auto; bottom: auto; max-width: none; padding: 18px 20px 21px; border-radius: 0; background: #f5f6f7; order: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -1494,6 +1496,43 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 .cat-bi::after { content: ''; display: block; height: 18px; }
 .cat-bi > * { opacity: 1; transition: opacity .25s, transform .4s var(--motion-precise); }
 .cat.closed .cat-bi > * { opacity: 0; transform: translateY(-6px); }
+
+/* Eigenständige Vorlagenkarten: räumlicher Fächer ohne umschließende Fläche. */
+.reco, .reco:hover { display: block; padding: 0; margin-top: 16px; border: 0; border-radius: 0; box-shadow: none; background: transparent; width: 100%; container-type: inline-size; }
+.reco .rimg { position: relative; display: block; height: 224px; padding: 0; perspective: 950px; transform-style: preserve-3d; }
+.reco .rimg > .reco-card { --tilt-x: 0deg; --tilt-y: 0deg; position: absolute; left: 50%; top: 15px; width: clamp(108px, 36cqw, 148px); height: 187px; max-width: none; padding: 14px 14px 32px; border: 1px solid #e1e5e9; border-radius: 12px; background: #fff; text-align: center; cursor: pointer; transform-style: preserve-3d; transform-origin: 50% 70%; box-shadow: 0 2px 3px #1a28300a, 0 10px 20px -9px #1a283039; transition: transform .58s cubic-bezier(.22,1,.36,1), box-shadow .38s, border-color .25s; will-change: transform; }
+.reco .rimg > .reco-card:nth-child(1) { --x: -116%; --rz: -10deg; --ry: 16deg; --z: -8px; z-index: 1; transform: translateX(var(--x)) translateY(8px) rotateY(var(--ry)) rotateZ(var(--rz)) translateZ(var(--z)); }
+.reco .rimg > .reco-card:nth-child(2) { --x: -50%; --rz: 0deg; --ry: 0deg; --z: 28px; z-index: 3; transform: translateX(var(--x)) rotateY(var(--ry)) rotateZ(var(--rz)) translateZ(var(--z)); }
+.reco .rimg > .reco-card:nth-child(3) { --x: 16%; --rz: 10deg; --ry: -16deg; --z: -8px; z-index: 2; transform: translateX(var(--x)) translateY(8px) rotateY(var(--ry)) rotateZ(var(--rz)) translateZ(var(--z)); }
+.reco .reco-card .reco-product { display: block; position: absolute; inset: 15px 14px 35px; transform: translateZ(14px); }
+.reco .reco-card .reco-product img { position: static; width: 100%; height: 100%; min-width: 0; min-height: 0; max-height: 100%; object-fit: contain; filter: drop-shadow(0 5px 5px #1a283019); }
+.reco .reco-card .reco-name { position: absolute; bottom: 13px; left: 8px; right: 8px; font-size: 10px; font-weight: 500; line-height: 1.25; letter-spacing: -.01em; color: #5b646b; transform: translateZ(8px); }
+.reco .reco-card[aria-pressed="true"] { border-color: #8ebbd4; }
+.reco .reco-card[aria-pressed="true"]::after { content: ''; position: absolute; bottom: 0; left: 30%; right: 30%; height: 2px; background: var(--brand); }
+@media (hover: hover) {
+ .reco .rimg > .reco-card:is(:hover,:focus-visible) { z-index: 5; transform: translateX(var(--x)) translateY(-10px) rotateY(var(--tilt-y)) rotateX(var(--tilt-x)) rotateZ(calc(var(--rz) * .35)) translateZ(65px); border-color: #c4cdd4; box-shadow: 0 3px 5px #1a28300a, 0 20px 30px -14px #1a283058; }
+ .reco .rimg > .reco-card.tracking { transition: transform .16s ease-out, box-shadow .35s; }
+}
+.reco .reco-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+.reco-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 1px 0 0; padding: 0 2px; }
+.reco-caption small { font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+.reco-all { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 8px 0 8px 10px; background: transparent; border: 0; font-size: 12px; color: var(--ink-2); }
+.reco-all:hover { color: var(--brand-ink); }
+/* Auswahlen verändern ihre Kontur ohne nachträgliche Größen-/Federbewegung. */
+.chp, .tl, .swatch, .rc { scale: none !important; }
+.cat, .grp { overflow-anchor: none; }
+.sp-bgs { gap: 7px; align-items: start; }
+.sp-bg { width: 55px; height: auto; aspect-ratio: auto; padding: 4px; border-radius: 8px; }
+.sp-bg i { display: block; width: 45px; height: 36px; border-radius: 5px; }
+.sp-bg span { display: block; font-size: 9px; margin-top: 5px; padding-bottom: 2px; color: var(--ink-2); line-height: 1.2; }
+@media (max-width:640px) {
+ .reco .rimg { height: 204px; }
+ .reco .rimg > .reco-card { height: 170px; width: clamp(108px,34cqw,142px); padding-bottom: 31px; }
+ .reco-caption small { max-width: 65%; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .reco .rimg > .reco-card { transition: none !important; }
+}
 
 </style>
 </head>
@@ -1564,7 +1603,7 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
     <h1 class="p-title" id="cfgTitle">Konfigurator</h1>
     <div class="p-sub" id="cfgSub"></div>
     <div class="p-meta"><button class="pm-check" id="checkBtn" aria-haspopup="dialog"><span class="ic"><svg class="i s" data-ic="check"></svg></span><span id="checkTxt">Konfiguration geprüft</span></button><span class="pm-sep"></span><span id="cfgTag"></span></div>
-    <button class="reco" data-act="recos"><span class="rimg" id="recoImgs"></span><span><b>Ein guter Ausgangspunkt</b><small id="recoSub">Geprüfte Vorlagen für typische Einsatzfälle</small></span><span class="chev"><svg class="i s" data-ic="right"></svg></span></button>
+    <section class="reco" aria-label="Konfigurationsempfehlungen"><div class="rimg" id="recoImgs"></div><div class="reco-caption"><small id="recoSub">Vorlagen für Ihren Einstieg</small><button class="reco-all" data-act="recos">Alle ansehen <svg class="i s" data-ic="right"></svg></button></div></section>
     <button class="ptog" id="grossTog" role="switch" aria-checked="false" data-act="gross"><span class="switch"></span>Preise inkl. MwSt. anzeigen</button>
     <div class="qsearch" id="qsearch"><svg class="i" data-ic="search"></svg><label class="sr" for="optQ">Ausstattungssuche</label><input id="optQ" type="search" placeholder="Ausstattungssuche" autocomplete="off"><button class="clr" data-act="clearSearch" aria-label="Suche leeren"><svg class="i s" data-ic="x"></svg></button></div>
     <div class="sres" id="searchRes"></div>

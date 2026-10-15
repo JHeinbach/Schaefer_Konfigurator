@@ -1,10 +1,29 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 15.10.2026, 23:19 (Europe/Berlin), Codex.
+Stand 16.10.2026, 00:10 (Europe/Berlin), Codex.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Zweiter Feinschliff abgeschlossen – 16.10.2026, 00:10 (Europe/Berlin), Codex
+
+- **Ziel/Ergebnis:** Freie räumliche Vorlagenkarten ohne Außenkasten, direkte Übernahme samt Tastatur/Fokus und zustandsgetreuer Auswahlmarkierung. Bei eigenen Änderungen erlischt die Markierung; Vorlagenwechsel zeigt die Gesamtansicht. Bestehender Dialog bleibt erreichbar.
+- **Licht/Räume:** Bloom in allen Renderpfaden und übereinanderliegende Schattenbilder entfernt; echte Böden und Richtungsschatten, zurückgenommene Umgebungshelligkeit. Raumgeometrie in `public/assets/js/room-scenes.js`: Sportumkleide mit Eichenbank/Haken/Textilien/Schuhen, Werkstatt mit Werkzeugen/Schraubstock/Arbeitsleuchte, Büro mit Akustiklamellen/Sideboard, Sichtbeton mit Konsole/Keramik/Bild/Pflanzen. Räume entstehen bei Bedarf, statische Details werden gebündelt, PBR-Karten atomar geladen; Betontextur beruhigt. High-Schatten 2048, Ultra 4096. Keine neuen externen Dienste.
+- **Kameragefühl/Animation:** Cursorzoom hinein, Rückführung zum Produkt beim Herauszoomen; normale Drehung führt sanft um den Produktmittelpunkt. Auslaufende Radimpulse werden vor neuer Drehgeste verworfen. Zeitbasierte Kamerafahrten, Rendern im Bildschirmtakt ohne feste 60-Hz-Sperre, GPU ruht bei unveränderter Szene. Hintergrundbilder serialisiert und während Eingaben/Aufklappen zurückgestellt; kleinere Vorschauraster und asynchrone WebP-Kodierung. Schlussfoto in Einzelbildern; mobil steht die Beschriftung unter dem Foto und verdeckt den Spind nicht. Bildleisten-/Szenenbedienung löst keinen ungewollten Scrollkamerawechsel aus.
+- **Belegte Prüfung:** 65/65 Tests einschließlich vier neuer Kamera-Invariantentests; `npm run typecheck`, `npm run check`, `npm run build`, `git diff --check` erfolgreich. Browser: Studio und alle vier Räume, Vorlagen direkt/per Enter, Markierung nach eigener Änderung, Ansichtswechsel und Abschlussfoto; Desktop 1280×900, Mobil 390×844 ohne horizontalen Überlauf. Keine Browserfehler beobachtet. Messung echter Kameradaten: Detailversatz 0,441 m; Herauszoomen an anderer Mausposition erreicht Versatz 0; direkt anschließendes Drehen erreicht ca. 8,2e-8 m. Lokaler 5-s-Vergleich Perspektive→Seite, Umkleide/4 Abteile/Sitzbank: größte rAF-Pause 60,7→18,6 ms, Pausen >40 ms 2→0. Begrenzte lokale Stichprobe, keine Geräte-/GPU-Garantie.
+- **Repository/Sicherung:** `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`; Codecommit `a801074` committed und gepusht. Dokumentationsänderung wird separat auf demselben Branch gesichert; danach Arbeitsstand sauber. Bestehender Entwurfs-PR https://github.com/JHeinbach/Schaefer_Konfigurator/pull/9 wird aktualisiert. Kein Merge/Produktivdeployment veranlasst.
+- **Vorschau/weiter:** http://localhost:5195/ mit isolierter lokaler PGlite-Testdatenbank, Browser bleibt offen; Belegbild `/private/tmp/schaefer-detail-final.jpg`. Temporäre Diagnoseoberfläche entfernt. Nächster Schritt: visuelle Abnahme durch Jakob; bestehende fachliche Abweichungen zwischen Nenn- und Buildermaßen bleiben separat offen. Gemeinsamer Einstieg: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
+
+
+## Zweiter Feinschliff: Karten, Licht und Kameragefühl – 15.10.2026, 23:49 (Europe/Berlin), Codex
+
+- **Aktueller Auftrag:** Außenkasten der Empfehlungen entfernen, hochwertigere räumliche Karten; fehlerhafte Belichtung beheben; eigenständige liebevoll gestaltete Szenen; Cursorzoom mit normalem zentriertem Drehen und sauberer Rückführung; Ruckler ursächlich beseitigen.
+- **Basis:** bestehender Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Branch `codex/refined-configurator`, HEAD `1a5a1b5`, privates Repository `JHeinbach/Schaefer_Konfigurator`; vor Arbeit synchronisiert. Bestehender Entwurfs-PR #9 wird fortgeführt.
+- **Umgesetzt, noch in Endprüfung:** freie direkt wählbare Vorlagenkarten mit räumlicher Staffelung/Neigung; Bloom im Standbild und überlagerte Schattenbilder entfernt; echte Boden-/Richtungsschatten. Raumgeometrie in `public/assets/js/room-scenes.js` mit getrennten Konzepten für Sportumkleide (Textilien/Schuhe/Bank), Werkstatt (erkennbare Werkzeuge/Schraubstock), Büro und Architektur (Eiche/Keramik/Pflanzen); gebündelte Teile, nur benötigte Räume bauen, PBR-Karten atomar laden. Kamera: Cursorzoom hinein, zentriertes Herauszoomen/normaler Orbit; Animationen nach Wanduhr und ohne feste 60-Hz-Sperre. Vorschaubilder warten auf ruhige Eingabe, kleinere Raster, asynchrone WebP-Kodierung; Abschlussfoto in Einzelbildern. Bildleistenscrollen und explizite Ansichten von der automatischen Seitenkamera getrennt.
+- **Bisher belegt:** 65/65 Tests, Typprüfung, Formatprüfung, Build und Diff-Prüfung erfolgreich. Neue Umkleide und Studio im Browser sichtbar geprüft. Begrenzte lokale Vergleichsmessung (5 s um Perspektive→Seite, 1280×900, Umkleide, 4 Abteile/Sitzbank): maximale rAF-Pause 60,7→18,6 ms, Pausen >40 ms 2→0; keine allgemeine Geräte-/FPS-Garantie.
+- **Stand/offen:** Anwendungscode lokal uncommittet; gezielte Browser-Endprüfung von Rückzentrierung/Drehen, allen Szenen und Mobilansicht folgt. Kein neuer Push/Merge/Produktivdeployment. Vorschau weiter localhost:5195 mit isolierter lokaler Testdatenbank. Bekannte fachliche Maßabweichungen unverändert.
+
 
 ## Abschluss der UI-/3D-Verfeinerung – 15.10.2026, 23:23 (Europe/Berlin), Codex
 
