@@ -6,6 +6,14 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Obsidian Vault/01 
 
 ## Aktueller Stand
 
+## Live: Designsystem „SCHÄFER Präzision · Glas“ und belebte 3D-Räume – 15.10.2026 (Europe/Berlin), Claude (Windows)
+
+- Branch `feat/design-glas` (gepusht, noch kein PR/Merge). Nur Live-Oberfläche und Bühne geändert; Produktdaten, Datenbank, Preise unverändert.
+- Designsystem als letzte Stilebene in `konfigurator/00-head.html`: Papier (Inhalt), Glas (Bedienebene über einer „Aura“), Graphit (Auswahl/Zustand), SCHÄFER-Blau nur für Handlung/Fokus. Lichtkante und Glanz folgen dem Zeiger.
+- Empfehlungen als Kartenfächer (aufklappend, 3D-Kippen, Klick übernimmt Vorlage), Ausstattungskarten aus Glas mit weichem Auf-/Zuklappen (Raster 0fr → 1fr, gestaffelt), Maß-Chips mit gleitender Graphit-Linse, Klickpunkte als kräftige Glaslinse ohne weißen Ring (Beschriftung wächst als Kapsel heraus), Zusammenfassung mit Spiegelung, Glas-Badges, Datenkacheln mit Symbolen.
+- Neue Räume „Werkhalle“ und „Sozialraum“ mit Requisiten (`public/assets/js/kulissen.js`), Szenenwahl als beschriftete Bildkarten. Requisiten werden nur bei geänderter Produktgröße neu gebaut.
+- Prüfung im Windows-Checkout: 56/58 Tests (2 bekannte Seed-Tests nur wegen CRLF), Typprüfung ohne Befund, Formatprüfung ohne Befund außer CRLF-Meldungen; Browser: Desktop 1440 px und Handy 375 px geprüft.
+
 ## Live: Kleiderspind 3D in Genius-Detailtreue – 15.10.2026 (Europe/Berlin), Claude (Windows)
 
 - Branch `feat/spind-3d-detail` (gepusht, noch kein PR/Merge). Nur Live geändert: `public/assets/js/builders/locker.js` (neu), `builders/garderobe.js` (neu: Jacke, Helm, Schuhe), `kit.js` (Holz physikalisch, `woodBlock`), Bühne `konfigurator/40-stage.js` (Klickpunkte je Tür, Räume Umkleide/Sichtbeton, Produkt an der Wand), Szene-Panel/Hinweise, Zusammenfassung.

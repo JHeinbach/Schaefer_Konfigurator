@@ -122,5 +122,5 @@ const Previews = (() => {
   // Sichtbare Platzhalter füllen: was im Bild ist, zuerst
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); request(e.target.dataset.pv); } }, { rootMargin: '400px 0px' });
   function observe(root = document) { root.querySelectorAll('[data-pv]').forEach(el => { const k = el.dataset.pv; if (cache.has(k)) flush(k); else if (!el.dataset.pvObs || el.dataset.pvObs !== k) { el.dataset.pvObs = k; io.observe(el); } }); }
-  return { keyFor, request, observe, url: k => cache.get(k) || null, clear() { cache.clear(); states.clear(); } };
+  return { keyFor, request, observe, trim, url: k => cache.get(k) || null, clear() { cache.clear(); states.clear(); } };
 })();
