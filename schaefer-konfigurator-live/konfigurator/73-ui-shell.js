@@ -99,7 +99,7 @@ const Shell = (() => {
       App.ui.doors = sh.doors === 'open';
       // Die Bühne ist immer live und frei drehbar: feste Ansichten sind Kamerafahrten, keine Bildwechsel
       if (mode !== '3d') setMode('3d', { animate: false });
-      Stage.applyShot(id, { dur: animate && canFly() ? 'auto' : 0 });
+      Stage.applyShot(id, { dur: animate && canFly() ? 450 : 0 });
       hideImage();
       markSelected(); counter();
       $('#tDoors').setAttribute('aria-pressed', App.ui.doors);
@@ -319,17 +319,15 @@ const Shell = (() => {
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
-  /* Kartenfächer im Kopf der Spalte: bis zu drei Vorlagen als übereinanderliegende Karten (Mitte oben).
-     --i = Lage im Fächer (−1 … 1), --a = Abstand zur Mitte (für Tiefe und Reihenfolge). Klick übernimmt die Vorlage. */
+  /* Bis zu drei Vorlagen, gleichwertig und in ihrer Katalogreihenfolge. */
   function renderRecoCard() {
-    const list = DEF.presets || [], box = $('#recoBox'), shown = list.slice(0, 3), n = shown.length;
-    box.hidden = !n;
-    const order = n === 3 ? [1, 0, 2] : shown.map((_, k) => k);   // die erste Vorlage liegt oben in der Mitte
-    $('#recoDeck').innerHTML = order.map((k, slot) => {
-      const p = shown[k], i = n === 1 ? 0 : slot - (n - 1) / 2, pr = presetPrice(p), key = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {})));
-      return `<button class="dk" style="--i:${i};--a:${Math.abs(i)}" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage „${esc(p.name)}“ übernehmen"><span class="dk-no num">${String(k + 1).padStart(2, '0')}</span><span class="dk-img" data-pv-trim data-pv="${esc(key)}"></span><span class="dk-cap"><b>${esc(p.name)}</b><small><span>${pr != null ? fmtPrice(pr * priceFactor()) : 'Preis auf Anfrage'}</span><em>Übernehmen ›</em></small></span><i class="dk-glare"></i></button>`;
-    }).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
+    const list = DEF.presets || [], box = $('#recoBox'), shown = list.slice(0, 3);
+    box.hidden = !shown.length;
+    patchHTML($('#recoDeck'), shown.map(p => {
+      const pr = presetPrice(p), key = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {})));
+      return `<button class="dk" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage „${esc(p.name)}“ übernehmen"><span class="dk-img" data-pv-trim data-pv="${esc(key)}"></span><span class="dk-cap"><b>${esc(p.name)}</b><small>${pr != null ? fmtPrice(pr * priceFactor()) : 'Preis auf Anfrage'}</small></span></button>`;
+    }).join(''));
+    $('#recoSub').textContent = 'Geprüfte Konfigurationen als Ausgangspunkt';
     Previews.observe(box);
   }
 
@@ -512,11 +510,11 @@ const Shell = (() => {
     let holdUntil = 0, t = null, last = null, scrolledAt = -1e9;
     addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
     const io = new IntersectionObserver(es => {
-      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== 'gallery') return;
+      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== '3d' || App.building) return;
       const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
       clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
     }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; } };
+    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { clearTimeout(t); holdUntil = performance.now() + ms; } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -563,12 +561,14 @@ const Shell = (() => {
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
-  // Nach jedem Neuaufbau: Ansicht beibehalten, Standbilder aktualisieren
+  // Die passende Kamera erst nach dem abgeschlossenen Modellaufbau anwenden.
   let firstBuild = true;
-  function onBuild(fit) {
+  function onBuild(fit, requestedView) {
     const v = views.current, first = firstBuild; firstBuild = false;
-    if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit) Stage.reframe(700);
+    spy.hold(900);
+    if (requestedView) views.show(requestedView);
+    else if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
+    else if (fit) Stage.reframe(450);
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);

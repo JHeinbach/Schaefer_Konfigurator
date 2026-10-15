@@ -47,7 +47,7 @@ function presetById(id) { return (DEF.presets || []).find(p => p.id === id) || n
 
 /* ---------- Klick-Aktionen (Delegation) ---------- */
 const ACTIONS = {
-  preset: id => { const p = presetById(id); if (!p) return; Shell.views.suggest('hero', { animate: false }); App.preset = p.id; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}) }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
+  preset: id => { const p = presetById(id); if (!p) return; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}), view: 'hero', preset: p.id }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
   num: arg => { const [k, d] = arg.split('|'); const ch = charById(k); if (!ch) return; const st = App.ev.state[k] || {}; const min = st.min ?? ch.min ?? 0, max = st.max ?? ch.max ?? 99; const v = Math.max(min, Math.min(max, Number(App.state[k] || 0) + Number(d))); set({ [k]: v }); },
   checks: () => openChecks(),
   close: () => closeOverlays(),
@@ -57,7 +57,7 @@ const ACTIONS = {
   pwJump: id => { const el = document.getElementById(id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: Motion.reduce ? 'auto' : 'smooth' }); },
   qual: q => { closeOverlays(); setQuality(q); },
   pwPreset: id => { showView('config'); ACTIONS.preset(id); },
-  feasApply: () => { const n = App.feasNext; closeOverlays(); if (n) { set(() => clone(n), { quiet: true }); toast('Konfiguration angepasst', { undo: true }); } },
+  feasApply: () => { const n = App.feasNext, pinned = Object.keys(App.feasCtx?.patch || {}); closeOverlays(); if (n) { set(() => clone(n), { quiet: true, pinned }); toast('Konfiguration angepasst', { undo: true }); } },
   gross: () => { App.ui.gross = !App.ui.gross; LS.set('skp-gross', App.ui.gross ? '1' : '0'); renderAll(); },
   toSummary: () => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }),
   feasPick: arg => { const [gi, oi] = arg.split('|').map(Number), g = (App.feasAlts || [])[gi], o = g && g.opts[oi]; if (!o || !App.feasCtx) return; const sc = $('#feasFly .fly-b').scrollTop; openFeas(App.feasCtx.patch, o.n, App.feasCtx.label); $('#feasFly .fly-b').scrollTop = sc; },

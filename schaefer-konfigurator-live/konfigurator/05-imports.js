@@ -21,6 +21,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 import * as Engine from '/shared/engine.js';
+import { configurationView } from '/shared/configuration-view.js';
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
 import { buildModel, setGlbOptions } from '/assets/js/builders/index.js';
 import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.js';

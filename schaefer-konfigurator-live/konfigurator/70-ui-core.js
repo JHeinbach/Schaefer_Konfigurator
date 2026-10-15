@@ -125,10 +125,12 @@ function set(patch, opts = {}) {
   const raw = typeof patch === 'function' ? patch(clone(prev)) : Object.assign(clone(prev), patch);
   const pinned = opts.pinned || (typeof patch === 'object' && patch ? Object.keys(patch) : []);
   const ev = evalState(raw, pinned), next = ev.values;
-  if (eq(next, prev)) { if (opts.always) renderAll(); return false; }
+  if (eq(next, prev)) { if (opts.preset) App.preset = opts.preset; if (opts.view) Shell.views.show(opts.view); if (opts.always || opts.preset) renderAll(); return false; }
+  App.preset = opts.preset || null;
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const live = liveAnimOnly(prev, next);
-  applyState(next, { fit: true, rebuild: !live });
+  const view = configurationView(DEF.characteristics || [], SEC_VIEW, prev, next, { pinned, preferred: opts.view });
+  applyState(next, { fit: true, rebuild: !live, view });
   if (live) syncLiveAnims(true);
   const adj = (ev.adjustments || []).filter(a => !a.hidden && !pinned.includes(a.c));
   if (adj.length && !opts.quiet) toast(adj.map(a => { const ch = charById(a.c); return `${ch ? ch.name : a.c}: ${nameOfV(ch, a.to)}${a.reason ? ` – ${a.reason}` : ''}`; }).join(' · '), { undo: true, ms: 7000 });
@@ -147,30 +149,36 @@ function syncLiveAnims(animate) {
     Stage.setAnim(ch.liveAnim, k); if (!animate) { d.ang = k; d.vel = 0; d.anim.value = k; try { d.set(k); } catch (e) {} }
   }
 }
-function applyState(next, { fit = false, rebuild = true } = {}) {
+function applyState(next, { fit = false, rebuild = true, view } = {}) {
+  if (view === undefined) view = configurationView(DEF.characteristics || [], SEC_VIEW, App.state, next);
   App.state = next;
   App.ev = evalState(next);
   App.report = checkReport(next);
   App.bom = bom(next);
-  if (rebuild) scheduleBuild(fit);
+  if (rebuild) scheduleBuild(fit, view);
   renderAll();
   if (typeof Shell !== 'undefined') Shell.views.refreshKey();
   saveSoon();
 }
-function undo() { if (!App.hist.length) return; App.fut.push(App.state); const p = App.hist.pop(); applyState(p, { fit: true }); toast('Rückgängig gemacht'); }
-function redo() { if (!App.fut.length) return; App.hist.push(App.state); const n = App.fut.pop(); applyState(n, { fit: true }); }
+function undo() { if (!App.hist.length) return; App.preset = null; App.fut.push(App.state); const p = App.hist.pop(); applyState(p, { fit: true }); toast('Rückgängig gemacht'); }
+function redo() { if (!App.fut.length) return; App.preset = null; App.hist.push(App.state); const n = App.fut.pop(); applyState(n, { fit: true }); }
 
 /* ---------- 3D-Abgleich ---------- */
 let buildTimer = null, buildToken = 0;
-function scheduleBuild(fit) { App.building = true; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit), 16); }
+function scheduleBuild(fit, view = null) {
+  App.building = true; clearTimeout(buildTimer);
+  const token = ++buildToken, state = clone(App.state);
+  Shell.spy.hold(1200);
+  buildTimer = setTimeout(() => build3D(fit, view, token, state), 16);
+}
 // Neues Modell aufbauen, Shader im Hintergrund kompilieren – erst dann tauschen
-async function build3D(fit) {
-  const token = ++buildToken, stateKey = JSON.stringify(App.state);
+async function build3D(fit, view, token, state) {
+  const stateKey = JSON.stringify(state);
   const t0 = performance.now();
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
   try {
-    root = await buildModel(DEF, App.state);
+    root = await buildModel(DEF, state);
     if (token !== buildToken) return;
     if (!root) { App.building = false; Stage.ready(); Shell.views.noModel(); return; }
     await Stage.prepare(root);
@@ -193,7 +201,7 @@ async function build3D(fit) {
     if (root) Stage.disposeGroup(root);
   }
   App.building = false; build3D.warned = false;
-  for (const f of [() => syncLiveAnims(false), () => applyToggles(true), () => Shell.onBuild(fit)]) { try { f(); } catch (e) { console.error('Nach dem Aufbau', e); } }
+  for (const f of [() => syncLiveAnims(false), () => applyToggles(true), () => Shell.onBuild(fit, view)]) { try { f(); } catch (e) { console.error('Nach dem Aufbau', e); } }
   Stage.ready();
 }
 function applyToggles(fresh = false) {
@@ -228,7 +236,7 @@ function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h
 function canonicalState(s) { return { p: P.id, v: s, d: P.preview ? 1 : 0 }; }
 
 /* ---------- Konfigurationsspalte: Kopf, Kategorien, Preis ---------- */
-function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.search.refresh(); }
+function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.renderRecoCard(); Shell.search.refresh(); }
 function renderHead() {
   const s = App.state, st = articleStatus(s), dl = delivery(s), dims = nominalDims(s);
   $('#cfgSeries').textContent = [FAMILIES[DEF.family] || 'SCHÄFER', DEF.category].filter(Boolean).join(' · ');
@@ -255,7 +263,6 @@ function renderAcc() {
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
     box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
-    Motion.reveal();
   }
   for (const st of ACC) {
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
@@ -272,16 +279,13 @@ function renderAcc() {
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
   Previews.observe(box);
-  Motion.glide(box);
 }
 const renderBody = () => renderAcc();
 function toggleCat(id) {
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
   renderAcc();
-  // Glaskarte gibt beim Auf- und Zuklappen kurz federnd nach (wie eine Flüssigkeit)
-  const el = $(`#pbody [data-sec="${id}"]`);
-  if (el && !Motion.reduce) { el.classList.remove('squish'); void el.offsetWidth; el.classList.add('squish'); }
+  if (!catClosed(id) && SEC_VIEW[id]) Shell.views.suggest(SEC_VIEW[id]);
 }
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
@@ -300,17 +304,9 @@ function scrollToSec(id) {
   Shell.spy.hold(900);
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Preis mit weicher Zählanimation
-const priceAnim = { v: null, raf: 0 };
+// Der ausgewiesene Preis entspricht unmittelbar der aktuellen Auswahl.
 function animatePrice(to) {
-  const els = [$('#priceV'), $('#priceV2')];
-  cancelAnimationFrame(priceAnim.raf);
-  if (to == null) { priceAnim.v = null; els.forEach(e => e && (e.textContent = 'Auf Anfrage')); return; }
-  if (priceAnim.v === null || !isFinite(priceAnim.v)) { priceAnim.v = to; els.forEach(e => e && (e.textContent = fmtPrice(to))); return; }
-  const from = priceAnim.v, t0 = performance.now(), dur = 650;
-  if (Math.round(from) !== Math.round(to)) { const cp = $('.cb-price'); if (cp) { cp.classList.remove('bump'); void cp.offsetWidth; cp.classList.add('bump'); } }
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e; priceAnim.v = v; els.forEach(el => el && (el.textContent = k < 1 ? fmtEUR(Math.round(v)) : fmtPrice(to))); if (k < 1) priceAnim.raf = requestAnimationFrame(step); else priceAnim.v = to; };
-  priceAnim.raf = requestAnimationFrame(step);
+  for (const el of [$('#priceV'), $('#priceV2')]) if (el) el.textContent = to == null ? 'Auf Anfrage' : fmtPrice(to);
 }
 const shownTotal = b => (!b.complete ? null : App.ui.gross ? b.gross : b.netAfter);
 const priceFactor = () => (App.ui.gross ? 1 + BRAND.vat : 1);
