@@ -1,6 +1,6 @@
 # IT-Sicherheit – SCHÄFER Konfigurator Live
 
-Stand: 13.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
+Stand: 14.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 
 ## Inhalt
 
@@ -47,12 +47,12 @@ Grundsätze:
 | Anmeldung | scrypt-Passworthashes, Drossel nach 6 Fehlversuchen (Konto **und** Adresse), keine Auskunft über existierende Konten | `server/lib/auth.js`, `server/api/auth.js` |
 | Sitzungen | Zufallstoken (256 Bit), HttpOnly, Secure, SameSite=Lax, `__Host-`-Präfix; in der DB nur SHA-256 | `server/lib/auth.js` |
 | Mitarbeiterkonten | Selbstregistrierung nur als „wartet“, Freischaltung durch Verwaltung; optional nur Firmen-Domains | `server/api/auth.js`, `server/api/staff.js` |
-| Rechte | Rollen Verwaltung / Produktmanagement / Vertrieb; Datensatz-Sichtbarkeit pro Betreuer | `server/lib/auth.js`, `server/lib/configs.js` |
+| Rechte | Rollen Verwaltung / Produktmanagement / Vertrieb; Datensatz-Sichtbarkeit pro Betreuer | `server/lib/auth.js`, `server/lib/permissions.js`, `server/lib/data/quoteService.js` (`staffScope`, `loadForUser`), `server/lib/data/customerService.js` (`loadVisible`) |
 | CSRF | Ändernde Aufrufe nur mit Kopfzeile `X-SKP: 1` und gleicher Herkunft (Origin) | `server/app.js` |
 | XSS | Ausgaben werden konsequent maskiert (`esc`), Content-Security-Policy ohne fremde Quellen | `public/assets/js/*`, `server/lib/http.js`, `vercel.json` |
 | SQL-Injection | Ausschließlich parametrisierte Abfragen | `server/lib/db.js` und alle Aufrufer |
-| Konflikte | Revisionen bei Produkten und Konfigurationen – veraltete Stände werden abgelehnt statt überschrieben | `server/lib/products.js`, `server/lib/configs.js` |
-| Preise | Server rechnet Stückliste/Preise neu; gespeicherte Angebote ändern sich nicht nachträglich | `server/lib/configs.js` |
+| Konflikte | Revisionen bei Produkten und Konfigurationen – veraltete Stände werden abgelehnt statt überschrieben | `server/lib/data/catalogService.js`, `server/lib/data/quoteService.js`, `save_quote_atomic` (SK409) |
+| Preise | Server rechnet Stückliste/Preise neu; gespeicherte Angebote ändern sich nicht nachträglich | `server/lib/data/ruleEngineService.js`, `server/lib/data/quoteService.js`, Trigger auf `quote_items` |
 | Uploads | Typ-Whitelist, Größenlimits, Khronos-Validierung, Bilder neu kodiert, privater Speicher | `server/lib/assets.js`, `server/lib/glb-*.js`, `server/lib/storage.js` |
 | Exporte | Schutz vor Formel-Einschleusung in CSV (Excel) | `server/lib/tables.js` |
 | Transport | HTTPS mit HSTS, TLS zur Datenbank (Zertifikat wird geprüft) | `vercel.json`, `server/lib/db.js` |
@@ -118,11 +118,13 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 ## 7. Daten: Datenbank, Dateien, Geheimnisse
 
-- **Datenbank**: PostgreSQL (empfohlen: Neon über den Vercel Marketplace, Region Frankfurt). Verbindung nur per TLS mit Zertifikatsprüfung. Lokal und in Tests PGlite (gleiche SQL-Sprache).
-- **Migrationen**: versioniert und additiv; laufen unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
+- **Datenbank**: PostgreSQL bei Supabase (Projekt `ptjyuuzmysfyryaprtop`, Region West EU/Irland). Verbindung nur per TLS mit Zertifikatsprüfung (eingebautes Supabase-Stammzertifikat, überschreibbar mit `DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
+- **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer.
+- **Integrität in der Datenbank**: freigegebene Produktversionen, gespeicherte Angebotspositionen und abgeschlossene Vorgänge sind per Trigger unveränderlich; Geld als NUMERIC mit CHECK-geprüften Formeln; Katalog-Projektion schreibgeschützt.
+- **Migrationen**: nummerierte Dateien `supabase/migrations/`; laufen in einer Transaktion unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
 - **Dateien**: privater Vercel-Blob-Speicher – keine öffentlich erreichbaren Adressen. Auslieferung nur über `/media/…` nach Rechteprüfung; Entwürfe nur für Mitarbeiter.
 - **Geheimnisse**: nur als Vercel Environment Variables (verschlüsselt gespeichert) bzw. lokal `.env.local` (per `.gitignore` ausgeschlossen). Die AgentHub-GitHub-Sicherung schließt Zugangsdaten-Dateien zusätzlich aus.
-- **Sicherung**: Neon bietet Point-in-Time-Recovery (Dauer je nach Tarif). Vor größeren Änderungen zusätzlich `pg_dump` (siehe `docs/VEROEFFENTLICHEN.md`).
+- **Sicherung**: Supabase-Backups (Pro: täglich, optional PITR). Vor größeren Änderungen zusätzlich `pg_dump` (siehe `docs/VEROEFFENTLICHEN.md`). Testdaten aus `supabase/seed.sql` nie in die Produktion.
 
 ## 8. Uploads (Bilder und 3D-Modelle)
 
@@ -133,7 +135,7 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 ## 9. Veröffentlichung und Lieferkette
 
-- Veröffentlichen nur über GitHub Actions nach bestandener Prüfung (Format, 24 Tests, `npm audit`). Jede Veröffentlichung ist mit Person, Zeit und Commit belegt.
+- Veröffentlichen nur über GitHub Actions nach bestandener Prüfung (Format, Typen, 50 Tests, `npm audit`). Jede Veröffentlichung ist mit Person, Zeit und Commit belegt.
 - Actions auf feste Commit-Kennungen gepinnt, Repository-Token nur mit Leserecht, keine Secrets für Pull-Requests aus Forks.
 - Abhängigkeiten mit festen Versionen und `package-lock.json`; nur Versionen, die mindestens zwei Wochen alt sind (Schutz vor frisch kompromittierten Paketen).
 - Vercel-Token nur für das Team, mit Ablaufdatum anlegen; bei Verlust sofort widerrufen.
@@ -147,7 +149,7 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 - Gespeicherte personenbezogene Daten: Name, E-Mail, Telefon, Firma/Adresse der Kunden; Name/E-Mail der Mitarbeiter; Netzwerkadresse und Browserkennung bei Sitzungen und im Protokoll.
 - Einwilligung bei Gast-Anfragen und Kundenregistrierung (Pflichtfeld mit Link zur Datenschutzerklärung).
 - Datensparsamkeit: Vertrieb sieht nur eigene Kunden; Produktmanagement keine Kundendaten; Bilder ohne Metadaten.
-- **Vor dem Produktivbetrieb mit echten Kundendaten zu klären** (Datenschutz-/IT-Verantwortliche von SCHÄFER): Auftragsverarbeitungsverträge (AVV/DPA) mit Vercel und Neon, Regionen (Funktionen `fra1`, Datenbank `eu-central-1`, Blob-Speicher in der EU), Löschfristen für Protokoll und inaktive Konten, Eintrag im Verzeichnis der Verarbeitungstätigkeiten.
+- **Vor dem Produktivbetrieb mit echten Kundendaten zu klären** (Datenschutz-/IT-Verantwortliche von SCHÄFER): Auftragsverarbeitungsverträge (AVV/DPA) mit Vercel und Supabase, Regionen (Funktionen `fra1`, Datenbank `eu-central-1`, Blob-Speicher in der EU), Löschfristen für Protokoll und inaktive Konten, Eintrag im Verzeichnis der Verarbeitungstätigkeiten.
 
 ## 12. Bekannte Restrisiken und offene Punkte
 
@@ -159,11 +161,11 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 | Registrierung verrät, ob eine Kunden-E-Mail schon existiert | geringes Risiko, gedrosselt | akzeptiert (übliche Abwägung zugunsten verständlicher Meldungen) |
 | Vercel Hobby-Plan | Laut Vercel-Bedingungen nur für nicht-kommerzielle Nutzung | Für den Betrieb für SCHÄFER auf **Vercel Pro** wechseln |
 | Streaming großer Modelle über die Funktion | Web-Varianten sind meist < 5 MB; sehr große Ultra-Varianten noch nicht unter Last getestet | Nach erster Veröffentlichung mit großem Modell prüfen |
-| Datenbank-Rolle mit vollen Rechten | Standard bei Neon | Für Produktion eigene Rolle ohne DDL-Rechte für die Anwendung anlegen |
+| Datenbank-Rolle mit vollen Rechten | Die Anwendung verbindet sich als Besitzer `postgres` (nötig für Migrationen beim Start) | Für Produktion Migrationen getrennt ausführen (`npm run migrate`) und der Anwendung eine eigene Besitzer-Rolle ohne Superuser-Rechte geben |
 
 ## 13. Checkliste vor dem öffentlichen Start
 
-- [ ] Vercel **Pro**, AVV mit Vercel und Neon abgeschlossen, Regionen EU geprüft
+- [ ] Vercel **Pro**, AVV mit Vercel und Supabase abgeschlossen, Regionen EU geprüft
 - [ ] `MITARBEITER_DOMAINS` auf SCHÄFER-Domains gesetzt
 - [ ] Alle Teammitglieder freigeschaltet, Testkonten gesperrt
 - [ ] Zwei-Faktor/SSO für Mitarbeiter
@@ -175,14 +177,14 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 ## 14. Was tun bei einem Sicherheitsvorfall?
 
 1. **Eindämmen**: betroffenes Konto unter *Team* bzw. *Kunden* sperren (beendet Sitzungen sofort). Bei Verdacht auf ganze Umgebung: `ZUGANG_SCHLUESSEL` ändern und neu veröffentlichen (alle Entwicklerzugänge ungültig) oder Vercel-Projekt pausieren.
-2. **Geheimnisse wechseln**: Datenbank-Passwort (Neon), `BLOB_READ_WRITE_TOKEN`, `ZUGANG_PASSWORT`, Vercel-Token in GitHub.
+2. **Geheimnisse wechseln**: Datenbank-Passwort (Supabase), `BLOB_READ_WRITE_TOKEN`, `ZUGANG_PASSWORT`, Vercel-Token in GitHub.
 3. **Spuren sichern**: Protokoll (Mitarbeiterbereich) und Vercel-Logs exportieren, Zeitpunkt notieren.
 4. **Informieren**: IT-Sicherheit/Datenschutz bei SCHÄFER. Bei personenbezogenen Daten gilt die 72-Stunden-Meldepflicht (Art. 33 DSGVO) – die Entscheidung trifft der Datenschutz.
 5. **Beheben und nachweisen**: Ursache beheben, Test ergänzen, über GitHub veröffentlichen.
 
 ## 15. Nachweise (Tests)
 
-`npm test` prüft u. a. (Stand 14.10.2026: 29 Tests, alle bestanden):
+`npm test` prüft u. a. (Stand 14.10.2026: 50 Tests, alle bestanden):
 
 - Zugangsschutz sperrt Schnittstellen, falsches Passwort wird abgelehnt, Token sind fälschungssicher und laufen ab
 - Einmal-Codes: nur die Verwaltung legt sie an, Klartext nie in Listen, Einlösen genau einmal, Zugang läuft nach der gewählten Zeit ab, Widerruf beendet laufende Zugänge, gefälschte Code-Nummern im Cookie wirkungslos; Konten aus Code-Zugängen werden zugeordnet und sind verwaltbar

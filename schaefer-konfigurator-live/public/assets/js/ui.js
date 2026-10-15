@@ -221,4 +221,4 @@ export async function logout(to = '/') { try { await api('/api/auth/abmelden', {
 /** Kleine Hilfe: Ausgewählte Werte in URL-sicheren Code umwandeln (Teilen-Link) */
 export const encodeValues = v => btoa(unescape(encodeURIComponent(JSON.stringify(v)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const decodeValues = s => { try { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
-export const statusBadge = (s, name) => { const col = { entwurf: 'grau', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: 'grau' }[s] || 'grau'; return `<span class="badge ${col}">${esc(name || s)}</span>`; };
+export const statusBadge = (s, name) => { const col = { entwurf: 'grau', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', geprueft: 'blau', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: 'grau' }[s] || 'grau'; return `<span class="badge ${col}">${esc(name || s)}</span>`; };

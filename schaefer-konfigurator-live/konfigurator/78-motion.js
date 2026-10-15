@@ -5,7 +5,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Auftakt-Animation
-     2. Scroll-Einblendungen
+     2. Einblendung des ersten Bildschirms (Inhalte darunter sofort sichtbar)
      3. Weiche Textwechsel (Preise, Titel)
      4. Rücksicht auf „Bewegung reduzieren“
    ===================================================================== */
@@ -14,12 +14,20 @@ const Motion = (() => {
   const EASE = 'cubic-bezier(.22,1,.36,1)';
   // Auftakt nur einmal: danach werden neu gezeichnete Elemente (z. B. Bildleiste) nicht erneut eingeblendet
   setTimeout(() => document.documentElement.classList.remove('intro'), reduce ? 0 : 2600);
-  // Ausstattungskarten: beim Hineinscrollen einblenden; was gleichzeitig erscheint, kommt gestaffelt
-  const io = reduce || !window.IntersectionObserver ? null : new IntersectionObserver(es => {
+  // Ausstattungskarten: nur was beim Laden im ersten Bildschirm liegt, blendet einmal weich ein. Alles darunter ist
+  // sofort sichtbar – Inhalte warten nie auf ein Scroll-Ereignis (keine leeren Flächen bei schnellem Scrollen oder Sprüngen).
+  let introDone = false;
+  setTimeout(() => { introDone = true; }, reduce ? 0 : 2600);
+  function reveal() {
+    if (reduce || introDone) return;
     let i = 0;
-    for (const e of es) if (e.isIntersecting) { e.target.style.setProperty('--d', `${i++ * 80}ms`); e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -6% 0px' });
-  function reveal() { if (io) document.querySelectorAll('#pbody > .cat:not(.rv)').forEach(el => { el.classList.add('rv'); io.observe(el); }); }
+    for (const el of document.querySelectorAll('#pbody > .cat:not(.rv)')) {
+      if (el.getBoundingClientRect().top > innerHeight * 1.05) continue;
+      el.classList.add('rv'); el.style.setProperty('--d', `${Math.min(i++, 3) * 60}ms`);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+      setTimeout(() => el.classList.add('in'), 120);   // Sicherheitsnetz, falls Bilder pausieren (Hintergrund-Tab)
+    }
+  }
   // Modellname: bei Änderung weich aus der Unschärfe einblenden statt hart umspringen
   function softText(el) {
     let prev = el.textContent;

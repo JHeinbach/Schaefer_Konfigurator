@@ -18,7 +18,7 @@
 import { createRouter, sendJson, sendError, securityHeaders, HttpError } from './lib/http.js';
 import { config, configProblems } from './lib/config.js';
 import { openDb } from './lib/db.js';
-import { ensureSeed } from './lib/seed.js';
+import { ensureSeed } from './lib/data/catalogService.js';
 import { currentUser } from './lib/auth.js';
 import { serveAsset } from './lib/assets.js';
 import { registerAuth } from './api/auth.js';

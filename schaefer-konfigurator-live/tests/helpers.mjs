@@ -19,6 +19,8 @@ export const TEST_GATE_PASSWORD = 'test-' + crypto.randomBytes(9).toString('base
 export const TEST_ADMIN = 'admin@test.schaefer.example';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skl-test-'));
 Object.assign(process.env, {
+  // Tests laufen nie gegen eine echte Datenbank – auch nicht, wenn .env.local eine Adresse enthält
+  DATABASE_URL: '', POSTGRES_URL: '', BLOB_READ_WRITE_TOKEN: '',
   NODE_ENV: 'test', PGLITE_DIR: 'memory', DATA_DIR: tmp, ZUGANG_AKTIV: '1', ZUGANG_PASSWORT: TEST_GATE_PASSWORD,
   ZUGANG_SCHLUESSEL: crypto.randomBytes(40).toString('base64'), ERSTER_ADMIN_EMAIL: TEST_ADMIN, KUNDEN_REGISTRIERUNG: '1',
 });

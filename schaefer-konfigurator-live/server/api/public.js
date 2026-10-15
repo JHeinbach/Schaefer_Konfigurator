@@ -7,14 +7,17 @@
      3. Unverbindliche Anfrage (Gast)    POST /api/anfrage
      4. Meine Konfigurationen (Kunde)    GET/POST /api/meine/konfigurationen …
         – auch die vom Vertrieb geteilten; beide Seiten bearbeiten denselben Stand
-     5. Export (JSON, Excel, CSV)        GET /api/konfigurationen/:id/export
+     5. Export (JSON, Excel, SAP-CSV, SAP-IDoc)  GET /api/konfigurationen/:id/export
+
+   Datenzugriff ausschließlich über server/lib/data/ (catalogService, quoteService, ruleEngineService).
+   :id ist immer die Vorgangsnummer (z. B. K26-00001).
    ===================================================================== */
-import { q } from '../lib/db.js';
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { requireCustomer, requireStaff, clientIp, checkThrottle, noteFailure, validEmail } from '../lib/auth.js';
-import { productRow, isLive, publishedDefinition, draftDefinition, catalog } from '../lib/products.js';
-import { STATUS, saveConfiguration, changeStatus, configOut, eventsFor, addEvent, loadForUser, computeConfiguration, registerNumber } from '../lib/configs.js';
-import { exportPacket, toJson, toSapCsv, toXlsx } from '../lib/exporters.js';
+import * as catalog from '../lib/data/catalogService.js';
+import * as quotes from '../lib/data/quoteService.js';
+import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
+import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 
@@ -22,14 +25,14 @@ export function registerPublic(r) {
   /* ---------------------------------------------------------------
      1. Katalog und Produkt
      --------------------------------------------------------------- */
-  r.get('/api/katalog', async (req, res, { user }) => sendJson(res, 200, { items: await catalog(user) }));
+  r.get('/api/katalog', async (req, res, { user }) => sendJson(res, 200, { items: await catalog.catalog(user) }));
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
-    const p = await productRow(params.id);
+    const p = await catalog.productRow(params.id);
     if (!p) fail(404, 'Dieses Produkt gibt es nicht.', { hinweis: 'Bitte zur Startseite zurückkehren.', code: 'produkt_fehlt' });
     let def = null;
-    if (query.get('entwurf') === '1') { requireStaff(user, null); def = await draftDefinition(p.id); }
-    else if (isLive(p)) def = await publishedDefinition(p.id);
-    else if (user && user.kind === 'staff') def = await draftDefinition(p.id);
+    if (query.get('entwurf') === '1') { requireStaff(user, null); def = await catalog.draftDefinition(p.id); }
+    else if (catalog.isLive(p)) def = await catalog.publishedDefinition(p.id);
+    else if (user && user.kind === 'staff') def = await catalog.draftDefinition(p.id);
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { hinweis: 'Es wird gerade überarbeitet. Bitte später erneut versuchen.', code: 'nicht_veroeffentlicht' });
     const discount = user && user.kind === 'kunde' ? (user.rabatt || 0) / 100 : 0;
     sendJson(res, 200, { definition: def, priceList: {}, discount, preview: !!def._draft, texte: {} });
@@ -40,19 +43,16 @@ export function registerPublic(r) {
      --------------------------------------------------------------- */
   r.post('/api/nummer', async (req, res, { user }) => {
     const b = await readJson(req, 64 * 1024);
-    const p = await productRow(String(b.productId || ''));
-    const def = p && (isLive(p) ? await publishedDefinition(p.id) : (user && user.kind === 'staff' ? await draftDefinition(p.id) : null));
+    const p = await catalog.productRow(String(b.productId || ''));
+    const def = p && (catalog.isLive(p) ? await catalog.publishedDefinition(p.id) : (user && user.kind === 'staff' ? await catalog.draftDefinition(p.id) : null));
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { code: 'nicht_veroeffentlicht' });
-    const { ev } = computeConfiguration(def, b.values);
-    sendJson(res, 200, { nummer: await registerNumber(def, ev), typenschluessel: ev.numbers.typeKey });
+    const { ev } = evaluateConfiguration(def, b.values);
+    sendJson(res, 200, { nummer: await catalog.registerProductNumber(def, ev), typenschluessel: ev.numbers.typeKey });
   });
   r.get('/api/nummer/:nr', async (req, res, { params }) => {
-    const nr = clip(params.nr, 80).toUpperCase();
-    const row = await q.one('SELECT * FROM product_numbers WHERE nummer = $1 OR nummer = $2', nr, nr.replace(/O/g, '0').replace(/[IL]/g, '1'));
-    if (!row) fail(404, 'Diese Nummer ist nicht bekannt.', { hinweis: 'Bitte die Schreibweise prüfen (Format z. B. KS-1A2B3C4D-X). Die Prüfziffer am Ende erkennt Tippfehler.', code: 'nummer_unbekannt' });
-    const values = {};
-    for (const part of row.canonical.slice(row.canonical.indexOf('|') + 1).split(';')) { const i = part.indexOf('='); if (i > 0) values[part.slice(0, i)] = part.slice(i + 1); }
-    sendJson(res, 200, { nummer: row.nummer, productId: row.product_id, values, typenschluessel: row.type_key });
+    const found = await catalog.lookupProductNumber(clip(params.nr, 80).toUpperCase());
+    if (!found) fail(404, 'Diese Nummer ist nicht bekannt.', { hinweis: 'Bitte die Schreibweise prüfen (Format z. B. KS-1A2B3C4D-X). Die Prüfziffer am Ende erkennt Tippfehler.', code: 'nummer_unbekannt' });
+    sendJson(res, 200, found);
   });
 
   /* ---------------------------------------------------------------
@@ -68,10 +68,10 @@ export function registerPublic(r) {
     await checkThrottle(ipKey); await noteFailure(ipKey);   // höchstens 6 Anfragen je 15 Minuten und Adresse
     const kontakt = { name: clip(k.name, 120), unternehmen: clip(k.unternehmen, 160), email: clip(k.email, 160).toLowerCase(), telefon: clip(k.telefon, 60), plz: clip(k.plz, 10), ort: clip(k.ort, 80) };
     const customer = user && user.kind === 'kunde' ? user : null;
-    const c = await saveConfiguration({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
-      customerId: customer ? customer.id : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
+    const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
+      customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
       actor: customer || { kind: 'gast', id: null, name: kontakt.name } });
-    sendJson(res, 200, { ok: true, vorgang: c.id, nummer: c.nummer });
+    sendJson(res, 200, { ok: true, vorgang: c.quote_number, nummer: c.product_number });
   });
 
   /* ---------------------------------------------------------------
@@ -79,78 +79,69 @@ export function registerPublic(r) {
      --------------------------------------------------------------- */
   r.get('/api/meine/konfigurationen', async (req, res, { user }) => {
     requireCustomer(user);
-    const rows = await q.all("SELECT * FROM configurations WHERE customer_id = $1 AND shared = true AND status <> 'archiviert' ORDER BY updated_at DESC LIMIT 300", user.id);
-    sendJson(res, 200, { items: await Promise.all(rows.map(c => configOut(c))), statuses: STATUS });
+    sendJson(res, 200, { items: await quotes.listForPortal(user), statuses: quotes.STATUS });
   });
   r.get('/api/meine/konfigurationen/:id', async (req, res, { user, params }) => {
     requireCustomer(user);
-    const c = await loadForUser(user, params.id);
-    sendJson(res, 200, { item: await configOut(c, { withDefinition: true }), events: await eventsFor(c.id, false) });
+    const c = await quotes.loadForUser(user, params.id);
+    sendJson(res, 200, { item: await quotes.toDto(c, { withDefinition: true }), events: await quotes.eventsFor(c.id, false) });
   });
   r.post('/api/meine/konfigurationen', async (req, res, { user }) => {
     requireCustomer(user);
     const b = await readJson(req, 600 * 1024);
     let c;
     if (b.id) {
-      await loadForUser(user, b.id);
-      c = await saveConfiguration({ id: b.id, expectedRevision: b.revision, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb, actor: user });
+      await quotes.loadForUser(user, b.id);
+      c = await quotes.save({ number: b.id, expectedRevision: b.revision, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb, actor: user });
     } else {
-      c = await saveConfiguration({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb, customerId: user.id, ownerId: user.ownerId || null, shared: true, source: 'kunde', actor: user });
+      c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb, customerId: user.id, ownerId: user.ownerId || null, shared: true, source: 'kunde', actor: user });
     }
-    if (b.submit) c = await changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet');
-    sendJson(res, 200, { item: await configOut(c) });
+    if (b.submit) c = await quotes.changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet');
+    sendJson(res, 200, { item: await quotes.toDto(c) });
   });
   r.post('/api/meine/konfigurationen/:id/uebermitteln', async (req, res, { user, params }) => {
     requireCustomer(user);
-    const c = await loadForUser(user, params.id);
-    if (!['entwurf', 'rueckfrage'].includes(c.status)) fail(409, `Diese Konfiguration ist bereits „${STATUS[c.status].name}“.`, { hinweis: 'Den aktuellen Stand sehen Sie im Verlauf. Für Änderungen schreiben Sie Ihrer Ansprechperson eine Nachricht.', code: 'bereits_uebermittelt' });
+    const c = await quotes.loadForUser(user, params.id);
+    const dto = await quotes.toDto(c);
+    if (!['entwurf', 'rueckfrage'].includes(dto.status)) fail(409, `Diese Konfiguration ist bereits „${dto.statusName}“.`, { hinweis: 'Den aktuellen Stand sehen Sie im Verlauf. Für Änderungen schreiben Sie Ihrer Ansprechperson eine Nachricht.', code: 'bereits_uebermittelt' });
     const b = await readJson(req, 8192);
-    const n = await changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet');
-    sendJson(res, 200, { item: await configOut(n) });
+    const n = await quotes.changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet');
+    sendJson(res, 200, { item: await quotes.toDto(n) });
   });
   r.post('/api/meine/konfigurationen/:id/nachricht', async (req, res, { user, params }) => {
     requireCustomer(user);
-    const c = await loadForUser(user, params.id);
+    const c = await quotes.loadForUser(user, params.id);
     const b = await readJson(req, 16 * 1024);
     const text = clip(b.text, 2000); if (!text) fail(400, 'Bitte eine Nachricht eingeben.', { code: 'text_fehlt' });
-    await addEvent(c.id, user, 'nachricht', text);
-    await q.run('UPDATE configurations SET updated_at = now() WHERE id = $1', c.id);
-    sendJson(res, 200, { events: await eventsFor(c.id, false) });
+    await quotes.addEvent(c.id, user, 'nachricht', text);
+    await quotes.touch(c);
+    sendJson(res, 200, { events: await quotes.eventsFor(c.id, false) });
   });
   r.post('/api/meine/konfigurationen/:id/kopieren', async (req, res, { user, params }) => {
     requireCustomer(user);
-    const c = await loadForUser(user, params.id);
-    const n = await saveConfiguration({ productId: c.product_id, values: c.vals, title: `${c.title} (Kopie)`.slice(0, 160), quantity: c.quantity, thumb: c.thumb, customerId: user.id, ownerId: c.owner_id, shared: true, source: 'kunde', actor: user });
-    sendJson(res, 200, { item: await configOut(n) });
+    const c = await quotes.loadForUser(user, params.id);
+    const n = await quotes.copy(c, user, { customerId: user.id, ownerId: c.sales_user_id, shared: true, source: 'kunde' });
+    sendJson(res, 200, { item: await quotes.toDto(n) });
   });
   r.del('/api/meine/konfigurationen/:id', async (req, res, { user, params }) => {
     requireCustomer(user);
-    const c = await loadForUser(user, params.id);
-    if (c.status !== 'entwurf' || c.source !== 'kunde') fail(409, 'Diese Konfiguration kann nicht gelöscht werden.', { hinweis: c.source !== 'kunde' ? 'Sie wurde von Ihrer Ansprechperson angelegt. Bitte eine Nachricht schreiben, wenn sie nicht mehr gebraucht wird.' : 'Bereits gesendete Konfigurationen bleiben für die Nachvollziehbarkeit erhalten.', code: 'nicht_loeschbar' });
-    await q.run('DELETE FROM configurations WHERE id = $1', c.id);
+    await quotes.deleteCustomerDraft(await quotes.loadForUser(user, params.id));
     sendJson(res, 200, { ok: true });
   });
 
   /* ---------------------------------------------------------------
-     5. Export
+     5. Export – aus den gespeicherten Belegpositionen (spätere Preisänderungen wirken nicht)
      --------------------------------------------------------------- */
   r.get('/api/konfigurationen/:id/export', async (req, res, { user, params, query }) => {
     if (!user) fail(401, 'Bitte zuerst anmelden.', { code: 'nicht_angemeldet' });
-    const c = await loadForUser(user, params.id);
-    const s = c.summary || {};
-    const def = s.definition || await publishedDefinition(c.product_id, c.product_version);
-    if (!def) fail(404, 'Die Produktdaten zu dieser Konfiguration fehlen.', { code: 'definition_fehlt' });
-    const customer = c.customer_id ? await q.one('SELECT * FROM customers WHERE id = $1', c.customer_id) : null;
-    // Gespeicherte Stückliste und Preise sind maßgeblich – spätere Preisänderungen verändern kein Angebot
-    const ev = s.bom && s.numbers ? { bom: s.bom, numbers: s.numbers } : computeConfiguration(def, c.vals, customer ? Number(customer.rabatt) : 0).ev;
-    const rows = s.technicalRows || [];
-    const p = exportPacket({ conf: c, def, ev, rows, customer, settings: {} });
-    p.nummern.endproduktnummer = c.nummer || p.nummern.endproduktnummer;
-    const base = `${c.id}_${String(c.nummer || def.id).replace(/[^\w-]+/g, '_')}`;
+    const c = await quotes.loadForUser(user, params.id);
+    const p = exportPacket(await quotes.exportData(c));
+    const base = `${c.quote_number}_${String(c.product_number || c.product_id).replace(/[^\w-]+/g, '_')}`;
     const fmt = query.get('format') || 'json';
     if (fmt === 'json') sendFile(res, toJson(p), { type: 'application/json; charset=utf-8', name: base + '.json' });
     else if (fmt === 'xlsx') sendFile(res, toXlsx(p), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name: base + '.xlsx' });
     else if (fmt === 'csv' && user.kind === 'staff') sendFile(res, toSapCsv(p), { type: 'text/csv; charset=utf-8', name: base + '_SAP.csv' });
-    else fail(400, 'Dieses Exportformat gibt es nicht.', { hinweis: 'Möglich sind JSON und Excel (Mitarbeiter zusätzlich SAP-CSV).', code: 'format' });
+    else if (fmt === 'idoc' && user.kind === 'staff') sendFile(res, toIdocXml(p), { type: 'application/xml; charset=utf-8', name: base + '_ORDERS05.xml' });
+    else fail(400, 'Dieses Exportformat gibt es nicht.', { hinweis: 'Möglich sind JSON und Excel (Mitarbeiter zusätzlich SAP-CSV und SAP-IDoc).', code: 'format' });
   });
 }

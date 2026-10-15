@@ -32,9 +32,12 @@ export async function render(el, { query }) {
 }
 
 /* ---------- 2. Neuer Kunde ---------- */
-const FIELDS = [['firma', 'Firma *', 'organization'], ['ansprechpartner', 'Ansprechperson', 'name'], ['email', 'E-Mail der Ansprechperson', 'email', 'Für Einladung und Anmeldung des Kunden. Jede Adresse kann nur zu einem Kunden gehören.'], ['telefon', 'Telefon', 'tel'],
-  ['strasse', 'Straße', 'street-address'], ['plz', 'PLZ', 'postal-code'], ['ort', 'Ort', 'address-level2'], ['kundennummer', 'SAP-Kundennummer (optional)', 'off', 'Falls schon vorhanden; 3–20 Zeichen, Buchstaben/Ziffern/Bindestrich.'], ['rabatt', 'Rabatt in % (0–60)', 'off', 'Wird beim Kunden in alle Preise eingerechnet.']];
-const formHtml = (k = {}) => `<div class="grid2">${FIELDS.map(([f, l, ac, help]) => `<div class="field"><label for="f_${f}">${l}</label><input id="f_${f}" name="${f}" autocomplete="${ac}" ${f === 'email' ? 'type="email"' : ''} ${f === 'rabatt' ? 'inputmode="decimal"' : ''} value="${esc(k[f] ?? '')}">${help ? `<div class="help">${help}</div>` : ''}</div>`).join('')}</div>
+const FIELDS = [['firma', 'Firma *', 'organization'], ['kundennummer', 'Kundennummer (SAP-Debitor, optional)', 'off', 'Falls schon vorhanden; 3–20 Zeichen, Buchstaben/Ziffern/Bindestrich. Wird für die Übergabe an SAP gebraucht.'],
+  ['vorname', 'Vorname der Ansprechperson', 'given-name'], ['nachname', 'Nachname der Ansprechperson', 'family-name'],
+  ['email', 'E-Mail der Ansprechperson', 'email', 'Für Einladung und Anmeldung des Kunden. Jede Adresse kann nur zu einem Kunden gehören.'], ['telefon', 'Telefon', 'tel'],
+  ['strasse', 'Straße', 'street-address'], ['plz', 'PLZ', 'postal-code'], ['ort', 'Ort', 'address-level2'], ['land', 'Land (ISO-Code, z. B. DE)', 'country', 'Zwei Buchstaben: DE, AT, CH …'],
+  ['rabatt', 'Rabatt in % (0–60)', 'off', 'Wird beim Kunden in alle Preise eingerechnet.']];
+const formHtml = (k = {}) => `<div class="grid2">${FIELDS.map(([f, l, ac, help]) => `<div class="field"><label for="f_${f}">${l}</label><input id="f_${f}" name="${f}" autocomplete="${ac}" ${f === 'email' ? 'type="email"' : ''} ${f === 'rabatt' ? 'inputmode="decimal"' : ''}${f === 'land' ? ' maxlength="2"' : ''} value="${esc(k[f] ?? (f === 'land' ? 'DE' : ''))}">${help ? `<div class="help">${help}</div>` : ''}</div>`).join('')}</div>
   <div class="field"><label for="f_notiz">Interne Notiz (nur Mitarbeiter)</label><textarea id="f_notiz" name="notiz">${esc(k.notiz || '')}</textarea></div>`;
 const readForm = el => Object.fromEntries([...FIELDS.map(f => f[0]), 'notiz'].map(f => [f, $(`#f_${f}`, el).value.trim()]));
 
@@ -63,7 +66,7 @@ export async function detail(el, { id }) {
           <p class="small muted" style="margin-bottom:12px">${{ ohne: 'Der Kunde hat noch kein Konto. Mit einer Einladung legt er sein Passwort selbst fest.', eingeladen: 'Eine Einladung wurde erstellt, aber noch nicht angenommen.', aktiv: 'Der Kunde kann sich mit seiner E-Mail-Adresse anmelden.', gesperrt: 'Das Konto ist gesperrt; der Kunde kann sich nicht anmelden.' }[k.loginStatus] || ''}</p>
           ${mine ? `<div style="display:grid;gap:8px">${k.loginStatus !== 'gesperrt' ? `<button class="btn ghost block" id="inv">${icon('mail', 's')} ${k.loginStatus === 'aktiv' ? 'Link zum Passwort-Neusetzen' : 'Einladungslink erstellen'}</button>` : ''}${k.loginStatus !== 'ohne' ? `<button class="btn ${k.loginStatus === 'gesperrt' ? 'ghost' : 'danger'} block" id="lock">${icon('lock', 's')} ${k.loginStatus === 'gesperrt' ? 'Entsperren' : 'Konto sperren'}</button>` : ''}</div>` : ''}
         </section>
-        ${can('kunden_alle') ? `<section class="card box" style="margin-top:20px"><h2>Kunde löschen</h2><p class="small muted" style="margin-bottom:12px">Entfernt Kundendaten und Konto endgültig. Konfigurationen bleiben ohne Kundenbezug erhalten.</p><button class="btn danger block" id="del">${icon('x', 's')} Kunde endgültig löschen</button></section>` : ''}
+        ${can('kunden_alle') ? `<section class="card box" style="margin-top:20px"><h2>Kunde löschen</h2><p class="small muted" style="margin-bottom:12px">Entfernt Kundendaten und Konto endgültig – nur möglich, solange es keine Konfigurationen gibt (Angebote bleiben nachvollziehbar; sonst „Konto sperren“).</p><button class="btn danger block" id="del">${icon('x', 's')} Kunde endgültig löschen</button></section>` : ''}
         <section class="card box" style="margin-top:20px"><h2>Betreuung</h2>${r.team ? `<div class="field"><label for="own">Betreut von</label><select id="own"><option value="">– niemand (Eingang) –</option>${r.team.map(u => `<option value="${u.id}" ${u.id === k.ownerId ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select><div class="help">Nur die Verwaltung kann neu zuordnen. Die betreuende Person sieht Kunde und Konfigurationen.</div></div>` : `<p>${esc(k.owner || 'noch niemand')}</p>`}</section>
       </aside></div>`;
   if (!mine) $$('#f input, #f textarea').forEach(i => i.disabled = true);
@@ -87,8 +90,8 @@ export async function detail(el, { id }) {
     try { await api(`/api/intern/kunden/${k.id}/sperren`, { method: 'POST', body: { gesperrt: lock } }); toast(lock ? 'Konto gesperrt.' : 'Konto entsperrt.', { kind: 'ok' }); detail(el, { id }); } catch (e) { fail(e); }
   });
   $('#del') && ($('#del').onclick = async () => {
-    if (!(await confirmDialog({ title: 'Kunde endgültig löschen?', text: `${esc(k.firma)}${k.email ? ` (${esc(k.email)})` : ''} wird mit Kundenkonto gelöscht und sofort abgemeldet. ${r.konfigurationen.length} Konfiguration(en) bleiben ohne Kundenbezug erhalten. Das lässt sich nicht rückgängig machen – zum vorübergehenden Ausschließen besser „Konto sperren“.`, ok: 'Endgültig löschen', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Kunde endgültig löschen?', text: `${esc(k.firma)}${k.email ? ` (${esc(k.email)})` : ''} wird mit Kundenkonto gelöscht und sofort abgemeldet. Das geht nur, solange es zu diesem Kunden keine Konfigurationen gibt. Das lässt sich nicht rückgängig machen – zum vorübergehenden Ausschließen besser „Konto sperren“.`, ok: 'Endgültig löschen', danger: true }))) return;
     try { await api(`/api/intern/kunden/${k.id}`, { method: 'DELETE' }); toast('Kunde gelöscht.', { kind: 'ok' }); go('/intern/kunden', { replace: true }); } catch (e) { fail(e); }
   });
-  $('#own') && ($('#own').onchange = async e => { try { await api(`/api/intern/kunden/${k.id}`, { method: 'PUT', body: { ownerId: Number(e.target.value) || null } }); toast('Betreuung geändert.', { kind: 'ok' }); } catch (x) { fail(x); } });
+  $('#own') && ($('#own').onchange = async e => { try { await api(`/api/intern/kunden/${k.id}`, { method: 'PUT', body: { ownerId: e.target.value || null } }); toast('Betreuung geändert.', { kind: 'ok' }); } catch (x) { fail(x); } });
 }

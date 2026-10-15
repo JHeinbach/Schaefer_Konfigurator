@@ -255,7 +255,17 @@ body { overflow-x: clip; overflow-y: visible; }
 .stage-note.busy i { background: var(--brand); animation: pulse 1s infinite; }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
+html { scrollbar-gutter: stable; }
 html.ovl { overflow: hidden; }
+/* Overlays: Scrollen am Ende läuft nicht in die Seite darunter weiter (kein „Durchrutschen“) */
+.sheet, .db, .modal, .menu, .flyout, .isheet, .fly-b, .is-txt { overscroll-behavior: contain; }
+/* 3D-Ansicht: auf Touch-Geräten scrollt senkrechtes Wischen die Seite, waagrecht dreht das Modell, zwei Finger zoomen.
+   Im Vollbild gehört die ganze Geste dem Modell. */
+@media (pointer: coarse) { #stage canvas { touch-action: pan-y !important; } }
+:fullscreen #stage canvas, .stage-wrap:fullscreen canvas { touch-action: none !important; }
+.zoom-hint { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease); }
+.zoom-hint span { padding: 10px 16px; border-radius: 999px; background: rgba(20,24,28,.78); color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.zoom-hint.on { opacity: 1; }
 .page-back { margin: 0 0 18px; text-decoration: none; gap: 6px; }
 .hovertip { position: absolute; z-index: 7; pointer-events: none; background: rgba(22,24,28,.88); color: #fff; font-size: 13px; font-weight: 600; padding: 7px 11px; border-radius: var(--r); white-space: nowrap; transform: translate(14px, 14px); opacity: 0; transition: opacity .12s; backdrop-filter: blur(8px); }
 .hovertip.on { opacity: 1; }
@@ -727,6 +737,13 @@ body.paged .cfg, body.paged .sumsec, body.paged .site-foot { display: none; }
 .sum-price .row2 { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
 .sum-price .big { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line-2); margin-top: 6px; }
 .sum-price .big b { font-size: 26px; letter-spacing: -.02em; }
+.sum-qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink-2); }
+.sum-qty .stepper { height: 40px; }
+.sum-qty .stepper button { width: 40px; font-size: 18px; }
+.sum-qty input { width: 64px; height: 100%; border: 0; border-inline: 1px solid var(--line-2); background: none; text-align: center; font: inherit; font-weight: 600; color: var(--ink); -moz-appearance: textfield; }
+.sum-qty input::-webkit-outer-spin-button, .sum-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.tscroll > table { min-width: 560px; }
 .sum-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-top: 44px; }
 .sum-grid h2 { font-size: 22px; margin: 0 0 14px; letter-spacing: -.01em; }
 .sum-back { margin: 4px 0 18px; }
@@ -1000,8 +1017,8 @@ html.intro .panel > .p-meta { animation-delay: .38s; } html.intro .panel > .reco
 html.intro .panel > .ptog { animation-delay: .5s; } html.intro .panel > .qsearch { animation-delay: .55s; }
 
 /* Ausstattungskarten erscheinen beim Hineinscrollen (einmalig), im ersten Bild gestaffelt */
-.cat.rv { opacity: 0; transform: translate3d(0, 32px, 0); }
-.cat.rv.in { opacity: 1; transform: none; transition: opacity .9s var(--e-out), transform 1.1s var(--e-out); transition-delay: var(--d, 0s); }
+.cat.rv { opacity: 0; transform: translate3d(0, 14px, 0); }
+.cat.rv.in { opacity: 1; transform: none; transition: opacity .35s var(--e-out), transform .45s var(--e-out); transition-delay: var(--d, 0s); }
 html.intro .cat.rv.in { transition-delay: calc(var(--d, 0s) + .55s); }
 /* Aufklappen einer Kategorie: Inhalt gleitet herein */
 .cat:not(.closed) .cat-b { animation: mCatIn .55s var(--e-out); }

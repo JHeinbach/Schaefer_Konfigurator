@@ -62,7 +62,7 @@ async function loadProduct(id, { draft = false, stored = null } = {}) {
   buildSections();
   return P.def;
 }
-const isStaff = () => !!(P.user && P.user.kind === 'mitarbeiter');
+const isStaff = () => !!(P.user && P.user.kind === 'staff');
 const isCustomer = () => !!(P.user && P.user.kind === 'kunde');
 
 /* ---------- Auswertung (zwischengespeichert) ---------- */
@@ -89,8 +89,30 @@ function bom(values = App.state) {
   const vat = Math.round((b.gross - b.net) * 100) / 100;
   return { lines, complete: b.complete, priced: lines.some(l => l.total != null), net: b.net, netAfter: b.net, gross: b.gross, vat, vatRate: b.vat, discount: b.discount, mainMissing: b.mainMissing };
 }
+/* ---------- Angebotsdaten: EINE Quelle für Unterlage (PDF), Zusammenfassung, CSV und JSON ----------
+   Genau der Stand auf dem Bildschirm: aktuelle Auswahl, aktuelle Stückzahl, aktueller Kundenrabatt.
+   Rechnung über Engine.bomTotals – identisch mit save_quote_atomic in der Datenbank. */
+const centsToEUR = c => (c === null || c === undefined ? null : c / 100);
+function isDirty() { return !!(App.saved && App.saved.id && (App.saved.dirtyFrom !== JSON.stringify(App.state) || (App.saved.qty || 1) !== (App.ui.qty || 1))); }
+function offerData(values = App.state, quantity = App.ui.qty || 1) {
+  const ev = evalState(values), a = articleStatus(values), t = Engine.bomTotals(ev.bom, quantity), b = bom(values);
+  const lines = t.lines.map((l, i) => ({ position: l.position, artikel: l.sap || l.shop || '', sap: l.sap || '', shop: l.shop || '', name: l.text || l.pos, detail: b.lines[i].detail, group: b.lines[i].group, role: l.role, missing: !!l.missing,
+    qtyPerUnit: l.qtyPerUnit, qty: l.qtyTotal, listUnit: centsToEUR(l.listUnitCents), unit: centsToEUR(l.unitCents), total: centsToEUR(l.lineTotalCents), listTotal: centsToEUR(l.lineListCents) }));
+  return {
+    produkt: { id: P.id, name: DEF.name, version: DEF._version || null, entwurf: !!P.preview }, titel: (($('#projName') && $('#projName').value) || '').trim() || DEF.name,
+    datum: new Date(), menge: t.quantity, rabattProzent: Math.round((P.discount || 0) * 10000) / 100,
+    vorgang: App.saved && App.saved.id ? { nummer: App.saved.id, ungespeichert: isDirty() } : null,
+    nummern: { endproduktnummer: a.art, basisartikel: a.base, typenschluessel: a.typeKey, katalogartikel: a.catalog },
+    merkmale: Engine.summarize(DEF, ev).map(r => ({ gruppe: r.group, merkmal: r.c, bezeichnung: r.name, wert: r.value, wertBezeichnung: r.valueName, sapMerkmal: r.sapName || r.c.toUpperCase(), code: r.code })),
+    technischeDaten: techRows(values), lines, vollstaendig: t.complete, waehrung: t.currency, mwstSatz: t.vat,
+    summen: { listenpreis: centsToEUR(t.listCents), rabatt: centsToEUR(t.discountCents), netto: centsToEUR(t.netCents), mwst: centsToEUR(t.vatCents), brutto: centsToEUR(t.grossCents) },
+    quelle: a.src,
+  };
+}
 function priceSources(b) { return { list: b.lines.some(l => l.src === 'Preisliste') }; }
-function priceLegal(b) { return b.complete ? `Preise netto zzgl. ${Math.round(BRAND.vat * 100)} % USt.${P.discount ? `, inkl. ${Math.round(P.discount * 100)} % Kundenrabatt` : ''}${(DEF.pricing && DEF.pricing.source) ? ` (${DEF.pricing.source})` : ''}` : 'Preise teilweise auf Anfrage'; }
+/** Rabatt exakt wie gespeichert (z. B. „7,5 %“, nie auf ganze Prozent gerundet) */
+const fmtPct = f => `${(Math.round((f || 0) * 10000) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 })} %`;
+function priceLegal(b) { return b.complete ? `Preise netto zzgl. ${Math.round(BRAND.vat * 100)} % USt.${P.discount ? `, inkl. ${fmtPct(P.discount)} Kundenrabatt` : ''}${(DEF.pricing && DEF.pricing.source) ? ` (${DEF.pricing.source})` : ''}` : 'Preise teilweise auf Anfrage'; }
 
 /* ---------- Nummern, Titel, Kennwerte ---------- */
 function articleStatus(values = App.state) {
@@ -106,13 +128,16 @@ function delivery(values = App.state) {
   const lz = ml && DEF.lieferzeiten ? DEF.lieferzeiten[ml.shop] || DEF.lieferzeiten[ml.sap] : null;
   return a.catalog ? { label: 'Katalogartikel', days: lz || 'Lieferzeit auf Anfrage' } : { label: 'Konfiguration', days: lz ? `Grundartikel ${lz}` : 'Lieferzeit auf Anfrage' };
 }
-// Hauptmaße aus den Werten (für Kopfzeile und Zeichnung): Breite/Höhe/Tiefe über die 3D-Parameter
+// Außenmaße B × H × T. Maßgeblich sind die Maße des gebauten 3D-Modells für genau diese Auswahl (Baukästen rechnen
+// Seitenwände, Sockel, Platten mit – z. B. Spind 3 × 400 mm = 1.230 mm breit, mit Sockel 1.800 mm hoch, wie im Shop).
+// Solange das Modell noch nicht gebaut ist, gilt eine Näherung aus den 3D-Parametern.
 function nominalDims(values = App.state) {
   try {
     const p = resolveModelParams(DEF, values, Engine.renderTemplate) || {};
-    const w = p.width || (p.compartments && p.compWidth ? p.compartments * p.compWidth : null), h = p.height || p.workHeight || null, d = p.depth || null;
-    if (!w && !h && !d) return null;
-    return { w, h, d };
+    const est = { w: p.width || (p.compartments && p.compWidth ? p.compartments * p.compWidth : null), h: p.height || p.workHeight || null, d: p.depth || null };
+    const m = App.modelDims && App.modelDims.key === JSON.stringify(values) ? App.modelDims.dims : null;
+    const out = { w: (m && m.w) || est.w, h: (m && m.h) || est.h, d: (m && m.d) || est.d, exact: !!m };
+    return out.w || out.h || out.d ? out : null;
   } catch (e) { return null; }
 }
 const fmtDims = d => d ? [d.w, d.h, d.d].filter(Boolean).map(v => fmtNum(v)).join(' × ') + ' mm' : '';
@@ -121,8 +146,9 @@ function techRows(values = App.state) {
   out.push(['Endproduktnummer', a.art]);
   if (a.base && a.base !== a.art) out.push(['Grundartikel', a.base]);
   out.push(['Typenschlüssel', a.typeKey]);
+  const dims = nominalDims(values); if (dims) out.push(['Außenmaße B × H × T', fmtDims(dims)]);
   for (const r of Engine.summarize(DEF, ev)) out.push([r.name, r.valueName]);
-  for (const f of DEF.facts || []) out.push([f.label, f.value]);
+  // Allgemeine Sortimentsangaben (DEF.facts, z. B. „Abteile 2 / 3 / 4“) gehören nicht in die Daten dieser Konfiguration
   return out;
 }
 // Serienausstattung: Kennwerte und Beschreibung der Definition

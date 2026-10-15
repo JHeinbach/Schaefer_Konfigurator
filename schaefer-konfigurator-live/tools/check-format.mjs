@@ -19,9 +19,11 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = new Set(['node_modules', 'vendor', '.vercel', 'data', 'shared-build']);
+const SKIP = new Set(['node_modules', 'vendor', '.vercel', 'shared-build']);
+// Laufzeitdaten (lokale Datenbank, Uploads) liegen nur im Ordner data/ des Projektstamms; data/seed wird geprüft
+const SKIP_ROOT = new Set(['data/pglite', 'data/uploads']);
 const GENERATED = new Set(['public/konfigurator.html', 'public/version.json']);
-const EXT = new Set(['.js', '.mjs', '.html', '.css', '.json', '.md', '.yml', '.sql']);
+const EXT = new Set(['.js', '.mjs', '.ts', '.html', '.css', '.json', '.md', '.yml', '.sql']);
 // Dateien, die einen Kopfkommentar mit Inhaltsverzeichnis haben müssen
 const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
 
@@ -29,7 +31,7 @@ const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfi
 function files(dir = ROOT, rel = '') {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP.has(e.name) || e.name.startsWith('.') && e.name !== '.github') continue;
+    if (SKIP.has(e.name) || SKIP_ROOT.has(rel ? `${rel}/${e.name}` : e.name) || e.name.startsWith('.') && e.name !== '.github') continue;
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) { if (r !== 'public/shared') out.push(...files(path.join(dir, e.name), r)); }
     else if (EXT.has(path.extname(e.name)) && !GENERATED.has(r) && e.name !== 'package-lock.json') out.push(r);
@@ -57,7 +59,7 @@ export function checkFormat() {
       catch (e) { if (!/konfigurator\//.test(f)) problems.push(`${f}: Syntaxfehler – ${String(e.stderr).split('\n').find(x => /Error/.test(x)) || 'siehe node --check'}`); }
     }
     if (f.startsWith('konfigurator/') && f.endsWith('.js') && text.includes('</script')) problems.push(`${f}: wörtliches </script> beendet das eingebettete Skript – bitte <\\/script> schreiben`);
-    if (NEEDS_TOC(f) && !/^\/\*[\s\S]{0,1600}?Inhalt/.test(text.replace(/^(import[^\n]*\n)+/, ''))) problems.push(`${f}: Kopfkommentar mit „Inhalt“ (Inhaltsverzeichnis) fehlt`);
+    if (NEEDS_TOC(f) && !/^\/\*[\s\S]{0,1600}?Inhalt/.test(text.replace(/^\/\/ @ts-check\n/, '').replace(/^(import[^\n]*\n)+/, ''))) problems.push(`${f}: Kopfkommentar mit „Inhalt“ (Inhaltsverzeichnis) fehlt`);
   }
   // Konfigurator-Bausteine ergeben zusammen EIN Modul – zusammengesetzt prüfen
   const parts = fs.readdirSync(path.join(ROOT, 'konfigurator')).filter(x => /^\d\d-.*\.js$/.test(x)).sort();

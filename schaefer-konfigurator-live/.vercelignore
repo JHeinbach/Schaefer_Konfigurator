@@ -1,6 +1,9 @@
 # Nicht zu Vercel hochladen: lokale Daten, Geheimnisse, Tests, erzeugte Dateien (werden dort neu gebaut)
 node_modules
 data/pglite
+data/pglite-neu
+data/pglite-vorher
+data/kopie-stand.json
 data/uploads
 data/test-*
 .env*
