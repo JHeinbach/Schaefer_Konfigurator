@@ -17,6 +17,8 @@
     "admin": "node tools/admin.mjs",
     "glb": "node tools/optimize-glb.mjs",
     "migrate": "node tools/migrate.mjs",
+    "daten:holen": "node tools/daten-holen.mjs",
+    "lese-zugang": "node tools/db/lese-zugang.mjs",
     "db:seed-sql": "node tools/db/build-seed-sql.mjs",
     "catalog:import": "node tools/catalog/import-plattform.mjs",
     "ki": "node tools/catalog/ki-import.mjs"

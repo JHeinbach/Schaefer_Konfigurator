@@ -43,7 +43,7 @@ const bool = (v, fallback) => v === undefined || v === '' ? fallback : /^(1|ja|t
 /** Supabase-Datenbanken (*.supabase.co / *.pooler.supabase.com) sind mit „Supabase Root 2021 CA“ signiert.
     Das öffentliche Stammzertifikat liegt im Projekt (server/certs/, SHA-256 80:70:25:AD:…:CA:FA, gültig bis 26.04.2031)
     und wird automatisch verwendet – DATABASE_CA_CERT ist bei Supabase nur noch zum Überschreiben nötig. */
-function supabaseCa(url) {
+export function supabaseCa(url) {
   if (!/\.supabase\.(co|com)\b/.test(url)) return '';
   try { return fs.readFileSync(path.join(ROOT, 'server', 'certs', 'supabase-root-2021-ca.pem'), 'utf8'); } catch { return ''; }
 }

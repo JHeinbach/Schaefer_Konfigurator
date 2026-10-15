@@ -42,6 +42,19 @@ npm start
 
 Dann http://localhost:5190 öffnen. Die lokale Datenbank (PGlite, gleiches Schema wie Supabase) entsteht in `data/pglite` und enthält beim ersten Start den Katalog.
 
+### Online-Daten lokal: nur in eine Richtung
+
+| | Online (konfig.hnbdev.de) | Lokal (localhost:5190) |
+|---|---|---|
+| Datenbank | Supabase – die einzige echte Datenbank | Kopie in `data/pglite` |
+| Dateien | Vercel Blob (privat) | Kopie in `data/uploads` |
+| Lokale Änderungen | kommen nie hier an | werden beim nächsten Abgleich überschrieben |
+
+- Bei jedem `npm start` holt der Server zuerst den aktuellen Online-Stand (`tools/daten-holen.mjs`); von Hand: `npm run daten:holen`. Schlägt das fehl (offline), startet er mit der vorhandenen Kopie. Die vorige Kopie bleibt als `data/pglite-vorher` liegen.
+- Gelesen wird mit der Rolle `lokal_kopie`, die in Supabase **nur lesen** darf (jede Transaktion schreibgeschützt). Ihr Zugang steht in `.env.quelle`; diese Datei liest nur der Abgleich, nie der Server. Einmalig einrichten bzw. Passwort erneuern: `npm run lese-zugang` (braucht `ADMIN_DATABASE_URL`).
+- Der lokale Server bekommt **keine** `DATABASE_URL` und kein Blob-Token. Ist trotzdem eine `DATABASE_URL` gesetzt, zeigt jede Seite einen roten Warnhinweis; sonst steht oben „Lokale Kopie der Online-Daten (Stand …)“.
+- Tests laufen immer in einer Datenbank im Arbeitsspeicher, auch wenn `.env.local` eine Adresse enthält.
+
 Erstes Verwaltungskonto lokal anlegen (das Startpasswort wird nur im Terminal angezeigt):
 
 ```bash
@@ -54,7 +67,9 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 
 | Befehl | Wirkung |
 |---|---|
-| `npm start` | lokaler Server auf Port 5190 |
+| `npm start` | Online-Stand lokal kopieren, dann lokaler Server auf Port 5190 |
+| `npm run daten:holen` | Online-Stand (Datenbank + Medien) in die lokale Kopie holen; `-- --dateien-neu` lädt alle Dateien neu |
+| `npm run lese-zugang` | Nur-Lese-Rolle `lokal_kopie` in Supabase anlegen/erneuern und in `.env.quelle` speichern |
 | `npm run dev` | wie `start`, startet bei Codeänderungen neu |
 | `npm run build` | Formatprüfung + Konfigurator-Seite + Browser-Module + Versionsinfo |
 | `npm test` | alle Tests (Schnittstellen, Sicherheit, Engine, GLB, Datenbank, Upgrade, Schema-Dateien) |
