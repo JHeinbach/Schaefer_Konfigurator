@@ -10,6 +10,7 @@
      6. Preise kommen vom Server (manipulierte Preise wirkungslos), Status sperrt Änderungen
      7. Gast-Anfrage landet im Eingang
      8. Produkt-Assistent: anlegen, speichern, Prüfung blockiert, veröffentlichen
+     8b. KI-Import: Prompt, Prüfung, Fehler blockieren, Übernahme als Entwurf
      9. Sicherheit: CSRF-Kopfzeile, fremde Herkunft, Fehlermeldungen ohne Interna
    ===================================================================== */
 import test from 'node:test';
@@ -188,6 +189,42 @@ test('Produkt aus Spind-Vorlage: Prüfung erklärt fehlende Artikel, Veröffentl
   assert.equal(pub.status, 200); assert.equal(pub.j.version, 1);
   const kat = await kunde.get('/api/katalog');
   assert.ok(kat.j.items.some(p => p.id === id));
+});
+
+/* 8b. KI-Import */
+test('KI-Import: Prompt, Prüfung, Fehler blockieren, Übernahme als Entwurf, nur mit Produktrecht', async () => {
+  const fs = await import('node:fs');
+  const beispiel = JSON.parse(fs.readFileSync(new URL('../data/ki-import/beispiel-produkt.json', import.meta.url), 'utf8'));
+  let r = await admin.get('/api/intern/ki-import/vorlage?produktname=Kleiderspind%20KI');
+  assert.equal(r.status, 200); assert.match(r.j.prompt, /Kleiderspind KI/); assert.equal(r.j.format, 'schaefer-produkt');
+  assert.equal((await rep.get('/api/intern/ki-import/vorlage')).status, 403);
+  // Antwort einer KI: Fließtext + Codeblock
+  const antwort = 'Gern, hier die Daten:\n```json\n' + JSON.stringify({ format: 'schaefer-produkt', version: 1, produkt: { ...beispiel, id: 'ki-spind' } }) + '\n```';
+  r = await admin.post('/api/intern/ki-import/pruefen', { text: antwort });
+  assert.equal(r.status, 200); assert.equal(r.j.bericht.ok, true); assert.equal(r.j.definition.id, 'ki-spind');
+  r = await admin.post('/api/intern/ki-import/pruefen', { text: 'kein json' });
+  assert.equal(r.status, 422); assert.equal(r.j.code, 'ki_json'); assert.ok(r.j.hinweis);
+  // Fehler blockieren ohne ausdrückliche Bestätigung
+  const kaputt = { ...beispiel, id: 'ki-spind-kaputt', positions: [] };
+  r = await admin.post('/api/intern/ki-import/uebernehmen', { definition: kaputt, ziel: 'neu' });
+  assert.equal(r.status, 409); assert.equal(r.j.code, 'ki_fehler');
+  r = await admin.post('/api/intern/ki-import/uebernehmen', { definition: { ...beispiel, id: '!' }, ziel: 'neu', trotzFehlern: true });
+  assert.equal(r.status, 422); assert.equal(r.j.code, 'ki_grunddaten');
+  // Übernahme: neuer Entwurf, nicht veröffentlicht, Katalog unverändert
+  r = await admin.post('/api/intern/ki-import/uebernehmen', { text: antwort, ziel: 'neu' });
+  assert.equal(r.status, 200); assert.equal(r.j.neu, true); const id = r.j.id;
+  const p = await admin.get(`/api/intern/produkte/${id}`);
+  assert.equal(p.status, 200); assert.equal(p.j.definition.name, beispiel.name);
+  assert.equal(p.j.issues.filter(i => i.level === 'fehler').length, 0);
+  assert.ok(!(await kunde.get('/api/katalog')).j.items.some(x => x.id === id), 'Entwurf darf nicht öffentlich sein');
+  // gleiche ID erneut → eigener Entwurf, nichts wird überschrieben
+  r = await admin.post('/api/intern/ki-import/uebernehmen', { text: antwort, ziel: 'neu' });
+  assert.equal(r.status, 200); assert.notEqual(r.j.id, id);
+  // vorhandenen Entwurf aktualisieren (mit Konfliktschutz)
+  r = await admin.post('/api/intern/ki-import/uebernehmen', { text: antwort, ziel: id, expectedRevision: p.j.revision - 1 });
+  assert.equal(r.status, 409);
+  r = await admin.post('/api/intern/ki-import/uebernehmen', { text: antwort, ziel: id, expectedRevision: p.j.revision });
+  assert.equal(r.status, 200); assert.equal(r.j.neu, false); assert.equal(r.j.id, id);
 });
 
 /* 9. Sicherheit */

@@ -35,7 +35,8 @@ export const MIME = {
    2. Fehler mit Erklärung
    --------------------------------------------------------------------- */
 export class HttpError extends Error {
-  constructor(status, message, { hinweis = '', code = '', details } = {}) {
+  /** @param {number} status @param {string} message @param {{ hinweis?: string, code?: string, details?: unknown }} [extra] */
+  constructor(status, message, { hinweis = '', code = '', details = undefined } = {}) {
     super(message); this.status = status; this.hinweis = hinweis; this.code = code; this.details = details;
   }
 }
@@ -109,7 +110,8 @@ export function sendError(res, err) {
     : { fehler: err.message, hinweis: err.hinweis || '', code: err.code || '', details: err.details };
   if (!res.headersSent) sendJson(res, status, body); else res.end();
 }
-export function sendFile(res, buf, { type = 'application/octet-stream', name, inline = false, cache = 'no-store' } = {}) {
+/** @param {import('node:http').ServerResponse} res @param {Buffer} buf @param {{ type?: string, name?: string, inline?: boolean, cache?: string }} [opts] */
+export function sendFile(res, buf, { type = 'application/octet-stream', name = undefined, inline = false, cache = 'no-store' } = {}) {
   const h = { 'Content-Type': type, 'Cache-Control': cache, 'Content-Length': buf.length };
   if (name) h['Content-Disposition'] = `${inline ? 'inline' : 'attachment'}; filename="${name.replace(/[^\w.\-]+/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`;
   res.writeHead(200, h); res.end(buf);

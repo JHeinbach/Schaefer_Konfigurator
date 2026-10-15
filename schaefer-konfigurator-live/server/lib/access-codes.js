@@ -14,9 +14,10 @@
    nach Ablauf der Minuten nicht mehr gilt. Ein Code lässt sich nur einmal
    einlösen; Widerrufen beendet auch einen laufenden Zugang (Schnittstellen
    sofort, bereits geladene Seiten spätestens mit Ablauf).
+   Datenbankzugriff: server/lib/data/accessCodeService.js.
    ===================================================================== */
 import crypto from 'node:crypto';
-import { q } from './db.js';
+import * as codesDb from './data/accessCodeService.js';
 
 /* ---------------------------------------------------------------------
    1. Code-Format
@@ -48,12 +49,11 @@ export const TAGE = [1, 3, 7, 14, 30];
 /** Legt `count` Codes an und liefert sie EINMALIG im Klartext zurück */
 export async function createCodes({ count = 1, label = '', notiz = '', minutes = 60, days = 7, staffId = null }) {
   const out = [];
-  const until = new Date(Date.now() + days * 86400e3).toISOString();
+  const redeemUntil = new Date(Date.now() + days * 86400e3).toISOString();
   for (let i = 0; i < count; i++) {
     const code = generateCode();
     const norm = normalizeCode(code);
-    const row = await q.one(`INSERT INTO access_codes(hash, hint, label, notiz, minutes, redeem_until, created_by)
-      VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *`, hashCode(norm), norm.slice(-4), label, notiz, minutes, until, staffId);
+    const row = await codesDb.insert({ hash: hashCode(norm), hint: norm.slice(-4), label, notiz, minutes, redeemUntil, createdBy: staffId });
     out.push({ ...row, code });
   }
   return out;
@@ -62,14 +62,12 @@ export async function createCodes({ count = 1, label = '', notiz = '', minutes =
 /* ---------------------------------------------------------------------
    3. Einlösen
    --------------------------------------------------------------------- */
-/** Einlösen in einem einzigen UPDATE: Bei zwei gleichzeitigen Versuchen gewinnt genau einer.
-    Liefert { row } bei Erfolg, sonst { grund: 'unbekannt' | 'benutzt' | 'widerrufen' | 'verfallen' } */
+/** Liefert { row } bei Erfolg, sonst { grund: 'unbekannt' | 'benutzt' | 'widerrufen' | 'verfallen' } */
 export async function redeemCode(norm, { ip = '', ua = '' } = {}) {
   const h = hashCode(norm);
-  const row = await q.one(`UPDATE access_codes SET used_at = now(), used_ip = $2, used_ua = $3, access_until = now() + (minutes * interval '1 minute')
-    WHERE hash = $1 AND used_at IS NULL AND revoked_at IS NULL AND redeem_until > now() RETURNING *`, h, String(ip).slice(0, 64), String(ua).slice(0, 200));
+  const row = await codesDb.redeem(h, String(ip).slice(0, 64), String(ua).slice(0, 200));
   if (row) return { row };
-  const ex = await q.one('SELECT used_at, revoked_at, redeem_until FROM access_codes WHERE hash = $1', h);
+  const ex = await codesDb.stateOf(h);
   if (!ex) return { grund: 'unbekannt' };
   if (ex.revoked_at) return { grund: 'widerrufen' };
   if (ex.used_at) return { grund: 'benutzt' };
@@ -86,10 +84,7 @@ export function codeStatus(r, at = Date.now()) {
   return new Date(r.redeem_until).getTime() > at ? 'offen' : 'verfallen';
 }
 /** Für die Zugangsprüfung bei jeder Schnittstelle: Code existiert noch und ist nicht widerrufen */
-export async function codeStillValid(id) {
-  const r = await q.one('SELECT revoked_at FROM access_codes WHERE id = $1', Number(id) || 0);
-  return !!(r && !r.revoked_at);
-}
+export const codeStillValid = id => codesDb.stillValid(id);
 
 /* ---------------------------------------------------------------------
    5. Ausgabe
@@ -101,18 +96,12 @@ export function codeOut(r, konten = []) {
 }
 /** Alle Codes (neueste zuerst) mit den Konten, die während des Zugangs angelegt wurden */
 export async function listCodes(limit = 300) {
-  const rows = await q.all('SELECT a.*, s.name AS creator_name FROM access_codes a LEFT JOIN staff s ON s.id = a.created_by ORDER BY a.id DESC LIMIT $1', limit);
+  const rows = await codesDb.list(limit);
   const konten = await listCodeAccounts();
   return rows.map(r => codeOut(r, konten.filter(k => k.codeId === r.id)));
 }
 /** Konten mit Herkunft „Zugangscode“ – Kunden und Mitarbeiterkonten */
-export async function listCodeAccounts() {
-  const kunden = await q.all(`SELECT id, firma, ansprechpartner, email, login_status, owner_id, created_at, last_login, access_code_id,
-      (SELECT COUNT(*)::int FROM configurations c WHERE c.customer_id = customers.id) AS anzahl
-    FROM customers WHERE access_code_id IS NOT NULL ORDER BY created_at DESC`);
-  const team = await q.all('SELECT id, name, email, role, status, created_at, last_login, access_code_id FROM staff WHERE access_code_id IS NOT NULL ORDER BY created_at DESC');
-  return [
-    ...kunden.map(k => ({ art: 'kunde', id: k.id, codeId: k.access_code_id, name: k.ansprechpartner || k.firma, firma: k.firma, email: k.email || '', status: k.login_status, betreut: !!k.owner_id, konfigurationen: k.anzahl, angelegt: k.created_at, zuletzt: k.last_login })),
-    ...team.map(u => ({ art: 'mitarbeiter', id: u.id, codeId: u.access_code_id, name: u.name, firma: '', email: u.email, status: u.status, rolle: u.role, angelegt: u.created_at, zuletzt: u.last_login })),
-  ];
-}
+export const listCodeAccounts = () => codesDb.listAccounts();
+export const revokeCode = (id, byProfileId) => codesDb.revoke(id, byProfileId);
+export const codeAccountCount = id => codesDb.accountCount(id);
+export const deleteCode = id => codesDb.remove(id);

@@ -100,7 +100,7 @@ const pwSpy = (() => {
 })();
 
 /* ---------- Meine Konfigurationen (Kundenkonto) ---------- */
-const STATUS_COL = { entwurf: '', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: '' };
+const STATUS_COL = { entwurf: '', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', geprueft: 'blau', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: '' };
 async function renderProjects() {
   const page = $('#projectsPage'), u = P.user;
   const head = (lead, acts = '') => `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}<div class="page-h"><div><h1>Meine Konfigurationen</h1><p>${lead}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${acts}</div></div>`;
@@ -115,7 +115,7 @@ async function renderProjects() {
   let items = [];
   try { items = (await API.call('/api/meine/konfigurationen')).items || []; } catch (e) { toast(errText(e), { kind: 'err', ms: 7000 }); }
   const fmtD = t => t ? new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-  items = items.map(c => ({ ...c, productName: (c.summary && c.summary.productName) || c.productId, net: c.summary && c.summary.bom && c.summary.bom.complete ? c.summary.bom.net * (c.quantity || 1) : null, updated_at: c.updatedAt }));
+  items = items.map(c => ({ ...c, productName: (c.summary && c.summary.productName) || c.productId, net: c.summen && c.summen.vollstaendig ? c.summen.netto : null, updated_at: c.updatedAt }));
   page.querySelector('.page-in').lastElementChild.outerHTML = items.length ? `<div class="plist">${items.map(c => `<article class="pj ${App.saved && App.saved.id === c.id ? 'cur' : ''}"><div class="pv" data-act="openCfg" data-arg="${esc(c.id)}" role="button" tabindex="0" aria-label="${esc(c.title || c.productName)} öffnen">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube', 'l')}</div>
       <div class="pb"><div class="t">${esc(c.title || c.productName)}</div><div class="m">${esc(c.productName || '')} · <span class="num">${esc(c.id)}</span></div><div class="m"><span class="st-badge ${STATUS_COL[c.status] || ''}">${esc(c.statusName || c.status)}</span> · geändert ${fmtD(c.updated_at)}</div><div class="m">${c.net != null ? `<b class="num" style="color:var(--ink)">${fmtPrice(c.net)}</b> netto` : 'Preis auf Anfrage'} · <span class="num">${esc(c.nummer || '')}</span></div></div>
       <div class="acts">${App.saved && App.saved.id === c.id ? `<span class="pill ok">${icon('check', 's')} Geöffnet</span>` : `<button class="btn sm dark" data-act="openCfg" data-arg="${esc(c.id)}">Öffnen</button>`}<button class="btn sm ghost" data-act="copyCfg" data-arg="${esc(c.id)}">${icon('copy', 's')} Kopie</button>${['entwurf', 'rueckfrage'].includes(c.status) ? `<button class="btn sm ghost" data-act="submitCfg" data-arg="${esc(c.id)}">${icon('send', 's')} Übermitteln</button>` : ''}${c.status === 'entwurf' ? `<button class="btn sm ghost" data-act="delCfg" data-arg="${esc(c.id)}" aria-label="Löschen">${icon('trash', 's')}</button>` : ''}</div></article>`).join('')}</div>`
@@ -153,13 +153,21 @@ const Exporter = {
     saveBlob(new Blob([buf], { type: 'model/vnd.usdz+zip' }), fileBase() + '.usdz');
   },
   csv() {
-    const b = App.bom, a = articleStatus(), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [['Pos.', 'SAP-Material', 'Shop-Nr.', 'Bezeichnung', 'Menge', 'Einzelpreis netto', 'Gesamt netto', 'Gruppe'], ...b.lines.map((l, i) => [i + 1, l.sap, l.shop, l.name, l.qty, l.unit != null ? l.unit.toFixed(2).replace('.', ',') : 'auf Anfrage', l.total != null ? l.total.toFixed(2).replace('.', ',') : '', l.group]), [], ['Endproduktnummer', a.art], ['Typenschlüssel', a.typeKey], ['Produkt', DEF.name]];
-    saveBlob(new Blob(['﻿' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), fileBase() + '_Stueckliste.csv');
+    const o = offerData(), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, n = v => (v === null || v === undefined ? '' : v.toFixed(2).replace('.', ','));
+    const rows = [['Pos.', 'SAP-Material', 'Shop-Nr.', 'Bezeichnung', 'Menge je Stück', 'Menge gesamt', 'Listenpreis netto', 'Rabatt %', 'Einzelpreis netto', 'Gesamt netto', 'Gruppe'],
+      ...o.lines.map(l => [l.position, l.sap, l.shop, l.name, l.qtyPerUnit, l.qty, l.listUnit === null ? 'auf Anfrage' : n(l.listUnit), String(o.rabattProzent).replace('.', ','), l.unit === null ? 'auf Anfrage' : n(l.unit), n(l.total), l.group]),
+      [], ['Stückzahl', o.menge], ['Summe Listenpreis netto', n(o.summen.listenpreis)], ['Rabatt', n(o.summen.rabatt)], ['Summe netto', o.vollstaendig ? n(o.summen.netto) : 'auf Anfrage'],
+      [`MwSt. ${Math.round(o.mwstSatz * 100)} %`, n(o.summen.mwst)], ['Gesamt brutto', o.vollstaendig ? n(o.summen.brutto) : 'auf Anfrage'],
+      [], ['Endproduktnummer', o.nummern.endproduktnummer], ['Typenschlüssel', o.nummern.typenschluessel], ['Produkt', o.produkt.name], ['Bezeichnung', o.titel], ['Stand', o.datum.toLocaleString('de-DE')]];
+    if (o.vorgang) rows.push(['Vorgang', o.vorgang.nummer + (o.vorgang.ungespeichert ? ' (mit ungespeicherten Änderungen)' : '')]);
+    saveBlob(new Blob(['\uFEFF' + rows.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), fileBase() + '_Stueckliste.csv');
   },
   json() {
-    const a = articleStatus(), ev = App.ev;
-    const data = { produkt: { id: P.id, name: DEF.name }, auswahl: App.state, nummern: { endproduktnummer: a.art, basisartikel: a.base, typenschluessel: a.typeKey }, merkmale: Engine.summarize(DEF, ev), stueckliste: App.bom.lines, preise: { netto: App.bom.complete ? App.bom.net : null, brutto: App.bom.complete ? App.bom.gross : null }, erstellt: new Date().toISOString() };
+    const o = offerData();
+    const data = { format: 'schaefer-konfiguration-browser', version: 2, erstellt: o.datum.toISOString(), produkt: o.produkt, titel: o.titel, menge: o.menge, kundenrabattProzent: o.rabattProzent, vorgang: o.vorgang,
+      auswahl: App.state, nummern: o.nummern, merkmale: o.merkmale,
+      stueckliste: o.lines.map(l => ({ position: l.position, rolle: l.role, gruppe: l.group, sapMaterial: l.sap, shopArtikel: l.shop, bezeichnung: l.name, mengeJeStueck: l.qtyPerUnit, menge: l.qty, listenpreis: l.listUnit, einzelpreis: l.unit, gesamtpreis: l.total, ohneArtikel: l.missing })),
+      preise: { waehrung: o.waehrung, vollstaendig: o.vollstaendig, mwstSatz: o.mwstSatz, ...o.summen } };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), fileBase() + '.json');
   },
   async png(w, h, transparent, onProgress) { const blob = await Stage.renderBlob(w, h, { transparent, samples: 48, pose: Stage.shotPose('hero', w / h), onProgress }); saveBlob(blob, `${fileBase()}${transparent ? '_freigestellt' : ''}.png`); },
@@ -167,7 +175,11 @@ const Exporter = {
 async function doExport(k) {
   closeOverlays();
   try {
-    if (k.startsWith('srv:')) { if (!App.saved || !App.saved.id) { toast('Bitte zuerst speichern – dann steht die Excel-Stückliste mit den gespeicherten Preisen bereit.'); return; } location.href = `/api/konfigurationen/${encodeURIComponent(App.saved.id)}/export?format=${k.slice(4)}`; return; }
+    if (k.startsWith('srv:')) {
+      if (!App.saved || !App.saved.id) { toast('Bitte zuerst speichern – die Unterlage entsteht aus dem gespeicherten Vorgang.', { action: { act: 'saveNow', t: 'Jetzt speichern' } }); return; }
+      if (isDirty()) { toast(`Sie haben ${App.saved.id} seit dem Speichern geändert. Bitte zuerst speichern – sonst passt die Unterlage nicht zur aktuellen Konfiguration.`, { ms: 9000, action: { act: 'saveNow', t: 'Jetzt speichern' } }); return; }
+      location.href = `/api/konfigurationen/${encodeURIComponent(App.saved.id)}/export?format=${k.slice(4)}`; return;
+    }
     if (k === 'glb') { toast('3D-Modell wird erstellt …', { ms: 8000 }); await Exporter.glb(); toast('GLB exportiert – in Blender: Datei › Importieren › glTF 2.0'); }
     else if (k === 'usdz') { toast('AR-Modell wird erstellt …', { ms: 8000 }); await Exporter.usdz(); toast('USDZ exportiert'); }
     else if (k === 'csv') { Exporter.csv(); toast('Stückliste exportiert'); }
@@ -180,7 +192,13 @@ async function doExport(k) {
       await Exporter.png(w, h, tr, prog);
       toast(`${label} exportiert (${fmtNum(w)} × ${fmtNum(h)} Pixel)`);
     }
-    else if (k === 'pdf') printDoc();
+    else if (k === 'pdf') {
+      // Stückzahl/Bezeichnung aus einem offenen Speichern-/Anfrage-Dialog übernehmen: die Unterlage zeigt, was gerade eingetragen ist
+      const qIn = $('#rqQty') || $('#stQ'), tIn = $('#rqTitle') || $('#stT');
+      if (qIn) App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(qIn.value) || 1)));
+      if (tIn && tIn.value.trim()) $('#projName').value = tIn.value.trim();
+      printDoc();
+    }
   } catch (e) { console.error(e); toast('Export fehlgeschlagen: ' + errText(e), { kind: 'err', ms: 6000 }); }
 }
 function openExportMenu(anchor) {
@@ -192,17 +210,19 @@ function openExportMenu(anchor) {
 
 /* ---------- Angebotsunterlage (Druck/PDF) ---------- */
 function printDoc() {
-  const s = App.state, b = App.bom, a = articleStatus(s);
+  const o = offerData();
   let img = ''; try { img = Stage.render(2000, 1400, { pose: Stage.shotPose('hero', 2000 / 1400), samples: 16 }); } catch (e) {}
-  const date = new Date().toLocaleDateString('de-DE');
-  $('#printDoc').innerHTML = `<div class="ph"><span class="gh-word"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span><div style="text-align:right;font-size:9pt">Konfiguration vom ${date}<br>${esc($('#projName').value || '')}</div></div>
-    <h1>${esc(DEF.name)}</h1><div style="font-size:10pt;margin-bottom:4mm">Endproduktnummer ${esc(a.art)} · Typenschlüssel ${esc(a.typeKey)}${App.saved && App.saved.id ? ` · Vorgang ${esc(App.saved.id)}` : ''}</div>
+  const disc = o.rabattProzent > 0, eur = v => (v === null || v === undefined ? 'auf Anfrage' : fmtPrice(v));
+  const kunde = P.user && P.user.kind === 'kunde' ? `${P.user.firma || ''}${P.user.kundennummer ? ` · Kundennummer ${P.user.kundennummer}` : ''}` : '';
+  const stand = o.vorgang ? `Vorgang ${o.vorgang.nummer}${o.vorgang.ungespeichert ? ' – Stand mit ungespeicherten Änderungen' : ''}` : 'Nicht gespeicherte Konfiguration';
+  $('#printDoc').innerHTML = `<div class="ph"><span class="gh-word"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span><div style="text-align:right;font-size:9pt">Angebotsunterlage vom ${esc(o.datum.toLocaleDateString('de-DE'))}, ${esc(o.datum.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))} Uhr<br>${esc(stand)}${kunde ? `<br>${esc(kunde)}` : ''}</div></div>
+    <h1>${esc(o.titel)}</h1><div style="font-size:10pt;margin-bottom:4mm">${esc(o.produkt.name)}${o.produkt.version ? ` (Produktversion ${o.produkt.version})` : ''}${o.produkt.entwurf ? ' – <b>Entwurfsstand, nicht freigegeben</b>' : ''} · Stückzahl <b>${fmtNum(o.menge)}</b><br>Endproduktnummer <b class="num">${esc(o.nummern.endproduktnummer)}</b> · Typenschlüssel <span class="num">${esc(o.nummern.typenschluessel)}</span>${o.nummern.basisartikel && o.nummern.basisartikel !== o.nummern.endproduktnummer ? ` · Grundartikel <span class="num">${esc(o.nummern.basisartikel)}</span>` : ''}</div>
     ${img ? `<img class="hero2" src="${img}" alt="">` : ''}
-    <h2>Technische Daten</h2><table><tbody>${techRows(s).map(([k, v]) => `<tr><td style="width:40%">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</tbody></table>
-    <h2 class="pb">Stückliste</h2><table class="bomp"><thead><tr><th class="nw">Pos.</th><th class="nw">Artikel-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel</th><th class="r">Gesamt</th></tr></thead><tbody>${b.lines.map((l, i) => `<tr><td class="nw">${i + 1}</td><td class="nw num">${esc(l.id || '–')}</td><td><b>${esc(l.name)}</b><br>${esc(l.detail || '')}</td><td class="r">${fmtNum(l.qty)}</td><td class="r">${l.unit != null ? fmtPrice(l.unit) : 'auf Anfrage'}</td><td class="r">${l.total != null ? fmtPrice(l.total) : '–'}</td></tr>`).join('')}</tbody>
-    <tfoot>${b.complete ? `<tr><td colspan="5"><b>Summe netto</b></td><td class="r"><b>${fmtPrice(b.netAfter)}</b></td></tr><tr><td colspan="5">MwSt. ${Math.round(BRAND.vat * 100)} %</td><td class="r">${fmtPrice(b.vat)}</td></tr><tr><td colspan="5"><b>Gesamt brutto</b></td><td class="r"><b>${fmtPrice(b.gross)}</b></td></tr>` : `<tr><td colspan="6"><b>Gesamtpreis auf Anfrage</b></td></tr>`}</tfoot></table>
+    <h2>Technische Daten</h2><table><tbody>${o.technischeDaten.map(([k, v]) => `<tr><td style="width:40%">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</tbody></table>
+    <h2 class="pb">Stückliste${o.menge > 1 ? ` für ${fmtNum(o.menge)} Stück` : ''}</h2><table class="bomp"><thead><tr><th class="nw">Pos.</th><th class="nw">Artikel-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th>${disc ? '<th class="r">Liste</th>' : ''}<th class="r">Einzel netto</th><th class="r">Gesamt netto</th></tr></thead><tbody>${o.lines.map(l => `<tr><td class="nw">${l.position}</td><td class="nw num">${esc(l.artikel || '–')}${l.sap && l.shop ? `<br><small>Shop ${esc(l.shop)}</small>` : ''}</td><td><b>${esc(l.name)}</b>${l.detail ? `<br>${esc(l.detail)}` : ''}${o.menge > 1 && l.qtyPerUnit !== 1 ? `<br><small>${fmtNum(l.qtyPerUnit)} je Stück</small>` : ''}</td><td class="r">${fmtNum(l.qty)}</td>${disc ? `<td class="r">${eur(l.listUnit)}</td>` : ''}<td class="r">${eur(l.unit)}</td><td class="r">${l.total != null ? fmtPrice(l.total) : '–'}</td></tr>`).join('')}</tbody>
+    <tfoot>${o.vollstaendig ? `${disc ? `<tr><td colspan="${disc ? 6 : 5}">Summe Listenpreise netto</td><td class="r">${fmtPrice(o.summen.listenpreis)}</td></tr><tr><td colspan="6">Kundenrabatt ${fmtPct(o.rabattProzent / 100)}</td><td class="r">– ${fmtPrice(o.summen.rabatt)}</td></tr>` : ''}<tr><td colspan="${disc ? 6 : 5}"><b>Summe netto</b></td><td class="r"><b>${fmtPrice(o.summen.netto)}</b></td></tr><tr><td colspan="${disc ? 6 : 5}">MwSt. ${Math.round(o.mwstSatz * 100)} %</td><td class="r">${fmtPrice(o.summen.mwst)}</td></tr><tr><td colspan="${disc ? 6 : 5}"><b>Gesamt brutto</b></td><td class="r"><b>${fmtPrice(o.summen.brutto)}</b></td></tr>` : `<tr><td colspan="${disc ? 7 : 6}"><b>Gesamtpreis auf Anfrage</b> – mindestens eine Position hat keinen hinterlegten Preis.</td></tr>`}</tfoot></table>
     <h2 class="pb">Technische Zeichnung</h2><div class="drawing2">${drawingSVG()}</div>
-    <div class="foot">${esc(priceLegal(b))}. Verbindliches Angebot: ${esc(BRAND.name)}, ${esc(BRAND.phone)}. Angaben nach ${esc(a.src)}; technische Änderungen vorbehalten.</div>`;
+    <div class="foot">${esc(priceLegal(App.bom))}. Unverbindliche Angebotsunterlage; verbindliches Angebot: ${esc(BRAND.name)}, ${esc(BRAND.phone)}. Angaben nach ${esc(o.quelle)}; technische Änderungen vorbehalten.</div>`;
   setTimeout(() => window.print(), 250);
 }
 // Technische Zeichnung: Vorder- und Seitenansicht mit Außenmaßen (aus dem 3D-Modell)

@@ -5,7 +5,7 @@
      1. Datei annehmen: Typ prüfen, Bilder neu kodieren, GLB optimieren
      2. Varianten speichern (web, ultra, bild) und in der Datenbank vermerken
      3. Ausliefern über /media/<id>/<variante> mit Rechteprüfung
-     4. Liste und Ausgabeformat
+     4. Liste und Ausgabeformat (Verzeichnis in der Datenbank: server/lib/data/assetService.js)
 
    Sicherheit
    • Erlaubt sind nur JPG/PNG/WebP und GLB (keine SVG/HTML/PDF – diese können Skripte enthalten).
@@ -16,8 +16,10 @@
    ===================================================================== */
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { q, audit } from './db.js';
 import { HttpError } from './http.js';
+import { audit } from './data/system.js';
+import * as assetsDb from './data/assetService.js';
+import { assetIsPublished } from './data/catalogService.js';
 import { putObject, getObjectStream, UPLOAD_TYPES } from './storage.js';
 import { optimizeGlb } from './glb-optimize.js';
 
@@ -34,8 +36,8 @@ export async function ingestAsset(buf, originalName, actor, { productId = null }
   if (!buf || !buf.length) throw new HttpError(400, 'Die Datei ist leer.', { hinweis: 'Bitte die Datei erneut exportieren und hochladen.', code: 'leer' });
   if (buf.length > type.max) throw new HttpError(413, `Die Datei ist zu groß (${mb(buf.length)} MB, erlaubt ${mb(type.max)} MB).`, { hinweis: type.kind === 'modell' ? 'Im 3D-Programm unsichtbare Innenteile entfernen und Texturen auf 4096 px begrenzen.' : 'Bitte das Bild verkleinern (z. B. 3000 px Kantenlänge genügt).', code: 'zu_gross' });
   const sha = crypto.createHash('sha256').update(buf).digest('hex');
-  const dup = await q.one('SELECT * FROM assets WHERE sha256 = $1', sha);
-  if (dup) return { item: assetOut(dup), vorhanden: true };
+  const dup = await assetsDb.findBySha(sha);
+  if (dup) return { item: assetsDb.toDto(dup), vorhanden: true };
   const id = rid(14);
   let variants = {}, report = null, mime = type.mime;
   if (type.kind === 'bild') {
@@ -61,10 +63,9 @@ export async function ingestAsset(buf, originalName, actor, { productId = null }
   // Original nur für Modelle aufbewahren (für spätere Neu-Optimierung); Bilder liegen bereits neu kodiert vor
   const originalKey = type.kind === 'modell' ? `assets/${id}/original${ext}` : variants.bild.key;
   if (type.kind === 'modell') await putObject(originalKey, buf, type.mime);
-  await q.run('INSERT INTO assets(id, name, mime, size, sha256, kind, storage_key, variants, report, product_id, created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',
-    id, name, mime, buf.length, sha, type.kind, originalKey, JSON.stringify(variants), report ? JSON.stringify(report) : null, productId, actor.name);
+  const item = await assetsDb.create({ id, name, mime, size: buf.length, sha256: sha, kind: type.kind, storageKey: originalKey, variants, report, productId, createdBy: actor.name });
   await audit(actor.email, 'medium-hochgeladen', name, { id, groesse: buf.length, art: type.kind });
-  return { item: assetOut(await q.one('SELECT * FROM assets WHERE id = $1', id)) };
+  return { item };
 }
 const mb = n => Math.round(n / 1024 / 1024 * 10) / 10;
 
@@ -74,13 +75,13 @@ const mb = n => Math.round(n / 1024 / 1024 * 10) / 10;
 const publicCache = new Map();   // asset-id → { ok, until } – vermeidet wiederholte Prüfungen
 async function isPublished(id) {
   const c = publicCache.get(id); if (c && c.until > Date.now()) return c.ok;
-  const r = await q.one("SELECT 1 AS ok FROM products p JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version WHERE p.status = 'live' AND strpos(v.definition::text, $1) > 0 LIMIT 1", `/media/${id}/`);
-  publicCache.set(id, { ok: !!r, until: Date.now() + 60_000 });
-  return !!r;
+  const ok = await assetIsPublished(id);
+  publicCache.set(id, { ok, until: Date.now() + 60_000 });
+  return ok;
 }
 export async function serveAsset(req, res, user, id, variant) {
   if (!/^[a-z0-9]{8,20}$/.test(id) || !/^(web|ultra|bild)$/.test(variant)) throw new HttpError(404, 'Datei nicht gefunden.', { code: 'datei_fehlt' });
-  const a = await q.one('SELECT * FROM assets WHERE id = $1', id);
+  const a = await assetsDb.findById(id);
   const v = a && a.variants[variant];
   if (!v) throw new HttpError(404, 'Datei nicht gefunden.', { code: 'datei_fehlt' });
   const staff = user && user.kind === 'staff';
@@ -99,17 +100,6 @@ export async function serveAsset(req, res, user, id, variant) {
 /* ---------------------------------------------------------------------
    4. Ausgabe
    --------------------------------------------------------------------- */
-export function assetOut(a) {
-  const v = a.variants || {};
-  return {
-    id: a.id, name: a.name, kind: a.kind, size: Number(a.size), createdAt: a.created_at, createdBy: a.created_by, productId: a.product_id,
-    url: a.kind === 'bild' ? `/media/${a.id}/bild` : `/media/${a.id}/web`,
-    urlUltra: a.kind === 'modell' ? `/media/${a.id}/ultra` : null,
-    varianten: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, { size: x.size, w: x.w, h: x.h }])),
-    report: a.report || null,
-  };
-}
-export async function listAssets(kind) {
-  const rows = kind ? await q.all('SELECT * FROM assets WHERE kind = $1 ORDER BY created_at DESC LIMIT 300', kind) : await q.all('SELECT * FROM assets ORDER BY created_at DESC LIMIT 300');
-  return rows.map(assetOut);
-}
+export const assetOut = assetsDb.toDto;
+/** @param {'bild' | 'modell' | null} kind */
+export const listAssets = kind => assetsDb.list(kind);
