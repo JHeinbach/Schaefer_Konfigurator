@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import pg from 'pg';
-import { config, ROOT } from '../../server/lib/config.js';
+import { config, ROOT, supabaseCa } from '../../server/lib/config.js';
 
 const ROLE = 'lokal_kopie';
 const QUELLE = path.join(ROOT, '.env.quelle');
@@ -32,7 +32,8 @@ if (!/\.supabase\.(co|com)\b/.test(adminUrl)) {
   console.error('Bitte ADMIN_DATABASE_URL (Supabase, Transaction Pooler) angeben – siehe Kopf dieser Datei.');
   process.exit(1);
 }
-const ssl = { rejectUnauthorized: true, ca: config.databaseCaCert };
+// Zertifikat passend zur Verwaltungsadresse (DATABASE_URL ist lokal bewusst leer)
+const ssl = { rejectUnauthorized: true, ca: supabaseCa(adminUrl) || config.databaseCaCert || undefined };
 const parsed = new URL(adminUrl);
 const projectRef = decodeURIComponent(parsed.username).split('.')[1];
 if (!projectRef) { console.error('Benutzername der Adresse hat nicht die Form postgres.<projekt>.'); process.exit(1); }
@@ -47,7 +48,9 @@ try {
   await admin.query('BEGIN');
   await admin.query(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${ROLE}') THEN CREATE ROLE ${ROLE}; END IF; END $$`);
   // Passwort besteht nur aus [A-Za-z0-9_-] (base64url) – als Literal unbedenklich
-  await admin.query(`ALTER ROLE ${ROLE} WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION BYPASSRLS PASSWORD '${pw}'`);
+  // Neue Rollen sind ohnehin NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOREPLICATION; diese Attribute darf in Supabase
+  // nur ein Superuser ausdrücklich setzen. BYPASSRLS: Lesen trotz RLS (alle Tabellen haben RLS ohne Policy).
+  await admin.query(`ALTER ROLE ${ROLE} WITH LOGIN NOINHERIT BYPASSRLS PASSWORD '${pw}'`);
   await admin.query(`ALTER ROLE ${ROLE} SET default_transaction_read_only = on`);
   await admin.query(`ALTER ROLE ${ROLE} SET statement_timeout = '120s'`);
   await admin.query(`GRANT USAGE ON SCHEMA public TO ${ROLE}`);
