@@ -1,10 +1,20 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 15.10.2026, 11:29 (Europe/Berlin), Codex. Neu: tatsächlichen GitHub-Hauptstand für die technische Erklärung analysiert; Anwendungscode unverändert. Frühere Entwicklungsstände darunter erhalten.
+Stand 15.10.2026, 17:24 (Europe/Berlin), Codex. Neu: GitHub-main d265b3e heruntergeladen und unverändert lokal gezeigt; cleane Gestaltungsrichtung festgehalten. Frühere Stände darunter erhalten.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## GitHub-Hauptstand zur Designabstimmung – 15.10.2026, 17:24 (Europe/Berlin), Codex
+
+- **Auftrag:** Neuesten GitHub-Stand herunterladen und zuerst zeigen. Jakob bevorzugt künftig eine cleane, ruhige Oberfläche; aktuelle Gestaltung wirkt ihm zu verspielt.
+- **Geladener Stand:** `JHeinbach/Schaefer_Konfigurator`, `main`, `d265b3e514053e87a6da0f8e6a387672d42d660e` (Merge der Designsprache/Klickpunkte/Spind-Details). Temporärer Vorschau-Checkout `/private/tmp/schaefer-clean-20261015`, keine neuen Anwendungscodeänderungen. Er wurde vor Lesen der neuen Repository-Regel „ein Checkout pro Gerät“ angelegt, um umfangreiche fremde Änderungen zu erhalten; dient nur der Vorschau, nicht als neuer dauerhafter Entwicklungscheckout. Für Folgearbeit zuerst die vorhandenen Checkouts sicher konsolidieren; keine weiteren Kopien anlegen.
+- **Vorschau:** `http://localhost:5193/`, Server aus `schaefer-konfigurator-live` gestartet, Build erfolgreich; neueste Oberfläche mit 3D-Kleiderspind im Browser sichtbar geprüft. Ausschließlich lokale frisch befüllte PGlite-Testdaten, kein Online-Datenabgleich und keine Online-Datenbank verwendet. Vorhandene passende installierte Abhängigkeiten lokal per Symlink verwendet (nur lokal ausgeschlossen); kein frisches `npm ci` behauptet.
+- **Prüfungen:** 58/58 bestehende Tests bestanden, `npm run typecheck` ohne Fehler, `npm run check` ohne Befunde, `npm run build` erfolgreich. Keine neue fachliche Modell-/Maßfreigabe, kein vollständiger Mobil-/GPU-/Live-Betriebstest.
+- **Gestaltungsbefund und Richtung:** große Rundungen, dominante Empfehlungskarte, Milchglas-Werkzeugleiste und dekorative Zusammenfassungsbühne reduzieren; schlichtere Auswahlbereiche, klare Typohierarchie, neutrale Flächen und gezieltes SCHÄFER-Blau. Zuerst unveränderten aktuellen Stand gezeigt; Designumbau noch offen.
+- **Erhalten/Status:** ursprünglicher Hauptcheckout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `konfig-live`, HEAD `2fb8754`, bestehende umfangreiche uncommittete Änderungen erhalten; hier nur STATUS-Dokumentation fortgeschrieben. Vorschau-Checkout auf geladenem `main`, keine getrackten Änderungen. Kein neuer Commit, manueller Push oder Deployment; keine Veröffentlichung des Vorschau-Checkouts. Die vorhandene Projektnotiz im Obsidian-Vault und das Tagesjournal werden fortgeschrieben.
+- **Nächster Schritt:** Auf Basis des gezeigten Hauptstands die cleane Gestaltung ausarbeiten; vor Änderungen aktuelle AgentHub-Reservierungen und tatsächlichen Checkout prüfen. Bestehende fachliche offene Punkte weiter beachten.
 
 ## Code-Erklärung des GitHub-Hauptstands – 15.10.2026, 11:29 (Europe/Berlin), Codex
 
