@@ -24,7 +24,7 @@ const Stage = (() => {
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.08;   // hell und neutral wie die SCHÄFER-Produktfotografie
+  renderer.toneMappingExposure = 1.0;   // hell und neutral wie die SCHÄFER-Produktfotografie
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.prepend(renderer.domElement);
@@ -91,255 +91,11 @@ const Stage = (() => {
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.16 }));
   floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.userData.noAO = true; floorShadow.name = 'Boden'; scene.add(floorShadow);
   const scenery = new THREE.Group(); scenery.name = 'Szene'; scenery.userData.noContactShadow = true; scene.add(scenery);
-  // Kontaktschatten (Tiefenrendering von unten, zweifach weichgezeichnet)
-  const CS = (() => {
-    const size = 10, res = 1024;
-    const rt = new THREE.WebGLRenderTarget(res, res), rtB = new THREE.WebGLRenderTarget(res, res);
-    rt.texture.generateMipmaps = rtB.texture.generateMipmaps = false;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ map: rt.texture, transparent: true, opacity: 0.85, depthWrite: false }));
-    plane.scale.y = -1; plane.position.y = 0.0015; plane.renderOrder = 1; plane.userData.noAO = true; plane.name = 'Kontaktschatten';
-    const blurPlane = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(Math.PI / 2)); blurPlane.visible = false;   // liegend, der Tiefenkamera zugewandt
-    const cam = new THREE.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 0, 0.6); cam.rotation.x = Math.PI / 2;
-    const group = new THREE.Group(); group.add(plane, blurPlane, cam); scene.add(group);
-    const depthMat = new THREE.MeshDepthMaterial(); depthMat.userData.darkness = { value: 6 };
-    depthMat.onBeforeCompile = sh => { sh.uniforms.darkness = depthMat.userData.darkness; sh.fragmentShader = `uniform float darkness;\n${sh.fragmentShader.replace('gl_FragColor = vec4( vec3( 1.0 - fragCoordZ ), opacity );', 'gl_FragColor = vec4( vec3( 0.0 ), ( 1.0 - fragCoordZ ) * darkness );')}`; };
-    depthMat.depthTest = depthMat.depthWrite = false;
-    const hb = new THREE.ShaderMaterial(HorizontalBlurShader); hb.depthTest = false;
-    const vb = new THREE.ShaderMaterial(VerticalBlurShader); vb.depthTest = false;
-    let dirty = true;
-    function blur(amount) {
-      blurPlane.visible = true;
-      blurPlane.material = hb; hb.uniforms.tDiffuse.value = rt.texture; hb.uniforms.h.value = amount / 256;
-      renderer.setRenderTarget(rtB); renderer.render(blurPlane, cam);
-      blurPlane.material = vb; vb.uniforms.tDiffuse.value = rtB.texture; vb.uniforms.v.value = amount / 256;
-      renderer.setRenderTarget(rt); renderer.render(blurPlane, cam);
-      blurPlane.visible = false;
-    }
-    return {
-      group, plane,
-      fit(box) { const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()); const e = Math.max(s.x, s.z) + 1.6; group.position.set(c.x, 0, c.z); group.scale.set(e / size, 1, e / size); dirty = true; },
-      mark() { dirty = true; },
-      render() {
-        if (!dirty || !group.visible) return; dirty = false;
-        const bg = scene.background; scene.background = null; const ov = scene.overrideMaterial; scene.overrideMaterial = depthMat;
-        const vis = []; scene.traverse(o => { if ((o.isLine || o.isSprite || o.userData.noContactShadow) && o.visible) { vis.push(o); o.visible = false; } });
-        plane.visible = false; const fsv = floorShadow.visible; floorShadow.visible = false;
-        renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
-        scene.overrideMaterial = ov; blur(5); blur(3); blur(1.5);   // weicher, sichtbarer Bodenschatten (ca. 10 cm Auslauf)
-        renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1);
-        plane.visible = true; floorShadow.visible = fsv; scene.background = bg; vis.forEach(o => o.visible = true);
-      },
-    };
-  })();
-
-  /* ---------- Szenen ----------
-     Studio: heller Lichtkegel auf nahtlosem Boden. Werkstatt: geschliffener Betonboden mit Fugen,
-     hellgraue Wände mit Sockel und Deckenleuchten. Büro: Holzboden (Eiche), weiße Wände.
-     Alle Texturen prozedural; der Raum wächst mit dem Produkt. */
-  const Scenery = (() => {
-    const rnd = (seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; })(7);
-    function speckle(x, w, h, n, dark, light) { for (let i = 0; i < n; i++) { x.fillStyle = rnd() < 0.5 ? dark : light; const r = rnd() * 1.4 + 0.4; x.fillRect(rnd() * w, rnd() * h, r, r); } }
-    // Betonboden: Wolken, Körnung, Fugenschnitt alle 3 m (Textur = 1,5 m)
-    const concrete = GFX.canvasTex('werkFloor', 2048, 2048, (x, w, h) => {
-      x.fillStyle = '#B9BCBD'; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < 260; i++) { const g = x.createRadialGradient(rnd() * w, rnd() * h, 0, rnd() * w, rnd() * h, 60 + rnd() * 260); const a = 0.03 + rnd() * 0.05; g.addColorStop(0, rnd() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
-      speckle(x, w, h, 120000, 'rgba(0,0,0,.08)', 'rgba(255,255,255,.18)');
-      x.strokeStyle = 'rgba(40,44,48,.45)'; x.lineWidth = 3; x.beginPath(); x.moveTo(w - 1, 0); x.lineTo(w - 1, h); x.moveTo(0, h - 1); x.lineTo(w, h - 1); x.stroke();
-    }, { repeat: true });
-    // Eichendielen 180 mm breit, versetzte Stöße
-    const oak = GFX.canvasTex('bueroFloor', 2048, 2048, (x, w, h) => {
-      const rows = 16, rh = h / rows;
-      for (let r = 0; r < rows; r++) {
-        let xx = -rnd() * w * 0.5;
-        while (xx < w) {
-          const len = w * (0.35 + rnd() * 0.4), base = 160 + rnd() * 30, tone = `rgb(${base + 34},${base + 6},${base - 38})`;
-          x.fillStyle = tone; x.fillRect(xx, r * rh, len, rh);
-          for (let g = 0; g < 26; g++) { x.strokeStyle = `rgba(90,60,30,${0.05 + rnd() * 0.07})`; x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath(); const yy = r * rh + rnd() * rh; x.moveTo(xx, yy); x.bezierCurveTo(xx + len * 0.3, yy + (rnd() - 0.5) * 8, xx + len * 0.7, yy + (rnd() - 0.5) * 8, xx + len, yy + (rnd() - 0.5) * 6); x.stroke(); }
-          x.fillStyle = 'rgba(60,40,20,.35)'; x.fillRect(xx, r * rh, 2, rh);
-          xx += len;
-        }
-        x.fillStyle = 'rgba(60,40,20,.28)'; x.fillRect(0, r * rh, w, 2);
-      }
-    }, { repeat: true });
-    function wallTex(key, base, line) {
-      return GFX.canvasTex(key, 1024, 1024, (x, w, h) => {
-        x.fillStyle = base; x.fillRect(0, 0, w, h);
-        speckle(x, w, h, 30000, 'rgba(0,0,0,.03)', 'rgba(255,255,255,.035)');
-        if (line) { x.fillStyle = line; x.fillRect(0, h * 0.62, w, h * 0.012); }
-      }, { repeat: true });
-    }
-    const spotTex = GFX.canvasTex('studioSpot', 1024, 1024, (x, w, h) => {
-      const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-      g.addColorStop(0, '#F9FAFB'); g.addColorStop(0.45, '#F2F3F5'); g.addColorStop(1, '#ECEEF0');
-      x.fillStyle = g; x.fillRect(0, 0, w, h);
-    });
-    const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#ECEEF0', roughness: 0.72, metalness: 0, envMapIntensity: 0.6 }));
-    spot.position.y = -0.002; spot.receiveShadow = true; spot.renderOrder = -1; spot.name = 'Studioboden'; scenery.add(spot);
-    // Umkleide: Wandfliesen 600 × 300 mm weiß (Textur = 2,4 × 2,4 m), Bodenfliesen 600 × 600 mm anthrazit (Textur = 2,4 m)
-    const tilesWall = GFX.canvasTex('umkWall', 2048, 2048, (x, w, h) => {
-      const tw = w / 4, th = h / 8, gr = 1.6;
-      x.fillStyle = '#D2D6D8'; x.fillRect(0, 0, w, h);
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
-        const off = r % 2 ? tw / 2 : 0, v = 236 + Math.round(rnd() * 8), g = x.createLinearGradient(0, r * th, 0, (r + 1) * th);
-        g.addColorStop(0, `rgb(${v + 3},${v + 4},${v + 4})`); g.addColorStop(1, `rgb(${v - 4},${v - 3},${v - 2})`);
-        for (const dx of [0, -w]) { x.fillStyle = g; x.fillRect(c * tw + off + dx + gr, r * th + gr, tw - 2 * gr, th - 2 * gr); }
-      }
-      speckle(x, w, h, 14000, 'rgba(0,0,0,.025)', 'rgba(255,255,255,.05)');
-    }, { repeat: true });
-    const tilesFloor = GFX.canvasTex('umkFloor', 2048, 2048, (x, w, h) => {
-      const t = w / 4, gr = 4;
-      x.fillStyle = '#2E3133'; x.fillRect(0, 0, w, h);
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-        const v = 74 + Math.round((rnd() - 0.5) * 8); x.fillStyle = `rgb(${v},${v + 3},${v + 5})`; x.fillRect(c * t + gr, r * t + gr, t - 2 * gr, t - 2 * gr);
-        for (let i = 0; i < 40; i++) { const gg = x.createRadialGradient(c * t + rnd() * t, r * t + rnd() * t, 0, c * t + rnd() * t, r * t + rnd() * t, 30 + rnd() * 90); gg.addColorStop(0, `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + rnd() * 0.03})`); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(c * t + gr, r * t + gr, t - 2 * gr, t - 2 * gr); }
-      }
-      speckle(x, w, h, 60000, 'rgba(0,0,0,.08)', 'rgba(255,255,255,.07)');
-    }, { repeat: true });
-    // Sichtbeton: Schaltafeln 2,5 × 1,25 m mit Stößen und Ankerlöchern (Textur = eine Tafel), Wolken und Lunker
-    const betonWall = GFX.canvasTex('betonWall', 2048, 1024, (x, w, h) => {
-      x.fillStyle = '#BDBEBB'; x.fillRect(0, 0, w, h);
-      for (let i = 0; i < 380; i++) { const cx0 = rnd() * w, cy0 = rnd() * h, g = x.createRadialGradient(cx0, cy0, 0, cx0, cy0, 60 + rnd() * 300); const a = 0.012 + rnd() * 0.026; g.addColorStop(0, rnd() < 0.5 ? `rgba(60,58,54,${a})` : `rgba(255,255,250,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
-      speckle(x, w, h, 90000, 'rgba(0,0,0,.07)', 'rgba(255,255,255,.12)');
-      for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(40,40,38,${0.25 + rnd() * 0.4})`; x.beginPath(); x.arc(rnd() * w, rnd() * h, 0.6 + rnd() * 1.8, 0, Math.PI * 2); x.fill(); }   // Lunker
-      x.strokeStyle = 'rgba(70,70,66,.45)'; x.lineWidth = 2.5; x.strokeRect(1, 1, w - 2, h - 2);
-      for (const fx of [0.125, 0.375, 0.625, 0.875]) for (const fy of [0.25, 0.75]) { const g = x.createRadialGradient(fx * w, fy * h, 2, fx * w, fy * h, 15); g.addColorStop(0, '#3E3F3D'); g.addColorStop(0.55, '#5B5C59'); g.addColorStop(1, 'rgba(150,150,146,0)'); x.fillStyle = g; x.beginPath(); x.arc(fx * w, fy * h, 15, 0, Math.PI * 2); x.fill(); }
-    }, { repeat: true });
-    const rooms = {};
-    // Raumarten: Boden, Wand, Höhe, Leuchtenraster; der Spind steht immer direkt vor der Rückwand
-    const KINDS = {
-      werkstatt: { name: 'Werkstatt', floor: () => concrete, tile: 3, fr: 0.48, wall: () => wallTex('werkWall', '#E4E6E7', 'rgba(0,0,0,0)'), wallTile: [2.4, 0], skirt: '#5E6469', band: '#C9CDD0', H: 4.2, light: [0.25, 2.4], step: 3 },
-      buero: { name: 'Büro', floor: () => oak, tile: 2.9, fr: 0.55, wall: () => wallTex('bueroWall', '#F3F2EF', null), wallTile: [2.4, 0], skirt: '#FFFFFF', band: null, H: 3.0, light: [0.62, 0.62], step: 2.4 },
-      umkleide: { name: 'Umkleide', floor: () => tilesFloor, tile: 2.4, fr: 0.32, wall: () => tilesWall, wallTile: [2.4, 2.4], wallRough: 0.22, skirt: '#2E3133', band: null, H: 3.0, light: [1.2, 0.3], step: 2.4 },
-      beton: { name: 'Sichtbeton', floor: () => oak, tile: 2.9, fr: 0.5, wall: () => betonWall, wallTile: [2.5, 1.25], wallRough: 0.86, skirt: null, band: null, H: 3.4, light: [0.12, 1.6], step: 2.2 },
-    };
-    function room(kind) {
-      if (rooms[kind]) return rooms[kind];
-      const k = KINDS[kind] || KINDS.werkstatt;
-      const g = new THREE.Group(); g.name = k.name;
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ name: 'Boden', map: k.floor(), roughness: k.fr, metalness: 0, envMapIntensity: 0.7 }));
-      floor.position.y = -0.001; floor.name = 'Boden'; g.add(floor);
-      // Fotografische CC0-Materialien von Poly Haven, lokal ausgeliefert (Quellen in sources.json).
-      const asset = kind === 'werkstatt' ? 'concrete_floor_02' : ['buero', 'beton'].includes(kind) ? 'laminate_floor_02' : null;
-      if (asset) {
-        const loader = new THREE.TextureLoader(), material = floor.material;
-        const loadMap = (role, slot, color = false) => loader.load(`/assets/materials/rooms/${asset}_${role}.jpg`, tex => {
-          tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = GFX.maxAniso();
-          if (color) tex.colorSpace = THREE.SRGBColorSpace;
-          const map = material.map; tex.repeat.copy(map.repeat); tex.offset.copy(map.offset);
-          material[slot] = tex; material.needsUpdate = true; invalidate(true);
-          ++materialRevision; window.dispatchEvent(new Event('stage-materials-ready'));
-        }, undefined, () => {});
-        loadMap('Rough', 'roughnessMap'); loadMap('nor_gl', 'normalMap'); loadMap('Diffuse', 'map', true);
-        material.normalScale = new THREE.Vector2(0.35, 0.35); material.roughness = 0.9;
-      }
-      const wallMap = k.wall(); const wallMat = new THREE.MeshStandardMaterial({ name: 'Wand', map: wallMap, roughness: k.wallRough ?? 0.93, envMapIntensity: k.wallRough != null && k.wallRough < 0.4 ? 0.9 : 0.6 });
-      const skirt = k.skirt ? new THREE.MeshStandardMaterial({ name: 'Sockelleiste', color: k.skirt, roughness: 0.6 }) : null;
-      const band = k.band ? new THREE.MeshStandardMaterial({ name: 'Wandband', color: k.band, roughness: 0.85 }) : null;
-      const ceilMat = new THREE.MeshStandardMaterial({ name: 'Decke', color: '#F1F2F3', roughness: 0.95 });
-      const lightMat = new THREE.MeshBasicMaterial({ name: 'Leuchte', color: new THREE.Color('#FFFFFF').multiplyScalar(1.6) });
-      const walls = new THREE.Group(); walls.name = 'Wände'; g.add(walls);
-      const lights = new THREE.Group(); lights.name = 'Deckenleuchten'; g.add(lights);
-      g.userData = { floor, walls, lights, wallMat, skirt, band, ceilMat, lightMat, k };
-      rooms[kind] = g; return g;
-    }
-    // Umgebungsschatten an der Wand hinter dem Produkt (weicher Übergang Spind → Wand)
-    const wallAoCanvas = document.createElement('canvas'); wallAoCanvas.width = wallAoCanvas.height = 256;
-    const wallAoTex = new THREE.CanvasTexture(wallAoCanvas);
-    const wallAo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, alphaMap: wallAoTex, opacity: 0.25 }));
-    wallAo.name = 'Wandschatten'; wallAo.userData.noAO = true; wallAo.renderOrder = 1;
-    function fitRoom(g, box, dist) {
-      const u = g.userData, k = u.k, c = box.getCenter(new THREE.Vector3());
-      const layoutKey = [...box.min.toArray(), ...box.max.toArray(), dist].map(v => v.toFixed(3)).join('|');
-      if (u.layoutKey === layoutKey) return; u.layoutKey = layoutKey;
-      const R = Math.max(4.5, Math.ceil((dist * 1.1 + 0.8) / 1.5) * 1.5), H = k.H;
-      // Rückwand 12 mm hinter dem Produkt, Raum davor
-      const zb = box.min.z - 0.012, cx = Math.round(c.x / 0.5) * 0.5, cz = zb + R;
-      u.floor.scale.set(2 * R, 1, 2 * R); u.floor.position.set(cx, -0.001, cz);
-      for (const slot of ['map', 'roughnessMap', 'normalMap']) { const fm = u.floor.material[slot]; if (!fm) continue; fm.repeat.set(2 * R / k.tile, 2 * R / k.tile); fm.offset.set(0, (zb % k.tile) / k.tile); fm.needsUpdate = true; }
-      for (const o of [...u.walls.children, ...u.lights.children]) { if (o === wallAo) { o.parent.remove(o); continue; } o.parent.remove(o); o.traverse(child => { child.geometry?.dispose(); if (child.userData.roomMaterial) child.material.dispose(); }); }
-      const wm = u.wallMat.map; wm.repeat.set(2 * R / k.wallTile[0], k.wallTile[1] ? H / k.wallTile[1] : 1); wm.offset.set(((cx - R) % k.wallTile[0]) / k.wallTile[0], 0); wm.needsUpdate = true;
-      for (let i = 0; i < 4; i++) {
-        const a = i * Math.PI / 2, nx = -Math.sin(a), nz = -Math.cos(a), px = cx + nx * R, pz = cz + nz * R;
-        const w = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, H), u.wallMat); w.name = 'Wand'; w.position.set(px, H / 2, pz); w.rotation.y = a; w.receiveShadow = true; u.walls.add(w);
-        if (u.skirt) { const sk = new THREE.Mesh(new THREE.BoxGeometry(2 * R, k.H < 3.2 ? 0.06 : 0.12, 0.02), u.skirt); sk.position.set(cx + nx * (R - 0.01), k.H < 3.2 ? 0.03 : 0.06, cz + nz * (R - 0.01)); sk.rotation.y = a; sk.receiveShadow = true; u.walls.add(sk); }
-        if (u.band) { const b2 = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 1.2), u.band); b2.position.set(cx + nx * (R - 0.004), 0.72, cz + nz * (R - 0.004)); b2.rotation.y = a; b2.receiveShadow = true; u.walls.add(b2); }
-      }
-      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(Math.PI / 2), u.ceilMat); ceil.position.set(cx, H, cz); u.walls.add(ceil);
-      for (let x = -R + k.step / 2; x < R; x += k.step) for (let z = k.step / 2; z < 2 * R; z += k.step) { const l = new THREE.Mesh(new THREE.PlaneGeometry(k.light[0], k.light[1]).rotateX(Math.PI / 2), u.lightMat); l.position.set(cx + x, H - 0.005, zb + z); u.lights.add(l); }
-      // Architektur im menschlichen Maßstab: Fensterlaibung, Rahmen, Heizkörper und passende Einrichtung.
-      // Alles bleibt reale Geometrie; Perspektive, Schatten und Reflexe folgen derselben Kamera.
-      const props = new THREE.Group(); props.name = 'Raumausstattung'; u.walls.add(props);
-      const mat = (color, roughness = 0.65, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-      const chalk = mat('#f3f1ed'), frame = mat('#4a5054', 0.38, 0.4), timber = mat('#bf9b71', 0.55), dark = mat('#303638', 0.48, 0.3);
-      const cube = (w, h, d, x, y, z, material) => {
-        const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; o.userData.roomMaterial = true; props.add(o); return o;
-      };
-      const s0 = box.getSize(new THREE.Vector3()), wx = c.x - Math.max(1.9, s0.x / 2 + 1.1), wz = zb + 0.055;
-      const sky = new THREE.MeshBasicMaterial({ color: '#dce8ed' });
-      cube(1.55, 1.65, 0.035, wx, 1.87, wz, sky);
-      for (const x of [-0.8, 0, 0.8]) cube(0.045, 1.76, 0.10, wx + x, 1.87, wz + 0.03, frame);
-      for (const y of [1.01, 2.73]) cube(1.65, 0.045, 0.10, wx, y, wz + 0.03, frame);
-      cube(1.79, 0.045, 0.24, wx, 0.99, wz + 0.08, chalk);
-      // Diffuse skyline and fine horizontal shading give the glass a quiet, plausible depth.
-      const far = mat('#c0ced0');
-      for (let j = 0; j < 5; j++) cube(0.15 + j * 0.035, 0.18 + (j % 3) * 0.08, 0.012, wx - 0.6 + j * 0.29, 1.2, wz + 0.025, far);
-      for (let j = 0; j < 13; j++) cube(1.55, 0.012, 0.032, wx, 2.67 - j * 0.038, wz + 0.07, chalk);
-      cube(1.15, 0.48, 0.09, wx, 0.51, zb + 0.10, chalk);
-      for (let j = 0; j < 18; j++) cube(0.018, 0.44, 0.014, wx - 0.53 + j * 0.062, 0.51, zb + 0.154, chalk);
-      const px = c.x + Math.max(1.5, s0.x / 2 + 0.85), pz = zb + 0.30;
-      if (g.name === 'Umkleide') {
-        for (let j = 0; j < 4; j++) cube(1.2, 0.028, 0.085, px, 0.46, pz + j * 0.1, timber);
-        for (const x of [-0.48, 0.48]) for (const z of [0.02, 0.30]) cube(0.028, 0.44, 0.028, px + x, 0.22, pz + z, dark);
-        cube(1.15, 0.12, 0.024, px, 1.66, zb + 0.04, timber);
-        for (let j = 0; j < 5; j++) { cube(0.018, 0.065, 0.05, px - 0.46 + j * 0.23, 1.64, zb + 0.075, frame); cube(0.018, 0.024, 0.028, px - 0.46 + j * 0.23, 1.68, zb + 0.10, frame); }
-      } else if (g.name === 'Werkstatt') {
-        cube(1.4, 0.04, 0.64, px, 0.88, zb + 0.4, timber);
-        for (const x of [-0.59, 0.59]) for (const z of [0.14, 0.66]) cube(0.035, 0.86, 0.035, px + x, 0.43, zb + z, frame);
-        cube(1.35, 0.65, 0.035, px, 1.43, zb + 0.04, mat('#858f96'));
-        for (let x = -0.6; x <= 0.6; x += 0.06) for (let y = 1.16; y < 1.72; y += 0.06) cube(0.008, 0.008, 0.004, px + x, y, zb + 0.06, dark);
-        cube(1.3, 0.022, 0.18, px, 1.81, zb + 0.1, frame);
-      } else {
-        // Oak acoustic slats and a low upholstered bench: calm office / architectural setting.
-        for (let j = 0; j < 17; j++) cube(0.035, 2.45, 0.035, px - 0.6 + j * 0.075, 1.35, zb + 0.04, timber);
-        const fabric = mat(g.name === 'Büro' ? '#929c91' : '#8d8780', 0.96);
-        cube(1.35, 0.13, 0.50, px, 0.43, zb + 0.4, fabric);
-        for (const x of [-0.54, 0.54]) for (const z of [0.21, 0.59]) cube(0.025, 0.36, 0.025, px + x, 0.18, zb + z, dark);
-      }
-
-      // Wandschatten: weich auslaufendes Rechteck um die Silhouette des Produkts
-      const s = box.getSize(new THREE.Vector3()), m = 0.35, ww = s.x + 2 * m, hh = s.y + m, x2 = wallAoCanvas.getContext('2d'), kx = 256 / ww, ky = 256 / hh;
-      x2.clearRect(0, 0, 256, 256); x2.fillStyle = '#000'; x2.fillRect(0, 0, 256, 256); x2.filter = `blur(${Math.round(0.07 * kx)}px)`; x2.fillStyle = '#9a9a9a';
-      x2.fillRect(m * kx, m * ky * 0.6, s.x * kx, (s.y + 0.02) * ky + 40); x2.filter = 'none'; wallAoTex.needsUpdate = true;
-      wallAo.scale.set(ww, hh, 1); wallAo.position.set(c.x, hh / 2 - 0.01, zb + 0.002); u.walls.add(wallAo);
-    }
-    // Weicher Umgebungsschatten um die Aufstellfläche (Studio-Look: Objekt steht sichtbar auf dem Boden)
-    const aoCanvas = document.createElement('canvas'); aoCanvas.width = aoCanvas.height = 512;
-    const aoTex = new THREE.CanvasTexture(aoCanvas);
-    const ao = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, opacity: 1 }));
-    ao.material.alphaMap = aoTex; ao.renderOrder = 1; ao.position.y = 0.0008; ao.name = 'Umgebungsschatten'; ao.userData.noAO = true; scenery.add(ao);
-    function fitAO(box) {
-      const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), m = 0.7, W2 = s.x + 2 * m, D2 = s.z + 2 * m, k = 512 / Math.max(W2, D2);
-      const x = aoCanvas.getContext('2d'); x.clearRect(0, 0, 512, 512); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512);
-      x.filter = `blur(${Math.round(0.2 * k)}px)`; x.fillStyle = '#b4b4b4';
-      const w = s.x * k, d = s.z * k; x.fillRect((512 - w) / 2 - 0.08 * k, (512 - d) / 2 - 0.08 * k, w + 0.16 * k, d + 0.16 * k); x.filter = 'none';
-      aoTex.needsUpdate = true;
-      const S2 = Math.max(W2, D2); ao.scale.set(S2, 1, S2); ao.position.set(c.x, 0.0008, c.z); ao.visible = box.min.y < 0.3;
-    }
-    let cur = 'studio', last = null;
-    return {
-      set(name) {
-        cur = name; spot.visible = name === 'studio';
-        for (const [k, g] of Object.entries(rooms)) g.visible = k === name;
-        if (name !== 'studio') { const g = room(name); if (!g.parent) scenery.add(g); g.visible = true; if (last) fitRoom(g, last[0], last[2]); }
-      },
-      fit(box, racks, dist) {
-        last = [box, racks, dist]; fitAO(box);
-        const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), r = Math.max(30, Math.max(s.x, s.z) * 1.1 + 2.6);
-        spot.scale.set(r * 2, 1, r * 2); spot.position.set(c.x, -0.002, c.z);
-        if (cur !== 'studio') fitRoom(room(cur), box, dist);
-      },
-    };
-  })();
+  // Ein realer Boden empfängt den Richtungsschatten. Keine gestapelten Schattenbilder oder Lichthöfe.
+  const CS = { group: new THREE.Group(), fit() {}, mark() {}, render() {} }; CS.group.visible = false;
+  const Scenery = createRoomScenery({ container: scenery, maxAnisotropy: () => GFX.maxAniso(), onChange: () => {
+    ++materialRevision; invalidate(true); window.dispatchEvent(new Event('stage-materials-ready'));
+  } });
 
   /* ---------- Nachbearbeitung ----------
      Zwei getrennte Pfade, damit weder Bewegung noch Stillstand Kompromisse machen:
@@ -348,13 +104,12 @@ const Stage = (() => {
      • Standbild (Ruhe): Umgebungsverdeckung in nativer Bildschirmauflösung (bis 2-fache Pixeldichte),
        Subpixel-Akkumulation, weich aus dem letzten Live-Bild überblendet – kein sichtbares Umschalten.
      Die Puffer des Standbild-Pfads entstehen erst beim ersten Stillstand im 3D-Modus.                      */
-  let liveComp, stillComp, gtao, bloom, bloomLive, W = 1, H = 1;
+  let liveComp, stillComp, gtao, W = 1, H = 1;
   let acc = 0, dirty = true;   // akkumulierte Standbild-Durchläufe / Live-Bild veraltet
   function buildComposer() {
     liveComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     liveComp.renderToScreen = false;
     liveComp.addPass(new RenderPass(scene, camera));
-    bloomLive = new UnrealBloomPass(new THREE.Vector2(W, H), 0.35, 0.35, 1.35); bloomLive.enabled = false; liveComp.addPass(bloomLive);
     liveComp.addPass(new OutputPass());
     stillComp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 0 }));
     stillComp.renderToScreen = false;
@@ -362,9 +117,8 @@ const Stage = (() => {
     gtao = new GTAOPass(scene, camera, W, H);
     gtao.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16 });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-    gtao.blendIntensity = 0.85;
+    gtao.blendIntensity = 0.55;
     stillComp.addPass(gtao);
-    bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.35, 0.35, 1.35); stillComp.addPass(bloom);
     stillComp.addPass(new OutputPass());
     applyQuality();
   }
@@ -396,7 +150,7 @@ const Stage = (() => {
     stillPR = q === 'standard' ? 1 : q === 'ultra' ? Math.min(dpr, 3) : Math.min(dpr, 2);
     setGlbOptions({ quality: q, maxAnisotropy: GFX.maxAniso() });
     renderer.setPixelRatio(stillPR); renderer.setSize(W, H, false);
-    key.shadow.mapSize.set(q === 'ultra' ? 4096 : q === 'high' ? 4096 : 1024, q === 'ultra' ? 4096 : q === 'high' ? 4096 : 1024);
+    key.shadow.mapSize.set(q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024, q === 'ultra' ? 4096 : q === 'high' ? 2048 : 1024);
     if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
     if (gtao) gtao.enabled = q !== 'standard';
     sizeComposers();
@@ -541,6 +295,50 @@ const Stage = (() => {
   renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; onHover(null); });
   /* ---------- Kamera bleibt vor dem Objekt ----------
      Zoomen endet kurz vor der Oberfläche (weicher Anschlag statt Durchdringen); Drehen bleibt immer um das Objekt. */
+  // Der Detailblick darf wandern; der Drehmittelpunkt bleibt am Produkt.
+  let zoomOut = false, zoomDistance = 0, orbitReturn = null;
+  function orbitAnchor() { return baseBox && !baseBox.isEmpty() ? baseBox.getCenter(new THREE.Vector3()) : controls.target.clone(); }
+  function overviewDistance() {
+    if (!baseBox || baseBox.isEmpty()) return camera.position.distanceTo(controls.target);
+    const pose = poseForBox(baseBox, camera.position.clone().sub(controls.target).normalize().toArray(), 1.12);
+    return pose.position.distanceTo(pose.target);
+  }
+  function noteZoom(delta) {
+    controls.zoomToCursor = delta < 0;
+    zoomOut = delta > 0; zoomDistance = camera.position.distanceTo(controls.target); orbitReturn = null;
+  }
+  function shiftOrbit(weight) {
+    const pose = recenteredPose(camera.position.toArray(), controls.target.toArray(), orbitAnchor().toArray(), weight);
+    camera.position.fromArray(pose.position); controls.target.fromArray(pose.target); camera.updateMatrixWorld();
+  }
+  function settleOrbit(now) {
+    let moved = false;
+    if (zoomOut) {
+      const d = camera.position.distanceTo(controls.target), weight = zoomReturnWeight(zoomDistance, d, overviewDistance());
+      if (weight > 0 && controls.target.distanceToSquared(orbitAnchor()) > 1e-9) { shiftOrbit(weight); moved = true; }
+      zoomDistance = d;
+    }
+    if (orbitReturn) {
+      const progress = reduceMotion() ? 1 : elapsedProgress(orbitReturn.start, now, 220);
+      const k = 1 - Math.pow(1 - progress, 3), weight = (k - orbitReturn.prev) / Math.max(1e-6, 1 - orbitReturn.prev);
+      shiftOrbit(weight); orbitReturn.prev = k; moved = true;
+      if (progress >= 1) orbitReturn = null;
+    }
+    return moved;
+  }
+  let orbitDrag = null;
+  renderer.domElement.addEventListener('pointerdown', e => {
+    // Eine neue Geste übernimmt sofort; auslaufende Radschritte dürfen sie nicht weiter verschieben.
+    wheelQ = null;
+    if (e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey) orbitDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, started: false };
+  }, { capture: true });
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (!orbitDrag || orbitDrag.started || orbitDrag.id !== e.pointerId || (controls._pointers?.length || 0) > 1) return;
+    if (Math.hypot(e.clientX - orbitDrag.x, e.clientY - orbitDrag.y) <= 4) return;
+    orbitDrag.started = true; zoomOut = false; orbitReturn = { start: performance.now(), prev: 0 };
+  }, { capture: true });
+  renderer.domElement.addEventListener('pointerup', () => { orbitDrag = null; }, { capture: true });
+  renderer.domElement.addEventListener('pointercancel', () => { orbitDrag = null; }, { capture: true });
   const _ray = new THREE.Ray(), _hit = new THREE.Vector3(), _wall = new THREE.Box3();
   function keepOutside() {
     if (!baseBox || baseBox.isEmpty() || tween || (SHOTS[current] && SHOTS[current].detail)) return;   // Detailansichten (z. B. 19"-Befestigung) liegen bewusst im Schrank
@@ -556,6 +354,7 @@ const Stage = (() => {
      scrollt dort nicht), Strg/⌘ + Mausrad, Trackpad-Pinch und Strg/⌘ + Plus/Minus/0 zoomen ebenfalls nur das Modell –
      nie die ganze Seite im Browser. Außerhalb der Ansicht bleibt alles wie gewohnt. */
   renderer.domElement.addEventListener('wheel', e => {
+    noteZoom(e.deltaY);
     if (e.__smooth) return;
     e.preventDefault();
     if (!controls.enabled) { e.stopImmediatePropagation(); return; }
@@ -703,7 +502,7 @@ const Stage = (() => {
     return moving;
   }
   function setAisle(open) { for (const pv of aisleDoors) pv.userData.aisle.target = open ? 1 : 0; }
-  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
   const easeOut = t => 1 - Math.pow(1 - t, 4);
   /* Kamerafahrten auf einer Kreisbahn um das Objekt (Winkel, Höhe und Abstand werden getrennt interpoliert, der
      Abstand logarithmisch) – die Kamera schwebt um den Schrank herum, statt geradlinig hindurch oder daran vorbei. */
@@ -780,8 +579,8 @@ const Stage = (() => {
 
   /* GPU-Schonung (wie Porsche: der eigene Rechner soll kaum Last haben):
      • Galerie-Modus: die Live-Bühne rechnet überhaupt nicht – Szene und Shader liegen nur bereit.
-     • 3D-Modus: ein Live-Bild nur, wenn sich etwas bewegt oder geändert hat (höchstens ~60 Bilder/s,
-       auf 120/144-Hz-Bildschirmen jedes zweite Bild). Ruht die Ansicht, wird sie in wenigen Durchläufen
+     • 3D-Modus: ein Live-Bild nur, wenn sich etwas bewegt oder geändert hat, im Takt des Bildschirms.
+       Ruht die Ansicht, wird sie in wenigen Durchläufen
        zum Standbild verfeinert; danach steht die GPU still. Verdeckter Tab: kein Rendern. */
   let live = false, lastRenderT = 0, lastChange = 0, liveSince = 0;
   let ctxLost = false, ctxEpoch = 0, exporting = false, errN = 0, errUntil = 0;
@@ -801,15 +600,16 @@ const Stage = (() => {
     dirty = true; acc = 0;
   }
   function frame(now) {
-    if (now - lastRenderT < 11) return;
+    // Jede verfügbare Bildschirmaktualisierung nutzen; die GPU ruht weiterhin ohne Änderungen.
     const dt = Math.min((now - (lastRenderT || now - 16.7)) / 1000, 1 / 20);
     lastRenderT = now;
     let moving = false;
-    if (tween) { tween.t += dt / tween.dur; const k = (tween.ease || ease)(Math.min(1, tween.t)); tweenPose(tween, k); if (tween.t >= 1) { const th = tween.then; tween = null; if (th) th(); } moving = true; }
+    if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); const k = (tween.ease || ease)(tween.t); tweenPose(tween, k); if (tween.t >= 1) { const th = tween.then; tween = null; if (th) th(); } moving = true; }
     // Nachlauf der Kamera in Echtzeit statt je Bild – gleiches Gefühl bei 60, 75 oder 90 Bildern/s
     controls.dampingFactor = 1 - Math.pow(1 - DAMP, dt * 60);
     if (stepWheel()) moving = true;
     if (controls.update()) moving = true;
+    if (settleOrbit(now)) moving = true;
     keepOutside();
     // Nahbereich: Clipping-Ebenen mit dem Abstand mitführen (Makro bis 3 cm ohne Abschneiden, fern ohne Z-Flimmern)
     { const d = camera.position.distanceTo(controls.target); const n = THREE.MathUtils.clamp(d * 0.012, 0.0015, 0.05); if (Math.abs(n - camera.near) / camera.near > 0.1) { camera.near = n; camera.far = Math.max(60, d * 60); camera.updateProjectionMatrix(); } }
@@ -929,6 +729,7 @@ const Stage = (() => {
   // dur 'auto': Flugdauer nach Schwenkwinkel und Abstandsänderung (kurzer Schwenk zügig, Seitenwechsel ruhiger)
   function applyShot(id, { dur = 900 } = {}) {
     const sh = SHOTS[id]; if (!sh) return 0;
+    zoomOut = false; orbitReturn = null; wheelQ = null;
     const p = shotPose(id); if (!p) return 0;
     current = id;
     if (dur === 'auto') {
@@ -942,14 +743,18 @@ const Stage = (() => {
     return dur;
   }
   // Standbild einer Ansicht berechnen – in Häppchen zu wenigen Durchläufen je Bild, Zustand wird jeweils wiederhergestellt
-  async function renderShot(id, w, h, { samples = 24, chunk = 4, alive = () => true, gate = null } = {}) {
-    const sh = SHOTS[id], pose = shotPose(id, w / h); if (!pose || glLost() || exporting) return null;
+  let shotQueue = Promise.resolve();
+  function renderShot(...args) {
+    const job = shotQueue.then(() => renderShotNow(...args)); shotQueue = job.catch(() => {}); return job;
+  }
+  async function renderShotNow(id, w, h, { samples = 24, chunk = 1, alive = () => true, gate = null, allowPaused = false } = {}) {
+    const sh = SHOTS[id], pose = shotPose(id, w / h); if (!pose || !alive() || glLost() || exporting) return null;
     const ep = ctxEpoch;   // ging der Grafikkontext zwischendurch verloren, ist das Bild unbrauchbar (schwarz) und wird verworfen
     const out = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
     for (let i = 0; i < samples; i += chunk) {
       if (i) await new Promise(r => document.hidden ? yieldTask().then(r) : requestAnimationFrame(r));   // zwischen Häppchen dem Bildaufbau Zeit geben
       if (gate) await gate();
-      if (!alive() || paused || exporting || ep !== ctxEpoch || glLost()) { out.dispose(); return null; }
+      if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) { out.dispose(); return null; }
       const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), aspect: camera.aspect, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]) };
       const hid = helpers.visible; helpers.visible = false;
       const sd = shotDoors(id), wantOpen = d => d.door && (sd === 'open' || sd === 'all') && (d.openWithView || !Doors.list.some(x => x.openWithView)), doorsChange = sd && Doors.list.some(d => d.door && Math.abs(d.ang - (wantOpen(d) ? d.max : 0)) > 1e-3);
@@ -1093,19 +898,18 @@ const Stage = (() => {
     scene.environment = ENV.studio;
     scene.background = BG[envName].clone();
     const light = {
-      studio: { env: 1, hemi: 0.35, key: 1.9, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.08 },
-      umkleide: { env: 0.78, hemi: 0.48, key: 2.3, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
-      werkstatt: { env: 0.72, hemi: 0.38, key: 2.5, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
-      buero: { env: 0.85, hemi: 0.43, key: 2.0, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },
-      beton: { env: 0.72, hemi: 0.4, key: 2.4, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
+      studio: { env: 0.82, hemi: 0.25, key: 1.65, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },
+      umkleide: { env: 0.8, hemi: 0.36, key: 1.9, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
+      werkstatt: { env: 0.72, hemi: 0.32, key: 2.0, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
+      buero: { env: 0.8, hemi: 0.35, key: 1.8, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },
+      beton: { env: 0.75, hemi: 0.32, key: 1.9, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
     }[envName];
     scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
     SUN.set(room ? -3 : 3, 8, 5); shadowKey = ''; fitShadow();
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
-    rim.intensity = room ? 0.7 : 0.5; rim.color.set(light.rim);
-    floorShadow.visible = true; floorShadow.material.opacity = room ? 0.22 : 0.16;
+    rim.intensity = room ? 0.42 : 0.35; rim.color.set(light.rim);
+    floorShadow.visible = false; CS.group.visible = false;
     Scenery.set(envName);
-    bloom.strength = bloomLive.strength = 0.35; bloomLive.enabled = false;
     invalidate(true);
   }
 
@@ -1117,8 +921,7 @@ const Stage = (() => {
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 0 });
     const c = new EffectComposer(renderer, rt); c.setPixelRatio(1); c.setSize(w, h);
     c.addPass(new RenderPass(scene, camera));
-    if (GFX.quality.level !== 'standard') { const g = new GTAOPass(scene, camera, w, h); g.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 24 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); g.blendIntensity = 0.85; c.addPass(g); }
-    const bl = new UnrealBloomPass(new THREE.Vector2(w, h), bloom.strength, 0.35, 1.35); c.addPass(bl);
+    if (GFX.quality.level !== 'standard') { const g = new GTAOPass(scene, camera, w, h); g.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 24 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); g.blendIntensity = 0.55; c.addPass(g); }
     c.addPass(new OutputPass());
     return c;
   }
@@ -1126,10 +929,10 @@ const Stage = (() => {
   // zwei Plätze: Drehteller und Ansichten rechnen abwechselnd in unterschiedlichen Größen
   const cachedComps = [];
   function cachedComposer(w, h) {
-    const q = GFX.quality.level, i = cachedComps.findIndex(c => c.w === w && c.h === h && c.q === q && c.bloom === bloom.strength);
+    const q = GFX.quality.level, i = cachedComps.findIndex(c => c.w === w && c.h === h && c.q === q);
     if (i >= 0) { const c = cachedComps.splice(i, 1)[0]; cachedComps.unshift(c); return c.c; }
     if (cachedComps.length >= 2) { const old = cachedComps.pop(); old.c.renderTarget1.dispose(); old.c.renderTarget2.dispose(); old.c.passes.forEach(p => p.dispose && p.dispose()); }
-    const c = { w, h, q, bloom: bloom.strength, c: makeComposer(w, h) }; cachedComps.unshift(c); return c.c;
+    const c = { w, h, q, c: makeComposer(w, h) }; cachedComps.unshift(c); return c.c;
   }
   function renderTarget(w, h, { view = null, transparent = false, samples = 16, pose = null, keepLive = false } = {}) {
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
@@ -1329,7 +1132,7 @@ const Stage = (() => {
     get contentBox() { return baseBox; },
     // einzelne Bewegung (z. B. Arbeitshöhe) auf einen Wert fahren, ohne das Modell neu aufzubauen
     setAnim(id, v) { const d = Doors.set(id, v); if (d) { renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); } return !!d; },
-    onCamera(fn) { camFns.push(fn); }, get cameraMoving() { return live && (camMoving || !!tween); },
+    onCamera(fn) { camFns.push(fn); }, get cameraMoving() { return live && !paused && (camMoving || !!tween); }, get visible() { return !paused; },
     get env() { return envName; }, get size() { return [W, H]; }, get pixelRatio() { return renderer.getPixelRatio(); },
     // Freie 3D-Ansicht nach einem Umbau (z. B. andere Aufstellung): neu einpassen, die gewählte Blickrichtung bleibt
     // Der vom Nutzer gewählte Zoom und die Verschiebung bleiben im Verhältnis zum Inhalt erhalten –

@@ -38,7 +38,7 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'refined6';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'precise9';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
@@ -90,8 +90,8 @@ const Shell = (() => {
       if (mode === 'gallery') { if (entry[cur]) showImage(entry[cur].full); else { Stage.applyShot(cur, { dur: 0 }); Stage.renderOnce(); hideImage(); } }
       pump();
     }
-    function show(id, { animate = true, dir = 0 } = {}) {
-      follower.cancel();
+    function show(id, { animate = true, dir = 0, automatic = false } = {}) {
+      follower.cancel(); if (!automatic) spy.manual(950);
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
@@ -109,7 +109,7 @@ const Shell = (() => {
     }
     let flying = false;
     const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canFly = () => !reduced() && App.view === 'config' && !App.building && Stage.root.children.length > 0 && !Stage.contextLost && !Stage.exporting && !document.hidden;
+    const canFly = () => !reduced() && App.view === 'config' && !App.building && Stage.root.children.length > 0 && !Stage.contextLost && !Stage.exporting && Stage.visible && !document.hidden;
     function endFly() { if (!flying) return; flying = false; ++modeTok; wrap.classList.remove('flying'); Stage.setMode('gallery'); note(); }
     function flyTo(id) {
       const tok = ++modeTok; flying = true;
@@ -133,7 +133,7 @@ const Shell = (() => {
     const follower = createViewFollower({
       isActive: () => App.view === 'config',
       isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && Stage.idleMs >= 280,
-      show: (id, opts) => show(Stage.shots[id] ? id : 'hero', opts),
+      show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
     });
     const suggest = (id, opts) => follower.suggest(id, opts);
     const decoded = new Set();
@@ -193,7 +193,7 @@ const Shell = (() => {
       else if (!entry[cur]) { t = Stage.contextLost ? 'Ansicht vorübergehend nicht verfügbar' : 'Ansicht wird aktualisiert'; cls = Stage.contextLost ? '' : 'busy'; }
       el.className = 'stage-note ' + cls; el.innerHTML = t ? `<i></i>${esc(t)}` : '';
     }
-    const idle = () => App.view === 'config' && performance.now() - (App.lastInput || 0) > 700 && !Stage.cameraMoving && !Stage.exporting && !Stage.contextLost;
+    const idle = () => App.view === 'config' && performance.now() - (App.lastInput || 0) > 700 && performance.now() > (App.motionUntil || 0) && !Stage.cameraMoving && !Stage.exporting && !Stage.contextLost;
     async function gate() { while (!idle()) await new Promise(r => setTimeout(r, 180)); }
     let pumpT = null;
     function pump() { clearTimeout(pumpT); pumpT = setTimeout(run, 400); }
@@ -216,8 +216,8 @@ const Shell = (() => {
       rasterBusy = true; const k = key, tok = token, ep = Stage.contextEpoch;
       try {
         const [w0, h0] = Stage.size, pr = Stage.pixelRatio;
-        const h = Math.max(480, Math.min(900, Math.round(h0 * Math.min(pr, 1.5)))), w = Math.round(h * w0 / Math.max(1, h0) / 2) * 2;
-        const cv = await Stage.renderShot(id, w, h, { samples: rasterSamples(), chunk: 2, gate, alive: () => tok === token && key === k && !App.building });
+        const h = Math.max(240, Math.min(440, Math.round(h0 * Math.min(pr, 1)))), w = Math.round(h * w0 / Math.max(1, h0) / 2) * 2;
+        const cv = await Stage.renderShot(id, w, h, { samples: rasterSamples(), chunk: 1, gate, alive: () => tok === token && key === k && !App.building });
         if (!cv || tok !== token || App.building || ep !== Stage.contextEpoch) return;
         const blob = await new Promise(r => cv.toBlob(r, 'image/webp', 0.93));
         if (!blob || tok !== token || entry[id]) return;
@@ -325,12 +325,19 @@ const Shell = (() => {
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
+  function refreshRecoSelection() {
+    $$('#recoImgs .reco-card').forEach(button => {
+      const p = (DEF.presets || []).find(p => p.id === button.dataset.arg);
+      const selected = !!p && Object.entries(p.values || {}).every(([key,value]) => String(App.state[key]) === String(value));
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span class="reco-card" data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
-    Previews.observe(box);
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen"><span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span><span class="reco-name">${esc(p.name)}</span></button>`).join('');
+    $('#recoSub').textContent = `${plural(list.length, 'abgestimmte Vorlage', 'abgestimmte Vorlagen')} für Ihren Einstieg`;
+    Previews.observe(box); refreshRecoSelection();
   }
 
   /* ---------- Produkt wechseln ---------- */
@@ -433,19 +440,20 @@ const Shell = (() => {
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
       inner.innerHTML = `<div class="sp-grid">
-        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
+        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
     }
-    function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
+    function toggle(on = !isOpen()) { if (on) { spy.manual(1000); render(); } pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());
     document.addEventListener('pointerdown', e => { if (isOpen() && !pill.contains(e.target) && !$('#stageWrap').contains(e.target)) toggle(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) toggle(false); });
     return { toggle, refresh() { if (isOpen()) render(); } };
   })();
   function setScene(k) {
-    App.ui.env = k; Stage.setEnvironment(k);
+    const changed = App.ui.env !== k; App.ui.env = k; Stage.setEnvironment(k);
     applyToggles(); views.refreshKey();
+    if (changed && Stage.root.children.length && App.view === 'config') views.show('hero');
     LS.set('skp-scene', k);
   }
 
@@ -510,7 +518,7 @@ const Shell = (() => {
     let holdUntil = 0, timer = null, last = null, raf = 0;
     function update() {
       raf = 0;
-      if (performance.now() < holdUntil || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on')) return;
+      if (performance.now() < holdUntil || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open')) return;
       const panel = $('#pbody').getBoundingClientRect();
       if (panel.top > innerHeight || panel.bottom < 90) return;
       const focus = Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * 0.3);
@@ -528,9 +536,9 @@ const Shell = (() => {
     const rect = el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
     function schedule() { if (!raf) raf = requestAnimationFrame(update); }
     // Laufende Positionsprüfung erfasst lange Abschnitte, Rückwärtsscrollen und schnelle Sprünge.
-    addEventListener('scroll', schedule, { passive: true, capture: true });
+    addEventListener('scroll', e => { if (e.target instanceof Element && e.target.closest('#stageWrap, #views, .modal, .flyout, .isheet')) return; schedule(); }, { passive: true, capture: true });
     addEventListener('resize', () => { last = null; schedule(); }, { passive: true });
-    return { observe() { last = null; }, hold(ms) { holdUntil = performance.now() + ms; clearTimeout(timer); timer = setTimeout(() => { last = null; schedule(); }, ms + 20); } };
+    return { observe() { last = null; }, manual(ms) { holdUntil = performance.now() + ms; last = null; clearTimeout(timer); }, hold(ms) { holdUntil = performance.now() + ms; clearTimeout(timer); timer = setTimeout(() => { last = null; schedule(); }, ms + 20); } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -582,7 +590,8 @@ const Shell = (() => {
   function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit && !App.focusFeature) Stage.reframe(700);
+    else if (fit && !App.focusFeature && !App.focusView) Stage.reframe(700);
+    if (App.focusView) { const nextView = App.focusView; App.focusView = null; views.suggest(nextView); }
     if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group])); }
     views.refreshKey();
     summary.refresh();
@@ -591,5 +600,5 @@ const Shell = (() => {
     if (first && views.mode !== '3d') views.setMode('3d');
   }
   Stage.setMode('gallery');
-  return { views, hotspots, search, summary, spy, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, presetState };
+  return { views, hotspots, search, summary, spy, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, refreshRecoSelection, presetState };
 })();

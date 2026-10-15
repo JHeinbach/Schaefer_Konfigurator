@@ -47,7 +47,7 @@ function presetById(id) { return (DEF.presets || []).find(p => p.id === id) || n
 
 /* ---------- Klick-Aktionen (Delegation) ---------- */
 const ACTIONS = {
-  preset: id => { const p = presetById(id); if (!p) return; Shell.views.suggest('hero', { animate: false }); App.preset = p.id; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}) }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
+  preset: id => { const p = presetById(id); if (!p) return; Shell.views.suggest('hero', { animate: false }); App.preset = p.id; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}), focusView: 'hero' }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
   num: arg => { const [k, d] = arg.split('|'); const ch = charById(k); if (!ch) return; const st = App.ev.state[k] || {}; const min = st.min ?? ch.min ?? 0, max = st.max ?? ch.max ?? 99; const v = Math.max(min, Math.min(max, Number(App.state[k] || 0) + Number(d))); set({ [k]: v }); },
   checks: () => openChecks(),
   close: () => closeOverlays(),
@@ -144,7 +144,7 @@ $('#fileIn').addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => {
   const summary = e.target.closest?.('details.grp > summary'); if (!summary) return;
-  e.preventDefault();
+  e.preventDefault(); App.motionUntil = performance.now() + 390;
   const d = summary.parentElement, running = disclosureAnimations.get(d);
   const opening = d.dataset.closing === '1' || !d.open, from = d.getBoundingClientRect().height;
   running?.cancel(); delete d.dataset.closing;
@@ -265,3 +265,20 @@ function exposeDebug() { window.SKP = { App, P, set, Stage, Shell, Previews, Fea
 // Neue Raumtexturen entwerten auch die gerasterten Ansichten und das Abschlussfoto.
 let materialRefresh = null;
 addEventListener('stage-materials-ready', () => { clearTimeout(materialRefresh); materialRefresh = setTimeout(() => { Shell.views.refreshKey(); renderInlineSummary(); renderSummaryCutout(); }, 120); });
+
+// Sanfte Neigung nur an der aktiven Vorlage; ein Schreibvorgang pro Bildschirmbild.
+(() => {
+  const deck = $('#recoImgs'); let card = null, rect = null, raf = 0, point = null;
+  deck.addEventListener('pointerover', e => {
+    const next = e.target.closest('.reco-card'); if (!next || card === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    card = next; rect = card.getBoundingClientRect();
+  });
+  deck.addEventListener('pointermove', e => {
+    if (!card || !rect || e.pointerType === 'touch') return; point = [e.clientX,e.clientY];
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!card || !point) return;
+      card.classList.add('tracking'); card.style.setProperty('--tilt-y', `${Math.max(-5,Math.min(5,(point[0]-rect.left)/rect.width*10-5))}deg`);
+      card.style.setProperty('--tilt-x', `${Math.max(-4,Math.min(4,4-(point[1]-rect.top)/rect.height*8))}deg`);
+    });
+  });
+  deck.addEventListener('pointerout', e => { const c=e.target.closest('.reco-card'); if(!c || c.contains(e.relatedTarget))return;c.classList.remove('tracking');c.style.removeProperty('--tilt-x');c.style.removeProperty('--tilt-y');if(card===c){card=null;rect=null;} });
+})();
