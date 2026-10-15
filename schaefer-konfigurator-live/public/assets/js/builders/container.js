@@ -3,9 +3,9 @@
    ---------------------------------------------------------------------
    Inhalt
      1. buildContainer(p): Roll-, Stand-, Hochcontainer und Hängeregistraturschrank
-     2. Auszüge, Griffe, Abdeckplatte, Rollen
+     2. Auszüge (jeder einzeln klickbar, mit Klickpunkt), Griffe, Abdeckplatte, Rollen
    ===================================================================== */
-import { THREE, MM, M, powder, block, mesh, rbox, cyl, woodMaterial, mergeStatic } from '../kit.js';
+import { THREE, MM, M, powder, block, mesh, rbox, cyl, woodMaterial, mergeStatic, clickTarget } from '../kit.js';
 import { folder } from './props.js';
 
 export function buildContainer(p) {
@@ -15,7 +15,7 @@ export function buildContainer(p) {
   const reg = type === 'registratur';
   const H = p.height || (type === 'hoch' ? 1100 : reg ? 1320 : 600);
   const body = powder(p.bodyColor), front = powder(p.frontColor);
-  const anims = {};
+  const anims = {}, hotspots = [];
   const castors = type === 'roll' || type === 'hoch';
   const y0 = castors ? 65 : 30;
   const topT = p.topDecor && p.topDecor !== 'none' ? 25 : 0;
@@ -56,12 +56,20 @@ export function buildContainer(p) {
       if (pt[0] === 'h' && p.exampleContents) for (let k = 0; k < n; k++) block(g, M.plastic(['#E8B800', '#C3262E', '#2F8A3C', '#1F5FB4'][k % 4]), -W / 2 + 22, W / 2 - 22, y - h + 30, y - 22, -D / 2 + 50 + k * 26, -D / 2 + 52 + k * 26, { r: 0 });
       else if (pt[0] === 'a' && p.exampleContents) for (let k = 0; k < 3; k++) for (let m = 0; m < 5; m++) { const f = folder(300, 60, 250, ['#1F5FB4', '#2B2D30', '#C3262E'][k]); f.rotation.y = Math.PI / 2; f.position.set(MM(0), MM(y0 + 20 + k * (H - y0) / 3.1), MM(-D / 2 + 70 + m * 66)); f.scale.setScalar(Math.min(1, (H / 3.3) / 320)); g.add(f); }
     }
-    drawers.push({ g, i, d: D - 80 });
+    drawers.push({ g, i, d: D - 80, kind: pt[0], ya: y - h, yb: y });
     y -= h + 4;
   });
   if (p.lock) { const c = mesh(cyl(9, 8, 18), M.chrome, W / 2 - 40, yb - 25, fz + 20); c.rotation.x = Math.PI / 2; root.add(c); }
-  anims.schubladen = { label: type === 'hoch' ? 'Auszug' : 'Schubladen', value: 0, openWithView: true, set: v => drawers.forEach(({ g, i, d }) => { g.position.z = MM(d * 0.7 * Math.max(0, Math.min(1, v * 1.5 - i * 0.18))); }) };
+  // jeder Auszug einzeln: Klick auf die Front oder den Punkt; die Ansicht „offen“ zeigt den ersten großen Auszug (Mappen, Inhalt)
+  const NAMES = { a: 'Apothekerauszug', h: 'Hängeregistratur', u: 'Utensilienschub', 1: 'Schublade' };
+  const demo = drawers.find(x => x.kind === 'h' || x.kind === 'a') || drawers.find(x => x.kind !== 'u') || drawers[0];
+  for (const dr of drawers) {
+    const same = drawers.filter(x => x.kind === dr.kind), id = 'auszug' + (dr.i + 1);
+    const label = NAMES[dr.kind] + (same.length > 1 ? ' ' + (same.indexOf(dr) + 1) : '');
+    hotspots.push(clickTarget(dr.g, id, label, -W / 2 + 2, W / 2 - 2, dr.ya, dr.yb, fz, fz + 42, [W / 2 - 70, (dr.ya + dr.yb) / 2, fz + 20]));
+    anims[id] = { label, group: 'auszuege', groupLabel: type === 'hoch' ? 'Auszug' : reg ? 'Auszüge' : 'Schubladen', value: 0, openWithView: dr === demo, set: v => { dr.g.position.z = MM(dr.d * 0.7 * v); } };
+  }
   mergeStatic(root);
-  root.userData.anims = anims; root.userData.dims = { w: W, h: H, d: D };
+  root.userData.anims = anims; root.userData.hotspots = hotspots; root.userData.dims = { w: W, h: H, d: D };
   return root;
 }

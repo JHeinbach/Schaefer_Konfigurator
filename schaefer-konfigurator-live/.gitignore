@@ -8,6 +8,9 @@ public/version.json
 
 # Lokale Daten: Datenbank, hochgeladene Dateien – niemals ins Repository
 data/pglite/
+data/pglite-neu/
+data/pglite-vorher/
+data/kopie-stand.json
 data/uploads/
 data/test-*/
 

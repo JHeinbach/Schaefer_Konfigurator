@@ -47,7 +47,7 @@ function presetById(id) { return (DEF.presets || []).find(p => p.id === id) || n
 
 /* ---------- Klick-Aktionen (Delegation) ---------- */
 const ACTIONS = {
-  preset: id => { const p = presetById(id); if (!p) return; Shell.views.suggest('hero', { animate: false }); App.preset = p.id; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}) }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
+  preset: id => { const p = presetById(id); if (!p) return; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}), view: 'hero', preset: p.id }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
   num: arg => { const [k, d] = arg.split('|'); const ch = charById(k); if (!ch) return; const st = App.ev.state[k] || {}; const min = st.min ?? ch.min ?? 0, max = st.max ?? ch.max ?? 99; const v = Math.max(min, Math.min(max, Number(App.state[k] || 0) + Number(d))); set({ [k]: v }); },
   checks: () => openChecks(),
   close: () => closeOverlays(),
@@ -57,7 +57,7 @@ const ACTIONS = {
   pwJump: id => { const el = document.getElementById(id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: Motion.reduce ? 'auto' : 'smooth' }); },
   qual: q => { closeOverlays(); setQuality(q); },
   pwPreset: id => { showView('config'); ACTIONS.preset(id); },
-  feasApply: () => { const n = App.feasNext; closeOverlays(); if (n) { set(() => clone(n), { quiet: true }); toast('Konfiguration angepasst', { undo: true }); } },
+  feasApply: () => { const n = App.feasNext, pinned = Object.keys(App.feasCtx?.patch || {}); closeOverlays(); if (n) { set(() => clone(n), { quiet: true, pinned }); toast('Konfiguration angepasst', { undo: true }); } },
   gross: () => { App.ui.gross = !App.ui.gross; LS.set('skp-gross', App.ui.gross ? '1' : '0'); renderAll(); },
   toSummary: () => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }),
   feasPick: arg => { const [gi, oi] = arg.split('|').map(Number), g = (App.feasAlts || [])[gi], o = g && g.opts[oi]; if (!o || !App.feasCtx) return; const sc = $('#feasFly .fly-b').scrollTop; openFeas(App.feasCtx.patch, o.n, App.feasCtx.label); $('#feasFly .fly-b').scrollTop = sc; },
@@ -71,10 +71,11 @@ const ACTIONS = {
   pwChange: () => { closeOverlays(); openPwChange(false); },
   saveNow: async () => { const it = await saveNow(); if (it) toast(`Gespeichert in „Meine Konfigurationen“ (${it.id})`, { action: { act: 'goProjects', t: 'Anzeigen' } }); },
   goProjects: () => showView('projects'),
+  sumQty: d => setQty((App.ui.qty || 1) + Number(d)),
   openIntern: id => { location.href = `/intern/konfigurationen/${encodeURIComponent(id)}`; },
   openCfg: async id => {
     const it = await openSavedConfig(id); if (!it) return;
-    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
+    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
     App.ui.qty = it.quantity || 1;
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(it.id)}`);
     showView('config'); toast(`„${it.title || it.id}“ geöffnet`);
@@ -121,7 +122,7 @@ $('#tCompare').addEventListener('click', () => runSafe(Shell.openCompare));
 function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
 $('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.invalidate(true); applyToggles(); });
 // „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
-$('#tMode').addEventListener('click', () => Shell.views.enter3D());
+// keine eigene 3D-Taste mehr: die Bühne ist immer frei drehbar
 $('#tFull').addEventListener('click', () => {
   const el = $('#stageWrap');
   try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}
@@ -145,6 +146,8 @@ document.addEventListener('toggle', e => { const d = e.target; if (d.matches && 
 
 /* ---------- Tastatur ---------- */
 ['pointerdown', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { App.lastInput = performance.now(); }, { passive: true, capture: true }));
+// Mausrad über einem fokussierten Zahlenfeld (z. B. Stückzahl) ändert nie versehentlich den Wert – die Seite scrollt weiter
+window.addEventListener('wheel', e => { const t = e.target; if (t && t.matches && t.matches('input[type="number"]') && t === document.activeElement) t.blur(); }, { passive: true, capture: true });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
   const mod = e.metaKey || e.ctrlKey;
@@ -166,12 +169,15 @@ document.addEventListener('keydown', e => {
   else if (/^[1-9]$/.test(k) && Shell.views.list[+k - 1]) Shell.views.show(Shell.views.list[+k - 1].id);
 });
 
-/* ---------- 3D: Klick auf eine Tür/Schublade öffnet bzw. schließt sie ---------- */
-Stage.onHover(() => {});
-Stage.onPick(h => {
-  if (!h || !h.info) return;
-  if (h.info.anim) { const d = Stage.Doors.list.find(x => x.id === h.info.anim); if (d) { Stage.Doors.toggle(d); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(x => x.door && x.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); Shell.scenePanel.refresh(); } }
-});
+/* ---------- 3D: Klick auf eine Tür/Schublade (oder ihren Klickpunkt) öffnet bzw. schließt sie ---------- */
+function toggleAnim(id) {
+  const d = Stage.Doors.list.find(x => x.id === id); if (!d) return;
+  Stage.Doors.toggle(d); Stage.invalidate(true);
+  App.ui.doors = Stage.Doors.list.some(x => x.door && x.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); Shell.scenePanel.refresh();
+}
+Stage.onHover(h => { const a = h && h.info && h.info.anim; Stage.renderer.domElement.style.cursor = a ? 'pointer' : ''; Stage.hoverHotspot(a || null); });
+Stage.onPick(h => { if (h && h.info && h.info.anim) toggleAnim(h.info.anim); });
+Stage.onHotspot(h => toggleAnim(h.anim));
 
 /* ---------- Hinweisleisten: Entwurfsvorschau, Bearbeitung eines Vorgangs im Auftrag ---------- */
 function topBar(html) { const el = document.createElement('div'); el.className = 'preview-bar'; el.innerHTML = html; hydrateIcons(el); $('#cbar').before(el); }
@@ -213,7 +219,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     try {
       const it = storedItem || await openSavedConfig(vg); if (!it) return;
       start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
-      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), dirtyFrom: JSON.stringify(normalize(start)) };
+      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(start)) };
       if (!isStaff() && it.source === 'vertrieb' && it.betreuung) topBar(`<svg class="i s" data-ic="user"></svg> ${esc(it.betreuung.name)} (SCHÄFER) hat Ihnen diese Konfiguration freigegeben. Ihre Änderungen sieht ${esc(it.betreuung.name.split(' ')[0])} sofort.`);
       if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
       if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Konfiguration <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)}` : ''}${it.shared ? ' – <b>für den Kunden freigegeben</b>, er sieht Ihre Änderungen' : ''}. <a href="/intern/konfigurationen/${esc(it.id)}">Zurück zur Konfiguration</a>`);

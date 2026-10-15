@@ -125,10 +125,12 @@ function set(patch, opts = {}) {
   const raw = typeof patch === 'function' ? patch(clone(prev)) : Object.assign(clone(prev), patch);
   const pinned = opts.pinned || (typeof patch === 'object' && patch ? Object.keys(patch) : []);
   const ev = evalState(raw, pinned), next = ev.values;
-  if (eq(next, prev)) { if (opts.always) renderAll(); return false; }
+  if (eq(next, prev)) { if (opts.preset) App.preset = opts.preset; if (opts.view) Shell.views.show(opts.view); if (opts.always || opts.preset) renderAll(); return false; }
+  App.preset = opts.preset || null;
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const live = liveAnimOnly(prev, next);
-  applyState(next, { fit: true, rebuild: !live });
+  const view = configurationView(DEF.characteristics || [], SEC_VIEW, prev, next, { pinned, preferred: opts.view });
+  applyState(next, { fit: true, rebuild: !live, view });
   if (live) syncLiveAnims(true);
   const adj = (ev.adjustments || []).filter(a => !a.hidden && !pinned.includes(a.c));
   if (adj.length && !opts.quiet) toast(adj.map(a => { const ch = charById(a.c); return `${ch ? ch.name : a.c}: ${nameOfV(ch, a.to)}${a.reason ? ` – ${a.reason}` : ''}`; }).join(' · '), { undo: true, ms: 7000 });
@@ -147,37 +149,47 @@ function syncLiveAnims(animate) {
     Stage.setAnim(ch.liveAnim, k); if (!animate) { d.ang = k; d.vel = 0; d.anim.value = k; try { d.set(k); } catch (e) {} }
   }
 }
-function applyState(next, { fit = false, rebuild = true } = {}) {
+function applyState(next, { fit = false, rebuild = true, view } = {}) {
+  if (view === undefined) view = configurationView(DEF.characteristics || [], SEC_VIEW, App.state, next);
   App.state = next;
   App.ev = evalState(next);
   App.report = checkReport(next);
   App.bom = bom(next);
-  if (rebuild) scheduleBuild(fit);
+  if (rebuild) scheduleBuild(fit, view);
   renderAll();
   if (typeof Shell !== 'undefined') Shell.views.refreshKey();
   saveSoon();
 }
-function undo() { if (!App.hist.length) return; App.fut.push(App.state); const p = App.hist.pop(); applyState(p, { fit: true }); toast('Rückgängig gemacht'); }
-function redo() { if (!App.fut.length) return; App.hist.push(App.state); const n = App.fut.pop(); applyState(n, { fit: true }); }
+function undo() { if (!App.hist.length) return; App.preset = null; App.fut.push(App.state); const p = App.hist.pop(); applyState(p, { fit: true }); toast('Rückgängig gemacht'); }
+function redo() { if (!App.fut.length) return; App.preset = null; App.hist.push(App.state); const n = App.fut.pop(); applyState(n, { fit: true }); }
 
 /* ---------- 3D-Abgleich ---------- */
 let buildTimer = null, buildToken = 0;
-function scheduleBuild(fit) { App.building = true; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit), 16); }
+function scheduleBuild(fit, view = null) {
+  App.building = true; clearTimeout(buildTimer);
+  const token = ++buildToken, state = clone(App.state);
+  Shell.spy.hold(1200);
+  buildTimer = setTimeout(() => build3D(fit, view, token, state), 16);
+}
 // Neues Modell aufbauen, Shader im Hintergrund kompilieren – erst dann tauschen
-async function build3D(fit) {
-  const token = ++buildToken;
+async function build3D(fit, view, token, state) {
+  const stateKey = JSON.stringify(state);
   const t0 = performance.now();
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
   try {
-    root = await buildModel(DEF, App.state);
+    root = await buildModel(DEF, state);
     if (token !== buildToken) return;
     if (!root) { App.building = false; Stage.ready(); Shell.views.noModel(); return; }
     await Stage.prepare(root);
     while (Stage.exporting && token === buildToken) await new Promise(r => setTimeout(r, 150));
     if (token !== buildToken) return;
     App.perf = { build: Math.round(performance.now() - t0) };
-    Stage.setContent(root); root = null;
+    Stage.setContent(root);
+    // Maße des gebauten Modells für genau diese Auswahl merken → Kopfzeile, Kennwerte, Unterlage zeigen dieselben Maße wie die Zeichnung
+    const md = root.userData && root.userData.dims, prevDims = App.modelDims && JSON.stringify(App.modelDims.dims);
+    App.modelDims = { key: stateKey, dims: md || null }; root = null;
+    if (md && JSON.stringify(md) !== prevDims) { try { renderHead(); renderAcc(); Shell.summary.refresh(); } catch (e) { console.error(e); } }
   } catch (e) {
     if (token !== buildToken) return;
     Stage.Doors.restore(doorsBefore);
@@ -189,7 +201,7 @@ async function build3D(fit) {
     if (root) Stage.disposeGroup(root);
   }
   App.building = false; build3D.warned = false;
-  for (const f of [() => syncLiveAnims(false), () => applyToggles(true), () => Shell.onBuild(fit)]) { try { f(); } catch (e) { console.error('Nach dem Aufbau', e); } }
+  for (const f of [() => syncLiveAnims(false), () => applyToggles(true), () => Shell.onBuild(fit, view)]) { try { f(); } catch (e) { console.error('Nach dem Aufbau', e); } }
   Stage.ready();
 }
 function applyToggles(fresh = false) {
@@ -200,7 +212,8 @@ function applyToggles(fresh = false) {
   if (fresh && u.doors) Stage.Doors.setAll('all', true);
   drawDims();
   const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door); td.setAttribute('aria-pressed', u.doors);
-  const tl = td.querySelector('.lbl'); if (tl) { const f = Stage.Doors.list.find(d => d.door && d.openWithView) || Stage.Doors.list.find(d => d.door); tl.textContent = f ? f.label : 'Türen'; }
+  // mehrere einzeln klickbare Türen (Gruppe) → „Türen“ öffnet alle; sonst Bezeichnung der einen Bewegung
+  const tl = td.querySelector('.lbl'); if (tl) { const ds = Stage.Doors.list.filter(d => d.door), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? f.label : 'Türen'; }
 }
 // Technische Bemaßung: Außenmaße aus dem Modell (Breite, Höhe, Tiefe)
 function drawDims() {
@@ -223,11 +236,11 @@ function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h
 function canonicalState(s) { return { p: P.id, v: s, d: P.preview ? 1 : 0 }; }
 
 /* ---------- Konfigurationsspalte: Kopf, Kategorien, Preis ---------- */
-function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.search.refresh(); }
+function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.renderRecoCard(); Shell.search.refresh(); }
 function renderHead() {
   const s = App.state, st = articleStatus(s), dl = delivery(s), dims = nominalDims(s);
   $('#cfgSeries').textContent = [FAMILIES[DEF.family] || 'SCHÄFER', DEF.category].filter(Boolean).join(' · ');
-  $('#cfgTitle').innerHTML = `<span>${esc(configTitleShort(s))}</span>${st.catalog ? '<span class="p-tag cat">Katalogartikel</span>' : ''}${P.preview ? '<span class="p-tag">Entwurf</span>' : ''}`;
+  $('#cfgTitle').innerHTML = `<span>${esc(DEF.name)}</span>${P.preview ? '<span class="p-tag">Entwurf</span>' : ''}`;
   // Kennwerte unter dem Titel (wie Rack: Maße · HE · Farbe): ausdrücklich markierte Merkmale, sonst die sichtbaren Farben
   const vis = visibleChars(s), marked = vis.filter(c => c.headline);
   const key = (marked.length ? marked : vis.filter(c => c.display === 'swatches').slice(0, 2)).map(c => nameOfV(c, s[c.id]));
@@ -249,15 +262,16 @@ function renderAcc() {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
-    Motion.reveal();
+    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
   }
   for (const st of ACC) {
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
-    const c = el.querySelector('.cat-b');
-    if (closed) { if (catHtml[st.id]) { c.innerHTML = ''; catHtml[st.id] = ''; } continue; }
+    const b = el.querySelector('.cat-b'), c = b.querySelector('.cat-bi');
+    b.inert = closed;
+    // eingeklappt: Inhalt bleibt stehen, damit er weich zusammenfahren kann – beim Aufklappen wird er aktualisiert
+    if (closed) continue;
     let html; try { html = renderSection(st.id); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
     el.hidden = !html;
     if (html === catHtml[st.id]) continue;
@@ -271,6 +285,7 @@ function toggleCat(id) {
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
   renderAcc();
+  if (!catClosed(id) && SEC_VIEW[id]) Shell.views.suggest(SEC_VIEW[id]);
 }
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
@@ -289,17 +304,9 @@ function scrollToSec(id) {
   Shell.spy.hold(900);
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Preis mit weicher Zählanimation
-const priceAnim = { v: null, raf: 0 };
+// Der ausgewiesene Preis entspricht unmittelbar der aktuellen Auswahl.
 function animatePrice(to) {
-  const els = [$('#priceV'), $('#priceV2')];
-  cancelAnimationFrame(priceAnim.raf);
-  if (to == null) { priceAnim.v = null; els.forEach(e => e && (e.textContent = 'Auf Anfrage')); return; }
-  if (priceAnim.v === null || !isFinite(priceAnim.v)) { priceAnim.v = to; els.forEach(e => e && (e.textContent = fmtPrice(to))); return; }
-  const from = priceAnim.v, t0 = performance.now(), dur = 650;
-  if (Math.round(from) !== Math.round(to)) { const cp = $('.cb-price'); if (cp) { cp.classList.remove('bump'); void cp.offsetWidth; cp.classList.add('bump'); } }
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e; priceAnim.v = v; els.forEach(el => el && (el.textContent = k < 1 ? fmtEUR(Math.round(v)) : fmtPrice(to))); if (k < 1) priceAnim.raf = requestAnimationFrame(step); else priceAnim.v = to; };
-  priceAnim.raf = requestAnimationFrame(step);
+  for (const el of [$('#priceV'), $('#priceV2')]) if (el) el.textContent = to == null ? 'Auf Anfrage' : fmtPrice(to);
 }
 const shownTotal = b => (!b.complete ? null : App.ui.gross ? b.gross : b.netAfter);
 const priceFactor = () => (App.ui.gross ? 1 + BRAND.vat : 1);
@@ -315,7 +322,7 @@ function renderFoot() {
   animatePrice(shownTotal(b));
   renderInlineSummary();
   $('#undoBtn').disabled = !App.hist.length; $('#redoBtn').disabled = !App.fut.length;
-  const rq = $('#reqBtn'); rq.textContent = isStaff() ? (App.saved && App.saved.staff ? 'Vorgang aktualisieren' : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
+  const rq = $('#reqBtn'); rq.textContent = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
 }
 
 /* ---------- Zusammenfassung am Ende der Spalte (Porsche: „Ihr Traum wird Realität“) ---------- */
@@ -332,13 +339,29 @@ async function renderSummaryCutout() {
   try {
     await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 }));
     if (App.building || k !== Shell.views.keyFor(1.5)) return;
-    const url = Stage.render(1100, 820, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 8 });
+    // Freisteller in Bildschirmschärfe (bis 2-fache Pixeldichte) und mit mehr Glättungsdurchläufen – das Bild soll Lust auf das Produkt machen
+    const k2 = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
+    // auf das Produkt zugeschnitten: es steht dann genau auf Schatten und Spiegelung der Bühne
+    const url = await Previews.trim(Stage.render(cw, chh, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 16 }));
+    if (k !== Shell.views.keyFor(1.5)) return;
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
   } catch (e) { console.warn('Freisteller', e); } finally { sumCut.busy = false; }
 }
 // Wort hinter dem Produkt: kurzer Serien-/Produktname (FS, MS, AST31 …)
 function seriesWord() { return DEF.word || (DEF.name.match(/\b(AST ?31|FS|MS|TETRIS|PW[i]?|SF|WSK|SB)\b/i) || [DEF.name.split(' ')[0]])[0].toUpperCase().replace(' ', ''); }
+/* Schriftfeld unter dem Produktbild (wie auf einer technischen Zeichnung): Außenmaße, Farben mit RAL-Feld und die
+   wichtigsten weiteren Merkmale – höchstens sechs Felder, alles Weitere steht in der Liste darunter */
+// Datenkacheln aus Glas: Symbol (bzw. RAL-Feld), Kleinbeschriftung, Wert
+const TILE_ICON = [[/abteil|fach|anzahl/i, 'locker'], [/breite|höhe|tiefe|maß/i, 'ruler'], [/unterbau|sockel|gestell|fuß/i, 'layers'], [/verschluss|schloss|schließ/i, 'lock'], [/tür|front/i, 'door'], [/schub|auszug/i, 'drawer'], [/platte|fläche/i, 'table']];
+function summaryTitleBlock(s) {
+  const dims = nominalDims(s), vis = visibleChars(s).filter(c => (c.type || 'choice') === 'choice');
+  const cells = [], ic = name => (TILE_ICON.find(([re]) => re.test(name)) || [0, 'sliders'])[1];
+  if (dims) cells.push(['Maße B × H × T', esc(fmtDims(dims)), `<span class="ti">${icon('ruler')}</span>`]);
+  for (const c of vis.filter(c => c.display === 'swatches')) { const bg = swatchBg(c, s[c.id]); cells.push([esc(c.name), esc(nameOfV(c, s[c.id])), `<span class="ti sw" style="background:${bg}"></span>`]); }
+  for (const c of vis.filter(c => c.display !== 'swatches')) { if (cells.length >= 6) break; cells.push([esc(c.name), esc(nameOfV(c, s[c.id])), `<span class="ti">${icon(ic(c.name))}</span>`]); }
+  return cells.length ? `<div class="sum-tb">${cells.slice(0, 6).map(([k, v, i]) => `<div class="sum-tile">${i}<span class="k-label">${k}</span><b title="${v}">${v}</b></div>`).join('')}</div>` : '';
+}
 const GROUP_SEC = {};
 function renderInlineSummaryNow() {
   const el = $('#pSum'); if (!el || !App.state) return;
@@ -350,18 +373,20 @@ function renderInlineSummaryNow() {
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
   const line = l => `<div class="sli"><span class="th">${l.role === 'main' && cut ? `<img src="${cut}" alt="" style="object-fit:contain">` : icon(l.role === 'main' ? 'cube' : 'layers')}</span><span class="nm">${l.qty > 1 ? `${fmtNum(l.qty)} × ` : ''}${esc(l.name)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span><span class="art">${l.id ? esc(l.id) : ''}</span><span class="p num">${l.total != null ? fmtPrice(l.total * f) : 'auf Anfrage'}</span><button class="ch" data-step-go="${esc(secOfLine(l))}">Ändern ${icon('right', 's')}</button></div>`;
   patchHTML(el, `<div class="sum-l">
-      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
-      <div class="sum-eq"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
+      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-refl" aria-hidden="true">${cut ? `<img src="${cut}" alt="">` : ''}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div>
+        <div class="sum-badges"><span class="sum-badge">${icon('cube')}Endprodukt <span class="num">${esc(st.art)}</span></span>${App.report.errs ? '' : `<span class="sum-badge"><span class="ok">${icon('check')}</span>Lieferbare Kombination</span>`}</div></div>
+      ${summaryTitleBlock(s)}
+      <div class="sum-eq sum-glass"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
     </div>
     <aside class="sum-side">
-      <h2><span>${esc(configTitleShort(s))}</span>${st.catalog ? '<span class="p-tag cat">Katalogartikel</span>' : ''}</h2>
+      <h2><span>${esc(configTitleShort(s))}</span></h2>
       <div><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
-      <div class="sum-pr">
+      <div class="sum-pr sum-glass">
         <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
         ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${b.net - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
       <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
-      <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
+      <div class="sum-links sum-glass"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
       <p class="sum-legal">${esc(priceLegal(b))}. Endproduktnummer <span class="num">${esc(st.art)}</span> · Typenschlüssel <span class="num">${esc(st.typeKey)}</span>. Angaben nach ${esc(st.src)}; technische Änderungen vorbehalten.</p>
     </aside>`);
   if (!renderInlineSummaryNow.io) { renderInlineSummaryNow.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) renderSummaryCutout(); }, { rootMargin: '300px 0px' }); renderInlineSummaryNow.io.observe(el); }

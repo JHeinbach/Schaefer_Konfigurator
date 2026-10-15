@@ -11,7 +11,8 @@
      3. Freigestellte Bilder je Option, Vorlage und Produkt
    ===================================================================== */
 const Previews = (() => {
-  const W = 560, H = 420;
+  // doppelte Pixeldichte: Vorlagen- und Optionsbilder bleiben auch auf Retina-/4K-Bildschirmen gestochen scharf
+  const W = 560, H = 420, PR = 2;
   let renderer = null, scene = null, camera = null, envRT = null, lost = false, idleT = null;
   const cache = new Map(), states = new Map(), waiting = new Map(), queue = [];
   let running = false;
@@ -26,10 +27,10 @@ const Previews = (() => {
     clearTimeout(idleT);
     if (renderer && !isLost()) return;
     release(); lost = false;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const c = document.createElement('canvas'); c.width = W * PR; c.height = H * PR;
     c.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; }, false);
     renderer = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(PR); renderer.setSize(W, H, false); renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     scene = new THREE.Scene();
@@ -66,7 +67,7 @@ const Previews = (() => {
       camera.position.copy(c).addScaledVector(dir, dist * 1.06); camera.lookAt(c);
       camera.near = Math.max(0.005, dist * 0.01); camera.far = dist * 10 + size.length() * 4; camera.updateProjectionMatrix();
       renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      return renderer.domElement.toDataURL('image/webp', 0.9);
+      return renderer.domElement.toDataURL('image/webp', 0.92);
     } finally {
       scene.remove(g);
       g.traverse(o => { const geo = o.geometry; if (geo && !geo.userData.shared) geo.dispose(); });
@@ -85,9 +86,30 @@ const Previews = (() => {
       }
     } finally { running = false; clearTimeout(idleT); idleT = setTimeout(release, 12000); }
   }
+  // Freisteller ohne transparente Ränder (für Stellen, an denen das Produkt den Rahmen füllen soll, z. B. Empfehlungskarte)
+  const trimmed = new Map();
+  function trim(url) {
+    if (trimmed.has(url)) return trimmed.get(url);
+    const p = new Promise(res => {
+      const im = new Image(); im.onerror = () => res(url);
+      im.onload = () => {
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+        for (let y = 0; y < c.height; y += 2) for (let xx = 0; xx < c.width; xx += 2) if (d[(y * c.width + xx) * 4 + 3] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < 0) { res(url); return; }
+        const m = 6, w = Math.min(c.width, x1 - x0 + 2 * m), h = Math.min(c.height, y1 - y0 + 2 * m), o = document.createElement('canvas'); o.width = w; o.height = h;
+        o.getContext('2d').drawImage(c, Math.max(0, x0 - m), Math.max(0, y0 - m), w, h, 0, 0, w, h); res(o.toDataURL('image/webp', 0.92));
+      };
+      im.src = url;
+    });
+    trimmed.set(url, p); return p;
+  }
   function flush(k) {
     const url = cache.get(k); if (!url) return;
-    document.querySelectorAll(`[data-pv="${k}"]`).forEach(el => { const im = el.querySelector('img'); if (im && im.getAttribute('src') === url) return; el.innerHTML = `<img src="${url}" alt="" draggable="false">`; el.classList.add('pv-on'); });
+    document.querySelectorAll(`[data-pv="${k}"]`).forEach(el => {
+      if (el.hasAttribute('data-pv-trim')) { trim(url).then(t => { const im = el.querySelector('img'); if (im && im.getAttribute('src') === t) return; el.innerHTML = `<img src="${t}" alt="" draggable="false">`; el.classList.add('pv-on'); }); return; }
+      const im = el.querySelector('img'); if (im && im.getAttribute('src') === url) return; el.innerHTML = `<img src="${url}" alt="" draggable="false">`; el.classList.add('pv-on');
+    });
     for (const cb of waiting.get(k) || []) try { cb(url); } catch (e) {}
     waiting.delete(k);
   }
@@ -100,5 +122,5 @@ const Previews = (() => {
   // Sichtbare Platzhalter füllen: was im Bild ist, zuerst
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); request(e.target.dataset.pv); } }, { rootMargin: '400px 0px' });
   function observe(root = document) { root.querySelectorAll('[data-pv]').forEach(el => { const k = el.dataset.pv; if (cache.has(k)) flush(k); else if (!el.dataset.pvObs || el.dataset.pvObs !== k) { el.dataset.pvObs = k; io.observe(el); } }); }
-  return { keyFor, request, observe, url: k => cache.get(k) || null, clear() { cache.clear(); states.clear(); } };
+  return { keyFor, request, observe, trim, url: k => cache.get(k) || null, clear() { cache.clear(); states.clear(); } };
 })();

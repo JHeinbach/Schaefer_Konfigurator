@@ -398,10 +398,19 @@ function publicState(state) {
 /* ---------------------------------------------------------------------
    Stückliste und Preise
    --------------------------------------------------------------------- */
+/* Geld rechnet die Engine in ganzen Cent (keine Gleitkomma-Rundungsfehler). Rabatt und MwSt.
+   als Basispunkte (1 % = 100). Rundung kaufmännisch – identisch mit save_quote_atomic() in der
+   Datenbank: Nettoeinzelpreis = round(Liste × (10000 − Rabatt) / 10000). */
+const toCents = v => Math.round(Number(v) * 100);
+export const toBasisPoints = fraction => Math.round(Number(fraction || 0) * 10000);
+/** cents × (10000 − bp) / 10000, kaufmännisch gerundet, exakt mit Ganzzahlen (negative bp = Aufschlag, z. B. MwSt.) */
+export function applyBasisPoints(cents, bp) { const n = cents * (10000 - bp); return n >= 0 ? Math.floor((n + 5000) / 10000) : -Math.floor((-n + 5000) / 10000); }
+
 export function computeBom(def, values, state, opts = {}) {
   const lines = [];
   let mainMissing = false;
   const priceList = opts.priceList || {};
+  const discountBp = toBasisPoints(opts.discount);
   for (const pos of def.positions || []) {
     if (!condsHold(pos.when, values)) continue;
     const qty = evalQty(pos.qty, def, values);
@@ -410,21 +419,50 @@ export function computeBom(def, values, state, opts = {}) {
     if (!row) {
       if (pos.role === 'main') mainMissing = true;
       if (pos.missing === 'ignore') continue;
-      lines.push({ pos: pos.id, role: pos.role || 'option', group: pos.group || (pos.role === 'main' ? 'Grundartikel' : 'Ausstattung'), sap: '', shop: '', text: renderTemplate(pos.name || pos.id, def, values), qty, unit: null, total: null, missing: true });
+      lines.push({ pos: pos.id, role: pos.role || 'option', group: pos.group || (pos.role === 'main' ? 'Grundartikel' : 'Ausstattung'), sap: '', shop: '', text: renderTemplate(pos.name || pos.id, def, values), qty,
+        unit: null, total: null, listUnit: null, listUnitCents: null, unitCents: null, totalCents: null, missing: true });
       continue;
     }
     const sap = renderTemplate(row.sap ?? pos.sap ?? '', def, values);
     const shop = renderTemplate(row.shop ?? pos.shop ?? '', def, values);
     const text = renderTemplate(row.text ?? pos.text ?? pos.name ?? '', def, values);
-    let unit = (sap && priceList[sap] !== undefined) ? priceList[sap] : (isNum(row.price) ? row.price : null);
-    if (unit !== null && opts.discount) unit = Math.round(unit * (1 - opts.discount) * 100) / 100;
-    lines.push({ pos: pos.id, role: pos.role || 'option', group: pos.group || (pos.role === 'main' ? 'Grundartikel' : 'Ausstattung'), sap, shop, text, qty, unit, total: unit === null ? null : Math.round(unit * qty * 100) / 100, weight: isNum(row.weight) ? row.weight : null });
+    const list = (sap && priceList[sap] !== undefined) ? priceList[sap] : (isNum(row.price) ? row.price : null);
+    const listUnitCents = list === null || !Number.isFinite(Number(list)) ? null : toCents(list);
+    const unitCents = listUnitCents === null ? null : applyBasisPoints(listUnitCents, discountBp);
+    const totalCents = unitCents === null ? null : Math.round(unitCents * qty);
+    lines.push({ pos: pos.id, role: pos.role || 'option', group: pos.group || (pos.role === 'main' ? 'Grundartikel' : 'Ausstattung'), sap, shop, text, qty,
+      unit: unitCents === null ? null : unitCents / 100, total: totalCents === null ? null : totalCents / 100,
+      listUnit: listUnitCents === null ? null : listUnitCents / 100, listUnitCents, unitCents, totalCents,
+      weight: isNum(row.weight) ? row.weight : null, variant: row.v || null });
   }
-  const priced = lines.filter(l => l.total !== null);
-  const net = Math.round(priced.reduce((s, l) => s + l.total, 0) * 100) / 100;
+  const priced = lines.filter(l => l.totalCents !== null);
+  const netCents = priced.reduce((s, l) => s + (l.totalCents || 0), 0);
   const complete = lines.length > 0 && priced.length === lines.length;
   const vat = isNum(def.pricing && def.pricing.vat) ? def.pricing.vat : 0.19;
-  return { lines, net, complete, gross: Math.round(net * (1 + vat) * 100) / 100, vat, currency: (def.pricing && def.pricing.currency) || 'EUR', mainMissing, discount: opts.discount || 0 };
+  const grossCents = applyBasisPoints(netCents, -toBasisPoints(vat));
+  return { lines, net: netCents / 100, netCents, complete, gross: grossCents / 100, grossCents, vat, currency: (def.pricing && def.pricing.currency) || 'EUR', mainMissing, discount: opts.discount || 0 };
+}
+
+/**
+ * Angebotszahlen für eine Menge – exakt wie die Datenbank (save_quote_atomic / quote_recalculate_totals):
+ * Positionsmenge = Menge je Einheit × Stückzahl, Zeilensumme = Nettoeinzelpreis × Positionsmenge,
+ * Listenpreis-, Rabatt-, Netto- und Bruttosumme über alle Positionen; Brutto = round(Netto × (1 + MwSt.)).
+ * Unvollständig (Preis auf Anfrage oder kein Artikel) → Summen null.
+ */
+export function bomTotals(bom, quantity = 1) {
+  const q = Math.max(1, Math.min(9999, Math.round(Number(quantity) || 1)));
+  const lines = bom.lines.map((l, i) => {
+    const qty = Math.round(l.qty * q);
+    return { ...l, position: (i + 1) * 10, qtyPerUnit: l.qty, qtyTotal: qty,
+      lineListCents: l.listUnitCents === null ? null : l.listUnitCents * qty,
+      lineTotalCents: l.unitCents === null ? null : l.unitCents * qty };
+  });
+  const complete = bom.complete && lines.every(l => l.lineTotalCents !== null && !l.missing);
+  const listCents = complete ? lines.reduce((s, l) => s + l.lineListCents, 0) : null;
+  const netCents = complete ? lines.reduce((s, l) => s + l.lineTotalCents, 0) : null;
+  const grossCents = netCents === null ? null : applyBasisPoints(netCents, -toBasisPoints(bom.vat));
+  return { quantity: q, lines, complete, listCents, discountCents: complete ? listCents - netCents : null, netCents,
+    vatCents: grossCents === null ? null : grossCents - netCents, grossCents, vat: bom.vat, discount: bom.discount, currency: bom.currency };
 }
 
 /* ---------------------------------------------------------------------
@@ -653,7 +691,7 @@ export function validateDefinition(def, opts = {}) {
         if (adj3.length) add('warnung', 'Vorlagen', `Vorlage „${pr.name}“ passt nicht zu den Regeln (${adj3.map(a => (charById(def, a.c) || {}).name || a.c).join(', ')}).`);
         if (e3.bom.mainMissing) add('fehler', 'Vorlagen', `Vorlage „${pr.name}“ ergibt keinen Grundartikel.`);
       }
-    } catch (err) { add('fehler', 'Prüfung', 'Die Auswertung ist fehlgeschlagen: ' + err.message); }
+    } catch (err) { add('fehler', 'Prüfung', 'Die Auswertung ist fehlgeschlagen: ' + (err instanceof Error ? err.message : String(err))); }
   }
   return out;
 }

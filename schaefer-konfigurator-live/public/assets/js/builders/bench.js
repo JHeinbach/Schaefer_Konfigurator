@@ -11,8 +11,9 @@
    Inhalt
      1. buildBench(p): Kastenwerkbank aus Parametern
      2. Arbeitsplatte, Unterbau, Schubladen, Rollen
+     3. Bewegungen: jede Tür und Schublade einzeln klickbar, mit Klickpunkt
    ===================================================================== */
-import { THREE, MM, M, powder, block, plane, mesh, rbox, cyl, woodMaterial, plyEdgeMaterial, labelMaterial, mergeStatic } from '../kit.js';
+import { THREE, MM, M, powder, block, plane, mesh, rbox, cyl, woodMaterial, plyEdgeMaterial, labelMaterial, mergeStatic, clickTarget } from '../kit.js';
 import { caseBox, box, rng } from './props.js';
 
 export function buildBench(p) {
@@ -83,14 +84,14 @@ export function buildBench(p) {
       const c = mesh(cyl(8, 6, 16), M.chrome, xb - 30, yb - 46, zF + 21); c.rotation.x = Math.PI / 2; g.add(c);
       block(root, body, x0 + 4, x1 - 4, (ya + yb) / 2 - 1, (ya + yb) / 2 + 1, zB + 4, zF - 4, { r: 0, name: 'Fachboden' });
       if (p.exampleContents && (yb - ya) > 300) { const cb = caseBox(Math.min(395, cw - 60), Math.min(160, (yb - ya) / 2 - 30), 280, ['#2B6CB0', '#E3E5E2', '#2B2D30'][Math.floor(r() * 3)]); cb.position.set(MM(xc), MM(ya + 6), MM(-40)); root.add(cb); }
-      moving.push({ kind: 'door', pv });
+      moving.push({ kind: 'door', pv, g, box: [xa, xb, ya, yb, zF, zF + 40], at: [xa + (xb - xa) * 0.7, (ya + yb) / 2, zF + 21] });
     };
     const drawer = (ya, yb) => {
       const g = new THREE.Group(); g.name = 'Schublade'; g.userData.dynamic = true; root.add(g);
       block(g, front, xa, xb, ya + 1.5, yb - 1.5, zF, zF + 18, { r: 1.2, name: 'Schubladenfront' });
       block(g, M.alu, xa + 6, xb - 6, yb - 26, yb - 4, zF + 18, zF + 32, { r: 5, name: 'Griffleiste' });
       block(g, body, xa + 10, xb - 10, ya + 6, ya + 8, zB + 20, zF, { r: 0 });
-      moving.push({ kind: 'drawer', g });
+      moving.push({ kind: 'drawer', g, box: [xa, xb, ya + 1.5, yb - 1.5, zF, zF + 32], at: [xc, (ya + yb - 26) / 2, zF + 21] });
     };
     if (kind === 'T') door(yc0 + 4, yc1 - 4, 'Türschrank');
     else if (kind === 'ST') { const yd = yc1 - hTot / 3; drawer(yd, yc1 - 3); door(yc0 + 4, yd - 3, 'Türschrank'); }
@@ -104,11 +105,22 @@ export function buildBench(p) {
   // Rahmen um die Fronten
   block(root, body, -UW / 2, UW / 2, yc1 - 3, yc1, zF, zF + 2, { r: 0 }); block(root, body, -UW / 2, UW / 2, yc0, yc0 + 3, zF, zF + 2, { r: 0 });
   plane(root, new THREE.PlaneGeometry(MM(58), MM(11)), labelMaterial('plate', { text: 'SCHÄFER' }), -UW / 2 + 40, yc0 + 12, zF + 2.6);
-  const doors = moving.filter(m => m.kind === 'door'), drawers = moving.filter(m => m.kind === 'drawer');
-  if (doors.length) anims.tueren = { label: 'Türen', value: 0, openWithView: true, set: v => doors.forEach(({ pv }, k) => { pv.rotation.y = -THREE.MathUtils.degToRad(105) * Math.max(0, Math.min(1, v * 1.2 - k * 0.08)); }) };
-  if (drawers.length) anims.schubladen = { label: 'Schubladen', value: 0, set: v => drawers.forEach(({ g }, k) => { g.position.z = MM((D - 160) * 0.7 * Math.max(0, Math.min(1, v * 1.4 - k * 0.1))); }) };
+  /* Jede Tür und Schublade einzeln: Klick auf das Teil oder seinen Punkt öffnet bzw. schließt es.
+     Die Ansicht „Unterbau geöffnet“ öffnet die mittlere Tür und die oberste Schublade. */
+  const doors = moving.filter(m => m.kind === 'door'), drawers = moving.filter(m => m.kind === 'drawer'), hotspots = [];
+  doors.forEach((m, k) => {
+    const id = 'tuer' + (k + 1), label = doors.length > 1 ? `Tür ${k + 1}` : 'Tür';
+    hotspots.push(clickTarget(m.g, id, label, ...m.box, m.at));
+    anims[id] = { label, group: 'tueren', groupLabel: 'Türen', value: 0, openWithView: k === Math.floor((doors.length - 1) / 2), set: v => { m.pv.rotation.y = -THREE.MathUtils.degToRad(105) * v; } };
+  });
+  drawers.forEach((m, k) => {
+    const id = 'schublade' + (k + 1), label = drawers.length > 1 ? `Schublade ${k + 1}` : 'Schublade';
+    hotspots.push(clickTarget(m.g, id, label, ...m.box, m.at));
+    anims[id] = { label, group: 'schubladen', groupLabel: 'Schubladen', value: 0, openWithView: k === 0, set: v => { m.g.position.z = MM((D - 160) * 0.7 * v); } };
+  });
   mergeStatic(root);
   root.userData.anims = anims;
+  root.userData.hotspots = hotspots;
   root.userData.dims = { w: W, h: H + 40, d: D };
   root.userData.views = [
     { id: 'innen', name: 'Unterbau geöffnet', dir: [0.3, 0.35, 1], zoom: 0.9, open: true },

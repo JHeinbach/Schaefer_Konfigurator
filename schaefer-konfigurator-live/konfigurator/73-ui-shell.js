@@ -38,7 +38,7 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'pv3';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'pv4';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
@@ -51,14 +51,14 @@ const Shell = (() => {
     const lbl = v => v.label;
     let prevEntry = {};
     function renderStrip() {
-      patchHTML(strip, VL().map((v, i) => { const e = entry[v.id] || prevEntry[v.id]; return `<button class="vw${entry[v.id] ? '' : ' wait'}" style="--vi:${i}" role="tab" data-view="${v.id}" aria-selected="${mode === 'gallery' && v.id === cur}" title="${esc(lbl(v))}"><img src="${e ? e.thumb : ''}" alt="" draggable="false"><span class="vl">${esc(lbl(v))}</span><i class="vp"></i></button>`; }).join(''));
+      patchHTML(strip, VL().map((v, i) => { const e = entry[v.id] || prevEntry[v.id]; return `<button class="vw${entry[v.id] ? '' : ' wait'}" style="--vi:${i}" role="tab" data-view="${v.id}" aria-selected="${v.id === cur}" title="${esc(lbl(v))}"><img src="${e ? e.thumb : ''}" alt="" draggable="false"><span class="vl">${esc(lbl(v))}</span><i class="vp"></i></button>`; }).join(''));
     }
     function updateThumb(id) {
       const b = strip.querySelector(`[data-view="${id}"]`); if (!b) return renderStrip();
       const e = entry[id] || prevEntry[id]; b.classList.toggle('wait', !entry[id]);
       const im = b.querySelector('img'); if (e && im.getAttribute('src') !== e.thumb) im.src = e.thumb;
     }
-    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', mode === 'gallery' && b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
     function counter() { const c = $('#gCount'); if (c) c.textContent = `${idx() + 1} / ${VL().length}`; const l = $('#gLabel'); const v = VL()[idx()]; if (l && v) l.textContent = lbl(v); }
     async function showImage(url, dir = 0) {
       const next = imgs[flip ^ 1], prev = imgs[flip];
@@ -94,17 +94,13 @@ const Shell = (() => {
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
-      const from3d = mode === '3d', prev = cur;
       cur = id;
       const sh = Stage.shots[id];
       App.ui.doors = sh.doors === 'open';
-      if (from3d) setMode('gallery', { animate });
-      else if (animate && (prev !== id || flying) && canFly()) flyTo(id);
-      else {
-        endFly();
-        Stage.applyShot(id, { dur: 0 });
-        if (entry[id]) showImage(entry[id].full, dir); else { Stage.renderOnce(); hideImage(); }
-      }
+      // Die Bühne ist immer live und frei drehbar: feste Ansichten sind Kamerafahrten, keine Bildwechsel
+      if (mode !== '3d') setMode('3d', { animate: false });
+      Stage.applyShot(id, { dur: animate && canFly() ? 450 : 0 });
+      hideImage();
       markSelected(); counter();
       $('#tDoors').setAttribute('aria-pressed', App.ui.doors);
       App.camView = id;
@@ -131,7 +127,9 @@ const Shell = (() => {
         }, dur + 40);
       }));
     }
-    function suggest(id, opts) { if (mode === 'gallery' && id !== cur && Stage.shots[id]) show(id, opts); }
+    // Ausstattung rechts gewählt bzw. Abschnitt erreicht: passende feste Ansicht anfliegen (auch zurück aus freier Drehung).
+    // Nicht, solange jemand gerade selbst im Modell dreht oder zoomt.
+    function suggest(id, opts) { if (Stage.shots[id] && Stage.idleMs > 900) show(id, opts); }
     const decoded = new Set();
     function preloadNeighbours() {
       const i = idx(), L = VL(); if (!L.length) return;
@@ -144,8 +142,10 @@ const Shell = (() => {
       const h = $('#dragHint'); clearTimeout(hintT);
       if (!on) { h.classList.remove('on'); return; }
       const t = h.querySelector('.dh-t'), sm = h.querySelector('small');
-      if (t) t.textContent = touch() ? 'Ziehen Sie zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
-      if (sm) sm.textContent = touch() ? 'Zwei Finger: zoomen und verschieben' : 'Rechte Maustaste: verschieben · Mausrad: zoomen';
+      if (t) t.textContent = touch() ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
+      const gl = [...new Set(Stage.Doors.list.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))], what = gl.length === 1 ? gl[0] : 'Türen und Auszüge';
+      const dots = gl.length ? (touch() ? ` · Punkte antippen: ${what} öffnen` : ` · Punkte oder ${what} anklicken: öffnen`) : '';
+      if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : 'Mausrad: zoomen · rechte Maustaste: verschieben') + dots;
       const loaderUp = !$('#stageLoader').classList.contains('hide');
       hintT = setTimeout(() => { h.classList.add('on'); hintT = setTimeout(() => h.classList.remove('on'), 2800); }, loaderUp ? 750 : 0);
     };
@@ -319,11 +319,15 @@ const Shell = (() => {
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
+  /* Bis zu drei Vorlagen, gleichwertig und in ihrer Katalogreihenfolge. */
   function renderRecoCard() {
-    const list = DEF.presets || [], box = $('.reco');
-    box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
+    const list = DEF.presets || [], box = $('#recoBox'), shown = list.slice(0, 3);
+    box.hidden = !shown.length;
+    patchHTML($('#recoDeck'), shown.map(p => {
+      const pr = presetPrice(p), key = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {})));
+      return `<button class="dk" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage „${esc(p.name)}“ übernehmen"><span class="dk-img" data-pv-trim data-pv="${esc(key)}"></span><span class="dk-cap"><b>${esc(p.name)}</b><small>${pr != null ? fmtPrice(pr * priceFactor()) : 'Preis auf Anfrage'}</small></span></button>`;
+    }).join(''));
+    $('#recoSub').textContent = 'Geprüfte Konfigurationen als Ausgangspunkt';
     Previews.observe(box);
   }
 
@@ -409,17 +413,27 @@ const Shell = (() => {
   /* ---------- Szene anpassen: die Pille klappt nach oben auf (wie Porsche) ---------- */
   const SCENES = [
     { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E4E6E9)' },
+    { k: 'halle', t: 'Werkhalle', bg: 'linear-gradient(90deg, transparent 0 14%, #E0661C 14% 17%, transparent 17% 40%, #E0661C 40% 43%, transparent 43%) 0 34% / 100% 4px no-repeat, linear-gradient(90deg, #0E4C92 0 4%, transparent 4% 46%, #0E4C92 46% 50%, transparent 50%) 0 0 / 100% 58% no-repeat, linear-gradient(180deg, #DCE0E3 0 58%, #F0B400 58% 61%, #AEB3B6 61% 100%)' },
+    { k: 'sozial', t: 'Sozialraum', bg: 'radial-gradient(circle at 78% 40%, #3E6B35 0 9%, transparent 10%), repeating-linear-gradient(90deg, #B8895A 0 3px, #2B2C2E 3px 4px) 0 0 / 55% 58% no-repeat, linear-gradient(180deg, #F2EFEA 0 58%, #D9D4CC 58% 100%)' },
     { k: 'werkstatt', t: 'Werkstatt', bg: 'linear-gradient(180deg, #E4E6E7 0 55%, #A9ADAF 55% 100%)' },
     { k: 'buero', t: 'Büro', bg: 'linear-gradient(180deg, #F3F2EF 0 55%, #C8A77F 55% 100%)' },
+    { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 55%, #3E4245 55% 100%), repeating-linear-gradient(0deg, #F1F3F3 0 7px, #C9CDCF 7px 8px)' },
+    { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 55%, #C29E74 55% 100%)' },
   ];
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
     const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
-      const u = App.ui, anims = Stage.Doors.list;
+      // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
+      const u = App.ui, anims = [], seen = new Set();
+      for (const d of Stage.Doors.list) {
+        const gid = d.anim.group; if (!gid) { anims.push(d); continue; } if (seen.has(gid)) continue; seen.add(gid);
+        const all = Stage.Doors.list.filter(x => x.anim.group === gid);
+        anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
+      }
       inner.innerHTML = `<div class="sp-grid">
-        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
+        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
     }
@@ -439,9 +453,11 @@ const Shell = (() => {
   const summary = (() => {
     const el = $('#sumSheet');
     let heroTok = 0;
-    const bomTable = b => `<table class="spec bom"><thead><tr><th>Pos.</th><th>Artikel-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel</th><th class="r">Gesamt</th></tr></thead><tbody>${b.lines.map((l, i) => `<tr><td>${i + 1}</td><td class="num">${esc(l.id || '–')}${l.sap && l.shop ? `<br><small>Shop ${esc(l.shop)}</small>` : ''}</td><td><b>${esc(l.name)}</b>${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}</td><td class="r num">${fmtNum(l.qty)}</td><td class="r num">${l.unit != null ? fmtPrice(l.unit * priceFactor()) : 'auf Anfrage'}</td><td class="r num">${l.total != null ? fmtPrice(l.total * priceFactor()) : '–'}</td></tr>`).join('')}</tbody></table>`;
+    // Stückliste und Summen aus offerData() – exakt dieselben Zahlen wie in der Angebotsunterlage (PDF) und beim Speichern
+    const bomTable = o => `<table class="spec bom"><thead><tr><th>Pos.</th><th>Artikel-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel netto</th><th class="r">Gesamt netto</th></tr></thead><tbody>${o.lines.map(l => `<tr><td class="num">${l.position}</td><td class="num">${esc(l.artikel || '–')}${l.sap && l.shop ? `<br><small>Shop ${esc(l.shop)}</small>` : ''}</td><td><b>${esc(l.name)}</b>${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}${o.menge > 1 && l.qtyPerUnit !== 1 ? `<br><small>${fmtNum(l.qtyPerUnit)} je Stück</small>` : ''}</td><td class="r num">${fmtNum(l.qty)}</td><td class="r num">${l.unit != null ? fmtPrice(l.unit) : 'auf Anfrage'}${o.rabattProzent && l.listUnit != null ? `<br><small><s>${fmtPrice(l.listUnit)}</s></small>` : ''}</td><td class="r num">${l.total != null ? fmtPrice(l.total) : '–'}</td></tr>`).join('')}</tbody></table>`;
+    const qtyBox = o => `<div class="sum-qty"><label for="sumQty">Stückzahl</label><div class="stepper"><button type="button" data-act="sumQty" data-arg="-1" aria-label="Eins weniger" ${o.menge <= 1 ? 'disabled' : ''}>−</button><input id="sumQty" type="number" inputmode="numeric" min="1" max="9999" value="${o.menge}" aria-label="Stückzahl"><button type="button" data-act="sumQty" data-arg="1" aria-label="Eins mehr">+</button></div></div>`;
     function render() {
-      const s = App.state, b = App.bom, r = App.report, st = articleStatus(s), dl = delivery(s);
+      const s = App.state, b = App.bom, r = App.report, st = articleStatus(s), dl = delivery(s), o = offerData();
       const hero = views.thumbFull('hero');
       const gal = ['front', 'open', 'side', 'top'].filter(id => views.available(id)).slice(0, 4);
       el.innerHTML = `<div class="sum-in">
@@ -453,10 +469,12 @@ const Shell = (() => {
             <div class="p-eyebrow">${esc(FAMILIES[DEF.family] || 'SCHÄFER')} · Endproduktnummer <span class="num">${esc(st.art)}</span></div>
             <h1>${esc(configTitleShort(s))}</h1>
             <div class="p-sub">${esc(dl.label)} · ${esc(dl.days)}</div>
-            <div class="sum-price">${b.complete ? `
-              <div class="row2"><span>Summe netto</span><span class="num">${fmtPrice(b.net)}</span></div>
-              <div class="row2"><span>zzgl. MwSt. ${Math.round(BRAND.vat * 100)} %</span><span class="num">${fmtPrice(b.vat)}</span></div>
-              <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(b.gross)}</b></div>` : `
+            ${qtyBox(o)}
+            <div class="sum-price">${o.vollstaendig ? `
+              ${o.rabattProzent ? `<div class="row2"><span>Listenpreise netto</span><span class="num">${fmtPrice(o.summen.listenpreis)}</span></div><div class="row2"><span>Ihr Rabatt ${fmtPct(o.rabattProzent / 100)}</span><span class="num">– ${fmtPrice(o.summen.rabatt)}</span></div>` : ''}
+              <div class="row2"><span>Summe netto${o.menge > 1 ? ` (${fmtNum(o.menge)} Stück)` : ''}</span><span class="num">${fmtPrice(o.summen.netto)}</span></div>
+              <div class="row2"><span>zzgl. MwSt. ${Math.round(o.mwstSatz * 100)} %</span><span class="num">${fmtPrice(o.summen.mwst)}</span></div>
+              <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(o.summen.brutto)}</b></div>` : `
               <div class="big"><span>Gesamtpreis</span><b class="num">Auf Anfrage</b></div>
               <p class="p-legal" style="margin:6px 0 0">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis.</p>`}
             </div>
@@ -468,11 +486,12 @@ const Shell = (() => {
         </div>
         <div class="sum-grid">
           <section><h2>Technische Daten</h2><dl class="kv">${techRows(s).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
-          <section><h2>Stückliste</h2>${bomTable(b)}</section>
+          <section><h2>Stückliste${o.menge > 1 ? ` für ${fmtNum(o.menge)} Stück` : ''}</h2><div class="tscroll">${bomTable(o)}</div></section>
           <section><h2>Technische Zeichnung</h2><div class="drawing">${drawingSVG()}</div></section>
           <section><h2>Export</h2><div class="exports">${[...EXPORTS, ...SAVED_EXPORTS.filter(x => !x.staff || isStaff())].map(e => `<button class="exp" data-act="export" data-arg="${e.k}"><span class="ext">${e.ext}</span><span><span class="t">${e.t}</span><br><span class="d">${e.d}</span></span></button>`).join('')}</div></section>
         </div></div>`;
       hydrateIcons(el);
+      const qi = $('#sumQty'); if (qi) qi.addEventListener('change', () => setQty(qi.value));
       const tok = ++heroTok;
       if (!hero) views.ensure('hero').then(u => { if (!u || tok !== heroTok || !el.classList.contains('on')) return; const h = $('#sumHero'); if (h) h.innerHTML = `<img src="${u}" alt="Rendering der Konfiguration">`; });
       (async () => { for (const id of gal) { if (views.thumbFull(id)) continue; const u = await views.ensure(id); if (tok !== heroTok || !el.classList.contains('on')) return; const g = el.querySelector(`.sg[data-v="${id}"]`); if (u && g) g.innerHTML = `<img src="${u}" alt="">`; } })();
@@ -491,11 +510,11 @@ const Shell = (() => {
     let holdUntil = 0, t = null, last = null, scrolledAt = -1e9;
     addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
     const io = new IntersectionObserver(es => {
-      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== 'gallery') return;
+      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== '3d' || App.building) return;
       const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
       clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
     }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; } };
+    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { clearTimeout(t); holdUntil = performance.now() + ms; } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -536,16 +555,20 @@ const Shell = (() => {
     spScene: k => { setScene(k); scenePanel.refresh(); },
     spAnim: arg => { const [id, v] = arg.split('|'); const animation = Stage.Doors.list.find(d => d.id === id);
       if (id === 'hoehe' && animation?.range && DEF.model?.builder === 'workbench') { const match = /^\{([a-z0-9_-]+)\}$/.exec(DEF.model.params?.workHeight || ''); if (match) { set({[match[1]]:animation.range[Number(v) > .5 ? 1 : 0]}); scenePanel.refresh(); return; } }
-       if (views.mode !== '3d') views.setMode('3d'); Stage.Doors.set(id, Number(v)); Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
+       if (views.mode !== '3d') views.setMode('3d');
+       if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
+       Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
-  // Nach jedem Neuaufbau: Ansicht beibehalten, Standbilder aktualisieren
+  // Die passende Kamera erst nach dem abgeschlossenen Modellaufbau anwenden.
   let firstBuild = true;
-  function onBuild(fit) {
+  function onBuild(fit, requestedView) {
     const v = views.current, first = firstBuild; firstBuild = false;
-    if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit) Stage.reframe(700);
+    spy.hold(900);
+    if (requestedView) views.show(requestedView);
+    else if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
+    else if (fit) Stage.reframe(450);
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);
