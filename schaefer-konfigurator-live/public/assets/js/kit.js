@@ -7,7 +7,7 @@
      2. Shader-Erweiterung Pulverbeschichtung
      3. Materialien (powder, M)
      4. Prozedurale Texturen (Holz, Lochblech, Etiketten)
-     5. Geometrie-Helfer (rbox, block, profile, extrude …)
+     5. Geometrie-Helfer (rbox, block, profile, extrude …), clickTarget (Trefferkörper + Klickpunkt)
    ===================================================================== */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -324,6 +324,15 @@ export function plane(parent, geo, mat, x, y, z, rot = [0, 0, 0], name) {
 }
 /** Gruppe mit Drehpunkt (für Türen, Klappen) */
 export function pivot(parent, x, y, z, name) { const g = new THREE.Group(); g.position.set(MM(x), MM(y), MM(z)); if (name) g.name = name; parent.add(g); return g; }
+/** Klickbares bewegliches Teil (Tür, Schublade): unsichtbarer Trefferkörper nur auf Ebene 1 (wird nie gezeichnet,
+ *  zählt nicht zum Kamerarahmen) mit userData.pick = { anim }. Rückgabe: Eintrag für root.userData.hotspots –
+ *  der Klickpunkt at (mm, im Teil) folgt dem Teil, Normale nach vorn. */
+export function clickTarget(parent, anim, label, x0, x1, y0, y1, z0, z1, at) {
+  const hit = new THREE.Mesh(boxGeo(x1 - x0, y1 - y0, z1 - z0), memo('hitMat', () => new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false })));
+  hit.position.set(MM((x0 + x1) / 2), MM((y0 + y1) / 2), MM((z0 + z1) / 2)); hit.layers.set(1); hit.name = 'Trefferkörper';
+  hit.userData = { keep: true, noFit: true, pick: { anim, label } }; parent.add(hit);
+  return { anim, obj: parent, at: new THREE.Vector3(MM(at[0]), MM(at[1]), MM(at[2])), n: new THREE.Vector3(0, 0, 1), label };
+}
 export function extrude(shapeFn, depth, { bevel = 0.6 } = {}) {
   const s = new THREE.Shape(); shapeFn(s);
   const g = new THREE.ExtrudeGeometry(s, { depth: MM(depth), bevelEnabled: bevel > 0, bevelThickness: MM(bevel), bevelSize: MM(bevel), bevelSegments: 2, curveSegments: 10 });

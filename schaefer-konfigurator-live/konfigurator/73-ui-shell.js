@@ -145,7 +145,8 @@ const Shell = (() => {
       if (!on) { h.classList.remove('on'); return; }
       const t = h.querySelector('.dh-t'), sm = h.querySelector('small');
       if (t) t.textContent = touch() ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
-      const dots = Stage.Doors.list.some(d => d.anim.group) ? (touch() ? ' · Punkte antippen: Türen öffnen' : ' · Punkte oder Türen anklicken: öffnen') : '';
+      const gl = [...new Set(Stage.Doors.list.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))], what = gl.length === 1 ? gl[0] : 'Türen und Auszüge';
+      const dots = gl.length ? (touch() ? ` · Punkte antippen: ${what} öffnen` : ` · Punkte oder ${what} anklicken: öffnen`) : '';
       if (sm) sm.textContent = (touch() ? 'Senkrecht wischen: Seite scrollen · zwei Finger: zoomen' : `Rechte Maustaste: verschieben · ${/Mac/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad: zoomen`) + dots;
       const loaderUp = !$('#stageLoader').classList.contains('hide');
       hintT = setTimeout(() => { h.classList.add('on'); hintT = setTimeout(() => h.classList.remove('on'), 2800); }, loaderUp ? 750 : 0);
@@ -425,7 +426,7 @@ const Shell = (() => {
       for (const d of Stage.Doors.list) {
         const gid = d.anim.group; if (!gid) { anims.push(d); continue; } if (seen.has(gid)) continue; seen.add(gid);
         const all = Stage.Doors.list.filter(x => x.anim.group === gid);
-        anims.push({ id: '@' + gid, label: 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
+        anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
       inner.innerHTML = `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
