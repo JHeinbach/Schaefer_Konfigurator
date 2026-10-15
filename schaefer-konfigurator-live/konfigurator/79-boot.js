@@ -1,0 +1,249 @@
+/* =====================================================================
+   START – Ereignisse, Tastatur, Ansichten, Initialisierung
+   (Ablauf wie Rack-Konfigurator; Produkt, Konto und Speicher kommen
+   von der Plattform: /api/produkt, /api/auth, /api/meine/…)
+   Aufruf: /konfigurator?p=<produkt>[&vorlage=<id>][&vorgang=<K26-…>][&nr=<Endproduktnummer>][&entwurf=1][#cfg=<Code>]
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Ansichten (Konfigurator, Produktwelt, Meine Konfigurationen)
+     2. Qualitätsstufe setzen
+     3. Konfiguration starten
+     4. Klick-Aktionen (ACTIONS + ACTIONS_EXTRA) mit Sicherheitsnetz für Fehler
+     5. Tastatur und 3D-Klicks
+     6. Hinweisleisten (Entwurf, geteilte Konfiguration, Bearbeitung im Auftrag)
+     7. Start: Sitzung, Katalog (ein Produkt → direkt öffnen), gespeicherte Konfiguration, Link, Nummer, Vorlage
+   ===================================================================== */
+const QS = new URLSearchParams(location.search);
+function showView(v) {
+  if (v === 'config' && !P.def) v = 'catalog';
+  App.view = v;
+  document.body.classList.toggle('no-product', !P.def);
+  document.body.classList.toggle('paged', v !== 'config');
+  $('#catalogPage').classList.toggle('on', v === 'catalog');
+  $('#projectsPage').classList.toggle('on', v === 'projects');
+  if (v !== 'config' && Shell.summary.isOpen) Shell.summary.close();
+  Stage.pause(v !== 'config');
+  if (v === 'catalog') renderCatalog();
+  if (v === 'projects') renderProjects();
+  if (v === 'config') Stage.resize();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produktwelt', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
+}
+const QUAL = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
+function setQuality(q) {
+  GFX.quality.level = q; LS.set('skp-quality', q);
+  Stage.applyQuality(); scheduleBuild(false); Shell.views.invalidateKey();
+  toast(`Darstellungsqualität: ${QUAL[q]}${q === 'standard' ? ' – für ältere Grafikkarten' : q === 'ultra' ? ' – maximale Detailtiefe' : ''}`);
+}
+
+/* ---------- Konfiguration starten (Produkt geladen) ---------- */
+function startWith(values, { name = '', saved = null } = {}) {
+  App.hist = []; App.fut = []; App.saved = saved; App.preset = null;
+  $('#projName').value = name;
+  applyState(normalize(values || {}), { fit: true });
+  setSaveState('saved');
+}
+function presetById(id) { return (DEF.presets || []).find(p => p.id === id) || null; }
+
+/* ---------- Klick-Aktionen (Delegation) ---------- */
+const ACTIONS = {
+  preset: id => { const p = presetById(id); if (!p) return; Shell.views.suggest('hero', { animate: false }); App.preset = p.id; set(() => Shell.presetState(p), { quiet: true, pinned: Object.keys(p.values || {}) }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
+  num: arg => { const [k, d] = arg.split('|'); const ch = charById(k); if (!ch) return; const st = App.ev.state[k] || {}; const min = st.min ?? ch.min ?? 0, max = st.max ?? ch.max ?? 99; const v = Math.max(min, Math.min(max, Number(App.state[k] || 0) + Number(d))); set({ [k]: v }); },
+  checks: () => openChecks(),
+  close: () => closeOverlays(),
+  export: k => doExport(k),
+  request: () => openRequest(),
+  undo: () => undo(),
+  pwJump: id => { const el = document.getElementById(id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: Motion.reduce ? 'auto' : 'smooth' }); },
+  qual: q => { closeOverlays(); setQuality(q); },
+  pwPreset: id => { showView('config'); ACTIONS.preset(id); },
+  feasApply: () => { const n = App.feasNext; closeOverlays(); if (n) { set(() => clone(n), { quiet: true }); toast('Konfiguration angepasst', { undo: true }); } },
+  gross: () => { App.ui.gross = !App.ui.gross; LS.set('skp-gross', App.ui.gross ? '1' : '0'); renderAll(); },
+  toSummary: () => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }),
+  feasPick: arg => { const [gi, oi] = arg.split('|').map(Number), g = (App.feasAlts || [])[gi], o = g && g.opts[oi]; if (!o || !App.feasCtx) return; const sc = $('#feasFly .fly-b').scrollTop; openFeas(App.feasCtx.patch, o.n, App.feasCtx.label); $('#feasFly .fly-b').scrollTop = sc; },
+  infoImg: i => { const m = (App.infoImgs || [])[+i]; if (!m) return; const box = $('#isMain'); box.classList.toggle('cut', !!m.cut); box.innerHTML = infoMedia(m); Previews.observe(box); $$('#infoSheet .is-th button').forEach((b, k) => b.setAttribute('aria-selected', k === +i)); },
+  infoTake: spec => { const i = spec.indexOf(':'), k = spec.slice(0, i), raw = spec.slice(i + 1); closeOverlays(); trySet({ [k]: raw }, infoData(k, raw).t); },
+  reloadApp: () => { saveSoon(); location.reload(); },
+  // Konto und Speichern (Plattform)
+  account: () => openAccountMenu($('#accBtn')),
+  login: () => { closeOverlays(); openLogin(); },
+  logout: () => logout(),
+  pwChange: () => { closeOverlays(); openPwChange(false); },
+  saveNow: async () => { const it = await saveNow(); if (it) toast(`Gespeichert in „Meine Konfigurationen“ (${it.id})`, { action: { act: 'goProjects', t: 'Anzeigen' } }); },
+  goProjects: () => showView('projects'),
+  sumQty: d => setQty((App.ui.qty || 1) + Number(d)),
+  openIntern: id => { location.href = `/intern/konfigurationen/${encodeURIComponent(id)}`; },
+  openCfg: async id => {
+    const it = await openSavedConfig(id); if (!it) return;
+    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
+    App.ui.qty = it.quantity || 1;
+    history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(it.id)}`);
+    showView('config'); toast(`„${it.title || it.id}“ geöffnet`);
+  },
+  copyCfg: async id => { await API.call(`/api/meine/konfigurationen/${encodeURIComponent(id)}/kopieren`, { method: 'POST' }); toast('Kopie angelegt'); renderProjects(); refreshProjCount(); },
+  submitCfg: async id => { await API.call(`/api/meine/konfigurationen/${encodeURIComponent(id)}/uebermitteln`, { method: 'POST', body: {} }); toast('An SCHÄFER übermittelt'); if (App.saved && App.saved.id === id) App.saved.status = 'uebermittelt'; renderProjects(); },
+  delCfg: id => {
+    $('#modal').innerHTML = `<div class="dh"><div><h2>Konfiguration löschen?</h2><p>Der Entwurf ${esc(id)} wird aus „Meine Konfigurationen“ entfernt.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div><div class="df"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn dark" data-act="delCfgOk" data-arg="${esc(id)}">${icon('trash', 's')} Löschen</button></div>`;
+    openModal();
+  },
+  delCfgOk: async id => { closeOverlays(); await API.call(`/api/meine/konfigurationen/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (App.saved && App.saved.id === id) { App.saved = null; setSaveState('saved'); } toast('Konfiguration gelöscht'); renderProjects(); refreshProjCount(); },
+};
+Object.assign(ACTIONS, ACTIONS_EXTRA);
+Shell.registerActions();
+// Sicherheitsnetz: scheitert eine Aktion, bleibt die Oberfläche bedienbar und der Nutzer erhält einen Hinweis
+function actionFailed(e) {
+  console.error('Aktion fehlgeschlagen', e);
+  const now = performance.now(); if (now - (actionFailed.t || 0) < 4000) return; actionFailed.t = now;
+  toast(e && e.status !== undefined && e.message ? errText(e) : 'Das hat leider nicht geklappt – bitte erneut versuchen. Bleibt der Fehler, bitte die Seite neu laden.', { kind: 'err', ms: 7000 });
+}
+function runSafe(fn, ...args) { try { const r = fn(...args); if (r && typeof r.catch === 'function') r.catch(actionFailed); } catch (e) { actionFailed(e); } }
+document.addEventListener('click', e => {
+  const t = e.target;
+  const go = t.closest('[data-go]'); if (go) { e.preventDefault(); closeOverlays(); runSafe(showView, go.dataset.go); return; }
+  const sg = t.closest('[data-step-go]'); if (sg) { closeOverlays(); Shell.summary.close(); runSafe(() => { showView('config'); goStep(sg.dataset.stepGo); }); return; }
+  const inf = t.closest('[data-info]'); if (inf) { e.preventDefault(); e.stopPropagation(); runSafe(openInfo, inf.dataset.info); return; }
+  const ch = t.closest('[data-cat]'); if (ch) { runSafe(toggleCat, ch.dataset.cat); return; }
+  const a = t.closest('[data-act]'); if (a && !a.disabled) { const fn = ACTIONS[a.dataset.act]; if (fn) { e.preventDefault(); runSafe(fn, a.dataset.arg); } return; }
+  const sp = t.closest('[data-set]'); if (sp && !sp.disabled && !sp.matches('[aria-disabled="true"]')) { if (sp.getAttribute('aria-checked') === 'true' && sp.getAttribute('role') !== 'checkbox') return; runSafe(() => trySet(JSON.parse(sp.dataset.set), sp.dataset.label || (sp.querySelector('.tl-t, .rw-t, .t') || sp).textContent.trim())); return; }
+});
+// Freitext-Merkmale (z. B. Beschriftung): übernehmen beim Verlassen des Felds bzw. mit Enter
+document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('[data-txt]'); if (f) runSafe(() => set({ [f.dataset.txt]: f.value.trim() })); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-txt]')) e.target.blur(); });
+$('#scrim').addEventListener('click', () => { closeOverlays(); $('#scrim').style.background = ''; });
+new MutationObserver(() => { if (!$('#scrim').classList.contains('on')) { $('#scrim').style.background = ''; $('#scrim').style.backdropFilter = ''; } }).observe($('#scrim'), { attributes: true, attributeFilter: ['class'] });
+$('#checkBtn').addEventListener('click', openChecks);
+$('#undoBtn').addEventListener('click', undo);
+$('#redoBtn').addEventListener('click', redo);
+$('#sumBtn').addEventListener('click', () => { if (App.view !== 'config') showView('config'); if (Shell.summary.isOpen) Shell.summary.close(); setTimeout(() => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); });
+$('#reqBtn').addEventListener('click', () => openRequest());
+$('#tDownload').addEventListener('click', e => openExportMenu(e.currentTarget));
+$('#tCompare').addEventListener('click', () => runSafe(Shell.openCompare));
+// Türen, Maße und Freiansicht sind Funktionen der 3D-Ansicht – aus der Galerie heraus wird dorthin gewechselt
+function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
+$('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.invalidate(true); applyToggles(); });
+// „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
+// keine eigene 3D-Taste mehr: die Bühne ist immer frei drehbar
+$('#tFull').addEventListener('click', () => {
+  const el = $('#stageWrap');
+  try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+});
+document.addEventListener('fullscreenchange', () => setTimeout(() => Stage.resize(), 60));
+$('#projName').addEventListener('change', e => { const v = e.target.value.trim(); e.target.value = v; saveSoon(); if (App.saved && App.saved.id) { App.saved.dirty = true; setSaveState('dirty'); } toast(v ? 'Konfiguration umbenannt' : 'Name entfernt'); });
+$('#projName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()), pid = d.produkt && d.produkt.id, vals = d.auswahl || d.values;
+    if (!vals) throw new Error('keine Auswahl enthalten');
+    if (pid && pid !== P.id) { location.href = `/konfigurator?p=${encodeURIComponent(pid)}#cfg=${await packState(vals)}`; return; }
+    set(() => normalize(vals), { quiet: true }); toast('Konfiguration aus Datei geöffnet', { undo: true });
+  } catch (err) { toast('Datei konnte nicht geöffnet werden: ' + err.message, { kind: 'err' }); }
+});
+
+// Optionen (Kacheln/Zeilen/Chips) per Tastatur wählen; Aufklappzustand der Untergruppen merken
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.grp')) { App.ui.grpClosed = App.ui.grpClosed || {}; App.ui.grpClosed[d.dataset.grp] = !d.open; } }, true);
+
+/* ---------- Tastatur ---------- */
+['pointerdown', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { App.lastInput = performance.now(); }, { passive: true, capture: true }));
+// Mausrad über einem fokussierten Zahlenfeld (z. B. Stückzahl) ändert nie versehentlich den Wert – die Seite scrollt weiter
+window.addEventListener('wheel', e => { const t = e.target; if (t && t.matches && t.matches('input[type="number"]') && t === document.activeElement) t.blur(); }, { passive: true, capture: true });
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+  const mod = e.metaKey || e.ctrlKey;
+  if (e.key === 'Escape') { if (!$('.modal.on, .drawer.on, .menu.on, .flyout.on, .isheet.on') && Shell.summary.isOpen) Shell.summary.close(); closeOverlays(); return; }
+  if (typing) return;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (mod) return;
+  if (App.view !== 'config' || !DEF) return;
+  const k = e.key.toLowerCase();
+  // 3D-Ansicht per Tastatur: Pfeile drehen, +/− zoomen
+  if (Shell.views.mode === '3d') {
+    const orb = { arrowleft: [0.12, 0], arrowright: [-0.12, 0], arrowup: [0, 0.08], arrowdown: [0, -0.08] }[k];
+    if (orb) { e.preventDefault(); Stage.orbitBy(orb[0], orb[1]); return; }
+    if (k === '+' || k === '=') { Stage.zoomBy(0.85); return; } if (k === '-') { Stage.zoomBy(1.18); return; }
+  }
+  if (k === 't' && !$('#tDoors').hidden) $('#tDoors').click();
+  else if (k === 'm') { ensure3D(); App.ui.dims = !App.ui.dims; applyToggles(); Shell.scenePanel.refresh(); }
+  else if (/^[1-9]$/.test(k) && Shell.views.list[+k - 1]) Shell.views.show(Shell.views.list[+k - 1].id);
+});
+
+/* ---------- 3D: Klick auf eine Tür/Schublade (oder ihren Klickpunkt) öffnet bzw. schließt sie ---------- */
+function toggleAnim(id) {
+  const d = Stage.Doors.list.find(x => x.id === id); if (!d) return;
+  Stage.Doors.toggle(d); Stage.invalidate(true);
+  App.ui.doors = Stage.Doors.list.some(x => x.door && x.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); Shell.scenePanel.refresh();
+}
+Stage.onHover(h => { const a = h && h.info && h.info.anim; Stage.renderer.domElement.style.cursor = a ? 'pointer' : ''; Stage.hoverHotspot(a || null); });
+Stage.onPick(h => { if (h && h.info && h.info.anim) toggleAnim(h.info.anim); });
+Stage.onHotspot(h => toggleAnim(h.anim));
+
+/* ---------- Hinweisleisten: Entwurfsvorschau, Bearbeitung eines Vorgangs im Auftrag ---------- */
+function topBar(html) { const el = document.createElement('div'); el.className = 'preview-bar'; el.innerHTML = html; hydrateIcons(el); $('#cbar').before(el); }
+
+/* ---------- Start ---------- */
+(async function boot() {
+  hydrateIcons();
+  { const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q; Stage.applyQuality(); }
+  { const sc = LS.get('skp-scene'); if (sc && sc !== 'studio') Shell.setScene(sc); }
+  App.ui.gross = LS.get('skp-gross') === '1';
+  document.documentElement.classList.toggle('embed', !!CONFIG.embed);
+  $$('[data-legal]').forEach(a => { a.href = CONFIG.url(a.dataset.legal); });
+  await Promise.all([loadSessionUser(), loadCatalog()]);
+  renderAccount();
+  // Live-Umgebung: Gibt es genau ein veröffentlichtes Produkt, startet der Konfigurator direkt damit
+  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live).length === 1 ? P.catalog.find(x => x.live).id : '');
+  // Ohne Produkt: Produktwelt des Konfigurators
+  if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
+  let storedItem = null;
+  if (QS.get('vorgang')) {
+    try {
+      const key = encodeURIComponent(QS.get('vorgang'));
+      storedItem = (await API.call(isStaff() ? `/api/intern/konfigurationen/${key}` : `/api/meine/konfigurationen/${key}`)).item;
+      if (storedItem && storedItem.productId !== pid) { location.replace(`/konfigurator?p=${encodeURIComponent(storedItem.productId)}&vorgang=${key}`); return; }
+    } catch (e) { toast(errText(e), { kind: 'err', ms: 7000 }); showView('catalog'); return; }
+  }
+  try { await loadProduct(pid, { stored: storedItem, draft: QS.get('entwurf') === '1' && isStaff() }); }
+  catch (e) {
+    window.__rkOk && window.__rkOk(); showView('catalog');
+    toast(e.status === 404 ? 'Dieses Produkt ist derzeit nicht verfügbar – bitte wählen Sie ein anderes.' : errText(e), { kind: 'err', ms: 7000 });
+    exposeDebug(); return;
+  }
+  if (DEF.externalUrl) { location.replace(DEF.externalUrl); return; }
+  if (P.preview) topBar(`<svg class="i s" data-ic="eye"></svg> Vorschau des Entwurfs – nicht öffentlich sichtbar. <a href="/intern/produkte/${esc(P.id)}">Zurück zum Produkt-Assistenten</a>`);
+  // Startwerte: gespeicherter Vorgang > geteilter Link > Endproduktnummer > alter Link > Vorlage > zuletzt im Browser > Voreinstellung
+  let start = null, name = '', saved = null;
+  const vg = QS.get('vorgang');
+  if (vg) {
+    try {
+      const it = storedItem || await openSavedConfig(vg); if (!it) return;
+      start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
+      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(start)) };
+      if (!isStaff() && it.source === 'vertrieb' && it.betreuung) topBar(`<svg class="i s" data-ic="user"></svg> ${esc(it.betreuung.name)} (SCHÄFER) hat Ihnen diese Konfiguration freigegeben. Ihre Änderungen sieht ${esc(it.betreuung.name.split(' ')[0])} sofort.`);
+      if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
+      if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Konfiguration <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)}` : ''}${it.shared ? ' – <b>für den Kunden freigegeben</b>, er sieht Ihre Änderungen' : ''}. <a href="/intern/konfigurationen/${esc(it.id)}">Zurück zur Konfiguration</a>`);
+    } catch (e) { toast('Die gespeicherte Konfiguration konnte nicht geladen werden: ' + errText(e), { kind: 'err', ms: 7000 }); }
+  }
+  if (!start && /#cfg=/.test(location.hash)) {
+    try { const o = await unpackState(location.hash.match(/#cfg=([\w-]+)/)[1]); if (o.p === P.id) { start = o.v; App.fromLink = true; } } catch (e) { toast('Link konnte nicht gelesen werden', { kind: 'err' }); }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  if (!start && QS.get('nr')) { try { const r = await API.call(`/api/nummer/${encodeURIComponent(QS.get('nr'))}`); if (r.productId === P.id) start = r.values; } catch (e) { toast('Nummer nicht gefunden', { kind: 'err' }); } }
+  if (!start && QS.get('c')) start = decodeLegacy(QS.get('c'));
+  if (!start && QS.get('vorlage')) { const p = presetById(QS.get('vorlage')); if (p) { start = p.values; App.presetStart = p.id; } }
+  if (!start) { try { const d = JSON.parse(LS.get(draftKey()) || 'null'); if (d && d.v) { start = d.v; name = d.name || ''; } } catch (e) {} }
+  // Ein beschädigter Zwischenstand darf den Start nie verhindern: dann mit der Standardausführung beginnen
+  try { startWith(start || {}, { name, saved }); }
+  catch (e) { console.error('Auswahl konnte nicht übernommen werden', e); startWith({}, {}); toast('Die zuletzt gespeicherte Auswahl passte nicht mehr – die Standardausführung wurde geladen.', { kind: 'err', ms: 7000 }); }
+  if (App.presetStart) App.preset = App.presetStart;
+  if (App.fromLink) toast('Geteilte Konfiguration geöffnet');
+  Shell.renderRecoCard();
+  Shell.spy.observe();
+  showView('config');
+  window.addEventListener('beforeunload', e => { saveSoon(); if (App.saved && App.saved.dirty && P.user) { e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveSoon(); });
+  window.__rkOk && window.__rkOk();
+  exposeDebug();
+})().catch(e => { console.error('Start fehlgeschlagen', e); window.__rkFailLoad && window.__rkFailLoad(); });
+function exposeDebug() { window.SKP = { App, P, set, Stage, Shell, Previews, Feas, Engine, GFX, THREE, normalize, bom, checkReport, articleStatus, showView, goStep }; }

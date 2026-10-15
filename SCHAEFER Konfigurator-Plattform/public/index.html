@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Produktwelt – SCHÄFER Konfigurator</title>
+<meta name="description" content="Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und IT-Racks der SCHÄFER WERKE Gruppe in 3D konfigurieren.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4' width='22' height='24' rx='3' fill='%231D1D1B'/%3E%3Crect x='9' y='8' width='14' height='3' rx='1' fill='%23009FE3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/base.css">
+<style>
+  .hero { padding: 56px 0 28px; display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: end; }
+  .hero h1 { font-size: clamp(2rem, 4.2vw, 3.3rem); letter-spacing: -.03em; line-height: 1.05; }
+  .hero p { font-size: 1.12rem; color: var(--ink-2); margin-top: 16px; max-width: 620px; }
+  .hero .steps { display: grid; gap: 12px; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--r-lg); background: var(--fill-3); border: 1px solid var(--line); }
+  .step b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 1.05rem; }
+  .step span { color: var(--ink-2); font-size: .95rem; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 26px 0 22px; }
+  .chip { min-height: 42px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--bg); font-weight: 600; color: var(--ink-2); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .pc { display: grid; grid-template-rows: auto 1fr; border-radius: var(--r-xl); overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-1); text-decoration: none; color: var(--ink); transition: transform .25s var(--ease-out), box-shadow .25s; animation: rise .5s var(--ease-out) backwards; }
+  .pc:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
+  .pc .img { aspect-ratio: 4/3; background: linear-gradient(180deg, var(--bg-stage), color-mix(in srgb, var(--bg-stage) 70%, var(--bg))); display: grid; place-items: center; position: relative; overflow: hidden; }
+  .pc .img img { width: 100%; height: 100%; object-fit: contain; padding: 18px; }
+  .pc .img .ph { color: var(--ink-4); }
+  .pc .img .badges { position: absolute; left: 14px; top: 14px; display: flex; gap: 6px; }
+  .pc .body { padding: 20px 22px 22px; display: grid; gap: 8px; align-content: start; }
+  .pc .cat { font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  .pc h3 { font-size: 1.3rem; }
+  .pc .tl { color: var(--ink-2); font-size: .94rem; }
+  .pc .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pc .go { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 650; color: var(--brand-ink); }
+  .pc .go small { color: var(--ink-3); font-weight: 500; }
+  .info-strip { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .info-strip .card { padding: 24px; }
+  .info-strip h3 { margin: 10px 0 6px; }
+  .info-strip p { color: var(--ink-2); font-size: .95rem; }
+  .login-cta { margin-top: 32px; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 26px 28px; border-radius: var(--r-xl); background: var(--ink); color: var(--bg); flex-wrap: wrap; }
+  .login-cta p { color: color-mix(in srgb, var(--bg) 75%, transparent); margin-top: 6px; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 32px; } .info-strip { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { $, $$, esc, icon, api, session, loadSession, headerHtml, footerHtml, bindHeader, customerLogin } from '/assets/js/ui.js';
+const ICON = { cabinet: 'box', workbench: 'table', locker: 'door', container: 'inbox', sheet: 'grid', external: 'cube' };
+await loadSession();
+let data = { items: [], families: [] };
+try { data = await api('/api/katalog'); } catch (e) { console.error(e); }
+const staff = session.user && session.user.kind === 'mitarbeiter';
+const params = new URLSearchParams(location.search);
+let fam = params.get('bereich') || 'alle';
+render();
+function render() {
+  const fams = [{ id: 'alle', name: 'Alle Produkte' }, ...data.families.filter(f => data.items.some(i => i.family === f.id))];
+  const items = data.items.filter(i => fam === 'alle' || i.family === fam);
+  $('#app').innerHTML = `${headerHtml({ sub: 'Konfigurator' })}
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="badge blau plain">SCHÄFER WERKE Gruppe</div>
+        <h1 style="margin-top:16px">Ihre Einrichtung.<br>In 3D zusammengestellt.</h1>
+        <p>Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und IT-Racks – jede Kombination wird sofort geprüft, mit Artikelnummern, eindeutiger Endproduktnummer und Preis.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><b>1</b><span><strong>Produkt wählen</strong> – oder mit einer Vorlage starten</span></div>
+        <div class="step"><b>2</b><span><strong>Ausstattung zusammenstellen</strong> – nur lieferbare Kombinationen</span></div>
+        <div class="step"><b>3</b><span><strong>Speichern oder anfragen</strong> – direkt an Ihren Ansprechpartner</span></div>
+      </div>
+    </section>
+    <div class="chips" role="toolbar" aria-label="Produktbereich filtern">${fams.map(f => `<button class="chip" data-fam="${esc(f.id)}" aria-pressed="${fam === f.id}">${esc(f.name)}</button>`).join('')}</div>
+    <div class="grid">${items.map((p, i) => card(p, i)).join('') || '<p class="muted">Zurzeit sind keine Produkte freigegeben.</p>'}</div>
+    ${session.user ? '' : `<div class="login-cta"><div><h2>Sie sind bereits Kunde von SCHÄFER?</h2><p>Melden Sie sich mit Ihrer Kundennummer an: Konfigurationen speichern, Ihre Konditionen sehen und den Bearbeitungsstand verfolgen.</p></div><button class="btn primary lg" id="ctaLogin">${icon('user', 's')} Mit Kundennummer anmelden</button></div>`}
+    <div class="info-strip">
+      <div class="card"><span class="badge gruen plain">${icon('ok', 's')} Geprüft</span><h3>Nur lieferbare Kombinationen</h3><p>Das Regelwerk kennt Maße, Farben und Zubehör aus den SCHÄFER-Typenkatalogen. Passt etwas nicht zusammen, sehen Sie sofort warum – und was stattdessen geht.</p></div>
+      <div class="card"><span class="badge blau plain">${icon('sap', 's')} Eindeutig</span><h3>Endproduktnummer &amp; Stückliste</h3><p>Jede Zusammenstellung erhält eine eindeutige Endproduktnummer, dazu Grundartikel, Typenschlüssel und SAP-Stückliste – als Excel, CSV oder IDoc.</p></div>
+      <div class="card"><span class="badge plain">${icon('cube', 's')} 3D</span><h3>Realistische 3D-Ansicht</h3><p>Drehen, zoomen, Türen und Schubladen öffnen, Maße einblenden – und das Modell als Bild oder GLB-Datei für Ihre Planung herunterladen.</p></div>
+    </div>
+  </main>${footerHtml()}`;
+  bindHeader();
+  $$('[data-fam]').forEach(b => b.onclick = () => { fam = b.dataset.fam; const u = new URL(location.href); u.searchParams.set('bereich', fam); history.replaceState(null, '', u); render(); });
+  const cta = $('#ctaLogin'); if (cta) cta.onclick = async () => { if (await customerLogin()) location.href = '/portal'; };
+}
+function card(p, i) {
+  const href = p.external || `/konfigurator?p=${encodeURIComponent(p.id)}${!p.live && staff ? '&entwurf=1' : ''}`;
+  const img = (p.images || [])[0] || p.image;
+  const fams = { betrieb: 'Betriebseinrichtung', buero: 'Büroeinrichtung', it: 'IT-Infrastruktur', blech: 'Lochbleche' };
+  return `<a class="pc" href="${esc(href)}" style="animation-delay:${Math.min(i, 8) * 45}ms">
+    <div class="img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="ph">${icon(ICON[p.builder || (p.external ? 'external' : '')] || 'box', 'xl')}</span>`}
+      <div class="badges">${!p.live ? '<span class="badge gelb">Entwurf – nur intern sichtbar</span>' : ''}${p.external ? '<span class="badge plain">eigener Konfigurator</span>' : ''}</div></div>
+    <div class="body"><div class="cat">${esc(fams[p.family] || '')}${p.category ? ' · ' + esc(p.category) : ''}</div><h3>${esc(p.name)}</h3><p class="tl">${esc(p.tagline || '')}</p>
+      <div class="facts">${(p.facts || []).slice(0, 3).map(f => `<span class="tag">${esc(f.label)}: ${esc(f.value)}</span>`).join('')}</div>
+      <div class="go">Konfigurieren ${icon('arrowR', 's')}${p.combinations > 1 ? `<small>${p.combinations > 1e6 ? 'über ' + Math.floor(p.combinations / 1e6).toLocaleString('de-DE') + ' Mio.' : p.combinations.toLocaleString('de-DE')} Kombinationen</small>` : ''}</div></div></a>`;
+}
+</script>
+</body>
+</html>

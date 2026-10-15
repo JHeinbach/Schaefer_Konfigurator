@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "id": "it-rack",
+ "name": "Server- & Netzwerkschränke",
+ "family": "it",
+ "category": "IT-Infrastruktur",
+ "brand": "SCHÄFER IT-Systems",
+ "tagline": "IS-1, PX Rack, NT Box – mit Kühlung, Stromverteilung, Monitoring und Zubehör (eigener 3D-Konfigurator)",
+ "description": "Der Rack-Konfigurator von SCHÄFER IT-Systems ist an die Plattform angebunden: Anfragen landen im Mitarbeiterbereich, angemeldete Kunden sehen sie in ihrem Konto.",
+ "facts": [
+  {
+   "label": "Baureihen",
+   "value": "IS-1, PX, NT Box"
+  },
+  {
+   "label": "Höhe",
+   "value": "bis 47 HE"
+  }
+ ],
+ "dataStatus": "katalog",
+ "externalUrl": "/it-racks/",
+ "sources": [
+  {
+   "title": "Rack-Konfigurator (SCHAEFER Rack-Konfigurator)",
+   "url": "/it-racks/",
+   "date": "2026-10-01"
+  }
+ ],
+ "images": [
+  "/it-racks/assets/thumbs/cut-model-is1server.webp"
+ ],
+ "groups": [],
+ "characteristics": [],
+ "rules": [],
+ "positions": [],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19
+ },
+ "numbering": {
+  "prefix": "RK"
+ },
+ "model": {
+  "type": "external"
+ },
+ "presets": [],
+ "_sort": 90
+}

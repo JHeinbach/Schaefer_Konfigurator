@@ -1,0 +1,1406 @@
+{
+ "schema": 1,
+ "id": "ms-buero",
+ "name": "Büroschrank & Regal MS",
+ "family": "buero",
+ "category": "Büroschränke & Regale",
+ "brand": "SCHÄFER Betriebseinrichtungen",
+ "tagline": "Büroregale, Flügeltür-, Schiebetür- und Rollladenschränke aus Stahl – in Lichtgrau oder Weißaluminium",
+ "description": "Die Büroeinrichtung der MS-Serie verbindet langlebige Stahlqualität mit einer klaren Formensprache: Büroregale, Büroschränke mit innen- oder aufliegenden Türen, Aufsatzregale und -schränke sowie Schiebetüren- und Rollladenschränke. Ordnerhöhen 2 bis 5, Tiefe 400 mm.",
+ "facts": [
+  {
+   "label": "Höhen",
+   "value": "800 / 1.225 / 1.585 / 1.935 mm"
+  },
+  {
+   "label": "Breiten",
+   "value": "800 / 950 / 1.200 mm"
+  },
+  {
+   "label": "Tiefe",
+   "value": "400 mm"
+  },
+  {
+   "label": "Farben",
+   "value": "Lichtgrau, Weißaluminium"
+  }
+ ],
+ "dataStatus": "katalog",
+ "sources": [
+  {
+   "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+   "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+   "date": "2026-10-06"
+  },
+  {
+   "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+   "url": "https://www.schaefer-shop.de",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/ms-buero.jpg"
+ ],
+ "groups": [
+  {
+   "id": "modell",
+   "name": "Schranktyp"
+  },
+  {
+   "id": "masse",
+   "name": "Maße"
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe"
+  },
+  {
+   "id": "einrichtung",
+   "name": "Einrichtung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "typ",
+   "name": "Schranktyp",
+   "group": "modell",
+   "type": "choice",
+   "display": "cards",
+   "default": "tuer-innen",
+   "values": [
+    {
+     "id": "regal",
+     "name": "Büroregal",
+     "code": "BR",
+     "front": "open",
+     "style": "inset",
+     "handle": "drehmuschel",
+     "description": "Offen, verzinkte Fachböden 50 kg."
+    },
+    {
+     "id": "tuer-innen",
+     "name": "Büroschrank, Türen innenliegend",
+     "code": "BS",
+     "front": "doors",
+     "style": "inset",
+     "handle": "drehmuschel",
+     "description": "Flügeltüren innenliegend, Drehmuschelgriff mit Zylinderschloss."
+    },
+    {
+     "id": "tuer-auf",
+     "name": "Büroschrank, Türen aufliegend",
+     "code": "BSA",
+     "front": "doors",
+     "style": "overlay",
+     "handle": "buegel",
+     "description": "Aufliegende Türen mit Bügelgriffen, Sockelblende – wohnliche Büro-Optik."
+    },
+    {
+     "id": "aufsatzregal",
+     "name": "Aufsatzregal (H 800)",
+     "code": "AR",
+     "front": "open",
+     "style": "inset",
+     "handle": "drehmuschel",
+     "description": "1 Fachboden, zum Aufsetzen auf 1.225-mm-Schränke."
+    },
+    {
+     "id": "aufsatzschrank",
+     "name": "Aufsatzschrank (H 800)",
+     "code": "AS",
+     "front": "doors",
+     "style": "inset",
+     "handle": "drehmuschel",
+     "description": "Türen einliegend, 1 Fachboden."
+    },
+    {
+     "id": "schiebetuer",
+     "name": "Schiebetürenschrank",
+     "code": "ST",
+     "front": "sliding",
+     "style": "inset",
+     "handle": "drehmuschel",
+     "description": "Platzsparend: Schiebetüren, Breite 1.200 mm."
+    },
+    {
+     "id": "rollladen",
+     "name": "Querrollladenschrank",
+     "code": "RL",
+     "front": "roller",
+     "style": "inset",
+     "handle": "drehmuschel",
+     "description": "Querrollladen, Breite 1.200 mm."
+    }
+   ]
+  },
+  {
+   "id": "hoehe",
+   "name": "Höhe",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1225",
+   "values": [
+    {
+     "id": "800",
+     "name": "800 mm · Aufsatz",
+     "code": "800",
+     "fb": 1
+    },
+    {
+     "id": "1225",
+     "name": "1.225 mm · 3 OH",
+     "code": "1225",
+     "fb": 2
+    },
+    {
+     "id": "1585",
+     "name": "1.585 mm · 4 OH",
+     "code": "1585",
+     "fb": 3
+    },
+    {
+     "id": "1935",
+     "name": "1.935 mm · 5 OH",
+     "code": "1935",
+     "fb": 4
+    }
+   ]
+  },
+  {
+   "id": "breite",
+   "name": "Breite",
+   "group": "masse",
+   "type": "choice",
+   "display": "buttons",
+   "default": "950",
+   "values": [
+    {
+     "id": "800",
+     "name": "800 mm",
+     "code": "800"
+    },
+    {
+     "id": "950",
+     "name": "950 mm",
+     "code": "950"
+    },
+    {
+     "id": "1200",
+     "name": "1.200 mm",
+     "code": "1200"
+    }
+   ]
+  },
+  {
+   "id": "farbe",
+   "name": "Farbe",
+   "group": "farbe",
+   "type": "choice",
+   "display": "swatches",
+   "default": "020",
+   "values": [
+    {
+     "id": "020",
+     "name": "Lichtgrau RAL 7035",
+     "korpus": "7035",
+     "front": "7035",
+     "sap": "020",
+     "shop": "1",
+     "code": "020"
+    },
+    {
+     "id": "023",
+     "name": "Weißaluminium RAL 9006",
+     "korpus": "9006",
+     "front": "9006",
+     "sap": "023",
+     "shop": "9",
+     "code": "023"
+    }
+   ]
+  },
+  {
+   "id": "zusatzboeden",
+   "name": "Zusätzliche Fachböden",
+   "group": "einrichtung",
+   "type": "quantity",
+   "display": "stepper",
+   "min": 0,
+   "max": 4,
+   "step": 1,
+   "default": 0,
+   "code": "ZFB"
+  },
+  {
+   "id": "haengerahmen",
+   "name": "Hängerahmen für Hängemappen",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "toggle",
+   "values": [
+    {
+     "id": "nein",
+     "name": "ohne",
+     "code": ""
+    },
+    {
+     "id": "ja",
+     "name": "mit",
+     "code": "HR"
+    }
+   ],
+   "default": "nein",
+   "help": "Für Breite 950 und 1.200 mm."
+  },
+  {
+   "id": "inhalt",
+   "name": "Beispiel-Inhalt in der Ansicht",
+   "group": "einrichtung",
+   "type": "choice",
+   "display": "buttons",
+   "scene": true,
+   "affectsNumber": false,
+   "default": "leer",
+   "values": [
+    {
+     "id": "leer",
+     "name": "leer",
+     "model": "none"
+    },
+    {
+     "id": "ordner",
+     "name": "Ordner",
+     "model": "ordner"
+    },
+    {
+     "id": "material",
+     "name": "Kartons",
+     "model": "material"
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "message": "Hängerahmen gibt es für 950 und 1.200 mm Breite.",
+   "when": [
+    {
+     "c": "breite",
+     "in": [
+      "800"
+     ]
+    }
+   ],
+   "then": {
+    "c": "haengerahmen",
+    "only": [
+     "nein"
+    ]
+   }
+  }
+ ],
+ "positions": [
+  {
+   "id": "schrank",
+   "role": "main",
+   "name": "Büroschrank MS",
+   "group": "Schrank",
+   "qty": 1,
+   "keys": [
+    "typ",
+    "hoehe",
+    "breite",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1225",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843221001020",
+     "shop": "194006",
+     "text": "MS Büroregal 800x400x1225 lichtgrau",
+     "price": 199
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1225",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843221001023",
+     "shop": "194007",
+     "text": "MS Büroregal 800x400x1225 weißaluminium",
+     "price": 199
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1225",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843222001020",
+     "shop": "194008",
+     "text": "MS Büroregal 950x400x1225 lichtgrau",
+     "price": 209
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1225",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843222001023",
+     "shop": "194009",
+     "text": "MS Büroregal 950x400x1225 weißaluminium",
+     "price": 209
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843223001020",
+     "shop": "194010",
+     "text": "MS Büroregal 1200x400x1225 lichtgrau",
+     "price": 229
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843223001023",
+     "shop": "194011",
+     "text": "MS Büroregal 1200x400x1225 weißaluminium",
+     "price": 229
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1585",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843241001020",
+     "shop": "402951",
+     "text": "MS Büroregal 800x400x1585 lichtgrau",
+     "price": 209
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1585",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843241001023",
+     "shop": "402479",
+     "text": "MS Büroregal 800x400x1585 weißaluminium",
+     "price": 239
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1585",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843242001020",
+     "shop": "403331",
+     "text": "MS Büroregal 950x400x1585 lichtgrau",
+     "price": 249
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1585",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843242001023",
+     "shop": "403339",
+     "text": "MS Büroregal 950x400x1585 weißaluminium",
+     "price": 279
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1585",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843243001020",
+     "shop": "403781",
+     "text": "MS Büroregal 1200x400x1585 lichtgrau",
+     "price": 299
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1585",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843243001023",
+     "shop": "403789",
+     "text": "MS Büroregal 1200x400x1585 weißaluminium",
+     "price": 329
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1935",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843231001020",
+     "shop": "194012",
+     "text": "MS Büroregal 800x400x1935 lichtgrau",
+     "price": 249
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1935",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843231001023",
+     "shop": "194013",
+     "text": "MS Büroregal 800x400x1935 weißaluminium",
+     "price": 249
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1935",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843232001020",
+     "shop": "194014",
+     "text": "MS Büroregal 950x400x1935 lichtgrau",
+     "price": 259
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1935",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843232001023",
+     "shop": "194015",
+     "text": "MS Büroregal 950x400x1935 weißaluminium",
+     "price": 259
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843233001020",
+     "shop": "194016",
+     "text": "MS Büroregal 1200x400x1935 lichtgrau",
+     "price": 299
+    },
+    {
+     "v": {
+      "typ": "regal",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843233001023",
+     "shop": "194017",
+     "text": "MS Büroregal 1200x400x1935 weißaluminium",
+     "price": 299
+    },
+    {
+     "v": {
+      "typ": "aufsatzregal",
+      "hoehe": "800",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843251001020",
+     "shop": "402581",
+     "text": "MS Aufsatzregal (H 800) 800x400x800 lichtgrau",
+     "price": 169
+    },
+    {
+     "v": {
+      "typ": "aufsatzregal",
+      "hoehe": "800",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843251001023",
+     "shop": "400239",
+     "text": "MS Aufsatzregal (H 800) 800x400x800 weißaluminium",
+     "price": 169
+    },
+    {
+     "v": {
+      "typ": "aufsatzregal",
+      "hoehe": "800",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843252001020",
+     "shop": "402851",
+     "text": "MS Aufsatzregal (H 800) 950x400x800 lichtgrau",
+     "price": 189
+    },
+    {
+     "v": {
+      "typ": "aufsatzregal",
+      "hoehe": "800",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843252001023",
+     "shop": "400249",
+     "text": "MS Aufsatzregal (H 800) 950x400x800 weißaluminium",
+     "price": 189
+    },
+    {
+     "v": {
+      "typ": "aufsatzregal",
+      "hoehe": "800",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843253001020",
+     "shop": "402891",
+     "text": "MS Aufsatzregal (H 800) 1200x400x800 lichtgrau",
+     "price": 199
+    },
+    {
+     "v": {
+      "typ": "aufsatzregal",
+      "hoehe": "800",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843253001023",
+     "shop": "400259",
+     "text": "MS Aufsatzregal (H 800) 1200x400x800 weißaluminium",
+     "price": 199
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1225",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843121001020",
+     "shop": "194024",
+     "text": "MS Büroschrank, Türen innenliegend 800x400x1225 lichtgrau",
+     "price": 259
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1225",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843121001023",
+     "shop": "194025",
+     "text": "MS Büroschrank, Türen innenliegend 800x400x1225 weißaluminium",
+     "price": 259
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1225",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843122001020",
+     "shop": "194026",
+     "text": "MS Büroschrank, Türen innenliegend 950x400x1225 lichtgrau",
+     "price": 279
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1225",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843122001023",
+     "shop": "194027",
+     "text": "MS Büroschrank, Türen innenliegend 950x400x1225 weißaluminium",
+     "price": 279
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843123001020",
+     "shop": "194028",
+     "text": "MS Büroschrank, Türen innenliegend 1200x400x1225 lichtgrau",
+     "price": 319
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843123001023",
+     "shop": "194029",
+     "text": "MS Büroschrank, Türen innenliegend 1200x400x1225 weißaluminium",
+     "price": 319
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1585",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843141001020",
+     "shop": "193993",
+     "text": "MS Büroschrank, Türen innenliegend 800x400x1585 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1585",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843141001023",
+     "shop": "193994",
+     "text": "MS Büroschrank, Türen innenliegend 800x400x1585 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1585",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843142001020",
+     "shop": "193995",
+     "text": "MS Büroschrank, Türen innenliegend 950x400x1585 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1585",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843142001023",
+     "shop": "193996",
+     "text": "MS Büroschrank, Türen innenliegend 950x400x1585 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1585",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843143001020",
+     "shop": "193997",
+     "text": "MS Büroschrank, Türen innenliegend 1200x400x1585 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1585",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843143001023",
+     "shop": "193998",
+     "text": "MS Büroschrank, Türen innenliegend 1200x400x1585 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1935",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843131001020",
+     "shop": "194030",
+     "text": "MS Büroschrank, Türen innenliegend 800x400x1935 lichtgrau",
+     "price": 309
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1935",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843131001023",
+     "shop": "194031",
+     "text": "MS Büroschrank, Türen innenliegend 800x400x1935 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1935",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843132001020",
+     "shop": "194032",
+     "text": "MS Büroschrank, Türen innenliegend 950x400x1935 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1935",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843132001023",
+     "shop": "194033",
+     "text": "MS Büroschrank, Türen innenliegend 950x400x1935 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843133001020",
+     "shop": "194034",
+     "text": "MS Büroschrank, Türen innenliegend 1200x400x1935 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-innen",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843133001023",
+     "shop": "194035",
+     "text": "MS Büroschrank, Türen innenliegend 1200x400x1935 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "aufsatzschrank",
+      "hoehe": "800",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843151001020",
+     "shop": "193987",
+     "text": "MS Aufsatzschrank (H 800) 800x400x800 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "aufsatzschrank",
+      "hoehe": "800",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843151001023",
+     "shop": "193988",
+     "text": "MS Aufsatzschrank (H 800) 800x400x800 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "aufsatzschrank",
+      "hoehe": "800",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "8431520010020",
+     "shop": "193989",
+     "text": "MS Aufsatzschrank (H 800) 950x400x800 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "aufsatzschrank",
+      "hoehe": "800",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "8431520010023",
+     "shop": "193990",
+     "text": "MS Aufsatzschrank (H 800) 950x400x800 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "aufsatzschrank",
+      "hoehe": "800",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843153001020",
+     "shop": "193991",
+     "text": "MS Aufsatzschrank (H 800) 1200x400x800 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "aufsatzschrank",
+      "hoehe": "800",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843153001023",
+     "shop": "193992",
+     "text": "MS Aufsatzschrank (H 800) 1200x400x800 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1225",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843121000020",
+     "shop": "402481",
+     "text": "MS Büroschrank, Türen aufliegend 800x400x1225 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1225",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843121000023",
+     "shop": "402489",
+     "text": "MS Büroschrank, Türen aufliegend 800x400x1225 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1225",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843122000020",
+     "shop": "402491",
+     "text": "MS Büroschrank, Türen aufliegend 950x400x1225 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1225",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843122000023",
+     "shop": "402499",
+     "text": "MS Büroschrank, Türen aufliegend 950x400x1225 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843123000020",
+     "shop": "402501",
+     "text": "MS Büroschrank, Türen aufliegend 1200x400x1225 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843123000023",
+     "shop": "402509",
+     "text": "MS Büroschrank, Türen aufliegend 1200x400x1225 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1935",
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "843131000020",
+     "shop": "402511",
+     "text": "MS Büroschrank, Türen aufliegend 800x400x1935 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1935",
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "843131000023",
+     "shop": "402519",
+     "text": "MS Büroschrank, Türen aufliegend 800x400x1935 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1935",
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "843132000020",
+     "shop": "402521",
+     "text": "MS Büroschrank, Türen aufliegend 950x400x1935 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1935",
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "843132000023",
+     "shop": "402529",
+     "text": "MS Büroschrank, Türen aufliegend 950x400x1935 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "843133000020",
+     "shop": "402531",
+     "text": "MS Büroschrank, Türen aufliegend 1200x400x1935 lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "tuer-auf",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "843133000023",
+     "shop": "402539",
+     "text": "MS Büroschrank, Türen aufliegend 1200x400x1935 weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "schiebetuer",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "842423001020",
+     "shop": "194048",
+     "text": "MS Schiebetürenschrank 1200x400x1225 lichtgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "schiebetuer",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "842423001023",
+     "shop": "194049",
+     "text": "MS Schiebetürenschrank 1200x400x1225 weißaluminium",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "schiebetuer",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "",
+     "shop": "194050",
+     "text": "MS Schiebetürenschrank 1200x400x1935 lichtgrau",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "schiebetuer",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "",
+     "shop": "194051",
+     "text": "MS Schiebetürenschrank 1200x400x1935 weißaluminium",
+     "price": 799
+    },
+    {
+     "v": {
+      "typ": "rollladen",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "842423001020",
+     "shop": "194054",
+     "text": "MS Querrollladenschrank 1200x400x1225 lichtgrau",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "rollladen",
+      "hoehe": "1225",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "842423001023",
+     "shop": "194055",
+     "text": "MS Querrollladenschrank 1200x400x1225 weißaluminium",
+     "price": 629
+    },
+    {
+     "v": {
+      "typ": "rollladen",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "842433001020",
+     "shop": "194056",
+     "text": "MS Querrollladenschrank 1200x400x1935 lichtgrau",
+     "price": 749
+    },
+    {
+     "v": {
+      "typ": "rollladen",
+      "hoehe": "1935",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "842433001023",
+     "shop": "194057",
+     "text": "MS Querrollladenschrank 1200x400x1935 weißaluminium",
+     "price": 749
+    }
+   ],
+   "restrict": true
+  },
+  {
+   "id": "zusatzboden",
+   "name": "Fachboden",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "zusatzboeden",
+     "min": 1
+    }
+   ],
+   "qty": "{zusatzboeden}",
+   "keys": [
+    "typ",
+    "breite",
+    "farbe"
+   ],
+   "rows": [
+    {
+     "v": {
+      "typ": [
+       "regal",
+       "tuer-innen",
+       "tuer-auf",
+       "aufsatzregal",
+       "aufsatzschrank"
+      ],
+      "breite": "800",
+      "farbe": "020"
+     },
+     "sap": "",
+     "shop": "20325",
+     "text": "Fachboden MS 50 kg, B 800, lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": [
+       "regal",
+       "tuer-innen",
+       "tuer-auf",
+       "aufsatzregal",
+       "aufsatzschrank"
+      ],
+      "breite": "800",
+      "farbe": "023"
+     },
+     "sap": "",
+     "shop": "194168",
+     "text": "Fachboden MS 50 kg, B 800, weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": [
+       "regal",
+       "tuer-innen",
+       "tuer-auf",
+       "aufsatzregal",
+       "aufsatzschrank"
+      ],
+      "breite": "950",
+      "farbe": "020"
+     },
+     "sap": "",
+     "shop": "20341",
+     "text": "Fachboden MS 50 kg, B 950, lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": [
+       "regal",
+       "tuer-innen",
+       "tuer-auf",
+       "aufsatzregal",
+       "aufsatzschrank"
+      ],
+      "breite": "950",
+      "farbe": "023"
+     },
+     "sap": "",
+     "shop": "194169",
+     "text": "Fachboden MS 50 kg, B 950, weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": [
+       "regal",
+       "tuer-innen",
+       "tuer-auf",
+       "aufsatzregal",
+       "aufsatzschrank"
+      ],
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "",
+     "shop": "20490",
+     "text": "Fachboden MS 50 kg, B 1200, lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": [
+       "regal",
+       "tuer-innen",
+       "tuer-auf",
+       "aufsatzregal",
+       "aufsatzschrank"
+      ],
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "",
+     "shop": "194170",
+     "text": "Fachboden MS 50 kg, B 1200, weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "schiebetuer",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "",
+     "shop": "20683",
+     "text": "Fachboden Schiebetürenschrank B 1200, lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "schiebetuer",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "",
+     "shop": "194171",
+     "text": "Fachboden Schiebetürenschrank B 1200, weißaluminium",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "rollladen",
+      "breite": "1200",
+      "farbe": "020"
+     },
+     "sap": "",
+     "shop": "14782",
+     "text": "Fachboden Rollladenschrank B 1200, lichtgrau",
+     "price": null
+    },
+    {
+     "v": {
+      "typ": "rollladen",
+      "breite": "1200",
+      "farbe": "023"
+     },
+     "sap": "",
+     "shop": "14783",
+     "text": "Fachboden Rollladenschrank B 1200, weißaluminium",
+     "price": null
+    }
+   ]
+  },
+  {
+   "id": "haengerahmen",
+   "name": "Hängerahmen",
+   "group": "Einrichtung",
+   "when": [
+    {
+     "c": "haengerahmen",
+     "in": [
+      "ja"
+     ]
+    }
+   ],
+   "qty": 1,
+   "keys": [
+    "breite"
+   ],
+   "rows": [
+    {
+     "v": {
+      "breite": "950"
+     },
+     "sap": "",
+     "shop": "20416",
+     "text": "Hängerahmen B 950",
+     "price": null
+    },
+    {
+     "v": {
+      "breite": "1200"
+     },
+     "sap": "",
+     "shop": "20413",
+     "text": "Hängerahmen B 1200",
+     "price": null
+    }
+   ]
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": "SCHÄFER Shop netto, Stand 06.10.2026"
+ },
+ "numbering": {
+  "prefix": "MSB"
+ },
+ "model": {
+  "type": "builder",
+  "builder": "cabinet",
+  "params": {
+   "width": "{breite}",
+   "height": "{hoehe}",
+   "depth": 400,
+   "bodyColor": "{farbe.korpus}",
+   "frontColor": "{farbe.front}",
+   "front": "{typ.front}",
+   "doorStyle": "{typ.style}",
+   "handle": "{typ.handle}",
+   "lock": "zylinder",
+   "base": "sockel",
+   "shelves": "{hoehe.fb} + {zusatzboeden}",
+   "shelfType": "verzinkt",
+   "contents": "{inhalt.model}",
+   "nameplate": false
+  }
+ },
+ "presets": [
+  {
+   "id": "akten",
+   "name": "Aktenschrank 5 OH",
+   "description": "950 × 400 × 1.935 mm, Türen innenliegend.",
+   "values": {
+    "typ": "tuer-innen",
+    "hoehe": "1935",
+    "breite": "950",
+    "farbe": "020",
+    "inhalt": "ordner"
+   }
+  },
+  {
+   "id": "buero",
+   "name": "Büroschrank mit Bügelgriffen",
+   "description": "1.200 × 400 × 1.225 mm, Türen aufliegend.",
+   "values": {
+    "typ": "tuer-auf",
+    "hoehe": "1225",
+    "breite": "1200",
+    "farbe": "023",
+    "inhalt": "ordner"
+   }
+  },
+  {
+   "id": "rollladen",
+   "name": "Rollladenschrank",
+   "description": "1.200 × 400 × 1.935 mm, Querrollladen.",
+   "values": {
+    "typ": "rollladen",
+    "hoehe": "1935",
+    "breite": "1200",
+    "farbe": "020",
+    "inhalt": "ordner"
+   }
+  }
+ ],
+ "_sort": 60
+}
