@@ -338,7 +338,7 @@ const Shell = (() => {
   };
   function openRecos() {
     const list = DEF.presets || [];
-    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Mit einer guten Idee beginnen.</h2><p>Wählen Sie eine geprüfte Werksvorlage und passen Sie anschließend jedes Detail an Ihren Bedarf an.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Vorlage auswählen</h2><p>Wählen Sie eine vorkonfigurierte Ausstattung. Alle Details lassen sich anschließend anpassen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map((p, i) => presetCard(p, App.preset, i)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
