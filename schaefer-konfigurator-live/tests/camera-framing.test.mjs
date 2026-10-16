@@ -1,21 +1,26 @@
 /* =====================================================================
-   TESTS – zentrierter Orbit bei frei gewähltem Detailzoom
-   Inhalt: Rückführung unabhängig vom Mauszeiger, Blickrichtung und echte Zeit.
+   TESTS – freier Blickpunkt, zentrierter Zoom und unterbrechbare Fahrten
+   Inhalt: Blickrichtung, Zentrierung, Anschlussgeschwindigkeit und echte Zeit.
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zoomReturnWeight, recenteredPose, elapsedProgress, dampedStep, createWheelMotion } from '../public/assets/js/camera-framing.js';
+import { recenteredPose, elapsedProgress, dampedStep, createWheelMotion, sampleCameraPath, nearestAngle } from '../public/assets/js/camera-framing.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
-test('Herauszoomen aus einem versetzten Detailblick erreicht den Produktmittelpunkt exakt',()=>{
-  let pose={position:[2.5,2.2,1],target:[.8,1.6,.3]};const center=[0,1,0];let before=1;
-  for(const after of [1.2,1.5,2,2.8,3.5,4]){pose=recenteredPose(pose.position,pose.target,center,zoomReturnWeight(before,after,4));before=after;}
-  pose.target.forEach((v,i)=>near(v,center[i]));
+test('Zentrierung erreicht in beiden Zoomrichtungen denselben Produktmittelpunkt',()=>{
+  const center=[0,1,0],target=[.8,1.6,.3],position=[2.5,2.2,1];
+  for(const scale of [.5,2]){
+    const p=position.map((v,i)=>target[i]+(v-target[i])*scale);
+    const pose=recenteredPose(p,target,center,1);
+    pose.target.forEach((v,i)=>near(v,center[i]));
+    pose.position.forEach((v,i)=>near(v-pose.target[i],(position[i]-target[i])*scale));
+  }
 });
-test('Rückführung ist bei großen und kleinen Radschritten gleich und beim Hineinzoomen aus',()=>{
-  const p=[3,2,4],t=[1,1,.5],a=[0,1,0];
-  let steps=recenteredPose(p,t,a,zoomReturnWeight(1,2,4));steps=recenteredPose(steps.position,steps.target,a,zoomReturnWeight(2,3,4));
-  const once=recenteredPose(p,t,a,zoomReturnWeight(1,3,4));steps.target.forEach((v,i)=>near(v,once.target[i]));
-  assert.equal(zoomReturnWeight(2,1,4),0);assert.equal(zoomReturnWeight(5,5.5,4),1);
+test('Eine begonnene Zentrierung endet ohne abhängig von der Bildrate oder Radschrittweite zu driften',()=>{
+  for(const hz of [30,60,144]){
+    let pose={position:[2.5,2.2,1],target:[.8,1.6,.3]},prev=0;
+    for(let i=1;i<=hz;i++){const t=i/hz,k=t*t*(3-2*t);pose=recenteredPose(pose.position,pose.target,[0,1,0],(k-prev)/Math.max(1e-6,1-prev));prev=k;}
+    pose.target.forEach((v,i)=>near(v,[0,1,0][i]));
+  }
 });
 test('Rezentrieren verändert weder Blickrichtung noch Zoomabstand und springt nicht über den Mittelpunkt',()=>{
   const p=[2,3,5],t=[.4,1.5,.2],a=[0,1,0];
@@ -40,4 +45,23 @@ test('Kleine Trackpad-Impulse werden gesammelt; ein neuer Richtungswunsch stoppt
 });
 test('Reduzierte Bewegung übernimmt den vollständigen Zoom ohne Nachlauf',()=>{
   const m=createWheelMotion();m.push(-120,0);assert.equal(m.sample(16,true),-120);assert.equal(m.active,false);
+});
+
+test('Kamerafahrt startet und endet ohne Geschwindigkeit; ruhiger Flug bleibt monoton',()=>{
+  const a=[0,1,Math.log(5),0,1,0],b=[1,1.2,Math.log(2),.3,.8,0];
+  assert.deepEqual(sampleCameraPath(a,b,[],0,.8).position,a);
+  const end=sampleCameraPath(a,b,[],1,.8);end.position.forEach((v,i)=>near(v,b[i]));end.velocity.forEach(v=>near(v,0));
+  let prev=a;for(let i=1;i<=100;i++){const p=sampleCameraPath(a,b,[],i/100,.8).position;p.forEach((v,j)=>assert.ok((v-prev[j])*(b[j]-a[j])>=-1e-12));prev=p;}
+});
+test('Schnelle neue Auswahl übernimmt Position und Geschwindigkeit einer laufenden Kamerafahrt',()=>{
+  const a=[0,1,1.6,0,1,0],b=[1,1.3,.7,.3,.8,0],c=[-.4,.8,1.4,0,1,0];
+  const mid=sampleCameraPath(a,b,[],.4,.8),next=sampleCameraPath(mid.position,c,mid.velocity,0,.7);
+  next.position.forEach((v,i)=>near(v,mid.position[i]));next.velocity.forEach((v,i)=>near(v,mid.velocity[i]));
+  const e=1e-7,after=sampleCameraPath(mid.position,c,mid.velocity,e,.7);
+  after.position.forEach((v,i)=>assert.ok(Math.abs((v-mid.position[i])/(e*.7)-mid.velocity[i])<1e-5));
+  sampleCameraPath(mid.position,c,mid.velocity,1,.7).position.forEach((v,i)=>near(v,c[i]));
+});
+test('Seitenwechsel an der Winkelgrenze nimmt den kurzen Weg, ohne durch das Modell zu fahren',()=>{
+  const rad=d=>d*Math.PI/180,from=rad(179),to=nearestAngle(from,rad(-179));near(to-from,rad(2));
+  for(const t of [0,.25,.5,.75,1]){const pose=sampleCameraPath([from,1,Math.log(4)],[to,1,Math.log(2)],[],t,1).position;assert.ok(Math.exp(pose[2])>=2-1e-9);assert.ok(Math.exp(pose[2])<=4+1e-9);}
 });
