@@ -1,10 +1,23 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 16.10.2026, 19:11 (Europe/Berlin), Codex. Aktuell: responsives UI-Raster, Vorlagen und Abschluss fertig; Code 799d42d gepusht.
+Stand 16.10.2026, 19:46 (Europe/Berlin), Codex. Aktuell: intuitives Drehen/zentrierter Zoom, konstante Menübreite und ruhigere Kamerafahrten; Code 6c173aa gepusht.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+<!-- codex:intuitive-camera-20261016:start -->
+## Intuitive Kamera und stabile Szenenbedienung fertig – 16.10.2026, 19:46 (Europe/Berlin), Codex
+
+- **Auftrag/Entscheidung:** Drehen erhält den Mittelpunkt der aktuellen Kameraperspektive; ausschließlich Zoomen holt den Spind wieder in die Bildmitte. Dieser aktuelle Wunsch ersetzt den älteren Cursorzoom mit Rückführung beim Drehen. Szenenmenü ohne Breitenwechsel, umlaufende gleichmäßige Auswahlkontur und ruhigere Übergänge zwischen Konfigurationsansichten.
+- **Umsetzung:** Automatische Rückzentrierung bei Drehgesten entfernt. Rad-/Trackpad-Zoom zentriert in beiden Richtungen in 280 ms ohne Änderung des Blickwinkels; Tastaturzoom und Touch-Pinch sind ebenfalls an die Produktmitte gekoppelt. Neue Drehgeste stoppt den Zoomnachlauf. Kamerafahrten behalten beim erneuten Auswählen ihre Anfangsgeschwindigkeit, wählen den kurzen Winkelweg und vermeiden einen Neustart bei identischem Ziel. Reduzierte Bewegung berücksichtigt. Vorbereitete Modelle atomar tauschen; veraltete Standbildüberblendung über einer bereits fahrenden Kamera entfernt.
+- **Oberfläche:** Szenenmenü in beiden Zuständen gleich breit (Desktop 432 CSS-Pixel, Mobil 338 bei 390 px Fensterbreite); geschlossene Inhalte nicht per Tab erreichbar. Zusätzlichen blauen linken Innenstreifen der Vorlagen durch gleichmäßige Kontur ersetzt, auch bei Hover/Fokus. Bedienungsanleitung ergänzt.
+- **Belegte Prüfungen:** **72/72 Tests bestanden**, davon **11 Kameratests** (30/60/144-Hz-Dämpfung, exakte Zentrierung, Geschwindigkeitsanschluss, kurzer Winkelweg). Typprüfung, Formatprüfung, Build, JavaScript-Syntax und `git diff --check` erfolgreich. Browser: echte Drehgeste in der Verschluss-Nahaufnahme erhält Zielpunkt **[-0.261, 1.31941, 0.258] exakt**, Drift **0**. Radzoom hinaus und hinein aus zwei Detailansichten erreicht Produktmitte **[0, 1.0600000620, 0.1590000093]**, Fehler jeweils **0**. Menübreiten aufgeklappt/geschlossen belegt; 390, 1024, 1280 und 1440 px ohne beobachteten horizontalen Überlauf. Schnelle Folge Rückseite→Front und mobile Vorlagenübernahme erfolgreich; keine Browserfehler beobachtet, vorhandene `toNonIndexed`-Geometriewarnungen. Kein echter Touch-Geräte-/Pinch-Test oder umfassender GPU-/Gerätematrixtest.
+- **Repository/Dateien:** Privat `JHeinbach/Schaefer_Konfigurator`, Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Branch `codex/refined-configurator`. Geändert in `schaefer-konfigurator-live/`: `konfigurator/00-head.html`, `05-imports.js`, `40-stage.js`, `73-ui-shell.js`, `public/assets/js/camera-framing.js`, `tests/camera-framing.test.mjs`, `docs/BEDIENUNG.md`. **Codecommit `6c173aa8d99a430bde09066ae69ee1a86d1e6bbb` committed und gepusht**, Remote-Abstand 0/0 geprüft. STATUS-Dokumentation wird im anschließenden Dokumentationscommit ebenfalls auf demselben Branch gesichert. Temporäre Diagnoseansicht nach Prüfung entfernt. Fremde ältere Checkouts unverändert.
+- **Vorschau/Veröffentlichung:** http://localhost:5195/ läuft mit isolierter PGlite-Testdatenbank im Speicher, kein Abgleich mit Online-Daten. Beleg `/private/tmp/schaefer-intuitive-camera-final.png`. Bestehender Entwurfs-PR https://github.com/JHeinbach/Schaefer_Konfigurator/pull/9 wird fortgeführt; **kein Merge oder Produktivdeployment**. Aktueller redaktioneller Einstieg `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
+- **Offen/nächster Schritt:** Visuelle Abnahme des neuen Kameragefühls durch Jakob; reale Touch-Geräte bei Bedarf separat prüfen. Fachliche Nenn-/Buildermaßabweichungen bleiben separat offen, keine Hersteller-Maßfreigabe.
+
+<!-- codex:intuitive-camera-20261016:end -->
 
 <!-- codex:ui-raster-20261016:start -->
 ## Ruhiges UI-Raster, Vorlagen und Abschluss fertig – 16.10.2026, 19:11 (Europe/Berlin), Codex
