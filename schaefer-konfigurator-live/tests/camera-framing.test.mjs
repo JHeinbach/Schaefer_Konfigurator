@@ -4,7 +4,7 @@
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zoomReturnWeight, recenteredPose, elapsedProgress } from '../public/assets/js/camera-framing.js';
+import { zoomReturnWeight, recenteredPose, elapsedProgress, dampedStep, createWheelMotion } from '../public/assets/js/camera-framing.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
 test('Herauszoomen aus einem versetzten Detailblick erreicht den Produktmittelpunkt exakt',()=>{
   let pose={position:[2.5,2.2,1],target:[.8,1.6,.3]};const center=[0,1,0];let before=1;
@@ -23,4 +23,21 @@ test('Rezentrieren verändert weder Blickrichtung noch Zoomabstand und springt n
 });
 test('Eine lange Bildschirmunterbrechung verlängert die Kamerafahrt nicht',()=>{
   assert.equal(elapsedProgress(100,450,700),.5);assert.equal(elapsedProgress(100,900,700),1);assert.equal(elapsedProgress(100,80,700),0);assert.equal(elapsedProgress(100,100,0),1);
+});
+
+test('Zoomfeder folgt derselben Zeitkurve bei 30, 60 und 144 Hz',()=>{
+  const direct=dampedStep(0,0,120,.3);
+  for(const hz of [30,60,144]){let p=0,v=0,t=0;while(t<.3-1e-10){const dt=Math.min(1/hz,.3-t);({position:p,velocity:v}=dampedStep(p,v,120,dt));t+=dt;}near(p,direct.position);near(v,direct.velocity);}
+});
+test('Ein Radimpuls läuft weich an, bleibt monoton und erreicht exakt seinen Gesamtweg',()=>{
+  const m=createWheelMotion();m.push(120,0);let total=0,largest=0;
+  for(let t=1000/60;t<1200;t+=1000/60){const d=m.sample(t);assert.ok(d>=-1e-9);if(t<17)assert.ok(d<120*.15);largest=Math.max(largest,d);total+=d;}
+  near(total,120);assert.ok(largest<120*.2);assert.equal(m.active,false);
+});
+test('Kleine Trackpad-Impulse werden gesammelt; ein neuer Richtungswunsch stoppt den alten Nachlauf',()=>{
+  const m=createWheelMotion();for(let t=0;t<80;t+=8){m.push(2,t);m.sample(t);}
+  m.sample(80);m.push(-20,80);assert.ok(m.sample(96)<0);m.reset();assert.equal(m.active,false);assert.equal(m.sample(100),0);
+});
+test('Reduzierte Bewegung übernimmt den vollständigen Zoom ohne Nachlauf',()=>{
+  const m=createWheelMotion();m.push(-120,0);assert.equal(m.sample(16,true),-120);assert.equal(m.active,false);
 });

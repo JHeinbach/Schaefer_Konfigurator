@@ -266,19 +266,4 @@ function exposeDebug() { window.SKP = { App, P, set, Stage, Shell, Previews, Fea
 let materialRefresh = null;
 addEventListener('stage-materials-ready', () => { clearTimeout(materialRefresh); materialRefresh = setTimeout(() => { Shell.views.refreshKey(); renderInlineSummary(); renderSummaryCutout(); }, 120); });
 
-// Sanfte Neigung nur an der aktiven Vorlage; ein Schreibvorgang pro Bildschirmbild.
-(() => {
-  const deck = $('#recoImgs'); let card = null, rect = null, raf = 0, point = null;
-  deck.addEventListener('pointerover', e => {
-    const next = e.target.closest('.reco-card'); if (!next || card === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    card = next; rect = card.getBoundingClientRect();
-  });
-  deck.addEventListener('pointermove', e => {
-    if (!card || !rect || e.pointerType === 'touch') return; point = [e.clientX,e.clientY];
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!card || !point) return;
-      card.classList.add('tracking'); card.style.setProperty('--tilt-y', `${Math.max(-5,Math.min(5,(point[0]-rect.left)/rect.width*10-5))}deg`);
-      card.style.setProperty('--tilt-x', `${Math.max(-4,Math.min(4,4-(point[1]-rect.top)/rect.height*8))}deg`);
-    });
-  });
-  deck.addEventListener('pointerout', e => { const c=e.target.closest('.reco-card'); if(!c || c.contains(e.relatedTarget))return;c.classList.remove('tracking');c.style.removeProperty('--tilt-x');c.style.removeProperty('--tilt-y');if(card===c){card=null;rect=null;} });
-})();
+// Vorlagen bleiben als feste Trefferflächen ruhig; Hover und Auswahl gestaltet das gemeinsame CSS.

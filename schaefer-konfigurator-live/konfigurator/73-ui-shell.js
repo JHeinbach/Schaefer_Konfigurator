@@ -38,7 +38,7 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'precise9';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'precise10';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
@@ -318,25 +318,60 @@ const Shell = (() => {
   /* ---------- Empfehlungen: geprüfte Vorlagen des Produkts ---------- */
   function presetState(p) { return normalize({ ...App.state, ...(p.values || {}) }, Object.keys(p.values || {})); }
   function presetPrice(p) { try { const b = bom(presetState(p)); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (p, cur) => { const pr = presetPrice(p), k = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))); return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}"><span class="ri" data-pv-trim data-pv="${esc(k)}"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === p.id ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  function presetDetails(p) {
+    const values = normalize(p.values || {}, Object.keys(p.values || {}));
+    const chars = visibleChars(values);
+    const rawChoices = chars.filter(c => c.type === 'choice' && c.display !== 'swatches').map(c => String(nameOfV(c, values[c.id]) || '').trim()).filter(Boolean);
+    const shortFact = s => s.replace(/^Untergestell mit\s+/i, '').replace(/^Mit\s+/i, '').replace(/\s*\(H\s*\d+\s*mm\)/i, '').replace(/^Sicherheits-/i, '').replace(/^Drehriegel\s+für\s+Vorhängeschloss$/i, 'Drehriegel').trim();
+    const choices = rawChoices.map(shortFact);
+    const swatches = chars.filter(c => c.display === 'swatches').slice(0, 2).map(c => ({ name: c.name, val: nameOfV(c, values[c.id]), bg: swatchBg(c, values[c.id]) }));
+    const dims = nominalDims(values);
+    return { values, rawChoices, choices, line1: choices.slice(0, 2).join(' · '), line2: choices.slice(2, 4).join(' · '), swatches, dims };
+  }
+  const presetCard = (p, cur, idx = 0) => {
+    const pr = presetPrice(p), d = presetDetails(p), k = Previews.keyFor(d.values, '@preset');
+    const sw = d.swatches.map(s => `<i style="background:${s.bg}" title="${esc(`${s.name}: ${s.val}`)}"></i>`).join('');
+    const chips = [...d.rawChoices.slice(0, 4), ...(d.dims ? [fmtDims(d.dims)] : [])];
+    return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}">
+      <span class="ri"><span class="ri-top"><span class="ri-no num">${String(idx + 1).padStart(2, '0')}</span>${sw ? `<span class="ri-sw">${sw}</span>` : ''}</span><span class="ri-pv" data-pv-trim data-pv="${esc(k)}"></span></span>
+      <span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span>${chips.length ? `<span class="rspecs">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</span>` : ''}<span class="rp"><b class="num">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}</b><span>${cur === p.id ? 'Ausgewählt ✓' : 'Übernehmen ›'}</span></span></span></button>`;
+  };
   function openRecos() {
     const list = DEF.presets || [];
-    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Mit einer guten Idee beginnen.</h2><p>Wählen Sie eine Vorlage und passen Sie jedes Detail an Ihren Bedarf an.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-      <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
+    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Vorlage auswählen</h2><p>Wählen Sie eine vorkonfigurierte Ausstattung. Alle Details lassen sich anschließend anpassen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+      <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map((p, i) => presetCard(p, App.preset, i)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
   function refreshRecoSelection() {
-    $$('#recoImgs .reco-card').forEach(button => {
-      const p = (DEF.presets || []).find(p => p.id === button.dataset.arg);
-      const selected = !!p && Object.entries(p.values || {}).every(([key,value]) => String(App.state[key]) === String(value));
-      button.setAttribute('aria-pressed', String(selected));
+    const buttons = $$('#recoImgs .reco-card');
+    const selected = buttons.findIndex(button => { const p = (DEF.presets || []).find(p => p.id === button.dataset.arg); return !!p && Object.entries(p.values || {}).every(([key, value]) => String(App.state[key]) === String(value)); });
+    App.preset = selected >= 0 ? buttons[selected].dataset.arg : null;
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === selected));
+      button.dataset.slot = String(i - 1);
+      const p = (DEF.presets || []).find(x => x.id === button.dataset.arg);
+      const prEl = button.querySelector('[data-reco-price]');
+      if (p && prEl) { const pr = presetPrice(p); prEl.textContent = pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'; }
     });
   }
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen"><span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span><span class="reco-name">${esc(p.name)}</span></button>`).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'abgestimmte Vorlage', 'abgestimmte Vorlagen')} für Ihren Einstieg`;
+    $('#recoImgs').innerHTML = list.slice(0, 3).map((p, index) => {
+      const d = presetDetails(p), pr = presetPrice(p);
+      const colors = d.swatches.map(s => `<i style="background:${s.bg}" title="${esc(`${s.name}: ${s.val}`)}"></i>`).join('');
+      const colorLabel = d.swatches.map(s => `${s.name}: ${s.val}`).join(' · ');
+      return `<button class="reco-card" style="--i:${index - 1}" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}">
+        <span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset'))}"></span>
+        <span class="reco-copy">
+          <span class="reco-top"><span class="reco-no num">VORLAGE ${String(index + 1).padStart(2, '0')}</span>${colors ? `<span class="reco-colors" title="${esc(colorLabel)}" aria-hidden="true">${colors}</span>` : ''}</span>
+          <span class="reco-name">${esc(p.name)}</span>
+          <span class="reco-facts"><span>${esc(d.line1)}</span>${d.line2 ? `<span>${esc(d.line2)}</span>` : ''}</span>
+          <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="reco-action" aria-hidden="true"><span class="to-select">Vorlage wählen ›</span><span class="is-selected">${icon('check', 's')} Ausgewählt</span></span></span>
+        </span>
+      </button>`;
+    }).join('');
+    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Werksvorlage', 'geprüfte Werksvorlagen')}  · individuell anpassbar`;
     Previews.observe(box); refreshRecoSelection();
   }
 
@@ -429,7 +464,7 @@ const Shell = (() => {
   ];
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
-    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
       // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
@@ -439,12 +474,12 @@ const Shell = (() => {
         const all = Stage.Doors.list.filter(x => x.anim.group === gid);
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
-      inner.innerHTML = `<div class="sp-grid">
+      patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
-        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
+        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
     }
-    function toggle(on = !isOpen()) { if (on) { spy.manual(1000); render(); } pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
+    function toggle(on = !isOpen()) { App.motionUntil = performance.now() + 520; inner.inert = !on; if (on) { spy.manual(1000); render(); } pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());
     document.addEventListener('pointerdown', e => { if (isOpen() && !pill.contains(e.target) && !$('#stageWrap').contains(e.target)) toggle(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) toggle(false); });
@@ -487,7 +522,7 @@ const Shell = (() => {
               <p class="p-legal" style="margin:6px 0 0">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis.</p>`}
             </div>
             <button class="chipbtn ${r.errs ? 'err' : ''}" data-act="checks"><span class="ic">${icon(r.errs ? 'alert' : 'check', 's')}</span>${r.errs ? `${plural(r.errs, 'Fehler', 'Fehler')} im Prüfbericht` : 'Geprüft: lieferbare Kombination'}</button>
-            <button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button>
+            <button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button>
             <div class="grid2"><button class="btn grey" data-act="export" data-arg="pdf">${icon('print', 's')} PDF</button><button class="btn grey" data-act="code">${icon('link', 's')} Code</button></div>
             <p class="p-legal" style="margin:0">${esc(priceLegal(b))}. Verbindliches Angebot durch SCHÄFER.</p>
           </div>
@@ -557,7 +592,7 @@ const Shell = (() => {
       <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
       <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Produktwelt', 'Alle Schränke und Tische')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
       <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
-    m.style.minWidth = '320px';
+    m.style.minWidth = 'min(320px, calc(100vw - 24px))';
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
     m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
   }
@@ -582,7 +617,7 @@ const Shell = (() => {
        if (views.mode !== '3d') views.setMode('3d');
        if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
        Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
-    spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
+    spDims: v => { App.motionUntil = performance.now() + 340; App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
   // Nach jedem Neuaufbau: Ansicht beibehalten, Standbilder aktualisieren

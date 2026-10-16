@@ -17,7 +17,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createRoomScenery } from '/assets/js/room-scenes.js';
-import { zoomReturnWeight, recenteredPose, elapsedProgress } from '/assets/js/camera-framing.js';
+import { zoomReturnWeight, recenteredPose, elapsedProgress, createWheelMotion } from '/assets/js/camera-framing.js';
 import * as Engine from '/shared/engine.js';
 import { featureView, focusSection, createViewFollower } from '/assets/js/view-guidance.js';
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
