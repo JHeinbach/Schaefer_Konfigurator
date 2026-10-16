@@ -1,10 +1,20 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 16.10.2026, 10:08 (Europe/Berlin), Codex.
+Stand 16.10.2026, 12:43 (Europe/Berlin), Antigravity.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Dritter Feinschliff fertiggestellt und Vorschau aktiv – 16.10.2026, 12:43 (Europe/Berlin), Antigravity
+
+- **Auftrag:** Angefangene Codex-Aufgabe (`#139477` / `#139438`) auf höchstem Niveau beenden und lokalen Vorschau-Server starten: (1) weicher gleichmäßiger Rad-/Trackpad-Zoom, (2) animierte Szenenschalter (`Türen`, `Maße` mit gleitendem `.sp-thumb` und weichem Maßlinien-Fade) sowie korrekte Schreibweise `Maße` statt `MASSE`, (3) hochwertige B2B-Vorlagenkarten ohne Außenkasten mit Studio-Bühnenlicht, Bodenschatten, doppelten RAL-Farbfeldern, zweizeiligen Ausstattungskennwerten ohne Textabschnitte und Live-Preisen (Netto/Brutto), (4) Wiederherstellung der typografischen Zusammenfassungsbühne aus `16d4c6b` mit großem zentriertem Serien-Schriftzug hinter dem bodenverankerten Freisteller.
+- **Umgesetzt (`schaefer-konfigurator-live/`):**
+  - `public/assets/js/camera-framing.js`, `konfigurator/40-stage.js`, `tests/camera-framing.test.mjs`: zeitbasierte kritisch gedämpfte Zoomfeder (`stepZoomSpring`), weiches Ein-/Ausblenden der 3D-Maßlinien (`dimCurrent` → `dimTarget`, 280 ms).
+  - `konfigurator/73-ui-shell.js`, `konfigurator/79-boot.js`, `konfigurator/00-head.html`: Vorlagen (`.reco-card`) als dreispaltige B2B-Produkteditionen ohne umgebenden Außenkasten und ohne überlappende Textabschnitte gestaltet – mit radialem Studio-Lichtkegel, Bodenschatten, Editions-Badge (`01`–`03`), doppelten RAL-Farbpunkten, zwei vollständigen Merkmalszeilen (`4 Abteile · 300 mm` / `Sitzbank · Zylinderschloss`), Live-Preis (synchron mit `#grossTog`) und feiner 3D-Neigung/Glanzkante; Vorlagen-Dialog (`.rc`) ebenfalls mit Editionsnummern, RAL-Farbfeldern, Merkmals-Chips und Preis ausgestattet.
+  - `konfigurator/00-head.html`, `konfigurator/70-ui-core.js`: Zusammenfassungsbühne (`.sumsec .sum-hero`) wieder mit großem zentriertem Serien-Schriftzug (`.sum-word`, `calc(136cqw / var(--n, 8))`) hinter dem bodenverankerten Freisteller (`.sum-car` mit `drop-shadow` und `.sum-hero::after`-Bodenschatten); `Maße B × H × T` im Schriftfeld (`.sum-tb .k-label`) mit korrektem `ß` statt `MASSE`. Temporäre Prüfdatei `public/__motion-qa.html` entfernt.
+- **Belegte Prüfungen:** `npm run build`, `npm run typecheck`, `npm run check`, `npm test` (**69/69 Tests bestanden**, inkl. 8/8 Kamera-/Zoomfeder-Tests) und `git diff --check` ohne Befunde. Visuelle Browserprüfung (Desktop 1400×960 und Mobil 390×844) für Vorlagenkarten, Szenenmenü (`Maße` / `Türen`) und Zusammenfassungsbühne erfolgreich.
+- **Stand & Vorschau:** Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Repository `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator` (Basis `b3c9420`); Änderungen lokal gebaut und geprüft, noch uncommittet (kein Push/Merge/Produktivdeployment ohne Freigabe). Lokaler Vorschau-Server läuft aktiv auf `http://localhost:5195/` (isolierte In-Memory-PGlite-Testdatenbank).
 
 ## Dritter Feinschliff in Endprüfung – 16.10.2026, 10:08 (Europe/Berlin), Codex
 
