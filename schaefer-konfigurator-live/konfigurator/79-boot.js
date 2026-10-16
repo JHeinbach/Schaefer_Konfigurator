@@ -266,24 +266,4 @@ function exposeDebug() { window.SKP = { App, P, set, Stage, Shell, Previews, Fea
 let materialRefresh = null;
 addEventListener('stage-materials-ready', () => { clearTimeout(materialRefresh); materialRefresh = setTimeout(() => { Shell.views.refreshKey(); renderInlineSummary(); renderSummaryCutout(); }, 120); });
 
-// Sanfte Neigung und Lichtreflex an den Vorlagenkarten; ein Schreibvorgang pro Bildschirmbild.
-(() => {
-  const deck = $('#recoImgs'); let card = null, rect = null, raf = 0, point = null;
-  deck.addEventListener('pointerover', e => {
-    const next = e.target.closest('.reco-card'); if (!next || card === next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    card = next; rect = card.getBoundingClientRect();
-  });
-  deck.addEventListener('pointermove', e => {
-    if (!card || !rect || e.pointerType === 'touch') return; point = [e.clientX, e.clientY];
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (!card || !point) return;
-      const px = Math.max(0, Math.min(1, (point[0] - rect.left) / Math.max(1, rect.width)));
-      const py = Math.max(0, Math.min(1, (point[1] - rect.top) / Math.max(1, rect.height)));
-      card.classList.add('tracking');
-      card.style.setProperty('--tilt-y', `${((px - 0.5) * 9).toFixed(2)}deg`);
-      card.style.setProperty('--tilt-x', `${((0.5 - py) * 7).toFixed(2)}deg`);
-      card.style.setProperty('--gx', `${Math.round(px * 100)}%`);
-      card.style.setProperty('--gy', `${Math.round(py * 100)}%`);
-    });
-  });
-  deck.addEventListener('pointerout', e => { const c = e.target.closest('.reco-card'); if (!c || c.contains(e.relatedTarget)) return; c.classList.remove('tracking'); c.style.removeProperty('--tilt-x'); c.style.removeProperty('--tilt-y'); c.style.removeProperty('--gx'); c.style.removeProperty('--gy'); if (card === c) { card = null; rect = null; } });
-})();
+// Vorlagen bleiben als feste Trefferflächen ruhig; Hover und Auswahl gestaltet das gemeinsame CSS.

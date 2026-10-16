@@ -1,10 +1,22 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 16.10.2026, 12:43 (Europe/Berlin), Antigravity.
+Stand 16.10.2026, 16:36 (Europe/Berlin), Codex. Aktuell: UI-Raster und Abschluss in Endprüfung.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+<!-- codex:ui-raster-20261016:start -->
+## UI-Raster, Vorlagen und Abschluss in Endprüfung – 16.10.2026, 16:36 (Europe/Berlin), Codex
+
+- **Aktueller Auftrag:** Vier beanstandete Ansichten überarbeiten: Vorlagen/Übernahme/Hover, Szene anpassen, Kopf-/Menüformatierung und Winkel/Bodenschatten im Abschluss. Gemeinsames Seitenraster für kleine/große Fenster und Browserzoom.
+- **Umgesetzt:** Maximal 1600 px zentrierte Seitenbreite (Referenz 1440×900 CSS-Pixel), feste lesbare Produktkarten statt Neigung/Glanz und verschachtelter Mini-Karten, vollständige Ausstattung, Preis und Auswahlstatus. Tablet ordnet drei Karten nebeneinander, Handy untereinander. Kopfzeile mit kurzen Werkzeugnamen und Mobildarstellung; Szenenmenü auf deckender Fläche mit gleichwertigen Hintergründen und zweispaltigen Schaltern. Abschluss erhält eigene Kamera und weiche echte Richtungsschatten aus 32 Lichtstichproben; zusätzliche CSS-Schatten entfernt. Preise wechseln sofort exakt. Maß-/Farbtexte dürfen umbrechen.
+- **Bisher geprüft:** 69/69 Tests, Typ-/Formatprüfung, Build und Diffprüfung erfolgreich (erster Lauf). Browser bestätigt Maus-/Enter-Übernahme, Netto/Brutto 419,00→498,61 EUR in Karte und Kopfzeile, Markierung erlischt nach eigener Änderung. Schatten sichtbar geprüft. Gefundener Tabletüberlauf bei 768 px korrigiert und erneut ohne Überlauf gemessen; finale Größen-/Zoom-/Dialogprüfung folgt.
+- **Checkout/Status:** `JHeinbach/Schaefer_Konfigurator`, `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Branch `codex/refined-configurator`, Basis `b3c9420`. Vorbestehende lokale Zoom-/Maßschalterarbeit erhalten. Code und Dokumentation lokal uncommittet; kein neuer Push/Produktivdeployment. Bestehender Entwurfs-PR #9 weiterverwendet. Vorschau `http://localhost:5195/`, isolierte PGlite-Testdaten im Speicher, kein Online-Abgleich.
+- **Nächste Schritte:** Finale Browser-/Größenprüfung, abschließende vorgeschriebene Checks, Commit/GitHub-Sicherung gemäß Repository-Regel, abschließende Dokumentation. Fachliche Nenn-/Buildermaßabweichungen bleiben separat offen.
+
+<!-- codex:ui-raster-20261016:end -->
+
 
 ## Dritter Feinschliff fertiggestellt und Vorschau aktiv – 16.10.2026, 12:43 (Europe/Berlin), Antigravity
 

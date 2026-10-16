@@ -362,17 +362,16 @@ const Shell = (() => {
       const colors = d.swatches.map(s => `<i style="background:${s.bg}" title="${esc(`${s.name}: ${s.val}`)}"></i>`).join('');
       const colorLabel = d.swatches.map(s => `${s.name}: ${s.val}`).join(' · ');
       return `<button class="reco-card" style="--i:${index - 1}" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}">
-        <span class="reco-top"><span class="reco-no num">${String(index + 1).padStart(2, '0')}</span>${colors ? `<span class="reco-colors" title="${esc(colorLabel)}" aria-hidden="true">${colors}</span>` : ''}</span>
         <span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset'))}"></span>
         <span class="reco-copy">
+          <span class="reco-top"><span class="reco-no num">VORLAGE ${String(index + 1).padStart(2, '0')}</span>${colors ? `<span class="reco-colors" title="${esc(colorLabel)}" aria-hidden="true">${colors}</span>` : ''}</span>
           <span class="reco-name">${esc(p.name)}</span>
           <span class="reco-facts"><span>${esc(d.line1)}</span>${d.line2 ? `<span>${esc(d.line2)}</span>` : ''}</span>
-          <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="reco-cta" aria-hidden="true"><i class="arr">›</i>${icon('check', 's')}</span></span>
+          <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="reco-action" aria-hidden="true"><span class="to-select">Vorlage wählen ›</span><span class="is-selected">${icon('check', 's')} Ausgewählt</span></span></span>
         </span>
-        <i class="reco-glare" aria-hidden="true"></i>
       </button>`;
     }).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Werksvorlage', 'geprüfte Werksvorlagen')} zum direkten Einstieg`;
+    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Werksvorlage', 'geprüfte Werksvorlagen')}  · individuell anpassbar`;
     Previews.observe(box); refreshRecoSelection();
   }
 
@@ -523,7 +522,7 @@ const Shell = (() => {
               <p class="p-legal" style="margin:6px 0 0">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis.</p>`}
             </div>
             <button class="chipbtn ${r.errs ? 'err' : ''}" data-act="checks"><span class="ic">${icon(r.errs ? 'alert' : 'check', 's')}</span>${r.errs ? `${plural(r.errs, 'Fehler', 'Fehler')} im Prüfbericht` : 'Geprüft: lieferbare Kombination'}</button>
-            <button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button>
+            <button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button>
             <div class="grid2"><button class="btn grey" data-act="export" data-arg="pdf">${icon('print', 's')} PDF</button><button class="btn grey" data-act="code">${icon('link', 's')} Code</button></div>
             <p class="p-legal" style="margin:0">${esc(priceLegal(b))}. Verbindliches Angebot durch SCHÄFER.</p>
           </div>
@@ -593,7 +592,7 @@ const Shell = (() => {
       <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
       <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Produktwelt', 'Alle Schränke und Tische')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
       <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
-    m.style.minWidth = '320px';
+    m.style.minWidth = 'min(320px, calc(100vw - 24px))';
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
     m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
   }

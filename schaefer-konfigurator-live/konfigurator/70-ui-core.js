@@ -301,18 +301,12 @@ function scrollToSec(id) {
   Shell.spy.hold(900);
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Preis mit weicher Zählanimation
-const priceAnim = { v: null, raf: 0 };
+// Beträge wechseln als fertiger Preis; gezählte Zwischenbeträge passen zu keiner Konfiguration.
 function animatePrice(to) {
-  const els = [$('#priceV'), $('#priceV2')];
-  cancelAnimationFrame(priceAnim.raf);
-  if (to == null) { priceAnim.v = null; els.forEach(e => e && (e.textContent = 'Auf Anfrage')); return; }
-  if (priceAnim.v === null || !isFinite(priceAnim.v)) { priceAnim.v = to; els.forEach(e => e && (e.textContent = fmtPrice(to))); return; }
-  const from = priceAnim.v, t0 = performance.now(), dur = 650;
-  if (Math.round(from) !== Math.round(to)) { const cp = $('.cb-price'); if (cp) { cp.classList.remove('bump'); void cp.offsetWidth; cp.classList.add('bump'); } }
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e; priceAnim.v = v; els.forEach(el => el && (el.textContent = k < 1 ? fmtEUR(Math.round(v)) : fmtPrice(to))); if (k < 1) priceAnim.raf = requestAnimationFrame(step); else priceAnim.v = to; };
-  priceAnim.raf = requestAnimationFrame(step);
+  const text = to == null ? 'Auf Anfrage' : fmtPrice(to);
+  for (const el of [$('#priceV'), $('#priceV2')]) if (el) el.textContent = text;
 }
+
 const shownTotal = b => (!b.complete ? null : App.ui.gross ? b.gross : b.netAfter);
 const priceFactor = () => (App.ui.gross ? 1 + BRAND.vat : 1);
 function renderFoot() {
@@ -327,7 +321,9 @@ function renderFoot() {
   animatePrice(shownTotal(b));
   renderInlineSummary();
   $('#undoBtn').disabled = !App.hist.length; $('#redoBtn').disabled = !App.fut.length;
-  const rq = $('#reqBtn'); rq.textContent = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
+  const rq = $('#reqBtn'), requestLabel = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
+  rq.innerHTML = !isStaff() && !isCustomer() ? '<span><span class="request-long">Unverbindlich anfragen</span><span class="request-short">Anfragen</span></span>' : esc(requestLabel);
+  rq.setAttribute('aria-label', requestLabel);
 }
 
 /* ---------- Zusammenfassung am Ende der Spalte (Porsche: „Ihr Traum wird Realität“) ---------- */
@@ -335,7 +331,7 @@ let inlineSumT = null;
 function renderInlineSummary() { clearTimeout(inlineSumT); inlineSumT = setTimeout(renderInlineSummaryNow, 60); }
 /* Typografisches Finale: neutraler Produktfreisteller mit echtem Bodenschatten vor großem Schriftzug. */
 const sumCut = { key: null, url: null, busy: false };
-const summaryImageKey = () => 'editorial1-' + fnv(JSON.stringify([P.id, P.preview, App.state]));
+const summaryImageKey = () => 'editorial3-' + fnv(JSON.stringify([P.id, P.preview, App.state]));
 function summaryCutout() { return sumCut.key === summaryImageKey() ? sumCut.url : null; }
 async function renderSummaryCutout() {
   if (sumCut.busy || App.building || summaryCutout() || !Stage.root.children.length) return;
@@ -346,7 +342,7 @@ async function renderSummaryCutout() {
     if (App.building || k !== summaryImageKey()) return;
     // Abschlusskamera in Bildschirmschärfe (bis 1,5-fache Pixeldichte), einschließlich echter Bodenschatten.
     const k2 = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const canvas = await Stage.renderShot('hero', cw, chh, { samples: 16, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
+    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 32, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
     if (!canvas || k !== summaryImageKey()) return;
     const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
     if (!blob || k !== summaryImageKey()) return;
@@ -389,7 +385,7 @@ function renderInlineSummaryNow() {
         <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
         ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${b.net - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
-      <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
+      <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
       <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
       <p class="sum-legal">${esc(priceLegal(b))}. Endproduktnummer <span class="num">${esc(st.art)}</span> · Typenschlüssel <span class="num">${esc(st.typeKey)}</span>. Angaben nach ${esc(st.src)}; technische Änderungen vorbehalten.</p>
     </aside>`);
