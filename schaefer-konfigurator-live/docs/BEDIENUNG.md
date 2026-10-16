@@ -12,6 +12,7 @@
 ## 1. Für Kunden
 
 - `konfig.hnbdev.de` öffnen – der Spind-Konfigurator startet sofort.
+- **3D-Ansicht:** Ziehen dreht um die Mitte des gerade eingestellten Bildausschnitts; mit der rechten Maustaste verschieben Sie diesen Blickpunkt. Mausrad, Zwei-Finger-Zoom und +/− holen den Spind sanft zurück in die Bildmitte. Das Szenenmenü öffnet sich bei gleichbleibender Breite. Ansichtswechsel fahren ohne überlagerte alte Produktbilder; eine weitere Auswahl setzt die Fahrt weich fort.
 - Jede Option zeigt vorher, ob sie passt. Passt sie nicht, erklärt ein Dialog **warum** (z. B. „„4 Abteile“ gibt es laut Lieferprogramm nicht zusammen mit Abteilbreite „400 mm““) und welche Anpassung nötig wäre.
 - **Ohne Konto**: „Unverbindlich anfragen“ – Name und E-Mail genügen.
 - **Mit Konto** (oben rechts „Anmelden“ → „Kundenkonto anlegen“ oder Einladung der Ansprechperson): speichern, später weiterbearbeiten, an SCHÄFER senden, Nachrichten im **Kundenportal** (`/portal`).

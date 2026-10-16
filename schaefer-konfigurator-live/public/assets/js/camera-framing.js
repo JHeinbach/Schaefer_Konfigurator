@@ -1,13 +1,8 @@
 /* =====================================================================
-   KAMERAFÜHRUNG – Detailzoom und verlässlicher Produktmittelpunkt
-   Inhalt: Rückführung beim Herauszoomen, blickrichtungsneutrale Verschiebung,
+   KAMERAFÜHRUNG – stabiler Blickpunkt und zentrierter Produktzoom
+   Inhalt: Blickrichtungsneutrale Zentrierung, unterbrechbare Kamerafahrten,
    zeitbasierte Kamerafahrten und bildratenunabhängige Dämpfung für Rad/Trackpad.
    ===================================================================== */
-export function zoomReturnWeight(before, after, overview) {
-  if (!(after > before) || !(overview > 0)) return 0;
-  const span = overview - before;
-  return span <= 1e-6 ? 1 : Math.min(1, Math.max(0, (after - before) / span));
-}
 export function recenteredPose(position, target, anchor, weight) {
   const w = Math.max(0, Math.min(1, weight));
   const shift = anchor.map((v, i) => (v - target[i]) * w);
@@ -47,3 +42,18 @@ export function createWheelMotion() {
     reset() { position = velocity = target = delivered = 0; time = null; },
   };
 }
+
+// Quintische Bahn mit übernommener Anfangsgeschwindigkeit: erneute Auswahl fährt
+// ohne Zwischenstopp weiter. Am Ziel sind Geschwindigkeit und Beschleunigung null.
+export function sampleCameraPath(from, to, velocity, progress, seconds) {
+  const t = Math.max(0, Math.min(1, progress)), d = Math.max(.001, seconds);
+  const k = t * t * t * (10 + t * (-15 + 6 * t));
+  const dk = 30 * t * t * (1 - t) * (1 - t);
+  const h = t - 6 * t ** 3 + 8 * t ** 4 - 3 * t ** 5;
+  const dh = 1 - 18 * t * t + 32 * t ** 3 - 15 * t ** 4;
+  return {
+    position: from.map((v, i) => v + (to[i] - v) * k + (velocity[i] || 0) * d * h),
+    velocity: from.map((v, i) => (to[i] - v) * dk / d + (velocity[i] || 0) * dh),
+  };
+}
+export function nearestAngle(from, to) { return from + Math.atan2(Math.sin(to - from), Math.cos(to - from)); }
