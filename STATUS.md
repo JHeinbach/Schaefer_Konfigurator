@@ -1,10 +1,41 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 16.10.2026, 00:10 (Europe/Berlin), Codex.
+Stand 16.10.2026, 19:11 (Europe/Berlin), Codex. Aktuell: responsives UI-Raster, Vorlagen und Abschluss fertig; Code 799d42d gepusht.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+<!-- codex:ui-raster-20261016:start -->
+## Ruhiges UI-Raster, Vorlagen und Abschluss fertig – 16.10.2026, 19:11 (Europe/Berlin), Codex
+
+- **Auftrag/Ergebnis:** Vier beanstandete Ansichten überarbeitet: Vorlagen samt Übernahme/Hover, Szenenmenü, Kopf-/Menüformatierung und Winkel/Bodenschatten im Abschluss. Einheitliches Seitenraster für kleine/große Fenster und Browservergrößerung.
+- **Gestaltung:** Zentrierte maximale Seitenbreite **1600 CSS-Pixel**, Referenz 1440×900. Klarere Typohierarchie, aufeinander ausgerichtete Werkzeuge und vollständiger Preis mit Steuerhinweis; kompakte Anfrage bei Tablet/Handy. Vorlagen als vollständige Produktzeilen mit größerem Freisteller, Ausstattung, Preis, RAL-Feldern und sichtbarer Auswahl; kein Kippen/Glanz und keine sich verschiebende Trefferfläche. Tablet zeigt drei Karten nebeneinander, schmale Fenster untereinander. „Alle ansehen“ mit derselben ruhigen Bildsprache, stabilen Karten und mobil breiterem Textbereich. Eigenes zweispaltiges Raster für Türen/Maße; fünf gleichwertige Hintergrundflächen auf deckender Menüfläche. Maß-/Farbtexte im Abschluss umbrechen vollständig. Preiswechsel zeigt sofort den exakten Betrag.
+- **3D-Abschluss:** Eigene Finish-Kamera, großer Serien-Schriftzug erhalten. Genau ein am Modell berechneter Bodenschatten mit weicher Kante durch **32 Lichtstichproben**; schwebende CSS-Schattenellipse und Drop-Shadow entfernt. Licht-/Kamera-/Bodenstatus wird zwischen Renderhäppchen wiederhergestellt. Vorbestehende Zoomfeder und animierte Maßschalter erhalten und mitgesichert.
+- **Prüfungen:** **69/69 Tests**, Typprüfung, Formatprüfung, Build und `git diff --check` erfolgreich. Nach den letzten reinen CSS-/Dialogtextanpassungen Format/Build/Diff erneut erfolgreich. Browser: Maus- und Enter-Übernahme, genau eine Markierung, Markierung erlischt bei eigener Änderung; Netto/Brutto **419,00→498,61 EUR** synchron in Karte/Kopf. Hintergrund Büro/Studio und Maßschalter geprüft, keine Browserfehler beobachtet. Größen 320, 720, 768, 1024, 1440, 1920 und 2560 px vermessen: Karten/Kopf innerhalb der Seite, kein horizontaler Überlauf; gefundene Zwischenbreite zusätzlich durch kompakte Anfrage korrigiert. Mobil 390×844: Dialog, Abschluss und vollständige Maß-/Farbtexte geprüft. Tatsächliche 110-%-Browservergrößerung ebenfalls ohne Überlauf beobachtet; keine vollständige Browser-/Gerätematrix behauptet.
+- **Repository/Sicherung:** `JHeinbach/Schaefer_Konfigurator`, `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Branch `codex/refined-configurator`. **Codecommit `799d42da34f169f93f2a95174dd0fb744242b5c2` committed und gepusht**, Remote-Abstand 0/0 belegt. Abschließende STATUS-Dokumentation wird separat mitgesichert. Ältere lokale Änderungen anderer Checkouts erhalten. Bestehender Entwurfs-PR https://github.com/JHeinbach/Schaefer_Konfigurator/pull/9 bleibt Entwurf; kein Merge/Produktivdeployment veranlasst.
+- **Vorschau/Belege:** http://localhost:5195/, isolierte lokale PGlite-Testdaten im Speicher, kein Online-Datenabgleich. Screenshots `/private/tmp/schaefer-ui-final-desktop.png` und `/private/tmp/schaefer-ui-final-summary.png`. Gemeinsame Notiz: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
+- **Offen/nächster Schritt:** Visuelle Abnahme durch Jakob. Bestehende fachliche Nenn-/Buildermaßabweichungen bleiben separat offen; keine neue Hersteller-Maßfreigabe. Fertige Gestaltung lokal gezeigt und auf Feature-Branch gesichert, nicht produktiv veröffentlicht.
+
+<!-- codex:ui-raster-20261016:end -->
+
+
+## Dritter Feinschliff fertiggestellt und Vorschau aktiv – 16.10.2026, 12:43 (Europe/Berlin), Antigravity
+
+- **Auftrag:** Angefangene Codex-Aufgabe (`#139477` / `#139438`) auf höchstem Niveau beenden und lokalen Vorschau-Server starten: (1) weicher gleichmäßiger Rad-/Trackpad-Zoom, (2) animierte Szenenschalter (`Türen`, `Maße` mit gleitendem `.sp-thumb` und weichem Maßlinien-Fade) sowie korrekte Schreibweise `Maße` statt `MASSE`, (3) hochwertige B2B-Vorlagenkarten ohne Außenkasten mit Studio-Bühnenlicht, Bodenschatten, doppelten RAL-Farbfeldern, zweizeiligen Ausstattungskennwerten ohne Textabschnitte und Live-Preisen (Netto/Brutto), (4) Wiederherstellung der typografischen Zusammenfassungsbühne aus `16d4c6b` mit großem zentriertem Serien-Schriftzug hinter dem bodenverankerten Freisteller.
+- **Umgesetzt (`schaefer-konfigurator-live/`):**
+  - `public/assets/js/camera-framing.js`, `konfigurator/40-stage.js`, `tests/camera-framing.test.mjs`: zeitbasierte kritisch gedämpfte Zoomfeder (`stepZoomSpring`), weiches Ein-/Ausblenden der 3D-Maßlinien (`dimCurrent` → `dimTarget`, 280 ms).
+  - `konfigurator/73-ui-shell.js`, `konfigurator/79-boot.js`, `konfigurator/00-head.html`: Vorlagen (`.reco-card`) als dreispaltige B2B-Produkteditionen ohne umgebenden Außenkasten und ohne überlappende Textabschnitte gestaltet – mit radialem Studio-Lichtkegel, Bodenschatten, Editions-Badge (`01`–`03`), doppelten RAL-Farbpunkten, zwei vollständigen Merkmalszeilen (`4 Abteile · 300 mm` / `Sitzbank · Zylinderschloss`), Live-Preis (synchron mit `#grossTog`) und feiner 3D-Neigung/Glanzkante; Vorlagen-Dialog (`.rc`) ebenfalls mit Editionsnummern, RAL-Farbfeldern, Merkmals-Chips und Preis ausgestattet.
+  - `konfigurator/00-head.html`, `konfigurator/70-ui-core.js`: Zusammenfassungsbühne (`.sumsec .sum-hero`) wieder mit großem zentriertem Serien-Schriftzug (`.sum-word`, `calc(136cqw / var(--n, 8))`) hinter dem bodenverankerten Freisteller (`.sum-car` mit `drop-shadow` und `.sum-hero::after`-Bodenschatten); `Maße B × H × T` im Schriftfeld (`.sum-tb .k-label`) mit korrektem `ß` statt `MASSE`. Temporäre Prüfdatei `public/__motion-qa.html` entfernt.
+- **Belegte Prüfungen:** `npm run build`, `npm run typecheck`, `npm run check`, `npm test` (**69/69 Tests bestanden**, inkl. 8/8 Kamera-/Zoomfeder-Tests) und `git diff --check` ohne Befunde. Visuelle Browserprüfung (Desktop 1400×960 und Mobil 390×844) für Vorlagenkarten, Szenenmenü (`Maße` / `Türen`) und Zusammenfassungsbühne erfolgreich.
+- **Stand & Vorschau:** Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Repository `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator` (Basis `b3c9420`); Änderungen lokal gebaut und geprüft, noch uncommittet (kein Push/Merge/Produktivdeployment ohne Freigabe). Lokaler Vorschau-Server läuft aktiv auf `http://localhost:5195/` (isolierte In-Memory-PGlite-Testdatenbank).
+
+## Dritter Feinschliff in Endprüfung – 16.10.2026, 10:08 (Europe/Berlin), Codex
+
+- **Auftrag:** weicher gleichmäßiger Zoom, animierte Szenenschalter und korrektes „Maße“, sorgfältigere Vorlagen, Abschluss dauerhaft mit großem Schriftzug hinter dem Produkt wie im älteren Stand.
+- **Lokal umgesetzt:** zeitbasierte kritisch gedämpfte Rad-/Trackpadbewegung; Indikator in erhaltenen DOM-Schaltern gleitet, Maßlinien und Beschriftung blenden gemeinsam; Vorlagen mit größeren detaillierteren Renderings, Ausstattung/Farbpaaren und Auswahl nach vorn. Typografische Abschlusskomposition aus `16d4c6b` wieder aufgenommen, neutraler Freisteller samt echtem Bodenschatten in unterbrechbaren Renderdurchläufen.
+- **Bisher belegt:** 8/8 Kameratests, Build und Diff-Prüfung erfolgreich; Abschlussbild im Browser sichtbar geprüft. Lokale 1,5-s-Zoomstichproben bei 1280×900: maximale rAF-Lücke jeweils 9,4 ms; größter Einzelbewegungsanteil Rad 9,75 %, Trackpad 5,03 %. Keine allgemeine Gerätegarantie.
+- **Stand:** Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`, Basis `b3c9420`; Code lokal uncommittet. Desktop-/Mobil-Endprüfung, vollständige Tests und GitHub-Sicherung folgen; kein Merge/Produktivdeployment. Bestehender PR #9 und Vorschau http://localhost:5195/ werden weiterverwendet. Gemeinsame Notiz: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
 
 ## Zweiter Feinschliff abgeschlossen – 16.10.2026, 00:10 (Europe/Berlin), Codex
 
