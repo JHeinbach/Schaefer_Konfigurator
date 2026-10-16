@@ -204,9 +204,19 @@ const Stage = (() => {
   /* ---------- Bemaßung (technische Darstellung) ---------- */
   const Dims = (() => {
     const arrowGeo = new THREE.ConeGeometry(mm(9), mm(34), 14);
-    function label(text, pos, cls = '') { const el = document.createElement('div'); el.className = 'dim-tag ' + cls; el.textContent = text; const o = new CSS2DObject(el); o.position.copy(pos); dimGroup.add(o); return o; }
-    function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, mat); l.renderOrder = 20; l.userData.noContactShadow = true; dimGroup.add(l); return l; }
-    function arrow(p, dir) { const m = new THREE.Mesh(arrowGeo, M.dimMesh); m.position.copy(p).addScaledVector(dir, -mm(17)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.renderOrder = 21; dimGroup.add(m); }
+    const materials = new Map(); let opacity = 0, transition = null, wanted = false;
+    function fadeMaterial(source) { if (!materials.has(source)) { const m = source.clone(); m.transparent = true; m.depthWrite = false; m.opacity = opacity; materials.set(source, m); } return materials.get(source); }
+    function paint(value) { opacity = value; dimGroup.visible = value > .001; for (const m of materials.values()) m.opacity = value; dimGroup.children.forEach(o => { if (o.element) o.element.style.opacity = String(value); }); }
+    function show(on, immediate = false) {
+      if (wanted === on && !immediate) return; wanted = on;
+      if (immediate || reduceMotion()) { transition = null; paint(on ? 1 : 0); }
+      else { transition = { from: opacity, to: on ? 1 : 0, start: performance.now() }; if (on) dimGroup.visible = true; }
+      invalidate();
+    }
+    function step(now) { if (!transition) return false; const t = elapsedProgress(transition.start, now, 280), k = t * t * (3 - 2 * t); paint(transition.from + (transition.to - transition.from) * k); if (t === 1) transition = null; return true; }
+    function label(text, pos, cls = '') { const el = document.createElement('div'); el.className = 'dim-tag ' + cls; el.textContent = text; el.style.opacity = String(opacity); const o = new CSS2DObject(el); o.position.copy(pos); dimGroup.add(o); return o; }
+    function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, fadeMaterial(mat)); l.renderOrder = 20; l.userData.noContactShadow = true; dimGroup.add(l); return l; }
+    function arrow(p, dir) { const m = new THREE.Mesh(arrowGeo, fadeMaterial(M.dimMesh)); m.position.copy(p).addScaledVector(dir, -mm(17)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.renderOrder = 21; dimGroup.add(m); }
     // Maßkette a→b, versetzt um off (Vektor), mit Hilfslinien
     function dim(a, b, off, text, cls) {
       const A = a.clone().add(off), B = b.clone().add(off);
@@ -217,7 +227,7 @@ const Stage = (() => {
     }
     function clear() { while (dimGroup.children.length) { const c = dimGroup.children[0]; dimGroup.remove(c); if (c.geometry && c.geometry !== arrowGeo) c.geometry.dispose(); } while (swingGroup.children.length) { const c = swingGroup.children[0]; swingGroup.remove(c); c.geometry && c.geometry.dispose(); } }
     function swings() {}
-    return { dim, label, line, clear, swings };
+    return { dim, label, line, clear, swings, show, step };
   })();
 
   /* ---------- Kamera ---------- */
@@ -290,7 +300,7 @@ const Stage = (() => {
   const tracked = e => !!(controls._pointers && controls._pointers.includes(e.pointerId));
   renderer.domElement.addEventListener('pointerdown', e => { if (tracked(e)) releaseControls(); }, { capture: true });   // läuft vor OrbitControls
   renderer.domElement.addEventListener('lostpointercapture', e => { if (tracked(e)) releaseControls(); });
-  addEventListener('blur', releaseControls);
+  addEventListener('blur', () => { releaseControls(); wheelMotion.reset(); });
   renderer.domElement.addEventListener('pointermove', e => { if (!down) hoverEvt = e; else if (hoverEvt !== null) { hoverEvt = null; onHover(null); } });
   renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; onHover(null); });
   /* ---------- Kamera bleibt vor dem Objekt ----------
@@ -329,7 +339,7 @@ const Stage = (() => {
   let orbitDrag = null;
   renderer.domElement.addEventListener('pointerdown', e => {
     // Eine neue Geste übernimmt sofort; auslaufende Radschritte dürfen sie nicht weiter verschieben.
-    wheelQ = null;
+    wheelMotion.reset();
     if (e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey) orbitDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, started: false };
   }, { capture: true });
   renderer.domElement.addEventListener('pointermove', e => {
@@ -347,21 +357,18 @@ const Stage = (() => {
     _ray.origin.copy(controls.target); _ray.direction.copy(camera.position).sub(controls.target).normalize();
     if (_ray.intersectBox(_wall, _hit)) camera.position.copy(_hit);
   }
-  // Mausrad mit Rastung: jeden Zoomschritt über einige Bilder verteilen (gleitet wie ein Trackpad).
-  // Trackpad und Pinch liefern bereits feine Schritte und gehen unverändert durch.
-  let wheelQ = null;
-  /* Zeiger über der 3D-Ansicht: alle Eingaben gelten der Ansicht. Mausrad und Trackpad zoomen das Modell (die Seite
-     scrollt dort nicht), Strg/⌘ + Mausrad, Trackpad-Pinch und Strg/⌘ + Plus/Minus/0 zoomen ebenfalls nur das Modell –
-     nie die ganze Seite im Browser. Außerhalb der Ansicht bleibt alles wie gewohnt. */
+  // Alle Rad-/Trackpad-Impulse gehen durch denselben zeitbasierten Verlauf.
+  // Kein zweites OrbitControls.update pro Bild und kein harter erster Zoomschritt.
+  const wheelMotion = createWheelMotion(), zoomPointer = new THREE.Vector2();
+  const zoomRay = new THREE.Vector3(), zoomForward = new THREE.Vector3(), zoomOffset = new THREE.Vector3();
   renderer.domElement.addEventListener('wheel', e => {
-    noteZoom(e.deltaY);
-    if (e.__smooth) return;
-    e.preventDefault();
-    if (!controls.enabled) { e.stopImmediatePropagation(); return; }
-    const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY;
-    if (Math.abs(px) < 50) return;   // Trackpad/Pinch: feine Schritte gehen direkt an die Steuerung
-    e.stopImmediatePropagation();
-    wheelQ = { dy: (wheelQ && Math.sign(wheelQ.dy) === Math.sign(px) ? wheelQ.dy : 0) + px, x: e.clientX, y: e.clientY };
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!controls.enabled || !controls.enableZoom) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    zoomPointer.set((e.clientX - rect.left) / rect.width * 2 - 1, 1 - (e.clientY - rect.top) / rect.height * 2);
+    const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 10 : 1);
+    tween = null; orbitReturn = null; controls.autoRotate = false;
+    wheelMotion.push(Math.max(-480, Math.min(480, px)), performance.now());
     lastInput = performance.now(); invalidate();
   }, { capture: true, passive: false });
   const wrapEl = host.parentElement;
@@ -384,12 +391,24 @@ const Stage = (() => {
     const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
     stepTo(t.clone().addScaledVector(base.clone().sub(t), e.key === '-' ? 1.18 : 0.85), t.clone());
   }, { capture: true });
-  function stepWheel() {
-    if (!wheelQ) return false;
-    const d = Math.abs(wheelQ.dy) < 3 ? wheelQ.dy : wheelQ.dy * 0.3; wheelQ.dy -= d;
-    const ev = new WheelEvent('wheel', { deltaY: d, deltaMode: 0, clientX: wheelQ.x, clientY: wheelQ.y, cancelable: true }); ev.__smooth = true;
-    renderer.domElement.dispatchEvent(ev);
-    if (!wheelQ.dy) wheelQ = null;
+  function stepWheel(now) {
+    if (!wheelMotion.active) return false;
+    const delta = wheelMotion.sample(now, reduceMotion());
+    if (Math.abs(delta) < 1e-8) return true;
+    noteZoom(delta);
+    const before = camera.position.distanceTo(controls.target);
+    const after = THREE.MathUtils.clamp(before * Math.exp(delta * -Math.log(.95) * .01 * controls.zoomSpeed), controls.minDistance, controls.maxDistance);
+    camera.getWorldDirection(zoomForward);
+    if (delta < 0) {
+      zoomRay.set(zoomPointer.x, zoomPointer.y, 1).unproject(camera).sub(camera.position).normalize();
+      camera.position.addScaledVector(zoomRay, before - after);
+      controls.target.copy(camera.position).addScaledVector(zoomForward, after);
+    } else {
+      zoomOffset.copy(camera.position).sub(controls.target).multiplyScalar(after / Math.max(before, 1e-6));
+      camera.position.copy(controls.target).add(zoomOffset);
+    }
+    camera.updateMatrixWorld();
+    if (after === controls.minDistance || after === controls.maxDistance) wheelMotion.reset();
     return true;
   }
   function flyTo(point, dist, dur = 700) {
@@ -607,9 +626,10 @@ const Stage = (() => {
     if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); const k = (tween.ease || ease)(tween.t); tweenPose(tween, k); if (tween.t >= 1) { const th = tween.then; tween = null; if (th) th(); } moving = true; }
     // Nachlauf der Kamera in Echtzeit statt je Bild – gleiches Gefühl bei 60, 75 oder 90 Bildern/s
     controls.dampingFactor = 1 - Math.pow(1 - DAMP, dt * 60);
-    if (stepWheel()) moving = true;
+    if (stepWheel(now)) moving = true;
     if (controls.update()) moving = true;
     if (settleOrbit(now)) moving = true;
+    if (Dims.step(now)) moving = true;
     keepOutside();
     // Nahbereich: Clipping-Ebenen mit dem Abstand mitführen (Makro bis 3 cm ohne Abschneiden, fern ohne Z-Flimmern)
     { const d = camera.position.distanceTo(controls.target); const n = THREE.MathUtils.clamp(d * 0.012, 0.0015, 0.05); if (Math.abs(n - camera.near) / camera.near > 0.1) { camera.near = n; camera.far = Math.max(60, d * 60); camera.updateProjectionMatrix(); } }
@@ -729,7 +749,7 @@ const Stage = (() => {
   // dur 'auto': Flugdauer nach Schwenkwinkel und Abstandsänderung (kurzer Schwenk zügig, Seitenwechsel ruhiger)
   function applyShot(id, { dur = 900 } = {}) {
     const sh = SHOTS[id]; if (!sh) return 0;
-    zoomOut = false; orbitReturn = null; wheelQ = null;
+    wheelMotion.reset(); zoomOut = false; orbitReturn = null;
     const p = shotPose(id); if (!p) return 0;
     current = id;
     if (dur === 'auto') {
@@ -747,36 +767,67 @@ const Stage = (() => {
   function renderShot(...args) {
     const job = shotQueue.then(() => renderShotNow(...args)); shotQueue = job.catch(() => {}); return job;
   }
-  async function renderShotNow(id, w, h, { samples = 24, chunk = 1, alive = () => true, gate = null, allowPaused = false } = {}) {
-    const sh = SHOTS[id], pose = shotPose(id, w / h); if (!pose || !alive() || glLost() || exporting) return null;
-    const ep = ctxEpoch;   // ging der Grafikkontext zwischendurch verloren, ist das Bild unbrauchbar (schwarz) und wird verworfen
+  async function renderShotNow(id, w, h, { samples = 24, chunk = 1, alive = () => true, gate = null, allowPaused = false, presentation = 'scene' } = {}) {
+    const pose = shotPose(id, w / h); if (!pose || !alive() || glLost() || exporting) return null;
+    const editorial = presentation === 'editorial', ep = ctxEpoch;
     const out = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
-    for (let i = 0; i < samples; i += chunk) {
-      if (i) await new Promise(r => document.hidden ? yieldTask().then(r) : requestAnimationFrame(r));   // zwischen Häppchen dem Bildaufbau Zeit geben
-      if (gate) await gate();
-      if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) { out.dispose(); return null; }
-      const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), aspect: camera.aspect, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]) };
-      const hid = helpers.visible; helpers.visible = false;
-      const sd = shotDoors(id), wantOpen = d => d.door && (sd === 'open' || sd === 'all') && (d.openWithView || !Doors.list.some(x => x.openWithView)), doorsChange = sd && Doors.list.some(d => d.door && Math.abs(d.ang - (wantOpen(d) ? d.max : 0)) > 1e-3);
-      try {
-        if (doorsChange) setDoors(sd, true, true);
-        camera.aspect = w / h; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
-        camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(pose.target) * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
-        if (doorsChange || i === 0) { renderer.shadowMap.needsUpdate = true; CS.mark(); } fitShadow(pose.position, pose.target); CS.render();
-        const comp = cachedComposer(w, h); aoFor(comp, pose.position.distanceTo(pose.target));
-        for (let j = i; j < Math.min(samples, i + chunk); j++) accumulate(comp, j, w, h, out);
-      } catch (e) { out.dispose(); throw e; }
-      finally {
-        // Zustand der Live-Ansicht immer wiederherstellen – auch wenn ein Durchlauf scheitert
-        try { camera.clearViewOffset(); renderer.setRenderTarget(null); } catch (_) {}
-        helpers.visible = hid;
-        if (doorsChange) { Doors.list.forEach((d, k) => { if (!prev.doors[k]) return; [d.ang, d.target, d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (e) {} }); renderer.shadowMap.needsUpdate = true; CS.mark(); }
-        camera.position.copy(prev.pos); controls.target.copy(prev.tgt); camera.aspect = prev.aspect; camera.near = prev.near; controls.update(); camera.updateProjectionMatrix(); fitShadow();
+    const mask = editorial ? new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false }) : null;
+    const maskTmp = editorial ? new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }) : null;
+    const maskMat = editorial ? new THREE.MeshBasicMaterial({ color: 0xffffff }) : null;
+    try {
+      for (let i = 0; i < samples; i += chunk) {
+        if (i) await new Promise(r => document.hidden ? yieldTask().then(r) : requestAnimationFrame(r));
+        if (gate) await gate();
+        if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) return null;
+        const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), aspect: camera.aspect, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
+          helpers: helpers.visible, scenery: scenery.visible, contact: CS.group.visible, floor: floorShadow.visible, floorColor: floorShadow.material.color.clone(), root: root.visible,
+          bg: scene.background, environment: scene.environmentIntensity, exposure: renderer.toneMappingExposure, hemi: hemi.intensity, key: key.intensity, keyColor: key.color.clone(), rim: rim.intensity, rimColor: rim.color.clone(), sun: SUN.clone(), autoClear: renderer.autoClear };
+        helpers.visible = false;
+        const hidden = [];
+        const sd = shotDoors(id), wantOpen = d => d.door && (sd === 'open' || sd === 'all') && (d.openWithView || !Doors.list.some(x => x.openWithView));
+        const doorsChange = sd && Doors.list.some(d => d.door && Math.abs(d.ang - (wantOpen(d) ? d.max : 0)) > 1e-3);
+        try {
+          if (doorsChange) setDoors(sd, true, true);
+          if (editorial) {
+            scenery.visible = false; CS.group.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); scene.background = new THREE.Color(0);
+            root.traverse(o => { if (o.userData.noFit && o.visible) { hidden.push(o); o.visible = false; } });
+            scene.environmentIntensity = .82; renderer.toneMappingExposure = 1; hemi.intensity = .25;
+            key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); SUN.set(3,8,5); shadowKey = '';
+          }
+          camera.aspect = w / h; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
+          camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(pose.target) * .012, .0015, .05); camera.updateProjectionMatrix();
+          if (doorsChange || i === 0 || editorial) renderer.shadowMap.needsUpdate = true;
+          fitShadow(pose.position, pose.target);
+          const comp = cachedComposer(w, h); aoFor(comp, pose.position.distanceTo(pose.target));
+          for (let j = i; j < Math.min(samples, i + chunk); j++) {
+            accumulate(comp, j, w, h, out);
+            if (editorial) {
+              // Produktmaske plus echter Schatten: Schatten bleibt an den Füßen verankert,
+              // der große Schriftzug kann trotzdem hinter dem Produkt liegen.
+              camera.setViewOffset(w,h,halton(j+1,2)-.5,halton(j+1,3)-.5,w,h);
+              floorShadow.visible = false; scene.overrideMaterial = maskMat;
+              renderer.setRenderTarget(maskTmp); renderer.setClearColor(0,1); renderer.clear(); renderer.render(scene,camera);
+              scene.overrideMaterial = null; root.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#ffffff');
+              // Ein farbiger Szenenhintergrund erzwingt clear(), auch bei autoClear=false.
+              const maskBackground = scene.background; scene.background = null;
+              renderer.autoClear = false; renderer.render(scene,camera); renderer.autoClear = prev.autoClear;
+              scene.background = maskBackground; root.visible = prev.root; floorShadow.material.color.set('#000000'); camera.clearViewOffset(); blendInto(maskTmp.texture,mask,j);
+            }
+          }
+        } finally {
+          camera.clearViewOffset(); renderer.setRenderTarget(null); scene.overrideMaterial = null; renderer.autoClear = prev.autoClear;
+          helpers.visible = prev.helpers; scenery.visible = prev.scenery; CS.group.visible = prev.contact; floorShadow.visible = prev.floor; floorShadow.material.color.copy(prev.floorColor); root.visible = prev.root; hidden.forEach(o => { o.visible = true; });
+          scene.background = prev.bg; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
+          key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); SUN.copy(prev.sun);
+          if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
+          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); camera.aspect = prev.aspect; camera.near = prev.near; controls.update(); camera.updateProjectionMatrix();
+          if (editorial) shadowKey = ''; fitShadow(); if (editorial || doorsChange) renderer.shadowMap.needsUpdate = true;
+        }
       }
-    }
-    if (ep !== ctxEpoch || glLost()) { out.dispose(); return null; }
-    const cv = targetToCanvas(out, w, h); out.dispose();
-    return ep === ctxEpoch && !glLost() ? cv : null;
+      if (!alive() || ep !== ctxEpoch || glLost()) return null;
+      out.alphaMask = mask;
+      return targetToCanvas(out,w,h);
+    } finally { out.dispose(); mask?.dispose(); maskTmp?.dispose(); maskMat?.dispose(); }
   }
   function anchors() { return []; }
   // Weltpunkte → Bildschirm (CSS-Pixel), mit Sichtbarkeit über die Flächennormale
@@ -1165,7 +1216,7 @@ const Stage = (() => {
     // Galerie: Live-Bühne rechnet verdeckt mit (sofort bereit), Bedienung erst im 3D-Modus
     // '3d' frei steuerbar · 'fly' Kamerafahrt zwischen festen Ansichten (Bild läuft, Bedienung gesperrt) · 'gallery' GPU ruht
     setMode(m) { const on = m === '3d', run = on || m === 'fly'; if (run && !live) liveSince = performance.now(); live = run; controls.enabled = on;
-      if (on) releaseControls();
+      if (on) releaseControls(); else wheelMotion.reset();
       if (!run) { releaseControls(); if (tween) { camera.position.copy(tween.p1); controls.target.copy(tween.t1); const th = tween.then; tween = null; controls.update(); th && th(); } camMoving = false; } host.classList.toggle('live', on); invalidate(); },
     get live() { return live; },
     // laufende Kamerafahrt an der aktuellen Stelle anhalten (Nutzer greift während des Flugs ein)

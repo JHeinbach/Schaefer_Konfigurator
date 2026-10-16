@@ -204,15 +204,17 @@ function applyToggles(fresh = false) {
   Stage.root.traverse(o => { if (o.userData && o.userData.isSides) o.visible = !u.sides; });
   Stage.invalidate(true);
   if (fresh && u.doors) Stage.Doors.setAll('all', true);
-  drawDims();
+  drawDims(fresh);
   const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door); td.setAttribute('aria-pressed', u.doors);
   // mehrere einzeln klickbare Türen (Gruppe) → „Türen“ öffnet alle; sonst Bezeichnung der einen Bewegung
   const tl = td.querySelector('.lbl'); if (tl) { const ds = Stage.Doors.list.filter(d => d.door), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? f.label : 'Türen'; }
 }
 // Technische Bemaßung: Außenmaße aus dem Modell (Breite, Höhe, Tiefe)
-function drawDims() {
-  Stage.Dims.clear();
-  if (!App.ui.dims) return;
+function drawDims(fresh = false) {
+  if (!App.ui.dims) { Stage.Dims.show(false, fresh); if (fresh) { Stage.Dims.clear(); drawDims.key = null; } return; }
+  const modelKey = Stage.root.children[0]?.uuid;
+  if (drawDims.key === modelKey && Stage.dimGroup.children.length) { Stage.Dims.show(true, fresh); return; }
+  Stage.Dims.clear(); drawDims.key = modelKey;
   const b = Stage.contentBox; if (!b || b.isEmpty()) return;
   const g = Stage.root.children[0], ud = (g && g.userData.dims) || {};
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -222,7 +224,7 @@ function drawDims() {
   Stage.Dims.dim(V(x0, y0, zf), V(x0, b.max.y, zf), V(-0.2, 0, 0), `${fmtNum(ud.h || H)} mm`);
   Stage.Dims.dim(V(x1, y0 + 0.002, zf), V(x1, y0 + 0.002, zb), V(0.2, 0, 0), `${fmtNum(ud.d || D)} mm`);
   for (const e of ud.extra || []) if (e.a && e.b) Stage.Dims.dim(V(...e.a), V(...e.b), V(0, 0.12, 0), e.text, 'soft');
-  Stage.invalidate();
+  Stage.Dims.show(true, fresh); Stage.invalidate();
 }
 
 /* ---------- Zustandsschlüssel (Standbilder) ---------- */
@@ -331,22 +333,23 @@ function renderFoot() {
 /* ---------- Zusammenfassung am Ende der Spalte (Porsche: „Ihr Traum wird Realität“) ---------- */
 let inlineSumT = null;
 function renderInlineSummary() { clearTimeout(inlineSumT); inlineSumT = setTimeout(renderInlineSummaryNow, 60); }
-/* Abschlussfoto mit realem Boden und gewählter Umgebung: einmalig beim Sichtbarwerden gerendert. */
+/* Typografisches Finale: neutraler Produktfreisteller mit echtem Bodenschatten vor großem Schriftzug. */
 const sumCut = { key: null, url: null, busy: false };
-function summaryCutout() { return sumCut.key === Shell.views.keyFor(1.5) ? sumCut.url : null; }
+const summaryImageKey = () => 'editorial1-' + fnv(JSON.stringify([P.id, P.preview, App.state]));
+function summaryCutout() { return sumCut.key === summaryImageKey() ? sumCut.url : null; }
 async function renderSummaryCutout() {
   if (sumCut.busy || App.building || summaryCutout() || !Stage.root.children.length) return;
-  const k = Shell.views.keyFor(1.5);
+  const k = summaryImageKey();
   sumCut.busy = true;
   try {
     await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 }));
-    if (App.building || k !== Shell.views.keyFor(1.5)) return;
+    if (App.building || k !== summaryImageKey()) return;
     // Abschlusskamera in Bildschirmschärfe (bis 1,5-fache Pixeldichte), einschließlich echter Bodenschatten.
     const k2 = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 16, chunk: 1, allowPaused: true, alive: () => !App.building && k === Shell.views.keyFor(1.5), gate: async () => { while (performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
-    if (!canvas || k !== Shell.views.keyFor(1.5)) return;
+    const canvas = await Stage.renderShot('hero', cw, chh, { samples: 16, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
+    if (!canvas || k !== summaryImageKey()) return;
     const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
-    if (!blob || k !== Shell.views.keyFor(1.5)) return;
+    if (!blob || k !== summaryImageKey()) return;
     const url = URL.createObjectURL(blob); if (sumCut.url?.startsWith('blob:')) URL.revokeObjectURL(sumCut.url);
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
@@ -375,7 +378,7 @@ function renderInlineSummaryNow() {
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
   const line = l => `<div class="sli"><span class="th">${l.role === 'main' && cut ? `<img src="${cut}" alt="" style="object-fit:contain">` : icon(l.role === 'main' ? 'cube' : 'layers')}</span><span class="nm">${l.qty > 1 ? `${fmtNum(l.qty)} × ` : ''}${esc(l.name)}${l.detail ? `<small>${esc(l.detail)}</small>` : ''}</span><span class="art">${l.id ? esc(l.id) : ''}</span><span class="p num">${l.total != null ? fmtPrice(l.total * f) : 'auf Anfrage'}</span><button class="ch" data-step-go="${esc(secOfLine(l))}">Ändern ${icon('right', 's')}</button></div>`;
   patchHTML(el, `<div class="sum-l">
-      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-caption">${esc(DEF.name)}<small>Für Ihren Raum. Nach Ihren Vorstellungen.</small></div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
+      <div class="sum-hero"><span class="sum-kick">Ihre Konfiguration ist bereit</span><div class="sum-word" aria-hidden="true" style="--n:${Math.max(4, seriesWord().length)}">${esc(seriesWord())}</div><div class="sum-car" id="sumCar">${cut ? `<img src="${cut}" alt="Ihre Konfiguration">` : '<span class="wait"></span>'}</div></div>
       ${summaryTitleBlock(s)}
       <div class="sum-eq"><h3>Ihre gewählten Ausstattungen</h3>${[...groups].map(([g, list]) => `<div class="seg-h">${esc(g)} <span class="n">${list.length}</span></div>${list.map(line).join('')}`).join('')}</div>
     </div>

@@ -50,6 +50,9 @@ const Previews = (() => {
     const spec = states.get(k); if (!spec || !DEF) return null;
     const { values, feature } = spec;
     init();
+    const editorial = feature === '@preset';
+    renderer.setPixelRatio(editorial ? 2 : PR); renderer.setSize(W, H, false);
+    scene.environmentIntensity = editorial ? .72 : 1;
     const g = await buildModel(DEF, values); if (!g) return null;
     // Türen und Schubladen geschlossen, Live-Bewegungen auf ihrem Wert
     for (const a of Object.values(g.userData.anims || {})) try { a.set(a.value || 0); } catch (e) {}
@@ -57,7 +60,7 @@ const Previews = (() => {
     try {
       g.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-      const dir = new THREE.Vector3(0.9, 0.34, 1.3).normalize();
+      const dir = (editorial ? new THREE.Vector3(.52, .22, 1.5) : new THREE.Vector3(.9, .34, 1.3)).normalize();
       const vF = THREE.MathUtils.degToRad(camera.fov), hF = 2 * Math.atan(Math.tan(vF / 2) * camera.aspect);
       const up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3().crossVectors(up, dir).normalize(), up2 = new THREE.Vector3().crossVectors(dir, right).normalize();
       let dist = 0;

@@ -1,10 +1,17 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 16.10.2026, 00:10 (Europe/Berlin), Codex.
+Stand 16.10.2026, 10:08 (Europe/Berlin), Codex.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+## Dritter Feinschliff in Endprüfung – 16.10.2026, 10:08 (Europe/Berlin), Codex
+
+- **Auftrag:** weicher gleichmäßiger Zoom, animierte Szenenschalter und korrektes „Maße“, sorgfältigere Vorlagen, Abschluss dauerhaft mit großem Schriftzug hinter dem Produkt wie im älteren Stand.
+- **Lokal umgesetzt:** zeitbasierte kritisch gedämpfte Rad-/Trackpadbewegung; Indikator in erhaltenen DOM-Schaltern gleitet, Maßlinien und Beschriftung blenden gemeinsam; Vorlagen mit größeren detaillierteren Renderings, Ausstattung/Farbpaaren und Auswahl nach vorn. Typografische Abschlusskomposition aus `16d4c6b` wieder aufgenommen, neutraler Freisteller samt echtem Bodenschatten in unterbrechbaren Renderdurchläufen.
+- **Bisher belegt:** 8/8 Kameratests, Build und Diff-Prüfung erfolgreich; Abschlussbild im Browser sichtbar geprüft. Lokale 1,5-s-Zoomstichproben bei 1280×900: maximale rAF-Lücke jeweils 9,4 ms; größter Einzelbewegungsanteil Rad 9,75 %, Trackpad 5,03 %. Keine allgemeine Gerätegarantie.
+- **Stand:** Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`, Basis `b3c9420`; Code lokal uncommittet. Desktop-/Mobil-Endprüfung, vollständige Tests und GitHub-Sicherung folgen; kein Merge/Produktivdeployment. Bestehender PR #9 und Vorschau http://localhost:5195/ werden weiterverwendet. Gemeinsame Notiz: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
 
 ## Zweiter Feinschliff abgeschlossen – 16.10.2026, 00:10 (Europe/Berlin), Codex
 

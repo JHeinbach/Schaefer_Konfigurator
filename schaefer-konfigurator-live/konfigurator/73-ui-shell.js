@@ -38,7 +38,7 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'precise9';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'precise10';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
@@ -318,7 +318,7 @@ const Shell = (() => {
   /* ---------- Empfehlungen: geprüfte Vorlagen des Produkts ---------- */
   function presetState(p) { return normalize({ ...App.state, ...(p.values || {}) }, Object.keys(p.values || {})); }
   function presetPrice(p) { try { const b = bom(presetState(p)); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (p, cur) => { const pr = presetPrice(p), k = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))); return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}"><span class="ri" data-pv-trim data-pv="${esc(k)}"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === p.id ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  const presetCard = (p, cur) => { const pr = presetPrice(p), k = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {})), '@preset'); return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}"><span class="ri" data-pv-trim data-pv="${esc(k)}"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === p.id ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
   function openRecos() {
     const list = DEF.presets || [];
     $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Mit einer guten Idee beginnen.</h2><p>Wählen Sie eine Vorlage und passen Sie jedes Detail an Ihren Bedarf an.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
@@ -326,16 +326,20 @@ const Shell = (() => {
     openModal(true); Previews.observe($('#modal'));
   }
   function refreshRecoSelection() {
-    $$('#recoImgs .reco-card').forEach(button => {
-      const p = (DEF.presets || []).find(p => p.id === button.dataset.arg);
-      const selected = !!p && Object.entries(p.values || {}).every(([key,value]) => String(App.state[key]) === String(value));
-      button.setAttribute('aria-pressed', String(selected));
-    });
+    const buttons = $$('#recoImgs .reco-card');
+    const selected = buttons.findIndex(button => { const p = (DEF.presets || []).find(p => p.id === button.dataset.arg); return !!p && Object.entries(p.values || {}).every(([key,value]) => String(App.state[key]) === String(value)); });
+    const center = selected < 0 ? Math.min(1,buttons.length-1) : selected;
+    buttons.forEach((button,i) => { button.setAttribute('aria-pressed',String(i === selected)); const relative = (i - center + buttons.length) % buttons.length; button.dataset.slot = relative === 0 ? '0' : relative === 1 ? '1' : '-1'; });
   }
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen"><span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span><span class="reco-name">${esc(p.name)}</span></button>`).join('');
+    $('#recoImgs').innerHTML = list.slice(0, 3).map((p, index) => {
+      const values = normalize(p.values || {}, Object.keys(p.values || {}));
+      const chars = visibleChars(values), facts = chars.filter(c => c.type === 'choice' && c.display !== 'swatches').slice(0,2).map(c => nameOfV(c,values[c.id])).join(' · ');
+      const colors = chars.filter(c => c.display === 'swatches').slice(0,2).map(c => `<i style="background:${swatchBg(c,values[c.id])}"></i>`).join('');
+      return `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}"><span class="reco-top"><span>${String(index + 1).padStart(2,'0')}</span><span class="reco-colors" aria-hidden="true">${colors}</span></span><span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(values, '@preset'))}"></span><span class="reco-copy"><span class="reco-name">${esc(p.name)}</span><span class="reco-facts">${esc(facts)}</span></span><span class="reco-check" aria-hidden="true">${icon('check','s')}</span></button>`;
+    }).join('');
     $('#recoSub').textContent = `${plural(list.length, 'abgestimmte Vorlage', 'abgestimmte Vorlagen')} für Ihren Einstieg`;
     Previews.observe(box); refreshRecoSelection();
   }
@@ -429,7 +433,7 @@ const Shell = (() => {
   ];
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
-    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
       // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
@@ -439,12 +443,12 @@ const Shell = (() => {
         const all = Stage.Doors.list.filter(x => x.anim.group === gid);
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
-      inner.innerHTML = `<div class="sp-grid">
+      patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
-        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
+        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
     }
-    function toggle(on = !isOpen()) { if (on) { spy.manual(1000); render(); } pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
+    function toggle(on = !isOpen()) { App.motionUntil = performance.now() + 520; inner.inert = !on; if (on) { spy.manual(1000); render(); } pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());
     document.addEventListener('pointerdown', e => { if (isOpen() && !pill.contains(e.target) && !$('#stageWrap').contains(e.target)) toggle(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) toggle(false); });
@@ -582,7 +586,7 @@ const Shell = (() => {
        if (views.mode !== '3d') views.setMode('3d');
        if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
        Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
-    spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
+    spDims: v => { App.motionUntil = performance.now() + 340; App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
   // Nach jedem Neuaufbau: Ansicht beibehalten, Standbilder aktualisieren
