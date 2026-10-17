@@ -1,5 +1,16 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- codex:visual-permission-20261017:start -->
+## Visuelle Endprüfung erneut durch Browserberechtigung gesperrt – 17.10.2026, 19:35 (Europe/Berlin), Codex
+
+- Jakob hat die erneute Aktivierung der Browserfreigabe bestätigt. Daraufhin genau einen erneuten Zugriff auf den bestehenden Tab `http://localhost:5195/konfigurator?p=spind` über CUA versucht.
+- **Beleg:** Die Browser-Berechtigungsprüfung verweigert weiterhin Beobachtung der Origin `http://localhost:5195` wegen einer gespeicherten Berechtigung/Sperre. Keine Umgehung und keine alternative Browseroberfläche verwendet.
+- **Keine Codeänderung** in diesem Schritt, keine neuen Tests oder visuellen Ergebnisse, kein Screenshot. Der zuvor lokal gebaute Premium-Stand auf `codex/refined-configurator`, HEAD `24cfa27fcc81`, bleibt uncommittet; kein manueller Push/Deployment.
+- **Offen/nächster Schritt:** Gespeicherte Sperre für diese exakte Origin in den Browser-Berechtigungen aufheben, danach Sichtprüfung erneut versuchen. Eine Bestätigung im Chat hat die technische Sperre bei diesem Versuch noch nicht aufgehoben. Vorherige erfolgreiche 91 Tests und Build bleiben dem vorherigen Stand zugeordnet.
+
+<!-- codex:visual-permission-20261017:end -->
+
+
 <!-- codex:premium-design-20261017:start -->
 ## Premium-Gestaltung lokal bereit – 17.10.2026, 19:27 (Europe/Berlin), Codex
 
