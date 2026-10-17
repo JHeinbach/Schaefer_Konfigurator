@@ -1,10 +1,21 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 16.10.2026, 19:46 (Europe/Berlin), Codex. Aktuell: intuitives Drehen/zentrierter Zoom, konstante Menübreite und ruhigere Kamerafahrten; Code 6c173aa gepusht.
+Stand 17.10.2026, 17:22 (Europe/Berlin), Codex. Lokale Vorschau auf Port 5195 aus HEAD 24cfa27 erneut gestartet; 72/72 Tests, Typprüfung, Format und Build erfolgreich.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+<!-- codex:serverstart-20261017:start -->
+## Lokale Vorschau erneut gestartet – 17.10.2026, 17:22 (Europe/Berlin), Codex
+
+- **Auftrag/Stand:** Aktuellen Konfigurator lokal starten. Bestehenden Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main` geprüft: Repository `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`, HEAD `24cfa27fcc81`, beim Start sauber. Aktueller Code inklusive intuitiver Kamera vom 16.10.; ältere Checkouts unverändert erhalten.
+- **Betrieb:** `schaefer-konfigurator-live/server/local.js` läuft auf http://localhost:5195/ (Mitarbeiterbereich `/intern`, Kundenportal `/portal`). Isolierte PGlite-Testdaten im Speicher; `DATABASE_URL`/`POSTGRES_URL` leer, Online-Abgleich mit `KOPIE_BEIM_START=0` abgeschaltet. Lokale Ablage unter `/private/tmp/schaefer-preview-20261017`. Browseröffnung in Codex angefordert.
+- **Prüfungen:** Konfigurator HTTP 200; `/api/status` meldet `ok: true`, Umgebung `lokal`. Erneut **72/72 Tests bestanden**, `npm run typecheck`, `npm run check` und `npm run build` erfolgreich. Versionsdatei durch Build auf `24cfa27fcc81` aktualisiert. Keine neue visuelle/GPU-Endprüfung durchgeführt.
+- **Änderungen/Veröffentlichung:** Kein Anwendungscode geändert; ignorierte Builddateien erneuert und bestehende STATUS-/Obsidian-Dokumentation fortgeschrieben (uncommittet). Kein neuer Commit, manueller Push, Merge oder Deployment.
+- **Offen/nächster Schritt:** Jakob kann den aktuellen Stand unter http://localhost:5195/ ansehen. Testdaten im Speicher sind nach Serverende weg. Bestehende fachliche Maßabweichungen und visuelle Abnahme bleiben offen.
+
+<!-- codex:serverstart-20261017:end -->
 
 <!-- codex:intuitive-camera-20261016:start -->
 ## Intuitive Kamera und stabile Szenenbedienung fertig – 16.10.2026, 19:46 (Europe/Berlin), Codex
