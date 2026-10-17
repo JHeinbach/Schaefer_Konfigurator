@@ -75,8 +75,8 @@ const ACTIONS = {
   openIntern: id => { location.href = `/intern/konfigurationen/${encodeURIComponent(id)}`; },
   openCfg: async id => {
     const it = await openSavedConfig(id); if (!it) return;
-    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, title: it.title || DEF.name, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
     App.ui.qty = it.quantity || 1;
+    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, title: it.title || DEF.name, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(it.id)}`);
     showView('config'); toast(`„${it.title || it.id}“ geöffnet`);
   },

@@ -148,7 +148,7 @@ async function saveNow(opts = {}) {
   return saveNowFlight;
 }
 async function performSave({ submit = false, kommentar = '', asCopy = false } = {}) {
-  if (isStaff()) { openStaffSave(); return null; }
+  if (isStaff()) { await openStaffSave(); return null; }
   if (!isCustomer()) { openLogin({ reason: 'Zum Speichern melden Sie sich bitte an oder legen ein kostenloses Kundenkonto an. Ihre Auswahl bleibt erhalten.', then: () => saveNow({ submit, kommentar }) }); return null; }
   setSaveState('saving');
   try {
@@ -283,5 +283,5 @@ ACTIONS_EXTRA.localDraftCopy = () => {
   const draft = App.localDraftConflict; if (!draft) return;
   App.localDraftConflict = null; $('#draftRecoveryNotice').hidden = true; closeOverlays(); App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(draft.quantity) || 1)));
   history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}`);
-  startWith(draft.v, { name: draft.name || '' }); persistDraft(); toast('Lokaler Entwurf als neue Konfiguration geöffnet. Der bestehende Vorgang wurde nicht geändert.');
+  startWith(draft.v, { name: draft.name || '' }); if (persistDraft()) LS.del(draftKey() + ':konflikt'); toast('Lokaler Entwurf als neue Konfiguration geöffnet. Der bestehende Vorgang wurde nicht geändert.');
 };

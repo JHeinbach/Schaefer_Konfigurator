@@ -1,10 +1,21 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-Stand 17.10.2026, 17:22 (Europe/Berlin), Codex. Lokale Vorschau auf Port 5195 aus HEAD 24cfa27 erneut gestartet; 72/72 Tests, Typprüfung, Format und Build erfolgreich.
+Stand 17.10.2026, 18:58 (Europe/Berlin), Codex. Umfassende lokale Bugfix-Runde abgeschlossen: 91/91 Tests, Typ/Format/Build erfolgreich; Vorschau Port 5195.
 
 Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Vor Weiterarbeit lesen, tatsächlichen Checkout prüfen und nach Projektänderungen fortschreiben.
 
 ## Aktueller Stand
+
+<!-- codex:bugfix-final-20261017:start -->
+## Bedienungs-/Bugfix-Runde lokal abgeschlossen – 17.10.2026, 18:58 (Europe/Berlin), Codex
+
+- **Ergebnis:** Draco-/GLB-Verarbeitung inkl. WASM-Paket/Buildprüfung und korrekter Fehlerklassifizierung repariert; abbrechbare, validierte Uploads. Vorlagen als Hochkantkarten nebeneinander. Serien-/Mengen-/Preis-/Maßdarstellung vereinheitlicht, Suche und Produktzähler korrigiert, Editor-Speicherung serialisiert. Robuste HTTP-Antworten, Teilen/Import, lokale Wiederherstellung mit Revisionsschutz/Kopie, Fokus/Tastatur und asynchrone Vorschaubilder abgesichert. Fehler mit konkretem nächsten Schritt, stabiler Kennung und bei Serverfehlern Referenz.
+- **Belegte Prüfung:** **91/91 Tests**, davon **19 neue Regressionen**; Typprüfung, Format, Build, Diff und **33 einzelne JS-/MJS-Syntaxprüfungen** erfolgreich. Browser: echtes gültiges/defektes GLB, schnelle Editor-/Konfigurationswechsel, 7 Breiten (320–2560), Netto/Brutto, richtige Maße, Tastatur, Szenen/Türen/Maße, Regelkonflikt/Undo/Redo, Suche, Mengen/Summen, tatsächliches Speichern/Neuladen und Zwei-Bearbeiter-Konflikt mit Kopie, Grafik-Wiederherstellung und echter JSON-Download. Einzelheiten und Grenzen in `schaefer-konfigurator-live/docs/BUGFIX-2026-10-17.md`.
+- **Laufender Stand:** `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`, Basis/HEAD `24cfa27`. Code und Dokumentation **lokal/uncommittet**, neue Module/Tests noch ungetrackt; keine fremden Änderungen entfernt. Kein neuer manueller Push, Merge oder Produktivdeployment. Automatische private AgentHub-Sicherung separat; letzter Sicherungserfolg vor finalem Abschluss ist kein Nachweis dieses exakten Endstands.
+- **Vorschau:** http://localhost:5195/ aus dem aktualisierten Backend neu gestartet, PID `14347`, Status-API `ok: true`, Umgebung `lokal`, Versionsinfo `lokalGeaendert: true`. Isolierte PGlite-Datenbank im Speicher, Online-Abgleich und Datenbank-/Blob-Adressen leer. Neustart hat ausschließlich fiktive lokale QA-Daten verworfen. Serverlog `/private/tmp/schaefer-server-01a14a73.log`, PID-Datei `/private/tmp/schaefer-server-01a14a73.pid`. Temporäre QA-Seite entfernt.
+- **Grenzen/nächster Schritt:** Abschließender Browser-/Screenshot-Zugriff wurde abgelehnt; danach keine weitere UI-Steuerung. Kein neuer Abschluss-Screenshot. Seltene lange Bildpause in begrenzter Stressprobe bleibt dokumentiert; keine vollständige Touch-/Browser-/GPU-Matrix und keine Garantie absoluter Fehlerfreiheit. Vor Produktivfreigabe echten Vercel-GLB-Upload prüfen; bestehende fachliche Maßfreigaben separat. Jakob kann die geprüfte lokale Fassung ansehen.
+
+<!-- codex:bugfix-final-20261017:end -->
 
 <!-- codex:bugfix-20261017:start -->
 ## Umfassende Bedienungs-/Bugfix-Runde in Browser-Endprüfung – 17.10.2026, 17:53 (Europe/Berlin), Codex

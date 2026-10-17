@@ -49,6 +49,7 @@ const info = {
   branch: process.env.GITHUB_REF_NAME || process.env.VERCEL_GIT_COMMIT_REF || git('git rev-parse --abbrev-ref HEAD'),
   ausgeloestVon: process.env.GITHUB_ACTOR || process.env.USER || '',
   gebaut: new Date().toISOString(),
+  lokalGeaendert: !process.env.VERCEL && !!git('git status --porcelain'),
   umgebung: process.env.VERCEL_ENV || 'lokal',
 };
 fs.writeFileSync(path.join(ROOT, 'public', 'version.json'), JSON.stringify(info, null, 2));

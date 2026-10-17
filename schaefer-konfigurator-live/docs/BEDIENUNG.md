@@ -60,7 +60,7 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 ## 5. Gemeinsam an einer Konfiguration arbeiten
 
 - Vertrieb und Kunde sehen **denselben Stand**. Wer speichert, erzeugt eine neue Revision; der Verlauf zeigt, wer was geändert hat („Abteilbreite: 300 mm → 400 mm“).
-- Hat die andere Seite inzwischen gespeichert, erscheint „Inzwischen geändert“ mit zwei Wegen: **Neuen Stand laden** oder **Als Kopie speichern**. Es geht nie etwas verloren.
+- Hat die andere Seite inzwischen gespeichert, erscheint „Inzwischen geändert“ mit zwei Wegen: **Neuen Stand laden** oder **Als Kopie speichern**. Der fremde Stand wird nicht überschrieben; lokale Änderungen können als Kopie gesichert werden.
 - Der Kunde kann ändern, solange der Status „In Arbeit“ oder „Rückfrage“ ist; der Vertrieb zusätzlich bei „Angefragt“ und „In Prüfung“.
 
 ## 6. Darstellungsqualität (Standard, Hoch, Ultra)
@@ -74,3 +74,32 @@ Im Menü des Konfigurators → „Darstellungsqualität“:
 | Ultra | bis 2-fach live, **3-fach im Standbild** | 4096 px | 32 | **Ultra-Variante** (Texturen ≤ 4096 px, anisotrope Filterung maximal) |
 
 Die Geometrie ist in allen Stufen identisch und exakt (keine Rundung, keine Vereinfachung).
+
+
+## 7. Vorlagen, Stückzahlen und lokale Entwürfe (17.10.2026)
+
+- Vorlagen stehen als aufrechte Produktkarten nebeneinander. Auf schmalen Flächen seitlich wischen oder mit Tab zur nächsten Karte gehen. Bild, Ausstattung und Preis beziehen sich auf dieselbe vollständige Werksvorlage; die Übernahme ersetzt die Produktauswahl.
+- Die Kopfzeile zeigt den Preis je Stück. Die Abschlussübersicht zeigt eine bearbeitbare Stückzahl und den Gesamtpreis für diese Menge. Stückliste, Vollbild-Zusammenfassung, JSON und PDF verwenden dieselben Angebotsdaten.
+- Im Mitarbeiter-Speicherdialog geänderte Bezeichnung und Menge werden in die laufende Konfiguration übernommen. „Änderungen speichern“ bedeutet, dass die angezeigte Auswahl vom gespeicherten Vorgang abweicht.
+- Lokale Änderungen werden zusätzlich im Browser gesichert, auch unmittelbar vor dem Verlassen. Beim Neuladen desselben Vorgangs werden sie wiederhergestellt, sofern seine Serverrevision unverändert und der Vorgang bearbeitbar ist.
+- Bei inzwischen geändertem oder gesperrtem Vorgang bleibt der Serverstand sichtbar. Ein dauerhafter Hinweis bietet den lokalen Entwurf als neue Konfiguration an; der bestehende Vorgang wird dabei nicht überschrieben. Das ist keine Sicherung außerhalb dieses Browsers. Ist Browser-Speicher gesperrt oder voll, die Auswahl über Teilen/JSON sichern; die Anwendung zeigt eine Warnung.
+
+## 8. Upload und konkrete Fehlerbehebung (17.10.2026)
+
+Genau eine Datei im passenden Bild-/Modellbereich auswählen oder ablegen. Ein Bild gehört in Grunddaten, ein GLB in 3D-Darstellung. Während Übertragung und Verarbeitung zeigt der Bereich den Fortschritt; „Abbrechen“ erhält die bisherige Darstellung. Ein Abbruch kann eine bereits auf dem Server fertig verarbeitete Datei nicht rückwirkend löschen, übernimmt sie aber nicht automatisch in das Produkt.
+
+Der Produkteditor speichert Änderungen nacheinander. Vor einem Schrittwechsel wartet er auf die letzte Bestätigung. Ungültige Zahlen werden markiert und nicht stillschweigend durch den alten Wert ersetzt. Bei Fehlern bleibt „Nicht gespeichert“ mit Hinweis und „Erneut speichern“ sichtbar. Bei fremder Produktrevision den eigenen Entwurf zunächst als Datei sichern, dann den neuen Stand laden.
+
+| Fehlercode | Bedeutung und nächster Schritt |
+|---|---|
+| `modell_defekt` | Dateiaufbau/GLB-Prüfung fehlgeschlagen. Den konkreten Befund korrigieren und als GLB mit eingebetteten Bildern neu exportieren. |
+| `modell_dekodieren` | Geometrie oder Textur kann nicht gelesen werden. Im 3D-Programm prüfen; testweise ohne Draco/Meshopt exportieren. |
+| `modell_werkzeuge` | Server-Werkzeuge/Decoder konnten nicht geladen werden. Später erneut versuchen; Entwicklungsteam prüft Serverinstallation und Vercel-Paket. Kein Nachweis einer defekten Datei. |
+| `modell_verarbeitung` | Unerwarteter Serverfehler bei der Optimierung. Uhrzeit, Code und angezeigte Referenz an das Entwicklungsteam geben. |
+| `datei_zuordnung`, `dateityp`, `leer`, `zu_gross` | Passenden Uploadbereich und erlaubten Typ wählen; Datei gegebenenfalls erneut exportieren/verkleinern. |
+| `zeitueberschreitung`, `upload_zeit`, `verbindung`, `upload_verbindung` | Verbindung bzw. aktuellen Medien-/Vorgangsstand prüfen. Eine fehlende Antwort beweist nicht, dass der Server nichts gespeichert hat; vor Wiederholen den aktuellen Stand laden. |
+| `antwort_unlesbar` | Keine lesbare Serverbestätigung. Vor Wiederholen prüfen, ob die Aktion bereits übernommen wurde. |
+| `modell_aufbau` | Die Bühne zeigt noch die vorige Auswahl. Verbindung prüfen und „3D-Ansicht erneut laden“ wählen. |
+| `grafik_kontext` | Browser hat die Grafikausgabe beendet. Automatische Wiederherstellung abwarten oder die 3D-Ansicht neu starten; bei Wiederholung Browser/Hardwarebeschleunigung prüfen. |
+
+Dialoge behalten den Tastaturfokus. Escape schließt die aktive Überlagerung, Tab bleibt im Dialog und der Fokus kehrt anschließend zur auslösenden Schaltfläche zurück. In offenen Dialogen verändern 3D-Tastenkürzel keine Auswahl im Hintergrund.

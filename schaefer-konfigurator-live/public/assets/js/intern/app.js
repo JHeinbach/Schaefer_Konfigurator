@@ -131,7 +131,7 @@ function renderShell(active) {
       <main class="content" id="content" tabindex="-1"></main></div>`;
     $('#navToggle').onclick = e => { const open = $('.side').classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); };
     $('#bOut').onclick = () => logout('/intern'); $('#bPw').onclick = () => changePassword();
-    fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v) $('#ver').textContent = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}`; }).catch(() => {});
+    fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v) $('#ver').textContent = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}${v.lokalGeaendert ? ' · lokale Änderungen' : ''}`; }).catch(() => {});
   }
   $('.side').classList.remove('menu-open');
   const items = NAV.filter(n => !n.perm || can(n.perm));
