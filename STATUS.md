@@ -1,5 +1,15 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- codex:restart-feedback-20261017:start -->
+## Vorschau für Jakobs Rückmeldung erneut gestartet – 17.10.2026, 23:27 (Europe/Berlin), Codex
+
+- **Ziel/Stand:** Aktuellen Premium-Entwurf für konkrete Rückmeldung zu richtigen/falschen Elementen erneut lokal gestartet: http://localhost:5195/konfigurator?p=spind.
+- **Checkout:** `JHeinbach/Schaefer_Konfigurator`, `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Branch `codex/refined-configurator`, HEAD `24cfa27fcc81`; bestehende uncommittete Änderungen erhalten. Keine neue Anwendungscodeänderung.
+- **Betrieb/Prüfung:** PID `8100`, Log `/private/tmp/schaefer-server-20261017-restart.log`; isolierte PGlite-Testdaten im Speicher, Online-Abgleich aus, externe Datenbank-/Blob-Konfiguration leer. Konfigurator und Premium-CSS HTTP 200; Status-API HTTP 200, `ok:true`, `umgebung:lokal`. Keine erneuten Tests oder visuelle Prüfung; frühere Browser-Berechtigungssperre nicht erneut geprüft.
+- **Status/nächster Schritt:** Nur lokaler Betrieb und Dokumentation aktualisiert; kein Commit, manueller Push, Merge oder Deployment. Jakobs konkrete Rückmeldung abwarten. Frühere fachliche und visuelle offene Punkte bleiben bestehen. Gemeinsamer Einstieg: `Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
+
+<!-- codex:restart-feedback-20261017:end -->
+
 <!-- codex:visual-permission-20261017:start -->
 ## Visuelle Endprüfung erneut durch Browserberechtigung gesperrt – 17.10.2026, 19:35 (Europe/Berlin), Codex
 
