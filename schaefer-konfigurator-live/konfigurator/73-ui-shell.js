@@ -38,13 +38,13 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'precise10';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'precise11';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
     const strip = $('#views'), photo = $('#photo'), imgs = [...photo.querySelectorAll('img')], wrap = $('#stageWrap');
     const aspectBucket = () => { const [w, h] = Stage.size; return Math.round(Math.min(1.5, w / Math.max(1, h)) * 10) / 10; };
-    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, materials: Stage.materialRevision, s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
+    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, materials: Stage.materialRevision, shots: Stage.shotOrder.map(id => [id, Stage.shots[id]]), s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
     const rasterSamples = () => ({ standard: 8, high: 16, ultra: 32 }[GFX.quality.level] || 16);
     const VL = () => Stage.shotOrder.map(id => ({ id, label: Stage.shots[id].label }));
     const idx = () => Math.max(0, VL().findIndex(v => v.id === cur));
@@ -132,10 +132,14 @@ const Shell = (() => {
     // Nicht, solange jemand gerade selbst im Modell dreht oder zoomt.
     const follower = createViewFollower({
       isActive: () => App.view === 'config',
-      isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && Stage.idleMs >= 280,
+      isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && !Stage.controls.interacting && Stage.idleMs >= 700,
       show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
     });
     const suggest = (id, opts) => follower.suggest(id, opts);
+    const takeControl = () => { follower.cancel(); spy.manual(1200); hint(false); };
+    Stage.controls.addEventListener('start', takeControl);
+    Stage.controls.addEventListener('input', takeControl);
+    $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
     const decoded = new Set();
     function preloadNeighbours() {
       const i = idx(), L = VL(); if (!L.length) return;
@@ -261,6 +265,7 @@ const Shell = (() => {
     });
     return {
       show, suggest, step, setMode, refreshKey,
+      dismissHint() { hint(false); },
       enter3D() { if (mode === '3d') hint(true); else setMode('3d'); }, hidePhoto: hideImage, note, get list() { return VL(); }, keyFor: viewKey, version: SHOT_VERSION, presetDir: null,
       get current() { return cur; }, get photoOn() { return photoOn; }, get mode() { return mode; },
       thumbFull: id => (entry[id] ? entry[id].full : null),
@@ -273,6 +278,8 @@ const Shell = (() => {
       async ensure(id) { for (let i = 0; i < 360 && !entry[id]; i++) { pump(); await new Promise(r => setTimeout(r, 250)); } return entry[id] ? entry[id].full : null; },
     };
   })();
+
+  $('#pillTools').addEventListener('pointerdown', () => views.dismissHint());
 
   /* ---------- Hotspots (in dieser Fassung ohne Punkte – die Kategorien steuern die Ansichten) ---------- */
   const hotspots = { hide() {}, place() {}, refresh() {} };
@@ -480,13 +487,14 @@ const Shell = (() => {
       desiredOpen = on; panelAnimation?.cancel(); panelAnimation = null;
       App.motionUntil = performance.now() + 340; inner.inert = !on;
       btn.setAttribute('aria-expanded', on);
-      if (on) { spy.manual(1000); render(); }
+      if (on) { views.dismissHint(); spy.manual(1000); render(); }
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pill.classList.toggle('open', on); return; }
       // Nur die Sichtblende animieren: die Glasfläche wird einmal im Zielmaß
       // angelegt; kein Layout und kein großer Blur-Neuaufbau für jedes Bild.
       pill.classList.add('open');
-      const hidden = Math.max(0, pill.offsetHeight - pill.querySelector('.pt-row').offsetHeight - 12);
-      const closed = `inset(${hidden}px 0 0 0 round 16px)`, opened = 'inset(0px 0 0 0 round 16px)';
+      const style = getComputedStyle(pill), padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom), radius = style.borderTopLeftRadius;
+      const hidden = Math.max(0, pill.offsetHeight - pill.querySelector('.pt-row').offsetHeight - padding);
+      const closed = `inset(${hidden}px 0 0 0 round ${radius})`, opened = `inset(0px 0 0 0 round ${radius})`;
       const anim = pill.animate([{ clipPath: previousClip || (wasOpen ? opened : closed) }, { clipPath: on ? opened : closed }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
       panelAnimation = anim;
       if (on) inner.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
@@ -565,7 +573,7 @@ const Shell = (() => {
     let holdUntil = 0, timer = null, last = null, raf = 0;
     function update() {
       raf = 0;
-      if (performance.now() < holdUntil || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open')) return;
+      if (performance.now() < holdUntil || Stage.controls.interacting || Stage.idleMs < 700 || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open')) return;
       const panel = $('#pbody').getBoundingClientRect();
       if (panel.top > innerHeight || panel.bottom < 90) return;
       const focus = Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * 0.3);

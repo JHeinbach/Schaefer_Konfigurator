@@ -31,16 +31,23 @@
 
   body { background: radial-gradient(ellipse 70% 680px at 95% 150px, #edf3f7 0%, transparent 80%), linear-gradient(#fff 0, #f8f9fb 600px, #f8f9fb 100%); }
   .gh { background: transparent; border-bottom-color: rgba(35,55,73,.065); }
-  .cbar { isolation: isolate; overflow: visible; background: rgba(248,252,255,.78); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); border-bottom: 0; }
-  .cbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 22px; z-index: -1; pointer-events: none; background: linear-gradient(rgba(248,252,255,.72), rgba(248,252,255,0)); }
+  .cbar { isolation: isolate; overflow: visible; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; box-shadow: none; }
+  .cbar::before { content: ''; position: absolute; z-index: -1; inset: -1px 0 -32px; pointer-events: none; background: linear-gradient(rgba(248,252,255,.94), rgba(248,252,255,.84) 60%, rgba(248,252,255,.48) 82%, rgba(248,252,255,0)); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); -webkit-mask-image: linear-gradient(#000 0%, #000 54%, transparent 100%); mask-image: linear-gradient(#000 0%, #000 54%, transparent 100%); }
+  .cbar::after { content: none; }
   .cbar .cb { gap: 8px; }
   .cbar .btn { border-radius: 11px; }
   .stage-col { max-height: 1080px; }
   .panel, .sum-side { min-width: 0; }
+  .sum-side { grid-template-columns: minmax(0,1fr); }
+  .sum-side > *, .sum-btns > *, .sum-links > * { min-width: 0; max-width: 100%; }
+  .sum-side .lnk, .sum-links button { white-space: normal; overflow-wrap: anywhere; }
   .page, .sum-in { max-width: var(--page-max); }
   .kv { grid-template-columns: minmax(110px,.9fr) minmax(0,1.2fr); }
-  .kv dd { overflow-wrap: anywhere; }
-  .cbar.stuck { box-shadow: 0 1px 0 var(--surface-edge), 0 8px 32px -16px rgba(25,43,60,.24); }
+  .kv dt, .kv dd { overflow-wrap: anywhere; }
+  .sli .nm, .tl-b { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .tl .pr { white-space: normal; }
+  .sp-bg span { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .cbar.stuck { box-shadow: none; }
   .cb-price small { font-size: 10px; letter-spacing: .025em; text-transform: none; }
   .cb-price b { font-size: 21px; }
   .btn.primary { background: var(--brand-ink); box-shadow: inset 0 1px 0 #ffffff35, 0 4px 10px -4px #0079ad65; }
@@ -49,16 +56,16 @@
   .cbar .cb, .gh button, .gh .gh-acc { transition: color .18s, background-color .18s, box-shadow .2s; }
   #sumBtn { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px var(--surface-stroke), 0 2px 4px #192b3c05; }
   .cfg { column-gap: 36px; padding-top: 28px; }
-  .stage-wrap { border-radius: 22px; box-shadow: 0 1px 2px #192b3c08, 0 18px 44px -26px #192b3c45; }
+  .stage-wrap { container-type: inline-size; border-radius: 22px; box-shadow: 0 1px 2px #192b3c08, 0 18px 44px -26px #192b3c45; }
   .stage-wrap::after { box-shadow: inset 0 0 0 1px rgba(35,55,73,.075), inset 0 1px 0 rgba(255,255,255,.5); }
   .p-title { font-weight: 550; letter-spacing: -.045em; }
   .p-meta { font-size: 12px; }
   .vstrip { padding-top: 16px; }
   .views { gap: 10px; padding: 4px 3px 10px; }
-  .vw { display: block; position: relative; flex: 1 0 112px; width: 112px; max-width: 164px; height: 96px; aspect-ratio: auto; border-radius: 12px; background: #dce4e9; box-shadow: 0 3px 10px #192b3c0a; scale: none; transition: box-shadow .2s; }
+  .vw { display: block; position: relative; flex: 0 0 104px; width: 104px; max-width: 116px; height: 76px; aspect-ratio: auto; border-radius: 12px; background: #dce4e9; box-shadow: 0 3px 10px #192b3c0a; scale: none; transition: box-shadow .2s; }
   .vw img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
   .vw::before { content: none; }
-  .vw .vl { position: absolute; inset: auto 0 0; display: block; color: #fff; background: linear-gradient(transparent, #14283c99 55%, #14283cb8); padding: 25px 9px 8px; font-size: 11px; line-height: 1.3; font-weight: 550; text-shadow: 0 1px 3px #0005; opacity: 1; }
+  .vw .vl { position: absolute; inset: auto 0 0; display: block; color: #fff; background: linear-gradient(transparent, #14283c99 55%, #14283cb8); padding: 25px 9px 8px; font-size: 10px; line-height: 1.3; font-weight: 550; text-shadow: 0 1px 3px #0005; opacity: 1; }
   .vw[aria-selected="true"] .vl { color: #fff; }
   .vw:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
@@ -154,8 +161,19 @@
   .to-sum .btn { background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 1px var(--surface-stroke), 0 3px 8px #192b3c06; }
 
   /* Milchglas bleibt in hellen wie dunklen 3D-Szenen gut lesbar. Breite bleibt konstant. */
-  .pill-tools, .pill-tools.open { border-radius: 16px; background: var(--surface-glass); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); box-shadow: 0 0 0 1px rgba(255,255,255,.65), inset 0 1px 0 #fff, 0 4px 12px #14283c12, 0 18px 44px -12px #14283c40; }
-  .pt { border-radius: 11px; font-weight: 500; }
+  .pill-tools, .pill-tools.open { --pt-h: 44px; --pt-pad: 6px; width: min(484px, calc(100% - 32px)); max-width: calc(100% - 32px); border-radius: 16px; background: var(--surface-glass); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); box-shadow: 0 0 0 1px rgba(255,255,255,.65), inset 0 1px 0 #fff, 0 4px 12px #14283c12, 0 18px 44px -12px #14283c40; }
+  .pill-tools .pt-row { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,.85fr) 1px 44px 44px; gap: 3px; align-items: center; overflow: visible; }
+  .pill-tools .pt-row:has(#tDoors[hidden]) { grid-template-columns: minmax(0,1.45fr) minmax(0,1.1fr) 1px 44px 44px; }
+  .pill-tools .pt-row > .sep { width: 1px; height: 22px; margin: 0; justify-self: center; }
+  .pill-tools .pt { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 44px; padding-inline: 8px; border-radius: 10px; font-size: 12px; line-height: 1; font-weight: 500; }
+  .pill-tools .pt.icon { padding: 0; width: 44px; }
+  .pill-tools .pt .lbl { display: inline; min-width: 0; }
+  .pill-tools .pt svg.i { flex: none; width: 17px; height: 17px; }
+  @container (max-width: 600px) {
+    .pill-tools, .pill-tools.open { width: min(360px, calc(100% - 32px)); }
+    .pill-tools .pt-row { grid-template-columns: repeat(3,minmax(0,1fr)) 1px 44px 44px; }
+    .pill-tools .pt .lbl { display: none; }
+  }
   .pt:hover, .pill-tools.open #tScene { background: rgba(255,255,255,.68); }
   .pt[aria-pressed="true"] { background: var(--brand-ink); color: #fff; box-shadow: inset 0 1px 0 #ffffff26, 0 2px 6px #0079ad25; }
   .scene-panel { transition: none; }
@@ -282,7 +300,7 @@
   }
   @media (max-width: 640px) {
     .cfg { padding-top: 12px; }
-    .vw { flex-basis: 108px; width: 108px; height: 88px; }
+    .vw { flex-basis: 96px; width: 96px; height: 72px; }
     .drawer { width: calc(100vw - 16px); inset: 8px 8px auto auto; max-height: calc(100dvh - 16px); border-radius: 18px; }
     .dh, .dialog-h, .sheet-h { padding: 22px 20px 18px; }
     .db, .dialog-b, .sheet-b { padding: 18px 20px 22px; }
@@ -294,7 +312,10 @@
     .hp { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
     .hp i { width: 24px; height: 24px; }
     .stage-wrap { border-radius: 16px; }
-    .pill-tools, .pill-tools.open { border-radius: 13px; }
+    .pill-tools, .pill-tools.open { --pt-pad: 4px; width: calc(100% - 20px); max-width: calc(100% - 20px); border-radius: 13px; }
+    .pill-tools .pt-row { grid-template-columns: repeat(3,minmax(0,1fr)) 1px 40px 40px; gap: 2px; }
+    .pill-tools .pt, .pill-tools .pt.icon { height: 40px; width: 100%; padding: 0; }
+    .pill-tools .pt .lbl { display: none; }
     .sp-grid { gap: 16px; padding: 14px 8px 16px; }
     .sp-bg { border-radius: 8px; padding: 4px 2px; }
     .p-title { font-size: 32px; }
@@ -311,7 +332,7 @@
   }
   @media (max-width: 360px) { .recos { grid-template-columns: minmax(0,1fr); } .preset-option .ri { height: 220px; } .preset-option .ri img { max-height: 180px; } }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .pill-tools, .pill-tools.open, .menu, .modal, .drawer, .flyout, .isheet, .sheet, .dialog, .cbar { background: rgba(255,255,255,.96); }
+    .pill-tools, .pill-tools.open, .menu, .modal, .drawer, .flyout, .isheet, .sheet, .dialog { background: rgba(255,255,255,.96); }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
