@@ -51,7 +51,7 @@ function pageFor(pathname) {
 
 /* Hinweisleiste: lokal ist immer sichtbar, ob man die Kopie oder direkt eine Online-Datenbank sieht */
 function hinweis() {
-  const box = (bg, text) => `<div role="status" style="position:sticky;top:0;z-index:2147483647;background:${bg};color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:6px 16px;text-align:center">${text}</div>`;
+  const box = (bg, text) => `<div role="status" style="position:relative;background:${bg};color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:6px 16px;text-align:center">${text}</div>`;
   if (config.databaseUrl) return box('#b42318', 'ACHTUNG: Lokaler Server arbeitet direkt in einer Online-Datenbank (DATABASE_URL gesetzt) – Änderungen sind sofort echt.');
   const s = readStand();
   if (!s) return box('#475467', 'Lokale Testdatenbank – noch keine Kopie der Online-Daten geholt (npm run daten:holen). Änderungen bleiben auf diesem Rechner.');

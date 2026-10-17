@@ -29,28 +29,36 @@ import { checkProduct, STEPS } from '/shared/product-check.js';
 import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, combinationCount } from '/shared/engine.js';
 import { BUILDERS, builderById, RAL_COLORS } from '/shared/builders-meta.js';
 import { uploadFile } from './upload.js';
+import { createAutosave } from '../autosave.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
    --------------------------------------------------------------------- */
+let editorEpoch = 0, autosave = null;
 const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [], step: 'grunddaten', issues: [], serverIssues: [], canEdit: false, canPublish: false,
   save: { state: 'ok', at: null, msg: '' }, preview: null, buildModel: null, assets: {}, tableFilter: '', pending: false };
 
 export async function render(el, { id, query }) {
+  const epoch = ++editorEpoch;
+  autosave?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
   E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
-  await load();
-  el.addEventListener('input', onInput);
-  el.addEventListener('change', onInput);
-  el.addEventListener('click', onClick);
-  app.cleanup = () => { disposePreview(); el.removeEventListener('input', onInput); el.removeEventListener('change', onInput); el.removeEventListener('click', onClick); };
-  paint();
+  app.cleanup = () => {
+    if (epoch !== editorEpoch) return;
+    editorEpoch++; autosave?.dispose(); E.upload?.abort(); disposePreview();
+    for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.removeEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
+  };
+  if (!(await load())) return;
+  for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.addEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
+  setupSave(epoch); paint();
 }
 async function load() {
-  const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`);
+  const epoch = editorEpoch, id = E.id;
+  const r = await api(`/api/intern/produkte/${encodeURIComponent(id)}`);
+  if (epoch !== editorEpoch) return false;
   E.def = strip(r.definition); E.revision = r.revision; E.product = r.product; E.versions = r.versions;
   E.canEdit = r.darfBearbeiten && E.product.status !== 'archiviert'; E.canPublish = r.darfFreigeben;
   E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
-  ensureShape(E.def); check();
+  ensureShape(E.def); check(); return true;
 }
 const strip = d => { const x = structuredClone(d); delete x._draft; delete x._version; delete x._publishedAt; return x; };
 function ensureShape(d) {
@@ -64,39 +72,56 @@ const chars = () => E.def.characteristics;
 /* ---------------------------------------------------------------------
    2. Speichern
    --------------------------------------------------------------------- */
-const saveSoon = debounce(() => save(), 800);
+function setupSave(epoch = editorEpoch) {
+  autosave?.dispose();
+  autosave = createAutosave({
+    read: () => {
+      if (E.invalid.size) throw { message: 'Eine Zahl ist noch ungültig.', hint: 'Bitte das markierte Zahlenfeld korrigieren, zum Beispiel 1.234,50.', code: 'eingabe_zahl' };
+      return structuredClone(E.def);
+    },
+    write: async definition => {
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition, expectedRevision: E.revision } });
+      if (epoch !== editorEpoch) return;
+      E.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+    },
+    onState: (state, error) => {
+      if (epoch !== editorEpoch) return;
+      E.pending = state !== 'ok';
+      E.save = { state, at: state === 'ok' ? new Date() : E.save.at, msg: error?.message || '', hint: error?.hint || '' };
+      app.leaveGuard = state === 'ok' && !E.upload ? null : leaveGuard;
+      check(); paintChrome();
+      if (error?.code === 'veraltet') {
+        autosave.dispose();
+        const d = openDialog({ title: 'Inzwischen von jemand anderem geändert', dismissable: false, body: '<p>Ihre Änderungen wurden nicht gespeichert, damit keine fremden Änderungen überschrieben werden. Sichern Sie Ihren Entwurf als Datei und laden Sie anschließend den aktuellen Stand.</p>', foot: '<button class="btn ghost" id="backup">Meinen Entwurf sichern</button><button class="btn primary" id="rl">Neuen Stand laden</button>' });
+        d.$('#backup').onclick = () => {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E.def, null, 2)], { type: 'application/json' })); a.download = `${E.id}-entwurf.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+        d.$('#rl').onclick = async () => { if (await load()) { E.invalid.clear(); E.pending = false; E.save = { state: 'ok', at: new Date(), msg: '' }; setupSave(); app.leaveGuard = null; d.close(); paint(); } };
+      }
+    },
+  });
+}
 function changed({ rerender = false } = {}) {
   if (!E.canEdit) return;
-  E.pending = true; E.save = { state: 'busy', at: E.save.at, msg: '' }; app.leaveGuard = leaveGuard;
-  check(); paintChrome();
-  if (rerender) paintStep();
-  else if (E.step === 'darstellung') schedulePreview();
-  saveSoon();
+  check(); autosave.mark();
+  if (rerender) paintStep(); else if (E.step === 'darstellung') schedulePreview();
 }
-async function save() {
-  if (!E.pending) return;
-  E.pending = false;
-  try {
-    const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition: E.def, expectedRevision: E.revision } });
-    E.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
-    E.save = { state: 'ok', at: new Date(), msg: '' }; if (!E.pending) app.leaveGuard = null;
-    check(); paintChrome();
-  } catch (e) {
-    E.save = { state: 'err', at: E.save.at, msg: e.message, hint: e.hint }; paintChrome();
-    if (e.code === 'veraltet') {
-      app.leaveGuard = null;
-      const d = openDialog({ title: 'Inzwischen von jemand anderem geändert', dismissable: false, body: `<p>${esc(e.message)} Ihre letzte Änderung wurde <b>nicht</b> gespeichert, damit nichts überschrieben wird.</p><p class="muted" style="margin-top:10px">Laden Sie den neuen Stand und tragen Sie Ihre Änderung erneut ein.</p>`, foot: '<button class="btn primary" id="rl">Neuen Stand laden</button>' });
-      d.$('#rl').onclick = async () => { d.close(); await load(); paint(); };
-    } else { E.pending = true; toast(`Nicht gespeichert: ${e.message} ${e.hint || ''}`, { kind: 'err', ms: 9000 }); }
-  }
+async function save() { return flush(); }
+async function flush() {
+  try { await autosave?.flush(); return E.save.state !== 'err'; }
+  catch { return false; }
 }
-async function flush() { if (E.pending) { saveSoon.cancel?.(); await save(); } }
-async function leaveGuard() { await flush(); return E.save.state !== 'err' || confirmDialog({ title: 'Änderungen nicht gespeichert', text: 'Die letzte Änderung konnte nicht gespeichert werden. Trotzdem verlassen?', ok: 'Verlassen', danger: true }); }
+async function leaveGuard() {
+  if (E.invalid.size) { toast('Bitte zuerst das rot markierte Zahlenfeld korrigieren. Der ungültige Wert wurde nicht gespeichert.', { kind: 'err', ms: 8000 }); E.el.querySelector('[aria-invalid="true"]')?.focus(); return false; }
+  if (E.upload) return confirmDialog({ title: 'Upload noch nicht abgeschlossen', text: 'Beim Verlassen wird der laufende Upload abgebrochen. Das bisherige Modell bleibt erhalten. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
+  const ok = await flush();
+  return ok || confirmDialog({ title: 'Änderungen nicht gespeichert', text: 'Die letzte Änderung konnte nicht gespeichert werden. Ihre Eingaben würden beim Verlassen verloren gehen. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
+}
 
 /* ---------------------------------------------------------------------
    3. Prüfung
    --------------------------------------------------------------------- */
-function check() { E.issues = [...checkProduct(E.def), ...E.serverIssues.filter(s => !checkProduct(E.def).some(i => i.message === s.message))]; }
+function check() { const issues = checkProduct(E.def); E.issues = [...issues, ...E.serverIssues.filter(s => !issues.some(i => i.message === s.message))]; }
 const issuesOf = step => E.issues.filter(i => i.step === step);
 const LEVEL = { fehler: ['err', 'Muss behoben werden'], warnung: ['warn', 'Sollte geklärt werden'], hinweis: ['info', 'Empfehlung'] };
 const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'err' ? 'warn' : LEVEL[i.level][0] === 'warn' ? 'warn' : 'info', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ghost sm" data-act="goStep" data-arg="${i.step}">Beheben</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
@@ -117,7 +142,7 @@ function paintChrome() {
   $('#steps', E.el).innerHTML = STEPS.map((s, i) => { const iss = issuesOf(s.id), e = iss.filter(x => x.level === 'fehler').length, w = iss.filter(x => x.level === 'warnung').length;
     return `<button data-act="goStep" data-arg="${s.id}" ${s.id === E.step ? 'aria-current="step"' : ''}><span class="no">${i + 1}</span><span>${s.title}<br><span class="small muted" style="font-weight:400">${s.sub}</span></span>${e ? `<span class="err" title="${e} Fehler">${e}</span>` : w ? `<span class="warn" title="${w} Warnungen">${w}</span>` : ''}</button>`; }).join('');
   const s = E.save;
-  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}</span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Alles gespeichert'}`;
+  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="retrySave">Erneut speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Alles gespeichert'}`;
   const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
 }
 const issuesBox = step => { const iss = issuesOf(step); return iss.length ? `<section class="card ed-card"><h3>Offene Punkte in diesem Schritt (${iss.length})</h3>${iss.map(i => issueHtml(i)).join('')}</section>` : ''; };
@@ -135,7 +160,10 @@ function paintStep() {
 /* ---------------------------------------------------------------------
    Formular-Helfer
    --------------------------------------------------------------------- */
-const fld = (label, path, { help = '', type = 'text', area = false, ph = '', value } = {}) => { const v = value !== undefined ? value : getPath(E.def, path); return `<div class="field"><label>${label}</label>${area ? `<textarea data-path="${path}" placeholder="${esc(ph)}">${esc(v ?? '')}</textarea>` : `<input data-path="${path}" ${type === 'num' ? 'data-t="num" inputmode="decimal"' : ''} value="${esc(v ?? '')}" placeholder="${esc(ph)}">`}${help ? `<div class="help">${help}</div>` : ''}</div>`; };
+const fld = (label, path, { help = '', type = 'text', area = false, ph = '', value } = {}) => {
+  const v = value !== undefined ? value : getPath(E.def, path), id = 'ed-' + path.replace(/[^a-z0-9_-]/gi, '-');
+  return `<div class="field"><label for="${id}">${label}</label>${area ? `<textarea id="${id}" data-path="${path}" placeholder="${esc(ph)}">${esc(v ?? '')}</textarea>` : `<input id="${id}" data-path="${path}" ${type === 'num' ? 'data-t="num" inputmode="decimal"' : ''} value="${esc(v ?? '')}" placeholder="${esc(ph)}">`}${help ? `<div class="help">${help}</div>` : ''}</div>`;
+};
 const sel = (path, options, cur, { t = '', rerender = true, empty } = {}) => `<select data-path="${path}" ${t ? `data-t="${t}"` : ''} ${rerender ? 'data-rr="1"' : ''}>${empty !== undefined ? `<option value="">${esc(empty)}</option>` : ''}${options.map(([v, n]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
 const card = (title, sub, inner, acts = '') => `<section class="card ed-card"><h3>${title}${acts ? `<span style="display:flex;gap:8px;flex-wrap:wrap">${acts}</span>` : ''}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}</section>`;
 const btn = (act, arg, label, cls = 'ghost sm', ic = '') => `<button class="btn ${cls}" data-act="${act}" data-arg="${esc(arg ?? '')}" data-edit>${ic ? icon(ic, 's') : ''} ${label}</button>`;
@@ -194,19 +222,25 @@ function builderCard() {
 function glbCards() {
   const m = E.def.model; m.nodes ||= []; m.materials ||= []; m.movements ||= [];
   const a = m.assetId ? E.assets[m.assetId] : null;
-  if (m.assetId && !a) api(`/api/intern/medien/${encodeURIComponent(m.assetId)}`).then(r => { E.assets[m.assetId] = r.item; if (E.step === 'darstellung') paintStep(); }).catch(fail);
+  if (m.assetId && !a && !E.assetRequests.has(m.assetId)) {
+    const id = m.assetId, epoch = editorEpoch; E.assetRequests.add(id);
+    api(`/api/intern/medien/${encodeURIComponent(id)}`).then(r => {
+      if (epoch !== editorEpoch) return; E.assets[id] = r.item; if (E.step === 'darstellung' && E.def.model.assetId === id) paintStep();
+    }).catch(error => { if (epoch !== editorEpoch) return; E.assets[id] = { error }; if (E.step === 'darstellung' && E.def.model.assetId === id) paintStep(); })
+      .finally(() => { if (epoch === editorEpoch) E.assetRequests.delete(id); });
+  }
   const rep = a && a.report;
   const upload = card('3D-Modell (GLB)', 'Aus CAD oder Blender als „glTF Binary (.glb)“ mit eingebetteten Texturen exportieren. Draco-/Meshopt-Kompression ist erlaubt.', `<label class="dropzone" style="display:block" data-edit>${icon('upload')}<br>${m.assetId ? 'Anderes Modell hochladen' : 'GLB-Datei hierher ziehen oder klicken (bis 150 MB)'}<input type="file" accept=".glb" data-upload="modell" hidden></label><div id="upProg"></div>`);
-  if (!rep) return upload + (m.assetId ? '<p class="muted">Bericht wird geladen …</p>' : '');
-  const mb = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  if (!rep) return upload + (a?.error ? `<div class="note err" role="alert"><span>${errHtml(a.error)}<br><button type="button" class="btn ghost sm" data-act="retryAssetReport">Bericht erneut laden</button></span></div>` : m.assetId ? '<p class="muted" role="status">Bericht wird geladen …</p>' : '');
+  const mb = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} KB` : `${(n / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`;
   const v = rep.varianten || {};
   const report = card('Optimierung', `Geprüft mit dem Khronos-Validator (0 Fehler). Geometrie <b>${esc(rep.geometrie)}</b>: Maße und Kanten bleiben exakt.`, `<table class="vtable"><thead><tr><th></th><th>Original</th><th>Web (Standard/Hoch)</th><th>Ultra</th></tr></thead><tbody>
-      <tr><td>Dateigröße</td><td>${mb(rep.original.bytes)}</td><td>${mb(v.web.bytes)} <span class="small muted">−${v.web.einsparungProzent} %</span></td><td>${mb(v.ultra.bytes)} <span class="small muted">−${v.ultra.einsparungProzent} %</span></td></tr>
+      <tr><td>Dateigröße</td><td>${mb(rep.original.bytes)}</td><td>${mb(v.web.bytes)} <span class="small muted">${v.web.einsparungProzent > 0 ? `−${v.web.einsparungProzent} %` : 'optimierte Fassung'}</span></td><td>${mb(v.ultra.bytes)} <span class="small muted">${v.ultra.einsparungProzent > 0 ? `−${v.ultra.einsparungProzent} %` : 'optimierte Fassung'}</span></td></tr>
       <tr><td>Texturen</td><td class="small">${rep.original.textures.map(t => `${t.w}×${t.h}`).join(', ') || '–'}</td><td class="small">${v.web.textures.map(t => `${t.w}×${t.h} WebP`).join(', ') || '–'}</td><td class="small">${v.ultra.textures.map(t => `${t.w}×${t.h} WebP`).join(', ') || '–'}</td></tr>
       <tr><td>Umfang</td><td colspan="3">${rep.original.triangles.toLocaleString('de-DE')} Dreiecke · ${plural(rep.original.meshes, 'Teil', 'Teile')} · ${plural(rep.materialien.length, 'Material', 'Materialien')} · ${plural(rep.animationen.length, 'Animation', 'Animationen')}</td></tr>
       <tr><td>Maße</td><td colspan="3">${rep.masse ? `${rep.masse.breiteMm.toLocaleString('de-DE')} × ${rep.masse.hoeheMm.toLocaleString('de-DE')} × ${rep.masse.tiefeMm.toLocaleString('de-DE')} mm (B × H × T, Einheit im Modell: ${rep.masse.einheit === 'mm' ? 'Millimeter' : 'Meter'})` : 'unbekannt'}</td></tr></tbody></table>
       ${rep.hinweise.length ? `<div style="margin-top:12px">${rep.hinweise.map(h => `<div class="note warn" style="margin-top:6px">${icon('info')}<span>${esc(h)}</span></div>`).join('')}</div>` : ''}
-      <div class="grid2" style="margin-top:14px"><div class="field"><label>Maßstab</label><input data-path="model.scale" data-t="num" value="${esc(m.scale ?? 1)}"><div class="help">1 = Modell in Metern, 0,001 = Millimeter. Vorschlag: ${String(rep.vorschlagMassstab).replace('.', ',')}</div></div><div class="field"><label>Drehung um die Hochachse</label>${sel('model.rotateY', [['0', '0°'], ['90', '90°'], ['180', '180°'], ['270', '270°']], String(m.rotateY || 0), { t: 'num', rerender: false })}</div></div>`);
+      <div class="grid2" style="margin-top:14px"><div class="field"><label for="model-scale">Maßstab</label><input id="model-scale" data-path="model.scale" data-t="num" value="${esc(m.scale ?? 1)}"><div class="help">1 = Modell in Metern, 0,001 = Millimeter. Vorschlag: ${String(rep.vorschlagMassstab).replace('.', ',')}</div></div><div class="field"><label>Drehung um die Hochachse</label>${sel('model.rotateY', [['0', '0°'], ['90', '90°'], ['180', '180°'], ['270', '270°']], String(m.rotateY || 0), { t: 'num', rerender: false })}</div></div>`);
   const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
   const colorSources = []; for (const c of chars()) { colorSources.push([`{${c.id}}`, `${c.name} (RAL-Wert)`]); for (const at of attrsOf(c)) colorSources.push([`{${c.id}.${at}}`, `${c.name} → ${at}`]); }
   const vis = card('Bauteile ein- und ausblenden', 'Ein Bauteil ist nur sichtbar, wenn die Bedingung erfüllt ist – z. B. „Sitzbank“ nur bei Unterbau = Sitzbank.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1fr 1fr 2fr auto"><span>${sel(`model.nodes.${i}.name`, nodeOpts, n.name, { empty: '– Bauteil –' })}</span><span>${sel(`model.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`model.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `model.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', 'model.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
@@ -330,12 +364,12 @@ function onInput(e) {
   if (t.dataset.upload && e.type === 'change') { if (t.files[0]) doUpload(t.files[0], t.dataset.upload); t.value = ''; return; }
   const path = t.dataset.path; if (!path || !E.canEdit) return;
   if (e.type === 'input' && t.tagName === 'SELECT') return;
-  if (e.type === 'change' && t.tagName !== 'SELECT') return changed();   // Speichern ist schon über „input“ angestoßen
+  if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Speichern ist schon über „input“ angestoßen
   // Sonderfälle: Operator/Wirkung in Regeln
   if (path.endsWith('.__op')) { const base = path.slice(0, -5), c = getPath(E.def, base); const vals = c.in || c.notIn || []; delete c.in; delete c.notIn; c[t.value] = vals; return changed({ rerender: true }); }
   if (path.endsWith('.__kind')) { const base = path.slice(0, -7), eff = getPath(E.def, base); for (const k of ['only', 'not', 'set', 'hide']) delete eff[k]; eff[t.value] = t.value === 'hide' ? true : t.value === 'set' ? undefined : []; return changed({ rerender: true }); }
   let v = t.value;
-  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; return; } t.style.borderColor = ''; t.title = ''; }
+  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { E.invalid.add(path); t.setAttribute('aria-invalid', 'true'); t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; autosave.mark(); return; } E.invalid.delete(path); t.removeAttribute('aria-invalid'); t.style.borderColor = ''; t.title = ''; }
   if (path.startsWith('model.params.') && (v === 'true' || v === 'false')) v = v === 'true';
   // Wechsel des Merkmals in einer Bedingung/Wirkung: zugehörige Werte leeren
   if (/\.(c)$/.test(path) && t.tagName === 'SELECT') { const base = getPath(E.def, path.slice(0, -2)) || {}; for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(base[k])) base[k] = []; if (base.set !== undefined) delete base.set; }
@@ -352,7 +386,9 @@ function modeChange(pid, mode) {
 }
 
 const ACT = {
-  goStep: async id => { await flush(); E.step = id; paint(); window.scrollTo({ top: 0 }); },
+  retrySave: () => save(),
+  retryAssetReport: () => { delete E.assets[E.def.model.assetId]; paintStep(); },
+  goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (!(await flush())) return; E.step = id; paint(); window.scrollTo({ top: 0 }); },
   addFact: () => { E.def.facts.push({ label: '', value: '' }); changed({ rerender: true }); },
   delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
   delImage: i => { E.def.images.splice(+i, 1); changed({ rerender: true }); },
@@ -457,31 +493,31 @@ const ACT = {
   runTest: async () => {
     const out = $('#testOut', E.el); out.innerHTML = '<span class="spinner"></span>';
     try {
-      await flush();
+      if (!(await flush())) return;
       const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: {} });
       out.innerHTML = `<div class="note ${r.ohneArtikel ? 'err' : 'ok'}" style="margin-bottom:12px">${icon(r.ohneArtikel ? 'warn' : 'ok')}<span><b>${r.gesamt - r.ohneArtikel} von ${r.gesamt}</b> zufälligen Auswahlen ergeben einen Artikel. ${r.ohnePreis} ohne vollständigen Preis, ${r.angepasst} wurden durch Regeln/Tabelle angepasst (das ist normal).${r.beispiele.length ? `<br><br><b>Beispiele ohne Artikel</b> (Zeile in Schritt 5 ergänzen oder per Regel verbieten):<br>${r.beispiele.map(esc).join('<br>')}` : ''}</span></div>`;
     } catch (e) { out.innerHTML = `<div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div>`; }
   },
   publish: async () => {
-    await flush();
+    if (!(await flush())) return;
     try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); paint(); }
     catch (e) { if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
   },
   setStatus: async status => {
     if (status === 'archiviert' && !(await confirmDialog({ title: 'Produkt archivieren?', text: 'Es verschwindet aus dem Konfigurator. Gespeicherte Konfigurationen bleiben erhalten. Es kann wieder hervorgeholt werden.', ok: 'Archivieren', danger: true }))) return;
-    await flush();
+    if (!(await flush())) return;
     try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status, expectedRevision: E.revision } }); toast('Status geändert.', { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
   },
   restore: async v => {
     if (!(await confirmDialog({ title: `Version ${v} zurückholen?`, text: 'Der aktuelle Entwurf wird durch diese Version ersetzt. Veröffentlicht wird erst, wenn Sie es bestätigen.', ok: 'Zurückholen' }))) return;
-    await flush();
+    if (!(await flush())) return;
     try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version`, { method: 'POST', body: { version: Number(v), expectedRevision: E.revision } }); toast(`Version ${v} als Entwurf geladen.`, { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
   },
   testMove: id => { if (E.preview) E.preview.toggle(id); },
 };
 function onClick(e) {
   const b = e.target.closest('[data-act]'); if (!b || !E.el.contains(b)) return;
-  if (b.dataset.act !== 'goStep' && b.dataset.act !== 'runTest' && b.dataset.act !== 'testMove' && !E.canEdit) return;
+  if (b.dataset.act !== 'goStep' && b.dataset.act !== 'runTest' && b.dataset.act !== 'testMove' && b.dataset.act !== 'retryAssetReport' && !E.canEdit) return;
   if (b.tagName !== 'INPUT') e.preventDefault();
   const fn = ACT[b.dataset.act]; if (!fn) return;
   Promise.resolve().then(() => fn(b.dataset.arg, b)).catch(fail);
@@ -525,19 +561,44 @@ function suggest() {
   return n;
 }
 /* Datei hochladen (Bild oder GLB) mit Fortschritt und verständlichen Fehlern */
+function onDrop(event) {
+  const zone = event.target.closest('.dropzone');
+  if (!zone) return;
+  event.preventDefault();
+  if (event.type === 'dragleave') { if (!zone.contains(event.relatedTarget)) zone.classList.remove('over'); return; }
+  zone.classList.add('over');
+  if (event.type !== 'drop') return;
+  zone.classList.remove('over');
+  const files = [...(event.dataTransfer?.files || [])];
+  if (files.length !== 1) { toast('Bitte genau eine Datei auf einmal hochladen.', { kind: 'err' }); return; }
+  const input = zone.querySelector('[data-upload]');
+  if (input && !input.disabled) doUpload(files[0], input.dataset.upload);
+}
 async function doUpload(file, kind) {
+  if (!E.canEdit || E.upload) return;
+  const epoch = editorEpoch, model = E.def.model, controller = new AbortController();
+  E.upload = controller; app.leaveGuard = leaveGuard;
   const prog = $('#upProg', E.el);
-  const show = html => { if (prog) prog.innerHTML = html; };
+  const show = html => { if (prog?.isConnected) { prog.innerHTML = html; const cancel = prog.querySelector('[data-cancel-upload]'); if (cancel) cancel.onclick = () => controller.abort(); } };
+  const cancel = '<button class="btn ghost sm" type="button" data-cancel-upload>Abbrechen</button>';
+  const inputs = $$('[data-upload], [data-act="modelType"]', E.el); inputs.forEach(x => { x.disabled = true; });
   try {
-    show(`<div class="note" style="margin-top:10px">${icon('upload')}<span>Lädt hoch … <b id="pc">0 %</b></span></div>`);
-    const r = await uploadFile(file, { produkt: E.id, onProgress: p => { const el = $('#pc', E.el); if (el) el.textContent = Math.round(p * 100) + ' %'; }, onPhase: ph => ph === 'verarbeiten' && show(`<div class="note" style="margin-top:10px"><span class="spinner"></span><span>Wird geprüft und optimiert …</span></div>`) });
-    if (kind === 'bild') { E.def.images.push(r.item.url); toast(r.vorhanden ? 'Dieses Bild war schon vorhanden und wurde wiederverwendet.' : 'Bild hochgeladen.', { kind: 'ok' }); }
+    show(`<div class="note" role="status" style="margin-top:10px">${icon('upload')}<span>Lädt hoch … <b id="pc">0 %</b></span>${cancel}</div>`);
+    const result = await uploadFile(file, { produkt: E.id, kind, signal: controller.signal, onProgress: p => { const el = prog?.querySelector('#pc'); if (el) el.textContent = Math.round(p * 100) + ' %'; }, onPhase: phase => phase === 'verarbeiten' && show(`<div class="note" role="status" style="margin-top:10px"><span class="spinner"></span><span>Wird geprüft und optimiert … Bei großen Modellen kann dies einige Minuten dauern.</span>${cancel}</div>`) });
+    if (epoch !== editorEpoch || controller.signal.aborted || (kind === 'modell' && E.def.model !== model)) return;
+    const item = result.item;
+    if (kind === 'bild') { E.def.images.push(item.url); toast(result.vorhanden ? 'Das vorhandene Bild wurde wiederverwendet.' : 'Bild hochgeladen.', { kind: 'ok' }); }
     else {
-      const m = E.def.model; Object.assign(m, { type: 'glb', assetId: r.item.id, url: r.item.url, urlUltra: r.item.urlUltra, scale: r.item.report?.vorschlagMassstab ?? m.scale ?? 1 });
-      E.assets[r.item.id] = r.item; toast(`Modell optimiert: ${(r.item.report.original.bytes / 1048576).toFixed(1)} MB → ${(r.item.report.varianten.web.bytes / 1048576).toFixed(1)} MB (Web).`, { kind: 'ok', ms: 7000 });
+      Object.assign(model, { type: 'glb', assetId: item.id, url: item.url, urlUltra: item.urlUltra, scale: item.report?.vorschlagMassstab ?? model.scale ?? 1 });
+      E.assets[item.id] = item; toast('Modell geprüft und optimiert. Web- und Ultra-Variante sind verfügbar.', { kind: 'ok' });
     }
     changed({ rerender: true });
-  } catch (e) { show(`<div class="note err" style="margin-top:10px">${icon('warn')}<span>${errHtml(e)}</span></div>`); }
+  } catch (error) {
+    if (epoch !== editorEpoch) return;
+    show(controller.signal.aborted ? '<div class="note" role="status" style="margin-top:10px">Upload abgebrochen. Die bisherige Darstellung bleibt erhalten.</div>' : `<div class="note err" role="alert" style="margin-top:10px">${icon('warn')}<span>${errHtml(error)}</span></div>`);
+  } finally {
+    if (epoch === editorEpoch) { E.upload = null; inputs.forEach(x => { x.disabled = false; }); if (!E.pending) app.leaveGuard = null; }
+  }
 }
 
 /* ---------------------------------------------------------------------
@@ -549,23 +610,23 @@ async function initPreview() {
   const host = $('#pv', E.el); if (!host || !['builder', 'glb'].includes(E.def.model.type)) return;
   const gen = ++pvGen;
   try {
-    const [{ Stage }, mod] = await Promise.all([import('../stage.js'), import('../builders/index.js')]);
+    const [{ Stage, disposeOwned }, mod] = await Promise.all([import('../stage.js'), import('../builders/index.js')]);
     if (gen !== pvGen || !host.isConnected) return;
-    E.buildModel = mod.buildModel; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = false;
+    E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = false;
     await updatePreview(true);
   } catch (e) { host.innerHTML = `<div style="padding:20px" class="muted">3D-Vorschau nicht verfügbar: ${esc(e.message)}. Die Grafikkarte oder der Browser unterstützt WebGL eventuell nicht.</div>`; }
 }
 async function updatePreview(first) {
   if (!E.preview || !E.buildModel) return;
-  const stage = E.preview, gen = ++pvGen;
+  const stage = E.preview, dispose = E.disposeModel, gen = ++pvGen;
   try {
     const def = structuredClone(E.def), ev = evaluate(def, {});
     if (def.model.type === 'glb' && !def.model.url) return;
     const g = await E.buildModel(def, ev.values);
-    if (gen !== pvGen || stage !== E.preview) return;
+    if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
     if (g) stage.setModel(g, { keepView: !first });
     const tools = $('#pvTools', E.el); if (tools) tools.innerHTML = Object.entries(stage.anims || {}).map(([id, a]) => `<button class="btn ghost sm" data-act="testMove" data-arg="${esc(id)}">${esc(a.label || id)} testen</button>`).join('');
   } catch (e) { if (gen === pvGen) toast('Vorschau: ' + e.message, { kind: 'err' }); }
 }
-function disposePreview() { if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+function disposePreview() { ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
 export { fmtEUR, relTime, combinationCount, valueOf };

@@ -8,6 +8,10 @@
    Die Bausteine 05–79 werden von tools/build-konfigurator.mjs zu EINEM Modul
    in public/konfigurator.html zusammengesetzt (Reihenfolge = Dateiname).
    ===================================================================== */
+import { draftRecovery } from '/assets/js/draft-recovery.js';
+import { requestJson } from '/assets/js/request.js';
+import { modelDimensions } from '/shared/model-dimensions.js';
+import { packSelection, unpackSelection } from '/assets/js/share-state.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';

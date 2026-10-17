@@ -6,6 +6,17 @@ Gemeinsamer aktueller Status: `/Users/jakobheinbach/Documents/Documents/Obsidian
 
 ## Aktueller Stand
 
+<!-- codex:bugfix-20261017:start -->
+## Umfassende Bedienungs-/Bugfix-Runde in Browser-Endprüfung – 17.10.2026, 17:53 (Europe/Berlin), Codex
+
+- **Aktueller Auftrag:** GLB-Upload muss funktionieren; Vorlagen nebeneinander passend zu hohen Spinden. Breite lokale Prüfung auf fehlerhafte Bedienung, inkonsistente Darstellung und stockende/überholende Abläufe. Fehler müssen Ursache, nächsten Schritt und Diagnosecode verständlich zeigen.
+- **Umgesetzt:** Draco-WASM explizit laden und in Vercel einschließen, Build-Vorprüfung; Dateifehler 422 von Serverproblemen 503 trennen. Hochkant-Vorlagen nebeneinander, auf schmaler Fläche seitlich scrollbar; vollständiger konsistenter Vorlagenzustand. Serielle Autospeicherung, Upload mit Abbruch/Dateitypprüfung/Fortschritt und echtem Drag-and-drop. Robuste gemeinsame HTTP-Anfragen (Timeout, Abbruch, ungültige Bestätigungen), Teilen/Import, gespeicherte Snapshots, lokale Sicherungswarnung, Dialogfokus/Tastenkürzel und Bildwechsel korrigiert. Außenmaße für 3D/Vorlagen aus derselben Berechnung; Produktliste berücksichtigt veröffentlichte Definition ohne Entwurf.
+- **Belegt:** 20 gezielte Regressionen bestanden; nach Maßkorrektur 13/13 Interaktionsregressionen; 7/7 Datenbanktests inkl. Produktzähler. Build, Typ- und Formatprüfung bei bisherigen Zwischenständen erfolgreich. Browser: Karten nebeneinander, schnelle Vorlagenwechsel/Dialog; beschädigtes GLB zeigt echten Exporthinweis und Fehlercode `modell_defekt`.
+- **Checkout/Status:** `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, Repository `JHeinbach/Schaefer_Konfigurator`, Branch `codex/refined-configurator`, HEAD `24cfa27`. Code und Dokumentation lokal/uncommittet; kein neuer manueller Push, Merge oder Deployment. Ältere Checkouts erhalten. Vorschau http://localhost:5195/ mit isolierter PGlite-Testdatenbank im Speicher; ausschließlich fiktives lokales QA-Konto/Testprodukt. Keine Online-Datenbankänderung.
+- **Noch laufend:** erfolgreicher GLB-Upload im Browser, schmale Breiten, Tastatur/Fokus und Gesamtprüfung. Temporäre lokale QA-Seite vor Abschluss entfernen. Keine Fehlerfreiheit aller Geräte oder echten Vercel-Betrieb behaupten.
+
+<!-- codex:bugfix-20261017:end -->
+
 <!-- codex:serverstart-20261017:start -->
 ## Lokale Vorschau erneut gestartet – 17.10.2026, 17:22 (Europe/Berlin), Codex
 

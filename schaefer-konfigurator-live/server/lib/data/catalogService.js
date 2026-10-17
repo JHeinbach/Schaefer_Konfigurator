@@ -87,8 +87,8 @@ function priceFrom(def) {
 }
 /** Produktliste im Mitarbeiterbereich (mit Anzahl Vorgänge) */
 export async function listForStaff() {
-  const rows = await q.all("SELECT p.*, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name");
-  return rows.map(p => ({ ...productListItem(p), konfigurationen: p.n }));
+  const rows = await q.all("SELECT p.*, v.definition AS published_definition, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p LEFT JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name");
+  return rows.map(p => ({ ...productListItem(p, p.draft || p.published_definition), konfigurationen: p.n }));
 }
 /** @param {string} id */
 export const versions = id => q.all('SELECT version, published_at AS "publishedAt", published_by AS "publishedBy", note FROM product_versions WHERE product_id = $1 ORDER BY version DESC', id);

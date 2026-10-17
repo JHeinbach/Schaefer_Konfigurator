@@ -16,12 +16,15 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildKonfigurator } from './build-konfigurator.mjs';
 import { checkFormat } from './check-format.mjs';
+import { checkRuntime } from './check-runtime.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /* 5. zuerst prüfen – ein fehlerhafter Stand wird gar nicht erst gebaut */
 const problems = checkFormat();
 if (problems.length) { console.error('Formatprüfung fehlgeschlagen:\n' + problems.join('\n')); process.exit(1); }
+
+await checkRuntime();
 
 /* 1. Konfigurator */
 buildKonfigurator();

@@ -291,8 +291,8 @@ const Shell = (() => {
         tmp.querySelectorAll('[data-set]').forEach(b => {
           if (b.matches('.ib, [data-info]')) return;
           const secEl = b.closest('.grp'), secT = secEl ? ((secEl.querySelector('.gt') || {}).textContent || '') : '';
-          const tEl = b.querySelector('.tl-t, .rw-t, span'), dEl = b.querySelector('.tl-d, .rw-d, small');
-          const title = (tEl ? tEl.textContent : b.textContent).replace(/\s+/g, ' ').trim(); if (!title) return;
+          const tEl = b.querySelector('.tl-t, .rw-t, .t') || [...b.querySelectorAll('span')].find(el => el.textContent.trim()), dEl = b.querySelector('.tl-d, .rw-d, small');
+          const title = (b.dataset.label || (tEl ? tEl.textContent : b.textContent)).replace(/\s+/g, ' ').trim(); if (!title) return;
           idx.push({ sec: st.id, title: secT && !norm(title).startsWith(norm(secT)) ? `${secT.trim()} · ${title}` : title, label: b.dataset.label || title, d: dEl ? dEl.textContent.trim() : '', text: norm(`${title} ${b.textContent} ${secT} ${SEC_TITLE[st.id]} ${b.dataset.label || ''}`), attrs: [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => [a.name, a.value]), checked: b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'), feas: b.dataset.feas || 'ok' });
         });
       }
@@ -316,7 +316,7 @@ const Shell = (() => {
   })();
 
   /* ---------- Empfehlungen: geprüfte Vorlagen des Produkts ---------- */
-  function presetState(p) { return normalize({ ...App.state, ...(p.values || {}) }, Object.keys(p.values || {})); }
+  function presetState(p) { return normalize(p.values || {}, Object.keys(p.values || {})); }
   function presetPrice(p) { try { const b = bom(presetState(p)); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
   function presetDetails(p) {
     const values = normalize(p.values || {}, Object.keys(p.values || {}));
@@ -344,7 +344,7 @@ const Shell = (() => {
   }
   function refreshRecoSelection() {
     const buttons = $$('#recoImgs .reco-card');
-    const selected = buttons.findIndex(button => { const p = (DEF.presets || []).find(p => p.id === button.dataset.arg); return !!p && Object.entries(p.values || {}).every(([key, value]) => String(App.state[key]) === String(value)); });
+    const selected = buttons.findIndex(button => { const p = (DEF.presets || []).find(p => p.id === button.dataset.arg); return !!p && eq(App.state, presetState(p)); });
     App.preset = selected >= 0 ? buttons[selected].dataset.arg : null;
     buttons.forEach((button, i) => {
       button.setAttribute('aria-pressed', String(i === selected));
@@ -504,7 +504,7 @@ const Shell = (() => {
       const s = App.state, b = App.bom, r = App.report, st = articleStatus(s), dl = delivery(s), o = offerData();
       const hero = views.thumbFull('hero');
       const gal = ['front', 'open', 'side', 'top'].filter(id => views.available(id)).slice(0, 4);
-      el.innerHTML = `<div class="sum-in">
+      patchHTML(el, `<div class="sum-in">
         <div class="sum-back"><button class="lnk" data-act="closeSummary">${icon('left', 's')} Zurück zur Konfiguration</button></div>
         <div class="sum-top">
           <div><figure class="sum-hero" id="sumHero" style="margin:0">${hero ? `<img src="${hero}" alt="Rendering der Konfiguration">` : '<div class="wait"></div>'}</figure>
@@ -533,9 +533,9 @@ const Shell = (() => {
           <section><h2>Stückliste${o.menge > 1 ? ` für ${fmtNum(o.menge)} Stück` : ''}</h2><div class="tscroll">${bomTable(o)}</div></section>
           <section><h2>Technische Zeichnung</h2><div class="drawing">${drawingSVG()}</div></section>
           <section><h2>Export</h2><div class="exports">${[...EXPORTS, ...SAVED_EXPORTS.filter(x => !x.staff || isStaff())].map(e => `<button class="exp" data-act="export" data-arg="${e.k}"><span class="ext">${e.ext}</span><span><span class="t">${e.t}</span><br><span class="d">${e.d}</span></span></button>`).join('')}</div></section>
-        </div></div>`;
+        </div></div>`);
       hydrateIcons(el);
-      const qi = $('#sumQty'); if (qi) qi.addEventListener('change', () => setQty(qi.value));
+      const qi = $('#sumQty'); if (qi) qi.onchange = () => setQty(qi.value);
       const tok = ++heroTok;
       if (!hero) views.ensure('hero').then(u => { if (!u || tok !== heroTok || !el.classList.contains('on')) return; const h = $('#sumHero'); if (h) h.innerHTML = `<img src="${u}" alt="Rendering der Konfiguration">`; });
       (async () => { for (const id of gal) { if (views.thumbFull(id)) continue; const u = await views.ensure(id); if (tok !== heroTok || !el.classList.contains('on')) return; const g = el.querySelector(`.sg[data-v="${id}"]`); if (u && g) g.innerHTML = `<img src="${u}" alt="">`; } })();

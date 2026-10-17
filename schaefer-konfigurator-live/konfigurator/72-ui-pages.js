@@ -21,9 +21,43 @@ function toast(msg, { undo: withUndo = false, kind = '', ms = 3800, action = nul
 }
 function openDrawer(id) { closeOverlays(true); $('#scrim').classList.add('on'); lockScroll(true); $(id).classList.add('on'); const f = $(id).querySelector('button, input'); f && f.focus({ preventScroll: true }); }
 function openModal(wide = false) { closeOverlays(true); const m = $('#modal'); m.classList.toggle('wide', !!wide); m.scrollTop = 0; $('#scrim').classList.add('on'); lockScroll(true); m.classList.add('on'); }
-function lockScroll(on) { document.documentElement.classList.toggle('ovl', on); }
-function closeOverlays(keepScrim = false) { $$('.drawer.on, .modal.on, .menu.on, .flyout.on, .isheet.on').forEach(e => e.classList.remove('on')); if (!keepScrim) { $('#scrim').classList.remove('on'); lockScroll(false); } }
+function lockScroll(on) { document.documentElement.classList.toggle('ovl', on); if (on) { $('#scrim').style.background = ''; $('#scrim').style.backdropFilter = ''; } }
+function closeOverlays(keepScrim = false) { $$('.drawer.on, .modal.on, .menu.on, .flyout.on, .isheet.on').forEach(e => e.classList.remove('on')); if (!keepScrim) { $('#scrim').classList.remove('on'); $('#scrim').style.background = ''; $('#scrim').style.backdropFilter = ''; lockScroll(false); } }
 addEventListener('scroll', () => { const m = $('#menu'); if (m && m.classList.contains('on')) closeOverlays(); }, { passive: true });
+
+/* Inhalt: Fokus innerhalb geöffneter Überlagerungen halten und beim Schließen zurückgeben. */
+let overlayReturnFocus = null, activeOverlay = null;
+const overlayRoots = $$('.drawer, .modal, .menu, .flyout, .isheet, .sheet');
+function syncOverlayFocus() {
+  const active = overlayRoots.filter(el => el.classList.contains('on')).at(-1) || null;
+  for (const el of overlayRoots) { el.inert = el !== active; el.setAttribute('aria-hidden', String(el !== active)); }
+  if (active) {
+    if (!activeOverlay) overlayReturnFocus = document.activeElement;
+    if (active.matches('.modal, .drawer, .flyout, .isheet, .sheet')) { active.setAttribute('role', 'dialog'); active.setAttribute('aria-modal', 'true'); active.setAttribute('aria-label', active.matches('.sheet') ? 'Zusammenfassung' : active.querySelector('h2, h3')?.textContent || 'Dialog'); }
+    if (!active.contains(document.activeElement)) {
+      const focus = active.querySelector('input:not([type=hidden]), select, textarea, button:not(:disabled), [href]');
+      (focus || active).focus({ preventScroll: true });
+    }
+  }
+  for (const el of document.body.children) {
+    if (el.matches('script, style, #scrim, #toast') || overlayRoots.includes(el)) continue;
+    el.inert = !!active && !el.contains(active);
+  }
+  if (!active && activeOverlay && overlayReturnFocus?.isConnected) overlayReturnFocus.focus({ preventScroll: true });
+  document.documentElement.classList.toggle('ovl', overlayRoots.some(el => el.classList.contains('on') && !el.matches('.menu')));
+  activeOverlay = active;
+}
+const overlayObserver = new MutationObserver(syncOverlayFocus);
+for (const root of overlayRoots) overlayObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+syncOverlayFocus();
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Tab' || !activeOverlay) return;
+  const focusable = $$('button:not(:disabled), [href], input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]', activeOverlay).filter(el => el.getClientRects().length && !el.closest('[inert]'));
+  if (!focusable.length) { event.preventDefault(); return; }
+  const first = focusable[0], last = focusable.at(-1);
+  if (event.shiftKey && (document.activeElement === first || !activeOverlay.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && (document.activeElement === last || !activeOverlay.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+}, true);
 
 /* ---------- Prüfbericht ---------- */
 function openChecks() { renderChecks(); openDrawer('#checkDrawer'); }

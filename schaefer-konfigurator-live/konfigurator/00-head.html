@@ -1441,11 +1441,11 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 .sumsec .sum-eq { margin-top: 14px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--hair); padding: 22px 24px 10px; }
 .sumsec .sum-side { padding-top: 4px; }
 @media (max-width: 760px) {
- .recos { grid-template-columns: 1fr; padding: 18px; }
- .rc { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto; align-items: stretch; }
- .rc .ri { height: 164px; min-height: 0; align-self: start; padding: 28px 8px 12px; }
+ .recos { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; padding: 16px; }
+ .rc { grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; align-items: stretch; }
+ .rc .ri { height: 190px; min-height: 0; align-self: start; padding: 28px 8px 12px; }
  .rc .ri img { max-height: 128px; }
- .rc .rb { padding: 14px 14px 14px 6px; }
+ .rc .rb { padding: 10px; }
  .rc .rd { min-height: 0; }
  .modal:has(.recos) .dh { padding: 24px 20px 18px; }
 }
@@ -1505,41 +1505,43 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 .menu .d { font-size: 12px; line-height: 1.5; margin-top: 2px; }
 .menu .lbl { padding: 12px 12px 5px; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
 
-/* Eigenständige Produktkarten: ruhige Trefferfläche, vollständige Texte, gleiche Auswahl per Maus und Tastatur. */
-.reco, .reco:hover { display: block; width: 100%; margin: 24px 0 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; container-type: inline-size; scale: none !important; }
+/* Inhalt: Aufrechte Vorlagen nebeneinander, auf schmalen Flächen seitlich scrollbar. */
+.reco, .reco:hover { display: block; width: 100%; min-width: 0; margin: 24px 0 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; container-type: inline-size; scale: none !important; }
 .reco-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .reco-heading h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
-.reco .rimg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; height: auto; padding: 0; perspective: none; transform-style: flat; }
-.reco .rimg > .reco-card { position: relative; display: grid; grid-template-columns: 106px minmax(0, 1fr); gap: 16px; width: 100%; min-width: 0; height: auto; min-height: 138px; padding: 12px; text-align: left; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); box-shadow: none; transform: none; transform-style: flat; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.reco .rimg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; height: auto; padding: 3px 3px 12px; margin: -3px -3px 0; perspective: none; transform-style: flat; align-items: stretch; }
+.reco .rimg > .reco-card { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; height: auto; min-height: 0; padding: 9px; text-align: left; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); box-shadow: none; transform: none; scroll-snap-align: start; transition: border-color .18s, background-color .18s, box-shadow .18s; }
 .reco .rimg > .reco-card::after { content: none; }
-.reco .reco-card .reco-product { position: relative; display: grid; place-items: center; width: 106px; height: 112px; min-height: 0; margin: 0; padding: 8px 5px; border-radius: 6px; background: linear-gradient(145deg, #f6f7f8, #e9edf0); transform: none; overflow: hidden; }
+.reco .reco-card .reco-product { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 3 / 4; min-height: 150px; max-height: 250px; margin: 0; padding: 12px 6px; border-radius: 5px; background: #f3f5f6; transform: none; overflow: hidden; }
 .reco .reco-card .reco-product img { position: static; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; filter: none; transform: none; }
-.reco-copy { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; transform: none; backdrop-filter: none; }
-.reco-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0; }
-.reco-no { color: var(--ink-3); font-size: 10px; font-weight: 500; letter-spacing: .08em; background: none; box-shadow: none; padding: 0; height: auto; }
-.reco-colors { display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; box-shadow: none; height: auto; }
-.reco-colors i { display: block; width: 10px; height: 10px; border-radius: 3px; border: 0; margin: 0; box-shadow: inset 0 0 0 1px #00000018; }
-.reco .reco-card .reco-name { display: block; min-height: 0; color: var(--ink); font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; overflow: visible; -webkit-line-clamp: unset; }
-.reco-facts { display: grid; gap: 1px; color: var(--ink-3); font-size: 12px; font-weight: 400; line-height: 1.45; letter-spacing: 0; }
-.reco-facts > span { white-space: normal; overflow: visible; text-overflow: clip; }
-.reco-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 3px; padding-top: 0; border: 0; }
-.reco-price { color: var(--ink); font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
-.reco-action { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; color: var(--brand-ink); white-space: nowrap; }
-.reco-action svg { width: 13px; height: 13px; }
+.reco-copy { display: flex; flex: 1; flex-direction: column; justify-content: start; gap: 7px; min-width: 0; padding: 0; background: none; box-shadow: none; transform: none; }
+.reco-top { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 0; }
+.reco-no { color: var(--ink-3); font-size: 9px; font-weight: 500; letter-spacing: .05em; background: none; box-shadow: none; padding: 0; height: auto; }
+.reco-colors { display: inline-flex; align-items: center; gap: 3px; padding: 0; background: none; box-shadow: none; height: auto; }
+.reco-colors i { display: block; width: 8px; height: 8px; border-radius: 2px; border: 0; margin: 0; box-shadow: inset 0 0 0 1px #00000018; }
+.reco .reco-card .reco-name { display: block; min-height: 2.7em; color: var(--ink); font-size: 12px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; overflow: visible; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
+.reco-facts { display: grid; gap: 3px; color: var(--ink-3); font-size: 10px; font-weight: 400; line-height: 1.45; }
+.reco-facts > span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.reco-foot { display: flex; flex-direction: column; align-items: start; gap: 7px; margin-top: auto; padding-top: 4px; border: 0; }
+.reco-price { color: var(--ink); font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
+.reco-action { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; color: var(--brand-ink); white-space: nowrap; }
+.reco-action svg { width: 12px; height: 12px; }
 .reco-action .is-selected, .reco-card[aria-pressed="true"] .reco-action .to-select { display: none; }
-.reco-card[aria-pressed="true"] .reco-action .is-selected { display: inline-flex; gap: 4px; align-items: center; }
+.reco-card[aria-pressed="true"] .reco-action .is-selected { display: inline-flex; gap: 3px; align-items: center; }
 .reco .rimg > .reco-card[aria-pressed="true"] { background: #f5fbfe; border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
-.reco-card[aria-pressed="true"] .reco-no { background: none; color: var(--brand-ink); box-shadow: none; }
+.reco-card[aria-pressed="true"] .reco-no { color: var(--brand-ink); }
 @media (hover: hover) {
- .reco .rimg > .reco-card:is(:hover, :focus-visible) { transform: none; background: var(--fill-3); border-color: #90a3af; box-shadow: 0 3px 12px #18253009; }
- .reco .rimg > .reco-card[aria-pressed="true"]:is(:hover, :focus-visible) { background: #eef8fe; border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
- .reco .rimg > .reco-card:is(:hover, :focus-visible) .reco-product { transform: none; }
+ .reco .rimg > .reco-card:hover { background: var(--fill-3); border-color: #90a3af; }
+ .reco .rimg > .reco-card[aria-pressed="true"]:hover { background: #eef8fe; border-color: var(--brand); }
 }
-.reco .reco-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-.reco-caption { display: block; margin-top: 10px; padding: 0; }
+.reco .reco-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.reco-caption { display: block; margin-top: 2px; padding: 0; }
 .reco-caption small { font-size: 11px; color: var(--ink-3); line-height: 1.5; }
-.reco-all { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 4px 0; background: transparent; border: 0; font-size: 12px; font-weight: 500; color: var(--brand-ink); }
+.reco-all { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 36px; padding: 4px 0; background: transparent; border: 0; font-size: 12px; font-weight: 500; color: var(--brand-ink); }
 .reco-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+@container (max-width: 390px) {
+ .reco .rimg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #bdc7cf transparent; }
+}
 .chp, .tl, .swatch, .rc { scale: none !important; }
 .cat, .grp { overflow-anchor: none; }
 
@@ -1604,12 +1606,7 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
  .cbar .btn { padding-inline: 14px; }
  #sumBtn { display: inline-flex; }
  .p-title { font-size: 34px; }
- .reco .rimg { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
- .reco .rimg > .reco-card { grid-template-columns: minmax(0,1fr); gap: 12px; padding: 12px; }
- .reco .reco-card .reco-product { width: 100%; height: 140px; padding: 12px; }
  .reco-copy { justify-content: start; }
- .reco .reco-card .reco-name { min-height: 39px; }
- .reco-foot { align-items: start; flex-direction: column; }
  .sum-side { position: static; }
 }
 @media (max-width: 640px) {
@@ -1642,14 +1639,6 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
  .sp-bg i { height: 34px; }
  .sp-bg span { font-size: 9px; }
  .p-title { font-size: 30px; }
- .reco .rimg { grid-template-columns: minmax(0,1fr); gap: 10px; }
- .reco .rimg > .reco-card { grid-template-columns: 92px minmax(0,1fr); gap: 14px; min-height: 134px; }
- .reco .reco-card .reco-product { width: 92px; height: 112px; padding: 8px 4px; }
- .reco .reco-card .reco-name { min-height: 0; font-size: 14px; }
- .reco-foot { flex-direction: row; align-items: center; }
- .reco-facts { font-size: 11px; }
- .reco-price { font-size: 15px; }
- .reco-action { font-size: 10px; }
  .reco-caption small { max-width: none; }
  .sumsec { padding-top: 40px; }
  .sumsec .sum-tb > div { padding: 12px; }
@@ -1662,6 +1651,13 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 }
 @media (prefers-reduced-motion: reduce) { .reco .reco-card, .sp-seg .sp-thumb { transition: none; } }
 
+/* Inhalt: lesbare Fehlerzustände ohne Überdecken der Auswahl. */
+.rc, .rc:hover { transform: none; }
+.draft-notice { padding: 14px; margin-top: 16px; border: 1px solid #d6b96d; border-radius: 8px; background: #fffaed; color: #644b19; font-size: 13px; line-height: 1.5; }
+.draft-notice[hidden] { display: none; }
+.stage-error { position: absolute; left: 16px; right: 16px; top: 16px; z-index: 15; padding: 14px; border: 1px solid #e4b5ae; border-radius: 10px; color: #812c22; background: #fff4f1; font-size: 12px; line-height: 1.5; }
+.stage-error[hidden] { display: none; }
+.stage-error button { margin-top: 8px; min-height: 36px; }
 </style>
 </head>
 <body>
@@ -1701,6 +1697,7 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
 <main class="cfg" id="app">
   <section class="stage-col" aria-label="Ansichten">
     <div class="stage-wrap" id="stageWrap">
+      <div class="stage-error" id="modelError" role="alert" hidden></div>
       <div id="stage"><div id="stageLabels"></div></div>
       <div class="photo" id="photo" aria-hidden="true"><img alt=""><img alt=""></div>
       <div class="hotspots" id="hotspots"></div>
@@ -1729,6 +1726,7 @@ body.no-product{--cbar-h:0px} body.no-product #cbar{display:none}
   <aside class="panel" id="panel" aria-label="Konfiguration">
     <div class="p-eyebrow"><span id="cfgSeries">SCHÄFER</span><span aria-hidden="true">·</span><label class="sr" for="projName">Name der Konfiguration</label><input id="projName" value="" autocomplete="off" spellcheck="false" title="Namen der Konfiguration ändern" placeholder="Meine Konfiguration"></div>
     <h1 class="p-title" id="cfgTitle">Konfigurator</h1>
+    <div class="draft-notice" id="draftRecoveryNotice" role="status" hidden></div>
     <div class="p-sub" id="cfgSub"></div>
     <div class="p-meta"><button class="pm-check" id="checkBtn" aria-haspopup="dialog"><span class="ic"><svg class="i s" data-ic="check"></svg></span><span id="checkTxt">Konfiguration geprüft</span></button><span class="pm-sep"></span><span id="cfgTag"></span></div>
     <section class="reco" aria-labelledby="recoHeading"><div class="reco-heading"><h2 id="recoHeading">Mit einer Vorlage starten</h2><button class="reco-all" data-act="recos">Alle ansehen <svg class="i s" data-ic="right"></svg></button></div><div class="rimg" id="recoImgs"></div><div class="reco-caption"><small id="recoSub">Vorlagen für Ihren Einstieg</small></div></section>

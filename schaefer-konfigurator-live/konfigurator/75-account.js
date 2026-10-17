@@ -19,6 +19,7 @@ function renderAccount() {
   const u = P.user, b = $('#accBtn'), l = $('#accLbl');
   b.dataset.in = u ? '1' : '0';
   l.textContent = u ? (u.kind === 'kunde' ? (u.firma || u.name) : u.name) : 'Anmelden';
+  b.setAttribute('aria-label', u ? `Konto: ${u.kind === 'kunde' ? u.firma || u.name : u.name}` : 'Anmelden');
   b.title = u ? (u.kind === 'kunde' ? `Angemeldet als ${u.email}` : 'Angemeldet im Mitarbeiterbereich') : 'Anmelden oder Kundenkonto anlegen';
   b.querySelector('svg').innerHTML = ICONS[u && u.kind === 'staff' ? 'shield' : 'user'];
   refreshProjCount();
@@ -102,15 +103,30 @@ let saveT = null;
 function setSaveState(st) {
   const el = $('#saveState'); el.dataset.s = st;
   const lbl = el.querySelector('.lbl');
-  lbl.textContent = st === 'saving' ? 'Speichert …' : st === 'error' ? 'Nicht gespeichert' : App.saved && App.saved.id ? `Gespeichert · ${App.saved.id}` : 'Speichern';
-  el.title = App.saved && App.saved.id ? `Gespeichert als ${App.saved.id}` : isCustomer() ? 'In „Meine Konfigurationen“ speichern' : 'Anmelden und speichern – Ihre Auswahl wird bis dahin in diesem Browser zwischengespeichert';
+  lbl.textContent = st === 'saving' ? 'Speichert …' : st === 'error' ? 'Nicht gespeichert' : st === 'dirty' ? 'Änderungen speichern' : App.saved && App.saved.id ? `Gespeichert · ${App.saved.id}` : 'Speichern';
+  el.title = st === 'dirty' ? 'Diese Änderungen sind noch nicht im Vorgang gespeichert.' : st === 'error' ? 'Speichern fehlgeschlagen – bitte den Fehlerhinweis beachten.' : App.saved && App.saved.id ? `Gespeichert als ${App.saved.id}` : isStaff() ? 'Als Vorgang im Mitarbeiterbereich speichern' : isCustomer() ? 'In „Meine Konfigurationen“ speichern' : 'Anmelden und speichern – Ihre Auswahl wird bis dahin in diesem Browser zwischengespeichert';
 }
 // Lokale Sicherung jeder Änderung (Gäste und Angemeldete) – nach dem Neuladen geht nichts verloren
+function persistDraft() {
+  if (!P.id || !App.state) return true;
+  // Bei einem Konflikt bleibt die alte lokale Fassung zusätzlich erhalten.
+  if (App.localDraftConflict && !LS.set(draftKey() + ':konflikt', JSON.stringify(App.localDraftConflict))) return false;
+  const ok = LS.set(draftKey(), JSON.stringify({ v: App.state, quantity: App.ui.qty || 1, t: Date.now(), name: cfgTitle(), savedId: App.saved?.id || null, savedRevision: App.saved?.revision || null }));
+  App.localBackupFailed = !ok;
+  if (!ok && !saveSoon.warned) { saveSoon.warned = true; toast('Dieser Browser konnte Ihre Auswahl nicht zwischenspeichern. Bitte die Konfiguration über Teilen oder als JSON-Datei sichern, bevor Sie die Seite schließen.', { kind: 'err', ms: 12000 }); }
+  return ok;
+}
 function saveSoon() {
   if (!P.id || !App.state) return;
   clearTimeout(saveT);
-  saveT = setTimeout(() => { LS.set(draftKey(), JSON.stringify({ v: App.state, t: Date.now(), name: $('#projName').value || '' })); if (isDirty()) { App.saved.dirty = true; setSaveState('dirty'); } else if (App.saved && App.saved.dirty) { App.saved.dirty = false; setSaveState('saved'); } }, 400);
+  saveT = setTimeout(() => {
+    persistDraft();
+    if (isDirty()) { App.saved.dirty = true; setSaveState('dirty'); }
+    else if (App.saved?.dirty) { App.saved.dirty = false; setSaveState('saved'); }
+  }, 400);
 }
+window.addEventListener('beforeunload', event => { if (!persistDraft()) { event.preventDefault(); event.returnValue = ''; } });
+
 function heroThumb() {
   return new Promise(res => {
     const hero = Shell.views.thumbFull('hero'); if (!hero) { res(null); return; }
@@ -121,22 +137,29 @@ function heroThumb() {
 function setQty(v) {
   const q = Math.max(1, Math.min(9999, Math.round(Number(v) || 1)));
   if (q === (App.ui.qty || 1)) { Shell.summary.refresh(); return; }
-  App.ui.qty = q; saveSoon(); Shell.summary.refresh();
+  App.ui.qty = q; saveSoon(); renderFoot(); Shell.summary.refresh();
 }
 const cfgTitle = () => ($('#projName').value || '').trim() || DEF.name;
 const savedEditable = () => App.saved && App.saved.id && (isStaff() ? !['angebot', 'bestellt', 'abgelehnt', 'archiviert'].includes(App.saved.status) : ['entwurf', 'rueckfrage'].includes(App.saved.status));
-async function saveNow({ submit = false, kommentar = '', asCopy = false } = {}) {
+let saveNowFlight = null;
+async function saveNow(opts = {}) {
+  if (saveNowFlight) return saveNowFlight;
+  saveNowFlight = performSave(opts).finally(() => { saveNowFlight = null; });
+  return saveNowFlight;
+}
+async function performSave({ submit = false, kommentar = '', asCopy = false } = {}) {
   if (isStaff()) { openStaffSave(); return null; }
   if (!isCustomer()) { openLogin({ reason: 'Zum Speichern melden Sie sich bitte an oder legen ein kostenloses Kundenkonto an. Ihre Auswahl bleibt erhalten.', then: () => saveNow({ submit, kommentar }) }); return null; }
   setSaveState('saving');
   try {
-    const body = { productId: P.id, values: App.state, title: cfgTitle(), quantity: App.ui.qty || 1, thumb: await heroThumb(), submit, kommentar };
+    const values = clone(App.state), quantity = App.ui.qty || 1, title = cfgTitle();
+    const body = { productId: P.id, values, title, quantity, thumb: await heroThumb(), submit, kommentar };
     if (!asCopy && savedEditable()) { body.id = App.saved.id; body.revision = App.saved.revision; }
     const r = await API.call('/api/meine/konfigurationen', { method: 'POST', body });
-    App.ui.qty = r.item.quantity || App.ui.qty || 1;
-    App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, qty: App.ui.qty, dirtyFrom: JSON.stringify(App.state) };
+    if ((App.ui.qty || 1) === quantity) App.ui.qty = r.item.quantity || quantity;
+    App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, qty: r.item.quantity || quantity, title, dirtyFrom: JSON.stringify(values) };
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(r.item.id)}`);
-    setSaveState('saved'); refreshProjCount(); renderFoot();
+    setSaveState(isDirty() ? 'dirty' : 'saved'); persistDraft(); refreshProjCount(); renderAll();
     return r.item;
   } catch (e) {
     setSaveState('error');
@@ -225,19 +248,20 @@ async function openStaffSave() {
     <div class="df"><button class="btn primary" type="submit" form="stForm">${upd ? 'Aktualisieren' : 'Speichern'}</button></div>`;
   openModal();
   $('#stForm').addEventListener('submit', async e => {
-    e.preventDefault(); const err = $('#stErr'); err.hidden = true;
+    e.preventDefault(); const err = $('#stErr'), button = e.target.querySelector('button[type=submit]') || $('#modal [form=stForm]'); if (button?.disabled) return; if (button) button.disabled = true; err.hidden = true;
     try {
-      const title = $('#stT').value.trim() || DEF.name, quantity = Math.max(1, Number($('#stQ').value) || 1), thumb = await heroThumb();
-      const r = upd ? await API.call(`/api/intern/konfigurationen/${encodeURIComponent(App.saved.id)}`, { method: 'PUT', body: { values: App.state, title, quantity, thumb, revision: App.saved.revision } })
-        : await API.call('/api/intern/konfigurationen', { method: 'POST', body: { customerId: $('#stK').value || null, productId: P.id, values: App.state, title, quantity, thumb, entwurf: P.preview } });
+      const title = $('#stT').value.trim() || DEF.name, quantity = Math.max(1, Math.min(9999, Math.round(Number($('#stQ').value) || 1))), values = clone(App.state), thumb = await heroThumb();
+      const r = upd ? await API.call(`/api/intern/konfigurationen/${encodeURIComponent(App.saved.id)}`, { method: 'PUT', body: { values, title, quantity, thumb, revision: App.saved.revision } })
+        : await API.call('/api/intern/konfigurationen', { method: 'POST', body: { customerId: $('#stK').value || null, productId: P.id, values, title, quantity, thumb, entwurf: P.preview } });
       App.ui.qty = r.item.quantity || quantity;
-      App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, staff: true, qty: App.ui.qty, dirtyFrom: JSON.stringify(App.state) };
-      closeOverlays(); setSaveState('saved'); renderFoot();
+      App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, staff: true, qty: App.ui.qty, title, dirtyFrom: JSON.stringify(values) };
+      $('#projName').value = title; history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(r.item.id)}`);
+      closeOverlays(); setSaveState('saved'); persistDraft(); renderAll();
       toast(`Konfiguration ${r.item.id} gespeichert.`, { ms: 8000, action: { act: 'openIntern', arg: r.item.id, t: 'Im Mitarbeiterbereich öffnen' } });
     } catch (x) {
       if (x.code === 'veraltet' || x.code === 'gesperrt') { closeOverlays(); conflictDialog(x, null); return; }
       err.hidden = false; err.innerHTML = `<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`;
-    }
+    } finally { if (button?.isConnected) button.disabled = false; }
   });
 }
 
@@ -248,3 +272,16 @@ async function openSavedConfig(id) {
   if (it.productId !== P.id) { location.href = `/konfigurator?p=${encodeURIComponent(it.productId)}&vorgang=${encodeURIComponent(id)}`; return null; }
   return it;
 }
+
+/* Inhalt: Lokale Änderungen bei fremdem/neuerem Serverstand ausdrücklich als Kopie anbieten. */
+ACTIONS_EXTRA.localDraft = () => {
+  if (!App.localDraftConflict) return;
+  $('#modal').innerHTML = `<div class="dh"><div><h2>Lokalen Entwurf wiederherstellen</h2><p>Der gespeicherte Vorgang wurde inzwischen geändert oder gesperrt. Ihr lokaler Entwurf wurde deshalb nicht darübergelegt. Sie können ihn als neue Konfiguration öffnen und anschließend als Kopie speichern.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div><div class="df"><button class="btn ghost" data-act="close">Serverstand ansehen</button><button class="btn primary" data-act="localDraftCopy">Entwurf als neue Konfiguration öffnen</button></div>`;
+  openModal();
+};
+ACTIONS_EXTRA.localDraftCopy = () => {
+  const draft = App.localDraftConflict; if (!draft) return;
+  App.localDraftConflict = null; $('#draftRecoveryNotice').hidden = true; closeOverlays(); App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(draft.quantity) || 1)));
+  history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}`);
+  startWith(draft.v, { name: draft.name || '' }); persistDraft(); toast('Lokaler Entwurf als neue Konfiguration geöffnet. Der bestehende Vorgang wurde nicht geändert.');
+};

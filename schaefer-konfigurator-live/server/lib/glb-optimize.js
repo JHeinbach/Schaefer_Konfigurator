@@ -19,6 +19,10 @@
    Texturen auf 4096 px begrenzt; „web“ lädt schneller (2048 px).
    ===================================================================== */
 import crypto from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { HttpError } from './http.js';
+const require = createRequire(import.meta.url);
 import { validateGlb } from './glb-inspect.js';
 
 /* ---------------------------------------------------------------------
@@ -37,9 +41,12 @@ function tools() {
     const io = new core.NodeIO()
       .setLogger(new core.Logger(core.Logger.Verbosity.ERROR))
       .registerExtensions(ext.ALL_EXTENSIONS)
-      .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder, 'draco3d.decoder': await draco3d.createDecoderModule() });
+      .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder, 'draco3d.decoder': await draco3d.createDecoderModule({ wasmBinary: await readFile(require.resolve('draco3dgltf/draco_decoder_gltf.wasm')) }) });
     return { core, ext, fn, io, sharp, MeshoptEncoder };
-  })().catch(e => { toolsP = null; throw e; });
+  })().catch(e => {
+    toolsP = null; console.error('3D-Werkzeuge konnten nicht geladen werden', e);
+    throw new HttpError(503, 'Die 3D-Verarbeitung auf dem Server ist derzeit nicht verfügbar.', { code: 'modell_werkzeuge', hinweis: 'Ihre Datei wurde nicht als fehlerhaft eingestuft. Bitte später erneut hochladen. Bleibt der Fehler, dem Entwicklungsteam den Fehlercode modell_werkzeuge melden; die Serverinstallation muss geprüft werden.' });
+  });
   return toolsP;
 }
 
@@ -56,7 +63,12 @@ export async function optimizeGlb(input, { name = 'modell.glb' } = {}) {
   // 2a Eingang prüfen: Komprimierte Eingänge (Draco/Meshopt/WebP) sind erlaubt – sie werden hier entpackt
   const inputCheck = await validateGlb(input, { allowCompressed: true });
   const { fn, io, sharp, MeshoptEncoder, ext } = await tools();
-  const source = await io.readBinary(new Uint8Array(input));
+  let source;
+  try { source = await io.readBinary(new Uint8Array(input)); }
+  catch (e) {
+    console.error('3D-Modell konnte nicht dekodiert werden', e);
+    throw new HttpError(422, 'Die Geometrie oder eine Textur des Modells konnte nicht gelesen werden.', { code: 'modell_dekodieren', hinweis: 'Bitte das Modell in Blender oder Ihrem CAD-Programm öffnen und als GLB mit eingebetteten Texturen neu exportieren. Testweise ohne Draco-/Meshopt-Kompression exportieren.' });
+  }
   const before = stats(source);
   const out = {};
   for (const [id, v] of Object.entries(VARIANTS)) {

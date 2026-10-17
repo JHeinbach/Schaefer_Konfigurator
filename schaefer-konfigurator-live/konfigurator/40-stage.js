@@ -821,7 +821,7 @@ const Stage = (() => {
   function showGlNote(st) {
     glNote.hidden = !st; glNote.classList.toggle('failed', st === 'failed');
     glNote.innerHTML = st === 'failed'
-      ? '<div><b>3D-Darstellung angehalten</b><span>Der Browser hat die Grafikausgabe beendet. Ihre Konfiguration ist gespeichert.</span><button class="btn primary sm" data-act="reloadApp">3D-Ansicht neu starten</button></div>'
+      ? '<div><b>3D-Darstellung angehalten</b><span>Der Browser hat die Grafikausgabe beendet. Ihre Auswahl bleibt auf dieser Seite erhalten. Bitte die 3D-Ansicht neu starten. Bei wiederholtem Fehler den Browser aktualisieren oder die Hardwarebeschleunigung prüfen. Fehlercode: grafik_kontext.</span><button class="btn primary sm" data-act="reloadApp">3D-Ansicht neu starten</button></div>'
       : st ? '<div><i class="spin"></i><b>3D-Ansicht wird wiederhergestellt …</b></div>' : '';
   }
   let lostTimer = null;
