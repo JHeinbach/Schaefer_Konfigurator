@@ -255,7 +255,7 @@ function secCount(id) { return 0; }
    Inhalte werden nur neu geschrieben, wenn sich ihr Markup tatsächlich ändert (Scrollposition bleibt ruhig). */
 let catHtml = {};
 function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
-function renderAcc() {
+function renderAcc(only = null) {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
@@ -263,6 +263,7 @@ function renderAcc() {
     Motion.reveal();
   }
   for (const st of ACC) {
+    if (only && st.id !== only) continue;
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
     el.querySelector('.cat-summary').setAttribute('aria-hidden', String(!closed));
@@ -276,16 +277,19 @@ function renderAcc() {
     const fresh = !catHtml[st.id]; catHtml[st.id] = html;
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
-  Previews.observe(box);
+  Previews.observe(only ? box.querySelector(`[data-sec="${only}"]`) || box : box);
 }
 const renderBody = () => renderAcc();
 const disclosureAnimations = new WeakMap();
 function toggleCat(id) {
-  App.motionUntil = performance.now() + 460;
+  App.motionUntil = performance.now() + 440;
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
-  renderAcc();
+  // Nur diese Kategorie aktualisieren; beim Öffnen auch zwischenzeitlich
+  // geänderte Optionen nachziehen. Unbeteiligte Gruppen bleiben unverändert.
+  renderAcc(id);
 }
+
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (typeof i === 'string') i = ACC.findIndex(x => x.id === i);

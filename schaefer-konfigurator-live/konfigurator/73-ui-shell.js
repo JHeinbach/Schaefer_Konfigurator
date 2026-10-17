@@ -460,7 +460,8 @@ const Shell = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
     inner.inert = true;
     const seg2 = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
-    const isOpen = () => pill.classList.contains('open');
+    let desiredOpen = false, panelAnimation = null;
+    const isOpen = () => desiredOpen;
     function render() {
       // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
       const u = App.ui, anims = [], seen = new Set();
@@ -474,7 +475,23 @@ const Shell = (() => {
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
     }
-    function toggle(on = !isOpen()) { App.motionUntil = performance.now() + 520; inner.inert = !on; if (on) { spy.manual(1000); render(); } pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
+    function toggle(on = !isOpen()) {
+      const wasOpen = desiredOpen, previousClip = panelAnimation ? getComputedStyle(pill).clipPath : null;
+      desiredOpen = on; panelAnimation?.cancel(); panelAnimation = null;
+      App.motionUntil = performance.now() + 340; inner.inert = !on;
+      btn.setAttribute('aria-expanded', on);
+      if (on) { spy.manual(1000); render(); }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pill.classList.toggle('open', on); return; }
+      // Nur die Sichtblende animieren: die Glasfläche wird einmal im Zielmaß
+      // angelegt; kein Layout und kein großer Blur-Neuaufbau für jedes Bild.
+      pill.classList.add('open');
+      const hidden = Math.max(0, pill.offsetHeight - pill.querySelector('.pt-row').offsetHeight - 12);
+      const closed = `inset(${hidden}px 0 0 0 round 16px)`, opened = 'inset(0px 0 0 0 round 16px)';
+      const anim = pill.animate([{ clipPath: previousClip || (wasOpen ? opened : closed) }, { clipPath: on ? opened : closed }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+      panelAnimation = anim;
+      if (on) inner.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+      anim.onfinish = () => { if (panelAnimation !== anim) return; panelAnimation = null; pill.classList.toggle('open', desiredOpen); };
+    }
     btn.addEventListener('click', () => toggle());
     document.addEventListener('pointerdown', e => { if (isOpen() && !pill.contains(e.target) && !$('#stageWrap').contains(e.target)) toggle(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) toggle(false); });

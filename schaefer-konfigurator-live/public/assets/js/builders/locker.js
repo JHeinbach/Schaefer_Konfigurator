@@ -126,7 +126,7 @@ export function buildLocker(p) {
         vb.visible = v < 0.004;
       },
     };
-    hotspots.push({ anim: id, obj: g, at: new THREE.Vector3(MM(xa + (xb - xa) * 0.56), MM(parts.ly), MM(zF + 2)), n: new THREE.Vector3(0, 0, 1), label: `Tür ${num}` });
+    hotspots.push({ anim: id, obj: g, at: new THREE.Vector3(MM((xa + xb) / 2), MM((ya + yb) / 2), MM(zF + 2)), n: new THREE.Vector3(0, 0, 1), label: `Tür ${num}` });
   }
   mergeStatic(root);
   root.userData.anims = anims;

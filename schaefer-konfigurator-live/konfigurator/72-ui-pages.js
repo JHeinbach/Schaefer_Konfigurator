@@ -47,7 +47,7 @@ function syncOverlayFocus() {
   document.documentElement.classList.toggle('ovl', overlayRoots.some(el => el.classList.contains('on') && !el.matches('.menu')));
   activeOverlay = active;
 }
-const overlayObserver = new MutationObserver(syncOverlayFocus);
+const overlayObserver = new MutationObserver(() => { App.motionUntil = performance.now() + 400; syncOverlayFocus(); });
 for (const root of overlayRoots) overlayObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
 syncOverlayFocus();
 document.addEventListener('keydown', event => {

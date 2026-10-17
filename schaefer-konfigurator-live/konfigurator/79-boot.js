@@ -152,7 +152,7 @@ $('#fileIn').addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => {
   const summary = e.target.closest?.('details.grp > summary'); if (!summary) return;
-  e.preventDefault(); App.motionUntil = performance.now() + 390;
+  e.preventDefault(); App.motionUntil = performance.now() + 320;
   const d = summary.parentElement, running = disclosureAnimations.get(d);
   const opening = d.dataset.closing === '1' || !d.open, from = d.getBoundingClientRect().height;
   running?.cancel(); delete d.dataset.closing;
@@ -160,7 +160,7 @@ document.addEventListener('click', e => {
   d.open = true;
   const to = opening ? d.getBoundingClientRect().height : summary.getBoundingClientRect().height;
   if (!opening) d.dataset.closing = '1';
-  const anim = d.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+  const anim = d.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
   disclosureAnimations.set(d, anim);
   anim.onfinish = () => { if (disclosureAnimations.get(d) !== anim) return; d.open = opening; delete d.dataset.closing; disclosureAnimations.delete(d); };
 });
