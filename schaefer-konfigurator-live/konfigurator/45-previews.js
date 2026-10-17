@@ -90,7 +90,7 @@ const Previews = (() => {
     try {
       while (queue.length) {
         if (document.hidden) { await new Promise(r => setTimeout(r, 400)); continue; }
-        while (App.building || (App.view === 'config' && Stage.cameraMoving) || performance.now() < (App.motionUntil || 0) || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 200) await new Promise(r => setTimeout(r, 120));
+        while (App.entering || App.building || (App.view === 'config' && Stage.cameraMoving) || performance.now() < (App.motionUntil || 0) || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 200) await new Promise(r => setTimeout(r, 120));
         const k = queue.shift(); if (cache.has(k)) { flush(k); continue; }
         let url = null; try { url = await renderKey(k); } catch (e) { console.warn('Vorschaubild', e); }
         if (url && !isLost()) cache.set(k, url); else if (isLost()) { lost = false; release(); }

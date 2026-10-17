@@ -13,6 +13,7 @@ import { requestJson } from '/assets/js/request.js';
 import { modelDimensions } from '/shared/model-dimensions.js';
 import { packSelection, unpackSelection } from '/assets/js/share-state.js';
 import * as THREE from 'three';
+import { createPriceCounter } from '/assets/js/price-counter.js';
 import { createProductControls } from '/assets/js/product-controls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';

@@ -197,7 +197,7 @@ const Shell = (() => {
       else if (!entry[cur]) { t = Stage.contextLost ? 'Ansicht vorübergehend nicht verfügbar' : 'Ansicht wird aktualisiert'; cls = Stage.contextLost ? '' : 'busy'; }
       el.className = 'stage-note ' + cls; el.innerHTML = t ? `<i></i>${esc(t)}` : '';
     }
-    const idle = () => App.view === 'config' && performance.now() - (App.lastInput || 0) > 700 && performance.now() > (App.motionUntil || 0) && !Stage.cameraMoving && !Stage.exporting && !Stage.contextLost;
+    const idle = () => !App.entering && App.view === 'config' && performance.now() - (App.lastInput || 0) > 700 && performance.now() > (App.motionUntil || 0) && !Stage.cameraMoving && !Stage.exporting && !Stage.contextLost;
     async function gate() { while (!idle()) await new Promise(r => setTimeout(r, 180)); }
     let pumpT = null;
     function pump() { clearTimeout(pumpT); pumpT = setTimeout(run, 400); }

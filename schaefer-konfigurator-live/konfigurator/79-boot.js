@@ -27,6 +27,7 @@ function showView(v) {
   if (v === 'projects') renderProjects();
   if (v === 'config') Stage.resize();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  Motion.enter(v);
   document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produktwelt', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
 }
 const QUAL = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };

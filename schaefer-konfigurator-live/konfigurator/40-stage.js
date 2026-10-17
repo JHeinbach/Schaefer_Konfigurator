@@ -1202,6 +1202,6 @@ const Stage = (() => {
     onContext(fn) { ctxFns.push(fn); }, get materialRevision() { return materialRevision; },
     get contextLost() { return glLost(); }, get contextEpoch() { return ctxEpoch; }, get exporting() { return exporting; },
     get idleMs() { return controls.interacting ? 0 : performance.now() - lastInput; },
-    ready() { document.getElementById('stageLoader')?.classList.add('hide'); },
+    ready() { document.getElementById('stageLoader')?.classList.add('hide'); window.dispatchEvent(new Event('stage-ready')); },
   };
 })();

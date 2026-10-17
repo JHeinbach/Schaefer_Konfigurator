@@ -307,11 +307,8 @@ function scrollToSec(id) {
   Shell.spy.hold(900);
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Beträge wechseln als fertiger Preis; gezählte Zwischenbeträge passen zu keiner Konfiguration.
-function animatePrice(to) {
-  const text = to == null ? 'Auf Anfrage' : fmtPrice(to);
-  for (const el of [$('#priceV')]) if (el) el.textContent = text;
-}
+// Der Zähler gestaltet nur die Anzeige; Berechnung und Angebot behalten den exakten Endpreis.
+function animatePrice(to) { Motion.price(to); }
 
 const shownTotal = b => (!b.complete ? null : App.ui.gross ? b.gross : b.netAfter);
 const priceFactor = () => (App.ui.gross ? 1 + BRAND.vat : 1);
@@ -348,7 +345,7 @@ async function renderSummaryCutout() {
     if (App.building || k !== summaryImageKey()) return;
     // Abschlusskamera in Bildschirmschärfe (bis 1,5-fache Pixeldichte), einschließlich echter Bodenschatten.
     const k2 = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 32, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
+    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 32, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (App.entering || Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
     if (!canvas || k !== summaryImageKey()) return;
     const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
     if (!blob || k !== summaryImageKey()) return;
