@@ -28,14 +28,17 @@ const Motion = (() => {
       setTimeout(() => el.classList.add('in'), 120);   // Sicherheitsnetz, falls Bilder pausieren (Hintergrund-Tab)
     }
   }
-  // Modellname: bei Änderung weich aus der Unschärfe einblenden statt hart umspringen
-  function softText(el) {
+  // Kurze Rückmeldung ohne gezählte Zwischenpreise oder überlagerte Animationen bei schnellen Wechseln.
+  function softText(el, distance = 6, duration = 360) {
     let prev = el.textContent;
+    let animation = null;
     new MutationObserver(() => {
       const t = el.textContent; if (t === prev) return; prev = t;
-      if (!reduce) el.animate([{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 700, easing: EASE });
+      animation?.cancel();
+      if (!reduce && !matchMedia('(prefers-reduced-motion: reduce)').matches) animation = el.animate([{ opacity: .45, transform: `translateY(${distance}px)` }, { opacity: 1, transform: 'none' }], { duration, easing: EASE });
     }).observe(el, { childList: true, subtree: true, characterData: true });
   }
   ['#cfgTitle'].forEach(q => { const el = document.querySelector(q); if (el) softText(el); });
+  const price = document.querySelector('#priceV'); if (price) softText(price, 3, 240);
   return { reveal, reduce };
 })();

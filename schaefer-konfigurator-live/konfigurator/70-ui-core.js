@@ -259,12 +259,13 @@ function renderAcc() {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
+    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><div class="cat-summary"><div><p class="cat-sum"></p></div></div><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
     Motion.reveal();
   }
   for (const st of ACC) {
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
+    el.querySelector('.cat-summary').setAttribute('aria-hidden', String(!closed));
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
     const region = el.querySelector('.cat-b'), c = region.querySelector('.cat-bi');
     region.inert = closed; region.setAttribute('aria-hidden', String(closed));

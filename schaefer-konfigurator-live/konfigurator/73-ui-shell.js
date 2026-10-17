@@ -328,27 +328,25 @@ const Shell = (() => {
     const dims = nominalDims(values);
     return { values, rawChoices, choices, line1: choices.slice(0, 2).join(' · '), line2: choices.slice(2, 4).join(' · '), swatches, dims };
   }
-  const presetCard = (p, cur, idx = 0) => {
+  const presetCard = (p, cur) => {
     const pr = presetPrice(p), d = presetDetails(p), k = Previews.keyFor(d.values, '@preset');
     const sw = d.swatches.map(s => `<i style="background:${s.bg}" title="${esc(`${s.name}: ${s.val}`)}"></i>`).join('');
-    const chips = [...d.rawChoices.slice(0, 4), ...(d.dims ? [fmtDims(d.dims)] : [])];
-    return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}">
-      <span class="ri"><span class="ri-top"><span class="ri-no num">${String(idx + 1).padStart(2, '0')}</span>${sw ? `<span class="ri-sw">${sw}</span>` : ''}</span><span class="ri-pv" data-pv-trim data-pv="${esc(k)}"></span></span>
-      <span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span>${chips.length ? `<span class="rspecs">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</span>` : ''}<span class="rp"><b class="num">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}</b><span>${cur === p.id ? 'Ausgewählt ✓' : 'Übernehmen ›'}</span></span></span></button>`;
+    return `<button class="rc preset-option" data-act="presetClose" data-arg="${esc(p.id)}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-pressed="${cur === p.id}">
+      <span class="ri">${sw ? `<span class="ri-top"><span class="ri-sw" aria-hidden="true">${sw}</span></span>` : ''}<span class="preset-check" aria-hidden="true">${icon('check', 's')}</span><span class="ri-pv" data-pv-trim data-pv="${esc(k)}"></span></span>
+      <span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc([d.line1, d.line2, d.dims && fmtDims(d.dims)].filter(Boolean).join(' · '))}</span><span class="rp"><b class="num">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Auf Anfrage</span>'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span></span></button>`;
   };
   function openRecos() {
     const list = DEF.presets || [];
-    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Vorlage auswählen</h2><p>Wählen Sie eine vorkonfigurierte Ausstattung. Alle Details lassen sich anschließend anpassen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-      <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map((p, i) => presetCard(p, App.preset, i)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
+    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Vorlagen</h2></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+      <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
   }
   function refreshRecoSelection() {
-    const buttons = $$('#recoImgs .reco-card');
-    const selected = buttons.findIndex(button => { const p = (DEF.presets || []).find(p => p.id === button.dataset.arg); return !!p && eq(App.state, presetState(p)); });
-    App.preset = selected >= 0 ? buttons[selected].dataset.arg : null;
-    buttons.forEach((button, i) => {
-      button.setAttribute('aria-pressed', String(i === selected));
-      button.dataset.slot = String(i - 1);
+    const buttons = $$('#recoImgs .reco-card'), list = DEF.presets || [];
+    const selected = list.find(p => eq(App.state, presetState(p)));
+    App.preset = selected?.id || null;
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.arg === App.preset));
       const p = (DEF.presets || []).find(x => x.id === button.dataset.arg);
       const prEl = button.querySelector('[data-reco-price]');
       if (p && prEl) { const pr = presetPrice(p); prEl.textContent = pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'; }
@@ -357,21 +355,17 @@ const Shell = (() => {
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map((p, index) => {
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => {
       const d = presetDetails(p), pr = presetPrice(p);
-      const colors = d.swatches.map(s => `<i style="background:${s.bg}" title="${esc(`${s.name}: ${s.val}`)}"></i>`).join('');
-      const colorLabel = d.swatches.map(s => `${s.name}: ${s.val}`).join(' · ');
-      return `<button class="reco-card" style="--i:${index - 1}" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}">
+      return `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}">
+        <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
         <span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset'))}"></span>
         <span class="reco-copy">
-          <span class="reco-top"><span class="reco-no num">VORLAGE ${String(index + 1).padStart(2, '0')}</span>${colors ? `<span class="reco-colors" title="${esc(colorLabel)}" aria-hidden="true">${colors}</span>` : ''}</span>
           <span class="reco-name">${esc(p.name)}</span>
-          <span class="reco-facts"><span>${esc(d.line1)}</span>${d.line2 ? `<span>${esc(d.line2)}</span>` : ''}</span>
-          <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="reco-action" aria-hidden="true"><span class="to-select">Vorlage wählen ›</span><span class="is-selected">${icon('check', 's')} Ausgewählt</span></span></span>
+          <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span>
         </span>
       </button>`;
     }).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Werksvorlage', 'geprüfte Werksvorlagen')}  · individuell anpassbar`;
     Previews.observe(box); refreshRecoSelection();
   }
 
