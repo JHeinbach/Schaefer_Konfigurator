@@ -86,7 +86,7 @@ const Stage = (() => {
   const rim = new THREE.DirectionalLight('#f4f6fa', 0.5); rim.position.set(-4, 3, -4); scene.add(rim);
 
   /* ---------- Boden: Schatten + Kontaktschatten ---------- */
-  const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));
   floorShadow.rotation.x = -Math.PI / 2; floorShadow.receiveShadow = true; floorShadow.userData.noAO = true; floorShadow.name = 'Boden'; scene.add(floorShadow);
   const scenery = new THREE.Group(); scenery.name = 'Szene'; scenery.userData.noContactShadow = true; scene.add(scenery);
   // Ein realer Boden empfängt den Richtungsschatten. Keine gestapelten Schattenbilder oder Lichthöfe.
@@ -130,7 +130,7 @@ const Stage = (() => {
   /* Adaptive Auflösung (nur Live-Pfad): sinkt die Bildrate beim Drehen unter ~45 Bilder/s, wird die Live-
      Auflösung in kleinen Stufen gesenkt; läuft es länger flüssig, steigt sie wieder. Das Standbild bleibt
      davon unberührt und entsteht immer in voller Auflösung. */
-  let basePR = 1, stillPR = 1, dyn = 1, frameEma = 16.7, lastLiveT = 0, fastFrames = 0, lastDynUp = 0;
+  let pendingDyn = null, basePR = 1, stillPR = 1, dyn = 1, frameEma = 16.7, lastLiveT = 0, fastFrames = 0, lastDynUp = 0;
   function sizeComposers() {
     if (!liveComp) return;
     liveComp.setPixelRatio(basePR * dyn); liveComp.setSize(W, H);
@@ -466,9 +466,13 @@ const Stage = (() => {
      Gesamtansicht: eine Karte über die ganze Aufstellung. Beim Heranzoomen konzentriert sich dieselbe Karte
      auf den Blickbereich (quantisiert, damit sie nur selten neu entsteht) → scharfe Schatten an Griff,
      Scharnier und Schrauben ohne größere Karte und ohne Mehrlast. */
-  let shadowFull = null, shadowKey = '';
-  const SUN = new THREE.Vector3(3, 8, 5);
-  function fitShadow(pos = camera.position, tgt = controls.target) {
+  /* In Bewegung wird die (bis 4096 px große) Karte nie stufenweise neu berechnet – das war die Ursache der Ruckler
+     beim Herauszoomen. Verlässt der Blick den Ausschnitt, wächst er in EINEM Schritt auf die Gesamtansicht;
+     das Verdichten auf den Nahbereich folgt erst, wenn die Ansicht ruht. */
+  let shadowFull = null, shadowKey = '', shadowE = 0;
+  const shadowC = new THREE.Vector3();
+  const SUN = new THREE.Vector3(-2.6, 8, 4.4);
+  function fitShadow(pos = camera.position, tgt = controls.target, moving = false) {
     if (!shadowFull) return;
     let e = shadowFull.e, c = shadowFull.c;
     const want = Math.max(0.45, pos.distanceTo(tgt) * 1.5);
@@ -476,7 +480,11 @@ const Stage = (() => {
       e = Math.pow(1.4, Math.ceil(Math.log(want) / Math.log(1.4)));
       const q = e * 0.25; c = new THREE.Vector3(Math.round(tgt.x / q) * q, Math.round(tgt.y / q) * q, Math.round(tgt.z / q) * q);
     }
-    const k = `${c.x.toFixed(3)}|${c.y.toFixed(3)}|${c.z.toFixed(3)}|${e.toFixed(3)}`; if (k === shadowKey) return; shadowKey = k;
+    if (moving && shadowKey) {
+      if (want <= shadowE * 1.2 && Math.hypot(tgt.x - shadowC.x, tgt.z - shadowC.z) < shadowE * 0.6) return;
+      e = shadowFull.e; c = shadowFull.c;
+    }
+    const k = `${c.x.toFixed(3)}|${c.y.toFixed(3)}|${c.z.toFixed(3)}|${e.toFixed(3)}`; if (k === shadowKey) return; shadowKey = k; shadowE = e; shadowC.copy(c);
     const sc = key.shadow.camera; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 0.5; sc.far = 40; sc.updateProjectionMatrix();
     key.position.copy(c).add(SUN); key.target.position.copy(c); key.target.updateMatrixWorld();
     key.shadow.normalBias = Math.max(0.0025, 0.015 * e / shadowFull.e);
@@ -622,18 +630,25 @@ const Stage = (() => {
       // Bildrate messen, solange ohne Pause gerendert wird; Live-Auflösung behutsam anpassen
       if (lastLiveT && now - lastLiveT < 80 && now - liveSince > 1500) {   // Anlaufphase (Shader, Uploads) nicht werten
         frameEma = frameEma * 0.85 + (now - lastLiveT) * 0.15;
-        if (frameEma > 24 && dyn > 0.6) { setDyn(dyn - 0.15); frameEma = 16.7; fastFrames = 0; }
-        else if (frameEma < 18.5 && dyn < 1) { if (++fastFrames > 90 && now - lastDynUp > 2000) { setDyn(dyn + 0.1); lastDynUp = now; fastFrames = 0; } }
+        // Neue Puffergrößen nie mitten in einer Geste anlegen (sichtbares Stocken): erst in der nächsten Ruhepause –
+        // außer die Bildrate ist so schlecht, dass das Stocken ohnehin sichtbar ist.
+        const base = pendingDyn ?? dyn;
+        if (frameEma > 24 && base > 0.6) { pendingDyn = Math.max(0.6, base - 0.15); if (frameEma > 40) { setDyn(pendingDyn); pendingDyn = null; } frameEma = 16.7; fastFrames = 0; }
+        else if (frameEma < 18.5 && base < 1) { if (++fastFrames > 90 && now - lastDynUp > 2000) { pendingDyn = Math.min(1, base + 0.1); lastDynUp = now; fastFrames = 0; } }
         else fastFrames = 0;
       }
       lastLiveT = now; lastChange = now; stats.scale = dyn;
       for (const s of spinners) s.rotation.z += dt * s.userData.spin;
-      fitShadow(); CS.render(); renderLive(); renderLabels(); HS.update();
+      fitShadow(undefined, undefined, moving); CS.render(); renderLive(); renderLabels(); HS.update();
       stats.live++;
       return;
     }
     if (now - lastChange < REST_MS) return;   // Ruhe abwarten – bis dahin arbeitet die GPU nicht
     if (camMoving) { camMoving = false; camEvt('rest'); }
+    // Ruhe: aufgeschobene Auflösungsstufe übernehmen und den Schattenausschnitt auf den Blick verdichten
+    // (neue Live-Puffer sind leer → einmal unsichtbar füllen, damit die Überblendung nicht aus Schwarz startet)
+    if (pendingDyn !== null && acc === 0) { setDyn(pendingDyn); pendingDyn = null; renderLive(false); }
+    if (acc === 0) fitShadow();
     if (acc < accSamples()) {
       const size = renderer.getDrawingBufferSize(tmpSize);
       const rt = accTarget(size.x, size.y);
@@ -766,7 +781,7 @@ const Stage = (() => {
         try {
           if (doorsChange) setDoors(sd, true, true);
           if (editorial) {
-            scenery.visible = false; CS.group.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0);
+            scenery.visible = false; CS.group.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0); scene.fog = null;
             root.traverse(o => { if (o.userData.noFit && o.visible) { hidden.push(o); o.visible = false; } });
             scene.environmentIntensity = .82; renderer.toneMappingExposure = 1; hemi.intensity = .25;
             key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
@@ -795,7 +810,7 @@ const Stage = (() => {
         } finally {
           camera.clearViewOffset(); renderer.setRenderTarget(null); scene.overrideMaterial = null; renderer.autoClear = prev.autoClear;
           helpers.visible = prev.helpers; scenery.visible = prev.scenery; CS.group.visible = prev.contact; floorShadow.visible = prev.floor; floorShadow.material.color.copy(prev.floorColor); floorShadow.material.opacity = prev.floorOpacity; root.visible = prev.root; hidden.forEach(o => { o.visible = true; });
-          scene.background = prev.bg; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
+          scene.background = prev.bg; scene.fog = fog; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
           key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
           camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
@@ -916,9 +931,19 @@ const Stage = (() => {
     baseBox = contentBox();
     const rs = group.userData.racks || []; r0 = rs.find(r => Math.abs(r.rotation.y) < 0.01) || rs[0] || null;
     r0Box = r0 ? new THREE.Box3().setFromObject(r0) : baseBox.clone();
-    { const o = orbit(); Scenery.fit(baseBox, rs, o ? o.dist : 5); }
+    { const o = orbit(); Scenery.fit(baseBox, rs, o ? o.dist : 5); reach = o ? o.dist : 5; }
+    controls.maxDistance = Math.max(3.5, reach * 2.4); updateFog();
     shadowFull = { e: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.8 + 2, c: b.getCenter(new THREE.Vector3()).setY(0) }; shadowKey = ''; fitShadow();
     invalidate(true);
+  }
+  /* Horizont: Nebel in der Hintergrundfarbe beginnt erst hinter der weitesten Kameraposition. Boden und Raum
+     laufen dadurch weich in den Hintergrund aus – auch ganz herausgezoomt gibt es keine sichtbare Kante. */
+  let reach = 5;
+  const fog = new THREE.Fog(BG.studio.clone(), 20, 60); scene.fog = fog;
+  function updateFog() {
+    const near = controls.maxDistance + reach * 0.9;
+    fog.color.copy(scene.background && scene.background.isColor ? scene.background : BG.studio);
+    fog.near = near; fog.far = near + Math.max(8, reach * 3.2);
   }
   function setEnvironment(name) {
     envName = BG[name] ? name : 'studio';
@@ -933,11 +958,11 @@ const Stage = (() => {
       beton: { env: 0.75, hemi: 0.32, key: 1.9, tint: '#fff2df', rim: '#e7efff', exposure: 1.04 },
     }[envName];
     scene.environmentIntensity = light.env; renderer.toneMappingExposure = light.exposure;
-    SUN.set(room ? -3 : 3, 8, 5); shadowKey = ''; fitShadow();
+    SUN.set(room ? -3 : -2.6, 8, room ? 5 : 4.4); shadowKey = ''; fitShadow();
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
     rim.intensity = room ? 0.42 : 0.35; rim.color.set(light.rim);
-    floorShadow.visible = false; CS.group.visible = false;
-    Scenery.set(envName);
+    floorShadow.visible = !room; floorShadow.material.opacity = 0.2; CS.group.visible = false;
+    Scenery.set(envName); updateFog();
     invalidate(true);
   }
 
@@ -979,7 +1004,7 @@ const Stage = (() => {
       camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render();
       hideForAlpha.forEach(o => { o.visible = false; });
-      if (transparent) scene.background = new THREE.Color(0x000000);
+      if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
       comp = keepLive ? cachedComposer(w, h) : makeComposer(w, h); aoFor(comp, camera.position.distanceTo(controls.target));
       out = new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false });
       if (transparent) {
@@ -1003,7 +1028,7 @@ const Stage = (() => {
       if (comp && !keepLive) { try { comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); comp.passes.forEach(p => p.dispose && p.dispose()); } catch (_) {} }
       if (maskTmp) { maskTmp.dispose(); maskMat.dispose(); }
       hideForAlpha.forEach(o => { o.visible = true; });
-      scene.background = prev.bg; helpers.visible = hid;
+      scene.background = prev.bg; scene.fog = fog; helpers.visible = hid;
       camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); fitShadow();
       tween = prev.tween; current = prev.current;
       // Das sichtbare Bild bleibt gültig (eigene Puffer) – nur Schatten für die nächste Live-Ansicht neu berechnen, nicht neu verfeinern
@@ -1049,7 +1074,7 @@ const Stage = (() => {
       camera.near = THREE.MathUtils.clamp(dist * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render();
       hideForAlpha.forEach(o => { o.visible = false; });
-      if (transparent) scene.background = new THREE.Color(0x000000);
+      if (transparent) { scene.background = new THREE.Color(0x000000); scene.fog = null; }
       const cols = Math.ceil(w / 2048), rows = Math.ceil(h / 2048), cw = Math.ceil(w / cols), ch = Math.ceil(h / rows);
       const aoR = THREE.MathUtils.clamp(dist * 0.045, 0.012, 0.12), pxPerM = h / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
       const pad = cols * rows > 1 ? Math.min(320, Math.max(48, Math.ceil(aoR * pxPerM * 1.4))) : 0;
@@ -1107,7 +1132,7 @@ const Stage = (() => {
       if (comp) { try { comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); comp.passes.forEach(p => p.dispose && p.dispose()); } catch (_) {} }
       [out, mask, maskTmp].forEach(t => t && t.dispose()); if (maskMat) maskMat.dispose();
       hideForAlpha.forEach(o => { o.visible = true; });
-      scene.background = prev.bg; helpers.visible = hid; controls.enabled = prev.ctl;
+      scene.background = prev.bg; scene.fog = fog; helpers.visible = hid; controls.enabled = prev.ctl;
       camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
       tween = prev.tween; current = prev.current;
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark();

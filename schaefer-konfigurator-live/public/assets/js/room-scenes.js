@@ -1,17 +1,19 @@
 /* =====================================================================
    RÄUME – bewusst gestaltete Umgebungen im menschlichen Maßstab
-   Inhalt: ruhiges Studio, Sportumkleide, Werkstatt, Büro und Architektur;
-   wiederverwendete Materialien, gebündelte Geometrie, atomar geladene PBR-Karten.
+   Inhalt: ruhiges Studio, Umkleide (Fliesen, Bank, Garderobe), Werkhalle (Beschichtung,
+   Gehwegmarkierung, Stahlstütze), Personalraum und Sichtbeton; jeder Raum als offene Ecke
+   (Rück- und Seitenwand, einseitig – von außen unsichtbar), groß genug für jede Kameraweite.
+   Wiederverwendete Materialien, gebündelte Geometrie, atomar geladene PBR-Karten.
    ===================================================================== */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const PROFILES = {
-  werkstatt: { wall: '#e5e7e5', floor: 'concrete_floor_02', tile: 3, height: 3.6, background: '#dde2e2' },
-  buero: { wall: '#eae8e1', floor: 'laminate_floor_02', tile: 2.9, height: 3.1, background: '#eae8e1' },
-  umkleide: { wall: '#e4e8e1', floor: null, tile: 2.4, height: 3.1, background: '#e4e8e1' },
-  beton: { wall: '#bfc1bd', floor: 'concrete_floor_02', tile: 3, height: 3.5, background: '#ced0cb' },
+  werkstatt: { wall: '#e4e6e3', floor: 'concrete_floor_02', tile: 3, height: 4.2, background: '#d9dddd', side: true },
+  buero: { wall: '#ebe8e1', floor: 'laminate_floor_02', tile: 2.9, height: 3.1, background: '#e7e4dd', side: true },
+  umkleide: { wall: '#eef0ee', floor: null, tile: 2.4, height: 3.0, background: '#e2e6e5', side: true },
+  beton: { wall: '#bfc1bd', floor: 'concrete_floor_02', tile: 3, height: 3.5, background: '#ced0cb', side: false },
 };
 const UP = new THREE.Vector3(0, 1, 0);
 const textures = new Map();
@@ -47,6 +49,31 @@ function sky() {
     x.filter='blur(16px)';for(let i=0;i<12;i++){x.fillStyle=i%2?'#8eaa8d':'#b3c3a7';x.beginPath();x.ellipse(i*54-30,h-20-(i%4)*32,53,65,0,0,Math.PI*2);x.fill();}x.filter='none';
   });
 }
+// Fliesenraster als Farb- und Reliefkarte: Fugen vertieft, jede Fliese minimal unterschiedlich (keine Musterwiederholung sichtbar)
+function tiles(key, { cols, rows, base, grout, gap = 4, vary = 5, w = 512, h = 512, relief = false }) {
+  return canvasMap(key + (relief ? ':r' : ''), (x, W, H) => {
+    x.fillStyle = relief ? '#3a3a3a' : grout; x.fillRect(0, 0, W, H);
+    const tw = W / cols, th = H / rows; let seed = 11;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) | 0; const d = ((seed >>> 24) / 255 - .5) * vary;
+      if (relief) { x.fillStyle = '#d8d8d8'; }
+      else { const [R, G, B] = base; x.fillStyle = `rgb(${R + d},${G + d},${B + d})`; }
+      x.fillRect(c * tw + gap / 2, r * th + gap / 2, tw - gap, th - gap);
+      if (!relief) { const g = x.createLinearGradient(0, r * th, 0, (r + 1) * th); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,.035)'); x.fillStyle = g; x.fillRect(c * tw + gap / 2, r * th + gap / 2, tw - gap, th - gap); }
+    }
+  }, w, h, !relief);
+}
+// Sandwichpaneel der Hallenwand: liegende Sicken als Reliefkarte
+function ribs() {
+  return canvasMap('ribs', (x, w, h) => {
+    x.fillStyle = '#c8c8c8'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) { const y = i * h / 8; const g = x.createLinearGradient(0, y, 0, y + h / 8); g.addColorStop(0, '#9a9a9a'); g.addColorStop(.12, '#d4d4d4'); g.addColorStop(.88, '#cfcfcf'); g.addColorStop(1, '#8e8e8e'); x.fillStyle = g; x.fillRect(0, y, w, h / 8); }
+  }, 64, 512, false);
+}
+// Gelb-schwarze Warnmarkierung für den Hallenboden
+function hazard() {
+  return canvasMap('hazard', (x, w, h) => { x.fillStyle = '#e9b627'; x.fillRect(0, 0, w, h); x.fillStyle = '#26282a'; for (let i = -2; i < 10; i++) { x.beginPath(); x.moveTo(i * 64, h); x.lineTo(i * 64 + 32, h); x.lineTo(i * 64 + 32 + h, 0); x.lineTo(i * 64 + h, 0); x.fill(); } }, 512, 64);
+}
 // Statische Details nach Material zusammenfassen: viele kleine Teile ergeben wenige Zeichenaufrufe.
 function batch(group) {
   group.updateMatrixWorld(true); const sets=new Map();
@@ -59,7 +86,7 @@ function batch(group) {
   }
   for(const [mat,geos] of sets){const geom=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());if(!geom)continue;const m=new THREE.Mesh(geom,mat);m.castShadow=m.receiveShadow=true;group.add(m);}
 }
-function dressRoom(kind, box, z) {
+function dressRoom(kind, box, z, span = 30, height = 3.1, wallColor = '#e8e8e4') {
   const group=new THREE.Group();group.name='Raumdetails';const owned=new Set();
   const mat=(name,color,roughness=.7,metalness=0,extra={})=>{const m=new THREE.MeshStandardMaterial({name,color,roughness,metalness,...extra});owned.add(m);return m;};
   const oak=mat('Eiche natur','#ffffff',.58,0,{map:grain(),bumpMap:grain(),bumpScale:.0003});
@@ -170,21 +197,76 @@ function dressRoom(kind, box, z) {
     block(.64,.80,.008,right,1.73,z+.053,mat('Grafik','#ffffff',.9,0,{map:art}),.001);
     plant(left+.58,z+.48,.6);
   }
+  /* Raumecke: Seitenwand links (einseitig, wirft keinen Schatten – von außen gesehen verschwindet sie),
+     Sockelleisten und raumtypische Wandbekleidung. */
+  const sideX=c.x-Math.max(2.9,width/2+1.95),depth=8.5,profile=PROFILES[kind]||{};
+  function plane(w,h,m,x,y,zz,ry=0,shadow=false){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.position.set(x,y,zz);o.rotation.y=ry;o.receiveShadow=true;o.castShadow=shadow;group.add(o);return o;}
+  function floorStripe(w,d,x,zz,m){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2),m);o.position.set(x,.0015,zz);o.receiveShadow=true;o.userData.keep=true;group.add(o);return o;}
+  if(profile.side){
+    const sideMap=noise('wall-'+kind,[230,232,225],3);
+    const side=plane(depth,height,mat('Seitenwand',wallColor,.92,0,{map:sideMap,bumpMap:sideMap,bumpScale:.0004,envMapIntensity:.4}),sideX,height/2,z+depth/2,Math.PI/2);side.userData.keep=true;
+    block(.015,.07,depth,sideX+.008,.035,z+depth/2,mat('Sockelleiste',kind==='werkstatt'?'#6f7774':kind==='umkleide'?'#7d8a87':'#d6d4cc',.8),.002).userData.keep=true;
+  }
+  if(kind==='umkleide'){
+    // Wandfliesen 60 × 30 cm bis 2,10 m mit Abschlussprofil, an Rück- und Seitenwand
+    const tileMap=tiles('wall-tiles',{cols:2,rows:4,base:[241,243,242],grout:'#c9cecd',gap:3,vary:4});
+    const tileBump=tiles('wall-tiles',{cols:2,rows:4,base:[0,0,0],grout:'#000',gap:3,relief:true});
+    const tileMat=mat('Wandfliese glasiert','#ffffff',.32,0,{map:tileMap,bumpMap:tileBump,bumpScale:.0012,envMapIntensity:.9});
+    tileMap.repeat.set(span/1.2,2.1/1.2);tileBump.repeat.copy(tileMap.repeat);
+    plane(span,2.1,tileMat,c.x,1.05,z+.006).userData.keep=true;
+    const edge=mat('Abschlussprofil Aluminium','#c4c9ca',.35,.85);
+    block(span,.012,.014,c.x,2.106,z+.012,edge,.002).userData.keep=true;
+    if(profile.side){
+      const sideTiles=tiles('wall-tiles-side',{cols:2,rows:4,base:[241,243,242],grout:'#c9cecd',gap:3,vary:4});
+      const sideBump=tiles('wall-tiles-side',{cols:2,rows:4,base:[0,0,0],grout:'#000',gap:3,relief:true});
+      sideTiles.repeat.set(depth/1.2,2.1/1.2);sideBump.repeat.copy(sideTiles.repeat);
+      plane(depth,2.1,mat('Wandfliese glasiert','#ffffff',.32,0,{map:sideTiles,bumpMap:sideBump,bumpScale:.0012,envMapIntensity:.9}),sideX+.006,1.05,z+depth/2,Math.PI/2).userData.keep=true;
+      block(.014,.012,depth,sideX+.012,2.106,z+depth/2,edge,.002).userData.keep=true;
+    }
+    // Spiegel mit schmalem Rahmen an der Seitenwand, Deckenleuchte als Lichtband
+    if(profile.side){block(.03,.92,.62,sideX+.02,1.55,z+2.6,metal,.004);block(.006,.88,.58,sideX+.037,1.55,z+2.6,mat('Spiegel','#dfe6ea',.04,1,{envMapIntensity:1.4}),.002);}
+  } else if(kind==='werkstatt'){
+    // Hallenwand: Sandwichpaneele oben, robuster Anstrich unten; Gehwegmarkierung, Stahlstütze, Feuerlöscher
+    block(span,1.2,.018,c.x,.6,z+.009,mat('Wandanstrich Lichtgrau','#b8bdbb',.8),.002).userData.keep=true;
+    const line=mat('Bodenmarkierung Gelb','#e3b126',.6,0,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    const front=box.max.z;
+    floorStripe(span,.08,c.x,front+.75,line);floorStripe(span,.08,c.x,front+2.45,line);
+    const haz=hazard();haz.repeat.set(1.6/1.2,1);
+    const hazMat=mat('Warnmarkierung','#ffffff',.6,0,{map:haz,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    const colX=right+1.35,colZ=z+.32;
+    for(const [dx,dz,w,d] of [[0,-.29,.62,.08],[0,.29,.62,.08]])floorStripe(w,d,colX+dx,colZ+dz,hazMat);
+    const steel=mat('Stahl RAL 7016','#3f4a52',.5,.35);
+    block(.30,height,.02,colX,height/2,colZ-.14,steel,.003);block(.30,height,.02,colX,height/2,colZ+.14,steel,.003);block(.012,height,.26,colX,height/2,colZ,steel,.002);
+    block(.42,.025,.42,colX,.0125,colZ,steel,.004);
+    // Feuerlöscher mit Halter und Schild
+    const red=mat('Feuerlöscher Rot','#b3261e',.38,.1);
+    cylinder(.085,.52,colX+.55,.56,z+.12,red,.08);cylinder(.03,.05,colX+.55,.845,z+.12,dark);
+    rod([colX+.55,.86,z+.12],[colX-.52,.75,z+.17],.006,dark);block(.12,.05,.06,colX+.55,.40,z+.05,dark);
+    const sm=canvasMap('fire-sign',(x,w,h)=>{x.fillStyle='#c62a22';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='600 30px Arial';x.textAlign='center';x.fillText('FEUERLÖSCHER',w/2,h*.62);},256,64);
+    block(.30,.075,.006,colX+.55,1.25,z+.012,mat('Schild','#ffffff',.7,0,{map:sm}),.001);
+  } else if(kind==='buero'){
+    // Personalraum: warmes Sockelprofil an der Rückwand
+    block(span,.07,.015,c.x,.035,z+.012,mat('Sockelleiste Eiche','#b49a74',.6),.002).userData.keep=true;
+  }
   // Nur Geometrie, die den Raum tatsächlich beschreibt. Keine zusätzlichen Schattenbilder.
   batch(group);group.userData.materials=owned;return group;
 }
 
 export function createRoomScenery({ container, maxAnisotropy, onChange }) {
   const rooms=new Map(),loader=new THREE.TextureLoader();let current='studio',lastBox=null;
-  const studio=new THREE.Mesh(new THREE.PlaneGeometry(100,100).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#e9ecee',roughness:.88,envMapIntensity:.35}));
-  studio.position.y=-.002;studio.receiveShadow=true;studio.name='Nahtloser Studioboden';container.add(studio);
+  // Hohlkehle wie im Fotostudio: der Boden hat exakt die Hintergrundfarbe (ungeleuchtet), Schatten liegen als eigene
+  // Schattenebene darüber – es gibt keinen Horizont, das Produkt steht auch ganz herausgezoomt im endlosen Raum.
+  const studio=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ECEEF0'}));
+  studio.position.y=-.002;studio.name='Nahtloser Studioboden';studio.userData.noAO=true;   // keine Umgebungsverdeckung: sonst entsteht am Horizont ein graues Band
+  container.add(studio);
   function room(name){
     if(rooms.has(name))return rooms.get(name);const profile=PROFILES[name]||PROFILES.buero;
     const g=new THREE.Group();g.name=name;container.add(g);
-    const floorMat=new THREE.MeshStandardMaterial({name:'Boden',color:profile.floor?'#bfc1b9':'#ffffff',roughness:.85,envMapIntensity:.45,map:profile.floor?null:terrazzo()});
+    const floorMat=new THREE.MeshStandardMaterial({name:'Boden',color:profile.floor?'#bfc1b9':'#ffffff',roughness:.85,envMapIntensity:.45,map:profile.floor?null:name==='umkleide'?tiles('floor-umk',{cols:4,rows:4,base:[104,110,112],grout:'#55595b',gap:3,vary:7}):terrazzo()});
+    if(name==='umkleide'){floorMat.roughness=.62;floorMat.bumpMap=tiles('floor-umk',{cols:4,rows:4,base:[0,0,0],grout:'#000',gap:3,relief:true});floorMat.bumpScale=.0015;}
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),floorMat);floor.receiveShadow=true;floor.position.y=-.002;g.add(floor);
     const wallMap=noise('wall-'+name,name==='beton'?[184,186,180]:[230,232,225],name==='beton'?14:3);
-    const wallMat=new THREE.MeshStandardMaterial({color:profile.wall,roughness:.92,map:wallMap,bumpMap:wallMap,bumpScale:name==='beton'?.001:.0004,envMapIntensity:.4});
+    const wallMat=new THREE.MeshStandardMaterial({color:profile.wall,roughness:name==='werkstatt'?.7:.92,map:wallMap,bumpMap:name==='werkstatt'?ribs():wallMap,bumpScale:name==='beton'?.001:name==='werkstatt'?.004:.0004,envMapIntensity:.4,metalness:name==='werkstatt'?.15:0});
     const wall=new THREE.Mesh(new THREE.PlaneGeometry(1,1),wallMat);wall.receiveShadow=true;g.add(wall);
     const baseMat=new THREE.MeshStandardMaterial({color:name==='werkstatt'?'#78817d':name==='umkleide'?'#829280':'#d9dad1',roughness:.85});
     const base=new THREE.Mesh(new THREE.BoxGeometry(1,.06,.015),baseMat);base.receiveShadow=true;g.add(base);
@@ -205,17 +287,17 @@ export function createRoomScenery({ container, maxAnisotropy, onChange }) {
   }
   function fitRoom(obj,box){
     const key=[...box.min.toArray(),...box.max.toArray()].map(n=>n.toFixed(3)).join('|');if(obj.key===key)return;obj.key=key;
-    const c=box.getCenter(new THREE.Vector3()),w=box.max.x-box.min.x,span=Math.max(10,w+7),z=box.min.z-.045,h=obj.profile.height;obj.span=span;
+    const c=box.getCenter(new THREE.Vector3()),w=box.max.x-box.min.x,span=Math.max(30,w+22),z=box.min.z-.045,h=obj.profile.height;obj.span=span;
     obj.floor.scale.set(span,1,span);obj.floor.position.set(c.x,-.002,z+span*.38);
-    for(const slot of ['map','roughnessMap','normalMap'])obj.floor.material[slot]?.repeat.set(span/obj.profile.tile,span/obj.profile.tile);
-    obj.wall.scale.set(span,h,1);obj.wall.position.set(c.x,h/2,z);obj.wall.material.map.repeat.set(span/3,h/3);
+    for(const slot of ['map','roughnessMap','normalMap','bumpMap'])obj.floor.material[slot]?.repeat.set(span/obj.profile.tile,span/obj.profile.tile);
+    obj.wall.scale.set(span,h,1);obj.wall.position.set(c.x,h/2,z);obj.wall.material.map.repeat.set(span/3,h/3);if(obj.wall.material.bumpMap!==obj.wall.material.map)obj.wall.material.bumpMap.repeat.set(1,h/1.6);
     obj.base.scale.x=span;obj.base.position.set(c.x,.03,z+.009);
     if(obj.details){obj.g.remove(obj.details);obj.details.traverse(o=>o.geometry?.dispose());obj.details.userData.materials.forEach(m=>m.dispose());}
-    obj.details=dressRoom(obj.g.name,box,z);obj.g.add(obj.details);
+    obj.details=dressRoom(obj.g.name,box,z,span,h,obj.profile.wall);obj.g.add(obj.details);
     if(obj.g.name==='beton'){
       // Feine Schaltafelfugen und kleine Ankerpunkte statt einer aufgemalten groben Betonwand.
       const seam=new THREE.MeshStandardMaterial({color:'#a7aaa3',roughness:1});obj.details.userData.materials.add(seam);
-      for(let x=c.x-4.8;x<c.x+5;x+=1.6){const line=new THREE.Mesh(new THREE.BoxGeometry(.002,h,.002),seam);line.position.set(x,h/2,z+.002);obj.details.add(line);}
+      for(let x=c.x-14.4;x<c.x+15;x+=1.6){const line=new THREE.Mesh(new THREE.BoxGeometry(.002,h,.002),seam);line.position.set(x,h/2,z+.002);obj.details.add(line);}
     }
   }
   return {

@@ -38,7 +38,7 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'precise11';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'werkstattlicht1';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
@@ -457,11 +457,11 @@ const Shell = (() => {
 
   /* ---------- Szene anpassen: die Pille klappt nach oben auf (wie Porsche) ---------- */
   const SCENES = [
-    { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E4E6E9)' },
-    { k: 'werkstatt', t: 'Werkstatt', bg: 'linear-gradient(180deg, #E4E6E7 0 55%, #A9ADAF 55% 100%)' },
-    { k: 'buero', t: 'Büro', bg: 'linear-gradient(180deg, #F3F2EF 0 55%, #C8A77F 55% 100%)' },
-    { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 55%, #3E4245 55% 100%), repeating-linear-gradient(0deg, #F1F3F3 0 7px, #C9CDCF 7px 8px)' },
-    { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 55%, #C29E74 55% 100%)' },
+    { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
+    { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 58%, #5F6567 58% 100%), repeating-linear-gradient(0deg, #F2F4F3 0 6px, #CDD2D1 6px 7px)' },
+    { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(180deg, #D9DCDA 0 34%, #B5BAB8 34% 58%, #A7ACAB 58% 74%, #E3B126 74% 77%, #A7ACAB 77% 100%)' },
+    { k: 'buero', t: 'Personalraum', bg: 'linear-gradient(180deg, #F1EEE8 0 58%, #C6A57E 58% 100%)' },
+    { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 58%, #9FA19E 58% 100%)' },
   ];
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');

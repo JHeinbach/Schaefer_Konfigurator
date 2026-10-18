@@ -4,6 +4,7 @@
      1. Cursorpunkt bleibt bei Zoom und anschließendem Orbit am gleichen Bildpunkt
      2. Eingaberate, Richtungswechsel, Zeigerverlust und kurzer Nachlauf
      3. Getrennter Blickpunkt, Pan und Vorschau-Wiederherstellung
+     4. Weiches Ende beim Herauszoomen: stetig, monoton, nie über die Höchstweite, nie Sprung nach innen
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,4 +90,15 @@ test('Dieselbe zeitliche Dämpfung erreicht bei 30, 60 und 144 Bildern dieselbe 
 });
 test('Ein vorübergehend spätes Bild holt Eingaben zeitlich nach statt lange hinterherzulaufen', () => {
   const { camera, controls } = fixture(); controls.rotateBy(.5, 0); controls.update(.25); const pos = camera.position.clone(); settle(controls); assert.ok(camera.position.distanceTo(pos) < .00001);
+});
+test('Herauszoomen läuft vor der Höchstweite weich aus, ohne Anschlag und ohne Sprung nach innen', () => {
+  const { camera, controls } = fixture(); controls.maxDistance = 12;
+  const steps = [];
+  for (let i = 0; i < 200; i++) { controls.dolly(1.08); steps.push(camera.position.distanceTo(controls.target)); }
+  for (let i = 1; i < steps.length; i++) assert.ok(steps[i] >= steps[i - 1] - 1e-9, 'Abstand wächst monoton');
+  assert.ok(steps.at(-1) <= 12 + 1e-9, 'nie über die Höchstweite');
+  const late = steps.slice(-20).map((d, i, a) => (i ? d - a[i - 1] : 0)).slice(1);
+  assert.ok(Math.max(...late) < .01, 'kurz vor dem Ende nur noch kleinste Schritte');
+  camera.position.set(0, 1, 30); controls.sync();
+  controls.dolly(.95); near(camera.position.distanceTo(controls.target), 30 * .95, 1e-6);
 });
