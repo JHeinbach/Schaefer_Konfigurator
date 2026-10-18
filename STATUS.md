@@ -1,5 +1,17 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- codex:github-sync-20261018:start -->
+## Projektstand geprüft und auf GitHub gesichert – 18.10.2026, 09:36 (Europe/Berlin), Codex
+
+- **Auftrag:** Jakob hat die Aktualisierung von Obsidian und GitHub ausdrücklich beauftragt. Der aktuelle Code einschließlich der vorherigen lokalen Änderungen ist regulär committed und gepusht.
+- **GitHub:** Privates Repository [JHeinbach/Schaefer_Konfigurator](https://github.com/JHeinbach/Schaefer_Konfigurator), Branch `codex/refined-configurator`, Anwendungscode-Commit [`deec5f1`](https://github.com/JHeinbach/Schaefer_Konfigurator/commit/deec5f12eb90d12910671bd51c5bda97f49e4ed9) – „Refine configurator UI and harden product workflows“. `git ls-remote` bestätigt denselben Commit auf GitHub. 46 geänderte/neue Dateien gesichert. Arbeitsstand nach dem Code-Push sauber; dieser Sicherungsnachweis wird anschließend separat eingecheckt. Kein Merge nach `main` und kein Produktivdeployment ausgeführt.
+- **Enthalten:** Einheitliche transparente/responsive Oberfläche, freier kontrollierter Cursorzoom/Orbit, größere Abschnittsnummern, tieferer Fade, volle Seitenbreite, Eingangs- und Preiszähleranimationen. Ebenso die zuvor lokal vorliegenden Verbesserungen an Upload/Draco, Produkteditor, automatischem Speichern, Entwurfswiederherstellung, Teilen, Mengen und Fehlerdarstellung. Bestehende Änderungen wurden erhalten und gemeinsam gesichert.
+- **Erneut geprüft am 18.10., 09:35:** **107/107 Tests bestanden**, Typprüfung, Formatprüfung, Build (12 Bausteine) und `git diff --check` erfolgreich. Log `/private/tmp/schaefer-github-sync-tests-20261018.log`. Keine erkannten Schlüssel/Verbindungskennwörter im geänderten Sicherungsumfang, keine Datei über 20 MiB. Keine neuen Browserprüfungen in dieser Sicherungsrunde; frühere lokale Sicht-/Interaktionsbelege bleiben im Verlauf.
+- **Checkout:** `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`, App `schaefer-konfigurator-live`. Gemeinsamer Einstieg: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`. Bestehende Projektnotiz und Tagesjournal fortgeschrieben; frühere lokale Zwischenstände darunter als Verlauf erhalten. Die automatische private AgentHub-Sicherung bleibt zusätzlich bestehen.
+- **Offen/nächster Schritt:** Jakobs weitere Sicht-/Bedienungsrückmeldung einarbeiten. Fachliche Hersteller-Maßfreigabe und echte Vercel-/Geräte-/Browsermatrix bleiben separat offen; die GitHub-Sicherung ist keine Produktivfreigabe.
+
+<!-- codex:github-sync-20261018:end -->
+
 <!-- codex:entry-price-20261018:start -->
 ## Tieferer Fade, volle Breite und animierter Seitenauftakt lokal abgeschlossen – 18.10.2026, 00:40 (Europe/Berlin), Codex
 
