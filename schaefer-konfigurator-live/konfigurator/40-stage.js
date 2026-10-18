@@ -39,14 +39,12 @@ const Stage = (() => {
   let envName = 'studio', materialRevision = 0;
   const camera = new THREE.PerspectiveCamera(28, 1, 0.03, 200);
   camera.position.set(3.4, 2.1, 4.6);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, { enableDamping: true, dampingFactor: 0.075, minDistance: 0.08, maxDistance: 40, zoomToCursor: false, enablePan: true, minPolarAngle: 0, maxPolarAngle: Math.PI, rotateSpeed: 0.55, zoomSpeed: 0.9, panSpeed: 0.8, screenSpacePanning: true });
+  const controls = createProductControls(THREE, camera, renderer.domElement);
+  Object.assign(controls, { minDistance: .08, maxDistance: 40, enablePan: true, minPolarAngle: .025, maxPolarAngle: Math.PI - .025, rotateSpeed: .55, zoomSpeed: .9, panSpeed: .8 });
   controls.target.set(0, 1, 0);
   /* Freies Drehen wie in Blender: linke (oder mittlere) Maustaste ziehen → stufenlos rundherum, auch über und unter
      den eingestellten Blickpunkt; rechte Maustaste bzw. Shift + Ziehen → verschieben; Mausrad, Trackpad-Pinch oder zwei Finger → zoomen
      (sonst scrollt das Mausrad die Seite; auf Touch-Geräten scrollt senkrechtes Wischen die Seite). Nachlauf mit Dämpfung. */
-  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
-  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
   /* ---------- Softbox-Studio als Umgebungslicht (HDR über PMREM) ---------- */
   function studioEnv(dc) {
@@ -234,10 +232,11 @@ const Stage = (() => {
   const VIEWS = { front: [0, 0.08, 1], iso: [0.92, 0.46, 1.28], iso2: [-0.92, 0.46, 1.28], side: [1, 0.08, 0.0001], left: [-1, 0.08, 0.0001], rear: [0, 0.1, -1], top: [0.0001, 1, 0.0001], bottom: [0.0001, -1, 0.0001], detail: [0.55, 0.12, 1] };
   let tween = null, current = 'iso';
   function frameBox(box, view = current, dur = 900, pad = 1.08) {
+    controls.stopMotion();
     if (typeof view === 'string') current = view;
     const p = poseForBox(box, view, pad, camera.aspect);
     const pos = p.position, c = p.target;
-    if (!dur) { camera.position.copy(pos); controls.target.copy(c); controls.update(); return; }
+    if (!dur) { camera.position.copy(pos); controls.target.copy(c); controls.sync(); return; }
     tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: c };
   }
   // Kameraposition, die die Box vollständig zeigt (Richtung als Ansichtsname oder Vektor)
@@ -277,6 +276,7 @@ const Stage = (() => {
   function pick(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    camera.updateMatrixWorld(); root.updateMatrixWorld(true);
     ray.setFromCamera(ptr, camera);
     const tp = performance.now();
     const hits = ray.intersectObject(root, true);
@@ -289,59 +289,57 @@ const Stage = (() => {
     return null;
   }
   renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; });
-  /* Ein verlorenes Loslassen (Fensterwechsel mitten im Ziehen, Systemdialog, entzogener Zeiger) darf die Steuerung nie
-     blockieren: OrbitControls würde den Zeiger sonst weiter verfolgen und jedes weitere Drehen, Verschieben und Zoomen ignorieren. */
-  function releaseControls() {
-    const c = controls; if (!c._pointers || !c._pointers.length) return;
-    for (const id of [...c._pointers]) { try { c.domElement.releasePointerCapture(id); } catch (_) {} c._removePointer({ pointerId: id }); }
-    c.domElement.removeEventListener('pointermove', c._onPointerMove); c.domElement.removeEventListener('pointerup', c._onPointerUp);
-    c.state = -1; c.dispatchEvent({ type: 'end' });
-  }
-  const tracked = e => !!(controls._pointers && controls._pointers.includes(e.pointerId));
-  renderer.domElement.addEventListener('pointerdown', e => { if (tracked(e)) releaseControls(); }, { capture: true });   // läuft vor OrbitControls
-  renderer.domElement.addEventListener('lostpointercapture', e => { if (tracked(e)) releaseControls(); });
-  addEventListener('blur', () => { releaseControls(); wheelMotion.reset(); });
+  /* Zeigerverlust beendet die Geste zuverlässig, ohne alte Bewegungsimpulse. */
+  function releaseControls() { controls.cancelInteraction(); }
+  addEventListener('blur', () => { releaseControls(); wheelMotion.reset(); down = null; hoverEvt = null; });
+  renderer.domElement.addEventListener('pointercancel', () => { down = null; hoverEvt = null; });
   renderer.domElement.addEventListener('pointermove', e => { if (!down) hoverEvt = e; else if (hoverEvt !== null) { hoverEvt = null; onHover(null); } });
   renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; onHover(null); });
-  /* ---------- Blickpunkt und Produktzoom ----------
-     Drehen und Verschieben behalten den aktuellen Blickpunkt. Erst eine Zoomgeste
-     führt den Spind sanft zur Bildmitte zurück, ohne die Blickrichtung zu ändern. */
-  let zoomCenter = null;
+  /* ---------- Cursorzoom und bleibender Drehpunkt ----------
+     Der getroffene Produktpunkt wird Drehpunkt, ohne die Blickrichtung oder
+     seine Bildschirmposition zu ändern. Herauszoomen führt stufenlos zur Mitte. */
+  let zoomReturn = null, wheelFocus = null;
   function orbitAnchor() { return baseBox && !baseBox.isEmpty() ? baseBox.getCenter(new THREE.Vector3()) : controls.target.clone(); }
-  function beginZoom(now) {
-    if (!zoomCenter && controls.target.distanceToSquared(orbitAnchor()) > 1e-10) zoomCenter = { start: now, prev: 0 };
+  const focusRay = new THREE.Raycaster(), focusPointer = new THREE.Vector2(), focusPlane = new THREE.Plane();
+  focusRay.layers.set(1);
+  function cursorFocus(x, y) {
+    const r = renderer.domElement.getBoundingClientRect();
+    focusPointer.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2);
+    camera.updateMatrixWorld(); root.updateMatrixWorld(true); focusRay.setFromCamera(focusPointer, camera);
+    const hit = focusRay.intersectObject(root, true).find(h => { let o = h.object; while (o) { if (!o.visible) return false; o = o.parent; } return true; });
+    if (hit) return hit.point.clone();
+    focusPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), controls.target);
+    const point = focusRay.ray.intersectPlane(focusPlane, new THREE.Vector3()) || controls.target.clone();
+    // Leere Bildbereiche bleiben erreichbar, aber der Drehpunkt nie weit neben dem Produkt.
+    if (baseBox && !baseBox.isEmpty()) baseBox.clampPoint(point, point);
+    return point;
   }
-  function settleZoom(now) {
-    if (!zoomCenter) return false;
-    const progress = reduceMotion() ? 1 : elapsedProgress(zoomCenter.start, now, 280);
-    const k = progress * progress * (3 - 2 * progress), weight = (k - zoomCenter.prev) / Math.max(1e-6, 1 - zoomCenter.prev);
-    const pose = recenteredPose(camera.position.toArray(), controls.target.toArray(), orbitAnchor().toArray(), weight);
-    camera.position.fromArray(pose.position); controls.target.fromArray(pose.target); camera.updateMatrixWorld();
-    zoomCenter.prev = k; if (progress === 1) zoomCenter = null;
-    return true;
+  function beginReturn() {
+    if (zoomReturn) return;
+    const distance = camera.position.distanceTo(controls.target);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const fit = baseBox && !baseBox.isEmpty() ? fitFrame(baseBox, dir).dist : distance * 1.5;
+    zoomReturn = { start: distance, finish: Math.max(distance * 1.35, fit * .92), weight: 0 };
   }
   renderer.domElement.addEventListener('pointerdown', () => {
-    // Eine neue Dreh-/Verschiebegeste übernimmt ohne nachlaufende Zentrierung.
-    wheelMotion.reset(); zoomCenter = null; cameraVelocity = null;
+    wheelMotion.reset(); zoomReturn = null; wheelFocus = null; cameraVelocity = null;
   }, { capture: true });
-  const _ray = new THREE.Ray(), _hit = new THREE.Vector3(), _wall = new THREE.Box3();
-  function keepOutside() {
-    if (!baseBox || baseBox.isEmpty() || tween || (SHOTS[current] && SHOTS[current].detail)) return;   // Detailansichten (z. B. 19"-Befestigung) liegen bewusst im Schrank
-    _wall.copy(baseBox).expandByScalar(0.12);
-    if (!_wall.containsPoint(camera.position)) return;
-    _ray.origin.copy(controls.target); _ray.direction.copy(camera.position).sub(controls.target).normalize();
-    if (_ray.intersectBox(_wall, _hit)) camera.position.copy(_hit);
-  }
   // Alle Rad-/Trackpad-Impulse gehen durch denselben zeitbasierten Verlauf.
-  // Kein zweites OrbitControls.update pro Bild und kein harter erster Zoomschritt.
-  const wheelMotion = createWheelMotion(), zoomOffset = new THREE.Vector3();
+  // Eine einzige Eingabeintegration pro Bild, unabhängig von der Zeiger-Abtastrate.
+  const wheelMotion = createWheelMotion();
   renderer.domElement.addEventListener('wheel', e => {
     e.preventDefault(); e.stopImmediatePropagation();
     if (!controls.enabled || !controls.enableZoom) return;
     const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 10 : 1);
-    tween = null; cameraVelocity = null; controls.autoRotate = false;
-    beginZoom(performance.now());
-    wheelMotion.push(Math.max(-480, Math.min(480, px)), performance.now());
+    tween = null; cameraVelocity = null; controls.autoRotate = false; if (!wheelMotion.active) controls.stopMotion();
+    const now = performance.now();
+    if (px < 0) {
+      if (!wheelFocus || now - wheelFocus.time > 220 || Math.hypot(e.clientX - wheelFocus.x, e.clientY - wheelFocus.y) > 18) {
+        wheelFocus = { x: e.clientX, y: e.clientY, point: cursorFocus(e.clientX, e.clientY), time: now };
+      }
+      wheelFocus.time = now; zoomReturn = null; controls.setPivot(wheelFocus.point);
+    } else if (px > 0) { wheelFocus = null; beginReturn(); }
+    wheelMotion.push(Math.max(-480, Math.min(480, px)), now);
     lastInput = performance.now(); invalidate();
   }, { capture: true, passive: false });
   const wrapEl = host.parentElement;
@@ -363,20 +361,35 @@ const Stage = (() => {
     if (e.key === '0') { applyShot(SHOTS[current] ? current : 'hero', { dur: 700 }); return; }
     zoomBy(e.key === '-' ? 1.18 : 0.85);
   }, { capture: true });
+  const zoomCoefficient = -Math.log(.95) * .01;
+  // Touch und Tastatur benutzen denselben zeitbasierten Zoom wie das Mausrad.
+  controls.onZoom = (logFactor, x, y) => {
+    const scale = zoomCoefficient * controls.zoomSpeed;
+    renderer.domElement.dispatchEvent(new WheelEvent('wheel', { deltaY: logFactor / scale, clientX: x, clientY: y, cancelable: true }));
+  };
   function stepWheel(now) {
     if (!wheelMotion.active) return false;
     const delta = wheelMotion.sample(now, reduceMotion());
     if (Math.abs(delta) < 1e-8) return true;
-    beginZoom(now);
-    const before = camera.position.distanceTo(controls.target);
-    const after = THREE.MathUtils.clamp(before * Math.exp(delta * -Math.log(.95) * .01 * controls.zoomSpeed), controls.minDistance, controls.maxDistance);
-    zoomOffset.copy(camera.position).sub(controls.target).multiplyScalar(after / Math.max(before, 1e-6));
-    camera.position.copy(controls.target).add(zoomOffset);
-    camera.updateMatrixWorld();
-    if (after === controls.minDistance || after === controls.maxDistance) wheelMotion.reset();
+    const factor = Math.exp(delta * zoomCoefficient * controls.zoomSpeed);
+    const ratio = controls.dolly(factor);
+    if (delta > 0 && zoomReturn) {
+      // Rückführung wächst mit dem tatsächlichen Herauszoomen. Ein kleiner
+      // Radimpuls löst keine unabhängige seitliche 360-ms-Kamerafahrt mehr aus.
+      const distance = camera.position.distanceTo(controls.target);
+      const progress = THREE.MathUtils.clamp(Math.log(distance / zoomReturn.start) / Math.log(zoomReturn.finish / zoomReturn.start), 0, 1);
+      const weight = progress * progress * (3 - 2 * progress);
+      const step = (weight - zoomReturn.weight) / Math.max(1e-8, 1 - zoomReturn.weight);
+      const shift = orbitAnchor().sub(controls.target).multiplyScalar(Math.max(0, step));
+      controls.shift(shift);
+      controls.pivot.lerp(orbitAnchor(), Math.max(0, step));
+      zoomReturn.weight = weight;
+    }
+    if (Math.abs(ratio - 1) < 1e-10) wheelMotion.reset();
     return true;
   }
   function flyTo(point, dist, dur = 700) {
+    controls.stopMotion();
     const dir = camera.position.clone().sub(controls.target).normalize();
     const p1 = point.clone().addScaledVector(dir, dist);
     tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1, t0: controls.target.clone(), t1: point.clone() };
@@ -391,8 +404,8 @@ const Stage = (() => {
     const layer = document.createElement('div'); layer.className = 'hp-layer'; host.appendChild(layer);
     let list = [], onHit = () => {};
     const p = new THREE.Vector3(), nw = new THREE.Vector3(), toCam = new THREE.Vector3(), camDir = new THREE.Vector3();
-    // Verdeckung (Strahl Kamera → Punkt gegen sichtbare Geometrie): höchstens alle 150 ms, nie im Ruhezustand wiederholt
-    const occRay = new THREE.Raycaster(); let occT = 0;
+    // Verdeckung nur gegen einfache Trefferkörper (Ebene 1), statt Tausende sichtbare Dreiecke; höchstens alle 150 ms.
+    const occRay = new THREE.Raycaster(); occRay.layers.set(1); let occT = 0;
     function occluded(world) {
       const dir = world.clone().sub(camera.position), dist = dir.length(); occRay.set(camera.position, dir.normalize()); occRay.far = dist - 0.004;
       for (const hit of occRay.intersectObject(root, true)) { let o = hit.object, ok = true; while (o) { if (!o.visible) { ok = false; break; } o = o.parent; } if (ok && !(hit.object.material && hit.object.material.alphaTest > 0)) return true; }
@@ -432,7 +445,7 @@ const Stage = (() => {
   })();
   renderer.domElement.addEventListener('pointerup', e => {
     const d = down; down = null;
-    if (!d || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
+    if (!d || controls.dragged || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
     const h = pick(e);
     onPick(h);
   });
@@ -505,14 +518,16 @@ const Stage = (() => {
   }
   const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function stepTo(p1, t1) {
-    if (!live || reduceMotion()) { tween = null; cameraVelocity = null; camera.position.copy(p1); controls.target.copy(t1); controls.update(); invalidate(); return; }
+    controls.stopMotion();
+    if (!live || reduceMotion()) { tween = null; cameraVelocity = null; camera.position.copy(p1); controls.target.copy(t1); controls.sync(); invalidate(); return; }
     tween = { t: 0, dur: 0.28, p0: camera.position.clone(), p1, t0: controls.target.clone(), t1 }; invalidate();
   }
   function zoomBy(factor) {
-    wheelMotion.reset(); zoomCenter = null;
-    const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
-    const offset = base.clone().sub(t), distance = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
-    const center = orbitAnchor(); stepTo(center.clone().addScaledVector(offset.normalize(), distance), center);
+    controls.userInput();
+    tween = null; cameraVelocity = null; controls.stopMotion();
+    if (factor > 1) beginReturn(); else zoomReturn = null;
+    wheelMotion.push(Math.log(factor) / (zoomCoefficient * controls.zoomSpeed), performance.now());
+    lastInput = performance.now(); invalidate();
   }
   let paused = false;
 
@@ -524,16 +539,9 @@ const Stage = (() => {
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const REST_MS = 140;   // so lange ohne Änderung gilt die Ansicht als ruhend → Standbild wird verfeinert
   const FADE = 6;        // Standbild-Durchläufe, über die aus dem Live-Bild überblendet wird
-  const DAMP = 0.07;     // Dämpfung je Bild bei 60 Bilder/s (wird auf die tatsächliche Bildrate umgerechnet)
   const accSamples = () => ({ standard: 4, high: 20, ultra: 32 }[GFX.quality.level] || 12);
   function invalidate(shadows = false) { dirty = true; acc = 0; if (shadows) { renderer.shadowMap.needsUpdate = true; CS.mark(); } }
-  let controlDistance = camera.position.distanceTo(controls.target);
-  controls.addEventListener('change', () => {
-    const distance = camera.position.distanceTo(controls.target);
-    // Auch ein echter Zwei-Finger-Pinch führt zur Produktmitte; reines Schieben bleibt frei.
-    if (!tween && controls._pointers?.length > 1 && Math.abs(distance - controlDistance) > 1e-5) beginZoom(performance.now());
-    controlDistance = distance; invalidate();
-  });
+  controls.addEventListener('change', () => invalidate());
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -577,6 +585,9 @@ const Stage = (() => {
   function loop(now) {
     requestAnimationFrame(loop);
     if (paused || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
+    // UI-Einblendungen haben Vorrang vor freiwilliger Standbildverfeinerung.
+    // Eine echte Kamera- oder Türbewegung läuft weiterhin im Bildschirmtakt.
+    if (now < (App.motionUntil || 0) && !tween && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
     // Ein fehlerhaftes Einzelbild darf die Bühne nie anhalten: Zustand bereinigen, kurz aussetzen, erneut versuchen
     try { frame(now); errN = 0; }
     catch (e) { recoverFrame(e); errUntil = now + Math.min(2000, 120 * errN); }
@@ -591,17 +602,15 @@ const Stage = (() => {
   }
   function frame(now) {
     // Jede verfügbare Bildschirmaktualisierung nutzen; die GPU ruht weiterhin ohne Änderungen.
-    const dt = Math.min((now - (lastRenderT || now - 16.7)) / 1000, 1 / 20);
+    const inputDt = Math.min(.25, (now - (lastRenderT || now - 16.7)) / 1000);
+    const dt = Math.min(inputDt, 1 / 20);
     lastRenderT = now;
     let moving = false;
-    if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); tweenPose(tween, tween.t, now); if (tween.t >= 1) { const th = tween.then; tween = null; cameraVelocity = null; if (th) th(); } moving = true; }
+    if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); tweenPose(tween, tween.t, now); if (tween.t >= 1) { const th = tween.then; tween = null; cameraVelocity = null; controls.sync(); if (th) th(); } moving = true; }
     // Nachlauf der Kamera in Echtzeit statt je Bild – gleiches Gefühl bei 60, 75 oder 90 Bildern/s
-    controls.dampingFactor = 1 - Math.pow(1 - DAMP, dt * 60);
     if (stepWheel(now)) moving = true;
-    if (controls.update()) moving = true;
-    if (settleZoom(now)) moving = true;
+    if (controls.update(inputDt, reduceMotion())) moving = true;
     if (Dims.step(now)) moving = true;
-    keepOutside();
     // Nahbereich: Clipping-Ebenen mit dem Abstand mitführen (Makro bis 3 cm ohne Abschneiden, fern ohne Z-Flimmern)
     { const d = camera.position.distanceTo(controls.target); const n = THREE.MathUtils.clamp(d * 0.012, 0.0015, 0.05); if (Math.abs(n - camera.near) / camera.near > 0.1) { camera.near = n; camera.far = Math.max(60, d * 60); camera.updateProjectionMatrix(); } }
     if (Doors.anyMoving()) { Doors.step(dt); renderer.shadowMap.needsUpdate = true; CS.mark(); moving = true; }
@@ -646,6 +655,7 @@ const Stage = (() => {
      und die Kamera rastet nie auf feste Stufen ein (feste Positionen gibt es nur über die Bildleiste). */
   let lastInput = 0;
   ['pointerdown', 'wheel', 'keydown'].forEach(t => host.addEventListener(t, () => { lastInput = performance.now(); }, { passive: true }));
+  controls.addEventListener('input', () => { lastInput = performance.now(); App.lastInput = lastInput; });
   controls.addEventListener('start', () => { lastInput = performance.now(); tween = null; cameraVelocity = null; });   // eigenes Drehen/Zoomen beendet jede Kamerafahrt sofort
   // Umlaufbahn um die Aufstellung: Abstand, aus dem die Kulisse bemessen wird
   function orbit() {
@@ -713,7 +723,7 @@ const Stage = (() => {
   // dur 'auto': Flugdauer nach Schwenkwinkel und Abstandsänderung (kurzer Schwenk zügig, Seitenwechsel ruhiger)
   function applyShot(id, { dur = 900 } = {}) {
     const sh = SHOTS[id]; if (!sh) return 0;
-    wheelMotion.reset(); zoomCenter = null;
+    wheelMotion.reset(); zoomReturn = null; wheelFocus = null; controls.stopMotion();
     const p = shotPose(id); if (!p) return 0;
     current = id;
     if (dur === 'auto') {
@@ -725,7 +735,7 @@ const Stage = (() => {
     if (sh.doors) setDoors(shotDoors(id), !dur);
     const destination = tween || { p1: camera.position, t1: controls.target };
     if (dur && p.position.distanceToSquared(destination.p1) < 1e-8 && p.target.distanceToSquared(destination.t1) < 1e-8) return 0;
-    if (!dur) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.update(); invalidate(true); camMoving = true; }
+    if (!dur) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; }
     else { tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: p.position, t0: controls.target.clone(), t1: p.target }; invalidate(); }
     return dur;
   }
@@ -746,7 +756,7 @@ const Stage = (() => {
         if (i) await new Promise(r => document.hidden ? yieldTask().then(r) : requestAnimationFrame(r));
         if (gate) await gate();
         if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) return null;
-        const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), aspect: camera.aspect, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
+        const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
           helpers: helpers.visible, scenery: scenery.visible, contact: CS.group.visible, floor: floorShadow.visible, floorColor: floorShadow.material.color.clone(), floorOpacity: floorShadow.material.opacity, root: root.visible,
           bg: scene.background, environment: scene.environmentIntensity, exposure: renderer.toneMappingExposure, hemi: hemi.intensity, key: key.intensity, keyColor: key.color.clone(), rim: rim.intensity, rimColor: rim.color.clone(), sun: SUN.clone(), autoClear: renderer.autoClear };
         helpers.visible = false;
@@ -788,7 +798,7 @@ const Stage = (() => {
           scene.background = prev.bg; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
           key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
-          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); camera.aspect = prev.aspect; camera.near = prev.near; controls.update(); camera.updateProjectionMatrix();
+          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
           if (editorial) shadowKey = ''; fitShadow(); if (editorial || doorsChange) renderer.shadowMap.needsUpdate = true;
         }
       }
@@ -821,7 +831,7 @@ const Stage = (() => {
   function showGlNote(st) {
     glNote.hidden = !st; glNote.classList.toggle('failed', st === 'failed');
     glNote.innerHTML = st === 'failed'
-      ? '<div><b>3D-Darstellung angehalten</b><span>Der Browser hat die Grafikausgabe beendet. Ihre Konfiguration ist gespeichert.</span><button class="btn primary sm" data-act="reloadApp">3D-Ansicht neu starten</button></div>'
+      ? '<div><b>3D-Darstellung angehalten</b><span>Der Browser hat die Grafikausgabe beendet. Ihre Auswahl bleibt auf dieser Seite erhalten. Bitte die 3D-Ansicht neu starten. Bei wiederholtem Fehler den Browser aktualisieren oder die Hardwarebeschleunigung prüfen. Fehlercode: grafik_kontext.</span><button class="btn primary sm" data-act="reloadApp">3D-Ansicht neu starten</button></div>'
       : st ? '<div><i class="spin"></i><b>3D-Ansicht wird wiederhergestellt …</b></div>' : '';
   }
   let lostTimer = null;
@@ -956,7 +966,7 @@ const Stage = (() => {
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
     if (exporting) throw new Error('Es wird gerade ein Rendering berechnet – bitte kurz warten');
     // laufende Kamerafahrt und aktuelle Ansicht merken (das Standbild entsteht synchron, die Fahrt läuft danach weiter)
-    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), aspect: camera.aspect, bg: scene.background, near: camera.near, tween, current };
+    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, bg: scene.background, near: camera.near, tween, current };
     const hid = helpers.visible; helpers.visible = false;
     // Freisteller: Farbe vor Schwarz + Deckungsmaske (gleicher Subpixel-Versatz) → Farbe/Alpha ohne Saum; Boden und Schatten ausgeblendet
     const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
@@ -994,7 +1004,7 @@ const Stage = (() => {
       if (maskTmp) { maskTmp.dispose(); maskMat.dispose(); }
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; helpers.visible = hid;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); camera.aspect = prev.aspect; camera.near = prev.near; controls.update(); camera.updateProjectionMatrix(); fitShadow();
+      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); fitShadow();
       tween = prev.tween; current = prev.current;
       // Das sichtbare Bild bleibt gültig (eigene Puffer) – nur Schatten für die nächste Live-Ansicht neu berechnen, nicht neu verfeinern
       renderer.shadowMap.needsUpdate = true; CS.mark();
@@ -1026,7 +1036,7 @@ const Stage = (() => {
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
     exporting = true;
     const ep = ctxEpoch;
-    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), aspect: camera.aspect, bg: scene.background, near: camera.near, tween, current, ctl: controls.enabled };
+    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, bg: scene.background, near: camera.near, tween, current, ctl: controls.enabled };
     const hid = helpers.visible; helpers.visible = false; controls.enabled = false;
     const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });
@@ -1098,7 +1108,7 @@ const Stage = (() => {
       [out, mask, maskTmp].forEach(t => t && t.dispose()); if (maskMat) maskMat.dispose();
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; helpers.visible = hid; controls.enabled = prev.ctl;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); camera.aspect = prev.aspect; camera.near = prev.near; controls.update(); camera.updateProjectionMatrix();
+      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
       tween = prev.tween; current = prev.current;
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark();
       exporting = false; dirty = true; acc = 0;
@@ -1168,7 +1178,7 @@ const Stage = (() => {
       const target = nf.center.clone().add(off), pos = target.clone().addScaledVector(dir, nf.dist * zoom);
       if (pos.y < 0.12 && dir.y > -0.5) pos.y = 0.12;
       if (pos.distanceTo(base) < 1e-3 && target.distanceTo(t) < 1e-3) return;   // nichts zu tun
-      if (!dur || !live) { tween = null; camera.position.copy(pos); controls.target.copy(target); controls.update(); invalidate(true); return; }
+      if (!dur || !live) { tween = null; camera.position.copy(pos); controls.target.copy(target); controls.sync(); invalidate(true); return; }
       tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: pos, t0: controls.target.clone(), t1: target }; invalidate();
     },
     onPick(fn) { onPick = fn; }, onHover(fn) { onHover = fn; }, onHotspot(fn) { HS.onHit(fn); }, hoverHotspot: a => HS.hover(a),
@@ -1179,19 +1189,19 @@ const Stage = (() => {
     flyTo, doors(side, open) { Doors.setAll(side, open); renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); },
     // Tastatur (Pfeile, +/−): kurze, weich auslaufende Schritte – auch bei gehaltener Taste gleichmäßig
     zoomBy,
-    orbitBy(az, el) { const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target; const off = base.clone().sub(t), sph = new THREE.Spherical().setFromVector3(off); sph.theta += az; sph.phi = THREE.MathUtils.clamp(sph.phi - el, controls.minPolarAngle, controls.maxPolarAngle); off.setFromSpherical(sph); stepTo(t.clone().add(off), t.clone()); },
+    orbitBy(az, el) { tween = null; cameraVelocity = null; controls.rotateBy(az, -el); lastInput = performance.now(); invalidate(); },
     // Galerie: Live-Bühne rechnet verdeckt mit (sofort bereit), Bedienung erst im 3D-Modus
     // '3d' frei steuerbar · 'fly' Kamerafahrt zwischen festen Ansichten (Bild läuft, Bedienung gesperrt) · 'gallery' GPU ruht
     setMode(m) { const on = m === '3d', run = on || m === 'fly'; if (run && !live) liveSince = performance.now(); live = run; controls.enabled = on;
       if (on) releaseControls(); else wheelMotion.reset();
-      if (!run) { releaseControls(); if (tween) { camera.position.copy(tween.p1); controls.target.copy(tween.t1); const th = tween.then; tween = null; controls.update(); th && th(); } camMoving = false; } host.classList.toggle('live', on); invalidate(); },
+      if (!run) { releaseControls(); if (tween) { camera.position.copy(tween.p1); controls.target.copy(tween.t1); const th = tween.then; tween = null; controls.sync(); th && th(); } camMoving = false; } host.classList.toggle('live', on); invalidate(); },
     get live() { return live; },
     // laufende Kamerafahrt an der aktuellen Stelle anhalten (Nutzer greift während des Flugs ein)
     halt() { tween = null; cameraVelocity = null; invalidate(); },
     // Grafikkontext: 'lost' · 'restored' · 'failed' (nicht wiederhergestellt)
     onContext(fn) { ctxFns.push(fn); }, get materialRevision() { return materialRevision; },
     get contextLost() { return glLost(); }, get contextEpoch() { return ctxEpoch; }, get exporting() { return exporting; },
-    get idleMs() { return performance.now() - lastInput; },
-    ready() { document.getElementById('stageLoader')?.classList.add('hide'); },
+    get idleMs() { return controls.interacting ? 0 : performance.now() - lastInput; },
+    ready() { document.getElementById('stageLoader')?.classList.add('hide'); window.dispatchEvent(new Event('stage-ready')); },
   };
 })();

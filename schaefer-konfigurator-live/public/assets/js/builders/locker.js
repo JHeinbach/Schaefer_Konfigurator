@@ -16,10 +16,11 @@
    ===================================================================== */
 import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, pivot, mesh, rbox, cyl, labelMaterial, mergeStatic, woodMaterial, woodBlock } from '../kit.js';
 import { jacket, helmet, shoes } from './garderobe.js';
+import { lockerLayout, LOCKER_SIDE_FRAME } from '/shared/model-dimensions.js';
 
 const cache = new Map();
 const memo = (k, fn) => { let v = cache.get(k); if (v === undefined) { v = fn(); if (v && v.isBufferGeometry) v.userData.shared = true; cache.set(k, v); } return v; };
-const FR = 15, TOPF = 24, BOTF = 24, GAP = 2.5, MID = 8, DT = 20;   // Rahmen seitlich/oben/unten, Spalt, halber Türabstand an Trennwänden, Türtiefe
+const FR = LOCKER_SIDE_FRAME, TOPF = 24, BOTF = 24, GAP = 2.5, MID = 8, DT = 20;   // Rahmen seitlich/oben/unten, Spalt, halber Türabstand an Trennwänden, Türtiefe
 const satin = () => memo('satin', () => new THREE.MeshStandardMaterial({ name: 'Edelstahl satiniert', color: '#D6D9DC', metalness: 1, roughness: 0.24 }));
 const darkHole = () => memo('hole', () => new THREE.MeshBasicMaterial({ name: 'Bohrung', color: '#050506' }));
 const JACKETS = [['#1F2B45', '#5E656D'], ['#2D3136', '#C8551F'], ['#3A3D42', '#C9C92E'], ['#3B4230', '#6A6F5E']];
@@ -30,18 +31,17 @@ const HELMETS = ['#F2F2EE', '#F3C300', '#F2F2EE', '#1E5AA8', '#D52B1E'];
 
 export function buildLocker(p) {
   const root = new THREE.Group(); root.name = 'Kleiderspind';
-  const n = Math.max(1, Math.min(6, p.compartments | 0)), cw = Number(p.compWidth) || 300;
-  const W = n * cw + 2 * FR, D = p.depth || 500, HB = p.height || 1700;
+  const layout = lockerLayout(p), n = layout.compartments, cw = layout.compartmentWidth;
+  const W = layout.dims.w, D = layout.depth, HB = layout.bodyHeight;
   const tiers = String(p.tiers) === '2' ? 2 : 1;
   const body = powder(p.bodyColor), door = powder(p.doorColor), baseM = powder(p.baseColor || '9005'), bodyIn = inner(body, p.bodyColor);
   const t = 1.2;
   const anims = {}, hotspots = [];
   /* ---------- Unterbau ---------- */
-  const bench = p.base === 'sitzbank', BD = 320;
-  let y0;
-  if (p.base === 'sockel') { y0 = 100; buildPlinth(root, baseM, W, D, y0); }
-  else if (bench) { y0 = 420; buildBench(root, W, D, y0, BD); }
-  else { y0 = 150; buildFeet(root, W, D, y0); }
+  const bench = layout.bench, BD = layout.benchDepth, y0 = layout.baseHeight;
+  if (p.base === 'sockel') buildPlinth(root, baseM, W, D, y0);
+  else if (bench) buildBench(root, W, D, y0, BD);
+  else buildFeet(root, W, D, y0);
   const yT = y0 + HB, fx0 = -W / 2 + FR, zF = D / 2;
   /* ---------- Korpus ---------- */
   block(root, body, -W / 2, -W / 2 + t, y0, yT, -D / 2, zF, { r: 0.8, name: 'Seitenwand' });
@@ -126,12 +126,12 @@ export function buildLocker(p) {
         vb.visible = v < 0.004;
       },
     };
-    hotspots.push({ anim: id, obj: g, at: new THREE.Vector3(MM(xa + (xb - xa) * 0.56), MM(parts.ly), MM(zF + 2)), n: new THREE.Vector3(0, 0, 1), label: `Tür ${num}` });
+    hotspots.push({ anim: id, obj: g, at: new THREE.Vector3(MM((xa + xb) / 2), MM((ya + yb) / 2), MM(zF + 2)), n: new THREE.Vector3(0, 0, 1), label: `Tür ${num}` });
   }
   mergeStatic(root);
   root.userData.anims = anims;
   root.userData.hotspots = hotspots;
-  root.userData.dims = { w: W, h: yT, d: D + (bench ? BD : 0) };
+  root.userData.dims = { ...layout.dims };
   const views = [
     { id: 'innen', name: 'Abteil', dir: [0.22, 0.12, 1], zoom: 0.6, open: true },
     { id: 'detail', name: 'Verschluss', dir: [0.22, 0.04, 1], target: lockTarget, span: 0.24, zoom: 0.2, dy: MM(y0 + BOTF + (HB - BOTF - TOPF) * 0.53) - MM(yT) / 2, open: false },

@@ -200,7 +200,9 @@ export function endGrainMaterial(kind = 'buche') {
  *  damit benachbarte Leisten nicht identisch aussehen. Eigene Geometrie (wird beim Modellwechsel freigegeben). */
 export function woodBlock(parent, mat, x0, x1, y0, y1, z0, z1, { r = 2, name, offset = 0 } = {}) {
   const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0);
-  const g = (r > 0.2 ? new RoundedBoxGeometry(MM(w), MM(h), MM(d), 3, MM(Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01))) : new THREE.BoxGeometry(MM(w), MM(h), MM(d))).toNonIndexed();
+  const base = (r > 0.2 ? new RoundedBoxGeometry(MM(w), MM(h), MM(d), 3, MM(Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01))) : new THREE.BoxGeometry(MM(w), MM(h), MM(d)));
+  const g = base.index ? base.toNonIndexed() : base;
+  if (g !== base) base.dispose();
   const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
   const longX = w >= d && w >= h, longZ = d > w && d >= h;
   for (let i = 0; i < pos.count; i++) {

@@ -182,3 +182,14 @@ test('Gäste können keine Vorgänge zu offline geschalteten Produkten anlegen, 
   const ok = await quotes.save({ productId: offline, values: {}, ownerId: admin.id, source: 'vertrieb', actor: admin });
   assert.ok(ok.quote_number);
 });
+
+/* Inhalt: Die Verwaltungsübersicht muss bei veröffentlichten Produkten die veröffentlichte Definition lesen. */
+test('Produktliste zeigt Inhalte veröffentlichter Produkte ohne Entwurf und bevorzugt einen vorhandenen Entwurf', async () => {
+  const items = await catalog.listForStaff();
+  for (const seed of seeds) {
+    const item = items.find(p => p.id === seed.def.id);
+    assert.equal(item.characteristics, seed.def.characteristics.length, seed.def.id);
+    assert.equal(item.articles, seed.def.positions.reduce((count, p) => count + (p.rows || []).length, 0), seed.def.id);
+    assert.equal(item.tagline, seed.def.tagline || '', seed.def.id);
+  }
+});

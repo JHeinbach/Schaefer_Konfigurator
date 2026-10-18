@@ -88,8 +88,9 @@ function patchNode(x, y) {
   if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { x.replaceWith(y); return; }
   if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
   if (x.tagName === 'IMG' && x.getAttribute('src') !== y.getAttribute('src')) {
-    const src = y.getAttribute('src'), im = new Image(); im.src = src;
-    im.decode().then(() => { if (x.isConnected) x.setAttribute('src', src); }, () => { if (x.isConnected) x.setAttribute('src', src); });
+    const src = y.getAttribute('src'), im = new Image(); x.dataset.nextSrc = src; im.src = src;
+    const apply = () => { if (x.isConnected && x.dataset.nextSrc === src) { x.setAttribute('src', src); delete x.dataset.nextSrc; } };
+    im.decode().then(apply, apply);
     for (const at of [...y.attributes]) if (at.name !== 'src' && x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
     return;
   }
@@ -174,7 +175,7 @@ async function build3D(fit, token = ++buildToken) {
   try {
     root = await buildModel(DEF, App.state);
     if (token !== buildToken) return;
-    if (!root) { App.building = false; Stage.ready(); Shell.views.noModel(); return; }
+    if (!root) { $('#modelError').hidden = true; App.building = false; Stage.ready(); Shell.views.noModel(); return; }
     await Stage.prepare(root);
     while (Stage.exporting && token === buildToken) await new Promise(r => setTimeout(r, 150));
     if (token !== buildToken) return;
@@ -189,12 +190,12 @@ async function build3D(fit, token = ++buildToken) {
     Stage.Doors.restore(doorsBefore);
     console.error('3D-Modell konnte nicht aufgebaut werden', e);
     App.building = false; Stage.ready();
-    if (!build3D.warned) { build3D.warned = true; toast('Die 3D-Ansicht konnte für diese Auswahl nicht aktualisiert werden. Preise, Stückliste und Nummern sind korrekt.', { kind: 'err', ms: 7000 }); }
+    const notice = $('#modelError'); notice.hidden = false; notice.innerHTML = `${icon('warn', 's')} Die 3D-Ansicht zeigt noch den vorherigen Stand. Ihre neue Auswahl konnte nicht dargestellt werden. Bitte die Verbindung prüfen und erneut versuchen. <small>Fehlercode: modell_aufbau</small><br><button class="btn ghost" data-act="retryModel">3D-Ansicht erneut laden</button>`;
     return;
   } finally {
     if (root) Stage.disposeGroup(root);
   }
-  App.building = false; build3D.warned = false;
+  App.building = false; $('#modelError').hidden = true;
   for (const f of [() => syncLiveAnims(false), () => applyToggles(true), () => Shell.onBuild(fit)]) { try { f(); } catch (e) { console.error('Nach dem Aufbau', e); } }
   Stage.ready();
 }
@@ -254,16 +255,18 @@ function secCount(id) { return 0; }
    Inhalte werden nur neu geschrieben, wenn sich ihr Markup tatsächlich ändert (Scrollposition bleibt ruhig). */
 let catHtml = {};
 function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
-function renderAcc() {
+function renderAcc(only = null) {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
+    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><div class="cat-summary"><div><p class="cat-sum"></p></div></div><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
     Motion.reveal();
   }
   for (const st of ACC) {
+    if (only && st.id !== only) continue;
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
+    el.querySelector('.cat-summary').setAttribute('aria-hidden', String(!closed));
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
     const region = el.querySelector('.cat-b'), c = region.querySelector('.cat-bi');
     region.inert = closed; region.setAttribute('aria-hidden', String(closed));
@@ -274,16 +277,19 @@ function renderAcc() {
     const fresh = !catHtml[st.id]; catHtml[st.id] = html;
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
-  Previews.observe(box);
+  Previews.observe(only ? box.querySelector(`[data-sec="${only}"]`) || box : box);
 }
 const renderBody = () => renderAcc();
 const disclosureAnimations = new WeakMap();
 function toggleCat(id) {
-  App.motionUntil = performance.now() + 460;
+  App.motionUntil = performance.now() + 440;
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
-  renderAcc();
+  // Nur diese Kategorie aktualisieren; beim Öffnen auch zwischenzeitlich
+  // geänderte Optionen nachziehen. Unbeteiligte Gruppen bleiben unverändert.
+  renderAcc(id);
 }
+
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (typeof i === 'string') i = ACC.findIndex(x => x.id === i);
@@ -301,17 +307,14 @@ function scrollToSec(id) {
   Shell.spy.hold(900);
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Beträge wechseln als fertiger Preis; gezählte Zwischenbeträge passen zu keiner Konfiguration.
-function animatePrice(to) {
-  const text = to == null ? 'Auf Anfrage' : fmtPrice(to);
-  for (const el of [$('#priceV'), $('#priceV2')]) if (el) el.textContent = text;
-}
+// Der Zähler gestaltet nur die Anzeige; Berechnung und Angebot behalten den exakten Endpreis.
+function animatePrice(to) { Motion.price(to); }
 
 const shownTotal = b => (!b.complete ? null : App.ui.gross ? b.gross : b.netAfter);
 const priceFactor = () => (App.ui.gross ? 1 + BRAND.vat : 1);
 function renderFoot() {
   const r = App.report, b = App.bom;
-  $('#priceNote').textContent = !b.complete ? 'Angebot durch SCHÄFER' : App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}` : `netto zzgl. MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}`;
+  $('#priceNote').textContent = ((App.ui.qty || 1) > 1 && b.complete ? 'je Stück · ' : '') + (!b.complete ? 'Angebot durch SCHÄFER' : App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}` : `netto zzgl. MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}`);
   $('#grossTog').setAttribute('aria-checked', !!App.ui.gross);
   $('#grossTog').hidden = !b.priced;
   const btn = $('#checkBtn'); btn.className = 'pm-check' + (r.errs ? ' err' : r.warns ? ' warn' : '');
@@ -342,7 +345,7 @@ async function renderSummaryCutout() {
     if (App.building || k !== summaryImageKey()) return;
     // Abschlusskamera in Bildschirmschärfe (bis 1,5-fache Pixeldichte), einschließlich echter Bodenschatten.
     const k2 = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 32, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
+    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 32, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (App.entering || Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
     if (!canvas || k !== summaryImageKey()) return;
     const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
     if (!blob || k !== summaryImageKey()) return;
@@ -366,9 +369,10 @@ function summaryTitleBlock(s) {
 const GROUP_SEC = {};
 function renderInlineSummaryNow() {
   const el = $('#pSum'); if (!el || !App.state) return;
-  const s = App.state, b = App.bom, st = articleStatus(s), f = priceFactor();
-  const main = b.lines.filter(l => l.role === 'main').reduce((a, l) => a + (l.total || 0), 0);
-  const groups = new Map(); for (const l of b.lines) { if (!groups.has(l.group)) groups.set(l.group, []); groups.get(l.group).push(l); }
+  const s = App.state, b = App.bom, st = articleStatus(s), f = priceFactor(), offer = offerData(s);
+  const lines = b.lines.map((line, i) => ({ ...line, qty: offer.lines[i].qty, total: offer.lines[i].total }));
+  const main = lines.filter(l => l.role === 'main').reduce((a, l) => a + (l.total || 0), 0);
+  const groups = new Map(); for (const l of lines) { if (!groups.has(l.group)) groups.set(l.group, []); groups.get(l.group).push(l); }
   const cut = summaryCutout();
   const firstSec = ACC[0] ? ACC[0].id : '';
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
@@ -381,14 +385,16 @@ function renderInlineSummaryNow() {
     <aside class="sum-side">
       <h2><span>${esc(configTitleShort(s))}</span></h2>
       <div><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
+      <div class="sum-qty"><label for="inlineQty">Stückzahl</label><div class="stepper"><button type="button" data-act="sumQty" data-arg="-1" aria-label="Ein Stück weniger" ${offer.menge <= 1 ? 'disabled' : ''}>−</button><input id="inlineQty" type="number" inputmode="numeric" min="1" max="9999" value="${offer.menge}" aria-label="Stückzahl der Konfiguration"><button type="button" data-act="sumQty" data-arg="1" aria-label="Ein Stück mehr">+</button></div></div>
       <div class="sum-pr">
-        <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
-        ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${b.net - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
+        <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(offer.mwstSatz * 100)} % MwSt.` : 'netto'}${offer.menge > 1 ? ` · ${fmtNum(offer.menge)} Stück` : ''}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(App.ui.gross ? offer.summen.brutto : offer.summen.netto) : 'Auf Anfrage'}</b></div>
+        ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${offer.summen.netto - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((offer.summen.netto - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(offer.summen.mwst)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
       <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
       <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
       <p class="sum-legal">${esc(priceLegal(b))}. Endproduktnummer <span class="num">${esc(st.art)}</span> · Typenschlüssel <span class="num">${esc(st.typeKey)}</span>. Angaben nach ${esc(st.src)}; technische Änderungen vorbehalten.</p>
     </aside>`);
+  const quantity = $('#inlineQty', el); if (quantity) quantity.onchange = () => setQty(quantity.value);
   if (!renderInlineSummaryNow.io) { renderInlineSummaryNow.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) renderSummaryCutout(); }, { rootMargin: '300px 0px' }); renderInlineSummaryNow.io.observe(el); }
 }
 

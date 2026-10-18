@@ -86,3 +86,12 @@ DATABASE_URL="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
 | API meldet „Die Umgebung ist noch nicht vollständig eingerichtet“ | `DATABASE_URL` oder `BLOB_READ_WRITE_TOKEN` fehlen | Supabase/Blob einrichten (Schritte 2–4); der Hinweistext nennt die fehlende Variable |
 | „self-signed certificate in certificate chain“ im Funktionsprotokoll | `server/certs/` nicht im Deployment oder falsches `DATABASE_CA_CERT` | `vercel.json → includeFiles` prüfen bzw. `DATABASE_CA_CERT` entfernen/korrigieren |
 | Upload: „Der Upload wurde abgelehnt“ | Dateityp/Größe nicht erlaubt | JPG/PNG/WebP bis 25 MB, GLB bis 150 MB |
+
+
+## 7. GLB-Decoder vor einer Veröffentlichung prüfen (17.10.2026)
+
+Der Draco-Decoder wird aus dem installierten Paket als WASM-Bytes geladen. `vercel.json` schließt `node_modules/draco3dgltf/*.wasm` ausdrücklich in die Funktion ein. `npm run build` prüft, dass der Decoder installiert, gültig und im Manifest enthalten ist. Damit darf ein fehlendes Decoder-Artefakt nicht erst bei einem Kundenupload auffallen.
+
+Vor Veröffentlichung `npm ci`, `npm test`, `npm run typecheck`, `npm run check` und `npm run build` ausführen. In der tatsächlichen Vercel-Vorschau anschließend ein unkomprimiertes und ein Draco-komprimiertes GLB hochladen und beide Varianten abrufen. Ein lokaler Erfolg bestätigt noch nicht den Inhalt des veröffentlichten Funktionspakets. Fehler `modell_werkzeuge` mit Referenz im Funktionsprotokoll prüfen; kein erneuter Export einer gültigen Datei als pauschale Lösung.
+
+Technischer Hintergrund: [Vercel: Dateien in Funktionen einschließen](https://vercel.com/kb/guide/how-can-i-use-files-in-serverless-functions).

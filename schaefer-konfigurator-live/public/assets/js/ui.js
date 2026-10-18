@@ -10,6 +10,8 @@
      6. Kundenanmeldung (E-Mail), Passwort ändern, Abmelden
    ===================================================================== */
 
+import { RequestError, requestJson } from './request.js';
+export { RequestError as ApiError } from './request.js';
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,24 +55,14 @@ const P = {
 export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || P.info}</svg>`;
 
 /* ---------- Schnittstelle ---------- */
-export class ApiError extends Error { constructor(status, message, { details, hint = '', code = '' } = {}) { super(message); this.status = status; this.details = details; this.hint = hint; this.code = code; } }
+const ApiError = RequestError;
 /** Meldung + Lösungshinweis in einem Text (für Hinweise und Fehlerkästen) */
 export const errText = e => !e ? '' : (e.message || String(e)) + (e.hint ? ' ' + e.hint : '');
 /** Fehlerkasten-Inhalt: fett die Meldung, darunter der Lösungsweg */
-export const errHtml = e => `<b>${esc(e && e.message || 'Unbekannter Fehler')}</b>${e && e.hint ? `<br>${esc(e.hint)}` : ''}`;
-export async function api(path, { method = 'GET', body, raw, headers = {}, signal } = {}) {
-  const opts = { method, headers: { 'X-SKP': '1', ...headers }, credentials: 'same-origin', signal };
-  if (raw !== undefined) { opts.body = raw; }
-  else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
-  let r;
-  try { r = await fetch(path, opts); } catch (e) { throw new ApiError(0, 'Keine Verbindung zum Server.', { hint: 'Bitte die Internetverbindung prüfen und erneut versuchen.' }); }
-  const ct = r.headers.get('content-type') || '';
-  const data = ct.includes('application/json') ? await r.json().catch(() => null) : null;
-  if (!r.ok) {
-    if (r.status === 401 && data && data.code === 'zugang') location.reload();   // Entwickler-Zugang abgelaufen
-    throw new ApiError(r.status, (data && data.fehler) || `Der Server hat mit Fehler ${r.status} geantwortet.`, { details: data && data.details, hint: data && data.hinweis, code: data && data.code });
-  }
-  return data;
+export const errHtml = e => `<b>${esc(e && e.message || 'Unbekannter Fehler')}</b>${e && e.hint ? `<br>${esc(e.hint)}` : ''}${e?.code ? `<br><small>Fehlercode: ${esc(e.code)}</small>` : ''}`;
+export async function api(path, opts = {}) {
+  try { return await requestJson(path, opts); }
+  catch (e) { if (e.status === 401 && e.code === 'zugang') location.reload(); throw e; }
 }
 /** data:-URL → Blob ohne fetch() (fetch auf data:-URLs verbietet die Sicherheitsrichtlinie CSP connect-src) */
 export function dataUrlToBlob(url) {

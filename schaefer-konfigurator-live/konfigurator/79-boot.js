@@ -27,6 +27,7 @@ function showView(v) {
   if (v === 'projects') renderProjects();
   if (v === 'config') Stage.resize();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  Motion.enter(v);
   document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produktwelt', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
 }
 const QUAL = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
@@ -63,7 +64,7 @@ const ACTIONS = {
   feasPick: arg => { const [gi, oi] = arg.split('|').map(Number), g = (App.feasAlts || [])[gi], o = g && g.opts[oi]; if (!o || !App.feasCtx) return; const sc = $('#feasFly .fly-b').scrollTop; openFeas(App.feasCtx.patch, o.n, App.feasCtx.label); $('#feasFly .fly-b').scrollTop = sc; },
   infoImg: i => { const m = (App.infoImgs || [])[+i]; if (!m) return; const box = $('#isMain'); box.classList.toggle('cut', !!m.cut); box.innerHTML = infoMedia(m); Previews.observe(box); $$('#infoSheet .is-th button').forEach((b, k) => b.setAttribute('aria-selected', k === +i)); },
   infoTake: spec => { const i = spec.indexOf(':'), k = spec.slice(0, i), raw = spec.slice(i + 1); closeOverlays(); trySet({ [k]: raw }, infoData(k, raw).t); },
-  reloadApp: () => { saveSoon(); location.reload(); },
+  reloadApp: () => { if (persistDraft()) location.reload(); else toast('Bitte Ihre Auswahl zuerst über Teilen oder als Datei sichern. Der Browser konnte sie nicht zwischenspeichern.', { kind: 'err', ms: 12000 }); },
   // Konto und Speichern (Plattform)
   account: () => openAccountMenu($('#accBtn')),
   login: () => { closeOverlays(); openLogin(); },
@@ -75,8 +76,8 @@ const ACTIONS = {
   openIntern: id => { location.href = `/intern/konfigurationen/${encodeURIComponent(id)}`; },
   openCfg: async id => {
     const it = await openSavedConfig(id); if (!it) return;
-    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
     App.ui.qty = it.quantity || 1;
+    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, title: it.title || DEF.name, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(it.id)}`);
     showView('config'); toast(`„${it.title || it.id}“ geöffnet`);
   },
@@ -88,12 +89,13 @@ const ACTIONS = {
   },
   delCfgOk: async id => { closeOverlays(); await API.call(`/api/meine/konfigurationen/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (App.saved && App.saved.id === id) { App.saved = null; setSaveState('saved'); } toast('Konfiguration gelöscht'); renderProjects(); refreshProjCount(); },
 };
+ACTIONS.retryModel = () => scheduleBuild(true);
 Object.assign(ACTIONS, ACTIONS_EXTRA);
 Shell.registerActions();
 // Sicherheitsnetz: scheitert eine Aktion, bleibt die Oberfläche bedienbar und der Nutzer erhält einen Hinweis
 function actionFailed(e) {
   console.error('Aktion fehlgeschlagen', e);
-  const now = performance.now(); if (now - (actionFailed.t || 0) < 4000) return; actionFailed.t = now;
+  const now = performance.now(); if (actionFailed.t && now - actionFailed.t < 4000) return; actionFailed.t = now;
   toast(e && e.status !== undefined && e.message ? errText(e) : 'Das hat leider nicht geklappt – bitte erneut versuchen. Bleibt der Fehler, bitte die Seite neu laden.', { kind: 'err', ms: 7000 });
 }
 function runSafe(fn, ...args) { try { const r = fn(...args); if (r && typeof r.catch === 'function') r.catch(actionFailed); } catch (e) { actionFailed(e); } }
@@ -105,6 +107,12 @@ document.addEventListener('click', e => {
   const ch = t.closest('[data-cat]'); if (ch) { runSafe(toggleCat, ch.dataset.cat); return; }
   const a = t.closest('[data-act]'); if (a && !a.disabled) { const fn = ACTIONS[a.dataset.act]; if (fn) { e.preventDefault(); runSafe(fn, a.dataset.arg); } return; }
   const sp = t.closest('[data-set]'); if (sp && !sp.disabled && !sp.matches('[aria-disabled="true"]')) { if (sp.getAttribute('aria-checked') === 'true' && sp.getAttribute('role') !== 'checkbox') return; runSafe(() => trySet(JSON.parse(sp.dataset.set), sp.dataset.label || (sp.querySelector('.tl-t, .rw-t, .t') || sp).textContent.trim())); return; }
+});
+// Stückzahl sofort übernehmen: ein neu gerenderter Abschluss darf einen eingetippten Wert nicht zurücksetzen.
+document.addEventListener('input', event => {
+  const input = event.target;
+  if (!['inlineQty', 'sumQty'].includes(input.id) || input.value === '' || !input.validity.valid) return;
+  runSafe(setQty, input.value);
 });
 // Freitext-Merkmale (z. B. Beschriftung): übernehmen beim Verlassen des Felds bzw. mit Enter
 document.addEventListener('change', e => { const f = e.target.closest && e.target.closest('[data-txt]'); if (f) runSafe(() => set({ [f.dataset.txt]: f.value.trim() })); });
@@ -133,9 +141,10 @@ $('#projName').addEventListener('keydown', e => { if (e.key === 'Enter') e.targe
 $('#fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
+    if (f.size > 1048576) throw new Error('Die Konfigurationsdatei ist größer als 1 MB. Bitte eine Konfigurationsdatei auswählen, kein 3D-Modell.');
     const d = JSON.parse(await f.text()), pid = d.produkt && d.produkt.id, vals = d.auswahl || d.values;
-    if (!vals) throw new Error('keine Auswahl enthalten');
-    if (pid && pid !== P.id) { location.href = `/konfigurator?p=${encodeURIComponent(pid)}#cfg=${await packState(vals)}`; return; }
+    if (!vals || typeof vals !== 'object' || Array.isArray(vals)) throw new Error('Die Datei muss eine Auswahl als Objekt enthalten. Bitte eine im Konfigurator exportierte JSON-Datei verwenden.');
+    if (pid && pid !== P.id) { location.href = `/konfigurator?p=${encodeURIComponent(pid)}#cfg=${await packState(vals, pid)}`; return; }
     set(() => normalize(vals), { quiet: true }); toast('Konfiguration aus Datei geöffnet', { undo: true });
   } catch (err) { toast('Datei konnte nicht geöffnet werden: ' + err.message, { kind: 'err' }); }
 });
@@ -144,7 +153,7 @@ $('#fileIn').addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => {
   const summary = e.target.closest?.('details.grp > summary'); if (!summary) return;
-  e.preventDefault(); App.motionUntil = performance.now() + 390;
+  e.preventDefault(); App.motionUntil = performance.now() + 320;
   const d = summary.parentElement, running = disclosureAnimations.get(d);
   const opening = d.dataset.closing === '1' || !d.open, from = d.getBoundingClientRect().height;
   running?.cancel(); delete d.dataset.closing;
@@ -152,7 +161,7 @@ document.addEventListener('click', e => {
   d.open = true;
   const to = opening ? d.getBoundingClientRect().height : summary.getBoundingClientRect().height;
   if (!opening) d.dataset.closing = '1';
-  const anim = d.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+  const anim = d.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
   disclosureAnimations.set(d, anim);
   anim.onfinish = () => { if (disclosureAnimations.get(d) !== anim) return; d.open = opening; delete d.dataset.closing; disclosureAnimations.delete(d); };
 });
@@ -166,14 +175,14 @@ document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
   const mod = e.metaKey || e.ctrlKey;
   if (e.key === 'Escape') { if (!$('.modal.on, .drawer.on, .menu.on, .flyout.on, .isheet.on') && Shell.summary.isOpen) Shell.summary.close(); closeOverlays(); return; }
-  if (typing) return;
+  if (typing || $('.modal.on, .drawer.on, .menu.on, .flyout.on, .isheet.on, .sheet.on')) return;
   if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
   if (mod) return;
   if (App.view !== 'config' || !DEF) return;
   const k = e.key.toLowerCase();
   // 3D-Ansicht per Tastatur: Pfeile drehen, +/− zoomen
-  if (Shell.views.mode === '3d') {
+  if (Shell.views.mode === '3d' && !document.activeElement.matches('button, a, [role=radio], [role=tab]')) {
     const orb = { arrowleft: [0.12, 0], arrowright: [-0.12, 0], arrowup: [0, 0.08], arrowdown: [0, -0.08] }[k];
     if (orb) { e.preventDefault(); Stage.orbitBy(orb[0], orb[1]); return; }
     if (k === '+' || k === '=') { Stage.zoomBy(0.85); return; } if (k === '-') { Stage.zoomBy(1.18); return; }
@@ -233,11 +242,21 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     try {
       const it = storedItem || await openSavedConfig(vg); if (!it) return;
       start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
-      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(start)) };
+      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, title: it.title || DEF.name, dirtyFrom: JSON.stringify(normalize(start)) };
       if (!isStaff() && it.source === 'vertrieb' && it.betreuung) topBar(`<svg class="i s" data-ic="user"></svg> ${esc(it.betreuung.name)} (SCHÄFER) hat Ihnen diese Konfiguration freigegeben. Ihre Änderungen sieht ${esc(it.betreuung.name.split(' ')[0])} sofort.`);
       if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
       if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Konfiguration <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)}` : ''}${it.shared ? ' – <b>für den Kunden freigegeben</b>, er sieht Ihre Änderungen' : ''}. <a href="/intern/konfigurationen/${esc(it.id)}">Zurück zur Konfiguration</a>`);
     } catch (e) { toast('Die gespeicherte Konfiguration konnte nicht geladen werden: ' + errText(e), { kind: 'err', ms: 7000 }); }
+  }
+  let localRecovered = false;
+  if (start && saved) {
+    try {
+      let draft = JSON.parse(LS.get(draftKey()) || 'null');
+      if (draftRecovery(draft, saved) === 'none') draft = JSON.parse(LS.get(draftKey() + ':konflikt') || 'null');
+      const recovery = draftRecovery(draft, saved);
+      if (recovery === 'restore') { start = draft.v; name = draft.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(draft.quantity) || 1))); localRecovered = true; }
+      else if (recovery === 'conflict') App.localDraftConflict = draft;
+    } catch { /* beschädigte lokale Daten blockieren den Serverstand nicht */ }
   }
   if (!start && /#cfg=/.test(location.hash)) {
     try { const o = await unpackState(location.hash.match(/#cfg=([\w-]+)/)[1]); if (o.p === P.id) { start = o.v; App.fromLink = true; } } catch (e) { toast('Link konnte nicht gelesen werden', { kind: 'err' }); }
@@ -246,12 +265,14 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   if (!start && QS.get('nr')) { try { const r = await API.call(`/api/nummer/${encodeURIComponent(QS.get('nr'))}`); if (r.productId === P.id) start = r.values; } catch (e) { toast('Nummer nicht gefunden', { kind: 'err' }); } }
   if (!start && QS.get('c')) start = decodeLegacy(QS.get('c'));
   if (!start && QS.get('vorlage')) { const p = presetById(QS.get('vorlage')); if (p) { start = p.values; App.presetStart = p.id; } }
-  if (!start) { try { const d = JSON.parse(LS.get(draftKey()) || 'null'); if (d && d.v) { start = d.v; name = d.name || ''; } } catch (e) {} }
+  if (!start) { try { const d = JSON.parse(LS.get(draftKey()) || 'null'); if (d && d.v) { start = d.v; name = d.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(d.quantity) || 1))); } } catch (e) {} }
   // Ein beschädigter Zwischenstand darf den Start nie verhindern: dann mit der Standardausführung beginnen
   try { startWith(start || {}, { name, saved }); }
   catch (e) { console.error('Auswahl konnte nicht übernommen werden', e); startWith({}, {}); toast('Die zuletzt gespeicherte Auswahl passte nicht mehr – die Standardausführung wurde geladen.', { kind: 'err', ms: 7000 }); }
   if (App.presetStart) App.preset = App.presetStart;
   if (App.fromLink) toast('Geteilte Konfiguration geöffnet');
+  if (localRecovered) { setSaveState('dirty'); toast('Ihre lokalen, noch nicht gespeicherten Änderungen wurden wiederhergestellt. Bitte den Vorgang speichern.', { ms: 10000 }); }
+  if (App.localDraftConflict) { const notice = $('#draftRecoveryNotice'); notice.hidden = false; notice.innerHTML = 'Es gibt einen lokalen Entwurf zu einem inzwischen geänderten Vorgang. Der Serverstand bleibt erhalten.<br><button class="lnk" data-act="localDraft">Lokalen Entwurf ansehen</button>'; }
   Shell.renderRecoCard();
   Shell.spy.observe();
   showView('config');

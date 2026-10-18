@@ -17,6 +17,7 @@
    Interne Details (Stacktraces, SQL) gehen nie an den Browser, nur ins Server-Log.
    ===================================================================== */
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
 /* ---------------------------------------------------------------------
@@ -105,9 +106,12 @@ export function sendJson(res, status, data, headers = {}) {
 /** Fehlerantwort im einheitlichen Format { fehler, hinweis, code, details } */
 export function sendError(res, err) {
   const status = err instanceof HttpError ? err.status : 500;
+  const defaults = { 400: 'Bitte die markierten Angaben prüfen und korrigieren.', 401: 'Bitte erneut anmelden und die Aktion danach wiederholen.', 403: 'Bitte die Verwaltung kontaktieren, wenn Sie diese Berechtigung benötigen.', 404: 'Bitte die Übersicht neu laden und den Eintrag erneut öffnen.', 409: 'Bitte den aktuellen Stand laden. Ihre Änderungen zuerst als Kopie sichern.', 413: 'Bitte eine kleinere Datei auswählen.', 422: 'Bitte die genannten Angaben oder die ausgewählte Datei prüfen.', 429: 'Bitte eine Minute warten und danach erneut versuchen.' };
+  const reference = status >= 500 ? randomUUID().slice(0, 8) : '';
   const body = status === 500
-    ? { fehler: 'Auf dem Server ist ein unerwarteter Fehler aufgetreten.', hinweis: 'Bitte in einer Minute erneut versuchen. Wenn es wieder passiert: Uhrzeit notieren und dem Entwicklungsteam melden.', code: 'intern' }
-    : { fehler: err.message, hinweis: err.hinweis || '', code: err.code || '', details: err.details };
+    ? { fehler: 'Auf dem Server ist ein unerwarteter Fehler aufgetreten.', hinweis: 'Bitte in einer Minute erneut versuchen. Wenn es wieder passiert, Fehlercode und Referenz an das Entwicklungsteam melden.', code: 'intern' }
+    : { fehler: err.message, hinweis: err.hinweis || defaults[status] || 'Bitte erneut versuchen. Bleibt der Fehler bestehen, den Fehlercode an das Entwicklungsteam melden.', code: err.code || `http_${status}`, details: err.details };
+  if (reference) { body.referenz = reference; body.hinweis += ` Referenz: ${reference}.`; console.error(`Serverfehler ${reference} (${body.code})`, err); }
   if (!res.headersSent) sendJson(res, status, body); else res.end();
 }
 /** @param {import('node:http').ServerResponse} res @param {Buffer} buf @param {{ type?: string, name?: string, inline?: boolean, cache?: string }} [opts] */
