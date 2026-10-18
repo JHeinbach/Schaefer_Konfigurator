@@ -1,5 +1,18 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:design-werkstattlicht-20261018:start -->
+## Komplette Designüberarbeitung „Werkstattlicht“ und flüssigere 3D-Bühne – 18.10.2026, 10:20 (Europe/Berlin), Claude Code
+
+- **Auftrag:** Elemente, Schriften und Schatten passten nicht zusammen; alles stimmig machen, schöne Animationen überall, passende Popups, flüssigeres Herauszoomen im 3D-Bereich, schönere 3D-Umgebungen an Orten, an denen Spinde stehen; alle Funktionen müssen weiter funktionieren.
+- **Ursache Stilbruch:** Das Stylesheet bestand aus 5–6 übereinandergelegten Gestaltungsebenen (Grundlage, „Porsche“, „Präzision“, Layout-Korrekturen, `configurator-premium.css`) mit 6 Schriftstärken, ~14 Eckenradien, mehreren Schattenfamilien und zwei Auswahlfarben.
+- **Umgesetzt (Oberfläche):** Ein einziges Designsystem in `konfigurator/00-head.html` (≈1.130 Zeilen statt ≈1.960): Inter in genau drei Stärken (400/500/600) mit fester Größenskala, Radien 6/10/14/20 px konzentrisch, eine Schattenfamilie mit Haarlinie, einheitliche Auswahlsprache (2-px-Rahmen SCHÄFER-Blau + zarte Fläche) für Chips, Kacheln, Zeilen, Farbfelder, Vorlagen, Ansichten, Szenen. Alle Überlagerungen (Dialog, Drawer, Flyout, Menü, Info-Blatt, Toast) in gleichem Milchglas, gleichen Ecken und gleicher Ein-/Ausblendbewegung inkl. gestaffelter Inhalte. `configurator-premium.css` entfernt (vollständig integriert).
+- **Umgesetzt (3D):** Schattenkarte wird während Kamerabewegung nicht mehr stufenweise neu berechnet (Hauptursache der Ruckler beim Herauszoomen), Verdichtung erst in Ruhe; adaptive Live-Auflösung legt Puffer erst in Ruhe neu an; weiches, monotones Zoom-Ende relativ zur Produktgröße statt hartem 40-m-Anschlag; Nebel-Horizont; nahtloses Studio (Boden in Hintergrundfarbe + eigene Schattenebene, keine Horizontlinie/kein AO-Band mehr), Studiolicht von links, Produkt sichtbar geerdet.
+- **Umgebungen:** Räume als offene Ecke (Rück- + Seitenwand, einseitig), groß genug für jede Kameraweite. Umkleide mit Wandfliesen 60×30 bis 2,10 m, Abschlussprofil, anthrazitfarbenem Fliesenboden, Spiegel, Bank, Garderobe; Werkhalle mit Sandwichpaneel-Relief, Wandanstrich, gelber Gehwegmarkierung, Stahlstütze mit Warnmarkierung und Feuerlöscher; Personalraum mit Sockelleiste; Sichtbeton erweitert. Szenen heißen jetzt Studio, Umkleide, Werkhalle, Personalraum, Sichtbeton. Standbild-Version `werkstattlicht1` (Cache wird neu gerechnet).
+- **Geprüft:** `npm test` **108/108** (neuer Test: weiches Zoom-Ende monoton, nie über Höchstweite, kein Sprung nach innen), `npm run typecheck`, `npm run check`, `npm run build`, `git diff --check` erfolgreich. Browser lokal (Port 5196, lokale PGlite-Testdaten, kein Online-Abgleich): Desktop 1440×900 und Mobil 390×844 per Vollauflösungs-Screenshots; alle Dialoge (Vorlagen, Menü, Export, Technische Daten, Vergleich, Konfigurationscode, Anfrage, Zusammenfassungsblatt, Info-Blatt, Machbarkeits-Flyout), Produktwelt, Meine Konfigurationen; Interaktionen (Abteile → Preis 549 → 729 €, Kategorie auf/zu, Farbe, Rückgängig, MwSt.-Schalter, Drehen, Zoom hinein/heraus, Türen, Suche) ohne Konsolenfehler. Nicht geprüft: echte Endgeräte/GPU-Matrix, Vercel-Vorschau.
+- **Stand:** Branch `claude/design-overhaul` (aus `codex/refined-configurator` 2f90a72) im Checkout `/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_main`. Kein Merge nach `main`, kein Deployment.
+- **Nächster Schritt:** Jakobs Sichtrückmeldung; danach PR/Merge und Vorschau-Deployment auf Wunsch.
+<!-- claude:design-werkstattlicht-20261018:end -->
+
 <!-- codex:github-sync-20261018:start -->
 ## Projektstand geprüft und auf GitHub gesichert – 18.10.2026, 09:36 (Europe/Berlin), Codex
 

@@ -34,7 +34,13 @@ export function createProductControls(THREE, camera, element) {
     stopMotion: clearMotion,
     dolly(factor, focus = pivot) {
       const distance = camera.position.distanceTo(focus);
-      const next = Math.max(api.minDistance, Math.min(api.maxDistance, distance * factor));
+      let next = distance * factor;
+      // Weiches Ende statt harter Anschlag: im letzten Drittel vor der Höchstweite läuft das Herauszoomen
+      // quadratisch aus – die Kamera kommt sanft zum Stehen, das Produkt bleibt im Bild. Steht die Kamera
+      // (z. B. nach einer festen Ansicht) schon weiter weg, springt sie nie nach innen.
+      const soft = api.maxDistance * .62;
+      if (factor > 1 && distance > soft) { const k = Math.max(0, (api.maxDistance - distance) / (api.maxDistance - soft)); next = distance + (next - distance) * k * k; }
+      next = Math.max(api.minDistance, Math.min(Math.max(api.maxDistance, distance), next));
       const ratio = next / Math.max(1e-8, distance);
       // Kamera und Blickpunkt skalieren um denselben Weltpunkt. Sein Bildpunkt
       // bleibt exakt unter dem Cursor; der Drehpunkt wechselt ohne sichtbaren Sprung.
