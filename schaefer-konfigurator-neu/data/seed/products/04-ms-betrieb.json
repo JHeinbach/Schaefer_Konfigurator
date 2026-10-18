@@ -1,0 +1,2533 @@
+{
+  "schema": 1,
+  "id": "ms-betrieb",
+  "name": "Stahlschrank MS (Betrieb)",
+  "family": "betrieb",
+  "category": "Werkstatt- & Materialschränke",
+  "brand": "SCHÄFER Betriebseinrichtungen",
+  "tagline": "Flügeltüren-, Regal-, Schwerlast-, Großraum- und Lagerschränke – verbindbar zu ganzen Schrankwänden",
+  "description": "Die MS-Serie bietet Regalschränke und Flügeltürenschränke in verschiedenen Höhen, Breiten und Tiefen für Werkstatt, Lager und Betrieb. Robuste Stahlkonstruktion, innenliegende Türen mit 110°, dämpfende Gummipuffer, Drehmuschelgriff mit Zylinderschloss, Rasterleisten für Fachböden, seitlich verbindbar.",
+  "facts": [
+    {
+      "label": "Höhen",
+      "value": "800 / 1.215 / 1.585 / 1.935 mm"
+    },
+    {
+      "label": "Breiten",
+      "value": "800 / 950 / 1.200 mm"
+    },
+    {
+      "label": "Tiefen",
+      "value": "400 / 500 / 600 mm"
+    },
+    {
+      "label": "Farben",
+      "value": "bis zu 6 Varianten"
+    }
+  ],
+  "dataStatus": "katalog",
+  "sources": [
+    {
+      "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+      "date": "2026-10-06"
+    },
+    {
+      "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+      "url": "https://www.schaefer-shop.de",
+      "date": "2026-10-06"
+    }
+  ],
+  "images": [
+    "/assets/produkte/ms-betrieb.jpg"
+  ],
+  "groups": [
+    {
+      "id": "modell",
+      "name": "Schranktyp"
+    },
+    {
+      "id": "masse",
+      "name": "Maße"
+    },
+    {
+      "id": "farbe",
+      "name": "Farbe"
+    },
+    {
+      "id": "einrichtung",
+      "name": "Einrichtung"
+    }
+  ],
+  "characteristics": [
+    {
+      "id": "typ",
+      "name": "Schranktyp",
+      "group": "modell",
+      "type": "choice",
+      "display": "cards",
+      "default": "fluegeltuer",
+      "sapName": "MS_TYP",
+      "values": [
+        {
+          "id": "fluegeltuer",
+          "name": "Flügeltürenschrank",
+          "code": "FT",
+          "front": "doors",
+          "boden": "verzinkt",
+          "description": "Innenliegende Türen, 110°, Drehmuschelgriff mit Zylinderschloss, Fachböden 50 kg im Raster 25 mm."
+        },
+        {
+          "id": "regal",
+          "name": "Offenes Regal",
+          "code": "R",
+          "front": "open",
+          "boden": "verzinkt",
+          "description": "Offener Regalschrank, Fachböden 50 kg."
+        },
+        {
+          "id": "aufsatzschrank",
+          "name": "Aufsatzschrank (H 800)",
+          "code": "AFT",
+          "front": "doors",
+          "boden": "verzinkt",
+          "description": "Zum Aufsetzen auf Schränke der Höhe 1.215 mm."
+        },
+        {
+          "id": "aufsatzregal",
+          "name": "Aufsatzregal (H 800)",
+          "code": "AR",
+          "front": "open",
+          "boden": "verzinkt",
+          "description": "Offener Aufsatz, 1 Fachboden."
+        },
+        {
+          "id": "schwerlast",
+          "name": "Schwerlastschrank",
+          "code": "SL",
+          "front": "doors",
+          "boden": "profiliert",
+          "description": "4 Fachböden mit 100 kg (T 500) bzw. 50 kg (T 600)."
+        },
+        {
+          "id": "grossraum",
+          "name": "Großraumschrank",
+          "code": "GR",
+          "front": "doors",
+          "boden": "verzinkt",
+          "description": "Tiefe 500/600 mm für sperriges Material, 4 Fachböden 50 kg."
+        },
+        {
+          "id": "grossraum-regal",
+          "name": "Großraum-Regal",
+          "code": "GRR",
+          "front": "open",
+          "boden": "verzinkt",
+          "description": "Offen, Tiefe 500/600 mm, 4 Fachböden."
+        },
+        {
+          "id": "lager",
+          "name": "Lagerschrank 6 Fachböden",
+          "code": "LS6",
+          "front": "doors",
+          "boden": "verzinkt",
+          "description": "B 950 × T 400 × H 1.935 mm mit 6 Fachböden – auf Wunsch mit Sichtlagerkästen."
+        }
+      ]
+    },
+    {
+      "id": "tiefe",
+      "name": "Tiefe",
+      "group": "masse",
+      "type": "choice",
+      "display": "buttons",
+      "default": "400",
+      "values": [
+        {
+          "id": "400",
+          "name": "400 mm",
+          "code": "400"
+        },
+        {
+          "id": "500",
+          "name": "500 mm",
+          "code": "500"
+        },
+        {
+          "id": "600",
+          "name": "600 mm",
+          "code": "600"
+        }
+      ]
+    },
+    {
+      "id": "hoehe",
+      "name": "Höhe",
+      "group": "masse",
+      "type": "choice",
+      "display": "buttons",
+      "default": "1215",
+      "values": [
+        {
+          "id": "800",
+          "name": "800 mm (Aufsatz)",
+          "code": "800",
+          "fb": 1
+        },
+        {
+          "id": "1215",
+          "name": "1.215 mm · 3 OH",
+          "code": "1215",
+          "fb": 2
+        },
+        {
+          "id": "1585",
+          "name": "1.585 mm · 4 OH",
+          "code": "1585",
+          "fb": 3
+        },
+        {
+          "id": "1935",
+          "name": "1.935 mm · 5 OH",
+          "code": "1935",
+          "fb": 4
+        }
+      ]
+    },
+    {
+      "id": "breite",
+      "name": "Breite",
+      "group": "masse",
+      "type": "choice",
+      "display": "buttons",
+      "default": "950",
+      "values": [
+        {
+          "id": "800",
+          "name": "800 mm",
+          "code": "800"
+        },
+        {
+          "id": "950",
+          "name": "950 mm",
+          "code": "950"
+        },
+        {
+          "id": "1200",
+          "name": "1.200 mm",
+          "code": "1200"
+        }
+      ]
+    },
+    {
+      "id": "farbe",
+      "name": "Farbe Korpus / Türen",
+      "group": "farbe",
+      "type": "choice",
+      "display": "swatches",
+      "default": "020",
+      "values": [
+        {
+          "id": "020",
+          "name": "Lichtgrau / Lichtgrau",
+          "korpus": "7035",
+          "front": "7035",
+          "sap": "020",
+          "shop": "1",
+          "code": "020"
+        },
+        {
+          "id": "111",
+          "name": "Lichtgrau / Enzianblau",
+          "korpus": "7035",
+          "front": "5010",
+          "sap": "111",
+          "shop": "2",
+          "code": "111"
+        },
+        {
+          "id": "120",
+          "name": "Lichtgrau / Anthrazitgrau",
+          "korpus": "7035",
+          "front": "7016",
+          "sap": "120",
+          "shop": "5",
+          "code": "120"
+        },
+        {
+          "id": "023",
+          "name": "Weißaluminium / Weißaluminium",
+          "korpus": "9006",
+          "front": "9006",
+          "sap": "023",
+          "shop": "9",
+          "code": "023"
+        },
+        {
+          "id": "211",
+          "name": "Weißaluminium / Enzianblau",
+          "korpus": "9006",
+          "front": "5010",
+          "sap": "211",
+          "shop": "7",
+          "code": "211"
+        },
+        {
+          "id": "210",
+          "name": "Weißaluminium / Anthrazitgrau",
+          "korpus": "9006",
+          "front": "7016",
+          "sap": "210",
+          "shop": "6",
+          "code": "210"
+        }
+      ]
+    },
+    {
+      "id": "zusatzboeden",
+      "name": "Zusätzliche Fachböden",
+      "group": "einrichtung",
+      "type": "quantity",
+      "display": "stepper",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 0,
+      "code": "ZFB"
+    },
+    {
+      "id": "kaesten",
+      "name": "Sichtlagerkästen (Lagerschrank)",
+      "group": "einrichtung",
+      "type": "choice",
+      "display": "buttons",
+      "default": "0",
+      "showIf": [
+        {
+          "c": "typ",
+          "in": [
+            "lager"
+          ]
+        }
+      ],
+      "neutral": "0",
+      "values": [
+        {
+          "id": "0",
+          "name": "ohne",
+          "code": ""
+        },
+        {
+          "id": "12",
+          "name": "12 Kästen",
+          "code": "K12",
+          "shop": "44078"
+        },
+        {
+          "id": "20",
+          "name": "20 Kästen",
+          "code": "K20",
+          "shop": "44079"
+        },
+        {
+          "id": "24",
+          "name": "24 Kästen",
+          "code": "K24",
+          "shop": "44080"
+        }
+      ]
+    },
+    {
+      "id": "inhalt",
+      "name": "Beispiel-Inhalt in der Ansicht",
+      "group": "einrichtung",
+      "type": "choice",
+      "display": "buttons",
+      "scene": true,
+      "affectsNumber": false,
+      "default": "leer",
+      "values": [
+        {
+          "id": "leer",
+          "name": "leer",
+          "model": "none"
+        },
+        {
+          "id": "material",
+          "name": "Material",
+          "model": "material"
+        },
+        {
+          "id": "ordner",
+          "name": "Ordner",
+          "model": "ordner"
+        },
+        {
+          "id": "werkzeug",
+          "name": "Werkzeug",
+          "model": "werkzeug"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "message": "Offene Regale gibt es in Lichtgrau oder Weißaluminium.",
+      "when": [
+        {
+          "c": "typ",
+          "in": [
+            "regal",
+            "aufsatzregal",
+            "grossraum-regal"
+          ]
+        }
+      ],
+      "then": {
+        "c": "farbe",
+        "only": [
+          "020",
+          "023"
+        ]
+      }
+    }
+  ],
+  "positions": [
+    {
+      "id": "schrank",
+      "role": "main",
+      "name": "Schrank MS",
+      "group": "Schrank",
+      "qty": 1,
+      "keys": [
+        "typ",
+        "tiefe",
+        "hoehe",
+        "breite",
+        "farbe"
+      ],
+      "rows": [
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842121001020",
+          "shop": "440301",
+          "text": "MS Flügeltürenschrank 800x400x1215 Lichtgrau / Lichtgrau",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "111"
+          },
+          "sap": "842121001111",
+          "shop": "440302",
+          "text": "MS Flügeltürenschrank 800x400x1215 Lichtgrau / Enzianblau",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "120"
+          },
+          "sap": "842121001120",
+          "shop": "440305",
+          "text": "MS Flügeltürenschrank 800x400x1215 Lichtgrau / Anthrazitgrau",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842121001023",
+          "shop": "440309",
+          "text": "MS Flügeltürenschrank 800x400x1215 Weißaluminium / Weißaluminium",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "211"
+          },
+          "sap": "842121001211",
+          "shop": "440307",
+          "text": "MS Flügeltürenschrank 800x400x1215 Weißaluminium / Enzianblau",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "210"
+          },
+          "sap": "842121001210",
+          "shop": "440306",
+          "text": "MS Flügeltürenschrank 800x400x1215 Weißaluminium / Anthrazitgrau",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842122001020",
+          "shop": "440311",
+          "text": "MS Flügeltürenschrank 950x400x1215 Lichtgrau / Lichtgrau",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842122001111",
+          "shop": "440312",
+          "text": "MS Flügeltürenschrank 950x400x1215 Lichtgrau / Enzianblau",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842122001120",
+          "shop": "440315",
+          "text": "MS Flügeltürenschrank 950x400x1215 Lichtgrau / Anthrazitgrau",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842122001023",
+          "shop": "440319",
+          "text": "MS Flügeltürenschrank 950x400x1215 Weißaluminium / Weißaluminium",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842122001211",
+          "shop": "440317",
+          "text": "MS Flügeltürenschrank 950x400x1215 Weißaluminium / Enzianblau",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842122001210",
+          "shop": "440316",
+          "text": "MS Flügeltürenschrank 950x400x1215 Weißaluminium / Anthrazitgrau",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842123001020",
+          "shop": "440321",
+          "text": "MS Flügeltürenschrank 1200x400x1215 Lichtgrau / Lichtgrau",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "111"
+          },
+          "sap": "842123001111",
+          "shop": "440322",
+          "text": "MS Flügeltürenschrank 1200x400x1215 Lichtgrau / Enzianblau",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "120"
+          },
+          "sap": "842123001120",
+          "shop": "440325",
+          "text": "MS Flügeltürenschrank 1200x400x1215 Lichtgrau / Anthrazitgrau",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842123001023",
+          "shop": "440329",
+          "text": "MS Flügeltürenschrank 1200x400x1215 Weißaluminium / Weißaluminium",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "211"
+          },
+          "sap": "842123001211",
+          "shop": "440327",
+          "text": "MS Flügeltürenschrank 1200x400x1215 Weißaluminium / Enzianblau",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "210"
+          },
+          "sap": "842123001210",
+          "shop": "440326",
+          "text": "MS Flügeltürenschrank 1200x400x1215 Weißaluminium / Anthrazitgrau",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842141001020",
+          "shop": "403091",
+          "text": "MS Flügeltürenschrank 800x400x1585 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "111"
+          },
+          "sap": "842141001111",
+          "shop": "403092",
+          "text": "MS Flügeltürenschrank 800x400x1585 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "120"
+          },
+          "sap": "842141001120",
+          "shop": "403095",
+          "text": "MS Flügeltürenschrank 800x400x1585 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842141001023",
+          "shop": "403099",
+          "text": "MS Flügeltürenschrank 800x400x1585 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "211"
+          },
+          "sap": "842141001211",
+          "shop": "403097",
+          "text": "MS Flügeltürenschrank 800x400x1585 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "210"
+          },
+          "sap": "842141001210",
+          "shop": "403096",
+          "text": "MS Flügeltürenschrank 800x400x1585 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842142001020",
+          "shop": "403101",
+          "text": "MS Flügeltürenschrank 950x400x1585 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842142001111",
+          "shop": "403102",
+          "text": "MS Flügeltürenschrank 950x400x1585 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842142001120",
+          "shop": "403105",
+          "text": "MS Flügeltürenschrank 950x400x1585 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842142001023",
+          "shop": "403109",
+          "text": "MS Flügeltürenschrank 950x400x1585 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842142001211",
+          "shop": "403107",
+          "text": "MS Flügeltürenschrank 950x400x1585 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842142001210",
+          "shop": "403106",
+          "text": "MS Flügeltürenschrank 950x400x1585 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842143001020",
+          "shop": "403111",
+          "text": "MS Flügeltürenschrank 1200x400x1585 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "111"
+          },
+          "sap": "842143001111",
+          "shop": "403112",
+          "text": "MS Flügeltürenschrank 1200x400x1585 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "120"
+          },
+          "sap": "842143001120",
+          "shop": "403115",
+          "text": "MS Flügeltürenschrank 1200x400x1585 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842143001023",
+          "shop": "403119",
+          "text": "MS Flügeltürenschrank 1200x400x1585 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "211"
+          },
+          "sap": "842143001211",
+          "shop": "403117",
+          "text": "MS Flügeltürenschrank 1200x400x1585 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "210"
+          },
+          "sap": "842143001210",
+          "shop": "403116",
+          "text": "MS Flügeltürenschrank 1200x400x1585 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842131001020",
+          "shop": "440141",
+          "text": "MS Flügeltürenschrank 800x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "111"
+          },
+          "sap": "842131001111",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 800x400x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "120"
+          },
+          "sap": "842131001120",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 800x400x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842131001023",
+          "shop": "194067",
+          "text": "MS Flügeltürenschrank 800x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "211"
+          },
+          "sap": "842131001211",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 800x400x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "210"
+          },
+          "sap": "842131001210",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 800x400x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842132001020",
+          "shop": "194068",
+          "text": "MS Flügeltürenschrank 950x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842132001111",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 950x400x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842132001120",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 950x400x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842132001023",
+          "shop": "194069",
+          "text": "MS Flügeltürenschrank 950x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842132001211",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 950x400x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842132001210",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 950x400x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842153001020",
+          "shop": "194070",
+          "text": "MS Flügeltürenschrank 1200x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "111"
+          },
+          "sap": "842153001111",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 1200x400x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "120"
+          },
+          "sap": "842153001120",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 1200x400x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842153001023",
+          "shop": "194071",
+          "text": "MS Flügeltürenschrank 1200x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "211"
+          },
+          "sap": "842153001211",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 1200x400x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "fluegeltuer",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "210"
+          },
+          "sap": "842153001210",
+          "shop": "",
+          "text": "MS Flügeltürenschrank 1200x400x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842221001020",
+          "shop": "406401",
+          "text": "MS Offenes Regal 800x400x1215 Lichtgrau / Lichtgrau",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842221001023",
+          "shop": "406409",
+          "text": "MS Offenes Regal 800x400x1215 Weißaluminium / Weißaluminium",
+          "price": 239
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842222001020",
+          "shop": "407181",
+          "text": "MS Offenes Regal 950x400x1215 Lichtgrau / Lichtgrau",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842222001023",
+          "shop": "407189",
+          "text": "MS Offenes Regal 950x400x1215 Weißaluminium / Weißaluminium",
+          "price": 259
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842223001020",
+          "shop": "407191",
+          "text": "MS Offenes Regal 1200x400x1215 Lichtgrau / Lichtgrau",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1215",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842223001023",
+          "shop": "407199",
+          "text": "MS Offenes Regal 1200x400x1215 Weißaluminium / Weißaluminium",
+          "price": 299
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842241001020",
+          "shop": "407201",
+          "text": "MS Offenes Regal 800x400x1585 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842241001023",
+          "shop": "407209",
+          "text": "MS Offenes Regal 800x400x1585 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842242001020",
+          "shop": "407211",
+          "text": "MS Offenes Regal 950x400x1585 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842242001023",
+          "shop": "407219",
+          "text": "MS Offenes Regal 950x400x1585 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842243001020",
+          "shop": "407221",
+          "text": "MS Offenes Regal 1200x400x1585 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1585",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842243001023",
+          "shop": "407229",
+          "text": "MS Offenes Regal 1200x400x1585 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842231001020",
+          "shop": "403001",
+          "text": "MS Offenes Regal 800x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842231001023",
+          "shop": "403009",
+          "text": "MS Offenes Regal 800x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842232001020",
+          "shop": "403011",
+          "text": "MS Offenes Regal 950x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842232001023",
+          "shop": "403019",
+          "text": "MS Offenes Regal 950x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842233001020",
+          "shop": "403021",
+          "text": "MS Offenes Regal 1200x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "regal",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842233001023",
+          "shop": "403029",
+          "text": "MS Offenes Regal 1200x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842151001020",
+          "shop": "403061",
+          "text": "MS Aufsatzschrank (H 800) 800x400x800 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "111"
+          },
+          "sap": "842151001111",
+          "shop": "403062",
+          "text": "MS Aufsatzschrank (H 800) 800x400x800 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "120"
+          },
+          "sap": "842151001120",
+          "shop": "403065",
+          "text": "MS Aufsatzschrank (H 800) 800x400x800 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842151001023",
+          "shop": "403069",
+          "text": "MS Aufsatzschrank (H 800) 800x400x800 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "211"
+          },
+          "sap": "842151001211",
+          "shop": "403067",
+          "text": "MS Aufsatzschrank (H 800) 800x400x800 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "210"
+          },
+          "sap": "842151001210",
+          "shop": "403066",
+          "text": "MS Aufsatzschrank (H 800) 800x400x800 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842152001020",
+          "shop": "403071",
+          "text": "MS Aufsatzschrank (H 800) 950x400x800 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842152001111",
+          "shop": "403072",
+          "text": "MS Aufsatzschrank (H 800) 950x400x800 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842152001120",
+          "shop": "403075",
+          "text": "MS Aufsatzschrank (H 800) 950x400x800 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842152001023",
+          "shop": "403079",
+          "text": "MS Aufsatzschrank (H 800) 950x400x800 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842152001211",
+          "shop": "403077",
+          "text": "MS Aufsatzschrank (H 800) 950x400x800 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842152001210",
+          "shop": "403076",
+          "text": "MS Aufsatzschrank (H 800) 950x400x800 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842153001020",
+          "shop": "403081",
+          "text": "MS Aufsatzschrank (H 800) 1200x400x800 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "111"
+          },
+          "sap": "842153001111",
+          "shop": "403082",
+          "text": "MS Aufsatzschrank (H 800) 1200x400x800 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "120"
+          },
+          "sap": "842153001120",
+          "shop": "403085",
+          "text": "MS Aufsatzschrank (H 800) 1200x400x800 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842153001023",
+          "shop": "403089",
+          "text": "MS Aufsatzschrank (H 800) 1200x400x800 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "211"
+          },
+          "sap": "842153001211",
+          "shop": "403087",
+          "text": "MS Aufsatzschrank (H 800) 1200x400x800 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzschrank",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "210"
+          },
+          "sap": "842153001210",
+          "shop": "403086",
+          "text": "MS Aufsatzschrank (H 800) 1200x400x800 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzregal",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "020"
+          },
+          "sap": "842251001020",
+          "shop": "406371",
+          "text": "MS Aufsatzregal (H 800) 800x400x800 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzregal",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "800",
+            "farbe": "023"
+          },
+          "sap": "842251001023",
+          "shop": "406379",
+          "text": "MS Aufsatzregal (H 800) 800x400x800 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzregal",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842252001020",
+          "shop": "406381",
+          "text": "MS Aufsatzregal (H 800) 950x400x800 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzregal",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842252001023",
+          "shop": "406389",
+          "text": "MS Aufsatzregal (H 800) 950x400x800 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzregal",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842253001020",
+          "shop": "406391",
+          "text": "MS Aufsatzregal (H 800) 1200x400x800 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "aufsatzregal",
+            "tiefe": "400",
+            "hoehe": "800",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842253001023",
+          "shop": "406399",
+          "text": "MS Aufsatzregal (H 800) 1200x400x800 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842132102020",
+          "shop": "440221",
+          "text": "MS Schwerlastschrank 950x500x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842132102111",
+          "shop": "440222",
+          "text": "MS Schwerlastschrank 950x500x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842132102120",
+          "shop": "440225",
+          "text": "MS Schwerlastschrank 950x500x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842132102023",
+          "shop": "440229",
+          "text": "MS Schwerlastschrank 950x500x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842132102211",
+          "shop": "440227",
+          "text": "MS Schwerlastschrank 950x500x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842132102210",
+          "shop": "440226",
+          "text": "MS Schwerlastschrank 950x500x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842133102020",
+          "shop": "440241",
+          "text": "MS Schwerlastschrank 1200x500x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "111"
+          },
+          "sap": "842133102111",
+          "shop": "440242",
+          "text": "MS Schwerlastschrank 1200x500x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "120"
+          },
+          "sap": "842133102120",
+          "shop": "440245",
+          "text": "MS Schwerlastschrank 1200x500x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842133102023",
+          "shop": "440249",
+          "text": "MS Schwerlastschrank 1200x500x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "211"
+          },
+          "sap": "842133102211",
+          "shop": "440247",
+          "text": "MS Schwerlastschrank 1200x500x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "210"
+          },
+          "sap": "842133102210",
+          "shop": "440246",
+          "text": "MS Schwerlastschrank 1200x500x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842132202020",
+          "shop": "440231",
+          "text": "MS Schwerlastschrank 950x600x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842132202111",
+          "shop": "440232",
+          "text": "MS Schwerlastschrank 950x600x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842132202120",
+          "shop": "440235",
+          "text": "MS Schwerlastschrank 950x600x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842132202023",
+          "shop": "440239",
+          "text": "MS Schwerlastschrank 950x600x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842132202211",
+          "shop": "440237",
+          "text": "MS Schwerlastschrank 950x600x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "schwerlast",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842132202210",
+          "shop": "440236",
+          "text": "MS Schwerlastschrank 950x600x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842132101020",
+          "shop": "403131",
+          "text": "MS Großraumschrank 950x500x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842132101111",
+          "shop": "403132",
+          "text": "MS Großraumschrank 950x500x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842132101120",
+          "shop": "403135",
+          "text": "MS Großraumschrank 950x500x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842132101023",
+          "shop": "403139",
+          "text": "MS Großraumschrank 950x500x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842132101211",
+          "shop": "403137",
+          "text": "MS Großraumschrank 950x500x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842132101210",
+          "shop": "403136",
+          "text": "MS Großraumschrank 950x500x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842133101020",
+          "shop": "403141",
+          "text": "MS Großraumschrank 1200x500x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "111"
+          },
+          "sap": "842133101111",
+          "shop": "403142",
+          "text": "MS Großraumschrank 1200x500x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "120"
+          },
+          "sap": "842133101120",
+          "shop": "403145",
+          "text": "MS Großraumschrank 1200x500x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842133101023",
+          "shop": "403149",
+          "text": "MS Großraumschrank 1200x500x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "211"
+          },
+          "sap": "842133101211",
+          "shop": "403147",
+          "text": "MS Großraumschrank 1200x500x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "210"
+          },
+          "sap": "842133101210",
+          "shop": "403146",
+          "text": "MS Großraumschrank 1200x500x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842132101020",
+          "shop": "440231",
+          "text": "MS Großraumschrank 950x600x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842132101111",
+          "shop": "440232",
+          "text": "MS Großraumschrank 950x600x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842132101120",
+          "shop": "440235",
+          "text": "MS Großraumschrank 950x600x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842132101023",
+          "shop": "440239",
+          "text": "MS Großraumschrank 950x600x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842132101211",
+          "shop": "440237",
+          "text": "MS Großraumschrank 950x600x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842132101210",
+          "shop": "440236",
+          "text": "MS Großraumschrank 950x600x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum-regal",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842231010020",
+          "shop": "407231",
+          "text": "MS Großraum-Regal 950x500x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum-regal",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842231010023",
+          "shop": "407239",
+          "text": "MS Großraum-Regal 950x500x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum-regal",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "020"
+          },
+          "sap": "842233101020",
+          "shop": "402541",
+          "text": "MS Großraum-Regal 1200x500x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum-regal",
+            "tiefe": "500",
+            "hoehe": "1935",
+            "breite": "1200",
+            "farbe": "023"
+          },
+          "sap": "842233101023",
+          "shop": "402549",
+          "text": "MS Großraum-Regal 1200x500x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum-regal",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842232201020",
+          "shop": "402631",
+          "text": "MS Großraum-Regal 950x600x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "grossraum-regal",
+            "tiefe": "600",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842232201023",
+          "shop": "402639",
+          "text": "MS Großraum-Regal 950x600x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "lager",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "020"
+          },
+          "sap": "842152001020",
+          "shop": "403151",
+          "text": "MS Lagerschrank 6 Fachböden 950x400x1935 Lichtgrau / Lichtgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "lager",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "111"
+          },
+          "sap": "842152001111",
+          "shop": "403152",
+          "text": "MS Lagerschrank 6 Fachböden 950x400x1935 Lichtgrau / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "lager",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "120"
+          },
+          "sap": "842152001120",
+          "shop": "403155",
+          "text": "MS Lagerschrank 6 Fachböden 950x400x1935 Lichtgrau / Anthrazitgrau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "lager",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "023"
+          },
+          "sap": "842152001023",
+          "shop": "403159",
+          "text": "MS Lagerschrank 6 Fachböden 950x400x1935 Weißaluminium / Weißaluminium",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "lager",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "211"
+          },
+          "sap": "842152001211",
+          "shop": "403157",
+          "text": "MS Lagerschrank 6 Fachböden 950x400x1935 Weißaluminium / Enzianblau",
+          "price": null
+        },
+        {
+          "v": {
+            "typ": "lager",
+            "tiefe": "400",
+            "hoehe": "1935",
+            "breite": "950",
+            "farbe": "210"
+          },
+          "sap": "842152001210",
+          "shop": "403156",
+          "text": "MS Lagerschrank 6 Fachböden 950x400x1935 Weißaluminium / Anthrazitgrau",
+          "price": null
+        }
+      ],
+      "restrict": true
+    },
+    {
+      "id": "zusatzboden",
+      "name": "Zusatzboden MS",
+      "group": "Einrichtung",
+      "when": [
+        {
+          "c": "zusatzboeden",
+          "min": 1
+        }
+      ],
+      "qty": "{zusatzboeden}",
+      "keys": [
+        "tiefe",
+        "breite",
+        "typ"
+      ],
+      "rows": [
+        {
+          "v": {
+            "tiefe": "400",
+            "breite": "800"
+          },
+          "sap": "",
+          "shop": "20439",
+          "text": "Zusatzboden MS 50 kg vz, B 800, T 400",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "400",
+            "breite": "950"
+          },
+          "sap": "",
+          "shop": "22618",
+          "text": "Zusatzboden MS 50 kg vz, B 950, T 400",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "400",
+            "breite": "1200"
+          },
+          "sap": "",
+          "shop": "20491",
+          "text": "Zusatzboden MS 50 kg vz, B 1200, T 400",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "500",
+            "breite": "950",
+            "typ": [
+              "grossraum",
+              "grossraum-regal"
+            ]
+          },
+          "sap": "",
+          "shop": "22619",
+          "text": "Zusatzboden MS 50 kg vz, B 950, T 500",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "500",
+            "breite": "1200",
+            "typ": [
+              "grossraum",
+              "grossraum-regal"
+            ]
+          },
+          "sap": "",
+          "shop": "20492",
+          "text": "Zusatzboden MS 50 kg vz, B 1200, T 500",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "600",
+            "breite": "950",
+            "typ": [
+              "grossraum",
+              "grossraum-regal"
+            ]
+          },
+          "sap": "",
+          "shop": "22565",
+          "text": "Fachboden MS 50 kg vz, B 950, T 600",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "500",
+            "breite": "950",
+            "typ": "schwerlast"
+          },
+          "sap": "",
+          "shop": "22566",
+          "text": "Fachboden MS 100 kg vz, B 950, T 500",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "500",
+            "breite": "1200",
+            "typ": "schwerlast"
+          },
+          "sap": "",
+          "shop": "22568",
+          "text": "Fachboden MS 100 kg vz, B 1200, T 500",
+          "price": null
+        },
+        {
+          "v": {
+            "tiefe": "600",
+            "breite": "950",
+            "typ": "schwerlast"
+          },
+          "sap": "",
+          "shop": "22567",
+          "text": "Fachboden MS 100 kg vz, B 950, T 600",
+          "price": null
+        }
+      ]
+    },
+    {
+      "id": "kaesten",
+      "name": "Ausstattung Sichtlagerkästen",
+      "group": "Einrichtung",
+      "when": [
+        {
+          "c": "typ",
+          "in": [
+            "lager"
+          ]
+        },
+        {
+          "c": "kaesten",
+          "notIn": [
+            "0"
+          ]
+        }
+      ],
+      "qty": 1,
+      "keys": [
+        "kaesten"
+      ],
+      "rows": [
+        {
+          "v": {
+            "kaesten": "12"
+          },
+          "sap": "",
+          "shop": "44078",
+          "text": "Lagerschrank-Ausstattung 12 Sichtlagerkästen (Shop-Set)",
+          "price": null
+        },
+        {
+          "v": {
+            "kaesten": "20"
+          },
+          "sap": "",
+          "shop": "44079",
+          "text": "Lagerschrank-Ausstattung 20 Sichtlagerkästen (Shop-Set)",
+          "price": null
+        },
+        {
+          "v": {
+            "kaesten": "24"
+          },
+          "sap": "",
+          "shop": "44080",
+          "text": "Lagerschrank-Ausstattung 24 Sichtlagerkästen (Shop-Set)",
+          "price": null
+        }
+      ]
+    }
+  ],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop netto, Stand 06.10.2026 (wo verfügbar)"
+  },
+  "numbering": {
+    "prefix": "MS"
+  },
+  "model": {
+    "type": "builder",
+    "builder": "cabinet",
+    "params": {
+      "width": "{breite}",
+      "height": "{hoehe}",
+      "depth": "{tiefe}",
+      "bodyColor": "{farbe.korpus}",
+      "frontColor": "{farbe.front}",
+      "front": "{typ.front}",
+      "doorStyle": "inset",
+      "handle": "drehmuschel",
+      "lock": "zylinder",
+      "base": "sockel",
+      "shelves": "{hoehe.fb} + {zusatzboeden}",
+      "shelfType": "{typ.boden}",
+      "bins": "{kaesten}",
+      "contents": "{inhalt.model}",
+      "nameplate": false
+    }
+  },
+  "presets": [
+    {
+      "id": "ft",
+      "name": "Flügeltürenschrank 950",
+      "description": "950 × 400 × 1.935 mm, lichtgrau/enzianblau.",
+      "values": {
+        "typ": "fluegeltuer",
+        "tiefe": "400",
+        "hoehe": "1935",
+        "breite": "950",
+        "farbe": "111"
+      }
+    },
+    {
+      "id": "sl",
+      "name": "Schwerlastschrank",
+      "description": "1.200 × 500 × 1.935 mm, 4 Fachböden 100 kg.",
+      "values": {
+        "typ": "schwerlast",
+        "tiefe": "500",
+        "hoehe": "1935",
+        "breite": "1200",
+        "farbe": "120"
+      }
+    },
+    {
+      "id": "lager",
+      "name": "Lagerschrank mit Kästen",
+      "description": "950 × 400 × 1.935 mm, 6 Fachböden, 20 Sichtlagerkästen.",
+      "values": {
+        "typ": "lager",
+        "tiefe": "400",
+        "hoehe": "1935",
+        "breite": "950",
+        "farbe": "020",
+        "kaesten": "20",
+        "inhalt": "leer"
+      }
+    }
+  ],
+  "_sort": 40,
+  "_seedStatus": "offline"
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCHÄFER Konfigurator</title>
+<meta name="description" content="Betriebseinrichtung von SCHÄFER in 3D konfigurieren – mit Live-Preis, Endproduktnummer und Datenblatt.">
+<meta name="theme-color" content="#efeeeb">
+<link rel="icon" href="/assets/img/schaefer-it-systems-logo.png">
+<link rel="preload" href="/vendor/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/atelier/env/studio_small_09.rgbe.png" as="image">
+<link rel="stylesheet" href="/atelier/atelier.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<script>window.__gl2 = (function () { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();</script>
+</head>
+<body>
+<canvas id="stage" aria-label="3D-Ansicht. Ziehen dreht, Scrollen zoomt, Doppelklick fokussiert ein Detail, Klick auf eine Tür öffnet sie." role="img" tabindex="-1"></canvas>
+<div class="hotspots" id="hotspots"></div>
+<div class="labels" id="labels" aria-hidden="true"></div>
+<div class="pick" id="pick" hidden></div>
+
+<!-- Bühne: Marke, Produkt, Werkzeuge -->
+<header class="brandbar">
+  <a class="brand" href="/" aria-label="SCHÄFER Konfigurator"><span class="brand-word">SCHÄFER</span><span class="brand-line"></span><span class="brand-sub">Konfigurator</span></a>
+  <button class="switch" data-act="products" aria-haspopup="dialog"><span id="swCat">Sortiment</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+</header>
+
+<section class="title" id="title" aria-live="polite">
+  <h1 id="tName">&nbsp;</h1>
+  <p class="t-spec"><span class="odo" id="tDims">–</span><span class="t-unit">mm</span></p>
+  <p class="t-nr"><span>Endproduktnummer</span> <b class="odo" id="tNr">–</b></p>
+</section>
+
+<nav class="tools" id="tools" aria-label="Ansicht">
+  <div class="tg" id="viewTools" role="group" aria-label="Blickpunkt"></div>
+  <span class="tsep"></span>
+  <button class="tb" data-act="doors" id="doorBtn" aria-pressed="false" title="Türen öffnen (Leertaste)"><svg viewBox="0 0 20 20"><path d="M4.5 3h7.5v14H4.5z"/><path d="M12 3l3.5 1.6v12.8L12 17"/><circle cx="10" cy="10.3" r=".7" fill="currentColor"/></svg><span>Öffnen</span></button>
+  <button class="tb" data-act="measure" aria-pressed="false" title="Maße (M)"><svg viewBox="0 0 20 20"><path d="M3 15.5L15.5 3l1.8 1.8L4.8 17.3z"/><path d="M6.3 12.2l1.3 1.3M8.4 10.1l1.9 1.9M10.5 8l1.3 1.3M12.6 5.9l1.9 1.9"/></svg><span>Maße</span></button>
+  <span class="tsep"></span>
+  <div class="moodwrap">
+    <button class="tb" data-act="moodMenu" id="moodBtn" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13M3.5 10h13" opacity=".35"/><path d="M10 3.5a6.5 6.5 0 010 13z" fill="currentColor" opacity=".18" stroke="none"/></svg><span id="moodName">Studio</span></button>
+    <div class="mood-menu" id="moodMenu" role="menu" hidden></div>
+  </div>
+</nav>
+
+<!-- Konfiguration -->
+<aside class="panel" id="panel" aria-label="Konfiguration">
+  <div class="p-head">
+    <ol class="steps" id="steps"></ol>
+    <div class="p-progress"><i id="progress"></i></div>
+  </div>
+  <div class="p-body" id="body"></div>
+  <footer class="p-foot">
+    <div class="price">
+      <span class="pr-k" id="prK">Ihr Preis</span>
+      <span class="pr-v odo" id="prV">–</span>
+      <span class="pr-l" id="prL">netto zzgl. MwSt.</span>
+    </div>
+    <div class="p-nav">
+      <button class="btn-round" data-act="prev" id="prevBtn" aria-label="Zurück"><svg viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button>
+      <button class="btn-primary" data-act="next" id="nextBtn"><span id="nextTxt">Weiter</span><svg viewBox="0 0 20 20"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></button>
+    </div>
+  </footer>
+</aside>
+
+<!-- Zusammenfassung / Datenblatt -->
+<section class="summary" id="summary" aria-label="Ihre Konfiguration" hidden>
+  <div class="s-inner" id="sInner"></div>
+</section>
+
+<!-- Ebenen -->
+<div class="layer" id="products" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+  <div class="sheet sheet-wide">
+    <header class="sh-head"><div><p class="eyebrow">Sortiment</p><h2 id="pTitle">Was möchten Sie konfigurieren?</h2></div><button class="btn-round" data-act="close" aria-label="Schließen"><svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></header>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+</div>
+
+<div class="layer" id="request" role="dialog" aria-modal="true" aria-labelledby="rTitle" hidden>
+  <form class="sheet" id="rForm" novalidate>
+    <header class="sh-head"><div><p class="eyebrow">Unverbindliche Anfrage</p><h2 id="rTitle">Ihr Angebot – persönlich vom SCHÄFER Vertrieb.</h2></div><button type="button" class="btn-round" data-act="close" aria-label="Schließen"><svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></header>
+    <div class="r-sum" id="rSum"></div>
+    <div class="r-grid">
+      <label class="fld"><span>Name *</span><input name="name" autocomplete="name" required maxlength="120"></label>
+      <label class="fld"><span>Unternehmen</span><input name="unternehmen" autocomplete="organization" maxlength="160"></label>
+      <label class="fld"><span>E-Mail *</span><input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+      <label class="fld"><span>Telefon</span><input name="telefon" type="tel" autocomplete="tel" maxlength="60"></label>
+      <label class="fld"><span>PLZ</span><input name="plz" autocomplete="postal-code" maxlength="10" inputmode="numeric"></label>
+      <label class="fld"><span>Ort</span><input name="ort" autocomplete="address-level2" maxlength="80"></label>
+      <label class="fld wide"><span>Nachricht</span><textarea name="kommentar" rows="3" maxlength="2000" placeholder="Liefertermin, Montage, Stückzahl je Standort …"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <label class="consent"><input type="checkbox" name="einwilligung" required><span>Ich bin einverstanden, dass SCHÄFER meine Angaben zur Bearbeitung der Anfrage verwendet. <a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></span></label>
+    <p class="r-err" id="rErr" role="alert" hidden></p>
+    <footer class="r-foot"><button type="button" class="btn-text" data-act="close">Abbrechen</button><button type="submit" class="btn-primary" id="rSend"><span>Anfrage senden</span><svg viewBox="0 0 20 20"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg></button></footer>
+  </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld"><span class="ld-word">SCHÄFER</span><span class="ld-bar"><i id="ldBar"></i></span><span class="ld-msg" id="ldMsg">Studio wird eingeleuchtet</span></div>
+</div>
+<div class="fail" id="fail" hidden><div><p class="eyebrow">SCHÄFER Konfigurator</p><h1 id="failT">Die 3D-Ansicht kann nicht starten.</h1><p id="failX">Dieser Browser unterstützt kein WebGL 2. Bitte einen aktuellen Browser verwenden.</p><p><a class="btn-primary" href="/konfigurator"><span>Klassischen Konfigurator öffnen</span></a></p></div></div>
+
+<script>
+  window.__fail = function (title, text) { var f = document.getElementById('fail'); if (title) document.getElementById('failT').textContent = title; if (text) document.getElementById('failX').textContent = text; f.hidden = false; document.getElementById('loader').classList.add('done'); };
+  if (!window.__gl2) window.__fail();
+</script>
+<script type="module" src="/atelier/js/main.js" onerror="window.__fail('Der Konfigurator konnte nicht geladen werden.', 'Bitte die Verbindung prüfen und die Seite neu laden.')"></script>
+</body>
+</html>
