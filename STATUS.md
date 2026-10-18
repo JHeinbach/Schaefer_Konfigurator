@@ -1,5 +1,15 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:studio-20261018:start -->
+## Neuer Konfigurator „SCHÄFER Studio“ (Kopie, komplett neu) – 18.10.2026, 11:28 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Bisherige Konfigurator-Vorgaben bewusst ignorieren, eine Kopie anlegen und darin einen komplett neuen, sehr professionellen Konfigurator mit neuer Designsprache bauen: riesiges 3D-Fenster, Auswahl nur als Overlay, „keine Limits“.
+- **Kopie:** `schaefer-konfigurator-studio/` neben `schaefer-konfigurator-live/` im Checkout `Schaefer_Konfigurator_main`, Branch `claude/konfigurator-studio` (aus `claude/design-overhaul` fbe1898). Original unverändert. Ohne `node_modules` (APFS-Klon), ohne lokale PGlite-Daten und `.env`.
+- **Neu:** `/` und `/studio` → Studio, `/konfigurator` bleibt klassisch. Vollbild-3D mit Glas-Overlays; Nacht (Showroom, weicher Spiegelboden) / Tag (Fotostudio); Schrift Geist + Geist Mono (OFL, lokal). Kapitel-Dock mit Kamerafahrten, Optionsleiste mit Aufpreisen aus der Engine, Live-Vorschau beim Zeigen, kreisförmiger Übergang vom Produkt aus, 3D-Maßlinien, Türen per Klick/Klickpunkt, Drehteller, Fokusansicht, Übersicht mit Stückliste, ⌘K-Suche, Rückgängig, Anfrage (`/api/anfrage`), Teilen (`#cfg=`), Foto-PNG, AR (USDZ, nur iOS). Details: `schaefer-konfigurator-studio/docs/STUDIO.md`.
+- **Geprüft (lokal, Port 5197, frische lokale Testdaten):** `npm test` 111/111 (3 neue Studio-Tests), `npm run check`, `npm run typecheck`. Headless-Chrome-Screenshots 1440×900, 1366×768, 1280×800, 390×844: alle Kapitel, Vorschau, Sitzbank-Wechsel, Übersicht, Tag-Modus, Maße, Türen, Suche, Anfrage (Vorgang K26-00001 lokal), Link-Rundlauf, Rückgängig – ohne Konsolenfehler.
+- **Nicht geprüft / offen:** echte Geräte und AR, schwache GPUs, mehrere veröffentlichte Produkte (lokal nur Spind live), Vercel. Kundenkonto/Vertrieb nicht ins Studio übernommen. Nicht committed, nicht gepusht, nicht veröffentlicht.
+<!-- claude:studio-20261018:end -->
+
 <!-- claude:design-werkstattlicht-20261018:start -->
 ## Komplette Designüberarbeitung „Werkstattlicht“ und flüssigere 3D-Bühne – 18.10.2026, 10:20 (Europe/Berlin), Claude Code
 

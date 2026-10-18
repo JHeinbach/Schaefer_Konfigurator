@@ -1,0 +1,24 @@
+/* =====================================================================
+   Mitarbeiterbereich – Protokoll (nur Verwaltung)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Liste der letzten 500 sicherheits- und geschäftsrelevanten Aktionen
+        (Anmeldungen, Fehlversuche, Freischaltungen, Freigaben, Veröffentlichungen …)
+     2. Suche nach Person, Aktion oder Objekt
+   ===================================================================== */
+import { pageHead, helpBox, fail, esc, icon, api, $ } from './app.js';
+import { fmtDateTime } from '../ui.js';
+
+const NAMES = { 'anmeldung': 'Anmeldung', 'anmeldung-fehlgeschlagen': 'Anmeldung fehlgeschlagen', 'zugang-fehlversuch': 'Entwicklerpasswort falsch', 'zugang-erteilt': 'Entwicklerzugang erteilt', 'mitarbeiter-registriert': 'Mitarbeiterkonto beantragt', 'erster-admin': 'Erstes Verwaltungskonto', 'mitarbeiter-geaendert': 'Teammitglied geändert', 'kunde-angelegt': 'Kunde angelegt', 'kunde-geaendert': 'Kunde geändert', 'kunde-eingeladen': 'Kunde eingeladen', 'kunde-registriert': 'Kunde selbst registriert', 'konfiguration-geteilt': 'Konfiguration geteilt', 'produkt-veroeffentlicht': 'Produkt veröffentlicht', 'medium-hochgeladen': 'Datei hochgeladen', 'passwort-geaendert': 'Passwort geändert', 'zugangscode-erstellt': 'Zugangscode erstellt', 'zugangscode-eingeloest': 'Zugangscode eingelöst', 'zugangscode-fehlversuch': 'Zugangscode abgelehnt', 'zugangscode-widerrufen': 'Zugangscode widerrufen', 'zugangscode-geloescht': 'Zugangscode gelöscht', 'kunde-geloescht': 'Kunde gelöscht', 'mitarbeiter-geloescht': 'Teammitglied gelöscht', 'kunde-gesperrt': 'Kundenkonto gesperrt', 'kunde-entsperrt': 'Kundenkonto entsperrt' };
+
+export async function render(el) {
+  el.innerHTML = pageHead({ title: 'Protokoll', lead: 'Wer hat wann was getan. Einträge können nicht geändert oder gelöscht werden.' })
+    + helpBox('Wozu?', 'Bei Auffälligkeiten (z. B. viele fehlgeschlagene Anmeldungen) sehen Sie hier Uhrzeit und Netzwerkadresse. Bei Verdacht auf Missbrauch: betroffenes Konto sperren und das Entwicklungsteam informieren.')
+    + `<div class="toolbar"><div class="search">${icon('search')}<input class="input" id="q" placeholder="Person, Aktion oder Objekt"></div></div><div class="card" id="list"></div>`;
+  const load = async s => {
+    const r = await api('/api/intern/protokoll?suche=' + encodeURIComponent(s || ''));
+    $('#list').innerHTML = `<table class="vtable" style="margin:0"><thead><tr><th style="padding-left:18px">Zeit</th><th>Person</th><th>Aktion</th><th>Objekt</th><th>Adresse</th></tr></thead><tbody>${r.items.map(a => `<tr><td style="padding-left:18px;white-space:nowrap">${fmtDateTime(a.at)}</td><td>${esc(a.actor || '–')}</td><td>${esc(NAMES[a.action] || a.action)}</td><td class="mono small">${esc(a.object)}${a.details ? `<br><span class="muted">${esc(JSON.stringify(a.details)).slice(0, 160)}</span>` : ''}</td><td class="mono small">${esc(a.ip || '')}</td></tr>`).join('')}</tbody></table>`;
+  };
+  let t; $('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => load(e.target.value.trim()).catch(fail), 250); };
+  await load('');
+}

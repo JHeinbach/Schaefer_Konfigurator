@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCHÄFER Studio</title>
+<meta name="description" content="SCHÄFER Studio – Betriebseinrichtung in 3D konfigurieren, mit Live-Preis und Endproduktnummer.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="/assets/img/schaefer-it-systems-logo.png">
+<link rel="preload" href="/vendor/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/studio/studio.css">
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<script>
+  try { var t = localStorage.getItem('studio:theme'); if (t === 'day' || t === 'night') document.documentElement.dataset.theme = t; } catch (e) {}
+  window.__studioWebGL = (function () { try { var c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; } })();
+</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="bg-layer bg-night"></div><div class="bg-layer bg-day"></div><div class="bg-grain"></div></div>
+<canvas id="gl" aria-label="3D-Ansicht des Produkts. Ziehen zum Drehen, Scrollen oder Zwei-Finger-Geste zum Zoomen, Doppelklick zum Fokussieren." role="img"></canvas>
+<canvas id="ghost" aria-hidden="true"></canvas>
+<div id="hotspots" class="hotspots"></div>
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="pickTip" class="pick-tip" hidden></div>
+
+<!-- ============================ Overlay-Oberfläche ============================ -->
+<div class="hud" id="hud">
+  <header class="top" id="top">
+    <a class="brand" href="/" aria-label="SCHÄFER Studio – Startseite">
+      <span class="brand-mark">SCHÄFER</span><span class="brand-sub">Studio</span>
+    </a>
+    <button class="product-switch glass" id="productBtn" data-act="products" aria-haspopup="dialog">
+      <span class="ps-eyebrow" id="psCategory">Sortiment</span>
+      <span class="ps-name"><span id="psName">Lädt …</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></span>
+    </button>
+    <div class="top-actions">
+      <button class="chip glass search-chip" data-act="palette" aria-label="Suchen und Befehle (⌘K)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg><span class="hide-s">Suchen</span><kbd class="hide-s">⌘K</kbd></button>
+      <div class="seg glass" role="radiogroup" aria-label="Bühne">
+        <button role="radio" data-act="theme" data-v="night" aria-checked="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 017.4 4.5a6.5 6.5 0 108.1 8.1z" /></svg><span class="hide-m">Nacht</span></button>
+        <button role="radio" data-act="theme" data-v="day" aria-checked="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" /><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" /></svg><span class="hide-m">Tag</span></button>
+      </div>
+      <button class="icon glass" data-act="more" aria-label="Weitere Aktionen" aria-haspopup="menu" id="moreBtn"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.3" /><circle cx="10" cy="10" r="1.3" /><circle cx="15.5" cy="10" r="1.3" /></svg></button>
+    </div>
+  </header>
+
+  <!-- Werkzeuge an der rechten Kante: Blickpunkte und Bühnenwerkzeuge -->
+  <nav class="tools glass" id="tools" aria-label="Ansicht">
+    <div class="tool-group" id="viewTools"></div>
+    <span class="tool-sep" aria-hidden="true"></span>
+    <button class="tool" data-act="measure" aria-pressed="false" data-tip="Maße  M"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14.5L14.5 3l2.5 2.5L5.5 17z" /><path d="M6.2 11.3l1.4 1.4M8.4 9.1l2 2M10.6 6.9l1.4 1.4M12.8 4.7l2 2" /></svg></button>
+    <button class="tool" data-act="doors" aria-pressed="false" data-tip="Öffnen  Leertaste" id="doorTool"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h8v14H4z" /><path d="M12 3l4 2v12l-4-0" /><circle cx="9.5" cy="10" r=".8" /></svg></button>
+    <button class="tool" data-act="spin" aria-pressed="false" data-tip="Drehen  R"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 11-1.8-4.3" /><path d="M16 3.5v3h-3" /></svg></button>
+    <button class="tool" data-act="hud" data-tip="Fokusansicht  H"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z" /><circle cx="10" cy="10" r="2.3" /></svg></button>
+    <button class="tool" data-act="fullscreen" data-tip="Vollbild  F"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" /></svg></button>
+  </nav>
+
+  <!-- Bedienkonsole unten: Optionsleiste über einer Zeile aus Anzeige, Kapitel-Dock und Preis -->
+  <section class="console" id="console" aria-label="Konfiguration">
+    <div class="rail glass" id="rail" aria-live="polite"></div>
+    <div class="bar">
+      <aside class="readout" id="readout" aria-live="polite">
+        <div class="ro-dims"><span class="ro-k">B</span><b id="roW">–</b><span class="ro-x">×</span><span class="ro-k">H</span><b id="roH">–</b><span class="ro-x">×</span><span class="ro-k">T</span><b id="roD">–</b><span class="ro-u">mm</span></div>
+        <div class="ro-num"><span class="ro-k">Nr.</span><span id="roNr">–</span></div>
+      </aside>
+      <nav class="dock glass" id="dock" aria-label="Kapitel"></nav>
+      <aside class="price glass" id="priceBox">
+        <div class="pr-text">
+          <div class="pr-label" id="prLabel">Ihr Preis</div>
+          <div class="pr-value" id="prValue">–</div>
+        </div>
+        <span class="pr-legal" id="prLegal" hidden></span>
+        <button class="cta" data-act="summary" id="ctaBtn"><span id="ctaText">Übersicht</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" /></svg></button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Übersicht (rechte Seite) -->
+  <aside class="summary glass-strong" id="summary" aria-label="Ihre Konfiguration" hidden>
+    <div class="sm-scroll" id="smBody"></div>
+  </aside>
+</div>
+
+<!-- ============================ Ebenen ============================ -->
+<div class="menu glass-strong" id="moreMenu" role="menu" hidden>
+  <button role="menuitem" data-act="share"><svg viewBox="0 0 20 20"><path d="M8 12l4-4M7 9l-1.5 1.5a2.9 2.9 0 004 4L11 13M13 11l1.5-1.5a2.9 2.9 0 00-4-4L9 7" /></svg>Link kopieren</button>
+  <button role="menuitem" data-act="photo"><svg viewBox="0 0 20 20"><path d="M3 6.5h3l1.5-2h5l1.5 2h3v9H3z" /><circle cx="10" cy="10.8" r="2.8" /></svg>Foto speichern</button>
+  <button role="menuitem" data-act="ar" id="arItem" hidden><svg viewBox="0 0 20 20"><path d="M10 2.8l6 3.4v7.6l-6 3.4-6-3.4V6.2z" /><path d="M4 6.2l6 3.4 6-3.4M10 9.6v7.6" /></svg>In AR ansehen</button>
+  <button role="menuitem" data-act="undo"><svg viewBox="0 0 20 20"><path d="M7 6L3.5 9.5 7 13" /><path d="M4 9.5h7.5a4.5 4.5 0 010 9H9" /></svg>Rückgängig<kbd>⌘Z</kbd></button>
+  <button role="menuitem" data-act="reset"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 106-6H7" /><path d="M8.5 1.8L6.3 4l2.2 2.2" /></svg>Standardausführung</button>
+  <button role="menuitem" data-act="keys"><svg viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10" rx="2" /><path d="M5.5 8h1M9.5 8h1M13.5 8h1M6 12h8" /></svg>Tastenkürzel<kbd>?</kbd></button>
+  <a role="menuitem" href="/konfigurator"><svg viewBox="0 0 20 20"><path d="M4 4h12v12H4z" /><path d="M4 8h12" /></svg>Klassischer Konfigurator</a>
+</div>
+
+<div class="layer" id="products" role="dialog" aria-modal="true" aria-labelledby="productsTitle" hidden>
+  <div class="layer-inner">
+    <header class="layer-head"><div><p class="eyebrow">Sortiment</p><h2 id="productsTitle">Was möchten Sie gestalten?</h2></div><button class="icon glass" data-act="close" aria-label="Schließen"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" /></svg></button></header>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</div>
+
+<div class="layer palette-layer" id="palette" role="dialog" aria-modal="true" aria-label="Suchen" hidden>
+  <div class="palette glass-strong">
+    <label class="pl-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg><input id="plInput" type="text" placeholder="Option, Farbe oder Befehl suchen …" autocomplete="off" spellcheck="false" aria-controls="plList"><kbd>esc</kbd></label>
+    <div class="pl-list" id="plList" role="listbox"></div>
+  </div>
+</div>
+
+<div class="layer" id="request" role="dialog" aria-modal="true" aria-labelledby="rqTitle" hidden>
+  <form class="sheet glass-strong" id="rqForm" novalidate>
+    <header class="layer-head"><div><p class="eyebrow">Unverbindliche Anfrage</p><h2 id="rqTitle">Wir melden uns mit Ihrem Angebot.</h2></div><button type="button" class="icon glass" data-act="close" aria-label="Schließen"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" /></svg></button></header>
+    <div class="rq-summary" id="rqSummary"></div>
+    <div class="rq-grid">
+      <label class="fld"><span>Name *</span><input name="name" autocomplete="name" required maxlength="120"></label>
+      <label class="fld"><span>Unternehmen</span><input name="unternehmen" autocomplete="organization" maxlength="160"></label>
+      <label class="fld"><span>E-Mail *</span><input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+      <label class="fld"><span>Telefon</span><input name="telefon" type="tel" autocomplete="tel" maxlength="60"></label>
+      <label class="fld fld-s"><span>PLZ</span><input name="plz" autocomplete="postal-code" maxlength="10" inputmode="numeric"></label>
+      <label class="fld"><span>Ort</span><input name="ort" autocomplete="address-level2" maxlength="80"></label>
+      <label class="fld fld-wide"><span>Nachricht</span><textarea name="kommentar" rows="3" maxlength="2000" placeholder="Liefertermin, Montage, Stückzahl je Standort …"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <label class="consent"><input type="checkbox" name="einwilligung" required><span>Ich bin einverstanden, dass SCHÄFER meine Angaben zur Bearbeitung der Anfrage verwendet. <a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a></span></label>
+    <p class="rq-error" id="rqError" role="alert" hidden></p>
+    <footer class="rq-foot"><button type="button" class="btn-ghost" data-act="close">Abbrechen</button><button type="submit" class="cta" id="rqSubmit"><span>Anfrage senden</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" /></svg></button></footer>
+  </form>
+</div>
+
+<div class="layer" id="keys" role="dialog" aria-modal="true" aria-labelledby="keysTitle" hidden>
+  <div class="sheet sheet-s glass-strong">
+    <header class="layer-head"><div><p class="eyebrow">Bedienung</p><h2 id="keysTitle">Tastenkürzel</h2></div><button class="icon glass" data-act="close" aria-label="Schließen"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" /></svg></button></header>
+    <dl class="keys">
+      <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Kapitel wechseln</dd>
+      <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Kapitel direkt</dd>
+      <dt><kbd>⌘</kbd><kbd>K</kbd></dt><dd>Suchen und Befehle</dd>
+      <dt><kbd>Leertaste</kbd></dt><dd>Türen öffnen/schließen</dd>
+      <dt><kbd>M</kbd></dt><dd>Maße einblenden</dd>
+      <dt><kbd>R</kbd></dt><dd>Drehteller</dd>
+      <dt><kbd>T</kbd></dt><dd>Nacht / Tag</dd>
+      <dt><kbd>F</kbd></dt><dd>Vollbild</dd>
+      <dt><kbd>⌘</kbd><kbd>Z</kbd></dt><dd>Rückgängig (<kbd>⇧</kbd> wiederholen)</dd>
+      <dt>Doppelklick</dt><dd>Auf Detail fokussieren</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="loader" id="loader">
+  <div class="ld-inner">
+    <div class="ld-mark"><span>SCHÄFER</span><span class="ld-sub">Studio</span></div>
+    <div class="ld-bar"><i id="ldBar"></i></div>
+    <p class="ld-msg" id="ldMsg">Bühne wird eingerichtet</p>
+  </div>
+</div>
+
+<div class="fail" id="fail" hidden>
+  <div class="fail-inner">
+    <p class="eyebrow">SCHÄFER Studio</p>
+    <h1 id="failTitle">Die 3D-Ansicht kann nicht starten.</h1>
+    <p id="failText">Dieser Browser unterstützt kein WebGL 2. Bitte einen aktuellen Browser verwenden – oder den klassischen Konfigurator öffnen.</p>
+    <p><a class="cta" href="/konfigurator"><span>Klassischer Konfigurator</span></a></p>
+  </div>
+</div>
+
+<script type="module" src="/studio/js/main.js" onerror="window.__studioFail && window.__studioFail('load')"></script>
+<script>
+  window.__studioFail = function (kind, msg) {
+    var f = document.getElementById('fail'); if (!f) return;
+    if (kind === 'load') { document.getElementById('failTitle').textContent = 'Das Studio konnte nicht geladen werden.'; document.getElementById('failText').textContent = 'Bitte die Verbindung prüfen und die Seite neu laden.'; }
+    if (msg) document.getElementById('failText').textContent = msg;
+    f.hidden = false; var l = document.getElementById('loader'); if (l) l.classList.add('done');
+  };
+  if (!window.__studioWebGL) window.__studioFail('webgl');
+</script>
+</body>
+</html>

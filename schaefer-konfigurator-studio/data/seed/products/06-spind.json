@@ -1,0 +1,2596 @@
+{
+  "schema": 1,
+  "id": "spind",
+  "name": "Kleiderspind",
+  "family": "betrieb",
+  "category": "Spinde & Garderobe",
+  "brand": "SCHÄFER Betriebseinrichtungen",
+  "tagline": "Für Umkleide- und Sozialräume: 2–4 Abteile, 300 oder 400 mm breit, auf Sockel oder mit Sitzbank",
+  "description": "Kleiderspinde aus einbrennlackiertem Stahlblech: durchgehende Türen mit Lüftungsfeldern oben und unten, je Abteil Hutboden und Kleiderstange mit 3 verschiebbaren Haken, auskehrbarer Boden. Verschluss mit Zylinderschloss oder (Sicherheits-)Drehriegel für Vorhängeschlösser (Bügel 5–7 mm). Korpus 1.700 mm, Tiefe 500 mm, 30 Jahre Garantie.",
+  "facts": [
+    {
+      "label": "Abteile",
+      "value": "2 / 3 / 4"
+    },
+    {
+      "label": "Abteilbreite",
+      "value": "300 / 400 mm"
+    },
+    {
+      "label": "Höhe",
+      "value": "1.800 (Sockel) / 2.120 mm (Sitzbank)"
+    },
+    {
+      "label": "Türfarben",
+      "value": "5"
+    }
+  ],
+  "dataStatus": "shop",
+  "sources": [
+    {
+      "title": "SCHÄFER Shop – Produktseiten (Preise netto zzgl. USt.)",
+      "url": "https://www.schaefer-shop.de",
+      "date": "2026-10-06"
+    },
+    {
+      "title": "SCHÄFER Betriebseinrichtungen – Mediathek (Typenkataloge, Produktinformationen)",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/de/mediathek/",
+      "date": "2026-10-06"
+    }
+  ],
+  "images": [
+    "/assets/produkte/spind.jpg"
+  ],
+  "groups": [
+    {
+      "id": "masse",
+      "name": "Abteile & Maße"
+    },
+    {
+      "id": "unterbau",
+      "name": "Unterbau"
+    },
+    {
+      "id": "verschluss",
+      "name": "Verschluss"
+    },
+    {
+      "id": "farbe",
+      "name": "Farben"
+    }
+  ],
+  "characteristics": [
+    {
+      "id": "abteile",
+      "name": "Anzahl Abteile",
+      "group": "masse",
+      "type": "choice",
+      "display": "buttons",
+      "default": "3",
+      "values": [
+        {
+          "id": "2",
+          "name": "2 Abteile",
+          "code": "2A"
+        },
+        {
+          "id": "3",
+          "name": "3 Abteile",
+          "code": "3A"
+        },
+        {
+          "id": "4",
+          "name": "4 Abteile",
+          "code": "4A"
+        }
+      ]
+    },
+    {
+      "id": "abteilbreite",
+      "name": "Abteilbreite",
+      "group": "masse",
+      "type": "choice",
+      "display": "buttons",
+      "default": "300",
+      "values": [
+        {
+          "id": "300",
+          "name": "300 mm",
+          "code": "300"
+        },
+        {
+          "id": "400",
+          "name": "400 mm",
+          "code": "400"
+        }
+      ],
+      "help": "Gesamtbreite = Abteile × Abteilbreite + 30 mm."
+    },
+    {
+      "id": "unterbau",
+      "name": "Unterbau",
+      "group": "unterbau",
+      "type": "choice",
+      "display": "cards",
+      "default": "sockel",
+      "values": [
+        {
+          "id": "sockel",
+          "name": "Sockel (H 100 mm)",
+          "code": "SO",
+          "description": "Gesamthöhe 1.800 mm."
+        },
+        {
+          "id": "sitzbank",
+          "name": "Mit Sitzbank",
+          "code": "SB",
+          "description": "Untergestellte Sitzbank mit Buchenholzleisten – Gesamthöhe 2.120 mm, Tiefe 820 mm."
+        }
+      ]
+    },
+    {
+      "id": "verschluss",
+      "name": "Verschluss",
+      "group": "verschluss",
+      "type": "choice",
+      "display": "cards",
+      "default": "zylinder",
+      "values": [
+        {
+          "id": "zylinder",
+          "name": "Zylinderschloss",
+          "code": "ZY",
+          "lock": "zylinder",
+          "description": "Mit 2 Schlüsseln."
+        },
+        {
+          "id": "sicherheitsdrehriegel",
+          "name": "Sicherheits-Drehriegel",
+          "code": "SD",
+          "lock": "sicherheitsdrehriegel",
+          "description": "Für Vorhängeschlösser mit 5–7 mm Bügel, besonders robust."
+        },
+        {
+          "id": "drehriegel",
+          "name": "Drehriegel für Vorhängeschloss",
+          "code": "DR",
+          "lock": "drehriegel",
+          "description": "Für Vorhängeschlösser mit 5–7 mm Bügel."
+        }
+      ]
+    },
+    {
+      "id": "korpus",
+      "name": "Farbe Korpus",
+      "group": "farbe",
+      "type": "choice",
+      "display": "swatches",
+      "default": "7035",
+      "values": [
+        {
+          "id": "7035",
+          "name": "Lichtgrau RAL 7035",
+          "code": "K7035"
+        },
+        {
+          "id": "9006",
+          "name": "Weißaluminium RAL 9006",
+          "code": "K9006"
+        },
+        {
+          "id": "7016",
+          "name": "Anthrazit RAL 7016",
+          "code": "K7016"
+        }
+      ]
+    },
+    {
+      "id": "tuer",
+      "name": "Farbe Türen",
+      "group": "farbe",
+      "type": "choice",
+      "display": "swatches",
+      "default": "5010",
+      "values": [
+        {
+          "id": "7035",
+          "name": "Lichtgrau RAL 7035",
+          "code": "T7035"
+        },
+        {
+          "id": "5010",
+          "name": "Enzianblau RAL 5010",
+          "code": "T5010"
+        },
+        {
+          "id": "1021",
+          "name": "Rapsgelb RAL 1021",
+          "code": "T1021"
+        },
+        {
+          "id": "3003",
+          "name": "Rubinrot RAL 3003",
+          "code": "T3003"
+        },
+        {
+          "id": "7016",
+          "name": "Anthrazitgrau RAL 7016",
+          "code": "T7016"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "message": "Vier Abteile gibt es mit 300 mm Abteilbreite.",
+      "when": [
+        {
+          "c": "abteile",
+          "in": [
+            "4"
+          ]
+        }
+      ],
+      "then": {
+        "c": "abteilbreite",
+        "only": [
+          "300"
+        ]
+      }
+    }
+  ],
+  "positions": [
+    {
+      "id": "spind",
+      "role": "main",
+      "name": "Kleiderspind",
+      "group": "Spind",
+      "qty": 1,
+      "keys": [
+        "abteile",
+        "abteilbreite",
+        "unterbau",
+        "verschluss",
+        "korpus",
+        "tuer"
+      ],
+      "rows": [
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130606",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 409,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130607",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130609",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 409,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130610",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130612",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 409,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130613",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130615",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb",
+          "price": 409,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130616",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130618",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, rubinrot",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130619",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130621",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, enzianblau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130622",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130624",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130625",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130627",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, rapsgelb",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130628",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130631",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rot",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130634",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130637",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130640",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/gelb",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130642",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 449,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130643",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 579,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130645",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 449,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130646",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 579,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130648",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 449,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130649",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 579,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130651",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb",
+          "price": 449,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130652",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/gelb",
+          "price": 579,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130654",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 629,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130655",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rubinrot",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130657",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 629,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130658",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130661",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130663",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb",
+          "price": 629,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130664",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, lichtgrau/rapsgelb",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137030",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot",
+          "price": 419,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137031",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rot",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137033",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 419,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137034",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137036",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137038",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb",
+          "price": 419,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137039",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/gelb",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137041",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, rubinrot",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137042",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot",
+          "price": 729,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137044",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, enzianblau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137045",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 729,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137047",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137048",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 729,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137050",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, rapsgelb",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137051",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb",
+          "price": 729,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137053",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, rubinrot",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137054",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/rot",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137056",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, enzianblau",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137057",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137059",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137060",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137062",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, rapsgelb",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137063",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/gelb",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137065",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot",
+          "price": 459,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137068",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 459,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137069",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 629,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137071",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 459,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137072",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 629,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137074",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb",
+          "price": 459,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137075",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/gelb",
+          "price": 629,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137079",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 679,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "137080",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/enzianblau",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137082",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 679,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137083",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "137086",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rapsgelb",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "137428",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, lichtgrau/lichtgrau",
+          "price": 419,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "137429",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, lichtgrau/rubinrot",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139194",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 409,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139195",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139197",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139198",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139201",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139203",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 419,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139204",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 529,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139206",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139207",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 729,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139209",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139210",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, 300 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 879,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139212",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 449,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139213",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 579,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139215",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 459,
+          "weight": 37
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139216",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 629,
+          "weight": 50.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139218",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 629,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "sicherheitsdrehriegel",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139219",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Sicherheitsdrehriegelverschluss, anthrazit/rubinrot",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139221",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 679,
+          "weight": 58.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "400",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "7016",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "139222",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, 400 mm Abteilbreite, Zylinderschloss, anthrazit/rubinrot",
+          "price": 779,
+          "weight": 71
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130666",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130667",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130672",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130673",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/lichtgrau",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130678",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "7035"
+          },
+          "sap": "",
+          "shop": "130679",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/lichtgrau",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130684",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130685",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130690",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130691",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/enzianblau",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130696",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/enzianblau",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130697",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/enzianblau",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130702",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130703",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130708",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130709",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/rot",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130714",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/rot",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "3003"
+          },
+          "sap": "",
+          "shop": "130715",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/rot",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130720",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130721",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130726",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130727",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, lichtgrau/gelb",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130732",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, lichtgrau/gelb",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "7035",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130733",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, lichtgrau/gelb",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130756",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/anthrazit",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130757",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/anthrazit",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130759",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Zylinderschloss, weißaluminium/anthrazit",
+          "price": 399,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130760",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Zylinderschloss, weißaluminium/anthrazit",
+          "price": 509,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130762",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, hellsilber/anthrazit",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130763",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, hellsilber/anthrazit",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130765",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Zylinderschloss, hellsilber/anthrazit",
+          "price": 559,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130766",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Zylinderschloss, hellsilber/anthrazit",
+          "price": 689,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130768",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, weißaluminium/anthrazit",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130769",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/anthrazit",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130771",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Zylinderschloss, weißaluminium/anthrazit",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "7016"
+          },
+          "sap": "",
+          "shop": "130772",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Zylinderschloss, weißaluminium/anthrazit",
+          "price": 829,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130774",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/enzianblau",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130775",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/enzianblau",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130777",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Zylinderschloss, weißaluminium/enzianblau",
+          "price": 399,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130778",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Zylinderschloss, weißaluminium/enzianblau",
+          "price": 509,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130780",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, hellsilber/enzianblau",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130781",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, hellsilber/enzianblau",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130783",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Zylinderschloss, hellsilber/enzianblau",
+          "price": 559,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130784",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Zylinderschloss, hellsilber/enzianblau",
+          "price": 689,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130786",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, weißaluminium/enzianblau",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130787",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/enzianblau",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130789",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Zylinderschloss, weißaluminium/enzianblau",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "5010"
+          },
+          "sap": "",
+          "shop": "130790",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Zylinderschloss, weißaluminium/enzianblau",
+          "price": 829,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130792",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/gelb",
+          "price": 389,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130793",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/gelb",
+          "price": 499,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130795",
+          "text": "Kleiderspind mit Sockel, 2 Abteile, Zylinderschloss, weißaluminium/gelb",
+          "price": 399,
+          "weight": 35
+        },
+        {
+          "v": {
+            "abteile": "2",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130796",
+          "text": "Kleiderspind mit Sitzbank, 2 Abteile, Zylinderschloss, weißaluminium/gelb",
+          "price": 509,
+          "weight": 43.5
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130798",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Sicherheitsdrehriegelverschluss, hellsilber/gelb",
+          "price": 549,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130799",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Drehverschluss, hellsilber/gelb",
+          "price": 679,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130801",
+          "text": "Kleiderspind mit Sockel, 3 Abteile, Zylinderschloss, hellsilber/gelb",
+          "price": 559,
+          "weight": 51
+        },
+        {
+          "v": {
+            "abteile": "3",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130802",
+          "text": "Kleiderspind mit Sitzbank, 3 Abteile, Zylinderschloss, hellsilber/gelb",
+          "price": 689,
+          "weight": 60
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130804",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Drehriegelverschluss, weißaluminium/gelb",
+          "price": 719,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "drehriegel",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130805",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Sicherheitsdrehriegelverschluss, weißaluminium/gelb",
+          "price": 819,
+          "weight": 79
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sockel",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130807",
+          "text": "Kleiderspind mit Sockel, 4 Abteile, Zylinderschloss, weißaluminium/gelb",
+          "price": 729,
+          "weight": 64.5
+        },
+        {
+          "v": {
+            "abteile": "4",
+            "abteilbreite": "300",
+            "unterbau": "sitzbank",
+            "verschluss": "zylinder",
+            "korpus": "9006",
+            "tuer": "1021"
+          },
+          "sap": "",
+          "shop": "130808",
+          "text": "Kleiderspind mit Sitzbank, 4 Abteile, Zylinderschloss, weißaluminium/gelb",
+          "price": 829,
+          "weight": 79
+        }
+      ],
+      "restrict": true
+    }
+  ],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop netto, Stand 06.10.2026"
+  },
+  "numbering": {
+    "prefix": "KS"
+  },
+  "model": {
+    "type": "builder",
+    "builder": "locker",
+    "params": {
+      "compartments": "{abteile}",
+      "compWidth": "{abteilbreite}",
+      "tiers": "1",
+      "height": 1700,
+      "depth": 500,
+      "base": "{unterbau}",
+      "doorStyle": "schlitze",
+      "lock": "{verschluss.lock}",
+      "bodyColor": "{korpus}",
+      "doorColor": "{tuer}",
+      "baseColor": "9005",
+      "nameplate": true
+    }
+  },
+  "presets": [
+    {
+      "id": "umkleide",
+      "name": "Umkleide mit Sitzbank",
+      "description": "4 Abteile à 300 mm, Sitzbank, Zylinderschloss, enzianblau.",
+      "values": {
+        "abteile": "4",
+        "abteilbreite": "300",
+        "unterbau": "sitzbank",
+        "verschluss": "zylinder",
+        "korpus": "7035",
+        "tuer": "5010"
+      }
+    },
+    {
+      "id": "breit",
+      "name": "Breite Abteile",
+      "description": "3 Abteile à 400 mm, Sockel, Sicherheits-Drehriegel.",
+      "values": {
+        "abteile": "3",
+        "abteilbreite": "400",
+        "unterbau": "sockel",
+        "verschluss": "sicherheitsdrehriegel",
+        "korpus": "7035",
+        "tuer": "7035"
+      }
+    },
+    {
+      "id": "design",
+      "name": "Anthrazit / Rubinrot",
+      "description": "2 Abteile, Sockel, Zylinderschloss.",
+      "values": {
+        "abteile": "2",
+        "abteilbreite": "300",
+        "unterbau": "sockel",
+        "verschluss": "zylinder",
+        "korpus": "7016",
+        "tuer": "3003"
+      }
+    }
+  ],
+  "_sort": 55,
+  "_seedStatus": "live"
+}
