@@ -196,3 +196,9 @@ a.kpi:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
 .ki-final { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .ki-final .field { min-width: 260px; flex: 1; }
 @media (max-width: 640px) { .ki-final > * { width: 100%; } .ki-issues li { grid-template-columns: minmax(0, 1fr); } }
+/* Zwei-Faktor-Anmeldung: QR-Code mit Anleitung, Wiederherstellungscodes */
+.tfa-setup { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+.tfa-qr svg { display: block; width: 220px; height: 220px; border-radius: var(--r-lg); border: 1px solid var(--line); background: #fff; }
+.tfa-steps { margin: 0 0 10px 18px; padding: 0; display: grid; gap: 6px; font-size: .93rem; }
+.tfa-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin: 14px 0; padding: 14px 14px 14px 36px; border-radius: var(--r-lg); background: var(--fill-3); user-select: all; }
+@media (max-width: 560px) { .tfa-setup { grid-template-columns: 1fr; justify-items: center; } .tfa-codes { grid-template-columns: 1fr; } }

@@ -8,6 +8,8 @@
         Startpasswort wird erzeugt und NUR lokal ausgegeben (Terminal oder Datei mit
         Rechten 600). Danach bitte im Mitarbeiterbereich sofort ändern.
      3. Alle Sitzungen des Kontos werden beendet (Schutz bei Verdacht auf Missbrauch).
+     4. Notfall: --zwei-faktor-aus entfernt zusätzlich die Zwei-Faktor-Anmeldung des Kontos (Handy und
+        Wiederherstellungscodes verloren, keine andere Verwaltung erreichbar). Wird protokolliert.
 
    Das Passwort wird nie in die Datenbank im Klartext oder ins Protokoll geschrieben.
    ===================================================================== */
@@ -17,6 +19,7 @@ import crypto from 'node:crypto';
 import { openDb, closeDb } from '../server/lib/db.js';
 import { hashPassword, normEmail, validEmail, endSessionsOf } from '../server/lib/auth.js';
 import { upsertAdmin } from '../server/lib/data/profileService.js';
+import { remove as removeTwoFactor } from '../server/lib/data/mfaService.js';
 import { audit } from '../server/lib/data/system.js';
 
 /* 1. Argumente */
@@ -32,6 +35,9 @@ const { id, created } = await upsertAdmin(email, String(args.name || email.split
 const ex = !created;
 await endSessionsOf('staff', id);
 await audit('kommandozeile', ex ? 'admin-zurueckgesetzt' : 'admin-angelegt', email);
+const mfaRemoved = args['zwei-faktor-aus'] ? await removeTwoFactor(id) : false;
+if (mfaRemoved) await audit('kommandozeile', 'zwei-faktor-zurueckgesetzt', email);
+if (mfaRemoved) console.log('Zwei-Faktor-Anmeldung entfernt – bitte nach der Anmeldung neu einrichten.');
 await closeDb();
 
 if (args.datei && args.datei !== true) {

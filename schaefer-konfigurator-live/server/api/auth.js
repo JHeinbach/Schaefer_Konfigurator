@@ -5,10 +5,14 @@
      1. Entwickler-Zugangsschutz      POST /api/zugang (Passwort oder Einmal-Code), GET /api/zugang/status,
                                       POST /api/zugang/abmelden
      2. Sitzung abfragen              GET  /api/auth/ich
-     3. Mitarbeiter: registrieren (wartet auf Freischaltung), anmelden
+     3. Mitarbeiter: registrieren (wartet auf Freischaltung), anmelden – mit Zwei-Faktor in zwei Schritten:
+        POST /api/auth/mitarbeiter (Passwort) → POST /api/auth/mitarbeiter/code (App- oder Wiederherstellungscode)
+        bzw. bei Pflicht ohne Einrichtung → POST /api/auth/mitarbeiter/einrichten (+ /bestaetigen)
      4. Kunden: registrieren, anmelden
      5. Abmelden, Passwort ändern
      6. Einmal-Links (Einladung, Passwort vergessen)  GET/POST /api/link/:token
+     7. Zwei-Faktor im Mitarbeiterbereich             GET /api/auth/zwei-faktor, POST …/einrichten, …/bestaetigen,
+                                                      …/codes (neue Wiederherstellungscodes), …/aus (abschalten)
 
    Alle Anmeldungen sind gedrosselt (Konto UND Adresse) und protokolliert.
    Datenzugriff ausschließlich über server/lib/data/ (profileService, customerService).
@@ -23,6 +27,7 @@ import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, c
   takeAttempt, giveBack, checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken } from '../lib/auth.js';
 import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../../shared/gate-token.js';
 import { normalizeCode, redeemCode, codeStillValid } from '../lib/access-codes.js';
+import * as twoFactor from '../lib/two-factor.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const sha = s => crypto.createHash('sha256').update(String(s)).digest();
@@ -142,10 +147,57 @@ export function registerAuth(r) {
     // Status erst nach korrektem Passwort verraten
     if (u.account_status === 'PENDING') fail(403, 'Ihr Konto ist noch nicht freigeschaltet.', { hinweis: 'Die Verwaltung muss Ihr Konto einmalig bestätigen. Bitte kurz Bescheid geben.', code: 'wartet' });
     if (u.account_status === 'LOCKED') fail(403, 'Ihr Konto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
+    // Zwei-Faktor: Sitzung erst nach dem zweiten Schritt
+    const step2 = await twoFactor.secondStep(u);
+    if (step2) {
+      await twoFactor.openChallenge(req, res, u.id, step2, clientIp(req));
+      await audit(email, 'anmeldung-passwort-ok', step2 === 'code' ? 'zweiter Schritt offen' : 'Zwei-Faktor muss eingerichtet werden', null, clientIp(req));
+      sendJson(res, 200, { ok: true, zweiterSchritt: step2 });
+      return;
+    }
     await createSession(req, res, 'staff', u.id);
     await profiles.touchLogin(u.id);
     await audit(email, 'anmeldung', 'mitarbeiter', null, clientIp(req));
     sendJson(res, 200, { ok: true, name: u.full_name });
+  });
+  // Zweiter Schritt: Code aus der Authenticator-App oder Wiederherstellungscode
+  r.post('/api/auth/mitarbeiter/code', async (req, res) => {
+    const b = await readJson(req, 4096);
+    const ch = await twoFactor.readChallenge(req, 'code');
+    const keys = ['2fa:' + ch.profileId, 'ip:' + clientIp(req)];
+    await takeAttempt(...keys);   // dieselbe atomare Drossel wie beim Passwort: höchstens 6 Codes je 15 Minuten und Konto
+    const u = await activeStaff(ch.profileId);
+    let r2;
+    try { r2 = await twoFactor.verifyCode(u.id, b.code); }
+    catch (e) { await audit(u.email, 'zwei-faktor-fehlversuch', e.code || '', null, clientIp(req)); throw e; }
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
+    await createSession(req, res, 'staff', u.id);
+    await twoFactor.closeChallenge(res, ch);   // nach createSession: hängt das Löschen des Cookies an
+    await profiles.touchLogin(u.id);
+    await audit(u.email, 'anmeldung', r2.art === 'app' ? 'mitarbeiter, Zwei-Faktor' : 'mitarbeiter, Wiederherstellungscode', r2.art === 'app' ? null : { restCodes: r2.rest }, clientIp(req));
+    sendJson(res, 200, { ok: true, name: u.full_name, art: r2.art, restCodes: r2.art === 'app' ? undefined : r2.rest });
+  });
+  // Zwei-Faktor ist für die Rolle Pflicht, aber noch nicht eingerichtet: zuerst einrichten, dann Sitzung
+  r.post('/api/auth/mitarbeiter/einrichten', async (req, res) => {
+    const ch = await twoFactor.readChallenge(req, 'einrichten');
+    const u = await activeStaff(ch.profileId);
+    sendJson(res, 200, await twoFactor.beginSetup({ id: u.id, email: u.email }));
+  });
+  r.post('/api/auth/mitarbeiter/einrichten/bestaetigen', async (req, res) => {
+    const b = await readJson(req, 4096);
+    const ch = await twoFactor.readChallenge(req, 'einrichten');
+    const keys = ['2fa:' + ch.profileId, 'ip:' + clientIp(req)];
+    await takeAttempt(...keys);
+    const u = await activeStaff(ch.profileId);
+    const codes = await twoFactor.confirmSetup(u.id, b.code);
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
+    await endSessionsOf('staff', u.id);
+    await createSession(req, res, 'staff', u.id);
+    await twoFactor.closeChallenge(res, ch);
+    await profiles.touchLogin(u.id);
+    await audit(u.email, 'zwei-faktor-eingerichtet', 'bei der Anmeldung (Pflicht)', null, clientIp(req));
+    await audit(u.email, 'anmeldung', 'mitarbeiter, Zwei-Faktor', null, clientIp(req));
+    sendJson(res, 200, { ok: true, name: u.full_name, codes });
   });
 
   /* ---------------------------------------------------------------
@@ -187,7 +239,11 @@ export function registerAuth(r) {
   /* ---------------------------------------------------------------
      5. Abmelden, Passwort ändern
      --------------------------------------------------------------- */
-  r.post('/api/auth/abmelden', async (req, res) => { await destroySession(req, res); sendJson(res, 200, { ok: true }); });
+  r.post('/api/auth/abmelden', async (req, res) => {
+    await destroySession(req, res);
+    twoFactor.clearChallengeCookie(res);   // auch einen offenen zweiten Schritt verwerfen
+    sendJson(res, 200, { ok: true });
+  });
   r.post('/api/auth/passwort', async (req, res, { user }) => {
     if (!user) fail(401, 'Bitte zuerst anmelden.', { code: 'nicht_angemeldet' });
     const b = await readJson(req, 8192);
@@ -228,6 +284,67 @@ export function registerAuth(r) {
     if (t.subject.kind === 'kunde') await createSession(req, res, 'kunde', t.subject.id);
     sendJson(res, 200, { ok: true, art: t.subject.kind, konfiguration: t.quoteNumber });
   });
+
+  /* ---------------------------------------------------------------
+     7. Zwei-Faktor im Mitarbeiterbereich (eigenes Konto)
+     --------------------------------------------------------------- */
+  r.get('/api/auth/zwei-faktor', async (req, res, { user }) => {
+    staffOnly(user);
+    sendJson(res, 200, await twoFactor.status(user));
+  });
+  r.post('/api/auth/zwei-faktor/einrichten', async (req, res, { user }) => {
+    staffOnly(user);
+    sendJson(res, 200, await twoFactor.beginSetup({ id: user.id, email: user.email }));
+  });
+  r.post('/api/auth/zwei-faktor/bestaetigen', async (req, res, { user }) => {
+    staffOnly(user);
+    const b = await readJson(req, 4096);
+    const keys = ['2fa:' + user.id, 'ip:' + clientIp(req)];
+    await takeAttempt(...keys);
+    const codes = await twoFactor.confirmSetup(user.id, b.code);
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
+    await endSessionsOf('staff', user.id, req);   // andere Geräte müssen sich mit Code neu anmelden
+    await audit(user.email, 'zwei-faktor-eingerichtet', 'im Mitarbeiterbereich', null, clientIp(req));
+    sendJson(res, 200, { ok: true, codes });
+  });
+  // Neue Wiederherstellungscodes – nur mit aktuellem App-Code (nicht mit einem Wiederherstellungscode)
+  r.post('/api/auth/zwei-faktor/codes', async (req, res, { user }) => {
+    staffOnly(user);
+    const b = await readJson(req, 4096);
+    const keys = ['2fa:' + user.id, 'ip:' + clientIp(req)];
+    await takeAttempt(...keys);
+    await twoFactor.verifyCode(user.id, b.code, { recovery: false });
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
+    const codes = await twoFactor.renewRecoveryCodes(user.id);
+    await audit(user.email, 'wiederherstellungscodes-neu', '', null, clientIp(req));
+    sendJson(res, 200, { ok: true, codes });
+  });
+  // Selbst abschalten: Passwort UND Code nötig; nicht, wenn Zwei-Faktor für die Rolle Pflicht ist
+  r.post('/api/auth/zwei-faktor/aus', async (req, res, { user }) => {
+    staffOnly(user);
+    if (twoFactor.requiredFor(user.role)) fail(409, `Für die Rolle „${user.roleName}“ ist die Zwei-Faktor-Anmeldung Pflicht.`, { hinweis: 'Neues Handy? „Neu einrichten“ geht nur über die Verwaltung: Sie setzt die Zwei-Faktor-Anmeldung zurück, danach richten Sie sie bei der nächsten Anmeldung neu ein.', code: 'zwei_faktor_pflicht' });
+    const b = await readJson(req, 4096);
+    const keys = ['2fa:' + user.id, 'ip:' + clientIp(req)];
+    await takeAttempt(...keys);
+    const row = await profiles.findById(user.id);
+    if (!row || !(await verifyPassword(b.passwort || '', row.password_hash))) fail(400, 'Das Passwort stimmt nicht.', { code: 'passwort_alt' });
+    await twoFactor.verifyCode(user.id, b.code);
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
+    await twoFactor.removeTwoFactor(user.id);
+    await endSessionsOf('staff', user.id, req);
+    await audit(user.email, 'zwei-faktor-abgeschaltet', 'selbst', null, clientIp(req));
+    sendJson(res, 200, { ok: true });
+  });
+}
+
+function staffOnly(user) {
+  if (!user || user.kind !== 'staff') fail(401, 'Sie sind nicht im Mitarbeiterbereich angemeldet.', { hinweis: 'Bitte unter /intern anmelden.', code: 'nicht_angemeldet' });
+}
+/** Konto für den zweiten Schritt: muss weiterhin aktiv sein (z. B. nicht inzwischen gesperrt) @param {string} id */
+async function activeStaff(id) {
+  const u = await profiles.findActiveById(id);
+  if (!u) fail(403, 'Dieses Konto kann sich derzeit nicht anmelden.', { hinweis: 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
+  return u;
 }
 
 /** Person zu einem Einmal-Link (Name, Firma, E-Mail) @param {{ kind: 'staff' | 'kunde', id: string }} subject */

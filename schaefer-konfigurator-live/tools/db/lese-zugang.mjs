@@ -20,6 +20,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import pg from 'pg';
 import { config, ROOT, supabaseCa } from '../../server/lib/config.js';
+import { SECRET_TABLES } from '../../server/lib/data/kopieService.js';
 
 const ROLE = 'lokal_kopie';
 const QUELLE = path.join(ROOT, '.env.quelle');
@@ -56,6 +57,9 @@ try {
   await admin.query(`GRANT USAGE ON SCHEMA public TO ${ROLE}`);
   await admin.query(`GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${ROLE}`);
   await admin.query(`ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO ${ROLE}`);
+  // Anmeldegeheimnisse (Sitzungen, Links, Drossel, Codes, Zwei-Faktor) bleiben gesperrt – wie Migration 0004/0005
+  const secret = (await admin.query("SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public'")).rows.map(r => r.t).filter(t => SECRET_TABLES.has(t));
+  if (secret.length) await admin.query(`REVOKE ALL ON TABLE ${secret.map(t => `"${t}"`).join(', ')} FROM ${ROLE}`);
   await admin.query('COMMIT');
 } catch (e) { await admin.query('ROLLBACK').catch(() => {}); throw e; }
 finally { await admin.end(); }

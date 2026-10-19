@@ -41,6 +41,7 @@ export type ActorKind = 'STAFF' | 'CUSTOMER' | 'GUEST' | 'SYSTEM';
 export type EventType = 'CREATED' | 'CHANGED' | 'STATUS' | 'MESSAGE' | 'NOTE' | 'SHARED';
 export type TokenPurpose = 'INVITE' | 'PASSWORD_RESET';
 export type AssetKind = 'IMAGE' | 'MODEL';
+export type MfaChallengePurpose = 'LOGIN' | 'SETUP';
 
 /* 3. Tabellen */
 export interface Tables {
@@ -137,6 +138,9 @@ export interface Tables {
     created_at: Timestamp; created_by: Uuid | null; used_at: Timestamp | null; used_ip: string; used_ua: string;
     access_until: Timestamp | null; revoked_at: Timestamp | null; revoked_by: Uuid | null;
   };
+  staff_mfa: { profile_id: Uuid; secret_enc: string; confirmed_at: Timestamp | null; last_step: BigIntValue; created_at: Timestamp };
+  staff_recovery_codes: { profile_id: Uuid; code_hash: string; created_at: Timestamp; used_at: Timestamp | null };
+  staff_mfa_challenges: { id_hash: string; profile_id: Uuid; purpose: MfaChallengePurpose; created_at: Timestamp; expires_at: Timestamp; ip: string };
 }
 export type Row<T extends keyof Tables> = Tables[T];
 
