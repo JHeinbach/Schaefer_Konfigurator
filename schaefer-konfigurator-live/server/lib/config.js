@@ -75,7 +75,8 @@ export const config = {
   /* Entwickler-Zugangsschutz („Gate“) für die gesamte Seite, solange die Umgebung nicht öffentlich ist */
   gate: {
     // Auf Vercel standardmäßig AN; abschalten nur ausdrücklich mit ZUGANG_AKTIV=0 (Freigabe für Kunden)
-    active: bool(env.ZUGANG_AKTIV, ON_VERCEL || !!env.ZUGANG_PASSWORT),
+    // Nur ein ausdrückliches „0/nein/false/aus“ schaltet ab (gleiche Regel wie middleware.js) – Tippfehler lassen den Schutz an
+    active: /^(0|nein|false|aus)$/i.test(String(env.ZUGANG_AKTIV || '').trim()) ? false : (env.ZUGANG_AKTIV ? true : ON_VERCEL || !!env.ZUGANG_PASSWORT),
     password: env.ZUGANG_PASSWORT || '',
     secret: env.ZUGANG_SCHLUESSEL || '',
     days: Math.max(1, Math.min(30, Number(env.ZUGANG_TAGE || 7))),

@@ -1,6 +1,6 @@
 # IT-Sicherheit – SCHÄFER Konfigurator Live
 
-Stand: 14.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
+Stand: 19.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 
 ## Inhalt
 
@@ -19,6 +19,7 @@ Stand: 14.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 13. [Checkliste vor dem öffentlichen Start](#13-checkliste-vor-dem-öffentlichen-start)
 14. [Was tun bei einem Sicherheitsvorfall?](#14-was-tun-bei-einem-sicherheitsvorfall)
 15. [Nachweise (Tests)](#15-nachweise-tests)
+16. [Verfügbarkeit und Angriffsfestigkeit (seit 19.10.2026)](#16-verfügbarkeit-und-angriffsfestigkeit-seit-19102026)
 
 ---
 
@@ -44,11 +45,11 @@ Grundsätze:
 | Bereich | Maßnahme | Wo im Code |
 |---|---|---|
 | Gesamte Seite | Entwickler-Zugangsschutz mit HMAC-signiertem Cookie, Middleware + zweite Prüfung im Server | `middleware.js`, `shared/gate-token.js`, `server/app.js` |
-| Anmeldung | scrypt-Passworthashes, Drossel nach 6 Fehlversuchen (Konto **und** Adresse), keine Auskunft über existierende Konten | `server/lib/auth.js`, `server/api/auth.js` |
+| Anmeldung | scrypt-Passworthashes, Drossel: 6 Versuche je 15 Min. (Konto **und** Adresse), **atomar vor der Prüfung gezählt** (auch tausende parallele Anfragen kommen nicht durch), keine Auskunft über existierende Konten | `server/lib/auth.js`, `server/lib/data/securityService.js`, `server/api/auth.js` |
 | Sitzungen | Zufallstoken (256 Bit), HttpOnly, Secure, SameSite=Lax, `__Host-`-Präfix; in der DB nur SHA-256 | `server/lib/auth.js` |
 | Mitarbeiterkonten | Selbstregistrierung nur als „wartet“, Freischaltung durch Verwaltung; optional nur Firmen-Domains | `server/api/auth.js`, `server/api/staff.js` |
 | Rechte | Rollen Verwaltung / Produktmanagement / Vertrieb; Datensatz-Sichtbarkeit pro Betreuer | `server/lib/auth.js`, `server/lib/permissions.js`, `server/lib/data/quoteService.js` (`staffScope`, `loadForUser`), `server/lib/data/customerService.js` (`loadVisible`) |
-| CSRF | Ändernde Aufrufe nur mit Kopfzeile `X-SKP: 1` und gleicher Herkunft (Origin) | `server/app.js` |
+| CSRF | Ändernde Aufrufe nur mit Kopfzeile `X-SKP: 1` und gleicher Herkunft (Origin; ohne Origin zusätzlich `Sec-Fetch-Site`) | `server/app.js` |
 | XSS | Ausgaben werden konsequent maskiert (`esc`), Content-Security-Policy ohne fremde Quellen | `public/assets/js/*`, `server/lib/http.js`, `vercel.json` |
 | SQL-Injection | Ausschließlich parametrisierte Abfragen | `server/lib/db.js` und alle Aufrufer |
 | Konflikte | Revisionen bei Produkten und Konfigurationen – veraltete Stände werden abgelehnt statt überschrieben | `server/lib/data/catalogService.js`, `server/lib/data/quoteService.js`, `save_quote_atomic` (SK409) |
@@ -58,6 +59,8 @@ Grundsätze:
 | Transport | HTTPS mit HSTS, TLS zur Datenbank (Zertifikat wird geprüft) | `vercel.json`, `server/lib/db.js` |
 | Lieferkette | Feste Versionen + Lockfile, `npm audit` in jeder Prüfung, GitHub-Actions auf Commit gepinnt | `package.json`, `.github/workflows/konfig-live.yml` |
 | Suchmaschinen | `noindex` solange die Seite nicht öffentlich ist | `server/lib/http.js`, `middleware.js` |
+| Verfügbarkeit | Zugang wird vor jedem Datenbankzugriff geprüft; `/api/status` ohne Datenbank; Pool-Fehler fangen statt abstürzen; Verbindungsaufbau wird wiederholt; Ausfall → 503 mit `Retry-After` | `server/app.js`, `server/lib/db.js` |
+| Nebenzugänge | Lese-Rolle `lokal_kopie` ohne Sitzungen, Links, Drossel, Zugangscodes; max. 3 Verbindungen | `supabase/migrations/0004_least_privilege.sql`, `server/lib/data/kopieService.js` |
 
 ## 3. Zugangsschutz für die Entwicklungsphase
 
@@ -65,7 +68,9 @@ Solange die Umgebung nicht für Kunden freigegeben ist, ist **die ganze Seite** 
 
 - Ohne gültiges Cookie zeigt jede Seite nur die Zugangsseite; Dateien und Schnittstellen antworten mit 401.
 - Das Cookie enthält **nicht** das Passwort, sondern eine HMAC-SHA-256-Signatur über das Ablaufdatum (Standard 7 Tage). Ohne `ZUGANG_SCHLUESSEL` lässt es sich nicht fälschen; nur die eindeutige Schreibweise der Signatur wird angenommen.
-- Das Passwort wird in konstanter Zeit verglichen; Fehlversuche werden gedrosselt (6 je 15 Minuten und Adresse) und protokolliert.
+- Das Passwort wird in konstanter Zeit verglichen; Versuche werden gedrosselt (6 je 15 Minuten und Adresse, atomar gezählt) und protokolliert.
+- **Globale Obergrenze** gegen verteiltes Durchprobieren aus vielen Netzen: Nach 60 falschen Passwörtern in 15 Minuten (über alle Adressen) nimmt die Seite 15 Minuten lang **keine Passworteingabe** an. Bereits ausgegebene Zugänge und Einmal-Codes funktionieren weiter. Protokolleintrag `zugang-gesperrt`.
+- `ZUGANG_AKTIV` wird in Middleware und Server gleich ausgelegt: Nur ein ausdrückliches `0`, `nein`, `false` oder `aus` schaltet den Schutz ab; Tippfehler lassen ihn an.
 - Fehlen `ZUGANG_PASSWORT` oder `ZUGANG_SCHLUESSEL` auf Vercel, bleibt die Seite gesperrt (503 mit Erklärung) – sie wird nie „aus Versehen“ öffentlich.
 - **Alle ausgegebenen Zugänge sofort ungültig machen:** `ZUGANG_SCHLUESSEL` in Vercel ändern und neu veröffentlichen.
 - Öffentlicher Start: `ZUGANG_AKTIV=0` setzen (bewusste Entscheidung, siehe Checkliste).
@@ -86,7 +91,7 @@ Warum nicht Vercels eigener Passwortschutz? Der ist an den kostenpflichtigen Pro
 - **Passwortregel**: mind. 10 Zeichen, nicht nur Ziffern, keine trivialen Folgen, nicht der Name aus der E-Mail.
 - **Speicherung**: scrypt (N = 32768, r = 8, p = 1, 16 Byte Salz). Kein Klartext, keine umkehrbare Verschlüsselung.
 - **Anmeldung**: gleiche Fehlermeldung, ob Konto existiert oder nicht; gleiche Rechenzeit (Vergleich mit Platzhalter-Hash). Der Kontostatus („wartet auf Freischaltung“) wird erst nach korrektem Passwort genannt.
-- **Drossel**: in der Datenbank (wirkt über alle Server-Instanzen): 6 Fehlversuche je 15 Minuten → 15 Minuten Sperre, getrennt nach Konto und Netzwerkadresse. Die Adresse wird nur auf Vercel aus Kopfzeilen gelesen (dort nicht fälschbar).
+- **Drossel**: in der Datenbank (wirkt über alle Server-Instanzen): höchstens 6 Versuche je 15 Minuten → 15 Minuten Sperre, getrennt nach Konto und Netzwerkadresse. Jeder Versuch wird **vor** der Passwortprüfung in einer einzigen Datenbankanweisung gezählt; gleichzeitige Anfragen erhalten verschiedene Zählerstände, ein Massenangriff mit parallelen Anfragen bekommt also ebenfalls nur 6 Versuche. Erfolgreiche Anmeldungen geben ihren Versuch zurück (viele Kolleginnen hinter einer Firmenadresse lösen keine Sperre aus). Fehlgeschlagene Anmeldungen von Mitarbeitern **und** Kunden werden protokolliert. Die Adresse wird nur auf Vercel aus Kopfzeilen gelesen (dort nicht fälschbar).
 - **Sitzungen**: 12 Stunden (Mitarbeiter) bzw. 14 Tage (Kunden). Passwortwechsel, Sperre oder Rollenwechsel beenden alle anderen Sitzungen sofort.
 - **Mitarbeiter-Registrierung**: Jeder kann ein Konto *beantragen*; es bleibt „wartet“, bis die Verwaltung es freischaltet und die Rolle wählt. Optional `MITARBEITER_DOMAINS` (nur Firmenadressen). Das erste Verwaltungskonto entsteht über `ERSTER_ADMIN_EMAIL` (nur solange es noch keine Verwaltung gibt) oder `npm run admin`.
 - **Kunden**: Einladung durch den Vertrieb (Einmal-Link, 14 Tage) oder Selbstregistrierung (abschaltbar mit `KUNDEN_REGISTRIERUNG=0`). Honigtopf-Feld und Drossel gegen automatisierte Registrierungen.
@@ -119,7 +124,8 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 ## 7. Daten: Datenbank, Dateien, Geheimnisse
 
 - **Datenbank**: PostgreSQL bei Supabase (Projekt `ptjyuuzmysfyryaprtop`, Region West EU/Irland). Verbindung nur per TLS mit Zertifikatsprüfung (eingebautes Supabase-Stammzertifikat, überschreibbar mit `DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
-- **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer.
+- **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer. Geprüft am 19.10.2026 direkt in der Datenbank: keine Tabellen-, Funktions- oder Sequenzrechte für `anon`/`authenticated`; Supabase-Sicherheitsprüfung nur mit dem erwarteten Hinweis „RLS ohne Policy“ (Absicht).
+- **Lese-Rolle `lokal_kopie`** (für `npm run daten:holen`): seit Migration 0004 ohne Zugriff auf `sessions`, `auth_tokens`, `auth_throttle`, `access_codes` und mit höchstens 3 Verbindungen. Die lokale Kopie überträgt diese Tabellen nicht mehr.
 - **Integrität in der Datenbank**: freigegebene Produktversionen, gespeicherte Angebotspositionen und abgeschlossene Vorgänge sind per Trigger unveränderlich; Geld als NUMERIC mit CHECK-geprüften Formeln; Katalog-Projektion schreibgeschützt.
 - **Migrationen**: nummerierte Dateien `supabase/migrations/`; laufen in einer Transaktion unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
 - **Dateien**: privater Vercel-Blob-Speicher – keine öffentlich erreichbaren Adressen. Auslieferung nur über `/media/…` nach Rechteprüfung; Entwürfe nur für Mitarbeiter.
@@ -197,4 +203,35 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 - Drossel nach 6 Fehlversuchen
 - Uploads: unerlaubte Typen und kaputte Dateien abgelehnt; Entwurfs-Modelle für Kunden unsichtbar; Bilder ohne Metadaten neu kodiert
 
+Seit 19.10.2026 zusätzlich (`tests/sicherheit.test.mjs`, insgesamt 115 Tests): 20 gleichzeitige falsche Anmeldungen bzw. Entwicklerpasswörter → höchstens 6 geprüft; Limits je Schlüssel und Rückgabe erfolgreicher Versuche; gefälschtes Zugangs-Cookie wird abgewiesen und gelöscht; CSRF ohne Origin über `Sec-Fetch-Site`; Schutz-Kopfzeilen; Erkennung von Datenbankausfällen (503 statt 500); lokale Kopie ohne Anmeldegeheimnisse.
+
 Was die Tests **nicht** abdecken: Last-/Penetrationstests, Verhalten unter echtem Vercel-Betrieb (wird nach der ersten Veröffentlichung geprüft), Browser-Sicherheitslücken auf Kundenseite.
+
+## 16. Verfügbarkeit und Angriffsfestigkeit (seit 19.10.2026)
+
+**Im Code umgesetzt**
+
+- Ohne gültiges Zugangs-Cookie wird eine Anfrage abgewiesen, **bevor** die Datenbank angesprochen wird (Signatur/Ablauf genügen). Eine Flut unberechtigter Anfragen belastet so weder Datenbank noch Verbindungspool. Nur Zugangscodes (`v2`) werden zusätzlich in der Datenbank auf Widerruf geprüft.
+- `/api/status` antwortet ohne Datenbankzugriff – geeignet für eine externe Erreichbarkeitsüberwachung (z. B. alle 5 Minuten).
+- Datenbankpool: Fehler ruhender Verbindungen werden abgefangen (vorher hätte ein solcher Fehler die ganze Server-Instanz beendet). Scheitert der **Verbindungsaufbau** (Wartung, Verbindungslimit), wird bis zu zweimal mit kurzer Pause wiederholt – sicher, weil die Anweisung die Datenbank nie erreicht hat. Abbrüche mitten in einer Anweisung werden nie wiederholt.
+- Ist die Datenbank nicht erreichbar, antwortet der Server mit **503** und `Retry-After: 30` („in einer Minute erneut versuchen“) statt mit einem unerwarteten Fehler.
+- Zusätzliche Kopfzeilen: `Cross-Origin-Resource-Policy: same-origin`, `X-Permitted-Cross-Domain-Policies: none`, erweiterte `Permissions-Policy`.
+
+**In Vercel/Supabase einzustellen (außerhalb des Codes, Entscheidung Jakob)**
+
+| Wo | Einstellung | Wirkung |
+|---|---|---|
+| Vercel → Firewall | Regel „Rate Limit“: `/api/zugang` 20 Anfragen/Minute je IP, `/api/auth/*` 30/Minute je IP, Aktion „Deny“ (bzw. „Challenge“) | blockt Massenanfragen schon am Rand, bevor eine Funktion startet |
+| Vercel → Firewall | Bei laufendem Angriff „Attack Challenge Mode“ einschalten | nur echte Browser kommen durch |
+| Vercel → Firewall | Bot-Schutz/„Bot Filter“ aktivieren | blockiert bekannte Scanner |
+| Vercel → Settings → Functions | Spend Management / Ausgabenlimit | begrenzt Kosten bei Lastangriffen |
+| Supabase → Database → Settings | „Enforce SSL on incoming connections“ | keine unverschlüsselten Verbindungen möglich |
+| Supabase → API | Data API ausschalten (wird nicht genutzt) | keine öffentliche REST-Schnittstelle mehr |
+| Supabase → Database → Backups | PITR (Pro) und eine Wiederherstellung üben | Wiederherstellung nach Fehlern oder Angriffen |
+| Supabase → Database → Settings | Datenbank-Passwort lang und zufällig, nach Personalwechsel ändern | Schutz des Besitzerzugangs |
+| Überwachung | externer Dienst ruft `https://konfig.hnbdev.de/api/status` auf, Alarm per E-Mail | Ausfälle früh bemerken |
+
+**Restrisiken**
+
+- Die globale Obergrenze der Passworteingabe kann ein Angreifer bewusst auslösen, um neue Passwort-Anmeldungen für 15 Minuten zu verhindern (bestehende Zugänge und Codes laufen weiter). Abwägung zugunsten der Vertraulichkeit; bei Bedarf über die Firewall-Regel oben abfangen.
+- Zwei-Faktor-Anmeldung für Mitarbeiter fehlt weiterhin (siehe Abschnitt 12) – wichtigster nächster Schritt vor dem öffentlichen Start.

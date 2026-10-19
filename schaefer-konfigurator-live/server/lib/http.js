@@ -89,7 +89,9 @@ export function securityHeaders(res, { html = false, secure = false, noindex = f
   res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');     // fremde Seiten können Antworten nicht einbetten/auslesen
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   if (noindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (html) res.setHeader('Content-Security-Policy', CSP);

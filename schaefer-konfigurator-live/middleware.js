@@ -24,7 +24,8 @@ const NOINDEX = { 'X-Robots-Tag': 'noindex, nofollow' };
 /* 2. Ablauf */
 export default async function middleware(request) {
   const env = process.env;
-  if (env.ZUGANG_AKTIV === '0') return next();
+  // Gleiche Auslegung wie server/lib/config.js: nur ausdrückliches „0/nein/false/aus“ schaltet ab
+  if (/^(0|nein|false|aus)$/i.test(String(env.ZUGANG_AKTIV || '').trim())) return next();
   const secret = env.ZUGANG_SCHLUESSEL || '';
   if (!env.ZUGANG_PASSWORT || secret.length < 32) {
     return new Response('Zugangsschutz nicht eingerichtet: Bitte in Vercel ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL (mind. 32 Zeichen) setzen und neu veröffentlichen.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX } });

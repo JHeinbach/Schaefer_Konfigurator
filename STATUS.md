@@ -1,5 +1,14 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:security-hardening-20261019:start -->
+## Sicherheits- und Verfügbarkeitshärtung der Live-Umgebung – 19.10.2026, 17:10 (Europe/Berlin), Claude Code
+
+- **Auftrag:** Verfügbarkeit und Sicherheit optimieren – niemand ohne Zugang ins System, Datenbank geschützt, Angriffe aushalten.
+- **Umgesetzt (`schaefer-konfigurator-live/`):** atomare Drossel (Versuche vor der Prüfung gezählt, parallele Anfragen umgehen das Limit nicht), globale Obergrenze für falsche Entwicklerpasswörter, Zugangsprüfung vor jedem Datenbankzugriff, `/api/status` ohne Datenbank, Absturzschutz und Verbindungs-Wiederholung am DB-Pool, DB-Ausfall → 503 + `Retry-After`, CSRF über `Sec-Fetch-Site`, zusätzliche Schutz-Kopfzeilen, einheitliche Auslegung von `ZUGANG_AKTIV`, Protokoll für Kunden-Fehlanmeldungen, Migration `0004_least_privilege` (Lese-Rolle `lokal_kopie` ohne Anmeldegeheimnisse, max. 3 Verbindungen). Doku `docs/SICHERHEIT.md` §16 inkl. empfohlener Vercel-/Supabase-Einstellungen.
+- **Geprüft:** `npm test` 115/115 (neu `tests/sicherheit.test.mjs`), `typecheck`, `check`, `build`, `npm audit --omit=dev` 0; lokaler Server mit Zugangsschutz per HTTP. Supabase live nur lesend geprüft (Daten-API ohne Rechte). Nicht geprüft: Vercel-Betrieb, Migration 0004 gegen die echte Datenbank.
+- **Stand:** Branch `claude/security-hardening` aus `main` (`4886106`), PR nach `main`; Veröffentlichung erst nach Merge.
+<!-- claude:security-hardening-20261019:end -->
+
 <!-- claude:design-werkstattlicht-20261018:start -->
 ## Komplette Designüberarbeitung „Werkstattlicht“ und flüssigere 3D-Bühne – 18.10.2026, 10:20 (Europe/Berlin), Claude Code
 

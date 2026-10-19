@@ -20,7 +20,7 @@ import * as profiles from '../lib/data/profileService.js';
 import * as customers from '../lib/data/customerService.js';
 import { config } from '../lib/config.js';
 import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, createSession, destroySession, endSessionsOf, clientIp,
-  checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken } from '../lib/auth.js';
+  takeAttempt, giveBack, checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken } from '../lib/auth.js';
 import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../../shared/gate-token.js';
 import { normalizeCode, redeemCode, codeStillValid } from '../lib/access-codes.js';
 
@@ -35,6 +35,9 @@ async function gateCodeId(req) {
   const t = await readGateToken(config.gate.secret, gateTokenFromCookieHeader(req.headers.cookie));
   return t && !t.abgelaufen && t.codeId ? t.codeId : null;
 }
+/* Obergrenze für falsche Entwicklerpasswörter über ALLE Adressen (gegen verteiltes Durchprobieren aus vielen Netzen).
+   Wirkt nur auf die Passworteingabe: vorhandene Zugänge und Einmal-Codes funktionieren weiter. */
+const GATE_ALL = { key: 'zugang:alle', max: 60 };
 const CODE_FEHLER = {
   unbekannt: ['Diesen Zugangscode gibt es nicht.', 'Bitte den Code genau so eingeben, wie Sie ihn erhalten haben (Groß-/Kleinschreibung und Bindestriche sind egal).'],
   benutzt: ['Dieser Zugangscode wurde bereits verwendet.', 'Jeder Code gilt nur ein einziges Mal. Für einen neuen Zugang bitte beim Entwicklungsteam melden.'],
@@ -51,16 +54,18 @@ export function registerAuth(r) {
     if (!config.gate.password || config.gate.secret.length < 32) fail(503, 'Der Zugangsschutz ist noch nicht eingerichtet.', { hinweis: 'In Vercel die Variablen ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL setzen und neu veröffentlichen.', code: 'zugang_nicht_eingerichtet' });
     const b = await readJson(req, 4096);
     const ipKey = 'zugang:' + clientIp(req);
-    await checkThrottle(ipKey);
+    await takeAttempt(ipKey);   // atomar gezählt: auch parallele Anfragen schaffen höchstens 6 Versuche je 15 Minuten
+    // Globale Sperre der Passworteingabe? (Codes bleiben möglich)
+    let pwLocked = null;
+    if (!b.code) { try { await checkThrottle(GATE_ALL); } catch (e) { pwLocked = e; } }
     // Vergleich über SHA-256 beider Werte in konstanter Zeit (Länge des Passworts wird nicht verraten)
     const input = String(b.code || b.passwort || '');
-    const pwOk = !b.code && crypto.timingSafeEqual(sha(input), sha(config.gate.password));
+    const pwOk = !b.code && !pwLocked && crypto.timingSafeEqual(sha(input), sha(config.gate.password));
     const norm = pwOk ? null : normalizeCode(input);
     if (norm) {
       // Einmal-Code: genau einmal einlösbar, Zugang danach für die beim Anlegen gewählte Zeit
       const r2 = await redeemCode(norm, { ip: clientIp(req), ua: req.headers['user-agent'] || '' });
       if (!r2.row) {
-        await noteFailure(ipKey);
         await audit('', 'zugangscode-fehlversuch', r2.grund, null, clientIp(req));
         const [m, h] = CODE_FEHLER[r2.grund];
         fail(r2.grund === 'unbekannt' ? 401 : 410, m, { hinweis: h, code: 'code_' + r2.grund });
@@ -71,8 +76,9 @@ export function registerAuth(r) {
       sendJson(res, 200, { ok: true, art: 'code', bis: r2.row.access_until, minuten: r2.row.minutes });
       return;
     }
+    if (pwLocked) { await audit('', 'zugang-gesperrt', 'globale Obergrenze', null, clientIp(req)); throw pwLocked; }
     if (!pwOk) {
-      await noteFailure(ipKey);
+      await noteFailure(GATE_ALL);
       await audit('', 'zugang-fehlversuch', '', null, clientIp(req));
       fail(401, b.code ? 'Das ist kein gültiger Zugangscode.' : 'Das Entwicklerpasswort oder der Zugangscode stimmt nicht.', { hinweis: b.code ? 'Ein Code hat 12 Zeichen, z. B. ABCD-EFGH-JK23.' : 'Diese Umgebung ist noch nicht öffentlich. Passwort oder Einmal-Code erhalten Sie vom Entwicklungsteam.', code: 'zugang_falsch' });
     }
@@ -112,7 +118,7 @@ export function registerAuth(r) {
     if (config.staffDomains.length && !config.staffDomains.includes(email.split('@')[1])) fail(400, 'Mitarbeiterkonten sind nur mit einer dienstlichen SCHÄFER-E-Mail-Adresse möglich.', { hinweis: `Erlaubte Domains: ${config.staffDomains.join(', ')}`, code: 'domain' });
     const pwErr = passwordProblem(b.passwort, email); if (pwErr) fail(400, pwErr, { hinweis: 'Tipp: ein Satz aus mehreren Wörtern ist sicher und gut zu merken.', code: 'passwort_regel' });
     const ipKey = 'registrieren:' + clientIp(req);
-    await checkThrottle(ipKey); await noteFailure(ipKey);   // jede Registrierung zählt – höchstens 6 je 15 Minuten und Adresse
+    await takeAttempt(ipKey);   // jede Registrierung zählt – höchstens 6 je 15 Minuten und Adresse
     const exists = !!(await profiles.findByEmail(email));
     const first = !(await profiles.hasActiveAdmin()) && !!config.firstAdminEmail && email === config.firstAdminEmail;
     if (!exists) {
@@ -128,14 +134,14 @@ export function registerAuth(r) {
     const b = await readJson(req, 8192);
     const email = normEmail(b.email);
     const keys = ['staff:' + email, 'ip:' + clientIp(req)];
-    await checkThrottle(...keys);
+    await takeAttempt(...keys);   // vor der Prüfung atomar gezählt
     const u = email ? await profiles.findByEmail(email) : null;
     const ok = await verifyPassword(b.passwort || '', u ? u.password_hash : null);
-    if (!u || !ok) { await noteFailure(...keys); await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Die Verwaltung kann Ihnen einen Link zum Neusetzen erstellen.', code: 'anmeldung' }); }
+    if (!u || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Die Verwaltung kann Ihnen einen Link zum Neusetzen erstellen.', code: 'anmeldung' }); }
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
     // Status erst nach korrektem Passwort verraten
     if (u.account_status === 'PENDING') fail(403, 'Ihr Konto ist noch nicht freigeschaltet.', { hinweis: 'Die Verwaltung muss Ihr Konto einmalig bestätigen. Bitte kurz Bescheid geben.', code: 'wartet' });
     if (u.account_status === 'LOCKED') fail(403, 'Ihr Konto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
-    await noteSuccess(keys[0]);
     await createSession(req, res, 'staff', u.id);
     await profiles.touchLogin(u.id);
     await audit(email, 'anmeldung', 'mitarbeiter', null, clientIp(req));
@@ -155,7 +161,7 @@ export function registerAuth(r) {
     const pwErr = passwordProblem(b.passwort, email); if (pwErr) fail(400, pwErr, { hinweis: 'Tipp: ein Satz aus mehreren Wörtern ist sicher und gut zu merken.', code: 'passwort_regel' });
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { hinweis: 'Ohne Zustimmung können wir kein Konto anlegen. Unverbindliche Anfragen sind auch ohne Konto möglich.', code: 'einwilligung' });
     const ipKey = 'registrieren:' + clientIp(req);
-    await checkThrottle(ipKey); await noteFailure(ipKey);
+    await takeAttempt(ipKey);
     const ex = await customers.findByEmail(email);
     if (ex) fail(409, 'Für diese E-Mail-Adresse gibt es bereits ein Kundenkonto.', { hinweis: ex.portal_status === 'INVITED' ? 'Sie wurden bereits eingeladen: Bitte den Link aus der Einladung verwenden oder um einen neuen Link bitten.' : 'Bitte melden Sie sich an. Passwort vergessen? Ihre Ansprechperson bei SCHÄFER erstellt Ihnen einen neuen Link.', code: 'email_vorhanden' });
     const id = await customers.registerSelf({ company: firma, name, email, phone: clip(b.telefon, 40), passwordHash: await hashPassword(b.passwort), accessCodeId: await gateCodeId(req) });
@@ -167,12 +173,12 @@ export function registerAuth(r) {
     const b = await readJson(req, 8192);
     const email = normEmail(b.email);
     const keys = ['kunde:' + email, 'ip:' + clientIp(req)];
-    await checkThrottle(...keys);
+    await takeAttempt(...keys);   // vor der Prüfung atomar gezählt
     const c = email ? await customers.findByEmail(email) : null;
     const ok = await verifyPassword(b.passwort || '', c ? c.portal_password_hash : null);
-    if (!c || !ok) { await noteFailure(...keys); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Ihre Ansprechperson bei SCHÄFER erstellt Ihnen einen Link zum Neusetzen.', code: 'anmeldung' }); }
+    if (!c || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'kunde', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Ihre Ansprechperson bei SCHÄFER erstellt Ihnen einen Link zum Neusetzen.', code: 'anmeldung' }); }
+    await noteSuccess(keys[0]); await giveBack(keys[1]);
     if (c.portal_status === 'LOCKED') fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
-    await noteSuccess(keys[0]);
     await createSession(req, res, 'kunde', c.id);
     await customers.touchLogin(c.id);
     sendJson(res, 200, { ok: true, name: customers.contactName(c) || c.company_name });
