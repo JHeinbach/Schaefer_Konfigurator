@@ -7,7 +7,8 @@
 - **Ursache:** Die Designüberarbeitung „Werkstattlicht“ (18.10.) hatte Kopfzeile, Konfigurationsleiste, Konfigurator, Zusammenfassung und Fußzeile auf `--page-max: 1760px` begrenzt; damit war die frühere Vorgabe „volle Seitenbreite“ (Codex, 18.10.) auf breiten Bildschirmen wieder aufgehoben.
 - **Umgesetzt:** `schaefer-konfigurator-live/konfigurator/00-head.html`: `--page-max: none`. 3D-Bühne wächst mit, rechte Spalte bleibt `clamp(400px, 31vw, 560px)`. Konto-/Inhaltsseiten (`.page-in` 1320 px) unverändert.
 - **Geprüft:** Browser lokal Port 5196 bei 2560×1300: `.gh`, `.cbar`, `.cfg`, `.sumsec`, `.lfoot` je 2560 px breit, Screenshot ohne Auffälligkeiten. Keine Tests ausgeführt (reine CSS-Variable).
-- **Stand:** Nur lokal geändert im Checkout `Schaefer_Konfigurator_main` (Branch `claude/konfigurator-neu`), nicht committed, nicht gepusht. Dieselbe Begrenzung steckt noch in `schaefer-konfigurator-neu` (unversioniert) und auf Branch `claude/live-zusammenarbeit` (PR #14).
+- **Stand:** `schaefer-konfigurator-live` im Checkout `Schaefer_Konfigurator_main` (Branch `claude/konfigurator-neu`) nur lokal geändert, nicht committed.
+- **Nachtrag 23:35 (Jakobs Freigabe):** Auch auf Branch `claude/live-zusammenarbeit` als Commit `4b4f78a` übernommen und gepusht → [PR #14](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/14) (offen, nicht gemergt). In `schaefer-konfigurator-neu` (unversioniert) Quelle geändert und `public/konfigurator.html` neu gebaut; Browser Port 5198 bei 2560×1300: alle Bereiche 2560 px. `schaefer-konfigurator-studio/public/konfigurator.html` hat noch 1760 px (nicht beauftragt).
 <!-- claude:volle-breite-20261019:end -->
 
 <!-- claude:design-werkstattlicht-20261018:start -->
