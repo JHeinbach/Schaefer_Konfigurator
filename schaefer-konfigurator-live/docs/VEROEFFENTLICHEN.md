@@ -28,6 +28,8 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    | `ERSTER_ADMIN_EMAIL` | E-Mail des ersten Verwaltungskontos (z. B. Jakob) |
    | `MITARBEITER_DOMAINS` | optional, z. B. `schaefer-werke.de` (kommagetrennt) |
    | `OEFFENTLICHE_URL` | `https://konfig.hnbdev.de` (für Einladungslinks) |
+   | `TOTP_SCHLUESSEL` | Zwei-Faktor-Anmeldung: zufällig, mind. 32 Zeichen (`openssl rand -base64 48`), danach **nicht mehr ändern** |
+   | `ZWEI_FAKTOR_PFLICHT` | optional, Rollen mit Pflicht zur Zwei-Faktor-Anmeldung, z. B. `admin` oder `alle` |
 5. **Domain**: Projekt → Settings → Domains → `konfig.hnbdev.de` hinzufügen. Den von Vercel angezeigten DNS-Eintrag beim zuständigen DNS-Anbieter setzen; erst „Valid Configuration“ bestätigt die korrekte Zuordnung.
 6. **GitHub-Secrets** im Repository `JHeinbach/Schaefer_Konfigurator` (Settings → Secrets and variables → Actions):
    - `VERCEL_TOKEN`: unter vercel.com → Account Settings → Tokens; Bereich nur „jheinbach-7102's projects“, mit Ablaufdatum.

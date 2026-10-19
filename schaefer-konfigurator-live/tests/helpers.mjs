@@ -23,6 +23,7 @@ Object.assign(process.env, {
   DATABASE_URL: '', POSTGRES_URL: '', BLOB_READ_WRITE_TOKEN: '',
   NODE_ENV: 'test', PGLITE_DIR: 'memory', DATA_DIR: tmp, ZUGANG_AKTIV: '1', ZUGANG_PASSWORT: TEST_GATE_PASSWORD,
   ZUGANG_SCHLUESSEL: crypto.randomBytes(40).toString('base64'), ERSTER_ADMIN_EMAIL: TEST_ADMIN, KUNDEN_REGISTRIERUNG: '1',
+  TOTP_SCHLUESSEL: crypto.randomBytes(40).toString('base64'), ZWEI_FAKTOR_PFLICHT: '',
 });
 
 /* 2. Server */

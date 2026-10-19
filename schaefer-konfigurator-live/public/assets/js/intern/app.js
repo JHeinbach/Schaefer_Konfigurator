@@ -6,10 +6,11 @@
      2. Start: Sitzung prüfen; ohne Anmeldung → Anmelden / Konto beantragen
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
      4. Rahmen (linke Leiste mit Version des laufenden Stands)
-     5. Anmelden, Konto beantragen, Passwort über Link neu setzen
+     5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen, Passwort über Link neu setzen
      6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Link-Dialog)
    ===================================================================== */
 import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText } from '../ui.js';
+import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
 
 export const app = { user: null, path: '', params: {}, leaveGuard: null, cleanup: null };
 
@@ -54,6 +55,9 @@ async function start() {
   await loadSession();
   app.user = session.user;
   if (!app.user || app.user.kind !== 'staff') { renderLogin(); return; }
+  // Nach Anmeldung mit Wiederherstellungscode: auf verbleibende Codes hinweisen
+  const rest = sessionStorage.getItem('skl_2fa_rest');
+  if (rest !== null) { sessionStorage.removeItem('skl_2fa_rest'); toast(`Mit Wiederherstellungscode angemeldet – noch ${rest} übrig. Unter „Zwei-Faktor“ neue Codes erzeugen oder das Handy neu einrichten.`, { kind: Number(rest) <= 3 ? 'err' : '', ms: 12000 }); }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="/intern"]');
     if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -125,12 +129,12 @@ function renderShell(active) {
       <button class="btn quiet sm cms-nav-toggle" id="navToggle" aria-expanded="false">${icon('menu', 's')} Menü</button>
       <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
       <div class="me"><b>${esc(app.user.name)}</b><span class="muted small">${esc(app.user.roleName)} · ${esc(app.user.email)}</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn quiet sm" id="bPw">${icon('key', 's')} Passwort</button><button class="btn quiet sm" id="bOut">${icon('logout', 's')} Abmelden</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn quiet sm" id="bPw">${icon('key', 's')} Passwort</button><button class="btn quiet sm" id="b2fa">${icon('shield', 's')} Zwei-Faktor</button><button class="btn quiet sm" id="bOut">${icon('logout', 's')} Abmelden</button></div>
         <a class="small" href="/" target="_blank" rel="noopener">Konfigurator öffnen ↗</a>
         <span class="tiny muted" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)"></span></div></aside>
       <main class="content" id="content" tabindex="-1"></main></div>`;
     $('#navToggle').onclick = e => { const open = $('.side').classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); };
-    $('#bOut').onclick = () => logout('/intern'); $('#bPw').onclick = () => changePassword();
+    $('#bOut').onclick = () => logout('/intern'); $('#bPw').onclick = () => changePassword(); $('#b2fa').onclick = () => openTwoFactorDialog();
     fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v) $('#ver').textContent = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}${v.lokalGeaendert ? ' · lokale Änderungen' : ''}`; }).catch(() => {});
   }
   $('.side').classList.remove('menu-open');
@@ -170,9 +174,46 @@ function renderLogin(tab = 'login') {
         const r = await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body: { name: $('#n').value, email: $('#u').value, telefon: $('#t').value, passwort: $('#p').value } });
         ok.hidden = false; $('span', ok).textContent = r.meldung; $('#lf button.primary').disabled = true;
         if (r.aktiv) setTimeout(() => renderLogin('login'), 1800);
-      } else { await api('/api/auth/mitarbeiter', { method: 'POST', body: { email: $('#u').value, passwort: $('#p').value } }); location.href = '/intern'; }
+      } else {
+        const r = await api('/api/auth/mitarbeiter', { method: 'POST', body: { email: $('#u').value, passwort: $('#p').value } });
+        if (r.zweiterSchritt === 'code') renderCodeStep();
+        else if (r.zweiterSchritt === 'einrichten') renderSetupStep();
+        else location.href = '/intern';
+      }
     } catch (x) { err.hidden = false; $('span', err).innerHTML = errHtml(x); }
   };
+}
+/* Zweiter Schritt: Code aus der App oder Wiederherstellungscode */
+function renderCodeStep(recovery = false) {
+  loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 6px">Bestätigungscode</h1>
+    <p class="muted" style="margin-bottom:18px">${recovery ? 'Geben Sie einen Ihrer Wiederherstellungscodes ein (Form „abcde-fghjk“). Jeder Code gilt nur einmal.' : 'Öffnen Sie Ihre Authenticator-App und geben Sie den 6-stelligen Code für „SCHÄFER Konfigurator“ ein.'}</p>
+    <form id="cf" novalidate>${recovery
+      ? '<div class="field"><label for="c">Wiederherstellungscode</label><input id="c" class="input mono" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="16" required></div>'
+      : codeField('c')}
+      <div class="note err" id="e" hidden>${icon('warn')}<span></span></div>
+      <button class="btn primary lg block" style="margin-top:8px">Anmelden</button>
+      <p class="small" style="margin-top:18px"><a href="#" id="alt">${recovery ? 'Doch den Code aus der App verwenden' : 'Kein Zugriff auf die App? Wiederherstellungscode verwenden'}</a></p>
+      <p class="small muted" style="margin-top:8px">Handy und Codes verloren? Die Verwaltung kann Ihre Zwei-Faktor-Anmeldung zurücksetzen. · <a href="/intern">Abbrechen</a></p></form>`);
+  $('#c').focus();
+  $('#alt').onclick = e => { e.preventDefault(); renderCodeStep(!recovery); };
+  $('#cf').onsubmit = async ev => {
+    ev.preventDefault(); const err = $('#e'); err.hidden = true;
+    try {
+      const r = await api('/api/auth/mitarbeiter/code', { method: 'POST', body: { code: $('#c').value } });
+      if (r.art === 'wiederherstellung') sessionStorage.setItem('skl_2fa_rest', String(r.restCodes));
+      location.href = '/intern';
+    } catch (x) { err.hidden = false; $('span', err).innerHTML = errHtml(x); if (x.code === 'zwei_faktor_abgelaufen') setTimeout(() => renderLogin(), 2500); }
+  };
+}
+/* Zwei-Faktor ist für die Rolle Pflicht: vor der ersten Sitzung einrichten */
+function renderSetupStep() {
+  loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 6px">Zwei-Faktor einrichten</h1>
+    <p class="muted" style="margin-bottom:18px">Für Ihre Rolle ist eine zweite Bestätigung per Authenticator-App Pflicht. Das dauert etwa eine Minute.</p><div id="su"></div>`);
+  $('.card').style.width = 'min(640px,100%)';
+  runSetup($('#su'), { start: '/api/auth/mitarbeiter/einrichten', confirm: '/api/auth/mitarbeiter/einrichten/bestaetigen', onCodes: codes => {
+    $('#su').innerHTML = `${codesBlock(codes)}<button class="btn primary lg block" style="margin-top:16px" id="go">Weiter zum Mitarbeiterbereich</button>`;
+    wireCodes($('#su'), codes, $('#go')); $('#go').onclick = () => { location.href = '/intern'; };
+  } });
 }
 async function renderPasswordLink(token) {
   let info;

@@ -9,7 +9,8 @@
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
         Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge
      4. Team (nur Verwaltung)               /api/intern/team …
-        Registrierungen freischalten, Rolle ändern, sperren, SAP-Vertriebscode, Passwort-Link, löschen
+        Registrierungen freischalten, Rolle ändern, sperren, SAP-Vertriebscode, Passwort-Link, löschen,
+        Zwei-Faktor-Anmeldung zurücksetzen (Handy verloren)
      4b Einmal-Zugangscodes (Verwaltung)    /api/intern/zugangscodes …
         anlegen (auch mehrere), widerrufen, löschen; Konten aus Code-Zugängen
      5. Produkte (Produkt-Assistent)        /api/intern/produkte …
@@ -41,6 +42,7 @@ import { combinationCount } from '../../shared/engine.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
 import { toCsv } from '../lib/tables.js';
+import { removeTwoFactor } from '../lib/two-factor.js';
 import { createCodes, listCodes, listCodeAccounts, codeOut, revokeCode, codeAccountCount, deleteCode, MINUTEN, TAGE } from '../lib/access-codes.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -248,6 +250,17 @@ export function registerStaff(r) {
     const token = await createLinkToken({ purpose: 'passwort', kind: 'staff', subjectId: u.id, createdBy: user.id });
     await audit(user.email, 'mitarbeiter-passwortlink', u.email);
     sendJson(res, 200, { link: linkUrl(req, token, 'intern/'), gueltigTage: 2 });
+  });
+  // Zwei-Faktor zurücksetzen (z. B. Handy und Wiederherstellungscodes verloren): nicht für sich selbst, beendet alle Sitzungen
+  r.post('/api/intern/team/:id/zwei-faktor-zuruecksetzen', async (req, res, { user, params }) => {
+    requireStaff(user, 'team');
+    const u = await profiles.findById(params.id);
+    if (!u) fail(404, 'Dieses Teammitglied gibt es nicht.', { code: 'mitarbeiter_fehlt' });
+    if (u.id === user.id) fail(409, 'Ihre eigene Zwei-Faktor-Anmeldung kann nur eine andere Person aus der Verwaltung zurücksetzen.', { hinweis: 'Das schützt davor, dass ein fremder Zugriff auf Ihre Sitzung den zweiten Faktor entfernt.', code: 'selbst' });
+    if (!(await removeTwoFactor(u.id))) fail(409, 'Für dieses Konto ist keine Zwei-Faktor-Anmeldung eingerichtet.', { hinweis: 'Bitte die Liste neu laden.', code: 'zwei_faktor_aus' });
+    await endSessionsOf('staff', u.id);
+    await audit(user.email, 'zwei-faktor-zurueckgesetzt', u.email, { name: u.full_name });
+    sendJson(res, 200, { ok: true });
   });
   // Teammitglied löschen: nicht sich selbst; betreute Kunden kommen in den Eingang. Mit eigenen Vorgängen nicht – dann sperren.
   r.del('/api/intern/team/:id', async (req, res, { user, params }) => {

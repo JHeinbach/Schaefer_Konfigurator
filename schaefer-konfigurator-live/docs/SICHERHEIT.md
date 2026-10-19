@@ -46,6 +46,7 @@ Grundsätze:
 |---|---|---|
 | Gesamte Seite | Entwickler-Zugangsschutz mit HMAC-signiertem Cookie, Middleware + zweite Prüfung im Server | `middleware.js`, `shared/gate-token.js`, `server/app.js` |
 | Anmeldung | scrypt-Passworthashes, Drossel: 6 Versuche je 15 Min. (Konto **und** Adresse), **atomar vor der Prüfung gezählt** (auch tausende parallele Anfragen kommen nicht durch), keine Auskunft über existierende Konten | `server/lib/auth.js`, `server/lib/data/securityService.js`, `server/api/auth.js` |
+| Zwei-Faktor | TOTP (RFC 6238) für Mitarbeiter: Geheimnis AES-256-GCM-verschlüsselt (Schlüssel `TOTP_SCHLUESSEL`), jeder Code genau einmal, Wiederherstellungscodes nur als HMAC, gleiche atomare Drossel, Pflicht je Rolle per `ZWEI_FAKTOR_PFLICHT` | `server/lib/totp.js`, `server/lib/two-factor.js`, `server/lib/data/mfaService.js`, `supabase/migrations/0005_staff_totp.sql` |
 | Sitzungen | Zufallstoken (256 Bit), HttpOnly, Secure, SameSite=Lax, `__Host-`-Präfix; in der DB nur SHA-256 | `server/lib/auth.js` |
 | Mitarbeiterkonten | Selbstregistrierung nur als „wartet“, Freischaltung durch Verwaltung; optional nur Firmen-Domains | `server/api/auth.js`, `server/api/staff.js` |
 | Rechte | Rollen Verwaltung / Produktmanagement / Vertrieb; Datensatz-Sichtbarkeit pro Betreuer | `server/lib/auth.js`, `server/lib/permissions.js`, `server/lib/data/quoteService.js` (`staffScope`, `loadForUser`), `server/lib/data/customerService.js` (`loadVisible`) |
@@ -93,6 +94,16 @@ Warum nicht Vercels eigener Passwortschutz? Der ist an den kostenpflichtigen Pro
 - **Anmeldung**: gleiche Fehlermeldung, ob Konto existiert oder nicht; gleiche Rechenzeit (Vergleich mit Platzhalter-Hash). Der Kontostatus („wartet auf Freischaltung“) wird erst nach korrektem Passwort genannt.
 - **Drossel**: in der Datenbank (wirkt über alle Server-Instanzen): höchstens 6 Versuche je 15 Minuten → 15 Minuten Sperre, getrennt nach Konto und Netzwerkadresse. Jeder Versuch wird **vor** der Passwortprüfung in einer einzigen Datenbankanweisung gezählt; gleichzeitige Anfragen erhalten verschiedene Zählerstände, ein Massenangriff mit parallelen Anfragen bekommt also ebenfalls nur 6 Versuche. Erfolgreiche Anmeldungen geben ihren Versuch zurück (viele Kolleginnen hinter einer Firmenadresse lösen keine Sperre aus). Fehlgeschlagene Anmeldungen von Mitarbeitern **und** Kunden werden protokolliert. Die Adresse wird nur auf Vercel aus Kopfzeilen gelesen (dort nicht fälschbar).
 - **Sitzungen**: 12 Stunden (Mitarbeiter) bzw. 14 Tage (Kunden). Passwortwechsel, Sperre oder Rollenwechsel beenden alle anderen Sitzungen sofort.
+- **Zwei-Faktor-Anmeldung (Mitarbeiter, seit 19.10.2026)**: TOTP nach RFC 6238 mit jeder üblichen Authenticator-App (SHA-1, 6 Ziffern, 30 Sekunden, ±1 Zeitschritt Toleranz).
+  - *Ablauf*: Passwort richtig → noch **keine** Sitzung, sondern ein zweiter Schritt (HttpOnly-Cookie `__Host-skl_2fa`, 10 Minuten, in der DB nur SHA-256) → Code aus der App oder Wiederherstellungscode → erst dann Sitzung. Ein gesperrtes Konto kommt auch mit gültigem Code nicht hinein.
+  - *Einrichten*: im Mitarbeiterbereich unter „Zwei-Faktor“. QR-Code und otpauth-Adresse erzeugt der Server selbst (Bibliothek `qrcode-generator`, kein externer Dienst); bestätigt wird mit dem ersten Code. Danach werden andere Sitzungen beendet.
+  - *Speicherung*: Geheimnis (160 Bit) nur AES-256-GCM-verschlüsselt, Schlüssel per HKDF aus `TOTP_SCHLUESSEL` (Umgebungsvariable, nie in der DB), an die Konto-ID gebunden (in ein anderes Konto kopiert unbrauchbar). Tabellen `staff_mfa`, `staff_recovery_codes`, `staff_mfa_challenges` (Migration 0005, RLS an, keine Rechte für Daten-API und `lokal_kopie`, nicht in der lokalen Kopie).
+  - *Wiederverwendung*: Die DB merkt sich den zuletzt angenommenen Zeitschritt und nimmt nur größere an (eine Anweisung, auch gleichzeitig nie doppelt). Ein abgefangener Code ist damit wertlos.
+  - *Wiederherstellungscodes*: 10 Stück à 50 Bit, nur einmal angezeigt, gespeichert als HMAC-SHA-256 (ohne `TOTP_SCHLUESSEL` nicht durchprobierbar), jeder genau einmal. Neue Codes nur mit aktuellem App-Code; die alten werden dabei ungültig.
+  - *Drossel*: dieselbe atomare Drossel wie beim Passwort (`takeAttempt`): Schlüssel `2fa:<Konto>` und `ip:<Adresse>`, höchstens 6 Codes je 15 Minuten. Ein neuer Passwortschritt setzt den Zähler nicht zurück. Fehlversuche werden protokolliert.
+  - *Pflicht*: `ZWEI_FAKTOR_PFLICHT=admin` (oder weitere Rollen bzw. `alle`). Ohne Einrichtung muss die Person sie direkt nach dem Passwort erledigen, bevor eine Sitzung entsteht; selbst abschalten ist dann gesperrt. Hinweis: Wer zu diesem Zeitpunkt das Passwort kennt, könnte die Einrichtung selbst vornehmen – Pflicht deshalb setzen, solange die Konten in eigener Hand sind, und in der Teamliste prüfen, wer „2FA an“ hat.
+  - *Zurücksetzen*: Verwaltung unter *Team* („2FA zurücksetzen“, nicht für sich selbst, beendet alle Sitzungen, Protokolleintrag `zwei-faktor-zurueckgesetzt`). Notfall ohne zweite Verwaltung: `npm run admin -- --email … --zwei-faktor-aus` (neues Startpasswort, ebenfalls protokolliert).
+  - *Ohne Schlüssel*: Fehlt `TOTP_SCHLUESSEL` (oder < 32 Zeichen), wird nichts eingerichtet und Konten mit Zwei-Faktor werden **nicht** ohne zweiten Faktor angemeldet (503 mit Hinweis) – lieber gesperrt als ungeschützt. Den Schlüssel nicht wechseln, solange Konten Zwei-Faktor nutzen (sonst müssen alle zurückgesetzt werden).
 - **Mitarbeiter-Registrierung**: Jeder kann ein Konto *beantragen*; es bleibt „wartet“, bis die Verwaltung es freischaltet und die Rolle wählt. Optional `MITARBEITER_DOMAINS` (nur Firmenadressen). Das erste Verwaltungskonto entsteht über `ERSTER_ADMIN_EMAIL` (nur solange es noch keine Verwaltung gibt) oder `npm run admin`.
 - **Kunden**: Einladung durch den Vertrieb (Einmal-Link, 14 Tage) oder Selbstregistrierung (abschaltbar mit `KUNDEN_REGISTRIERUNG=0`). Honigtopf-Feld und Drossel gegen automatisierte Registrierungen.
 - **Einmal-Links** (Einladung, Passwort neu setzen): 192 Bit Zufall, in der DB nur als Hash, nur einmal nutzbar, ältere Links derselben Art werden ungültig. Der Server verschickt **keine E-Mails**; der Link wird der betreuenden Person angezeigt und von ihr weitergegeben.
@@ -125,7 +136,7 @@ Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich 
 
 - **Datenbank**: PostgreSQL bei Supabase (Projekt `ptjyuuzmysfyryaprtop`, Region West EU/Irland). Verbindung nur per TLS mit Zertifikatsprüfung (eingebautes Supabase-Stammzertifikat, überschreibbar mit `DATABASE_CA_CERT`). Lokal und in Tests PGlite (gleiche SQL-Sprache).
 - **Row Level Security** auf allen Tabellen ohne Freigabe-Policy; `anon`/`authenticated` ohne Rechte → die Supabase-Daten-API liefert nichts. Zugriff ausschließlich über den Server (Tabellenbesitzer); fachliche Rechte prüft der Service-Layer. Geprüft am 19.10.2026 direkt in der Datenbank: keine Tabellen-, Funktions- oder Sequenzrechte für `anon`/`authenticated`; Supabase-Sicherheitsprüfung nur mit dem erwarteten Hinweis „RLS ohne Policy“ (Absicht).
-- **Lese-Rolle `lokal_kopie`** (für `npm run daten:holen`): seit Migration 0004 ohne Zugriff auf `sessions`, `auth_tokens`, `auth_throttle`, `access_codes` und mit höchstens 3 Verbindungen. Die lokale Kopie überträgt diese Tabellen nicht mehr.
+- **Lese-Rolle `lokal_kopie`** (für `npm run daten:holen`): seit Migration 0004 ohne Zugriff auf `sessions`, `auth_tokens`, `auth_throttle`, `access_codes`, seit 0005 auch ohne die Zwei-Faktor-Tabellen, und mit höchstens 3 Verbindungen. Die lokale Kopie überträgt diese Tabellen nicht. `tools/db/lese-zugang.mjs` entzieht die Rechte beim erneuten Ausführen wieder (vorher hätte das pauschale `GRANT SELECT ON ALL TABLES` sie zurückgegeben).
 - **Integrität in der Datenbank**: freigegebene Produktversionen, gespeicherte Angebotspositionen und abgeschlossene Vorgänge sind per Trigger unveränderlich; Geld als NUMERIC mit CHECK-geprüften Formeln; Katalog-Projektion schreibgeschützt.
 - **Migrationen**: nummerierte Dateien `supabase/migrations/`; laufen in einer Transaktion unter einer Datenbanksperre, damit parallel startende Instanzen nichts doppelt ändern.
 - **Dateien**: privater Vercel-Blob-Speicher – keine öffentlich erreichbaren Adressen. Auslieferung nur über `/media/…` nach Rechteprüfung; Entwürfe nur für Mitarbeiter.
@@ -162,7 +173,9 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 | Punkt | Bewertung | Empfehlung |
 |---|---|---|
 | Keine E-Mail-Bestätigung bei Registrierung | Mitarbeiterkonten brauchen ohnehin die Freischaltung; Kundenkonten könnten mit fremder Adresse angelegt werden | E-Mail-Dienst anbinden (z. B. über SCHÄFER-SMTP) und Adresse bestätigen lassen |
-| Keine Zwei-Faktor-Anmeldung | Für Vertrieb/Verwaltung mittleres Risiko | Vor öffentlichem Start: SSO über Microsoft Entra ID (SCHÄFER-Konten) oder TOTP ergänzen |
+| Zwei-Faktor für Mitarbeiter (TOTP) vorhanden, aber standardmäßig freiwillig | Ohne `ZWEI_FAKTOR_PFLICHT` und `TOTP_SCHLUESSEL` in Vercel bleibt es beim Passwort | Vor öffentlichem Start `TOTP_SCHLUESSEL` setzen und mindestens `ZWEI_FAKTOR_PFLICHT=admin`, besser `alle`; langfristig optional SSO über Microsoft Entra ID |
+| Zwei-Faktor-Einrichtung bei Pflicht nur mit Passwort | Wer das Passwort eines Kontos ohne Zwei-Faktor kennt, könnte den zweiten Faktor als Erster einrichten | Pflicht früh setzen; Teamliste („2FA“) prüfen; bei Zweifel zurücksetzen und Passwort-Link neu ausgeben |
+| Kunden ohne Zwei-Faktor | Kundenkonten sehen nur eigene Konfigurationen | akzeptiert; bei Bedarf später gleiches Verfahren für Kunden |
 | `'unsafe-inline'` in der CSP | Nötig für den Konfigurator als Einzelseite; durch konsequentes Maskieren abgefedert | Später Skript-Hashes/Nonces einführen |
 | Registrierung verrät, ob eine Kunden-E-Mail schon existiert | geringes Risiko, gedrosselt | akzeptiert (übliche Abwägung zugunsten verständlicher Meldungen) |
 | Vercel Hobby-Plan | Laut Vercel-Bedingungen nur für nicht-kommerzielle Nutzung | Für den Betrieb für SCHÄFER auf **Vercel Pro** wechseln |
@@ -174,7 +187,7 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 - [ ] Vercel **Pro**, AVV mit Vercel und Supabase abgeschlossen, Regionen EU geprüft
 - [ ] `MITARBEITER_DOMAINS` auf SCHÄFER-Domains gesetzt
 - [ ] Alle Teammitglieder freigeschaltet, Testkonten gesperrt
-- [ ] Zwei-Faktor/SSO für Mitarbeiter
+- [ ] Zwei-Faktor für Mitarbeiter: `TOTP_SCHLUESSEL` (≥ 32 Zeichen, `openssl rand -base64 48`) in Vercel gesetzt, `ZWEI_FAKTOR_PFLICHT=admin` (besser `alle`), alle Verwaltungskonten zeigen in *Team* „2FA an“; Wiederherstellungscodes sicher abgelegt
 - [ ] E-Mail-Bestätigung für Kundenkonten
 - [ ] Impressum/Datenschutz-Links geprüft
 - [ ] Sicherung (PITR) aktiv, Wiederherstellung einmal geübt
@@ -183,7 +196,7 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 ## 14. Was tun bei einem Sicherheitsvorfall?
 
 1. **Eindämmen**: betroffenes Konto unter *Team* bzw. *Kunden* sperren (beendet Sitzungen sofort). Bei Verdacht auf ganze Umgebung: `ZUGANG_SCHLUESSEL` ändern und neu veröffentlichen (alle Entwicklerzugänge ungültig) oder Vercel-Projekt pausieren.
-2. **Geheimnisse wechseln**: Datenbank-Passwort (Supabase), `BLOB_READ_WRITE_TOKEN`, `ZUGANG_PASSWORT`, Vercel-Token in GitHub.
+2. **Geheimnisse wechseln**: Datenbank-Passwort (Supabase), `BLOB_READ_WRITE_TOKEN`, `ZUGANG_PASSWORT`, Vercel-Token in GitHub. Bei Verdacht auf ein kompromittiertes Handy: Zwei-Faktor des Kontos unter *Team* zurücksetzen. `TOTP_SCHLUESSEL` nur wechseln, wenn er selbst betroffen ist – danach müssen alle Konten zurückgesetzt und neu eingerichtet werden.
 3. **Spuren sichern**: Protokoll (Mitarbeiterbereich) und Vercel-Logs exportieren, Zeitpunkt notieren.
 4. **Informieren**: IT-Sicherheit/Datenschutz bei SCHÄFER. Bei personenbezogenen Daten gilt die 72-Stunden-Meldepflicht (Art. 33 DSGVO) – die Entscheidung trifft der Datenschutz.
 5. **Beheben und nachweisen**: Ursache beheben, Test ergänzen, über GitHub veröffentlichen.
@@ -204,6 +217,8 @@ Protokolliert werden u. a.: Anmeldungen und Fehlversuche (mit Adresse), Zugangss
 - Uploads: unerlaubte Typen und kaputte Dateien abgelehnt; Entwurfs-Modelle für Kunden unsichtbar; Bilder ohne Metadaten neu kodiert
 
 Seit 19.10.2026 zusätzlich (`tests/sicherheit.test.mjs`, insgesamt 115 Tests): 20 gleichzeitige falsche Anmeldungen bzw. Entwicklerpasswörter → höchstens 6 geprüft; Limits je Schlüssel und Rückgabe erfolgreicher Versuche; gefälschtes Zugangs-Cookie wird abgewiesen und gelöscht; CSRF ohne Origin über `Sec-Fetch-Site`; Schutz-Kopfzeilen; Erkennung von Datenbankausfällen (503 statt 500); lokale Kopie ohne Anmeldegeheimnisse.
+
+Seit 19.10.2026 abends zusätzlich (`tests/zwei-faktor.test.mjs`, insgesamt 126 Tests): RFC-6238-Testvektoren; Verschlüsselung an Konto und Schlüssel gebunden; Einrichten mit QR-Code (SVG, ohne externen Dienst) und erstem Code, Geheimnis und Codes nie im Klartext in der DB; nach dem Passwort keine Sitzung, mit Code Sitzung; 6 falsche Codes → Sperre, auch der richtige Code hilft dann nicht; 20 gleichzeitige falsche Codes → höchstens 6 geprüft; verwendeter (auch älterer) Code abgelehnt, gleichzeitiger Verbrauch nur einmal; Wiederherstellungscode genau einmal, neue Codes nur mit App-Code; Zurücksetzen durch die Verwaltung beendet Sitzungen und wird protokolliert, Vertrieb darf es nicht, Verwaltung nicht für sich selbst; Pflicht je Rolle (Einrichtung vor der Sitzung, Abschalten gesperrt); ohne Schlüssel 503 statt Anmeldung ohne zweiten Faktor.
 
 Was die Tests **nicht** abdecken: Last-/Penetrationstests, Verhalten unter echtem Vercel-Betrieb (wird nach der ersten Veröffentlichung geprüft), Browser-Sicherheitslücken auf Kundenseite.
 

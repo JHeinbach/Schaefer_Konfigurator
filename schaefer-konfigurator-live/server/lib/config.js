@@ -87,6 +87,13 @@ export const config = {
   firstAdminEmail: String(env.ERSTER_ADMIN_EMAIL || '').trim().toLowerCase(),
   customerSignup: bool(env.KUNDEN_REGISTRIERUNG, true),
 
+  /* Zwei-Faktor-Anmeldung (TOTP) für Mitarbeiter: Schlüssel für das verschlüsselte Geheimnis (mind. 32 Zeichen)
+     und Rollen, für die sie Pflicht ist (API-Codes admin, produkt, vertrieb, technik oder „alle“; leer = freiwillig) */
+  totp: {
+    key: env.TOTP_SCHLUESSEL || '',
+    required: list(env.ZWEI_FAKTOR_PFLICHT),
+  },
+
   /* Öffentliche Adresse (für Einladungslinks); auf Vercel automatisch */
   publicUrl: (env.OEFFENTLICHE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && STAGE === 'produktion' ? 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL : '') || '').replace(/\/+$/, ''),
 };
