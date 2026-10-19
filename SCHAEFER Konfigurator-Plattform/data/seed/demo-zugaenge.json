@@ -1,0 +1,23 @@
+{
+  "_hinweis": "NUR FÜR DIE ERPROBUNG. Diese Zugänge werden beim ersten Start angelegt. Vor dem Produktivbetrieb: data/plattform.sqlite löschen, diese Datei durch echte Konten ersetzen (oder leeren) und neu starten. Passwörter im Mitarbeiterbereich ändern.",
+  "mitarbeiter": [
+    { "benutzer": "admin", "name": "Verwaltung (Demo)", "email": "admin@example.invalid", "rolle": "admin", "passwort": "Werk-Neunkirchen-2026" },
+    { "benutzer": "vertrieb", "name": "Petra Vogel (Vertrieb, Demo)", "email": "vertrieb@example.invalid", "rolle": "vertrieb", "passwort": "Innendienst-Betzdorf-26" },
+    { "benutzer": "produkt", "name": "Klaus Hoffmann (Produktmanagement, Demo)", "email": "produkt@example.invalid", "rolle": "produkt", "passwort": "Baukasten-Siegerland-26" },
+    { "benutzer": "ansicht", "name": "Gast-Ansicht (Demo)", "email": "", "rolle": "ansicht", "passwort": "Nur-Ansehen-2026-Demo" }
+  ],
+  "kunden": [
+    { "kundennummer": "100234", "firma": "Muster Maschinenbau GmbH (Demo)", "ansprechpartner": "Jana Beispiel", "email": "einkauf@muster-maschinenbau.example", "telefon": "02741 000000", "strasse": "Werkstraße 5", "plz": "57518", "ort": "Betzdorf", "rabatt": 8, "preisgruppe": "Händler B", "passwort": "Kunde-Muster-2026", "notiz": "Demo-Kunde für Erprobung" },
+    { "kundennummer": "100871", "firma": "Stadtwerke Beispielstadt (Demo)", "ansprechpartner": "Tom Probe", "email": "beschaffung@stadtwerke.example", "telefon": "0271 000000", "strasse": "Am Hafen 2", "plz": "57072", "ort": "Siegen", "rabatt": 0, "preisgruppe": "Endkunde", "passwort": "Kunde-Stadtwerke-26", "notiz": "" }
+  ],
+  "beispielvorgaenge": [
+    { "kunde": "100234", "produkt": "ast31", "titel": "Montagearbeitsplatz Halle 2", "menge": 4, "werte": { "breite": "1500", "gestell": "ast31", "farbe": "9006", "platte": "mp", "seitenblende": "beide", "seitenfarbe": "7016", "aufbau": "1600", "lochwaende": "1", "boeden": "2", "laufschienen": "1", "container": "rechts", "containerfarbe": "9006-7016", "energie": "ja", "leuchte": "ja" }, "kommentar": "Bitte mit Montage vor Ort anbieten.",
+      "verlauf": [ { "status": "uebermittelt", "von": "kunde", "text": "Vom Kunden übermittelt" }, { "status": "in_bearbeitung", "von": "mitarbeiter", "text": "Wird geprüft" }, { "nachricht": "Guten Tag Frau Beispiel, wir prüfen die Montage vor Ort und melden uns bis Freitag mit dem Angebot.", "von": "mitarbeiter" }, { "notiz": "Montagetermin mit Technik abstimmen (KW 44).", "von": "mitarbeiter" } ], "bearbeiter": true },
+    { "kunde": "100234", "produkt": "fs-serie", "titel": "Werkstattschrank Instandhaltung", "menge": 2, "werte": { "tiefe": "520", "hoehe": "1950", "breite": "1055", "front": "vollblech", "farbe": "120" }, "kommentar": "",
+      "verlauf": [ { "status": "uebermittelt", "von": "kunde" }, { "status": "angebot", "von": "mitarbeiter", "text": "Angebot AN-2026-1187 per E-Mail versendet" } ] },
+    { "kunde": "100871", "produkt": "spind", "titel": "Umkleide Klärwerk", "menge": 6, "werte": { "abteile": "3", "abteilbreite": "300", "unterbau": "sitzbank", "verschluss": "zylinder" }, "kommentar": "Lieferung bis Ende November möglich?",
+      "verlauf": [ { "status": "uebermittelt", "von": "kunde" }, { "nachricht": "Welche Türfarbe wünschen Sie? Standard ist Lichtgrau, möglich sind auch Enzianblau oder Rapsgelb.", "von": "mitarbeiter", "status": "rueckfrage" } ] },
+    { "kunde": "100871", "produkt": "ms-buero", "titel": "Aktenschränke Verwaltung", "menge": 3, "werte": {}, "verlauf": [] },
+    { "kunde": null, "produkt": "umwelt", "titel": "Chemikalienschrank Labor", "menge": 1, "werte": {}, "kontakt": { "name": "Dr. Erika Test", "unternehmen": "Labor Siegtal (Demo)", "email": "labor@siegtal.example", "telefon": "02741 111111", "plz": "57518", "ort": "Betzdorf" }, "kommentar": "Bitte mit Auffangwannen nach WHG.", "verlauf": [] }
+  ]
+}
