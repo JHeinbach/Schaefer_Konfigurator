@@ -29,9 +29,9 @@ import { evaluate, summarize, charById, nameOf } from '../../../shared/engine.js
  * @param {string | number} discountPercent Kundenrabatt in Prozent (exakt, z. B. "12.50")
  * @returns {{ ev: Evaluation, rows: SummaryRow[] }}
  */
-export function evaluateConfiguration(def, values, discountPercent = 0) {
+export function evaluateConfiguration(def, values, discountPercent = 0, pinned = /** @type {string[]} */ ([])) {
   const pct = Number(discountPercent) || 0;
-  const ev = /** @type {Evaluation} */ (evaluate(def, values && typeof values === 'object' ? values : {}, { discount: pct / 100 }));
+  const ev = /** @type {Evaluation} */ (evaluate(def, values && typeof values === 'object' ? values : {}, { discount: pct / 100, pinned }));
   return { ev, rows: /** @type {SummaryRow[]} */ (summarize(def, ev)) };
 }
 

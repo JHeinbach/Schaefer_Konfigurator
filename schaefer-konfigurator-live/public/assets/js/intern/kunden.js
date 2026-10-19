@@ -6,6 +6,7 @@
      2. Neuer Kunde (Formular mit Erklärungen)
      3. Kunde im Detail: Daten ändern, Kundenkonto (Einladung/Passwort-Link, sperren, löschen durch die Verwaltung),
         Betreuung übernehmen bzw. zuordnen (Verwaltung), Konfigurationen des Kunden
+     Liste und Detail aktualisieren sich selbst, wenn jemand anderes etwas ändert (app.liveRefresh)
    ===================================================================== */
 import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, errHtml, confirmDialog } from '../ui.js';
@@ -30,6 +31,7 @@ export async function render(el, { query }) {
   $$('#tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); history.replaceState(null, '', `?filter=${filter}`); load().catch(fail); });
   let t; $('#q').oninput = e => { clearTimeout(t); t = setTimeout(() => { suche = e.target.value.trim(); load().catch(fail); }, 250); };
   await load();
+  app.liveRefresh = load;   // neue Kunden/Zuordnungen anderer erscheinen ohne Neuladen
 }
 
 /* ---------- 2. Neuer Kunde ---------- */
@@ -72,6 +74,9 @@ export async function detail(el, { id }) {
       </aside></div>`;
   if (!mine) $$('#f input, #f textarea').forEach(i => i.disabled = true);
   $('#take') && ($('#take').onclick = async () => { try { await api(`/api/intern/kunden/${k.id}/uebernehmen`, { method: 'POST' }); toast('Betreuung übernommen.', { kind: 'ok' }); detail(el, { id }); } catch (e) { fail(e); } });
+  // Änderungen anderer erscheinen ohne Neuladen – aber nie, solange hier ungespeicherte Eingaben im Formular stehen
+  const formStart = JSON.stringify(readForm(el));
+  app.liveRefresh = async () => { if ($('#f') && JSON.stringify(readForm(el)) !== formStart) return; await detail(el, { id }); };
   $('#f').onsubmit = async e => {
     e.preventDefault(); const err = $('#e'); err.hidden = true;
     try { await api(`/api/intern/kunden/${k.id}`, { method: 'PUT', body: readForm(el) }); toast('Gespeichert.', { kind: 'ok' }); detail(el, { id }); }

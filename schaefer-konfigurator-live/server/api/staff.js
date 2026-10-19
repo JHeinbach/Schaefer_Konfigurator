@@ -8,6 +8,7 @@
      3. Konfigurationen                     /api/intern/konfigurationen …
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
         Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge
+        3b Mit Teammitgliedern teilen        /api/intern/konfigurationen/:id/mitglieder (GET, POST, DELETE …/:profil)
      4. Team (nur Verwaltung)               /api/intern/team …
         Registrierungen freischalten, Rolle ändern, sperren, SAP-Vertriebscode, Passwort-Link, löschen,
         Zwei-Faktor-Anmeldung zurücksetzen (Handy verloren)
@@ -35,6 +36,7 @@ import * as quotes from '../lib/data/quoteService.js';
 import * as customers from '../lib/data/customerService.js';
 import * as profiles from '../lib/data/profileService.js';
 import * as assetsDb from '../lib/data/assetService.js';
+import * as live from '../lib/data/liveService.js';
 import { sampleTest } from '../lib/data/ruleEngineService.js';
 import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.js';
 import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
@@ -152,7 +154,8 @@ export function registerStaff(r) {
   r.get('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');
     const c = await quotes.loadForUser(user, params.id);
-    sendJson(res, 200, { item: await quotes.toDto(c, { staff: true, withDefinition: true }), events: await quotes.eventsFor(c.id, true), statuses: quotes.STATUS });
+    const mitglieder = await live.membersOf(c.id);
+    sendJson(res, 200, { item: { ...(await quotes.toDto(c, { staff: true, withDefinition: true })), mitglieder }, events: await quotes.eventsFor(c.id, true), statuses: quotes.STATUS });
   });
   r.post('/api/intern/konfigurationen', async (req, res, { user }) => {
     requireStaff(user, 'konfigurationen');
@@ -208,6 +211,33 @@ export function registerStaff(r) {
     if (!b.intern && b.rueckfrage && c.status !== 'CLARIFICATION') await quotes.changeStatus(c, 'rueckfrage', user, 'Rückfrage an den Kunden');
     await quotes.touch(c);
     sendJson(res, 200, { events: await quotes.eventsFor(c.id, true) });
+  });
+  /* 3b. Mit Teammitgliedern teilen: Mitglieder sehen und bearbeiten die Konfiguration wie die betreuende Person */
+  r.get('/api/intern/konfigurationen/:id/mitglieder', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    const mitglieder = await live.membersOf(c.id);
+    sendJson(res, 200, { mitglieder, team: await live.shareableTeam([user.id, ...(c.sales_user_id ? [c.sales_user_id] : []), ...mitglieder.map(m => m.id)]) });
+  });
+  r.post('/api/intern/konfigurationen/:id/mitglieder', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    const b = await readJson(req, 4096);
+    const ids = (Array.isArray(b.profile) ? b.profile : [b.profil]).filter(Boolean).slice(0, 50);
+    if (!ids.length) fail(400, 'Bitte mindestens ein Teammitglied auswählen.', { code: 'mitglied_fehlt' });
+    let mitglieder = [];
+    for (const id of ids) mitglieder = await live.addMember(c, String(id), user);
+    await audit(user.email, 'konfiguration-team-geteilt', c.quote_number, { mit: ids });
+    sendJson(res, 200, { mitglieder, team: await live.shareableTeam([user.id, ...(c.sales_user_id ? [c.sales_user_id] : []), ...mitglieder.map(m => m.id)]) });
+  });
+  r.del('/api/intern/konfigurationen/:id/mitglieder/:profil', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    // Entfernen dürfen Betreuung und Verwaltung; jedes Mitglied darf sich selbst austragen
+    if (params.profil !== user.id && c.sales_user_id !== user.id && !can(user, 'kunden_alle')) fail(403, 'Nur die betreuende Person oder die Verwaltung kann Freigaben beenden.', { hinweis: 'Sie können sich selbst austragen oder die betreuende Person fragen.', code: 'keine_berechtigung' });
+    const mitglieder = await live.removeMember(c, params.profil, user);
+    await audit(user.email, 'konfiguration-team-entfernt', c.quote_number, { profil: params.profil });
+    sendJson(res, 200, { mitglieder, team: await live.shareableTeam([user.id, ...(c.sales_user_id ? [c.sales_user_id] : []), ...mitglieder.map(m => m.id)]) });
   });
   r.post('/api/intern/konfigurationen/:id/kopieren', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');

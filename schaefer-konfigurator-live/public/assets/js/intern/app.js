@@ -10,12 +10,15 @@
         Tastenkürzel, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen, Passwort über Link neu setzen
      6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Link-Dialog)
+     7. Immer aktuell: Ändert jemand etwas (Team, Kunde), aktualisieren sich Zähler und die offene
+        Seite von selbst (Seiten melden dafür app.liveRefresh an; offene Dialoge und Eingaben bleiben unberührt)
    ===================================================================== */
 import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
 import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
+import { watchChanges } from '../live-sync.js';
 
-export const app = { user: null, path: '', params: {}, leaveGuard: null, cleanup: null };
+export const app = { user: null, path: '', params: {}, leaveGuard: null, cleanup: null, liveRefresh: null };
 
 /* ---------------------------------------------------------------------
    1. Seiten und Navigation
@@ -76,6 +79,7 @@ async function start() {
   initPalette({ go, items: paletteItems, onNew: can('kunden') ? () => go('/intern/kunden/neu') : null,
     jumps: Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [k, NAV.find(n => n.id === id)]).filter(([, n]) => n && (!n.perm || can(n.perm))).map(([k, n]) => [k, { name: n.name, href: n.href }])) });
   route();
+  startLiveUpdates();
 }
 /** Einträge der Befehlsleiste ohne Suche: Aktionen und Seiten – nur, was die Rolle darf */
 function paletteItems() {
@@ -123,6 +127,7 @@ function watchTables() {
 async function route() {
   const gen = ++generation;
   if (app.cleanup) { try { app.cleanup(); } catch { /* egal */ } app.cleanup = null; }
+  app.liveRefresh = null;
   const path = location.pathname.replace(/\/$/, '') || '/intern';
   const r = ROUTES.find(x => x.re.test(path)) || ROUTES[0];
   const m = path.match(r.re);
@@ -151,6 +156,29 @@ export async function refreshCounts() {
     const r = await api('/api/intern/uebersicht');
     for (const [k, v] of [['offen', r.offen], ['wartend', r.wartend]]) { const n = $(`[data-count="${k}"]`); if (n) { n.textContent = v || ''; n.hidden = !v; } }
   } catch { /* Zähler sind nicht kritisch */ }
+}
+
+/* ---------------------------------------------------------------------
+   7. Immer aktuell
+   --------------------------------------------------------------------- */
+let liveBusy = false, livePending = false;
+function startLiveUpdates() {
+  watchChanges({ every: 4000, fetchMarker: async () => (await api('/api/live/stand', { timeoutMs: 15000 })).marke, onChange: () => liveUpdate() });
+  // Aufgeschobene Aktualisierung nachholen, sobald der Dialog bzw. die Eingabe beendet ist
+  document.addEventListener('focusout', () => setTimeout(() => { if (livePending) liveUpdate(); }, 50));
+  document.addEventListener('click', () => setTimeout(() => { if (livePending && !document.querySelector('.overlay')) liveUpdate(); }, 50));
+}
+async function liveUpdate() {
+  refreshCounts();
+  if (!app.liveRefresh) return;
+  const el = document.activeElement;
+  const typing = el && el.closest && el.closest('#content') && /INPUT|TEXTAREA|SELECT/.test(el.tagName) && el.id !== 'msg';
+  if (document.querySelector('.overlay') || typing || liveBusy) { livePending = true; return; }
+  livePending = false; liveBusy = true;
+  const y = window.scrollY, gen = generation;
+  try { await app.liveRefresh(); if (gen === generation) window.scrollTo(0, y); }
+  catch (e) { console.warn('Aktualisierung fehlgeschlagen', e); }
+  finally { liveBusy = false; }
 }
 
 /* ---------------------------------------------------------------------

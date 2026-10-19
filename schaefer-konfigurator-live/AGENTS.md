@@ -26,7 +26,7 @@ Andere Ordner im Repository (`SCHAEFER Konfigurator-Plattform`, `SCHAEFER Rack-K
 - **Browser** sendet nur Auswahl (`values`), Menge, Texte – nie Preise. Er ruft ausschließlich `/api/*` auf.
 - **Routen** (`server/api/*.js`) prüfen Anmeldung/Rechte, lesen den Anfragekörper und rufen Dienste auf. Kein SQL.
 - **Dienste** (`server/lib/data/`) enthalten die Fachlogik und **alles SQL**:
-  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
+  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `liveService` (Zusammenarbeit: Team-Freigaben `quote_members`, Anwesenheit `quote_presence`, Änderungsstand für Listen), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
 - **Datenbank** sichert Integrität selbst: Constraints, Trigger (Unveränderlichkeit, Sperren), Funktionen `save_quote_atomic` und `catalog_sync_projection`, RLS.
 
 ## 4. Guardrails – nicht verhandelbar
@@ -112,6 +112,7 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |
 | Neue Route | `server/api/*.js` registrieren, Rechte mit `requireStaff(user, 'recht')`, Logik in einen Dienst |
+| Gemeinsames Bearbeiten (live) | Schnittstelle `server/api/live.js` (`/api/live/stand`, `/api/live/vorgang/:id`), Zusammenführen in `quoteService.applyLivePatch` (nur geänderte Merkmale, über `save` → `save_quote_atomic`, gerade geänderte Merkmale gepinnt), Browser-Bausteine `public/assets/js/live-sync.js`, Konfigurator `konfigurator/76-live.js`. Kurze Abfragen statt WebSocket (Vercel-Funktionen); Seiten im Mitarbeiterbereich melden `app.liveRefresh` an, um sich bei Änderungen selbst zu aktualisieren |
 
 ## 8. Zusammenarbeit
 

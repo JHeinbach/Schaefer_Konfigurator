@@ -254,3 +254,11 @@ Was die Tests **nicht** abdecken: Last-/Penetrationstests, Verhalten unter echte
 
 - Die globale Obergrenze der Passworteingabe kann ein Angreifer bewusst auslösen, um neue Passwort-Anmeldungen für 15 Minuten zu verhindern (bestehende Zugänge und Codes laufen weiter). Abwägung zugunsten der Vertraulichkeit; bei Bedarf über die Firewall-Regel oben abfangen.
 - Zwei-Faktor-Anmeldung für Mitarbeiter fehlt weiterhin (siehe Abschnitt 12) – wichtigster nächster Schritt vor dem öffentlichen Start.
+
+## 17. Zusammenarbeit in Echtzeit (seit 19.10.2026)
+
+- **Gleiche Rechte wie beim Öffnen:** `/api/live/vorgang/:id` prüft bei jeder Abfrage über `quoteService.loadForUser` – Kunden nur eigene, freigegebene Vorgänge; Mitarbeiter nur sichtbare (Betreuung, eigene Kunden, Eingang, Team-Freigabe) und nur mit dem Recht `konfigurationen`. Fremde Vorgänge antworten wie „nicht gefunden“ (404). Ohne Anmeldung: 401.
+- **Team-Freigaben** (`quote_members`) nur an aktive Konten aus Vertrieb, Technik oder Verwaltung; fremde Freigaben beenden dürfen nur Betreuung und Verwaltung (sonst 403). Jede Freigabe steht im Verlauf (intern) und im Protokoll.
+- **Preise und Regeln nie aus dem Browser:** Der Browser sendet nur geänderte Merkmale (Schlüssel geprüft, höchstens 200, nur einfache Werte); der Server legt sie auf den aktuellen Stand, rechnet neu und speichert wie immer über `save_quote_atomic`. Gesperrte Status lehnt der Server ab (409 mit Hinweis).
+- **Anwesenheit** (`quote_presence`) speichert nur Name, Art (Mitarbeiter/Kunde), Ort und Zeitpunkt je Browser-Tab; Einträge gelten 30 Sekunden und werden nach einer Stunde gelöscht. Keine Fachdaten.
+- **Last:** Abfragen im Sekundentakt nur, solange jemand gemeinsam arbeitet, sonst alle 3–5 Sekunden; Hintergrund-Tabs pausieren, nach Fehlern wird bis 30 Sekunden gewartet. Jede Abfrage durchläuft wie alle Schnittstellen Zugangsschutz und CSRF-Prüfung. Nachweis: `tests/zusammenarbeit.test.mjs`, `tests/live-sync.test.mjs`.

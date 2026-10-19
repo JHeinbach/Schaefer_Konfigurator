@@ -39,6 +39,7 @@ function setQuality(q) {
 
 /* ---------- Konfiguration starten (Produkt geladen) ---------- */
 function startWith(values, { name = '', saved = null } = {}) {
+  Live.stop();   // der passende Live-Abgleich startet danach mit dem Serverstand (boot, openCfg)
   App.hist = []; App.fut = []; App.saved = saved; App.preset = null;
   $('#projName').value = name;
   applyState(normalize(values || {}), { fit: true });
@@ -78,6 +79,7 @@ const ACTIONS = {
     const it = await openSavedConfig(id); if (!it) return;
     App.ui.qty = it.quantity || 1;
     startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, title: it.title || DEF.name, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
+    Live.start({ id: it.id, revision: it.revision, values: normalize(it.values || {}), qty: it.quantity || 1, title: it.title || DEF.name, status: it.status, editable: savedEditable() });
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(it.id)}`);
     showView('config'); toast(`„${it.title || it.id}“ geöffnet`);
   },
@@ -87,7 +89,7 @@ const ACTIONS = {
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfiguration löschen?</h2><p>Der Entwurf ${esc(id)} wird aus „Meine Konfigurationen“ entfernt.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div><div class="df"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn dark" data-act="delCfgOk" data-arg="${esc(id)}">${icon('trash', 's')} Löschen</button></div>`;
     openModal();
   },
-  delCfgOk: async id => { closeOverlays(); await API.call(`/api/meine/konfigurationen/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (App.saved && App.saved.id === id) { App.saved = null; setSaveState('saved'); } toast('Konfiguration gelöscht'); renderProjects(); refreshProjCount(); },
+  delCfgOk: async id => { closeOverlays(); await API.call(`/api/meine/konfigurationen/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (App.saved && App.saved.id === id) { App.saved = null; Live.stop(); setSaveState('saved'); } toast('Konfiguration gelöscht'); renderProjects(); refreshProjCount(); },
 };
 ACTIONS.retryModel = () => scheduleBuild(true);
 Object.assign(ACTIONS, ACTIONS_EXTRA);
@@ -236,16 +238,17 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   if (DEF.externalUrl) { location.replace(DEF.externalUrl); return; }
   if (P.preview) topBar(`<svg class="i s" data-ic="eye"></svg> Vorschau des Entwurfs – nicht öffentlich sichtbar. <a href="/intern/produkte/${esc(P.id)}">Zurück zum Produkt-Assistenten</a>`);
   // Startwerte: gespeicherter Vorgang > geteilter Link > Endproduktnummer > alter Link > Vorlage > zuletzt im Browser > Voreinstellung
-  let start = null, name = '', saved = null;
+  let start = null, name = '', saved = null, liveSeed = null;
   const vg = QS.get('vorgang');
   if (vg) {
     try {
       const it = storedItem || await openSavedConfig(vg); if (!it) return;
       start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
       saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, title: it.title || DEF.name, dirtyFrom: JSON.stringify(normalize(start)) };
-      if (!isStaff() && it.source === 'vertrieb' && it.betreuung) topBar(`<svg class="i s" data-ic="user"></svg> ${esc(it.betreuung.name)} (SCHÄFER) hat Ihnen diese Konfiguration freigegeben. Ihre Änderungen sieht ${esc(it.betreuung.name.split(' ')[0])} sofort.`);
+      liveSeed = { id: it.id, revision: it.revision, values: normalize(start), qty: it.quantity || 1, title: it.title || DEF.name, status: it.status };
+      if (!isStaff() && it.source === 'vertrieb' && it.betreuung) topBar(`<svg class="i s" data-ic="user"></svg> ${esc(it.betreuung.name)} (SCHÄFER) hat Ihnen diese Konfiguration freigegeben. Sie arbeiten gemeinsam daran: Änderungen speichern sich automatisch und erscheinen sofort bei Ihnen beiden.`);
       if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
-      if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Konfiguration <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)}` : ''}${it.shared ? ' – <b>für den Kunden freigegeben</b>, er sieht Ihre Änderungen' : ''}. <a href="/intern/konfigurationen/${esc(it.id)}">Zurück zur Konfiguration</a>`);
+      if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Konfiguration <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)}` : ''} – Änderungen speichern sich automatisch${it.shared ? '; der Kunde sieht sie sofort' : ''}. <a href="/intern/konfigurationen/${esc(it.id)}">Zurück zur Konfiguration</a>`);
     } catch (e) { toast('Die gespeicherte Konfiguration konnte nicht geladen werden: ' + errText(e), { kind: 'err', ms: 7000 }); }
   }
   let localRecovered = false;
@@ -268,15 +271,18 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   if (!start) { try { const d = JSON.parse(LS.get(draftKey()) || 'null'); if (d && d.v) { start = d.v; name = d.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(d.quantity) || 1))); } } catch (e) {} }
   // Ein beschädigter Zwischenstand darf den Start nie verhindern: dann mit der Standardausführung beginnen
   try { startWith(start || {}, { name, saved }); }
-  catch (e) { console.error('Auswahl konnte nicht übernommen werden', e); startWith({}, {}); toast('Die zuletzt gespeicherte Auswahl passte nicht mehr – die Standardausführung wurde geladen.', { kind: 'err', ms: 7000 }); }
+  catch (e) { console.error('Auswahl konnte nicht übernommen werden', e); startWith({}, {}); liveSeed = null; toast('Die zuletzt gespeicherte Auswahl passte nicht mehr – die Standardausführung wurde geladen.', { kind: 'err', ms: 7000 }); }
+  // Gemeinsam bearbeiten: Serverstand als Grundlage – wiederhergestellte lokale Änderungen gehen damit automatisch an den Server
+  if (liveSeed && App.saved) Live.start({ ...liveSeed, editable: savedEditable() });
+  else Live.render();
   if (App.presetStart) App.preset = App.presetStart;
   if (App.fromLink) toast('Geteilte Konfiguration geöffnet');
-  if (localRecovered) { setSaveState('dirty'); toast('Ihre lokalen, noch nicht gespeicherten Änderungen wurden wiederhergestellt. Bitte den Vorgang speichern.', { ms: 10000 }); }
+  if (localRecovered) { if (!Live.active()) setSaveState('dirty'); toast(Live.active() && Live.editable ? 'Ihre lokalen, noch nicht gesendeten Änderungen wurden wiederhergestellt und werden jetzt gespeichert.' : 'Ihre lokalen, noch nicht gespeicherten Änderungen wurden wiederhergestellt. Bitte den Vorgang speichern.', { ms: 10000 }); }
   if (App.localDraftConflict) { const notice = $('#draftRecoveryNotice'); notice.hidden = false; notice.innerHTML = 'Es gibt einen lokalen Entwurf zu einem inzwischen geänderten Vorgang. Der Serverstand bleibt erhalten.<br><button class="lnk" data-act="localDraft">Lokalen Entwurf ansehen</button>'; }
   Shell.renderRecoCard();
   Shell.spy.observe();
   showView('config');
-  window.addEventListener('beforeunload', e => { saveSoon(); if (App.saved && App.saved.dirty && P.user) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => { saveSoon(); if (P.user && ((App.saved && App.saved.dirty && !Live.active()) || (Live.active() && Live.editable && Live.hasLocal()))) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveSoon(); });
   window.__rkOk && window.__rkOk();
   exposeDebug();

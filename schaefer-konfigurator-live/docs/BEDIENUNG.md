@@ -6,7 +6,7 @@
 2. [Für den Vertrieb](#2-für-den-vertrieb)
 3. [Für das Produktmanagement: neues Produkt anlegen](#3-für-das-produktmanagement-neues-produkt-anlegen)
 4. [Für die Verwaltung](#4-für-die-verwaltung)
-5. [Gemeinsam an einer Konfiguration arbeiten](#5-gemeinsam-an-einer-konfiguration-arbeiten)
+5. [Gemeinsam an einer Konfiguration arbeiten (live)](#5-gemeinsam-an-einer-konfiguration-arbeiten-live-19102026)
 6. [Darstellungsqualität (Standard, Hoch, Ultra)](#6-darstellungsqualität-standard-hoch-ultra)
 9. [Zwei-Faktor-Anmeldung für Mitarbeiter](#9-zwei-faktor-anmeldung-für-mitarbeiter)
 10. [Schneller arbeiten im Mitarbeiterbereich](#10-schneller-arbeiten-im-mitarbeiterbereich)
@@ -19,14 +19,14 @@
 - Jede Option zeigt vorher, ob sie passt. Passt sie nicht, erklärt ein Dialog **warum** (z. B. „„4 Abteile“ gibt es laut Lieferprogramm nicht zusammen mit Abteilbreite „400 mm““) und welche Anpassung nötig wäre.
 - **Ohne Konto**: „Unverbindlich anfragen“ – Name und E-Mail genügen.
 - **Mit Konto** (oben rechts „Anmelden“ → „Kundenkonto anlegen“ oder Einladung der Ansprechperson): speichern, später weiterbearbeiten, an SCHÄFER senden, Nachrichten im **Kundenportal** (`/portal`).
-- Vom Vertrieb freigegebene Konfigurationen erscheinen im Portal mit „von … freigegeben“.
+- Vom Vertrieb freigegebene Konfigurationen erscheinen im Portal mit „von … freigegeben“. Portal und „Meine Konfigurationen“ aktualisieren sich von selbst, sobald SCHÄFER etwas ändert; gemeinsames Bearbeiten siehe [Abschnitt 5](#5-gemeinsam-an-einer-konfiguration-arbeiten-live-19102026).
 
 ## 2. Für den Vertrieb
 
 1. Konto beantragen: `/intern` → „Konto beantragen“ (dienstliche E-Mail). Nach Freischaltung anmelden. Mit Zwei-Faktor folgt nach dem Passwort der Code aus der Authenticator-App (siehe [Abschnitt 9](#9-zwei-faktor-anmeldung-für-mitarbeiter)).
 2. **Kunden** → „Neuer Kunde“ (Firma, Ansprechperson, E-Mail).
 3. **Konfiguration erstellen**: „Neue Konfiguration“ öffnet den Konfigurator; oben rechts „Speichern“ → Kunde wählen.
-4. **An Kunden senden**: Konfiguration öffnen → „An Kunden senden“. Hat der Kunde noch kein Konto, entsteht ein Einladungslink (14 Tage, einmalig) – „E-Mail öffnen“ füllt eine Nachricht im eigenen E-Mail-Programm vor.
+4. **Mit Team oder Kunde teilen**: im Konfigurator „Gemeinsam“/„Live“ bzw. Hauptknopf „Mit Team oder Kunde teilen“; im Mitarbeiterbereich „Betreuung und Team“ (siehe [Abschnitt 5](#5-gemeinsam-an-einer-konfiguration-arbeiten-live-19102026)). **An Kunden senden**: Konfiguration öffnen → „An Kunden senden“. Hat der Kunde noch kein Konto, entsteht ein Einladungslink (14 Tage, einmalig) – „E-Mail öffnen“ füllt eine Nachricht im eigenen E-Mail-Programm vor.
 5. **Eingang**: neue Anfragen ohne Konto und selbst registrierte Kunden. „Übernehmen“ macht Sie zur Ansprechperson.
 6. **Status** setzen (In Prüfung, Rückfrage, Angebot erstellt …). Ab „Angebot erstellt“ ist die Konfiguration festgeschrieben; Änderungen über „Kopie“.
 7. Nachrichten an den Kunden oder **interne Notizen** (sieht der Kunde nie).
@@ -61,11 +61,16 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 - **Protokoll**: Anmeldungen, Fehlversuche, Freigaben, Veröffentlichungen, Wiederherstellungen.
 - **Papierkorb**: alles, was gelöscht wurde – mit einem Klick wiederherstellen (siehe Abschnitt 11).
 
-## 5. Gemeinsam an einer Konfiguration arbeiten
+## 5. Gemeinsam an einer Konfiguration arbeiten (live, 19.10.2026)
 
-- Vertrieb und Kunde sehen **denselben Stand**. Wer speichert, erzeugt eine neue Revision; der Verlauf zeigt, wer was geändert hat („Abteilbreite: 300 mm → 400 mm“).
-- Hat die andere Seite inzwischen gespeichert, erscheint „Inzwischen geändert“ mit zwei Wegen: **Neuen Stand laden** oder **Als Kopie speichern**. Der fremde Stand wird nicht überschrieben; lokale Änderungen können als Kopie gesichert werden.
-- Der Kunde kann ändern, solange der Status „In Arbeit“ oder „Rückfrage“ ist; der Vertrieb zusätzlich bei „Angefragt“ und „In Prüfung“.
+- **Sobald eine Konfiguration gespeichert ist, ist sie „live“:** Jede Änderung speichert sich nach einem Augenblick automatisch (Anzeige oben „Live · K26-…“). Wer dieselbe Konfiguration auf einem anderen Gerät oder Konto offen hat, sieht die Änderung **innerhalb von etwa einer Sekunde** – mit Hinweis „Vera Vertrieb hat Farbe Türen geändert“.
+- **Gleichzeitig arbeiten:** Ändern zwei Personen fast gleichzeitig verschiedene Merkmale, bleiben **beide** Änderungen erhalten (zusammengeführt statt abgelehnt). Widersprechen sich zwei Wünsche, gilt die zuletzt geänderte Auswahl; die Regeln passen das Übrige an und sagen, warum.
+- **Wer ist dabei?** Der Knopf **„Live“** in der Leiste zeigt Kürzel der Personen, die die Konfiguration gerade offen haben (grün = Kunde). Im Mitarbeiterbereich steht in der Konfiguration unter **„Gerade dabei“**, wer wo ist (Konfigurator, Mitarbeiterbereich, Kundenportal).
+- **Teilen unter Kolleginnen und Kollegen:** „Gemeinsam“ bzw. „Live“ → **Team** → Person wählen → „Teilen“ (ebenso im Mitarbeiterbereich unter „Betreuung und Team“). Die Person findet die Konfiguration sofort unter **„Meine“** und **„Mit mir geteilt“** und bearbeitet sie mit. Betreuung und Verwaltung können Freigaben beenden; jede Person kann sich selbst austragen.
+- **Mit dem Kunden zusammen:** Kunde zuordnen → „Für den Kunden freigeben“. Danach haben beide denselben Stand offen und sehen die Änderungen des anderen sofort – auch im Kundenportal und im Mitarbeiterbereich, die sich von selbst aktualisieren.
+- **Ohne Verbindung:** Anzeige „Offline – wird nachgeholt“. Die Änderung bleibt im Browser gesichert und wird automatisch gesendet, sobald die Verbindung zurück ist.
+- **Status:** Der Kunde kann ändern, solange der Status „In Arbeit“ oder „Rückfrage“ ist; der Vertrieb zusätzlich bei „Angefragt“ und „In Prüfung“. Wechselt der Status (z. B. „Angebot erstellt“), sehen das alle sofort; die Konfiguration ist dann nur noch ansehbar („Ansicht · K26-…“). Wer gerade etwas geändert hatte, kann es mit einem Klick **als Kopie** speichern – überschrieben wird nie etwas.
+- Der Verlauf fasst fortlaufende Änderungen einer Person zusammen („Abteilbreite: 300 mm → 400 mm · Farbe Türen: …“).
 
 ## 6. Darstellungsqualität (Standard, Hoch, Ultra)
 
