@@ -5,17 +5,18 @@
      1. Liste: Meine · Eingang (neue Anfragen ohne Betreuung) · Alle (Verwaltung),
         Statusfilter, Suche, Excel-Export der Liste
      2. Detail: Zusammenfassung, Stückliste, Kunde zuordnen, an Kunden senden (teilen),
-        übernehmen, Status, Verlauf mit Nachrichten (für Kunden) und Notizen (intern),
+        übernehmen, Status, Verlauf mit Nachrichten (für Kunden) und Notizen (intern; angefangener Text bleibt beim Seitenwechsel erhalten),
         im Konfigurator bearbeiten, Kopie, Export
    ===================================================================== */
-import { app, can, go, pageHead, helpBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
+import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, download, openDialog, errHtml } from '../ui.js';
 
 /* ---------- 1. Liste ---------- */
 export async function render(el, { query }) {
   let filter = query.get('filter') || 'meine', status = query.get('status') || '', suche = '';
   const tabs = [['meine', 'Meine'], ['eingang', 'Eingang'], ...(can('kunden_alle') ? [['alle', 'Alle']] : [])];
-  el.innerHTML = pageHead({ title: 'Konfigurationen', lead: '„Meine“ = Ihre eigenen und die Ihrer Kunden. „Eingang“ = neue Anfragen und Konfigurationen ohne Betreuung – mit „Übernehmen“ werden sie Ihre.', acts: `<a class="btn primary" href="/" target="_blank" rel="noopener">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="xl">${icon('table', 's')} Excel</button><button class="btn ghost" id="sapx" title="Alle bestellten, noch nicht an SAP übertragenen Vorgänge als CSV (Belegpositionen mit Debitor und Material)">${icon('sap', 's')} SAP-Export</button>` })
+  el.innerHTML = pageHead({ title: 'Konfigurationen', lead: 'Alle Vorgänge von der Anfrage bis zur Bestellung.', acts: `<a class="btn primary" href="/" target="_blank" rel="noopener">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="xl">${icon('table', 's')} Excel</button><button class="btn ghost" id="sapx" title="Alle bestellten, noch nicht an SAP übertragenen Vorgänge als CSV (Belegpositionen mit Debitor und Material)">${icon('sap', 's')} SAP-Export</button>` })
+    + helpBox('Meine, Eingang, Alle', '„Meine“ = Ihre eigenen und die Ihrer Kunden. „Eingang“ = neue Anfragen und Konfigurationen ohne Betreuung – mit „Übernehmen“ werden sie Ihre.' + (can('kunden_alle') ? ' „Alle“ zeigt jeden Vorgang (Verwaltung, Technik).' : ''))
     + `<div class="toolbar"><div class="chipsel" id="tabs">${tabs.map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n}</button>`).join('')}</div>
       <select class="input" id="st"><option value="">Alle Status (ohne Archiv)</option><option value="offen" ${status === 'offen' ? 'selected' : ''}>Offen (angefragt, in Prüfung, Rückfrage)</option></select>
       <div class="search">${icon('search')}<input class="input" id="q" placeholder="Nummer, Titel, Firma, Kontakt"></div></div><div class="card" id="list"></div>`;
@@ -45,8 +46,8 @@ export async function detail(el, { id }) {
   const kontakt = c.kontakt ? `${esc(c.kontakt.name)}${c.kontakt.unternehmen ? ', ' + esc(c.kontakt.unternehmen) : ''}<br><a href="mailto:${esc(c.kontakt.email)}">${esc(c.kontakt.email)}</a>${c.kontakt.telefon ? ' · ' + esc(c.kontakt.telefon) : ''}${c.kontakt.plz || c.kontakt.ort ? '<br>' + esc([c.kontakt.plz, c.kontakt.ort].join(' ')) : ''}` : '';
   el.innerHTML = pageHead({ title: esc(c.title), crumbs: '<a href="/intern/konfigurationen">Konfigurationen</a> ›', lead: `${statusBadge(c.status, c.statusName)} <span class="mono">${esc(c.id)}</span> · ${esc(s.productName || c.productId)}${c.productVersion ? ` (Version ${c.productVersion})` : ''} · geändert ${relTime(c.updatedAt)}${c.updatedBy ? ' von ' + esc(c.updatedBy) : ''}`,
     acts: `${unassigned ? `<button class="btn primary" id="take">${icon('check', 's')} Übernehmen</button>` : ''}${c.staffEdit && own ? `<a class="btn ${unassigned ? 'ghost' : 'primary'}" href="${editHref}">${icon('edit', 's')} Im Konfigurator bearbeiten</a>` : `<a class="btn ghost" href="${editHref}">${icon('eye', 's')} Im Konfigurator ansehen</a>`}<button class="btn ghost" id="copy">${icon('copy', 's')} Kopie</button><button class="btn ghost" id="exp">${icon('download', 's')} Export</button>` })
-    + (unassigned ? helpBox('Im Eingang', 'Diese Konfiguration hat noch keine betreuende Person. „Übernehmen“ macht Sie zur Ansprechperson; der Kunde sieht dann Ihren Namen.') : '')
-    + (!c.staffEdit ? helpBox('Abgeschlossen', `Status „${esc(c.statusName)}“: Die Konfiguration bleibt so, damit das Angebot nachvollziehbar ist. Für Änderungen eine Kopie anlegen.`) : '')
+    + (unassigned ? noteBox('inbox', 'Im Eingang', 'Diese Konfiguration hat noch keine betreuende Person. „Übernehmen“ macht Sie zur Ansprechperson; der Kunde sieht dann Ihren Namen.') : '')
+    + (!c.staffEdit ? noteBox('lock', 'Abgeschlossen', `Status „${esc(c.statusName)}“: Die Konfiguration bleibt so, damit das Angebot nachvollziehbar ist. Für Änderungen eine Kopie anlegen.`) : '')
     + `<div class="detail"><div>
         <section class="card box"><div class="cfg-head">${c.thumb ? `<img src="${esc(c.thumb)}" alt="" style="width:100%;border-radius:12px;background:var(--bg-stage)">` : `<div class="mini-thumb" style="width:220px;height:140px">${icon('cube', 'xl')}</div>`}
           <dl class="kv"><dt>Endproduktnummer</dt><dd class="mono">${esc(c.nummer)}</dd><dt>Typenschlüssel</dt><dd class="mono">${esc(s.numbers?.typeKey || '')}</dd><dt>Menge</dt><dd>${c.quantity} Stück</dd><dt>Netto gesamt</dt><dd><b>${c.summen && c.summen.vollstaendig ? fmtEUR(c.summen.netto, true) : 'auf Anfrage'}</b>${c.summen && c.summen.rabattProzent ? ` <span class="small muted">(inkl. ${String(c.summen.rabattProzent).replace('.', ',')} % Kundenrabatt)</span>` : ''}</dd><dt>SAP</dt><dd>${esc(({ NOT_SYNCED: 'noch nicht übertragen', READY_FOR_SAP: 'bereit für SAP', SYNCED: 'übertragen', SYNC_ERROR: 'Übertragungsfehler' })[c.sap?.status] || '')}${c.sap?.beleg ? ` · Beleg <span class="mono">${esc(c.sap.beleg)}</span>` : ''}</dd>${(s.rows || []).map(x => `<dt>${esc(x.n)}</dt><dd>${esc(x.v)}</dd>`).join('')}</dl></div>
@@ -68,6 +69,10 @@ export async function detail(el, { id }) {
         <section class="card box" style="margin-top:20px"><h2>Betreuung</h2><p>${esc(c.betreuung ? c.betreuung.name : 'noch niemand')}</p></section>
       </aside></div>`;
   paintEvents(r.events);
+  // Angefangene Nachricht bleibt erhalten, auch beim Seitenwechsel (nur in diesem Browser-Tab)
+  const draftKey = `skl_nachricht_${id}`;
+  try { const d = sessionStorage.getItem(draftKey); if (d) $('#msg').value = d; } catch { /* ohne Speicher */ }
+  $('#msg').addEventListener('input', () => { try { $('#msg').value ? sessionStorage.setItem(draftKey, $('#msg').value) : sessionStorage.removeItem(draftKey); } catch { /* ohne Speicher */ } });
   const reload = () => detail(el, { id });
   const call = async (fn, msg) => { try { await fn(); if (msg) toast(msg, { kind: 'ok' }); reload(); } catch (e) { fail(e); } };
   $('#take') && ($('#take').onclick = () => call(() => api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/uebernehmen`, { method: 'POST' }), 'Übernommen – Sie sind jetzt die Ansprechperson.'));
@@ -79,7 +84,7 @@ export async function detail(el, { id }) {
   $$('#sp button').forEach(b => b.onclick = () => b.dataset.s !== c.status && call(() => api(`/api/intern/konfigurationen/${encodeURIComponent(id)}`, { method: 'PUT', body: { status: b.dataset.s } }), 'Status geändert.'));
   const post = async (intern, rueckfrage) => {
     const text = $('#msg').value.trim(); if (!text) { toast('Bitte zuerst einen Text eingeben.'); $('#msg').focus(); return; }
-    try { const x = await api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/nachricht`, { method: 'POST', body: { text, intern, rueckfrage } }); $('#msg').value = ''; paintEvents(x.events); if (rueckfrage) reload(); toast(intern ? 'Notiz gespeichert.' : 'Nachricht gesendet.', { kind: 'ok' }); } catch (e) { fail(e); }
+    try { const x = await api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/nachricht`, { method: 'POST', body: { text, intern, rueckfrage } }); $('#msg').value = ''; try { sessionStorage.removeItem(draftKey); } catch { /* ohne Speicher */ } paintEvents(x.events); if (rueckfrage) reload(); toast(intern ? 'Notiz gespeichert.' : 'Nachricht gesendet.', { kind: 'ok' }); } catch (e) { fail(e); }
   };
   $('#note').onclick = () => post(true, false);
   $('#send') && ($('#send').onclick = () => post(false, false));

@@ -141,6 +141,10 @@ export interface Tables {
   staff_mfa: { profile_id: Uuid; secret_enc: string; confirmed_at: Timestamp | null; last_step: BigIntValue; created_at: Timestamp };
   staff_recovery_codes: { profile_id: Uuid; code_hash: string; created_at: Timestamp; used_at: Timestamp | null };
   staff_mfa_challenges: { id_hash: string; profile_id: Uuid; purpose: MfaChallengePurpose; created_at: Timestamp; expires_at: Timestamp; ip: string };
+  deleted_records: {
+    id: BigIntValue; table_name: string; record_id: string; label: string; data: Record<string, unknown>; related: Record<string, unknown>;
+    deleted_at: Timestamp; deleted_by: string; restored_at: Timestamp | null; restored_by: string | null;
+  };
 }
 export type Row<T extends keyof Tables> = Tables[T];
 

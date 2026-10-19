@@ -3,14 +3,17 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Seiten (Router-Tabelle) und Navigation – nur, was die Rolle darf
-     2. Start: Sitzung prüfen; ohne Anmeldung → Anmelden / Konto beantragen
+     2. Start: Sitzung prüfen; ohne Anmeldung → Anmelden / Konto beantragen;
+        smarte Helfer: Befehlsleiste (⌘K), Tastenkürzel, zuletzt geöffnete Seiten (palette.js)
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
-     4. Rahmen (linke Leiste mit Version des laufenden Stands)
+     4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
+        Tastenkürzel, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen, Passwort über Link neu setzen
      6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Link-Dialog)
    ===================================================================== */
 import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
+import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
 
 export const app = { user: null, path: '', params: {}, leaveGuard: null, cleanup: null };
 
@@ -30,6 +33,7 @@ const ROUTES = [
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },
   { re: /^\/intern\/zugangscodes$/, mod: './zugang.js', nav: 'zugang', perm: 'zugang' },
   { re: /^\/intern\/protokoll$/, mod: './protokoll.js', nav: 'protokoll', perm: 'protokoll' },
+  { re: /^\/intern\/papierkorb$/, mod: './papierkorb.js', nav: 'papierkorb', perm: 'protokoll' },
 ];
 const NAV = [
   { id: 'uebersicht', href: '/intern', icon: 'home', name: 'Übersicht' },
@@ -42,7 +46,10 @@ const NAV = [
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },
   { id: 'zugang', href: '/intern/zugangscodes', icon: 'key', name: 'Zugangscodes', perm: 'zugang' },
   { id: 'protokoll', href: '/intern/protokoll', icon: 'log', name: 'Protokoll', perm: 'protokoll' },
+  { id: 'papierkorb', href: '/intern/papierkorb', icon: 'trash', name: 'Papierkorb', perm: 'protokoll' },
 ];
+/* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
+const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
 
 /* ---------------------------------------------------------------------
@@ -59,13 +66,35 @@ async function start() {
   const rest = sessionStorage.getItem('skl_2fa_rest');
   if (rest !== null) { sessionStorage.removeItem('skl_2fa_rest'); toast(`Mit Wiederherstellungscode angemeldet – noch ${rest} übrig. Unter „Zwei-Faktor“ neue Codes erzeugen oder das Handy neu einrichten.`, { kind: Number(rest) <= 3 ? 'err' : '', ms: 12000 }); }
   document.addEventListener('click', e => {
+    if (e.target.closest('a[href="#zwei-faktor"]')) { e.preventDefault(); openTwoFactorDialog(); return; }
     const a = e.target.closest('a[href^="/intern"]');
     if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault(); go(a.getAttribute('href'));
   });
   window.addEventListener('popstate', async () => { if (app.leaveGuard && !(await app.leaveGuard())) { history.pushState(null, '', app.currentHref); return; } app.leaveGuard = null; route(); });
   window.addEventListener('beforeunload', e => { if (app.leaveGuard) { e.preventDefault(); e.returnValue = ''; } });
+  initPalette({ go, items: paletteItems, onNew: can('kunden') ? () => go('/intern/kunden/neu') : null,
+    jumps: Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [k, NAV.find(n => n.id === id)]).filter(([, n]) => n && (!n.perm || can(n.perm))).map(([k, n]) => [k, { name: n.name, href: n.href }])) });
   route();
+}
+/** Einträge der Befehlsleiste ohne Suche: Aktionen und Seiten – nur, was die Rolle darf */
+function paletteItems() {
+  const acts = [
+    can('konfigurationen') && { icon: 'plus', title: 'Neue Konfiguration', sub: 'Konfigurator in neuem Tab', href: '/', words: 'neu anlegen erstellen angebot' },
+    can('kunden') && { icon: 'users', title: 'Neuer Kunde', sub: 'Firma und Ansprechperson anlegen', href: '/intern/kunden/neu', keys: 'n', words: 'neu anlegen erstellen' },
+    can('produkte') && { icon: 'box', title: 'Neues Produkt', sub: 'Produkt-Assistent starten', href: '/intern/produkte?neu=1', words: 'neu anlegen erstellen' },
+    can('produkte') && { icon: 'wand', title: 'Produkt mit KI importieren', href: '/intern/produkte/ki-import', words: 'ki import' },
+    can('zugang') && { icon: 'key', title: 'Zugangscode erstellen', sub: 'Einmal-Zugang zur Vorschau', href: '/intern/zugangscodes?neu=1', words: 'neu code einladung' },
+    can('konfigurationen') && { icon: 'inbox', title: 'Eingang öffnen', sub: 'Neue Anfragen ohne Betreuung', href: '/intern/konfigurationen?filter=eingang', words: 'anfragen neu' },
+    can('konfigurationen') && { icon: 'sap', title: 'SAP-Export herunterladen', sub: 'Bestellte, noch nicht übertragene Vorgänge (.csv)', run: () => import('../ui.js').then(u => u.download('/api/intern/sap-export')).catch(fail), words: 'sap csv export' },
+    { icon: 'shield', title: 'Zwei-Faktor-Anmeldung', sub: 'Einrichten oder verwalten', run: () => openTwoFactorDialog(), words: '2fa sicherheit authenticator' },
+    { icon: 'key', title: 'Passwort ändern', run: () => changePassword(), words: 'kennwort' },
+    { icon: 'help', title: 'Tastenkürzel anzeigen', run: () => showShortcuts(), keys: '?', words: 'hilfe tastatur' },
+    { icon: 'logout', title: 'Abmelden', run: () => logout('/intern'), words: 'logout' },
+  ].filter(Boolean).map(x => ({ group: 'Aktionen', ...x }));
+  const inv = Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [id, k]));
+  const pages = NAV.filter(n => !n.sec && (!n.perm || can(n.perm))).map(n => ({ group: 'Seiten', icon: n.icon, title: n.name, href: n.href, keys: inv[n.id] ? 'g ' + inv[n.id] : '', words: 'seite gehe' }));
+  return [...acts, ...pages];
 }
 
 /* ---------------------------------------------------------------------
@@ -106,6 +135,10 @@ async function route() {
     const mod = await import(r.mod);
     if (gen !== generation) return;
     await mod[r.fn || 'render'](el, app.params);
+    if (gen === generation) {
+      el.classList.remove('page-in'); void el.offsetWidth; el.classList.add('page-in');   // ruhiger Seitenwechsel
+      const h1 = el.querySelector('h1'); if (h1) { document.title = `${h1.textContent.trim()} – SCHÄFER Mitarbeiterbereich`; rememberPage(app.currentHref, h1.textContent.trim()); }
+    }
   } catch (e) {
     if (gen !== generation) return;
     console.error(e);
@@ -125,24 +158,44 @@ export async function refreshCounts() {
    --------------------------------------------------------------------- */
 function renderShell(active) {
   if (!$('.shell')) {
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    const initials = String(app.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><span class="logo-mark">SCHÄFER</span><small>Mitarbeiterbereich</small></div>
       <button class="btn quiet sm cms-nav-toggle" id="navToggle" aria-expanded="false">${icon('menu', 's')} Menü</button>
+      <button class="side-search" id="bSearch" type="button" title="Suchen, springen, Aktionen">${icon('search', 's')}<span>Suchen …</span><kbd>${mac ? '⌘' : 'Strg'} K</kbd></button>
       <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
-      <div class="me"><b>${esc(app.user.name)}</b><span class="muted small">${esc(app.user.roleName)} · ${esc(app.user.email)}</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn quiet sm" id="bPw">${icon('key', 's')} Passwort</button><button class="btn quiet sm" id="b2fa">${icon('shield', 's')} Zwei-Faktor</button><button class="btn quiet sm" id="bOut">${icon('logout', 's')} Abmelden</button></div>
-        <a class="small" href="/" target="_blank" rel="noopener">Konfigurator öffnen ↗</a>
-        <span class="tiny muted" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)"></span></div></aside>
+      <div class="me"><button class="me-btn" id="bMe" type="button" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc(initials)}</span><span class="nm"><b>${esc(app.user.name)}</b><span>${esc(app.user.roleName)} · ${esc(app.user.email)}</span></span>${icon('menu', 's')}</button></div></aside>
       <main class="content" id="content" tabindex="-1"></main></div>`;
     $('#navToggle').onclick = e => { const open = $('.side').classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', String(open)); };
-    $('#bOut').onclick = () => logout('/intern'); $('#bPw').onclick = () => changePassword(); $('#b2fa').onclick = () => openTwoFactorDialog();
-    fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (v) $('#ver').textContent = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}${v.lokalGeaendert ? ' · lokale Änderungen' : ''}`; }).catch(() => {});
+    $('#bSearch').onclick = () => openPalette();
+    $('#bMe').onclick = e => { e.stopPropagation(); toggleMeMenu(); };
   }
   $('.side').classList.remove('menu-open');
+  closeMeMenu();
   const items = NAV.filter(n => !n.perm || can(n.perm));
   $('#nav').innerHTML = items.map(n => n.sec ? `<div class="sec">${esc(n.sec)}</div>` : `<a href="${n.href}" ${n.id === active ? 'aria-current="page"' : ''}>${icon(n.icon)}<span>${esc(n.name)}</span>${n.count ? `<span class="cnt" data-count="${n.count}" hidden></span>` : ''}</a>`).join('');
   $('#content').innerHTML = '<div style="padding:60px;display:grid;place-items:center"><span class="spinner"></span></div>';
   window.scrollTo(0, 0);
 }
+
+/* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Abmelden, laufender Stand */
+let versionText = '';
+function closeMeMenu() { const m = $('.me-menu'); if (m) m.remove(); const b = $('#bMe'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function toggleMeMenu() {
+  if ($('.me-menu')) { closeMeMenu(); return; }
+  const m = document.createElement('div');
+  m.className = 'me-menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
+    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a><hr>
+    <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
+  $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
+  const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => logout('/intern') };
+  m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeMeMenu(); act[b.dataset.m](); });
+  m.querySelector('[role=menuitem]').focus();
+  if (!versionText) fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (!v) return; versionText = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}${v.lokalGeaendert ? ' · lokale Änderungen' : ''}`; const el = $('#ver'); if (el) el.textContent = versionText; }).catch(() => {});
+}
+document.addEventListener('click', e => { if (!e.target.closest('.me')) closeMeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.me-menu')) { closeMeMenu(); $('#bMe').focus(); } });
 
 /* ---------------------------------------------------------------------
    5. Anmelden, Konto beantragen, Passwort-Link
@@ -237,7 +290,9 @@ async function renderPasswordLink(token) {
 export function pageHead({ title, lead = '', crumbs = '', acts = '' }) {
   return `${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}<div class="page-h"><div><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
 }
-export const helpBox = (title, text) => `<div class="helpbox">${icon('info')}<div><b>${title}</b>${text}</div></div>`;
+/** Erklärung: zugeklappt (Titel sichtbar, Text auf Klick) – hält die Seiten ruhig, ohne Inhalt zu verlieren */
+export const helpBox = (title, text) => `<details class="hint"><summary>${icon('info')}${title}</summary><div>${text}</div></details>`;
+/** Wichtiger Hinweis zum aktuellen Zustand: immer sichtbar */
 export const noteBox = (ic, title, text) => `<div class="helpbox">${icon(ic)}<div><b>${title}</b>${text}</div></div>`;
 /** Fehler als Hinweis unten rechts – immer mit Lösungsweg */
 export const fail = e => toast(errText(e), { kind: 'err', ms: 9000 });

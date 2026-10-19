@@ -9,6 +9,8 @@
 5. [Gemeinsam an einer Konfiguration arbeiten](#5-gemeinsam-an-einer-konfiguration-arbeiten)
 6. [Darstellungsqualität (Standard, Hoch, Ultra)](#6-darstellungsqualität-standard-hoch-ultra)
 9. [Zwei-Faktor-Anmeldung für Mitarbeiter](#9-zwei-faktor-anmeldung-für-mitarbeiter)
+10. [Schneller arbeiten im Mitarbeiterbereich](#10-schneller-arbeiten-im-mitarbeiterbereich)
+11. [Papierkorb – nichts geht verloren](#11-papierkorb--nichts-geht-verloren)
 
 ## 1. Für Kunden
 
@@ -56,7 +58,8 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 - **Konten aus Zugangscodes** (auf derselben Seite): Wer sich während der Vorschau als Kunde registriert oder ein Mitarbeiterkonto beantragt, erscheint hier – öffnen, sperren/entsperren, Passwort-Link erstellen oder endgültig löschen. In Kunden- und Teamlisten sind diese Konten mit „über Zugangscode“ markiert.
 - **Kunden** → Betreuung neu zuordnen; Kunde endgültig löschen (Konfigurationen bleiben ohne Kundenbezug erhalten).
 - **Team** → Konten auch endgültig löschen (betreute Kunden landen im Eingang); zum vorübergehenden Ausschließen besser sperren.
-- **Protokoll**: Anmeldungen, Fehlversuche, Freigaben, Veröffentlichungen.
+- **Protokoll**: Anmeldungen, Fehlversuche, Freigaben, Veröffentlichungen, Wiederherstellungen.
+- **Papierkorb**: alles, was gelöscht wurde – mit einem Klick wiederherstellen (siehe Abschnitt 11).
 
 ## 5. Gemeinsam an einer Konfiguration arbeiten
 
@@ -117,3 +120,22 @@ Zusätzlich zum Passwort fragt die Anmeldung einen 6-stelligen Code aus einer Au
 - **Zu viele falsche Codes:** Nach 6 Fehlversuchen ist die Anmeldung 15 Minuten gesperrt. Häufigste Ursache: falsche Uhrzeit am Handy – automatische Uhrzeit einschalten.
 
 Für die Einrichtung auf dem Server (Vercel): `TOTP_SCHLUESSEL` (mindestens 32 Zeichen, z. B. `openssl rand -base64 48`) setzen; Pflicht für Rollen mit `ZWEI_FAKTOR_PFLICHT=admin` (kommagetrennt, oder `alle`). Details: `docs/SICHERHEIT.md` Abschnitt 4.
+
+## 10. Schneller arbeiten im Mitarbeiterbereich
+
+- **Was ist zu tun** (Startseite): Der Mitarbeiterbereich sucht selbst nach Offenem und zeigt es dringend zuerst – z. B. Anfragen, die seit über 2 Tagen warten, neue Anfragen ohne Betreuung, Rückfragen ohne Antwort seit 5 Tagen, Bestellungen ohne SAP-Kundennummer, Preise „auf Anfrage“, Kunden ohne Betreuung, Einladungen, die nicht angenommen wurden, wartende Freischaltungen, Produktentwürfe, Auffälligkeiten im Materialstamm, viele Fehlanmeldungen, Konten ohne Zwei-Faktor. Jede Zeile hat einen Knopf, der direkt zur passenden, schon gefilterten Liste führt. Jede Rolle sieht nur, was sie auch erledigen darf.
+- **Befehlsleiste** (`⌘ K` am Mac, `Strg + K` unter Windows, oder `/`, oder „Suchen …“ links oben): Kunden, Konfigurationsnummern, Produkte und Teammitglieder finden, zu jeder Seite springen und Aktionen starten (Neuer Kunde, Neues Produkt, Zugangscode, SAP-Export, Zwei-Faktor, Passwort, Abmelden). Pfeiltasten + Enter, Esc schließt. Ohne Eingabe stehen dort die zuletzt geöffneten Seiten.
+- **Tastenkürzel** (`?` zeigt alle): `g o` Übersicht, `g c` Konfigurationen, `g k` Kunden, `g p` Produkte, `g t` Team, `g z` Zugangscodes, `g l` Protokoll, `g a` Papierkorb, `n` neuer Kunde. Sie wirken nicht, während man in ein Feld schreibt.
+- **Angefangene Nachricht** an einen Kunden bleibt erhalten, wenn man zwischendurch eine andere Seite öffnet.
+- **Konto-Menü** (unten links auf den eigenen Namen klicken): Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Abmelden und der laufende Stand.
+- **Produkte → Datenqualität im Materialstamm**: doppelte SAP-/Shop-Nummern und uneinheitliche Preise, die vor der SAP-Anbindung geklärt werden sollten.
+- Erklärungen sind zugeklappt (ⓘ-Zeilen) – ein Klick zeigt den vollen Text.
+
+## 11. Papierkorb – nichts geht verloren
+
+- Löschen funktioniert wie gewohnt (Kunde, Teammitglied, Zugangscode; Kunden löschen eigene Entwürfe im Portal). Die Datenbank legt dabei **vorher** eine vollständige Kopie ab.
+- **Verwaltung → Papierkorb**: Liste mit Art, Bezeichnung, Zeitpunkt und wer gelöscht hat. „Wiederherstellen“ holt den Eintrag mit allen Angaben zurück – bei Kunden samt ihren Konfigurationen, bei Teammitgliedern samt betreuten Kunden, bei Konfigurationen samt Positionen und Verlauf. Danach führt „Öffnen“ direkt dorthin.
+- Nicht zurück kommen aus Sicherheitsgründen: Sitzungen, alte Einladungs-/Passwortlinks und die Zwei-Faktor-Anmeldung (bei Bedarf neuen Link erstellen bzw. neu einrichten).
+- Ist eine E-Mail-Adresse oder Kundennummer inzwischen anders vergeben, erklärt eine Meldung, was zu tun ist.
+- Der Papierkorb wird nie geleert; Wiederherstellungen stehen im Protokoll.
+- **Lokale Arbeit** (`npm start`): Die lokale Datenbank wird beim Start nicht mehr ersetzt. Den Online-Stand holt nur `npm run daten:holen` – der bisherige lokale Stand bleibt als Sicherung unter `data/pglite-sicherungen/` liegen.

@@ -24,13 +24,13 @@ const KONTO = {
 };
 const kontoBadge = k => { const x = (KONTO[k.art] || {})[k.status]; return `<span class="badge ${x ? x[0] : 'grau'}">${x ? x[1] : esc(k.status)}</span>`; };
 
-export async function render(el) {
+export async function render(el, params = {}) {
   const r = await api('/api/intern/zugangscodes');
   const reload = () => render(el);
   const offen = r.items.filter(c => c.status === 'offen' || c.status === 'aktiv');
   const rest = r.items.filter(c => !(c.status === 'offen' || c.status === 'aktiv'));
 
-  el.innerHTML = pageHead({ title: 'Zugangscodes', lead: 'Einmal-Codes für Personen, die sich die Vorschau ansehen sollen, ohne das Entwicklerpasswort zu kennen. Jeder Code gilt genau einmal; danach läuft der Zugang für die gewählte Zeit (Standard 1 Stunde).',
+  el.innerHTML = pageHead({ title: 'Zugangscodes', lead: 'Einmal-Zugang zur Vorschau – ohne Entwicklerpasswort.',
     acts: `<button class="btn primary" id="neu">${icon('plus', 's')} Code erstellen</button>` })
     + (r.schutzAktiv ? '' : `<div class="note warn" style="margin-bottom:20px">${icon('warn')}<span>Der Zugangsschutz ist in dieser Umgebung ausgeschaltet – die Seite ist ohnehin für alle offen, Codes werden hier nicht benötigt.</span></div>`)
     + `<section class="card box" style="margin-bottom:20px"><h2>Offen und laufend (${offen.length})</h2>${offen.length ? table(offen) : '<p class="muted">Keine offenen Codes. Mit „Code erstellen“ legen Sie einen neuen an.</p>'}</section>`
@@ -39,13 +39,15 @@ export async function render(el) {
     + `<div style="margin-top:20px">${helpBox('So funktioniert es', 'Code erstellen → Code oder Link weitergeben (z. B. per E-Mail oder Messenger) → die Person öffnet den Link und klickt „Vorschau starten“. Ab diesem Moment läuft die Zeit; unten links sieht sie die Restzeit. Danach ist der Code verbraucht. „Widerrufen“ beendet einen laufenden Zugang sofort (Schnittstellen sofort, bereits geöffnete Seiten spätestens nach Ablauf). Der Code selbst wird nur beim Erstellen angezeigt – geht er verloren, einfach einen neuen erstellen.')}</div>`;
 
   $('#neu').onclick = () => createDialog({ minuten: r.minuten, tage: r.tage, onDone: reload });
+  // Aus der Befehlsleiste: „Zugangscode erstellen“ öffnet den Dialog direkt
+  if (params.query && params.query.get('neu') === '1') { history.replaceState(null, '', '/intern/zugangscodes'); $('#neu').click(); }
   $$('[data-revoke]').forEach(b => b.onclick = async () => {
     const c = r.items.find(x => String(x.id) === b.dataset.revoke);
     if (!(await confirmDialog({ title: c.status === 'aktiv' ? 'Laufenden Zugang beenden?' : 'Code widerrufen?', text: c.status === 'aktiv' ? 'Die Person verliert den Zugang sofort und sieht beim nächsten Klick die Zugangsseite.' : 'Der Code kann danach nicht mehr eingelöst werden.', ok: c.status === 'aktiv' ? 'Zugang beenden' : 'Widerrufen', danger: true }))) return;
     try { await api(`/api/intern/zugangscodes/${c.id}/widerrufen`, { method: 'POST' }); toast(c.status === 'aktiv' ? 'Zugang beendet.' : 'Code widerrufen.', { kind: 'ok' }); reload(); } catch (e) { fail(e); }
   });
   $$('[data-del]').forEach(b => b.onclick = async () => {
-    if (!(await confirmDialog({ title: 'Code aus der Liste löschen?', text: 'Ein noch offener Code kann danach nicht mehr eingelöst werden; ein laufender Zugang endet.', ok: 'Löschen', danger: true }))) return;
+    if (!(await confirmDialog({ title: 'Code aus der Liste löschen?', text: 'Ein noch offener Code kann danach nicht mehr eingelöst werden; ein laufender Zugang endet. Der Eintrag liegt danach im Papierkorb.', ok: 'Löschen', danger: true }))) return;
     try { await api(`/api/intern/zugangscodes/${b.dataset.del}`, { method: 'DELETE' }); toast('Gelöscht.', { kind: 'ok' }); reload(); } catch (e) { fail(e); }
   });
   $$('[data-again]').forEach(b => b.onclick = () => {

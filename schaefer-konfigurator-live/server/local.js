@@ -2,16 +2,17 @@
    SCHÄFER Konfigurator Live – Lokaler Server („npm start“)
    ---------------------------------------------------------------------
    Inhalt
-     1. Start: Einstellungen prüfen, lokale Kopie der Online-Daten holen (tools/daten-holen.mjs),
-        Datenbank öffnen (lokal PGlite), Build bei Bedarf
+     1. Start: Einstellungen prüfen, Datenbank öffnen (lokal PGlite), Build bei Bedarf.
+        Die lokale Datenbank wird beim Start NICHT mehr ersetzt (kein Reset): Online-Daten holt nur
+        ein ausdrückliches „npm run daten:holen“ – die bisherige lokale Datenbank bleibt dabei als
+        datierte Sicherung erhalten (tools/daten-holen.mjs). Alter Ablauf auf Wunsch: KOPIE_BEIM_START=1.
      2. Seitenadressen wie auf Vercel (/, /konfigurator, /portal, /intern/…, /zugang)
      3. Zugangsschutz für Seiten (wie die Vercel-Middleware), Schnittstellen über server/app.js;
         Hinweisleiste oben auf jeder Seite: welche Daten lokal zu sehen sind
 
    Lokal ist der Zugangsschutz nur aktiv, wenn ZUGANG_PASSWORT gesetzt ist
    (z. B. in .env.local) – so lässt er sich vor dem Veröffentlichen testen.
-   Lokale Änderungen landen nur in der Kopie und kommen nie online an. Abgleich beim Start
-   abschalten (z. B. bei „npm run dev“): KOPIE_BEIM_START=0.
+   Lokale Änderungen bleiben auf diesem Rechner und kommen nie online an.
    ===================================================================== */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ const SHARED = path.join(ROOT, 'shared');
    --------------------------------------------------------------------- */
 for (const p of configProblems()) console.warn('Hinweis Einrichtung:', p);
 if (config.databaseUrl) console.warn('ACHTUNG: DATABASE_URL ist gesetzt – der lokale Server arbeitet DIREKT in dieser Datenbank, nicht in der lokalen Kopie.');
-else if (process.env.KOPIE_BEIM_START !== '0') await holeDaten({ beimStart: true });
+else if (process.env.KOPIE_BEIM_START === '1') await holeDaten({ beimStart: true });
 await openDb();
 await ensureSeed();
 if (needsBuild()) buildKonfigurator();
@@ -56,7 +57,7 @@ function hinweis() {
   const s = readStand();
   if (!s) return box('#475467', 'Lokale Testdatenbank – noch keine Kopie der Online-Daten geholt (npm run daten:holen). Änderungen bleiben auf diesem Rechner.');
   const zeit = new Date(s.zeit).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
-  return box('#7a5af8', `Lokale Kopie der Online-Daten (Stand ${zeit}) – Änderungen bleiben auf diesem Rechner und werden beim nächsten Abgleich überschrieben.`);
+  return box('#7a5af8', `Lokale Kopie der Online-Daten (Stand ${zeit}) – Änderungen bleiben auf diesem Rechner. Ein neuer Abgleich (npm run daten:holen) legt den bisherigen Stand vorher als Sicherung ab.`);
 }
 function serveHtmlWithHinweis(req, res, page, opts) {
   const file = path.join(PUBLIC, page);

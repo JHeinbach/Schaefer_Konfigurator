@@ -43,6 +43,7 @@ import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
 import { toCsv } from '../lib/tables.js';
 import { removeTwoFactor } from '../lib/two-factor.js';
+import { withActor } from '../lib/data/trashService.js';
 import { createCodes, listCodes, listCodeAccounts, codeOut, revokeCode, codeAccountCount, deleteCode, MINUTEN, TAGE } from '../lib/access-codes.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -120,11 +121,11 @@ export function registerStaff(r) {
     await audit(user.email, b.gesperrt ? 'kunde-gesperrt' : 'kunde-entsperrt', k.id);
     sendJson(res, 200, { ok: true, loginStatus: st });
   });
-  // Kunde löschen (nur Verwaltung): Konto und Kundendaten weg. Mit Vorgängen (SAP-Belege) nicht – dann sperren.
+  // Kunde löschen (nur Verwaltung): landet im Papierkorb (wiederherstellbar). Mit Vorgängen (SAP-Belege) nicht – dann sperren.
   r.del('/api/intern/kunden/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'kunden_alle');
     const k = await customers.loadVisible(user, params.id);
-    const r2 = await customers.remove(k.id);
+    const r2 = await withActor(user.email, () => customers.remove(k.id));
     if (r2 === 'hat_vorgaenge') fail(409, 'Zu diesem Kunden gibt es Konfigurationen – er bleibt deshalb erhalten.', { hinweis: 'Angebote müssen nachvollziehbar bleiben. Zum Beenden des Zugangs „Sperren“ wählen.', code: 'kunde_hat_vorgaenge' });
     if (r2 === 'fehlt') fail(404, 'Dieser Kunde ist nicht mehr vorhanden.', { hinweis: 'Bitte die Liste neu laden.', code: 'kunde_fehlt' });
     await audit(user.email, 'kunde-geloescht', k.id, { firma: k.company_name, email: k.email });
@@ -262,13 +263,13 @@ export function registerStaff(r) {
     await audit(user.email, 'zwei-faktor-zurueckgesetzt', u.email, { name: u.full_name });
     sendJson(res, 200, { ok: true });
   });
-  // Teammitglied löschen: nicht sich selbst; betreute Kunden kommen in den Eingang. Mit eigenen Vorgängen nicht – dann sperren.
+  // Teammitglied löschen: nicht sich selbst; betreute Kunden kommen in den Eingang, das Konto in den Papierkorb. Mit eigenen Vorgängen nicht – dann sperren.
   r.del('/api/intern/team/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'team');
     const u = await profiles.findById(params.id);
     if (!u) fail(404, 'Dieses Teammitglied gibt es nicht.', { code: 'mitarbeiter_fehlt' });
     if (u.id === user.id) fail(409, 'Sie können Ihr eigenes Konto nicht löschen.', { hinweis: 'Bitten Sie eine andere Person aus der Verwaltung.', code: 'selbst' });
-    const r2 = await profiles.removeMember(u.id);
+    const r2 = await withActor(user.email, () => profiles.removeMember(u.id));
     if (r2 === 'hat_vorgaenge') fail(409, 'Diese Person ist in Konfigurationen als Vertrieb eingetragen – das Konto bleibt deshalb erhalten.', { hinweis: 'Zum Beenden des Zugangs den Status auf „gesperrt“ setzen.', code: 'mitarbeiter_hat_vorgaenge' });
     if (r2 === 'fehlt') fail(404, 'Dieses Teammitglied gibt es nicht mehr.', { hinweis: 'Bitte die Liste neu laden.', code: 'mitarbeiter_fehlt' });
     await audit(user.email, 'mitarbeiter-geloescht', u.email, { name: u.full_name, role: u.role });
@@ -304,7 +305,7 @@ export function registerStaff(r) {
     requireStaff(user, 'zugang');
     // Herkunft der Konten bleibt nachvollziehbar: Codes mit Konten nur widerrufen, nicht löschen
     if (await codeAccountCount(Number(params.id) || 0)) fail(409, 'Mit diesem Code wurden Konten angelegt – er bleibt deshalb in der Liste.', { hinweis: 'Zum Beenden des Zugangs „Widerrufen“ wählen. Die Konten verwalten oder löschen Sie unten unter „Konten aus Zugangscodes“.', code: 'code_hat_konten' });
-    if (!(await deleteCode(Number(params.id) || 0))) fail(404, 'Dieser Code ist nicht mehr vorhanden.', { hinweis: 'Bitte die Liste neu laden.', code: 'code_fehlt' });
+    if (!(await withActor(user.email, () => deleteCode(Number(params.id) || 0)))) fail(404, 'Dieser Code ist nicht mehr vorhanden.', { hinweis: 'Bitte die Liste neu laden.', code: 'code_fehlt' });
     await audit(user.email, 'zugangscode-geloescht', '#' + params.id);
     sendJson(res, 200, { ok: true });
   });
