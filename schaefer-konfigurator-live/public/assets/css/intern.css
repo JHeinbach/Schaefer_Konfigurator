@@ -360,3 +360,13 @@ a.row-item:hover .t { color: var(--brand-ink); }
   .page-h h1, .greet h1 { font-size: var(--fs-xl); }
 }
 @media (max-width: 560px) { .tfa-setup { grid-template-columns: 1fr; justify-items: center; } .tfa-codes { grid-template-columns: 1fr; } }
+
+/* Zusammenarbeit: Team-Freigaben und „Gerade dabei“ (Konfiguration im Detail) */
+.team-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.team-list li { display: flex; align-items: center; gap: 10px; }
+.team-list li > span:nth-child(2) { flex: 1; min-width: 0; }
+.team-list .av { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; font-size: 11px; }
+.team-list .av.k { background: var(--ok-soft, #E3F4EB); color: var(--ok, #17885A); }
+.live-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: var(--ok, #17885A); box-shadow: 0 0 0 3px rgba(23,136,90,.14); animation: livepulse 2.4s infinite; }
+@keyframes livepulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

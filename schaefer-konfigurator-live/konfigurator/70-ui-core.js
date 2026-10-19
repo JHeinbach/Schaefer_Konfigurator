@@ -8,6 +8,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* ---------- Symbole (24er Raster, Linienstärke 1,6) ---------- */
 const ICONS = {
   user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.2 7.5-5.2s6.1 1.6 7.5 5.2"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c1.1-3.1 3.4-4.6 6-4.6s4.9 1.5 6 4.6"/><path d="M15.5 5.5a3 3 0 010 6M18 14.8c1.5.6 2.6 1.9 3.2 3.9"/>',
   logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   send: '<path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/>',
@@ -324,8 +325,12 @@ function renderFoot() {
   animatePrice(shownTotal(b));
   renderInlineSummary();
   $('#undoBtn').disabled = !App.hist.length; $('#redoBtn').disabled = !App.fut.length;
-  const rq = $('#reqBtn'), requestLabel = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
-  rq.innerHTML = !isStaff() && !isCustomer() ? '<span><span class="request-long">Unverbindlich anfragen</span><span class="request-short">Anfragen</span></span>' : esc(requestLabel);
+  // Hauptknopf: lange Beschriftung, auf dem Handy die Kurzfassung. Offener, änderbarer Vorgang (Mitarbeiter):
+  // gespeichert wird ohnehin automatisch – der Knopf teilt mit Team oder Kunde.
+  const rq = $('#reqBtn'), staffLive = isStaff() && App.saved && App.saved.staff && savedEditable() && Live.active();
+  const [requestLabel, short] = isStaff() ? (staffLive ? ['Mit Team oder Kunde teilen', 'Teilen'] : App.saved && App.saved.staff ? (savedEditable() ? ['Vorgang speichern', 'Speichern'] : ['Als neuen Vorgang anlegen', 'Als Kopie']) : ['Als Vorgang anlegen', 'Speichern'])
+    : isCustomer() ? ['An SCHÄFER übermitteln', 'Senden'] : ['Unverbindlich anfragen', 'Anfragen'];
+  rq.innerHTML = `<span><span class="request-long">${esc(requestLabel)}</span><span class="request-short">${esc(short)}</span></span>`;
   rq.setAttribute('aria-label', requestLabel);
 }
 

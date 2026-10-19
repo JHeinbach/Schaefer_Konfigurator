@@ -15,6 +15,7 @@ import { statusBadge, relTime, fmtEUR } from '../ui.js';
 const TON_ICON = { fehler: 'warn', warnung: 'flag', hinweis: 'info' };
 
 export async function render(el) {
+  app.liveRefresh = () => render(el);   // Aufgaben, Zahlen und „Zuletzt geändert“ bleiben von selbst aktuell
   const [r, t] = await Promise.all([api('/api/intern/uebersicht'), api('/api/intern/aufgaben').catch(() => ({ items: [] }))]);
   const first = app.user.name.split(' ')[0];
   const h = new Date().getHours();
@@ -55,8 +56,8 @@ function steps() {
     li('1. Kunde anlegen', 'Unter „Kunden“ → „Neuer Kunde“. Die E-Mail der Ansprechperson wird für die Einladung gebraucht.'),
     li('2. Konfigurieren', 'Im Konfigurator zusammenstellen und mit „Speichern“ dem Kunden zuordnen.'),
     li('3. An Kunden senden', 'In der Konfiguration „An Kunden senden“ – der Kunde bekommt einen Link, sieht die Konfiguration und kann mitarbeiten.'),
-    li('4. Gemeinsam fertigstellen', 'Beide arbeiten am selben Stand. Ändert jemand gleichzeitig, wird nichts überschrieben – es erscheint ein Hinweis.'),
+    li('4. Gemeinsam fertigstellen', 'Kunde, Sie und geteilte Teammitglieder arbeiten gleichzeitig am selben Stand: Jede Änderung speichert sich automatisch und erscheint sofort bei allen; Änderungen verschiedener Personen werden zusammengeführt, nichts wird überschrieben.'),
     li('Eingang', 'Anfragen ohne Konto und neue Kundenkonten landen im Eingang. Mit „Übernehmen“ werden sie Ihre.'),
-    li('Datenschutz', 'Sie sehen nur Ihre eigenen Kunden und den gemeinsamen Eingang. Die Verwaltung kann Kunden neu zuordnen.'),
+    li('Datenschutz', 'Sie sehen nur Ihre eigenen Kunden, den gemeinsamen Eingang und Konfigurationen, die Kolleginnen und Kollegen mit Ihnen teilen. Die Verwaltung kann Kunden neu zuordnen.'),
   ].join('');
 }
