@@ -1,5 +1,15 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:volle-breite-20261019:start -->
+## Konfigurator nutzt wieder die volle Fensterbreite – 19.10.2026, 23:25 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob, 23:17):** „nutze die volle breite im konfigurator nicht so schmal“.
+- **Ursache:** Die Designüberarbeitung „Werkstattlicht“ (18.10.) hatte Kopfzeile, Konfigurationsleiste, Konfigurator, Zusammenfassung und Fußzeile auf `--page-max: 1760px` begrenzt; damit war die frühere Vorgabe „volle Seitenbreite“ (Codex, 18.10.) auf breiten Bildschirmen wieder aufgehoben.
+- **Umgesetzt:** `schaefer-konfigurator-live/konfigurator/00-head.html`: `--page-max: none`. 3D-Bühne wächst mit, rechte Spalte bleibt `clamp(400px, 31vw, 560px)`. Konto-/Inhaltsseiten (`.page-in` 1320 px) unverändert.
+- **Geprüft:** Browser lokal Port 5196 bei 2560×1300: `.gh`, `.cbar`, `.cfg`, `.sumsec`, `.lfoot` je 2560 px breit, Screenshot ohne Auffälligkeiten. Keine Tests ausgeführt (reine CSS-Variable).
+- **Stand:** Nur lokal geändert im Checkout `Schaefer_Konfigurator_main` (Branch `claude/konfigurator-neu`), nicht committed, nicht gepusht. Dieselbe Begrenzung steckt noch in `schaefer-konfigurator-neu` (unversioniert) und auf Branch `claude/live-zusammenarbeit` (PR #14).
+<!-- claude:volle-breite-20261019:end -->
+
 <!-- claude:design-werkstattlicht-20261018:start -->
 ## Komplette Designüberarbeitung „Werkstattlicht“ und flüssigere 3D-Bühne – 18.10.2026, 10:20 (Europe/Berlin), Claude Code
 
