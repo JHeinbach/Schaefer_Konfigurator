@@ -16,6 +16,8 @@ import { q, tx, dbKind, migrationFiles } from '../db.js';
 /** @typedef {{ all: (sql: string, params?: unknown[]) => Promise<any[]> }} Source */
 
 const SKIP = new Set(['schema_migrations']);   // Schema-Stand gehört zum lokalen Code, nicht zur Kopie
+/** Anmeldegeheimnisse bleiben online: lokal geleert, nie kopiert (lokal_kopie darf sie seit Migration 0004 nicht lesen) */
+export const SECRET_TABLES = new Set(['sessions', 'auth_tokens', 'auth_throttle', 'access_codes']);
 const ident = (/** @type {string} */ s) => '"' + s.replace(/"/g, '""') + '"';
 
 const TABLES_SQL = "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1";
@@ -56,7 +58,7 @@ export async function copyFromSource(src) {
 
   const srcCols = columnMap(await src.all(COLUMNS_SQL));
   const dstCols = columnMap(await q.all(COLUMNS_SQL));
-  const srcTables = (await src.all(TABLES_SQL)).map(r => String(r.t)).filter(t => !SKIP.has(t));
+  const srcTables = (await src.all(TABLES_SQL)).map(r => String(r.t)).filter(t => !SKIP.has(t) && !SECRET_TABLES.has(t));
   const dstTables = (await q.all(TABLES_SQL)).map(r => String(r.t)).filter(t => !SKIP.has(t));
   for (const t of srcTables) if (!dstTables.includes(t)) warnings.push(`Tabelle ${t} gibt es lokal nicht – übersprungen.`);
 

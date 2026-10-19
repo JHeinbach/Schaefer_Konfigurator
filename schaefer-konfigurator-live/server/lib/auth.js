@@ -150,16 +150,30 @@ export async function readLinkToken(token) {
 export async function useLinkToken(row) { await security.markLinkTokenUsed(row.hash); }
 
 /* ---------------------------------------------------------------------
-   6. Drossel: höchstens 6 Fehlversuche in 15 Minuten je Schlüssel, danach 15 Minuten Pause
+   6. Drossel: höchstens 6 Versuche in 15 Minuten je Schlüssel, danach 15 Minuten Pause
    Schlüssel z. B. „staff:<email>“ und „ip:<adresse>“ – so helfen weder wechselnde Konten noch wechselnde Adressen.
+   Ein Schlüssel kann ein eigenes Limit haben: { key: 'zugang:alle', max: 60 }.
+   takeAttempt zählt den Versuch VOR der Prüfung atomar in der Datenbank (sicher gegen viele parallele Anfragen);
+   bei Erfolg gibt giveBack ihn zurück. checkThrottle/noteFailure zählen nur Fehlversuche (globale Obergrenzen).
    --------------------------------------------------------------------- */
+const throttled = until => {
+  const min = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 60000));
+  return new HttpError(429, 'Zu viele Versuche.', { hinweis: `Aus Sicherheitsgründen ist dieser Vorgang für ${min} Minute(n) gesperrt. Passwort vergessen? Ihre Ansprechperson kann einen neuen Link erstellen.`, code: 'gedrosselt' });
+};
+/** @param {...import('./data/securityService.js').ThrottleKey} keys */
+export async function takeAttempt(...keys) {
+  const until = await security.takeAttempt(keys);
+  if (until) throw throttled(until);
+}
+/** @param {...import('./data/securityService.js').ThrottleKey} keys */
+export async function giveBack(...keys) { await security.giveBack(keys); }
+/** Nur prüfen, nichts zählen @param {...import('./data/securityService.js').ThrottleKey} keys */
 export async function checkThrottle(...keys) {
   const until = await security.lockedUntil(keys);
-  if (until) {
-    const min = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 60000));
-    throw new HttpError(429, 'Zu viele Fehlversuche.', { hinweis: `Aus Sicherheitsgründen ist die Anmeldung für ${min} Minute(n) gesperrt. Passwort vergessen? Ihre Ansprechperson kann einen neuen Link erstellen.`, code: 'gedrosselt' });
-  }
+  if (until) throw throttled(until);
 }
+/** @param {...import('./data/securityService.js').ThrottleKey} keys */
 export async function noteFailure(...keys) { await security.noteFailure(keys); }
+/** Fehlerzähler eines Schlüssels löschen (nach erfolgreicher Anmeldung am Konto) @param {string} key */
 export async function noteSuccess(key) { await security.clearFailures(key); }
 export { sha256, audit };

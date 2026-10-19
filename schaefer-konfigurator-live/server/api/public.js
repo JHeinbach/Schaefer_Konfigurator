@@ -13,7 +13,7 @@
    :id ist immer die Vorgangsnummer (z. B. K26-00001).
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
-import { requireCustomer, requireStaff, clientIp, checkThrottle, noteFailure, validEmail } from '../lib/auth.js';
+import { requireCustomer, requireStaff, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
 import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
@@ -65,7 +65,7 @@ export function registerPublic(r) {
     if (!clip(k.name, 120) || !validEmail(k.email)) fail(400, 'Bitte Ihren Namen und eine gültige E-Mail-Adresse angeben.', { hinweis: 'Wir brauchen beides, um Ihnen antworten zu können.', code: 'kontakt_fehlt' });
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { code: 'einwilligung' });
     const ipKey = 'anfrage:' + clientIp(req);
-    await checkThrottle(ipKey); await noteFailure(ipKey);   // höchstens 6 Anfragen je 15 Minuten und Adresse
+    await takeAttempt(ipKey);   // höchstens 6 Anfragen je 15 Minuten und Adresse (atomar gezählt)
     const kontakt = { name: clip(k.name, 120), unternehmen: clip(k.unternehmen, 160), email: clip(k.email, 160).toLowerCase(), telefon: clip(k.telefon, 60), plz: clip(k.plz, 10), ort: clip(k.ort, 80) };
     const customer = user && user.kind === 'kunde' ? user : null;
     const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,

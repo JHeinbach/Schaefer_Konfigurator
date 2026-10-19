@@ -5,7 +5,7 @@
    Inhalt
      1. Sitzungen (sessions): anlegen, lesen, beenden – in der Datenbank nur SHA-256 des Cookies
      2. Einmal-Links (auth_tokens): Einladung, Passwort neu setzen – nur Hash, begrenzte Gültigkeit
-     3. Drossel (auth_throttle): höchstens 6 Fehlversuche in 15 Minuten je Schlüssel
+     3. Drossel (auth_throttle): höchstens 6 Versuche in 15 Minuten je Schlüssel, atomar gezählt
 
    Die Kryptografie (Token erzeugen, hashen, Cookies) liegt in server/lib/auth.js; dieser Dienst
    speichert nur. Personen werden über ihre UUID adressiert: { kind: 'staff'|'kunde', id }.
@@ -65,24 +65,61 @@ export async function readLinkToken(hash) {
 /** @param {string} hash */
 export async function markLinkTokenUsed(hash) { await q.run('UPDATE auth_tokens SET used_at = now() WHERE hash = $1', hash); }
 
-/* 3. Drossel */
+/* 3. Drossel
+   Versuche werden VOR der eigentlichen Prüfung atomar gezählt (takeAttempt): Die Datenbank erhöht den Zähler in
+   einer einzigen Anweisung, gleichzeitige Anfragen erhalten also verschiedene Zählerstände. So lassen sich auch mit
+   vielen parallelen Anfragen nie mehr als `max` Versuche je Zeitfenster durchschieben. Erfolgreiche Versuche
+   werden zurückgegeben (giveBack), damit z. B. viele Anmeldungen aus einem Firmennetz nicht zur Sperre führen. */
 const MAX_FAILS = 6, WINDOW_MIN = 15;
-/** Sperrzeitpunkt, falls einer der Schlüssel gesperrt ist @param {string[]} keys @returns {Promise<Date | null>} */
+/** @typedef {string | { key: string, max: number }} ThrottleKey */
+/** @param {ThrottleKey} k @returns {{ key: string, max: number }} */
+const norm = k => (typeof k === 'string' ? { key: k, max: MAX_FAILS } : k);
+/** Sperrzeitpunkt, falls einer der Schlüssel gesperrt ist (zählt nichts) @param {ThrottleKey[]} keys @returns {Promise<Date | null>} */
 export async function lockedUntil(keys) {
-  for (const key of keys) {
+  for (const { key } of keys.map(norm)) {
     const r = await q.one('SELECT locked_until FROM auth_throttle WHERE key = $1 AND locked_until > now()', key);
     if (r) return new Date(r.locked_until);
   }
   return null;
 }
-/** @param {string[]} keys */
+/**
+ * Einen Versuch je Schlüssel atomar zählen. Liefert den Sperrzeitpunkt, falls ein Schlüssel gesperrt ist
+ * bzw. durch diesen Versuch sein Limit überschreitet – sonst null (Versuch erlaubt).
+ * @param {ThrottleKey[]} keys @returns {Promise<Date | null>}
+ */
+export async function takeAttempt(keys) {
+  let blocked = null;
+  for (const { key, max } of keys.map(norm)) {
+    const r = await q.one(`INSERT INTO auth_throttle(key, fails, first_at) VALUES($1, 1, now())
+      ON CONFLICT (key) DO UPDATE SET
+        fails = CASE WHEN auth_throttle.locked_until > now() THEN auth_throttle.fails
+                     WHEN auth_throttle.first_at < now() - make_interval(mins => $2) THEN 1 ELSE auth_throttle.fails + 1 END,
+        first_at = CASE WHEN auth_throttle.locked_until > now() THEN auth_throttle.first_at
+                     WHEN auth_throttle.first_at < now() - make_interval(mins => $2) THEN now() ELSE auth_throttle.first_at END,
+        locked_until = CASE WHEN auth_throttle.locked_until > now() THEN auth_throttle.locked_until ELSE NULL END
+      RETURNING fails, locked_until`, key, WINDOW_MIN);
+    if (r.locked_until && new Date(r.locked_until).getTime() > Date.now()) { blocked = blocked || new Date(r.locked_until); continue; }
+    if (r.fails > max) {
+      const l = await q.one('UPDATE auth_throttle SET locked_until = now() + make_interval(mins => $2), fails = 0, first_at = now() WHERE key = $1 RETURNING locked_until', key, WINDOW_MIN);
+      blocked = blocked || new Date(l ? l.locked_until : Date.now() + WINDOW_MIN * 60e3);
+    }
+  }
+  // Alte, nicht gesperrte Einträge gelegentlich aufräumen
+  if (Math.random() < 0.02) await q.run("DELETE FROM auth_throttle WHERE first_at < now() - interval '1 day' AND (locked_until IS NULL OR locked_until < now())");
+  return blocked;
+}
+/** Gezählten Versuch zurückgeben (er war erfolgreich) @param {ThrottleKey[]} keys */
+export async function giveBack(keys) {
+  for (const { key } of keys.map(norm)) await q.run('UPDATE auth_throttle SET fails = GREATEST(fails - 1, 0) WHERE key = $1 AND (locked_until IS NULL OR locked_until <= now())', key);
+}
+/** Fehlversuch nachträglich zählen (für Schlüssel, die nur Fehlversuche zählen) @param {ThrottleKey[]} keys */
 export async function noteFailure(keys) {
-  for (const key of keys) {
+  for (const { key, max } of keys.map(norm)) {
     await q.run(`INSERT INTO auth_throttle(key, fails, first_at) VALUES($1, 1, now())
       ON CONFLICT (key) DO UPDATE SET
         fails = CASE WHEN auth_throttle.first_at < now() - make_interval(mins => $2) THEN 1 ELSE auth_throttle.fails + 1 END,
         first_at = CASE WHEN auth_throttle.first_at < now() - make_interval(mins => $2) THEN now() ELSE auth_throttle.first_at END`, key, WINDOW_MIN);
-    await q.run('UPDATE auth_throttle SET locked_until = now() + make_interval(mins => $2), fails = 0, first_at = now() WHERE key = $1 AND fails >= $3', key, WINDOW_MIN, MAX_FAILS);
+    await q.run('UPDATE auth_throttle SET locked_until = now() + make_interval(mins => $2), fails = 0, first_at = now() WHERE key = $1 AND fails >= $3', key, WINDOW_MIN, max);
   }
 }
 /** @param {string} key */

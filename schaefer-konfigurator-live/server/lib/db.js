@@ -19,6 +19,13 @@
    • Migrationen laufen in einer Transaktion unter pg_advisory_xact_lock – parallel startende
      Instanzen ändern das Schema nie doppelt.
    • Lokal und in Tests läuft dieselbe SQL-Sprache in PGlite (Postgres als WebAssembly).
+
+   Verfügbarkeit
+   • Fehler einer ruhenden Verbindung (z. B. Neustart/Wartung bei Supabase) werden abgefangen und
+     protokolliert – ohne Fehlerbehandlung würde Node die ganze Server-Instanz beenden.
+   • Scheitert schon der Verbindungsaufbau (Datenbank kurz weg, Verbindungslimit erreicht), wird die
+     Abfrage bis zu zweimal mit kurzer Pause wiederholt. Das ist sicher, weil die Anweisung die
+     Datenbank dann nie erreicht hat. Bleibt sie unerreichbar, antwortet der Server mit 503 statt 500.
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,14 +54,17 @@ async function connectPg(url) {
     connectionTimeoutMillis: 8_000,
     statement_timeout: 20_000,
   });
+  // Ruhende Verbindung bricht ab (Wartung, Netz): nur protokollieren – der Pool baut beim nächsten Mal neu auf
+  pool.on('error', err => console.error(new Date().toISOString(), 'Datenbankverbindung (ruhend) getrennt:', err.message));
   // Vercel Fluid Compute: ungenutzte Verbindungen vor dem Einfrieren der Instanz sauber schließen
   if (attachDatabasePool && config.stage !== 'lokal' && config.stage !== 'test') attachDatabasePool(pool);
   const wrap = c => ({ query: (s, p) => c.query(s, p), exec: s => c.query(s) });
   return {
     kind: 'postgres',
-    ...wrap(pool),
+    query: (s, p) => withConnectRetry(() => pool.query(s, p)),
+    exec: s => withConnectRetry(() => pool.query(s)),
     async transaction(fn) {
-      const client = await pool.connect();
+      const client = await withConnectRetry(() => pool.connect());
       try {
         await client.query('BEGIN');
         const r = await fn(wrap(client));
@@ -65,6 +75,22 @@ async function connectPg(url) {
     },
     close: () => pool.end(),
   };
+}
+
+/* Verbindungsaufbau gescheitert = Anweisung hat die Datenbank nie erreicht → Wiederholen ist sicher */
+// Bewusst ohne ECONNRESET/08006: Diese können auch mitten in einer Anweisung auftreten (dann nie wiederholen)
+const CONNECT_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', '57P03', '53300', '08001']);
+const connectFailed = e => !!e && (CONNECT_CODES.has(e.code) || /timeout exceeded when trying to connect|Connection terminated due to connection timeout/i.test(String(e.message)));
+/** Fehler, bei denen die Datenbank (noch) nicht erreichbar ist – Antwort 503 mit „später erneut versuchen“ */
+export const dbUnavailable = e => connectFailed(e) || ['57P01', '57P02', '08003', '08004', '08006', 'ECONNRESET', 'ETIMEDOUT'].includes(e && e.code) || /Connection terminated unexpectedly/i.test(String(e && e.message));
+async function withConnectRetry(fn, tries = 3) {
+  for (let i = 1; ; i++) {
+    try { return await fn(); }
+    catch (e) {
+      if (i >= tries || !connectFailed(e)) throw e;
+      await new Promise(r => setTimeout(r, 250 * i + Math.floor(Math.random() * 250)));
+    }
+  }
 }
 
 async function connectPglite(dir) {

@@ -27,7 +27,8 @@ await srcDb.exec(read('supabase/seed.sql'));
 await srcDb.query(`INSERT INTO assets(id, name, mime, size_bytes, sha256, kind, storage_key, variants, created_by)
   VALUES ('abc123', 'm.glb', 'model/gltf-binary', 10, repeat('a', 64), 'MODEL', 'medien/abc/m.glb', '{"web":{"key":"medien/abc/m-web.glb"},"ultra":null}', 'test')`);
 const src = { all: async (s, p) => (await srcDb.query(s, p)).rows };
-const tableNames = async () => (await src.all("SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations' ORDER BY 1")).map(r => r.t);
+const SECRETS = ['sessions', 'auth_tokens', 'auth_throttle', 'access_codes'];
+const tableNames = async () => (await src.all("SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations' ORDER BY 1")).map(r => r.t).filter(t => !SECRETS.includes(t));
 
 /* 2. Ziel mit lokalen Daten */
 await openDb();
@@ -47,6 +48,7 @@ test('Kopie: jede Tabelle hat danach exakt die Zeilen der Quelle, lokale Änderu
     assert.equal(b, a, `Tabelle ${t}`); assert.equal(tables[t], a);
   }
   assert.ok(tables.products > 0 && tables.components > 0, 'Katalog übernommen');
+  for (const t of SECRETS) assert.equal((await q.one(`SELECT count(*)::int AS n FROM "${t}"`)).n, 0, `Anmeldegeheimnis ${t} nicht lokal kopiert`);
   assert.equal(await getSetting('nur_lokal', null), null);
   assert.equal((await src.all('SELECT count(*)::int AS n FROM audit_log'))[0].n, before[0].n, 'Quelle unverändert');
 });

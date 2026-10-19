@@ -5,8 +5,10 @@
      1. Router aufbauen (alle Schnittstellen registrieren)
      2. handleApi(req, res): eine Anfrage an /api/… oder /media/… beantworten
         2a Startprüfung (fehlende Einstellungen → verständliche 503-Meldung)
-        2b Entwickler-Zugangsschutz (Gate) – zweite Verteidigungslinie hinter der Middleware
-        2c Schutz vor fremden Seiten (CSRF): eigene Kopfzeile X-SKP + gleiche Herkunft
+        2b Entwickler-Zugangsschutz (Gate) – zweite Verteidigungslinie hinter der Middleware.
+           Signatur und Ablauf werden VOR jedem Datenbankzugriff geprüft: Anfragen ohne gültigen
+           Zugang kosten die Datenbank nichts (Schutz der Verfügbarkeit bei Angriffen).
+        2c Schutz vor fremden Seiten (CSRF): eigene Kopfzeile X-SKP + gleiche Herkunft (Origin bzw. Sec-Fetch-Site)
         2d Anmeldung lesen, Route ausführen, Fehler einheitlich beantworten
      3. gateOk(req): prüft das Zugangs-Cookie (auch vom lokalen Server genutzt);
         Zugänge über Einmal-Codes zusätzlich gegen die Datenbank (widerrufen?)
@@ -17,7 +19,7 @@
    ===================================================================== */
 import { createRouter, sendJson, sendError, securityHeaders, HttpError } from './lib/http.js';
 import { config, configProblems } from './lib/config.js';
-import { openDb } from './lib/db.js';
+import { openDb, dbUnavailable } from './lib/db.js';
 import { ensureSeed } from './lib/data/catalogService.js';
 import { currentUser } from './lib/auth.js';
 import { serveAsset } from './lib/assets.js';
@@ -34,7 +36,8 @@ const router = createRouter();
 registerAuth(router);
 registerPublic(router);
 registerStaff(router);
-router.get('/api/status', async (req, res) => sendJson(res, 200, { ok: true, zeit: new Date().toISOString(), umgebung: config.stage }));
+// Erreichbarkeit ohne Datenbankzugriff (für Überwachung; Anfragen ohne Zugang belasten so nie die Datenbank)
+const statusRoute = (req, res) => sendJson(res, 200, { ok: true, zeit: new Date().toISOString(), umgebung: config.stage });
 
 // Ohne Zugangs-Cookie erreichbar (sonst könnte man sich nicht anmelden)
 const GATE_OPEN = new Set(['/api/zugang', '/api/zugang/status', '/api/status']);
@@ -47,14 +50,20 @@ const CSRF_EXEMPT = new Set(['/api/intern/medien/blob-token']);
 export async function gateOk(req) { return (await gateCheck(req)).ok; }
 /** { ok, grund: 'fehlt' | 'ungueltig' | 'abgelaufen' | 'widerrufen' } */
 async function gateCheck(req) {
-  if (!config.gate.active) return { ok: true };
+  const t = await gateToken(req);
+  if (!t.ok || !t.codeId) return t;
+  await openDb();
+  return (await codeStillValid(t.codeId)) ? t : { ok: false, grund: 'widerrufen' };
+}
+/** Nur Signatur und Ablauf (ohne Datenbank); codeId gesetzt, wenn der Zugang aus einem Einmal-Code stammt */
+async function gateToken(req) {
+  if (!config.gate.active) return { ok: true, codeId: null };
   const raw = gateTokenFromCookieHeader(req.headers.cookie);
   if (!raw) return { ok: false, grund: 'fehlt' };
   const t = await readGateToken(config.gate.secret, raw);
   if (!t) return { ok: false, grund: 'ungueltig' };
   if (t.abgelaufen) return { ok: false, grund: 'abgelaufen' };
-  if (t.codeId && !(await codeStillValid(t.codeId))) return { ok: false, grund: 'widerrufen' };
-  return { ok: true };
+  return { ok: true, codeId: t.codeId };
 }
 /** Unbrauchbares Zugangs-Cookie löschen. Wichtig bei widerrufenen Einmal-Codes: Die Middleware prüft nur
     die Signatur und ließe die Seite weiter durch – ohne Cookie zeigt sie beim Neuladen die Zugangsseite
@@ -77,19 +86,24 @@ export async function handleApi(req, res) {
     // 2a Startprüfung
     const problems = configProblems();
     if (problems.length) throw new HttpError(503, 'Die Umgebung ist noch nicht vollständig eingerichtet.', { hinweis: problems.join(' '), code: 'einrichtung' });
+    if (pathname === '/api/status' && ['GET', 'HEAD'].includes(req.method)) { statusRoute(req, res); return; }
+
+    // 2b Zugangsschutz: zuerst ohne Datenbank (Signatur/Ablauf), erst danach Datenbank öffnen
+    const open = GATE_OPEN.has(pathname);
+    const pre = open ? { ok: true, codeId: null } : await gateToken(req);
+    if (!pre.ok) gateDenied(res, pre.grund);
     await openDb();
     await ensureSeed();
-
-    // 2b Zugangsschutz
-    const gate = GATE_OPEN.has(pathname) ? { ok: true } : await gateCheck(req);
-    if (!gate.ok && gate.grund !== 'fehlt') clearGateCookie(res, gate.grund);
-    if (!gate.ok) throw new HttpError(401, 'Diese Umgebung ist durch ein Entwicklerpasswort geschützt.', { hinweis: 'Bitte die Seite neu laden und das Entwicklerpasswort eingeben.', code: 'zugang' });
+    const gate = pre.codeId ? await gateCheck(req) : pre;
+    if (!gate.ok) gateDenied(res, gate.grund);
 
     // 2c CSRF: Ändernde Aufrufe nur mit eigener Kopfzeile (fremde Formulare können sie nicht setzen) und aus derselben Herkunft
     if (!['GET', 'HEAD'].includes(req.method) && !CSRF_EXEMPT.has(pathname)) {
       const origin = req.headers.origin;
       let sameOrigin = true;
       try { if (origin) sameOrigin = new URL(origin).host === req.headers.host; } catch { sameOrigin = false; }
+      // Ohne Origin-Kopfzeile: moderne Browser melden über Sec-Fetch-Site, ob die Anfrage von einer fremden Seite kommt
+      if (!origin && req.headers['sec-fetch-site'] === 'cross-site') sameOrigin = false;
       if (req.headers['x-skp'] !== '1' || !sameOrigin) throw new HttpError(403, 'Die Anfrage wurde aus Sicherheitsgründen abgelehnt.', { hinweis: 'Bitte die Seite neu laden. Anfragen von fremden Seiten werden nicht angenommen.', code: 'herkunft' });
     }
 
@@ -106,7 +120,14 @@ export async function handleApi(req, res) {
     if (m.wrongMethod) throw new HttpError(405, 'Diese Aktion ist hier nicht erlaubt.', { code: 'methode' });
     await m.route.handler(req, res, { user, params: m.params, query: url.searchParams });
   } catch (err) {
+    const e = dbUnavailable(err) ? new HttpError(503, 'Der Dienst ist gerade stark ausgelastet oder kurz nicht erreichbar.', { hinweis: 'Bitte in einer Minute erneut versuchen. Ihre bisherigen Eingaben bleiben im Browser erhalten.', code: 'nicht_verfuegbar' }) : err;
     if (!(err instanceof HttpError) || err.status >= 500) console.error(new Date().toISOString(), req.method, pathname, err);
-    sendError(res, err);
+    if (e !== err && !res.headersSent) res.setHeader('Retry-After', '30');
+    sendError(res, e);
   }
+}
+/** Zugang verweigern (und ein unbrauchbares Cookie löschen) */
+function gateDenied(res, grund) {
+  if (grund !== 'fehlt') clearGateCookie(res, grund);
+  throw new HttpError(401, 'Diese Umgebung ist durch ein Entwicklerpasswort geschützt.', { hinweis: 'Bitte die Seite neu laden und das Entwicklerpasswort eingeben.', code: 'zugang' });
 }
