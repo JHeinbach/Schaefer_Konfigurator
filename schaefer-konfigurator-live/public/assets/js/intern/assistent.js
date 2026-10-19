@@ -1,0 +1,632 @@
+/* =====================================================================
+   Mitarbeiterbereich – Produkt-Assistent (neue Produkte anlegen und pflegen)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Zustand, Laden, Rechte
+     2. Speichern: automatisch nach jeder Änderung, mit Konfliktschutz (Revision)
+     3. Prüfung: sofort im Browser (shared/product-check.js) + Modellprüfung vom Server
+     4. Rahmen: Schrittleiste mit Fehlerzählern, Speicherstand, Befunde des Schritts
+     5. Schritt 1 Grunddaten       – Name, Texte, Kennwerte, Produktbilder
+     6. Schritt 2 3D-Darstellung   – Baukasten (Einstellgrößen ↔ Merkmale) oder GLB
+                                     (Upload → Optimierung → Bericht → Zuordnungen) oder Bilder
+     7. Schritt 3 Auswahl          – Kategorien, Merkmale, Werte (IDs entstehen automatisch)
+     8. Schritt 4 Regeln           – „Wenn … dann …“ mit Pflicht-Begründung für Kunden
+     9. Schritt 5 Artikel & Preise – Grundartikel-Tabelle (alle Kombinationen erzeugen,
+                                     aus Excel einfügen, Preise gesammelt setzen), Aufpreise
+    10. Schritt 6 Prüfen & Veröffentlichen – Befundliste mit „Beheben“, Stichprobe,
+                                     Vorlagen, Vorschau, Veröffentlichen, Versionen, Status
+    11. Aktionen (Klicks) und Datenbindung (Eingaben)
+    12. 3D-Vorschau
+
+   Grundsätze: Kurzbezeichnungen (IDs) werden aus dem Namen erzeugt und danach
+   nicht mehr geändert – so können Umbenennungen nichts kaputt machen. Beim
+   Löschen von Merkmalen/Werten werden alle Verweise mit entfernt und vorher
+   angezeigt. Jeder Befund nennt den Lösungsweg.
+   ===================================================================== */
+import { app, go, pageHead, helpBox, fail, esc, icon, api, toast, $, $$ } from './app.js';
+import { openDialog, confirmDialog, promptDialog, relTime, fmtDateTime, fmtEUR, errHtml, debounce } from '../ui.js';
+import { checkProduct, STEPS } from '/shared/product-check.js';
+import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, combinationCount } from '/shared/engine.js';
+import { BUILDERS, builderById, RAL_COLORS } from '/shared/builders-meta.js';
+import { uploadFile } from './upload.js';
+import { createAutosave } from '../autosave.js';
+
+/* ---------------------------------------------------------------------
+   1. Zustand
+   --------------------------------------------------------------------- */
+let editorEpoch = 0, autosave = null;
+const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [], step: 'grunddaten', issues: [], serverIssues: [], canEdit: false, canPublish: false,
+  save: { state: 'ok', at: null, msg: '' }, preview: null, buildModel: null, assets: {}, tableFilter: '', pending: false };
+
+export async function render(el, { id, query }) {
+  const epoch = ++editorEpoch;
+  autosave?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
+  E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
+  app.cleanup = () => {
+    if (epoch !== editorEpoch) return;
+    editorEpoch++; autosave?.dispose(); E.upload?.abort(); disposePreview();
+    for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.removeEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
+  };
+  if (!(await load())) return;
+  for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.addEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
+  setupSave(epoch); paint();
+}
+async function load() {
+  const epoch = editorEpoch, id = E.id;
+  const r = await api(`/api/intern/produkte/${encodeURIComponent(id)}`);
+  if (epoch !== editorEpoch) return false;
+  E.def = strip(r.definition); E.revision = r.revision; E.product = r.product; E.versions = r.versions;
+  E.canEdit = r.darfBearbeiten && E.product.status !== 'archiviert'; E.canPublish = r.darfFreigeben;
+  E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+  ensureShape(E.def); check(); return true;
+}
+const strip = d => { const x = structuredClone(d); delete x._draft; delete x._version; delete x._publishedAt; return x; };
+function ensureShape(d) {
+  d.characteristics ||= []; d.rules ||= []; d.groups ||= []; d.images ||= []; d.facts ||= []; d.presets ||= [];
+  d.positions ||= []; if (!d.positions.some(p => p.role === 'main')) d.positions.unshift({ id: 'grundartikel', role: 'main', name: 'Grundartikel', group: 'Grundartikel', qty: 1, keys: [], rows: [], restrict: true });
+  d.pricing ||= { currency: 'EUR', vat: 0.19, source: '' }; d.numbering ||= { prefix: d.id.replace(/-/g, '').slice(0, 5).toUpperCase() }; d.model ||= { type: 'none' };
+}
+const main = () => E.def.positions.find(p => p.role === 'main');
+const chars = () => E.def.characteristics;
+
+/* ---------------------------------------------------------------------
+   2. Speichern
+   --------------------------------------------------------------------- */
+function setupSave(epoch = editorEpoch) {
+  autosave?.dispose();
+  autosave = createAutosave({
+    read: () => {
+      if (E.invalid.size) throw { message: 'Eine Zahl ist noch ungültig.', hint: 'Bitte das markierte Zahlenfeld korrigieren, zum Beispiel 1.234,50.', code: 'eingabe_zahl' };
+      return structuredClone(E.def);
+    },
+    write: async definition => {
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition, expectedRevision: E.revision } });
+      if (epoch !== editorEpoch) return;
+      E.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+    },
+    onState: (state, error) => {
+      if (epoch !== editorEpoch) return;
+      E.pending = state !== 'ok';
+      E.save = { state, at: state === 'ok' ? new Date() : E.save.at, msg: error?.message || '', hint: error?.hint || '' };
+      app.leaveGuard = state === 'ok' && !E.upload ? null : leaveGuard;
+      check(); paintChrome();
+      if (error?.code === 'veraltet') {
+        autosave.dispose();
+        const d = openDialog({ title: 'Inzwischen von jemand anderem geändert', dismissable: false, body: '<p>Ihre Änderungen wurden nicht gespeichert, damit keine fremden Änderungen überschrieben werden. Sichern Sie Ihren Entwurf als Datei und laden Sie anschließend den aktuellen Stand.</p>', foot: '<button class="btn ghost" id="backup">Meinen Entwurf sichern</button><button class="btn primary" id="rl">Neuen Stand laden</button>' });
+        d.$('#backup').onclick = () => {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E.def, null, 2)], { type: 'application/json' })); a.download = `${E.id}-entwurf.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+        d.$('#rl').onclick = async () => { if (await load()) { E.invalid.clear(); E.pending = false; E.save = { state: 'ok', at: new Date(), msg: '' }; setupSave(); app.leaveGuard = null; d.close(); paint(); } };
+      }
+    },
+  });
+}
+function changed({ rerender = false } = {}) {
+  if (!E.canEdit) return;
+  check(); autosave.mark();
+  if (rerender) paintStep(); else if (E.step === 'darstellung') schedulePreview();
+}
+async function save() { return flush(); }
+async function flush() {
+  try { await autosave?.flush(); return E.save.state !== 'err'; }
+  catch { return false; }
+}
+async function leaveGuard() {
+  if (E.invalid.size) { toast('Bitte zuerst das rot markierte Zahlenfeld korrigieren. Der ungültige Wert wurde nicht gespeichert.', { kind: 'err', ms: 8000 }); E.el.querySelector('[aria-invalid="true"]')?.focus(); return false; }
+  if (E.upload) return confirmDialog({ title: 'Upload noch nicht abgeschlossen', text: 'Beim Verlassen wird der laufende Upload abgebrochen. Das bisherige Modell bleibt erhalten. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
+  const ok = await flush();
+  return ok || confirmDialog({ title: 'Änderungen nicht gespeichert', text: 'Die letzte Änderung konnte nicht gespeichert werden. Ihre Eingaben würden beim Verlassen verloren gehen. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
+}
+
+/* ---------------------------------------------------------------------
+   3. Prüfung
+   --------------------------------------------------------------------- */
+function check() { const issues = checkProduct(E.def); E.issues = [...issues, ...E.serverIssues.filter(s => !issues.some(i => i.message === s.message))]; }
+const issuesOf = step => E.issues.filter(i => i.step === step);
+const LEVEL = { fehler: ['err', 'Muss behoben werden'], warnung: ['warn', 'Sollte geklärt werden'], hinweis: ['info', 'Empfehlung'] };
+const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'err' ? 'warn' : LEVEL[i.level][0] === 'warn' ? 'warn' : 'info', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ghost sm" data-act="goStep" data-arg="${i.step}">Beheben</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
+
+/* ---------------------------------------------------------------------
+   4. Rahmen
+   --------------------------------------------------------------------- */
+function paint() {
+  const p = E.product;
+  E.el.innerHTML = pageHead({ title: esc(E.def.name || 'Produkt'), crumbs: '<a href="/intern/produkte">Produkte</a> ›',
+    lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} <span class="mono small">${esc(E.id)}</span> · Änderungen hier sind ein Entwurf, bis Sie veröffentlichen.`,
+    acts: `<a class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Vorschau im Konfigurator</a>` })
+    + (!E.canEdit ? helpBox('Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
+    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div></aside><div id="stepBody"></div></div>`;
+  paintChrome(); paintStep();
+}
+function paintChrome() {
+  $('#steps', E.el).innerHTML = STEPS.map((s, i) => { const iss = issuesOf(s.id), e = iss.filter(x => x.level === 'fehler').length, w = iss.filter(x => x.level === 'warnung').length;
+    return `<button data-act="goStep" data-arg="${s.id}" ${s.id === E.step ? 'aria-current="step"' : ''}><span class="no">${i + 1}</span><span>${s.title}<br><span class="small muted" style="font-weight:400">${s.sub}</span></span>${e ? `<span class="err" title="${e} Fehler">${e}</span>` : w ? `<span class="warn" title="${w} Warnungen">${w}</span>` : ''}</button>`; }).join('');
+  const s = E.save;
+  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="retrySave">Erneut speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Alles gespeichert'}`;
+  const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
+}
+const issuesBox = step => { const iss = issuesOf(step); return iss.length ? `<section class="card ed-card"><h3>Offene Punkte in diesem Schritt (${iss.length})</h3>${iss.map(i => issueHtml(i)).join('')}</section>` : ''; };
+function paintStep() {
+  disposePreview();
+  const i = STEPS.findIndex(s => s.id === E.step), s = STEPS[i];
+  const body = { grunddaten: stepBasics, darstellung: stepModel, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
+  $('#stepBody', E.el).innerHTML = `<div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
+    <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
+  if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
+  if (E.step === 'darstellung') initPreview();
+  history.replaceState(null, '', `?schritt=${E.step}`);
+}
+
+/* ---------------------------------------------------------------------
+   Formular-Helfer
+   --------------------------------------------------------------------- */
+const fld = (label, path, { help = '', type = 'text', area = false, ph = '', value } = {}) => {
+  const v = value !== undefined ? value : getPath(E.def, path), id = 'ed-' + path.replace(/[^a-z0-9_-]/gi, '-');
+  return `<div class="field"><label for="${id}">${label}</label>${area ? `<textarea id="${id}" data-path="${path}" placeholder="${esc(ph)}">${esc(v ?? '')}</textarea>` : `<input id="${id}" data-path="${path}" ${type === 'num' ? 'data-t="num" inputmode="decimal"' : ''} value="${esc(v ?? '')}" placeholder="${esc(ph)}">`}${help ? `<div class="help">${help}</div>` : ''}</div>`;
+};
+const sel = (path, options, cur, { t = '', rerender = true, empty } = {}) => `<select data-path="${path}" ${t ? `data-t="${t}"` : ''} ${rerender ? 'data-rr="1"' : ''}>${empty !== undefined ? `<option value="">${esc(empty)}</option>` : ''}${options.map(([v, n]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+const card = (title, sub, inner, acts = '') => `<section class="card ed-card"><h3>${title}${acts ? `<span style="display:flex;gap:8px;flex-wrap:wrap">${acts}</span>` : ''}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}</section>`;
+const btn = (act, arg, label, cls = 'ghost sm', ic = '') => `<button class="btn ${cls}" data-act="${act}" data-arg="${esc(arg ?? '')}" data-edit>${ic ? icon(ic, 's') : ''} ${label}</button>`;
+const charOpts = (filter = () => true) => chars().filter(filter).map(c => [c.id, c.name || c.id]);
+const valueOpts = cid => (charById(E.def, cid)?.values || []).map(v => [v.id, v.name || v.id]);
+const chips = (path, cid, selected) => `<div class="chipsel">${valueOpts(cid).map(([v, n]) => `<button type="button" data-act="toggleChip" data-arg="${esc(path)}|${esc(v)}" aria-pressed="${(selected || []).map(String).includes(String(v))}" data-edit>${esc(n)}</button>`).join('') || '<span class="small muted">Zuerst ein Merkmal wählen.</span>'}</div>`;
+
+/* ---------------------------------------------------------------------
+   5. Schritt 1 – Grunddaten
+   --------------------------------------------------------------------- */
+function stepBasics() {
+  const d = E.def;
+  return card('Grunddaten', 'So erscheint das Produkt für Kunden.',
+    `<div class="grid2">${fld('Produktname *', 'name', { ph: 'z. B. Kleiderspind Serie 3' })}${fld('Kategorie', 'category', { ph: 'z. B. Spinde & Garderobe' })}</div>
+     ${fld('Kurzbeschreibung (eine Zeile)', 'tagline', { ph: 'z. B. Für Umkleideräume: 2–4 Abteile, 300 oder 400 mm breit' })}
+     ${fld('Beschreibung', 'description', { area: true, help: 'Material, Einsatzzweck, Serienausstattung – zwei bis drei Sätze.' })}
+     <div class="grid2">${fld('Marke', 'brand')}${fld('Kürzel für Endproduktnummern', 'numbering.prefix', { help: 'Bis 6 Buchstaben/Ziffern, z. B. KS → KS-1A2B3C4D-X' })}</div>`)
+    + card('Kennwerte', 'Kurze Fakten in der Produktübersicht, z. B. „Höhe: 1.800 mm“.', `<table class="vtable"><thead><tr><th>Bezeichnung</th><th>Wert</th><th></th></tr></thead><tbody>${d.facts.map((f, i) => `<tr><td><input data-path="facts.${i}.label" value="${esc(f.label)}"></td><td><input data-path="facts.${i}.value" value="${esc(f.value)}"></td><td>${btn('delFact', i, icon('trash', 's'), 'icn del')}</td></tr>`).join('')}</tbody></table><div style="margin-top:10px">${btn('addFact', '', 'Kennwert hinzufügen', 'ghost sm', 'plus')}</div>`)
+    + card('Produktbilder', 'Fotos für Produktübersicht und Galerie. Bilder werden beim Hochladen verkleinert und ohne Metadaten (z. B. GPS) gespeichert.', `<div class="imgs">${d.images.map((u, i) => `<div class="im"><img src="${esc(u)}" alt=""><div class="a"><span class="small muted">Bild ${i + 1}${i === 0 ? ' (Titel)' : ''}</span>${btn('delImage', i, icon('trash', 's'), 'icn del')}</div></div>`).join('')}</div>
+      <label class="dropzone" style="display:block;margin-top:12px" data-edit>${icon('upload')}<br>Bild hierher ziehen oder klicken (JPG, PNG, WebP bis 25 MB)<input type="file" accept=".jpg,.jpeg,.png,.webp" data-upload="bild" hidden></label><div id="upProg"></div>`);
+}
+
+/* ---------------------------------------------------------------------
+   6. Schritt 2 – 3D-Darstellung
+   --------------------------------------------------------------------- */
+const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht aus den Auswahlmöglichkeiten (z. B. Spind mit Abteilen, Farben).'], ['glb', 'upload', 'Eigenes GLB-Modell', 'Modell aus CAD/Blender. Wird geprüft und in zwei Qualitäten optimiert (Web und Ultra).'], ['images', 'image', 'Nur Bilder', 'Zeigt die Produktbilder aus Schritt 1.'], ['none', 'eyeOff', 'Ohne Darstellung', 'Nur Auswahl und Preise.']];
+function stepModel() {
+  const m = E.def.model;
+  const choose = card('Art der Darstellung', '', `<div class="big-choice">${MODEL_TYPES.map(([k, i, t, s]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>`);
+  const preview = `<div class="pv-col"><div class="preview3d" id="pv"></div><div class="toolbar" id="pvTools" style="margin-top:10px"></div><p class="small muted">Vorschau mit den Voreinstellungen. Mit der Maus ziehen zum Drehen.</p></div>`;
+  if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
+  if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
+  if (m.type === 'images') return choose + helpBox('Bilder', `Es werden die ${E.def.images.length} Produktbilder aus Schritt 1 gezeigt.`);
+  return choose;
+}
+/* Baukasten: jede Einstellgröße ist fest oder kommt aus einem Merkmal */
+function builderCard() {
+  const m = E.def.model, b = builderById(m.builder) || BUILDERS.find(x => x.id === 'locker');
+  m.builder = b.id; m.params ||= {};
+  const sources = [];
+  for (const c of chars()) { sources.push([`{${c.id}}`, `${c.name} (Wert)`]); for (const a of attrsOf(c)) sources.push([`{${c.id}.${a}}`, `${c.name} → ${a}`]); }
+  const rows = b.params.map(p => {
+    const v = m.params[p.id], fromChar = typeof v === 'string' && v.includes('{');
+    const fixed = p.type === 'enum' ? sel(`model.params.${p.id}`, p.options.map(o => [o.v, o.label]), v ?? p.default, { rerender: false })
+      : p.type === 'bool' ? sel(`model.params.${p.id}`, [['true', 'ja'], ['false', 'nein']], String(v ?? p.default), { rerender: false })
+      : p.type === 'ral' ? sel(`model.params.${p.id}`, Object.entries(RAL_COLORS).map(([k, x]) => [k, `RAL ${k} ${x.name}`]), v ?? p.default, { rerender: false })
+      : `<input data-path="model.params.${p.id}" ${p.type === 'text' ? '' : 'data-t="num"'} value="${esc(v ?? p.default)}">`;
+    return `<div class="maprow"><span class="lbl">${esc(p.label)}${p.help ? `<small>${esc(p.help)}</small>` : ''}</span>
+      <select data-act-mode="${p.id}" data-edit><option value="fest" ${fromChar ? '' : 'selected'}>fest</option><option value="merkmal" ${fromChar ? 'selected' : ''} ${sources.length ? '' : 'disabled'}>aus Auswahl</option></select>
+      <span>${fromChar ? sel(`model.params.${p.id}`, sources, v, { rerender: false }) : fixed}</span></div>`;
+  }).join('');
+  return card('Baukasten', `${esc(b.description)}`, `<div class="field"><label>Baukasten</label>${sel('model.builder', BUILDERS.map(x => [x.id, x.name]), b.id)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0"><b>Einstellgrößen</b>${btn('suggestParams', '', 'Aus Merkmalsnamen vorschlagen', 'ghost sm', 'wand')}</div>${rows}`);
+}
+/* GLB: Upload, Optimierungsbericht, Zuordnungen */
+function glbCards() {
+  const m = E.def.model; m.nodes ||= []; m.materials ||= []; m.movements ||= [];
+  const a = m.assetId ? E.assets[m.assetId] : null;
+  if (m.assetId && !a && !E.assetRequests.has(m.assetId)) {
+    const id = m.assetId, epoch = editorEpoch; E.assetRequests.add(id);
+    api(`/api/intern/medien/${encodeURIComponent(id)}`).then(r => {
+      if (epoch !== editorEpoch) return; E.assets[id] = r.item; if (E.step === 'darstellung' && E.def.model.assetId === id) paintStep();
+    }).catch(error => { if (epoch !== editorEpoch) return; E.assets[id] = { error }; if (E.step === 'darstellung' && E.def.model.assetId === id) paintStep(); })
+      .finally(() => { if (epoch === editorEpoch) E.assetRequests.delete(id); });
+  }
+  const rep = a && a.report;
+  const upload = card('3D-Modell (GLB)', 'Aus CAD oder Blender als „glTF Binary (.glb)“ mit eingebetteten Texturen exportieren. Draco-/Meshopt-Kompression ist erlaubt.', `<label class="dropzone" style="display:block" data-edit>${icon('upload')}<br>${m.assetId ? 'Anderes Modell hochladen' : 'GLB-Datei hierher ziehen oder klicken (bis 150 MB)'}<input type="file" accept=".glb" data-upload="modell" hidden></label><div id="upProg"></div>`);
+  if (!rep) return upload + (a?.error ? `<div class="note err" role="alert"><span>${errHtml(a.error)}<br><button type="button" class="btn ghost sm" data-act="retryAssetReport">Bericht erneut laden</button></span></div>` : m.assetId ? '<p class="muted" role="status">Bericht wird geladen …</p>' : '');
+  const mb = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} KB` : `${(n / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`;
+  const v = rep.varianten || {};
+  const report = card('Optimierung', `Geprüft mit dem Khronos-Validator (0 Fehler). Geometrie <b>${esc(rep.geometrie)}</b>: Maße und Kanten bleiben exakt.`, `<table class="vtable"><thead><tr><th></th><th>Original</th><th>Web (Standard/Hoch)</th><th>Ultra</th></tr></thead><tbody>
+      <tr><td>Dateigröße</td><td>${mb(rep.original.bytes)}</td><td>${mb(v.web.bytes)} <span class="small muted">${v.web.einsparungProzent > 0 ? `−${v.web.einsparungProzent} %` : 'optimierte Fassung'}</span></td><td>${mb(v.ultra.bytes)} <span class="small muted">${v.ultra.einsparungProzent > 0 ? `−${v.ultra.einsparungProzent} %` : 'optimierte Fassung'}</span></td></tr>
+      <tr><td>Texturen</td><td class="small">${rep.original.textures.map(t => `${t.w}×${t.h}`).join(', ') || '–'}</td><td class="small">${v.web.textures.map(t => `${t.w}×${t.h} WebP`).join(', ') || '–'}</td><td class="small">${v.ultra.textures.map(t => `${t.w}×${t.h} WebP`).join(', ') || '–'}</td></tr>
+      <tr><td>Umfang</td><td colspan="3">${rep.original.triangles.toLocaleString('de-DE')} Dreiecke · ${plural(rep.original.meshes, 'Teil', 'Teile')} · ${plural(rep.materialien.length, 'Material', 'Materialien')} · ${plural(rep.animationen.length, 'Animation', 'Animationen')}</td></tr>
+      <tr><td>Maße</td><td colspan="3">${rep.masse ? `${rep.masse.breiteMm.toLocaleString('de-DE')} × ${rep.masse.hoeheMm.toLocaleString('de-DE')} × ${rep.masse.tiefeMm.toLocaleString('de-DE')} mm (B × H × T, Einheit im Modell: ${rep.masse.einheit === 'mm' ? 'Millimeter' : 'Meter'})` : 'unbekannt'}</td></tr></tbody></table>
+      ${rep.hinweise.length ? `<div style="margin-top:12px">${rep.hinweise.map(h => `<div class="note warn" style="margin-top:6px">${icon('info')}<span>${esc(h)}</span></div>`).join('')}</div>` : ''}
+      <div class="grid2" style="margin-top:14px"><div class="field"><label for="model-scale">Maßstab</label><input id="model-scale" data-path="model.scale" data-t="num" value="${esc(m.scale ?? 1)}"><div class="help">1 = Modell in Metern, 0,001 = Millimeter. Vorschlag: ${String(rep.vorschlagMassstab).replace('.', ',')}</div></div><div class="field"><label>Drehung um die Hochachse</label>${sel('model.rotateY', [['0', '0°'], ['90', '90°'], ['180', '180°'], ['270', '270°']], String(m.rotateY || 0), { t: 'num', rerender: false })}</div></div>`);
+  const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
+  const colorSources = []; for (const c of chars()) { colorSources.push([`{${c.id}}`, `${c.name} (RAL-Wert)`]); for (const at of attrsOf(c)) colorSources.push([`{${c.id}.${at}}`, `${c.name} → ${at}`]); }
+  const vis = card('Bauteile ein- und ausblenden', 'Ein Bauteil ist nur sichtbar, wenn die Bedingung erfüllt ist – z. B. „Sitzbank“ nur bei Unterbau = Sitzbank.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1fr 1fr 2fr auto"><span>${sel(`model.nodes.${i}.name`, nodeOpts, n.name, { empty: '– Bauteil –' })}</span><span>${sel(`model.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`model.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `model.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', 'model.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const colors = card('Farben auf Materialien', 'Die gewählte Farbe eines Merkmals (Wert = RAL-Nummer, z. B. 7035) färbt das Material im Modell.', `${m.materials.map((x, i) => `<div class="maprow" style="grid-template-columns:1fr 1fr auto"><span>${sel(`model.materials.${i}.name`, matOpts, x.name, { empty: '– Material –' })}</span><span>${sel(`model.materials.${i}.colorFrom`, colorSources, x.colorFrom, { empty: '– Farbe aus –' })}</span>${btn('delItem', `model.materials|${i}`, icon('trash', 's'), 'icn del')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', 'model.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const moves = card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3">
+      <div class="field"><label>Bezeichnung</label><input data-path="model.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${sel(`model.movements.${i}.name`, nodeOpts, x.name, { empty: '– Bauteil –', rerender: false })}</div>
+      <div class="field"><label>Art</label>${sel(`model.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)']], x.kind, { rerender: false })}</div>
+      <div class="field"><label>Bewegung</label>${sel(`model.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`model.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
+      <div class="field"><label>Weg bis offen</label><input data-path="model.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
+      <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="model.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
+      ${btn('delItem', `model.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}</div>`).join('')}${btn('addMovement', '', 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
+  return upload + report + vis + colors + moves;
+}
+const plural = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+const attrsOf = c => { const s = new Set(); for (const v of c.values || []) for (const k of Object.keys(v)) if (!['id', 'name', 'code', 'description', 'image', 'default'].includes(k) && typeof v[k] !== 'object') s.add(k); return [...s]; };
+
+/* ---------------------------------------------------------------------
+   7. Schritt 3 – Auswahlmöglichkeiten
+   --------------------------------------------------------------------- */
+const DISPLAY = [['buttons', 'Knöpfe nebeneinander'], ['cards', 'Kacheln mit Beschreibung'], ['swatches', 'Farbfelder (Wert = RAL-Nummer)'], ['select', 'Auswahlliste (viele Werte)']];
+function stepChars() {
+  const d = E.def;
+  const groups = card('Kategorien', 'Abschnitte im Konfigurator, z. B. „Maße“, „Ausstattung“, „Farben“.', `<div style="display:grid;gap:8px">${d.groups.map((g, i) => `<div style="display:flex;gap:8px"><input class="input" data-path="groups.${i}.name" value="${esc(g.name)}">${btn('delGroup', i, icon('trash', 's'), 'icn del')}</div>`).join('')}</div><div style="margin-top:10px">${btn('addGroup', '', 'Kategorie hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const list = chars().map((c, i) => `<details class="charbox" ${E.openChar === c.id ? 'open' : ''} data-char="${esc(c.id)}"><summary>${icon(c.type === 'quantity' ? 'plus' : 'layers')}<span><span class="t">${esc(c.name || '(ohne Namen)')}</span><br><span class="s">${c.type === 'quantity' ? `Anzahl ${c.min ?? 0}–${c.max ?? 10}` : `${(c.values || []).length} Werte`} · ${esc((d.groups.find(g => g.id === c.group) || {}).name || 'ohne Kategorie')} · ID ${esc(c.id)}</span></span><span>${btn('moveChar', `${i}|-1`, '↑', 'icn')}${btn('moveChar', `${i}|1`, '↓', 'icn')}</span></summary><div class="inner">
+      <div class="grid3">${fld('Name', `characteristics.${i}.name`)}<div class="field"><label>Kategorie</label>${sel(`characteristics.${i}.group`, d.groups.map(g => [g.id, g.name]), c.group, { empty: '– keine –' })}</div>${c.type === 'quantity' ? fld('Einheit', `characteristics.${i}.unit`, { ph: 'Stück' }) : `<div class="field"><label>Darstellung</label>${sel(`characteristics.${i}.display`, DISPLAY, c.display || 'buttons')}</div>`}</div>
+      ${fld('Hilfetext für Kunden (optional)', `characteristics.${i}.help`, { ph: 'z. B. Gesamtbreite = Abteile × Abteilbreite + 30 mm' })}
+      ${c.type === 'quantity' ? `<div class="grid3">${fld('Minimum', `characteristics.${i}.min`, { type: 'num' })}${fld('Maximum', `characteristics.${i}.max`, { type: 'num' })}${fld('Voreinstellung', `characteristics.${i}.default`, { type: 'num' })}</div>` : valuesTable(c, i)}
+      <div style="margin-top:12px">${btn('delChar', i, 'Merkmal löschen', 'danger sm', 'trash')}</div></div></details>`).join('');
+  return groups + card('Merkmale und Werte', 'Was Kunden wählen können. Die Kurzbezeichnung (ID) entsteht automatisch und bleibt fest – so bleiben Regeln und Artikelnummern beim Umbenennen gültig.', (list || '<p class="muted">Noch keine Merkmale.</p>') + `<div style="display:flex;gap:8px;margin-top:12px">${btn('addChar', 'choice', 'Auswahl-Merkmal hinzufügen', 'primary sm', 'plus')}${btn('addChar', 'quantity', 'Anzahl-Merkmal hinzufügen', 'ghost sm', 'plus')}</div>`);
+}
+function valuesTable(c, i) {
+  const extra = attrsOf(c);
+  return `<table class="vtable"><thead><tr><th>Voreinst.</th><th>Name</th><th title="Kurzcode im Typenschlüssel">Code</th>${extra.map(a => `<th>${esc(a)}</th>`).join('')}<th>ID</th><th></th></tr></thead><tbody>${(c.values || []).map((v, k) => `<tr>
+    <td><input type="radio" name="def_${esc(c.id)}" data-act="setDefault" data-arg="${i}|${esc(v.id)}" ${String(c.default ?? (c.values[0] || {}).id) === String(v.id) ? 'checked' : ''} data-edit style="width:auto;min-height:0"></td>
+    <td><input data-path="characteristics.${i}.values.${k}.name" value="${esc(v.name)}"></td><td style="width:110px"><input data-path="characteristics.${i}.values.${k}.code" value="${esc(v.code ?? '')}"></td>
+    ${extra.map(a => `<td><input data-path="characteristics.${i}.values.${k}.${a}" value="${esc(v[a] ?? '')}"></td>`).join('')}
+    <td class="mono small">${esc(v.id)}</td><td style="white-space:nowrap">${btn('delValue', `${i}|${k}`, icon('trash', 's'), 'icn del')}</td></tr>`).join('')}</tbody></table>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${btn('addValue', i, 'Wert hinzufügen', 'ghost sm', 'plus')}${btn('addAttr', i, 'Weitere Eigenschaft (Spalte)', 'ghost sm', 'plus')}</div>
+    ${c.display === 'swatches' ? '<p class="help small muted" style="margin-top:6px">Farbfelder: Als Wert-ID wird die RAL-Nummer erwartet (z. B. 7035). Neue Werte mit dem Namen „Lichtgrau RAL 7035“ erhalten automatisch die ID 7035.</p>' : ''}`;
+}
+
+/* ---------------------------------------------------------------------
+   8. Schritt 4 – Regeln & Begründungen
+   --------------------------------------------------------------------- */
+const EFFECTS = [['only', 'nur erlauben'], ['not', 'nicht erlauben'], ['set', 'festlegen auf'], ['hide', 'ausblenden']];
+function stepRules() {
+  const rules = E.def.rules;
+  const list = rules.map((r, i) => {
+    const eff = r.then || {}, effKind = ['only', 'not', 'set', 'hide'].find(k => eff[k] !== undefined) || 'only';
+    const conds = (r.when || []).map((c, k) => `<div class="line"><span class="w">${k ? 'und' : 'Wenn'}</span>${sel(`rules.${i}.when.${k}.c`, charOpts(), c.c, { empty: '– Merkmal –' })}${sel(`rules.${i}.when.${k}.__op`, [['in', 'ist'], ['notIn', 'ist nicht']], c.notIn ? 'notIn' : 'in')}<span>${c.c ? chips(`rules.${i}.when.${k}.${c.notIn ? 'notIn' : 'in'}`, c.c, c.notIn || c.in) : ''}</span>${btn('delItem', `rules.${i}.when|${k}`, icon('x', 's'), 'icn del')}</div>`).join('');
+    const ok = String(r.message || '').trim();
+    const complete = (r.when || []).length && (r.when || []).every(c => c.c && ((c.in || c.notIn || []).length)) && eff.c && (effKind === 'hide' || (effKind === 'set' ? eff.set !== undefined && eff.set !== '' : (eff[effKind] || []).length));
+    return `<div class="rulecard ${r.enabled === false ? 'off' : ''}"><div class="plain">${complete ? esc(describeRule(E.def, r)) : '<span class="muted">Regel noch unvollständig – bitte Merkmale wählen und Werte anklicken.</span>'}</div>
+      ${conds}<div style="margin:6px 0 0 78px">${btn('addCond', i, 'weitere Bedingung', 'quiet sm', 'plus')}</div>
+      <div class="line"><span class="w">dann</span>${sel(`rules.${i}.then.c`, charOpts(), eff.c, { empty: '– Merkmal –' })}${sel(`rules.${i}.then.__kind`, EFFECTS, effKind)}<span>${eff.c && effKind !== 'hide' ? (effKind === 'set' ? sel(`rules.${i}.then.set`, valueOpts(eff.c), eff.set, { empty: '– Wert –' }) : chips(`rules.${i}.then.${effKind}`, eff.c, eff[effKind])) : ''}</span><span></span></div>
+      <div class="field" style="margin-top:12px"><label>Begründung für Kunden *</label><textarea data-path="rules.${i}.message" placeholder="Warum geht das nicht? z. B. „Vier Abteile gibt es nur mit 300 mm Abteilbreite, sonst wird der Spind breiter als 1,2 m.“" style="${ok ? '' : 'border-color:var(--err)'}">${esc(r.message || '')}</textarea><div class="help">Erscheint im Konfigurator, wenn eine Auswahl dadurch nicht möglich ist oder angepasst wird. Pflichtfeld.</div></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><label class="check small"><input type="checkbox" data-act="toggleRule" data-arg="${i}" ${r.enabled === false ? '' : 'checked'} data-edit> Regel aktiv</label>${btn('delItem', `rules|${i}`, 'Regel löschen', 'danger sm', 'trash')}</div></div>`;
+  }).join('');
+  return helpBox('Wozu Regeln?', 'Regeln beschreiben, was technisch nicht zusammenpasst. Fehlt eine Kombination in der Artikeltabelle (Schritt 5), erklärt der Konfigurator das automatisch („… gibt es laut Lieferprogramm nicht zusammen mit …“). Regeln brauchen Sie, wenn Sie den Grund genauer erklären oder eine Auswahl automatisch festlegen möchten.')
+    + card('Regeln', `${rules.length} Regel${rules.length === 1 ? '' : 'n'}`, (list || '<p class="muted">Noch keine Regeln.</p>') + `<div style="margin-top:10px">${btn('addRule', '', 'Regel hinzufügen', 'primary sm', 'plus')}</div>`);
+}
+
+/* ---------------------------------------------------------------------
+   9. Schritt 5 – Artikel & Preise
+   --------------------------------------------------------------------- */
+const MAX_SHOWN = 400;
+function stepArticles() {
+  const mp = main(), keys = mp.keys || [], combos = keys.length ? keys.reduce((n, k) => n * Math.max(1, (charById(E.def, k)?.values || []).length), 1) : 1;
+  const keyCard = card('Was bestimmt die Artikelnummer?', 'Wählen Sie die Merkmale, für die es eigene Artikelnummern gibt (z. B. Abteile, Breite, Farbe). Ohne Auswahl gilt eine Artikelnummer für alle Ausführungen.', `<div class="chipsel">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<button type="button" data-act="toggleKey" data-arg="${esc(c.id)}" aria-pressed="${keys.includes(c.id)}" data-edit>${esc(c.name)}</button>`).join('')}</div><p class="small muted" style="margin-top:8px">${keys.length ? `${combos.toLocaleString('de-DE')} mögliche Kombinationen · ${mp.rows.length.toLocaleString('de-DE')} Zeilen angelegt` : 'Eine Artikelnummer für alle Ausführungen.'}</p>`);
+  let table;
+  if (!keys.length) {
+    mp.rows = mp.rows.length ? [{ ...mp.rows[0], v: {} }] : [{ v: {}, sap: '', price: null, text: '' }];
+    const pi = E.def.positions.indexOf(mp);
+    table = card('Grundartikel', 'Eine Artikelnummer und ein Preis für alle Ausführungen. Aufpreise für einzelne Optionen legen Sie unten an.', `<div class="grid3">${fld('Artikelnummer (SAP)', `positions.${pi}.rows.0.sap`)}${fld('Preis netto (€)', `positions.${pi}.rows.0.price`, { type: 'num' })}${fld('Bezeichnung', `positions.${pi}.rows.0.text`)}</div>`);
+  } else {
+    const pi = E.def.positions.indexOf(mp);
+    const [fc, fv] = (E.tableFilter || '|').split('|');
+    const shown = mp.rows.map((r, i) => [r, i]).filter(([r]) => !fc || String(r.v?.[fc]) === fv);
+    table = card('Grundartikel je Kombination', 'Jede Zeile ist eine lieferbare Ausführung. <b>Nicht lieferbare Kombinationen einfach löschen</b> – der Konfigurator erklärt Kunden dann automatisch, welche Auswahl nicht zusammenpasst.',
+      `<div class="toolbar" style="margin-bottom:8px">${btn('genRows', '', 'Zeilen für alle Kombinationen erzeugen', 'primary sm', 'wand')}${btn('pasteRows', '', 'Aus Excel einfügen', 'ghost sm', 'table')}${btn('bulkPrice', '', 'Preise gesammelt setzen', 'ghost sm', 'euro')}${btn('clearRows', '', 'Alle Zeilen löschen', 'danger sm', 'trash')}
+        <select id="tf" data-act-filter="1"><option value="|">Alle Zeilen anzeigen</option>${keys.map(k => valueOpts(k).map(([v, n]) => `<option value="${esc(k)}|${esc(v)}" ${E.tableFilter === `${k}|${v}` ? 'selected' : ''}>nur ${esc(charById(E.def, k)?.name)}: ${esc(n)}</option>`).join('')).join('')}</select></div>
+      <div style="overflow-x:auto"><table class="vtable"><thead><tr>${keys.map(k => `<th>${esc(charById(E.def, k)?.name || k)}</th>`).join('')}<th>Artikelnummer (SAP)</th><th>Preis netto €</th><th>Bezeichnung (optional)</th><th></th></tr></thead><tbody>
+        ${shown.slice(0, MAX_SHOWN).map(([r, i]) => `<tr ${!r.sap ? 'class="missing"' : ''}>${keys.map(k => `<td>${sel(`positions.${pi}.rows.${i}.v.${k}`, valueOpts(k), r.v?.[k], { rerender: false })}</td>`).join('')}<td><input data-path="positions.${pi}.rows.${i}.sap" value="${esc(r.sap || '')}" placeholder="fehlt"></td><td class="num" style="width:120px"><input data-path="positions.${pi}.rows.${i}.price" data-t="num" value="${r.price ?? ''}" placeholder="auf Anfrage"></td><td><input data-path="positions.${pi}.rows.${i}.text" value="${esc(r.text || '')}"></td><td>${btn('delItem', `positions.${pi}.rows|${i}`, icon('trash', 's'), 'icn del')}</td></tr>`).join('')}
+      </tbody></table></div>${shown.length > MAX_SHOWN ? `<p class="small muted">Es werden die ersten ${MAX_SHOWN} von ${shown.length} Zeilen angezeigt – bitte oben filtern.</p>` : ''}
+      <div style="margin-top:10px">${btn('addRow', '', 'Zeile hinzufügen', 'ghost sm', 'plus')}</div>
+      ${fld('Eigener Text, wenn eine Kombination nicht lieferbar ist (optional)', `positions.${pi}.missingMessage`, { help: 'Leer lassen empfohlen: Dann nennt der Konfigurator genau, welche Auswahl nicht zusammenpasst.' })}`);
+  }
+  const opts = E.def.positions.map((p, i) => [p, i]).filter(([p]) => p.role !== 'main');
+  const extras = card('Aufpreise und Zubehör', 'Zusätzliche Stücklistenposition, wenn ein bestimmter Wert gewählt ist – z. B. „Sitzbank“ als eigener Artikel.', `${opts.map(([p, i]) => { const c = (p.when || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1.3fr 1fr 1fr 1fr 110px auto"><input data-path="positions.${i}.name" value="${esc(p.name || '')}" placeholder="Bezeichnung">${sel(`positions.${i}.when.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}${c.c ? sel(`positions.${i}.when.0.in.0`, valueOpts(c.c), (c.in || [])[0], { empty: '– Wert –', rerender: false }) : '<span></span>'}<input data-path="positions.${i}.sap" value="${esc(p.sap || '')}" placeholder="Artikelnummer"><input data-path="positions.${i}.price" data-t="num" value="${p.price ?? ''}" placeholder="Preis">${btn('delItem', `positions|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addExtra', '', 'Aufpreis hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const pricing = card('Preisangaben', '', `<div class="grid2">${fld('Preisstand (für Kunden sichtbar)', 'pricing.source', { ph: 'z. B. Preisliste 2027, netto zzgl. USt.' })}${fld('Mehrwertsteuer (z. B. 0,19)', 'pricing.vat', { type: 'num' })}</div>`);
+  return keyCard + table + extras + pricing;
+}
+
+/* ---------------------------------------------------------------------
+   10. Schritt 6 – Prüfen & Veröffentlichen
+   --------------------------------------------------------------------- */
+function stepPublish() {
+  const errs = E.issues.filter(i => i.level === 'fehler'), rest = E.issues.filter(i => i.level !== 'fehler');
+  const p = E.product;
+  const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
+  const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
+  const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
+  const publish = card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div>${!p.hasDraft && p.publishedVersion ? '<p class="small muted" style="margin-top:8px">Keine Änderungen seit der letzten Veröffentlichung.</p>' : ''}` : '');
+  const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Als Entwurf zurückholen', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
+  return issues + test + presets + publish + versions;
+}
+
+/* ---------------------------------------------------------------------
+   11. Aktionen und Datenbindung
+   --------------------------------------------------------------------- */
+function getPath(o, path) { return path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o); }
+function setPath(o, path, val) { const ks = path.split('.'); let x = o; for (let i = 0; i < ks.length - 1; i++) { const k = ks[i]; if (x[k] == null) x[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; x = x[k]; } x[ks[ks.length - 1]] = val; }
+const num = v => { const s = String(v).trim().replace(/\s/g, ''); if (!s) return null; const n = Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); return Number.isFinite(n) ? n : NaN; };
+const slugify = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+const uniqueId = (base, list) => { let id = slugify(base) || 'neu', k = 2; while (list.some(x => String(x.id) === id)) id = `${slugify(base) || 'neu'}-${k++}`; return id; };
+
+function onInput(e) {
+  const t = e.target;
+  if (t.dataset.actFilter && e.type === 'change') { E.tableFilter = t.value === '|' ? '' : t.value; paintStep(); return; }
+  if (t.dataset.actMode && e.type === 'change') { modeChange(t.dataset.actMode, t.value); return; }
+  if (t.dataset.upload && e.type === 'change') { if (t.files[0]) doUpload(t.files[0], t.dataset.upload); t.value = ''; return; }
+  const path = t.dataset.path; if (!path || !E.canEdit) return;
+  if (e.type === 'input' && t.tagName === 'SELECT') return;
+  if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Speichern ist schon über „input“ angestoßen
+  // Sonderfälle: Operator/Wirkung in Regeln
+  if (path.endsWith('.__op')) { const base = path.slice(0, -5), c = getPath(E.def, base); const vals = c.in || c.notIn || []; delete c.in; delete c.notIn; c[t.value] = vals; return changed({ rerender: true }); }
+  if (path.endsWith('.__kind')) { const base = path.slice(0, -7), eff = getPath(E.def, base); for (const k of ['only', 'not', 'set', 'hide']) delete eff[k]; eff[t.value] = t.value === 'hide' ? true : t.value === 'set' ? undefined : []; return changed({ rerender: true }); }
+  let v = t.value;
+  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { E.invalid.add(path); t.setAttribute('aria-invalid', 'true'); t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; autosave.mark(); return; } E.invalid.delete(path); t.removeAttribute('aria-invalid'); t.style.borderColor = ''; t.title = ''; }
+  if (path.startsWith('model.params.') && (v === 'true' || v === 'false')) v = v === 'true';
+  // Wechsel des Merkmals in einer Bedingung/Wirkung: zugehörige Werte leeren
+  if (/\.(c)$/.test(path) && t.tagName === 'SELECT') { const base = getPath(E.def, path.slice(0, -2)) || {}; for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(base[k])) base[k] = []; if (base.set !== undefined) delete base.set; }
+  setPath(E.def, path, v === '' && t.tagName === 'SELECT' ? undefined : v);
+  if (path === 'name') { $('h1', E.el).textContent = v || 'Produkt'; }
+  if (/^characteristics\.\d+\.values\.\d+\.name$/.test(path)) { /* ID bleibt bewusst fest */ }
+  changed({ rerender: t.dataset.rr === '1' && e.type === 'change' });
+}
+function modeChange(pid, mode) {
+  const p = builderById(E.def.model.builder).params.find(x => x.id === pid);
+  const c = chars()[0];
+  E.def.model.params[pid] = mode === 'merkmal' ? (c ? `{${c.id}}` : p.default) : p.default;
+  changed({ rerender: true });
+}
+
+const ACT = {
+  retrySave: () => save(),
+  retryAssetReport: () => { delete E.assets[E.def.model.assetId]; paintStep(); },
+  goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (!(await flush())) return; E.step = id; paint(); window.scrollTo({ top: 0 }); },
+  addFact: () => { E.def.facts.push({ label: '', value: '' }); changed({ rerender: true }); },
+  delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
+  delImage: i => { E.def.images.splice(+i, 1); changed({ rerender: true }); },
+  modelType: t => {
+    const m = E.def.model; if (m.type === t) return;
+    E.def.model = t === 'builder' ? { type: 'builder', builder: 'locker', params: {} } : t === 'glb' ? { type: 'glb', url: '', urlUltra: '', assetId: '', scale: 1, rotateY: 0, nodes: [], materials: [], movements: [] } : { type: t };
+    if (t === 'builder') suggest(); changed({ rerender: true });
+  },
+  suggestParams: () => { const n = suggest(); toast(n ? `${n} Einstellgrößen zugeordnet.` : 'Keine passenden Merkmalsnamen gefunden – bitte von Hand zuordnen.'); changed({ rerender: true }); },
+  addItem: path => { const list = getPath(E.def, path) || []; list.push(path === 'model.nodes' ? { name: '', showIf: [{ c: '', in: [] }] } : path === 'model.materials' ? { name: '', colorFrom: '' } : {}); setPath(E.def, path, list); changed({ rerender: true }); },
+  delItem: arg => { const [path, i] = arg.split('|'); getPath(E.def, path).splice(+i, 1); changed({ rerender: true }); },
+  addMovement: () => { const m = E.def.model; m.movements.push({ id: uniqueId('bewegung', m.movements), label: 'Tür', name: '', kind: 'door', type: 'rotate', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }); changed({ rerender: true }); },
+  addGroup: async () => { const name = (await promptDialog({ title: 'Neue Kategorie', label: 'Name', help: 'z. B. „Ausstattung“ oder „Farben“' }) || '').trim(); if (!name) return; E.def.groups.push({ id: uniqueId(name, E.def.groups), name }); changed({ rerender: true }); },
+  delGroup: i => { const g = E.def.groups[+i]; for (const c of chars()) if (c.group === g.id) c.group = undefined; E.def.groups.splice(+i, 1); changed({ rerender: true }); },
+  addChar: async type => {
+    const name = (await promptDialog({ title: type === 'quantity' ? 'Neues Anzahl-Merkmal' : 'Neues Merkmal', label: 'Name', help: type === 'quantity' ? 'z. B. „Zusätzliche Fachböden“' : 'z. B. „Abteilbreite“ oder „Farbe Türen“' }) || '').trim(); if (!name) return;
+    const c = { id: uniqueId(name, chars()), name, group: (E.def.groups[0] || {}).id, type };
+    if (type === 'quantity') Object.assign(c, { min: 0, max: 10, default: 0, unit: 'Stück' }); else Object.assign(c, { display: 'buttons', values: [] });
+    chars().push(c); E.openChar = c.id; changed({ rerender: true });
+  },
+  moveChar: arg => { const [i, d] = arg.split('|').map(Number), j = i + d, list = chars(); if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; changed({ rerender: true }); },
+  delChar: async i => {
+    const c = chars()[+i], refs = refsTo(c.id);
+    if (!(await confirmDialog({ title: `„${esc(c.name)}“ löschen?`, text: `Dabei werden auch entfernt: ${refs.length ? refs.map(esc).join(', ') : 'keine weiteren Verweise'}.`, ok: 'Löschen', danger: true }))) return;
+    removeChar(c.id); chars().splice(+i, 1); changed({ rerender: true });
+  },
+  addValue: async i => {
+    const c = chars()[+i]; const name = (await promptDialog({ title: `Neuer Wert für „${c.name}“`, label: 'Name', help: c.display === 'swatches' ? 'z. B. „Rubinrot RAL 3003“ – die RAL-Nummer wird zur ID' : 'z. B. „400 mm“' }) || '').trim(); if (!name) return;
+    const ral = /RAL\s*(\d{4})/i.exec(name), plain = /^\s*(\d+)\s*(mm|cm|m)?\s*$/.exec(name);
+    const id = ral && !c.values.some(v => v.id === ral[1]) ? ral[1] : plain && !c.values.some(v => v.id === plain[1]) ? plain[1] : uniqueId(name, c.values);
+    c.values.push({ id, name, code: id.toUpperCase().slice(0, 6) }); E.openChar = c.id; changed({ rerender: true });
+  },
+  addAttr: async i => { const c = chars()[+i]; const a = slugify(await promptDialog({ title: 'Weitere Eigenschaft', label: 'Name der Eigenschaft', help: 'Für Zuordnungen im 3D-Modell, z. B. „lock“ für die Verschlussart. Nur Kleinbuchstaben.' }) || '').replace(/-/g, '_'); if (!a) return; for (const v of c.values) v[a] ??= ''; E.openChar = c.id; changed({ rerender: true }); },
+  delValue: async arg => {
+    const [i, k] = arg.split('|').map(Number), c = chars()[i], v = c.values[k];
+    const rows = (main().rows || []).filter(r => String(r.v?.[c.id]) === String(v.id)).length;
+    if (!(await confirmDialog({ title: `Wert „${esc(v.name)}“ löschen?`, text: `${rows ? `${rows} Zeile(n) der Artikeltabelle mit diesem Wert werden gelöscht. ` : ''}Regeln und Vorlagen werden angepasst.`, ok: 'Löschen', danger: true }))) return;
+    removeValue(c.id, v.id); c.values.splice(k, 1); if (String(c.default) === String(v.id)) delete c.default; E.openChar = c.id; changed({ rerender: true });
+  },
+  setDefault: arg => { const [i, v] = arg.split('|'); chars()[+i].default = v; changed(); },
+  toggleChip: (arg, b) => { const [path, v] = arg.split('|'); const list = (getPath(E.def, path) || []).map(String); const on = list.includes(v); setPath(E.def, path, on ? list.filter(x => x !== v) : [...list, v]); b.setAttribute('aria-pressed', String(!on)); changed({ rerender: E.step === 'regeln' }); },
+  addRule: () => { const c = chars(); E.def.rules.push({ when: [{ c: c[0]?.id || '', in: [] }], then: { c: c[1]?.id || '', only: [] }, message: '' }); changed({ rerender: true }); },
+  addCond: i => { E.def.rules[+i].when.push({ c: '', in: [] }); changed({ rerender: true }); },
+  toggleRule: (i, b) => { E.def.rules[+i].enabled = b.checked ? undefined : false; changed({ rerender: true }); },
+  toggleKey: k => {
+    const mp = main(); mp.keys ||= [];
+    if (mp.keys.includes(k)) { mp.keys = mp.keys.filter(x => x !== k); for (const r of mp.rows) if (r.v) delete r.v[k]; }
+    else { mp.keys.push(k); const d = String(charById(E.def, k).default ?? charById(E.def, k).values[0]?.id); for (const r of mp.rows) { r.v ||= {}; r.v[k] = d; } }
+    changed({ rerender: true });
+  },
+  genRows: () => {
+    const mp = main(), keys = mp.keys;
+    const d = openDialog({ title: 'Zeilen für alle Kombinationen erzeugen', cls: 'narrow', body: `<p>Es werden alle fehlenden Kombinationen aus ${keys.map(k => `„${esc(charById(E.def, k).name)}“`).join(', ')} angelegt. Vorhandene Zeilen bleiben unverändert.</p>
+      <div class="field" style="margin-top:12px"><label for="pat">Muster für die Artikelnummer (optional)</label><input id="pat" placeholder="z. B. ${esc(E.def.numbering.prefix || 'KS')}-${keys.map(k => `{${k}.code}`).join('')}"><div class="help">Platzhalter: ${keys.map(k => `{${k}} (ID), {${k}.code} (Code)`).join(', ')}. Leer lassen und später eintragen ist auch möglich.</div></div>
+      <div class="field"><label for="pp">Preis netto für neue Zeilen (optional)</label><input id="pp" inputmode="decimal" placeholder="leer = auf Anfrage"></div>`,
+      foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="ok">Erzeugen</button>' });
+    d.$('#ok').onclick = () => {
+      const lists = keys.map(k => (charById(E.def, k).values || []).map(v => v.id));
+      const total = lists.reduce((n, l) => n * l.length, 1);
+      if (total > 5000) { toast(`Das wären ${total.toLocaleString('de-DE')} Zeilen – zu viele. Bitte weniger Merkmale für die Artikelnummer wählen oder Werte zusammenfassen.`, { kind: 'err', ms: 9000 }); return; }
+      const have = new Set(mp.rows.map(r => keys.map(k => r.v?.[k]).join('|'))), price = num(d.$('#pp').value), pat = d.$('#pat').value.trim();
+      let n = 0;
+      const rec = (i, v) => { if (i === keys.length) { const key = keys.map(k => v[k]).join('|'); if (have.has(key)) return; mp.rows.push({ v: { ...v }, sap: pat ? renderTemplate(pat, E.def, v) : '', price: Number.isFinite(price) ? price : null }); n++; return; } for (const x of lists[i]) rec(i + 1, { ...v, [keys[i]]: x }); };
+      rec(0, {}); d.close(); toast(`${n} Zeile(n) angelegt.`, { kind: 'ok' }); changed({ rerender: true });
+    };
+  },
+  pasteRows: () => {
+    const mp = main(), keys = mp.keys;
+    const d = openDialog({ title: 'Aus Excel einfügen', body: `<p>Spalten in dieser Reihenfolge kopieren: ${keys.map(k => `<b>${esc(charById(E.def, k).name)}</b>`).join(', ')}, <b>Artikelnummer</b>, <b>Preis</b> (optional <b>Bezeichnung</b>). Werte dürfen als Name („300 mm“) oder ID („300“) angegeben sein. Vorhandene Zeilen mit gleicher Kombination werden aktualisiert.</p><textarea id="pt" class="input" style="min-height:220px;font-family:ui-monospace,monospace;margin-top:10px" placeholder="Hier einfügen (Strg/Cmd+V)"></textarea><div class="note err" id="pe" hidden>${icon('warn')}<span></span></div>`,
+      foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="ok">Übernehmen</button>' });
+    d.$('#ok').onclick = () => {
+      const errs = [], lines = d.$('#pt').value.split(/\r?\n/).filter(l => l.trim());
+      let added = 0, updated = 0;
+      lines.forEach((l, li) => {
+        const cols = l.split(/\t|;/).map(s => s.trim());
+        const v = {}; for (let k = 0; k < keys.length; k++) { const c = charById(E.def, keys[k]); const hit = (c.values || []).find(x => String(x.id) === cols[k] || String(x.name).toLowerCase() === String(cols[k]).toLowerCase()); if (!hit) { errs.push(`Zeile ${li + 1}: „${cols[k] || ''}“ ist kein Wert von „${c.name}“.`); return; } v[keys[k]] = hit.id; }
+        const sap = cols[keys.length] || '', price = num(cols[keys.length + 1] || ''), text = cols[keys.length + 2] || '';
+        if (Number.isNaN(price)) { errs.push(`Zeile ${li + 1}: Preis „${cols[keys.length + 1]}“ ist keine Zahl.`); return; }
+        const ex = mp.rows.find(r => keys.every(k => String(r.v?.[k]) === String(v[k])));
+        if (ex) { Object.assign(ex, { sap, price, ...(text ? { text } : {}) }); updated++; } else { mp.rows.push({ v, sap, price, ...(text ? { text } : {}) }); added++; }
+      });
+      if (errs.length) { d.$('#pe').hidden = false; $('span', d.$('#pe')).innerHTML = `<b>${errs.length} Zeile(n) nicht übernommen:</b><br>${errs.slice(0, 8).map(esc).join('<br>')}${errs.length > 8 ? '<br>…' : ''}`; }
+      if (added || updated) { toast(`${added} neu, ${updated} aktualisiert.`, { kind: 'ok' }); changed({ rerender: !errs.length }); }
+      if (!errs.length) d.close();
+    };
+  },
+  bulkPrice: () => {
+    const mp = main(), [fc, fv] = (E.tableFilter || '|').split('|');
+    const target = mp.rows.filter(r => !fc || String(r.v?.[fc]) === fv);
+    const d = openDialog({ title: 'Preise gesammelt setzen', cls: 'narrow', body: `<p>Betrifft ${target.length} Zeile(n)${fc ? ` (Filter: ${esc(charById(E.def, fc).name)} = ${esc(nameOf(charById(E.def, fc), fv))})` : ''}.</p><div class="field" style="margin-top:12px"><label for="bm">Aktion</label><select id="bm"><option value="set">Preis setzen auf</option><option value="add">Preis erhöhen um (€)</option><option value="pct">Preis ändern um (%)</option></select></div><div class="field"><label for="bv">Wert</label><input id="bv" inputmode="decimal"></div>`,
+      foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="ok">Anwenden</button>' });
+    d.$('#ok').onclick = () => {
+      const x = num(d.$('#bv').value), m = d.$('#bm').value; if (!Number.isFinite(x)) { toast('Bitte eine Zahl eingeben.', { kind: 'err' }); return; }
+      for (const r of target) r.price = Math.round((m === 'set' ? x : m === 'add' ? (r.price || 0) + x : (r.price || 0) * (1 + x / 100)) * 100) / 100;
+      d.close(); changed({ rerender: true });
+    };
+  },
+  clearRows: async () => { if (await confirmDialog({ title: 'Alle Zeilen löschen?', text: 'Die gesamte Artikeltabelle wird geleert.', ok: 'Löschen', danger: true })) { main().rows = []; changed({ rerender: true }); } },
+  addRow: () => { const mp = main(), v = {}; for (const k of mp.keys) v[k] = String(charById(E.def, k).values[0]?.id); mp.rows.push({ v, sap: '', price: null }); changed({ rerender: true }); },
+  addExtra: () => { E.def.positions.push({ id: uniqueId('aufpreis', E.def.positions), role: 'option', name: '', group: 'Ausstattung', qty: 1, when: [{ c: '', in: [] }], sap: '', price: null, text: '' }); changed({ rerender: true }); },
+  addPreset: async () => { const name = (await promptDialog({ title: 'Neue Vorlage', label: 'Name', help: 'z. B. „Umkleide mit Sitzbank“' }) || '').trim(); if (!name) return; E.def.presets.push({ id: uniqueId(name, E.def.presets), name, description: '', values: {} }); changed({ rerender: true }); },
+  runTest: async () => {
+    const out = $('#testOut', E.el); out.innerHTML = '<span class="spinner"></span>';
+    try {
+      if (!(await flush())) return;
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: {} });
+      out.innerHTML = `<div class="note ${r.ohneArtikel ? 'err' : 'ok'}" style="margin-bottom:12px">${icon(r.ohneArtikel ? 'warn' : 'ok')}<span><b>${r.gesamt - r.ohneArtikel} von ${r.gesamt}</b> zufälligen Auswahlen ergeben einen Artikel. ${r.ohnePreis} ohne vollständigen Preis, ${r.angepasst} wurden durch Regeln/Tabelle angepasst (das ist normal).${r.beispiele.length ? `<br><br><b>Beispiele ohne Artikel</b> (Zeile in Schritt 5 ergänzen oder per Regel verbieten):<br>${r.beispiele.map(esc).join('<br>')}` : ''}</span></div>`;
+    } catch (e) { out.innerHTML = `<div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div>`; }
+  },
+  publish: async () => {
+    if (!(await flush())) return;
+    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); paint(); }
+    catch (e) { if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
+  },
+  setStatus: async status => {
+    if (status === 'archiviert' && !(await confirmDialog({ title: 'Produkt archivieren?', text: 'Es verschwindet aus dem Konfigurator. Gespeicherte Konfigurationen bleiben erhalten. Es kann wieder hervorgeholt werden.', ok: 'Archivieren', danger: true }))) return;
+    if (!(await flush())) return;
+    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status, expectedRevision: E.revision } }); toast('Status geändert.', { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
+  },
+  restore: async v => {
+    if (!(await confirmDialog({ title: `Version ${v} zurückholen?`, text: 'Der aktuelle Entwurf wird durch diese Version ersetzt. Veröffentlicht wird erst, wenn Sie es bestätigen.', ok: 'Zurückholen' }))) return;
+    if (!(await flush())) return;
+    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version`, { method: 'POST', body: { version: Number(v), expectedRevision: E.revision } }); toast(`Version ${v} als Entwurf geladen.`, { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
+  },
+  testMove: id => { if (E.preview) E.preview.toggle(id); },
+};
+function onClick(e) {
+  const b = e.target.closest('[data-act]'); if (!b || !E.el.contains(b)) return;
+  if (b.dataset.act !== 'goStep' && b.dataset.act !== 'runTest' && b.dataset.act !== 'testMove' && b.dataset.act !== 'retryAssetReport' && !E.canEdit) return;
+  if (b.tagName !== 'INPUT') e.preventDefault();
+  const fn = ACT[b.dataset.act]; if (!fn) return;
+  Promise.resolve().then(() => fn(b.dataset.arg, b)).catch(fail);
+}
+
+/* Verweise auf ein Merkmal finden bzw. entfernen (beim Löschen) */
+function refsTo(cid) {
+  const out = [];
+  const nRules = E.def.rules.filter(r => (r.when || []).some(c => c.c === cid) || (r.then || {}).c === cid).length; if (nRules) out.push(`${nRules} Regel(n)`);
+  if ((main().keys || []).includes(cid)) out.push('Spalte der Artikeltabelle');
+  if (JSON.stringify(E.def.model || {}).includes(`{${cid}`)) out.push('Zuordnung im 3D-Modell');
+  if (E.def.presets.some(p => (p.values || {})[cid] !== undefined)) out.push('Werte in Vorlagen');
+  return out;
+}
+function removeChar(cid) {
+  E.def.rules = E.def.rules.filter(r => (r.then || {}).c !== cid).map(r => ({ ...r, when: (r.when || []).filter(c => c.c !== cid) })).filter(r => (r.when || []).length);
+  for (const p of E.def.positions) { if (p.keys) { p.keys = p.keys.filter(k => k !== cid); for (const r of p.rows || []) if (r.v) delete r.v[cid]; } p.when = (p.when || []).filter(c => c.c !== cid); }
+  const m = E.def.model;
+  if (m.params) for (const [k, v] of Object.entries(m.params)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.params[k];
+  for (const list of ['nodes', 'materials']) if (m[list]) m[list] = m[list].filter(x => !JSON.stringify(x).includes(cid));
+  for (const p of E.def.presets) if (p.values) delete p.values[cid];
+}
+function removeValue(cid, vid) {
+  const s = String(vid);
+  for (const r of E.def.rules) for (const c of [...(r.when || []), r.then || {}]) if (c.c === cid) { for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(c[k])) c[k] = c[k].filter(x => String(x) !== s); if (String(c.set) === s) delete c.set; }
+  const mp = main(); mp.rows = (mp.rows || []).filter(r => String(r.v?.[cid]) !== s);
+  for (const p of E.def.presets) if (p.values && String(p.values[cid]) === s) delete p.values[cid];
+}
+/* Baukasten-Einstellgrößen aus Merkmalsnamen vorschlagen (Breite → width usw.) */
+function suggest() {
+  const m = E.def.model, b = builderById(m.builder); if (!b) return 0; m.params ||= {};
+  const words = { width: /breite|width/, compWidth: /abteilbreite/, compartments: /abteil(e|anzahl)|anzahl abteile/, height: /h(ö|oe)he/, depth: /tiefe/, bodyColor: /korpus/, doorColor: /t(ü|ue)r/, frontColor: /front|t(ü|ue)r/, base: /unterbau|sockel/, lock: /verschluss|schloss/, shelves: /fachb(ö|oe)den/ };
+  let n = 0;
+  for (const p of b.params) {
+    const re = words[p.id]; if (!re) continue;
+    const c = chars().find(x => re.test(String(x.name).toLowerCase()) && !(p.id === 'width' && /abteil/.test(String(x.name).toLowerCase())));
+    if (!c) continue;
+    const attr = attrsOf(c).find(a => a === p.id || (p.id === 'lock' && a === 'lock'));
+    m.params[p.id] = attr ? `{${c.id}.${attr}}` : `{${c.id}}`; n++;
+  }
+  return n;
+}
+/* Datei hochladen (Bild oder GLB) mit Fortschritt und verständlichen Fehlern */
+function onDrop(event) {
+  const zone = event.target.closest('.dropzone');
+  if (!zone) return;
+  event.preventDefault();
+  if (event.type === 'dragleave') { if (!zone.contains(event.relatedTarget)) zone.classList.remove('over'); return; }
+  zone.classList.add('over');
+  if (event.type !== 'drop') return;
+  zone.classList.remove('over');
+  const files = [...(event.dataTransfer?.files || [])];
+  if (files.length !== 1) { toast('Bitte genau eine Datei auf einmal hochladen.', { kind: 'err' }); return; }
+  const input = zone.querySelector('[data-upload]');
+  if (input && !input.disabled) doUpload(files[0], input.dataset.upload);
+}
+async function doUpload(file, kind) {
+  if (!E.canEdit || E.upload) return;
+  const epoch = editorEpoch, model = E.def.model, controller = new AbortController();
+  E.upload = controller; app.leaveGuard = leaveGuard;
+  const prog = $('#upProg', E.el);
+  const show = html => { if (prog?.isConnected) { prog.innerHTML = html; const cancel = prog.querySelector('[data-cancel-upload]'); if (cancel) cancel.onclick = () => controller.abort(); } };
+  const cancel = '<button class="btn ghost sm" type="button" data-cancel-upload>Abbrechen</button>';
+  const inputs = $$('[data-upload], [data-act="modelType"]', E.el); inputs.forEach(x => { x.disabled = true; });
+  try {
+    show(`<div class="note" role="status" style="margin-top:10px">${icon('upload')}<span>Lädt hoch … <b id="pc">0 %</b></span>${cancel}</div>`);
+    const result = await uploadFile(file, { produkt: E.id, kind, signal: controller.signal, onProgress: p => { const el = prog?.querySelector('#pc'); if (el) el.textContent = Math.round(p * 100) + ' %'; }, onPhase: phase => phase === 'verarbeiten' && show(`<div class="note" role="status" style="margin-top:10px"><span class="spinner"></span><span>Wird geprüft und optimiert … Bei großen Modellen kann dies einige Minuten dauern.</span>${cancel}</div>`) });
+    if (epoch !== editorEpoch || controller.signal.aborted || (kind === 'modell' && E.def.model !== model)) return;
+    const item = result.item;
+    if (kind === 'bild') { E.def.images.push(item.url); toast(result.vorhanden ? 'Das vorhandene Bild wurde wiederverwendet.' : 'Bild hochgeladen.', { kind: 'ok' }); }
+    else {
+      Object.assign(model, { type: 'glb', assetId: item.id, url: item.url, urlUltra: item.urlUltra, scale: item.report?.vorschlagMassstab ?? model.scale ?? 1 });
+      E.assets[item.id] = item; toast('Modell geprüft und optimiert. Web- und Ultra-Variante sind verfügbar.', { kind: 'ok' });
+    }
+    changed({ rerender: true });
+  } catch (error) {
+    if (epoch !== editorEpoch) return;
+    show(controller.signal.aborted ? '<div class="note" role="status" style="margin-top:10px">Upload abgebrochen. Die bisherige Darstellung bleibt erhalten.</div>' : `<div class="note err" role="alert" style="margin-top:10px">${icon('warn')}<span>${errHtml(error)}</span></div>`);
+  } finally {
+    if (epoch === editorEpoch) { E.upload = null; inputs.forEach(x => { x.disabled = false; }); if (!E.pending) app.leaveGuard = null; }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   12. 3D-Vorschau
+   --------------------------------------------------------------------- */
+let pvTimer = 0, pvGen = 0;
+const schedulePreview = () => { clearTimeout(pvTimer); pvTimer = setTimeout(updatePreview, 300); };
+async function initPreview() {
+  const host = $('#pv', E.el); if (!host || !['builder', 'glb'].includes(E.def.model.type)) return;
+  const gen = ++pvGen;
+  try {
+    const [{ Stage, disposeOwned }, mod] = await Promise.all([import('../stage.js'), import('../builders/index.js')]);
+    if (gen !== pvGen || !host.isConnected) return;
+    E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = false;
+    await updatePreview(true);
+  } catch (e) { host.innerHTML = `<div style="padding:20px" class="muted">3D-Vorschau nicht verfügbar: ${esc(e.message)}. Die Grafikkarte oder der Browser unterstützt WebGL eventuell nicht.</div>`; }
+}
+async function updatePreview(first) {
+  if (!E.preview || !E.buildModel) return;
+  const stage = E.preview, dispose = E.disposeModel, gen = ++pvGen;
+  try {
+    const def = structuredClone(E.def), ev = evaluate(def, {});
+    if (def.model.type === 'glb' && !def.model.url) return;
+    const g = await E.buildModel(def, ev.values);
+    if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
+    if (g) stage.setModel(g, { keepView: !first });
+    const tools = $('#pvTools', E.el); if (tools) tools.innerHTML = Object.entries(stage.anims || {}).map(([id, a]) => `<button class="btn ghost sm" data-act="testMove" data-arg="${esc(id)}">${esc(a.label || id)} testen</button>`).join('');
+  } catch (e) { if (gen === pvGen) toast('Vorschau: ' + e.message, { kind: 'err' }); }
+}
+function disposePreview() { ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+export { fmtEUR, relTime, combinationCount, valueOf };
