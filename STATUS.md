@@ -1,5 +1,14 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:staff-totp-20261019:start -->
+## Zwei-Faktor-Anmeldung (TOTP) für Mitarbeiter der Live-Umgebung – 19.10.2026, 19:07 (Europe/Berlin), Claude Code
+
+- **Auftrag:** Wichtigstes offenes Risiko aus `docs/SICHERHEIT.md` schließen: Zwei-Faktor für Mitarbeiterkonten (Authenticator-App, RFC 6238) als eigenständiger Schritt vor einem späteren SSO.
+- **Umgesetzt (`schaefer-konfigurator-live/`):** Migration `0005_staff_totp` (`staff_mfa` mit AES-256-GCM-verschlüsseltem Geheimnis, Schlüssel `TOTP_SCHLUESSEL`; `staff_recovery_codes` nur als HMAC; `staff_mfa_challenges` für den zweiten Schritt; RLS, keine Rechte für Daten-API und `lokal_kopie`). Anmeldung in zwei Schritten (Passwort → Code, erst dann Sitzung), Einrichten im Mitarbeiterbereich mit QR-Code vom eigenen Server (`qrcode-generator` 2.0.4, MIT, ohne Abhängigkeiten), 10 Wiederherstellungscodes (je einmal), Schutz gegen Wiederverwendung (zuletzt angenommener Zeitschritt, atomar), dieselbe atomare Drossel (`2fa:<Konto>` + Adresse), Pflicht je Rolle per `ZWEI_FAKTOR_PFLICHT`, Zurücksetzen durch die Verwaltung (Team-Seite, Protokoll `zwei-faktor-zurueckgesetzt`), Notfall `npm run admin -- … --zwei-faktor-aus`. `tools/db/lese-zugang.mjs` entzieht Geheimnis-Tabellen beim erneuten Ausführen wieder. Doku: `docs/SICHERHEIT.md` §2/§4/§7/§12/§13/§14/§15, `docs/BEDIENUNG.md` §2/§4/§9, `docs/VEROEFFENTLICHEN.md`, `.env.example`.
+- **Geprüft:** `npm test` **126/126** (neu `tests/zwei-faktor.test.mjs`, 11 Tests inkl. RFC-6238-Vektoren), `npm run typecheck`, `npm run check`, `npm run build`, `npm audit --omit=dev` 0. Browser lokal (Port 5190, frische PGlite-Testdatenbank, Testkonten `*.example`): Einrichten mit QR-Code (vom Browser-eigenen QR-Leser korrekt als otpauth-Adresse erkannt), Code-Schritt ohne Sitzung, falscher Code mit Hinweis, Anmeldung per Wiederherstellungscode mit Resthinweis, Pflicht-Einrichtung für Vertrieb vor der ersten Sitzung, Abschalten bei Pflicht gesperrt, Zurücksetzen durch Verwaltung inkl. Protokoll. Nicht geprüft: echte Authenticator-App auf einem Handy, Vercel-Betrieb, Migration 0005 gegen die Supabase-Datenbank.
+- **Stand:** Branch `claude/staff-totp` aus `claude/security-hardening` (PR #10, noch nicht gemergt), PR nach `main`. **Nicht veröffentlicht.** Vor Wirkung in Produktion: `TOTP_SCHLUESSEL` in Vercel setzen, optional `ZWEI_FAKTOR_PFLICHT=admin`.
+<!-- claude:staff-totp-20261019:end -->
+
 <!-- claude:security-hardening-20261019:start -->
 ## Sicherheits- und Verfügbarkeitshärtung der Live-Umgebung – 19.10.2026, 17:10 (Europe/Berlin), Claude Code
 

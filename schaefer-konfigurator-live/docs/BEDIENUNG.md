@@ -8,6 +8,7 @@
 4. [Für die Verwaltung](#4-für-die-verwaltung)
 5. [Gemeinsam an einer Konfiguration arbeiten](#5-gemeinsam-an-einer-konfiguration-arbeiten)
 6. [Darstellungsqualität (Standard, Hoch, Ultra)](#6-darstellungsqualität-standard-hoch-ultra)
+9. [Zwei-Faktor-Anmeldung für Mitarbeiter](#9-zwei-faktor-anmeldung-für-mitarbeiter)
 
 ## 1. Für Kunden
 
@@ -20,7 +21,7 @@
 
 ## 2. Für den Vertrieb
 
-1. Konto beantragen: `/intern` → „Konto beantragen“ (dienstliche E-Mail). Nach Freischaltung anmelden.
+1. Konto beantragen: `/intern` → „Konto beantragen“ (dienstliche E-Mail). Nach Freischaltung anmelden. Mit Zwei-Faktor folgt nach dem Passwort der Code aus der Authenticator-App (siehe [Abschnitt 9](#9-zwei-faktor-anmeldung-für-mitarbeiter)).
 2. **Kunden** → „Neuer Kunde“ (Firma, Ansprechperson, E-Mail).
 3. **Konfiguration erstellen**: „Neue Konfiguration“ öffnet den Konfigurator; oben rechts „Speichern“ → Kunde wählen.
 4. **An Kunden senden**: Konfiguration öffnen → „An Kunden senden“. Hat der Kunde noch kein Konto, entsteht ein Einladungslink (14 Tage, einmalig) – „E-Mail öffnen“ füllt eine Nachricht im eigenen E-Mail-Programm vor.
@@ -50,7 +51,7 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 
 ## 4. Für die Verwaltung
 
-- **Team & Freischaltung**: Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten. Sperren beendet alle Sitzungen sofort. „Passwort-Link“ für vergessene Passwörter.
+- **Team & Freischaltung**: Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten. Sperren beendet alle Sitzungen sofort. „Passwort-Link“ für vergessene Passwörter. Spalte **2FA** zeigt, wer die Zwei-Faktor-Anmeldung eingerichtet hat; **„2FA zurücksetzen“** hilft bei verlorenem Handy (vorher per Rückruf sicherstellen, dass die Anfrage echt ist – die Person wird abgemeldet, der Vorgang protokolliert).
 - **Zugangscodes**: „Code erstellen“ → für wen, Zugangsdauer (Standard 1 Stunde), einlösbar innerhalb von, Anzahl. Code oder Link sofort kopieren bzw. per E-Mail öffnen – er wird nur dieses eine Mal angezeigt. Die Person öffnet den Link und klickt „Vorschau starten“; unten links sieht sie die Restzeit. In der Liste sehen Sie, wann, von welcher Adresse und mit welchem Gerät eingelöst wurde. „Zugang beenden“/„Widerrufen“ sperrt sofort. „Neuer Code“ erstellt einen weiteren Code für dieselbe Person.
 - **Konten aus Zugangscodes** (auf derselben Seite): Wer sich während der Vorschau als Kunde registriert oder ein Mitarbeiterkonto beantragt, erscheint hier – öffnen, sperren/entsperren, Passwort-Link erstellen oder endgültig löschen. In Kunden- und Teamlisten sind diese Konten mit „über Zugangscode“ markiert.
 - **Kunden** → Betreuung neu zuordnen; Kunde endgültig löschen (Konfigurationen bleiben ohne Kundenbezug erhalten).
@@ -104,3 +105,15 @@ Der Produkteditor speichert Änderungen nacheinander. Vor einem Schrittwechsel w
 | `grafik_kontext` | Browser hat die Grafikausgabe beendet. Automatische Wiederherstellung abwarten oder die 3D-Ansicht neu starten; bei Wiederholung Browser/Hardwarebeschleunigung prüfen. |
 
 Dialoge behalten den Tastaturfokus. Escape schließt die aktive Überlagerung, Tab bleibt im Dialog und der Fokus kehrt anschließend zur auslösenden Schaltfläche zurück. In offenen Dialogen verändern 3D-Tastenkürzel keine Auswahl im Hintergrund.
+
+## 9. Zwei-Faktor-Anmeldung für Mitarbeiter
+
+Zusätzlich zum Passwort fragt die Anmeldung einen 6-stelligen Code aus einer Authenticator-App ab (Microsoft Authenticator, Google Authenticator, 1Password …). Wer nur das Passwort kennt, kommt nicht hinein.
+
+- **Einrichten:** Im Mitarbeiterbereich unten links „Zwei-Faktor“ → „Jetzt einrichten“ → QR-Code mit der App scannen (geht das nicht: „QR-Code lässt sich nicht scannen?“ zeigt den Schlüssel zum Abtippen) → angezeigten Code eingeben. Ist Zwei-Faktor für Ihre Rolle Pflicht, erscheint dieser Schritt direkt nach dem Passwort.
+- **Wiederherstellungscodes:** Nach der Einrichtung zeigt der Mitarbeiterbereich 10 Codes – **nur dieses eine Mal**. Kopieren oder als Datei sichern und an einem sicheren Ort ablegen (Passwortmanager). Jeder Code ersetzt einmal die App. Unter „Zwei-Faktor“ sehen Sie, wie viele noch übrig sind, und erzeugen mit einem aktuellen App-Code neue (die alten werden ungültig).
+- **Anmelden:** E-Mail und Passwort → Code aus der App (wechselt alle 30 Sekunden, jeder gilt nur einmal). Kein Handy zur Hand: „Wiederherstellungscode verwenden“.
+- **Neues oder verlorenes Handy:** Mit einem Wiederherstellungscode anmelden, dann „Zwei-Faktor“ → abschalten und neu einrichten. Ist Zwei-Faktor Pflicht oder sind keine Codes mehr da: die Verwaltung setzt die Zwei-Faktor-Anmeldung unter *Team* zurück; danach neu einrichten.
+- **Zu viele falsche Codes:** Nach 6 Fehlversuchen ist die Anmeldung 15 Minuten gesperrt. Häufigste Ursache: falsche Uhrzeit am Handy – automatische Uhrzeit einschalten.
+
+Für die Einrichtung auf dem Server (Vercel): `TOTP_SCHLUESSEL` (mindestens 32 Zeichen, z. B. `openssl rand -base64 48`) setzen; Pflicht für Rollen mit `ZWEI_FAKTOR_PFLICHT=admin` (kommagetrennt, oder `alle`). Details: `docs/SICHERHEIT.md` Abschnitt 4.

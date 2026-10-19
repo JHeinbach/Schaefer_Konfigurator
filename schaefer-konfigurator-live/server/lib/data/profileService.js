@@ -19,7 +19,7 @@ import { ROLE, ACCOUNT_STATUS } from './codes.js';
 /**
  * @typedef {{ id: string, email: string, name: string, phone: string, role: string, status: string,
  *   sapCode: string, createdAt: import('./database.types.js').Timestamp, approvedAt: import('./database.types.js').Timestamp | null,
- *   lastLogin: import('./database.types.js').Timestamp | null, zugangscode: number | null }} TeamMemberDto
+ *   lastLogin: import('./database.types.js').Timestamp | null, zugangscode: number | null, zweiFaktor?: boolean }} TeamMemberDto
  */
 
 /** @param {ProfileRow} r @returns {TeamMemberDto} */
@@ -34,7 +34,12 @@ export const findById = id => (isUuid(id) ? q.one('SELECT * FROM profiles WHERE 
 /** @param {string} id @returns {Promise<ProfileRow | null>} */
 export const findActiveById = id => (isUuid(id) ? q.one("SELECT * FROM profiles WHERE id = $1 AND account_status = 'ACTIVE'", id) : Promise.resolve(null));
 /** @returns {Promise<TeamMemberDto[]>} */
-export async function listTeam() { return (await q.all("SELECT * FROM profiles ORDER BY CASE account_status WHEN 'ACTIVE' THEN 0 WHEN 'PENDING' THEN 1 ELSE 2 END, full_name")).map(toDto); }
+/** Teamliste samt Zwei-Faktor-Zustand (nur ja/nein, nie das Geheimnis) @returns {Promise<TeamMemberDto[]>} */
+export async function listTeam() {
+  const rows = await q.all(`SELECT p.*, (m.confirmed_at IS NOT NULL) AS mfa FROM profiles p LEFT JOIN staff_mfa m ON m.profile_id = p.id
+    ORDER BY CASE p.account_status WHEN 'ACTIVE' THEN 0 WHEN 'PENDING' THEN 1 ELSE 2 END, p.full_name`);
+  return rows.map(r => ({ ...toDto(r), zweiFaktor: !!r.mfa }));
+}
 /** Aktive Personen, denen Kunden zugeordnet werden können (Vertrieb, Technik, Verwaltung) */
 export async function assignableTeam() {
   return q.all("SELECT id, full_name AS name FROM profiles WHERE account_status = 'ACTIVE' AND role IN ('SALES', 'TECHNICIAN', 'ADMIN') ORDER BY full_name");

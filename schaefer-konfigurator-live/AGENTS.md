@@ -26,7 +26,7 @@ Andere Ordner im Repository (`SCHAEFER Konfigurator-Plattform`, `SCHAEFER Rack-K
 - **Browser** sendet nur Auswahl (`values`), Menge, Texte – nie Preise. Er ruft ausschließlich `/api/*` auf.
 - **Routen** (`server/api/*.js`) prüfen Anmeldung/Rechte, lesen den Anfragekörper und rufen Dienste auf. Kein SQL.
 - **Dienste** (`server/lib/data/`) enthalten die Fachlogik und **alles SQL**:
-  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
+  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
 - **Datenbank** sichert Integrität selbst: Constraints, Trigger (Unveränderlichkeit, Sperren), Funktionen `save_quote_atomic` und `catalog_sync_projection`, RLS.
 
 ## 4. Guardrails – nicht verhandelbar
