@@ -50,7 +50,7 @@ Dann http://localhost:5190 öffnen. Die lokale Datenbank (PGlite, gleiches Schem
 | Dateien | Vercel Blob (privat) | Kopie in `data/uploads` |
 | Lokale Änderungen | kommen nie hier an | werden beim nächsten Abgleich überschrieben |
 
-- Bei jedem `npm start` holt der Server zuerst den aktuellen Online-Stand (`tools/daten-holen.mjs`); von Hand: `npm run daten:holen`. Schlägt das fehl (offline), startet er mit der vorhandenen Kopie. Die vorige Kopie bleibt als `data/pglite-vorher` liegen.
+- `npm start` arbeitet mit der vorhandenen lokalen Datenbank weiter – sie wird beim Start **nicht** mehr ersetzt (kein Reset). Den aktuellen Online-Stand holt nur ein ausdrückliches `npm run daten:holen` (`tools/daten-holen.mjs`); die bisherige lokale Datenbank bleibt dabei als datierte Sicherung unter `data/pglite-sicherungen/` liegen und wird nie automatisch gelöscht. Früheres Verhalten (Abgleich bei jedem Start): `KOPIE_BEIM_START=1`.
 - Gelesen wird mit der Rolle `lokal_kopie`, die in Supabase **nur lesen** darf (jede Transaktion schreibgeschützt). Ihr Zugang steht in `.env.quelle`; diese Datei liest nur der Abgleich, nie der Server. Einmalig einrichten bzw. Passwort erneuern: `npm run lese-zugang` (braucht `ADMIN_DATABASE_URL`).
 - Der lokale Server bekommt **keine** `DATABASE_URL` und kein Blob-Token. Ist trotzdem eine `DATABASE_URL` gesetzt, zeigt jede Seite einen roten Warnhinweis; sonst steht oben „Lokale Kopie der Online-Daten (Stand …)“.
 - Tests laufen immer in einer Datenbank im Arbeitsspeicher, auch wenn `.env.local` eine Adresse enthält.
@@ -68,7 +68,7 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 | Befehl | Wirkung |
 |---|---|
 | `npm start` | Online-Stand lokal kopieren, dann lokaler Server auf Port 5190 |
-| `npm run daten:holen` | Online-Stand (Datenbank + Medien) in die lokale Kopie holen; `-- --dateien-neu` lädt alle Dateien neu |
+| `npm run daten:holen` | Online-Stand (Datenbank + Medien) in die lokale Kopie holen – der bisherige lokale Stand bleibt als Sicherung unter `data/pglite-sicherungen/`; `-- --dateien-neu` lädt alle Dateien neu |
 | `npm run lese-zugang` | Nur-Lese-Rolle `lokal_kopie` in Supabase anlegen/erneuern und in `.env.quelle` speichern |
 | `npm run dev` | wie `start`, startet bei Codeänderungen neu |
 | `npm run build` | Formatprüfung + Konfigurator-Seite + Browser-Module + Versionsinfo |

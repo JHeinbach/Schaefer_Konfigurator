@@ -3,10 +3,13 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Aufruf:  npm run daten:holen [-- --dateien-neu]
-                 läuft außerdem automatisch beim Start des lokalen Servers (server/local.js)
+                 nur ausdrücklich – nicht mehr automatisch beim Serverstart (außer KOPIE_BEIM_START=1)
      2. Ablauf: Online-Datenbank nur lesend öffnen (QUELLE_DATABASE_URL aus .env.quelle,
-        Rolle lokal_kopie) → in eine NEUE lokale Datenbank kopieren → bei Erfolg die alte
-        lokale Kopie ersetzen (vorige bleibt als data/pglite-vorher) → Medien-Dateien laden
+        Rolle lokal_kopie) → in eine NEUE lokale Datenbank kopieren → bei Erfolg die bisherige
+        lokale Datenbank als datierte Sicherung ablegen (data/pglite-sicherungen/JJJJ-MM-TT_HH-MM-SS,
+        wird NIE automatisch gelöscht) und die neue Kopie verwenden → Medien-Dateien laden
+       Zurück zu einer Sicherung: Server beenden, data/pglite umbenennen, gewünschte Sicherung nach
+       data/pglite kopieren, Server starten.
      3. Ergebnis: data/kopie-stand.json (Zeitpunkt, Tabellen, Dateien) – der lokale Server
         zeigt diesen Stand als Hinweis oben auf jeder Seite.
 
@@ -51,7 +54,8 @@ export async function holeDaten({ beimStart = false, dateienNeu = false } = {}) 
   }
   if (config.localDbDir === 'memory://') throw new Error('PGLITE_DIR=memory: keine dauerhafte lokale Datenbank zum Befüllen.');
 
-  const dir = config.localDbDir, neu = dir + '-neu', vorher = dir + '-vorher';
+  const dir = config.localDbDir, neu = dir + '-neu';
+  const sicherung = path.join(path.dirname(dir), 'pglite-sicherungen', new Date().toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-'));
   const t0 = Date.now();
   fs.rmSync(neu, { recursive: true, force: true });
 
@@ -79,13 +83,13 @@ export async function holeDaten({ beimStart = false, dateienNeu = false } = {}) 
   } finally { await src.end().catch(() => {}); }
   await db.closeDb();
 
-  // Neue Kopie übernehmen; die vorige bleibt als Sicherung liegen
+  // Neue Kopie übernehmen; die bisherige lokale Datenbank bleibt als datierte Sicherung liegen (kein Datenverlust)
   try {
-    fs.rmSync(vorher, { recursive: true, force: true });
-    if (fs.existsSync(dir)) fs.renameSync(dir, vorher);
+    if (fs.existsSync(dir)) { fs.mkdirSync(path.dirname(sicherung), { recursive: true }); fs.renameSync(dir, sicherung); }
     fs.renameSync(neu, dir);
   } catch (e) {
-    fs.rmSync(neu, { recursive: true, force: true });
+    // Bisherige Datenbank zurücklegen, falls sie schon verschoben war – die neue Kopie bleibt als -neu liegen (nichts löschen)
+    if (!fs.existsSync(dir) && fs.existsSync(sicherung)) fs.renameSync(sicherung, dir);
     throw new Error(`Lokale Datenbank ist in Benutzung (${e instanceof Error ? e.message : e}). Bitte den lokalen Server beenden und erneut „npm run daten:holen“ ausführen.`);
   }
 
@@ -112,6 +116,7 @@ export async function holeDaten({ beimStart = false, dateienNeu = false } = {}) 
 
   const rows = Object.values(result.tables).reduce((a, b) => a + b, 0);
   console.log(`Lokale Kopie aktualisiert: ${Object.keys(result.tables).length} Tabellen, ${rows} Zeilen aus ${host} (${((Date.now() - t0) / 1000).toFixed(1)} s).`
+    + (fs.existsSync(sicherung) ? ` Bisheriger lokaler Stand gesichert in ${path.relative(ROOT, sicherung)}.` : '')
     + ` Dateien: ${files.geladen} geladen, ${files.vorhanden} schon vorhanden${files.fehlend.length ? `, ${files.fehlend.length} nicht verfügbar${quelle.BLOB_READ_WRITE_TOKEN ? '' : ' (kein BLOB_READ_WRITE_TOKEN in .env.quelle)'}` : ''}.`);
   for (const w of result.warnings) console.warn('Hinweis:', w);
   return stand;

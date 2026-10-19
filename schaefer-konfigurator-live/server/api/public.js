@@ -16,6 +16,7 @@ import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { requireCustomer, requireStaff, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
+import { withActor } from '../lib/data/trashService.js';
 import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
 
@@ -125,7 +126,8 @@ export function registerPublic(r) {
   });
   r.del('/api/meine/konfigurationen/:id', async (req, res, { user, params }) => {
     requireCustomer(user);
-    await quotes.deleteCustomerDraft(await quotes.loadForUser(user, params.id));
+    const c = await quotes.loadForUser(user, params.id);
+    await withActor(`Kunde ${user.email}`, () => quotes.deleteCustomerDraft(c));   // landet im Papierkorb
     sendJson(res, 200, { ok: true });
   });
 
