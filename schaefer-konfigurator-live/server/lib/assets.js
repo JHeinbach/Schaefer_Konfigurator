@@ -52,7 +52,11 @@ export async function ingestAsset(buf, originalName, actor, { productId = null }
   } else {
     let r;
     try { r = await optimizeGlb(buf, { name }); }
-    catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(422, e.message || 'Das 3D-Modell konnte nicht verarbeitet werden.', { hinweis: 'Häufige Ursachen: externe Texturdateien (beim Export „Einbetten“ wählen), beschädigter Export oder nicht unterstützte Erweiterungen. Bitte erneut als GLB exportieren.', code: 'modell_defekt' }); }
+    catch (e) {
+      if (e instanceof HttpError) throw e;
+      console.error('3D-Optimierung fehlgeschlagen', e);
+      throw new HttpError(503, 'Das 3D-Modell konnte auf dem Server nicht fertig verarbeitet werden.', { hinweis: 'Bitte erneut versuchen. Bleibt der Fehler, dem Entwicklungsteam den Fehlercode modell_verarbeitung und die Uhrzeit melden. Ein erneuter Export Ihrer Datei ist ohne weitere Prüfung nicht erforderlich.', code: 'modell_verarbeitung' });
+    }
     for (const [k, v] of Object.entries(r.variants)) {
       const key = `assets/${id}/${k}.glb`;
       await putObject(key, v.bytes, 'model/gltf-binary');

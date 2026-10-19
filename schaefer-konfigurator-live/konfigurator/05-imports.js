@@ -8,18 +8,23 @@
    Die Bausteine 05–79 werden von tools/build-konfigurator.mjs zu EINEM Modul
    in public/konfigurator.html zusammengesetzt (Reihenfolge = Dateiname).
    ===================================================================== */
+import { draftRecovery } from '/assets/js/draft-recovery.js';
+import { requestJson } from '/assets/js/request.js';
+import { modelDimensions } from '/shared/model-dimensions.js';
+import { packSelection, unpackSelection } from '/assets/js/share-state.js';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createPriceCounter } from '/assets/js/price-counter.js';
+import { createProductControls } from '/assets/js/product-controls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
-import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
+import { createRoomScenery } from '/assets/js/room-scenes.js';
+import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from '/assets/js/camera-framing.js';
 import * as Engine from '/shared/engine.js';
+import { featureView, focusSection, createViewFollower } from '/assets/js/view-guidance.js';
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
 import { buildModel, setGlbOptions } from '/assets/js/builders/index.js';
 import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.js';

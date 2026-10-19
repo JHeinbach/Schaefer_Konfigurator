@@ -77,3 +77,22 @@ test('Bilder werden als WebP neu kodiert', async () => {
   const meta = await sharp(Buffer.from(await img.arrayBuffer())).metadata();
   assert.equal(meta.width, 64); assert.equal(meta.exif, undefined);
 });
+
+/* Inhalt: Komprimierte Eingänge müssen wie im Upload-Hinweis zugesagt funktionieren. */
+test('Draco-komprimiertes GLB wird entpackt, optimiert und behält Bauteilnamen und Maße', async () => {
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const { draco } = await import('@gltf-transform/functions');
+  const { default: codec } = await import('draco3dgltf');
+  const { createRequire } = await import('node:module'); const { readFile } = await import('node:fs/promises');
+  const require = createRequire(import.meta.url);
+  const encoder = await codec.createEncoderModule({ wasmBinary: await readFile(require.resolve('draco3dgltf/draco_encoder.wasm')) });
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.encoder': encoder });
+  const doc = await io.readBinary(new Uint8Array(await makeTestGlb())); await doc.transform(draco());
+  const compressed = Buffer.from(await io.writeBinary(doc));
+  const uploaded = await admin.post('/api/intern/medien?name=draco-schrank.glb', compressed);
+  assert.equal(uploaded.status, 200, uploaded.text);
+  assert.equal(uploaded.j.item.report.varianten.web.validation.errors, 0);
+  assert.equal(uploaded.j.item.report.masse.breiteMm, 800);
+  assert.deepEqual(uploaded.j.item.report.bauteile.sort(), ['Korpus', 'Tuer_links'].sort());
+});

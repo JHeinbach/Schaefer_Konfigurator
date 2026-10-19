@@ -38,13 +38,13 @@ const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
      Keine Grafiklast beim Nutzer: je Ansicht entsteht einmalig ein geglättetes Echtzeitbild (wenige Durchläufe,
      nur im Leerlauf, eine Ansicht nach der anderen), danach im Browser gespeichert. */
-  const SHOT_VERSION = 'pv4';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
+  const SHOT_VERSION = 'werkstattlicht1';   // erhöhen, wenn sich Kamera, Licht oder Modelle ändern – gespeicherte Standbilder werden dann neu gerechnet
   const views = (() => {
     const mem = new Map();
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
     const strip = $('#views'), photo = $('#photo'), imgs = [...photo.querySelectorAll('img')], wrap = $('#stageWrap');
     const aspectBucket = () => { const [w, h] = Stage.size; return Math.round(Math.min(1.5, w / Math.max(1, h)) * 10) / 10; };
-    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
+    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, materials: Stage.materialRevision, shots: Stage.shotOrder.map(id => [id, Stage.shots[id]]), s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
     const rasterSamples = () => ({ standard: 8, high: 16, ultra: 32 }[GFX.quality.level] || 16);
     const VL = () => Stage.shotOrder.map(id => ({ id, label: Stage.shots[id].label }));
     const idx = () => Math.max(0, VL().findIndex(v => v.id === cur));
@@ -58,7 +58,7 @@ const Shell = (() => {
       const e = entry[id] || prevEntry[id]; b.classList.toggle('wait', !entry[id]);
       const im = b.querySelector('img'); if (e && im.getAttribute('src') !== e.thumb) im.src = e.thumb;
     }
-    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+    function markSelected() { strip.querySelectorAll('.vw').forEach(b => b.setAttribute('aria-selected', b.dataset.view === cur)); const b = strip.querySelector('[aria-selected="true"]'); if (b) { const left = b.offsetLeft, right = left + b.offsetWidth; if (left < strip.scrollLeft || right > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: left - (strip.clientWidth - b.offsetWidth) / 2, behavior: reduced() ? 'instant' : 'smooth' }); } }
     function counter() { const c = $('#gCount'); if (c) c.textContent = `${idx() + 1} / ${VL().length}`; const l = $('#gLabel'); const v = VL()[idx()]; if (l && v) l.textContent = lbl(v); }
     async function showImage(url, dir = 0) {
       const next = imgs[flip ^ 1], prev = imgs[flip];
@@ -90,7 +90,8 @@ const Shell = (() => {
       if (mode === 'gallery') { if (entry[cur]) showImage(entry[cur].full); else { Stage.applyShot(cur, { dur: 0 }); Stage.renderOnce(); hideImage(); } }
       pump();
     }
-    function show(id, { animate = true, dir = 0 } = {}) {
+    function show(id, { animate = true, dir = 0, automatic = false } = {}) {
+      follower.cancel(); if (!automatic) spy.manual(950);
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
@@ -108,7 +109,7 @@ const Shell = (() => {
     }
     let flying = false;
     const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canFly = () => !reduced() && App.view === 'config' && !App.building && Stage.root.children.length > 0 && !Stage.contextLost && !Stage.exporting && !document.hidden;
+    const canFly = () => !reduced() && App.view === 'config' && !App.building && Stage.root.children.length > 0 && !Stage.contextLost && !Stage.exporting && Stage.visible && !document.hidden;
     function endFly() { if (!flying) return; flying = false; ++modeTok; wrap.classList.remove('flying'); Stage.setMode('gallery'); note(); }
     function flyTo(id) {
       const tok = ++modeTok; flying = true;
@@ -129,7 +130,16 @@ const Shell = (() => {
     }
     // Ausstattung rechts gewählt bzw. Abschnitt erreicht: passende feste Ansicht anfliegen (auch zurück aus freier Drehung).
     // Nicht, solange jemand gerade selbst im Modell dreht oder zoomt.
-    function suggest(id, opts) { if (Stage.shots[id] && Stage.idleMs > 900) show(id, opts); }
+    const follower = createViewFollower({
+      isActive: () => App.view === 'config',
+      isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && !Stage.controls.interacting && Stage.idleMs >= 700,
+      show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
+    });
+    const suggest = (id, opts) => follower.suggest(id, opts);
+    const takeControl = () => { follower.cancel(); spy.manual(1200); hint(false); };
+    Stage.controls.addEventListener('start', takeControl);
+    Stage.controls.addEventListener('input', takeControl);
+    $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
     const decoded = new Set();
     function preloadNeighbours() {
       const i = idx(), L = VL(); if (!L.length) return;
@@ -187,7 +197,7 @@ const Shell = (() => {
       else if (!entry[cur]) { t = Stage.contextLost ? 'Ansicht vorübergehend nicht verfügbar' : 'Ansicht wird aktualisiert'; cls = Stage.contextLost ? '' : 'busy'; }
       el.className = 'stage-note ' + cls; el.innerHTML = t ? `<i></i>${esc(t)}` : '';
     }
-    const idle = () => App.view === 'config' && performance.now() - (App.lastInput || 0) > 700 && !Stage.cameraMoving && !Stage.exporting && !Stage.contextLost;
+    const idle = () => !App.entering && App.view === 'config' && performance.now() - (App.lastInput || 0) > 700 && performance.now() > (App.motionUntil || 0) && !Stage.cameraMoving && !Stage.exporting && !Stage.contextLost;
     async function gate() { while (!idle()) await new Promise(r => setTimeout(r, 180)); }
     let pumpT = null;
     function pump() { clearTimeout(pumpT); pumpT = setTimeout(run, 400); }
@@ -210,8 +220,8 @@ const Shell = (() => {
       rasterBusy = true; const k = key, tok = token, ep = Stage.contextEpoch;
       try {
         const [w0, h0] = Stage.size, pr = Stage.pixelRatio;
-        const h = Math.max(480, Math.min(900, Math.round(h0 * Math.min(pr, 1.5)))), w = Math.round(h * w0 / Math.max(1, h0) / 2) * 2;
-        const cv = await Stage.renderShot(id, w, h, { samples: rasterSamples(), chunk: 2, gate, alive: () => tok === token && key === k && !App.building });
+        const h = Math.max(240, Math.min(440, Math.round(h0 * Math.min(pr, 1)))), w = Math.round(h * w0 / Math.max(1, h0) / 2) * 2;
+        const cv = await Stage.renderShot(id, w, h, { samples: rasterSamples(), chunk: 1, gate, alive: () => tok === token && key === k && !App.building });
         if (!cv || tok !== token || App.building || ep !== Stage.contextEpoch) return;
         const blob = await new Promise(r => cv.toBlob(r, 'image/webp', 0.93));
         if (!blob || tok !== token || entry[id]) return;
@@ -255,6 +265,7 @@ const Shell = (() => {
     });
     return {
       show, suggest, step, setMode, refreshKey,
+      dismissHint() { hint(false); },
       enter3D() { if (mode === '3d') hint(true); else setMode('3d'); }, hidePhoto: hideImage, note, get list() { return VL(); }, keyFor: viewKey, version: SHOT_VERSION, presetDir: null,
       get current() { return cur; }, get photoOn() { return photoOn; }, get mode() { return mode; },
       thumbFull: id => (entry[id] ? entry[id].full : null),
@@ -267,6 +278,8 @@ const Shell = (() => {
       async ensure(id) { for (let i = 0; i < 360 && !entry[id]; i++) { pump(); await new Promise(r => setTimeout(r, 250)); } return entry[id] ? entry[id].full : null; },
     };
   })();
+
+  $('#pillTools').addEventListener('pointerdown', () => views.dismissHint());
 
   /* ---------- Hotspots (in dieser Fassung ohne Punkte – die Kategorien steuern die Ansichten) ---------- */
   const hotspots = { hide() {}, place() {}, refresh() {} };
@@ -285,8 +298,8 @@ const Shell = (() => {
         tmp.querySelectorAll('[data-set]').forEach(b => {
           if (b.matches('.ib, [data-info]')) return;
           const secEl = b.closest('.grp'), secT = secEl ? ((secEl.querySelector('.gt') || {}).textContent || '') : '';
-          const tEl = b.querySelector('.tl-t, .rw-t, span'), dEl = b.querySelector('.tl-d, .rw-d, small');
-          const title = (tEl ? tEl.textContent : b.textContent).replace(/\s+/g, ' ').trim(); if (!title) return;
+          const tEl = b.querySelector('.tl-t, .rw-t, .t') || [...b.querySelectorAll('span')].find(el => el.textContent.trim()), dEl = b.querySelector('.tl-d, .rw-d, small');
+          const title = (b.dataset.label || (tEl ? tEl.textContent : b.textContent)).replace(/\s+/g, ' ').trim(); if (!title) return;
           idx.push({ sec: st.id, title: secT && !norm(title).startsWith(norm(secT)) ? `${secT.trim()} · ${title}` : title, label: b.dataset.label || title, d: dEl ? dEl.textContent.trim() : '', text: norm(`${title} ${b.textContent} ${secT} ${SEC_TITLE[st.id]} ${b.dataset.label || ''}`), attrs: [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => [a.name, a.value]), checked: b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on'), feas: b.dataset.feas || 'ok' });
         });
       }
@@ -310,21 +323,57 @@ const Shell = (() => {
   })();
 
   /* ---------- Empfehlungen: geprüfte Vorlagen des Produkts ---------- */
-  function presetState(p) { return normalize({ ...App.state, ...(p.values || {}) }, Object.keys(p.values || {})); }
+  function presetState(p) { return normalize(p.values || {}, Object.keys(p.values || {})); }
   function presetPrice(p) { try { const b = bom(presetState(p)); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (p, cur) => { const pr = presetPrice(p), k = Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))); return `<button class="rc" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${cur === p.id}"><span class="ri" data-pv="${esc(k)}"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.description || '')}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === p.id ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  function presetDetails(p) {
+    const values = normalize(p.values || {}, Object.keys(p.values || {}));
+    const chars = visibleChars(values);
+    const rawChoices = chars.filter(c => c.type === 'choice' && c.display !== 'swatches').map(c => String(nameOfV(c, values[c.id]) || '').trim()).filter(Boolean);
+    const shortFact = s => s.replace(/^Untergestell mit\s+/i, '').replace(/^Mit\s+/i, '').replace(/\s*\(H\s*\d+\s*mm\)/i, '').replace(/^Sicherheits-/i, '').replace(/^Drehriegel\s+für\s+Vorhängeschloss$/i, 'Drehriegel').trim();
+    const choices = rawChoices.map(shortFact);
+    const swatches = chars.filter(c => c.display === 'swatches').slice(0, 2).map(c => ({ name: c.name, val: nameOfV(c, values[c.id]), bg: swatchBg(c, values[c.id]) }));
+    const dims = nominalDims(values);
+    return { values, rawChoices, choices, line1: choices.slice(0, 2).join(' · '), line2: choices.slice(2, 4).join(' · '), swatches, dims };
+  }
+  const presetCard = (p, cur) => {
+    const pr = presetPrice(p), d = presetDetails(p), k = Previews.keyFor(d.values, '@preset');
+    const sw = d.swatches.map(s => `<i style="background:${s.bg}" title="${esc(`${s.name}: ${s.val}`)}"></i>`).join('');
+    return `<button class="rc preset-option" data-act="presetClose" data-arg="${esc(p.id)}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-pressed="${cur === p.id}">
+      <span class="ri">${sw ? `<span class="ri-top"><span class="ri-sw" aria-hidden="true">${sw}</span></span>` : ''}<span class="preset-check" aria-hidden="true">${icon('check', 's')}</span><span class="ri-pv" data-pv-trim data-pv="${esc(k)}"></span></span>
+      <span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc([d.line1, d.line2, d.dims && fmtDims(d.dims)].filter(Boolean).join(' · '))}</span><span class="rp"><b class="num">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Auf Anfrage</span>'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span></span></button>`;
+  };
   function openRecos() {
     const list = DEF.presets || [];
-    $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationsempfehlungen</h2><p>Geprüfte Vorlagen für typische Einsatzzwecke – als Ausgangspunkt übernehmen und anpassen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    $('#modal').innerHTML = `<div class="dh"><div><span class="reco-eyebrow">${esc(DEF.name)}</span><h2>Vorlagen</h2></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
       <div class="db"><h3 class="rgrp">${esc(DEF.name)}</h3><div class="recos">${list.map(p => presetCard(p, App.preset)).join('') || '<p class="hint">Für dieses Produkt gibt es noch keine Vorlagen.</p>'}</div></div>`;
     openModal(true); Previews.observe($('#modal'));
+  }
+  function refreshRecoSelection() {
+    const buttons = $$('#recoImgs .reco-card'), list = DEF.presets || [];
+    const selected = list.find(p => eq(App.state, presetState(p)));
+    App.preset = selected?.id || null;
+    buttons.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.arg === App.preset));
+      const p = (DEF.presets || []).find(x => x.id === button.dataset.arg);
+      const prEl = button.querySelector('[data-reco-price]');
+      if (p && prEl) { const pr = presetPrice(p); prEl.textContent = pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'; }
+    });
   }
   function renderRecoCard() {
     const list = DEF.presets || [], box = $('.reco');
     box.hidden = !list.length;
-    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => `<span data-pv-trim data-pv="${esc(Previews.keyFor(normalize(p.values || {}, Object.keys(p.values || {}))))}"></span>`).join('');
-    $('#recoSub').textContent = `${plural(list.length, 'geprüfte Vorlage', 'geprüfte Vorlagen')} für ${DEF.name}`;
-    Previews.observe(box);
+    $('#recoImgs').innerHTML = list.slice(0, 3).map(p => {
+      const d = presetDetails(p), pr = presetPrice(p);
+      return `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}">
+        <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
+        <span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset'))}"></span>
+        <span class="reco-copy">
+          <span class="reco-name">${esc(p.name)}</span>
+          <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span>
+        </span>
+      </button>`;
+    }).join('');
+    Previews.observe(box); refreshRecoSelection();
   }
 
   /* ---------- Produkt wechseln ---------- */
@@ -408,16 +457,18 @@ const Shell = (() => {
 
   /* ---------- Szene anpassen: die Pille klappt nach oben auf (wie Porsche) ---------- */
   const SCENES = [
-    { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E4E6E9)' },
-    { k: 'werkstatt', t: 'Werkstatt', bg: 'linear-gradient(180deg, #E4E6E7 0 55%, #A9ADAF 55% 100%)' },
-    { k: 'buero', t: 'Büro', bg: 'linear-gradient(180deg, #F3F2EF 0 55%, #C8A77F 55% 100%)' },
-    { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 55%, #3E4245 55% 100%), repeating-linear-gradient(0deg, #F1F3F3 0 7px, #C9CDCF 7px 8px)' },
-    { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 55%, #C29E74 55% 100%)' },
+    { k: 'studio', t: 'Studio', bg: 'radial-gradient(circle at 50% 70%, #FAFBFC, #E2E5E8)' },
+    { k: 'umkleide', t: 'Umkleide', bg: 'linear-gradient(180deg, transparent 0 58%, #5F6567 58% 100%), repeating-linear-gradient(0deg, #F2F4F3 0 6px, #CDD2D1 6px 7px)' },
+    { k: 'werkstatt', t: 'Werkhalle', bg: 'linear-gradient(180deg, #D9DCDA 0 34%, #B5BAB8 34% 58%, #A7ACAB 58% 74%, #E3B126 74% 77%, #A7ACAB 77% 100%)' },
+    { k: 'buero', t: 'Personalraum', bg: 'linear-gradient(180deg, #F1EEE8 0 58%, #C6A57E 58% 100%)' },
+    { k: 'beton', t: 'Sichtbeton', bg: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 40%), linear-gradient(180deg, #B9BAB7 0 58%, #9FA19E 58% 100%)' },
   ];
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
-    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
-    const isOpen = () => pill.classList.contains('open');
+    inner.inert = true;
+    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    let desiredOpen = false, panelAnimation = null;
+    const isOpen = () => desiredOpen;
     function render() {
       // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
       const u = App.ui, anims = [], seen = new Set();
@@ -426,20 +477,38 @@ const Shell = (() => {
         const all = Stage.Doors.list.filter(x => x.anim.group === gid);
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
-      inner.innerHTML = `<div class="sp-grid">
-        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
+      patchHTML(inner, `<div class="sp-grid">
+        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
-        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
+        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
     }
-    function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
+    function toggle(on = !isOpen()) {
+      const wasOpen = desiredOpen, previousClip = panelAnimation ? getComputedStyle(pill).clipPath : null;
+      desiredOpen = on; panelAnimation?.cancel(); panelAnimation = null;
+      App.motionUntil = performance.now() + 340; inner.inert = !on;
+      btn.setAttribute('aria-expanded', on);
+      if (on) { views.dismissHint(); spy.manual(1000); render(); }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pill.classList.toggle('open', on); return; }
+      // Nur die Sichtblende animieren: die Glasfläche wird einmal im Zielmaß
+      // angelegt; kein Layout und kein großer Blur-Neuaufbau für jedes Bild.
+      pill.classList.add('open');
+      const style = getComputedStyle(pill), padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom), radius = style.borderTopLeftRadius;
+      const hidden = Math.max(0, pill.offsetHeight - pill.querySelector('.pt-row').offsetHeight - padding);
+      const closed = `inset(${hidden}px 0 0 0 round ${radius})`, opened = `inset(0px 0 0 0 round ${radius})`;
+      const anim = pill.animate([{ clipPath: previousClip || (wasOpen ? opened : closed) }, { clipPath: on ? opened : closed }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+      panelAnimation = anim;
+      if (on) inner.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+      anim.onfinish = () => { if (panelAnimation !== anim) return; panelAnimation = null; pill.classList.toggle('open', desiredOpen); };
+    }
     btn.addEventListener('click', () => toggle());
     document.addEventListener('pointerdown', e => { if (isOpen() && !pill.contains(e.target) && !$('#stageWrap').contains(e.target)) toggle(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) toggle(false); });
     return { toggle, refresh() { if (isOpen()) render(); } };
   })();
   function setScene(k) {
-    App.ui.env = k; Stage.setEnvironment(k);
+    const changed = App.ui.env !== k; App.ui.env = k; Stage.setEnvironment(k);
     applyToggles(); views.refreshKey();
+    if (changed && Stage.root.children.length && App.view === 'config') views.show('hero');
     LS.set('skp-scene', k);
   }
 
@@ -454,7 +523,7 @@ const Shell = (() => {
       const s = App.state, b = App.bom, r = App.report, st = articleStatus(s), dl = delivery(s), o = offerData();
       const hero = views.thumbFull('hero');
       const gal = ['front', 'open', 'side', 'top'].filter(id => views.available(id)).slice(0, 4);
-      el.innerHTML = `<div class="sum-in">
+      patchHTML(el, `<div class="sum-in">
         <div class="sum-back"><button class="lnk" data-act="closeSummary">${icon('left', 's')} Zurück zur Konfiguration</button></div>
         <div class="sum-top">
           <div><figure class="sum-hero" id="sumHero" style="margin:0">${hero ? `<img src="${hero}" alt="Rendering der Konfiguration">` : '<div class="wait"></div>'}</figure>
@@ -473,7 +542,7 @@ const Shell = (() => {
               <p class="p-legal" style="margin:6px 0 0">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis.</p>`}
             </div>
             <button class="chipbtn ${r.errs ? 'err' : ''}" data-act="checks"><span class="ic">${icon(r.errs ? 'alert' : 'check', 's')}</span>${r.errs ? `${plural(r.errs, 'Fehler', 'Fehler')} im Prüfbericht` : 'Geprüft: lieferbare Kombination'}</button>
-            <button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button>
+            <button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button>
             <div class="grid2"><button class="btn grey" data-act="export" data-arg="pdf">${icon('print', 's')} PDF</button><button class="btn grey" data-act="code">${icon('link', 's')} Code</button></div>
             <p class="p-legal" style="margin:0">${esc(priceLegal(b))}. Verbindliches Angebot durch SCHÄFER.</p>
           </div>
@@ -483,9 +552,9 @@ const Shell = (() => {
           <section><h2>Stückliste${o.menge > 1 ? ` für ${fmtNum(o.menge)} Stück` : ''}</h2><div class="tscroll">${bomTable(o)}</div></section>
           <section><h2>Technische Zeichnung</h2><div class="drawing">${drawingSVG()}</div></section>
           <section><h2>Export</h2><div class="exports">${[...EXPORTS, ...SAVED_EXPORTS.filter(x => !x.staff || isStaff())].map(e => `<button class="exp" data-act="export" data-arg="${e.k}"><span class="ext">${e.ext}</span><span><span class="t">${e.t}</span><br><span class="d">${e.d}</span></span></button>`).join('')}</div></section>
-        </div></div>`;
+        </div></div>`);
       hydrateIcons(el);
-      const qi = $('#sumQty'); if (qi) qi.addEventListener('change', () => setQty(qi.value));
+      const qi = $('#sumQty'); if (qi) qi.onchange = () => setQty(qi.value);
       const tok = ++heroTok;
       if (!hero) views.ensure('hero').then(u => { if (!u || tok !== heroTok || !el.classList.contains('on')) return; const h = $('#sumHero'); if (h) h.innerHTML = `<img src="${u}" alt="Rendering der Konfiguration">`; });
       (async () => { for (const id of gal) { if (views.thumbFull(id)) continue; const u = await views.ensure(id); if (tok !== heroTok || !el.classList.contains('on')) return; const g = el.querySelector(`.sg[data-v="${id}"]`); if (u && g) g.innerHTML = `<img src="${u}" alt="">`; } })();
@@ -501,14 +570,30 @@ const Shell = (() => {
 
   /* ---------- Scroll-Spy: feste Positionen folgen der Kategorie im Blick ---------- */
   const spy = (() => {
-    let holdUntil = 0, t = null, last = null, scrolledAt = -1e9;
-    addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
-    const io = new IntersectionObserver(es => {
-      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== 'gallery') return;
-      const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
-      clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
-    }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; } };
+    let holdUntil = 0, timer = null, last = null, raf = 0;
+    function update() {
+      raf = 0;
+      if (performance.now() < holdUntil || Stage.controls.interacting || Stage.idleMs < 700 || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open')) return;
+      const panel = $('#pbody').getBoundingClientRect();
+      if (panel.top > innerHeight || panel.bottom < 90) return;
+      const focus = Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * 0.3);
+      const cats = [...document.querySelectorAll('#pbody .cat')].filter(e => !e.hidden);
+      const hit = focusSection(cats.map(el => ({ el, ...rect(el) })), focus);
+      if (!hit) return;
+      const groups = [...hit.el.querySelectorAll('.grp')].filter(e => e.getBoundingClientRect().height > 0);
+      const group = focusSection(groups.map(el => ({ el, ...rect(el) })), focus);
+      const sec = hit.el.dataset.sec, feature = group?.el.dataset.grp;
+      const ch = feature ? charById(feature) : null, view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
+      const key = `${sec}:${feature || ''}:${view}`;
+      if (key === last) return;
+      last = key; App.step = ACC.findIndex(a => a.id === sec); views.suggest(view);
+    }
+    const rect = el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
+    function schedule() { if (!raf) raf = requestAnimationFrame(update); }
+    // Laufende Positionsprüfung erfasst lange Abschnitte, Rückwärtsscrollen und schnelle Sprünge.
+    addEventListener('scroll', e => { if (e.target instanceof Element && e.target.closest('#stageWrap, #views, .modal, .flyout, .isheet')) return; schedule(); }, { passive: true, capture: true });
+    addEventListener('resize', () => { last = null; schedule(); }, { passive: true });
+    return { observe() { last = null; }, manual(ms) { holdUntil = performance.now() + ms; last = null; clearTimeout(timer); }, hold(ms) { holdUntil = performance.now() + ms; clearTimeout(timer); timer = setTimeout(() => { last = null; schedule(); }, ms + 20); } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -527,7 +612,7 @@ const Shell = (() => {
       <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
       <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Produktwelt', 'Alle Schränke und Tische')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
       <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
-    m.style.minWidth = '320px';
+    m.style.minWidth = 'min(320px, calc(100vw - 24px))';
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
     m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
   }
@@ -552,7 +637,7 @@ const Shell = (() => {
        if (views.mode !== '3d') views.setMode('3d');
        if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
        Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
-    spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
+    spDims: v => { App.motionUntil = performance.now() + 340; App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
   // Nach jedem Neuaufbau: Ansicht beibehalten, Standbilder aktualisieren
@@ -560,7 +645,9 @@ const Shell = (() => {
   function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit) Stage.reframe(700);
+    else if (fit && !App.focusFeature && !App.focusView) Stage.reframe(700);
+    if (App.focusView) { const nextView = App.focusView; App.focusView = null; views.suggest(nextView); }
+    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group])); }
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);
@@ -568,5 +655,5 @@ const Shell = (() => {
     if (first && views.mode !== '3d') views.setMode('3d');
   }
   Stage.setMode('gallery');
-  return { views, hotspots, search, summary, spy, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, presetState };
+  return { views, hotspots, search, summary, spy, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, refreshRecoSelection, presetState };
 })();

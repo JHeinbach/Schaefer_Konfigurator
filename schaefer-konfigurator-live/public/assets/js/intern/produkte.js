@@ -39,9 +39,10 @@ function newProduct(items) {
     foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="go">${icon('wand', 's')} Assistent starten</button>` });
   $$('#bc button', d.el).forEach(b => b.onclick = () => { start = b.dataset.k; $$('#bc button', d.el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
   d.$('#go').onclick = async () => {
-    const err = d.$('#ne'); err.hidden = true;
+    const err = d.$('#ne'), button = d.$('#go'); if (button.disabled) return; button.disabled = true; err.hidden = true;
     try { const r = await api('/api/intern/produkte', { method: 'POST', body: { name: d.$('#pn').value, vorlage: start, kopieVon: d.$('#cp') ? d.$('#cp').value : '' } }); d.close(); go(`/intern/produkte/${encodeURIComponent(r.id)}`); }
     catch (e) { err.hidden = false; $('span', err).innerHTML = errHtml(e); }
+    finally { if (button.isConnected) button.disabled = false; }
   };
 }
 export { can, fail };

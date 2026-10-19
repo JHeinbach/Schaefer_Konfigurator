@@ -165,3 +165,7 @@ svg.i.s { width: 16px; height: 16px; } svg.i.l { width: 26px; height: 26px; } sv
 }
 html { scrollbar-gutter: stable; }
 body { overflow-x: clip; }
+
+/* Inhalt: Lange Fehlertexte und Codes bleiben auch mobil innerhalb der Meldung. */
+.note > div, .note > span { min-width: 0; overflow-wrap: anywhere; }
+[aria-invalid="true"] { border-color: var(--err) !important; }

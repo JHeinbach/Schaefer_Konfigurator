@@ -88,8 +88,9 @@ function patchNode(x, y) {
   if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { x.replaceWith(y); return; }
   if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
   if (x.tagName === 'IMG' && x.getAttribute('src') !== y.getAttribute('src')) {
-    const src = y.getAttribute('src'), im = new Image(); im.src = src;
-    im.decode().then(() => { if (x.isConnected) x.setAttribute('src', src); }, () => { if (x.isConnected) x.setAttribute('src', src); });
+    const src = y.getAttribute('src'), im = new Image(); x.dataset.nextSrc = src; im.src = src;
+    const apply = () => { if (x.isConnected && x.dataset.nextSrc === src) { x.setAttribute('src', src); delete x.dataset.nextSrc; } };
+    im.decode().then(apply, apply);
     for (const at of [...y.attributes]) if (at.name !== 'src' && x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
     return;
   }
@@ -128,6 +129,8 @@ function set(patch, opts = {}) {
   if (eq(next, prev)) { if (opts.always) renderAll(); return false; }
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const live = liveAnimOnly(prev, next);
+  App.focusView = opts.focusView || null;
+  App.focusFeature = App.focusView ? null : pinned.find(k => charById(k)) || null;
   applyState(next, { fit: true, rebuild: !live });
   if (live) syncLiveAnims(true);
   const adj = (ev.adjustments || []).filter(a => !a.hidden && !pinned.includes(a.c));
@@ -162,17 +165,17 @@ function redo() { if (!App.fut.length) return; App.hist.push(App.state); const n
 
 /* ---------- 3D-Abgleich ---------- */
 let buildTimer = null, buildToken = 0;
-function scheduleBuild(fit) { App.building = true; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit), 16); }
+function scheduleBuild(fit) { App.building = true; const token = ++buildToken; clearTimeout(buildTimer); buildTimer = setTimeout(() => build3D(fit, token), 16); }
 // Neues Modell aufbauen, Shader im Hintergrund kompilieren – erst dann tauschen
-async function build3D(fit) {
-  const token = ++buildToken, stateKey = JSON.stringify(App.state);
+async function build3D(fit, token = ++buildToken) {
+  const stateKey = JSON.stringify(App.state);
   const t0 = performance.now();
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
   try {
     root = await buildModel(DEF, App.state);
     if (token !== buildToken) return;
-    if (!root) { App.building = false; Stage.ready(); Shell.views.noModel(); return; }
+    if (!root) { $('#modelError').hidden = true; App.building = false; Stage.ready(); Shell.views.noModel(); return; }
     await Stage.prepare(root);
     while (Stage.exporting && token === buildToken) await new Promise(r => setTimeout(r, 150));
     if (token !== buildToken) return;
@@ -187,12 +190,12 @@ async function build3D(fit) {
     Stage.Doors.restore(doorsBefore);
     console.error('3D-Modell konnte nicht aufgebaut werden', e);
     App.building = false; Stage.ready();
-    if (!build3D.warned) { build3D.warned = true; toast('Die 3D-Ansicht konnte für diese Auswahl nicht aktualisiert werden. Preise, Stückliste und Nummern sind korrekt.', { kind: 'err', ms: 7000 }); }
+    const notice = $('#modelError'); notice.hidden = false; notice.innerHTML = `${icon('warn', 's')} Die 3D-Ansicht zeigt noch den vorherigen Stand. Ihre neue Auswahl konnte nicht dargestellt werden. Bitte die Verbindung prüfen und erneut versuchen. <small>Fehlercode: modell_aufbau</small><br><button class="btn ghost" data-act="retryModel">3D-Ansicht erneut laden</button>`;
     return;
   } finally {
     if (root) Stage.disposeGroup(root);
   }
-  App.building = false; build3D.warned = false;
+  App.building = false; $('#modelError').hidden = true;
   for (const f of [() => syncLiveAnims(false), () => applyToggles(true), () => Shell.onBuild(fit)]) { try { f(); } catch (e) { console.error('Nach dem Aufbau', e); } }
   Stage.ready();
 }
@@ -202,15 +205,17 @@ function applyToggles(fresh = false) {
   Stage.root.traverse(o => { if (o.userData && o.userData.isSides) o.visible = !u.sides; });
   Stage.invalidate(true);
   if (fresh && u.doors) Stage.Doors.setAll('all', true);
-  drawDims();
+  drawDims(fresh);
   const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door); td.setAttribute('aria-pressed', u.doors);
   // mehrere einzeln klickbare Türen (Gruppe) → „Türen“ öffnet alle; sonst Bezeichnung der einen Bewegung
   const tl = td.querySelector('.lbl'); if (tl) { const ds = Stage.Doors.list.filter(d => d.door), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? f.label : 'Türen'; }
 }
 // Technische Bemaßung: Außenmaße aus dem Modell (Breite, Höhe, Tiefe)
-function drawDims() {
-  Stage.Dims.clear();
-  if (!App.ui.dims) return;
+function drawDims(fresh = false) {
+  if (!App.ui.dims) { Stage.Dims.show(false, fresh); if (fresh) { Stage.Dims.clear(); drawDims.key = null; } return; }
+  const modelKey = Stage.root.children[0]?.uuid;
+  if (drawDims.key === modelKey && Stage.dimGroup.children.length) { Stage.Dims.show(true, fresh); return; }
+  Stage.Dims.clear(); drawDims.key = modelKey;
   const b = Stage.contentBox; if (!b || b.isEmpty()) return;
   const g = Stage.root.children[0], ud = (g && g.userData.dims) || {};
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -220,7 +225,7 @@ function drawDims() {
   Stage.Dims.dim(V(x0, y0, zf), V(x0, b.max.y, zf), V(-0.2, 0, 0), `${fmtNum(ud.h || H)} mm`);
   Stage.Dims.dim(V(x1, y0 + 0.002, zf), V(x1, y0 + 0.002, zb), V(0.2, 0, 0), `${fmtNum(ud.d || D)} mm`);
   for (const e of ud.extra || []) if (e.a && e.b) Stage.Dims.dim(V(...e.a), V(...e.b), V(0, 0.12, 0), e.text, 'soft');
-  Stage.invalidate();
+  Stage.Dims.show(true, fresh); Stage.invalidate();
 }
 
 /* ---------- Zustandsschlüssel (Standbilder) ---------- */
@@ -228,7 +233,7 @@ function fnv(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h
 function canonicalState(s) { return { p: P.id, v: s, d: P.preview ? 1 : 0 }; }
 
 /* ---------- Konfigurationsspalte: Kopf, Kategorien, Preis ---------- */
-function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.search.refresh(); }
+function renderAll() { if (!App.state) return; renderHead(); renderAcc(); renderFoot(); Shell.search.refresh(); Shell.refreshRecoSelection(); }
 function renderHead() {
   const s = App.state, st = articleStatus(s), dl = delivery(s), dims = nominalDims(s);
   $('#cfgSeries').textContent = [FAMILIES[DEF.family] || 'SCHÄFER', DEF.category].filter(Boolean).join(' · ');
@@ -250,33 +255,41 @@ function secCount(id) { return 0; }
    Inhalte werden nur neu geschrieben, wenn sich ihr Markup tatsächlich ändert (Scrollposition bleibt ruhig). */
 let catHtml = {};
 function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
-function renderAcc() {
+function renderAcc(only = null) {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
     box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
+    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><div class="cat-summary"><div><p class="cat-sum"></p></div></div><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
     Motion.reveal();
   }
   for (const st of ACC) {
+    if (only && st.id !== only) continue;
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
+    el.querySelector('.cat-summary').setAttribute('aria-hidden', String(!closed));
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
-    const c = el.querySelector('.cat-b');
-    if (closed) { if (catHtml[st.id]) { c.innerHTML = ''; catHtml[st.id] = ''; } continue; }
+    const region = el.querySelector('.cat-b'), c = region.querySelector('.cat-bi');
+    region.inert = closed; region.setAttribute('aria-hidden', String(closed));
+    if (closed) continue;
     let html; try { html = renderSection(st.id); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
     el.hidden = !html;
     if (html === catHtml[st.id]) continue;
     const fresh = !catHtml[st.id]; catHtml[st.id] = html;
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
-  Previews.observe(box);
+  Previews.observe(only ? box.querySelector(`[data-sec="${only}"]`) || box : box);
 }
 const renderBody = () => renderAcc();
+const disclosureAnimations = new WeakMap();
 function toggleCat(id) {
+  App.motionUntil = performance.now() + 440;
   App.ui.catClosed = App.ui.catClosed || {};
   App.ui.catClosed[id] = !catClosed(id);
-  renderAcc();
+  // Nur diese Kategorie aktualisieren; beim Öffnen auch zwischenzeitlich
+  // geänderte Optionen nachziehen. Unbeteiligte Gruppen bleiben unverändert.
+  renderAcc(id);
 }
+
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (typeof i === 'string') i = ACC.findIndex(x => x.id === i);
@@ -294,23 +307,14 @@ function scrollToSec(id) {
   Shell.spy.hold(900);
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-// Preis mit weicher Zählanimation
-const priceAnim = { v: null, raf: 0 };
-function animatePrice(to) {
-  const els = [$('#priceV'), $('#priceV2')];
-  cancelAnimationFrame(priceAnim.raf);
-  if (to == null) { priceAnim.v = null; els.forEach(e => e && (e.textContent = 'Auf Anfrage')); return; }
-  if (priceAnim.v === null || !isFinite(priceAnim.v)) { priceAnim.v = to; els.forEach(e => e && (e.textContent = fmtPrice(to))); return; }
-  const from = priceAnim.v, t0 = performance.now(), dur = 650;
-  if (Math.round(from) !== Math.round(to)) { const cp = $('.cb-price'); if (cp) { cp.classList.remove('bump'); void cp.offsetWidth; cp.classList.add('bump'); } }
-  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e; priceAnim.v = v; els.forEach(el => el && (el.textContent = k < 1 ? fmtEUR(Math.round(v)) : fmtPrice(to))); if (k < 1) priceAnim.raf = requestAnimationFrame(step); else priceAnim.v = to; };
-  priceAnim.raf = requestAnimationFrame(step);
-}
+// Der Zähler gestaltet nur die Anzeige; Berechnung und Angebot behalten den exakten Endpreis.
+function animatePrice(to) { Motion.price(to); }
+
 const shownTotal = b => (!b.complete ? null : App.ui.gross ? b.gross : b.netAfter);
 const priceFactor = () => (App.ui.gross ? 1 + BRAND.vat : 1);
 function renderFoot() {
   const r = App.report, b = App.bom;
-  $('#priceNote').textContent = !b.complete ? 'Angebot durch SCHÄFER' : App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}` : `netto zzgl. MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}`;
+  $('#priceNote').textContent = ((App.ui.qty || 1) > 1 && b.complete ? 'je Stück · ' : '') + (!b.complete ? 'Angebot durch SCHÄFER' : App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}` : `netto zzgl. MwSt.${P.discount ? ' · mit Ihrem Rabatt' : ''}`);
   $('#grossTog').setAttribute('aria-checked', !!App.ui.gross);
   $('#grossTog').hidden = !b.priced;
   const btn = $('#checkBtn'); btn.className = 'pm-check' + (r.errs ? ' err' : r.warns ? ' warn' : '');
@@ -320,29 +324,35 @@ function renderFoot() {
   animatePrice(shownTotal(b));
   renderInlineSummary();
   $('#undoBtn').disabled = !App.hist.length; $('#redoBtn').disabled = !App.fut.length;
-  const rq = $('#reqBtn'); rq.textContent = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
+  const rq = $('#reqBtn'), requestLabel = isStaff() ? (App.saved && App.saved.staff ? (savedEditable() ? 'Vorgang aktualisieren' : 'Als neuen Vorgang anlegen') : 'Als Vorgang anlegen') : isCustomer() ? 'An SCHÄFER übermitteln' : 'Unverbindlich anfragen';
+  rq.innerHTML = !isStaff() && !isCustomer() ? '<span><span class="request-long">Unverbindlich anfragen</span><span class="request-short">Anfragen</span></span>' : esc(requestLabel);
+  rq.setAttribute('aria-label', requestLabel);
 }
 
 /* ---------- Zusammenfassung am Ende der Spalte (Porsche: „Ihr Traum wird Realität“) ---------- */
 let inlineSumT = null;
 function renderInlineSummary() { clearTimeout(inlineSumT); inlineSumT = setTimeout(renderInlineSummaryNow, 60); }
-/* Freisteller für „Ihre Konfiguration ist bereit“: einmalig (klein, 8 Durchläufe) gerechnet, sobald die
-   Zusammenfassung sichtbar wird – keine Dauerlast. */
+/* Typografisches Finale: neutraler Produktfreisteller mit echtem Bodenschatten vor großem Schriftzug. */
 const sumCut = { key: null, url: null, busy: false };
-function summaryCutout() { return sumCut.key === Shell.views.keyFor(1.5) ? sumCut.url : null; }
+const summaryImageKey = () => 'editorial3-' + fnv(JSON.stringify([P.id, P.preview, App.state]));
+function summaryCutout() { return sumCut.key === summaryImageKey() ? sumCut.url : null; }
 async function renderSummaryCutout() {
   if (sumCut.busy || App.building || summaryCutout() || !Stage.root.children.length) return;
-  const k = Shell.views.keyFor(1.5);
+  const k = summaryImageKey();
   sumCut.busy = true;
   try {
     await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 900 }));
-    if (App.building || k !== Shell.views.keyFor(1.5)) return;
-    // Freisteller in Bildschirmschärfe (bis 2-fache Pixeldichte) und mit mehr Glättungsdurchläufen – das Bild soll Lust auf das Produkt machen
-    const k2 = Math.min(2, Math.max(1.25, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
-    const url = Stage.render(cw, chh, { transparent: true, pose: Stage.shotPose('hero', 1100 / 820), samples: 16 });
+    if (App.building || k !== summaryImageKey()) return;
+    // Abschlusskamera in Bildschirmschärfe (bis 1,5-fache Pixeldichte), einschließlich echter Bodenschatten.
+    const k2 = Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)), cw = Math.round(1100 * k2), chh = Math.round(820 * k2);
+    const canvas = await Stage.renderShot('finish', cw, chh, { samples: 32, chunk: 1, allowPaused: true, presentation: 'editorial', alive: () => !App.building && k === summaryImageKey(), gate: async () => { while (App.entering || Stage.cameraMoving || Stage.idleMs < 300 || performance.now() - (App.lastInput || 0) < 220 || performance.now() < (App.motionUntil || 0)) await new Promise(r => setTimeout(r, 100)); } });
+    if (!canvas || k !== summaryImageKey()) return;
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
+    if (!blob || k !== summaryImageKey()) return;
+    const url = URL.createObjectURL(blob); if (sumCut.url?.startsWith('blob:')) URL.revokeObjectURL(sumCut.url);
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
-  } catch (e) { console.warn('Freisteller', e); } finally { sumCut.busy = false; }
+  } catch (e) { console.warn('Abschlussaufnahme', e); } finally { sumCut.busy = false; }
 }
 // Wort hinter dem Produkt: kurzer Serien-/Produktname (FS, MS, AST31 …)
 function seriesWord() { return DEF.word || (DEF.name.match(/\b(AST ?31|FS|MS|TETRIS|PW[i]?|SF|WSK|SB)\b/i) || [DEF.name.split(' ')[0]])[0].toUpperCase().replace(' ', ''); }
@@ -359,9 +369,10 @@ function summaryTitleBlock(s) {
 const GROUP_SEC = {};
 function renderInlineSummaryNow() {
   const el = $('#pSum'); if (!el || !App.state) return;
-  const s = App.state, b = App.bom, st = articleStatus(s), f = priceFactor();
-  const main = b.lines.filter(l => l.role === 'main').reduce((a, l) => a + (l.total || 0), 0);
-  const groups = new Map(); for (const l of b.lines) { if (!groups.has(l.group)) groups.set(l.group, []); groups.get(l.group).push(l); }
+  const s = App.state, b = App.bom, st = articleStatus(s), f = priceFactor(), offer = offerData(s);
+  const lines = b.lines.map((line, i) => ({ ...line, qty: offer.lines[i].qty, total: offer.lines[i].total }));
+  const main = lines.filter(l => l.role === 'main').reduce((a, l) => a + (l.total || 0), 0);
+  const groups = new Map(); for (const l of lines) { if (!groups.has(l.group)) groups.set(l.group, []); groups.get(l.group).push(l); }
   const cut = summaryCutout();
   const firstSec = ACC[0] ? ACC[0].id : '';
   const secOfLine = l => { const k = Object.keys(App.state).find(c => { const ch = charById(c); return ch && l.pos && (l.pos === c || (ch.name && l.name && l.name.toLowerCase().includes(ch.name.toLowerCase()))); }); const ch = k ? charById(k) : null; return (ch && ch.group) || firstSec; };
@@ -374,14 +385,16 @@ function renderInlineSummaryNow() {
     <aside class="sum-side">
       <h2><span>${esc(configTitleShort(s))}</span></h2>
       <div><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
+      <div class="sum-qty"><label for="inlineQty">Stückzahl</label><div class="stepper"><button type="button" data-act="sumQty" data-arg="-1" aria-label="Ein Stück weniger" ${offer.menge <= 1 ? 'disabled' : ''}>−</button><input id="inlineQty" type="number" inputmode="numeric" min="1" max="9999" value="${offer.menge}" aria-label="Stückzahl der Konfiguration"><button type="button" data-act="sumQty" data-arg="1" aria-label="Ein Stück mehr">+</button></div></div>
       <div class="sum-pr">
-        <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
-        ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${b.net - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
+        <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(offer.mwstSatz * 100)} % MwSt.` : 'netto'}${offer.menge > 1 ? ` · ${fmtNum(offer.menge)} Stück` : ''}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(App.ui.gross ? offer.summen.brutto : offer.summen.netto) : 'Auf Anfrage'}</b></div>
+        ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${offer.summen.netto - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((offer.summen.netto - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(offer.summen.mwst)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
-      <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
+      <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
       <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>
       <p class="sum-legal">${esc(priceLegal(b))}. Endproduktnummer <span class="num">${esc(st.art)}</span> · Typenschlüssel <span class="num">${esc(st.typeKey)}</span>. Angaben nach ${esc(st.src)}; technische Änderungen vorbehalten.</p>
     </aside>`);
+  const quantity = $('#inlineQty', el); if (quantity) quantity.onchange = () => setQty(quantity.value);
   if (!renderInlineSummaryNow.io) { renderInlineSummaryNow.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) renderSummaryCutout(); }, { rootMargin: '300px 0px' }); renderInlineSummaryNow.io.observe(el); }
 }
 

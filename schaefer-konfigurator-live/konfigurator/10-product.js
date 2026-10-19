@@ -31,18 +31,9 @@ const ACTIONS_EXTRA = {};
 /** Fehlermeldung mit Lösungshinweis in einem Satz für Hinweise und Dialoge */
 const errText = e => !e ? '' : (e.message || String(e)) + (e.hint ? ' ' + e.hint : '');
 const API = {
-  async call(path, { method = 'GET', body } = {}) {
-    const opts = { method, headers: { 'X-SKP': '1' }, credentials: 'same-origin' };
-    if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
-    let r; try { r = await fetch(path, opts); } catch (e) { const err = new Error('Keine Verbindung zum Server.'); err.hint = 'Bitte die Internetverbindung prüfen und erneut versuchen. Ihre Auswahl bleibt in diesem Browser gespeichert.'; err.status = 0; throw err; }
-    const data = (r.headers.get('content-type') || '').includes('json') ? await r.json().catch(() => null) : null;
-    if (!r.ok) {
-      // Zugangsschutz abgelaufen → Seite neu laden (zeigt die Zugangsseite)
-      if (r.status === 401 && data && data.code === 'zugang') { location.reload(); }
-      const err = new Error((data && data.fehler) || `Der Server hat mit Fehler ${r.status} geantwortet.`);
-      err.status = r.status; err.code = data && data.code; err.hint = (data && data.hinweis) || ''; err.details = data && data.details; throw err;
-    }
-    return data;
+  async call(path, opts = {}) {
+    try { return await requestJson(path, opts); }
+    catch (e) { if (e.status === 401 && e.code === 'zugang') location.reload(); throw e; }
   },
 };
 
@@ -93,7 +84,7 @@ function bom(values = App.state) {
    Genau der Stand auf dem Bildschirm: aktuelle Auswahl, aktuelle Stückzahl, aktueller Kundenrabatt.
    Rechnung über Engine.bomTotals – identisch mit save_quote_atomic in der Datenbank. */
 const centsToEUR = c => (c === null || c === undefined ? null : c / 100);
-function isDirty() { return !!(App.saved && App.saved.id && (App.saved.dirtyFrom !== JSON.stringify(App.state) || (App.saved.qty || 1) !== (App.ui.qty || 1))); }
+function isDirty() { return !!(App.saved && App.saved.id && (App.saved.dirtyFrom !== JSON.stringify(App.state) || (App.saved.qty || 1) !== (App.ui.qty || 1) || (App.saved.title !== undefined && App.saved.title !== cfgTitle()))); }
 function offerData(values = App.state, quantity = App.ui.qty || 1) {
   const ev = evalState(values), a = articleStatus(values), t = Engine.bomTotals(ev.bom, quantity), b = bom(values);
   const lines = t.lines.map((l, i) => ({ position: l.position, artikel: l.sap || l.shop || '', sap: l.sap || '', shop: l.shop || '', name: l.text || l.pos, detail: b.lines[i].detail, group: b.lines[i].group, role: l.role, missing: !!l.missing,
@@ -134,9 +125,9 @@ function delivery(values = App.state) {
 function nominalDims(values = App.state) {
   try {
     const p = resolveModelParams(DEF, values, Engine.renderTemplate) || {};
-    const est = { w: p.width || (p.compartments && p.compWidth ? p.compartments * p.compWidth : null), h: p.height || p.workHeight || null, d: p.depth || null };
+    const est = modelDimensions(DEF.model, p) || {};
     const m = App.modelDims && App.modelDims.key === JSON.stringify(values) ? App.modelDims.dims : null;
-    const out = { w: (m && m.w) || est.w, h: (m && m.h) || est.h, d: (m && m.d) || est.d, exact: !!m };
+    const out = { w: (m && m.w) || est.w, h: (m && m.h) || est.h, d: (m && m.d) || est.d, exact: !!m || !!est.exact };
     return out.w || out.h || out.d ? out : null;
   } catch (e) { return null; }
 }
@@ -181,22 +172,11 @@ function buildSections() {
 const charsOfSec = id => (DEF.characteristics || []).filter(c => id === '_alle' ? true : id === '_rest' ? !ACC.some(g => g.id === c.group) : c.group === id);
 
 /* ---------- Teilen: Auswahl kompakt im Link ---------- */
-const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-async function packState(values) {
-  const data = new TextEncoder().encode(JSON.stringify({ p: P.id, v: values }));
-  if (!window.CompressionStream) return 'j' + b64u(data);
-  const cs = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-  return 'z' + b64u(await new Response(cs).arrayBuffer());
-}
-async function unpackState(str) {
-  let bytes = unb64u(str.slice(1));
-  if (str[0] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  return JSON.parse(new TextDecoder().decode(bytes));
-}
+const packState = (values, productId = P.id) => packSelection(values, productId);
+const unpackState = unpackSelection;
 // alte Links (?c=…, aus der ersten Fassung des Konfigurators)
 const decodeLegacy = s => { try { return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
 
 /* ---------- Lokale Sicherung (Gäste) ---------- */
-const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 const draftKey = () => `skp:entwurf:${P.id}`;

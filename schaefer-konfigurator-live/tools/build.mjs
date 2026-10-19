@@ -16,12 +16,15 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildKonfigurator } from './build-konfigurator.mjs';
 import { checkFormat } from './check-format.mjs';
+import { checkRuntime } from './check-runtime.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /* 5. zuerst prüfen – ein fehlerhafter Stand wird gar nicht erst gebaut */
 const problems = checkFormat();
 if (problems.length) { console.error('Formatprüfung fehlgeschlagen:\n' + problems.join('\n')); process.exit(1); }
+
+await checkRuntime();
 
 /* 1. Konfigurator */
 buildKonfigurator();
@@ -46,6 +49,7 @@ const info = {
   branch: process.env.GITHUB_REF_NAME || process.env.VERCEL_GIT_COMMIT_REF || git('git rev-parse --abbrev-ref HEAD'),
   ausgeloestVon: process.env.GITHUB_ACTOR || process.env.USER || '',
   gebaut: new Date().toISOString(),
+  lokalGeaendert: !process.env.VERCEL && !!git('git status --porcelain'),
   umgebung: process.env.VERCEL_ENV || 'lokal',
 };
 fs.writeFileSync(path.join(ROOT, 'public', 'version.json'), JSON.stringify(info, null, 2));
