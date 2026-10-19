@@ -5,8 +5,9 @@
      1. Kontoanzeige oben rechts und Kontomenü
      2. Anmelden / Kundenkonto anlegen (E-Mail + Passwort)
      3. Passwort ändern, Abmelden
-     4. Speichern mit Konfliktschutz: Hat die Ansprechperson (oder der Kunde)
-        inzwischen geändert, wird nichts überschrieben – Dialog „Neu laden / Als Kopie“
+     4. Speichern: Ist ein gespeicherter Vorgang offen, speichert der Live-Abgleich (76-live.js) jede
+        Änderung automatisch und führt Änderungen mehrerer Personen zusammen. Erstes Speichern legt den
+        Vorgang an; ist er abgeschlossen, wird als Kopie gespeichert (nichts wird überschrieben)
      5. An SCHÄFER senden (Kunde) bzw. unverbindlich anfragen (Gast)
      6. Mitarbeiter: Konfiguration für einen Kunden speichern und optional freigeben
      7. Gespeicherte Konfiguration öffnen
@@ -23,6 +24,7 @@ function renderAccount() {
   b.title = u ? (u.kind === 'kunde' ? `Angemeldet als ${u.email}` : 'Angemeldet im Mitarbeiterbereich') : 'Anmelden oder Kundenkonto anlegen';
   b.querySelector('svg').innerHTML = ICONS[u && u.kind === 'staff' ? 'shield' : 'user'];
   refreshProjCount();
+  if (DEF) Live.render();
 }
 async function refreshProjCount() {
   const c = $('#projCount');
@@ -101,26 +103,37 @@ async function logout() { try { await API.call('/api/auth/abmelden', { method: '
 /* ---------- 4. Speichern ---------- */
 let saveT = null;
 function setSaveState(st) {
+  if (st === 'saved' && Live.active()) st = Live.editable ? 'live' : 'view';
   const el = $('#saveState'); el.dataset.s = st;
-  const lbl = el.querySelector('.lbl');
-  lbl.textContent = st === 'saving' ? 'Speichert …' : st === 'error' ? 'Nicht gespeichert' : st === 'dirty' ? 'Änderungen speichern' : App.saved && App.saved.id ? `Gespeichert · ${App.saved.id}` : 'Speichern';
-  el.title = st === 'dirty' ? 'Diese Änderungen sind noch nicht im Vorgang gespeichert.' : st === 'error' ? 'Speichern fehlgeschlagen – bitte den Fehlerhinweis beachten.' : App.saved && App.saved.id ? `Gespeichert als ${App.saved.id}` : isStaff() ? 'Als Vorgang im Mitarbeiterbereich speichern' : isCustomer() ? 'In „Meine Konfigurationen“ speichern' : 'Anmelden und speichern – Ihre Auswahl wird bis dahin in diesem Browser zwischengespeichert';
+  const lbl = el.querySelector('.lbl'), id = App.saved && App.saved.id;
+  lbl.textContent = { saving: 'Speichert …', error: 'Nicht gespeichert', dirty: 'Änderungen speichern', live: `Live · ${id}`, view: `Ansicht · ${id}`, offline: 'Offline – wird nachgeholt', locked: 'Nur hier geändert' }[st] || (id ? `Gespeichert · ${id}` : 'Speichern');
+  el.title = { dirty: 'Diese Änderungen sind noch nicht im Vorgang gespeichert.', error: 'Speichern fehlgeschlagen – bitte den Fehlerhinweis beachten.',
+    live: `Automatisch gespeichert als ${id}. Änderungen sind sofort für alle sichtbar, die die Konfiguration geöffnet haben.`, saving: 'Ihre Änderung wird gespeichert …',
+    view: `Konfiguration ${id} ist abgeschlossen bzw. für Sie nicht änderbar. Änderungen anderer erscheinen trotzdem sofort.`,
+    offline: 'Keine Verbindung. Ihre Änderungen sind in diesem Browser gesichert und werden automatisch gesendet, sobald die Verbindung wieder da ist.',
+    locked: 'Der Vorgang ist inzwischen abgeschlossen. Ihre letzte Änderung ist nur in diesem Browser – „Speichern“ legt sie als Kopie an.' }[st]
+    || (id ? `Gespeichert als ${id}` : isStaff() ? 'Als Vorgang im Mitarbeiterbereich speichern' : isCustomer() ? 'In „Meine Konfigurationen“ speichern' : 'Anmelden und speichern – Ihre Auswahl wird bis dahin in diesem Browser zwischengespeichert');
 }
 // Lokale Sicherung jeder Änderung (Gäste und Angemeldete) – nach dem Neuladen geht nichts verloren
 function persistDraft() {
   if (!P.id || !App.state) return true;
   // Bei einem Konflikt bleibt die alte lokale Fassung zusätzlich erhalten.
   if (App.localDraftConflict && !LS.set(draftKey() + ':konflikt', JSON.stringify(App.localDraftConflict))) return false;
-  const ok = LS.set(draftKey(), JSON.stringify({ v: App.state, quantity: App.ui.qty || 1, t: Date.now(), name: cfgTitle(), savedId: App.saved?.id || null, savedRevision: App.saved?.revision || null }));
+  // pending: gibt es Änderungen, die der Server noch nicht hat? (Live-Abgleich: nur noch nicht gesendete)
+  const pending = Live.active() ? Live.hasLocal() : !!(App.saved && App.saved.id ? isDirty() : true);
+  const ok = LS.set(draftKey(), JSON.stringify({ v: App.state, quantity: App.ui.qty || 1, t: Date.now(), name: cfgTitle(), savedId: App.saved?.id || null, savedRevision: App.saved?.revision || null, pending }));
   App.localBackupFailed = !ok;
   if (!ok && !saveSoon.warned) { saveSoon.warned = true; toast('Dieser Browser konnte Ihre Auswahl nicht zwischenspeichern. Bitte die Konfiguration über Teilen oder als JSON-Datei sichern, bevor Sie die Seite schließen.', { kind: 'err', ms: 12000 }); }
   return ok;
 }
 function saveSoon() {
   if (!P.id || !App.state) return;
+  // Gemeinsames Bearbeiten: Änderung geht sofort an den Server (Live-Abgleich), lokal bleibt eine Sicherung
+  if (Live.active() && !Live.applying) Live.queue();
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     persistDraft();
+    if (Live.active()) return;
     if (isDirty()) { App.saved.dirty = true; setSaveState('dirty'); }
     else if (App.saved?.dirty) { App.saved.dirty = false; setSaveState('saved'); }
   }, 400);
@@ -148,6 +161,16 @@ async function saveNow(opts = {}) {
   return saveNowFlight;
 }
 async function performSave({ submit = false, kommentar = '', asCopy = false } = {}) {
+  // Offener, änderbarer Vorgang: der Live-Abgleich hat schon gespeichert – nur noch Ausstehendes senden
+  if (!asCopy && Live.active() && Live.editable && savedEditable()) {
+    if (!(await Live.flush())) { toast(Live.offline ? 'Keine Verbindung – Ihre Änderungen sind in diesem Browser gesichert und werden automatisch gesendet.' : 'Noch nicht alles gespeichert – bitte gleich erneut versuchen.', { kind: 'err', ms: 8000 }); return null; }
+    if (isStaff()) { toast(`Alle Änderungen sind gespeichert (${App.saved.id}).`, { action: { act: 'openIntern', arg: App.saved.id, t: 'Im Mitarbeiterbereich öffnen' } }); return null; }
+    if (!submit) return { id: App.saved.id, status: App.saved.status };
+    try {
+      const r = await API.call(`/api/meine/konfigurationen/${encodeURIComponent(App.saved.id)}/uebermitteln`, { method: 'POST', body: { kommentar } });
+      App.saved.status = r.item.status; App.saved.revision = r.item.revision; refreshProjCount(); return r.item;
+    } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); return null; }
+  }
   if (isStaff()) { await openStaffSave(); return null; }
   if (!isCustomer()) { openLogin({ reason: 'Zum Speichern melden Sie sich bitte an oder legen ein kostenloses Kundenkonto an. Ihre Auswahl bleibt erhalten.', then: () => saveNow({ submit, kommentar }) }); return null; }
   setSaveState('saving');
@@ -159,7 +182,8 @@ async function performSave({ submit = false, kommentar = '', asCopy = false } = 
     if ((App.ui.qty || 1) === quantity) App.ui.qty = r.item.quantity || quantity;
     App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, qty: r.item.quantity || quantity, title, dirtyFrom: JSON.stringify(values) };
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(r.item.id)}`);
-    setSaveState(isDirty() ? 'dirty' : 'saved'); persistDraft(); refreshProjCount(); renderAll();
+    Live.start({ id: r.item.id, revision: r.item.revision, values: normalize(r.item.values || values), qty: r.item.quantity || quantity, title: r.item.title || title, status: r.item.status, editable: savedEditable() });
+    setSaveState('saved'); persistDraft(); refreshProjCount(); renderAll();
     return r.item;
   } catch (e) {
     setSaveState('error');
@@ -177,11 +201,11 @@ function conflictDialog(e, saveCopy) {
   App.conflictCopy = saveCopy;
   openModal();
 }
-ACTIONS_EXTRA.conflictCopy = async () => { closeOverlays(); const f = App.conflictCopy; App.conflictCopy = null; App.saved = null; const it = f && await f(); if (it) toast(`Als Kopie gespeichert (${it.id})`); };
+ACTIONS_EXTRA.conflictCopy = async () => { closeOverlays(); const f = App.conflictCopy; App.conflictCopy = null; App.saved = null; Live.stop(); const it = f && await f(); if (it) toast(`Als Kopie gespeichert (${it.id})`); };
 
 /* ---------- 5. An SCHÄFER senden / unverbindlich anfragen ---------- */
 function openRequest() {
-  if (isStaff()) { openStaffSave(); return; }
+  if (isStaff()) { if (Live.active() && Live.editable && savedEditable()) { ACTIONS_EXTRA.collab(); return; } openStaffSave(); return; }
   const s = App.state, b0 = App.bom, a = articleStatus(s);
   const head = `<div class="dh"><div><h2>${isCustomer() ? 'An SCHÄFER senden' : 'Jetzt unverbindlich anfragen'}</h2><p>${esc(DEF.name)} · ${esc(a.art)}${b0.complete ? ` · ${fmtPrice(b0.netAfter)} netto` : ''}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>`;
   if (b0.mainMissing) { toast('Diese Auswahl ist so nicht lieferbar. Bitte im Prüfbericht nachsehen, was fehlt – oder ohne Änderung anfragen, das Beratungsteam prüft Sonderwünsche.', { kind: 'err', ms: 9000 }); }
@@ -244,7 +268,7 @@ async function openStaffSave() {
       ${upd ? '' : `<div class="field"><label for="stK">Kunde</label><select id="stK"><option value="">– noch ohne Kunde –</option>${kunden.map(k => `<option value="${k.id}" ${String(k.id) === new URLSearchParams(location.search).get('kunde') ? 'selected' : ''}>${esc(k.firma)}${k.ansprechpartner ? ' · ' + esc(k.ansprechpartner) : ''}</option>`).join('')}</select>${kunden.length ? '' : '<p class="hint">Noch keine eigenen Kunden – im Mitarbeiterbereich unter „Kunden“ anlegen.</p>'}</div>`}
       <div class="grid2"><div class="field"><label for="stT">Bezeichnung</label><input id="stT" value="${esc(cfgTitle())}"></div><div class="field"><label for="stQ">Menge</label><input id="stQ" type="number" min="1" max="999" value="${App.ui.qty || 1}"></div></div>
       <div class="hint" id="stErr" hidden role="alert" style="color:var(--err)"></div>
-      <p class="hint">${upd ? 'Ist die Konfiguration für den Kunden freigegeben, sieht er die Änderung sofort.' : 'Die Konfiguration erscheint im Mitarbeiterbereich. Für den Kunden sichtbar wird sie erst mit „An Kunden senden“.'}</p></form>
+      <p class="hint">${upd ? 'Ist die Konfiguration für den Kunden freigegeben, sieht er die Änderung sofort.' : 'Die Konfiguration erscheint im Mitarbeiterbereich. Danach speichert jede Änderung automatisch; über „Gemeinsam“ teilen Sie sie mit Teammitgliedern oder geben sie für den Kunden frei.'}</p></form>
     <div class="df"><button class="btn primary" type="submit" form="stForm">${upd ? 'Aktualisieren' : 'Speichern'}</button></div>`;
   openModal();
   $('#stForm').addEventListener('submit', async e => {
@@ -256,8 +280,9 @@ async function openStaffSave() {
       App.ui.qty = r.item.quantity || quantity;
       App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, staff: true, qty: App.ui.qty, title, dirtyFrom: JSON.stringify(values) };
       $('#projName').value = title; history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(r.item.id)}`);
+      Live.start({ id: r.item.id, revision: r.item.revision, values: normalize(r.item.values || values), qty: r.item.quantity || App.ui.qty, title: r.item.title || title, status: r.item.status, editable: savedEditable() });
       closeOverlays(); setSaveState('saved'); persistDraft(); renderAll();
-      toast(`Konfiguration ${r.item.id} gespeichert.`, { ms: 8000, action: { act: 'openIntern', arg: r.item.id, t: 'Im Mitarbeiterbereich öffnen' } });
+      toast(`Konfiguration ${r.item.id} gespeichert – ab jetzt speichert jede Änderung automatisch. Über „Gemeinsam“ teilen Sie sie mit Team oder Kunde.`, { ms: 9000, action: { act: 'collab', t: 'Teilen' } });
     } catch (x) {
       if (x.code === 'veraltet' || x.code === 'gesperrt') { closeOverlays(); conflictDialog(x, null); return; }
       err.hidden = false; err.innerHTML = `<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`;

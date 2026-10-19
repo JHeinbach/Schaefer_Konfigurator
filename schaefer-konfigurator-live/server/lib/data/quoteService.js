@@ -4,10 +4,12 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Status: Bedeutung und wer in welchem Status ändern darf
-     2. Sichtbarkeit: Vertrieb eigene + Kunden + gemeinsamer Eingang; Verwaltung/Technik alles;
-        Kunde nur eigene, ausdrücklich geteilte
+     2. Sichtbarkeit: Vertrieb eigene + Kunden + gemeinsamer Eingang + mit ihm geteilte (Team-Freigabe);
+        Verwaltung/Technik alles; Kunde nur eigene, ausdrücklich geteilte
      3. Speichern: Engine neu rechnen → Endproduktnummer → save_quote_atomic (Kopf + Positionen +
         Merkmalsbewertung in EINER Transaktion); Verlauf
+     3b Gemeinsam bearbeiten (live): Änderungen mehrerer Personen werden je Merkmal zusammengeführt
+        statt abgelehnt; der Verlauf fasst fortlaufende Änderungen einer Person zusammen
      4. Kopfänderungen: Titel/Menge, Kunde, Status, teilen, Betreuung übernehmen, kopieren, löschen
      5. Verlauf (Nachrichten, Notizen, Statuswechsel)
      6. Listen und Kennzahlen
@@ -64,7 +66,8 @@ const qtyOf = v => Math.max(1, Math.min(9999, Math.round(Number(v) || 1)));
 export function staffScope(user, i = 1) {
   if (can(user, 'kunden_alle')) return { sql: 'TRUE', params: [] };
   if (!can(user, 'konfigurationen')) return { sql: 'FALSE', params: [] };
-  return { sql: `(c.sales_user_id = $${i} OR k.assigned_sales_user_id = $${i} OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL))`, params: [user.id] };
+  return { sql: `(c.sales_user_id = $${i} OR k.assigned_sales_user_id = $${i} OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL)
+      OR EXISTS (SELECT 1 FROM quote_members m WHERE m.quote_id = c.id AND m.profile_id = $${i}))`, params: [user.id] };
 }
 /** @param {StaffActor} user @param {QuoteRow} c */
 async function staffCanSee(user, c) {
@@ -73,7 +76,8 @@ async function staffCanSee(user, c) {
   if (c.sales_user_id === user.id) return true;
   const k = c.customer_id ? await q.one('SELECT assigned_sales_user_id FROM customers WHERE id = $1', c.customer_id) : null;
   if (k && k.assigned_sales_user_id === user.id) return true;
-  return c.sales_user_id === null && (!k || k.assigned_sales_user_id === null);
+  if (c.sales_user_id === null && (!k || k.assigned_sales_user_id === null)) return true;
+  return !!(await q.one('SELECT 1 FROM quote_members WHERE quote_id = $1 AND profile_id = $2', c.id, user.id));
 }
 /** @param {Actor | null} user @param {QuoteRow} c */
 const customerCanSee = (user, c) => !!(user && user.kind === 'kunde' && c.customer_id === user.id && c.is_shared_with_customer);
@@ -95,13 +99,15 @@ const reload = async id => /** @type {QuoteRow} */ (await q.one('SELECT * FROM q
  * @typedef {{ number?: string, expectedRevision?: number | string, productId?: string, values?: Record<string, unknown>, title?: string, quantity?: unknown,
  *   kommentar?: string | null, thumb?: string | null, customerId?: string | null, ownerId?: string | null, shared?: boolean, status?: StatusCode,
  *   source?: 'kunde' | 'vertrieb' | 'gast', kontakt?: import('./domain.types.js').GuestContact | null, actor: Actor, useDraft?: boolean,
- *   customerOverride?: string | null, copiedFrom?: string | null }} SaveInput
+ *   customerOverride?: string | null, copiedFrom?: string | null, patch?: LivePatch | null, coalesce?: boolean }} SaveInput
  */
+/** @typedef {{ set: Record<string, string | number | boolean | null>, unset: string[] }} LivePatch */
 const okThumb = (/** @type {unknown} */ t) => (typeof t === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(t) && t.length <= 400_000) ? t : null;
 
 /** Neuer Vorgang oder Änderung – Engine rechnet neu, Speichern atomar über save_quote_atomic @param {SaveInput} input @returns {Promise<QuoteRow>} */
 export async function save(input) {
-  const { number, expectedRevision, productId, values, title, quantity, kommentar, thumb, customerId, ownerId, shared, status, source, kontakt, actor, useDraft = false, customerOverride, copiedFrom = null } = input;
+  const { number, expectedRevision, productId, title, quantity, kommentar, thumb, customerId, ownerId, shared, status, source, kontakt, actor, useDraft = false, customerOverride, copiedFrom = null, patch = null, coalesce = false } = input;
+  let { values } = input;
   return tx(async () => {
     const old = number ? await q.one('SELECT * FROM quotes WHERE quote_number = $1 FOR UPDATE', number) : null;
     if (number && !old) throw new HttpError(404, 'Diese Konfiguration wurde nicht gefunden.', { code: 'konfiguration_fehlt' });
@@ -113,6 +119,8 @@ export async function save(input) {
         throw new HttpError(409, `${old.updated_by_name || 'Jemand'} hat diese Konfiguration inzwischen geändert.`, { hinweis: 'Ihre Änderung wurde NICHT gespeichert, damit nichts überschrieben wird. Laden Sie den aktuellen Stand und übernehmen Sie Ihre Änderung erneut.', code: 'veraltet', details: { revision: old.version, von: old.updated_by_name } });
       }
     }
+    // Gemeinsames Bearbeiten: nur die geänderten Merkmale auf den AKTUELLEN Stand legen (gesperrte Zeile, keine verlorenen Änderungen)
+    if (old && patch) values = mergePatch(old.ui_config_state.values, patch);
     const pid = old ? old.product_id : String(productId || '');
     const p = await catalog.productRow(pid);
     if (!p) throw new HttpError(404, 'Dieses Produkt gibt es nicht (mehr).', { code: 'produkt_fehlt' });
@@ -126,7 +134,8 @@ export async function save(input) {
     const productVersion = def._draft || !def._version ? null : def._version;
     const cid = customerOverride !== undefined ? customerOverride : old ? old.customer_id : (customerId ?? null);
     const discount = await customers.discountPercent(cid);
-    const { ev, rows } = evaluateConfiguration(def, values ?? (old ? old.ui_config_state.values : {}), discount);
+    // Beim gemeinsamen Bearbeiten bleibt die gerade geänderte Auswahl fest; Regeln passen das Übrige an („Porsche-Prinzip“ wie im Konfigurator)
+    const { ev, rows } = evaluateConfiguration(def, values ?? (old ? old.ui_config_state.values : {}), discount, patch ? Object.keys(patch.set) : []);
     const productNumber = await catalog.registerProductNumber(def, ev);
     const snapshot = buildSnapshot(def, ev, rows, { includeDefinition: productVersion === null });
     const qty = quantity !== undefined ? qtyOf(quantity) : (old ? old.quantity : 1);
@@ -148,7 +157,8 @@ export async function save(input) {
     };
     const saved = /** @type {QuoteRow} */ (await q.one('SELECT * FROM save_quote_atomic($1, $2, $3, $4)',
       JSON.stringify(header), JSON.stringify(toQuoteItems(ev)), JSON.stringify(toCharacteristicValues(rows)), old ? old.version : null));
-    if (old) await addEvent(saved.id, actor, 'geaendert', changeText(old.calculation_snapshot, snapshot));
+    if (old && coalesce) await addChangeEvent(saved.id, actor, old.calculation_snapshot, snapshot);
+    else if (old) await addEvent(saved.id, actor, 'geaendert', changeText(old.calculation_snapshot, snapshot));
     else await addEvent(saved.id, actor, 'erstellt', status === 'uebermittelt' ? 'Anfrage an SCHÄFER gesendet' : (copiedFrom ? 'Als Kopie angelegt' : 'Konfiguration angelegt'));
     return saved;
   });
@@ -158,6 +168,77 @@ function changeText(a, b) {
   const before = new Map((a?.rows || []).map(r => [r.c, r.v])), out = [];
   for (const r of b.rows || []) if (before.has(r.c) && before.get(r.c) !== r.v) out.push(`${r.n}: ${before.get(r.c)} → ${r.v}`);
   return out.length ? out.slice(0, 6).join(' · ') + (out.length > 6 ? ` · … (${out.length - 6} weitere)` : '') : 'Konfiguration gespeichert';
+}
+
+/* ---------------------------------------------------------------------
+   3b. Gemeinsam bearbeiten (live)
+   --------------------------------------------------------------------- */
+const KEY_RE = /^[A-Za-z0-9_.-]{1,80}$/;
+/** Merkmal-Änderungen auf einen Stand legen (null bzw. unset = Merkmal entfernen) @param {Record<string, unknown>} base @param {LivePatch} patch */
+export function mergePatch(base, patch) {
+  /** @type {Record<string, unknown>} */
+  const out = { ...(base || {}) };
+  for (const [k, v] of Object.entries(patch.set || {})) { if (!KEY_RE.test(k)) continue; if (v === null) delete out[k]; else out[k] = v; }
+  for (const k of patch.unset || []) if (KEY_RE.test(k)) delete out[k];
+  return out;
+}
+/** Eingabe aus dem Browser prüfen: höchstens 200 Merkmale, nur einfache Werte @param {unknown} set @param {unknown} unset @returns {LivePatch} */
+export function cleanPatch(set, unset) {
+  /** @type {LivePatch} */
+  const p = { set: {}, unset: [] };
+  if (set && typeof set === 'object' && !Array.isArray(set)) {
+    for (const [k, v] of Object.entries(set).slice(0, 200)) {
+      if (!KEY_RE.test(k)) continue;
+      if (v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) p.set[k] = v;
+      else if (typeof v === 'string') p.set[k] = v.slice(0, 500);
+    }
+  }
+  if (Array.isArray(unset)) p.unset = unset.filter(k => typeof k === 'string' && KEY_RE.test(k)).slice(0, 200);
+  return p;
+}
+/** Fortlaufende Änderungen derselben Person innerhalb von 10 Minuten bilden EINEN Verlaufseintrag („A: 300 → 500“ statt vieler Einzelschritte)
+    @param {string} quoteId @param {Actor} actor @param {import('./domain.types.js').CalculationSnapshot} a @param {import('./domain.types.js').CalculationSnapshot} b */
+async function addChangeEvent(quoteId, actor, a, b) {
+  const text = changeText(a, b);
+  const last = await q.one(`SELECT id, body, profile_id, customer_id, event_type, at > now() - interval '10 minutes' AS fresh
+      FROM quote_events WHERE quote_id = $1 ORDER BY id DESC LIMIT 1`, quoteId);
+  const sameActor = !!last && (actor.kind === 'staff' ? last.profile_id === actor.id : actor.kind === 'kunde' ? last.customer_id === actor.id : false);
+  if (!last || last.event_type !== 'CHANGED' || !last.fresh || !sameActor) { await addEvent(quoteId, actor, 'geaendert', text); return; }
+  await q.run('UPDATE quote_events SET body = $1, at = now() WHERE id = $2', clip(mergeChangeText(last.body, text), 4000), last.id);
+}
+/** „A: 1 → 2 · B: x → y“ + „A: 2 → 3“ = „A: 1 → 3 · B: x → y“ (Rückkehr zum Ausgangswert fällt weg) @param {string} before @param {string} now */
+export function mergeChangeText(before, now) {
+  const parse = (/** @type {string} */ t) => /** @type {RegExpMatchArray[]} */ ((t || '').split(' · ').map(s => s.match(/^(.+?): (.*) → (.*)$/)).filter(Boolean));
+  /** @type {Map<string, [string, string]>} */
+  const map = new Map();
+  for (const m of parse(before)) map.set(m[1], [m[2], m[3]]);
+  for (const m of parse(now)) { const prev = map.get(m[1]); map.set(m[1], [prev ? prev[0] : m[2], m[3]]); }
+  const parts = [...map].filter(([, [from, to]]) => from !== to).map(([n, [from, to]]) => `${n}: ${from} → ${to}`);
+  return parts.length ? parts.slice(0, 8).join(' · ') + (parts.length > 8 ? ` · … (${parts.length - 8} weitere)` : '') : 'Konfiguration bearbeitet';
+}
+/** Darf diese Person den Inhalt gerade ändern (Status)? @param {QuoteRow} c @param {Actor} actor */
+export function canEdit(c, actor) {
+  const st = STATUS[apiStatus(c)];
+  return actor.kind === 'staff' ? st.staffEdit : actor.kind === 'kunde' ? st.customerEdit : false;
+}
+/**
+ * Änderung aus dem gemeinsamen Bearbeiten speichern: nur geänderte Merkmale (+ Menge/Titel), auf den
+ * aktuellen Stand gelegt – zwei Personen überschreiben sich nicht gegenseitig, sondern ergänzen sich.
+ * Preise und Regeln rechnet wie immer der Server (save → save_quote_atomic).
+ * @param {QuoteRow} c @param {{ set?: unknown, unset?: unknown, menge?: unknown, titel?: unknown, thumb?: unknown }} body @param {Actor} actor
+ */
+export async function applyLivePatch(c, body, actor) {
+  const patch = cleanPatch(body.set, body.unset);
+  const title = body.titel === undefined || body.titel === null ? '' : clip(body.titel, 160);
+  return save({ number: c.quote_number, patch, quantity: body.menge === undefined || body.menge === null ? undefined : body.menge, title: title || undefined,
+    thumb: typeof body.thumb === 'string' ? body.thumb : null, actor, coalesce: true });
+}
+/** Stand für das gemeinsame Bearbeiten (Konfigurator, Portal, Mitarbeiterbereich) @param {QuoteRow} c @param {Actor} actor @param {{ withValues?: boolean }} [opts] */
+export function liveState(c, actor, { withValues = true } = {}) {
+  const code = apiStatus(c);
+  return { id: c.quote_number, revision: c.version, status: code, statusName: STATUS[code].name, editierbar: canEdit(c, actor),
+    geaendertVon: c.updated_by_name || '', geaendertAm: c.updated_at, marke: `${c.version}.${new Date(c.updated_at).getTime()}`,
+    shared: c.is_shared_with_customer, ...(withValues ? { werte: c.ui_config_state.values, menge: c.quantity, titel: c.title } : {}) };
 }
 
 /* ---------------------------------------------------------------------
@@ -239,16 +320,17 @@ export async function eventsFor(quoteId, includeIntern) {
 /* ---------------------------------------------------------------------
    6. Listen und Kennzahlen
    --------------------------------------------------------------------- */
-const LIST_SQL = `SELECT c.*, k.company_name AS firma, k.sap_debitor_id AS kundennummer, s.full_name AS owner_name
+const LIST_SQL = `SELECT c.*, k.company_name AS firma, k.sap_debitor_id AS kundennummer, s.full_name AS owner_name,
+    (SELECT count(*)::int FROM quote_members m WHERE m.quote_id = c.id) AS team_count
   FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id LEFT JOIN profiles s ON s.id = c.sales_user_id`;
-/** @param {QuoteRow & { firma?: string | null, kundennummer?: string | null, owner_name?: string | null }} c */
+/** @param {QuoteRow & { firma?: string | null, kundennummer?: string | null, owner_name?: string | null, team_count?: number }} c */
 function listItem(c) {
   const s = c.calculation_snapshot || {};
   return { id: c.quote_number, nummer: c.product_number, status: apiStatus(c), statusName: statusName(apiStatus(c)), title: c.title, productId: c.product_id, productName: s.productName || c.product_id,
     quantity: c.quantity, net: c.total_net === null ? null : Number(c.total_net), shared: c.is_shared_with_customer, source: QUOTE_SOURCE.api(c.source), revision: c.version,
     firma: c.firma || (c.contact ? `${c.contact.unternehmen || c.contact.name} (ohne Konto)` : ''), kundennummer: c.kundennummer || '', customerId: c.customer_id,
     ownerId: c.sales_user_id, owner: c.owner_name || '', thumb: c.thumbnail, updatedAt: c.updated_at, updatedBy: c.updated_by_name, submittedAt: c.submitted_at, createdAt: c.created_at,
-    sapStatus: c.sap_sync_status };
+    sapStatus: c.sap_sync_status, team: Number(c.team_count || 0) };
 }
 /** @param {StaffActor} user @param {{ filter?: string, status?: string, customerId?: string, search?: string, limit?: number, includeArchived?: boolean }} f */
 export async function listForStaff(user, { filter = 'meine', status = '', customerId = '', search = '', limit = 500, includeArchived = false } = {}) {
@@ -256,7 +338,8 @@ export async function listForStaff(user, { filter = 'meine', status = '', custom
   /** @type {unknown[]} */
   const p = [...sc.params];
   const where = [sc.sql];
-  if (filter === 'meine') where.push(`(c.sales_user_id = $${p.push(user.id)} OR k.assigned_sales_user_id = $${p.length})`);
+  if (filter === 'meine') where.push(`(c.sales_user_id = $${p.push(user.id)} OR k.assigned_sales_user_id = $${p.length} OR EXISTS (SELECT 1 FROM quote_members m WHERE m.quote_id = c.id AND m.profile_id = $${p.length}))`);
+  if (filter === 'geteilt') where.push(`EXISTS (SELECT 1 FROM quote_members m WHERE m.quote_id = c.id AND m.profile_id = $${p.push(user.id)})`);
   if (filter === 'eingang') where.push('(c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL)');
   if (status === 'offen') where.push(`c.status = ANY($${p.push([...OPEN_QUOTE_STATUSES])})`);
   else if (status && QUOTE_STATUS.has(status)) where.push(`c.status = $${p.push(QUOTE_STATUS.db(status))}`);

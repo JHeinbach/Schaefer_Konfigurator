@@ -1,15 +1,5 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
-<!-- claude:live-20261019-2105:start -->
-## Härtung, Zwei-Faktor und neuer Mitarbeiterbereich live – 19.10.2026, 21:05 (Europe/Berlin), Claude Code
-
-- **Freigabe (Jakob):** „Bitte PR #10, dann #11, dann #12 nach main mergen. Danach wird automatisch veröffentlicht.“
-- **Gemergt:** #10 → `c30b27d`, #11 → `2464f64`, #12 → `2ff1dce` (Merge-Commits, Checks vorher grün und konfliktfrei).
-- **Veröffentlicht:** Vercel Production für `2ff1dce` erfolgreich (19:03 UTC). `https://konfig.hnbdev.de/api/status` → `ok`, Umgebung `produktion`; `/intern` ohne Entwicklerzugang 401 (gewollt).
-- **Datenbank (Supabase, nur lesend geprüft):** Migrationen `0004_least_privilege`, `0005_staff_totp`, `0006_papierkorb` eingetragen; 7 Papierkorb-Trigger, 16 TRUNCATE-Sperren, Papierkorb/Protokoll unveränderlich, RLS auf `deleted_records`; Bestand unverändert (2 Mitarbeiterkonten, 2 Vorgänge, 10 Produkte, 19 Protokolleinträge).
-- **Offen:** Oberfläche hinter dem Entwicklerpasswort nicht selbst angesehen; `TOTP_SCHLUESSEL` in Vercel noch nicht gesetzt (Zwei-Faktor bis dahin nicht einrichtbar, Anmeldung per Passwort funktioniert weiter); danach Verwaltungskonten einrichten und `ZWEI_FAKTOR_PFLICHT=admin`.
-<!-- claude:live-20261019-2105:end -->
-
 <!-- claude:intern-redesign-20261019:start -->
 ## Mitarbeiterbereich neu gestaltet, smarte Helfer, kein Datenverlust mehr – 19.10.2026, 20:40 (Europe/Berlin), Claude Code
 

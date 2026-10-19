@@ -2,21 +2,23 @@
    Mitarbeiterbereich – Konfigurationen
    ---------------------------------------------------------------------
    Inhalt
-     1. Liste: Meine · Eingang (neue Anfragen ohne Betreuung) · Alle (Verwaltung),
-        Statusfilter, Suche, Excel-Export der Liste
+     1. Liste: Meine · Mit mir geteilt · Eingang (neue Anfragen ohne Betreuung) · Alle (Verwaltung),
+        Statusfilter, Suche, Excel-Export der Liste; aktualisiert sich selbst, wenn jemand etwas ändert
      2. Detail: Zusammenfassung, Stückliste, Kunde zuordnen, an Kunden senden (teilen),
-        übernehmen, Status, Verlauf mit Nachrichten (für Kunden) und Notizen (intern; angefangener Text bleibt beim Seitenwechsel erhalten),
-        im Konfigurator bearbeiten, Kopie, Export
+        mit Teammitgliedern teilen, wer gerade dabei ist (live), übernehmen, Status,
+        Verlauf mit Nachrichten (für Kunden) und Notizen (intern; angefangener Text bleibt erhalten),
+        im Konfigurator bearbeiten, Kopie, Export; aktualisiert sich selbst bei Änderungen anderer
    ===================================================================== */
 import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, download, openDialog, errHtml } from '../ui.js';
+import { newSessionKey, createPoller, presenceText, initials } from '../live-sync.js';
 
 /* ---------- 1. Liste ---------- */
 export async function render(el, { query }) {
   let filter = query.get('filter') || 'meine', status = query.get('status') || '', suche = '';
-  const tabs = [['meine', 'Meine'], ['eingang', 'Eingang'], ...(can('kunden_alle') ? [['alle', 'Alle']] : [])];
+  const tabs = [['meine', 'Meine'], ['geteilt', 'Mit mir geteilt'], ['eingang', 'Eingang'], ...(can('kunden_alle') ? [['alle', 'Alle']] : [])];
   el.innerHTML = pageHead({ title: 'Konfigurationen', lead: 'Alle Vorgänge von der Anfrage bis zur Bestellung.', acts: `<a class="btn primary" href="/" target="_blank" rel="noopener">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="xl">${icon('table', 's')} Excel</button><button class="btn ghost" id="sapx" title="Alle bestellten, noch nicht an SAP übertragenen Vorgänge als CSV (Belegpositionen mit Debitor und Material)">${icon('sap', 's')} SAP-Export</button>` })
-    + helpBox('Meine, Eingang, Alle', '„Meine“ = Ihre eigenen und die Ihrer Kunden. „Eingang“ = neue Anfragen und Konfigurationen ohne Betreuung – mit „Übernehmen“ werden sie Ihre.' + (can('kunden_alle') ? ' „Alle“ zeigt jeden Vorgang (Verwaltung, Technik).' : ''))
+    + helpBox('Meine, Mit mir geteilt, Eingang, Alle', '„Meine“ = Ihre eigenen, die Ihrer Kunden und die, die Kolleginnen und Kollegen mit Ihnen geteilt haben. „Mit mir geteilt“ zeigt nur Letztere. „Eingang“ = neue Anfragen und Konfigurationen ohne Betreuung – mit „Übernehmen“ werden sie Ihre.' + (can('kunden_alle') ? ' „Alle“ zeigt jeden Vorgang (Verwaltung, Technik).' : '') + ' Die Liste aktualisiert sich von selbst, sobald jemand etwas ändert.')
     + `<div class="toolbar"><div class="chipsel" id="tabs">${tabs.map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n}</button>`).join('')}</div>
       <select class="input" id="st"><option value="">Alle Status (ohne Archiv)</option><option value="offen" ${status === 'offen' ? 'selected' : ''}>Offen (angefragt, in Prüfung, Rückfrage)</option></select>
       <div class="search">${icon('search')}<input class="input" id="q" placeholder="Nummer, Titel, Firma, Kontakt"></div></div><div class="card" id="list"></div>`;
@@ -24,8 +26,8 @@ export async function render(el, { query }) {
   const load = async () => {
     const r = await api(url());
     if ($('#st').options.length <= 2) for (const [k, s] of Object.entries(r.statuses)) $('#st').insertAdjacentHTML('beforeend', `<option value="${k}" ${status === k ? 'selected' : ''}>${esc(s.name)}</option>`);
-    $('#list').innerHTML = r.items.length ? `<table class="vtable" style="margin:0"><thead><tr><th style="padding-left:18px">Konfiguration</th><th>Kunde</th><th>Status</th><th>Betreuung</th><th style="text-align:right;padding-right:18px">Netto</th></tr></thead><tbody>${r.items.map(c => `<tr style="cursor:pointer" data-id="${esc(c.id)}"><td style="padding-left:18px"><div style="display:flex;gap:12px;align-items:center"><span class="mini-thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube')}</span><span><b>${esc(c.title)}</b><br><span class="small muted">${esc(c.id)} · ${relTime(c.updatedAt)}${c.updatedBy ? ' von ' + esc(c.updatedBy) : ''}</span></span></div></td><td>${esc(c.firma || '–')}${c.shared ? `<br><span class="small" style="color:var(--brand-ink)">${icon('users', 's')} freigegeben</span>` : ''}</td><td>${statusBadge(c.status, c.statusName)}</td><td>${esc(c.owner || '–')}</td><td style="text-align:right;padding-right:18px">${c.net != null ? fmtEUR(c.net) : 'auf Anfrage'}</td></tr>`).join('')}</tbody></table>`
-      : `<div class="empty-state">${icon('inbox', 'xl')}<h3>${filter === 'eingang' ? 'Der Eingang ist leer' : 'Keine Konfigurationen'}</h3><p>${filter === 'eingang' ? 'Neue Anfragen aus dem Konfigurator erscheinen hier.' : 'Öffnen Sie den Konfigurator und speichern Sie eine Konfiguration für einen Kunden.'}</p></div>`;
+    $('#list').innerHTML = r.items.length ? `<table class="vtable" style="margin:0"><thead><tr><th style="padding-left:18px">Konfiguration</th><th>Kunde</th><th>Status</th><th>Betreuung</th><th style="text-align:right;padding-right:18px">Netto</th></tr></thead><tbody>${r.items.map(c => `<tr style="cursor:pointer" data-id="${esc(c.id)}"><td style="padding-left:18px"><div style="display:flex;gap:12px;align-items:center"><span class="mini-thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube')}</span><span><b>${esc(c.title)}</b><br><span class="small muted">${esc(c.id)} · ${relTime(c.updatedAt)}${c.updatedBy ? ' von ' + esc(c.updatedBy) : ''}</span></span></div></td><td>${esc(c.firma || '–')}${c.shared ? `<br><span class="small" style="color:var(--brand-ink)">${icon('users', 's')} freigegeben</span>` : ''}${c.team ? `<br><span class="small muted">${icon('users', 's')} Team +${c.team}</span>` : ''}</td><td>${statusBadge(c.status, c.statusName)}</td><td>${esc(c.owner || '–')}</td><td style="text-align:right;padding-right:18px">${c.net != null ? fmtEUR(c.net) : 'auf Anfrage'}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty-state">${icon('inbox', 'xl')}<h3>${filter === 'eingang' ? 'Der Eingang ist leer' : filter === 'geteilt' ? 'Noch nichts mit Ihnen geteilt' : 'Keine Konfigurationen'}</h3><p>${filter === 'eingang' ? 'Neue Anfragen aus dem Konfigurator erscheinen hier.' : filter === 'geteilt' ? 'Teilt eine Kollegin oder ein Kollege eine Konfiguration mit Ihnen, erscheint sie hier sofort.' : 'Öffnen Sie den Konfigurator und speichern Sie eine Konfiguration für einen Kunden.'}</p></div>`;
     $$('#list tr[data-id]').forEach(tr => tr.onclick = () => go(`/intern/konfigurationen/${encodeURIComponent(tr.dataset.id)}`));
   };
   $$('#tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); load().catch(fail); });
@@ -34,6 +36,7 @@ export async function render(el, { query }) {
   $('#xl').onclick = () => download(url('&format=xlsx')).catch(fail);
   $('#sapx').onclick = () => download('/api/intern/sap-export').catch(fail);
   await load();
+  app.liveRefresh = load;   // Änderungen von Team und Kunden erscheinen ohne Neuladen
 }
 
 /* ---------- 2. Detail ---------- */
@@ -66,14 +69,43 @@ export async function detail(el, { id }) {
           ${own && c.customerId ? `<div style="display:grid;gap:8px;margin-top:10px">${c.shared ? `<button class="btn ghost block" id="unshare">${icon('eyeOff', 's')} Freigabe aufheben</button><button class="btn ghost block" id="share">${icon('link', 's')} Link erneut anzeigen</button>` : `<button class="btn primary block" id="share">${icon('send', 's')} An Kunden senden</button>`}</div>` : ''}
         </section>
         <section class="card box" style="margin-top:20px"><h2>Status</h2><div class="status-pick" id="sp">${Object.entries(r.statuses).map(([k, st]) => `<button data-s="${k}" aria-pressed="${k === c.status}" ${own ? '' : 'disabled'}><span>${esc(st.name)}<br><small>${esc(st.hint)}</small></span></button>`).join('')}</div></section>
-        <section class="card box" style="margin-top:20px"><h2>Betreuung</h2><p>${esc(c.betreuung ? c.betreuung.name : 'noch niemand')}</p></section>
+        <section class="card box" style="margin-top:20px"><h2>Betreuung und Team</h2><p>${esc(c.betreuung ? c.betreuung.name : 'noch niemand')}${c.betreuung ? ' <span class="small muted">– betreut</span>' : ''}</p>
+          <ul class="team-list" id="teamList">${(c.mitglieder || []).map(m => `<li><span class="av">${esc(initials(m.name))}</span><span>${esc(m.name)}${m.von ? `<br><span class="small muted">geteilt von ${esc(m.von)}</span>` : ''}</span>${m.id === app.user.id || c.ownerId === app.user.id || can('kunden_alle') ? `<button class="btn quiet sm" data-unmember="${esc(m.id)}" title="${m.id === app.user.id ? 'Mich austragen' : 'Freigabe beenden'}">${icon('x', 's')}</button>` : ''}</li>`).join('')}</ul>
+          <div class="field" style="margin:10px 0 0"><label for="teamAdd">Mit Teammitglied teilen</label><div style="display:flex;gap:8px"><select id="teamAdd" style="flex:1"><option value="">– wird geladen –</option></select><button class="btn ghost" id="teamAddBtn">${icon('users', 's')} Teilen</button></div>
+          <p class="small muted" style="margin-top:6px">Geteilte Personen sehen die Konfiguration unter „Meine“ und „Mit mir geteilt“ und bearbeiten sie mit – gleichzeitig, Änderungen erscheinen sofort.</p></div></section>
+        <section class="card box" style="margin-top:20px"><h2>Gerade dabei <span class="live-dot" title="aktualisiert sich laufend"></span></h2><ul class="team-list" id="presence"><li class="small muted">Wird geprüft …</li></ul></section>
       </aside></div>`;
   paintEvents(r.events);
+  // Gerade dabei: eigener Herzschlag (ort=intern) und die anderen – auch der Kunde im Portal oder Konfigurator
+  const session = newSessionKey();
+  const presence = createPoller({ interval: () => 4000, run: async () => {
+    const x = await api(`/api/live/vorgang/${encodeURIComponent(id)}?sitzung=${session}&ort=intern&rev=${c.revision}`, { timeoutMs: 15000 });
+    const others = (x.anwesend || []).filter(p => !p.ich);
+    if ($('#presence')) $('#presence').innerHTML = others.length ? others.map(p => `<li><span class="av ${p.art === 'kunde' ? 'k' : ''}">${esc(initials(p.name))}</span><span>${esc(presenceText(p))}</span></li>`).join('') : '<li class="small muted">Gerade niemand sonst. Wer die Konfiguration öffnet, erscheint hier sofort.</li>';
+  } });
+  presence.start();
+  const leave = () => { try { fetch(`/api/live/vorgang/${encodeURIComponent(id)}/verlassen`, { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'X-SKP': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ sitzung: session }) }).catch(() => {}); } catch { /* egal */ } };
+  addEventListener('pagehide', leave);
+  app.cleanup = () => { presence.stop(); removeEventListener('pagehide', leave); leave(); };
+  // Änderungen anderer (Konfiguration, Status, Nachrichten, Team) erscheinen ohne Neuladen; angefangener Text bleibt
+  app.liveRefresh = async () => {
+    const hadFocus = document.activeElement && document.activeElement.id === 'msg', caret = hadFocus ? $('#msg').selectionStart : 0;
+    presence.stop(); removeEventListener('pagehide', leave);
+    await detail(el, { id });
+    if (hadFocus && $('#msg')) { $('#msg').focus(); try { $('#msg').setSelectionRange(caret, caret); } catch { /* egal */ } }
+  };
+  // Team-Freigabe
+  api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/mitglieder`).then(t => {
+    if (!$('#teamAdd')) return;
+    $('#teamAdd').innerHTML = t.team.length ? `<option value="">– Person wählen –</option>${t.team.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}` : '<option value="">Alle aktiven Teammitglieder haben Zugriff</option>';
+  }).catch(() => { if ($('#teamAdd')) $('#teamAdd').innerHTML = '<option value="">Teamliste nicht verfügbar</option>'; });
+  $('#teamAddBtn').onclick = () => { const v = $('#teamAdd').value; if (!v) { toast('Bitte zuerst eine Person auswählen.'); return; } const n = $('#teamAdd').selectedOptions[0].textContent; call(() => api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/mitglieder`, { method: 'POST', body: { profil: v } }), `Mit ${n} geteilt – erscheint dort sofort unter „Mit mir geteilt“.`); };
+  $$('[data-unmember]').forEach(b => b.onclick = () => call(async () => { await api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/mitglieder/${encodeURIComponent(b.dataset.unmember)}`, { method: 'DELETE' }); if (b.dataset.unmember === app.user.id) go('/intern/konfigurationen'); }, b.dataset.unmember === app.user.id ? 'Sie sind ausgetragen.' : 'Freigabe beendet.'));
   // Angefangene Nachricht bleibt erhalten, auch beim Seitenwechsel (nur in diesem Browser-Tab)
   const draftKey = `skl_nachricht_${id}`;
   try { const d = sessionStorage.getItem(draftKey); if (d) $('#msg').value = d; } catch { /* ohne Speicher */ }
   $('#msg').addEventListener('input', () => { try { $('#msg').value ? sessionStorage.setItem(draftKey, $('#msg').value) : sessionStorage.removeItem(draftKey); } catch { /* ohne Speicher */ } });
-  const reload = () => detail(el, { id });
+  const reload = () => app.liveRefresh();
   const call = async (fn, msg) => { try { await fn(); if (msg) toast(msg, { kind: 'ok' }); reload(); } catch (e) { fail(e); } };
   $('#take') && ($('#take').onclick = () => call(() => api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/uebernehmen`, { method: 'POST' }), 'Übernommen – Sie sind jetzt die Ansprechperson.'));
   $('#copy').onclick = () => call(async () => { const x = await api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/kopieren`, { method: 'POST' }); go(`/intern/konfigurationen/${encodeURIComponent(x.item.id)}`); }, 'Kopie angelegt.');

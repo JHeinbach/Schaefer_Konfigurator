@@ -66,6 +66,15 @@ async function insertRow(table, data, skip = []) {
   const overriding = cols.some(c => c.idg === 'ALWAYS') ? ' OVERRIDING SYSTEM VALUE' : '';
   await q.run(`INSERT INTO "${table}"(${list})${overriding} SELECT ${list} FROM jsonb_populate_record(NULL::"${table}", $1::jsonb)`, JSON.stringify(data));
 }
+/** Team-Freigaben (seit Migration 0007 im Papierkorb) zurücklegen – nur, wo Konfiguration und Person (wieder) existieren */
+async function restoreMembers(members, exists) {
+  for (const m of members || []) {
+    if (!(await exists('quotes', 'id = $1', m.quote_id)) || !(await exists('profiles', 'id = $1', m.profile_id))) continue;
+    const row = { ...m };
+    if (row.added_by && !(await exists('profiles', 'id = $1', row.added_by))) row.added_by = null;
+    if (!(await exists('quote_members', 'quote_id = $1 AND profile_id = $2', row.quote_id, row.profile_id))) await insertRow('quote_members', row);
+  }
+}
 const conflict = (what, hint) => new HttpError(409, what, { hinweis: hint, code: 'wiederherstellen_konflikt' });
 
 /**
@@ -103,6 +112,7 @@ export async function restore(id, actor) {
       await insertRow('profiles', row);
       const ids = (rel.customers || []).filter(Boolean);
       if (ids.length) await q.run('UPDATE customers SET assigned_sales_user_id = $1 WHERE id = ANY($2::uuid[]) AND assigned_sales_user_id IS NULL', d.id, ids);
+      await restoreMembers(rel.members, exists);
       hinweis += 'Zwei-Faktor-Anmeldung und Sitzungen werden nicht wiederhergestellt.';
     } else if (r.table_name === 'quotes') {
       if (await exists('quotes', 'id = $1', d.id)) throw conflict('Diese Konfiguration gibt es bereits wieder.', 'Sie wurde vermutlich schon wiederhergestellt.');
@@ -121,6 +131,7 @@ export async function restore(id, actor) {
         if (ev.customer_id && !(await exists('customers', 'id = $1', ev.customer_id))) ev.customer_id = null;
         await insertRow('quote_events', ev, ['id']);
       }
+      await restoreMembers(rel.members, exists);
     } else if (r.table_name === 'access_codes') {
       if (await exists('access_codes', 'id = $1 OR hash = $2', d.id, d.hash)) throw conflict('Diesen Zugangscode gibt es bereits wieder.', 'Er wurde vermutlich schon wiederhergestellt.');
       const row = { ...d };

@@ -27,6 +27,7 @@ import { registerAuth } from './api/auth.js';
 import { registerPublic } from './api/public.js';
 import { registerStaff } from './api/staff.js';
 import { registerHelfer } from './api/helfer.js';
+import { registerLive } from './api/live.js';
 import { readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../shared/gate-token.js';
 import { codeStillValid } from './lib/access-codes.js';
 
@@ -38,6 +39,7 @@ registerAuth(router);
 registerPublic(router);
 registerStaff(router);
 registerHelfer(router);
+registerLive(router);
 // Erreichbarkeit ohne Datenbankzugriff (für Überwachung; Anfragen ohne Zugang belasten so nie die Datenbank)
 const statusRoute = (req, res) => sendJson(res, 200, { ok: true, zeit: new Date().toISOString(), umgebung: config.stage });
 

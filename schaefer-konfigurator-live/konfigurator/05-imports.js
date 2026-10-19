@@ -12,6 +12,7 @@ import { draftRecovery } from '/assets/js/draft-recovery.js';
 import { requestJson } from '/assets/js/request.js';
 import { modelDimensions } from '/shared/model-dimensions.js';
 import { packSelection, unpackSelection } from '/assets/js/share-state.js';
+import { diffValues, isEmptyPatch, changedKeys, newSessionKey, createPoller, watchChanges, presenceText, initials } from '/assets/js/live-sync.js';
 import * as THREE from 'three';
 import { createPriceCounter } from '/assets/js/price-counter.js';
 import { createProductControls } from '/assets/js/product-controls.js';

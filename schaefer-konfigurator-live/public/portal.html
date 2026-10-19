@@ -8,6 +8,8 @@
   Kundenportal
   Inhalt: 1. Gestaltung  2. Einladungslink / Passwort neu setzen (?link=…)  3. Anmelden und Kundenkonto anlegen
           4. Meine Konfigurationen (eigene + von SCHÄFER freigegebene)  5. Aktionen (senden, Verlauf, Export, Kopie, löschen)
+          6. Immer aktuell: Liste und offener Verlauf aktualisieren sich, sobald SCHÄFER etwas ändert; im Verlauf
+             steht, wer die Konfiguration gerade geöffnet hat (live-sync.js, /api/live/…)
 -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4' width='22' height='24' rx='3' fill='%231D1D1B'/%3E%3Crect x='9' y='8' width='14' height='3' rx='1' fill='%23009FE3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/css/base.css">
@@ -50,13 +52,10 @@
 <div id="app"></div>
 <script type="module">
 import { $, $$, esc, icon, api, toast, openDialog, openSheet, confirmDialog, session, loadSession, headerHtml, footerHtml, bindHeader, changePassword, logout, fmtEUR, fmtDateTime, relTime, statusBadge, download, errHtml, errText } from '/assets/js/ui.js';
+import { watchChanges, createPoller, newSessionKey, presenceText } from '/assets/js/live-sync.js';
 
 const QS = new URLSearchParams(location.search);
 let filter = 'alle', data = { items: [], statuses: {} };
-await loadSession();
-if (QS.get('link')) await renderLink(QS.get('link'));
-else if (!session.user || session.user.kind !== 'kunde') renderLogin(QS.get('neu') === '1' ? 'neu' : 'login');
-else await reload();
 
 /* ---------- 2. Einladung annehmen / Passwort neu setzen ---------- */
 async function renderLink(token) {
@@ -80,7 +79,7 @@ async function renderLink(token) {
       history.replaceState(null, '', '/portal');
       if (r.art === 'staff') { location.href = '/intern'; return; }
       await loadSession(); toast('Ihr Konto ist aktiv.', { kind: 'ok' });
-      await reload();
+      await reload(); startLive();
     } catch (ex) { err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
   };
 }
@@ -109,7 +108,7 @@ function renderLogin(tab) {
     try {
       if (reg) await api('/api/auth/kunde/registrieren', { method: 'POST', body: { firma: $('#lFirma').value, name: $('#lName').value, email: $('#lMail').value, passwort: $('#lPw').value, einwilligung: $('#lOk').checked, website: $('#lWeb').value } });
       else await api('/api/auth/kunde', { method: 'POST', body: { email: $('#lMail').value, passwort: $('#lPw').value } });
-      await loadSession(); await reload();
+      await loadSession(); await reload(); startLive();
     } catch (ex) { err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
   };
 }
@@ -170,11 +169,21 @@ async function act(a, id) {
     } else if (a === 'msgs') await showMessages(id);
   } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); }
 }
+let openMessages = null;   // offener Verlauf: wird bei Änderungen nachgeladen
 async function showMessages(id) {
   const r = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}`);
   const evHtml = evs => evs.map(e => `<div class="msg ${e.actorKind === 'kunde' ? 'mine' : ''}"><div class="who">${esc(e.actorKind === 'kunde' ? 'Sie' : e.actorName)} · ${esc(fmtDateTime(e.at))}</div>${e.type === 'status' ? `<b>Status:</b> ${esc(e.text)}` : esc(e.text)}</div>`).join('') || '<p class="muted">Noch keine Einträge.</p>';
-  const sh = openSheet({ title: 'Verlauf & Nachrichten', sub: `${esc(r.item.id)} · ${esc(r.item.title)}`, body: `<div id="evs">${evHtml(r.events)}</div>`,
-    foot: `<textarea id="mt" class="input" placeholder="Ihre Nachricht an SCHÄFER" style="min-height:70px"></textarea><button class="btn primary" id="ms">${icon('send', 's')} Senden</button>` });
+  const tab = newSessionKey();
+  const presence = createPoller({ interval: () => 4000, run: async () => {
+    const x = await api(`/api/live/vorgang/${encodeURIComponent(id)}?sitzung=${tab}&ort=portal&rev=0`, { timeoutMs: 15000 });
+    const others = (x.anwesend || []).filter(p => !p.ich);
+    if (sh.$('#who')) sh.$('#who').innerHTML = others.length ? `${icon('users', 's')} Gerade dabei: ${others.map(p => esc(presenceText(p))).join(', ')}` : '';
+  } });
+  const sh = openSheet({ title: 'Verlauf & Nachrichten', sub: `${esc(r.item.id)} · ${esc(r.item.title)}`, body: `<p class="small" id="who" style="color:var(--ok);margin-bottom:10px"></p><div id="evs">${evHtml(r.events)}</div>`,
+    foot: `<textarea id="mt" class="input" placeholder="Ihre Nachricht an SCHÄFER" style="min-height:70px"></textarea><button class="btn primary" id="ms">${icon('send', 's')} Senden</button>`,
+    onClose: () => { presence.stop(); openMessages = null; try { fetch(`/api/live/vorgang/${encodeURIComponent(id)}/verlassen`, { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'X-SKP': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ sitzung: tab }) }).catch(() => {}); } catch { /* egal */ } reload(); } });
+  presence.start();
+  openMessages = { id, refresh: async () => { const y = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}`); if (sh.$('#evs')) sh.$('#evs').innerHTML = evHtml(y.events); } };
   sh.$('#ms').onclick = async () => {
     const t = sh.$('#mt').value.trim(); if (!t) { toast('Bitte zuerst eine Nachricht eingeben.'); return; }
     try { const x = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/nachricht`, { method: 'POST', body: { text: t } }); sh.$('#evs').innerHTML = evHtml(x.events); sh.$('#mt').value = ''; }
@@ -182,6 +191,27 @@ async function showMessages(id) {
   };
 }
 function shell(inner) { $('#app').innerHTML = `${headerHtml({ sub: 'Kundenportal' })}<main>${inner}</main>${footerHtml()}`; bindHeader(); }
+
+/* ---------- 6. Immer aktuell ---------- */
+let liveStarted = false;
+function startLive() {
+  if (liveStarted) return; liveStarted = true;
+  let pending = false;
+  const update = async () => {
+    if (openMessages) { await openMessages.refresh(); pending = true; return; }     // Liste nach dem Schließen
+    if (document.querySelector('.overlay')) { pending = true; return; }               // offener Dialog bleibt unberührt
+    pending = false; const y = window.scrollY; await reload(); window.scrollTo(0, y);
+  };
+  watchChanges({ every: 4000, fetchMarker: async () => (await api('/api/live/stand', { timeoutMs: 15000 })).marke, onChange: update });
+  document.addEventListener('click', () => setTimeout(() => { if (pending && !document.querySelector('.overlay')) update(); }, 60));
+}
+
+/* ---------- Start (am Ende: alle Bausteine oben sind dann definiert – vorher blieb die Seite für
+   bereits angemeldete Kunden leer, weil reload() vor GROUPS/inGroup lief) ---------- */
+await loadSession();
+if (QS.get('link')) await renderLink(QS.get('link'));
+else if (!session.user || session.user.kind !== 'kunde') renderLogin(QS.get('neu') === '1' ? 'neu' : 'login');
+else { await reload(); startLive(); }
 </script>
 </body>
 </html>
