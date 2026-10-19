@@ -1,5 +1,17 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:intern-redesign-20261019:start -->
+## Mitarbeiterbereich neu gestaltet, smarte Helfer, kein Datenverlust mehr – 19.10.2026, 20:40 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Mitarbeiterbereich komplett überarbeiten – Design viel konstanter und aufgeräumter, mehr eingebaute Techniken („smart“), nichts darf verloren gehen; Datenbank „fix“: keine Daten mehr verlieren, normal bedienbar, **kein Reset mehr**. Gewählt: eingebaute Helfer ohne KI-Dienst.
+- **Ursache „Reset“:** Der lokale Server ersetzte bei jedem Start die lokale Datenbank durch die Online-Kopie, die vorletzte Sicherung wurde dabei gelöscht.
+- **Datenschutz (`schaefer-konfigurator-live/`):** Migration `0006_papierkorb` – vor jedem Löschen von Kunde, Teammitglied, Konfiguration (samt Positionen/Merkmalen/Verlauf), Zugangscode, Produkt, Version, Datei legt ein Trigger eine vollständige Kopie in `deleted_records` ab (mit „gelöscht von“); Papierkorb-Seite für die Verwaltung mit Wiederherstellen inkl. Verknüpfungen; Papierkorb und Protokoll unveränderlich; `TRUNCATE` auf Fachtabellen gesperrt. Lokaler Start ohne automatischen Abgleich (nur noch `KOPIE_BEIM_START=1`), `npm run daten:holen` sichert den bisherigen Stand datiert nach `data/pglite-sicherungen/` statt ihn zu löschen. Regel in AGENTS.md: Migrationen ab 0006 nur ergänzend.
+- **Design:** neues Designsystem für den Mitarbeiterbereich in Werkstattlicht-Sprache (3 Schriftstärken, feste Größen, Radien 6/10/14/20, eine Schattenfamilie, Auswahl in SCHÄFER-Blau, hell/dunkel); Seitenleiste mit Suche und Konto-Menü; einheitliche Seitenköpfe, Kacheln, Tabellen, Umschalter; lange Erklärungen zugeklappt (Text erhalten), Zustandshinweise sichtbar.
+- **Smarte Helfer:** Startseite „Was ist zu tun“ (automatische Aufgaben je Rolle mit Sprung zur gefilterten Liste), Schnellaktionen, Befehlsleiste ⌘K/Strg+K mit Suche über Kunden/Konfigurationen/Produkte/Team und Aktionen, Tastenkürzel (`g`+Buchstabe, `n`, `?`), zuletzt geöffnete Seiten, angefangene Nachrichten bleiben erhalten, neue Seite „Datenqualität im Materialstamm“ unter Produkte.
+- **Geprüft:** `npm test` **135/135** (neu `tests/datenschutz.test.mjs`, 9 Tests), `typecheck`, `check`, `build`, `npm audit --omit=dev` 0, `git diff --check`. Browser lokal (Scratch-PGlite mit fiktiven Testdaten aus `supabase/seed.sql`, danach gelöscht): Übersicht mit 8 Aufgaben, Befehlsleiste (Suche „Rhein“ → Enter öffnet Konfiguration), Aufgaben-Link mit Filter, Löschen → Papierkorb → Wiederherstellen in der Oberfläche, Team-Tabelle, Produkt-Assistent, Datenqualität, Konto-Menü, Tastenkürzel, hell/dunkel, Handybreite ohne seitliches Scrollen. Nicht geprüft: Migration 0006 gegen Supabase, Vercel-Betrieb, echter lokaler `daten:holen`-Lauf (kein `.env.quelle` in diesem Worktree).
+- **Stand:** Branch `claude/intern-redesign` aus `claude/staff-totp` (PR #11, darunter #10). Nicht gemergt, nicht veröffentlicht.
+<!-- claude:intern-redesign-20261019:end -->
+
 <!-- claude:staff-totp-20261019:start -->
 ## Zwei-Faktor-Anmeldung (TOTP) für Mitarbeiter der Live-Umgebung – 19.10.2026, 19:07 (Europe/Berlin), Claude Code
 

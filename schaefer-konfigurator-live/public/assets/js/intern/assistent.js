@@ -23,7 +23,7 @@
    Löschen von Merkmalen/Werten werden alle Verweise mit entfernt und vorher
    angezeigt. Jeder Befund nennt den Lösungsweg.
    ===================================================================== */
-import { app, go, pageHead, helpBox, fail, esc, icon, api, toast, $, $$ } from './app.js';
+import { app, go, pageHead, helpBox, noteBox, fail, esc, icon, api, toast, $, $$ } from './app.js';
 import { openDialog, confirmDialog, promptDialog, relTime, fmtDateTime, fmtEUR, errHtml, debounce } from '../ui.js';
 import { checkProduct, STEPS } from '/shared/product-check.js';
 import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, combinationCount } from '/shared/engine.js';
@@ -134,7 +134,7 @@ function paint() {
   E.el.innerHTML = pageHead({ title: esc(E.def.name || 'Produkt'), crumbs: '<a href="/intern/produkte">Produkte</a> ›',
     lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} <span class="mono small">${esc(E.id)}</span> · Änderungen hier sind ein Entwurf, bis Sie veröffentlichen.`,
     acts: `<a class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Vorschau im Konfigurator</a>` })
-    + (!E.canEdit ? helpBox('Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
+    + (!E.canEdit ? noteBox('eye', 'Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
     + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div></aside><div id="stepBody"></div></div>`;
   paintChrome(); paintStep();
 }
