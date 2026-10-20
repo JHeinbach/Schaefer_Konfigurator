@@ -1,5 +1,15 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- claude:email-codes-20261020:start -->
+## E-Mails mit 6-stelligem Code statt Link, Absender hnbdev.de – 20.10.2026, 11:19 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob, 20.10.):** Neuen Absender `JakobHeinbach@hnbdev.de` einrichten (Mails nicht mehr im Spam); danach: keine Links mehr in E-Mails, sondern ein 6-stelliger Code zum Eintippen („unser System mag Links in E-Mails nicht“).
+- **Absender (Vercel, erledigt):** `SMTP_BENUTZER` = `JakobHeinbach@hnbdev.de`, `MAIL_ABSENDER` = `SCHÄFER Konfigurator <JakobHeinbach@hnbdev.de>` (production+preview), `SMTP_HOST` smtp.gmail.com (Google Workspace). App-Passwort hat Jakob selbst eingetragen; DKIM (`google._domainkey`) und DMARC (`p=none`) für hnbdev.de sind im DNS sichtbar. Jakob bestätigt: Mails kommen an, nicht im Spam.
+- **Umgesetzt (`schaefer-konfigurator-live/`, Branch `feat/konto-code`, nicht committet):** Migration `0008_email_codes` (nur neue Spalten `code_hash`, `code_attempts` in `pending_signups` und `auth_tokens`). Ein Endpunkt `POST /api/auth/code` (E-Mail + Code; Registrierung → Konto, Einladung/Passwort → `passwortNoetig`, dann Passwort). Schutz: nur SHA-256(Schlüssel:Code) gespeichert, Versuch vor Vergleich atomar gezählt, max. 5 falsche Eingaben je Code, max. 20 Code-Eingaben je Netzadresse/15 min, gleiche Antwort ohne offenen Code. Alle E-Mail-Vorlagen ohne Links (Seite nur als Text, z. B. `konfig.hnbdev.de/portal`). Oberflächen: Code-Eingabe nach Registrierung (Portal, Konfigurator, Mitarbeiterbereich), „Passwort vergessen“ mit Code + neuem Passwort im selben Fenster, „Code aus E-Mail eingeben“ auf allen Anmeldeseiten (`?code=1`), Mitarbeiterbereich zeigt Einladungs-/Passwort-Codes statt Links. Früher versendete Links funktionieren weiter. Doku `docs/SICHERHEIT.md`, `docs/BEDIENUNG.md`, `docs/VEROEFFENTLICHEN.md`.
+- **Geprüft:** `npm test` **156/156** (Konto-Tests neu geschrieben, 21 Tests inkl. 5-Versuche-Grenze, parallele Versuche, Adressbindung, keine Links in E-Mails, alte Links), `typecheck`, `check`, `build`, `git diff --check`. Browser lokal (Port 5190, lokale PGlite): Registrierung im Portal mit falschem und richtigem Code, E-Mail im Postausgang, „Passwort vergessen“ im Portal, zweistufig „Code aus E-Mail eingeben“ im Konfigurator, Code-Fenster im Mitarbeiterbereich. Lokal angelegtes Testkonto `tina@code-test.example` (fiktiv) bleibt in der lokalen Datenbank.
+- **Offen:** Commit/PR/Merge und Vercel-Veröffentlichung (wartet auf Jakobs Freigabe); Migration 0008 läuft beim ersten Start gegen Supabase – nicht gegen die echte Datenbank getestet. Später DMARC auf `p=quarantine` heben. Ältere WIP von `konfig-live` liegt als `stash@{0}`.
+<!-- claude:email-codes-20261020:end -->
+
 <!-- claude:intern-redesign-20261019:start -->
 ## Mitarbeiterbereich neu gestaltet, smarte Helfer, kein Datenverlust mehr – 19.10.2026, 20:40 (Europe/Berlin), Claude Code
 

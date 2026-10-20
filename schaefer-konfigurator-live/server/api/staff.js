@@ -4,12 +4,12 @@
    Inhalt
      1. Übersicht (Startseite)              GET  /api/intern/uebersicht
      2. Kunden (eigene + Eingang)           /api/intern/kunden …
-        anlegen, ändern, übernehmen, einladen (Link, auch per E-Mail), sperren, zuordnen
+        anlegen, ändern, übernehmen, einladen (6-stelliger Code, auch per E-Mail), sperren, zuordnen
      3. Konfigurationen                     /api/intern/konfigurationen …
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
         Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge
      4. Team (nur Verwaltung)               /api/intern/team …
-        Registrierungen freischalten (mit E-Mail an die Person), Rolle ändern, sperren, SAP-Vertriebscode, Passwort-Link (per E-Mail), löschen,
+        Registrierungen freischalten (mit E-Mail an die Person), Rolle ändern, sperren, SAP-Vertriebscode, Code zum Passwort-Neusetzen (per E-Mail), löschen,
         Zwei-Faktor-Anmeldung zurücksetzen (Handy verloren)
      4b Einmal-Zugangscodes (Verwaltung)    /api/intern/zugangscodes …
         anlegen (auch mehrere), widerrufen, löschen; Konten aus Code-Zugängen
@@ -28,7 +28,7 @@ import path from 'node:path';
 import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
 import { config, ROOT } from '../lib/config.js';
 import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
-import { requireStaff, can, ROLES, normEmail, validEmail, createLinkToken, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
+import { requireStaff, can, ROLES, normEmail, validEmail, createLinkCode, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
 import { audit, auditList } from '../lib/data/system.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
@@ -44,14 +44,15 @@ import { listToXlsx } from '../lib/exporters.js';
 import { toCsv } from '../lib/tables.js';
 import { removeTwoFactor } from '../lib/two-factor.js';
 import { withActor } from '../lib/data/trashService.js';
-import { notify, publicOrigin } from '../lib/mail.js';
+import { notify, publicOrigin, pageText } from '../lib/mail.js';
 import * as mails from '../lib/mail-vorlagen.js';
 import { createCodes, listCodes, listCodeAccounts, codeOut, revokeCode, codeAccountCount, deleteCode, MINUTEN, TAGE } from '../lib/access-codes.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 // Links (auch in E-Mails) nie aus der Host-Kopfzeile bauen – siehe server/lib/mail.js
 const origin = req => publicOrigin(req);
-const linkUrl = (req, token, page) => `${origin(req)}/${page}?link=${encodeURIComponent(token)}`;
+/** Wo der Code eingegeben wird – als Text für E-Mail und Anzeige (z. B. „konfig.hnbdev.de/portal“) @param {'kunde' | 'staff'} kind */
+const codePage = (req, kind) => pageText(origin(req), kind);
 
 export function registerStaff(r) {
   /* ---------------------------------------------------------------
@@ -110,15 +111,15 @@ export function registerStaff(r) {
     if (!k.email) fail(400, 'Für eine Einladung braucht der Kunde eine E-Mail-Adresse.', { hinweis: 'Bitte zuerst die E-Mail-Adresse der Ansprechperson eintragen.', code: 'email_fehlt' });
     if (k.portal_status === 'LOCKED') fail(409, 'Das Kundenkonto ist gesperrt.', { hinweis: 'Zuerst entsperren.', code: 'gesperrt' });
     const purpose = k.portal_status === 'ACTIVE' ? 'passwort' : 'einladung';
-    const token = await createLinkToken({ purpose, kind: 'kunde', subjectId: k.id, createdBy: user.id });
+    const code = await createLinkCode({ purpose, kind: 'kunde', subjectId: k.id, createdBy: user.id });
     if (purpose === 'einladung') await customers.setPortalStatus(k.id, 'eingeladen');
-    const link = linkUrl(req, token, 'portal'), days = purpose === 'einladung' ? TOKEN_DAYS.einladung : TOKEN_DAYS.passwort;
-    // Per E-Mail an den Kunden; der Link wird zusätzlich angezeigt (falls die E-Mail nicht ankommt)
+    const seite = codePage(req, 'kunde'), days = purpose === 'einladung' ? TOKEN_DAYS.einladung : TOKEN_DAYS.passwort;
+    // Per E-Mail an den Kunden; der Code wird zusätzlich angezeigt (zum Weitergeben, falls die E-Mail nicht ankommt)
     const gesendet = await notify({ to: k.email, ...(purpose === 'einladung'
-      ? mails.inviteCustomer({ name: customers.contactName(k), firma: k.company_name, url: link, days, from: user.name })
-      : mails.passwordLinkByTeam({ name: customers.contactName(k), kind: 'kunde', url: link, days, from: user.name })) });
+      ? mails.inviteCustomer({ name: customers.contactName(k), firma: k.company_name, code, page: seite, email: k.email, days, from: user.name })
+      : mails.passwordLinkByTeam({ name: customers.contactName(k), kind: 'kunde', code, page: seite, email: k.email, days, from: user.name })) });
     await audit(user.email, purpose === 'einladung' ? 'kunde-eingeladen' : 'kunde-passwortlink', k.id, { email: gesendet ? 'gesendet' : 'nicht gesendet' });
-    sendJson(res, 200, { link, zweck: purpose, gueltigTage: days, gesendet, email: k.email });
+    sendJson(res, 200, { code, seite, zweck: purpose, gueltigTage: days, gesendet, email: k.email });
   });
   r.post('/api/intern/kunden/:id/sperren', async (req, res, { user, params }) => {
     requireStaff(user, 'kunden');
@@ -192,15 +193,15 @@ export function registerStaff(r) {
     const b = await readJson(req, 4096);
     if (b.teilen === false) { await quotes.setShared(c, false, user); sendJson(res, 200, { ok: true, shared: false }); return; }
     await quotes.setShared(c, true, user);
-    let link = null, zweck = null, gesendet = false;
+    let link = null, code = null, seite = null, zweck = null, gesendet = false;
     if (k.email && ['NONE', 'INVITED'].includes(k.portal_status)) {
-      const token = await createLinkToken({ purpose: 'einladung', kind: 'kunde', subjectId: k.id, quoteId: c.id, createdBy: user.id });
+      code = await createLinkCode({ purpose: 'einladung', kind: 'kunde', subjectId: k.id, quoteId: c.id, createdBy: user.id });
       await customers.setPortalStatus(k.id, 'eingeladen');
-      link = linkUrl(req, token, 'portal'); zweck = 'einladung';
-      gesendet = await notify({ to: k.email, ...mails.inviteCustomer({ name: customers.contactName(k), firma: k.company_name, url: link, days: TOKEN_DAYS.einladung, from: user.name, konfiguration: c.quote_number }) });
+      seite = codePage(req, 'kunde'); zweck = 'einladung';
+      gesendet = await notify({ to: k.email, ...mails.inviteCustomer({ name: customers.contactName(k), firma: k.company_name, code, page: seite, email: k.email, days: TOKEN_DAYS.einladung, from: user.name, konfiguration: c.quote_number }) });
     } else if (k.portal_status === 'ACTIVE') link = `${origin(req)}/konfigurator?p=${encodeURIComponent(c.product_id)}&vorgang=${encodeURIComponent(c.quote_number)}`;
     await audit(user.email, 'konfiguration-geteilt', c.quote_number, { kunde: k.id });
-    sendJson(res, 200, { ok: true, shared: true, link, zweck, gesendet, email: k.email || '', hinweis: !k.email ? 'Der Kunde hat noch keine E-Mail-Adresse. Bitte beim Kunden eintragen, dann kann er eingeladen werden.' : '' });
+    sendJson(res, 200, { ok: true, shared: true, link, code, seite, gueltigTage: code ? TOKEN_DAYS.einladung : null, zweck, gesendet, email: k.email || '', hinweis: !k.email ? 'Der Kunde hat noch keine E-Mail-Adresse. Bitte beim Kunden eintragen, dann kann er eingeladen werden.' : '' });
   });
   r.post('/api/intern/konfigurationen/:id/uebernehmen', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');
@@ -253,18 +254,18 @@ export function registerStaff(r) {
     await audit(user.email, 'mitarbeiter-geaendert', u.email, { role, status, ...(sapCode !== undefined ? { sapCode } : {}) });
     // Freischaltung: die Person erfährt es per E-Mail (Fehler beim Versand ändern nichts an der Freischaltung)
     let gesendet = false;
-    if (current.status === 'wartet' && status === 'aktiv') gesendet = await notify({ to: u.email, ...mails.staffApproved({ name: u.full_name, roleName: ROLES[role].name, url: `/intern` }) });
+    if (current.status === 'wartet' && status === 'aktiv') gesendet = await notify({ to: u.email, ...mails.staffApproved({ name: u.full_name, roleName: ROLES[role].name, page: codePage(req, 'staff') }) });
     sendJson(res, 200, { ok: true, gesendet });
   });
   r.post('/api/intern/team/:id/passwort-link', async (req, res, { user, params }) => {
     requireStaff(user, 'team');
     const u = await profiles.findById(params.id);
     if (!u) fail(404, 'Dieses Teammitglied gibt es nicht.', { code: 'mitarbeiter_fehlt' });
-    const token = await createLinkToken({ purpose: 'passwort', kind: 'staff', subjectId: u.id, createdBy: user.id });
-    const link = linkUrl(req, token, 'intern');
-    const gesendet = await notify({ to: u.email, ...mails.passwordLinkByTeam({ name: u.full_name, kind: 'staff', url: link, days: TOKEN_DAYS.passwort, from: user.name }) });
+    const code = await createLinkCode({ purpose: 'passwort', kind: 'staff', subjectId: u.id, createdBy: user.id });
+    const seite = codePage(req, 'staff');
+    const gesendet = await notify({ to: u.email, ...mails.passwordLinkByTeam({ name: u.full_name, kind: 'staff', code, page: seite, email: u.email, days: TOKEN_DAYS.passwort, from: user.name }) });
     await audit(user.email, 'mitarbeiter-passwortlink', u.email, { email: gesendet ? 'gesendet' : 'nicht gesendet' });
-    sendJson(res, 200, { link, gueltigTage: TOKEN_DAYS.passwort, gesendet, email: u.email });
+    sendJson(res, 200, { code, seite, gueltigTage: TOKEN_DAYS.passwort, gesendet, email: u.email });
   });
   // Zwei-Faktor zurücksetzen (z. B. Handy und Wiederherstellungscodes verloren): nicht für sich selbst, beendet alle Sitzungen
   r.post('/api/intern/team/:id/zwei-faktor-zuruecksetzen', async (req, res, { user, params }) => {

@@ -64,6 +64,7 @@ export interface Tables {
   auth_tokens: {
     hash: string; purpose: TokenPurpose; profile_id: Uuid | null; customer_id: Uuid | null; quote_id: Uuid | null;
     created_at: Timestamp; expires_at: Timestamp; used_at: Timestamp | null; created_by: Uuid | null;
+    code_hash: string | null; code_attempts: number;
   };
   auth_throttle: { key: string; fails: number; first_at: Timestamp; locked_until: Timestamp | null };
   product_categories: {
@@ -145,6 +146,7 @@ export interface Tables {
   pending_signups: {
     hash: string; kind: SignupKind; email: string; data: { name?: string; firma?: string; telefon?: string }; password_hash: string;
     return_path: string; access_code_id: number | null; ip: string; created_at: Timestamp; expires_at: Timestamp; used_at: Timestamp | null;
+    code_hash: string | null; code_attempts: number;
   };
   deleted_records: {
     id: BigIntValue; table_name: string; record_id: string; label: string; data: Record<string, unknown>; related: Record<string, unknown>;

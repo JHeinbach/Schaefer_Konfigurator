@@ -8,6 +8,7 @@
      4. Meldungen (toast) und Dialoge (openDialog, confirmDialog, promptDialog, openSheet)
      5. Sitzung, Kopf- und Fußzeile
      6. Kundenanmeldung (E-Mail), Passwort ändern, Abmelden
+     7. Code aus der E-Mail eingeben (Registrierung, Einladung, Passwort vergessen) – E-Mails enthalten keine Links
    ===================================================================== */
 
 import { RequestError, requestJson } from './request.js';
@@ -171,11 +172,12 @@ export function customerLogin({ reason = '', onSuccess } = {}) {
         <div class="field"><label for="lgPw">Passwort</label><input id="lgPw" type="password" autocomplete="current-password" required><div class="help"><button type="button" class="lnk" id="lgForgot">Passwort vergessen?</button></div></div>
         <div class="note err" id="lgErr" hidden>${icon('warn')}<span></span></div>
       </form>
-      <p class="small muted" style="margin-top:14px">Noch kein Konto? Im <a href="/portal?neu=1">Kundenportal</a> in einer Minute anlegen – oder ohne Konto unverbindlich anfragen.</p>`,
+      <p class="small muted" style="margin-top:14px">Noch kein Konto? Im <a href="/portal?neu=1">Kundenportal</a> in einer Minute anlegen – oder ohne Konto unverbindlich anfragen.<br>Code per E-Mail erhalten? <button type="button" class="lnk" id="lgCode">Code aus E-Mail eingeben</button></p>`,
       foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" form="lgForm" type="submit">${icon('user', 's')} Anmelden</button>`,
       onClose: r => resolve(r || null),
     });
     d.$('#lgForgot').onclick = () => { const email = d.$('#lgMail').value; d.close(null); forgotPassword({ bereich: 'kunde', email }); };
+    d.$('#lgCode').onclick = () => { const email = d.$('#lgMail').value; d.close(null); enterCode({ bereich: 'kunde', email }); };
     d.$('#lgForm').onsubmit = async e => {
       e.preventDefault();
       const err = d.$('#lgErr'); err.hidden = true;
@@ -237,14 +239,15 @@ export function bindPwPair(root, id = 'pw') {
   };
 }
 
-/** „Passwort vergessen“: Link per E-Mail anfordern. bereich: 'kunde' (Kundenportal) oder 'mitarbeiter' */
-export function forgotPassword({ bereich = 'kunde', email = '' } = {}) {
+/** „Passwort vergessen“: Code per E-Mail anfordern, danach im selben Fenster Code und neues Passwort eingeben.
+    bereich: 'kunde' (Kundenportal) oder 'mitarbeiter'; onDone wie bei codeForm (Standard: codeDone) */
+export function forgotPassword({ bereich = 'kunde', email = '', onDone } = {}) {
   const d = openDialog({
     title: 'Passwort vergessen?', cls: 'narrow',
-    sub: 'Geben Sie die E-Mail-Adresse Ihres Kontos ein. Sie erhalten einen Link, mit dem Sie ein neues Passwort festlegen.',
-    body: `<form id="fgForm" novalidate><div class="field"><label for="fgMail">E-Mail-Adresse</label><input id="fgMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
-      <div class="note err" id="fgErr" hidden>${icon('warn')}<span></span></div></form>`,
-    foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" form="fgForm" type="submit" id="fgBtn">${icon('mail', 's')} Link senden</button>`,
+    sub: 'Geben Sie die E-Mail-Adresse Ihres Kontos ein. Sie erhalten einen 6-stelligen Code, mit dem Sie hier ein neues Passwort festlegen.',
+    body: `<div id="fgBody"><form id="fgForm" novalidate><div class="field"><label for="fgMail">E-Mail-Adresse</label><input id="fgMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
+      <div class="note err" id="fgErr" hidden>${icon('warn')}<span></span></div></form></div>`,
+    foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" form="fgForm" type="submit" id="fgBtn">${icon('mail', 's')} Code senden</button>`,
   });
   setTimeout(() => d.$('#fgMail').focus(), 50);
   d.$('#fgForm').onsubmit = async e => {
@@ -254,9 +257,10 @@ export function forgotPassword({ bereich = 'kunde', email = '' } = {}) {
     btn.disabled = true;
     try {
       const r = await api('/api/auth/passwort-vergessen', { method: 'POST', body: { email: mail, bereich } });
-      d.$('#fgForm').innerHTML = mailSentHtml(r.meldung);
-      d.$('.dialog-f').innerHTML = '<button class="btn primary" data-close>Fertig</button>';
-      d.$('.dialog-f .btn').focus();
+      d.$('#fgBody').innerHTML = `<p style="margin:0 0 16px">${esc(r.meldung)}</p><div id="fgCode"></div>
+        <p class="small muted" style="margin:14px 0 0">Nichts angekommen? Bitte auch im Spam-Ordner nachsehen. Es gilt immer nur der zuletzt gesendete Code.</p>`;
+      d.$('.dialog-f').innerHTML = '<button class="btn ghost" data-close>Abbrechen</button>';
+      codeForm(d.$('#fgCode'), { bereich, email: mail, fixedEmail: true, withPassword: true, onDone: res => { d.close(res); (onDone || codeDone)(res); } });
     } catch (ex) { btn.disabled = false; err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
   };
   return d;
@@ -266,7 +270,74 @@ export function mailSentHtml(text, extra = '') {
   return `<div style="display:grid;gap:14px;justify-items:start">
     <div style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink)">${icon('mail', 'l')}</div>
     <p style="margin:0">${esc(text)}</p>
-    <ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Nichts angekommen? Bitte auch im Spam- oder Werbe-Ordner nachsehen.</li><li>Es gilt immer nur der zuletzt gesendete Link.</li></ul>${extra}</div>`;
+    <ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Nichts angekommen? Bitte auch im Spam- oder Werbe-Ordner nachsehen.</li><li>Es gilt immer nur der zuletzt gesendete Code.</li></ul>${extra}</div>`;
+}
+
+/* ---------- 7. Code aus der E-Mail ----------
+   E-Mails enthalten einen 6-stelligen Code statt eines Links. Ein Endpunkt (/api/auth/code) erkennt, wofür er gilt:
+   Registrierung → Konto ist bestätigt; Einladung/Passwort → der Server meldet passwortNoetig, dann wird hier das
+   neue Passwort abgefragt (Code bleibt stehen). */
+/** Eingabefeld für den Code */
+export const emailCodeFieldHtml = (id = 'ecCode', value = '', readonly = false) =>
+  `<div class="field"><label for="${id}">Code aus der E-Mail (6 Ziffern)</label><input id="${id}" class="input mono" inputmode="numeric" autocomplete="one-time-code" maxlength="9" spellcheck="false" autocapitalize="off" placeholder="000000" required value="${esc(value)}"${readonly ? ' readonly' : ''} style="font-size:1.35rem;letter-spacing:.25em"></div>`;
+/**
+ * Formular: E-Mail-Adresse + Code (+ neues Passwort, sobald nötig) in einen Container zeichnen
+ * @param {HTMLElement} root
+ * @param {{ bereich?: 'kunde' | 'mitarbeiter', email?: string, fixedEmail?: boolean, withPassword?: boolean, submit?: string, onDone: (r: any) => void }} o
+ */
+export function codeForm(root, { bereich = 'kunde', email = '', fixedEmail = false, withPassword = false, submit = 'Bestätigen', onDone }) {
+  let needPw = withPassword, info = '', codeVal = '';
+  const draw = () => {
+    root.innerHTML = `<form novalidate>
+      ${info ? `<div class="note ok" style="margin-bottom:14px">${icon('check')}<span>${info}</span></div>` : ''}
+      <div class="field"${fixedEmail ? ' hidden' : ''}><label for="ecMail">E-Mail-Adresse</label><input id="ecMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
+      ${emailCodeFieldHtml('ecCode', codeVal, !!info)}
+      ${needPw ? pwPairHtml({ id: 'ecPw', label: 'Neues Passwort', autofocus: !!info }) : ''}
+      <div class="note err" hidden>${icon('warn')}<span></span></div>
+      <button class="btn primary lg block" type="submit" style="margin-top:6px">${needPw ? 'Passwort speichern' : esc(submit)}</button></form>`;
+    const form = $('form', root), err = $('.note.err', form), btn = $('button[type=submit]', form);
+    const pair = needPw ? bindPwPair(form, 'ecPw') : null;
+    setTimeout(() => (info ? $('#ecPw', form) : !fixedEmail && !email ? $('#ecMail', form) : $('#ecCode', form)).focus(), 40);
+    form.onsubmit = async e => {
+      e.preventDefault(); err.hidden = true;
+      const show = html => { err.hidden = false; $('span', err).innerHTML = html; };
+      const mail = $('#ecMail', form).value.trim(), code = $('#ecCode', form).value.replace(/[\s\-–.]/g, '');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { show('Bitte die E-Mail-Adresse eingeben, an die der Code geschickt wurde.'); $('#ecMail', form).focus(); return; }
+      if (!/^\d{6}$/.test(code)) { show('Bitte die 6 Ziffern aus der E-Mail eingeben.'); $('#ecCode', form).focus(); return; }
+      if (pair && !pair.check()) return;
+      btn.disabled = true;
+      try {
+        const body = { bereich, email: mail, code, ...(pair ? { passwort: pair.value(), passwortWiederholung: pair.repeat() } : {}) };
+        const r = await api('/api/auth/code', { method: 'POST', body });
+        if (r.passwortNoetig) {
+          needPw = true; email = mail; codeVal = code;
+          info = r.zweck === 'einladung' ? `Code bestätigt. Willkommen${r.name ? ', ' + esc(r.name) : ''}! Wählen Sie jetzt Ihr Passwort${r.firma ? ` für ${esc(r.firma)}` : ''}.` : 'Code bestätigt. Wählen Sie jetzt Ihr neues Passwort.';
+          draw(); return;
+        }
+        onDone(r);
+      } catch (ex) { btn.disabled = false; show(errHtml(ex)); }
+    };
+  };
+  draw();
+}
+/** Was nach einem eingelösten Code passiert: Kunden sind angemeldet, Mitarbeiter melden sich an (bzw. warten auf Freischaltung) */
+export function codeDone(r) {
+  if (r.schonBestaetigt) { toast('Ihre E-Mail-Adresse ist schon bestätigt. Bitte melden Sie sich mit Ihrem Passwort an.', { kind: 'ok', ms: 8000 }); return; }
+  if (r.art === 'kunde') {
+    toast(r.weiter !== undefined ? 'Ihre E-Mail-Adresse ist bestätigt – Ihr Kundenkonto ist eingerichtet.' : 'Passwort gespeichert – Sie sind angemeldet.', { kind: 'ok', ms: 6000 });
+    setTimeout(() => { location.href = r.weiter || (location.pathname.startsWith('/portal') ? location.pathname : '/portal'); }, 600);
+    return;
+  }
+  toast(r.meldung || 'Passwort gespeichert – bitte melden Sie sich jetzt an.', { kind: 'ok', ms: 9000 });
+  if (!location.pathname.startsWith('/intern')) setTimeout(() => { location.href = '/intern'; }, 900);
+}
+/** Dialog „Code aus E-Mail eingeben“ (von den Anmeldeseiten aus) */
+export function enterCode({ bereich = 'kunde', email = '', onDone } = {}) {
+  const d = openDialog({ title: 'Code aus E-Mail eingeben', cls: 'narrow',
+    sub: 'Für Registrierung, Einladung oder neues Passwort: Geben Sie Ihre E-Mail-Adresse und den 6-stelligen Code aus der E-Mail ein.',
+    body: '<div id="ecRoot"></div>', foot: '<button class="btn ghost" data-close>Abbrechen</button>' });
+  codeForm(d.$('#ecRoot'), { bereich, email, onDone: r => { d.close(r); (onDone || codeDone)(r); } });
+  return d;
 }
 export async function logout(to = '/') { try { await api('/api/auth/abmelden', { method: 'POST' }); } catch { /* egal */ } location.href = to; }
 

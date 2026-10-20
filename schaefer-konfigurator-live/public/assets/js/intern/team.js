@@ -3,12 +3,12 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Wartende Registrierungen zuerst: Rolle wählen und freischalten oder ablehnen (sperren)
-     2. Alle Teammitglieder: Rolle ändern, SAP-Vertriebscode pflegen, sperren/entsperren, Link zum Passwort-Neusetzen, löschen,
+     2. Alle Teammitglieder: Rolle ändern, SAP-Vertriebscode pflegen, sperren/entsperren, Code zum Passwort-Neusetzen, löschen,
         Zwei-Faktor-Zustand sehen und zurücksetzen (Handy verloren; wird protokolliert)
         (Konten, die während eines Einmal-Code-Zugangs beantragt wurden, sind markiert)
      3. Erklärung der Rollen
    ===================================================================== */
-import { app, pageHead, helpBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
+import { app, pageHead, helpBox, fail, showCode, esc, icon, api, toast, $, $$ } from './app.js';
 import { relTime, confirmDialog } from '../ui.js';
 
 export async function render(el) {
@@ -18,7 +18,7 @@ export async function render(el) {
   const viaCode = u => u.zugangscode ? ' <a class="badge plain gelb" href="/intern/zugangscodes" title="Während eines Einmal-Code-Zugangs beantragt">über Zugangscode</a>' : '';
   const pending = waiting.map(u => `<div class="row-item" style="grid-template-columns:1fr 220px auto"><span><span class="t">${esc(u.name)}</span>${viaCode(u)}<br><span class="s">${esc(u.email)} · beantragt ${relTime(u.createdAt)}</span></span>${roleSel(u)}<span style="display:flex;gap:8px"><button class="btn primary sm" data-ok="${u.id}">${icon('check', 's')} Freischalten</button><button class="btn danger sm" data-no="${u.id}">Ablehnen</button></span></div>`).join('');
   const tfa = u => u.zweiFaktor ? '<span class="badge gruen" title="Zwei-Faktor-Anmeldung eingerichtet">an</span>' : '<span class="badge grau" title="Nur Passwort">aus</span>';
-  const actions = u => u.id === app.user.id ? '' : `${u.zweiFaktor ? `<button class="btn ghost sm icon" data-tfa="${u.id}" title="Zwei-Faktor zurücksetzen (z. B. Handy verloren)" aria-label="Zwei-Faktor von ${esc(u.name)} zurücksetzen">${icon('shield', 's')}</button> ` : ''}<button class="btn ghost sm icon" data-pw="${u.id}" title="Link zum Passwort-Neusetzen erstellen" aria-label="Passwort-Link für ${esc(u.name)}">${icon('key', 's')}</button> <button class="btn ${u.status === 'aktiv' ? 'danger' : 'ghost'} sm" data-lock="${u.id}" data-to="${u.status === 'aktiv' ? 'gesperrt' : 'aktiv'}">${u.status === 'aktiv' ? 'Sperren' : 'Entsperren'}</button> <button class="btn quiet sm" data-del="${u.id}" title="Konto löschen (Papierkorb)" aria-label="Konto löschen">${icon('trash', 's')}</button>`;
+  const actions = u => u.id === app.user.id ? '' : `${u.zweiFaktor ? `<button class="btn ghost sm icon" data-tfa="${u.id}" title="Zwei-Faktor zurücksetzen (z. B. Handy verloren)" aria-label="Zwei-Faktor von ${esc(u.name)} zurücksetzen">${icon('shield', 's')}</button> ` : ''}<button class="btn ghost sm icon" data-pw="${u.id}" title="Code zum Passwort-Neusetzen senden" aria-label="Passwort-Code für ${esc(u.name)}">${icon('key', 's')}</button> <button class="btn ${u.status === 'aktiv' ? 'danger' : 'ghost'} sm" data-lock="${u.id}" data-to="${u.status === 'aktiv' ? 'gesperrt' : 'aktiv'}">${u.status === 'aktiv' ? 'Sperren' : 'Entsperren'}</button> <button class="btn quiet sm" data-del="${u.id}" title="Konto löschen (Papierkorb)" aria-label="Konto löschen">${icon('trash', 's')}</button>`;
   const sapField = u => `<input class="input" data-sap="${u.id}" value="${esc(u.sapCode || '')}" maxlength="20" placeholder="z. B. VB-1001" aria-label="SAP-Vertriebscode von ${esc(u.name)}" style="width:130px">`;
   const rows = rest.map(u => `<tr><td><b>${esc(u.name)}</b>${u.id === app.user.id ? ' <span class="small muted">(Sie)</span>' : ''}${viaCode(u)}<br><span class="small muted">${esc(u.email)}</span></td><td>${roleSel(u)}</td><td>${sapField(u)}</td><td>${u.status === 'aktiv' ? '<span class="badge gruen">aktiv</span>' : '<span class="badge rot">gesperrt</span>'}</td><td>${tfa(u)}</td><td class="small">${u.lastLogin ? relTime(u.lastLogin) : 'noch nie'}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;min-width:180px">${actions(u)}</div></td></tr>`).join('');
   el.innerHTML = pageHead({ title: 'Team & Freischaltung', lead: 'Konten freischalten, Rollen und Zugänge verwalten.' })
@@ -52,7 +52,7 @@ export async function render(el) {
     try {
       const u = r.items.find(x => String(x.id) === b.dataset.pw);
       const x = await api(`/api/intern/team/${b.dataset.pw}/passwort-link`, { method: 'POST' });
-      showLink({ gesendet: x.gesendet, title: 'Link zum Passwort-Neusetzen', link: x.link, email: u.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Über diesen Link legst du ein neues Passwort für den Mitarbeiterbereich fest:' });
+      showCode({ gesendet: x.gesendet, title: 'Code zum Passwort-Neusetzen', code: x.code, seite: x.seite, email: u.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Mit diesem Code legst du ein neues Passwort für den Mitarbeiterbereich fest:' });
     } catch (e) { fail(e); }
   });
 }

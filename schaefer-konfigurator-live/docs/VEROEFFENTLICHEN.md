@@ -27,7 +27,7 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    | `ZUGANG_SCHLUESSEL` | zufällig, mind. 32 Zeichen: `openssl rand -base64 48` |
    | `ERSTER_ADMIN_EMAIL` | E-Mail des ersten Verwaltungskontos (z. B. Jakob) |
    | `MITARBEITER_DOMAINS` | optional, z. B. `schaefer-werke.de` (kommagetrennt) |
-   | `OEFFENTLICHE_URL` | `https://konfig.hnbdev.de` (für Einladungslinks) |
+   | `OEFFENTLICHE_URL` | `https://konfig.hnbdev.de` (Seitenangabe in E-Mails) |
    | `TOTP_SCHLUESSEL` | Zwei-Faktor-Anmeldung: zufällig, mind. 32 Zeichen (`openssl rand -base64 48`), danach **nicht mehr ändern** |
    | `ZWEI_FAKTOR_PFLICHT` | optional, Rollen mit Pflicht zur Zwei-Faktor-Anmeldung, z. B. `admin` oder `alle` |
    | `SMTP_HOST` | E-Mail-Versand (Bestätigung, Passwort vergessen, Einladungen): Server des SMTP-Anbieters, z. B. `smtp.office365.com` oder `smtp.resend.com`. **Ohne** sind Registrierung und „Passwort vergessen“ abgeschaltet |
@@ -59,7 +59,7 @@ Beide Entwickler mit Schreibrecht (Jakob, Philipp) können das auslösen. Schlä
 Nach der ersten Veröffentlichung:
 
 1. `https://konfig.hnbdev.de/intern` öffnen und das Entwicklerpasswort eingeben.
-2. „Konto beantragen“ mit genau der E-Mail aus `ERSTER_ADMIN_EMAIL` → Link aus der Bestätigungs-E-Mail öffnen → das Konto ist sofort Verwaltung (dafür muss der E-Mail-Versand eingerichtet sein; sonst `npm run admin`, siehe unten).
+2. „Konto beantragen“ mit genau der E-Mail aus `ERSTER_ADMIN_EMAIL` → Code aus der Bestätigungs-E-Mail auf der Seite eingeben → das Konto ist sofort Verwaltung (dafür muss der E-Mail-Versand eingerichtet sein; sonst `npm run admin`, siehe unten).
 3. Alle weiteren Personen beantragen ihr Konto dort ebenfalls und werden unter **Team & Freischaltung** freigegeben.
 
 Das funktioniert nur, solange es noch keine Verwaltung gibt. Alternativ von einem Rechner mit Zugriff auf die Datenbank:

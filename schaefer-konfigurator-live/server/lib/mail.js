@@ -3,15 +3,16 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Betriebsart: SMTP (Einstellungen in server/lib/config.js), Postausgang (lokal/Test ohne SMTP), aus
-     2. Öffentliche Adresse für Links in E-Mails (nie aus der Host-Kopfzeile, außer lokal)
+     2. Öffentliche Adresse der Seite (nie aus der Host-Kopfzeile, außer lokal); in E-Mails nur als Text (pageText)
      3. sendMail(): senden und auf das Ergebnis warten – Fehler verständlich als HttpError
      4. notify(): Benachrichtigung, deren Fehler die eigentliche Aktion nicht scheitern lässt
      5. Postausgang (lokal/Test): letzte E-Mails im Arbeitsspeicher, Links in der Konsole
 
    Sicherheitsentscheidungen (siehe docs/SICHERHEIT.md):
    • Verschlüsselt oder gar nicht: Port 465 mit TLS, sonst STARTTLS erzwungen (requireTLS).
-   • Links in E-Mails (Bestätigen, Passwort neu setzen) zeigen immer auf OEFFENTLICHE_URL bzw. die
-     Vercel-Adresse – nie auf die Host-Kopfzeile der Anfrage (Schutz vor „Password-Reset-Poisoning“).
+   • E-Mails enthalten keine Links, sondern einen 6-stelligen Code und die Seite als Text. Diese Adresse kommt immer
+     aus OEFFENTLICHE_URL bzw. der Vercel-Adresse – nie aus der Host-Kopfzeile der Anfrage (Schutz vor gefälschten
+     Adressen in E-Mails, „Password-Reset-Poisoning“).
    • Auf Vercel wird vor der Antwort gesendet (await): eine eingefrorene Funktion verliert sonst E-Mails.
    ===================================================================== */
 import { HttpError } from './http.js';
@@ -54,6 +55,11 @@ export function publicOrigin(req) {
   if (STAGE === 'lokal' || STAGE === 'test') return `${config.secure ? 'https' : 'http'}://${req.headers.host}`;
   throw new HttpError(503, 'Die öffentliche Adresse der Seite ist nicht eingerichtet.', { hinweis: 'OEFFENTLICHE_URL setzen (z. B. https://konfig.hnbdev.de), damit Links in E-Mails richtig sind.', code: 'adresse_fehlt' });
 }
+
+const AREA_PAGE = { kunde: 'portal', staff: 'intern' };
+/** Seite des Bereichs als Text für E-Mails (ohne https://), z. B. „konfig.hnbdev.de/portal“
+    @param {string} origin @param {'kunde' | 'staff'} kind */
+export const pageText = (origin, kind) => `${origin.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/${AREA_PAGE[kind]}`;
 
 /* ---------------------------------------------------------------------
    3. Senden
