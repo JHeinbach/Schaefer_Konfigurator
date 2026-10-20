@@ -168,4 +168,8 @@ body { overflow-x: clip; }
 
 /* Inhalt: Lange Fehlertexte und Codes bleiben auch mobil innerhalb der Meldung. */
 .note > div, .note > span { min-width: 0; overflow-wrap: anywhere; }
+/* Textlink als Knopf (z. B. „Passwort vergessen?“) */
+.lnk { border: 0; padding: 0; background: none; font: inherit; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lnk:hover { color: var(--ink); }
+.lnk:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
 [aria-invalid="true"] { border-color: var(--err) !important; }

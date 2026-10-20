@@ -94,7 +94,7 @@ export async function detail(el, { id }) {
     try {
       const x = await api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/teilen`, { method: 'POST', body: { teilen: true } });
       if (x.hinweis) toast(x.hinweis, { ms: 9000 });
-      if (x.link) showLink({ title: x.zweck === 'einladung' ? 'Konfiguration teilen – Einladung' : 'Konfiguration teilen', link: x.link, email: x.email, days: x.zweck === 'einladung' ? 14 : null, subject: `Ihre Konfiguration: ${c.title}`,
+      if (x.link) showLink({ gesendet: x.gesendet, title: x.zweck === 'einladung' ? 'Konfiguration teilen – Einladung' : 'Konfiguration teilen', link: x.link, email: x.email, days: x.zweck === 'einladung' ? 14 : null, subject: `Ihre Konfiguration: ${c.title}`,
         text: x.zweck === 'einladung' ? `Guten Tag, ich habe Ihnen die Konfiguration „${c.title}“ im SCHÄFER Konfigurator freigegeben. Über diesen Link legen Sie Ihr Passwort fest und sehen die Konfiguration sofort. Sie können sie ändern und mir zurücksenden.` : `Guten Tag, ich habe Ihnen die Konfiguration „${c.title}“ freigegeben. Sie finden sie hier (Anmeldung mit Ihrem Kundenkonto):` });
       reload();
     } catch (e) { fail(e); }

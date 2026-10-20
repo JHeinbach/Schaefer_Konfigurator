@@ -29,7 +29,7 @@ export async function render(el) {
     + `<section class="card box"><h2>Team</h2><table class="vtable"><thead><tr><th>Name</th><th>Rolle</th><th title="SAP-Vertriebsbeauftragter für die Übergabe von Aufträgen an SAP">SAP-Vertriebscode</th><th>Status</th><th title="Zwei-Faktor-Anmeldung (Authenticator-App)">2FA</th><th>Zuletzt angemeldet</th><th></th></tr></thead><tbody>${rows}</tbody></table></section>`
     + `<section class="card box" style="margin-top:20px"><h2>Rollen</h2>${Object.values(r.rollen).map(x => `<div class="row-item" style="grid-template-columns:1fr"><span><span class="t">${esc(x.name)}</span><br><span class="s">${esc(x.hint)}</span></span></div>`).join('')}</section>`;
   const reload = () => render(el);
-  const put = async (id, body, msg) => { try { await api(`/api/intern/team/${id}`, { method: 'PUT', body }); toast(msg, { kind: 'ok' }); reload(); } catch (e) { fail(e); } };
+  const put = async (id, body, msg) => { try { const r = await api(`/api/intern/team/${id}`, { method: 'PUT', body }); toast(r.gesendet ? `${msg} Sie wurde per E-Mail informiert.` : msg, { kind: 'ok' }); reload(); } catch (e) { fail(e); } };
   $$('[data-ok]').forEach(b => b.onclick = () => put(b.dataset.ok, { status: 'aktiv', role: $(`[data-role="${b.dataset.ok}"]`).value }, 'Freigeschaltet – die Person kann sich jetzt anmelden.'));
   $$('[data-no]').forEach(b => b.onclick = async () => { if (await confirmDialog({ title: 'Anfrage ablehnen?', text: 'Das Konto wird gesperrt und kann sich nicht anmelden.', ok: 'Ablehnen', danger: true })) put(b.dataset.no, { status: 'gesperrt' }, 'Abgelehnt.'); });
   $$('[data-lock]').forEach(b => b.onclick = async () => {
@@ -52,7 +52,7 @@ export async function render(el) {
     try {
       const u = r.items.find(x => String(x.id) === b.dataset.pw);
       const x = await api(`/api/intern/team/${b.dataset.pw}/passwort-link`, { method: 'POST' });
-      showLink({ title: 'Link zum Passwort-Neusetzen', link: x.link, email: u.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Über diesen Link legst du ein neues Passwort für den Mitarbeiterbereich fest:' });
+      showLink({ gesendet: x.gesendet, title: 'Link zum Passwort-Neusetzen', link: x.link, email: u.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Über diesen Link legst du ein neues Passwort für den Mitarbeiterbereich fest:' });
     } catch (e) { fail(e); }
   });
 }

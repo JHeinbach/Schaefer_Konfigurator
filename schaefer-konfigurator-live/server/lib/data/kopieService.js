@@ -16,8 +16,8 @@ import { q, tx, dbKind, migrationFiles } from '../db.js';
 /** @typedef {{ all: (sql: string, params?: unknown[]) => Promise<any[]> }} Source */
 
 const SKIP = new Set(['schema_migrations']);   // Schema-Stand gehört zum lokalen Code, nicht zur Kopie
-/** Anmeldegeheimnisse bleiben online: lokal geleert, nie kopiert (lokal_kopie darf sie seit Migration 0004/0005 nicht lesen) */
-export const SECRET_TABLES = new Set(['sessions', 'auth_tokens', 'auth_throttle', 'access_codes', 'staff_mfa', 'staff_recovery_codes', 'staff_mfa_challenges']);
+/** Anmeldegeheimnisse bleiben online: lokal geleert, nie kopiert (lokal_kopie darf sie seit Migration 0004/0005/0007 nicht lesen) */
+export const SECRET_TABLES = new Set(['sessions', 'auth_tokens', 'auth_throttle', 'access_codes', 'staff_mfa', 'staff_recovery_codes', 'staff_mfa_challenges', 'pending_signups']);
 const ident = (/** @type {string} */ s) => '"' + s.replace(/"/g, '""') + '"';
 
 const TABLES_SQL = "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1";

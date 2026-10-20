@@ -8,10 +8,11 @@
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
      4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
         Tastenkürzel, Abmelden, Version des laufenden Stands)
-     5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen, Passwort über Link neu setzen
+     5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
+        E-Mail bestätigen über ?bestaetigen=…), Passwort vergessen (?vergessen=1), Passwort über Link neu setzen
      6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Link-Dialog)
    ===================================================================== */
-import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText } from '../ui.js';
+import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
 import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
 
@@ -57,11 +58,16 @@ export const can = p => !!(app.user && app.user.perms && app.user.perms.includes
    --------------------------------------------------------------------- */
 start();
 async function start() {
-  const link = new URLSearchParams(location.search).get('link');
-  if (link) { renderPasswordLink(link); return; }
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('bestaetigen')) { renderConfirm(qs.get('bestaetigen')); return; }
+  if (qs.get('link')) { renderPasswordLink(qs.get('link')); return; }
   await loadSession();
   app.user = session.user;
-  if (!app.user || app.user.kind !== 'staff') { renderLogin(); return; }
+  if (!app.user || app.user.kind !== 'staff') {
+    renderLogin(qs.get('registrieren') === '1' ? 'neu' : 'login');
+    if (qs.get('vergessen') === '1') { history.replaceState(null, '', '/intern'); forgotPassword({ bereich: 'mitarbeiter' }); }
+    return;
+  }
   // Nach Anmeldung mit Wiederherstellungscode: auf verbleibende Codes hinweisen
   const rest = sessionStorage.getItem('skl_2fa_rest');
   if (rest !== null) { sessionStorage.removeItem('skl_2fa_rest'); toast(`Mit Wiederherstellungscode angemeldet – noch ${rest} übrig. Unter „Zwei-Faktor“ neue Codes erzeugen oder das Handy neu einrichten.`, { kind: Number(rest) <= 3 ? 'err' : '', ms: 12000 }); }
@@ -206,35 +212,55 @@ function loginFrame(inner) {
 function renderLogin(tab = 'login') {
   const reg = tab === 'neu';
   loginFrame(`<h1 style="font-size:1.6rem;margin:18px 0 6px">Mitarbeiterbereich</h1>
-    <p class="muted" style="margin-bottom:18px">${reg ? 'Konto beantragen: Nach der Freischaltung durch die Verwaltung können Sie sich anmelden.' : 'Kunden betreuen, Konfigurationen teilen und Produkte pflegen.'}</p>
+    <p class="muted" style="margin-bottom:18px">${reg ? 'Konto beantragen: Sie bestätigen zuerst Ihre E-Mail-Adresse, danach schaltet die Verwaltung Ihr Konto frei.' : 'Kunden betreuen, Konfigurationen teilen und Produkte pflegen.'}</p>
     <div class="chipsel" style="margin-bottom:18px"><button type="button" data-tab="login" aria-pressed="${!reg}">Anmelden</button><button type="button" data-tab="neu" aria-pressed="${reg}">Konto beantragen</button></div>
     <form id="lf" novalidate>
       ${reg ? '<div class="field"><label for="n">Vor- und Nachname</label><input id="n" autocomplete="name" required></div>' : ''}
       <div class="field"><label for="u">Dienstliche E-Mail-Adresse</label><input id="u" type="email" autocomplete="username" required autofocus></div>
       ${reg ? '<div class="field"><label for="t">Telefon (für Kunden sichtbar, optional)</label><input id="t" type="tel" autocomplete="tel"></div>' : ''}
-      <div class="field"><label for="p">Passwort</label><input id="p" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required>${reg ? '<div class="help">Mindestens 10 Zeichen, nicht nur Ziffern, nicht Ihr Name.</div>' : ''}</div>
+      ${reg ? pwPairHtml({ id: 'p', help: 'Mindestens 10 Zeichen, nicht nur Ziffern, nicht Ihr Name.' }) : `<div class="field"><label for="p">Passwort</label><input id="p" type="password" autocomplete="current-password" required><div class="help"><button type="button" class="lnk" id="forgot">Passwort vergessen?</button></div></div>`}
       <div class="note err" id="e" hidden>${icon('warn')}<span></span></div>
-      <div class="note ok" id="ok" hidden>${icon('ok')}<span></span></div>
       <button class="btn primary lg block" style="margin-top:8px">${reg ? 'Konto beantragen' : 'Anmelden'}</button>
-      <p class="small muted" style="margin-top:18px">${reg ? 'Die Verwaltung sieht Ihre Anfrage unter „Team & Freischaltung“.' : 'Passwort vergessen? Die Verwaltung erstellt Ihnen einen Link zum Neusetzen.'}</p>
+      <p class="small muted" style="margin-top:18px">${reg ? 'Nach dem Absenden erhalten Sie eine E-Mail zur Bestätigung. Die Verwaltung sieht Ihre Anfrage danach unter „Team & Freischaltung“.' : 'Noch kein Konto? Oben „Konto beantragen“ wählen.'}</p>
       <p class="small" style="margin-top:8px"><a href="/">Zum Konfigurator</a> · <a href="/portal">Kundenportal</a></p>
     </form>`);
   $$('[data-tab]').forEach(b => b.onclick = () => renderLogin(b.dataset.tab));
+  if (!reg) $('#forgot').onclick = () => forgotPassword({ bereich: 'mitarbeiter', email: $('#u').value.trim() });
+  const pair = reg ? bindPwPair($('#lf'), 'p') : null;
   $('#lf').onsubmit = async ev => {
-    ev.preventDefault(); const err = $('#e'), ok = $('#ok'); err.hidden = true; ok.hidden = true;
+    ev.preventDefault(); const err = $('#e'); err.hidden = true;
+    if (reg && !pair.check()) return;
+    const btn = $('#lf button.primary'); btn.disabled = true;
     try {
       if (reg) {
-        const r = await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body: { name: $('#n').value, email: $('#u').value, telefon: $('#t').value, passwort: $('#p').value } });
-        ok.hidden = false; $('span', ok).textContent = r.meldung; $('#lf button.primary').disabled = true;
-        if (r.aktiv) setTimeout(() => renderLogin('login'), 1800);
+        const body = { name: $('#n').value, email: $('#u').value, telefon: $('#t').value, passwort: pair.value(), passwortWiederholung: pair.repeat() };
+        const r = await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body });
+        loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 14px">Bitte E-Mail bestätigen</h1>${mailSentHtml(r.meldung, `<p class="small muted" style="margin:0">Nicht angekommen? <button type="button" class="lnk" id="again">Erneut senden</button> · <a href="/intern">Zur Anmeldung</a></p>`)}`);
+        $('#again').onclick = async () => { try { await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body }); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Link.', { kind: 'ok' }); } catch (x) { toast(errText(x), { kind: 'err', ms: 8000 }); } };
+        return;
       } else {
         const r = await api('/api/auth/mitarbeiter', { method: 'POST', body: { email: $('#u').value, passwort: $('#p').value } });
         if (r.zweiterSchritt === 'code') renderCodeStep();
         else if (r.zweiterSchritt === 'einrichten') renderSetupStep();
         else location.href = '/intern';
       }
-    } catch (x) { err.hidden = false; $('span', err).innerHTML = errHtml(x); }
+    } catch (x) { btn.disabled = false; err.hidden = false; $('span', err).innerHTML = errHtml(x); }
   };
+}
+/* E-Mail-Adresse bestätigen (Link aus der Registrierungs-E-Mail) */
+async function renderConfirm(token) {
+  loginFrame('<h1 style="font-size:1.5rem;margin:18px 0 6px">E-Mail-Adresse wird bestätigt …</h1><p class="muted">Einen Moment bitte.</p>');
+  history.replaceState(null, '', '/intern');
+  try {
+    const r = await api(`/api/auth/bestaetigen/${encodeURIComponent(token)}`, { method: 'POST' });
+    if (r.art === 'kunde') { location.href = r.weiter || '/portal'; return; }
+    loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 10px">${r.schonBestaetigt ? 'Bereits bestätigt' : 'E-Mail-Adresse bestätigt'}</h1>
+      <div class="note ok" style="margin-bottom:18px">${icon('check')}<span>${esc(r.schonBestaetigt ? 'Ihre E-Mail-Adresse ist schon bestätigt. Sobald Ihr Konto freigeschaltet ist, können Sie sich anmelden.' : r.meldung)}</span></div>
+      <a class="btn primary lg block" href="/intern">Zur Anmeldung</a>`);
+  } catch (e) {
+    loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 12px">Bestätigung nicht möglich</h1><div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div>
+      <p style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="/intern?registrieren=1">Erneut beantragen</a><a class="btn ghost" href="/intern">Zur Anmeldung</a></p>`);
+  }
 }
 /* Zweiter Schritt: Code aus der App oder Wiederherstellungscode */
 function renderCodeStep(recovery = false) {
@@ -273,13 +299,13 @@ async function renderPasswordLink(token) {
   try { info = await api(`/api/link/${encodeURIComponent(token)}`); }
   catch (e) { loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 12px">Link nicht mehr gültig</h1><div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div><p style="margin-top:18px"><a class="btn primary" href="/intern">Zur Anmeldung</a></p>`); return; }
   loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 6px">Neues Passwort festlegen</h1><p class="muted" style="margin-bottom:18px">Für ${esc(info.email)}.</p>
-    <form id="lf"><div class="field"><label for="p1">Neues Passwort</label><input id="p1" type="password" autocomplete="new-password" required autofocus><div class="help">Mindestens 10 Zeichen.</div></div>
-    <div class="field"><label for="p2">Wiederholen</label><input id="p2" type="password" autocomplete="new-password" required></div>
+    <form id="lf" novalidate><input type="hidden" autocomplete="username" value="${esc(info.email)}">${pwPairHtml({ id: 'p1', label: 'Neues Passwort', help: 'Mindestens 10 Zeichen, nicht nur Ziffern, nicht Ihr Name.', autofocus: true })}
     <div class="note err" id="e" hidden>${icon('warn')}<span></span></div><button class="btn primary lg block">Speichern</button></form>`);
+  const pair = bindPwPair($('#lf'), 'p1');
   $('#lf').onsubmit = async ev => {
     ev.preventDefault(); const err = $('#e'); err.hidden = true;
-    if ($('#p1').value !== $('#p2').value) { err.hidden = false; $('span', err).textContent = 'Die beiden Passwörter stimmen nicht überein.'; return; }
-    try { await api(`/api/link/${encodeURIComponent(token)}`, { method: 'POST', body: { passwort: $('#p1').value } }); toast('Passwort gespeichert – bitte jetzt anmelden.', { kind: 'ok' }); history.replaceState(null, '', '/intern'); renderLogin(); }
+    if (!pair.check()) return;
+    try { await api(`/api/link/${encodeURIComponent(token)}`, { method: 'POST', body: { passwort: pair.value(), passwortWiederholung: pair.repeat() } }); toast('Passwort gespeichert – bitte jetzt anmelden.', { kind: 'ok' }); history.replaceState(null, '', '/intern'); renderLogin(); }
     catch (x) { err.hidden = false; $('span', err).innerHTML = errHtml(x); }
   };
 }
@@ -296,13 +322,14 @@ export const helpBox = (title, text) => `<details class="hint"><summary>${icon('
 export const noteBox = (ic, title, text) => `<div class="helpbox">${icon(ic)}<div><b>${title}</b>${text}</div></div>`;
 /** Fehler als Hinweis unten rechts – immer mit Lösungsweg */
 export const fail = e => toast(errText(e), { kind: 'err', ms: 9000 });
-/** Einladungs- oder Passwortlink anzeigen: kopieren oder per E-Mail-Programm senden (der Server verschickt selbst keine E-Mails) */
-export function showLink({ title, link, email = '', text = '', subject = 'Ihr Zugang zum SCHÄFER Konfigurator', days = null }) {
+/** Einladungs- oder Passwortlink anzeigen. gesendet = der Server hat ihn schon per E-Mail an die Person geschickt;
+    sonst kopieren oder über das eigene E-Mail-Programm senden */
+export function showLink({ title, link, email = '', text = '', subject = 'Ihr Zugang zum SCHÄFER Konfigurator', days = null, gesendet = false }) {
   const once = days !== null;
   const body = `${text}\n\n${link}${once ? `\n\nDer Link ist ${days} Tage gültig und kann nur einmal verwendet werden.` : ''}`;
-  const d = openDialog({ title, cls: 'narrow', body: `<p>${esc(text)}</p><div class="field" style="margin-top:14px"><label for="lnk">${once ? `Persönlicher Link (${days} Tage gültig, nur einmal nutzbar)` : 'Link zur Konfiguration (Anmeldung nötig)'}</label><input id="lnk" value="${esc(link)}" readonly></div>
+  const d = openDialog({ title, cls: 'narrow', body: `${gesendet ? `<div class="note ok" style="margin-bottom:14px">${icon('mail')}<span>Eine E-Mail mit dem Link wurde an <b>${esc(email)}</b> gesendet. Den Link unten nur verwenden, falls sie nicht ankommt.</span></div>` : `<p>${esc(text)}</p>`}<div class="field" style="margin-top:14px"><label for="lnk">${once ? `Persönlicher Link (${days} Tage gültig, nur einmal nutzbar)` : 'Link zur Konfiguration (Anmeldung nötig)'}</label><input id="lnk" value="${esc(link)}" readonly></div>
       ${once ? `<div class="note warn">${icon('warn')}<span>Nur an die richtige Person geben: Wer den Link hat, kann das Passwort festlegen.</span></div>` : ''}`,
-    foot: `<button class="btn ghost" id="cp">${icon('copy', 's')} Kopieren</button>${email ? `<a class="btn primary" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">${icon('mail', 's')} E-Mail öffnen</a>` : ''}` });
+    foot: `<button class="btn ghost" id="cp">${icon('copy', 's')} Kopieren</button>${gesendet ? '<button class="btn primary" data-close>Fertig</button>' : email ? `<a class="btn primary" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">${icon('mail', 's')} E-Mail öffnen</a>` : ''}` });
   d.$('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link kopiert.', { kind: 'ok' }); } catch { d.$('#lnk').select(); toast('Bitte mit Strg/Cmd+C kopieren.'); } };
   return d;
 }

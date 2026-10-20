@@ -6,7 +6,7 @@
      2. Passwörter: scrypt-Hash, Passwortregel
      3. Sitzungen: zufälliges Token im HttpOnly-Cookie, in der DB nur als Hash
      4. Aktuelle Person ermitteln, Rechte prüfen (requireStaff / requireCustomer)
-     5. Einmal-Links (Einladung, Passwort neu setzen)
+     5. Einmal-Links (Einladung, Passwort neu setzen) und Registrierungs-Links (E-Mail bestätigen)
      6. Schutz vor Durchprobieren (Drossel in der Datenbank)
 
    Eigene Anmeldung des Servers (kein Supabase Auth): Konten stehen in profiles (Mitarbeiter) und
@@ -27,6 +27,7 @@ import { ROLES, can } from './permissions.js';
 import * as security from './data/securityService.js';
 import * as profiles from './data/profileService.js';
 import * as customers from './data/customerService.js';
+import * as signups from './data/signupService.js';
 import { ROLE } from './data/codes.js';
 import { audit } from './data/system.js';
 
@@ -133,21 +134,42 @@ export function requireCustomer(user) {
 /* ---------------------------------------------------------------------
    5. Einmal-Links
    --------------------------------------------------------------------- */
-const TOKEN_DAYS = { einladung: 14, passwort: 2 };
+export const TOKEN_DAYS = { einladung: 14, passwort: 2 };
+/** „Passwort vergessen“ (selbst angefordert): kurz gültig, weil der Link per E-Mail kommt */
+export const FORGOT_MINUTES = 60;
+/** Registrierung bestätigen */
+export const SIGNUP_MINUTES = 24 * 60;
+const tokenOk = t => typeof t === 'string' && /^[A-Za-z0-9_-]{32}$/.test(t);
 /**
  * Neuen Link erzeugen; ältere offene Links derselben Art werden ungültig
- * @param {{ purpose: 'einladung' | 'passwort', kind: 'staff' | 'kunde', subjectId: string, quoteId?: string | null, createdBy?: string | null }} p
+ * @param {{ purpose: 'einladung' | 'passwort', kind: 'staff' | 'kunde', subjectId: string, quoteId?: string | null, createdBy?: string | null, minutes?: number }} p
  */
-export async function createLinkToken({ purpose, kind, subjectId, quoteId = null, createdBy = null }) {
+export async function createLinkToken({ purpose, kind, subjectId, quoteId = null, createdBy = null, minutes = 0 }) {
   const token = crypto.randomBytes(24).toString('base64url');
-  await security.storeLinkToken({ hash: sha256(token), purpose, subject: { kind, id: subjectId }, quoteId, createdBy, expiresAt: new Date(Date.now() + TOKEN_DAYS[purpose] * 86400e3) });
+  await security.storeLinkToken({ hash: sha256(token), purpose, subject: { kind, id: subjectId }, quoteId, createdBy,
+    expiresAt: new Date(Date.now() + (minutes ? minutes * 60e3 : TOKEN_DAYS[purpose] * 86400e3)) });
   return token;
 }
 export async function readLinkToken(token) {
-  if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(token)) return null;
+  if (!tokenOk(token)) return null;
   return security.readLinkToken(sha256(token));
 }
-export async function useLinkToken(row) { await security.markLinkTokenUsed(row.hash); }
+/** @returns {Promise<boolean>} false = inzwischen schon verwendet */
+export async function useLinkToken(row) { return security.markLinkTokenUsed(row.hash); }
+
+/** Registrierung vormerken; das Konto entsteht erst mit dem Link aus der E-Mail. Liefert den Link-Schlüssel.
+    @param {Omit<Parameters<typeof signups.store>[0], 'hash' | 'expiresAt'>} p */
+export async function createSignupToken(p) {
+  const token = crypto.randomBytes(24).toString('base64url');
+  await signups.store({ ...p, hash: sha256(token), expiresAt: new Date(Date.now() + SIGNUP_MINUTES * 60e3) });
+  return token;
+}
+/** @param {string} token */
+export async function readSignupToken(token) { return tokenOk(token) ? signups.read(sha256(token)) : null; }
+/** @param {string} token */
+export async function consumeSignupToken(token) { return tokenOk(token) ? signups.consume(sha256(token)) : null; }
+/** Einlösen zurücknehmen (Konto konnte nicht angelegt werden) @param {string} hash */
+export async function releaseSignupToken(hash) { await signups.release(hash); }
 
 /* ---------------------------------------------------------------------
    6. Drossel: höchstens 6 Versuche in 15 Minuten je Schlüssel, danach 15 Minuten Pause
@@ -158,7 +180,7 @@ export async function useLinkToken(row) { await security.markLinkTokenUsed(row.h
    --------------------------------------------------------------------- */
 const throttled = until => {
   const min = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 60000));
-  return new HttpError(429, 'Zu viele Versuche.', { hinweis: `Aus Sicherheitsgründen ist dieser Vorgang für ${min} Minute(n) gesperrt. Passwort vergessen? Ihre Ansprechperson kann einen neuen Link erstellen.`, code: 'gedrosselt' });
+  return new HttpError(429, 'Zu viele Versuche.', { hinweis: `Aus Sicherheitsgründen ist dieser Vorgang für ${min} Minute(n) gesperrt. Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Link per E-Mail.`, code: 'gedrosselt' });
 };
 /** @param {...import('./data/securityService.js').ThrottleKey} keys */
 export async function takeAttempt(...keys) {

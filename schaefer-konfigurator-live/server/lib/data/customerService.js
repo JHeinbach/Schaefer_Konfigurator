@@ -185,11 +185,16 @@ export const findActiveById = id => (isUuid(id) ? q.one("SELECT * FROM customers
 export async function registerSelf({ company, name, email, phone, passwordHash, accessCodeId = null }) {
   const n = splitName(name);
   const r = await q.one(`INSERT INTO customers(company_name, contact_first_name, contact_last_name, email, phone, portal_password_hash, portal_status, source, access_code_id)
-    VALUES($1,$2,$3,$4,$5,$6,'ACTIVE','SELF_SERVICE',$7) RETURNING id`, company, n.first.slice(0, 60), n.last.slice(0, 60), email, phone, passwordHash, accessCodeId);
+    VALUES($1,$2,$3,$4,$5,$6,'ACTIVE','SELF_SERVICE',(SELECT id FROM access_codes WHERE id = $7)) RETURNING id`, company, n.first.slice(0, 60), n.last.slice(0, 60), email, phone, passwordHash, accessCodeId);
   return /** @type {string} */ (r.id);
 }
 /** @param {string} id @param {string} hash Passwort setzen und Portal aktivieren */
 export async function setPortalPassword(id, hash) { await q.run("UPDATE customers SET portal_password_hash = $1, portal_status = 'ACTIVE' WHERE id = $2", hash, id); }
+/** Portal für einen vom Vertrieb angelegten Kunden aktivieren, der seine Adresse per E-Mail bestätigt hat – nur solange
+    noch kein Kundenkonto aktiv oder gesperrt ist @param {string} id @param {string} hash @returns {Promise<boolean>} */
+export async function claimPortal(id, hash) {
+  return (await q.run("UPDATE customers SET portal_password_hash = $1, portal_status = 'ACTIVE' WHERE id = $2 AND portal_status IN ('NONE', 'INVITED')", hash, id)) > 0;
+}
 /** @param {string} id @param {string} hash */
 export async function changePortalPassword(id, hash) { await q.run('UPDATE customers SET portal_password_hash = $1 WHERE id = $2', hash, id); }
 /** @param {string} id */

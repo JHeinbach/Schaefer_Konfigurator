@@ -11,14 +11,14 @@
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, unlocked, strongPw, TEST_ADMIN } from './helpers.mjs';
+import { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff, registerCustomer } from './helpers.mjs';
 import { makeTestGlb } from './fixtures.mjs';
 
 const srv = await startServer();
 test.after(() => srv.close());
 const admin = await unlocked(srv.base);
 const pw = strongPw();
-await admin.post('/api/auth/mitarbeiter/registrieren', { name: 'Admin', email: TEST_ADMIN, passwort: pw });
+await registerStaff(admin, { name: 'Admin', email: TEST_ADMIN, passwort: pw });
 await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: pw });
 
 let asset;
@@ -55,7 +55,7 @@ test('Optimierte Geometrie ist exakt gleich (keine Rundung, keine Vereinfachung)
 
 test('Entwurfs-Modelle sind für Kunden nicht abrufbar', async () => {
   const kunde = await unlocked(srv.base);
-  await kunde.post('/api/auth/kunde/registrieren', { firma: 'X', name: 'Y', email: 'y@example.org', passwort: strongPw(), einwilligung: true });
+  await registerCustomer(kunde, { firma: 'X', name: 'Y', email: 'y@example.org', passwort: strongPw(), einwilligung: true });
   const r = await kunde.get(`/media/${asset.id}/web`, { raw: true });
   assert.equal(r.status, 404);
 });

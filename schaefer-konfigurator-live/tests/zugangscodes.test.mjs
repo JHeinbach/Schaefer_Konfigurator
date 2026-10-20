@@ -10,7 +10,7 @@
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, client, unlocked, strongPw, TEST_ADMIN } from './helpers.mjs';
+import { startServer, client, unlocked, strongPw, TEST_ADMIN, registerStaff, registerCustomer } from './helpers.mjs';
 import { createCodeGateToken } from '../shared/gate-token.js';
 
 const srv = await startServer();
@@ -24,7 +24,7 @@ const maxAge = c => Number((/Max-Age=(\d+)/.exec(c) || [])[1]);
 test('Verwaltung legt Einmal-Codes an, Vertrieb darf das nicht', async () => {
   admin = await unlocked(B);
   const pw = strongPw();
-  await admin.post('/api/auth/mitarbeiter/registrieren', { name: 'Admin Test', email: TEST_ADMIN, passwort: pw });
+  await registerStaff(admin, { name: 'Admin Test', email: TEST_ADMIN, passwort: pw });
   assert.equal((await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: pw })).status, 200);
   adminId = (await admin.get('/api/auth/ich')).j.user.id;
 
@@ -46,7 +46,7 @@ test('Verwaltung legt Einmal-Codes an, Vertrieb darf das nicht', async () => {
 
   rep = await unlocked(B);
   const rp = strongPw();
-  await rep.post('/api/auth/mitarbeiter/registrieren', { name: 'Vera Vertrieb', email: 'vera@test.schaefer.example', passwort: rp });
+  await registerStaff(rep, { name: 'Vera Vertrieb', email: 'vera@test.schaefer.example', passwort: rp });
   const vera = (await admin.get('/api/intern/team')).j.items.find(u => u.email === 'vera@test.schaefer.example');
   await admin.put(`/api/intern/team/${vera.id}`, { status: 'aktiv', role: 'vertrieb' });
   await rep.post('/api/auth/mitarbeiter', { email: 'vera@test.schaefer.example', passwort: rp });
@@ -88,7 +88,7 @@ test('Code öffnet den Zugang für die gewählte Zeit und gilt nur einmal', asyn
 
 /* 3. Konto während des Code-Zugangs */
 test('Konten aus Code-Zugängen sind markiert und verwaltbar', async () => {
-  const r = await gast.post('/api/auth/kunde/registrieren', { firma: 'Beispiel GmbH', name: 'Max Muster', email: 'max@beispiel.example', passwort: strongPw(), einwilligung: true });
+  const r = await registerCustomer(gast, { firma: 'Beispiel GmbH', name: 'Max Muster', email: 'max@beispiel.example', passwort: strongPw(), einwilligung: true });
   assert.equal(r.status, 200);
   const z = (await admin.get('/api/intern/zugangscodes')).j;
   const konto = z.konten.find(k => k.email === 'max@beispiel.example');

@@ -30,6 +30,11 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    | `OEFFENTLICHE_URL` | `https://konfig.hnbdev.de` (für Einladungslinks) |
    | `TOTP_SCHLUESSEL` | Zwei-Faktor-Anmeldung: zufällig, mind. 32 Zeichen (`openssl rand -base64 48`), danach **nicht mehr ändern** |
    | `ZWEI_FAKTOR_PFLICHT` | optional, Rollen mit Pflicht zur Zwei-Faktor-Anmeldung, z. B. `admin` oder `alle` |
+   | `SMTP_HOST` | E-Mail-Versand (Bestätigung, Passwort vergessen, Einladungen): Server des SMTP-Anbieters, z. B. `smtp.office365.com` oder `smtp.resend.com`. **Ohne** sind Registrierung und „Passwort vergessen“ abgeschaltet |
+   | `SMTP_PORT` | `587` (STARTTLS, Standard) oder `465` (TLS) |
+   | `SMTP_BENUTZER` / `SMTP_PASSWORT` | Zugangsdaten des Postfachs bzw. API-Schlüssel des Anbieters |
+   | `MAIL_ABSENDER` | z. B. `SCHÄFER Konfigurator <konfigurator@hnbdev.de>` – die Adresse muss beim Anbieter freigegeben sein (SPF/DKIM) |
+   | `MAIL_ANTWORT_AN` | optional: Antwortadresse, z. B. ein Vertriebspostfach |
 5. **Domain**: Projekt → Settings → Domains → `konfig.hnbdev.de` hinzufügen. Den von Vercel angezeigten DNS-Eintrag beim zuständigen DNS-Anbieter setzen; erst „Valid Configuration“ bestätigt die korrekte Zuordnung.
 6. **GitHub-Secrets** im Repository `JHeinbach/Schaefer_Konfigurator` (Settings → Secrets and variables → Actions):
    - `VERCEL_TOKEN`: unter vercel.com → Account Settings → Tokens; Bereich nur „jheinbach-7102's projects“, mit Ablaufdatum.
@@ -54,7 +59,7 @@ Beide Entwickler mit Schreibrecht (Jakob, Philipp) können das auslösen. Schlä
 Nach der ersten Veröffentlichung:
 
 1. `https://konfig.hnbdev.de/intern` öffnen und das Entwicklerpasswort eingeben.
-2. „Konto beantragen“ mit genau der E-Mail aus `ERSTER_ADMIN_EMAIL` → das Konto ist sofort Verwaltung.
+2. „Konto beantragen“ mit genau der E-Mail aus `ERSTER_ADMIN_EMAIL` → Link aus der Bestätigungs-E-Mail öffnen → das Konto ist sofort Verwaltung (dafür muss der E-Mail-Versand eingerichtet sein; sonst `npm run admin`, siehe unten).
 3. Alle weiteren Personen beantragen ihr Konto dort ebenfalls und werden unter **Team & Freischaltung** freigegeben.
 
 Das funktioniert nur, solange es noch keine Verwaltung gibt. Alternativ von einem Rechner mit Zugriff auf die Datenbank:
@@ -87,6 +92,8 @@ DATABASE_URL="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
 | Seite zeigt „Zugangsschutz nicht eingerichtet“ | `ZUGANG_PASSWORT`/`ZUGANG_SCHLUESSEL` fehlen | Abschnitt 1, Schritt 4, danach neu veröffentlichen |
 | API meldet „Die Umgebung ist noch nicht vollständig eingerichtet“ | `DATABASE_URL` oder `BLOB_READ_WRITE_TOKEN` fehlen | Supabase/Blob einrichten (Schritte 2–4); der Hinweistext nennt die fehlende Variable |
 | „self-signed certificate in certificate chain“ im Funktionsprotokoll | `server/certs/` nicht im Deployment oder falsches `DATABASE_CA_CERT` | `vercel.json → includeFiles` prüfen bzw. `DATABASE_CA_CERT` entfernen/korrigieren |
+| Registrierung oder „Passwort vergessen“: „Der E-Mail-Versand ist … noch nicht eingerichtet“ | `SMTP_HOST` fehlt | SMTP-Variablen aus Abschnitt 1 setzen, neu veröffentlichen |
+| „Die E-Mail konnte gerade nicht gesendet werden“ | SMTP-Anbieter nicht erreichbar oder Zugangsdaten falsch | Funktionsprotokoll (`E-Mail … nicht gesendet`) und Protokoll im Mitarbeiterbereich (Eintrag `mail-fehler`) prüfen |
 | Upload: „Der Upload wurde abgelehnt“ | Dateityp/Größe nicht erlaubt | JPG/PNG/WebP bis 25 MB, GLB bis 150 MB |
 
 

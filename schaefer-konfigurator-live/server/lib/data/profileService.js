@@ -51,6 +51,8 @@ export async function contactOf(id) {
   return r ? { name: r.full_name, email: r.email, telefon: r.phone } : null;
 }
 export async function hasActiveAdmin() { return !!(await q.one("SELECT 1 FROM profiles WHERE role = 'ADMIN' AND account_status = 'ACTIVE' LIMIT 1")); }
+/** E-Mail-Adressen der aktiven Verwaltung (Hinweis auf neue Registrierungen) @returns {Promise<string[]>} */
+export async function activeAdminEmails() { return (await q.all("SELECT email FROM profiles WHERE role = 'ADMIN' AND account_status = 'ACTIVE' ORDER BY email")).map(r => r.email); }
 export async function countPending() { return (await q.one("SELECT count(*)::int AS n FROM profiles WHERE account_status = 'PENDING'")).n; }
 
 /* 2. Registrieren */
@@ -60,7 +62,7 @@ export async function countPending() { return (await q.one("SELECT count(*)::int
  */
 export async function register({ email, name, phone, passwordHash, firstAdmin, accessCodeId = null }) {
   const n = await q.run(`INSERT INTO profiles(email, full_name, phone, role, account_status, password_hash, approved_at, access_code_id)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (email) DO NOTHING`,
+    VALUES($1,$2,$3,$4,$5,$6,$7,(SELECT id FROM access_codes WHERE id = $8)) ON CONFLICT (email) DO NOTHING`,
     email, name, phone, firstAdmin ? 'ADMIN' : 'SALES', firstAdmin ? 'ACTIVE' : 'PENDING', passwordHash, firstAdmin ? new Date().toISOString() : null, accessCodeId);
   return n > 0;
 }
