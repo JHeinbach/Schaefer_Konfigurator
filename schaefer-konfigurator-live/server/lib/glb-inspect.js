@@ -39,7 +39,7 @@ export function inspectGlb(bytes, { allowCompressed = false } = {}) {
   // Remote files would leak customer context and prevent reliable offline rendering.
   for (const item of [...(json.buffers || []), ...(json.images || [])]) if (item.uri && !/^data:/.test(item.uri)) throw invalid('Das Modell verweist auf externe Dateien. Bitte Geometrie und Bilder vollständig in die GLB-Datei einbetten.');
   if ((json.buffers || []).some(x => !x.uri) && !binary) throw invalid('Der Geometriedatenblock fehlt.');
-  const nodes = json.nodes.map((n, i) => ({ index: i, name: n.name || '', children: n.children || [], mesh: n.mesh ?? null }));
+  const nodes = json.nodes.map((n, i) => ({ index: i, name: n.name || '', children: n.children || [], mesh: n.mesh ?? null, skin: n.skin ?? null }));
   const materials = (json.materials || []).map((m, i) => ({ index: i, name: m.name || '', color: m.pbrMetallicRoughness?.baseColorFactor || null }));
   const animations = (json.animations || []).map((a, i) => ({ index: i, name: a.name || `animation_${i}`, channels: a.channels?.length || 0 }));
   const warnings = [];

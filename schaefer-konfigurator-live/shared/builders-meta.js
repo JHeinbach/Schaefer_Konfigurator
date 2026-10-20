@@ -163,6 +163,16 @@ export const builderById = id => BUILDERS.find(b => b.id === id) || null;
 
 /** Modellparameter aus der Konfiguration auflösen (Platzhalter wie in der Engine) */
 export function resolveModelParams(def, values, renderTemplate) {
+  if (def.model?.type === 'glb') {
+    const out = {};
+    for (const key of ['width', 'height', 'depth']) {
+      const raw = def.model.dimensions?.[key];
+      if (raw === undefined || raw === null || raw === '') continue;
+      const value = Number(typeof raw === 'string' ? renderTemplate(raw, def, values) : raw);
+      if (Number.isFinite(value) && value > 0 && value <= 100000) out[key] = value;
+    }
+    return out;
+  }
   const b = builderById(def.model && def.model.builder);
   const raw = (def.model && def.model.params) || {};
   const out = {};

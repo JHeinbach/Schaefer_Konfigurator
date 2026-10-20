@@ -28,6 +28,7 @@ import { openDialog, confirmDialog, promptDialog, relTime, fmtDateTime, fmtEUR, 
 import { checkProduct, STEPS } from '/shared/product-check.js';
 import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, combinationCount } from '/shared/engine.js';
 import { BUILDERS, builderById, RAL_COLORS } from '/shared/builders-meta.js';
+import { switchModel, editorActionAllowed } from '/shared/model-editor.js';
 import { uploadFile } from './upload.js';
 import { createAutosave } from '../autosave.js';
 
@@ -192,7 +193,7 @@ function stepBasics() {
 const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht aus den Auswahlmöglichkeiten (z. B. Spind mit Abteilen, Farben).'], ['glb', 'upload', 'Eigenes GLB-Modell', 'Modell aus CAD/Blender. Wird geprüft und in zwei Qualitäten optimiert (Web und Ultra).'], ['images', 'image', 'Nur Bilder', 'Zeigt die Produktbilder aus Schritt 1.'], ['none', 'eyeOff', 'Ohne Darstellung', 'Nur Auswahl und Preise.']];
 function stepModel() {
   const m = E.def.model;
-  const choose = card('Art der Darstellung', '', `<div class="big-choice">${MODEL_TYPES.map(([k, i, t, s]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>`);
+  const choose = card('Art der Darstellung', 'Beim Wechsel bleiben die bisherigen Modelle und alle Einstellungen erhalten – auch nach Speichern und Neuladen.', `<div class="big-choice">${MODEL_TYPES.map(([k, i, t, s]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>`);
   const preview = `<div class="pv-col"><div class="preview3d" id="pv"></div><div class="toolbar" id="pvTools" style="margin-top:10px"></div><p class="small muted">Vorschau mit den Voreinstellungen. Mit der Maus ziehen zum Drehen.</p></div>`;
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
   if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
@@ -220,7 +221,7 @@ function builderCard() {
 }
 /* GLB: Upload, Optimierungsbericht, Zuordnungen */
 function glbCards() {
-  const m = E.def.model; m.nodes ||= []; m.materials ||= []; m.movements ||= [];
+  const m = E.def.model; m.nodes ||= []; m.materials ||= []; m.movements ||= []; m.repetitions ||= [];
   const a = m.assetId ? E.assets[m.assetId] : null;
   if (m.assetId && !a && !E.assetRequests.has(m.assetId)) {
     const id = m.assetId, epoch = editorEpoch; E.assetRequests.add(id);
@@ -244,17 +245,38 @@ function glbCards() {
       <div class="grid3" style="margin-top:14px">${['X', 'Y', 'Z'].map(axis => `<div class="field"><label for="model-rotate${axis}">Drehung um ${axis} (Grad)</label><input id="model-rotate${axis}" data-path="model.rotate${axis}" data-t="num" inputmode="decimal" value="${esc(m['rotate' + axis] ?? 0)}"></div>`).join('')}</div>
       <div class="help">Zuerst wird die gewählte Modellachse nach oben ausgerichtet. Danach erfolgen zusätzliche Drehungen um X (quer), Y (hoch) und Z (Tiefe), in dieser Reihenfolge. Beispiel: Für ein Modell mit Z als Hochachse „+Z“ wählen und die Drehungen auf 0 lassen.</div>`);
   const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
-  const colorSources = []; for (const c of chars()) { colorSources.push([`{${c.id}}`, `${c.name} (RAL-Wert)`]); for (const at of attrsOf(c)) colorSources.push([`{${c.id}.${at}}`, `${c.name} → ${at}`]); }
   const vis = card('Bauteile ein- und ausblenden', 'Ein Bauteil ist nur sichtbar, wenn die Bedingung erfüllt ist – z. B. „Sitzbank“ nur bei Unterbau = Sitzbank.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1fr 1fr 2fr auto"><span>${sel(`model.nodes.${i}.name`, nodeOpts, n.name, { empty: '– Bauteil –' })}</span><span>${sel(`model.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`model.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `model.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', 'model.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const colors = card('Farben auf Materialien', 'Die gewählte Farbe eines Merkmals (Wert = RAL-Nummer, z. B. 7035) färbt das Material im Modell.', `${m.materials.map((x, i) => `<div class="maprow" style="grid-template-columns:1fr 1fr auto"><span>${sel(`model.materials.${i}.name`, matOpts, x.name, { empty: '– Material –' })}</span><span>${sel(`model.materials.${i}.colorFrom`, colorSources, x.colorFrom, { empty: '– Farbe aus –' })}</span>${btn('delItem', `model.materials|${i}`, icon('trash', 's'), 'icn del')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', 'model.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const colors = card('Farben auf Materialien', 'Originalfarbe, feste RAL-Farbe oder Farbe aus einem Merkmal (RAL-Nummer oder Hex-Wert).', `${m.materials.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Material</label>${sel(`model.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${glbBinding('Farbe', `model.materials.${i}.colorFrom`, { color: true })}${btn('delItem', `model.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', 'model.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
   const moves = card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3">
       <div class="field"><label>Bezeichnung</label><input data-path="model.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${sel(`model.movements.${i}.name`, nodeOpts, x.name, { empty: '– Bauteil –', rerender: false })}</div>
-      <div class="field"><label>Art</label>${sel(`model.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)']], x.kind, { rerender: false })}</div>
+      <div class="field"><label>Art</label>${sel(`model.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind, { rerender: false })}</div>
       <div class="field"><label>Bewegung</label>${sel(`model.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`model.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
-      <div class="field"><label>Weg bis offen</label><input data-path="model.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
+      <div class="field"><label>Startwert</label><input data-path="model.movements.${i}.from" data-t="num" value="${esc(x.from ?? 0)}"></div><div class="field"><label>Weg bis offen</label><input data-path="model.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
       <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="model.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
       ${btn('delItem', `model.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}</div>`).join('')}${btn('addMovement', '', 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
-  return upload + report + vis + colors + moves;
+  const animations = card('Animationen aus der GLB-Datei', 'Vorhandene Clips als Modellfunktionen anbieten. Für vervielfältigte Teile die oben definierten Bewegungen verwenden; importierte Clips steuern die ursprünglichen Bauteile.',
+    (m.animations || []).map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3"><div class="field"><label>Bezeichnung</label><input data-path="model.animations.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Clip</label>${sel(`model.animations.${i}.clip`, rep.animationen.map(name => [name, name]), x.clip, { empty: '– Animation –', rerender: false })}</div><div class="field"><label>Art</label>${sel(`model.animations.${i}.kind`, [['door', 'Tür'], ['slide', 'Schublade'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind || 'custom', { rerender: false })}</div></div>${btn('delItem', `model.animations|${i}`, 'Animation entfernen', 'danger sm', 'trash')}</div>`).join('') + btn('addAnimation', '', 'Animation hinzufügen', 'ghost sm', 'plus'));
+  return upload + report + glbDimensionsCard() + vis + colors + glbRepetitionsCard(nodeOpts) + moves + (rep.animationen.length ? animations : '');
+}
+/* GLB-Zahlen und Farben: feste Einstellung oder Wert/Attribut aus einem Merkmal */
+function glbBinding(label, path, { color = false, optional = false, fallback = 0 } = {}) {
+  const value = getPath(E.def, path), linked = typeof value === 'string' && value.includes('{');
+  const sources = [];
+  for (const c of chars().filter(c => c.type !== 'text')) {
+    sources.push([`{${c.id}}`, `${c.name} (Wert)`]);
+    for (const a of attrsOf(c)) sources.push([`{${c.id}.${a}}`, `${c.name} → ${a}`]);
+  }
+  const fixed = color ? sel(path, Object.entries(RAL_COLORS).map(([id, c]) => [id, `RAL ${id} ${c.name}`]).concat(value && !RAL_COLORS[value] ? [[value, value]] : []), value, { empty: '– Originalfarbe –', rerender: false })
+    : `<input data-path="${path}" data-t="num" inputmode="decimal" value="${esc(value ?? '')}" placeholder="${optional ? 'Originalmaß' : fallback}">`;
+  return `<div class="maprow"><span class="lbl">${esc(label)}</span><select data-glb-mode="${path}" data-default="${fallback}" data-optional="${optional || color ? '1' : ''}" data-edit><option value="fixed" ${linked ? '' : 'selected'}>fest</option><option value="source" ${linked ? 'selected' : ''} ${sources.length ? '' : 'disabled'}>aus Auswahl</option></select><span>${linked ? sel(path, sources, value, { empty: '– Merkmal wählen –', rerender: false }) : fixed}</span></div>`;
+}
+function glbDimensionsCard() {
+  return card('Außenmaße', 'Breite, Höhe und Tiefe in Millimetern: fest oder aus einem Merkmal. Leer lässt das Originalmaß bestehen. Die gesamte Geometrie wird nach Ausrichtung und Vervielfältigung gestreckt; Materialstärken und Abstände ändern sich dabei mit.',
+    [['width', 'Breite (mm)'], ['height', 'Höhe (mm)'], ['depth', 'Tiefe (mm)']].map(([key, label]) => glbBinding(label, `model.dimensions.${key}`, { optional: true })).join(''));
+}
+function glbRepetitionsCard(nodeOpts) {
+  return card('Bauteile vervielfältigen', 'Die Anzahl enthält das ursprüngliche Bauteil (0 blendet es aus, maximal 100). Kopien entstehen mit gleichem Abstand entlang der gewählten Achse im Koordinatensystem des übergeordneten Bauteils, vor der Modellausrichtung und der Anpassung der Außenmaße. Farben, Sichtbarkeit und zugeordnete Tür-/Schubladenbewegungen gelten auch für die Kopien. Übergeordnete und untergeordnete Bauteile nicht gleichzeitig vervielfältigen.',
+    E.def.model.repetitions.map((r, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid2"><div class="field"><label>Bauteil</label>${sel(`model.repetitions.${i}.name`, nodeOpts, r.name, { empty: '– Bauteil –', rerender: false })}</div><div class="field"><label>Achse</label>${sel(`model.repetitions.${i}.axis`, [['x', 'X (quer)'], ['y', 'Y (hoch)'], ['z', 'Z (Tiefe)']], r.axis, { rerender: false })}</div></div>${glbBinding('Anzahl', `model.repetitions.${i}.count`, { fallback: 1 })}${glbBinding('Abstand (mm)', `model.repetitions.${i}.step`, { fallback: 300 })}${btn('delItem', `model.repetitions|${i}`, 'Vervielfältigung entfernen', 'danger sm', 'trash')}</div>`).join('') + btn('addRepetition', '', 'Vervielfältigung hinzufügen', 'ghost sm', 'plus'));
 }
 const plural = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
 const attrsOf = c => { const s = new Set(); for (const v of c.values || []) for (const k of Object.keys(v)) if (!['id', 'name', 'code', 'description', 'image', 'default'].includes(k) && typeof v[k] !== 'object') s.add(k); return [...s]; };
@@ -345,7 +367,7 @@ function stepPublish() {
   const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
   const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
-  const publish = card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div>${!p.hasDraft && p.publishedVersion ? '<p class="small muted" style="margin-top:8px">Keine Änderungen seit der letzten Veröffentlichung.</p>' : ''}` : '');
+  const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div>${!p.hasDraft && p.publishedVersion ? '<p class="small muted" style="margin-top:8px">Keine Änderungen seit der letzten Veröffentlichung.</p>' : ''}` : '');
   const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Als Entwurf zurückholen', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
   return issues + test + presets + publish + versions;
 }
@@ -362,6 +384,11 @@ const uniqueId = (base, list) => { let id = slugify(base) || 'neu', k = 2; while
 function onInput(e) {
   const t = e.target;
   if (t.dataset.actFilter && e.type === 'change') { E.tableFilter = t.value === '|' ? '' : t.value; paintStep(); return; }
+  if (t.dataset.glbMode && e.type === 'change') {
+    if (!E.canEdit) return;
+    const value = t.value === 'source' ? (chars().find(c => c.type !== 'text') ? `{${chars().find(c => c.type !== 'text').id}}` : '') : t.dataset.optional ? undefined : Number(t.dataset.default);
+    setPath(E.def, t.dataset.glbMode, value); changed({ rerender: true }); return;
+  }
   if (t.dataset.actMode && e.type === 'change') { modeChange(t.dataset.actMode, t.value); return; }
   if (t.dataset.upload && e.type === 'change') { if (t.files[0]) doUpload(t.files[0], t.dataset.upload); t.value = ''; return; }
   const path = t.dataset.path; if (!path || !E.canEdit) return;
@@ -395,14 +422,17 @@ const ACT = {
   delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
   delImage: i => { E.def.images.splice(+i, 1); changed({ rerender: true }); },
   modelType: t => {
-    const m = E.def.model; if (m.type === t) return;
-    E.def.model = t === 'builder' ? { type: 'builder', builder: 'locker', params: {} } : t === 'glb' ? { type: 'glb', url: '', urlUltra: '', assetId: '', scale: 1, upAxis: 'y', rotateX: 0, rotateY: 0, rotateZ: 0, nodes: [], materials: [], movements: [] } : { type: t };
-    if (t === 'builder') suggest(); changed({ rerender: true });
+    if (E.upload || E.def.model.type === t) return;
+    if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
+    const fresh = switchModel(E.def, t);
+    if (fresh && t === 'builder') suggest(); changed({ rerender: true });
   },
   suggestParams: () => { const n = suggest(); toast(n ? `${n} Einstellgrößen zugeordnet.` : 'Keine passenden Merkmalsnamen gefunden – bitte von Hand zuordnen.'); changed({ rerender: true }); },
   addItem: path => { const list = getPath(E.def, path) || []; list.push(path === 'model.nodes' ? { name: '', showIf: [{ c: '', in: [] }] } : path === 'model.materials' ? { name: '', colorFrom: '' } : {}); setPath(E.def, path, list); changed({ rerender: true }); },
   delItem: arg => { const [path, i] = arg.split('|'); getPath(E.def, path).splice(+i, 1); changed({ rerender: true }); },
-  addMovement: () => { const m = E.def.model; m.movements.push({ id: uniqueId('bewegung', m.movements), label: 'Tür', name: '', kind: 'door', type: 'rotate', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }); changed({ rerender: true }); },
+  addAnimation: () => { const m = E.def.model; m.animations ||= []; m.animations.push({ id: uniqueId('animation', [...m.movements, ...m.animations]), label: 'Animation', clip: '', kind: 'custom' }); changed({ rerender: true }); },
+  addRepetition: () => { E.def.model.repetitions.push({ name: '', count: 1, axis: 'y', step: 300 }); changed({ rerender: true }); },
+  addMovement: () => { const m = E.def.model; m.movements.push({ id: uniqueId('bewegung', [...m.movements, ...(m.animations || [])]), label: 'Tür', name: '', kind: 'door', type: 'rotate', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }); changed({ rerender: true }); },
   addGroup: async () => { const name = (await promptDialog({ title: 'Neue Kategorie', label: 'Name', help: 'z. B. „Ausstattung“ oder „Farben“' }) || '').trim(); if (!name) return; E.def.groups.push({ id: uniqueId(name, E.def.groups), name }); changed({ rerender: true }); },
   delGroup: i => { const g = E.def.groups[+i]; for (const c of chars()) if (c.group === g.id) c.group = undefined; E.def.groups.splice(+i, 1); changed({ rerender: true }); },
   addChar: async type => {
@@ -519,7 +549,7 @@ const ACT = {
 };
 function onClick(e) {
   const b = e.target.closest('[data-act]'); if (!b || !E.el.contains(b)) return;
-  if (b.dataset.act !== 'goStep' && b.dataset.act !== 'runTest' && b.dataset.act !== 'testMove' && b.dataset.act !== 'retryAssetReport' && !E.canEdit) return;
+  if (b.disabled || !editorActionAllowed(b.dataset.act, { canEdit: E.canEdit, canPublish: E.canPublish, archived: E.product.status === 'archiviert' }, b.dataset.arg)) return;
   if (b.tagName !== 'INPUT') e.preventDefault();
   const fn = ACT[b.dataset.act]; if (!fn) return;
   Promise.resolve().then(() => fn(b.dataset.arg, b)).catch(fail);
@@ -530,16 +560,18 @@ function refsTo(cid) {
   const out = [];
   const nRules = E.def.rules.filter(r => (r.when || []).some(c => c.c === cid) || (r.then || {}).c === cid).length; if (nRules) out.push(`${nRules} Regel(n)`);
   if ((main().keys || []).includes(cid)) out.push('Spalte der Artikeltabelle');
-  if (JSON.stringify(E.def.model || {}).includes(`{${cid}`)) out.push('Zuordnung im 3D-Modell');
+  if (JSON.stringify([E.def.model, E.def.modelAlternatives || {}]).includes(`{${cid}`)) out.push('Zuordnung im 3D-Modell');
   if (E.def.presets.some(p => (p.values || {})[cid] !== undefined)) out.push('Werte in Vorlagen');
   return out;
 }
 function removeChar(cid) {
   E.def.rules = E.def.rules.filter(r => (r.then || {}).c !== cid).map(r => ({ ...r, when: (r.when || []).filter(c => c.c !== cid) })).filter(r => (r.when || []).length);
   for (const p of E.def.positions) { if (p.keys) { p.keys = p.keys.filter(k => k !== cid); for (const r of p.rows || []) if (r.v) delete r.v[cid]; } p.when = (p.when || []).filter(c => c.c !== cid); }
-  const m = E.def.model;
-  if (m.params) for (const [k, v] of Object.entries(m.params)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.params[k];
-  for (const list of ['nodes', 'materials']) if (m[list]) m[list] = m[list].filter(x => !JSON.stringify(x).includes(cid));
+  for (const m of [E.def.model, ...Object.values(E.def.modelAlternatives || {})]) {
+    if (m.params) for (const [k, v] of Object.entries(m.params)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.params[k];
+    if (m.dimensions) for (const [k, v] of Object.entries(m.dimensions)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.dimensions[k];
+    for (const list of ['nodes', 'materials', 'repetitions']) if (m[list]) m[list] = m[list].filter(x => !JSON.stringify(x).includes(cid));
+  }
   for (const p of E.def.presets) if (p.values) delete p.values[cid];
 }
 function removeValue(cid, vid) {
