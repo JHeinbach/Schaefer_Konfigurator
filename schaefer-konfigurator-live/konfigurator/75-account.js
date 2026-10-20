@@ -3,8 +3,9 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Kontoanzeige oben rechts und Kontomenü
-     2. Anmelden / Kundenkonto anlegen (Passwort zweimal; Konto erst nach Bestätigung per E-Mail –
-        der Link führt hierher zurück, die Auswahl bleibt im Browser gespeichert), Passwort vergessen
+     2. Anmelden / Kundenkonto anlegen (Passwort zweimal; Konto erst nach dem 6-stelligen Code aus der E-Mail,
+        der hier im Fenster eingegeben wird – die Auswahl bleibt erhalten), Passwort vergessen (Code + neues
+        Passwort), Code aus E-Mail eingeben (Einladung). E-Mails enthalten keine Links.
      3. Passwort ändern, Abmelden
      4. Speichern mit Konfliktschutz: Hat die Ansprechperson (oder der Kunde)
         inzwischen geändert, wird nichts überschrieben – Dialog „Neu laden / Als Kopie“
@@ -55,7 +56,8 @@ function openLogin({ reason = '', then = null, tab = 'login' } = {}) {
       <input id="lgWeb" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <label class="consent"><input type="checkbox" id="lgConsent" required> <span>Ich bin einverstanden, dass SCHÄFER meine Angaben für das Kundenkonto und die Bearbeitung meiner Konfigurationen verwendet. Hinweise in der <a href="${esc(CONFIG.url('privacy'))}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>` : ''}
       <div class="hint" id="lgErr" hidden role="alert" style="color:var(--err)"></div>
-      <p class="hint">${reg ? 'Sie erhalten eine E-Mail zur Bestätigung Ihrer Adresse – erst dann wird das Konto angelegt. Schon ein Konto? <button type="button" class="lnk" data-act="loginTab">Anmelden</button>' : 'Noch kein Konto? <button type="button" class="lnk" data-act="registerTab">Kundenkonto anlegen</button> – oder ohne Konto unverbindlich anfragen.'}</p>
+      <p class="hint">${reg ? 'Sie erhalten einen 6-stelligen Code per E-Mail, mit dem Sie hier Ihre Adresse bestätigen – erst dann wird das Konto angelegt. Schon ein Konto? <button type="button" class="lnk" data-act="loginTab">Anmelden</button>' : 'Noch kein Konto? <button type="button" class="lnk" data-act="registerTab">Kundenkonto anlegen</button> – oder ohne Konto unverbindlich anfragen.'}</p>
+      <p class="hint">Einladung oder Code per E-Mail erhalten? <button type="button" class="lnk" data-act="codeEntry">Code aus E-Mail eingeben</button></p>
     </form>
     <div class="df"><a class="btn ghost" href="/intern">${icon('shield', 's')} Mitarbeiterbereich</a><button class="btn primary" type="submit" form="loginForm" id="lgBtn">${reg ? 'Konto anlegen' : 'Anmelden'}</button></div>`;
   openModal();
@@ -68,7 +70,7 @@ function openLogin({ reason = '', then = null, tab = 'login' } = {}) {
       const v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
       if (reg) {
         if (!$('#lgConsent').checked) throw Object.assign(new Error('Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.'), { hint: '' });
-        persistDraft();   // Auswahl sichern: der Bestätigungslink führt zurück auf diese Seite
+        persistDraft();   // Auswahl sichern (falls die Seite bis zur Code-Eingabe neu geladen wird)
         const body = { firma: v('lgFirma'), name: v('lgName'), email: v('lgMail'), passwort: $('#lgPw').value, passwortWiederholung: $('#lgPw2').value, einwilligung: true, website: v('lgWeb'), weiter: location.pathname + location.search };
         const r = await API.call('/api/auth/kunde/registrieren', { method: 'POST', body });
         signupSent(r, body);
@@ -96,26 +98,18 @@ function pwMatch(idA, idB, idMsg) {
     return true;
   } };
 }
-/** Nach dem Registrieren: Bitte E-Mail bestätigen (Auswahl bleibt erhalten, Link führt zurück) */
+/** Nach dem Registrieren: Code aus der E-Mail hier eingeben (Auswahl bleibt erhalten) */
 function signupSent(r, body) {
-  $('#modal').innerHTML = `<div class="dh"><div><h2>Bitte bestätigen Sie Ihre E-Mail-Adresse</h2><p>${esc(r.meldung)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-    <div class="db" style="padding-top:14px"><ul class="hint" style="margin:0 0 0 18px;display:grid;gap:6px">
-      <li>Ihre aktuelle Auswahl bleibt in diesem Browser gespeichert. Der Link in der E-Mail führt Sie hierher zurück – dann sind Sie angemeldet.</li>
-      <li>Nichts angekommen? Bitte auch im Spam- oder Werbe-Ordner nachsehen. Es gilt immer nur der zuletzt gesendete Link.</li></ul></div>
-    <div class="df"><button class="btn ghost" id="sgAgain">${icon('mail', 's')} Erneut senden</button><button class="btn primary" data-act="close">Verstanden</button></div>`;
-  openModal();
-  $('#sgAgain').addEventListener('click', async () => {
-    try { await API.call('/api/auth/kunde/registrieren', { method: 'POST', body }); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Link.'); }
-    catch (x) { toast(errText(x), { kind: 'err', ms: 8000 }); }
-  });
+  openCode({ email: r.email || body.email, fixed: true, title: 'Bitte bestätigen Sie Ihre E-Mail-Adresse', intro: r.meldung, submit: 'E-Mail-Adresse bestätigen',
+    again: async () => { await API.call('/api/auth/kunde/registrieren', { method: 'POST', body }); } });
 }
-/** Passwort vergessen: Link per E-Mail */
+/** Passwort vergessen: Code per E-Mail, danach Code und neues Passwort im selben Fenster */
 function openForgot(email = '') {
-  $('#modal').innerHTML = `<div class="dh"><div><h2>Passwort vergessen?</h2><p>Geben Sie die E-Mail-Adresse Ihres Kundenkontos ein. Sie erhalten einen Link, mit dem Sie ein neues Passwort festlegen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+  $('#modal').innerHTML = `<div class="dh"><div><h2>Passwort vergessen?</h2><p>Geben Sie die E-Mail-Adresse Ihres Kundenkontos ein. Sie erhalten einen 6-stelligen Code, mit dem Sie hier ein neues Passwort festlegen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
     <form class="db" id="fgForm" style="padding-top:18px" novalidate><div class="field"><label for="fgMail">E-Mail-Adresse</label><input id="fgMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
       <div class="hint" id="fgErr" hidden role="alert" style="color:var(--err)"></div>
       <p class="hint"><button type="button" class="lnk" data-act="loginTab">Zurück zur Anmeldung</button></p></form>
-    <div class="df"><button class="btn primary" type="submit" form="fgForm" id="fgBtn">${icon('mail', 's')} Link senden</button></div>`;
+    <div class="df"><button class="btn primary" type="submit" form="fgForm" id="fgBtn">${icon('mail', 's')} Code senden</button></div>`;
   openModal();
   setTimeout(() => $('#fgMail').focus(), 60);
   $('#fgForm').addEventListener('submit', async e => {
@@ -124,15 +118,64 @@ function openForgot(email = '') {
     $('#fgBtn').disabled = true;
     try {
       const r = await API.call('/api/auth/passwort-vergessen', { method: 'POST', body: { email: mail, bereich: 'kunde' } });
-      $('#modal').innerHTML = `<div class="dh"><div><h2>E-Mail ist unterwegs</h2><p>${esc(r.meldung)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-        <div class="db" style="padding-top:12px"><p class="hint">Ihre aktuelle Auswahl bleibt in diesem Browser gespeichert. Nach dem neuen Passwort sind Sie angemeldet und können hier weitermachen.</p></div>
-        <div class="df"><button class="btn primary" data-act="close">Verstanden</button></div>`;
+      openCode({ email: mail, fixed: true, withPw: true, title: 'Neues Passwort festlegen', intro: r.meldung,
+        again: async () => { await API.call('/api/auth/passwort-vergessen', { method: 'POST', body: { email: mail, bereich: 'kunde' } }); } });
     } catch (x) { err.hidden = false; err.innerHTML = `<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`; $('#fgBtn').disabled = false; }
   });
+}
+/**
+ * Code aus der E-Mail eingeben: Registrierung bestätigen, Einladung annehmen, neues Passwort setzen.
+ * Der Server meldet passwortNoetig, wenn für den Code ein Passwort gewählt werden muss – dann erscheinen die Felder.
+ */
+function openCode({ email = '', fixed = false, withPw = false, title = 'Code aus E-Mail eingeben', submit = 'Bestätigen', again = null,
+  intro = 'Für Registrierung, Einladung oder neues Passwort: Geben Sie Ihre E-Mail-Adresse und den 6-stelligen Code aus der E-Mail ein.' } = {}) {
+  let needPw = withPw, info = '', codeVal = '';
+  const draw = () => {
+    $('#modal').innerHTML = `<div class="dh"><div><h2>${esc(title)}</h2><p>${esc(intro)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+      <form class="db" id="ecForm" style="padding-top:18px" novalidate>
+        ${info ? `<p class="hint" style="color:var(--ok);font-weight:600;margin:0 0 14px">${icon('check', 's')} ${esc(info)}</p>` : ''}
+        <div class="field"${fixed ? ' hidden' : ''}><label for="ecMail">E-Mail-Adresse</label><input id="ecMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
+        <div class="field"><label for="ecCode">Code aus der E-Mail (6 Ziffern)</label><input id="ecCode" inputmode="numeric" autocomplete="one-time-code" maxlength="9" spellcheck="false" placeholder="000000" required value="${esc(codeVal)}"${info ? ' readonly' : ''} style="font-size:1.35rem;letter-spacing:.25em;font-variant-numeric:tabular-nums"></div>
+        ${needPw ? `<div class="field"><label for="ecPw">Neues Passwort</label><input id="ecPw" type="password" autocomplete="new-password" minlength="10" required><p class="hint">Mindestens 10 Zeichen. Tipp: ein Satz aus mehreren Wörtern.</p></div>
+        <div class="field"><label for="ecPw2">Neues Passwort wiederholen</label><input id="ecPw2" type="password" autocomplete="new-password" required aria-describedby="ecMatch"><p class="hint" id="ecMatch" aria-live="polite"></p></div>` : ''}
+        <div class="hint" id="ecErr" hidden role="alert" style="color:var(--err)"></div>
+        ${again ? '<p class="hint">Nichts angekommen? Bitte auch im Spam-Ordner nachsehen. <button type="button" class="lnk" id="ecAgain">Erneut senden</button> · Es gilt nur der neueste Code.</p>' : ''}
+      </form>
+      <div class="df"><button class="btn primary" type="submit" form="ecForm" id="ecBtn">${needPw ? 'Passwort speichern' : esc(submit)}</button></div>`;
+    openModal();
+    const match = needPw ? pwMatch('ecPw', 'ecPw2', 'ecMatch') : null;
+    setTimeout(() => (info ? $('#ecPw') : !fixed && !email ? $('#ecMail') : $('#ecCode')).focus(), 60);
+    if (again) $('#ecAgain').addEventListener('click', async () => {
+      try { await again(); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Code.'); } catch (x) { toast(errText(x), { kind: 'err', ms: 8000 }); }
+    });
+    $('#ecForm').addEventListener('submit', async e => {
+      e.preventDefault(); const err = $('#ecErr'); err.hidden = true;
+      const show = t => { err.hidden = false; err.innerHTML = t; };
+      const mail = $('#ecMail').value.trim(), code = $('#ecCode').value.replace(/[\s\-–.]/g, '');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { show('Bitte die E-Mail-Adresse eingeben, an die der Code geschickt wurde.'); return; }
+      if (!/^\d{6}$/.test(code)) { show('Bitte die 6 Ziffern aus der E-Mail eingeben.'); $('#ecCode').focus(); return; }
+      if (match && !match.check()) return;
+      $('#ecBtn').disabled = true;
+      try {
+        const body = { bereich: 'kunde', email: mail, code, ...(needPw ? { passwort: $('#ecPw').value, passwortWiederholung: $('#ecPw2').value } : {}) };
+        const r = await API.call('/api/auth/code', { method: 'POST', body });
+        if (r.passwortNoetig) {
+          needPw = true; email = mail; codeVal = code;
+          info = r.zweck === 'einladung' ? `Code bestätigt. Willkommen${r.name ? ', ' + r.name : ''}! Wählen Sie jetzt Ihr Passwort.` : 'Code bestätigt. Wählen Sie jetzt Ihr neues Passwort.';
+          draw(); return;
+        }
+        if (r.schonBestaetigt) { toast('Ihre E-Mail-Adresse ist schon bestätigt. Bitte melden Sie sich an.'); openLogin({ then: App.afterLogin }); return; }
+        if (r.art === 'staff') { location.href = '/intern'; return; }
+        await afterAuth();
+      } catch (x) { show(`<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`); $('#ecBtn').disabled = false; }
+    });
+  };
+  draw();
 }
 ACTIONS_EXTRA.loginTab = () => openLogin({ then: App.afterLogin });
 ACTIONS_EXTRA.registerTab = () => openLogin({ then: App.afterLogin, tab: 'register' });
 ACTIONS_EXTRA.forgotPw = () => openForgot(($('#lgMail') && $('#lgMail').value.trim()) || '');
+ACTIONS_EXTRA.codeEntry = () => openCode({ email: ($('#lgMail') && $('#lgMail').value.trim()) || '' });
 async function afterAuth() {
   await loadSessionUser();
   if (P.id) { try { const r = await API.call(`/api/produkt/${encodeURIComponent(P.id)}${P.preview ? '?entwurf=1' : ''}`); P.discount = r.discount || 0; evMemo.clear(); applyState(App.state, { rebuild: false }); } catch (e) {} }

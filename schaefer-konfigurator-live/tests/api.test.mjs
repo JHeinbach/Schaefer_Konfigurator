@@ -98,16 +98,16 @@ test('Vertrieb legt Konfiguration an, teilt sie; Kunde nimmt Einladung an und si
   // Rabatt des Kunden (10 %) ist serverseitig eingerechnet
   const bom = r.j.item.summary.bom; assert.equal(bom.discount, 0.1);
   r = await rep.post(`/api/intern/konfigurationen/${confId}/teilen`, { teilen: true });
-  assert.equal(r.status, 200); assert.equal(r.j.zweck, 'einladung'); assert.match(r.j.link, /\/portal\?link=/);
-  const token = new URL(r.j.link).searchParams.get('link');
+  assert.equal(r.status, 200); assert.equal(r.j.zweck, 'einladung'); assert.match(r.j.code, /^\d{6}$/); assert.equal(r.j.link, null);
+  const code = r.j.code;
   kunde = await unlocked(B);
-  const info = await kunde.get(`/api/link/${token}`);
-  assert.equal(info.status, 200); assert.equal(info.j.firma, 'Muster GmbH'); assert.equal(info.j.konfiguration, confId);
+  const info = await kunde.post('/api/auth/code', { email: 'kai@muster.example', code });
+  assert.equal(info.status, 200); assert.equal(info.j.passwortNoetig, true); assert.equal(info.j.firma, 'Muster GmbH'); assert.equal(info.j.konfiguration, confId);
   const kpw = strongPw();
-  r = await kunde.post(`/api/link/${token}`, { passwort: kpw, passwortWiederholung: kpw });
-  assert.equal(r.status, 200);
-  // Link ist nur einmal gültig
-  assert.equal((await kunde.get(`/api/link/${token}`)).status, 410);
+  r = await kunde.post('/api/auth/code', { email: 'kai@muster.example', code, passwort: kpw, passwortWiederholung: kpw });
+  assert.equal(r.status, 200); assert.equal(r.j.konfiguration, confId);
+  // Code ist nur einmal gültig
+  assert.equal((await kunde.post('/api/auth/code', { email: 'kai@muster.example', code })).status, 400);
   const mine = await kunde.get('/api/meine/konfigurationen');
   assert.equal(mine.status, 200); assert.equal(mine.j.items.length, 1); assert.equal(mine.j.items[0].id, confId);
   const one = await kunde.get(`/api/meine/konfigurationen/${confId}`);

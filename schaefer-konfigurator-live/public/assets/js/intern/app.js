@@ -9,10 +9,11 @@
      4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
         Tastenkürzel, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
-        E-Mail bestätigen über ?bestaetigen=…), Passwort vergessen (?vergessen=1), Passwort über Link neu setzen
-     6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Link-Dialog)
+        dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
+        (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
+     6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Code-Dialog für Einladungen, Link-Dialog)
    ===================================================================== */
-import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml } from '../ui.js';
+import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
 import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
 
@@ -66,6 +67,7 @@ async function start() {
   if (!app.user || app.user.kind !== 'staff') {
     renderLogin(qs.get('registrieren') === '1' ? 'neu' : 'login');
     if (qs.get('vergessen') === '1') { history.replaceState(null, '', '/intern'); forgotPassword({ bereich: 'mitarbeiter' }); }
+    else if (qs.get('code') !== null) { history.replaceState(null, '', '/intern'); enterCode({ bereich: 'mitarbeiter', email: qs.get('email') || '' }); }
     return;
   }
   // Nach Anmeldung mit Wiederherstellungscode: auf verbleibende Codes hinweisen
@@ -204,7 +206,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.me')) closeMeM
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.me-menu')) { closeMeMenu(); $('#bMe').focus(); } });
 
 /* ---------------------------------------------------------------------
-   5. Anmelden, Konto beantragen, Passwort-Link
+   5. Anmelden, Konto beantragen, Code aus E-Mail, früher versendete Links
    --------------------------------------------------------------------- */
 function loginFrame(inner) {
   $('#app').innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg-2)"><div class="card" style="width:min(480px,100%);padding:36px"><span class="logo-mark" style="font-size:24px">SCHÄFER</span>${inner}</div></main>`;
@@ -221,11 +223,13 @@ function renderLogin(tab = 'login') {
       ${reg ? pwPairHtml({ id: 'p', help: 'Mindestens 10 Zeichen, nicht nur Ziffern, nicht Ihr Name.' }) : `<div class="field"><label for="p">Passwort</label><input id="p" type="password" autocomplete="current-password" required><div class="help"><button type="button" class="lnk" id="forgot">Passwort vergessen?</button></div></div>`}
       <div class="note err" id="e" hidden>${icon('warn')}<span></span></div>
       <button class="btn primary lg block" style="margin-top:8px">${reg ? 'Konto beantragen' : 'Anmelden'}</button>
-      <p class="small muted" style="margin-top:18px">${reg ? 'Nach dem Absenden erhalten Sie eine E-Mail zur Bestätigung. Die Verwaltung sieht Ihre Anfrage danach unter „Team & Freischaltung“.' : 'Noch kein Konto? Oben „Konto beantragen“ wählen.'}</p>
+      <p class="small muted" style="margin-top:18px">${reg ? 'Nach dem Absenden erhalten Sie einen 6-stelligen Code per E-Mail. Die Verwaltung sieht Ihre Anfrage danach unter „Team & Freischaltung“.' : 'Noch kein Konto? Oben „Konto beantragen“ wählen.'}</p>
+      <p class="small" style="margin-top:8px">Code per E-Mail erhalten? <button type="button" class="lnk" id="codeIn">Code aus E-Mail eingeben</button></p>
       <p class="small" style="margin-top:8px"><a href="/">Zum Konfigurator</a> · <a href="/portal">Kundenportal</a></p>
     </form>`);
   $$('[data-tab]').forEach(b => b.onclick = () => renderLogin(b.dataset.tab));
   if (!reg) $('#forgot').onclick = () => forgotPassword({ bereich: 'mitarbeiter', email: $('#u').value.trim() });
+  $('#codeIn').onclick = () => enterCode({ bereich: 'mitarbeiter', email: $('#u').value.trim() });
   const pair = reg ? bindPwPair($('#lf'), 'p') : null;
   $('#lf').onsubmit = async ev => {
     ev.preventDefault(); const err = $('#e'); err.hidden = true;
@@ -235,8 +239,15 @@ function renderLogin(tab = 'login') {
       if (reg) {
         const body = { name: $('#n').value, email: $('#u').value, telefon: $('#t').value, passwort: pair.value(), passwortWiederholung: pair.repeat() };
         const r = await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body });
-        loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 14px">Bitte E-Mail bestätigen</h1>${mailSentHtml(r.meldung, `<p class="small muted" style="margin:0">Nicht angekommen? <button type="button" class="lnk" id="again">Erneut senden</button> · <a href="/intern">Zur Anmeldung</a></p>`)}`);
-        $('#again').onclick = async () => { try { await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body }); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Link.', { kind: 'ok' }); } catch (x) { toast(errText(x), { kind: 'err', ms: 8000 }); } };
+        loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 14px">Bitte E-Mail bestätigen</h1>${mailSentHtml(r.meldung)}<div id="sgCode" style="margin-top:18px"></div>
+          <p class="small muted" style="margin:14px 0 0">Nicht angekommen? <button type="button" class="lnk" id="again">Erneut senden</button> · <a href="/intern">Zur Anmeldung</a></p>`);
+        codeForm($('#sgCode'), { bereich: 'mitarbeiter', email: r.email || body.email, fixedEmail: true, submit: 'E-Mail-Adresse bestätigen', onDone: res => {
+          if (res.art !== 'staff') { codeDone(res); return; }
+          loginFrame(`<h1 style="font-size:1.5rem;margin:18px 0 10px">${res.schonBestaetigt ? 'Bereits bestätigt' : 'E-Mail-Adresse bestätigt'}</h1>
+            <div class="note ok" style="margin-bottom:18px">${icon('check')}<span>${esc(res.schonBestaetigt ? 'Ihre E-Mail-Adresse ist schon bestätigt. Sobald Ihr Konto freigeschaltet ist, können Sie sich anmelden.' : res.meldung)}</span></div>
+            <a class="btn primary lg block" href="/intern">Zur Anmeldung</a>`);
+        } });
+        $('#again').onclick = async () => { try { await api('/api/auth/mitarbeiter/registrieren', { method: 'POST', body }); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Code.', { kind: 'ok' }); } catch (x) { toast(errText(x), { kind: 'err', ms: 8000 }); } };
         return;
       } else {
         const r = await api('/api/auth/mitarbeiter', { method: 'POST', body: { email: $('#u').value, passwort: $('#p').value } });
@@ -322,8 +333,23 @@ export const helpBox = (title, text) => `<details class="hint"><summary>${icon('
 export const noteBox = (ic, title, text) => `<div class="helpbox">${icon(ic)}<div><b>${title}</b>${text}</div></div>`;
 /** Fehler als Hinweis unten rechts – immer mit Lösungsweg */
 export const fail = e => toast(errText(e), { kind: 'err', ms: 9000 });
-/** Einladungs- oder Passwortlink anzeigen. gesendet = der Server hat ihn schon per E-Mail an die Person geschickt;
-    sonst kopieren oder über das eigene E-Mail-Programm senden */
+/**
+ * Code für Einladung oder Passwort-Neusetzen anzeigen. gesendet = der Server hat ihn schon per E-Mail geschickt;
+ * sonst am Telefon weitergeben, kopieren oder über das eigene E-Mail-Programm senden (die E-Mail enthält keinen Link).
+ * @param {{ title: string, code: string, seite: string, email?: string, text?: string, subject?: string, days: number, gesendet?: boolean }} o
+ */
+export function showCode({ title, code, seite, email = '', text = '', subject = 'Ihr Zugang zum SCHÄFER Konfigurator', days, gesendet = false }) {
+  const steps = [`${seite} öffnen`, '„Code aus E-Mail eingeben“ wählen', `E-Mail-Adresse${email ? ` ${email}` : ''} und Code ${code} eingeben, dann das Passwort wählen`];
+  const body = `${text}\n\nIhr Code: ${code}\n\n${steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\nDer Code ist ${days} Tage gültig und gilt nur einmal.`;
+  const d = openDialog({ title, cls: 'narrow', body: `${gesendet ? `<div class="note ok" style="margin-bottom:14px">${icon('mail')}<span>Eine E-Mail mit dem Code wurde an <b>${esc(email)}</b> gesendet. Den Code unten nur weitergeben (z. B. am Telefon), falls sie nicht ankommt.</span></div>` : `<p>${esc(text)}</p>`}
+      <div class="field" style="margin-top:14px"><label for="cd">Persönlicher Code (${days} Tage gültig, nur einmal nutzbar)</label><input id="cd" class="input mono" value="${esc(code)}" readonly style="font-size:1.5rem;letter-spacing:.25em"></div>
+      <ol class="small" style="margin:0 0 14px;padding-left:20px;display:grid;gap:4px">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <div class="note warn">${icon('warn')}<span>Nur an die richtige Person geben: Wer E-Mail-Adresse und Code kennt, kann das Passwort festlegen.</span></div>`,
+    foot: `<button class="btn ghost" id="cp">${icon('copy', 's')} Code kopieren</button>${gesendet ? '<button class="btn primary" data-close>Fertig</button>' : email ? `<a class="btn primary" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">${icon('mail', 's')} E-Mail öffnen</a>` : ''}` });
+  d.$('#cp').onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Code kopiert.', { kind: 'ok' }); } catch { d.$('#cd').select(); toast('Bitte mit Strg/Cmd+C kopieren.'); } };
+  return d;
+}
+/** Link zu einer geteilten Konfiguration anzeigen (Kunde hat schon ein Konto; Anmeldung nötig) */
 export function showLink({ title, link, email = '', text = '', subject = 'Ihr Zugang zum SCHÄFER Konfigurator', days = null, gesendet = false }) {
   const once = days !== null;
   const body = `${text}\n\n${link}${once ? `\n\nDer Link ist ${days} Tage gültig und kann nur einmal verwendet werden.` : ''}`;

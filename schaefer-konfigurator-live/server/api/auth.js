@@ -5,15 +5,17 @@
      1. Entwickler-Zugangsschutz      POST /api/zugang (Passwort oder Einmal-Code), GET /api/zugang/status,
                                       POST /api/zugang/abmelden
      2. Sitzung abfragen              GET  /api/auth/ich
-     3. Mitarbeiter: registrieren (E-Mail bestätigen, dann wartet das Konto auf Freischaltung), anmelden – mit
+     3. Mitarbeiter: registrieren (Code aus der E-Mail eingeben, dann wartet das Konto auf Freischaltung), anmelden – mit
         Zwei-Faktor in zwei Schritten:
         POST /api/auth/mitarbeiter (Passwort) → POST /api/auth/mitarbeiter/code (App- oder Wiederherstellungscode)
         bzw. bei Pflicht ohne Einrichtung → POST /api/auth/mitarbeiter/einrichten (+ /bestaetigen)
-     4. Kunden: registrieren (E-Mail bestätigen), anmelden
-     5. Registrierung bestätigen (Link aus der E-Mail)  GET/POST /api/auth/bestaetigen/:token
-     6. Passwort vergessen (Link per E-Mail)           POST /api/auth/passwort-vergessen
+     4. Kunden: registrieren (Code aus der E-Mail eingeben), anmelden
+     5. Code aus der E-Mail eingeben                   POST /api/auth/code – bestätigt eine Registrierung oder setzt
+                                                      (Einladung, Passwort vergessen, vom Team) das Passwort
+        Registrierung bestätigen (früher versendete Links)  GET/POST /api/auth/bestaetigen/:token
+     6. Passwort vergessen (Code per E-Mail)           POST /api/auth/passwort-vergessen
      7. Abmelden, Passwort ändern
-     8. Einmal-Links (Einladung, Passwort neu setzen)  GET/POST /api/link/:token
+     8. Einmal-Links (früher versendete Einladungen/Passwort-Links)  GET/POST /api/link/:token
      9. Zwei-Faktor im Mitarbeiterbereich             GET /api/auth/zwei-faktor, POST …/einrichten, …/bestaetigen,
                                                       …/codes (neue Wiederherstellungscodes), …/aus (abschalten)
     10. Postausgang (nur lokal ohne SMTP)             GET /api/dev/postausgang
@@ -22,6 +24,8 @@
    Registrierung und „Passwort vergessen“ antworten immer gleich – ob es ein Konto gibt, steht nur in der E-Mail
    an die Adresse selbst (verrät niemandem, welche Adressen registriert sind).
    Passwörter werden bei Registrierung, Neusetzen und Ändern zweimal eingegeben und hier verglichen.
+   E-Mails enthalten keine Links mehr, sondern einen 6-stelligen Code (Firmen-Mailsysteme schreiben Links um oder
+   rufen sie vorab auf). Ein Code gilt nur mit der E-Mail-Adresse, nur der neueste, höchstens 5 Eingaben.
    Datenzugriff ausschließlich über server/lib/data/ (profileService, customerService, signupService).
    ===================================================================== */
 import crypto from 'node:crypto';
@@ -32,12 +36,13 @@ import * as customers from '../lib/data/customerService.js';
 import { revokeLinkTokens } from '../lib/data/securityService.js';
 import { config, STAGE } from '../lib/config.js';
 import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, createSession, destroySession, endSessionsOf, clientIp,
-  takeAttempt, giveBack, checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken, createLinkToken,
-  createSignupToken, readSignupToken, consumeSignupToken, releaseSignupToken, FORGOT_MINUTES, SIGNUP_MINUTES } from '../lib/auth.js';
+  takeAttempt, giveBack, checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken, createLinkCode,
+  createSignupCode, readSignupToken, consumeSignupToken, releaseSignupToken, FORGOT_MINUTES, SIGNUP_MINUTES,
+  normalizeEmailCode, findEmailCode, verifyEmailCode, resetCodeAttempts, readCodeToken, consumeSignupHash } from '../lib/auth.js';
 import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../../shared/gate-token.js';
 import { normalizeCode, redeemCode, codeStillValid } from '../lib/access-codes.js';
 import * as twoFactor from '../lib/two-factor.js';
-import { sendMail, notify, publicOrigin, outbox } from '../lib/mail.js';
+import { sendMail, notify, publicOrigin, pageText, outbox } from '../lib/mail.js';
 import * as mails from '../lib/mail-vorlagen.js';
 
 // Text aus Formularen: ohne Steuerzeichen (Zeilenumbrüche in Namen landen sonst in E-Mail-Betreffs)
@@ -51,12 +56,9 @@ const safeReturn = v => {
   const s = String(v ?? '');
   return /^\/(?![/\\])[^\s\u0000-\u001f\u007f]{0,299}$/.test(s) ? s : '';
 };
-const AREA_PAGE = { kunde: 'portal', staff: 'intern' };
-/** Links in E-Mails: Anmelden, Passwort vergessen, Registrieren je Bereich @param {string} origin @param {'kunde' | 'staff'} kind */
-const pageUrls = (origin, kind) => ({ login: `${origin}/${AREA_PAGE[kind]}`, forgot: `${origin}/${AREA_PAGE[kind]}?vergessen=1`, register: `${origin}/${AREA_PAGE[kind]}?registrieren=1` });
 /** Darf diese Adresse das erste Verwaltungskonto werden? @param {string} email */
 const firstAdminCandidate = async email => !!config.firstAdminEmail && email === config.firstAdminEmail && !(await profiles.hasActiveAdmin());
-const SIGNUP_SENT = email => `Fast geschafft! Wir haben eine E-Mail an ${email} geschickt. Bitte öffnen Sie den Link darin, um Ihre Adresse zu bestätigen – erst dann wird das Konto angelegt.`;
+const SIGNUP_SENT = email => `Fast geschafft! Wir haben einen 6-stelligen Code an ${email} geschickt. Bitte geben Sie ihn hier ein, um Ihre Adresse zu bestätigen – erst dann wird das Konto angelegt.`;
 const sha = s => crypto.createHash('sha256').update(String(s)).digest();
 // Zugangs-Cookie setzen/löschen; ein evtl. vorhandener Hinweis „Zugang beendet“ (siehe server/app.js) wird dabei entfernt
 const gateCookie = (token, seconds) => [`${config.secure ? GATE_COOKIE_SECURE : GATE_COOKIE_LOCAL}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${config.secure ? '; Secure' : ''}`,
@@ -153,15 +155,15 @@ export function registerAuth(r) {
     const ip = clientIp(req);
     // jede Registrierung zählt: höchstens 6 je 15 Minuten und Netzadresse, 3 je E-Mail-Adresse (kein Zuschütten eines Postfachs)
     await takeAttempt('registrieren:' + ip, { key: 'registrieren-mail:' + email, max: 3 });
-    const origin = publicOrigin(req), urls = pageUrls(origin, 'staff');
+    const page = pageText(publicOrigin(req), 'staff');
     const passwordHash = await hashPassword(b.passwort);   // immer rechnen: gleiche Antwortzeit mit und ohne Konto
     const ex = await profiles.findByEmail(email);
     if (ex) {
-      await sendMail({ to: email, ...mails.accountExists({ name: ex.full_name, kind: 'staff', loginUrl: urls.login, forgotUrl: urls.forgot }) });
+      await sendMail({ to: email, ...mails.accountExists({ name: ex.full_name, kind: 'staff', page }) });
       await audit(email, 'registrierung-vorhanden', 'mitarbeiter', null, ip);
     } else {
-      const token = await createSignupToken({ kind: 'staff', email, data: { name, telefon: phone }, passwordHash, accessCodeId: await gateCodeId(req), ip });
-      await sendMail({ to: email, ...mails.confirmStaff({ name, url: `${origin}/intern?bestaetigen=${token}`, minutes: SIGNUP_MINUTES, firstAdmin: await firstAdminCandidate(email) }) });
+      const code = await createSignupCode({ kind: 'staff', email, data: { name, telefon: phone }, passwordHash, accessCodeId: await gateCodeId(req), ip });
+      await sendMail({ to: email, ...mails.confirmStaff({ name, code, page, minutes: SIGNUP_MINUTES, firstAdmin: await firstAdminCandidate(email) }) });
       await audit(email, 'registrierung-angefragt', 'mitarbeiter', null, ip);
     }
     // Gleiche Antwort, ob es das Konto schon gibt oder nicht (verrät keine Adressen)
@@ -174,7 +176,7 @@ export function registerAuth(r) {
     await takeAttempt(...keys);   // vor der Prüfung atomar gezählt
     const u = email ? await profiles.findByEmail(email) : null;
     const ok = await verifyPassword(b.passwort || '', u ? u.password_hash : null);
-    if (!u || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Link per E-Mail. Gerade registriert? Dann zuerst den Link aus der Bestätigungs-E-Mail öffnen.', code: 'anmeldung' }); }
+    if (!u || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Code per E-Mail. Gerade registriert? Dann zuerst unter „Code aus E-Mail eingeben“ den Code aus der Bestätigungs-E-Mail eingeben.', code: 'anmeldung' }); }
     await noteSuccess(keys[0]); await giveBack(keys[1]);
     // Status erst nach korrektem Passwort verraten
     if (u.account_status === 'PENDING') fail(403, 'Ihr Konto ist noch nicht freigeschaltet.', { hinweis: 'Die Verwaltung muss Ihr Konto einmalig bestätigen. Bitte kurz Bescheid geben.', code: 'wartet' });
@@ -247,19 +249,19 @@ export function registerAuth(r) {
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { hinweis: 'Ohne Zustimmung können wir kein Konto anlegen. Unverbindliche Anfragen sind auch ohne Konto möglich.', code: 'einwilligung' });
     const ip = clientIp(req);
     await takeAttempt('registrieren:' + ip, { key: 'registrieren-mail:' + email, max: 3 });
-    const origin = publicOrigin(req), urls = pageUrls(origin, 'kunde');
+    const page = pageText(publicOrigin(req), 'kunde');
     const passwordHash = await hashPassword(b.passwort);   // immer rechnen: gleiche Antwortzeit mit und ohne Konto
     const ex = await customers.findByEmail(email);
     if (ex && ex.portal_status === 'ACTIVE') {
-      await sendMail({ to: email, ...mails.accountExists({ name: customers.contactName(ex), kind: 'kunde', loginUrl: urls.login, forgotUrl: urls.forgot }) });
+      await sendMail({ to: email, ...mails.accountExists({ name: customers.contactName(ex), kind: 'kunde', page }) });
       await audit(email, 'registrierung-vorhanden', 'kunde', null, ip);
     } else if (ex && ex.portal_status === 'LOCKED') {
       await audit(email, 'registrierung-gesperrt', 'kunde', null, ip);   // gesperrtes Konto: keine E-Mail, gleiche Antwort
     } else {
       // Neu – oder vom Vertrieb schon angelegt (ohne Zugang/eingeladen): nach der Bestätigung wird dessen Portal aktiviert
-      const token = await createSignupToken({ kind: 'kunde', email, data: { name, firma, telefon: clip(b.telefon, 40) }, passwordHash,
+      const code = await createSignupCode({ kind: 'kunde', email, data: { name, firma, telefon: clip(b.telefon, 40) }, passwordHash,
         returnPath: safeReturn(b.weiter), accessCodeId: await gateCodeId(req), ip });
-      await sendMail({ to: email, ...mails.confirmCustomer({ name, url: `${origin}/portal?bestaetigen=${token}`, minutes: SIGNUP_MINUTES }) });
+      await sendMail({ to: email, ...mails.confirmCustomer({ name, code, page, minutes: SIGNUP_MINUTES }) });
       await audit(email, 'registrierung-angefragt', 'kunde', ex ? { vorhandenerKunde: ex.id } : null, ip);
     }
     sendJson(res, 200, { ok: true, bestaetigen: true, email, meldung: SIGNUP_SENT(email) });
@@ -271,7 +273,7 @@ export function registerAuth(r) {
     await takeAttempt(...keys);   // vor der Prüfung atomar gezählt
     const c = email ? await customers.findByEmail(email) : null;
     const ok = await verifyPassword(b.passwort || '', c ? c.portal_password_hash : null);
-    if (!c || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'kunde', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Link per E-Mail. Gerade registriert? Dann zuerst den Link aus der Bestätigungs-E-Mail öffnen.', code: 'anmeldung' }); }
+    if (!c || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'kunde', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Code per E-Mail. Gerade registriert oder eingeladen? Dann zuerst unter „Code aus E-Mail eingeben“ den Code eingeben.', code: 'anmeldung' }); }
     await noteSuccess(keys[0]); await giveBack(keys[1]);
     if (c.portal_status === 'LOCKED') fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
     await createSession(req, res, 'kunde', c.id);
@@ -280,10 +282,58 @@ export function registerAuth(r) {
   });
 
   /* ---------------------------------------------------------------
-     5. Registrierung bestätigen (Link aus der E-Mail)
+     5. Code aus der E-Mail
+        Ein Endpunkt für alle Codes: Die Person gibt E-Mail-Adresse und Code ein; der Server findet die neueste offene
+        Anforderung zu dieser Adresse (Registrierung oder Einladung/Passwort). Registrierung → Konto anlegen.
+        Einladung/Passwort → ohne Passwort im Anfragekörper nur prüfen ({ passwortNoetig: true }), mit Passwort setzen.
      --------------------------------------------------------------- */
+  const CODE_WRONG = ['Der Code stimmt nicht oder ist abgelaufen.',
+    { hinweis: 'Bitte die 6 Ziffern aus der neuesten E-Mail und die E-Mail-Adresse prüfen. Es gilt immer nur der zuletzt gesendete Code.', code: 'code_falsch' }];
+  r.post('/api/auth/code', async (req, res) => {
+    const b = await readJson(req, 8192);
+    const kind = b.bereich === 'mitarbeiter' ? 'staff' : 'kunde', email = normEmail(b.email), ip = clientIp(req);
+    if (!validEmail(email)) fail(400, 'Bitte die E-Mail-Adresse eingeben, an die der Code geschickt wurde.', { code: 'email_ungueltig' });
+    const code = normalizeEmailCode(b.code);
+    if (!code) fail(400, 'Der Code hat 6 Ziffern.', { hinweis: 'Bitte die 6 Ziffern aus der E-Mail eingeben, z. B. 482913.', code: 'code_format' });
+    const withPw = typeof b.passwort === 'string' && b.passwort !== '';
+    if (withPw) {   // Passwort zuerst prüfen: ein Tippfehler darf keinen Code-Versuch kosten
+      const msg = passwordProblem(b.passwort, email); if (msg) fail(400, msg, { hinweis: 'Tipp: ein Satz aus mehreren Wörtern ist sicher und gut zu merken.', code: 'passwort_regel' });
+      checkRepeat(b.passwort, b.passwortWiederholung);
+    }
+    // Je Netzadresse höchstens 20 Code-Eingaben in 15 Minuten (gegen Raten über viele Adressen); je Code höchstens 5
+    const ipKey = { key: 'code:' + ip, max: 20 };
+    await takeAttempt(ipKey);
+    const found = await findEmailCode(kind, email);
+    if (!found) { await audit(email, 'code-fehlversuch', 'kein offener Code', null, ip); fail(400, ...CODE_WRONG); }
+    const v = await verifyEmailCode(found, code);
+    if (!v.ok) {
+      await audit(email, 'code-fehlversuch', found.art === 'registrierung' ? 'registrierung' : 'konto', { rest: v.rest }, ip);
+      if (v.rest <= 0) fail(410, 'Dieser Code gilt nicht mehr, weil er zu oft falsch eingegeben wurde.', { hinweis: found.art === 'registrierung' ? 'Bitte registrieren Sie sich erneut – Sie erhalten dann einen neuen Code.' : 'Fordern Sie über „Passwort vergessen“ einen neuen Code an oder bitten Sie Ihre Ansprechperson um eine neue Einladung.', code: 'code_verbraucht' });
+      fail(400, ...CODE_WRONG);
+    }
+    await giveBack(ipKey);
+    if (found.art === 'registrierung') {
+      const p = await consumeSignupHash(found.hash);   // genau einmal, auch bei Doppelklick
+      if (!p) fail(400, ...CODE_WRONG);
+      await finishSignup(req, res, p, ip);
+      return;
+    }
+    const t = await readCodeToken(found.hash);
+    if (!t) fail(400, ...CODE_WRONG);
+    const who = await linkSubject(t.subject);
+    if (!who) fail(410, 'Das Konto zu diesem Code gibt es nicht mehr.', { code: 'code_falsch' });
+    if (who.gesperrt) fail(403, 'Dieses Konto ist gesperrt.', { hinweis: t.subject.kind === 'kunde' ? 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.' : 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
+    if (!withPw) {
+      await resetCodeAttempts(found.hash);   // richtiger Code: die Passwortwahl im nächsten Schritt kostet keine Versuche
+      sendJson(res, 200, { ok: true, passwortNoetig: true, zweck: t.purpose, art: t.subject.kind, name: who.name, firma: who.firma, email: who.email, konfiguration: t.quoteNumber });
+      return;
+    }
+    await finishPassword(req, res, t, who, b.passwort);
+  });
+
+  /* Früher versendete Bestätigungslinks (bis 24 Stunden alt) funktionieren weiter */
   const SIGNUP_GONE = ['Dieser Bestätigungslink ist abgelaufen oder wurde durch einen neueren ersetzt.',
-    { hinweis: `Bitte registrieren Sie sich erneut – Sie erhalten dann einen neuen Link. Ein Link gilt ${SIGNUP_MINUTES / 60} Stunden, und es gilt immer nur der zuletzt gesendete.`, code: 'bestaetigung_ungueltig' }];
+    { hinweis: `Bitte registrieren Sie sich erneut – Sie erhalten dann einen Code per E-Mail. Er gilt ${SIGNUP_MINUTES / 60} Stunden, und es gilt immer nur der zuletzt gesendete.`, code: 'bestaetigung_ungueltig' }];
   // Nur ansehen (ändert nichts): für die Seite, falls der Link schon eingelöst ist
   r.get('/api/auth/bestaetigen/:token', async (req, res, { params }) => {
     const s = await readSignupToken(params.token);
@@ -300,37 +350,7 @@ export function registerAuth(r) {
       await takeAttempt('bestaetigen:' + ip);   // nur Fehlversuche zählen (Raten von Links ist ohnehin aussichtslos: 192 Bit)
       fail(410, ...SIGNUP_GONE);
     }
-    try {
-      if (p.kind === 'kunde') {
-        const ex = await customers.findByEmail(p.email);
-        let id = null;
-        if (!ex) id = await customers.registerSelf({ company: p.data.firma || p.data.name || p.email, name: p.data.name || '', email: p.email, phone: p.data.telefon || '', passwordHash: p.passwordHash, accessCodeId: p.accessCodeId });
-        else if (await customers.claimPortal(ex.id, p.passwordHash)) id = ex.id;
-        else if (ex.portal_status === 'ACTIVE') { sendJson(res, 200, { ok: true, schonBestaetigt: true, art: 'kunde', email: p.email }); return; }
-        else fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
-        await revokeLinkTokens({ kind: 'kunde', id });   // offene Einladungen sind damit erledigt
-        await audit(p.email, 'kunde-registriert', id, { bestaetigt: true, ...(ex ? { vorhandenerKunde: true } : {}) }, ip);
-        await createSession(req, res, 'kunde', id);
-        await customers.touchLogin(id);
-        sendJson(res, 200, { ok: true, art: 'kunde', name: p.data.name || '', weiter: p.returnPath || '' });
-        return;
-      }
-      if (await profiles.findByEmail(p.email)) { sendJson(res, 200, { ok: true, schonBestaetigt: true, art: 'staff', email: p.email }); return; }
-      const first = await firstAdminCandidate(p.email);
-      await profiles.register({ email: p.email, name: p.data.name || p.email, phone: p.data.telefon || '', passwordHash: p.passwordHash, firstAdmin: first, accessCodeId: p.accessCodeId });
-      await audit(p.email, first ? 'erster-admin' : 'mitarbeiter-registriert', p.email, { bestaetigt: true }, ip);
-      if (!first) {
-        // Verwaltung benachrichtigen (Fehler beim Versand verhindern die Registrierung nicht)
-        const origin = publicOrigin(req);
-        for (const to of await profiles.activeAdminEmails()) await notify({ to, ...mails.staffWaiting({ name: p.data.name || p.email, email: p.email, phone: p.data.telefon || '', url: `${origin}/intern/team` }) });
-      }
-      sendJson(res, 200, { ok: true, art: 'staff', aktiv: first, meldung: first
-        ? 'E-Mail-Adresse bestätigt – Ihr Verwaltungskonto ist aktiv. Sie können sich jetzt anmelden.'
-        : 'E-Mail-Adresse bestätigt. Die Verwaltung schaltet Ihr Konto frei; Sie erhalten dann eine E-Mail und können sich anmelden.' });
-    } catch (e) {
-      await releaseSignupToken(p.hash).catch(() => {});   // Konto nicht angelegt: Link bleibt nutzbar
-      throw e;
-    }
+    await finishSignup(req, res, p, ip);
   });
 
   /* ---------------------------------------------------------------
@@ -342,24 +362,24 @@ export function registerAuth(r) {
     if (!validEmail(email)) fail(400, 'Bitte eine gültige E-Mail-Adresse eingeben.', { code: 'email_ungueltig' });
     const ip = clientIp(req);
     await takeAttempt('vergessen:' + ip, { key: 'vergessen-mail:' + email, max: 3 });
-    const origin = publicOrigin(req), urls = pageUrls(origin, kind);
+    const page = pageText(publicOrigin(req), kind);
     let mail = null;
     if (kind === 'kunde') {
       const c = await customers.findByEmail(email);
       if (c && (c.portal_status === 'ACTIVE' || c.portal_status === 'INVITED')) {
-        const token = await createLinkToken({ purpose: 'passwort', kind: 'kunde', subjectId: c.id, minutes: FORGOT_MINUTES });
-        mail = mails.passwordForgot({ name: customers.contactName(c), kind, url: `${origin}/portal?link=${token}`, minutes: FORGOT_MINUTES });
-      } else if (!c || c.portal_status === 'NONE') mail = mails.noAccount({ kind, registerUrl: urls.register });
+        const code = await createLinkCode({ purpose: 'passwort', kind: 'kunde', subjectId: c.id, minutes: FORGOT_MINUTES });
+        mail = mails.passwordForgot({ name: customers.contactName(c), kind, code, page, minutes: FORGOT_MINUTES });
+      } else if (!c || c.portal_status === 'NONE') mail = mails.noAccount({ kind, page });
     } else {
       const u = await profiles.findByEmail(email);
       if (u && u.account_status !== 'LOCKED') {
-        const token = await createLinkToken({ purpose: 'passwort', kind: 'staff', subjectId: u.id, minutes: FORGOT_MINUTES });
-        mail = mails.passwordForgot({ name: u.full_name, kind, url: `${origin}/intern?link=${token}`, minutes: FORGOT_MINUTES });
-      } else if (!u) mail = mails.noAccount({ kind, registerUrl: urls.register });
+        const code = await createLinkCode({ purpose: 'passwort', kind: 'staff', subjectId: u.id, minutes: FORGOT_MINUTES });
+        mail = mails.passwordForgot({ name: u.full_name, kind, code, page, minutes: FORGOT_MINUTES });
+      } else if (!u) mail = mails.noAccount({ kind, page });
     }
     if (mail) await sendMail({ to: email, ...mail });   // gesperrte Konten: keine E-Mail, gleiche Antwort
     await audit(email, 'passwort-vergessen', kind === 'kunde' ? 'kunde' : 'mitarbeiter', { email: mail ? mail.art : 'keine (gesperrt)' }, ip);
-    sendJson(res, 200, { ok: true, email, meldung: `Wir haben eine E-Mail an ${email} geschickt. Bitte öffnen Sie den Link darin – er gilt ${FORGOT_MINUTES} Minuten.` });
+    sendJson(res, 200, { ok: true, email, meldung: `Wir haben eine E-Mail an ${email} geschickt. Bitte geben Sie den 6-stelligen Code daraus hier ein – er gilt ${FORGOT_MINUTES} Minuten.` });
   });
 
   /* ---------------------------------------------------------------
@@ -389,7 +409,7 @@ export function registerAuth(r) {
   });
 
   /* ---------------------------------------------------------------
-     8. Einmal-Links
+     8. Einmal-Links (früher per E-Mail versendet; neue E-Mails enthalten einen Code, siehe 5.)
      --------------------------------------------------------------- */
   const LINK_GONE = ['Dieser Link ist abgelaufen oder wurde bereits verwendet.',
     { hinweis: 'Fordern Sie über „Passwort vergessen“ einfach einen neuen an (gilt 1 Stunde). Einladungen Ihrer Ansprechperson gelten 14 Tage.', code: 'link_ungueltig' }];
@@ -409,16 +429,7 @@ export function registerAuth(r) {
     if (who.gesperrt) fail(403, 'Dieses Konto ist gesperrt.', { hinweis: t.subject.kind === 'kunde' ? 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.' : 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
     const msg = passwordProblem(b.passwort, who.email); if (msg) fail(400, msg, { code: 'passwort_regel' });
     checkRepeat(b.passwort, b.passwortWiederholung);
-    if (!(await useLinkToken(t))) fail(410, ...LINK_GONE);   // atomar: ein Link setzt genau einmal ein Passwort
-    const hash = await hashPassword(b.passwort);
-    if (t.subject.kind === 'kunde') await customers.setPortalPassword(t.subject.id, hash); else await profiles.setPassword(t.subject.id, hash);
-    await endSessionsOf(t.subject.kind, t.subject.id);
-    await revokeLinkTokens(t.subject);
-    await audit(who.email, t.purpose === 'einladung' ? 'einladung-angenommen' : 'passwort-neu-gesetzt', t.subject.kind === 'kunde' ? 'kunde' : 'mitarbeiter', null, clientIp(req));
-    if (t.purpose === 'passwort' && who.email) await notifyPasswordChanged(req, t.subject.kind, who.email, who.name);
-    // Kunden direkt anmelden; Mitarbeiter melden sich bewusst neu an (Kontostatus und Zwei-Faktor werden dabei geprüft)
-    if (t.subject.kind === 'kunde') await createSession(req, res, 'kunde', t.subject.id);
-    sendJson(res, 200, { ok: true, art: t.subject.kind, konfiguration: t.quoteNumber });
+    await finishPassword(req, res, t, who, b.passwort, LINK_GONE);
   });
 
   /* ---------------------------------------------------------------
@@ -499,9 +510,68 @@ function sendHtml(res, html) {
 /** Sicherheitshinweis an die Kontoadresse nach jeder Passwortänderung (Fehler beim Versand ändern nichts am Ergebnis)
     @param {import('node:http').IncomingMessage} req @param {'staff' | 'kunde'} kind @param {string} email @param {string} name */
 async function notifyPasswordChanged(req, kind, email, name) {
-  let forgotUrl;
-  try { forgotUrl = pageUrls(publicOrigin(req), kind).forgot; } catch { return; }
-  await notify({ to: email, ...mails.passwordChanged({ name, kind, when: new Date(), forgotUrl }) });
+  let page;
+  try { page = pageText(publicOrigin(req), kind); } catch { return; }
+  await notify({ to: email, ...mails.passwordChanged({ name, kind, when: new Date(), page }) });
+}
+
+/**
+ * Registrierung abschließen (Code oder früher versendeter Link): Konto anlegen bzw. vom Vertrieb angelegtes
+ * Kundenkonto aktivieren. Kunden sind danach angemeldet; Mitarbeiter warten auf die Freischaltung.
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
+ * @param {import('../lib/data/signupService.js').Pending} p @param {string} ip
+ */
+async function finishSignup(req, res, p, ip) {
+  try {
+    if (p.kind === 'kunde') {
+      const ex = await customers.findByEmail(p.email);
+      let id = null;
+      if (!ex) id = await customers.registerSelf({ company: p.data.firma || p.data.name || p.email, name: p.data.name || '', email: p.email, phone: p.data.telefon || '', passwordHash: p.passwordHash, accessCodeId: p.accessCodeId });
+      else if (await customers.claimPortal(ex.id, p.passwordHash)) id = ex.id;
+      else if (ex.portal_status === 'ACTIVE') { sendJson(res, 200, { ok: true, schonBestaetigt: true, art: 'kunde', email: p.email }); return; }
+      else fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
+      await revokeLinkTokens({ kind: 'kunde', id });   // offene Einladungen sind damit erledigt
+      await audit(p.email, 'kunde-registriert', id, { bestaetigt: true, ...(ex ? { vorhandenerKunde: true } : {}) }, ip);
+      await createSession(req, res, 'kunde', id);
+      await customers.touchLogin(id);
+      sendJson(res, 200, { ok: true, art: 'kunde', name: p.data.name || '', weiter: p.returnPath || '' });
+      return;
+    }
+    if (await profiles.findByEmail(p.email)) { sendJson(res, 200, { ok: true, schonBestaetigt: true, art: 'staff', email: p.email }); return; }
+    const first = await firstAdminCandidate(p.email);
+    await profiles.register({ email: p.email, name: p.data.name || p.email, phone: p.data.telefon || '', passwordHash: p.passwordHash, firstAdmin: first, accessCodeId: p.accessCodeId });
+    await audit(p.email, first ? 'erster-admin' : 'mitarbeiter-registriert', p.email, { bestaetigt: true }, ip);
+    if (!first) {
+      // Verwaltung benachrichtigen (Fehler beim Versand verhindern die Registrierung nicht)
+      const page = pageText(publicOrigin(req), 'staff');
+      for (const to of await profiles.activeAdminEmails()) await notify({ to, ...mails.staffWaiting({ name: p.data.name || p.email, email: p.email, phone: p.data.telefon || '', page }) });
+    }
+    sendJson(res, 200, { ok: true, art: 'staff', aktiv: first, meldung: first
+      ? 'E-Mail-Adresse bestätigt – Ihr Verwaltungskonto ist aktiv. Sie können sich jetzt anmelden.'
+      : 'E-Mail-Adresse bestätigt. Die Verwaltung schaltet Ihr Konto frei; Sie erhalten dann eine E-Mail und können sich anmelden.' });
+  } catch (e) {
+    await releaseSignupToken(p.hash).catch(() => {});   // Konto nicht angelegt: Code bzw. Link bleibt nutzbar
+    throw e;
+  }
+}
+
+/**
+ * Passwort über Einladung oder Passwort-Neusetzen festlegen (Code oder früher versendeter Link) – genau einmal.
+ * Kunden sind danach angemeldet; Mitarbeiter melden sich bewusst neu an (Kontostatus und Zwei-Faktor werden geprüft).
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
+ * @param {NonNullable<Awaited<ReturnType<typeof readLinkToken>>>} t @param {{ name: string, email: string }} who @param {string} passwort
+ * @param {[string, object]} [gone] Fehler, falls inzwischen schon verwendet
+ */
+async function finishPassword(req, res, t, who, passwort, gone = ['Dieser Code wurde gerade schon verwendet.', { hinweis: 'Bitte melden Sie sich mit dem neuen Passwort an.', code: 'code_falsch' }]) {
+  if (!(await useLinkToken(t))) fail(410, gone[0], gone[1]);   // atomar: setzt genau einmal ein Passwort
+  const hash = await hashPassword(passwort);
+  if (t.subject.kind === 'kunde') await customers.setPortalPassword(t.subject.id, hash); else await profiles.setPassword(t.subject.id, hash);
+  await endSessionsOf(t.subject.kind, t.subject.id);
+  await revokeLinkTokens(t.subject);
+  await audit(who.email, t.purpose === 'einladung' ? 'einladung-angenommen' : 'passwort-neu-gesetzt', t.subject.kind === 'kunde' ? 'kunde' : 'mitarbeiter', null, clientIp(req));
+  if (t.purpose === 'passwort' && who.email) await notifyPasswordChanged(req, t.subject.kind, who.email, who.name);
+  if (t.subject.kind === 'kunde') await createSession(req, res, 'kunde', t.subject.id);
+  sendJson(res, 200, { ok: true, art: t.subject.kind, konfiguration: t.quoteNumber });
 }
 
 function staffOnly(user) {
