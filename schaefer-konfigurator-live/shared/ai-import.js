@@ -111,11 +111,12 @@ A) Parametrischer Baukasten (bevorzugt): { "type": "builder", "builder": "<id>",
    (Millimeter als Zahl, RAL aus der Liste unten, Auswahl-Parameter nur mit den genannten Werten).
    Verfügbare Baukästen:
 ${BUILDERS.map(builderDoc).join('\n')}
-B) Eigenes 3D-Modell (GLB, wird separat hochgeladen): { "type": "glb", "scale": 1, "rotateY": 0,
+B) Eigenes 3D-Modell (GLB, wird separat hochgeladen): { "type": "glb", "scale": 1, "upAxis": "y", "rotateX": 0, "rotateY": 0, "rotateZ": 0,
    "nodes": [{ "name": "Bauteilname im GLB", "showIf": [{ "c": "merkmal", "in": ["wert"] }] }],
    "materials": [{ "name": "Materialname im GLB", "colorFrom": "{farbe.ral}" }],
    "movements": [{ "id": "tuer-links", "label": "Tür links", "kind": "door" | "slide" | "height" | "custom", "name": "Bauteilname",
                    "type": "rotate" | "translate", "axis": "x" | "y" | "z", "from": 0, "to": 110, "pivot": [x, y, z] }] }
+   upAxis: x, y, z, -x, -y oder -z (Standard y); erst Hochachse ausrichten, danach Drehungen um Welt-X, -Y, -Z in Grad.
    Bauteil- und Materialnamen exakt wie im GLB (Blender-Objektnamen); Drehpunkt in Millimetern; Drehung in Grad (max. 360).
 C) Nur Bilder: { "type": "images", "images": ["/media/…"] }
 
