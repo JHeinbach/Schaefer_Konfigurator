@@ -13,6 +13,11 @@ Datenbank: **PostgreSQL bei Supabase** mit SAP-bereitem Angebotsschema (Belegkop
 5. [Dokumentation](#dokumentation)
 6. [Wo finde ich was im Code?](#wo-finde-ich-was-im-code)
 7. [Abgrenzung zur großen Plattform](#abgrenzung-zur-großen-plattform)
+8. [Architektur und Datenfluss](#architektur-und-datenfluss)
+9. [Typische Arbeitsabläufe](#typische-arbeitsabläufe)
+10. [Entwicklung und Prüfung](#entwicklung-und-prüfung)
+11. [Konfiguration im Überblick](#konfiguration-im-überblick)
+12. [Häufige Probleme](#häufige-probleme)
 
 ## Was die Umgebung kann
 
@@ -26,11 +31,14 @@ Datenbank: **PostgreSQL bei Supabase** mit SAP-bereitem Angebotsschema (Belegkop
 
 ## Schnellstart lokal
 
-Voraussetzung: Node.js 24.
+Voraussetzungen: Node.js **24.x** mit npm und ein ausgechecktes Repository. Alle folgenden Befehle laufen im Verzeichnis `schaefer-konfigurator-live`, nicht im Repository-Hauptverzeichnis:
 
 ```bash
-npm install
+cd Schaefer_Konfigurator/schaefer-konfigurator-live
+npm ci
 ```
+
+`npm ci` installiert die im `package-lock.json` festgelegten Versionen. Für den lokalen Betrieb mit PGlite ist kein eigener PostgreSQL-Server erforderlich.
 
 ```bash
 npm run build
@@ -125,3 +133,117 @@ Jede Datei beginnt mit einem Kopfkommentar samt **Inhaltsverzeichnis** (die Form
 ## Abgrenzung zur großen Plattform
 
 `SCHAEFER Konfigurator-Plattform` (SQLite, SAP-Listenimport, Zeitplanung) bleibt unverändert. Diese Umgebung übernimmt daraus Regel-Engine, 3D-Baukästen, Konfigurator und die Produktdefinitionen (außer AST31), ergänzt sie um PostgreSQL/Supabase mit SAP-bereitem Angebotsschema, Konten für Vertrieb und Kunden, Teilen und GLB-Optimierung und lässt Plattform-Funktionen bewusst weg (SAP-Listenimport, Veröffentlichungsplanung, Rack-Konfigurator). Die Engine wurde erweitert (genaue Begründungen); diese Änderung kann bei Bedarf in die Plattform übernommen werden.
+
+
+## Architektur und Datenfluss
+
+Die Oberfläche besteht aus JavaScript-Modulen ohne UI-Framework. Three.js stellt die Produkte in 3D dar. Kundenportal und Mitarbeiterbereich verwenden dieselben serverseitigen Dienste wie der Konfigurator.
+
+1. Die Oberfläche übermittelt Auswahlwerte, Menge und Texte an `/api/*`.
+2. Die API prüft Sitzung und Berechtigungen und ruft den passenden Dienst in `server/lib/data/` auf.
+3. Die gemeinsame Regel-Engine bewertet die Konfiguration. Beim Speichern berechnet der Server die Preise erneut.
+4. PostgreSQL speichert Vorgang, Positionen und Merkmalswerte gemeinsam. Preisstände bleiben als Momentaufnahme erhalten.
+5. Medien liegen online im privaten Vercel-Blob-Speicher, lokal in `data/uploads`.
+
+SQL und Datenbankzugriffe gehören ausschließlich in den Service-Layer und den Datenbanktreiber. Der Browser verbindet sich nicht direkt mit Supabase. Die Produktdefinition ist die Quelle für die relationalen Katalogtabellen; diese Projektion wird durch die Datenbank aufgebaut und nicht von Hand gepflegt.
+
+Die Regel-Engine unter `shared/` läuft im Browser für unmittelbare Rückmeldungen und auf dem Server für die verbindliche Berechnung. Geldbeträge verarbeitet sie in ganzen Cent; die Datenbank verwendet `NUMERIC`. Details und verbindliche Regeln stehen in [AGENTS.md](AGENTS.md).
+
+## Typische Arbeitsabläufe
+
+### Ein Produkt konfigurieren und weitergeben
+
+Kunden öffnen den Konfigurator, wählen ein Produkt und passen Merkmale und Menge an. Nicht lieferbare Kombinationen werden mit einer Begründung erklärt. Angemeldete Kunden können ihren Stand speichern und an SCHÄFER senden. Im Mitarbeiterbereich betreut der Vertrieb Kunden und Vorgänge und kann Konfigurationen an Kunden weitergeben.
+
+Gespeicherte Vorgänge besitzen einen Versionsstand. Wenn mehrere Personen daran arbeiten, verhindert die Versionsprüfung, dass ein älterer Stand neuere Änderungen überschreibt. Bei einem Konflikt den aktuellen Vorgang neu laden und die gewünschten Änderungen darauf anwenden.
+
+### Ein Produkt pflegen und veröffentlichen
+
+Das Produktmanagement arbeitet unter `/intern` im Produkt-Assistenten:
+
+1. **Grunddaten:** Name, Kurzbeschreibung, Beschreibung, Kennwerte und Bilder pflegen.
+2. **3D-Darstellung:** einen Baukasten oder ein eigenes GLB-Modell verwenden.
+3. **Auswahlmöglichkeiten:** Merkmale, Werte und Voreinstellungen festlegen.
+4. **Regeln & Begründungen:** Abhängigkeiten und verständliche Erklärungen hinterlegen.
+5. **Artikel & Preise:** lieferbare Kombinationen, Artikelnummern und Preise zuordnen.
+6. **Prüfen & Veröffentlichen:** Befunde bearbeiten, testen und die Produktversion freigeben.
+
+Ein gespeicherter Entwurf ist noch keine freigegebene Produktversion. Bereits freigegebene Versionen bleiben unveränderlich; Anpassungen erfolgen über einen neuen Entwurf. Die Veröffentlichung eines Produkts und die Veröffentlichung des Anwendungscodes auf Vercel sind getrennte Vorgänge.
+
+### Ein eigenes 3D-Modell verwenden
+
+GLB-Dateien lassen sich im Produkt-Assistenten hochladen, prüfen und optimieren. Die Anwendung erstellt eine Web- und eine Ultra-Variante. Bauteile und Materialien können mit Produktmerkmalen verbunden werden. Vor der Produktfreigabe Maße, Darstellung und das Verhalten bei unterschiedlichen Auswahlen kontrollieren.
+
+Für eine Vorabprüfung per Kommandozeile:
+
+```bash
+npm run glb -- modell.glb
+```
+
+## Entwicklung und Prüfung
+
+Vor Änderungen [AGENTS.md](AGENTS.md) lesen. Die benachbarten Ordner `SCHAEFER Konfigurator-Plattform` und `SCHAEFER Rack-Konfigurator` sind eigenständige Projekte.
+
+Für die tägliche Entwicklung:
+
+```bash
+npm run dev
+```
+
+Der Entwicklungsserver startet bei Codeänderungen neu. Wer währenddessen lokale Testdaten behalten möchte, kann den automatischen Online-Abgleich für diesen Start abschalten:
+
+```bash
+KOPIE_BEIM_START=0 npm run dev
+```
+
+Die Schreibweise gilt für Shells wie Bash und Zsh. Beim nächsten Start mit aktiviertem Abgleich können lokale Änderungen wieder überschrieben werden. Eine lokale Datenkopie ersetzt keine Online-Sicherung.
+
+Vor einer Übergabe sind die folgenden Prüfungen vorgesehen:
+
+```bash
+npm test
+npm run typecheck
+npm run check
+npm run build
+```
+
+Die Tests verwenden PGlite im Arbeitsspeicher. `typecheck` prüft den typisierten Service-Layer. `check` kontrolliert unter anderem Syntax, Dateiformat und Kopfkommentare. Der Build führt zusätzlich Laufzeitprüfungen durch, setzt die Konfigurator-Seite zusammen, stellt gemeinsame Browser-Module bereit und erzeugt die Versionsinformation.
+
+Änderungen am Konfigurator erfolgen in `konfigurator/*.js`. Die erzeugte Datei `public/konfigurator.html` sowie andere Build-Artefakte werden beim Bauen neu erstellt. Datenbankschema-Änderungen erhalten eine neue nummerierte Migration unter `supabase/migrations/`; bestehende Migrationen bleiben erhalten.
+
+Für die Freigabe des Anwendungscodes einen Branch und einen Pull Request gegen `main` verwenden. Vercel kann Änderungen auf `main` automatisch veröffentlichen. Einrichtung, Vorschau, Rückrollen und Sicherungen beschreibt [VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md).
+
+## Konfiguration im Überblick
+
+Die vollständige Vorlage ist [.env.example](.env.example). Lokale Einstellungen gehören in `.env.local`; Zugangsdaten gehören nicht ins Repository.
+
+| Einstellung | Zweck und lokales Verhalten |
+|---|---|
+| `DATABASE_URL` | Direkte PostgreSQL-Verbindung. Leer lassen, wenn mit der lokalen PGlite-Kopie gearbeitet werden soll. |
+| `DATABASE_CA_CERT` | Optionales Datenbank-CA-Zertifikat; für Supabase ist ein Stammzertifikat enthalten. |
+| `BLOB_READ_WRITE_TOKEN` | Privater Vercel-Blob-Speicher. Ohne Token werden Dateien lokal abgelegt. |
+| `ZUGANG_PASSWORT`, `ZUGANG_SCHLUESSEL` | Zugangsschutz vor der eigentlichen Kontoanmeldung. Lokal zum gezielten Testen aktivieren. |
+| `ERSTER_ADMIN_EMAIL` | E-Mail für die erste Registrierung als Verwaltung, solange noch keine Verwaltung existiert. |
+| `MITARBEITER_DOMAINS` | Erlaubte E-Mail-Domains für Mitarbeiteranträge; eine Freischaltung bleibt erforderlich. |
+| `KUNDEN_REGISTRIERUNG` | Selbstregistrierung von Kunden aktivieren oder deaktivieren. |
+| `OEFFENTLICHE_URL` | Basisadresse für Einladungslinks. |
+| `PORT` | Lokaler HTTP-Port, standardmäßig `5190`. |
+| `KOPIE_BEIM_START` | Mit `0` den automatischen Online-Abgleich beim lokalen Serverstart aussetzen. |
+
+`.env.quelle` enthält den separaten Nur-Lese-Zugang für den Online-Abgleich. Diese Datei wird vom Kopierwerkzeug gelesen und gehört ebenfalls nicht ins Repository. Die Einrichtung über `npm run lese-zugang` benötigt `ADMIN_DATABASE_URL`; dieser Verwaltungszugang ist kein Zugang für den normalen lokalen Serverbetrieb.
+
+## Häufige Probleme
+
+| Problem | Prüfung und nächster Schritt |
+|---|---|
+| Node-Version oder Abhängigkeiten passen nicht | `node --version` prüfen, Node 24 verwenden und `npm ci` im Live-Verzeichnis ausführen. |
+| Port 5190 ist bereits belegt | Den bestehenden Server beenden oder beispielsweise mit `PORT=5191 npm start` einen anderen Port verwenden. |
+| Online-Abgleich schlägt fehl | Netzwerk und Einrichtung von `.env.quelle` prüfen. Der Server verwendet bei fehlgeschlagenem Abgleich die vorhandene lokale Kopie. |
+| Lokale Änderungen sind nach einem Neustart verschwunden | Prüfen, ob der automatische Abgleich aktiv war. Für fortlaufende lokale Versuche `KOPIE_BEIM_START=0` verwenden. |
+| Eine rote Datenbank-Warnung erscheint | `DATABASE_URL` ist gesetzt: Der Server arbeitet direkt in dieser Datenbank. Für die lokale Kopie die Variable entfernen. |
+| Zugangsschutz und Anmeldung werden nacheinander angezeigt | Der Zugangsschutz schützt die Entwicklungsumgebung; das persönliche Kunden- oder Mitarbeiterkonto regelt anschließend die Benutzerrechte. |
+| Ein Produktentwurf ist für Kunden nicht sichtbar | Im Produkt-Assistenten Prüfungen und Freigabestand kontrollieren. Speichern allein veröffentlicht das Produkt nicht. |
+| Änderungen an der Konfigurator-Seite fehlen | Quelldateien unter `konfigurator/` prüfen und `npm run build` erneut ausführen. |
+| Build oder Tests scheitern | Die erste konkrete Fehlermeldung prüfen. Tests benötigen unter anderem lokale Server; eingeschränkte Umgebungen können diese blockieren. Fehlgeschlagene Prüfungen bei der Übergabe nennen. |
+
+Weitere Anleitungen: [Bedienung](docs/BEDIENUNG.md), [Datenbank und SAP](docs/DATABASE_AND_SAP_ARCHITECTURE.md), [KI-Import](docs/KI-IMPORT.md) und [Veröffentlichung](docs/VEROEFFENTLICHEN.md).
