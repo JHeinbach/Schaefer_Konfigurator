@@ -80,7 +80,7 @@ export async function detail(el, { id }) {
   $('#inv') && ($('#inv').onclick = async () => {
     try {
       const x = await api(`/api/intern/kunden/${k.id}/einladen`, { method: 'POST' });
-      showLink({ title: x.zweck === 'einladung' ? 'Einladung für den Kunden' : 'Link zum Passwort-Neusetzen', link: x.link, email: k.email, days: x.gueltigTage,
+      showLink({ gesendet: x.gesendet, title: x.zweck === 'einladung' ? 'Einladung für den Kunden' : 'Link zum Passwort-Neusetzen', link: x.link, email: k.email, days: x.gueltigTage,
         text: x.zweck === 'einladung' ? `Guten Tag ${k.ansprechpartner || ''}, für ${k.firma} ist ein Kundenkonto im SCHÄFER Konfigurator eingerichtet. Über diesen Link legen Sie Ihr Passwort fest:` : 'Über diesen Link können Sie ein neues Passwort für den SCHÄFER Konfigurator festlegen:' });
       if (x.zweck === 'einladung' && k.loginStatus === 'ohne') detail(el, { id });
     } catch (e) { fail(e); }

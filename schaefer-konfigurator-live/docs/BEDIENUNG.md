@@ -19,14 +19,16 @@
 - Jede Option zeigt vorher, ob sie passt. Passt sie nicht, erklärt ein Dialog **warum** (z. B. „„4 Abteile“ gibt es laut Lieferprogramm nicht zusammen mit Abteilbreite „400 mm““) und welche Anpassung nötig wäre.
 - **Ohne Konto**: „Unverbindlich anfragen“ – Name und E-Mail genügen.
 - **Mit Konto** (oben rechts „Anmelden“ → „Kundenkonto anlegen“ oder Einladung der Ansprechperson): speichern, später weiterbearbeiten, an SCHÄFER senden, Nachrichten im **Kundenportal** (`/portal`).
+- **Konto anlegen:** Passwort zweimal eingeben (die Seite zeigt sofort, ob beide gleich sind) → E-Mail „Bitte bestätigen“ öffnen → Knopf „E-Mail-Adresse bestätigen“. Erst dann gibt es das Konto; man ist danach angemeldet und landet wieder dort, wo man begonnen hat (die Auswahl im Konfigurator bleibt erhalten). Keine E-Mail? Spam-Ordner prüfen oder „Erneut senden“ – es gilt immer nur der neueste Link (24 Stunden).
+- **Passwort vergessen?** Beim Anmelden auf „Passwort vergessen?“ klicken, E-Mail-Adresse eingeben, Link aus der E-Mail öffnen (gilt 1 Stunde), neues Passwort zweimal eingeben. Nach jeder Passwortänderung kommt zur Sicherheit eine kurze Bestätigung per E-Mail.
 - Vom Vertrieb freigegebene Konfigurationen erscheinen im Portal mit „von … freigegeben“.
 
 ## 2. Für den Vertrieb
 
-1. Konto beantragen: `/intern` → „Konto beantragen“ (dienstliche E-Mail). Nach Freischaltung anmelden. Mit Zwei-Faktor folgt nach dem Passwort der Code aus der Authenticator-App (siehe [Abschnitt 9](#9-zwei-faktor-anmeldung-für-mitarbeiter)).
+1. Konto beantragen: `/intern` → „Konto beantragen“ (dienstliche E-Mail, Passwort zweimal) → Link aus der Bestätigungs-E-Mail öffnen. Die Verwaltung wird benachrichtigt; nach der Freischaltung kommt eine E-Mail, dann anmelden. Passwort vergessen? „Passwort vergessen?“ unter dem Passwortfeld. Mit Zwei-Faktor folgt nach dem Passwort der Code aus der Authenticator-App (siehe [Abschnitt 9](#9-zwei-faktor-anmeldung-für-mitarbeiter)).
 2. **Kunden** → „Neuer Kunde“ (Firma, Ansprechperson, E-Mail).
 3. **Konfiguration erstellen**: „Neue Konfiguration“ öffnet den Konfigurator; oben rechts „Speichern“ → Kunde wählen.
-4. **An Kunden senden**: Konfiguration öffnen → „An Kunden senden“. Hat der Kunde noch kein Konto, entsteht ein Einladungslink (14 Tage, einmalig) – „E-Mail öffnen“ füllt eine Nachricht im eigenen E-Mail-Programm vor.
+4. **An Kunden senden**: Konfiguration öffnen → „An Kunden senden“. Hat der Kunde noch kein Konto, entsteht ein Einladungslink (14 Tage, einmalig) und der Server schickt ihn dem Kunden per E-Mail. Der Link wird zusätzlich angezeigt (zum Kopieren, falls die E-Mail nicht ankommt). Registriert sich ein angelegter Kunde selbst mit derselben E-Mail, wird sein bestehendes Kundenkonto aktiviert – kein Doppel.
 5. **Eingang**: neue Anfragen ohne Konto und selbst registrierte Kunden. „Übernehmen“ macht Sie zur Ansprechperson.
 6. **Status** setzen (In Prüfung, Rückfrage, Angebot erstellt …). Ab „Angebot erstellt“ ist die Konfiguration festgeschrieben; Änderungen über „Kopie“.
 7. Nachrichten an den Kunden oder **interne Notizen** (sieht der Kunde nie).
@@ -53,7 +55,7 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 
 ## 4. Für die Verwaltung
 
-- **Team & Freischaltung**: Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten. Sperren beendet alle Sitzungen sofort. „Passwort-Link“ für vergessene Passwörter. Spalte **2FA** zeigt, wer die Zwei-Faktor-Anmeldung eingerichtet hat; **„2FA zurücksetzen“** hilft bei verlorenem Handy (vorher per Rückruf sicherstellen, dass die Anfrage echt ist – die Person wird abgemeldet, der Vorgang protokolliert).
+- **Team & Freischaltung**: Hier erscheinen nur Anfragen mit bestätigter E-Mail-Adresse; die Verwaltung bekommt zu jeder eine E-Mail. Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten – die Person erhält dann automatisch eine E-Mail. Sperren beendet alle Sitzungen sofort. Vergessene Passwörter setzt jede Person selbst über „Passwort vergessen?“ zurück; „Passwort-Link“ schickt zusätzlich einen Link per E-Mail (2 Tage gültig). Spalte **2FA** zeigt, wer die Zwei-Faktor-Anmeldung eingerichtet hat; **„2FA zurücksetzen“** hilft bei verlorenem Handy (vorher per Rückruf sicherstellen, dass die Anfrage echt ist – die Person wird abgemeldet, der Vorgang protokolliert).
 - **Zugangscodes**: „Code erstellen“ → für wen, Zugangsdauer (Standard 1 Stunde), einlösbar innerhalb von, Anzahl. Code oder Link sofort kopieren bzw. per E-Mail öffnen – er wird nur dieses eine Mal angezeigt. Die Person öffnet den Link und klickt „Vorschau starten“; unten links sieht sie die Restzeit. In der Liste sehen Sie, wann, von welcher Adresse und mit welchem Gerät eingelöst wurde. „Zugang beenden“/„Widerrufen“ sperrt sofort. „Neuer Code“ erstellt einen weiteren Code für dieselbe Person.
 - **Konten aus Zugangscodes** (auf derselben Seite): Wer sich während der Vorschau als Kunde registriert oder ein Mitarbeiterkonto beantragt, erscheint hier – öffnen, sperren/entsperren, Passwort-Link erstellen oder endgültig löschen. In Kunden- und Teamlisten sind diese Konten mit „über Zugangscode“ markiert.
 - **Kunden** → Betreuung neu zuordnen; Kunde endgültig löschen (Konfigurationen bleiben ohne Kundenbezug erhalten).

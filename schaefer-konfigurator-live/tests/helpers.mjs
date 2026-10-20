@@ -5,6 +5,7 @@
      1. Testumgebung: Datenbank im Arbeitsspeicher, eigener Upload-Ordner, Zugangsschutz an
      2. startServer(): App auf zufälligem Port starten
      3. client(): kleiner HTTP-Client mit Cookie-Speicher (wie ein Browser)
+     4. E-Mails aus dem Postausgang lesen; registrieren samt Bestätigungslink (registerStaff, registerCustomer)
 
    Testdaten (Passwörter, E-Mails) werden hier erzeugt und gelten nur im Test.
    ===================================================================== */
@@ -54,3 +55,24 @@ export function client(base) {
 }
 export async function unlocked(base) { const c = client(base); const r = await c.post('/api/zugang', { passwort: TEST_GATE_PASSWORD }); if (r.status !== 200) throw new Error('Zugang fehlgeschlagen: ' + r.text); return c; }
 export const strongPw = () => 'Test-' + crypto.randomBytes(12).toString('base64url');
+
+/* 4. E-Mails: Ohne SMTP landen sie im Postausgang (server/lib/mail.js) – der Testserver läuft im selben Prozess */
+/** Letzte E-Mail an eine Adresse, optional nur einer Art (z. B. 'registrierung-kunde') */
+export async function lastMail(to, art) {
+  const { outbox } = await import('../server/lib/mail.js');
+  return outbox.filter(m => m.to === to && (!art || m.art === art)).at(-1) || null;
+}
+/** Wert eines Link-Parameters (bestaetigen, link) aus dem Text einer E-Mail */
+export const tokenIn = (mail, param) => { const m = mail && new RegExp(`[?&]${param}=([A-Za-z0-9_-]{32})`).exec(mail.text); return m ? m[1] : null; };
+/** Registrieren und mit dem Link aus der E-Mail bestätigen; liefert die Antwort der Bestätigung (bzw. der Registrierung bei Fehler) */
+async function registerAndConfirm(c, url, body, art) {
+  const r = await c.post(url, { ...body, passwortWiederholung: body.passwortWiederholung ?? body.passwort });
+  if (r.status !== 200) return r;
+  const token = tokenIn(await lastMail(String(body.email).toLowerCase(), art), 'bestaetigen');
+  if (!token) return { status: 0, j: { fehler: 'Keine Bestätigungs-E-Mail' }, text: '' };
+  return c.post(`/api/auth/bestaetigen/${token}`);
+}
+/** Mitarbeiterkonto beantragen und E-Mail bestätigen @param {{ name: string, email: string, passwort: string, telefon?: string }} body */
+export const registerStaff = (c, body) => registerAndConfirm(c, '/api/auth/mitarbeiter/registrieren', body, 'registrierung-mitarbeiter');
+/** Kundenkonto anlegen und E-Mail bestätigen (danach angemeldet) */
+export const registerCustomer = (c, body) => registerAndConfirm(c, '/api/auth/kunde/registrieren', body, 'registrierung-kunde');

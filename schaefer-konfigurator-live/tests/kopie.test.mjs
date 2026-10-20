@@ -27,7 +27,7 @@ await srcDb.exec(read('supabase/seed.sql'));
 await srcDb.query(`INSERT INTO assets(id, name, mime, size_bytes, sha256, kind, storage_key, variants, created_by)
   VALUES ('abc123', 'm.glb', 'model/gltf-binary', 10, repeat('a', 64), 'MODEL', 'medien/abc/m.glb', '{"web":{"key":"medien/abc/m-web.glb"},"ultra":null}', 'test')`);
 const src = { all: async (s, p) => (await srcDb.query(s, p)).rows };
-const SECRETS = ['sessions', 'auth_tokens', 'auth_throttle', 'access_codes', 'staff_mfa', 'staff_recovery_codes', 'staff_mfa_challenges'];
+const SECRETS = ['sessions', 'auth_tokens', 'auth_throttle', 'access_codes', 'staff_mfa', 'staff_recovery_codes', 'staff_mfa_challenges', 'pending_signups'];
 const tableNames = async () => (await src.all("SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'schema_migrations' ORDER BY 1")).map(r => r.t).filter(t => !SECRETS.includes(t));
 
 /* 2. Ziel mit lokalen Daten */

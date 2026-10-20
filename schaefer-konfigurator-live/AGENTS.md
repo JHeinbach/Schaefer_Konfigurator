@@ -26,7 +26,7 @@ Andere Ordner im Repository (`SCHAEFER Konfigurator-Plattform`, `SCHAEFER Rack-K
 - **Browser** sendet nur Auswahl (`values`), Menge, Texte – nie Preise. Er ruft ausschließlich `/api/*` auf.
 - **Routen** (`server/api/*.js`) prüfen Anmeldung/Rechte, lesen den Anfragekörper und rufen Dienste auf. Kein SQL.
 - **Dienste** (`server/lib/data/`) enthalten die Fachlogik und **alles SQL**:
-  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
+  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `signupService` (Registrierungen bis zur E-Mail-Bestätigung), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
 - **Datenbank** sichert Integrität selbst: Constraints, Trigger (Unveränderlichkeit, Sperren), Funktionen `save_quote_atomic` und `catalog_sync_projection`, RLS.
 
 ## 4. Guardrails – nicht verhandelbar
@@ -65,6 +65,7 @@ schaefer-konfigurator-live/
 │     ├─ db.js                   Postgres/PGlite-Treiber, Migrationen, SK-Fehlercodes
 │     ├─ data/                   SERVICE-LAYER (einziger Ort für SQL) + Typen (*.d.ts)
 │     ├─ auth.js, permissions.js Anmeldung, Sitzungen, Rollen/Rechte
+│     ├─ mail.js, mail-vorlagen.js  E-Mail-Versand (SMTP, lokal Postausgang) und E-Mail-Vorlagen
 │     ├─ assets.js, storage.js, glb-*.js   Medien (Upload, Optimierung, Blob)
 │     ├─ exporters.js, tables.js Exporte (JSON, Excel, SAP-CSV, IDoc), CSV/XLSX
 │     ├─ config.js, http.js      Umgebungsvariablen, HTTP-Baukasten

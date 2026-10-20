@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer, unlocked, strongPw, TEST_ADMIN } from './helpers.mjs';
+import { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff, registerCustomer } from './helpers.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srv = await startServer();
@@ -28,10 +28,10 @@ let admin, vera, rolf, kunde, veraId, rolfId;
 
 test('Vorbereitung: Verwaltung, zwei Vertriebskonten, ein Kundenkonto', async () => {
   admin = await unlocked(B);
-  await admin.post('/api/auth/mitarbeiter/registrieren', { name: 'Admin Test', email: TEST_ADMIN, passwort: adminPw });
+  await registerStaff(admin, { name: 'Admin Test', email: TEST_ADMIN, passwort: adminPw });
   assert.equal((await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: adminPw })).status, 200);
   for (const [email, name, pw] of [['vera@test.schaefer.example', 'Vera Vertrieb', veraPw], ['rolf@test.schaefer.example', 'Rolf Vertrieb', rolfPw]]) {
-    await (await unlocked(B)).post('/api/auth/mitarbeiter/registrieren', { name, email, passwort: pw });
+    await registerStaff(await unlocked(B), { name, email, passwort: pw });
     const id = (await admin.get('/api/intern/team')).j.items.find(u => u.email === email).id;
     assert.equal((await admin.put(`/api/intern/team/${id}`, { status: 'aktiv', role: 'vertrieb' })).status, 200);
   }
@@ -40,7 +40,7 @@ test('Vorbereitung: Verwaltung, zwei Vertriebskonten, ein Kundenkonto', async ()
   vera = await unlocked(B); assert.equal((await vera.post('/api/auth/mitarbeiter', { email: 'vera@test.schaefer.example', passwort: veraPw })).status, 200);
   rolf = await unlocked(B); assert.equal((await rolf.post('/api/auth/mitarbeiter', { email: 'rolf@test.schaefer.example', passwort: rolfPw })).status, 200);
   kunde = await unlocked(B);
-  assert.equal((await kunde.post('/api/auth/kunde/registrieren', { firma: 'Portal GmbH', name: 'Paula Portal', email: 'paula@portal.example', passwort: kundePw, einwilligung: true })).status, 200);
+  assert.equal((await registerCustomer(kunde, { firma: 'Portal GmbH', name: 'Paula Portal', email: 'paula@portal.example', passwort: kundePw, einwilligung: true })).status, 200);
 });
 
 /* 1. Papierkorb */
@@ -135,7 +135,7 @@ test('Kein Reset: Migrationen ab 0006 ergänzen nur; Server ersetzt die lokale D
 /* 5. Smarte Helfer */
 test('„Was ist zu tun“: Aufgaben je Rolle mit Ziel und Aktion', async () => {
   await (await unlocked(B)).post('/api/anfrage', { productId: 'spind', values: {}, kontakt: { name: 'Gina Gast', email: 'gina@example.org' }, einwilligung: true });
-  await (await unlocked(B)).post('/api/auth/mitarbeiter/registrieren', { name: 'Neu Ling', email: 'neu@test.schaefer.example', passwort: strongPw() });
+  await registerStaff(await unlocked(B), { name: 'Neu Ling', email: 'neu@test.schaefer.example', passwort: strongPw() });
   const a = (await admin.get('/api/intern/aufgaben')).j.items;
   const ids = a.map(x => x.id);
   for (const id of ['eingang', 'freischaltung', 'kunden-eingang', 'papierkorb']) assert.ok(ids.includes(id), `Admin-Aufgabe ${id} fehlt (${ids})`);

@@ -62,8 +62,15 @@ export async function readLinkToken(hash) {
   if (!t) return null;
   return { hash: t.hash, purpose: TOKEN_PURPOSE.api(t.purpose), subject: t.customer_id ? { kind: 'kunde', id: t.customer_id } : { kind: 'staff', id: t.profile_id }, quoteNumber: t.quote_number || null };
 }
-/** @param {string} hash */
-export async function markLinkTokenUsed(hash) { await q.run('UPDATE auth_tokens SET used_at = now() WHERE hash = $1', hash); }
+/** Link einlösen – atomar: nur der erste von gleichzeitigen Aufrufen erhält true @param {string} hash @returns {Promise<boolean>} */
+export async function markLinkTokenUsed(hash) {
+  return (await q.run('UPDATE auth_tokens SET used_at = now() WHERE hash = $1 AND used_at IS NULL AND expires_at > now()', hash)) > 0;
+}
+/** Alle offenen Links einer Person ungültig machen (z. B. nach neuem Passwort oder bestätigter Registrierung) @param {Subject} subject */
+export async function revokeLinkTokens(subject) {
+  const c = cols(subject);
+  await q.run('UPDATE auth_tokens SET used_at = now() WHERE (profile_id = $1 OR customer_id = $2) AND used_at IS NULL', c.profile, c.customer);
+}
 
 /* 3. Drossel
    Versuche werden VOR der eigentlichen Prüfung atomar gezählt (takeAttempt): Die Datenbank erhöht den Zähler in

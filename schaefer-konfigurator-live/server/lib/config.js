@@ -4,7 +4,7 @@
    Inhalt
      1. Laufzeitumgebung erkennen (lokal, Test, Vercel-Vorschau, Vercel-Produktion)
      2. Einstellungen lesen und prüfen (eine Stelle für alle Variablen)
-     3. Startprüfung: fehlende Pflichtwerte verständlich melden
+     3. Startprüfung: fehlende Pflichtwerte verständlich melden; E-Mail-Versand getrennt (mailProblems)
 
    Grundsatz: Geheimnisse (Passwörter, Schlüssel, Datenbankzugang) stehen
    NIE im Code oder im Repository, sondern nur in Umgebungsvariablen
@@ -94,6 +94,20 @@ export const config = {
     required: list(env.ZWEI_FAKTOR_PFLICHT),
   },
 
+  /* E-Mail-Versand (Bestätigung der Registrierung, Passwort vergessen, Einladungen) über SMTP – jeder Anbieter mit
+     SMTP-Zugang (Firmenpostfach, Microsoft 365, Resend, Brevo …). Ohne SMTP_HOST: lokal/Test landen E-Mails im
+     Postausgang (server/lib/mail.js), online ist der Versand aus und die betroffenen Funktionen melden das verständlich. */
+  mail: {
+    host: String(env.SMTP_HOST || '').trim(),
+    port: Number(env.SMTP_PORT || 587),
+    // Port 465 = TLS von Anfang an; 587 = STARTTLS (wird erzwungen, unverschlüsselt wird nie gesendet)
+    ssl: env.SMTP_SSL ? bool(env.SMTP_SSL, false) : Number(env.SMTP_PORT || 587) === 465,
+    user: env.SMTP_BENUTZER || '',
+    password: env.SMTP_PASSWORT || '',
+    from: String(env.MAIL_ABSENDER || '').trim(),
+    replyTo: String(env.MAIL_ANTWORT_AN || '').trim(),
+  },
+
   /* Öffentliche Adresse (für Einladungslinks); auf Vercel automatisch */
   publicUrl: (env.OEFFENTLICHE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && STAGE === 'produktion' ? 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL : '') || '').replace(/\/+$/, ''),
 };
@@ -113,5 +127,18 @@ export function configProblems() {
   if (/\.supabase\.(co|com)\b/.test(config.databaseUrl) && !config.databaseCaCert) out.push('Supabase-Zertifikat fehlt: server/certs/supabase-root-2021-ca.pem ist nicht im Deployment (vercel.json → includeFiles) oder DATABASE_CA_CERT ist leer.');
   if (process.env.DATABASE_CA_CERT && !config.databaseCaCert) out.push('DATABASE_CA_CERT ist gesetzt, enthält aber kein PEM-Zertifikat („-----BEGIN CERTIFICATE-----“ oder Base64 davon).');
   if (ON_VERCEL && !config.blobToken) out.push('BLOB_READ_WRITE_TOKEN fehlt: Bitte einen privaten Vercel-Blob-Speicher mit dem Projekt verbinden.');
+  return out;
+}
+/** Hinweise zum E-Mail-Versand. Bewusst getrennt von configProblems(): Fehlt der Versand, funktionieren nur
+    Registrierung, „Passwort vergessen“ und Einladungs-E-Mails nicht – Anmelden und alles andere schon. */
+export function mailProblems() {
+  const m = config.mail, out = [];
+  if (!m.host) {
+    if (STAGE === 'vorschau' || STAGE === 'produktion') out.push('SMTP_HOST fehlt: Ohne E-Mail-Versand sind Registrierung und „Passwort vergessen“ abgeschaltet. SMTP_HOST, SMTP_BENUTZER, SMTP_PASSWORT und MAIL_ABSENDER in Vercel setzen.');
+    return out;
+  }
+  if (!m.from) out.push('MAIL_ABSENDER fehlt: z. B. „SCHÄFER Konfigurator <konfigurator@ihre-domain.de>“ (Adresse muss beim SMTP-Anbieter freigegeben sein).');
+  if (!Number.isInteger(m.port) || m.port < 1 || m.port > 65535) out.push('SMTP_PORT ist ungültig (üblich: 587 oder 465).');
+  if (m.user && !m.password) out.push('SMTP_PASSWORT fehlt zum SMTP_BENUTZER.');
   return out;
 }

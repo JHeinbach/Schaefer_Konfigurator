@@ -16,7 +16,7 @@
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, unlocked, strongPw, TEST_ADMIN } from './helpers.mjs';
+import { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff } from './helpers.mjs';
 import * as totp from '../server/lib/totp.js';
 
 const srv = await startServer();
@@ -67,7 +67,7 @@ test('Geheimnis ist verschlüsselt und an Konto und Schlüssel gebunden', () => 
 /* 2. Einrichten */
 test('Einrichten: QR-Code als SVG, falscher Code abgelehnt, erster Code bestätigt, 10 Wiederherstellungscodes', async () => {
   admin = await unlocked(B);
-  assert.equal((await admin.post('/api/auth/mitarbeiter/registrieren', { name: 'Admin Test', email: TEST_ADMIN, passwort: adminPw })).j.aktiv, true);
+  assert.equal((await registerStaff(admin, { name: 'Admin Test', email: TEST_ADMIN, passwort: adminPw })).j.aktiv, true);
   assert.equal((await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: adminPw })).status, 200);
   let st = await admin.get('/api/auth/zwei-faktor');
   assert.equal(st.status, 200); assert.equal(st.j.aktiv, false); assert.equal(st.j.verfuegbar, true); assert.equal(st.j.pflicht, false);
@@ -120,7 +120,7 @@ test('Anmeldung: nach dem Passwort noch keine Sitzung; mit Code angemeldet', asy
   assert.equal((await c.get('/api/intern/uebersicht')).status, 200);
   assert.equal((await c.post('/api/auth/mitarbeiter/code', { code: codeNow(adminSecret) })).j.code, 'zwei_faktor_abgelaufen');
   // Konten ohne Zwei-Faktor melden sich weiterhin direkt an
-  await admin.post('/api/auth/mitarbeiter/registrieren', { name: 'Vera Vertrieb', email: VERA, passwort: veraPw });
+  await registerStaff(admin, { name: 'Vera Vertrieb', email: VERA, passwort: veraPw });
   veraId = (await admin.get('/api/intern/team')).j.items.find(u => u.email === VERA).id;
   assert.equal((await admin.put(`/api/intern/team/${veraId}`, { status: 'aktiv', role: 'vertrieb' })).status, 200);
   const v = await unlocked(B);

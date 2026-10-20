@@ -17,7 +17,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { config, ROOT, configProblems } from './lib/config.js';
+import { config, ROOT, configProblems, mailProblems } from './lib/config.js';
 import { openDb } from './lib/db.js';
 import { ensureSeed } from './lib/data/catalogService.js';
 import { serveStatic, securityHeaders } from './lib/http.js';
@@ -32,6 +32,8 @@ const SHARED = path.join(ROOT, 'shared');
    1. Start
    --------------------------------------------------------------------- */
 for (const p of configProblems()) console.warn('Hinweis Einrichtung:', p);
+for (const p of mailProblems()) console.warn('Hinweis E-Mail-Versand:', p);
+if (!config.mail.host) console.log(`E-Mails werden nicht verschickt, sondern im lokalen Postausgang gesammelt: http://localhost:${config.port}/api/dev/postausgang`);
 if (config.databaseUrl) console.warn('ACHTUNG: DATABASE_URL ist gesetzt – der lokale Server arbeitet DIREKT in dieser Datenbank, nicht in der lokalen Kopie.');
 else if (process.env.KOPIE_BEIM_START === '1') await holeDaten({ beimStart: true });
 await openDb();

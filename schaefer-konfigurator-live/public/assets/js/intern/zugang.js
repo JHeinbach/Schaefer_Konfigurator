@@ -145,7 +145,7 @@ function bindAccounts(konten, reload) {
     const k = find(b.dataset.kpw);
     try {
       const x = k.art === 'kunde' ? await api(`/api/intern/kunden/${k.id}/einladen`, { method: 'POST' }) : await api(`/api/intern/team/${k.id}/passwort-link`, { method: 'POST' });
-      showLink({ title: 'Link zum Passwort-Neusetzen', link: x.link, email: k.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Über diesen Link können Sie ein neues Passwort für den SCHÄFER Konfigurator festlegen:' });
+      showLink({ gesendet: x.gesendet, title: 'Link zum Passwort-Neusetzen', link: x.link, email: k.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Über diesen Link können Sie ein neues Passwort für den SCHÄFER Konfigurator festlegen:' });
     } catch (e) { fail(e); }
   });
   $$('[data-kdel]').forEach(b => b.onclick = async () => {

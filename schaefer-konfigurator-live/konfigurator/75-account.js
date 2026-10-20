@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Kontoanzeige oben rechts und Kontomenü
-     2. Anmelden / Kundenkonto anlegen (E-Mail + Passwort)
+     2. Anmelden / Kundenkonto anlegen (Passwort zweimal; Konto erst nach Bestätigung per E-Mail –
+        der Link führt hierher zurück, die Auswahl bleibt im Browser gespeichert), Passwort vergessen
      3. Passwort ändern, Abmelden
      4. Speichern mit Konfliktschutz: Hat die Ansprechperson (oder der Kunde)
         inzwischen geändert, wird nichts überschrieben – Dialog „Neu laden / Als Kopie“
@@ -49,29 +50,89 @@ function openLogin({ reason = '', then = null, tab = 'login' } = {}) {
     <form class="db" id="loginForm" style="padding-top:18px" novalidate>
       ${reg ? `<div class="grid2"><div class="field"><label for="lgFirma">Firma</label><input id="lgFirma" autocomplete="organization" required></div><div class="field"><label for="lgName">Ihr Name</label><input id="lgName" autocomplete="name" required></div></div>` : ''}
       <div class="field"><label for="lgMail">E-Mail-Adresse</label><input id="lgMail" type="email" autocomplete="${reg ? 'email' : 'username'}" required></div>
-      <div class="field"><label for="lgPw">Passwort</label><input id="lgPw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" ${reg ? 'minlength="10"' : ''} required>${reg ? '<p class="hint">Mindestens 10 Zeichen. Tipp: ein Satz aus mehreren Wörtern.</p>' : ''}</div>
-      ${reg ? `<input id="lgWeb" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="field"><label for="lgPw">Passwort</label><input id="lgPw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" ${reg ? 'minlength="10"' : ''} required>${reg ? '<p class="hint">Mindestens 10 Zeichen. Tipp: ein Satz aus mehreren Wörtern.</p>' : '<p class="hint"><button type="button" class="lnk" data-act="forgotPw">Passwort vergessen?</button></p>'}</div>
+      ${reg ? `<div class="field"><label for="lgPw2">Passwort wiederholen</label><input id="lgPw2" type="password" autocomplete="new-password" required aria-describedby="lgMatch"><p class="hint" id="lgMatch" aria-live="polite"></p></div>
+      <input id="lgWeb" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <label class="consent"><input type="checkbox" id="lgConsent" required> <span>Ich bin einverstanden, dass SCHÄFER meine Angaben für das Kundenkonto und die Bearbeitung meiner Konfigurationen verwendet. Hinweise in der <a href="${esc(CONFIG.url('privacy'))}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>` : ''}
       <div class="hint" id="lgErr" hidden role="alert" style="color:var(--err)"></div>
-      <p class="hint">${reg ? 'Schon ein Konto? <button type="button" class="lnk" data-act="loginTab">Anmelden</button>' : 'Noch kein Konto? <button type="button" class="lnk" data-act="registerTab">Kundenkonto anlegen</button> – oder ohne Konto unverbindlich anfragen. Passwort vergessen? Ihre Ansprechperson bei SCHÄFER schickt Ihnen einen Link.'}</p>
+      <p class="hint">${reg ? 'Sie erhalten eine E-Mail zur Bestätigung Ihrer Adresse – erst dann wird das Konto angelegt. Schon ein Konto? <button type="button" class="lnk" data-act="loginTab">Anmelden</button>' : 'Noch kein Konto? <button type="button" class="lnk" data-act="registerTab">Kundenkonto anlegen</button> – oder ohne Konto unverbindlich anfragen.'}</p>
     </form>
     <div class="df"><a class="btn ghost" href="/intern">${icon('shield', 's')} Mitarbeiterbereich</a><button class="btn primary" type="submit" form="loginForm" id="lgBtn">${reg ? 'Konto anlegen' : 'Anmelden'}</button></div>`;
   openModal();
+  const match = reg ? pwMatch('lgPw', 'lgPw2', 'lgMatch') : null;
   $('#loginForm').addEventListener('submit', async e => {
-    e.preventDefault(); const err = $('#lgErr'); err.hidden = true; $('#lgBtn').disabled = true;
+    e.preventDefault(); const err = $('#lgErr'); err.hidden = true;
+    if (match && !match.check()) return;
+    $('#lgBtn').disabled = true;
     try {
       const v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
       if (reg) {
         if (!$('#lgConsent').checked) throw Object.assign(new Error('Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.'), { hint: '' });
-        await API.call('/api/auth/kunde/registrieren', { method: 'POST', body: { firma: v('lgFirma'), name: v('lgName'), email: v('lgMail'), passwort: $('#lgPw').value, einwilligung: true, website: v('lgWeb') } });
-      } else await API.call('/api/auth/kunde', { method: 'POST', body: { email: v('lgMail'), passwort: $('#lgPw').value } });
+        persistDraft();   // Auswahl sichern: der Bestätigungslink führt zurück auf diese Seite
+        const body = { firma: v('lgFirma'), name: v('lgName'), email: v('lgMail'), passwort: $('#lgPw').value, passwortWiederholung: $('#lgPw2').value, einwilligung: true, website: v('lgWeb'), weiter: location.pathname + location.search };
+        const r = await API.call('/api/auth/kunde/registrieren', { method: 'POST', body });
+        signupSent(r, body);
+        return;
+      }
+      await API.call('/api/auth/kunde', { method: 'POST', body: { email: v('lgMail'), passwort: $('#lgPw').value } });
       await afterAuth();
     } catch (x) { err.hidden = false; err.innerHTML = `<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`; $('#lgBtn').disabled = false; }
   });
   setTimeout(() => ($('#lgFirma') || $('#lgMail')).focus(), 60);
 }
+/** Zwei Passwortfelder: Live-Hinweis, ob sie übereinstimmen; check() vor dem Absenden (der Server prüft zusätzlich) */
+function pwMatch(idA, idB, idMsg) {
+  const a = $('#' + idA), b = $('#' + idB), m = $('#' + idMsg);
+  const show = final => {
+    if (!b.value) { m.textContent = ''; m.style.color = ''; return true; }
+    if (a.value === b.value) { m.innerHTML = `${icon('check', 's')} Die Passwörter stimmen überein.`; m.style.color = 'var(--ok)'; return true; }
+    if (final || b.value.length >= a.value.length) { m.textContent = 'Die Passwörter stimmen noch nicht überein.'; m.style.color = 'var(--err)'; }
+    return false;
+  };
+  a.addEventListener('input', () => show(false)); b.addEventListener('input', () => show(false)); b.addEventListener('blur', () => show(true));
+  return { check: () => {
+    if (!b.value) { m.textContent = 'Bitte das Passwort zur Sicherheit ein zweites Mal eingeben.'; m.style.color = 'var(--err)'; b.focus(); return false; }
+    if (!show(true)) { b.focus(); b.select(); return false; }
+    return true;
+  } };
+}
+/** Nach dem Registrieren: Bitte E-Mail bestätigen (Auswahl bleibt erhalten, Link führt zurück) */
+function signupSent(r, body) {
+  $('#modal').innerHTML = `<div class="dh"><div><h2>Bitte bestätigen Sie Ihre E-Mail-Adresse</h2><p>${esc(r.meldung)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    <div class="db" style="padding-top:14px"><ul class="hint" style="margin:0 0 0 18px;display:grid;gap:6px">
+      <li>Ihre aktuelle Auswahl bleibt in diesem Browser gespeichert. Der Link in der E-Mail führt Sie hierher zurück – dann sind Sie angemeldet.</li>
+      <li>Nichts angekommen? Bitte auch im Spam- oder Werbe-Ordner nachsehen. Es gilt immer nur der zuletzt gesendete Link.</li></ul></div>
+    <div class="df"><button class="btn ghost" id="sgAgain">${icon('mail', 's')} Erneut senden</button><button class="btn primary" data-act="close">Verstanden</button></div>`;
+  openModal();
+  $('#sgAgain').addEventListener('click', async () => {
+    try { await API.call('/api/auth/kunde/registrieren', { method: 'POST', body }); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Link.'); }
+    catch (x) { toast(errText(x), { kind: 'err', ms: 8000 }); }
+  });
+}
+/** Passwort vergessen: Link per E-Mail */
+function openForgot(email = '') {
+  $('#modal').innerHTML = `<div class="dh"><div><h2>Passwort vergessen?</h2><p>Geben Sie die E-Mail-Adresse Ihres Kundenkontos ein. Sie erhalten einen Link, mit dem Sie ein neues Passwort festlegen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    <form class="db" id="fgForm" style="padding-top:18px" novalidate><div class="field"><label for="fgMail">E-Mail-Adresse</label><input id="fgMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
+      <div class="hint" id="fgErr" hidden role="alert" style="color:var(--err)"></div>
+      <p class="hint"><button type="button" class="lnk" data-act="loginTab">Zurück zur Anmeldung</button></p></form>
+    <div class="df"><button class="btn primary" type="submit" form="fgForm" id="fgBtn">${icon('mail', 's')} Link senden</button></div>`;
+  openModal();
+  setTimeout(() => $('#fgMail').focus(), 60);
+  $('#fgForm').addEventListener('submit', async e => {
+    e.preventDefault(); const err = $('#fgErr'), mail = $('#fgMail').value.trim(); err.hidden = true;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { err.hidden = false; err.textContent = 'Bitte eine gültige E-Mail-Adresse eingeben.'; return; }
+    $('#fgBtn').disabled = true;
+    try {
+      const r = await API.call('/api/auth/passwort-vergessen', { method: 'POST', body: { email: mail, bereich: 'kunde' } });
+      $('#modal').innerHTML = `<div class="dh"><div><h2>E-Mail ist unterwegs</h2><p>${esc(r.meldung)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+        <div class="db" style="padding-top:12px"><p class="hint">Ihre aktuelle Auswahl bleibt in diesem Browser gespeichert. Nach dem neuen Passwort sind Sie angemeldet und können hier weitermachen.</p></div>
+        <div class="df"><button class="btn primary" data-act="close">Verstanden</button></div>`;
+    } catch (x) { err.hidden = false; err.innerHTML = `<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`; $('#fgBtn').disabled = false; }
+  });
+}
 ACTIONS_EXTRA.loginTab = () => openLogin({ then: App.afterLogin });
 ACTIONS_EXTRA.registerTab = () => openLogin({ then: App.afterLogin, tab: 'register' });
+ACTIONS_EXTRA.forgotPw = () => openForgot(($('#lgMail') && $('#lgMail').value.trim()) || '');
 async function afterAuth() {
   await loadSessionUser();
   if (P.id) { try { const r = await API.call(`/api/produkt/${encodeURIComponent(P.id)}${P.preview ? '?entwurf=1' : ''}`); P.discount = r.discount || 0; evMemo.clear(); applyState(App.state, { rebuild: false }); } catch (e) {} }
@@ -92,7 +153,7 @@ function openPwChange() {
   $('#pwForm').addEventListener('submit', async e => {
     e.preventDefault(); const err = $('#pwErr'); err.hidden = true;
     if ($('#pwNew').value !== $('#pwNew2').value) { err.hidden = false; err.textContent = 'Die beiden neuen Passwörter stimmen nicht überein.'; return; }
-    try { await API.call('/api/auth/passwort', { method: 'POST', body: { alt: $('#pwOld').value, neu: $('#pwNew').value } }); closeOverlays(); toast('Passwort gespeichert.'); }
+    try { await API.call('/api/auth/passwort', { method: 'POST', body: { alt: $('#pwOld').value, neu: $('#pwNew').value, wiederholung: $('#pwNew2').value } }); closeOverlays(); toast('Passwort gespeichert. Sie erhalten zur Sicherheit eine Bestätigung per E-Mail.'); }
     catch (x) { err.hidden = false; err.textContent = errText(x); }
   });
 }

@@ -168,13 +168,14 @@ export function customerLogin({ reason = '', onSuccess } = {}) {
       title: 'Anmelden', cls: 'narrow', sub: reason || 'Mit Ihrem Kundenkonto speichern Sie Konfigurationen und bearbeiten sie gemeinsam mit Ihrer Ansprechperson bei SCHÄFER.',
       body: `<form id="lgForm" novalidate>
         <div class="field"><label for="lgMail">E-Mail-Adresse</label><input id="lgMail" type="email" autocomplete="username" required></div>
-        <div class="field"><label for="lgPw">Passwort</label><input id="lgPw" type="password" autocomplete="current-password" required><div class="help">Passwort vergessen? Ihre Ansprechperson bei SCHÄFER schickt Ihnen einen Link zum Neusetzen.</div></div>
+        <div class="field"><label for="lgPw">Passwort</label><input id="lgPw" type="password" autocomplete="current-password" required><div class="help"><button type="button" class="lnk" id="lgForgot">Passwort vergessen?</button></div></div>
         <div class="note err" id="lgErr" hidden>${icon('warn')}<span></span></div>
       </form>
       <p class="small muted" style="margin-top:14px">Noch kein Konto? Im <a href="/portal?neu=1">Kundenportal</a> in einer Minute anlegen – oder ohne Konto unverbindlich anfragen.</p>`,
       foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" form="lgForm" type="submit">${icon('user', 's')} Anmelden</button>`,
       onClose: r => resolve(r || null),
     });
+    d.$('#lgForgot').onclick = () => { const email = d.$('#lgMail').value; d.close(null); forgotPassword({ bereich: 'kunde', email }); };
     d.$('#lgForm').onsubmit = async e => {
       e.preventDefault();
       const err = d.$('#lgErr'); err.hidden = true;
@@ -193,20 +194,79 @@ export function changePassword({ first = false } = {}) {
       title: 'Passwort ändern', cls: 'narrow', dismissable: !first,
       sub: 'Mindestens 10 Zeichen. Andere Geräte werden danach abgemeldet.',
       body: `<form id="pwForm"><div class="field"><label for="pwOld">Bisheriges Passwort</label><input id="pwOld" type="password" autocomplete="current-password" required></div>
-        <div class="field"><label for="pwNew">Neues Passwort</label><input id="pwNew" type="password" autocomplete="new-password" minlength="10" required><div class="help">Mindestens 10 Zeichen. Tipp: ein kurzer Satz, z. B. „Werkbank-im-Lager-2026“.</div></div>
-        <div class="field"><label for="pwNew2">Neues Passwort wiederholen</label><input id="pwNew2" type="password" autocomplete="new-password" required></div>
+        ${pwPairHtml({ id: 'pwNew', label: 'Neues Passwort', help: 'Mindestens 10 Zeichen. Tipp: ein kurzer Satz, z. B. „Werkbank-im-Lager-2026“.' })}
         <div class="note err" id="pwErr" hidden>${icon('warn')}<span></span></div></form>`,
       foot: `${first ? '' : '<button class="btn ghost" data-close>Abbrechen</button>'}<button class="btn primary" type="submit" form="pwForm">Passwort speichern</button>`,
       onClose: r => resolve(!!r),
     });
+    const pair = bindPwPair(d.$('#pwForm'), 'pwNew');
     d.$('#pwForm').onsubmit = async e => {
       e.preventDefault(); const err = d.$('#pwErr'); err.hidden = true;
-      const a = d.$('#pwNew').value, b = d.$('#pwNew2').value;
-      if (a !== b) { err.hidden = false; $('span', err).textContent = 'Die beiden neuen Passwörter stimmen nicht überein.'; return; }
-      try { await api('/api/auth/passwort', { method: 'POST', body: { alt: d.$('#pwOld').value, neu: a } }); toast('Passwort gespeichert.', { kind: 'ok' }); d.close(true); }
+      if (!pair.check()) return;
+      try { await api('/api/auth/passwort', { method: 'POST', body: { alt: d.$('#pwOld').value, neu: pair.value(), wiederholung: pair.repeat() } }); toast('Passwort gespeichert. Sie erhalten zur Sicherheit eine Bestätigung per E-Mail.', { kind: 'ok' }); d.close(true); }
       catch (ex) { err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
     };
   });
+}
+
+/* Passwort zweimal eingeben: zwei Felder mit Live-Hinweis, ob sie übereinstimmen (Kundenportal, Mitarbeiterbereich).
+   Der Server prüft die Übereinstimmung zusätzlich (Feld passwortWiederholung bzw. wiederholung). */
+export function pwPairHtml({ id = 'pw', label = 'Passwort', help = 'Mindestens 10 Zeichen. Tipp: ein Satz aus mehreren Wörtern.', autofocus = false } = {}) {
+  return `<div class="field"><label for="${id}">${esc(label)}</label><input id="${id}" type="password" autocomplete="new-password" minlength="10" required${autofocus ? ' autofocus' : ''}><div class="help">${esc(help)}</div></div>
+    <div class="field"><label for="${id}2">${esc(label)} wiederholen</label><input id="${id}2" type="password" autocomplete="new-password" required aria-describedby="${id}Match"><div class="help" id="${id}Match" aria-live="polite"></div></div>`;
+}
+/** @returns {{ check: () => boolean, value: () => string, repeat: () => string }} check zeigt den Fehler am Feld und setzt den Fokus */
+export function bindPwPair(root, id = 'pw') {
+  const a = $('#' + id, root), b = $('#' + id + '2', root), m = $('#' + id + 'Match', root);
+  const show = final => {
+    const same = a.value === b.value;
+    if (!b.value) { m.textContent = ''; m.style.color = ''; b.setCustomValidity(''); return true; }
+    if (same) { m.innerHTML = `${icon('check', 's')} Die Passwörter stimmen überein.`; m.style.color = 'var(--ok)'; b.setCustomValidity(''); return true; }
+    if (final || b.value.length >= a.value.length) { m.textContent = 'Die Passwörter stimmen noch nicht überein.'; m.style.color = 'var(--err)'; }
+    b.setCustomValidity('Die Passwörter stimmen nicht überein.');
+    return false;
+  };
+  a.addEventListener('input', () => show(false)); b.addEventListener('input', () => show(false)); b.addEventListener('blur', () => show(true));
+  return {
+    value: () => a.value, repeat: () => b.value,
+    check: () => {
+      if (!b.value) { m.textContent = 'Bitte das Passwort zur Sicherheit ein zweites Mal eingeben.'; m.style.color = 'var(--err)'; b.focus(); return false; }
+      if (!show(true)) { b.focus(); b.select(); return false; }
+      return true;
+    },
+  };
+}
+
+/** „Passwort vergessen“: Link per E-Mail anfordern. bereich: 'kunde' (Kundenportal) oder 'mitarbeiter' */
+export function forgotPassword({ bereich = 'kunde', email = '' } = {}) {
+  const d = openDialog({
+    title: 'Passwort vergessen?', cls: 'narrow',
+    sub: 'Geben Sie die E-Mail-Adresse Ihres Kontos ein. Sie erhalten einen Link, mit dem Sie ein neues Passwort festlegen.',
+    body: `<form id="fgForm" novalidate><div class="field"><label for="fgMail">E-Mail-Adresse</label><input id="fgMail" type="email" autocomplete="username" required value="${esc(email)}"></div>
+      <div class="note err" id="fgErr" hidden>${icon('warn')}<span></span></div></form>`,
+    foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" form="fgForm" type="submit" id="fgBtn">${icon('mail', 's')} Link senden</button>`,
+  });
+  setTimeout(() => d.$('#fgMail').focus(), 50);
+  d.$('#fgForm').onsubmit = async e => {
+    e.preventDefault(); const err = d.$('#fgErr'), btn = d.$('#fgBtn'); err.hidden = true;
+    const mail = d.$('#fgMail').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { err.hidden = false; $('span', err).textContent = 'Bitte eine gültige E-Mail-Adresse eingeben.'; d.$('#fgMail').focus(); return; }
+    btn.disabled = true;
+    try {
+      const r = await api('/api/auth/passwort-vergessen', { method: 'POST', body: { email: mail, bereich } });
+      d.$('#fgForm').innerHTML = mailSentHtml(r.meldung);
+      d.$('.dialog-f').innerHTML = '<button class="btn primary" data-close>Fertig</button>';
+      d.$('.dialog-f .btn').focus();
+    } catch (ex) { btn.disabled = false; err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
+  };
+  return d;
+}
+/** Hinweis „E-Mail ist unterwegs“ (nach Registrierung oder „Passwort vergessen“) */
+export function mailSentHtml(text, extra = '') {
+  return `<div style="display:grid;gap:14px;justify-items:start">
+    <div style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink)">${icon('mail', 'l')}</div>
+    <p style="margin:0">${esc(text)}</p>
+    <ul class="small muted" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Nichts angekommen? Bitte auch im Spam- oder Werbe-Ordner nachsehen.</li><li>Es gilt immer nur der zuletzt gesendete Link.</li></ul>${extra}</div>`;
 }
 export async function logout(to = '/') { try { await api('/api/auth/abmelden', { method: 'POST' }); } catch { /* egal */ } location.href = to; }
 

@@ -15,7 +15,7 @@
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, client, unlocked, strongPw, TEST_ADMIN } from './helpers.mjs';
+import { startServer, client, unlocked, strongPw, TEST_ADMIN, registerStaff } from './helpers.mjs';
 
 const srv = await startServer();
 const B = srv.base;
@@ -37,12 +37,12 @@ test('Ohne Zugangs-Cookie sind Schnittstellen gesperrt und erklären warum', asy
 /* 2. Mitarbeiterkonten */
 test('Erster Admin wird sofort aktiv, weitere Registrierungen warten auf Freischaltung', async () => {
   admin = await unlocked(B);
-  let r = await admin.post('/api/auth/mitarbeiter/registrieren', { name: 'Admin Test', email: TEST_ADMIN, passwort: adminPw });
+  let r = await registerStaff(admin, { name: 'Admin Test', email: TEST_ADMIN, passwort: adminPw });
   assert.equal(r.status, 200); assert.equal(r.j.aktiv, true);
   r = await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: adminPw });
   assert.equal(r.status, 200);
   rep = await unlocked(B);
-  r = await rep.post('/api/auth/mitarbeiter/registrieren', { name: 'Vera Vertrieb', email: 'vera@test.schaefer.example', passwort: repPw });
+  r = await registerStaff(rep, { name: 'Vera Vertrieb', email: 'vera@test.schaefer.example', passwort: repPw });
   assert.equal(r.status, 200); assert.equal(r.j.aktiv, false);
   r = await rep.post('/api/auth/mitarbeiter', { email: 'vera@test.schaefer.example', passwort: repPw });
   assert.equal(r.status, 403); assert.equal(r.j.code, 'wartet');
@@ -56,7 +56,7 @@ test('Erster Admin wird sofort aktiv, weitere Registrierungen warten auf Freisch
   assert.equal((await rep.post('/api/auth/mitarbeiter', { email: 'vera@test.schaefer.example', passwort: repPw })).status, 200);
   // zweiter Vertriebler
   rep2 = await unlocked(B);
-  await rep2.post('/api/auth/mitarbeiter/registrieren', { name: 'Rolf Vertrieb', email: 'rolf@test.schaefer.example', passwort: rep2Pw });
+  await registerStaff(rep2, { name: 'Rolf Vertrieb', email: 'rolf@test.schaefer.example', passwort: rep2Pw });
   const rolf = (await admin.get('/api/intern/team')).j.items.find(u => u.email === 'rolf@test.schaefer.example');
   await admin.put(`/api/intern/team/${rolf.id}`, { status: 'aktiv', role: 'vertrieb' });
   assert.equal((await rep2.post('/api/auth/mitarbeiter', { email: 'rolf@test.schaefer.example', passwort: rep2Pw })).status, 200);
@@ -72,7 +72,7 @@ test('Rollen: Vertrieb darf weder Team verwalten noch Produkte veröffentlichen;
 });
 test('Schwache Passwörter werden mit Begründung abgelehnt', async () => {
   const c = await unlocked(B);
-  const r = await c.post('/api/auth/mitarbeiter/registrieren', { name: 'X', email: 'x@test.schaefer.example', passwort: '123456789012' });
+  const r = await c.post('/api/auth/mitarbeiter/registrieren', { name: 'X', email: 'x@test.schaefer.example', passwort: '123456789012', passwortWiederholung: '123456789012' });
   assert.equal(r.status, 400); assert.equal(r.j.code, 'passwort_regel'); assert.match(r.j.fehler, /Ziffern/);
 });
 
@@ -104,7 +104,7 @@ test('Vertrieb legt Konfiguration an, teilt sie; Kunde nimmt Einladung an und si
   const info = await kunde.get(`/api/link/${token}`);
   assert.equal(info.status, 200); assert.equal(info.j.firma, 'Muster GmbH'); assert.equal(info.j.konfiguration, confId);
   const kpw = strongPw();
-  r = await kunde.post(`/api/link/${token}`, { passwort: kpw });
+  r = await kunde.post(`/api/link/${token}`, { passwort: kpw, passwortWiederholung: kpw });
   assert.equal(r.status, 200);
   // Link ist nur einmal gültig
   assert.equal((await kunde.get(`/api/link/${token}`)).status, 410);
