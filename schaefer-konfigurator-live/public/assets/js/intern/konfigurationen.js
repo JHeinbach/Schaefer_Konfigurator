@@ -8,7 +8,7 @@
         übernehmen, Status, Verlauf mit Nachrichten (für Kunden) und Notizen (intern; angefangener Text bleibt beim Seitenwechsel erhalten),
         im Konfigurator bearbeiten, Kopie, Export
    ===================================================================== */
-import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
+import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, showCode, esc, icon, api, toast, $, $$ } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, download, openDialog, errHtml } from '../ui.js';
 
 /* ---------- 1. Liste ---------- */
@@ -63,7 +63,7 @@ export async function detail(el, { id }) {
         </section>
         <section class="card box" style="margin-top:20px"><h2>Für den Kunden</h2>
           ${c.shared ? `<p class="small"><span class="badge gruen">freigegeben</span><br>Der Kunde sieht diese Konfiguration im Kundenportal, kann sie ändern (solange der Status es erlaubt) und Nachrichten schreiben.</p>` : `<p class="small muted">Noch nicht freigegeben – der Kunde sieht nichts.</p>`}
-          ${own && c.customerId ? `<div style="display:grid;gap:8px;margin-top:10px">${c.shared ? `<button class="btn ghost block" id="unshare">${icon('eyeOff', 's')} Freigabe aufheben</button><button class="btn ghost block" id="share">${icon('link', 's')} Link erneut anzeigen</button>` : `<button class="btn primary block" id="share">${icon('send', 's')} An Kunden senden</button>`}</div>` : ''}
+          ${own && c.customerId ? `<div style="display:grid;gap:8px;margin-top:10px">${c.shared ? `<button class="btn ghost block" id="unshare">${icon('eyeOff', 's')} Freigabe aufheben</button><button class="btn ghost block" id="share">${icon('link', 's')} Erneut senden / anzeigen</button>` : `<button class="btn primary block" id="share">${icon('send', 's')} An Kunden senden</button>`}</div>` : ''}
         </section>
         <section class="card box" style="margin-top:20px"><h2>Status</h2><div class="status-pick" id="sp">${Object.entries(r.statuses).map(([k, st]) => `<button data-s="${k}" aria-pressed="${k === c.status}" ${own ? '' : 'disabled'}><span>${esc(st.name)}<br><small>${esc(st.hint)}</small></span></button>`).join('')}</div></section>
         <section class="card box" style="margin-top:20px"><h2>Betreuung</h2><p>${esc(c.betreuung ? c.betreuung.name : 'noch niemand')}</p></section>
@@ -94,8 +94,10 @@ export async function detail(el, { id }) {
     try {
       const x = await api(`/api/intern/konfigurationen/${encodeURIComponent(id)}/teilen`, { method: 'POST', body: { teilen: true } });
       if (x.hinweis) toast(x.hinweis, { ms: 9000 });
-      if (x.link) showLink({ gesendet: x.gesendet, title: x.zweck === 'einladung' ? 'Konfiguration teilen – Einladung' : 'Konfiguration teilen', link: x.link, email: x.email, days: x.zweck === 'einladung' ? 14 : null, subject: `Ihre Konfiguration: ${c.title}`,
-        text: x.zweck === 'einladung' ? `Guten Tag, ich habe Ihnen die Konfiguration „${c.title}“ im SCHÄFER Konfigurator freigegeben. Über diesen Link legen Sie Ihr Passwort fest und sehen die Konfiguration sofort. Sie können sie ändern und mir zurücksenden.` : `Guten Tag, ich habe Ihnen die Konfiguration „${c.title}“ freigegeben. Sie finden sie hier (Anmeldung mit Ihrem Kundenkonto):` });
+      if (x.code) showCode({ gesendet: x.gesendet, title: 'Konfiguration teilen – Einladung', code: x.code, seite: x.seite, email: x.email, days: x.gueltigTage || 14, subject: `Ihre Konfiguration: ${c.title}`,
+        text: `Guten Tag, ich habe Ihnen die Konfiguration „${c.title}“ im SCHÄFER Konfigurator freigegeben. Mit diesem Code legen Sie Ihr Passwort fest und sehen die Konfiguration sofort. Sie können sie ändern und mir zurücksenden.` });
+      else if (x.link) showLink({ gesendet: x.gesendet, title: 'Konfiguration teilen', link: x.link, email: x.email, days: null, subject: `Ihre Konfiguration: ${c.title}`,
+        text: `Guten Tag, ich habe Ihnen die Konfiguration „${c.title}“ freigegeben. Sie finden sie hier (Anmeldung mit Ihrem Kundenkonto):` });
       reload();
     } catch (e) { fail(e); }
   });

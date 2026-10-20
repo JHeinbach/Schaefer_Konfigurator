@@ -4,10 +4,10 @@
    Inhalt
      1. Liste: Meine Kunden · Eingang (ohne Betreuung) · Alle (Verwaltung), Suche
      2. Neuer Kunde (Formular mit Erklärungen)
-     3. Kunde im Detail: Daten ändern, Kundenkonto (Einladung/Passwort-Link, sperren, löschen durch die Verwaltung),
+     3. Kunde im Detail: Daten ändern, Kundenkonto (Einladung/Code zum Passwort-Neusetzen, sperren, löschen durch die Verwaltung),
         Betreuung übernehmen bzw. zuordnen (Verwaltung), Konfigurationen des Kunden
    ===================================================================== */
-import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
+import { app, can, go, pageHead, helpBox, noteBox, fail, showCode, esc, icon, api, toast, $, $$ } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, errHtml, confirmDialog } from '../ui.js';
 
 const LOGIN = { ohne: ['grau', 'kein Konto'], eingeladen: ['gelb', 'eingeladen'], aktiv: ['gruen', 'Konto aktiv'], gesperrt: ['rot', 'gesperrt'] };
@@ -65,7 +65,7 @@ export async function detail(el, { id }) {
       </div><aside>
         <section class="card box"><h2>Kundenkonto</h2>
           <p class="small muted" style="margin-bottom:12px">${{ ohne: 'Der Kunde hat noch kein Konto. Mit einer Einladung legt er sein Passwort selbst fest.', eingeladen: 'Eine Einladung wurde erstellt, aber noch nicht angenommen.', aktiv: 'Der Kunde kann sich mit seiner E-Mail-Adresse anmelden.', gesperrt: 'Das Konto ist gesperrt; der Kunde kann sich nicht anmelden.' }[k.loginStatus] || ''}</p>
-          ${mine ? `<div style="display:grid;gap:8px">${k.loginStatus !== 'gesperrt' ? `<button class="btn ghost block" id="inv">${icon('mail', 's')} ${k.loginStatus === 'aktiv' ? 'Link zum Passwort-Neusetzen' : 'Einladungslink erstellen'}</button>` : ''}${k.loginStatus !== 'ohne' ? `<button class="btn ${k.loginStatus === 'gesperrt' ? 'ghost' : 'danger'} block" id="lock">${icon('lock', 's')} ${k.loginStatus === 'gesperrt' ? 'Entsperren' : 'Konto sperren'}</button>` : ''}</div>` : ''}
+          ${mine ? `<div style="display:grid;gap:8px">${k.loginStatus !== 'gesperrt' ? `<button class="btn ghost block" id="inv">${icon('mail', 's')} ${k.loginStatus === 'aktiv' ? 'Code zum Passwort-Neusetzen' : 'Einladung senden'}</button>` : ''}${k.loginStatus !== 'ohne' ? `<button class="btn ${k.loginStatus === 'gesperrt' ? 'ghost' : 'danger'} block" id="lock">${icon('lock', 's')} ${k.loginStatus === 'gesperrt' ? 'Entsperren' : 'Konto sperren'}</button>` : ''}</div>` : ''}
         </section>
         ${can('kunden_alle') ? `<section class="card box" style="margin-top:20px"><h2>Kunde löschen</h2><p class="small muted" style="margin-bottom:12px">Entfernt den Kunden aus allen Listen; er landet im Papierkorb und kann von der Verwaltung wiederhergestellt werden. Nur möglich, solange es keine Konfigurationen gibt (sonst „Konto sperren“).</p><button class="btn danger block" id="del">${icon('trash', 's')} Kunde löschen</button></section>` : ''}
         <section class="card box" style="margin-top:20px"><h2>Betreuung</h2>${r.team ? `<div class="field"><label for="own">Betreut von</label><select id="own"><option value="">– niemand (Eingang) –</option>${r.team.map(u => `<option value="${u.id}" ${u.id === k.ownerId ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select><div class="help">Nur die Verwaltung kann neu zuordnen. Die betreuende Person sieht Kunde und Konfigurationen.</div></div>` : `<p>${esc(k.owner || 'noch niemand')}</p>`}</section>
@@ -80,8 +80,8 @@ export async function detail(el, { id }) {
   $('#inv') && ($('#inv').onclick = async () => {
     try {
       const x = await api(`/api/intern/kunden/${k.id}/einladen`, { method: 'POST' });
-      showLink({ gesendet: x.gesendet, title: x.zweck === 'einladung' ? 'Einladung für den Kunden' : 'Link zum Passwort-Neusetzen', link: x.link, email: k.email, days: x.gueltigTage,
-        text: x.zweck === 'einladung' ? `Guten Tag ${k.ansprechpartner || ''}, für ${k.firma} ist ein Kundenkonto im SCHÄFER Konfigurator eingerichtet. Über diesen Link legen Sie Ihr Passwort fest:` : 'Über diesen Link können Sie ein neues Passwort für den SCHÄFER Konfigurator festlegen:' });
+      showCode({ gesendet: x.gesendet, title: x.zweck === 'einladung' ? 'Einladung für den Kunden' : 'Code zum Passwort-Neusetzen', code: x.code, seite: x.seite, email: k.email, days: x.gueltigTage,
+        text: x.zweck === 'einladung' ? `Guten Tag ${k.ansprechpartner || ''}, für ${k.firma} ist ein Kundenkonto im SCHÄFER Konfigurator eingerichtet. Mit diesem Code legen Sie Ihr Passwort fest:` : 'Mit diesem Code legen Sie ein neues Passwort für den SCHÄFER Konfigurator fest:' });
       if (x.zweck === 'einladung' && k.loginStatus === 'ohne') detail(el, { id });
     } catch (e) { fail(e); }
   });

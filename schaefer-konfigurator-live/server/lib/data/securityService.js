@@ -4,7 +4,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Sitzungen (sessions): anlegen, lesen, beenden – in der Datenbank nur SHA-256 des Cookies
-     2. Einmal-Links (auth_tokens): Einladung, Passwort neu setzen – nur Hash, begrenzte Gültigkeit
+     2. Einmal-Schlüssel (auth_tokens): Einladung, Passwort neu setzen – per 6-stelligem Code aus der E-Mail
+        (früher per Link); nur Hashes, begrenzte Gültigkeit, Code-Versuche gezählt
      3. Drossel (auth_throttle): höchstens 6 Versuche in 15 Minuten je Schlüssel, atomar gezählt
 
    Die Kryptografie (Token erzeugen, hashen, Cookies) liegt in server/lib/auth.js; dieser Dienst
@@ -42,15 +43,37 @@ export async function deleteSessionsOf(subject, keepHash = '') {
 
 /* 2. Einmal-Links */
 /**
- * Neuen Link speichern; ältere offene Links derselben Art werden ungültig
- * @param {{ hash: string, purpose: 'einladung' | 'passwort', subject: Subject, quoteId?: string | null, createdBy?: string | null, expiresAt: Date }} p
+ * Neuen Einmal-Schlüssel speichern; ältere offene derselben Art werden ungültig.
+ * codeHash: 6-stelliger Code aus der E-Mail (Standard); ohne codeHash nur per Link einlösbar (früheres Verfahren).
+ * @param {{ hash: string, purpose: 'einladung' | 'passwort', subject: Subject, quoteId?: string | null, createdBy?: string | null, expiresAt: Date, codeHash?: string | null }} p
  */
-export async function storeLinkToken({ hash, purpose, subject, quoteId = null, createdBy = null, expiresAt }) {
+export async function storeLinkToken({ hash, purpose, subject, quoteId = null, createdBy = null, expiresAt, codeHash = null }) {
   const c = cols(subject), p = TOKEN_PURPOSE.db(purpose);
   await q.run('UPDATE auth_tokens SET used_at = now() WHERE purpose = $1 AND (profile_id = $2 OR customer_id = $3) AND used_at IS NULL', p, c.profile, c.customer);
-  await q.run('INSERT INTO auth_tokens(hash, purpose, profile_id, customer_id, quote_id, expires_at, created_by) VALUES($1,$2,$3,$4,$5,$6,$7)',
-    hash, p, c.profile, c.customer, quoteId, expiresAt.toISOString(), createdBy);
+  await q.run('INSERT INTO auth_tokens(hash, purpose, profile_id, customer_id, quote_id, expires_at, created_by, code_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+    hash, p, c.profile, c.customer, quoteId, expiresAt.toISOString(), createdBy, codeHash);
 }
+/**
+ * Neuester offener Code einer Person (Einladung oder Passwort neu setzen)
+ * @param {Subject} subject @returns {Promise<{ hash: string, codeHash: string, createdAt: string } | null>}
+ */
+export async function openCodeToken(subject) {
+  const c = cols(subject);
+  const t = await q.one(`SELECT hash, code_hash, created_at FROM auth_tokens WHERE (profile_id = $1 OR customer_id = $2) AND used_at IS NULL
+    AND expires_at > now() AND code_hash IS NOT NULL ORDER BY created_at DESC LIMIT 1`, c.profile, c.customer);
+  return t && t.code_hash ? { hash: t.hash, codeHash: t.code_hash, createdAt: String(t.created_at) } : null;
+}
+/**
+ * Einen Code-Versuch zählen – atomar, VOR dem Vergleich (höchstens `max` Versuche, auch bei parallelen Anfragen)
+ * @param {string} hash @param {number} max @returns {Promise<number | null>} Zählerstand oder null (verbraucht, abgelaufen, eingelöst)
+ */
+export async function countCodeAttempt(hash, max) {
+  const r = await q.one(`UPDATE auth_tokens SET code_attempts = code_attempts + 1 WHERE hash = $1 AND used_at IS NULL
+    AND expires_at > now() AND code_attempts < $2 RETURNING code_attempts`, hash, max);
+  return r ? r.code_attempts : null;
+}
+/** Zähler zurücksetzen, nachdem der richtige Code eingegeben wurde (nächster Schritt: Passwort wählen) @param {string} hash */
+export async function resetCodeAttempts(hash) { await q.run('UPDATE auth_tokens SET code_attempts = 0 WHERE hash = $1', hash); }
 /**
  * Gültigen Link lesen (Vorgangsnummer statt interner ID)
  * @param {string} hash

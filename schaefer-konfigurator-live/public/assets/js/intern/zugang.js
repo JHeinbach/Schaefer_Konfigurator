@@ -7,9 +7,9 @@
      2. Liste aller Codes mit Status: offen · Zugang läuft · beendet · widerrufen · verfallen
         Aktionen: widerrufen (beendet auch einen laufenden Zugang), löschen, neuer Code für dieselbe Person
      3. Konten aus Zugangscodes: Kunden- und Mitarbeiterkonten, die während eines
-        Code-Zugangs angelegt wurden – öffnen, sperren/entsperren, Passwort-Link, löschen
+        Code-Zugangs angelegt wurden – öffnen, sperren/entsperren, Code zum Passwort-Neusetzen, löschen
    ===================================================================== */
-import { pageHead, helpBox, fail, showLink, esc, icon, api, toast, $, $$ } from './app.js';
+import { pageHead, helpBox, fail, showCode, esc, icon, api, toast, $, $$ } from './app.js';
 import { relTime, fmtDateTime, confirmDialog, openDialog } from '../ui.js';
 
 const STATUS = {
@@ -125,7 +125,7 @@ function accounts(konten, codes) {
     <td style="white-space:nowrap;text-align:right">
       ${k.art === 'kunde' ? `<a class="btn ghost sm" href="/intern/kunden/${k.id}">Öffnen</a>` : ''}
       ${k.art === 'mitarbeiter' && k.status === 'wartet' ? `<a class="btn ghost sm" href="/intern/team">Freischalten …</a>` : ''}
-      <button class="btn ghost sm" data-kpw="${k.art}:${k.id}" title="Link zum Passwort-Neusetzen">${icon('key', 's')}</button>
+      <button class="btn ghost sm" data-kpw="${k.art}:${k.id}" title="Code zum Passwort-Neusetzen senden">${icon('key', 's')}</button>
       <button class="btn ${['gesperrt'].includes(k.status) ? 'ghost' : 'danger'} sm" data-klock="${k.art}:${k.id}">${k.status === 'gesperrt' ? 'Entsperren' : 'Sperren'}</button>
       <button class="btn quiet sm" data-kdel="${k.art}:${k.id}" title="Konto löschen" aria-label="Konto löschen">${icon('x', 's')}</button>
     </td></tr>`).join('')}</tbody></table>`;
@@ -145,7 +145,7 @@ function bindAccounts(konten, reload) {
     const k = find(b.dataset.kpw);
     try {
       const x = k.art === 'kunde' ? await api(`/api/intern/kunden/${k.id}/einladen`, { method: 'POST' }) : await api(`/api/intern/team/${k.id}/passwort-link`, { method: 'POST' });
-      showLink({ gesendet: x.gesendet, title: 'Link zum Passwort-Neusetzen', link: x.link, email: k.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Über diesen Link können Sie ein neues Passwort für den SCHÄFER Konfigurator festlegen:' });
+      showCode({ gesendet: x.gesendet, title: 'Code zum Passwort-Neusetzen', code: x.code, seite: x.seite, email: k.email, days: x.gueltigTage, subject: 'SCHÄFER Konfigurator: Passwort neu setzen', text: 'Mit diesem Code legen Sie ein neues Passwort für den SCHÄFER Konfigurator fest:' });
     } catch (e) { fail(e); }
   });
   $$('[data-kdel]').forEach(b => b.onclick = async () => {

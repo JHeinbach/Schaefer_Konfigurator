@@ -6,7 +6,8 @@
      2. Passwörter: scrypt-Hash, Passwortregel
      3. Sitzungen: zufälliges Token im HttpOnly-Cookie, in der DB nur als Hash
      4. Aktuelle Person ermitteln, Rechte prüfen (requireStaff / requireCustomer)
-     5. Einmal-Links (Einladung, Passwort neu setzen) und Registrierungs-Links (E-Mail bestätigen)
+     5. Codes aus der E-Mail (6 Ziffern): Registrierung bestätigen, Einladung, Passwort neu setzen –
+        Versuche je Code gezählt; früher versendete Links (Einmal-Links, Registrierungs-Links) gelten weiter
      6. Schutz vor Durchprobieren (Drossel in der Datenbank)
 
    Eigene Anmeldung des Servers (kein Supabase Auth): Konten stehen in profiles (Mitarbeiter) und
@@ -157,7 +158,71 @@ export async function readLinkToken(token) {
 /** @returns {Promise<boolean>} false = inzwischen schon verwendet */
 export async function useLinkToken(row) { return security.markLinkTokenUsed(row.hash); }
 
-/** Registrierung vormerken; das Konto entsteht erst mit dem Link aus der E-Mail. Liefert den Link-Schlüssel.
+/* Codes aus der E-Mail
+   Firmen-Mailsysteme schreiben Links um oder rufen sie vorab auf; deshalb enthalten E-Mails nur noch einen
+   6-stelligen Code. Er gilt nur zusammen mit der E-Mail-Adresse und nur für die neueste Anforderung.
+   Gespeichert wird SHA-256(Zeilenschlüssel:Code). Jeder Versuch wird VOR dem Vergleich atomar gezählt;
+   nach CODE_MAX_ATTEMPTS falschen Eingaben ist der Code verbraucht (Raten: 5 von 1 000 000 je Code). */
+export const CODE_MAX_ATTEMPTS = 5;
+const newCode = () => String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+/** @param {string} rowHash @param {string} code */
+const codeHashOf = (rowHash, code) => sha256(`${rowHash}:${code}`);
+/** Eingabe vereinheitlichen (Leerzeichen, Bindestriche, Punkte erlaubt) @param {unknown} v @returns {string | null} null = kein 6-stelliger Code */
+export function normalizeEmailCode(v) {
+  const d = String(v ?? '').replace(/[\s\-–.]/g, '');
+  return /^\d{6}$/.test(d) ? d : null;
+}
+/** Registrierung vormerken; das Konto entsteht erst mit dem Code aus der E-Mail. Liefert den Code.
+    @param {Omit<Parameters<typeof signups.store>[0], 'hash' | 'expiresAt' | 'codeHash'>} p @returns {Promise<string>} */
+export async function createSignupCode(p) {
+  const hash = sha256(crypto.randomBytes(24).toString('base64url')), code = newCode();
+  await signups.store({ ...p, hash, codeHash: codeHashOf(hash, code), expiresAt: new Date(Date.now() + SIGNUP_MINUTES * 60e3) });
+  return code;
+}
+/**
+ * Code für Einladung oder Passwort-Neusetzen; ältere offene derselben Art werden ungültig. Liefert den Code.
+ * @param {{ purpose: 'einladung' | 'passwort', kind: 'staff' | 'kunde', subjectId: string, quoteId?: string | null, createdBy?: string | null, minutes?: number }} p
+ * @returns {Promise<string>}
+ */
+export async function createLinkCode({ purpose, kind, subjectId, quoteId = null, createdBy = null, minutes = 0 }) {
+  const hash = sha256(crypto.randomBytes(24).toString('base64url')), code = newCode();
+  await security.storeLinkToken({ hash, purpose, subject: { kind, id: subjectId }, quoteId, createdBy, codeHash: codeHashOf(hash, code),
+    expiresAt: new Date(Date.now() + (minutes ? minutes * 60e3 : TOKEN_DAYS[purpose] * 86400e3)) });
+  return code;
+}
+/**
+ * Offenen Code zu einer Adresse suchen: Registrierung (pending_signups) oder Einladung/Passwort (auth_tokens) –
+ * es gilt der zuletzt versendete. Gesperrte Konten bekommen keinen Code-Treffer für auth_tokens (Prüfung in der Route).
+ * @param {'staff' | 'kunde'} kind @param {string} email
+ * @returns {Promise<{ art: 'registrierung', hash: string, codeHash: string } | { art: 'konto', hash: string, codeHash: string, subject: { kind: 'staff' | 'kunde', id: string } } | null>}
+ */
+export async function findEmailCode(kind, email) {
+  const signup = await signups.openCode(kind, email);
+  const owner = kind === 'kunde' ? await customers.findByEmail(email) : await profiles.findByEmail(email);
+  const subject = owner ? { kind, id: owner.id } : null;
+  const token = subject ? await security.openCodeToken(subject) : null;
+  if (token && subject && (!signup || new Date(token.createdAt) > new Date(signup.createdAt))) return { art: 'konto', hash: token.hash, codeHash: token.codeHash, subject };
+  return signup ? { art: 'registrierung', hash: signup.hash, codeHash: signup.codeHash } : null;
+}
+/**
+ * Code prüfen. Zählt den Versuch vor dem Vergleich (atomar) und vergleicht in konstanter Zeit.
+ * @param {{ art: 'registrierung' | 'konto', hash: string, codeHash: string }} found @param {string} code
+ * @returns {Promise<{ ok: boolean, rest: number }>} rest = verbleibende Versuche (0 = verbraucht)
+ */
+export async function verifyEmailCode(found, code) {
+  const n = found.art === 'registrierung' ? await signups.countCodeAttempt(found.hash, CODE_MAX_ATTEMPTS) : await security.countCodeAttempt(found.hash, CODE_MAX_ATTEMPTS);
+  if (n === null) return { ok: false, rest: 0 };
+  const ok = crypto.timingSafeEqual(Buffer.from(codeHashOf(found.hash, code)), Buffer.from(found.codeHash));
+  return { ok, rest: CODE_MAX_ATTEMPTS - n };
+}
+/** Nach richtigem Code (nächster Schritt: Passwort wählen) dürfen Tippfehler beim Passwort den Code nicht verbrauchen @param {string} hash */
+export async function resetCodeAttempts(hash) { await security.resetCodeAttempts(hash); }
+/** Einmal-Schlüssel zu einem Code als Eintrag wie readLinkToken (Zweck, Person, Vorgang) @param {string} hash */
+export async function readCodeToken(hash) { return security.readLinkToken(hash); }
+/** Signup per Code einlösen (genau einmal) @param {string} hash */
+export async function consumeSignupHash(hash) { return signups.consume(hash); }
+
+/** Registrierung vormerken (früheres Verfahren mit Link, nur noch für Tests/Altbestand). Liefert den Link-Schlüssel.
     @param {Omit<Parameters<typeof signups.store>[0], 'hash' | 'expiresAt'>} p */
 export async function createSignupToken(p) {
   const token = crypto.randomBytes(24).toString('base64url');
