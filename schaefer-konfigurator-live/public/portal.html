@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kundenportal – SCHÄFER Konfigurator</title>
+<!--
+  Kundenportal
+  Inhalt: 1. Gestaltung  2. Einladungslink / Passwort neu setzen (?link=…), E-Mail bestätigen (?bestaetigen=…)
+          3. Anmelden, Kundenkonto anlegen (Passwort zweimal, dann E-Mail bestätigen), Passwort vergessen (?vergessen=1)
+          4. Meine Konfigurationen (eigene + von SCHÄFER freigegebene)  5. Aktionen (senden, Verlauf, Export, Kopie, löschen)
+-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4' width='22' height='24' rx='3' fill='%231D1D1B'/%3E%3Crect x='9' y='8' width='14' height='3' rx='1' fill='%23009FE3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/base.css">
+<style>
+  /* 1. Gestaltung */
+  .login-wrap { min-height: calc(100vh - var(--hdr) - 140px); display: grid; place-items: center; padding: 40px 16px; }
+  .login-card { width: min(980px, 100%); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .login-card .side { padding: 40px; background: var(--ink); color: var(--bg); display: grid; align-content: space-between; gap: 30px; }
+  .login-card .side p { color: color-mix(in srgb, var(--bg) 75%, transparent); }
+  .login-card .side ul { padding-left: 18px; display: grid; gap: 8px; color: color-mix(in srgb, var(--bg) 85%, transparent); }
+  .login-card form { padding: 40px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 22px; }
+  .tabs button { flex: 1; min-height: 40px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--bg); font-weight: 600; color: var(--ink-2); }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; padding: 40px 0 24px; }
+  .head h1 { font-size: 2.1rem; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .filters button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--bg); font-weight: 600; color: var(--ink-2); }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .list { display: grid; gap: 14px; }
+  .item { display: grid; grid-template-columns: 180px 1fr auto; gap: 20px; padding: 16px; align-items: center; }
+  .item .thumb { aspect-ratio: 16/10; border-radius: var(--r); background: var(--bg-stage); overflow: hidden; display: grid; place-items: center; color: var(--ink-4); }
+  .item .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .item h3 { margin: 4px 0; }
+  .item .meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--ink-3); font-size: .88rem; margin-top: 6px; }
+  .item .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 330px; }
+  .shared { display: inline-flex; gap: 6px; align-items: center; font-size: .82rem; font-weight: 600; color: var(--brand, #009FE3); }
+  .contact { display: flex; gap: 14px; align-items: center; padding: 16px 18px; margin-bottom: 18px; }
+  .empty { text-align: center; padding: 60px 20px; }
+  .msg { padding: 12px 14px; border-radius: var(--r-lg); background: var(--fill-3); margin-bottom: 10px; }
+  .msg.mine { background: var(--brand-soft); margin-left: 40px; }
+  .msg .who { font-size: .8rem; color: var(--ink-3); margin-bottom: 4px; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 36px; }
+  .legend div { font-size: .86rem; color: var(--ink-2); display: grid; gap: 4px; }
+  @media (max-width: 860px) { .login-card { grid-template-columns: 1fr; } .login-card .side, .login-card form { padding: 24px; } .item { grid-template-columns: 1fr; } .item .acts { justify-content: flex-start; max-width: none; } }
+</style>
+<script src="/assets/js/zugang-hinweis.js" defer></script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { $, $$, esc, icon, api, toast, openDialog, openSheet, confirmDialog, session, loadSession, headerHtml, footerHtml, bindHeader, changePassword, logout, fmtEUR, fmtDateTime, relTime, statusBadge, download, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml } from '/assets/js/ui.js';
+
+const QS = new URLSearchParams(location.search);
+let filter = 'alle', data = { items: [], statuses: {} };
+await loadSession();
+if (QS.get('bestaetigen')) await renderConfirm(QS.get('bestaetigen'));
+else if (QS.get('link')) await renderLink(QS.get('link'));
+else if (!session.user || session.user.kind !== 'kunde') {
+  renderLogin(QS.get('neu') === '1' || QS.get('registrieren') === '1' ? 'neu' : 'login');
+  if (QS.get('vergessen') === '1') { history.replaceState(null, '', '/portal'); forgotPassword({ bereich: 'kunde' }); }
+}
+else await reload();
+
+/* ---------- 2a. E-Mail-Adresse bestätigen (Link aus der Registrierungs-E-Mail) ---------- */
+async function renderConfirm(token) {
+  const card = html => shell(`<div class="card" style="padding:32px;max-width:560px;margin:60px auto">${html}</div>`);
+  card(`<h2>E-Mail-Adresse wird bestätigt …</h2><p class="muted" style="margin-top:8px">Einen Moment bitte.</p>`);
+  history.replaceState(null, '', '/portal');
+  let r;
+  try { r = await api(`/api/auth/bestaetigen/${encodeURIComponent(token)}`, { method: 'POST' }); }
+  catch (e) {
+    card(`<h2>Bestätigung nicht möglich</h2><div class="note err" style="margin-top:14px">${icon('warn')}<span>${errHtml(e)}</span></div>
+      <p style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="/portal?registrieren=1">Erneut registrieren</a><a class="btn ghost" href="/portal">Zur Anmeldung</a></p>`);
+    return;
+  }
+  if (r.art === 'staff') { card(`<h2>E-Mail-Adresse bestätigt</h2><p class="muted" style="margin-top:8px">${esc(r.meldung || '')}</p><p style="margin-top:18px"><a class="btn primary" href="/intern">Zum Mitarbeiterbereich</a></p>`); return; }
+  if (r.schonBestaetigt) {
+    await loadSession();
+    if (session.user && session.user.kind === 'kunde') { await reload(); return; }
+    card(`<h2>Bereits bestätigt</h2><p class="muted" style="margin:8px 0 18px">Ihre E-Mail-Adresse ${esc(r.email || '')} ist schon bestätigt und Ihr Kundenkonto ist eingerichtet. Bitte melden Sie sich mit Ihrem Passwort an.</p><a class="btn primary" href="/portal">Zur Anmeldung</a>`);
+    return;
+  }
+  await loadSession();
+  toast(`Willkommen${r.name ? ', ' + r.name : ''}! Ihre E-Mail-Adresse ist bestätigt und Ihr Kundenkonto ist eingerichtet.`, { kind: 'ok', ms: 7000 });
+  // Zurück dorthin, wo die Registrierung begann (z. B. der Konfigurator mit der laufenden Auswahl)
+  if (r.weiter && r.weiter !== '/portal') { location.href = r.weiter; return; }
+  await reload();
+}
+
+/* ---------- 2. Einladung annehmen / Passwort neu setzen ---------- */
+async function renderLink(token) {
+  let info;
+  try { info = await api(`/api/link/${encodeURIComponent(token)}`); }
+  catch (e) { shell(`<div class="card" style="padding:32px;max-width:560px;margin:60px auto"><h2>Link nicht mehr gültig</h2><div class="note err" style="margin-top:14px">${icon('warn')}<span>${errHtml(e)}</span></div><p style="margin-top:18px"><a class="btn primary" href="/portal">Zur Anmeldung</a></p></div>`); return; }
+  const invite = info.zweck === 'einladung';
+  shell(`<div class="card" style="padding:32px;max-width:560px;margin:60px auto">
+    <h2>${invite ? `Willkommen, ${esc(info.name || '')}` : 'Neues Passwort festlegen'}</h2>
+    <p class="muted" style="margin:8px 0 22px">${invite ? `Ihre Ansprechperson bei SCHÄFER hat für <b>${esc(info.firma)}</b> ein Kundenkonto angelegt${info.konfiguration ? ' und Ihnen eine Konfiguration freigegeben' : ''}. Legen Sie jetzt Ihr Passwort fest – danach sind Sie angemeldet.` : `Für ${esc(info.email)}.`}</p>
+    <form id="lf" novalidate><div class="field"><label for="lUser">E-Mail-Adresse (Ihr Benutzername)</label><input id="lUser" value="${esc(info.email)}" autocomplete="username" readonly></div>
+      ${pwPairHtml({ id: 'p', label: 'Neues Passwort', autofocus: true })}
+      <div class="note err" id="lErr" hidden>${icon('warn')}<span></span></div>
+      <button class="btn primary lg block" type="submit">${invite ? 'Konto aktivieren' : 'Passwort speichern'}</button></form></div>`);
+  const pair = bindPwPair($('#lf'), 'p');
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const err = $('#lErr'); err.hidden = true;
+    if (!pair.check()) return;
+    try {
+      const r = await api(`/api/link/${encodeURIComponent(token)}`, { method: 'POST', body: { passwort: pair.value(), passwortWiederholung: pair.repeat() } });
+      history.replaceState(null, '', '/portal');
+      if (r.art === 'staff') { location.href = '/intern'; return; }
+      await loadSession(); toast(invite ? 'Ihr Konto ist aktiv.' : 'Neues Passwort gespeichert – Sie sind angemeldet. Andere Geräte wurden abgemeldet.', { kind: 'ok', ms: 6000 });
+      await reload();
+    } catch (ex) { err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
+  };
+}
+
+/* ---------- 3. Anmelden / Kundenkonto anlegen ---------- */
+function renderLogin(tab) {
+  const staff = session.user && session.user.kind === 'staff', reg = tab === 'neu';
+  shell(`<div class="login-wrap"><div class="card login-card">
+    <div class="side"><div><h2>Kundenportal</h2><p style="margin-top:10px">Ihre Konfigurationen an einem Ort – gespeichert, mit SCHÄFER geteilt und gemeinsam bearbeitet.</p></div>
+      <ul><li>Konfigurationen speichern und später weiterbearbeiten</li><li>Von Ihrer Ansprechperson freigegebene Konfigurationen ansehen und ändern</li><li>Bearbeitungsstand und Angebote verfolgen</li><li>Rückfragen direkt beantworten</li><li>Stücklisten als Excel herunterladen</li></ul>
+      <p class="small">Fragen? <a href="tel:+492741283770" style="color:inherit">+49 2741 283-770</a></p></div>
+    <form id="lf" novalidate>
+      <div class="tabs"><button type="button" data-tab="login" aria-pressed="${!reg}">Anmelden</button><button type="button" data-tab="neu" aria-pressed="${reg}">Konto anlegen</button></div>
+      ${staff ? `<div class="note" style="margin-bottom:16px">${icon('info')}<span>Sie sind als Mitarbeiter angemeldet. <a href="/intern">Zum Mitarbeiterbereich</a></span></div>` : ''}
+      ${reg ? `<div class="field"><label for="lFirma">Firma</label><input id="lFirma" autocomplete="organization" required></div><div class="field"><label for="lName">Ihr Name</label><input id="lName" autocomplete="name" required></div>` : ''}
+      <div class="field"><label for="lMail">E-Mail-Adresse</label><input id="lMail" type="email" autocomplete="${reg ? 'email' : 'username'}" required autofocus></div>
+      ${reg ? pwPairHtml({ id: 'lPw' }) : `<div class="field"><label for="lPw">Passwort</label><input id="lPw" type="password" autocomplete="current-password" required><div class="help"><button type="button" class="lnk" id="lForgot">Passwort vergessen?</button></div></div>`}
+      ${reg ? `<input id="lWeb" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><label class="consent" style="display:flex;gap:10px;margin:6px 0 12px"><input type="checkbox" id="lOk"> <span class="small">Ich bin einverstanden, dass SCHÄFER meine Angaben für das Kundenkonto verwendet (<a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>).</span></label>` : ''}
+      <div class="note err" id="lErr" hidden>${icon('warn')}<span></span></div>
+      <button class="btn primary lg block" type="submit" id="lBtn" style="margin-top:8px">${icon('user', 's')} ${reg ? 'Konto anlegen' : 'Anmelden'}</button>
+      <p class="small muted" style="margin-top:16px">${reg ? 'Nach dem Absenden erhalten Sie eine E-Mail zur Bestätigung Ihrer Adresse. Sie wurden eingeladen? Dann bitte den Link aus der Einladung verwenden.' : 'Noch kein Konto? Oben „Konto anlegen“ wählen – das dauert eine Minute.'}</p>
+    </form></div></div>`);
+  $$('[data-tab]').forEach(b => b.onclick = () => renderLogin(b.dataset.tab));
+  if (!reg) $('#lForgot').onclick = () => forgotPassword({ bereich: 'kunde', email: $('#lMail').value.trim() });
+  const pair = reg ? bindPwPair($('#lf'), 'lPw') : null;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const err = $('#lErr'), btn = $('#lBtn'); err.hidden = true;
+    if (reg && !pair.check()) return;
+    btn.disabled = true;
+    try {
+      if (reg) {
+        const body = { firma: $('#lFirma').value, name: $('#lName').value, email: $('#lMail').value, passwort: pair.value(), passwortWiederholung: pair.repeat(), einwilligung: $('#lOk').checked, website: $('#lWeb').value };
+        const r = await api('/api/auth/kunde/registrieren', { method: 'POST', body });
+        renderSignupSent(r, body);
+        return;
+      }
+      await api('/api/auth/kunde', { method: 'POST', body: { email: $('#lMail').value, passwort: $('#lPw').value } });
+      await loadSession(); await reload();
+    } catch (ex) { btn.disabled = false; err.hidden = false; $('span', err).innerHTML = errHtml(ex); }
+  };
+}
+/** Nach dem Registrieren: „Bitte E-Mail bestätigen“ mit Möglichkeit, die E-Mail erneut zu senden */
+function renderSignupSent(r, body) {
+  shell(`<div class="card" style="padding:32px;max-width:560px;margin:60px auto">
+    <h2 style="margin-bottom:16px">Bitte bestätigen Sie Ihre E-Mail-Adresse</h2>
+    ${mailSentHtml(r.meldung, `<p class="small muted" style="margin:0">Falsche Adresse? <a href="/portal?registrieren=1">Noch einmal registrieren</a>. E-Mail nicht angekommen? <button type="button" class="lnk" id="again">Erneut senden</button></p>`)}
+  </div>`);
+  $('#again').onclick = async () => {
+    try { await api('/api/auth/kunde/registrieren', { method: 'POST', body }); toast('Die E-Mail wurde erneut gesendet. Es gilt nur der neueste Link.', { kind: 'ok' }); }
+    catch (ex) { toast(errText(ex), { kind: 'err', ms: 8000 }); }
+  };
+}
+
+/* ---------- 4. Meine Konfigurationen ---------- */
+const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
+const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
+async function reload() { try { data = await api('/api/meine/konfigurationen'); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); } render(); }
+function render() {
+  const u = session.user, items = data.items.filter(i => inGroup(filter, i));
+  const contact = data.items.find(i => i.betreuung)?.betreuung;
+  shell(`<div class="wrap">
+    <div class="head"><div><div class="muted">${esc(u.firma)}${u.kundennummer ? ` · Kundennummer ${esc(u.kundennummer)}` : ''} · ${esc(u.email)}${u.rabatt ? ` · Ihr Rabatt ${esc(u.rabatt)} %` : ''}</div><h1>Meine Konfigurationen</h1></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="/">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="bPw">${icon('key', 's')} Passwort ändern</button><button class="btn ghost" id="bOut">${icon('logout', 's')} Abmelden</button></div></div>
+    ${contact ? `<div class="card contact">${icon('user', 'l')}<div><div class="small muted">Ihre Ansprechperson bei SCHÄFER</div><b>${esc(contact.name)}</b>${contact.email ? ` · <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>` : ''}${contact.telefon ? ` · <a href="tel:${esc(contact.telefon)}">${esc(contact.telefon)}</a>` : ''}</div></div>` : ''}
+    ${data.items.some(i => i.status === 'rueckfrage') ? `<div class="note warn" style="margin-bottom:18px">${icon('chat')}<span><b>Es gibt eine Rückfrage von SCHÄFER.</b> Bitte öffnen Sie den Verlauf der markierten Konfiguration.</span></div>` : ''}
+    <div class="filters">${[['alle', 'Alle'], ['offen', 'Zu erledigen'], ['bearbeitung', 'Bei SCHÄFER in Prüfung'], ['fertig', 'Abgeschlossen']].map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n} (${data.items.filter(i => inGroup(k, i)).length})</button>`).join('')}</div>
+    <div class="list">${items.map(item).join('') || `<div class="card empty">${icon('inbox', 'xl')}<h3 style="margin-top:12px">Noch keine Konfigurationen</h3><p class="muted" style="margin:8px 0 18px">Stellen Sie im Konfigurator ein Produkt zusammen und wählen Sie „Speichern“. Freigaben Ihrer Ansprechperson erscheinen ebenfalls hier.</p><a class="btn primary" href="/">Zum Konfigurator</a></div>`}</div>
+    <div class="legend">${Object.entries(data.statuses).filter(([k]) => k !== 'archiviert').map(([k, s]) => `<div>${statusBadge(k, s.name)}<span>${esc(s.hint)}</span></div>`).join('')}</div>
+  </div>`);
+  $('#bOut').onclick = () => logout('/portal'); $('#bPw').onclick = () => changePassword();
+  $$('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  $$('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act, b.dataset.id));
+}
+function item(c) {
+  const s = c.summary || {};
+  const net = c.summen && c.summen.vollstaendig ? fmtEUR(c.summen.netto) : 'auf Anfrage';
+  const fromRep = c.source === 'vertrieb' && c.betreuung;
+  return `<div class="card item">
+    <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube', 'xl')}</div>
+    <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${statusBadge(c.status, c.statusName)}<span class="muted small">${esc(c.id)}</span>${fromRep ? `<span class="shared">${icon('users', 's')} von ${esc(c.betreuung.name)} freigegeben</span>` : ''}</div>
+      <h3>${esc(c.title || s.productName)}</h3>
+      <div class="muted small">${esc(s.productName || '')} · Endproduktnummer <span class="mono">${esc(c.nummer || '–')}</span></div>
+      <div class="meta"><span>${c.quantity} Stück</span><span>${esc(net)} netto</span><span>geändert ${esc(relTime(c.updatedAt))}${c.updatedBy ? ` von ${esc(c.updatedBy)}` : ''}</span>${c.submittedAt ? `<span>gesendet ${esc(fmtDateTime(c.submittedAt))}</span>` : ''}</div>
+      <p class="small muted" style="margin-top:6px">${esc(c.statusHint)}</p></div>
+    <div class="acts">
+      <a class="btn ${c.customerEdit ? 'dark' : 'ghost'} sm" href="/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}">${icon(c.customerEdit ? 'edit' : 'eye', 's')} ${c.customerEdit ? 'Bearbeiten' : 'Ansehen'}</a>
+      ${c.customerEdit ? `<button class="btn primary sm" data-act="submit" data-id="${esc(c.id)}">${icon('send', 's')} An SCHÄFER senden</button>` : ''}
+      <button class="btn ghost sm" data-act="msgs" data-id="${esc(c.id)}">${icon('chat', 's')} Verlauf</button>
+      <button class="btn ghost sm" data-act="export" data-id="${esc(c.id)}">${icon('download', 's')} Export</button>
+      <button class="btn ghost sm" data-act="copy" data-id="${esc(c.id)}">${icon('copy', 's')} Kopie</button>
+      ${c.status === 'entwurf' && c.source === 'kunde' ? `<button class="btn danger sm" data-act="del" data-id="${esc(c.id)}" aria-label="Löschen">${icon('trash', 's')}</button>` : ''}
+    </div></div>`;
+}
+
+/* ---------- 5. Aktionen ---------- */
+async function act(a, id) {
+  const c = data.items.find(x => x.id === id);
+  try {
+    if (a === 'submit') {
+      const d = openDialog({ title: 'An SCHÄFER senden', cls: 'narrow', body: `<p>„${esc(c.title)}“ wird an Ihre Ansprechperson gesendet. Danach kann sie nur nach einer Rückfrage geändert werden.</p><div class="field" style="margin-top:14px"><label for="sk">Nachricht (optional)</label><textarea id="sk" class="input" placeholder="z. B. Liefertermin, Lieferadresse"></textarea></div>`, foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="sgo">${icon('send', 's')} Senden</button>` });
+      d.$('#sgo').onclick = async () => { try { await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/uebermitteln`, { method: 'POST', body: { kommentar: d.$('#sk').value } }); d.close(); toast('Gesendet – vielen Dank!', { kind: 'ok' }); reload(); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); } };
+    } else if (a === 'copy') { const r = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/kopieren`, { method: 'POST' }); toast(`Kopie ${r.item.id} angelegt.`, { kind: 'ok' }); reload(); }
+    else if (a === 'del') { if (await confirmDialog({ title: 'Entwurf löschen?', text: `„${esc(c.title)}“ wird endgültig gelöscht.`, ok: 'Löschen', danger: true })) { await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}`, { method: 'DELETE' }); toast('Gelöscht.', { kind: 'ok' }); reload(); } }
+    else if (a === 'export') {
+      const d = openDialog({ title: 'Exportieren', cls: 'narrow', body: `<div style="display:grid;gap:8px">${[['xlsx', 'table', 'Excel-Stückliste (.xlsx)'], ['json', 'file', 'Konfiguration (.json)']].map(([f, i, n]) => `<button class="btn ghost block" data-fmt="${f}">${icon(i, 's')} ${n}</button>`).join('')}</div><p class="small muted" style="margin-top:12px">Es gelten die beim Speichern berechneten Preise.</p>` });
+      $$('[data-fmt]', d.el).forEach(b => b.onclick = async () => { try { await download(`/api/konfigurationen/${encodeURIComponent(id)}/export?format=${b.dataset.fmt}`); d.close(); } catch (e) { toast(errText(e), { kind: 'err' }); } });
+    } else if (a === 'msgs') await showMessages(id);
+  } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); }
+}
+async function showMessages(id) {
+  const r = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}`);
+  const evHtml = evs => evs.map(e => `<div class="msg ${e.actorKind === 'kunde' ? 'mine' : ''}"><div class="who">${esc(e.actorKind === 'kunde' ? 'Sie' : e.actorName)} · ${esc(fmtDateTime(e.at))}</div>${e.type === 'status' ? `<b>Status:</b> ${esc(e.text)}` : esc(e.text)}</div>`).join('') || '<p class="muted">Noch keine Einträge.</p>';
+  const sh = openSheet({ title: 'Verlauf & Nachrichten', sub: `${esc(r.item.id)} · ${esc(r.item.title)}`, body: `<div id="evs">${evHtml(r.events)}</div>`,
+    foot: `<textarea id="mt" class="input" placeholder="Ihre Nachricht an SCHÄFER" style="min-height:70px"></textarea><button class="btn primary" id="ms">${icon('send', 's')} Senden</button>` });
+  sh.$('#ms').onclick = async () => {
+    const t = sh.$('#mt').value.trim(); if (!t) { toast('Bitte zuerst eine Nachricht eingeben.'); return; }
+    try { const x = await api(`/api/meine/konfigurationen/${encodeURIComponent(id)}/nachricht`, { method: 'POST', body: { text: t } }); sh.$('#evs').innerHTML = evHtml(x.events); sh.$('#mt').value = ''; }
+    catch (e) { toast(errText(e), { kind: 'err' }); }
+  };
+}
+function shell(inner) { $('#app').innerHTML = `${headerHtml({ sub: 'Kundenportal' })}<main>${inner}</main>${footerHtml()}`; bindHeader(); }
+</script>
+</body>
+</html>

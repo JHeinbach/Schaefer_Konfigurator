@@ -6,7 +6,7 @@
  "category": "Arbeitsplätze",
  "brand": "SCHÄFER Betriebseinrichtungen",
  "tagline": "Modularer Arbeitsplatz – manuell oder elektrisch höhenverstellbar, mit Aufbauportal und Zubehör",
- "description": "Der Arbeitstisch AST31 ist als Baukastensystem konzipiert: manuell (Rohr-in-Rohr, 800–1.030 mm, bis 500 kg) oder elektrisch höhenverstellbar (T-Fuß, Melamin 725–1.150 mm / Multiplex 730–1.155 mm, bis 400 kg). Direkt angebundene Aufbauportale nehmen Lochwände, Verstellböden, Laufschienen, LED-Leuchte, Energieleiste sowie Monitor-, Tablet- und Smartphonehalter auf.",
+ "description": "Der Arbeitstisch AST31 ist als Baukastensystem konzipiert: manuell (Rohr-in-Rohr, 800–1.030 mm, bis 500 kg) oder elektrisch höhenverstellbar (T-Fuß, 725–1.150 mm, bis 400 kg). Direkt angebundene Aufbauportale nehmen Lochwände, Verstellböden, Laufschienen, LED-Leuchte, Energieleiste sowie Monitor-, Tablet- und Smartphonehalter auf.",
  "facts": [
   {
    "label": "Breiten",
@@ -18,11 +18,11 @@
   },
   {
    "label": "Arbeitshöhe",
-   "value": "Manuell 800–1.030 mm; elektrisch Melamin 725–1.150 / Multiplex 730–1.155 mm"
+   "value": "725–1.150 mm"
   },
   {
    "label": "Traglast",
-   "value": "Manuell bis 500 kg; elektrisch bis 400 kg"
+   "value": "bis 500 kg"
   },
   {
    "label": "Platten",
@@ -45,11 +45,6 @@
    "title": "Offizieller AST31-Konfigurator (Regeln, Preise Grundtisch)",
    "url": "https://www.schaefer-betriebseinrichtungen.com/konfigurator/ast",
    "date": "2026-10-06"
-  },
-  {
-   "title": "AST31 elektrisch – Produktfotos und Spezifikationen (fotobasiertes Detailmodell)",
-   "url": "https://www.schaefer-shop.de/p/schaefer-shop-pure-arbeitstisch-ast31-elektrisch-hoehenverstellbar-spanplatte-oder-multiplex-platte-t-fuss-bis-400-kg-diverse-varianten?selectedItem=403892",
-   "date": "2026-10-09"
   }
  ],
  "images": [
@@ -126,7 +121,7 @@
      "name": "Elektrisch höhenverstellbar",
      "code": "AST31-EL",
      "frame": "elektrisch",
-     "description": "T-Fuß-Gestell aus Aluminium mit Spindelhubantrieb und Synchronsteuerung, Melamin 725–1.150 mm / Multiplex 730–1.155 mm per Knopfdruck, Traglast bis 400 kg."
+     "description": "T-Fuß-Gestell aus Aluminium mit Spindelhubantrieb und Synchronsteuerung, 725–1.150 mm per Knopfdruck, Traglast bis 400 kg."
     }
    ]
   },
@@ -186,7 +181,7 @@
    "display": "slider",
    "unit": "mm",
    "min": 725,
-   "max": 1155,
+   "max": 1150,
    "step": 5,
    "default": 900,
    "affectsNumber": false,
@@ -877,60 +872,6 @@
     {
      "c": "arbeitshoehe",
      "max": 1030
-    }
-   ]
-  },
-  {
-   "message": "Elektrisch mit Multiplexplatte: Arbeitshöhe 730–1.155 mm.",
-   "when": [
-    {
-     "c": "gestell",
-     "in": [
-      "ast31-el"
-     ]
-    },
-    {
-     "c": "platte",
-     "in": [
-      "mp"
-     ]
-    }
-   ],
-   "then": [
-    {
-     "c": "arbeitshoehe",
-     "min": 730
-    },
-    {
-     "c": "arbeitshoehe",
-     "max": 1155
-    }
-   ]
-  },
-  {
-   "message": "Elektrisch mit Melaminharzplatte: Arbeitshöhe 725–1.150 mm.",
-   "when": [
-    {
-     "c": "gestell",
-     "in": [
-      "ast31-el"
-     ]
-    },
-    {
-     "c": "platte",
-     "in": [
-      "d11"
-     ]
-    }
-   ],
-   "then": [
-    {
-     "c": "arbeitshoehe",
-     "min": 725
-    },
-    {
-     "c": "arbeitshoehe",
-     "max": 1150
     }
    ]
   },
@@ -2110,35 +2051,9 @@
    "cart": "{rollwagen}",
    "bins": "{beispielinhalt.show}",
    "tools": "{beispielinhalt.show}"
-  },
-  "detailModel": {
-   "source": "Fotobasierte AST31-Rekonstruktion Art. 403892",
-   "widths": [
-    750,
-    1500,
-    2000
-   ],
-   "estimatedDetails": true,
-   "date": "2026-10-10"
   }
  },
  "presets": [
-  {
-   "id": "ast31-detail",
-   "name": "AST31 elektrisch – Detailmodell",
-   "description": "Elektrischer Grundtisch, 1.500 × 800 mm, Buche-Multiplex 30 mm, verstellbar von 730 bis 1.155 mm.",
-   "values": {
-    "breite": "1500",
-    "gestell": "ast31-el",
-    "farbe": "9006",
-    "platte": "mp",
-    "arbeitshoehe": 820,
-    "aufbau": "ohne",
-    "container": "ohne",
-    "rollwagen": "nein",
-    "beispielinhalt": "nein"
-   }
-  },
   {
    "id": "montage",
    "name": "Montagearbeitsplatz",

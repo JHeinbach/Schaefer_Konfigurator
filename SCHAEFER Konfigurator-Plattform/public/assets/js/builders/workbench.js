@@ -7,13 +7,12 @@
    ===================================================================== */
 import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, mesh, rbox, cyl, woodMaterial, plyEdgeMaterial, mergeStatic, extrude } from '../kit.js';
 import { bin, box, tool, rng, caseBox } from './props.js';
-import { ast31HeightRange } from '/shared/ast31-model.js';
 
-export function buildWorkbench(p, detailed = null) {
+export function buildWorkbench(p) {
   const root = new THREE.Group(); root.name = 'Arbeitstisch';
   const W = p.width, D = p.depth || 800;
   const el = p.frame === 'elektrisch';
-  const range = ast31HeightRange(p.frame, p.top);
+  const range = el ? [725, 1150] : [800, 1030];
   const h0 = range[0];                                    // Bauhöhe des Modells (unterste Stellung)
   const topT = p.top === 'multiplex' ? 30 : 25;
   const fc = powder(el ? '9006' : p.frameColor);
@@ -22,10 +21,6 @@ export function buildWorkbench(p, detailed = null) {
   const yTop = h0;                                        // Plattenoberkante in unterster Stellung (Gruppe wird verschoben)
   const legX = W / 2 - 45, legZ = D / 2 - 55;
 
-  const anims = {};
-  const yF = yTop - topT;
-  if (detailed) root.add(detailed.group);
-  if (!detailed) {
   /* ---------- Arbeitsplatte ---------- */
   if (p.top === 'multiplex') {
     const wood = woodMaterial('buche'), edge = plyEdgeMaterial();
@@ -44,6 +39,7 @@ export function buildWorkbench(p, detailed = null) {
     block(upper, M.plastic('#C9CBC8'), -W / 2, -W / 2 + 2, yTop - topT, yTop, -D / 2, D / 2, { r: 1 }); block(upper, M.plastic('#C9CBC8'), W / 2 - 2, W / 2, yTop - topT, yTop, -D / 2, D / 2, { r: 1 });
   }
   /* ---------- Zarge (Rahmen unter der Platte) ---------- */
+  const yF = yTop - topT;
   block(upper, fc, -W / 2 + 25, W / 2 - 25, yF - 60, yF, D / 2 - 75, D / 2 - 45, { r: 3, name: 'Zarge vorne' });
   for (const sx of [-1, 1]) block(upper, fc, sx * legX - 30, sx * legX + 30, yF - 60, yF, -D / 2 + 30, D / 2 - 30, { r: 3, name: 'Zarge seitlich' });
   // rückseitige Multifunktionsblende (gelocht, serienmäßig)
@@ -53,6 +49,7 @@ export function buildWorkbench(p, detailed = null) {
   block(upper, fc, -W / 2 + 60, W / 2 - 60, yF - 160, yF - 148, -D / 2 + 44, -D / 2 + 52, { r: 1 });
 
   /* ---------- Gestell ---------- */
+  const anims = {};
   if (!el) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       // Außenrohr 60 × 40 am Aufbau, Innenrohr 50 × 30 (anthrazit) am Boden – Rohr-in-Rohr
@@ -94,7 +91,6 @@ export function buildWorkbench(p, detailed = null) {
     block(upper, M.plasticBlack, -W / 2 + 150, -W / 2 + 260, yF - 34, yF - 8, D / 2 - 70, D / 2 - 30, { r: 6, name: 'Handschalter' });
     for (let i = 0; i < 3; i++) block(upper, M.plasticGrey, -W / 2 + 165 + i * 30, -W / 2 + 185 + i * 30, yF - 36, yF - 34, D / 2 - 62, D / 2 - 40, { r: 2 });
   }
-  } // Native detail model replaces only the base; all selected equipment stays configurable.
   /* ---------- Seitenblenden (gelocht) ---------- */
   if (!el && p.sidePanels && p.sidePanels !== 'none') {
     const sm = perforated(p.sidePanelColor, { shape: 'square', hole: 10, pitch: 38 });
@@ -265,12 +261,11 @@ export function buildWorkbench(p, detailed = null) {
   }
 
   // Höhe einstellen (Animation ohne Neuaufbau)
-  const setH = v => { const k = Math.max(0, Math.min(1, v)); upper.position.y = MM((range[1] - range[0]) * k); detailed?.setHeight(k); };
+  const setH = v => { upper.position.y = MM((range[1] - range[0]) * Math.max(0, Math.min(1, v))); };
   anims.hoehe = { label: 'Arbeitshöhe', value: Math.max(0, Math.min(1, ((p.workHeight || range[0]) - range[0]) / (range[1] - range[0]))), set: setH, range };
   // Beinlänge: Außenrohre wandern mit, Innenrohre bleiben stehen – Innenrohr lang genug für die höchste Stellung
   mergeStatic(upper); mergeStatic(root);
   root.userData.anims = anims;
-  if (detailed) root.userData.detailModel = detailed.group.userData.modelSource;
   root.userData.dims = { w: W + (p.cart ? 0 : 0), d: D, h: undefined };
   root.userData.defaultView = 'perspektive';
   root.userData.views = [

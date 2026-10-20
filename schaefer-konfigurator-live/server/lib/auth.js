@@ -1,0 +1,201 @@
+/* =====================================================================
+   SCHÄFER Konfigurator Live – Anmeldung, Rollen, Sitzungen
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Rollen und Rechte (server/lib/permissions.js, hier weitergereicht)
+     2. Passwörter: scrypt-Hash, Passwortregel
+     3. Sitzungen: zufälliges Token im HttpOnly-Cookie, in der DB nur als Hash
+     4. Aktuelle Person ermitteln, Rechte prüfen (requireStaff / requireCustomer)
+     5. Einmal-Links (Einladung, Passwort neu setzen) und Registrierungs-Links (E-Mail bestätigen)
+     6. Schutz vor Durchprobieren (Drossel in der Datenbank)
+
+   Eigene Anmeldung des Servers (kein Supabase Auth): Konten stehen in profiles (Mitarbeiter) und
+   customers (Kundenportal). Gespeichert wird über server/lib/data/securityService.js.
+
+   Sicherheitsentscheidungen (siehe docs/SICHERHEIT.md):
+   • scrypt (N=2^15, r=8, p=1) mit 16 Byte Salz je Passwort – speicherhart, schwer zu knacken.
+   • Sitzungs-Cookie: HttpOnly (kein Zugriff aus JavaScript), SameSite=Lax,
+     auf HTTPS zusätzlich Secure + __Host-Präfix. Gültigkeit Mitarbeiter 12 h, Kunden 14 Tage.
+   • In der Datenbank steht nur SHA-256(Token): Ein Datenbank-Leck verrät keine gültigen Sitzungen.
+   • Fehlermeldungen bei der Anmeldung verraten nicht, ob ein Konto existiert.
+   ===================================================================== */
+import crypto from 'node:crypto';
+import { promisify } from 'node:util';
+import { HttpError, parseCookies } from './http.js';
+import { config, ON_VERCEL } from './config.js';
+import { ROLES, can } from './permissions.js';
+import * as security from './data/securityService.js';
+import * as profiles from './data/profileService.js';
+import * as customers from './data/customerService.js';
+import * as signups from './data/signupService.js';
+import { ROLE } from './data/codes.js';
+import { audit } from './data/system.js';
+
+const scrypt = promisify(crypto.scrypt);
+const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+
+/* ---------------------------------------------------------------------
+   1. Rollen und Rechte
+   --------------------------------------------------------------------- */
+export { ROLES, can };
+
+/* ---------------------------------------------------------------------
+   2. Passwörter
+   --------------------------------------------------------------------- */
+const SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+export async function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const key = await scrypt(String(pw), salt, 32, SCRYPT);
+  return `scrypt$${SCRYPT.N}$${salt.toString('base64')}$${key.toString('base64')}`;
+}
+// Vergleichswert für nicht vorhandene Konten: gleiche Rechenzeit, damit die Antwortzeit nichts verrät
+const DUMMY_HASH = 'scrypt$32768$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+export async function verifyPassword(pw, stored) {
+  const [alg, n, salt, key] = String(stored || DUMMY_HASH).split('$');
+  if (alg !== 'scrypt' || !salt || !key) return false;
+  const k = await scrypt(String(pw), Buffer.from(salt, 'base64'), 32, { ...SCRYPT, N: Number(n) });
+  const ref = Buffer.from(key, 'base64');
+  return ref.length === k.length && crypto.timingSafeEqual(ref, k) && !!stored;
+}
+/** Passwortregel – bewusst einfach erklärbar: mind. 10 Zeichen, nicht trivial, nicht gleich der E-Mail */
+export function passwordProblem(pw, email = '') {
+  pw = String(pw || '');
+  if (pw.length < 10) return 'Das Passwort muss mindestens 10 Zeichen lang sein.';
+  if (pw.length > 200) return 'Das Passwort darf höchstens 200 Zeichen lang sein.';
+  if (/^\d+$/.test(pw)) return 'Das Passwort darf nicht nur aus Ziffern bestehen.';
+  if (/^(.)\1+$/.test(pw) || /^(0123456789|1234567890|qwertzuiop|passwort\d*|password\d*)$/i.test(pw)) return 'Dieses Passwort ist zu leicht zu erraten.';
+  if (email && pw.toLowerCase().includes(String(email).toLowerCase().split('@')[0]) && String(email).split('@')[0].length >= 4) return 'Das Passwort darf den Namen aus der E-Mail-Adresse nicht enthalten.';
+  return '';
+}
+export const normEmail = e => String(e || '').trim().toLowerCase();
+export const validEmail = e => /^[^@\s<>"']{1,64}@[^@\s<>"']+\.[a-z]{2,}$/i.test(String(e || '')) && String(e).length <= 160;
+
+/* ---------------------------------------------------------------------
+   3. Sitzungen
+   --------------------------------------------------------------------- */
+const SESSION_HOURS = { staff: 12, kunde: 24 * 14 };
+export const cookieName = () => (config.secure ? '__Host-skl_sitzung' : 'skl_sitzung');
+const cookieAttrs = maxAge => `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${config.secure ? '; Secure' : ''}`;
+
+export function clientIp(req) {
+  // Nur auf Vercel sind x-real-ip/x-forwarded-for vertrauenswürdig (Vercel überschreibt sie); sonst Socket-Adresse,
+  // damit niemand durch eine gefälschte Kopfzeile die Drossel umgehen kann
+  const fwd = ON_VERCEL ? (req.headers['x-real-ip'] || req.headers['x-forwarded-for']) : '';
+  return String(fwd || req.socket?.remoteAddress || '').split(',')[0].trim().slice(0, 64);
+}
+/** @param {'staff' | 'kunde'} kind @param {string} subjectId UUID */
+export async function createSession(req, res, kind, subjectId) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const hours = SESSION_HOURS[kind];
+  await security.createSession({ idHash: sha256(token), subject: { kind, id: subjectId }, expiresAt: new Date(Date.now() + hours * 3600e3),
+    ip: clientIp(req), userAgent: String(req.headers['user-agent'] || '').slice(0, 200) });
+  res.setHeader('Set-Cookie', `${cookieName()}=${token}; ${cookieAttrs(hours * 3600)}`);
+}
+export async function destroySession(req, res) {
+  const t = parseCookies(req)[cookieName()];
+  if (t) await security.deleteSession(sha256(t));
+  res.setHeader('Set-Cookie', `${cookieName()}=; ${cookieAttrs(0)}`);
+}
+/** Alle Sitzungen einer Person beenden (z. B. nach Passwortänderung oder Sperre) @param {'staff' | 'kunde'} kind @param {string} id */
+export async function endSessionsOf(kind, id, exceptReq = null) {
+  const keep = exceptReq ? sha256(parseCookies(exceptReq)[cookieName()] || '') : '';
+  await security.deleteSessionsOf({ kind, id }, keep);
+}
+
+/* ---------------------------------------------------------------------
+   4. Aktuelle Person und Rechteprüfung
+   --------------------------------------------------------------------- */
+export async function currentUser(req) {
+  const t = parseCookies(req)[cookieName()];
+  if (!t || t.length > 100) return null;
+  const s = await security.readSession(sha256(t));
+  if (!s) return null;
+  if (s.kind === 'kunde') {
+    const c = await customers.findActiveById(s.id);
+    if (!c) return null;
+    return { kind: 'kunde', id: c.id, name: customers.contactName(c) || c.company_name, firma: c.company_name, email: c.email, kundennummer: c.sap_debitor_id || '',
+      rabatt: Number(c.discount_percent) || 0, ownerId: c.assigned_sales_user_id };
+  }
+  const u = await profiles.findActiveById(s.id);
+  if (!u) return null;
+  const role = ROLE.api(u.role), r = ROLES[role] || { name: role, can: [] };
+  return { kind: 'staff', id: u.id, name: u.full_name, email: u.email, role, roleName: r.name, perms: r.can };
+}
+export function requireStaff(user, perm) {
+  if (!user || user.kind !== 'staff') throw new HttpError(401, 'Sie sind nicht im Mitarbeiterbereich angemeldet.', { hinweis: 'Bitte unter /intern anmelden. Nach 12 Stunden ist eine neue Anmeldung nötig.', code: 'nicht_angemeldet' });
+  if (perm && !can(user, perm)) throw new HttpError(403, `Ihre Rolle „${user.roleName}“ darf diese Aktion nicht ausführen.`, { hinweis: 'Wenn Sie das Recht brauchen, bitten Sie die Verwaltung, Ihre Rolle anzupassen.', code: 'keine_berechtigung' });
+  return user;
+}
+export function requireCustomer(user) {
+  if (!user || user.kind !== 'kunde') throw new HttpError(401, 'Sie sind nicht mit einem Kundenkonto angemeldet.', { hinweis: 'Bitte oben rechts auf „Anmelden“ klicken. Ohne Konto können Sie unverbindlich anfragen.', code: 'nicht_angemeldet' });
+  return user;
+}
+
+/* ---------------------------------------------------------------------
+   5. Einmal-Links
+   --------------------------------------------------------------------- */
+export const TOKEN_DAYS = { einladung: 14, passwort: 2 };
+/** „Passwort vergessen“ (selbst angefordert): kurz gültig, weil der Link per E-Mail kommt */
+export const FORGOT_MINUTES = 60;
+/** Registrierung bestätigen */
+export const SIGNUP_MINUTES = 24 * 60;
+const tokenOk = t => typeof t === 'string' && /^[A-Za-z0-9_-]{32}$/.test(t);
+/**
+ * Neuen Link erzeugen; ältere offene Links derselben Art werden ungültig
+ * @param {{ purpose: 'einladung' | 'passwort', kind: 'staff' | 'kunde', subjectId: string, quoteId?: string | null, createdBy?: string | null, minutes?: number }} p
+ */
+export async function createLinkToken({ purpose, kind, subjectId, quoteId = null, createdBy = null, minutes = 0 }) {
+  const token = crypto.randomBytes(24).toString('base64url');
+  await security.storeLinkToken({ hash: sha256(token), purpose, subject: { kind, id: subjectId }, quoteId, createdBy,
+    expiresAt: new Date(Date.now() + (minutes ? minutes * 60e3 : TOKEN_DAYS[purpose] * 86400e3)) });
+  return token;
+}
+export async function readLinkToken(token) {
+  if (!tokenOk(token)) return null;
+  return security.readLinkToken(sha256(token));
+}
+/** @returns {Promise<boolean>} false = inzwischen schon verwendet */
+export async function useLinkToken(row) { return security.markLinkTokenUsed(row.hash); }
+
+/** Registrierung vormerken; das Konto entsteht erst mit dem Link aus der E-Mail. Liefert den Link-Schlüssel.
+    @param {Omit<Parameters<typeof signups.store>[0], 'hash' | 'expiresAt'>} p */
+export async function createSignupToken(p) {
+  const token = crypto.randomBytes(24).toString('base64url');
+  await signups.store({ ...p, hash: sha256(token), expiresAt: new Date(Date.now() + SIGNUP_MINUTES * 60e3) });
+  return token;
+}
+/** @param {string} token */
+export async function readSignupToken(token) { return tokenOk(token) ? signups.read(sha256(token)) : null; }
+/** @param {string} token */
+export async function consumeSignupToken(token) { return tokenOk(token) ? signups.consume(sha256(token)) : null; }
+/** Einlösen zurücknehmen (Konto konnte nicht angelegt werden) @param {string} hash */
+export async function releaseSignupToken(hash) { await signups.release(hash); }
+
+/* ---------------------------------------------------------------------
+   6. Drossel: höchstens 6 Versuche in 15 Minuten je Schlüssel, danach 15 Minuten Pause
+   Schlüssel z. B. „staff:<email>“ und „ip:<adresse>“ – so helfen weder wechselnde Konten noch wechselnde Adressen.
+   Ein Schlüssel kann ein eigenes Limit haben: { key: 'zugang:alle', max: 60 }.
+   takeAttempt zählt den Versuch VOR der Prüfung atomar in der Datenbank (sicher gegen viele parallele Anfragen);
+   bei Erfolg gibt giveBack ihn zurück. checkThrottle/noteFailure zählen nur Fehlversuche (globale Obergrenzen).
+   --------------------------------------------------------------------- */
+const throttled = until => {
+  const min = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 60000));
+  return new HttpError(429, 'Zu viele Versuche.', { hinweis: `Aus Sicherheitsgründen ist dieser Vorgang für ${min} Minute(n) gesperrt. Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Link per E-Mail.`, code: 'gedrosselt' });
+};
+/** @param {...import('./data/securityService.js').ThrottleKey} keys */
+export async function takeAttempt(...keys) {
+  const until = await security.takeAttempt(keys);
+  if (until) throw throttled(until);
+}
+/** @param {...import('./data/securityService.js').ThrottleKey} keys */
+export async function giveBack(...keys) { await security.giveBack(keys); }
+/** Nur prüfen, nichts zählen @param {...import('./data/securityService.js').ThrottleKey} keys */
+export async function checkThrottle(...keys) {
+  const until = await security.lockedUntil(keys);
+  if (until) throw throttled(until);
+}
+/** @param {...import('./data/securityService.js').ThrottleKey} keys */
+export async function noteFailure(...keys) { await security.noteFailure(keys); }
+/** Fehlerzähler eines Schlüssels löschen (nach erfolgreicher Anmeldung am Konto) @param {string} key */
+export async function noteSuccess(key) { await security.clearFailures(key); }
+export { sha256, audit };

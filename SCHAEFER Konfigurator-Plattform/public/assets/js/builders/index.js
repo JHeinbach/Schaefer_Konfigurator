@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { buildCabinet } from './cabinet.js';
 import { buildWorkbench } from './workbench.js';
-import { loadDetailedWorkbench } from './workbench-detail.js';
 import { buildLocker } from './locker.js';
 import { buildContainer } from './container.js';
 import { buildSheet } from './sheet.js';
@@ -19,8 +18,7 @@ export async function buildModel(def, values) {
   const m = def.model || { type: 'none' };
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
-    const detail = m.builder === 'workbench' && params.frame === 'elektrisch' ? await loadDetailedWorkbench(params) : null;
-    const g = BUILD[m.builder](params, detail);
+    const g = BUILD[m.builder](params);
     g.userData.params = params;
     return g;
   }

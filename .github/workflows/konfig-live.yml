@@ -3,10 +3,10 @@
 # ---------------------------------------------------------------------
 # Inhalt
 #   1. Auslöser
-#      • jeder Push/Pull-Request, der „SCHAEFER Konfigurator-Live/“ ändert → nur prüfen
+#      • jeder Push/Pull-Request, der „schaefer-konfigurator-live/“ ändert → nur prüfen
 #      • manuell („Actions“ → „Konfigurator Live“ → „Run workflow“) → prüfen UND veröffentlichen,
 #        Ziel wählbar: vorschau (eigene Vorschau-Adresse) oder produktion (konfig.hnbdev.de)
-#   2. Job „pruefen“: Formatprüfung, alle Tests, Sicherheitsprüfung der Abhängigkeiten
+#   2. Job „pruefen“: Formatprüfung, Typprüfung (TypeScript/JSDoc), alle Tests, Sicherheitsprüfung der Abhängigkeiten
 #   3. Job „veroeffentlichen“: nur nach bestandener Prüfung; baut mit der Vercel-CLI und lädt hoch
 #
 # Wer darf veröffentlichen? Jede Person mit Schreibrecht im Repository (derzeit JHeinbach und
@@ -26,9 +26,9 @@ name: Konfigurator Live
 on:
   push:
     branches: [main]
-    paths: ['SCHAEFER Konfigurator-Live/**', '.github/workflows/konfig-live.yml']
+    paths: ['schaefer-konfigurator-live/**', '.github/workflows/konfig-live.yml']
   pull_request:
-    paths: ['SCHAEFER Konfigurator-Live/**', '.github/workflows/konfig-live.yml']
+    paths: ['schaefer-konfigurator-live/**', '.github/workflows/konfig-live.yml']
   workflow_dispatch:
     inputs:
       ziel:
@@ -46,7 +46,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: SCHAEFER Konfigurator-Live
+    working-directory: schaefer-konfigurator-live
 
 jobs:
   pruefen:
@@ -61,10 +61,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: SCHAEFER Konfigurator-Live/package-lock.json
+          cache-dependency-path: schaefer-konfigurator-live/package-lock.json
       - run: npm ci
       - name: Formatprüfung
         run: npm run check
+      - name: Typprüfung (Service-Layer, strict)
+        run: npm run typecheck
       - name: Tests
         run: npm test
       - name: Bekannte Sicherheitslücken in Abhängigkeiten
@@ -89,21 +91,24 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: SCHAEFER Konfigurator-Live/package-lock.json
+          cache-dependency-path: schaefer-konfigurator-live/package-lock.json
       - name: Fehlende Secrets verständlich melden
         env:
           T: ${{ secrets.VERCEL_TOKEN }}
         run: |
           if [ -z "$T" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
-            echo "::error::Es fehlen Repository-Secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID). Siehe SCHAEFER Konfigurator-Live/docs/VEROEFFENTLICHEN.md"
+            echo "::error::Es fehlen Repository-Secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID). Siehe schaefer-konfigurator-live/docs/VEROEFFENTLICHEN.md"
             exit 1
           fi
       - run: npm ci
       - name: Projekteinstellungen von Vercel holen
+        working-directory: .
         run: npx --yes vercel@60.1.3 pull --yes --environment="$VERCEL_ENV_NAME" --token="${{ secrets.VERCEL_TOKEN }}"
       - name: Bauen
+        working-directory: .
         run: npx --yes vercel@60.1.3 build $PROD_FLAG --token="${{ secrets.VERCEL_TOKEN }}"
       - name: Hochladen
+        working-directory: .
         id: deploy
         run: |
           url=$(npx --yes vercel@60.1.3 deploy --prebuilt $PROD_FLAG --token="${{ secrets.VERCEL_TOKEN }}")
