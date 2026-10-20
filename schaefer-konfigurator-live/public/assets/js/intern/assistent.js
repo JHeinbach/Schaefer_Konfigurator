@@ -178,7 +178,7 @@ function stepBasics() {
   const d = E.def;
   return card('Grunddaten', 'So erscheint das Produkt für Kunden.',
     `<div class="grid2">${fld('Produktname *', 'name', { ph: 'z. B. Kleiderspind Serie 3' })}${fld('Kategorie', 'category', { ph: 'z. B. Spinde & Garderobe' })}</div>
-     ${fld('Kurzbeschreibung (eine Zeile)', 'tagline', { ph: 'z. B. Für Umkleideräume: 2–4 Abteile, 300 oder 400 mm breit' })}
+     ${fld('Kurzbeschreibung', 'tagline', { ph: 'z. B. Für Umkleideräume: 2–4 Abteile, 300 oder 400 mm breit' })}
      ${fld('Beschreibung', 'description', { area: true, help: 'Material, Einsatzzweck, Serienausstattung – zwei bis drei Sätze.' })}
      <div class="grid2">${fld('Marke', 'brand')}${fld('Kürzel für Endproduktnummern', 'numbering.prefix', { help: 'Bis 6 Buchstaben/Ziffern, z. B. KS → KS-1A2B3C4D-X' })}</div>`)
     + card('Kennwerte', 'Kurze Fakten in der Produktübersicht, z. B. „Höhe: 1.800 mm“.', `<table class="vtable"><thead><tr><th>Bezeichnung</th><th>Wert</th><th></th></tr></thead><tbody>${d.facts.map((f, i) => `<tr><td><input data-path="facts.${i}.label" value="${esc(f.label)}"></td><td><input data-path="facts.${i}.value" value="${esc(f.value)}"></td><td>${btn('delFact', i, icon('trash', 's'), 'icn del')}</td></tr>`).join('')}</tbody></table><div style="margin-top:10px">${btn('addFact', '', 'Kennwert hinzufügen', 'ghost sm', 'plus')}</div>`)
