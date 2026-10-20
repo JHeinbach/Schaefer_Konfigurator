@@ -11,6 +11,8 @@ export function modelIssues(model, metadata) {
   const issues = [], add = message => issues.push({ level: 'fehler', area: 'Darstellung', message });
   if (!model.url) add('Bitte ein 3D-Modell hochladen oder aus der Medienbibliothek wählen.');
   if (model.scale !== undefined && (!Number.isFinite(Number(model.scale)) || Number(model.scale) <= 0 || Number(model.scale) > 1000)) add('Der Modellmaßstab muss größer als 0 und höchstens 1.000 sein.');
+  if (model.upAxis !== undefined && !['x', 'y', 'z', '-x', '-y', '-z'].includes(model.upAxis)) add('Bitte eine gültige Modellachse für oben auswählen.');
+  for (const axis of ['X', 'Y', 'Z']) if (model['rotate' + axis] !== undefined && !Number.isFinite(Number(model['rotate' + axis]))) add(`Die Drehung um ${axis} muss eine gültige Gradzahl sein.`);
   for (const key of ['nodes','materials','movements','animations']) {
     if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].some(x => !x || typeof x !== 'object'))) add('Ungültige Liste für Modellzuordnungen: ' + key);
   }
