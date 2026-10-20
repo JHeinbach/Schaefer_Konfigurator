@@ -30,6 +30,7 @@ test('GLB-Upload erzeugt geprüfte Web- und Ultra-Variante mit Bericht', async (
   assert.match(asset.url, /^\/media\/[a-z0-9]+\/web$/); assert.match(asset.urlUltra, /\/ultra$/);
   const rep = asset.report;
   assert.equal(rep.varianten.web.validation.errors, 0); assert.equal(rep.varianten.ultra.validation.errors, 0);
+  assert.ok(rep.bauteilMetadaten.every(n => Number.isInteger(n.index) && Array.isArray(n.children)));
   assert.deepEqual(rep.bauteile.sort(), ['Korpus', 'Tuer_links'].sort());
   assert.deepEqual(rep.materialien.sort(), ['Lack_Korpus', 'Lack_Tuer'].sort());
   assert.equal(rep.masse.breiteMm, 800); assert.equal(rep.masse.hoeheMm, 1800); assert.equal(rep.masse.tiefeMm, 500);
@@ -95,4 +96,20 @@ test('Draco-komprimiertes GLB wird entpackt, optimiert und behält Bauteilnamen 
   assert.equal(uploaded.j.item.report.varianten.web.validation.errors, 0);
   assert.equal(uploaded.j.item.report.masse.breiteMm, 800);
   assert.deepEqual(uploaded.j.item.report.bauteile.sort(), ['Korpus', 'Tuer_links'].sort());
+});
+
+test('GLB-Rasterprüfung verwendet für alte Uploads die Originaldatei und meldet fehlende Bauteile', async () => {
+  const { q } = await import('../server/lib/db.js');
+  // Nur Testaufbau: alten Bericht ohne neue Hierarchiedaten nachstellen.
+  await q.run("UPDATE assets SET report = report - 'bauteilMetadaten' WHERE id = $1", asset.id);
+  const created = await admin.post('/api/intern/produkte', { name: 'GLB Raster Test', vorlage: 'glb' });
+  const path = `/api/intern/produkte/${created.j.id}`, loaded = await admin.get(path), def = loaded.j.definition;
+  Object.assign(def.model, { url: asset.url, assetId: asset.id, repetitions: [{ name: 'Korpus', count: 2, axis: 'x', step: 900 }] });
+  const good = await admin.put(path, { definition: def, expectedRevision: loaded.j.revision });
+  assert.equal(good.status, 200); assert.ok(!good.j.issues.some(i => i.area === 'Darstellung' && i.level === 'fehler'));
+  def.model.repetitions[0].name = 'FehlendesBauteil';
+  const bad = await admin.put(path, { definition: def, expectedRevision: good.j.revision });
+  assert.ok(bad.j.issues.some(i => /FehlendesBauteil/.test(i.message)));
+  const publish = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: bad.j.revision });
+  assert.equal(publish.status, 422);
 });

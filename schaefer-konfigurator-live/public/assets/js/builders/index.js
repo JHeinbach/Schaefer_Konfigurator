@@ -18,6 +18,7 @@ import { buildContainer } from './container.js';
 import { buildSheet } from './sheet.js';
 import { buildDrawers } from './drawers.js';
 import { buildBench } from './bench.js';
+import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
 import { attachJoint } from './model-bindings.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
@@ -72,27 +73,32 @@ async function loadGlb(def, values) {
   const gltf = await glbCache.get(url);
   gltf.scene.traverse(o => { const n = gltf.parser.associations.get(o)?.nodes; if (n !== undefined) o.userData.sourceNodeName = gltf.parser.json.nodes[n].name || o.name; });
   const g = gltf.scene.clone(true);
-  const findNode = name => { let found = null; g.traverse(o => { if ((o.userData.sourceNodeName || o.name) === name && !found) found = o; }); return found; };
+  const findNodes = name => { const found = []; g.traverse(o => { if ((o.userData.sourceNodeName || o.name) === name) found.push(o); }); return found; };
+  const resolve = value => typeof value === 'string' ? renderTemplate(value, def, values) : value;
   g.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); o.userData.ownMaterial = true; } });
   const s = Number(m.scale) || 1; g.scale.setScalar(s);
-  for (const n of m.nodes || []) { const o = findNode(n.name); if (o) o.visible = condsHold(n.showIf || [], values); }
+  repeatGlbNodes(THREE, g, m.repetitions, resolve);
+  for (const n of m.nodes || []) for (const o of findNodes(n.name)) o.visible = o.visible && condsHold(n.showIf || [], values);
   for (const mm of m.materials || []) {
-    const col = renderTemplate(mm.colorFrom || '', def, values).replace(/^RAL\s*/i, '');
-    const hex = RAL_COLORS[col] ? RAL_COLORS[col].hex : (/^#?[0-9a-f]{6}$/i.test(col) ? (col[0] === '#' ? col : '#' + col) : null);
+    const hex = glbColor(resolve(mm.colorFrom || ''), RAL_COLORS);
     if (!hex) continue;
     g.traverse(o => { if (o.isMesh) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
   // auf den Boden stellen und mittig ausrichten
-  const { wrap, size } = orientGlb(THREE, g, m);
+  const { wrap } = orientGlb(THREE, g, m);
+  const size = sizeGlb(THREE, wrap, m.dimensions, resolve);
   const anims = {};
   const clips = m.animations === undefined ? (gltf.animations || []).map(a => ({ id: a.name, clip: a.name, label: a.name.replace(/_/g,' ') })) : m.animations;
   const mixer = new THREE.AnimationMixer(g);
   for (const config of clips || []) {
     const a = (gltf.animations || []).find(a => a.name === config.clip); if (!a) continue;
     const act = mixer.clipAction(a); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play(); act.paused = true;
-    anims[config.id] = { label: config.label || a.name, value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
+    anims[config.id] = { label: config.label || a.name, door: ['door', 'slide'].includes(config.kind), openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
-  for (const motion of m.movements || []) { const node = findNode(motion.name); if (node && node.parent) anims[motion.id] = attachJoint(node,motion,THREE,1 / s); }
+  for (const motion of m.movements || []) {
+    const joints = findNodes(motion.name).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
+    if (joints.length) anims[motion.id] = { ...joints[0], set: progress => joints.forEach(joint => joint.set(progress)) };
+  }
   wrap.userData.anims = anims;
   wrap.userData.dims = { w: Math.round(size.x * 1000), h: Math.round(size.y * 1000), d: Math.round(size.z * 1000) };
   return wrap;

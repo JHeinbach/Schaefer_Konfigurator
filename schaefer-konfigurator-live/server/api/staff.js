@@ -39,6 +39,7 @@ import { sampleTest } from '../lib/data/ruleEngineService.js';
 import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.js';
 import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
 import { combinationCount } from '../../shared/engine.js';
+import { inspectGlb } from '../lib/glb-inspect.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
 import { toCsv } from '../lib/tables.js';
@@ -503,6 +504,7 @@ function aiExample() {
   return exampleCache;
 }
 /** GLB-Zuordnungen gegen den Optimierungsbericht prüfen (Bauteil-, Material-, Animationsnamen) */
+const legacyModelMetadata = new Map();
 async function modelCheck(model) {
   if (!model || model.type !== 'glb') return [];
   const issues = modelIssues(model).map(i => ({ ...i, step: 'darstellung' }));
@@ -510,5 +512,18 @@ async function modelCheck(model) {
   const report = await assetsDb.modelReport(model.assetId);
   if (!report) return [...issues, { level: 'fehler', area: 'Darstellung', step: 'darstellung', message: 'Das zugeordnete 3D-Modell ist nicht mehr vorhanden.', hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }];
   const meta = { nodes: (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
+  if (Array.isArray(model.repetitions) && model.repetitions.length) {
+    // Ältere Upload-Berichte enthalten nur Namen. Einmalig die unveränderte Originaldatei lesen.
+    if (report.bauteilMetadaten) meta.nodes = report.bauteilMetadaten;
+    else {
+      if (!legacyModelMetadata.has(model.assetId)) {
+        if (legacyModelMetadata.size >= 16) legacyModelMetadata.delete(legacyModelMetadata.keys().next().value);
+        const task = assetsDb.findById(model.assetId).then(async asset => inspectGlb(await getObjectBuffer(asset.storage_key), { allowCompressed: true }).nodes);
+        legacyModelMetadata.set(model.assetId, task);
+        task.catch(() => legacyModelMetadata.delete(model.assetId));
+      }
+      meta.nodes = await legacyModelMetadata.get(model.assetId);
+    }
+  }
   return [...issues, ...modelIssues(model, meta).filter(i => !issues.some(x => x.message === i.message))].map(i => ({ ...i, step: 'darstellung', hint: i.hint || 'Im Schritt „3D-Darstellung“ die Zuordnung neu wählen.' }));
 }

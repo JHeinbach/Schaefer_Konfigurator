@@ -15,6 +15,7 @@
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { switchModel } from '../shared/model-editor.js';
 import { startServer, client, unlocked, strongPw, TEST_ADMIN, registerStaff } from './helpers.mjs';
 
 const srv = await startServer();
@@ -189,6 +190,22 @@ test('Produkt aus Spind-Vorlage: Prüfung erklärt fehlende Artikel, Veröffentl
   assert.equal(pub.status, 200); assert.equal(pub.j.version, 1);
   const kat = await kunde.get('/api/katalog');
   assert.ok(kat.j.items.some(p => p.id === id));
+});
+
+test('Archiv zurückholen bleibt offline, prüft Rechte/Revision und erhält inaktive GLB-Einstellungen', async () => {
+  const created = await admin.post('/api/intern/produkte', { name: 'Archiv GLB Regression', vorlage: 'glb' });
+  const id = created.j.id, path = `/api/intern/produkte/${id}`;
+  const loaded = await admin.get(path), def = loaded.j.definition;
+  Object.assign(def.model, { url: '/test.glb', scale: .001, rotateY: 90, dimensions: { width: 900 }, repetitions: [{ name: 'Boden', count: 3, axis: 'y', step: 200 }] });
+  const glb = structuredClone(def.model); switchModel(def, 'builder');
+  const saved = await admin.put(path, { definition: def, expectedRevision: loaded.j.revision }); assert.equal(saved.status, 200);
+  assert.equal((await admin.post(`${path}/status`, { status: 'archiviert', expectedRevision: saved.j.revision })).status, 200);
+  const archived = await admin.get(path); assert.equal(archived.j.product.status, 'archiviert');
+  assert.equal((await rep.post(`${path}/status`, { status: 'entwurf', expectedRevision: archived.j.revision })).status, 403);
+  assert.equal((await admin.post(`${path}/status`, { status: 'entwurf', expectedRevision: saved.j.revision })).status, 409);
+  assert.equal((await admin.post(`${path}/status`, { status: 'entwurf', expectedRevision: archived.j.revision })).status, 200);
+  const restored = await admin.get(path); assert.equal(restored.j.product.status, 'entwurf'); assert.equal(restored.j.product.live, false);
+  switchModel(restored.j.definition, 'glb'); assert.deepEqual(restored.j.definition.model, glb);
 });
 
 /* 8b. KI-Import */

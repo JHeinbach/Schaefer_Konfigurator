@@ -6,17 +6,43 @@
         Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
-export function modelIssues(model, metadata) {
+export function modelIssues(model, metadata, definition) {
   if (!model || model.type !== 'glb') return [];
   const issues = [], add = message => issues.push({ level: 'fehler', area: 'Darstellung', message });
   if (!model.url) add('Bitte ein 3D-Modell hochladen oder aus der Medienbibliothek wählen.');
   if (model.scale !== undefined && (!Number.isFinite(Number(model.scale)) || Number(model.scale) <= 0 || Number(model.scale) > 1000)) add('Der Modellmaßstab muss größer als 0 und höchstens 1.000 sein.');
   if (model.upAxis !== undefined && !['x', 'y', 'z', '-x', '-y', '-z'].includes(model.upAxis)) add('Bitte eine gültige Modellachse für oben auswählen.');
   for (const axis of ['X', 'Y', 'Z']) if (model['rotate' + axis] !== undefined && !Number.isFinite(Number(model['rotate' + axis]))) add(`Die Drehung um ${axis} muss eine gültige Gradzahl sein.`);
-  for (const key of ['nodes','materials','movements','animations']) {
+  for (const key of ['nodes','materials','movements','animations','repetitions']) {
     if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].some(x => !x || typeof x !== 'object'))) add('Ungültige Liste für Modellzuordnungen: ' + key);
   }
   if (issues.some(i => i.message.startsWith('Ungültige Liste'))) return issues;
+  // Platzhalter dürfen nur auf vorhandene numerische Merkmale/Wertattribute zeigen.
+  const numeric = (value, label, min, max, integer = false, optional = false) => {
+    if (optional && (value === undefined || value === null || value === '')) return;
+    let candidates = [value];
+    const ref = typeof value === 'string' && value.match(/^\{([a-zA-Z0-9_-]+)(?:\.([a-zA-Z0-9_-]+))?\}$/);
+    if (ref) {
+      if (!definition) return;
+      const c = (definition.characteristics || []).find(c => c.id === ref[1]);
+      if (!c || c.type === 'text') { add(`${label}: Bitte ein vorhandenes Zahlenmerkmal wählen.`); return; }
+      if (integer && c.type === 'quantity' && !Number.isInteger(Number(c.step ?? 1))) add(`${label}: Das Anzahl-Merkmal benötigt eine ganzzahlige Schrittweite.`);
+      candidates = c.type === 'quantity' ? [c.min ?? 0, c.max ?? 10, c.default ?? c.min ?? 0] : (c.values || []).map(v => ref[2] ? v[ref[2]] : v.id);
+      if (!candidates.length || (c.type === 'quantity' && ref[2])) { add(`${label}: Das Merkmal hat keine passenden Zahlenwerte.`); return; }
+    }
+    if (candidates.some(v => v === null || v === undefined || String(v).trim() === '' || !Number.isFinite(Number(v)) || Number(v) < min || Number(v) > max || integer && !Number.isInteger(Number(v)))) add(`${label}: Bitte ${integer ? 'ganze Zahlen' : 'Zahlen'} zwischen ${min} und ${max} verwenden.`);
+  };
+  if (model.dimensions !== undefined && (!model.dimensions || typeof model.dimensions !== 'object' || Array.isArray(model.dimensions))) add('Ungültige Außenmaße des GLB-Modells.');
+  for (const [key, label] of [['width', 'Breite'], ['height', 'Höhe'], ['depth', 'Tiefe']]) numeric(model.dimensions?.[key], label, .001, 100000, false, true);
+  if ((model.repetitions || []).length > 20) add('Bitte höchstens 20 Bauteile vervielfältigen.');
+  const repeated = new Set();
+  for (const r of model.repetitions || []) {
+    if (!r.name || repeated.has(r.name)) add('Jede Vervielfältigung benötigt ein eigenes Bauteil.');
+    repeated.add(r.name);
+    if (!['x', 'y', 'z'].includes(r.axis)) add('Bitte eine gültige Achse für die Vervielfältigung wählen.');
+    numeric(r.count ?? 1, 'Anzahl der Bauteile', 0, 100, true);
+    numeric(r.step ?? 0, 'Abstand der Bauteile (mm)', -10000, 10000);
+  }
   const seen = new Set(), moved = new Set();
   for (const m of model.movements || []) {
     if (!m.id || !/^[a-z][a-z0-9_-]{0,50}$/.test(m.id) || seen.has(m.id)) add('Jede Modellfunktion benötigt eine eindeutige Kennung.');
@@ -31,10 +57,22 @@ export function modelIssues(model, metadata) {
   for (const a of model.animations || []) {
     if (!a.clip || !a.id || seen.has(a.id)) add('Jede Animation benötigt einen vorhandenen Clip und eine eindeutige Kennung.');
     seen.add(a.id);
+    if (a.kind !== undefined && !['door', 'slide', 'height', 'custom'].includes(a.kind)) add('Bitte eine gültige Funktionsart der Animation auswählen.');
   }
   if (metadata) {
     const check = (list,name,kind) => { const n = list.filter(x => x.name === name).length; if (n !== 1) add(`${kind} „${name}“ ${n ? 'ist nicht eindeutig' : 'fehlt im Modell'}. Bitte Zuordnung prüfen.`); };
-    for (const n of [...(model.nodes || []),...(model.movements || [])]) check(metadata.nodes,n.name,'Bauteil');
+    for (const n of [...(model.nodes || []),...(model.movements || []),...(model.repetitions || [])]) check(metadata.nodes,n.name,'Bauteil');
+    const selected = (model.repetitions || []).map(r => metadata.nodes.find(n => n.name === r.name)).filter(Boolean);
+    const byIndex = new Map(metadata.nodes.map(n => [n.index, n]));
+    for (const root of selected) {
+      const seenNodes = new Set(), stack = [root];
+      while (stack.length) {
+        const node = stack.pop(); if (!node || seenNodes.has(node)) continue; seenNodes.add(node);
+        if (node !== root && selected.includes(node)) add('Vervielfältigungen dürfen keine übergeordneten und untergeordneten Bauteile gleichzeitig enthalten.');
+        if (node.skin !== undefined && node.skin !== null) add('Bauteile mit Skelettanimation bitte im 3D-Programm vervielfältigen.');
+        for (const child of node.children || []) stack.push(byIndex.get(child));
+      }
+    }
     for (const m of model.materials || []) check(metadata.materials,m.name,'Material');
     for (const a of model.animations || []) check(metadata.animations,a.clip,'Animation');
   }

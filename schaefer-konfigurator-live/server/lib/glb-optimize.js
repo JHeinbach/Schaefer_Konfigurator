@@ -152,6 +152,7 @@ function buildReport({ name, input, before, out, inputCheck, ms }) {
     varianten: Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { bytes: v.size, label: v.label, maxTexture: v.maxTexture, einsparungProzent: Math.max(0, Math.round((1 - v.size / input.length) * 100)), validation: v.validation, textures: v.stats.textures }])),
     masse: s ? { einheit: unit, breiteMm: toMm(s[0]), hoeheMm: toMm(s[1]), tiefeMm: toMm(s[2]) } : null,
     vorschlagMassstab: unit === 'mm' ? 0.001 : 1,
+    bauteilMetadaten: inputCheck.nodes,
     bauteile: inputCheck.nodes.filter(n => n.name).map(n => n.name),
     materialien: inputCheck.materials.filter(m => m.name).map(m => m.name),
     animationen: inputCheck.animations.map(a => a.name),
