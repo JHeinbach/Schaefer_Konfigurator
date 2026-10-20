@@ -41,7 +41,7 @@ const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [
 
 export async function render(el, { id, query }) {
   const epoch = ++editorEpoch;
-  autosave?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
+  autosave?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.publishing = false; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
   E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
   app.cleanup = () => {
     if (epoch !== editorEpoch) return;
@@ -83,7 +83,7 @@ function setupSave(epoch = editorEpoch) {
     write: async definition => {
       const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition, expectedRevision: E.revision } });
       if (epoch !== editorEpoch) return;
-      E.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+      E.revision = r.revision; E.product.hasDraft = true; E.product.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
     },
     onState: (state, error) => {
       if (epoch !== editorEpoch) return;
@@ -145,6 +145,14 @@ function paintChrome() {
   const s = E.save;
   $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="retrySave">Erneut speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Alles gespeichert'}`;
   const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
+  paintPublishState();
+}
+/* Entwurfsstatus und aktuelle Eingaben aktualisieren, ohne die Versionsnotiz zu ersetzen. */
+function paintPublishState() {
+  const button = $('[data-act="publish"]', E.el); if (!button) return;
+  const unchanged = !E.product.hasDraft && !E.pending && !!E.product.publishedVersion;
+  button.disabled = unchanged || E.issues.some(i => i.level === 'fehler') || E.invalid.size > 0 || !!E.publishing;
+  const notice = $('#noDraftNotice', E.el); if (notice) notice.hidden = !unchanged;
 }
 const issuesBox = step => { const iss = issuesOf(step); return iss.length ? `<section class="card ed-card"><h3>Offene Punkte in diesem Schritt (${iss.length})</h3>${iss.map(i => issueHtml(i)).join('')}</section>` : ''; };
 function paintStep() {
@@ -154,6 +162,7 @@ function paintStep() {
   $('#stepBody', E.el).innerHTML = `<div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
+  paintPublishState();
   if (E.step === 'darstellung') initPreview();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
@@ -367,7 +376,7 @@ function stepPublish() {
   const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
   const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
-  const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div>${!p.hasDraft && p.publishedVersion ? '<p class="small muted" style="margin-top:8px">Keine Änderungen seit der letzten Veröffentlichung.</p>' : ''}` : '');
+  const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div><p id="noDraftNotice" class="small muted" style="margin-top:8px" ${!p.hasDraft && !E.pending && p.publishedVersion ? '' : 'hidden'}>Keine Änderungen seit der letzten Veröffentlichung.</p>` : '');
   const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Als Entwurf zurückholen', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
   return issues + test + presets + publish + versions;
 }
@@ -531,9 +540,15 @@ const ACT = {
     } catch (e) { out.innerHTML = `<div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div>`; }
   },
   publish: async () => {
-    if (!(await flush())) return;
-    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); paint(); }
-    catch (e) { if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
+    if (E.publishing) return;
+    const epoch = editorEpoch; E.publishing = true; paintPublishState();
+    try {
+      if (!(await flush()) || epoch !== editorEpoch) return;
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } });
+      if (epoch !== editorEpoch) return;
+      toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); paint();
+    } catch (e) { if (epoch !== editorEpoch) return; if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
+    finally { if (epoch === editorEpoch) { E.publishing = false; paintPublishState(); } }
   },
   setStatus: async status => {
     if (status === 'archiviert' && !(await confirmDialog({ title: 'Produkt archivieren?', text: 'Es verschwindet aus dem Konfigurator. Gespeicherte Konfigurationen bleiben erhalten. Es kann wieder hervorgeholt werden.', ok: 'Archivieren', danger: true }))) return;

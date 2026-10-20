@@ -208,6 +208,25 @@ test('Archiv zurückholen bleibt offline, prüft Rechte/Revision und erhält ina
   switchModel(restored.j.definition, 'glb'); assert.deepEqual(restored.j.definition.model, glb);
 });
 
+test('Erneute Produktänderung nach Freigabe erhält einen veröffentlichbaren Entwurf und eine neue Version', async () => {
+  const path = '/api/intern/produkte/spind-serie-neu';
+  const before = await admin.get(path);
+  assert.equal(before.j.product.hasDraft, false); assert.equal(before.j.product.publishedVersion, 1);
+  const def = before.j.definition; def.tagline = 'Neue Farben verfügbar';
+  const saved = await admin.put(path, { definition: def, expectedRevision: before.j.revision });
+  assert.equal(saved.status, 200);
+  const changed = await admin.get(path);
+  assert.equal(changed.j.product.hasDraft, true); assert.equal(changed.j.revision, saved.j.revision);
+  const published = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision, notiz: 'Neue Farben' });
+  assert.equal(published.status, 200); assert.equal(published.j.version, 2);
+  const after = await admin.get(path);
+  assert.equal(after.j.product.hasDraft, false); assert.equal(after.j.definition.tagline, def.tagline);
+  const old = await admin.get(`${path}/version/1`);
+  assert.notEqual(old.j.definition.tagline, def.tagline, 'Die vorherige Freigabe bleibt unverändert.');
+  const duplicate = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: after.j.revision });
+  assert.equal(duplicate.status, 409); assert.equal(duplicate.j.code, 'keine_aenderung');
+});
+
 /* 8b. KI-Import */
 test('KI-Import: Prompt, Prüfung, Fehler blockieren, Übernahme als Entwurf, nur mit Produktrecht', async () => {
   const fs = await import('node:fs');
