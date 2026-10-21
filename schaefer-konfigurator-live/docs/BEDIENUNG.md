@@ -37,9 +37,15 @@
 
 ## 3. Für das Produktmanagement: neues Produkt anlegen
 
-**Produkte** → „Neues Produkt“ → Name eingeben → Startpunkt wählen (empfohlen: *Spind (Baukasten)* oder *Eigenes 3D-Modell (GLB)*) → „Assistent starten“.
+**Produkte** → „Neues Produkt“ → Name eingeben → Startpunkt wählen (empfohlen: *Spind (Baukasten)* oder *Eigenes 3D-Modell (GLB)*) → „Als Entwurf speichern“. Erst dieser Klick legt das Produkt an und öffnet den Assistenten.
 
-Der Assistent hat sechs Schritte. Links steht an jedem Schritt, wie viele Punkte noch offen sind (rot = muss behoben werden). Alles wird automatisch gespeichert; bearbeitet jemand anderes gleichzeitig, wird nichts überschrieben, sondern ein Hinweis angezeigt.
+Der Assistent hat sechs Schritte. Links steht an jedem Schritt, wie viele Punkte noch offen sind (rot = muss behoben werden). Änderungen bleiben zunächst ungespeichert, auch beim Wechsel zwischen Schritten und bei der Stichprobe. Mit **„Als Entwurf speichern“** sichern Sie den aktuellen Stand. Bearbeitet jemand anderes gleichzeitig, wird nichts überschrieben, sondern ein Hinweis angezeigt.
+
+**Bearbeitung verlassen:** Bei ungespeicherten Änderungen erscheint innerhalb des Mitarbeiterbereichs **„Entwurf speichern?“**. **Ja** speichert und verlässt die Bearbeitung nach erfolgreicher Bestätigung; **Nein** verwirft die ungespeicherten Änderungen. Ein bereits gespeicherter Entwurf bleibt bei Nein erhalten. Schließen Sie die Rückfrage über das Kreuz oder Escape, bleiben Sie im Editor. Beim direkten Schließen oder Neuladen des Browser-Tabs erscheint die eigene Warnung des Browsers; dabei wird nicht automatisch gespeichert.
+
+**Entwurf löschen:** Links im Assistenten **„Entwurf löschen“** wählen und bestätigen. Bei einem bereits veröffentlichten Produkt wird nur der Entwurf entfernt und die veröffentlichte Version wieder geladen. Bei einem noch nie veröffentlichten Produkt wird das Produkt samt Entwurf entfernt und im Papierkorb gesichert; hochgeladene Medien bleiben erhalten. Verweisen gespeicherte Vorgänge oder Endproduktnummern darauf, wird das Löschen verhindert – dann das Produkt archivieren.
+
+**Veröffentlichen und Vorschau:** Zuerst ausdrücklich als Entwurf speichern. Die Stichprobe prüft auch ungespeicherte Eingaben, während die Konfigurator-Vorschau den gespeicherten Stand verwendet. Das Laden einer früheren Version zur Bearbeitung speichert ebenfalls noch nichts.
 
 | Schritt | Was tun | Typische Hinweise |
 |---|---|---|
@@ -125,7 +131,7 @@ Die Geometrie ist in allen Stufen identisch und exakt (keine Rundung, keine Vere
 
 Genau eine Datei im passenden Bild-/Modellbereich auswählen oder ablegen. Ein Bild gehört in Grunddaten, ein GLB in 3D-Darstellung. Während Übertragung und Verarbeitung zeigt der Bereich den Fortschritt; „Abbrechen“ erhält die bisherige Darstellung. Ein Abbruch kann eine bereits auf dem Server fertig verarbeitete Datei nicht rückwirkend löschen, übernimmt sie aber nicht automatisch in das Produkt.
 
-Der Produkteditor speichert Änderungen nacheinander. Vor einem Schrittwechsel wartet er auf die letzte Bestätigung. Ungültige Zahlen werden markiert und nicht stillschweigend durch den alten Wert ersetzt. Bei Fehlern bleibt „Nicht gespeichert“ mit Hinweis und „Erneut speichern“ sichtbar. Bei fremder Produktrevision den eigenen Entwurf zunächst als Datei sichern, dann den neuen Stand laden.
+Der Produkteditor speichert nur nach ausdrücklichem Klick. Eingaben während eines laufenden Speichervorgangs bleiben als weitere ungespeicherte Änderungen erhalten. Ungültige Zahlen werden markiert und nicht stillschweigend durch den alten Wert ersetzt. Bei Fehlern bleibt „Nicht gespeichert“ mit Hinweis und „Erneut als Entwurf speichern“ sichtbar. Es gibt keinen automatischen Wiederholungsversuch. Bei fremder Produktrevision den eigenen Stand zunächst als Datei sichern, dann den neuen Stand laden. Hochgeladene Dateien werden separat in der Medienbibliothek abgelegt; ihre Zuordnung zum Produkt muss als Entwurf gespeichert werden.
 
 | Fehlercode | Bedeutung und nächster Schritt |
 |---|---|

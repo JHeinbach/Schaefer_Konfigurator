@@ -386,8 +386,8 @@ export function registerStaff(r) {
   r.post('/api/intern/produkte/:id/verwerfen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 4096);
-    await catalog.discardDraft(params.id, user, b.expectedRevision);
-    sendJson(res, 200, { ok: true });
+    const result = await withActor(user.email, () => catalog.discardDraft(params.id, user, b.expectedRevision));
+    sendJson(res, 200, { ok: true, ...result });
   });
   r.post('/api/intern/produkte/:id/version', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
