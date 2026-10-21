@@ -168,7 +168,9 @@ Das Produktmanagement arbeitet unter `/intern` im Produkt-Assistenten:
 5. **Artikel & Preise:** lieferbare Kombinationen, Artikelnummern und Preise zuordnen.
 6. **Prüfen & Veröffentlichen:** Befunde bearbeiten, testen und die Produktversion freigeben.
 
-Ein gespeicherter Entwurf ist noch keine freigegebene Produktversion. Bereits freigegebene Versionen bleiben unveränderlich; Anpassungen erfolgen über einen neuen Entwurf. Die Veröffentlichung eines Produkts und die Veröffentlichung des Anwendungscodes auf Vercel sind getrennte Vorgänge.
+Änderungen werden erst mit **„Als Entwurf speichern“** gesichert. Beim Verlassen des Editors fragt **„Entwurf speichern?“** mit **Ja/Nein** nach; Schrittwechsel und Stichprobe speichern nichts. **„Entwurf löschen“** entfernt bei veröffentlichten Produkten nur den Entwurf. Noch nie veröffentlichte Produkte können samt Entwurf entfernt werden, sofern keine gespeicherten Vorgänge oder Endproduktnummern darauf verweisen; die Sicherung landet im Papierkorb.
+
+Ein gespeicherter Entwurf ist noch keine freigegebene Produktversion. Vor der Veröffentlichung den gewünschten Stand ausdrücklich speichern. Bereits freigegebene Versionen bleiben unveränderlich; Anpassungen erfolgen über einen neuen Entwurf. Die Veröffentlichung eines Produkts und die Veröffentlichung des Anwendungscodes auf Vercel sind getrennte Vorgänge.
 
 ### Ein eigenes 3D-Modell verwenden
 

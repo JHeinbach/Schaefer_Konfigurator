@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Zustand, Laden, Rechte
-     2. Speichern: automatisch nach jeder Änderung, mit Konfliktschutz (Revision)
+     2. Speichern: ausdrücklich per Knopf oder Ja beim Verlassen, mit Konfliktschutz (Revision)
      3. Prüfung: sofort im Browser (shared/product-check.js) + Modellprüfung vom Server
      4. Rahmen: Schrittleiste mit Fehlerzählern, Speicherstand, Befunde des Schritts
      5. Schritt 1 Grunddaten       – Name, Texte, Kennwerte, Produktbilder
@@ -33,22 +33,22 @@ import { switchModel, editorActionAllowed } from '/shared/model-editor.js';
 import { surfaceOptions } from '/shared/surface-library.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { uploadFile } from './upload.js';
-import { createAutosave } from '../autosave.js';
+import { createDraftSession } from '../draft-session.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
    --------------------------------------------------------------------- */
-let editorEpoch = 0, autosave = null;
+let editorEpoch = 0, draftSession = null;
 const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [], step: 'grunddaten', issues: [], serverIssues: [], canEdit: false, canPublish: false,
   save: { state: 'ok', at: null, msg: '' }, preview: null, buildModel: null, assets: {}, tableFilter: '', pending: false };
 
 export async function render(el, { id, query }) {
   const epoch = ++editorEpoch;
-  autosave?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.uploadBatch = false; E.activeComponent = ''; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
+  draftSession?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.publishing = false; E.operation = false; E.leaveQuestion = null; E.uploadBatch = false; E.activeComponent = ''; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
   E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
   app.cleanup = () => {
     if (epoch !== editorEpoch) return;
-    editorEpoch++; autosave?.dispose(); E.upload?.abort(); disposePreview();
+    editorEpoch++; draftSession?.dispose(); E.upload?.abort(); disposePreview();
     for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.removeEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
   };
   await loadSurfaceLibrary(true);
@@ -78,8 +78,8 @@ const chars = () => E.def.characteristics;
    2. Speichern
    --------------------------------------------------------------------- */
 function setupSave(epoch = editorEpoch) {
-  autosave?.dispose();
-  autosave = createAutosave({
+  draftSession?.dispose();
+  draftSession = createDraftSession({
     read: () => {
       if (E.invalid.size) throw { message: 'Eine Zahl ist noch ungültig.', hint: 'Bitte das markierte Zahlenfeld korrigieren, zum Beispiel 1.234,50.', code: 'eingabe_zahl' };
       return structuredClone(E.def);
@@ -87,16 +87,16 @@ function setupSave(epoch = editorEpoch) {
     write: async definition => {
       const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition, expectedRevision: E.revision } });
       if (epoch !== editorEpoch) return;
-      E.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+      E.revision = r.revision; E.product.hasDraft = true; E.product.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
     },
     onState: (state, error) => {
       if (epoch !== editorEpoch) return;
       E.pending = state !== 'ok';
       E.save = { state, at: state === 'ok' ? new Date() : E.save.at, msg: error?.message || '', hint: error?.hint || '' };
-      app.leaveGuard = state === 'ok' && !E.upload ? null : leaveGuard;
+      updateLeaveGuard();
       check(); paintChrome();
       if (error?.code === 'veraltet') {
-        autosave.dispose();
+        draftSession.dispose();
         const d = openDialog({ title: 'Inzwischen von jemand anderem geändert', dismissable: false, body: '<p>Ihre Änderungen wurden nicht gespeichert, damit keine fremden Änderungen überschrieben werden. Sichern Sie Ihren Entwurf als Datei und laden Sie anschließend den aktuellen Stand.</p>', foot: '<button class="btn ghost" id="backup">Meinen Entwurf sichern</button><button class="btn primary" id="rl">Neuen Stand laden</button>' });
         d.$('#backup').onclick = () => {
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E.def, null, 2)], { type: 'application/json' })); a.download = `${E.id}-entwurf.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -108,22 +108,40 @@ function setupSave(epoch = editorEpoch) {
 }
 function changed({ rerender = false } = {}) {
   if (!E.canEdit) return;
-  check(); autosave.mark();
+  check(); draftSession.mark();
   if (rerender) paintStep(); else if (E.step === 'darstellung') schedulePreview();
 }
-async function save() { return flush(); }
-async function flush() {
-  try { await autosave?.flush(); return E.save.state !== 'err'; }
-  catch { return false; }
+async function save() {
+  if (E.upload || E.uploadBatch) { toast('Bitte den Upload zuerst abschließen oder abbrechen.', { kind: 'err' }); return false; }
+  try { await draftSession?.save(); return !E.pending; } catch { return false; }
+}
+function updateLeaveGuard() { app.leaveGuard = E.pending || E.upload || E.uploadBatch || E.save.state === 'busy' || E.operation ? leaveGuard : null; }
+function setOperation(active) { E.operation = active; lockUploadControls(active); updateLeaveGuard(); paintChrome(); }
+async function savedStandRequired() {
+  try { await draftSession?.wait(); } catch { return false; }
+  if (E.pending) { toast('Bitte die Änderungen zuerst mit „Als Entwurf speichern“ sichern.', { kind: 'err', ms: 7000 }); return false; }
+  return true;
 }
 async function leaveGuard() {
-  if (E.invalid.size) { toast('Bitte zuerst das rot markierte Zahlenfeld korrigieren. Der ungültige Wert wurde nicht gespeichert.', { kind: 'err', ms: 8000 }); E.el.querySelector('[aria-invalid="true"]')?.focus(); return false; }
-  if (E.upload) {
-    if (!(await confirmDialog({ title: 'Upload noch nicht abgeschlossen', text: 'Beim Verlassen wird der laufende Upload abgebrochen. Bereits zugeordnete Dateien und Änderungen werden zuvor gespeichert. Trotzdem verlassen?', ok: 'Verlassen', danger: true }))) return false;
-    E.upload.abort();
-  }
-  const ok = await flush();
-  return ok || confirmDialog({ title: 'Änderungen nicht gespeichert', text: 'Die letzte Änderung konnte nicht gespeichert werden. Ihre Eingaben würden beim Verlassen verloren gehen. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
+  if (E.operation) { toast('Bitte den laufenden Vorgang zuerst abschließen lassen.', { kind: 'err' }); return false; }
+  if (E.leaveQuestion) return E.leaveQuestion;
+  E.leaveQuestion = (async () => {
+    try { await draftSession?.wait(); } catch { /* Bei Fehlern entscheiden die Nutzer über Speichern oder Verwerfen. */ }
+    if (!E.pending && !E.upload && !E.uploadBatch) return true;
+    const choice = await new Promise(resolve => {
+      const d = openDialog({ title: 'Entwurf speichern?', body: `<p>Sie haben ungespeicherte Änderungen.</p>${E.upload ? '<p>Der laufende Upload wird beim Verlassen abgebrochen. Bereits zugeordnete Dateien können Sie speichern.</p>' : ''}<p>Mit „Ja“ speichern Sie den aktuellen Entwurf. Mit „Nein“ verlassen Sie die Bearbeitung ohne diese Änderungen zu speichern.</p>`, foot: '<button class="btn ghost" data-draft-no>Nein</button><button class="btn primary" data-draft-yes>Ja</button>', onClose: resolve });
+      d.$('[data-draft-no]').onclick = () => d.close(false); d.$('[data-draft-yes]').onclick = () => d.close(true);
+    });
+    if (choice === undefined) return false;
+    E.upload?.abort();
+    // Die Queue darf nach einem bewussten Abbruch keine weitere Datei mehr zuordnen.
+    if (E.uploadBatch) { E.uploadBatch = false; E.uploadBatchCancelled = true; }
+    if (!choice) return true;
+    // Ein abgebrochener Upload fügt nichts mehr hinzu; bereits zugeordnete Teile sind in E.def.
+    E.upload = null; lockUploadControls(false);
+    return save();
+  })();
+  try { return await E.leaveQuestion; } finally { E.leaveQuestion = null; }
 }
 
 /* ---------------------------------------------------------------------
@@ -140,18 +158,26 @@ const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span clas
 function paint() {
   const p = E.product;
   E.el.innerHTML = pageHead({ title: esc(E.def.name || 'Produkt'), crumbs: '<a href="/intern/produkte">Produkte</a> ›',
-    lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} <span class="mono small">${esc(E.id)}</span> · Änderungen hier sind ein Entwurf, bis Sie veröffentlichen.`,
-    acts: `<a class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Vorschau im Konfigurator</a>` })
+    lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} <span class="mono small">${esc(E.id)}</span> · Änderungen bleiben ungespeichert, bis Sie „Als Entwurf speichern“ wählen.`,
+    acts: `<a id="savedPreview" class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Gespeicherten Stand ansehen</a>` })
     + (!E.canEdit ? noteBox('eye', 'Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
-    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div></aside><div id="stepBody"></div></div>`;
+    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
   paintChrome(); paintStep();
 }
 function paintChrome() {
   $('#steps', E.el).innerHTML = STEPS.map((s, i) => { const iss = issuesOf(s.id), e = iss.filter(x => x.level === 'fehler').length, w = iss.filter(x => x.level === 'warnung').length;
     return `<button data-act="goStep" data-arg="${s.id}" ${s.id === E.step ? 'aria-current="step"' : ''}><span class="no">${i + 1}</span><span>${s.title}<br><span class="small muted" style="font-weight:400">${s.sub}</span></span>${e ? `<span class="err" title="${e} Fehler">${e}</span>` : w ? `<span class="warn" title="${w} Warnungen">${w}</span>` : ''}</button>`; }).join('');
   const s = E.save;
-  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="retrySave">Erneut speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Alles gespeichert'}`;
+  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'dirty' ? '<span class="dot" style="background:var(--warn)"></span> Ungespeicherte Änderungen' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="saveDraft">Erneut als Entwurf speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Gespeicherter Stand'}`;
+  $('#draftButtons', E.el).innerHTML = E.canEdit ? `<button class="btn primary" data-act="saveDraft" ${!E.pending || E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>Als Entwurf speichern</button>${E.product.hasDraft ? `<button class="btn ghost sm" data-act="deleteDraft" ${E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>${icon('trash', 's')} Entwurf löschen</button>` : ''}` : '';
+  paintPublishState();
   const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
+}
+function paintPublishState() {
+  const button = $('[data-act="publish"]', E.el);
+  if (button) button.disabled = !E.product.hasDraft || E.pending || E.issues.some(i => i.level === 'fehler') || !!E.publishing;
+  const hint = $('#publishHint', E.el); if (hint) hint.textContent = E.pending ? 'Bitte Änderungen zuerst als Entwurf speichern.' : !E.product.hasDraft && E.product.publishedVersion ? 'Keine Änderungen seit der letzten Veröffentlichung.' : '';
+  const preview = $('#savedPreview', E.el); if (preview) { preview.setAttribute('aria-disabled', String(E.pending)); preview.title = E.pending ? 'Für die Vorschau bitte zuerst als Entwurf speichern.' : 'Gespeicherten Stand im Konfigurator öffnen'; }
 }
 const issuesBox = step => { const iss = issuesOf(step); return iss.length ? `<section class="card ed-card"><h3>Offene Punkte in diesem Schritt (${iss.length})</h3>${iss.map(i => issueHtml(i)).join('')}</section>` : ''; };
 function paintStep() {
@@ -161,7 +187,8 @@ function paintStep() {
   $('#stepBody', E.el).innerHTML = `<div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
-  if (E.upload || E.uploadBatch) lockUploadControls(true);
+  paintPublishState();
+  if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
   if (E.step === 'darstellung') initPreview();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
@@ -414,8 +441,8 @@ function stepPublish() {
   const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
   const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
-  const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div>${!p.hasDraft && p.publishedVersion ? '<p class="small muted" style="margin-top:8px">Keine Änderungen seit der letzten Veröffentlichung.</p>' : ''}` : '');
-  const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Als Entwurf zurückholen', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
+  const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div><p id="publishHint" class="small muted" style="margin-top:8px"></p>` : '');
+  const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Zur Bearbeitung laden', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
   return issues + test + presets + publish + versions;
 }
 
@@ -440,12 +467,12 @@ function onInput(e) {
   if (t.dataset.upload && e.type === 'change') { handleUploadFiles([...t.files], t).catch(fail); t.value = ''; return; }
   const path = t.dataset.path; if (!path || !E.canEdit) return;
   if (e.type === 'input' && t.tagName === 'SELECT') return;
-  if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Speichern ist schon über „input“ angestoßen
+  if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Änderung wurde bereits über „input“ gemerkt
   // Sonderfälle: Operator/Wirkung in Regeln
   if (path.endsWith('.__op')) { const base = path.slice(0, -5), c = getPath(E.def, base); const vals = c.in || c.notIn || []; delete c.in; delete c.notIn; c[t.value] = vals; return changed({ rerender: true }); }
   if (path.endsWith('.__kind')) { const base = path.slice(0, -7), eff = getPath(E.def, base); for (const k of ['only', 'not', 'set', 'hide']) delete eff[k]; eff[t.value] = t.value === 'hide' ? true : t.value === 'set' ? undefined : []; return changed({ rerender: true }); }
   let v = t.value;
-  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { E.invalid.add(path); t.setAttribute('aria-invalid', 'true'); t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; autosave.mark(); return; } E.invalid.delete(path); t.removeAttribute('aria-invalid'); t.style.borderColor = ''; t.title = ''; }
+  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { E.invalid.add(path); t.setAttribute('aria-invalid', 'true'); t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; draftSession.mark(); return; } E.invalid.delete(path); t.removeAttribute('aria-invalid'); t.style.borderColor = ''; t.title = ''; }
   if (path.startsWith('model.params.') && (v === 'true' || v === 'false')) v = v === 'true';
   // Wechsel des Merkmals in einer Bedingung/Wirkung: zugehörige Werte leeren
   if (/\.(c)$/.test(path) && t.tagName === 'SELECT') { const base = getPath(E.def, path.slice(0, -2)) || {}; for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(base[k])) base[k] = []; if (base.set !== undefined) delete base.set; }
@@ -482,9 +509,22 @@ const ACT = {
     const d = openDialog({ title: 'Vorhandene GLB-Datei wählen', body: `<div class="field"><label>GLB-Datei</label><select id="glbAsset">${r.items.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div>${r.items.length ? '' : '<p class="muted">Noch keine GLB-Dateien vorhanden. Bitte eine Datei hochladen.</p>'}`, foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="assignAsset" ${r.items.length ? '' : 'disabled'}>Zuordnen</button>` });
     d.$('#assignAsset').onclick = () => { if (epoch !== editorEpoch || E.upload || getPath(E.def, path) !== model) return; const item = r.items.find(a => a.id === d.$('#glbAsset').value); assignGlb(model, item); d.close(); changed({ rerender: true }); };
   },
+  saveDraft: async () => { if (await save()) toast('Entwurf gespeichert.', { kind: 'ok' }); },
   retrySave: () => save(),
+  deleteDraft: async () => {
+    if (E.save.state === 'busy') return;
+    const text = E.product.publishedVersion ? 'Der gespeicherte Entwurf und ungespeicherte Eingaben werden verworfen. Die veröffentlichte Version bleibt erhalten.' : 'Dieses noch nie veröffentlichte Produkt wird einschließlich seines Entwurfs entfernt. Hochgeladene Dateien bleiben erhalten.';
+    if (!(await confirmDialog({ title: 'Entwurf löschen?', text, ok: 'Entwurf löschen', danger: true }))) return;
+    const epoch = editorEpoch; setOperation(true);
+    try {
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/verwerfen`, { method: 'POST', body: { expectedRevision: E.revision } });
+      draftSession?.dispose(); E.pending = false; app.leaveGuard = null;
+      if (r.removed) { E.operation = false; toast('Entwurf gelöscht.', { kind: 'ok' }); await go('/intern/produkte'); }
+      else { await load(); setupSave(); E.save = { state: 'ok', at: null, msg: '' }; paint(); toast('Entwurf gelöscht. Die veröffentlichte Version ist wieder geladen.', { kind: 'ok' }); }
+    } catch (e) { fail(e); } finally { if (epoch === editorEpoch) setOperation(false); }
+  },
   retryAssetReport: id => { delete E.assets[id || E.def.model.assetId]; paintStep(); },
-  goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (!(await flush())) return; E.step = id; paint(); window.scrollTo({ top: 0 }); },
+  goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; } E.step = id; paint(); window.scrollTo({ top: 0 }); },
   addFact: () => { E.def.facts.push({ label: '', value: '' }); changed({ rerender: true }); },
   delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
   delImage: i => { E.def.images.splice(+i, 1); changed({ rerender: true }); },
@@ -592,32 +632,36 @@ const ACT = {
   runTest: async () => {
     const out = $('#testOut', E.el); out.innerHTML = '<span class="spinner"></span>';
     try {
-      if (!(await flush())) return;
-      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: {} });
+      if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: { definition: structuredClone(E.def) } });
       out.innerHTML = `<div class="note ${r.ohneArtikel ? 'err' : 'ok'}" style="margin-bottom:12px">${icon(r.ohneArtikel ? 'warn' : 'ok')}<span><b>${r.gesamt - r.ohneArtikel} von ${r.gesamt}</b> zufälligen Auswahlen ergeben einen Artikel. ${r.ohnePreis} ohne vollständigen Preis, ${r.angepasst} wurden durch Regeln/Tabelle angepasst (das ist normal).${r.beispiele.length ? `<br><br><b>Beispiele ohne Artikel</b> (Zeile in Schritt 5 ergänzen oder per Regel verbieten):<br>${r.beispiele.map(esc).join('<br>')}` : ''}</span></div>`;
     } catch (e) { out.innerHTML = `<div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div>`; }
   },
   publish: async () => {
-    if (!(await flush())) return;
-    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); paint(); }
+    if (!(await savedStandRequired()) || E.publishing) return;
+    E.publishing = true; setOperation(true);
+    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); setupSave(); paint(); }
     catch (e) { if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
+    finally { E.publishing = false; setOperation(false); }
   },
   setStatus: async status => {
     if (status === 'archiviert' && !(await confirmDialog({ title: 'Produkt archivieren?', text: 'Es verschwindet aus dem Konfigurator. Gespeicherte Konfigurationen bleiben erhalten. Es kann wieder hervorgeholt werden.', ok: 'Archivieren', danger: true }))) return;
-    if (!(await flush())) return;
-    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status, expectedRevision: E.revision } }); toast('Status geändert.', { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
+    if ((E.pending || E.save.state === 'busy') && !(await leaveGuard())) return;
+    setOperation(true);
+    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status, expectedRevision: E.revision } }); toast('Status geändert.', { kind: 'ok' }); await load(); setupSave(); E.pending = false; E.save = { state: 'ok', at: null, msg: '' }; updateLeaveGuard(); paint(); } catch (e) { fail(e); } finally { setOperation(false); }
   },
   restore: async v => {
-    if (!(await confirmDialog({ title: `Version ${v} zurückholen?`, text: 'Der aktuelle Entwurf wird durch diese Version ersetzt. Veröffentlicht wird erst, wenn Sie es bestätigen.', ok: 'Zurückholen' }))) return;
-    if (!(await flush())) return;
-    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version`, { method: 'POST', body: { version: Number(v), expectedRevision: E.revision } }); toast(`Version ${v} als Entwurf geladen.`, { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
+    if (!(await confirmDialog({ title: `Version ${v} zur Bearbeitung laden?`, text: 'Ungespeicherte Eingaben werden ersetzt. Der gespeicherte Entwurf bleibt erhalten, bis Sie ausdrücklich „Als Entwurf speichern“ wählen.', ok: 'Version laden' }))) return;
+    setOperation(true);
+    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version/${encodeURIComponent(v)}`); E.def = strip(r.definition); ensureShape(E.def); E.invalid.clear(); E.serverIssues = []; changed(); paint(); toast('Version geladen. Änderungen sind noch nicht gespeichert.', { kind: 'ok' }); } catch (e) { fail(e); } finally { setOperation(false); }
   },
   testMove: id => { if (E.preview) E.preview.toggle(id); },
 };
 function onClick(e) {
+  if (e.target.closest('#savedPreview') && E.pending) { e.preventDefault(); toast('Bitte zuerst als Entwurf speichern, um den bearbeiteten Stand im Konfigurator zu sehen.', { kind: 'err' }); return; }
   const b = e.target.closest('[data-act]'); if (!b || !E.el.contains(b)) return;
   if ((E.upload || E.uploadBatch) && !['testMove', 'retrySave'].includes(b.dataset.act)) { toast('Bitte den laufenden Upload zuerst abschließen oder abbrechen.', { kind: 'err' }); return; }
-  if (b.disabled || !editorActionAllowed(b.dataset.act, { canEdit: E.canEdit, canPublish: E.canPublish, archived: E.product.status === 'archiviert' }, b.dataset.arg)) return;
+  if (E.operation || b.disabled || !editorActionAllowed(b.dataset.act, { canEdit: E.canEdit, canPublish: E.canPublish, archived: E.product.status === 'archiviert' }, b.dataset.arg)) return;
   if (b.tagName !== 'INPUT') e.preventDefault();
   const fn = ACT[b.dataset.act]; if (!fn) return;
   Promise.resolve().then(() => fn(b.dataset.arg, b)).catch(fail);
@@ -694,9 +738,9 @@ async function handleUploadFiles(files, input) {
     await doUpload(files[0], kind, input.dataset.uploadPath || 'model'); return;
   }
   if ((E.def.model.components || []).length + files.length > COMPONENT_LIMIT) { toast(`Höchstens ${COMPONENT_LIMIT} GLB-Bauteile pro Produkt.`, { kind: 'err' }); return; }
-  const epoch = editorEpoch; E.uploadBatch = true;
-  try { for (const file of files) { if (epoch !== editorEpoch || !(await doUpload(file, 'component'))) break; } }
-  finally { if (epoch === editorEpoch) { E.uploadBatch = false; lockUploadControls(false); } }
+  const epoch = editorEpoch; E.uploadBatch = true; E.uploadBatchCancelled = false;
+  try { for (const file of files) { if (epoch !== editorEpoch || E.uploadBatchCancelled || !(await doUpload(file, 'component'))) break; } }
+  finally { if (epoch === editorEpoch) { E.uploadBatch = false; lockUploadControls(false); updateLeaveGuard(); paintChrome(); } }
 }
 async function doUpload(file, kind, path = 'model') {
   if (!E.canEdit || E.upload) return;
@@ -720,7 +764,7 @@ async function doUpload(file, kind, path = 'model') {
     if (epoch !== editorEpoch) return;
     show(controller.signal.aborted ? '<div class="note" role="status" style="margin-top:10px">Upload abgebrochen. Die bisherige Darstellung bleibt erhalten.</div>' : `<div class="note err" role="alert" style="margin-top:10px">${icon('warn')}<span>${errHtml(error)}</span></div>`);
   } finally {
-    if (epoch === editorEpoch) { E.upload = null; if (!E.uploadBatch) lockUploadControls(false); if (!E.pending) app.leaveGuard = null; }
+    if (epoch === editorEpoch) { E.upload = null; if (!E.uploadBatch) lockUploadControls(false); updateLeaveGuard(); paintChrome(); }
   }
 }
 

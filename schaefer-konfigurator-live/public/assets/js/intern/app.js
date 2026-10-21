@@ -100,7 +100,7 @@ function paletteItems() {
     { icon: 'shield', title: 'Zwei-Faktor-Anmeldung', sub: 'Einrichten oder verwalten', run: () => openTwoFactorDialog(), words: '2fa sicherheit authenticator' },
     { icon: 'key', title: 'Passwort ändern', run: () => changePassword(), words: 'kennwort' },
     { icon: 'help', title: 'Tastenkürzel anzeigen', run: () => showShortcuts(), keys: '?', words: 'hilfe tastatur' },
-    { icon: 'logout', title: 'Abmelden', run: () => logout('/intern'), words: 'logout' },
+    { icon: 'logout', title: 'Abmelden', run: () => leaveAndLogout(), words: 'logout' },
   ].filter(Boolean).map(x => ({ group: 'Aktionen', ...x }));
   const inv = Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [id, k]));
   const pages = NAV.filter(n => !n.sec && (!n.perm || can(n.perm))).map(n => ({ group: 'Seiten', icon: n.icon, title: n.name, href: n.href, keys: inv[n.id] ? 'g ' + inv[n.id] : '', words: 'seite gehe' }));
@@ -115,6 +115,11 @@ export async function go(href, { replace = false } = {}) {
   app.leaveGuard = null;
   if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
   route();
+}
+async function leaveAndLogout() {
+  if (app.leaveGuard && !(await app.leaveGuard())) return;
+  app.leaveGuard = null;
+  await logout('/intern');
 }
 let generation = 0;
 /* Breite Tabellen scrollen auf schmalen Bildschirmen in sich selbst – die Seite läuft nie seitlich über */
@@ -199,7 +204,7 @@ function toggleMeMenu() {
     <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a><hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
-  const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => logout('/intern') };
+  const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => leaveAndLogout() };
   m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeMeMenu(); act[b.dataset.m](); });
   m.querySelector('[role=menuitem]').focus();
   if (!versionText) fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (!v) return; versionText = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}${v.lokalGeaendert ? ' · lokale Änderungen' : ''}`; const el = $('#ver'); if (el) el.textContent = versionText; }).catch(() => {});

@@ -16,7 +16,7 @@ const STATE = p => p.status === 'archiviert' ? ['grau', 'archiviert'] : p.live ?
 export async function render(el, params = {}) {
   const r = await api('/api/intern/produkte');
   el.innerHTML = pageHead({ title: 'Produkte', lead: 'Was Kunden im Konfigurator sehen.', acts: r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button><a class="btn ghost" href="/intern/produkte/ki-import">${icon('wand', 's')} Mit KI importieren</a>` : '' })
-    + helpBox('Wie Änderungen sichtbar werden', 'Änderungen werden zuerst als Entwurf gespeichert und erst mit „Veröffentlichen“ für Kunden sichtbar.')
+    + helpBox('Wie Änderungen sichtbar werden', 'Bearbeitungen werden erst mit „Als Entwurf speichern“ gesichert. Erst „Veröffentlichen“ macht den gespeicherten Entwurf für Kunden sichtbar.')
     + (r.darfBearbeiten ? '' : noteBox('eye', 'Nur ansehen', 'Ihre Rolle darf Produkte ansehen und im Konfigurator testen, aber nicht ändern. Änderungswünsche bitte an das Produktmanagement.'))
     + `<div class="prod-grid">${r.items.map(p => { const [c, t] = STATE(p); return `<a class="card prod-card" href="/intern/produkte/${encodeURIComponent(p.id)}">
         <span class="im">${p.image ? `<img src="${esc(p.image)}" alt="">` : icon('cube', 'xl')}<span class="badges"><span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf offen</span>' : ''}</span></span>
@@ -50,12 +50,12 @@ const STARTS = [
 ];
 function newProduct(items) {
   let start = 'spind';
-  const d = openDialog({ title: 'Neues Produkt', sub: 'Der Assistent führt danach Schritt für Schritt durch alles Nötige. Nichts ist für Kunden sichtbar, bis Sie veröffentlichen.',
+  const d = openDialog({ title: 'Neues Produkt', sub: '„Als Entwurf speichern“ legt den gewählten Startpunkt an und öffnet den Assistenten. Weitere Änderungen speichern Sie dort ausdrücklich. Für Kunden ist noch nichts sichtbar.',
     body: `<div class="field"><label for="pn">Produktname</label><input id="pn" placeholder="z. B. Kleiderspind Serie 3" autofocus><div class="help">Kann später geändert werden. Daraus entsteht die Kurzbezeichnung (ID) für Links und Nummern.</div></div>
       <div class="label" style="margin-bottom:8px">Womit beginnen?</div><div class="big-choice" id="bc">${STARTS.map(([k, i, t, s]) => `<button type="button" data-k="${k}" aria-pressed="${k === start}">${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>
       ${items.length ? `<div class="field" style="margin-top:16px"><label for="cp">… oder ein bestehendes Produkt kopieren</label><select id="cp"><option value="">– keine Kopie –</option>${items.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>` : ''}
       <div class="note err" id="ne" hidden>${icon('warn')}<span></span></div>`,
-    foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="go">${icon('wand', 's')} Assistent starten</button>` });
+    foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="go">${icon('wand', 's')} Als Entwurf speichern</button>` });
   $$('#bc button', d.el).forEach(b => b.onclick = () => { start = b.dataset.k; $$('#bc button', d.el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
   d.$('#go').onclick = async () => {
     const err = d.$('#ne'), button = d.$('#go'); if (button.disabled) return; button.disabled = true; err.hidden = true;
