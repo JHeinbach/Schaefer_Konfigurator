@@ -6,6 +6,7 @@
         Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
+import { validNodeRef } from './model-node-refs.js';
 import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
 export function modelIssues(model, metadata, definition, leaf = false) {
@@ -20,9 +21,10 @@ export function modelIssues(model, metadata, definition, leaf = false) {
   }
   if (issues.some(i => i.message.startsWith('Ungültige Liste'))) return issues;
   for (const rule of model.nodes || []) {
-    if (!nodeRuleNames(rule).length || rule.names !== undefined && (!Array.isArray(rule.names) || rule.names.some(n => typeof n !== 'string' || !n.trim()))) add('Bitte mindestens ein gültiges Bauteil für die Sichtbarkeitsregel wählen.');
+    if (rule.refs !== undefined ? !Array.isArray(rule.refs) || !rule.refs.length || rule.refs.some(r=>!validNodeRef(r)) : !nodeRuleNames(rule).length || rule.names !== undefined && (!Array.isArray(rule.names) || rule.names.some(n => typeof n !== 'string' || !n.trim()))) add('Bitte mindestens ein gültiges Bauteil für die Sichtbarkeitsregel wählen.');
   }
   for (const material of model.materials || []) {
+    if (material.nodeRef !== undefined && !validNodeRef(material.nodeRef)) add('Bitte ein gültiges Bauteil für die Materialzuordnung wählen.');
     const t = material.texture;
     if (t === undefined) continue;
     if (!t || typeof t !== 'object' || Array.isArray(t)) { add('Die Texturausrichtung ist ungültig.'); continue; }
@@ -73,7 +75,9 @@ export function modelIssues(model, metadata, definition, leaf = false) {
   }
   if (metadata) {
     const check = (list,name,kind) => { const n = list.filter(x => x.name === name).length; if (n !== 1) add(`${kind} „${name}“ ${n ? 'ist nicht eindeutig' : 'fehlt im Modell'}. Bitte Zuordnung prüfen.`); };
-    for (const n of model.nodes || []) for (const name of nodeRuleNames(n)) check(metadata.nodes,name,'Bauteil');
+    const checkRef = ref => { if (!metadata.nodes.some(n=>n.ref === ref)) add(`Die Bauteilreferenz „${ref}“ fehlt im Modell. Bitte Bauteil oder Baugruppe erneut auswählen.`); };
+    for (const rule of model.nodes || []) { if (Array.isArray(rule.refs)) rule.refs.forEach(checkRef); else for (const name of nodeRuleNames(rule)) check(metadata.nodes,name,'Bauteil'); }
+    for (const m of model.materials || []) if (m.nodeRef) checkRef(m.nodeRef);
     for (const n of [...(model.movements || []),...(model.repetitions || [])]) check(metadata.nodes,n.name,'Bauteil');
     const selected = (model.repetitions || []).map(r => metadata.nodes.find(n => n.name === r.name)).filter(Boolean);
     const byIndex = new Map(metadata.nodes.map(n => [n.index, n]));

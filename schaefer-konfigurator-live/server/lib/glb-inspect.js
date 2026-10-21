@@ -9,6 +9,7 @@
    fremde Server verraten und die Darstellung unzuverlässig machen); Dateien mit
    Verweisen nach außen werden mit Erklärung abgelehnt.
    ===================================================================== */
+import { glbNodeCatalog } from '../../shared/model-node-refs.js';
 import validator from 'gltf-validator';
 import { HttpError } from './http.js';
 const invalid = message => new HttpError(422, message, { code: 'modell_defekt', hinweis: 'Bitte die Datei in Blender oder Ihrem CAD-Programm öffnen, den genannten Befund korrigieren und als GLB mit eingebetteten Bildern neu exportieren.' });
@@ -39,14 +40,14 @@ export function inspectGlb(bytes, { allowCompressed = false } = {}) {
   // Remote files would leak customer context and prevent reliable offline rendering.
   for (const item of [...(json.buffers || []), ...(json.images || [])]) if (item.uri && !/^data:/.test(item.uri)) throw invalid('Das Modell verweist auf externe Dateien. Bitte Geometrie und Bilder vollständig in die GLB-Datei einbetten.');
   if ((json.buffers || []).some(x => !x.uri) && !binary) throw invalid('Der Geometriedatenblock fehlt.');
-  const nodes = json.nodes.map((n, i) => ({ index: i, name: n.name || '', children: n.children || [], mesh: n.mesh ?? null, skin: n.skin ?? null }));
+  const nodes = glbNodeCatalog(json);
   const materials = (json.materials || []).map((m, i) => ({ index: i, name: m.name || '', color: m.pbrMetallicRoughness?.baseColorFactor || null }));
   const animations = (json.animations || []).map((a, i) => ({ index: i, name: a.name || `animation_${i}`, channels: a.channels?.length || 0 }));
   const warnings = [];
   for (const [label, list] of [['Bauteile', nodes], ['Materialien', materials], ['Animationen', animations]]) {
     const names = list.map(x => x.name).filter(Boolean);
     const duplicate = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
-    if (duplicate.length) warnings.push(`${label} mit mehrfachen Namen: ${duplicate.join(', ')}. Für gezielte Zuordnungen im CAD/3D-Programm eindeutige Namen vergeben.`);
+    if (duplicate.length) warnings.push(`${label} mit mehrfachen Namen: ${duplicate.join(', ')}. ${label === 'Bauteile' ? 'Einzelne Teile und Baugruppen können über die Vorschau oder den Modellbaum eindeutig ausgewählt werden.' : 'Für gezielte Zuordnungen im CAD/3D-Programm eindeutige Namen vergeben.'}`);
     if (list.some(x => !x.name)) warnings.push(`${label} teilweise ohne Namen. Benennen Sie veränderbare Teile vor dem Export.`);
   }
   const unsupported = (json.extensionsRequired || []).filter(x => !SUPPORTED.has(x) && !(allowCompressed && COMPRESSED.includes(x)));
