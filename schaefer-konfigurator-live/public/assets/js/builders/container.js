@@ -5,6 +5,7 @@
      1. buildContainer(p): Roll-, Stand-, Hochcontainer und Hängeregistraturschrank
      2. Auszüge (jeder einzeln klickbar, mit Klickpunkt), Griffe, Abdeckplatte, Rollen
    ===================================================================== */
+import { TEXTURES } from '/shared/surface-library.js';
 import { THREE, MM, M, powder, block, mesh, rbox, cyl, woodMaterial, mergeStatic, clickTarget } from '../kit.js';
 import { folder } from './props.js';
 
@@ -28,7 +29,7 @@ export function buildContainer(p) {
   // Korpus (geschweißtes Stahlblech)
   block(root, body, -W / 2, W / 2, y0, yb, -D / 2, D / 2 - 20, { r: 2, name: 'Korpus' });
   if (topT) {
-    const mat = { eiche: woodMaterial('eiche'), ahorn: woodMaterial('ahorn'), buche: woodMaterial('buche'), weiss: M.melamine('#EEEEEA'), grau: M.melamine('#CDD0CD') }[p.topDecor] || M.melamine('#EEEEEA');
+    const mat = { eiche: woodMaterial('eiche'), ahorn: woodMaterial('ahorn'), buche: woodMaterial('buche'), weiss: M.melamine('#EEEEEA'), grau: M.melamine('#CDD0CD') }[p.topDecor] || (TEXTURES[p.topDecor] ? woodMaterial(p.topDecor) : M.melamine('#EEEEEA'));
     block(root, mat, -W / 2 - 3, W / 2 + 3, yb, H, -D / 2 - 3, D / 2 + 3, { r: 2, name: 'Abdeckplatte' });
   }
   // Fronten

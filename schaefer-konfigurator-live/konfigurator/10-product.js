@@ -47,6 +47,7 @@ let DEF = null;
 async function loadSessionUser() { try { P.user = (await API.call('/api/auth/ich')).user; } catch (e) { P.user = null; } return P.user; }
 async function loadCatalog() { try { P.catalog = (await API.call('/api/katalog')).items || []; } catch (e) { P.catalog = []; } return P.catalog; }
 async function loadProduct(id, { draft = false, stored = null } = {}) {
+  await loadSurfaceLibrary();
   const r = stored?.summary?.definition ? { definition: stored.summary.definition, priceList: stored.priceList, discount: stored.discount, preview: false } : await API.call(`/api/produkt/${encodeURIComponent(id)}${draft ? '?entwurf=1' : ''}`);
   P.id = id; P.def = r.definition; P.priceList = r.priceList || {}; P.discount = r.discount || 0; P.preview = !!r.preview; P.texte = r.texte || {};
   DEF = P.def;

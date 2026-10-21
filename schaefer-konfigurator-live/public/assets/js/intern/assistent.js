@@ -27,9 +27,11 @@ import { app, go, pageHead, helpBox, noteBox, fail, esc, icon, api, toast, $, $$
 import { openDialog, confirmDialog, promptDialog, relTime, fmtDateTime, fmtEUR, errHtml, debounce } from '../ui.js';
 import { checkProduct, STEPS } from '/shared/product-check.js';
 import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, combinationCount } from '/shared/engine.js';
-import { BUILDERS, builderById, RAL_COLORS } from '/shared/builders-meta.js';
+import { BUILDERS, builderById } from '/shared/builders-meta.js';
 import { COMPONENT_LIMIT } from '/shared/model-assembly.js';
 import { switchModel, editorActionAllowed } from '/shared/model-editor.js';
+import { surfaceOptions } from '/shared/surface-library.js';
+import { loadSurfaceLibrary } from '../surface-library.js';
 import { uploadFile } from './upload.js';
 import { createAutosave } from '../autosave.js';
 
@@ -49,6 +51,7 @@ export async function render(el, { id, query }) {
     editorEpoch++; autosave?.dispose(); E.upload?.abort(); disposePreview();
     for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.removeEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
   };
+  await loadSurfaceLibrary(true);
   if (!(await load())) return;
   for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.addEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
   setupSave(epoch); paint();
@@ -215,7 +218,7 @@ function builderCard() {
     const v = m.params[p.id], fromChar = typeof v === 'string' && v.includes('{');
     const fixed = p.type === 'enum' ? sel(`model.params.${p.id}`, p.options.map(o => [o.v, o.label]), v ?? p.default, { rerender: false })
       : p.type === 'bool' ? sel(`model.params.${p.id}`, [['true', 'ja'], ['false', 'nein']], String(v ?? p.default), { rerender: false })
-      : p.type === 'ral' ? sel(`model.params.${p.id}`, Object.entries(RAL_COLORS).map(([k, x]) => [k, `RAL ${k} ${x.name}`]), v ?? p.default, { rerender: false })
+      : p.type === 'ral' ? sel(`model.params.${p.id}`, surfaceOptions(String(v ?? p.default)), v ?? p.default, { rerender: false })
       : `<input data-path="model.params.${p.id}" ${p.type === 'text' ? '' : 'data-t="num"'} value="${esc(v ?? p.default)}">`;
     return `<div class="maprow"><span class="lbl">${esc(p.label)}${p.help ? `<small>${esc(p.help)}</small>` : ''}</span>
       <select data-act-mode="${p.id}" data-edit><option value="fest" ${fromChar ? '' : 'selected'}>fest</option><option value="merkmal" ${fromChar ? 'selected' : ''} ${sources.length ? '' : 'disabled'}>aus Auswahl</option></select>
@@ -256,7 +259,7 @@ function glbCards(m = E.def.model, path = 'model') {
       <div class="help">Zuerst wird die gewählte Modellachse nach oben ausgerichtet. Danach erfolgen zusätzliche Drehungen um X (quer), Y (hoch) und Z (Tiefe), in dieser Reihenfolge. Beispiel: Für ein Modell mit Z als Hochachse „+Z“ wählen und die Drehungen auf 0 lassen.</div>`);
   const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
   const vis = card('Bauteile ein- und ausblenden', 'Ein Bauteil ist nur sichtbar, wenn die Bedingung erfüllt ist – z. B. „Sitzbank“ nur bei Unterbau = Sitzbank.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1fr 1fr 2fr auto"><span>${sel(`${path}.nodes.${i}.name`, nodeOpts, n.name, { empty: '– Bauteil –' })}</span><span>${sel(`${path}.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`${path}.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `${path}.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', path + '.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const colors = card('Farben auf Materialien', 'Originalfarbe, feste RAL-Farbe oder Farbe aus einem Merkmal (RAL-Nummer oder Hex-Wert).', `${m.materials.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Material</label>${sel(`${path}.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${glbBinding('Farbe', `${path}.materials.${i}.colorFrom`, { color: true })}${btn('delItem', `${path}.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', path + '.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const colors = card('Farben und Texturen auf Materialien', 'Originalfarbe, feste Oberfläche aus der Bibliothek oder Zuordnung aus einem Merkmal (Oberflächenkennung, RAL-Nummer oder Hex-Wert).', `${m.materials.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Material</label>${sel(`${path}.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${glbBinding('Farbe', `${path}.materials.${i}.colorFrom`, { color: true })}${btn('delItem', `${path}.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', path + '.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
   const moves = card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3">
       <div class="field"><label>Bezeichnung</label><input data-path="${path}.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${sel(`${path}.movements.${i}.name`, nodeOpts, x.name, { empty: '– Bauteil –', rerender: false })}</div>
       <div class="field"><label>Art</label>${sel(`${path}.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind, { rerender: false })}</div>
@@ -276,7 +279,7 @@ function glbBinding(label, path, { color = false, optional = false, fallback = 0
     sources.push([`{${c.id}}`, `${c.name} (Wert)`]);
     for (const a of attrsOf(c)) sources.push([`{${c.id}.${a}}`, `${c.name} → ${a}`]);
   }
-  const fixed = color ? sel(path, Object.entries(RAL_COLORS).map(([id, c]) => [id, `RAL ${id} ${c.name}`]).concat(value && !RAL_COLORS[value] ? [[value, value]] : []), value, { empty: '– Originalfarbe –', rerender: false })
+  const fixed = color ? sel(path, surfaceOptions(value).concat(value && !surfaceOptions(value).some(([id]) => id === value) ? [[value, value]] : []), value, { empty: '– Originalfarbe –', rerender: false })
     : `<input data-path="${path}" data-t="num" inputmode="decimal" value="${esc(value ?? '')}" placeholder="${optional ? 'Originalmaß' : fallback}">`;
   return `<div class="maprow"><span class="lbl">${esc(label)}</span><select data-glb-mode="${path}" data-default="${fallback}" data-optional="${optional || color ? '1' : ''}" data-edit><option value="fixed" ${linked ? '' : 'selected'}>fest</option><option value="source" ${linked ? 'selected' : ''} ${sources.length ? '' : 'disabled'}>aus Auswahl</option></select><span>${linked ? sel(path, sources, value, { empty: '– Merkmal wählen –', rerender: false }) : fixed}</span></div>`;
 }

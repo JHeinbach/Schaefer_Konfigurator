@@ -9,6 +9,9 @@
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
         • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
    ===================================================================== */
+import { loadSurfaceLibrary } from '../surface-library.js';
+import { TEXTURES } from '/shared/surface-library.js';
+import { woodMaterial, waitForSurfaceTextures } from '../kit.js';
 import * as THREE from 'three';
 import { buildCabinet } from './cabinet.js';
 import { buildWorkbench } from './workbench.js';
@@ -31,12 +34,14 @@ export const BUILD = { cabinet: buildCabinet, workbench: buildWorkbench, locker:
 
 /* 2. Modell zur aktuellen Auswahl erzeugen. Rückgabe: THREE.Group oder null (dann Bildergalerie) */
 export async function buildModel(def, values) {
+  await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
     const detail = m.builder === 'workbench' && params.frame === 'elektrisch' ? await loadDetailedWorkbench(params) : null;
     const g = BUILD[m.builder](params, detail);
     g.userData.params = params;
+    await waitForSurfaceTextures();
     return g;
   }
   if (m.type === 'glb') {
@@ -85,7 +90,12 @@ async function loadGlb(def, values, preserveOrigin = false) {
   repeatGlbNodes(THREE, g, m.repetitions, resolve);
   for (const n of m.nodes || []) for (const o of findNodes(n.name)) o.visible = o.visible && condsHold(n.showIf || [], values);
   for (const mm of m.materials || []) {
-    const hex = glbColor(resolve(mm.colorFrom || ''), RAL_COLORS);
+    const col = String(resolve(mm.colorFrom || '')).trim();
+    const hex = glbColor(col, RAL_COLORS);
+    if (TEXTURES[col]) {
+      g.traverse(o => { if (!o.isMesh) return; const replace = mat => { if (mat.name !== mm.name) return mat; const result = woodMaterial(col).clone(); result.name = mat.name; mat.dispose(); return result; }; o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material); });
+      continue;
+    }
     if (!hex) continue;
     g.traverse(o => { if (o.isMesh) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
@@ -106,6 +116,7 @@ async function loadGlb(def, values, preserveOrigin = false) {
   }
   wrap.userData.anims = anims;
   wrap.userData.dims = { w: Math.round(size.x * 1000), h: Math.round(size.y * 1000), d: Math.round(size.z * 1000) };
+  await waitForSurfaceTextures();
   return wrap;
 }
 
