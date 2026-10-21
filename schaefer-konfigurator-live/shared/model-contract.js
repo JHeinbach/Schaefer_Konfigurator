@@ -6,6 +6,7 @@
         Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
+import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
 export function modelIssues(model, metadata, definition, leaf = false) {
   if (!model || model.type !== 'glb') return [];
@@ -18,6 +19,16 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].some(x => !x || typeof x !== 'object'))) add('Ungültige Liste für Modellzuordnungen: ' + key);
   }
   if (issues.some(i => i.message.startsWith('Ungültige Liste'))) return issues;
+  for (const rule of model.nodes || []) {
+    if (!nodeRuleNames(rule).length || rule.names !== undefined && (!Array.isArray(rule.names) || rule.names.some(n => typeof n !== 'string' || !n.trim()))) add('Bitte mindestens ein gültiges Bauteil für die Sichtbarkeitsregel wählen.');
+  }
+  for (const material of model.materials || []) {
+    const t = material.texture;
+    if (t === undefined) continue;
+    if (!t || typeof t !== 'object' || Array.isArray(t)) { add('Die Texturausrichtung ist ungültig.'); continue; }
+    if (t.projection !== undefined && !['auto','xy','xz','yz'].includes(t.projection)) add('Bitte eine gültige Texturprojektion wählen.');
+    for (const [key,min,max] of [['rotation',-3600,3600],['repeatX',.01,1000],['repeatY',.01,1000],['offsetX',-1000,1000],['offsetY',-1000,1000]]) if (t[key] !== undefined && (typeof t[key] !== 'number' || !Number.isFinite(t[key]) || t[key] < Number(min) || t[key] > Number(max))) add('Bitte gültige Werte für die Texturausrichtung eingeben.');
+  }
   // Platzhalter dürfen nur auf vorhandene numerische Merkmale/Wertattribute zeigen.
   const numeric = (value, label, min, max, integer = false, optional = false) => {
     if (optional && (value === undefined || value === null || value === '')) return;
@@ -62,7 +73,8 @@ export function modelIssues(model, metadata, definition, leaf = false) {
   }
   if (metadata) {
     const check = (list,name,kind) => { const n = list.filter(x => x.name === name).length; if (n !== 1) add(`${kind} „${name}“ ${n ? 'ist nicht eindeutig' : 'fehlt im Modell'}. Bitte Zuordnung prüfen.`); };
-    for (const n of [...(model.nodes || []),...(model.movements || []),...(model.repetitions || [])]) check(metadata.nodes,n.name,'Bauteil');
+    for (const n of model.nodes || []) for (const name of nodeRuleNames(n)) check(metadata.nodes,name,'Bauteil');
+    for (const n of [...(model.movements || []),...(model.repetitions || [])]) check(metadata.nodes,n.name,'Bauteil');
     const selected = (model.repetitions || []).map(r => metadata.nodes.find(n => n.name === r.name)).filter(Boolean);
     const byIndex = new Map(metadata.nodes.map(n => [n.index, n]));
     for (const root of selected) {

@@ -351,7 +351,7 @@ export function disposeOwned(root) {
   root.traverse(o => {
     if (o.isMesh && o.name && o.name.startsWith('zusammengefasst:')) o.geometry.dispose();
     if (o.userData && o.userData.ownGeometry && o.geometry) o.geometry.dispose();
-    if (o.userData?.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) mat?.dispose();
+    if (o.userData?.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) { for (const t of mat?.userData?.surfaceTextures || []) t.dispose(); mat?.dispose(); }
     if (o.element) o.element.remove();
   });
 }
