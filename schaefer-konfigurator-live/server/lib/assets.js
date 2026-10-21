@@ -12,12 +12,13 @@
    • Bilder werden mit sharp vollständig neu kodiert: Metadaten (GPS, Kamera,
      Personen) entfallen, versteckte Inhalte in der Datei werden verworfen.
    • GLB wird mit dem Khronos-Validator geprüft und neu geschrieben.
-   • Nicht veröffentlichte Dateien sieht nur der Mitarbeiterbereich.
+   • Nicht veröffentlichte Dateien sieht nur der Mitarbeiterbereich; freigegebene Texturbilder gehören zur zentralen Bibliothek.
    ===================================================================== */
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { HttpError } from './http.js';
 import { audit } from './data/system.js';
+import { isSurfaceImage } from './data/surfaceService.js';
 import * as assetsDb from './data/assetService.js';
 import { assetIsPublished } from './data/catalogService.js';
 import { putObject, getObjectStream, UPLOAD_TYPES } from './storage.js';
@@ -90,7 +91,7 @@ export async function serveAsset(req, res, user, id, variant) {
   const v = a && a.variants[variant];
   if (!v) throw new HttpError(404, 'Datei nicht gefunden.', { code: 'datei_fehlt' });
   const staff = user && user.kind === 'staff';
-  if (!staff && !(await isPublished(id))) throw new HttpError(404, 'Datei nicht gefunden.', { code: 'datei_fehlt' });
+  if (!staff && !(variant === 'bild' && await isSurfaceImage(id)) && !(await isPublished(id))) throw new HttpError(404, 'Datei nicht gefunden.', { code: 'datei_fehlt' });
   const obj = await getObjectStream(v.key, { ifNoneMatch: req.headers['if-none-match'] });
   if (!obj) throw new HttpError(404, 'Datei nicht gefunden.', { code: 'datei_fehlt' });
   // Inhalte ändern sich nie (neue Datei = neue ID) → lange zwischenspeichern; Entwürfe nur privat

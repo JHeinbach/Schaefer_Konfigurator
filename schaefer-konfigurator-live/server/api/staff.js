@@ -29,6 +29,7 @@ import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
 import { config, ROOT } from '../lib/config.js';
 import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
 import { requireStaff, can, ROLES, normEmail, validEmail, createLinkCode, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
+import * as surfaces from '../lib/data/surfaceService.js';
 import { audit, auditList } from '../lib/data/system.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
@@ -57,6 +58,13 @@ const origin = req => publicOrigin(req);
 const codePage = (req, kind) => pageText(origin(req), kind);
 
 export function registerStaff(r) {
+  r.get('/api/intern/oberflaechen', async (req, res, { user }) => {
+    requireStaff(user, 'team'); sendJson(res, 200, await surfaces.library());
+  });
+  r.put('/api/intern/oberflaechen/:kind/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'team');
+    sendJson(res, 200, { item: await surfaces.save(params.kind, params.id, await readJson(req, 16 * 1024), user.email) });
+  });
   /* ---------------------------------------------------------------
      1. Übersicht
      --------------------------------------------------------------- */

@@ -12,10 +12,18 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TEXTURES, DEFAULT_TEXTURES } from '/shared/surface-library.js';
 import { RAL_COLORS } from '/shared/builders-meta.js';
 
 export const MM = v => v / 1000;
 const cache = new Map();
+const surfaceLoads = new Set();
+export async function waitForSurfaceTextures() {
+  const pending = [...surfaceLoads];
+  const results = await Promise.allSettled(pending);
+  pending.forEach(p => surfaceLoads.delete(p));
+  if (results.some(r => r.status === 'rejected')) throw new Error('Das Texturbild konnte nicht geladen werden. Bitte die Oberfläche in der Verwaltung prüfen und erneut versuchen.');
+}
 // zwischengespeicherte Geometrien sind „geteilt“: Bühne und Vorschaubilder geben sie beim Modellwechsel nicht frei
 const memo = (k, fn) => { let v = cache.get(k); if (v === undefined) { v = fn(); if (v && v.isBufferGeometry) v.userData.shared = true; cache.set(k, v); } return v; };
 let maxAniso = 8;
@@ -62,9 +70,10 @@ function zincPatch(m) {
 
 /* ---------- Materialien ---------- */
 export function powder(code, opt = {}) {
+  if (TEXTURES[String(code)]) return woodMaterial(String(code));
   const c = RAL_COLORS[String(code)] || {};
   const metallic = !!c.metallic;
-  return memo('pw' + code + (opt.matte ? 'm' : ''), () => powderPatch(new THREE.MeshPhysicalMaterial({
+  return memo('pw' + code + JSON.stringify(c) + (opt.matte ? 'm' : ''), () => powderPatch(new THREE.MeshPhysicalMaterial({
     name: `Pulverbeschichtung RAL ${code}${c.name ? ' ' + c.name : ''}`, color: ralHex(code),
     roughness: metallic ? 0.45 : (opt.matte ? 0.62 : 0.48), metalness: metallic ? 0.28 : 0.0,   // Weißaluminium: hell silbrig wie auf den Fotos
     clearcoat: metallic ? 0.15 : 0.28, clearcoatRoughness: 0.42, envMapIntensity: 1.0,
@@ -132,14 +141,16 @@ export function pixelTex(w, h, fn, { srgb = true, gray = false } = {}) {
  *  Textur 2048 × 512 px kachelbar, Faser entlang U (1 Kachel ≈ 1.000 × 250 mm bei maßstäblichen UV). Buche mit den
  *  typischen kleinen, dunklen Holzstrahlen („Spiegel“), Eiche mit langen Porenrillen. */
 export function woodMaterial(kind = 'buche') {
-  return memo('wood' + kind, () => {
-    const P = {
-      buche: { early: [222, 178, 132], late: [196, 140, 96], ring: 9, pores: 0.25, rays: 1, warp: 7 },
-      eiche: { early: [205, 166, 116], late: [158, 116, 72], ring: 6, pores: 1, rays: 0.25, warp: 10 },
-      ahorn: { early: [236, 214, 176], late: [214, 186, 142], ring: 10, pores: 0.12, rays: 0.4, warp: 5 },
-      kirsche: { early: [190, 120, 82], late: [150, 86, 54], ring: 8, pores: 0.3, rays: 0.3, warp: 8 },
-    }[kind] || null;
-    const p = P || { early: [222, 178, 132], late: [196, 140, 96], ring: 9, pores: 0.25, rays: 1, warp: 7 };
+  const p = TEXTURES[kind] || DEFAULT_TEXTURES.buche;
+  return memo('wood' + kind + JSON.stringify(p), () => {
+    if (p.type === 'image') {
+      let map;
+      const ready = new Promise((resolve, reject) => { map = new THREE.TextureLoader().load(p.imageUrl, resolve, undefined, error => { cache.delete('wood' + kind + JSON.stringify(p)); reject(error); }); });
+      surfaceLoads.add(ready);
+      map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(p.repeat, p.repeat); map.anisotropy = maxAniso;
+      return new THREE.MeshPhysicalMaterial({ name: p.name, map, roughness: p.roughness, clearcoat: .2 });
+    }
     const W = 2048, H = 512, seed = kind.length * 31 + 7;
     // Holzstrahlen (Buche): kleine linsenförmige Flecken quer zur Faser – vorab als Liste, damit Farbe und Relief übereinstimmen
     const rays = new Float32Array(W * H);
@@ -181,13 +192,15 @@ export function woodMaterial(kind = 'buche') {
     }, { srgb: false, gray: true });
     for (const t of [map, bump, rough]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     // geölte/lackierte Oberfläche: leichter Klarlack, Rauheit aus der Maserung (Poren matter)
-    return new THREE.MeshPhysicalMaterial({ name: `Holz ${kind}`, map, bumpMap: bump, bumpScale: 0.9, roughnessMap: rough, roughness: 0.62, clearcoat: 0.35, clearcoatRoughness: 0.32, sheen: 0.15, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffe7c8') });
+    return new THREE.MeshPhysicalMaterial({ name: `Holz ${kind}`, map, bumpMap: bump, bumpScale: 0.9, roughnessMap: rough, roughness: p.roughness, clearcoat: 0.35, clearcoatRoughness: 0.32, sheen: 0.15, sheenRoughness: 0.6, sheenColor: new THREE.Color('#ffe7c8') });
   });
 }
 /** Hirnholz für Stirnseiten (konzentrische Jahresringe) */
 export function endGrainMaterial(kind = 'buche') {
-  return memo('endgrain' + kind, () => {
-    const base = kind === 'eiche' ? [[200, 160, 110], [150, 108, 66]] : [[214, 168, 122], [180, 126, 86]];
+  const p = TEXTURES[kind] || DEFAULT_TEXTURES.buche;
+  if (p.type === 'image') return woodMaterial(kind);
+  return memo('endgrain' + kind + JSON.stringify(p), () => {
+    const base = [p.early, p.late];
     const map = pixelTex(256, 256, (x, y) => {
       const r = Math.hypot(x - 40, y + 260) / 7 + vnoise(x / 20, y / 20, 13, 13, 9) * 1.4;
       const f = r - Math.floor(r), t = Math.pow(Math.sin(Math.PI * f), 4), n = (vnoise(x / 2, y / 2, 128, 128, 4) - 0.5) * 0.15;
@@ -227,7 +240,7 @@ export function plyEdgeMaterial() {
 }
 /** Lochung als echte Durchbrüche (Alphamaske, kantenglättend über Alpha-to-Coverage) */
 export function perforated(code, { shape = 'square', hole = 10, pitch = 38, stagger = false, side = THREE.DoubleSide, metal = false } = {}) {
-  const key = ['perf', code, shape, hole, pitch, stagger].join('|');
+  const key = ['perf', code, JSON.stringify(RAL_COLORS[code]), shape, hole, pitch, stagger].join('|');
   return memo(key, () => {
     const S = 128;
     const tileW = pitch, tileH = stagger ? pitch * Math.sqrt(3) : pitch;   // versetzt 60°: zwei Löcher je Kachel
