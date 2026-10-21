@@ -39,3 +39,14 @@ export async function makeTestGlb() {
   doc.getRoot().setDefaultScene(scene);
   return Buffer.from(await new NodeIO().writeBinary(doc));
 }
+
+/* Gleich benannte Baugruppen und Körper: Zuordnung darf sich nicht auf CAD-Namen stützen. */
+export async function makeDuplicateNamesGlb() {
+  const doc = new Document(), buffer = doc.createBuffer(), material = doc.createMaterial('Lack').setBaseColorFactor([.6,.6,.6,1]);
+  const scene = doc.createScene('CAD'), prototype = box(doc,buffer,'Volumenkörper 1',[.3,.6,.3],[0,0,0],material);
+  for (let g=0;g<2;g++) {
+    const group = doc.createNode('Baugruppe'); scene.addChild(group);
+    for (let i=0;i<2;i++) { const part = g === 0 && i === 0 ? prototype : doc.createNode('Volumenkörper 1').setMesh(prototype.getMesh()); part.setTranslation([(g*2+i)*.45-.675,.3,0]); group.addChild(part); }
+  }
+  doc.getRoot().setDefaultScene(scene); return Buffer.from(await new NodeIO().writeBinary(doc));
+}

@@ -524,14 +524,16 @@ async function modelCheck(model) {
     const report = await assetsDb.modelReport(source.assetId);
     if (!report) { issues.push({ level: 'fehler', area: 'Darstellung', message: `${label}: Das zugeordnete 3D-Modell ist nicht mehr vorhanden.`, hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }); continue; }
     const meta = { nodes: report.bauteilMetadaten || (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
-    if (!report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
+    const needsRefs = source.nodes?.some(n=>n.refs?.length) || source.materials?.some(m=>m.nodeRef);
+    if (needsRefs && !meta.nodes.some(n=>n.ref) || !report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
       // Bei älteren Uploads die unveränderte Hierarchie einmalig aus der Originaldatei lesen.
-      if (!legacyModelMetadata.has(source.assetId)) {
+      const metadataKey = source.assetId + (needsRefs ? ':web' : ':original');
+      if (!legacyModelMetadata.has(metadataKey)) {
         if (legacyModelMetadata.size >= 16) legacyModelMetadata.delete(legacyModelMetadata.keys().next().value);
-        const task = assetsDb.findById(source.assetId).then(async asset => inspectGlb(await getObjectBuffer(asset.storage_key), { allowCompressed: true }).nodes);
-        legacyModelMetadata.set(source.assetId, task); task.catch(() => legacyModelMetadata.delete(source.assetId));
+        const task = assetsDb.findById(source.assetId).then(async asset => inspectGlb(await getObjectBuffer(needsRefs ? asset.variants.web.key : asset.storage_key), { allowCompressed: true }).nodes);
+        legacyModelMetadata.set(metadataKey, task); task.catch(() => legacyModelMetadata.delete(metadataKey));
       }
-      meta.nodes = await legacyModelMetadata.get(source.assetId);
+      meta.nodes = await legacyModelMetadata.get(metadataKey);
     }
     metadata.set(id, meta);
     issues.push(...modelIssues(source, meta, undefined, true).map(i => ({ ...i, message: id === 'base' ? i.message : `${label}: ${i.message}` })));

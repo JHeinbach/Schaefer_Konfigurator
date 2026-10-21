@@ -10,6 +10,7 @@
         • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
    ===================================================================== */
 import { applySurfaceMapping } from './model-surfaces.js';
+import { glbNodeCatalog, bindGlbNodeRefs, refContains } from '/shared/model-node-refs.js';
 import { nodeRuleNames } from '/shared/model-selection.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { TEXTURES } from '/shared/surface-library.js';
@@ -83,23 +84,28 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     }).catch(err => { glbCache.delete(url); throw new Error('Das 3D-Modell konnte nicht geladen werden (' + (err && err.message || 'Netzwerkfehler') + '). Bitte die Seite neu laden.'); }));
   }
   const gltf = await glbCache.get(url);
-  gltf.scene.traverse(o => { const n = gltf.parser.associations.get(o)?.nodes; if (n !== undefined) o.userData.sourceNodeName = gltf.parser.json.nodes[n].name || o.name; });
+  const catalog = glbNodeCatalog(gltf.parser.json);
+  await bindGlbNodeRefs(gltf.parser,catalog);
   const g = gltf.scene.clone(true);
   const findNodes = name => { const found = []; g.traverse(o => { if ((o.userData.sourceNodeName || o.name) === name) found.push(o); }); return found; };
   const resolve = value => typeof value === 'string' ? renderTemplate(value, def, values) : value;
   g.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); o.userData.ownMaterial = true; } });
   const s = Number(m.scale) || 1; g.scale.setScalar(s);
   repeatGlbNodes(THREE, g, m.repetitions, resolve);
-  for (const n of m.nodes || []) for (const name of nodeRuleNames(n)) for (const o of findNodes(name)) o.visible = o.visible && condsHold(n.showIf || [], values);
+  for (const rule of m.nodes || []) {
+    const visible = condsHold(rule.showIf || [],values);
+    g.traverse(o=>{ if (Array.isArray(rule.refs) ? rule.refs.includes(o.userData.sourceNodeRef) : nodeRuleNames(rule).includes(o.userData.sourceNodeName || o.name)) o.visible = o.visible && visible; });
+  }
   for (const mm of m.materials || []) {
     const col = String(resolve(mm.colorFrom || '')).trim();
     const hex = glbColor(col, RAL_COLORS);
+    const inScope = o => { if (!mm.nodeRef) return true; for (let p=o;p && p!==g.parent;p=p.parent) if (p.userData.sourceNodeRef && refContains(mm.nodeRef,p.userData.sourceNodeRef)) return true; return false; };
     if (TEXTURES[col]) {
-      g.traverse(o => { if (!o.isMesh) return; const replace = mat => { if (mat.name !== mm.name) return mat; const result = woodMaterial(col).clone(); result.name = mat.name; applySurfaceMapping(THREE,o,result,mm.texture); mat.dispose(); return result; }; o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material); });
+      g.traverse(o => { if (!o.isMesh || !inScope(o)) return; const replace = mat => { if (mat.name !== mm.name) return mat; const result = woodMaterial(col).clone(); result.name = mat.name; applySurfaceMapping(THREE,o,result,mm.texture); mat.dispose(); return result; }; o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material); });
       continue;
     }
     if (!hex) continue;
-    g.traverse(o => { if (o.isMesh) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
+    g.traverse(o => { if (o.isMesh && inScope(o)) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
   // auf den Boden stellen und mittig ausrichten
   const { wrap } = orientGlb(THREE, g, m, { preserveOrigin });
@@ -116,6 +122,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     const joints = findNodes(motion.name).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], set: progress => joints.forEach(joint => joint.set(progress)) };
   }
+  wrap.userData.nodeCatalog = catalog;
   wrap.userData.modelPath = modelPath;
   wrap.userData.anims = anims;
   wrap.userData.dims = { w: Math.round(size.x * 1000), h: Math.round(size.y * 1000), d: Math.round(size.z * 1000) };

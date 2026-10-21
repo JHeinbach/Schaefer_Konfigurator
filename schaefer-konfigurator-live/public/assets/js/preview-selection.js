@@ -5,13 +5,16 @@
      2. Ursprünglichen Bauteil- und Materialnamen samt GLB-Dateizuordnung ermitteln
    ===================================================================== */
 export function selectionIdentity(object, materialIndex = 0) {
-  let node = object, name = '', path = 'model';
+  let node = object, name = '', path = 'model', ref = '', label = '';
+  const ancestors = [];
   for (let p = object; p; p = p.parent) {
+    if (p.userData.sourceNodeRef && !ancestors.some(a=>a.ref === p.userData.sourceNodeRef)) ancestors.push({ref:p.userData.sourceNodeRef,name:p.userData.sourceNodeName || p.name,label:p.userData.sourceNodeLabel || p.name,kind:p.userData.sourceNodeKind});
     if (!name && p.userData.sourceNodeName) { name = p.userData.sourceNodeName; node = p; }
+    if (!ref && p.userData.sourceNodeRef) { ref = p.userData.sourceNodeRef; label = p.userData.sourceNodeLabel || p.name; }
     if (p.userData.modelPath) { path = p.userData.modelPath; break; }
   }
   const material = Array.isArray(object.material) ? object.material[materialIndex] : object.material;
-  return { path, name: name || node.name, material: material?.name || '', object };
+  return { path, name: name || node.name, ref, label:label || name || node.name, ancestors, material: material?.name || '', object };
 }
 export function pickPreview(THREE, model, camera, rect, x, y) {
   if (!model || !rect.width || !rect.height) return null;
