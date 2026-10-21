@@ -9,6 +9,8 @@
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
         • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
    ===================================================================== */
+import { applySurfaceMapping } from './model-surfaces.js';
+import { nodeRuleNames } from '/shared/model-selection.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { TEXTURES } from '/shared/surface-library.js';
 import { woodMaterial, waitForSurfaceTextures } from '../kit.js';
@@ -70,7 +72,7 @@ function gltfLoader() {
   })();
   return loaderP;
 }
-async function loadGlb(def, values, preserveOrigin = false) {
+async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model') {
   const m = def.model;
   const url = glbOptions.quality === 'ultra' && m.urlUltra ? m.urlUltra : m.url;
   if (!glbCache.has(url)) {
@@ -88,12 +90,12 @@ async function loadGlb(def, values, preserveOrigin = false) {
   g.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); o.userData.ownMaterial = true; } });
   const s = Number(m.scale) || 1; g.scale.setScalar(s);
   repeatGlbNodes(THREE, g, m.repetitions, resolve);
-  for (const n of m.nodes || []) for (const o of findNodes(n.name)) o.visible = o.visible && condsHold(n.showIf || [], values);
+  for (const n of m.nodes || []) for (const name of nodeRuleNames(n)) for (const o of findNodes(name)) o.visible = o.visible && condsHold(n.showIf || [], values);
   for (const mm of m.materials || []) {
     const col = String(resolve(mm.colorFrom || '')).trim();
     const hex = glbColor(col, RAL_COLORS);
     if (TEXTURES[col]) {
-      g.traverse(o => { if (!o.isMesh) return; const replace = mat => { if (mat.name !== mm.name) return mat; const result = woodMaterial(col).clone(); result.name = mat.name; mat.dispose(); return result; }; o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material); });
+      g.traverse(o => { if (!o.isMesh) return; const replace = mat => { if (mat.name !== mm.name) return mat; const result = woodMaterial(col).clone(); result.name = mat.name; applySurfaceMapping(THREE,o,result,mm.texture); mat.dispose(); return result; }; o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material); });
       continue;
     }
     if (!hex) continue;
@@ -114,6 +116,7 @@ async function loadGlb(def, values, preserveOrigin = false) {
     const joints = findNodes(motion.name).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], set: progress => joints.forEach(joint => joint.set(progress)) };
   }
+  wrap.userData.modelPath = modelPath;
   wrap.userData.anims = anims;
   wrap.userData.dims = { w: Math.round(size.x * 1000), h: Math.round(size.y * 1000), d: Math.round(size.z * 1000) };
   await waitForSurfaceTextures();
@@ -133,7 +136,7 @@ async function loadAssembly(def, values) {
       if (loaded.has(part.id)) return loaded.get(part.id);
       const parentId = part.mount?.parent;
       const parent = !parentId ? assembly : parentId === 'base' ? loaded.get('base') : await build(byId.get(parentId));
-      const item = await loadGlb({ ...def, model: part.model }, values, (part.mount?.origin || 'file') === 'file');
+      const item = await loadGlb({ ...def, model: part.model }, values, (part.mount?.origin || 'file') === 'file', 'model.components.' + model.components.indexOf(part) + '.model');
       // Schon vor der Montage erfassen, damit fehlgeschlagene Verknüpfungen aufgeräumt werden.
       models.push([part.id, item, part.label || part.id]);
       mountComponent(THREE, assembly, parent, part, item);

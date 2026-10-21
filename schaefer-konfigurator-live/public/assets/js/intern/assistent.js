@@ -30,6 +30,8 @@ import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, comb
 import { BUILDERS, builderById } from '/shared/builders-meta.js';
 import { COMPONENT_LIMIT } from '/shared/model-assembly.js';
 import { switchModel, editorActionAllowed } from '/shared/model-editor.js';
+import { nodeRuleNames, mergeNodeNames } from '/shared/model-selection.js';
+import { pickPreview, bindPreviewPicking, selectionIdentity } from '../preview-selection.js';
 import { surfaceOptions } from '/shared/surface-library.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { uploadFile } from './upload.js';
@@ -44,6 +46,7 @@ const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [
 
 export async function render(el, { id, query }) {
   const epoch = ++editorEpoch;
+  E.pickState = { mode: 'none', items: [], target: null }; E.previewView = null;
   draftSession?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.publishing = false; E.operation = false; E.leaveQuestion = null; E.uploadBatch = false; E.activeComponent = ''; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
   E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
   app.cleanup = () => {
@@ -229,7 +232,7 @@ const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht au
 function stepModel() {
   const m = E.def.model;
   const choose = card('Art der Darstellung', 'Beim Wechsel bleiben die bisherigen Modelle und alle Einstellungen erhalten – auch nach Speichern und Neuladen.', `<div class="big-choice">${MODEL_TYPES.map(([k, i, t, s]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>`);
-  const preview = `<div class="pv-col"><div class="preview3d" id="pv"></div><div class="toolbar" id="pvTools" style="margin-top:10px"></div><p class="small muted">Vorschau mit den Voreinstellungen. Mit der Maus ziehen zum Drehen.</p></div>`;
+  const preview = `<div class="pv-col"><div class="preview3d" id="pv"></div><div class="toolbar" id="pvTools" style="margin-top:10px"></div><p class="small muted">Vorschau mit den Voreinstellungen. Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen.</p>${previewPickControls()}</div>`;
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
   if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
   if (m.type === 'images') return choose + helpBox('Bilder', `Es werden die ${E.def.images.length} Produktbilder aus Schritt 1 gezeigt.`);
@@ -285,8 +288,8 @@ function glbCards(m = E.def.model, path = 'model') {
       <div class="grid3" style="margin-top:14px">${['X', 'Y', 'Z'].map(axis => `<div class="field"><label for="model-rotate${axis}-${path.replace(/[^a-z0-9]/gi, '-')}">Drehung um ${axis} (Grad)</label><input id="model-rotate${axis}-${path.replace(/[^a-z0-9]/gi, '-')}" data-path="${path}.rotate${axis}" data-t="num" inputmode="decimal" value="${esc(m['rotate' + axis] ?? 0)}"></div>`).join('')}</div>
       <div class="help">Zuerst wird die gewählte Modellachse nach oben ausgerichtet. Danach erfolgen zusätzliche Drehungen um X (quer), Y (hoch) und Z (Tiefe), in dieser Reihenfolge. Beispiel: Für ein Modell mit Z als Hochachse „+Z“ wählen und die Drehungen auf 0 lassen.</div>`);
   const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
-  const vis = card('Bauteile ein- und ausblenden', 'Ein Bauteil ist nur sichtbar, wenn die Bedingung erfüllt ist – z. B. „Sitzbank“ nur bei Unterbau = Sitzbank.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1fr 1fr 2fr auto"><span>${sel(`${path}.nodes.${i}.name`, nodeOpts, n.name, { empty: '– Bauteil –' })}</span><span>${sel(`${path}.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`${path}.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `${path}.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', path + '.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const colors = card('Farben und Texturen auf Materialien', 'Originalfarbe, feste Oberfläche aus der Bibliothek oder Zuordnung aus einem Merkmal (Oberflächenkennung, RAL-Nummer oder Hex-Wert).', `${m.materials.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Material</label>${sel(`${path}.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${glbBinding('Farbe', `${path}.materials.${i}.colorFrom`, { color: true })}${btn('delItem', `${path}.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', path + '.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const vis = card('Bauteile ein- und ausblenden', 'Mehrere Bauteile können dieselbe Sichtbarkeitsregel verwenden. In der Liste mit Strg/⌘ oder direkt in der Vorschau auswählen.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Bauteile (Mehrfachauswahl)</label><select multiple size="5" data-node-rule="${path}.nodes.${i}" data-edit aria-label="Bauteile der Sichtbarkeitsregel">${nodeOpts.map(([name]) => `<option value="${esc(name)}" ${nodeRuleNames(n).includes(name) ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></div>${btn('pickRule', `${path}|${i}`, 'Bauteile in Vorschau auswählen', 'ghost sm', 'target')}<div class="maprow"><span>${sel(`${path}.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`${path}.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `${path}.nodes|${i}`, icon('trash', 's'), 'icn del')}</div></div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', path + '.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const colors = card('Farben und Texturen auf Materialien', 'Oberfläche aus der Bibliothek oder aus einem Merkmal zuordnen. Fehlende Texturkoordinaten werden automatisch erzeugt.', `${m.materials.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Material</label>${sel(`${path}.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${btn('pickMaterial', `${path}|${i}`, 'Material in Vorschau auswählen', 'ghost sm', 'target')}${glbBinding('Farbe / Textur', `${path}.materials.${i}.colorFrom`, { color: true })}${textureMappingFields(x,`${path}.materials.${i}`)}${btn('delItem', `${path}.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', path + '.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
   const moves = card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3">
       <div class="field"><label>Bezeichnung</label><input data-path="${path}.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${sel(`${path}.movements.${i}.name`, nodeOpts, x.name, { empty: '– Bauteil –', rerender: false })}</div>
       <div class="field"><label>Art</label>${sel(`${path}.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind, { rerender: false })}</div>
@@ -299,6 +302,15 @@ function glbCards(m = E.def.model, path = 'model') {
   return upload + report + glbDimensionsCard(path) + vis + colors + glbRepetitionsCard(nodeOpts, m, path) + moves + (rep.animationen.length ? animations : '') + assembly;
 }
 /* GLB-Zahlen und Farben: feste Einstellung oder Wert/Attribut aus einem Merkmal */
+function textureMappingFields(material, path) {
+  const t = material.texture || {};
+  return `<details><summary>Texturausrichtung</summary><div class="field"><label>Projektion</label>${sel(path+'.texture.projection', [['auto','Automatisch (UV erhalten, sonst Flächenprojektion)'],['xy','XY – Vorderseite'],['xz','XZ – Oberseite'],['yz','YZ – Seite']],t.projection || 'auto',{rerender:false})}</div><div class="grid2">${[['rotation','Drehung (Grad)',0],['repeatX','Kachelung waagerecht',1],['repeatY','Kachelung senkrecht',1],['offsetX','Versatz waagerecht',0],['offsetY','Versatz senkrecht',0]].map(([key,label,value])=>`<div class="field"><label>${label}</label><input data-path="${path}.texture.${key}" data-t="num" inputmode="decimal" value="${esc(t[key] ?? value)}"></div>`).join('')}</div></details>`;
+}
+function previewPickControls() {
+  if (E.def.model.type !== 'glb' || !E.canEdit) return '';
+  return `<div class="card" style="padding:12px"><div class="toolbar">${btn('previewMode','none','Drehen / Zoom','ghost sm')}${btn('previewMode','nodes','Bauteile auswählen','ghost sm')}${btn('previewMode','material','Material auswählen','ghost sm')}</div><p id="pvSelection" role="status" class="small"></p><div class="toolbar">${btn('applyPickedNodes','','Auswahl als Regel übernehmen','ghost sm')}${btn('clearPicked','','Auswahl leeren','ghost sm')}</div></div>`;
+}
+
 function glbBinding(label, path, { color = false, optional = false, fallback = 0 } = {}) {
   const value = getPath(E.def, path), linked = typeof value === 'string' && value.includes('{');
   const sources = [];
@@ -457,6 +469,11 @@ const uniqueId = (base, list) => { let id = slugify(base) || 'neu', k = 2; while
 
 function onInput(e) {
   const t = e.target;
+  if (t.dataset.nodeRule && e.type === 'change') {
+    if (!E.canEdit) return;
+    const rule = getPath(E.def,t.dataset.nodeRule); rule.names = [...t.selectedOptions].map(o=>o.value); delete rule.name;
+    changed(); return;
+  }
   if (t.dataset.actFilter && e.type === 'change') { E.tableFilter = t.value === '|' ? '' : t.value; paintStep(); return; }
   if (t.dataset.glbMode && e.type === 'change') {
     if (!E.canEdit) return;
@@ -490,6 +507,19 @@ function modeChange(pid, mode) {
 }
 
 const ACT = {
+  previewMode: mode => { E.pickState = { mode, items: [], target: null }; paintPickState(); },
+  clearPicked: () => { E.pickState.items = []; E.pickState.target = null; paintPickState(); },
+  pickRule: arg => { const [path,index] = arg.split('|'); const rule = getPath(E.def,path).nodes[+index]; E.pickState = { mode:'nodes', target:{path,index:+index}, items:nodeRuleNames(rule).map(name=>({path,name})) }; paintPickState(); $('#pv',E.el)?.scrollIntoView({block:'center',behavior:'smooth'}); },
+  pickMaterial: arg => { const [path,index] = arg.split('|'); E.pickState = {mode:'material', target:{path,index:+index},items:[]}; paintPickState(); $('#pv',E.el)?.scrollIntoView({block:'center',behavior:'smooth'}); },
+  applyPickedNodes: () => {
+    const state = E.pickState; if (!state.items.length) { toast('Bitte Bauteile in der Vorschau anklicken.'); return; }
+    const path = state.items[0].path, model = getPath(E.def,path); model.nodes ||= [];
+    const names = state.items.map(i=>i.name), target = state.target;
+    if (target && target.path === path && model.nodes[target.index]) model.nodes[target.index] = mergeNodeNames(model.nodes[target.index],names);
+    else model.nodes.push({names:[...new Set(names)],showIf:[{c:'',in:[]}]});
+    state.mode = 'none'; state.target = null; changed({rerender:true});
+  },
+
   addComponent: () => { if ((E.def.model.components || []).length >= COMPONENT_LIMIT) { toast(`Höchstens ${COMPONENT_LIMIT} GLB-Bauteile pro Produkt.`, { kind: 'err' }); return; } componentFromAsset(); changed({ rerender: true }); },
   editComponent: id => { E.activeComponent = id; paintStep(); },
   delComponent: async id => {
@@ -777,10 +807,13 @@ async function initPreview() {
   const host = $('#pv', E.el); if (!host || !['builder', 'glb'].includes(E.def.model.type)) return;
   const gen = ++pvGen;
   try {
-    const [{ Stage, disposeOwned }, mod] = await Promise.all([import('../stage.js'), import('../builders/index.js')]);
+    const [{ Stage, disposeOwned }, mod, THREE] = await Promise.all([import('../stage.js'), import('../builders/index.js'),import('three')]);
     if (gen !== pvGen || !host.isConnected) return;
-    E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = false;
+    E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = true; E.THREE = THREE;
+    E.unbindPicking = bindPreviewPicking(E.preview.renderer.domElement,e=>onPreviewPick(e));
     await updatePreview(true);
+    if (E.previewView && E.preview) { E.preview.camera.position.fromArray(E.previewView.position); E.preview.controls.target.fromArray(E.previewView.target); E.preview.userMoved = true; E.preview.controls.update(); E.preview.invalidate(); }
+    paintPickState();
   } catch (e) { host.innerHTML = `<div style="padding:20px" class="muted">3D-Vorschau nicht verfügbar: ${esc(e.message)}. Die Grafikkarte oder der Browser unterstützt WebGL eventuell nicht.</div>`; }
 }
 async function updatePreview(first) {
@@ -791,9 +824,45 @@ async function updatePreview(first) {
     if (def.model.type === 'glb' && !def.model.url && !def.model.components?.length) return;
     const g = await E.buildModel(def, ev.values);
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
+    clearPickHighlights();
     if (g) stage.setModel(g, { keepView: !first });
+    paintPickState();
     const tools = $('#pvTools', E.el); if (tools) tools.innerHTML = Object.entries(stage.anims || {}).map(([id, a]) => `<button class="btn ghost sm" data-act="testMove" data-arg="${esc(id)}">${esc(a.label || id)} testen</button>`).join('');
   } catch (e) { if (gen === pvGen) toast('Vorschau: ' + e.message, { kind: 'err' }); }
 }
-function disposePreview() { ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+function clearPickHighlights() {
+  for (const helper of E.pickHighlights || []) { helper.removeFromParent(); helper.geometry.dispose(); helper.material.dispose(); }
+  E.pickHighlights = [];
+}
+function paintPickState() {
+  const state = E.pickState; if (!state) return;
+  for (const b of $$('[data-act="previewMode"]',E.el)) b.setAttribute('aria-pressed',String(b.dataset.arg === state.mode));
+  const label = $('#pvSelection',E.el);
+  if (label) label.textContent = state.mode === 'material' ? 'Material am Modell anklicken.' : state.items.length ? `${state.items.length} Bauteil(e): ${state.items.map(i=>i.name).join(', ')}${state.target ? ' – Auswahl ergänzt die gewählte Regel.' : ''}` : state.mode === 'nodes' ? 'Bauteile anklicken. Ein weiterer Klick entfernt sie aus der Auswahl.' : 'Ziehen zum Drehen, Mausrad zum Zoomen.';
+  clearPickHighlights();
+  const stage = E.preview; if (!stage?.model || !E.THREE) return;
+  stage.model.traverseVisible(o=>{if (!o.isMesh) return; const id = selectionIdentity(o); if (state.items.some(i=>i.path===id.path && i.name===id.name)) {const helper = new E.THREE.BoxHelper(o,0x00a5df); helper.material.depthTest = false; helper.renderOrder = 1000; stage.scene.add(helper); E.pickHighlights.push(helper);}});
+  stage.invalidate();
+}
+function onPreviewPick(e) {
+  const state = E.pickState, stage = E.preview; if (!E.canEdit || !stage || state.mode === 'none') return;
+  const hit = pickPreview(E.THREE,stage.model,stage.camera,stage.renderer.domElement.getBoundingClientRect(),e.clientX,e.clientY); if (!hit) return;
+  if (state.target && state.target.path !== hit.path) { toast('Bitte ein Bauteil aus der zugehörigen GLB-Datei auswählen.'); return; }
+  if (state.mode === 'material') {
+    if (!hit.material) { toast('Das getroffene Material hat keinen Namen. Bitte im CAD-Modell einen Namen vergeben.'); return; }
+    const model = getPath(E.def,hit.path); model.materials ||= [];
+    let index = state.target?.index ?? model.materials.findIndex(m=>m.name === hit.material);
+    if (index < 0) { index = model.materials.length; model.materials.push({name:hit.material,colorFrom:''}); }
+    else model.materials[index].name = hit.material;
+    state.mode = 'none'; state.target = null;
+    changed({rerender:true});
+    setTimeout(()=>{ const input = $$('[data-path]',E.el).find(x=>x.dataset.path===`${hit.path}.materials.${index}.name`); input?.scrollIntoView({block:'center',behavior:'smooth'}); input?.focus({preventScroll:true}); },0);
+    toast(`Material „${hit.material}“ ausgewählt.`); return;
+  }
+  if (state.items.length && state.items[0].path !== hit.path) { toast('Eine gemeinsame Regel gilt für Bauteile derselben GLB-Datei.'); return; }
+  const i = state.items.findIndex(item=>item.path===hit.path && item.name===hit.name);
+  if (i < 0) state.items.push({path:hit.path,name:hit.name}); else state.items.splice(i,1);
+  paintPickState();
+}
+function disposePreview() { E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
 export { fmtEUR, relTime, combinationCount, valueOf };
