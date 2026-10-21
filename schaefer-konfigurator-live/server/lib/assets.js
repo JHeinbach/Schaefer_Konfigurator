@@ -80,7 +80,8 @@ const publicCache = new Map();   // asset-id → { ok, until } – vermeidet wie
 async function isPublished(id) {
   const c = publicCache.get(id); if (c && c.until > Date.now()) return c.ok;
   const ok = await assetIsPublished(id);
-  publicCache.set(id, { ok, until: Date.now() + 60_000 });
+  // Ablehnungen nicht cachen: Ein gerade veröffentlichtes Bauteil muss sofort abrufbar sein.
+  if (ok) publicCache.set(id, { ok, until: Date.now() + 60_000 });
   return ok;
 }
 export async function serveAsset(req, res, user, id, variant) {

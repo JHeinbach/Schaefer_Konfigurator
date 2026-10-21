@@ -113,3 +113,36 @@ test('GLB-Rasterprüfung verwendet für alte Uploads die Originaldatei und melde
   const publish = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: bad.j.revision });
   assert.equal(publish.status, 422);
 });
+
+test('Mehrere GLB-Dateien: Montage und Varianten speichern, veröffentlichen und Medienzugriff korrekt freigeben', async () => {
+  const { NodeIO } = await import('@gltf-transform/core');
+  const io = new NodeIO(), doc = await io.readBinary(new Uint8Array(await makeTestGlb()));
+  doc.getRoot().getDefaultScene().setName('Zusätzliches GLB');
+  const upload = await admin.post('/api/intern/medien?name=variante.glb', Buffer.from(await io.writeBinary(doc)));
+  assert.equal(upload.status, 200); const componentAsset = upload.j.item;
+  const kunde = await unlocked(srv.base);
+  assert.equal((await kunde.get(componentAsset.url, { raw: true })).status, 404);
+  const created = await admin.post('/api/intern/produkte', { name: 'GLB Baugruppe', vorlage: 'spind' });
+  const path = `/api/intern/produkte/${created.j.id}`, loaded = await admin.get(path), def = loaded.j.definition;
+  Object.assign(def.positions[0], { keys: [], rows: [], sap: 'BAUGRUPPE', price: 100 });
+  const component = id => ({ id, label: id, slot: 'Tür', when: [{ c: 'verschluss', in: [id === 'rund' ? 'zylinder' : 'drehriegel'] }], model: { type: 'glb', assetId: componentAsset.id, url: componentAsset.url, urlUltra: componentAsset.urlUltra }, mount: { parent: 'base', targetNode: 'Korpus', sourceNode: 'Tuer_links', replaceNode: 'Tuer_links', position: [0, 0, 20], rotation: [0, 90, 0], scale: 1 } });
+  def.model = { type: 'glb', assetId: asset.id, url: asset.url, urlUltra: asset.urlUltra, components: [component('rund'), component('eckig')] };
+  let saved = await admin.put(path, { definition: def, expectedRevision: loaded.j.revision });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.j.issues.filter(i => i.level === 'fehler'), []);
+  const published = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision });
+  assert.equal(published.status, 200, JSON.stringify(published.j));
+  const version = await admin.get(`${path}/version/1`);
+  assert.deepEqual(version.j.definition.model.components, def.model.components);
+  assert.equal((await kunde.get(componentAsset.url, { raw: true })).status, 200, 'Nur in einer Bauteildatei verwendetes Medium muss öffentlich abrufbar sein.');
+  let current = await admin.get(path);
+  def.model.components[0].mount.sourceNode = 'FehlendesScharnier';
+  saved = await admin.put(path, { definition: def, expectedRevision: current.j.revision });
+  assert.ok(saved.j.issues.some(i => /FehlendesScharnier/.test(i.message)));
+  assert.equal((await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision })).status, 422);
+  def.model.components[0].mount.sourceNode = 'Tuer_links';
+  def.model.components[1].when = def.model.components[0].when;
+  saved = await admin.put(path, { definition: def, expectedRevision: saved.j.revision });
+  assert.ok(saved.j.issues.some(i => /gleichzeitig/.test(i.message)));
+  assert.equal((await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision })).status, 422);
+});

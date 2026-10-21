@@ -160,7 +160,8 @@ export class Stage {
     group.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
     this.anims = group.userData.anims || {};
     for (const a of Object.values(this.anims)) a.set(a.value || 0);
-    const box = new THREE.Box3().setFromObject(group, true);
+    const assemblyBounds = group.userData.assemblyBounds;
+    const box = assemblyBounds ? new THREE.Box3(new THREE.Vector3(...assemblyBounds.min), new THREE.Vector3(...assemblyBounds.max)) : new THREE.Box3().setFromObject(group, true);
     const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
     this.bounds = { box, size, center };
     // Schattenkamera eng um das Modell
