@@ -6,10 +6,11 @@
         Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
-export function modelIssues(model, metadata, definition) {
+import { assemblyIssues } from './model-assembly.js';
+export function modelIssues(model, metadata, definition, leaf = false) {
   if (!model || model.type !== 'glb') return [];
   const issues = [], add = message => issues.push({ level: 'fehler', area: 'Darstellung', message });
-  if (!model.url) add('Bitte ein 3D-Modell hochladen oder aus der Medienbibliothek wählen.');
+  if (!model.url && !(Array.isArray(model.components) && model.components.length)) add('Bitte ein 3D-Modell hochladen oder aus der Medienbibliothek wählen.');
   if (model.scale !== undefined && (!Number.isFinite(Number(model.scale)) || Number(model.scale) <= 0 || Number(model.scale) > 1000)) add('Der Modellmaßstab muss größer als 0 und höchstens 1.000 sein.');
   if (model.upAxis !== undefined && !['x', 'y', 'z', '-x', '-y', '-z'].includes(model.upAxis)) add('Bitte eine gültige Modellachse für oben auswählen.');
   for (const axis of ['X', 'Y', 'Z']) if (model['rotate' + axis] !== undefined && !Number.isFinite(Number(model['rotate' + axis]))) add(`Die Drehung um ${axis} muss eine gültige Gradzahl sein.`);
@@ -75,6 +76,10 @@ export function modelIssues(model, metadata, definition) {
     }
     for (const m of model.materials || []) check(metadata.materials,m.name,'Material');
     for (const a of model.animations || []) check(metadata.animations,a.clip,'Animation');
+  }
+  if (!leaf) {
+    issues.push(...assemblyIssues(model, definition));
+    if (Array.isArray(model.components)) for (const p of model.components) if (p?.model?.type === 'glb') issues.push(...modelIssues(p.model, undefined, definition, true).map(i => ({ ...i, message: `${p.label || p.id}: ${i.message}` })));
   }
   return issues;
 }

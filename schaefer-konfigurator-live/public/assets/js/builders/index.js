@@ -18,11 +18,13 @@ import { buildContainer } from './container.js';
 import { buildSheet } from './sheet.js';
 import { buildDrawers } from './drawers.js';
 import { buildBench } from './bench.js';
+import { mountComponent, finishAssembly } from './model-assembly.js';
+import { activeComponents } from '/shared/model-assembly.js';
 import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
 import { attachJoint } from './model-bindings.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
-import { renderTemplate, condsHold } from '/shared/engine.js';
+import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
 
 /* 1. Baukästen */
 export const BUILD = { cabinet: buildCabinet, workbench: buildWorkbench, locker: buildLocker, container: buildContainer, sheet: buildSheet, drawers: buildDrawers, bench: buildBench };
@@ -37,7 +39,10 @@ export async function buildModel(def, values) {
     g.userData.params = params;
     return g;
   }
-  if (m.type === 'glb' && m.url) return loadGlb(def, values);
+  if (m.type === 'glb') {
+    if (m.components?.length) return loadAssembly(def, values);
+    if (m.url) return loadGlb(def, values);
+  }
   return null;
 }
 
@@ -60,7 +65,7 @@ function gltfLoader() {
   })();
   return loaderP;
 }
-async function loadGlb(def, values) {
+async function loadGlb(def, values, preserveOrigin = false) {
   const m = def.model;
   const url = glbOptions.quality === 'ultra' && m.urlUltra ? m.urlUltra : m.url;
   if (!glbCache.has(url)) {
@@ -85,7 +90,7 @@ async function loadGlb(def, values) {
     g.traverse(o => { if (o.isMesh) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
   // auf den Boden stellen und mittig ausrichten
-  const { wrap } = orientGlb(THREE, g, m);
+  const { wrap } = orientGlb(THREE, g, m, { preserveOrigin });
   const size = sizeGlb(THREE, wrap, m.dimensions, resolve);
   const anims = {};
   const clips = m.animations === undefined ? (gltf.animations || []).map(a => ({ id: a.name, clip: a.name, label: a.name.replace(/_/g,' ') })) : m.animations;
@@ -102,4 +107,32 @@ async function loadGlb(def, values) {
   wrap.userData.anims = anims;
   wrap.userData.dims = { w: Math.round(size.x * 1000), h: Math.round(size.y * 1000), d: Math.round(size.z * 1000) };
   return wrap;
+}
+
+/* Mehrere Dateien erst auswählen, dann an der definierten Montagehierarchie aufbauen. */
+async function loadAssembly(def, values) {
+  const model = def.model, assembly = new THREE.Group(), loaded = new Map(), models = [];
+  const bom = model.components.some(p => p.positionId) ? evaluate(def, values).bom.lines : [];
+  const selected = activeComponents(model, values, id => bom.some(line => line.pos === id && line.qty > 0 && !line.missing));
+  if (!model.url && !selected.length) return null;
+  try {
+    if (model.url) { const base = await loadGlb(def, values); assembly.add(base); loaded.set('base', base); models.push(['base', base, 'Grundmodell']); }
+    const byId = new Map(selected.map(p => [p.id, p]));
+    async function build(part) {
+      if (loaded.has(part.id)) return loaded.get(part.id);
+      const parentId = part.mount?.parent;
+      const parent = !parentId ? assembly : parentId === 'base' ? loaded.get('base') : await build(byId.get(parentId));
+      const item = await loadGlb({ ...def, model: part.model }, values, (part.mount?.origin || 'file') === 'file');
+      // Schon vor der Montage erfassen, damit fehlgeschlagene Verknüpfungen aufgeräumt werden.
+      models.push([part.id, item, part.label || part.id]);
+      mountComponent(THREE, assembly, parent, part, item);
+      loaded.set(part.id, item); return item;
+    }
+    for (const part of selected) await build(part);
+    return finishAssembly(THREE, assembly, models);
+  } catch (error) {
+    const disposed = new Set();
+    for (const [, item] of models) item.traverse(node => { if (node.isMesh) for (const material of [].concat(node.material)) if (!disposed.has(material)) { disposed.add(material); material.dispose(); } });
+    throw error;
+  }
 }

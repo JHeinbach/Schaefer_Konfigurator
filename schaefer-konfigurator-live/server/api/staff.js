@@ -40,6 +40,7 @@ import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.
 import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
 import { combinationCount } from '../../shared/engine.js';
 import { inspectGlb } from '../lib/glb-inspect.js';
+import { assemblyIssues } from '../../shared/model-assembly.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
 import { toCsv } from '../lib/tables.js';
@@ -507,23 +508,26 @@ function aiExample() {
 const legacyModelMetadata = new Map();
 async function modelCheck(model) {
   if (!model || model.type !== 'glb') return [];
-  const issues = modelIssues(model).map(i => ({ ...i, step: 'darstellung' }));
-  if (!model.assetId) return issues;
-  const report = await assetsDb.modelReport(model.assetId);
-  if (!report) return [...issues, { level: 'fehler', area: 'Darstellung', step: 'darstellung', message: 'Das zugeordnete 3D-Modell ist nicht mehr vorhanden.', hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }];
-  const meta = { nodes: (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
-  if (Array.isArray(model.repetitions) && model.repetitions.length) {
-    // Ältere Upload-Berichte enthalten nur Namen. Einmalig die unveränderte Originaldatei lesen.
-    if (report.bauteilMetadaten) meta.nodes = report.bauteilMetadaten;
-    else {
-      if (!legacyModelMetadata.has(model.assetId)) {
+  const issues = modelIssues(model), metadata = new Map();
+  const sources = [['base', model, 'Grundmodell']];
+  if (Array.isArray(model.components)) for (const part of model.components) if (part?.model?.type === 'glb') sources.push([part.id, part.model, part.label || part.id]);
+  for (const [id, source, label] of sources) {
+    if (!source.assetId) continue;
+    const report = await assetsDb.modelReport(source.assetId);
+    if (!report) { issues.push({ level: 'fehler', area: 'Darstellung', message: `${label}: Das zugeordnete 3D-Modell ist nicht mehr vorhanden.`, hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }); continue; }
+    const meta = { nodes: report.bauteilMetadaten || (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
+    if (!report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
+      // Bei älteren Uploads die unveränderte Hierarchie einmalig aus der Originaldatei lesen.
+      if (!legacyModelMetadata.has(source.assetId)) {
         if (legacyModelMetadata.size >= 16) legacyModelMetadata.delete(legacyModelMetadata.keys().next().value);
-        const task = assetsDb.findById(model.assetId).then(async asset => inspectGlb(await getObjectBuffer(asset.storage_key), { allowCompressed: true }).nodes);
-        legacyModelMetadata.set(model.assetId, task);
-        task.catch(() => legacyModelMetadata.delete(model.assetId));
+        const task = assetsDb.findById(source.assetId).then(async asset => inspectGlb(await getObjectBuffer(asset.storage_key), { allowCompressed: true }).nodes);
+        legacyModelMetadata.set(source.assetId, task); task.catch(() => legacyModelMetadata.delete(source.assetId));
       }
-      meta.nodes = await legacyModelMetadata.get(model.assetId);
+      meta.nodes = await legacyModelMetadata.get(source.assetId);
     }
+    metadata.set(id, meta);
+    issues.push(...modelIssues(source, meta, undefined, true).map(i => ({ ...i, message: id === 'base' ? i.message : `${label}: ${i.message}` })));
   }
-  return [...issues, ...modelIssues(model, meta).filter(i => !issues.some(x => x.message === i.message))].map(i => ({ ...i, step: 'darstellung', hint: i.hint || 'Im Schritt „3D-Darstellung“ die Zuordnung neu wählen.' }));
+  issues.push(...assemblyIssues(model, undefined, metadata));
+  return issues.filter((issue, i, all) => all.findIndex(x => x.message === issue.message) === i).map(i => ({ ...i, step: 'darstellung', hint: i.hint || 'Im Schritt „3D-Darstellung“ die Zuordnung und Montage prüfen.' }));
 }
