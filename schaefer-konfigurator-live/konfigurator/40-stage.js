@@ -430,14 +430,15 @@ const Stage = (() => {
         h.obj.updateWorldMatrix(true, false);
         p.copy(h.at).applyMatrix4(h.obj.matrixWorld); nw.copy(h.n).transformDirection(h.obj.matrixWorld);
         toCam.copy(camera.position).sub(p);
-        const ahead = -toCam.dot(camDir) > camera.near * 4, facing = ahead && nw.dot(toCam.normalize()) > 0.12;   // vor der Kamera und ihr zugewandt
+        const ahead = -toCam.dot(camDir) > camera.near * 4, facing = ahead && (h.twoSided || nw.dot(toCam.normalize()) > 0.12);   // vor der Kamera und ihr zugewandt
         if (occ) h.hidden = facing && occluded(p);
         p.project(camera);
-        const vis = facing && !h.hidden && p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.94;
+        const vis = visibleAnchor(h.obj) && facing && !h.hidden && p.z > -1 && p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.94;
         h.el.classList.toggle('off', !vis);
+        h.el.tabIndex = vis ? 0 : -1; h.el.setAttribute('aria-hidden', String(!vis));
         if (vis) h.el.style.transform = `translate3d(${((p.x + 1) / 2 * W).toFixed(1)}px, ${((1 - p.y) / 2 * H).toFixed(1)}px, 0)`;
         const d = Doors.list.find(x => x.id === h.anim), open = !!d && d.target > 0.5;
-        if (h.open !== open) { h.open = open; h.el.classList.toggle('open', open); const t = `${h.label} ${open ? 'schließen' : 'öffnen'}`; h.el.setAttribute('aria-label', t); h.lbl.textContent = t; }
+        if (h.open !== open) { h.open = open; h.el.classList.toggle('open', open); const t = `${h.label} ${d?.door ? open ? 'schließen' : 'öffnen' : open ? 'zurücksetzen' : 'ausführen'}`; h.el.setAttribute('aria-label', t); h.el.setAttribute('aria-pressed', String(open)); h.lbl.textContent = t; }
       }
     }
     function hover(anim) { for (const h of list) h.el.classList.toggle('hot', !!anim && h.anim === anim); }

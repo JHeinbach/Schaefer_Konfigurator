@@ -19,6 +19,7 @@ import { normalizeImport, analyzeImport } from '../shared/ai-import.js';
 import { inspectPackageFiles } from '../server/lib/product-package-files.js';
 import { transformGlbNodes } from '../public/assets/js/builders/model-transforms.js';
 import { attachJoint } from '../public/assets/js/builders/model-bindings.js';
+import { inspectGlb } from '../server/lib/glb-inspect.js';
 const manifestPath = fileURLToPath(new URL('../data/ki-import/produktpaket/produkt.json', import.meta.url));
 const pack = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
 const clone = () => structuredClone(pack);
@@ -34,6 +35,18 @@ test('Vollständiges herstellerneutrales Demopaket besteht echte Datei-, GLB-, R
   const linked = linkPackage(pack, new Map([['modelle/schrank.glb', {id:'abcdefgh',url:'/media/abcdefgh/web',urlUltra:'/media/abcdefgh/ultra'}]]));
   assert.equal(linked.model.assetId,'abcdefgh'); assert.equal(linked.model.file,undefined);
   assert.equal(pack.produkt.model.file,'modelle/schrank.glb');
+});
+
+test('KI-Produktpaket kann Baugruppe, Scharnierbezug und verankerten Button ohne GLB-Änderung importieren', async () => {
+  const p = clone(), meta = inspectGlb(await fs.readFile(path.join(path.dirname(manifestPath), 'modelle/schrank.glb')));
+  const ref = meta.nodes.find(n => n.name === 'Scharnier').ref;
+  p.produkt.model.assemblies = [{ id: 'tuerbaugruppe', label: 'Tür mit Griff', refs: [ref], originRef: ref }];
+  delete p.produkt.model.movements[0].name; p.produkt.model.movements[0].assembly = 'tuerbaugruppe';
+  p.produkt.model.buttons = [{ id: 'oeffnen', label: 'Tür', assembly: 'tuerbaugruppe', animation: p.produkt.model.movements[0].id }];
+  assert.deepEqual(await inspectPackageFiles(p, manifestPath), []);
+  const def = normalizeImport(p).definition; assert.equal(analyzeImport(def).ok, true);
+  assert.deepEqual(def.model.assemblies, p.produkt.model.assemblies); assert.deepEqual(def.model.buttons, p.produkt.model.buttons);
+  p.produkt.model.buttons[0].animation = 'gibt-es-nicht'; assert.ok((await inspectPackageFiles(p, manifestPath)).some(i => /Animation fehlt/.test(i.message)));
 });
 
 test('Paketpfade, fehlende Abhängigkeiten, neue Versionen und fremde Modell-URLs werden abgelehnt', () => {
