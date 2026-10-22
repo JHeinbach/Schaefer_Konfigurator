@@ -34,7 +34,7 @@ test('Standardprompt enthält alle aktuellen Regeln genau einmal und wächst nic
   assert.doesNotMatch(prompt, /nicht-fuer-den-prompt|Unwichtiger Optionsname|Bauteil 1499|matrix|primitives|transform/);
   assert.equal(prompt.match(/"id":"oeffnen"/g).length, 1);
   assert.equal(prompt, buildModelSectionPrompt(def, 'base', 'animationen', { task: 'Tür nur um 90 Grad öffnen.' }));
-  assert.ok(prompt.length < 2500, prompt.length);
+  assert.ok(prompt.length < 1100, prompt.length);
   assert.ok(prompt.length < JSON.stringify({ nodes, characteristics: def.characteristics }).length / 50);
   assert.deepEqual(def, before);
 });

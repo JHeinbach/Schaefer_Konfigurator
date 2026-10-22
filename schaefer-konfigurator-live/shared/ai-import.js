@@ -16,6 +16,7 @@
    (verbindliche Prüfung beim Übernehmen) und im Werkzeug tools/catalog/ki-import.mjs.
    Übernommen wird immer nur als ENTWURF – veröffentlicht wird über den normalen Freigabeweg.
    ===================================================================== */
+import { readAiJson } from './ai-json.js';
 import { evaluate, combinationCount, renderTemplate, charById, valueOf, calc } from './engine.js';
 import { BUILDERS, builderById, RAL_COLORS } from './builders-meta.js';
 import { checkProduct } from './product-check.js';
@@ -243,11 +244,11 @@ Buttons über "model.buttons" anlegen:
 
 ### Nur einen bestehenden Modellabschnitt ändern
 Im Produkteditor "Gezielt mit KI ändern" öffnen. Der dortige Prompt enthält den aktuellen Abschnitt und Modellkontext.
-Für solche Folgeaufträge nur die Hülle "konfigurator-modellabschnitt", version 1, produktId, modelId, modelSource,
-section und data zurückgeben. Identitätsfelder unverändert lassen. data darf nur die dort benannten Felder enthalten.
-Gelieferte Listen werden vollständig ersetzt; ausgelassene Felder bleiben erhalten. Animationen & Buttons:
-movements, animations, buttons; Baugruppen: assemblies; Oberflächen: materials; Geometrie: dimensions, transforms,
-repetitions. Keine fremden Produktbereiche und kein ausführbares JavaScript einfügen. Referenzen gemeinsam prüfen.
+Für Folgeaufträge genügen geänderte Abschnittsfelder/Einträge mit bestehenden IDs. Fehlendes bleibt erhalten.
+Animationen & Buttons: movements, animations, buttons; Baugruppen: assemblies; Oberflächen: materials;
+Geometrie: dimensions, transforms, repetitions. Löschen ausdrücklich über remove:{feld:["id/ref"]} angeben.
+Die bisherige Hülle konfigurator-modellabschnitt bleibt möglich; ihre Identitätsfelder unverändert lassen.
+Keine fremden Produktbereiche oder Skripte. Korrekturen und Modellbezüge werden vor der Übernahme geprüft.
 
 ### Mehrere GLB-Dateien und Varianten
 - Varianten entweder über "nodes"/"showIf" oder als "components" mit eigenen GLBs:
@@ -287,20 +288,20 @@ export class ImportError extends Error {
   constructor(message, hint = '') { super(message); this.hint = hint; }
 }
 /** @param {string} text Antwort der KI (oder reine JSON-Datei) */
-export function extractJson(text) {
-  const s = String(text || '').replace(/^﻿/, '').trim();
-  if (!s) throw new ImportError('Es wurde nichts eingefügt.', 'Die vollständige Antwort der KI (oder die .json-Datei) einfügen.');
-  const blocks = [...s.matchAll(/```(?:json|JSON)?\s*\n([\s\S]*?)```/g)].map(m => m[1].trim()).filter(b => b.startsWith('{'));
-  const candidates = blocks.length ? blocks.sort((a, b) => b.length - a.length) : [s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)];
-  let lastErr = null;
-  for (const c of candidates) {
-    if (!c) continue;
-    try { return JSON.parse(c); } catch (e) { lastErr = e; }
+export function extractJson(text, repairs = []) {
+  const s = String(text || '').replace(/^\uFEFF/, '').trim();
+  if (!s) throw new ImportError('Es wurde nichts eingefügt.', 'Die vollständige KI-Antwort oder JSON-Datei einfügen.');
+  const blocks = [...s.matchAll(/```(?:jsonc?|javascript|js)?\s*\n([\s\S]*?)```/gi)].map(m => m[1].trim()).filter(b => b.startsWith('{'));
+  const candidates = blocks.length ? blocks : [s], valid = [];
+  let lastError;
+  for (const candidate of candidates) {
+    try { const result = readAiJson(candidate); if (result.data && typeof result.data === 'object' && !Array.isArray(result.data)) valid.push(result); }
+    catch (error) { lastError = error; }
   }
-  const pos = lastErr && /position (\d+)/.exec(lastErr.message);
-  const near = pos ? candidates[0].slice(Math.max(0, +pos[1] - 60), +pos[1] + 40).replace(/\s+/g, ' ') : '';
-  throw new ImportError(`Die Antwort enthält kein gültiges JSON${lastErr ? ` (${lastErr.message})` : ''}.`,
-    `${near ? `Fehlerstelle: „…${near}…“. ` : ''}Häufige Ursachen: Antwort abgeschnitten (KI bitten, „das vollständige JSON ohne Kürzungen“ erneut auszugeben), Kommentare oder „…“ im JSON, Komma nach dem letzten Eintrag.`);
+  if (valid.length > 1) throw new ImportError('Mehrere gültige JSON-Fassungen gefunden.', 'Bitte nur die gewünschte Fassung einfügen.');
+  if (valid.length === 1) { repairs.push(...valid[0].repairs); return valid[0].data; }
+  throw new ImportError(`Die Antwort enthält kein gültiges JSON${lastError ? ` (${lastError.message})` : ''}.`,
+    'Häufige Ursachen: Antwort abgeschnitten, fehlende Klammern, doppelte Feldnamen oder Platzhalter „…“. Vollständiges JSON ohne Kürzungen anfordern. Kommentare und letzte Kommas werden automatisch berichtigt.');
 }
 
 /* ---------------------------------------------------------------------

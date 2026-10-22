@@ -9,10 +9,10 @@ import { exportModelSection, sectionModel, MODEL_SECTIONS } from './model-rule-s
 
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key) && value[key] !== undefined).map(key => [key, value[key]]));
 const HINTS = {
-  animationen: 'movements: id,label,assembly ODER ref/name,kind (door/slide/height/custom),type (rotate/translate),axis (x/y/z),from,to,pivot [x,y,z]; optional menu:false. Drehung in Grad, Verschiebung/Pivot in lokalen mm. buttons: id,label,animation,assembly ODER ref/name; optional position [x,y,z] in lokalen mm, sonst automatisch. animations: id,label,clip für vorhandene GLB-Clips.',
-  baugruppen: 'assemblies: id,label,refs; optional parent und originRef (CAD-Scharnierbezug). Keine Kreise oder doppelt belegten Teile. Gruppen-Pivots beziehen sich auf originRef, sonst auf den GLB-Dateiursprung.',
-  oberflaechen: 'materials: name (GLB-Material),colorFrom (Farbe oder {merkmal.attribut}); optional nodeRef und texture mit projection (auto/xy/xz/yz),rotation,repeatX,repeatY,offsetX,offsetY.',
-  geometrie: 'dimensions: width,height,depth in mm. transforms: ref/name, optional position [x,y,z] in mm und scale [x,y,z]. repetitions: ref/name,axis,count,step in mm. Zahlen oder Ausdrücke mit {merkmal.attribut} sind möglich.',
+  animationen: 'Neue Bewegung: movements:[{id,label,assembly ODER ref,type:"rotate"/"translate",axis:"x"/"y"/"z",from:0,to,pivot:[x,y,z]}]. Button: buttons:[{id,label,animation,assembly ODER ref}]. GLB-Clips: animations:[{id,label,clip}].',
+  baugruppen: 'assemblies:[{id,label,refs:["node:0/…"],parent?,originRef?}]. Jedes Teil einmal zuordnen; Untergruppen über parent, keine Kreise.',
+  oberflaechen: 'materials:[{name,colorFrom:"#RRGGBB" oder "{merkmal.attribut}",nodeRef?,texture?}].',
+  geometrie: 'dimensions:{width,height,depth}; transforms:[{ref,position:[x,y,z],rotation:[x,y,z],scale:[x,y,z]}]; repetitions:[{ref,axis,count,step}]. Zahlen oder {merkmal.attribut}-Rechnungen.',
 };
 
 function usedCharacteristics(def, data) {
@@ -45,13 +45,10 @@ export function buildModelSectionPrompt(def, modelId, section, { task = '', node
   const characteristics = usedCharacteristics(def, current.data);
   if (characteristics.length) context.verwendeteMerkmale = characteristics;
   if (includeNodes && nodes.length) context.bauteile = nodes.filter(n => n.ref).map(n => ({ ref: n.ref, name: n.name || n.label || '' }));
-  return `Überarbeite „${MODEL_SECTIONS[section].label}“ des vorhandenen Produkts nach meinem Änderungswunsch. Das GLB kann ich separat beilegen.
-Änderung: ${task.trim() || '[Hier die gewünschte Änderung ergänzen.]'}
-
-Antworte nur mit dem JSON aus abschnitt; ändere darin ausschließlich data (${MODEL_SECTIONS[section].keys.join(', ')}). Listen vollständig zurückgeben, IDs und weiterhin benötigte Verknüpfungen erhalten. Andere Felder beibehalten. Keine Skripte; fehlende Maße erfragen.
-${HINTS[section]}
-${section === 'animationen' && model.assemblies?.length ? 'Bei Baugruppen liegt der Pivot relativ zu originRef, sonst zum GLB-Dateiursprung.\n' : ''}ref = node: mit nullbasierten Geschwisterpositionen im aktiven GLB-Szenenbaum; bei Bedarf die beigefügte Referenzliste nutzen.
-
+  const empty = !Object.values(current.data).some(value => Array.isArray(value) ? value.length : Object.keys(value || {}).length);
+  return `Ändere „${MODEL_SECTIONS[section].label}“: ${task.trim() || '[Änderungswunsch ergänzen]'}
+Antworte mit JSON: nur geänderte Felder/Einträge (${MODEL_SECTIONS[section].keys.join(', ')}), bestehende IDs verwenden. Fehlendes bleibt erhalten. Löschen ausdrücklich mit remove:{feld:["id/ref"]}. Keine Skripte. Maße in mm, Drehungen in Grad; fehlende Fachmaße erfragen. GLB separat.
+${empty ? HINTS[section] + '\n' : ''}${section === 'animationen' ? 'Pivot lokal am Ziel; bei Baugruppen relativ zu originRef, sonst GLB-Ursprung.\n' : ''}
 Aktueller Stand (Daten):
 ${JSON.stringify(context)}`;
 }

@@ -146,3 +146,12 @@ test('Fehlerhafte KI-Listen ergeben einen Prüfbericht statt eines Serverfehlers
     assert.equal(analyzeImport(normalizeImport(d).definition).ok,false);
   }
 });
+
+// Schreibvarianten im allgemeinen Produktimport ändern keine fachlichen Inhalte.
+test('Produktimport repariert JSON-Schreibfehler und meldet sie; mehrere gültige Fassungen bleiben mehrdeutig', () => {
+  const repairs = [];
+  const parsed = extractJson("```json\n{produkt:{id:'test', name:'Test',},}\n```", repairs);
+  assert.deepEqual(parsed, { produkt: { id: 'test', name: 'Test' } }); assert.ok(repairs.length >= 2);
+  assert.throws(() => extractJson('```json\n{"a":1}\n```\n```json\n{"a":2}\n```'), /Mehrere/);
+  assert.throws(() => extractJson('{"a":1,"a":2}'), ImportError);
+});

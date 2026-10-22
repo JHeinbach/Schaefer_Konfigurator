@@ -39,8 +39,8 @@ import { createDraftSession } from '../draft-session.js';
 import { groupCards, buttonCards, sectionCard } from './model-workflow.js';
 import { GROUP_LIMIT } from '/shared/model-groups.js';
 import { animationSections } from '/shared/animation-menu.js';
-import { exportModelSection, replaceModelSection, MODEL_SECTIONS } from '/shared/model-rule-sections.js';
-import { extractJson } from '/shared/ai-import.js';
+import { exportModelSection, MODEL_SECTIONS } from '/shared/model-rule-sections.js';
+import { prepareModelSection } from '/shared/model-section-import.js';
 import { connectEditorPreview } from '../editor-preview.js';
 import { buildModelSectionPrompt } from '/shared/model-section-prompt.js';
 
@@ -649,7 +649,7 @@ function editModelSection(path, section) {
   if (E.invalid.size) { toast('Bitte zuerst ungültige Zahlen korrigieren.', { kind: 'err' }); return; }
   const epoch = editorEpoch, before = JSON.stringify(E.def), model = getPath(E.def, path), component = E.def.model.components?.find(p => p.model === model);
   const original = exportModelSection(E.def, component?.id || 'base', section);
-  const d = openDialog({ title: MODEL_SECTIONS[section].label + ' mit KI ändern', body: `<p>Änderungswunsch und aktuellen Stand an die KI geben. Das GLB können Sie separat mitschicken.</p><div class="field"><label for="sectionTask">Was soll geändert werden?</label><textarea id="sectionTask" placeholder="z. B. Die linke Tür soll sich nur um 90 Grad öffnen."></textarea></div><details class="hint"><summary>Bauteilzuordnung zusätzlich beilegen</summary><label class="check"><input type="checkbox" id="sectionNodes">Bauteilnamen und Referenzen mitgeben</label><p class="small muted">Nur nötig, wenn die KI weitere Bauteile zuordnen soll. Der Standardprompt enthält den gewählten Abschnitt und seine Verknüpfungen.</p></details><div class="field"><label for="sectionPrompt">Kurzer Prompt mit aktuellem Stand</label><textarea id="sectionPrompt" class="section-code" style="white-space:pre-wrap;overflow-wrap:anywhere" readonly></textarea><span class="help" id="sectionPromptSize"></span></div><button type="button" class="btn ghost sm" id="copySection">Prompt kopieren</button><div class="field"><label for="sectionAnswer">KI-Antwort / geänderter Abschnitt</label><textarea id="sectionAnswer" class="section-code" spellcheck="false">${esc(JSON.stringify(original, null, 2))}</textarea></div><div id="sectionResult" role="status"></div>`, foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn ghost" id="checkSection">Abschnitt prüfen</button><button class="btn primary" id="applySection" disabled>Geprüften Abschnitt übernehmen</button>' });
+  const d = openDialog({ title: MODEL_SECTIONS[section].label + ' mit KI ändern', body: `<p>Änderungswunsch und aktuellen Stand an die KI geben. Das GLB können Sie separat mitschicken.</p><div class="field"><label for="sectionTask">Was soll geändert werden?</label><textarea id="sectionTask" placeholder="z. B. Die linke Tür soll sich nur um 90 Grad öffnen."></textarea></div><details class="hint"><summary>Bauteilzuordnung zusätzlich beilegen</summary><label class="check"><input type="checkbox" id="sectionNodes">Bauteilnamen und Referenzen mitgeben</label><p class="small muted">Nur nötig, wenn die KI weitere Bauteile zuordnen soll. Der Standardprompt enthält den gewählten Abschnitt und seine Verknüpfungen.</p></details><div class="field"><label for="sectionPrompt">Kurzer Prompt mit aktuellem Stand</label><textarea id="sectionPrompt" class="section-code" style="white-space:pre-wrap;overflow-wrap:anywhere" readonly></textarea><span class="help" id="sectionPromptSize"></span></div><button type="button" class="btn ghost sm" id="copySection">Prompt kopieren</button><div class="field"><label for="sectionAnswer">KI-Antwort / geänderter Abschnitt</label><textarea id="sectionAnswer" class="section-code" spellcheck="false">${esc(JSON.stringify(original.data, null, 2))}</textarea></div><p class="small muted">Einzelne Änderungen genügen. Fehlende Einträge bleiben erhalten. Erkannte Korrekturen werden vor der Übernahme angezeigt.</p><div id="sectionResult" role="status"></div><details id="sectionNormalized" hidden><summary>Korrekturen und geprüfte Fassung anzeigen</summary><ul></ul><pre class="section-code" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>`, foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn ghost" id="checkSection">Abschnitt prüfen</button><button class="btn primary" id="applySection" disabled>Geprüften Abschnitt übernehmen</button>' });
   const updatePrompt = () => {
     const prompt = buildModelSectionPrompt(E.def, original.modelId, section, { task: d.$('#sectionTask').value, nodes: nodeCatalogFor(model, path), includeNodes: d.$('#sectionNodes').checked });
     d.$('#sectionPrompt').value = prompt;
@@ -659,21 +659,22 @@ function editModelSection(path, section) {
   d.$('#sectionTask').oninput = updatePrompt; d.$('#sectionNodes').onchange = updatePrompt; updatePrompt();
   let candidate = null, answer = '';
   d.$('#copySection').onclick = async () => { try { await navigator.clipboard.writeText(updatePrompt()); toast('Prompt kopiert.', { kind: 'ok' }); } catch { d.$('#sectionPrompt').select(); toast('Prompt markieren und mit Strg/⌘ + C kopieren.'); } };
-  d.$('#sectionAnswer').oninput = () => { candidate = null; d.$('#applySection').disabled = true; d.$('#sectionResult').textContent = 'Geändert – bitte erneut prüfen.'; };
+  d.$('#sectionAnswer').oninput = () => { candidate = null; d.$('#applySection').disabled = true; d.$('#sectionResult').textContent = 'Geändert – bitte erneut prüfen.'; d.$('#sectionNormalized').hidden = true; };
   d.$('#checkSection').onclick = async () => {
-    candidate = null; d.$('#applySection').disabled = true; d.$('#checkSection').disabled = true;
+    candidate = null; d.$('#applySection').disabled = true; d.$('#checkSection').disabled = true; d.$('#sectionNormalized').hidden = true;
     try {
-      const text = d.$('#sectionAnswer').value, patch = extractJson(text);
-      if (patch.section !== section || patch.modelId !== original.modelId) throw new Error('Bitte genau den hier geöffneten Abschnitt ändern.');
+      const text = d.$('#sectionAnswer').value;
       const rep = assetReportFor(model)?.report, metadata = rep?.bauteilMetadaten ? { nodes: rep.bauteilMetadaten, materials: rep.materialien.map(name => ({ name })), animations: rep.animationen.map(name => ({ name })) } : undefined;
-      const next = replaceModelSection(E.def, patch, metadata);
+      const prepared = prepareModelSection(E.def, text, { modelId: original.modelId, section, metadata }), next = prepared.definition;
       const report = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: { definition: next } });
       if (!d.el.isConnected || epoch !== editorEpoch) return;
       if (JSON.stringify(E.def) !== before || d.$('#sectionAnswer').value !== text) throw new Error('Der Stand hat sich geändert. Bitte den Abschnitt neu öffnen und erneut prüfen.');
       const errors = (report.modellBefunde || []).filter(i => i.level === 'fehler');
       if (errors.length) throw new Error(errors.map(i => i.message).join('\n'));
       candidate = next; answer = text; d.$('#applySection').disabled = false;
-      d.$('#sectionResult').textContent = 'Modellzuordnungen erfolgreich geprüft. Die Übernahme ersetzt nur die gelieferten Felder dieses Abschnitts; anschließend als Entwurf speichern.';
+      d.$('#sectionResult').textContent = `Erfolgreich geprüft. ${prepared.repairs.length ? prepared.repairs.length + ' nachvollziehbare Anpassungen – Details unten.' : 'Keine Korrekturen nötig.'} Nach Übernahme als Entwurf speichern.`;
+      d.$('#sectionNormalized ul').replaceChildren(...prepared.repairs.map(text => { const li = document.createElement('li'); li.textContent = text; return li; }));
+      d.$('#sectionNormalized pre').textContent = JSON.stringify(prepared.patch.data, null, 2); d.$('#sectionNormalized').hidden = false;
     } catch (error) { if (d.el.isConnected) d.$('#sectionResult').textContent = error.message || 'Prüfung fehlgeschlagen.'; }
     finally { if (d.el.isConnected) d.$('#checkSection').disabled = false; }
   };

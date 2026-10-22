@@ -1,3 +1,15 @@
+<!-- codex:ki-kurz-tolerant-20261022:start -->
+## Kurze KI-Nacharbeiten und toleranter Import – 22.10.2026, Codex
+
+- **Auftrag:** Prompts weiter kürzen; eindeutige Abweichungen der KI sinnvoll berichtigen. Vorhandene Funktionen und Philipps Beiträge erhalten. Veröffentlichung ist durch „schieb sie online“ autorisiert.
+- **Umsetzung:** Nacharbeits-Beispielprompt 921 Zeichen statt rund 1554; aktueller Abschnitt genau einmal, nur benötigte Verknüpfungen/Merkmale, Bauteilreferenzen optional. Einzelne Regeländerungen reichen; fehlende Felder/Listeneinträge bleiben erhalten. Explizites Entfernen/Ersetzen statt versehentlichem Datenverlust.
+- **Import:** Sicherer Datenparser ohne eval; Kommentare, einfache Anführungszeichen, letzte Kommas, Aliasfelder, eindeutige Bezeichnungen, Zahlen/Einheiten und XYZ-Objekte berichtigen. Korrekturen und geprüfte Daten vor Übernahme aufklappbar. Allgemeiner Produktimport nutzt denselben JSON-Leser und meldet seine Reparaturen. Doppelte Fassungen/Schlüssel, falsche Identität, unklare Ziele und ungültige Mechanik bleiben gesperrt. Strenge Modell- und serverseitige Zuordnungsprüfung erhalten; ausdrücklich mit Revision speichern.
+- **Prüfung:** 33 gezielte und 151 serverfreie Tests erfolgreich; Typprüfung, Formatprüfung, Build und Diff-Prüfung erfolgreich. Vollständiger lokaler Lauf: 151 erfolgreich, zehn HTTP-Testdateien durch `listen EPERM 127.0.0.1` blockiert. GitHub-CI auf Codecommit `07c11394c5af43e36682f2eb80d9edd151da23d8` vollständig grün (Lauf `39811768395`), einschließlich API-Prüfung für Reparaturhinweise/doppelte Schlüssel. Ergänzend einzelne Objekte statt Listen und deutsche Feldnamen ohne Anführungszeichen geprüft. Browser mit fiktiven Daten: kurzer Prompt, Teilantwort/Schreibvarianten, Reparaturliste, ungültige Achse blockiert, Übernahme ändert nur Öffnungsgrenze und erhält Button; kein Testprodukt gespeichert.
+- **GitHub:** Basis `821453099158eef6f642a61e1c3f622ce9fde911` (bereits gemergte PR #31). Code auf Branch `codex/ki-kurz-toleranter-import`, [PR #32](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/32). Erste vollständige CI und Vercel-Vorschau erfolgreich; abschließender Prüflauf für zwei weitere Schreibvarianten, anschließend Merge/Produktion über die vorhandene Vercel-Git-Integration. Der endgültige Veröffentlichungsstand wird in der strukturierten AgentHub-Übergabe und im PR ergänzt. Lokale Git-Metadaten sind schreibgeschützt; keine History-Umschreibung. Fremde Dateien/Ordner bleiben erhalten.
+- **Grenzen/Übergabe:** Keine automatische Erfindung von Drehpunkten, Geometrie oder Grenzen. Keine Datenbankänderung. Browserfixture entfernt. Gemeinsame Obsidian-Notiz außerhalb der Schreibwurzeln; strukturierte AgentHub-Übergabe und dieser Status dokumentieren den Stand.
+
+<!-- codex:ki-kurz-tolerant-20261022:end -->
+
 <!-- codex:mitarbeiter-ux-20261022:start -->
 ## Mitarbeiter-UX und originale Kundenvorschau – 22.10.2026, Codex
 
