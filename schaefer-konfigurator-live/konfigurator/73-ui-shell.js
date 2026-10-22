@@ -473,13 +473,17 @@ const Shell = (() => {
       // einzeln klickbare Türen einer Gruppe als eine Zeile („Türen: Zu / Offen“), Zustand „Offen“ sobald eine offen ist
       const u = App.ui, anims = [], seen = new Set();
       for (const d of Stage.Doors.list) {
+        if (d.anim.menu === false) continue;
         const gid = d.anim.group; if (!gid) { anims.push(d); continue; } if (seen.has(gid)) continue; seen.add(gid);
         const all = Stage.Doors.list.filter(x => x.anim.group === gid);
         anims.push({ id: '@' + gid, label: d.anim.groupLabel || 'Türen', door: true, target: all.some(x => x.target > 0.5) ? 1 : 0 });
       }
+      const animationRow = d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${esc(d.id)}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${esc(d.id)}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${esc(d.id)}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`;
+      const sections = animationSections(anims);
+      const expanded = new Set([...inner.querySelectorAll('details[data-assembly][open]')].map(el => el.dataset.assembly));
       patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
-        ${anims.map(d => `<div><div class="sp-l">${esc(d.label)}</div>${seg2('spAnim', [[`${d.id}|0`, d.door ? 'Zu' : (d.range ? d.range[0] + ' mm' : 'Anfang')], [`${d.id}|1`, d.door ? 'Offen' : (d.range ? d.range[1] + ' mm' : 'Ende')]], `${d.id}|${d.door ? (d.target > 0.5 ? 1 : 0) : (d.target < .001 ? 0 : d.target > .999 ? 1 : 'zwischen')}`)}</div>`).join('')}
+        ${sections.map(s => s.id ? `<details class="sp-assembly" data-assembly="${esc(s.id)}" ${expanded.has(s.id) ? 'open' : ''}><summary>${esc(s.label)} <small>${s.items.length} Funktion(en)</small></summary><div>${s.items.map(animationRow).join('')}</div></details>` : s.items.map(animationRow).join('')).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
     }
     function toggle(on = !isOpen()) {

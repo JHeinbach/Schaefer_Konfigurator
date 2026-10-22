@@ -13,6 +13,7 @@
      7. disposeOwned: Speicher freigeben
    ===================================================================== */
 import * as THREE from 'three';
+import { createModelButtonLayer } from './model-buttons.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -94,6 +95,7 @@ export class Stage {
     this.useAO = quality !== 'standard';
 
     this.model = null; this.anims = {}; this.tweens = []; this.dims = null; this.showDims = false;
+    this.modelButtons = createModelButtonLayer(THREE, host, this.camera, id => this.toggle(id), id => this.anims[id]);
     this.needs = true; this.running = false; this.disposed = false;
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
     this.resize();
@@ -159,6 +161,7 @@ export class Stage {
     this.tweens = []; this.model = group; this.scene.add(group);
     group.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
     this.anims = group.userData.anims || {};
+    this.modelButtons.set(group.userData.hotspots);
     for (const a of Object.values(this.anims)) a.set(a.value || 0);
     const assemblyBounds = group.userData.assemblyBounds;
     const box = assemblyBounds ? new THREE.Box3(new THREE.Vector3(...assemblyBounds.min), new THREE.Vector3(...assemblyBounds.max)) : new THREE.Box3().setFromObject(group, true);
@@ -301,6 +304,7 @@ export class Stage {
       if (this.cs.dirty) this.renderContactShadow();
       if (this.useAO && !busy && !moved) this.composer.render(); else this.renderer.render(this.scene, this.camera);
       this.labels.render(this.scene, this.camera);
+      this.modelButtons.update();
       if (!busy && !moved && this.useAO === false) { /* fertig */ }
       requestAnimationFrame(this.loop);
       // Nach Bewegungsende noch ein Bild mit Umgebungsverdeckung
@@ -343,7 +347,7 @@ export class Stage {
     this.floor.geometry.dispose();this.floor.material.dispose();this.key.shadow.map?.dispose();
     this.cs.rt.dispose();this.cs.rtBlur.dispose();this.cs.plane.geometry.dispose();
     for (const mat of [this.cs.plane.material,this.cs.depth,this.cs.hb,this.cs.vb]) mat.dispose();
-    this.renderer.dispose();this.host.innerHTML = '';
+    this.modelButtons.dispose(); this.renderer.dispose();this.host.innerHTML = '';
   }
 }
 
