@@ -9,6 +9,7 @@
 import { validNodeRef } from './model-node-refs.js';
 import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
+import { expressionRange, transformIssues, integerExpression } from './model-expressions.js';
 export function modelIssues(model, metadata, definition, leaf = false) {
   if (!model || model.type !== 'glb') return [];
   const issues = [], add = message => issues.push({ level: 'fehler', area: 'Darstellung', message });
@@ -34,17 +35,12 @@ export function modelIssues(model, metadata, definition, leaf = false) {
   // Platzhalter dürfen nur auf vorhandene numerische Merkmale/Wertattribute zeigen.
   const numeric = (value, label, min, max, integer = false, optional = false) => {
     if (optional && (value === undefined || value === null || value === '')) return;
-    let candidates = [value];
-    const ref = typeof value === 'string' && value.match(/^\{([a-zA-Z0-9_-]+)(?:\.([a-zA-Z0-9_-]+))?\}$/);
-    if (ref) {
-      if (!definition) return;
-      const c = (definition.characteristics || []).find(c => c.id === ref[1]);
-      if (!c || c.type === 'text') { add(`${label}: Bitte ein vorhandenes Zahlenmerkmal wählen.`); return; }
-      if (integer && c.type === 'quantity' && !Number.isInteger(Number(c.step ?? 1))) add(`${label}: Das Anzahl-Merkmal benötigt eine ganzzahlige Schrittweite.`);
-      candidates = c.type === 'quantity' ? [c.min ?? 0, c.max ?? 10, c.default ?? c.min ?? 0] : (c.values || []).map(v => ref[2] ? v[ref[2]] : v.id);
-      if (!candidates.length || (c.type === 'quantity' && ref[2])) { add(`${label}: Das Merkmal hat keine passenden Zahlenwerte.`); return; }
-    }
-    if (candidates.some(v => v === null || v === undefined || String(v).trim() === '' || !Number.isFinite(Number(v)) || Number(v) < min || Number(v) > max || integer && !Number.isInteger(Number(v)))) add(`${label}: Bitte ${integer ? 'ganze Zahlen' : 'Zahlen'} zwischen ${min} und ${max} verwenden.`);
+    if (!definition && typeof value === 'string' && value.includes('{')) return;
+    try {
+      const [lo, hi] = expressionRange(value, definition);
+      if (lo < min || hi > max || integer && (!Number.isInteger(lo) || !Number.isInteger(hi))) throw new Error(`Bitte ${integer ? 'ganze Zahlen' : 'Zahlen'} zwischen ${min} und ${max} verwenden.`);
+      if (integer && !integerExpression(value, definition)) throw new Error('Die Anzahl muss für jede Auswahl ganzzahlig sein (höchstens 10.000 diskrete Prüfkombinationen).');
+    } catch (e) { add(`${label}: ${e instanceof Error ? e.message : String(e)}`); }
   };
   if (model.dimensions !== undefined && (!model.dimensions || typeof model.dimensions !== 'object' || Array.isArray(model.dimensions))) add('Ungültige Außenmaße des GLB-Modells.');
   for (const [key, label] of [['width', 'Breite'], ['height', 'Höhe'], ['depth', 'Tiefe']]) numeric(model.dimensions?.[key], label, .001, 100000, false, true);
@@ -57,6 +53,7 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     numeric(r.count ?? 1, 'Anzahl der Bauteile', 0, 100, true);
     numeric(r.step ?? 0, 'Abstand der Bauteile (mm)', -10000, 10000);
   }
+  issues.push(...transformIssues(model, definition, metadata));
   const seen = new Set(), moved = new Set();
   for (const m of model.movements || []) {
     if (!m.id || !/^[a-z][a-z0-9_-]{0,50}$/.test(m.id) || seen.has(m.id)) add('Jede Modellfunktion benötigt eine eindeutige Kennung.');

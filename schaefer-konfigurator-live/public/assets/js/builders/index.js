@@ -28,6 +28,7 @@ import { mountComponent, finishAssembly } from './model-assembly.js';
 import { activeComponents } from '/shared/model-assembly.js';
 import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
+import { transformGlbNodes } from './model-transforms.js';
 import { attachJoint } from './model-bindings.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
 import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
@@ -91,6 +92,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
   const resolve = value => typeof value === 'string' ? renderTemplate(value, def, values) : value;
   g.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); o.userData.ownMaterial = true; } });
   const s = Number(m.scale) || 1; g.scale.setScalar(s);
+  transformGlbNodes(THREE, g, m.transforms, resolve);
   repeatGlbNodes(THREE, g, m.repetitions, resolve);
   for (const rule of m.nodes || []) {
     const visible = condsHold(rule.showIf || [],values);

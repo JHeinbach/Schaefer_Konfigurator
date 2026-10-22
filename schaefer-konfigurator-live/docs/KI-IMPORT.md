@@ -1,4 +1,131 @@
-# KI-Import – Produktdaten mit ChatGPT, Claude, Gemini & Co. erstellen
+# Vollständige KI-Produktpakete
+
+Stand 22.10.2026. Der Import unterstützt Produkte beliebiger Hersteller. Ausgangspunkt ist der
+**[fertige universelle Prompt](KI-PRODUKT-PROMPT.md)**. Die aktuelle Fassung gibt es außerdem unter
+**Produkte → Mit KI importieren → Prompt kopieren** und mit `npm run ki -- prompt`.
+
+## Ablauf für Jakob und die externe KI
+
+1. Den Prompt unverändert in ein KI-Werkzeug mit **Datei-/Codeausführung und geeignetem 3D-Konverter** geben.
+   Originalmodelle (CAD/STEP/FBX/OBJ/GLB usw.) und alle Vorgaben ausschließlich dort anhängen.
+2. Die KI liefert ein fertiges Paket: `produkt.json`, echte GLB-Dateien mit eingebetteten Texturen und optional Bilder.
+   Ein ZIP vorher entpacken. Ein Textchat ohne geeignete Werkzeuge kann die tatsächliche Konvertierung nicht zusichern.
+3. Das komplette Paket an Codex weitergeben **oder** unter `/intern/produkte/ki-import` den Paketordner auswählen.
+   Alternativ die zusammengehörigen Dateien gemeinsam auswählen. Flache Dateiauswahl funktioniert bei eindeutigen Dateinamen;
+   bei gleichen Namen in unterschiedlichen Unterordnern den Ordner auswählen.
+4. **Prüfen** kontrolliert Vollständigkeit und SHA-256, verarbeitet die Medien über den bestehenden Upload, verknüpft
+   sie automatisch und prüft serverseitig auch die echten Modellnamen, Materialien, Bewegungen und Montageanker.
+5. Das fehlerfreie Paket als **Entwurf** übernehmen. Die 3D-Vorschau und die mitgelieferten Konfigurationen prüfen,
+   danach im bestehenden Produkt-Assistenten freigeben. Ein fehlerhaftes Paket lässt sich nicht mit „Trotzdem“ übernehmen.
+
+Der Entwickler benötigt keine ursprünglichen Unterlagen oder frühere Chat-Historie: Definition, Quellenangaben,
+Geometrie, Zuordnungen und Konfigurationsfälle sind im Paket enthalten. Fehlende Herstellerangaben bleiben als
+`offeneFragen` erhalten. Mechanik-/Geometrieprobleme gehören in `blocker` und verhindern einen fertigen Import.
+
+## Format `konfigurator-produktpaket`, Version 1
+
+```text
+produktpaket/
+  produkt.json
+  modelle/produkt.glb
+  modelle/alternative-tuer.glb  (optional)
+  bilder/produkt.png          (optional)
+  README.md                   (optional: Quellen, Messungen, Grenzen)
+```
+
+```json
+{
+  "format": "konfigurator-produktpaket",
+  "version": 1,
+  "dateien": [{ "pfad": "modelle/produkt.glb", "sha256": "SHA-256 DER ECHTEN DATEIBYTES" }],
+  "produkt": {
+    "id": "hersteller-produkt",
+    "name": "Produktname",
+    "model": { "type": "glb", "file": "modelle/produkt.glb" }
+  },
+  "prueffaelle": [
+    { "name": "Standard", "values": { "breite": "800" } },
+    { "name": "Breit", "values": { "breite": "1200" } }
+  ],
+  "blocker": [],
+  "offeneFragen": []
+}
+```
+
+Das Schema oben zeigt die Hülle; `produkt` benötigt die vollständige Definition gemäß Prompt.
+Ein **[vollständiges Beispiel](../data/ki-import/produktpaket/produkt.json)** samt echter GLB liegt in
+`data/ki-import/produktpaket/`. Es ist ein ausdrücklich fiktiver Demoschrank, keine Herstellerrekonstruktion.
+Ein vorhandener parametrischer Baukasten benötigt keine Dateien (`dateien: []`).
+
+- Jede Modelldatei steht in `model.file`, auch bei `model.components[].model.file`.
+- Bilder stehen als `paket:bilder/produkt.png` in `produkt.images` bzw. `model.images`.
+- Alle benötigten Dateien stehen genau einmal in `dateien`, mit tatsächlicher SHA-256-Prüfsumme.
+- Paketpfade sind relativ; absolute Pfade, `..`, Fremd-URLs und vorhandene Server-IDs sind ausgeschlossen.
+- Bis 80 Medien (GLB je 150 MB, Bilder je 25 MB), Produktdefinition bis 5 MB, bis 40 Baugruppen, 2–100 Konfigurationsfälle.
+- Importiert werden nur Daten/Medien. Mitgelieferte Python-/Blender-Skripte werden nicht ausgeführt.
+- Die serverseitige Zuordnung akzeptiert nur Medien-IDs; Adressen und Metadaten kommen aus der eigenen Medienverwaltung.
+- Bei Uploadfehlern bleibt ein existierender Produktentwurf unangetastet. Bereits verarbeitete Medien können in der
+  Medienbibliothek verbleiben; Wiederholungen erkennen gleiche Dateibytes automatisch. Es gibt keine Löschung bestehender Daten.
+
+## Maßänderungen und Mechanik
+
+Ein GLB ist ein Auslieferungsformat und erhält keine CAD-Konstruktionshistorie
+([Khronos-Spezifikation](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html)). Die KI muss deshalb explizit liefern,
+welche Teile wachsen, sich verschieben oder als Variante ausgetauscht werden.
+
+`model.transforms` verändert einzelne benannte Teile relativ zum exportierten Zustand:
+
+```json
+[
+  { "name": "Seitenwand_rechts", "position": ["({breite.mm}-800)/2", 0, 0] },
+  { "name": "Boden", "scale": ["({breite.mm}-40)/760", 1, 1] }
+]
+```
+
+`position` ist ein Versatz in physischen mm entlang der lokalen Elternachsen, `rotation` eine zusätzliche lokale
+XYZ-Drehung in Grad, `scale` ein Faktor pro lokaler Achse um den Objektursprung. Eltern werden vor Kindern verändert.
+Erlaubt sind Zahlen und Rechnungen mit `+ - * /`, Klammern und Merkmalsbezügen. Die Prüfung berechnet konservative
+Wertebereiche über alle Merkmalswerte; Ausdrücke mit möglicher Division durch null werden abgelehnt.
+Transformiert wird eine Kopie des Originalmodells pro Konfiguration; Änderungen sammeln sich nicht auf.
+
+Danach greifen Raster, Sichtbarkeit, Materialien und Tür-/Schubgelenke. Türursprung bevorzugt direkt auf das
+Scharnier legen (`pivot: [0,0,0]`). Wandstärken, Griffe und Scharniere werden separat gehalten.
+`model.dimensions` skaliert dagegen das gesamte Modell; das ist nur bei konstruktiv geeigneten Modellen korrekt.
+Für konstruktiv unterschiedliche Größen oder Formen sind getrennte Varianten-GLBs mit Bedingungen die bessere Wahl.
+Der alte Plattform-Vertrag und das Produkt AST31 werden dadurch nicht geändert.
+
+## Was automatisch geprüft wird und was anschließend zu prüfen bleibt
+
+Automatisch: Dateien, Prüfsummen, GLB/Khronos, Modellnamen, Zuordnungen, Montage, numerische Wertebereiche,
+Produktstruktur, Regeln, Artikel und die vollständigen Auswahlen aus `prueffaelle`. Die Prüffälle bleiben unter
+`produkt.importChecks` im gespeicherten Entwurf erhalten. Fehlende Preise erscheinen weiterhin als „auf Anfrage“.
+
+Die Konfigurationsprüfung ist **keine** geometrische Kollisions- oder Herstellerfreigabe. Maßhaltigkeit, richtige
+Scharnierlage, Wandstärken, kollisionsfreie Bewegung und optische Übereinstimmung muss die erzeugende KI tatsächlich
+prüfen und der Produktverantwortliche in der Vorschau kontrollieren. Bei unklarer Geometrie sind Varianten oder
+gezielte manuelle 3D-Vorbereitung effizienter als wiederholtes Raten im Textchat. Kein aktueller Import kann aus
+beliebigen unbeschrifteten Modellen automatisch verlässliche Konstruktionsregeln herleiten.
+
+## Offline für Codex oder andere Programmieragenten
+
+```bash
+npm run ki -- prompt --datei produkt-prompt.md
+npm run ki -- pruefen /pfad/zum/paket/produkt.json
+npm run ki -- pruefen /pfad/zum/paket/produkt.json --korrektur
+```
+
+Die Offline-Prüfung liest die tatsächlichen Dateien neben `produkt.json`, prüft SHA-256 und GLB-Inhalte und kontrolliert
+Zuordnungen und Anker. Symlinks außerhalb des Paketordners werden abgelehnt. Kein Datenbankzugriff, kein Upload.
+Exit-Codes: 0 ohne Fehler, 1 mit Befunden, 2 bei unlesbarer JSON-Datei. `--ausgabe` allein installiert keine Medien;
+für den vollständigen Import die Oberfläche oder die API verwenden.
+
+Die API bleibt kompatibel. Bei einem Paket zusätzlich `dateien: { "modelle/produkt.glb": "<hochgeladene Medien-ID>" }`
+an `pruefen` und `uebernehmen` senden; die Dateiübertragung nutzt weiterhin die bestehenden Medienrouten
+(auch den direkten Blob-Upload auf Vercel). Die JSON-Anfrage enthält keine großen Modelldateien.
+
+---
+
+# Bisherige Produktantworten (`schaefer-produkt`, Version 1)
 
 Kataloge, Preislisten, Excel-Typenlisten, Fotos oder Zeichnungen in ein KI-Werkzeug geben, die KI erzeugt daraus
 eine vollständige Produktdefinition (alle Auswahlmöglichkeiten, Regeln, Artikelnummern, Preise, 3D-Einstellungen),
