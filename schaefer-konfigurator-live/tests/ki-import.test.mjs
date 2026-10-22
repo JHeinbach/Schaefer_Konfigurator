@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT } from '../shared/ai-import.js';
+import { packageIssues, packageCaseIssues } from '../shared/product-package.js';
 import { BUILDERS } from '../shared/builders-meta.js';
 
 const exampleFile = new URL('../data/ki-import/beispiel-produkt.json', import.meta.url);
@@ -21,11 +22,23 @@ const example = JSON.parse(fs.readFileSync(exampleFile, 'utf8'));
 const clone = () => JSON.parse(JSON.stringify(example));
 const errors = r => r.issues.filter(i => i.level === 'fehler');
 
+test('Modellbezogener Prompt verlangt ausschließlich Regeltext und übernimmt belegte Datei-/Bauteilidentität', () => {
+  const context = { dateien: [{ pfad: 'modelle/vorhanden.glb', sha256: 'a'.repeat(64) }], modelle: [{ file: 'modelle/vorhanden.glb', nodes: [{ name: 'CAD Körper', ref: 'node:0/1' }] }] };
+  const p = buildPrompt({ modelContext: context, beispiel: example });
+  assert.ok(p.includes(JSON.stringify(context, null, 2)));
+  assert.match(p, /Deine einzige Ausgabe ist Text/);
+  assert.match(p, /transforms, repetitions und movements/);
+  assert.match(p, /untrennbaren Geometrie/);
+  assert.match(p, /Neue anders geformte Teile benötigen ein zusätzliches GLB/);
+  assert.doesNotMatch(p, /Liefere echte Dateien|Du brauchst eine Umgebung mit Datei-|Liefere einen herunterladbaren Ordner|Parametrischer Baukasten \(bevorzugt\)/);
+  assert.ok(!p.includes('beispiel-kleiderspind'));
+});
+
 /* 1. */
 test('Prompt beschreibt Format, Baukästen, Farben und enthält das Beispiel', () => {
   const p = buildPrompt({ produktname: 'Werkbank X', hinweise: 'Nur Serie 2', beispiel: example });
   assert.match(p, /Werkbank X/); assert.match(p, /Nur Serie 2/);
-  assert.ok(p.includes(`"format": "${IMPORT_FORMAT}"`));
+  assert.ok(p.includes('"format": "konfigurator-produktpaket"'));
   for (const b of BUILDERS) {
     assert.ok(p.includes(b.id), `Baukasten ${b.id} fehlt im Prompt`);
     for (const k of b.params || []) assert.ok(p.includes(k.id), `Parameter ${b.id}.${k.id} fehlt im Prompt`);
@@ -33,6 +46,9 @@ test('Prompt beschreibt Format, Baukästen, Farben und enthält das Beispiel', (
   assert.match(p, /RAL 7035/);
   assert.ok(p.includes('beispiel-kleiderspind'), 'Beispiel fehlt');
   assert.match(p, /Erfinde KEINE Artikelnummern/);
+  const generated=extractJson(p);
+  assert.deepEqual(packageIssues(generated),[]);
+  assert.deepEqual(packageCaseIssues(generated,normalizeImport(generated).definition),[]);
 });
 
 /* 2. */
@@ -121,4 +137,12 @@ test('Kommandozeile: Beispiel → Exit 0, fehlerhafte Datei → Exit 1, kein JSO
     assert.equal(run(['pruefen', fileURLToPath(exampleFile), '--ausgabe', `${tmp}/out.json`]), 0);
     assert.equal(JSON.parse(fs.readFileSync(`${tmp}/out.json`, 'utf8')).id, example.id);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+
+test('Fehlerhafte KI-Listen ergeben einen Prüfbericht statt eines Serverfehlers', () => {
+  for (const change of [d => d.characteristics = 'keine Liste', d => d.characteristics[0].values = {}, d => d.positions[0].rows = {}, d => d.rules = [{when:[null],then:{}}]]) {
+    const d=clone(); change(d);
+    assert.equal(analyzeImport(normalizeImport(d).definition).ok,false);
+  }
 });

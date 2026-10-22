@@ -41,6 +41,15 @@ export function inspectGlb(bytes, { allowCompressed = false } = {}) {
   for (const item of [...(json.buffers || []), ...(json.images || [])]) if (item.uri && !/^data:/.test(item.uri)) throw invalid('Das Modell verweist auf externe Dateien. Bitte Geometrie und Bilder vollständig in die GLB-Datei einbetten.');
   if ((json.buffers || []).some(x => !x.uri) && !binary) throw invalid('Der Geometriedatenblock fehlt.');
   const nodes = glbNodeCatalog(json);
+  for (const node of nodes) {
+    const source = json.nodes[node.index];
+    // Lokale Exportkoordinaten, keine behaupteten CAD-Maße oder automatisch erkannten Gelenke.
+    node.transform = source.matrix ? { matrix: source.matrix } : { translation: source.translation || [0, 0, 0], rotation: source.rotation || [0, 0, 0, 1], scale: source.scale || [1, 1, 1] };
+    node.primitives = (json.meshes?.[node.mesh]?.primitives || []).map(p => {
+      const positions = json.accessors?.[p.attributes?.POSITION];
+      return { material: p.material ?? null, bounds: positions?.min && positions?.max ? { min: positions.min, max: positions.max } : null, morphTargets: p.targets?.length || 0 };
+    });
+  }
   const materials = (json.materials || []).map((m, i) => ({ index: i, name: m.name || '', color: m.pbrMetallicRoughness?.baseColorFactor || null }));
   const animations = (json.animations || []).map((a, i) => ({ index: i, name: a.name || `animation_${i}`, channels: a.channels?.length || 0 }));
   const warnings = [];

@@ -10,7 +10,7 @@
         • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
    ===================================================================== */
 import { applySurfaceMapping } from './model-surfaces.js';
-import { glbNodeCatalog, bindGlbNodeRefs, refContains } from '/shared/model-node-refs.js';
+import { glbNodeCatalog, bindGlbNodeRefs, refContains, modelNodeMatches } from '/shared/model-node-refs.js';
 import { nodeRuleNames } from '/shared/model-selection.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { TEXTURES } from '/shared/surface-library.js';
@@ -28,6 +28,7 @@ import { mountComponent, finishAssembly } from './model-assembly.js';
 import { activeComponents } from '/shared/model-assembly.js';
 import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
+import { transformGlbNodes } from './model-transforms.js';
 import { attachJoint } from './model-bindings.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
 import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
@@ -87,10 +88,11 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
   const catalog = glbNodeCatalog(gltf.parser.json);
   await bindGlbNodeRefs(gltf.parser,catalog);
   const g = gltf.scene.clone(true);
-  const findNodes = name => { const found = []; g.traverse(o => { if ((o.userData.sourceNodeName || o.name) === name) found.push(o); }); return found; };
+  const findNodes = rule => { const found = []; g.traverse(o => { if (modelNodeMatches(rule, o)) found.push(o); }); return found; };
   const resolve = value => typeof value === 'string' ? renderTemplate(value, def, values) : value;
   g.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); o.userData.ownMaterial = true; } });
   const s = Number(m.scale) || 1; g.scale.setScalar(s);
+  transformGlbNodes(THREE, g, m.transforms, resolve);
   repeatGlbNodes(THREE, g, m.repetitions, resolve);
   for (const rule of m.nodes || []) {
     const visible = condsHold(rule.showIf || [],values);
@@ -119,7 +121,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     anims[config.id] = { label: config.label || a.name, door: ['door', 'slide'].includes(config.kind), openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
   for (const motion of m.movements || []) {
-    const joints = findNodes(motion.name).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
+    const joints = findNodes(motion).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], set: progress => joints.forEach(joint => joint.set(progress)) };
   }
   wrap.userData.nodeCatalog = catalog;

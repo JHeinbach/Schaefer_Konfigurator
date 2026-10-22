@@ -146,3 +146,77 @@ test('Mehrere GLB-Dateien: Montage und Varianten speichern, veröffentlichen und
   assert.ok(saved.j.issues.some(i => /gleichzeitig/.test(i.message)));
   assert.equal((await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision })).status, 422);
 });
+
+test('KI-Produktpaket: echte Dateien prüfen, automatisch verknüpfen und ausschließlich als Entwurf speichern', async () => {
+  const fs = await import('node:fs/promises');
+  const pack=JSON.parse(await fs.readFile(new URL('../data/ki-import/produktpaket/produkt.json',import.meta.url),'utf8'));
+  const glb=await fs.readFile(new URL('../data/ki-import/produktpaket/modelle/schrank.glb',import.meta.url));
+  const upload=await admin.post('/api/intern/medien?name=ki-demopaket.glb',glb);
+  assert.equal(upload.status,200,upload.text);
+  const request={definition:pack,dateien:{'modelle/schrank.glb':upload.j.item.id},ziel:'neu'};
+  const checked=await admin.post('/api/intern/ki-import/pruefen',request);
+  assert.equal(checked.status,200,checked.text); assert.equal(checked.j.bericht.ok,true,checked.text);
+  assert.equal(checked.j.definition.model.url,upload.j.item.url); assert.equal(checked.j.definition.model.file,undefined);
+  const saved=await admin.post('/api/intern/ki-import/uebernehmen',request);
+  assert.equal(saved.status,200,saved.text);
+  const product=await admin.get(`/api/intern/produkte/${saved.j.id}`);
+  assert.equal(product.j.definition.model.assetId,upload.j.item.id);
+  assert.deepEqual(product.j.definition.model.transforms,pack.produkt.model.transforms);
+  assert.equal(product.j.definition.importChecks.cases.length,5);
+  assert.equal(product.j.issues.filter(i=>i.level==='fehler').length,0,product.text);
+  const visitor=await unlocked(srv.base);
+  assert.ok(!(await visitor.get('/api/katalog')).j.items.some(p=>p.id===saved.j.id));
+  // Fehlende oder manipulierte Dateien lassen sich auch mit trotzFehlern nicht übernehmen.
+  for (const body of [{...request,dateien:{}},{...request,definition:{...pack,dateien:[{...pack.dateien[0],sha256:'0'.repeat(64)}]}}]) {
+    const result=await admin.post('/api/intern/ki-import/uebernehmen',{...body,trotzFehlern:true});
+    assert.equal(result.status,422,result.text); assert.equal(result.j.code,'ki_paket');
+  }
+  // Der Server prüft echte optimierte Namen, nicht die Behauptung der KI.
+  const bad=structuredClone(request); bad.definition.produkt.model.transforms[0].name='Fehlendes_Bauteil';
+  const result=await admin.post('/api/intern/ki-import/pruefen',bad);
+  assert.equal(result.j.bericht.ok,false); assert.match(JSON.stringify(result.j.bericht.issues),/Fehlendes_Bauteil/);
+});
+
+test('Hochgeladenes GLB + reine KI-Regeldatei: realer Modellkontext, Referenzen und erneute Prüfung beim Speichern', async () => {
+  const fs = await import('node:fs/promises'), crypto = await import('node:crypto');
+  const pack = JSON.parse(await fs.readFile(new URL('../data/ki-import/produktpaket/produkt.json', import.meta.url), 'utf8'));
+  const glb = await fs.readFile(new URL('../data/ki-import/produktpaket/modelle/schrank.glb', import.meta.url));
+  const upload = await admin.post('/api/intern/medien?name=mein-schrank.glb', glb);
+  assert.equal(upload.status, 200, upload.text);
+  const model = upload.j.item;
+  const prompt = await admin.get(`/api/intern/ki-import/vorlage?modelle=${model.id}`);
+  assert.equal(prompt.status, 200, prompt.text);
+  const file = prompt.j.dateien[0];
+  assert.equal(file.assetId, model.id);
+  assert.equal(file.sha256, crypto.createHash('sha256').update(glb).digest('hex'));
+  const context = JSON.parse(prompt.j.prompt.split('BEGIN_MODELLKONTEXT\n')[1].split('\nEND_MODELLKONTEXT')[0]);
+  const nodes = context.modelle[0].nodes;
+  assert.ok(nodes.some(n => n.primitives.some(p => p.bounds?.min.length === 3)));
+  assert.ok(nodes.every(n => n.transform.matrix || n.transform.translation.length === 3));
+  assert.equal(context.modelle[0].masse.breiteMm, 800);
+  pack.produkt.id = 'demo-ki-regeln'; pack.produkt.model.file = file.pfad;
+  pack.dateien = context.dateien;
+  for (const rules of [pack.produkt.model.transforms, pack.produkt.model.repetitions, pack.produkt.model.movements]) for (const r of rules || []) { r.ref = nodes.find(n => n.name === r.name).ref; delete r.name; }
+  const request = { text: '```json\n' + JSON.stringify(pack) + '\n```', dateien: { [file.pfad]: model.id }, ziel: 'neu' };
+  const checked = await admin.post('/api/intern/ki-import/pruefen', request);
+  assert.equal(checked.status, 200, checked.text); assert.equal(checked.j.bericht.ok, true, checked.text);
+  const saved = await admin.post('/api/intern/ki-import/uebernehmen', request);
+  assert.equal(saved.status, 200, saved.text);
+  const loaded = await admin.get('/api/intern/produkte/' + saved.j.id);
+  assert.deepEqual(loaded.j.definition.model.movements, pack.produkt.model.movements);
+  assert.equal(loaded.j.definition.model.assetId, model.id);
+  assert.equal(loaded.j.issues.filter(i => i.level === 'fehler').length, 0, loaded.text);
+  const changed = structuredClone(pack); changed.produkt.model.transforms[0].ref = 'node:99999';
+  for (const bad of [
+    { ...request, dateien: { [file.pfad]: 'keine-id' } },
+    { ...request, dateien: { [file.pfad]: asset.id } },
+    { ...request, text: JSON.stringify(changed) },
+    { ...request, text: JSON.stringify({ ...pack, dateien: [{ ...pack.dateien[0], sha256: '0'.repeat(64) }] }) },
+  ]) {
+    const result = await admin.post('/api/intern/ki-import/uebernehmen', { ...bad, trotzFehlern: true });
+    assert.equal(result.status, 422, result.text);
+  }
+  for (const ids of ['', 'unbekannt000', `${model.id},${model.id}`, Array(41).fill(model.id).join(',')]) assert.equal((await admin.get('/api/intern/ki-import/vorlage?modelle=' + ids)).status, 422);
+  const visitor = await unlocked(srv.base);
+  assert.ok([401, 403].includes((await visitor.get(`/api/intern/ki-import/vorlage?modelle=${model.id}`)).status));
+});
