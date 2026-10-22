@@ -1,3 +1,15 @@
+<!-- codex:ki-kurz-tolerant-20261022:start -->
+## Kurze KI-Nacharbeiten und toleranter Import – 22.10.2026, Codex
+
+- **Auftrag:** Prompts weiter kürzen; eindeutige Abweichungen der KI sinnvoll berichtigen. Vorhandene Funktionen und Philipps Beiträge erhalten. Veröffentlichung ist durch „schieb sie online“ autorisiert.
+- **Umsetzung:** Nacharbeits-Beispielprompt 921 Zeichen statt rund 1554; aktueller Abschnitt genau einmal, nur benötigte Verknüpfungen/Merkmale, Bauteilreferenzen optional. Einzelne Regeländerungen reichen; fehlende Felder/Listeneinträge bleiben erhalten. Explizites Entfernen/Ersetzen statt versehentlichem Datenverlust.
+- **Import:** Sicherer Datenparser ohne eval; Kommentare, einfache Anführungszeichen, letzte Kommas, Aliasfelder, eindeutige Bezeichnungen, Zahlen/Einheiten und XYZ-Objekte berichtigen. Korrekturen und geprüfte Daten vor Übernahme aufklappbar. Allgemeiner Produktimport nutzt denselben JSON-Leser und meldet seine Reparaturen. Doppelte Fassungen/Schlüssel, falsche Identität, unklare Ziele und ungültige Mechanik bleiben gesperrt. Strenge Modell- und serverseitige Zuordnungsprüfung erhalten; ausdrücklich mit Revision speichern.
+- **Prüfung:** 33 gezielte und 151 serverfreie Tests erfolgreich; Typprüfung, Formatprüfung, Build und Diff-Prüfung erfolgreich. Vollständiger lokaler Lauf: 151 erfolgreich, zehn HTTP-Testdateien durch `listen EPERM 127.0.0.1` blockiert. Neuer API-Fall für Reparaturhinweise/doppelte Schlüssel wird in CI ausgeführt. Browser mit fiktiven Daten: kurzer Prompt, Teilantwort/Schreibvarianten, Reparaturliste, ungültige Achse blockiert, Übernahme ändert nur Öffnungsgrenze und erhält Button; kein Testprodukt gespeichert.
+- **GitHub:** Basis `821453099158eef6f642a61e1c3f622ce9fde911` (bereits gemergte PR #31). Quellcode vorbereitet; neuer Branch/PR, vollständige CI und Veröffentlichung folgen. Lokale Git-Metadaten sind schreibgeschützt; keine History-Umschreibung. Fremde Dateien/Ordner bleiben erhalten.
+- **Grenzen/Übergabe:** Keine automatische Erfindung von Drehpunkten, Geometrie oder Grenzen. Keine Datenbankänderung. Browserfixture entfernt. Gemeinsame Obsidian-Notiz außerhalb der Schreibwurzeln; strukturierte AgentHub-Übergabe und dieser Status dokumentieren den Stand.
+
+<!-- codex:ki-kurz-tolerant-20261022:end -->
+
 <!-- codex:mitarbeiter-ux-20261022:start -->
 ## Mitarbeiter-UX und originale Kundenvorschau – 22.10.2026, Codex
 
