@@ -25,7 +25,7 @@ Datenbank: **PostgreSQL bei Supabase** mit SAP-bereitem Angebotsschema (Belegkop
 - **Kundenkonten**: selbst registrieren oder per Einladung; Konfigurationen speichern, an SCHÄFER senden, Nachrichten.
 - **Vertriebskonten**: jede Person beantragt ihr eigenes Konto (Freischaltung durch die Verwaltung), pflegt ihre Kunden, erstellt Konfigurationen und **sendet sie an Kunden** – beide arbeiten am selben Stand, mit Konfliktschutz.
 - **Produkt-Assistent** in sechs Schritten mit Live-Prüfung: Jeder Befund nennt den Lösungsweg, „Zeilen für alle Kombinationen erzeugen“ statt leerer Artikeltabelle, Regeln nur mit Begründung.
-- **Vollständige KI-Produktpakete** für beliebige Hersteller: universeller Prompt, Produktdefinition + echte GLB-/Bilddateien, Prüfsummen, automatische Verknüpfung und lokale Bauteilparametrik. [Anleitung](docs/KI-IMPORT.md) · [Prompt](docs/KI-PRODUKT-PROMPT.md).
+- **Eigenes GLB + KI-Regeldatei** für beliebige Hersteller: Modell hochladen/auswählen, Prompt mit echter Bauteilstruktur kopieren, reine JSON-Antwort importieren. Maße, Farben, Sichtbarkeit, Kopien und Bewegungen; Prüfsummen und eindeutige Bauteilreferenzen. Vollständige KI-Pakete bleiben verfügbar. [Anleitung](docs/KI-IMPORT.md).
 - **GLB-Upload mit Optimierung**: Khronos-Prüfung, verlustfreie Kompression, zwei Varianten (Web und Ultra); Ultra lädt 4096-px-Texturen bei bis zu 3-facher Pixeldichte.
 - **Sicherheit**: Entwickler-Zugangsschutz, Rollen, gedrosselte Anmeldung, CSRF-/XSS-Schutz, privater Dateispeicher – siehe [docs/SICHERHEIT.md](docs/SICHERHEIT.md).
 - **Veröffentlichen per Knopf in GitHub** auf Vercel (`konfig.hnbdev.de`) – siehe [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md).

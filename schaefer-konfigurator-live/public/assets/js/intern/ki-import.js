@@ -2,7 +2,7 @@
    Mitarbeiterbereich – KI-Import (Produktdaten mit ChatGPT, Claude, Gemini … erstellen)
    ---------------------------------------------------------------------
    Inhalt
-     1. Schritt 1: fertigen Prompt holen (immer passend zu den aktuellen 3D-Baukästen) – kopieren oder speichern
+     1. Schritt 1: GLB hochladen/auswählen, modellbezogenen Prompt holen (alternativ vollständiges Paket) – kopieren oder speichern
      2. Schritt 2: Antwort der KI einfügen oder Datei ablegen (.json, .txt, .md)
      3. Schritt 3: Prüfbericht – sofort im Browser (shared/ai-import.js), verbindlich auf dem Server;
         Korrektur-Prompt für die KI; als Entwurf übernehmen (neues Produkt oder Entwurf ersetzen)
@@ -35,41 +35,87 @@ function saveFile(text, name, type = 'text/markdown') {
 
 export async function render(el) {
   const products = (await api('/api/intern/produkte')).items || [];
+  const library = (await api('/api/intern/medien?art=modell')).items || [];
   el.innerHTML = pageHead({ title: 'Produkt mit KI importieren', crumbs: '<a href="/intern/produkte">Produkte</a> ›',
-    lead: 'Originalmodelle und Produktvorgaben an ein KI-Werkzeug geben. Hier ausschließlich dessen fertige Ausgabe übernehmen: Produktdaten, GLB-Dateien, Maße, Farben, Varianten und Bewegungen – für jeden Hersteller.' })
-    + helpBox('So geht es', '1. Prompt kopieren und im KI-Werkzeug (ChatGPT, Claude, Gemini, Copilot …) einfügen. 2. Dort Unterlagen und Originalmodelle anhängen; die KI braucht Werkzeuge für den tatsächlichen 3D-Export. 3. Das fertige Paket entpacken, als Ordner oder zusammengehörige Dateien auswählen und prüfen. 4. Gefundene Punkte mit dem Korrektur-Prompt von der KI beheben lassen. 5. Als Entwurf übernehmen – veröffentlicht wird erst nach Ihrer Freigabe im Produkt-Assistenten.')
+    lead: 'GLB hier hochladen, dasselbe Modell und Ihre Vorgaben an die KI geben. Die KI liefert eine Textdatei mit Auswahlmöglichkeiten, Regeln, Maßen, Farben und Bewegungen.' })
+    + helpBox('So geht es', '1. GLB hochladen oder auswählen. 2. Modellbezogenen Prompt kopieren und zusammen mit dem Modell und Ihren Vorgaben an die KI geben. 3. Deren JSON-Antwort hier einfügen oder als Datei auswählen. 4. Prüfen und als Entwurf anlegen. Bewegliche Teile müssen im GLB getrennt vorliegen. Zusätzliche Formen benötigen zusätzliche Modelle; vorhandene Teile können vervielfältigt werden.')
     + `<div class="ki-steps">
-      <section class="card box"><h2><span class="ki-n">1</span> Prompt für Ihr KI-Werkzeug</h2>
+      <section class="card box"><h2><span class="ki-n">1</span> Modell und Prompt für Ihr KI-Werkzeug</h2>
+        <div class="field"><label for="workflow">Ablauf</label><select id="workflow"><option value="regeln">Eigenes GLB + Regeldatei der KI</option><option value="paket">Vollständiges KI-Paket oder vorhandener Baukasten</option></select></div>
+        <div id="model-setup">
+          <div class="grid2"><div class="field"><label for="model-upload">GLB hochladen (auch mehrere)</label><input type="file" id="model-upload" accept=".glb" multiple></div>
+          <div class="field"><label for="model-library">Bereits hochgeladenes Modell</label><select id="model-library"></select><button class="btn ghost" id="model-add">Modell hinzufügen</button></div></div>
+          <div id="models-list"></div><p class="small muted" id="models-info" role="status" aria-live="polite">Noch kein GLB ausgewählt. Die KI erhält im Prompt dessen Bauteilstruktur und genaue Dateizuordnung.</p>
+        </div>
         <div class="grid2"><div class="field"><label for="kn">Produktname (optional)</label><input id="kn" placeholder="z. B. Werkstattschrank FS Serie 2"></div>
           <div class="field"><label for="kh">Hinweise an die KI (optional)</label><input id="kh" placeholder="z. B. nur Breiten 545 und 1.055 mm, Preise aus Liste 2027"></div></div>
         <div class="ki-acts"><button class="btn primary" id="cp">${icon('copy', 's')} Prompt kopieren</button><button class="btn ghost" id="dl">${icon('download', 's')} Als Datei speichern</button><span class="small muted" id="pinfo"></span></div>
       </section>
       <section class="card box"><h2><span class="ki-n">2</span> Antwort der KI einfügen</h2>
-        <div class="field"><label for="ans">produkt.json oder bisherige KI-Antwort</label><textarea id="ans" class="mono ki-ans" spellcheck="false" placeholder="Hier die vollständige Antwort der KI einfügen – oder die Dateien des entpackten Produktpakets hierher ziehen."></textarea>
+        <div class="field"><label for="ans">Regeldatei (produkt.json) oder vollständige KI-Antwort</label><textarea id="ans" class="mono ki-ans" spellcheck="false" placeholder="Hier die vollständige Antwort der KI einfügen – oder die Dateien des entpackten Produktpakets hierher ziehen."></textarea>
           <div class="help">Text vor oder nach dem JSON-Block stört nicht. <label class="lnk"><input type="file" id="file" accept=".json,.txt,.md,.glb,.png,.jpg,.jpeg,.webp" multiple hidden>Dateien auswählen …</label> · <label class="lnk"><input type="file" id="folder" webkitdirectory multiple hidden>Paketordner auswählen …</label></div></div>
-        <p class="small muted" id="files-info" role="status" aria-live="polite">Noch keine Modelldateien ausgewählt. ZIP-Dateien vorher entpacken.</p><div class="ki-acts"><button class="btn primary" id="chk">${icon('check', 's')} Prüfen</button></div>
+        <p class="small muted" id="files-info" role="status" aria-live="polite">Hier genügt die Textantwort der KI. Vollständige ZIP-Pakete vorher entpacken.</p><div class="ki-acts"><button class="btn primary" id="chk">${icon('check', 's')} Prüfen</button></div>
       </section>
       <section class="card box" id="rep" hidden></section>
     </div>`;
 
-  /* 1. Prompt */
-  const promptUrl = () => `/api/intern/ki-import/vorlage?produktname=${encodeURIComponent($('#kn').value.trim())}&hinweise=${encodeURIComponent($('#kh').value.trim())}`;
-  const getPrompt = async () => (await api(promptUrl())).prompt;
-  $('#cp').onclick = async () => { try { const p = await getPrompt(); await copyText(p, 'Prompt'); $('#pinfo').textContent = `${fmtNum(p.length)} Zeichen · aktuell zu allen 3D-Baukästen`; } catch (e) { fail(e); } };
-  $('#dl').onclick = async () => { try { saveFile(await getPrompt(), `SCHAEFER_Produkt-Prompt_${new Date().toISOString().slice(0, 10)}.md`); } catch (e) { fail(e); } };
+  /* 1. GLBs zuerst bereitstellen; Prompt und Import verwenden dieselben serverseitigen Zuordnungen. */
+  const models = new Map();
+  let boundFiles = new Map(), modelBusy = false;
+  const rulesMode = () => $('#workflow').value === 'regeln';
+  const refreshModels = () => {
+    $('#model-library').innerHTML = '<option value="">Modell auswählen …</option>' + library.filter(a => !models.has(a.id)).map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+    $('#models-list').innerHTML = [...models.values()].map(a => `<div class="ki-acts"><span>${esc(a.name)} · ${fmtNum(a.report?.bauteilMetadaten?.length || a.report?.bauteile?.length || 0)} Bauteile/Gruppen</span><button class="btn ghost" data-remove-model="${esc(a.id)}" aria-label="${esc(a.name)} entfernen">Entfernen</button></div>`).join('');
+    $$('[data-remove-model]').forEach(btn => btn.onclick = () => { models.delete(btn.dataset.removeModel); boundFiles.clear(); invalidate(); refreshModels(); });
+    $('#model-setup').hidden = !rulesMode();
+    for (const id of ['cp', 'dl']) $('#' + id).disabled = modelBusy || rulesMode() && !models.size;
+    $('#chk').disabled = modelBusy;
+    $('#model-upload').disabled = modelBusy; $('#model-add').disabled = modelBusy;
+    $('#models-info').textContent = modelBusy ? 'Modell wird hochgeladen und geprüft …' : models.size ? `${models.size} Modell(e) ausgewählt. Jetzt Prompt kopieren und zusammen mit dem GLB/CAD und den fachlichen Vorgaben an die KI geben.` : 'Noch kein GLB ausgewählt. Zuerst hochladen oder aus der Medienbibliothek hinzufügen.';
+  };
+  const promptUrl = () => `/api/intern/ki-import/vorlage?produktname=${encodeURIComponent($('#kn').value.trim())}&hinweise=${encodeURIComponent($('#kh').value.trim())}${rulesMode() ? '&modelle=' + encodeURIComponent([...models.keys()].join(',')) : ''}`;
+  const getPrompt = async () => {
+    if (rulesMode() && !models.size) throw new Error('Bitte zuerst ein GLB hochladen oder aus der Medienbibliothek auswählen.');
+    const key = promptUrl(), result = await api(key);
+    if (key !== promptUrl()) throw new Error('Die Modellauswahl wurde geändert. Bitte erneut versuchen.');
+    boundFiles = new Map((result.dateien || []).map(f => [f.pfad, f]));
+    return result.prompt;
+  };
+  $('#cp').onclick = async () => { try { const p = await getPrompt(); await copyText(p, 'Prompt'); $('#pinfo').textContent = `${fmtNum(p.length)} Zeichen · ${rulesMode() ? 'mit tatsächlicher GLB-Struktur' : 'mit allen 3D-Baukästen'}`; } catch (e) { fail(e); } };
+  $('#dl').onclick = async () => { try { saveFile(await getPrompt(), `Produkt-Prompt_${new Date().toISOString().slice(0, 10)}.md`); } catch (e) { fail(e); } };
+  $('#workflow').onchange = () => { boundFiles.clear(); invalidate(); refreshModels(); $('#pinfo').textContent = ''; };
+  $('#model-add').onclick = () => {
+    const asset = library.find(a => a.id === $('#model-library').value); if (!asset) return;
+    if (models.size >= 40) { toast('Bitte höchstens 40 Modelle auswählen.', { kind: 'err' }); return; }
+    models.set(asset.id, asset); boundFiles.clear(); invalidate(); refreshModels();
+  };
+  $('#model-upload').onchange = async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    try {
+      if (files.length + models.size > 40) throw new Error('Bitte höchstens 40 Modelle auswählen.');
+      for (const file of files) { if (!/\.glb$/i.test(file.name)) throw new Error('Bitte ein GLB wählen. CAD-Dateien vorher als GLB mit getrennten Bauteilen exportieren.'); checkUploadFile(file); }
+      modelBusy = true; invalidate(); refreshModels();
+      for (const file of files) {
+        const asset = (await uploadFile(file, { onProgress: p => { $('#models-info').textContent = `${file.name}: ${Math.round(p * 100)} % hochgeladen`; }, onPhase: phase => { if (phase === 'verarbeiten') $('#models-info').textContent = `${file.name}: Modell prüfen und für die Vorschau vorbereiten …`; } })).item;
+        models.set(asset.id, asset); if (!library.some(a => a.id === asset.id)) library.unshift(asset);
+      }
+    } catch (error) { fail(error); }
+    finally { modelBusy = false; boundFiles.clear(); e.target.value = ''; refreshModels(); }
+  };
 
   /* 2. Antwort */
   const ans = $('#ans'), filesInfo = $('#files-info');
   let selectedFiles = [], checkId = 0;
   const uploaded = new Map();
   const invalidate = () => { checkId++; $('#rep').hidden = true; };
+  refreshModels();
   ans.addEventListener('input', invalidate);
   const loadFiles = async list => {
     const files = [...list]; if (!files.length) return;
     if (files.length > 100) { toast('Bitte einen Paketordner mit höchstens 100 Dateien auswählen.', { kind: 'err' }); return; }
     const manifests = files.filter(f => /(^|\/)produkt\.json$/i.test(f.name));
     const textFiles = manifests.length ? manifests : files.filter(f => /\.(json|txt|md)$/i.test(f.name) && !/^readme\./i.test(f.name));
-    if (textFiles.length !== 1) { toast('Bitte genau eine produkt.json zusammen mit den zugehörigen Dateien auswählen.', { kind: 'err' }); return; }
+    if (textFiles.length !== 1) { toast('Bitte genau eine Regeldatei (.json, .txt oder .md) auswählen, bei einem vollständigen Paket zusammen mit dessen Medien.', { kind: 'err' }); return; }
     if (textFiles[0].size > 5 * 1024 * 1024) { toast('Die Produktdefinition ist größer als 5 MB.', { kind: 'err' }); return; }
     invalidate(); selectedFiles = files; uploaded.clear();
     ans.value = await textFiles[0].text();
@@ -86,10 +132,15 @@ export async function render(el) {
   /* 3. Prüfen: lokale Vollständigkeit, SHA-256, bestehender Medienupload, verbindliche Serverprüfung. */
   async function check() {
     const attempt = ++checkId, text = ans.value, rep = $('#rep'); rep.hidden = false;
+    rep.innerHTML = '<h2><span class="ki-n">3</span> Prüfbericht</h2><p role="status">Modelle und Regeldatei werden geprüft …</p>';
     let local, parsed;
     const chosen = new Map();
     try {
+      if (modelBusy) throw new Error('Bitte warten, bis die Modelle vollständig hochgeladen wurden.');
+      if (rulesMode()) await getPrompt();
+      if (attempt !== checkId) return;
       parsed = extractJson(text);
+      if (rulesMode() && !isProductPackage(parsed)) throw new Error('Die Regeldatei muss das Format „konfigurator-produktpaket“ aus dem Prompt verwenden. Für bisherige Baukasten-Antworten den anderen Ablauf wählen.');
       const n = normalizeImport(parsed);
       local = { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht: analyzeImport(n.definition), paket: isProductPackage(parsed) };
       if (local.paket) {
@@ -98,9 +149,9 @@ export async function render(el) {
           const candidates = exact.length ? exact : selectedFiles.filter(f => !f.webkitRelativePath && f.name === ref.path.split('/').pop());
           if (candidates.length === 1) chosen.set(ref.path, candidates[0]);
         }
-        appendImportIssues(local.bericht, [...packageIssues(parsed, chosen.keys()), ...packageCaseIssues(parsed, n.definition)]);
+        appendImportIssues(local.bericht, [...packageIssues(parsed, [...chosen.keys(), ...boundFiles.keys()]), ...packageCaseIssues(parsed, n.definition)]);
       }
-    } catch (e) { rep.innerHTML = `<h2><span class="ki-n">3</span> Prüfbericht</h2><div class="note err">${icon('warn')}<div><b>${esc(e.message)}</b>${e.hint ? `<br>${esc(e.hint)}` : ''}</div></div>`; return; }
+    } catch (e) { if (attempt !== checkId) return; rep.innerHTML = `<h2><span class="ki-n">3</span> Prüfbericht</h2><div class="note err">${icon('warn')}<div><b>${esc(e.message)}</b>${e.hint ? `<br>${esc(e.hint)}` : ''}</div></div>`; return; }
     if (local.paket && !local.bericht.ok) { local.korrekturPrompt = correctionPrompt(local.bericht); paint(local, false); return; }
     paint(local, true);
     const request = { text, dateien: {} };
@@ -108,13 +159,20 @@ export async function render(el) {
       if (local.paket) {
         // Erst alle Prüfsummen prüfen; ein beschädigtes Paket lädt keine Medien hoch.
         for (const f of parsed.dateien) {
-          const file = chosen.get(f.pfad); checkUploadFile(file);
+          const file = chosen.get(f.pfad);
+          if (!file) {
+            const bound = boundFiles.get(f.pfad);
+            if (!bound || bound.sha256 !== f.sha256) throw new Error(`Die Regeldatei passt nicht zum ausgewählten Modell „${f.pfad}“. Den Prompt mit der aktuellen Modellauswahl neu erstellen.`);
+            request.dateien[f.pfad] = bound.assetId; continue;
+          }
+          checkUploadFile(file);
           const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map(n => n.toString(16).padStart(2, '0')).join('');
           if (attempt !== checkId) return;
           if (hash !== f.sha256) throw new Error(`Prüfsumme von „${f.pfad}“ stimmt nicht. Die KI muss die endgültige Datei und deren SHA-256 erneut liefern.`);
         }
         for (const f of parsed.dateien) {
           const file = chosen.get(f.pfad);
+          if (!file) continue;
           let asset = uploaded.get(file);
           if (!asset) {
             filesInfo.textContent = `Datei wird verarbeitet: ${f.pfad}`;
@@ -127,7 +185,7 @@ export async function render(el) {
       }
       const result = await api('/api/intern/ki-import/pruefen', { method: 'POST', body: request });
       if (attempt !== checkId) return;
-      filesInfo.textContent = local.paket ? `${chosen.size} Dateien geprüft und verknüpft. ${parsed.prueffaelle.length} Konfigurationsfälle durch die Regel-Engine geprüft. Geometrie und Mechanik im 3D-Entwurf kontrollieren.` : 'Produktdefinition geprüft.';
+      filesInfo.textContent = local.paket ? `${parsed.dateien.length} Dateien geprüft und verknüpft. ${parsed.prueffaelle.length} Konfigurationsfälle durch die Regel-Engine geprüft. Geometrie und Mechanik im 3D-Entwurf kontrollieren.` : 'Produktdefinition geprüft.';
       paint(result, false, request);
     } catch (e) { if (attempt === checkId) { filesInfo.textContent = e.message; fail(e); } }
   }

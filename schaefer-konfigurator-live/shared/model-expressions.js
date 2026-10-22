@@ -5,6 +5,7 @@
      2. Wertebereiche über alle Merkmalswerte prüfen, einschließlich Division durch 0
      3. Lokale Bauteiltransformationen und deren Modellbezüge prüfen
    ===================================================================== */
+import { modelNodeMatches, modelNodeTarget, validModelNodeTarget } from './model-node-refs.js';
 export function expressionRange(value, definition) {
   if (typeof value === 'number') { if (!Number.isFinite(value)) throw new Error('Keine endliche Zahl.'); return [value, value]; }
   if (typeof value !== 'string' || !value.trim() || value.length > 500) throw new Error('Bitte eine Zahl oder kurze Rechnung angeben.');
@@ -80,20 +81,24 @@ export function transformIssues(model, definition, metadata) {
   if (!Array.isArray(model.transforms) || model.transforms.length > 200 || model.transforms.some(t => !t || typeof t !== 'object')) { add('Bitte höchstens 200 gültige Bauteiltransformationen angeben.'); return out; }
   const seen = new Set();
   for (const t of model.transforms) {
-    if (Object.keys(t).some(k => !['name', 'position', 'rotation', 'scale'].includes(k))) add(`„${t.name}“: Unbekannte Einstellung in der Bauteiltransformation.`);
-    if (typeof t.name !== 'string' || !t.name.trim() || seen.has(t.name)) add('Jede Bauteiltransformation benötigt einen eigenen eindeutigen Bauteilnamen.');
-    seen.add(t.name);
-    if (!['position', 'rotation', 'scale'].some(k => t[k] !== undefined)) add(`„${t.name}“: Position, Drehung oder Skalierung fehlt.`);
+    if (Object.keys(t).some(k => !['name', 'ref', 'position', 'rotation', 'scale'].includes(k))) add(`„${modelNodeTarget(t)}“: Unbekannte Einstellung in der Bauteiltransformation.`);
+    if (!validModelNodeTarget(t) || seen.has(modelNodeTarget(t))) add('Jede Bauteiltransformation benötigt ein eigenes Bauteil mit eindeutigem Namen oder Referenz.');
+    seen.add(modelNodeTarget(t));
+    if (!['position', 'rotation', 'scale'].some(k => t[k] !== undefined)) add(`„${modelNodeTarget(t)}“: Position, Drehung oder Skalierung fehlt.`);
     for (const [key, min, max] of [['position', -100000, 100000], ['rotation', -3600, 3600], ['scale', .001, 1000]]) {
       if (t[key] === undefined) continue;
-      if (!Array.isArray(t[key]) || t[key].length !== 3) { add(`„${t.name}“: ${key} benötigt drei Werte.`); continue; }
+      if (!Array.isArray(t[key]) || t[key].length !== 3) { add(`„${modelNodeTarget(t)}“: ${key} benötigt drei Werte.`); continue; }
       for (const raw of t[key]) {
         if (!definition && typeof raw === 'string' && raw.includes('{')) continue;
         try { const [lo, hi] = expressionRange(raw, definition); if (lo < Number(min) || hi > Number(max)) throw new Error(`Erlaubt: ${min} bis ${max}.`); }
-        catch (e) { add(`„${t.name}“, ${key}: ${e instanceof Error ? e.message : String(e)}`); }
+        catch (e) { add(`„${modelNodeTarget(t)}“, ${key}: ${e instanceof Error ? e.message : String(e)}`); }
       }
     }
-    if (metadata && metadata.nodes.filter(n => n.name === t.name).length !== 1) add(`Bauteil „${t.name}“ für Transformation fehlt im Modell oder ist nicht eindeutig.`);
+    if (metadata && metadata.nodes.filter(n => modelNodeMatches(t, n)).length !== 1) add(`Bauteil „${modelNodeTarget(t)}“ für Transformation fehlt im Modell oder ist nicht eindeutig.`);
+  }
+  if (metadata) {
+    const targets = model.transforms.map(t => metadata.nodes.find(n => modelNodeMatches(t, n))).filter(Boolean);
+    if (new Set(targets).size !== targets.length) add('Ein Bauteil darf nicht mehrfach über Namen und Referenz transformiert werden.');
   }
   return out;
 }

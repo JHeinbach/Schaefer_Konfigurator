@@ -1,8 +1,42 @@
-# Vollständige KI-Produktpakete
+# KI-Import: eigenes GLB und eine Regeldatei
 
-Stand 22.10.2026. Der Import unterstützt Produkte beliebiger Hersteller. Ausgangspunkt ist der
-**[fertige universelle Prompt](KI-PRODUKT-PROMPT.md)**. Die aktuelle Fassung gibt es außerdem unter
-**Produkte → Mit KI importieren → Prompt kopieren** und mit `npm run ki -- prompt`.
+Stand 22.10.2026. Der Standardablauf benötigt nur **Ihr GLB auf der Website und Text als KI-Ausgabe**.
+Die Website erzeugt den passenden Prompt aus den tatsächlich ausgewählten Modellen. Herstellerunabhängig.
+
+## Standardablauf: GLB hochladen, KI liefert ausschließlich JSON
+
+1. **Produkte → Mit KI importieren** öffnen. Ablauf **Eigenes GLB + Regeldatei der KI** wählen (voreingestellt).
+2. Ein oder mehrere GLBs hochladen oder aus der Medienbibliothek hinzufügen (höchstens 40).
+3. **Prompt kopieren** bzw. speichern. Der Prompt enthält Dateibezeichnung/Prüfsumme, eindeutige Bauteilreferenzen,
+   Hierarchie, lokale Transformationen, Geometriegrenzen, Materialzuordnungen und vorhandene Animationsclips.
+   Diese Daten werden aus der tatsächlichen Web-Datei gelesen, auch bei älteren Uploads.
+4. Der externen KI diesen Prompt, dasselbe GLB oder ergänzende CAD-Unterlagen und die fachlichen Vorgaben geben.
+   Die KI muss keinen Export durchführen und keinen Code ausführen. Sie liefert einen einzigen vollständigen
+   JSON-Block mit Produktdaten, zulässigen Kombinationen, Bauteilveränderungen und Prüffällen.
+5. Den Text einfügen oder die `.json`/`.txt`/`.md` auswählen. **Prüfen** verbindet ihn mit den ausgewählten GLBs.
+   Die KI übernimmt Dateipfade und Prüfsummen aus dem Prompt unverändert; sie muss diese nicht selbst berechnen.
+6. **Als Entwurf anlegen**, danach in der 3D-Vorschau Maße, Farben, Sichtbarkeit, Raster und Bewegungen kontrollieren.
+   Speichern prüft die Original-Prüfsummen und tatsächlichen Modellreferenzen erneut. Fehler lassen sich nicht übergehen.
+
+Nach einem Neuladen dieselben Modelle aus der Medienbibliothek auswählen; ein erneuter Upload ist nicht nötig.
+Der Modellkontext ist Quelldaten für die KI, keine CAD-Konstruktionshistorie. Die KI muss das CAD/GLB tatsächlich
+interpretieren können oder genügend konkrete Vorgaben bekommen. Zulässige Produktmaße und Gelenke werden nicht erraten.
+
+**Grenzen:** Türen/Schubladen müssen getrennt ansprechbar sein. Ein vorhandener Fachboden kann kopiert werden;
+eine bislang fehlende anders geformte Tür benötigt weitere Geometrie und damit ein zusätzliches GLB.
+Das reine Regeldateiformat erzeugt keine neuen Formen und trennt verschmolzene Bauteile nicht automatisch.
+Eine technisch gültige Regeldatei ist noch keine Hersteller- oder Kollisionsfreigabe.
+
+Technisch verwendet dieser Ablauf dieselbe Hülle `konfigurator-produktpaket` v1. `dateien` und `model.file`
+bezeichnen hier bereits hochgeladene GLBs. Der Browser liefert die serverseitig ermittelten Medien-IDs separat.
+`GET /api/intern/ki-import/vorlage?modelle=<id1>,<id2>` liefert den modellbezogenen Prompt und `dateien` mit
+`pfad`, `sha256`, `assetId`, `name`. Nur Mitarbeiter mit Produktrechten erhalten diesen Kontext.
+Die KI-Antwort enthält keine Medien-IDs oder URLs. Neue JSON-Zuordnungen werden gegen die echten Medien geprüft.
+
+## Alternativ: vollständiges KI-Paket oder vorhandener Baukasten
+
+Dafür im Ablaufwähler **Vollständiges KI-Paket oder vorhandener Baukasten** auswählen.
+Der **[universelle Paket-Prompt](KI-PRODUKT-PROMPT.md)** und `npm run ki -- prompt` bleiben für diesen Weg verfügbar.
 
 ## Ablauf für Jakob und die externe KI
 
@@ -73,7 +107,7 @@ Ein GLB ist ein Auslieferungsformat und erhält keine CAD-Konstruktionshistorie
 ([Khronos-Spezifikation](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html)). Die KI muss deshalb explizit liefern,
 welche Teile wachsen, sich verschieben oder als Variante ausgetauscht werden.
 
-`model.transforms` verändert einzelne benannte Teile relativ zum exportierten Zustand:
+`model.transforms` verändert einzelne Teile relativ zum exportierten Zustand:
 
 ```json
 [
@@ -88,6 +122,15 @@ Erlaubt sind Zahlen und Rechnungen mit `+ - * /`, Klammern und Merkmalsbezügen.
 Wertebereiche über alle Merkmalswerte; Ausdrücke mit möglicher Division durch null werden abgelehnt.
 Transformiert wird eine Kopie des Originalmodells pro Konfiguration; Änderungen sammeln sich nicht auf.
 
+Statt `name` akzeptieren `transforms`, `repetitions` und `movements` jeweils `ref`, z. B. `"ref": "node:0/1"`.
+Die Referenz stammt aus dem Modellkontext und unterscheidet auch gleichnamige/namenlose CAD-Teile.
+Sichtbarkeit nutzt `refs: ["node:0/1"]`; Materialien können über `nodeRef` auf einen Teilbaum begrenzt werden.
+Die Referenz hat Vorrang vor einem zusätzlich vorhandenen Namen. Dasselbe Bauteil darf pro Transformations-,
+Raster- oder Bewegungsliste nur einmal zugeordnet werden, auch nicht gemischt über Name und Referenz.
+Rasterkopien übernehmen die Quellreferenz, sodass zugeordnete Farben und Bewegungen alle Kopien erreichen.
+Der Produkt-Assistent erhält und zeigt referenzbasierte Bewegungs-/Rasterziele beim Nachbearbeiten.
+
+
 Danach greifen Raster, Sichtbarkeit, Materialien und Tür-/Schubgelenke. Türursprung bevorzugt direkt auf das
 Scharnier legen (`pivot: [0,0,0]`). Wandstärken, Griffe und Scharniere werden separat gehalten.
 `model.dimensions` skaliert dagegen das gesamte Modell; das ist nur bei konstruktiv geeigneten Modellen korrekt.
@@ -101,8 +144,7 @@ Produktstruktur, Regeln, Artikel und die vollständigen Auswahlen aus `prueffael
 `produkt.importChecks` im gespeicherten Entwurf erhalten. Fehlende Preise erscheinen weiterhin als „auf Anfrage“.
 
 Die Konfigurationsprüfung ist **keine** geometrische Kollisions- oder Herstellerfreigabe. Maßhaltigkeit, richtige
-Scharnierlage, Wandstärken, kollisionsfreie Bewegung und optische Übereinstimmung muss die erzeugende KI tatsächlich
-prüfen und der Produktverantwortliche in der Vorschau kontrollieren. Bei unklarer Geometrie sind Varianten oder
+Scharnierlage, Wandstärken, kollisionsfreie Bewegung und optische Übereinstimmung muss der Produktverantwortliche in der Vorschau kontrollieren. Eine reine Text-KI darf nicht behaupten, diese Prüfungen ausgeführt zu haben. Bei unklarer Geometrie sind Varianten oder
 gezielte manuelle 3D-Vorbereitung effizienter als wiederholtes Raten im Textchat. Kein aktueller Import kann aus
 beliebigen unbeschrifteten Modellen automatisch verlässliche Konstruktionsregeln herleiten.
 

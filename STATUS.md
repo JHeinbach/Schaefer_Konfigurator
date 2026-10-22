@@ -1,5 +1,17 @@
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- codex:ki-modellregeln-20261022:start -->
+## Eigenes GLB + reine KI-Regeldatei – 22.10.2026, 09:16 (Europe/Berlin), Codex
+
+- **Aktueller Auftrag:** Jakob lädt das GLB auf der Website hoch und gibt dasselbe GLB bzw. ergänzendes CAD mit Vorgaben an eine externe KI. Deren Ausgabe soll ausschließlich Text/JSON sein und alle Produkt-/Konfigurationsregeln, Bauteilmaße, Sichtbarkeit, Kopien, Farben und Bewegungen enthalten. Dieser Ablauf ist jetzt Voreinstellung im KI-Import; das zuvor gebaute vollständige Produktpaket bleibt alternativ verfügbar.
+- **Umsetzung:** GLB-Mehrfachupload und vorhandene Medienauswahl vor dem Prompt. Server liest echte Web-Modellstruktur mit Hierarchie, Referenzen, lokalen Transformationen, Geometriegrenzen, Materialien und Clips; originale SHA-256 wird mitgeliefert. KI kopiert Dateipfade/Prüfsummen und liefert nur JSON im bestehenden Paketformat. Import verbindet es mit den ausgewählten Assets, prüft bei Übernahme erneut; ungültige Medien-IDs explizit abgewiesen. `ref` für Bauteiltransformationen, Wiederholungen und Bewegungen unterstützt doppelte/namenlose CAD-Teile; Editor zeigt referenzbasierte Ziele. Keine Datenbankmigration.
+- **Prüfungen:** 214/214 Tests erfolgreich, einschließlich tatsächlichem GLB-Upload → Modellprompt → JSON-only-Import → Entwurf, falschen Hashes/Dateien/Referenzen/IDs und Transformation/Kopien/Gelenken bei gleichnamigen Teilen. Typprüfung, Formatprüfung und Build erfolgreich. Testlog `/private/tmp/schaefer-ki-rules-full-tests.log`. Neue Browser-Sichtprüfung offen: `cua.getTab` auf `http://localhost:5294/intern/produkte/ki-import` wurde von automatischer URL-Richtlinie abgewiesen; kein Umgehungsversuch. Frühere Browserbelege gelten nur für den vorherigen Paketablauf.
+- **Stand:** Lokal implementiert und getestet, noch uncommittet. Repository `JHeinbach/Schaefer_Konfigurator`, Checkout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, App `schaefer-konfigurator-live`, Branch `codex/ki-produktpaket`, Ausgangscommit `60e02be537be3d99fd629ccd1f15559d29d25fcb` nach Fetch/Pull unverändert aktuell. Bestehende untracked Dateien/Ordner erhalten. Kein Merge oder Produktivdeployment.
+- **Dokumentation:** `docs/KI-IMPORT.md`, `docs/BEDIENUNG.md`, README und generierter Paket-Prompt fortgeschrieben. Gemeinsamer Einstieg: Obsidian `01 Projekte/SCHÄFER Konfigurator.md`.
+- **Grenzen/nächste Schritte:** Neue Formen benötigen weitere GLBs, verschmolzene Teile eine Vorbereitung in CAD/Blender. Zulässige Maße, Drehpunkte und Regeln müssen fachlich belegt sein; eine Text-KI braucht ausreichendes Verständnis der Eingaben, keine behauptete automatische CAD-Parametrik. Hersteller-/Kollisionsfreigabe und manuelle Sicht-/Bedienungsprüfung des neuen Ablaufs offen. Commit/Push und Aktualisierung von Draft-PR #29 folgen; Produktion separat freigeben.
+
+<!-- codex:ki-modellregeln-20261022:end -->
+
 <!-- codex:ki-produktpaket-20261022:start -->
 ## Vollständige KI-Produktpakete – 22.10.2026, 08:41 (Europe/Berlin), Codex
 

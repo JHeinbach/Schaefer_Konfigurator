@@ -41,6 +41,7 @@ import { sampleTest } from '../lib/data/ruleEngineService.js';
 import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.js';
 import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
 import { combinationCount } from '../../shared/engine.js';
+import { aiModelContext } from '../lib/ai-model-context.js';
 import { inspectGlb } from '../lib/glb-inspect.js';
 import { assemblyIssues } from '../../shared/model-assembly.js';
 import { modelIssues } from '../../shared/model-contract.js';
@@ -401,7 +402,8 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/ki-import/vorlage', async (req, res, { user, query }) => {
     requireStaff(user, 'produkte');
-    sendJson(res, 200, { format: IMPORT_FORMAT, version: IMPORT_VERSION, prompt: buildPrompt({ produktname: clip(query.get('produktname'), 120), hinweise: clip(query.get('hinweise'), 4000), beispiel: aiExample() }) });
+    const models = query.has('modelle') ? await aiModelContext(query.get('modelle').split(',')) : null;
+    sendJson(res, 200, { format: IMPORT_FORMAT, version: IMPORT_VERSION, dateien: models?.dateien || [], prompt: buildPrompt({ produktname: clip(query.get('produktname'), 120), hinweise: clip(query.get('hinweise'), 4000), beispiel: aiExample(), modelContext: models?.context || null }) });
   });
   r.post('/api/intern/ki-import/pruefen', async (req, res, { user }) => {
     requireStaff(user, 'produkte');
@@ -514,7 +516,7 @@ async function readAiImport(b) {
     // Ausschließlich IDs entgegennehmen, niemals vom Browser gelieferte URLs oder Metadaten.
     for (const ref of packageReferences(parsed).slice(0, 80)) {
       const id = mapping[ref.path];
-      if (typeof id !== 'string' || !/^[a-z0-9]{8,20}$/.test(id)) continue;
+      if (typeof id !== 'string' || !/^[a-z0-9]{8,20}$/.test(id)) { extra.push({ level: 'fehler', area: 'Produktpaket', message: `Datei „${ref.path}“ hat keine gültige Medienzuordnung.` }); continue; }
       const row = await assetsDb.findById(id), asset = row && assetsDb.toDto(row);
       const expected = parsed.dateien?.find?.(f => f?.pfad === ref.path);
       if (!asset || asset.kind !== ref.kind || row.sha256 !== expected?.sha256) {
@@ -546,7 +548,7 @@ async function modelCheck(model, definition) {
     const report = await assetsDb.modelReport(source.assetId);
     if (!report) { issues.push({ level: 'fehler', area: 'Darstellung', message: `${label}: Das zugeordnete 3D-Modell ist nicht mehr vorhanden.`, hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }); continue; }
     const meta = { nodes: report.bauteilMetadaten || (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
-    const needsRefs = source.nodes?.some(n=>n.refs?.length) || source.materials?.some(m=>m.nodeRef);
+    const needsRefs = source.nodes?.some(n=>n.refs?.length) || source.materials?.some(m=>m.nodeRef) || [source.transforms, source.movements, source.repetitions].some(list => list?.some(r => r.ref));
     if (needsRefs && !meta.nodes.some(n=>n.ref) || !report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
       // Bei älteren Uploads die unveränderte Hierarchie einmalig aus der Originaldatei lesen.
       const metadataKey = source.assetId + (needsRefs ? ':web' : ':original');
