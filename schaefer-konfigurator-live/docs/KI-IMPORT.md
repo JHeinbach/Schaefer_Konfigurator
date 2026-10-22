@@ -3,6 +3,61 @@
 Stand 22.10.2026. Der Standardablauf benötigt nur **Ihr GLB auf der Website und Text als KI-Ausgabe**.
 Die Website erzeugt den passenden Prompt aus den tatsächlich ausgewählten Modellen. Herstellerunabhängig.
 
+## Bewegliche Baugruppen und Buttons
+
+Die KI kann einzelne CAD-Teile mit `model.assemblies` zu benannten, verschachtelten Baugruppen verbinden.
+Beispiel: Türblatt und Schloss gehören zu „Tür links“, die Klinke zu deren Untergruppe „Klinke“.
+Eine Bewegung mit `assembly: "tuer-links"` bewegt alle Teile gemeinsam. Eine zweite Bewegung der
+Untergruppe dreht nur die Klinke relativ zur Tür. Die ursprünglichen CAD-Referenzen bleiben erhalten.
+
+- Gruppen: `id`, `label`, `refs` (eindeutige `node:…`-Referenzen), optional `parent` (Gruppen-ID)
+  und `originRef` (eindeutiger CAD-Knoten als Bezugspunkt, z. B. das Scharnier).
+- Bewegungsziel: genau eines von `assembly`, `ref` oder `name`. Sonstige Bewegungsfelder wie bisher.
+- Mit `originRef` gilt der Pivot relativ zu diesem Bezug und dessen Ausrichtung; für einen Scharnierknoten
+  meist `[0,0,0]`. Der Bezug folgt parametrischen Bauteilversätzen. Ohne Bezugspunkt gilt der Pivot in physischen
+  Millimetern relativ zum GLB-Dateiursprung. Bei CAD-Knotenzielen bleibt er im lokalen Bauteil-Koordinatensystem.
+- Das Menü zeigt sichtbare Funktionen nach oberster Baugruppe. `menu: false` versteckt z. B. die
+  Unterbewegung der Klinke; sie bleibt durch einen eigenen Button steuerbar.
+- Buttons unter `model.buttons`: `id`, `label`, `animation` (Bewegungs-/Clip-ID) und ein Ziel
+  (`assembly`, `ref` oder `name`). Ohne `position` automatisch an der lokalen Vorderseite.
+  Optional `position: [X,Y,Z]` in physischen lokalen Millimetern; der Button folgt dem bewegten Ziel.
+  Optional `normal: [X,Y,Z]` begrenzt die Sichtbarkeit auf die zugewandte Seite.
+- Je GLB maximal 100 Gruppen und 100 Buttons. Referenzen, Kreisfreiheit und Querverweise werden
+  beim Import, bei der Abschnittsprüfung und vor Veröffentlichung geprüft.
+
+Die neue Gruppierung ergänzt die bestehende Montage mehrerer GLB-Dateien. Bauteile derselben Datei
+werden über `assemblies` zusammengefasst, zusätzliche Dateien weiterhin über `components`/`mount`
+montiert. An einer Tür montierte weitere Dateien folgen deren Bewegung. Geometrie muss getrennt
+vorliegen; eine verschmolzene Tür kann durch die Gruppierung nicht aus einem Korpus gelöst werden.
+
+## Einzelne Abschnitte mit KI ändern
+
+Im bestehenden Produkt: **3D-Darstellung → Gezielt mit KI ändern**. Verfügbare Abschnitte:
+
+| Abschnitt | Austauschbare Felder |
+|---|---|
+| Animationen & Buttons | `movements`, `animations`, `buttons` |
+| Bewegliche Baugruppen | `assemblies` |
+| Farben & Texturen | `materials` |
+| Maße & Anordnung | `dimensions`, `transforms`, `repetitions` |
+
+1. Den passenden Abschnitt öffnen und den Prompt mit aktuellem Stand und CAD-Referenzen kopieren.
+2. Der KI die gewünschte Änderung nennen; die JSON-Antwort im Dialog einfügen.
+3. **Abschnitt prüfen** kontrolliert auch serverseitig die tatsächliche GLB-Zuordnung, ohne zu speichern.
+4. **Geprüften Abschnitt übernehmen**, Vorschau kontrollieren und **Als Entwurf speichern**.
+
+Das Format `konfigurator-modellabschnitt`, Version 1, enthält `produktId`, `modelId` (`base` oder
+Komponenten-ID), `modelSource` (unveränderte Dateiidentität), `section` und `data`. Gelieferte Felder
+ersetzen ihre jeweilige Liste vollständig; ausgelassene Felder bleiben erhalten. Eine leere Liste
+entfernt ihre Einträge. Fremde Produktfelder, veraltete Dateien und kaputte Verweise verhindern die
+Übernahme. Entfernt die KI eine Bewegung, muss sie auch deren Buttons im selben Abschnitt anpassen.
+Gruppen mit abhängigen Bewegungen/Buttons erst umhängen, dann entfernen.
+
+Die austauschbaren Regeln sind deklarative JSON-Daten. Ausführbares JavaScript aus KI-Antworten wird
+nicht im Browser ausgeführt. Für neue Bewegungsalgorithmen sind die Quellmodule
+`public/assets/js/builders/model-bindings.js` (Gelenke) und `model-groups.js` (Gruppierung/Anker)
+die klaren Erweiterungsstellen; Menü und geprüfter Import bleiben davon getrennt.
+
 ## Standardablauf: GLB hochladen, KI liefert ausschließlich JSON
 
 1. **Produkte → Mit KI importieren** öffnen. Ablauf **Eigenes GLB + Regeldatei der KI** wählen (voreingestellt).

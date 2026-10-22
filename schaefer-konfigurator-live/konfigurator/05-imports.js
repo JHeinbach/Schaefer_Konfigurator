@@ -13,6 +13,8 @@ import { loadSurfaceLibrary } from '/assets/js/surface-library.js';
 import { draftRecovery } from '/assets/js/draft-recovery.js';
 import { requestJson } from '/assets/js/request.js';
 import { modelDimensions } from '/shared/model-dimensions.js';
+import { animationSections } from '/shared/animation-menu.js';
+import { visibleAnchor } from '/assets/js/model-buttons.js';
 import { packSelection, unpackSelection } from '/assets/js/share-state.js';
 import * as THREE from 'three';
 import { createPriceCounter } from '/assets/js/price-counter.js';

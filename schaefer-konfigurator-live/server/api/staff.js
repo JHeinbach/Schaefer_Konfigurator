@@ -371,7 +371,7 @@ export function registerStaff(r) {
     const b = await readJson(req, 5 * 1024 * 1024);
     const def = b.definition || await catalog.draftDefinition(params.id);
     if (!def) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
-    sendJson(res, 200, sampleTest(def));
+    sendJson(res, 200, { ...sampleTest(def), modellBefunde: await modelCheck(def.model, def) });
   });
   r.post('/api/intern/produkte/:id/veroeffentlichen', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
@@ -548,7 +548,8 @@ async function modelCheck(model, definition) {
     const report = await assetsDb.modelReport(source.assetId);
     if (!report) { issues.push({ level: 'fehler', area: 'Darstellung', message: `${label}: Das zugeordnete 3D-Modell ist nicht mehr vorhanden.`, hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }); continue; }
     const meta = { nodes: report.bauteilMetadaten || (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
-    const needsRefs = source.nodes?.some(n=>n.refs?.length) || source.materials?.some(m=>m.nodeRef) || [source.transforms, source.movements, source.repetitions].some(list => list?.some(r => r.ref));
+    const some = (list, check) => Array.isArray(list) && list.some(item => item && check(item));
+    const needsRefs = some(source.nodes, n => n.refs?.length) || some(source.assemblies, g => g.refs?.length) || some(source.materials, m => m.nodeRef) || [source.transforms, source.movements, source.repetitions, source.buttons].some(list => some(list, r => r.ref));
     if (needsRefs && !meta.nodes.some(n=>n.ref) || !report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
       // Bei älteren Uploads die unveränderte Hierarchie einmalig aus der Originaldatei lesen.
       const metadataKey = source.assetId + (needsRefs ? ':web' : ':original');

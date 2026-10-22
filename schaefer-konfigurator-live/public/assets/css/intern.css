@@ -293,6 +293,39 @@ a.row-item:hover .t { color: var(--brand-ink); }
 .map-layout .pv-col { position: sticky; top: 16px; }
 @media (max-width: 1700px) { .map-layout { grid-template-columns: 1fr; } .map-layout .pv-col { position: static; order: -1; } .map-layout .preview3d { height: 380px; } }
 .map-layout > *, .editor > *, .detail > * { min-width: 0; }
+/* Lange Produktdefinitionen bleiben innerhalb ihrer Spalte und einzeln bearbeitbar. */
+.editor :is(.grid2, .grid3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.editor :is(.grid2, .grid3) > *, .editor .field { min-width: 0; }
+.editor :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.editor :is(h3, h4, .help, .sub, .issue b, .small) { overflow-wrap: anywhere; }
+.editor .toolbar { flex-wrap: wrap; }
+.editor .toolbar .btn { white-space: normal; }
+.editor .maprow { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); }
+.editor .maprow > span { min-width: 0; overflow-wrap: anywhere; }
+.editor-table { width: 100%; max-width: 100%; overflow: auto; overscroll-behavior: contain; }
+.editor-table .vtable { min-width: 480px; }
+.editor-item { min-width: 0; border: 1px solid var(--line); border-radius: var(--r); margin: 10px 0; background: var(--panel); }
+.editor-item > summary { cursor: pointer; padding: 12px 14px; overflow-wrap: anywhere; }
+.editor-item > summary span { margin-left: 10px; color: var(--ink-3); font-size: var(--fs-sm); }
+.editor-item .item-body { padding: 14px; border-top: 1px solid var(--line); min-width: 0; }
+.model-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.model-tabs .btn[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-ink); }
+#pvTools { max-height: 200px; overflow: auto; overscroll-behavior: contain; align-items: start; }
+.preview-animation-group { width: 100%; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.preview-animation-group summary { cursor: pointer; overflow-wrap: anywhere; font-weight: 600; }
+.preview-animation-group .toolbar { margin-top: 8px; }
+.section-code { min-height: 180px; max-height: 34vh; font: 12px/1.5 ui-monospace, monospace; white-space: pre; overflow: auto; resize: vertical; }
+#sectionResult { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-sm); padding: 10px 0; }
+.model-button-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.model-anchor-button { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; width: 36px; height: 36px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--brand); color: #fff; box-shadow: 0 2px 10px #0003; font-size: 22px; }
+.model-anchor-button[hidden] { display: none; }
+.model-anchor-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .editor :is(.grid2, .grid3), .editor .maprow { grid-template-columns: minmax(0, 1fr) !important; }
+  .editor .ed-card { padding: 16px; }
+  .editor .issue { grid-template-columns: auto minmax(0, 1fr); }
+  .editor .issue > :last-child { grid-column: 2; }
+}
 .dropzone { border: 1.5px dashed var(--line-2); border-radius: var(--r-lg); padding: 26px; text-align: center; color: var(--ink-3); transition: border-color var(--t1), background var(--t1); cursor: pointer; }
 .dropzone.over { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
 .imgs { display: flex; gap: 10px; flex-wrap: wrap; }

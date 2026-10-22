@@ -8,7 +8,7 @@
 export function assemblyNode(root, name) {
   if (!name) return root;
   const found = [];
-  function visit(node) { if (node !== root && node.userData.componentRoot) return; if ((node.userData.sourceNodeName || node.name) === name) found.push(node); for (const child of node.children) visit(child); }
+  function visit(node) { if (node !== root && node.userData.componentRoot) return; if (!node.userData.sourceAssemblyId && (node.userData.sourceNodeName || node.name) === name) found.push(node); for (const child of node.children) visit(child); }
   visit(root);
   if (found.length !== 1) throw new Error(`Verbindungspunkt „${name}“ fehlt oder ist nicht eindeutig.`);
   return found[0];
@@ -44,8 +44,14 @@ export function mountComponent(THREE, assembly, parent, part, component) {
 }
 export function finishAssembly(THREE, assembly, models) {
   const anims = {};
-  for (const [id, item, label] of models) for (const [key, animation] of Object.entries(item.userData.anims || {})) anims[id === 'base' ? key : `${id}:${key}`] = { ...animation, label: id === 'base' ? animation.label : `${label}: ${animation.label || key}` };
+  const hotspots = [];
+  for (const [id, item, label] of models) {
+    const prefix = id === 'base' ? '' : id + ':';
+    for (const [key, animation] of Object.entries(item.userData.anims || {})) anims[prefix + key] = { ...animation, ...(animation.assembly ? { assembly: prefix + animation.assembly, assemblyLabel: prefix ? `${label}: ${animation.assemblyLabel}` : animation.assemblyLabel } : {}), label: prefix ? `${label}: ${animation.label || key}` : animation.label };
+    for (const h of item.userData.hotspots || []) hotspots.push({ ...h, anim: prefix + h.anim });
+  }
   assembly.userData.anims = anims;
+  assembly.userData.hotspots = hotspots;
   const box = new THREE.Box3();
   assembly.updateMatrixWorld(true);
   assembly.traverseVisible(node => { if (node.isMesh) { node.geometry.computeBoundingBox(); box.union(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld)); } });
