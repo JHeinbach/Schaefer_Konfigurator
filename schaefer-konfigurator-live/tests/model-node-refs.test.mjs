@@ -14,6 +14,10 @@ import { inspectGlb } from '../server/lib/glb-inspect.js';
 import { optimizeGlb } from '../server/lib/glb-optimize.js';
 import { modelIssues } from '../shared/model-contract.js';
 import { makeDuplicateNamesGlb } from './fixtures.mjs';
+import { modelNodeMatches } from '../shared/model-node-refs.js';
+import { transformGlbNodes } from '../public/assets/js/builders/model-transforms.js';
+import { repeatGlbNodes } from '../public/assets/js/builders/glb-options.js';
+import { attachJoint } from '../public/assets/js/builders/model-bindings.js';
 const duplicateJson = {nodes:[{name:'Baugruppe',children:[2,1]},{name:'Volumenkörper 1',mesh:0},{name:'Volumenkörper 1',mesh:0}],scenes:[{nodes:[0]}]};
 test('Gleiche Namen erhalten unterschiedliche, lesbar beschriftete Positionen',()=>{
   const catalog=glbNodeCatalog(duplicateJson); assert.equal(catalog[2].ref,'node:0/0'); assert.equal(catalog[1].ref,'node:0/1'); assert.notEqual(catalog[1].label,catalog[2].label); assert.equal(catalog[0].kind,'group');
@@ -49,4 +53,36 @@ test('Geteilte Loader-associations beeinflussen die Identität einzelner Mesh-In
   const catalog=glbNodeCatalog(duplicateJson), objects=catalog.map(()=>new THREE.Group());
   const sameMapping={nodes:1}, parser={getDependency:async(type,index)=>objects[index],associations:new Map(objects.map(o=>[o,sameMapping]))};
   await bindGlbNodeRefs(parser,catalog);assert.equal(objects[2].userData.sourceNodeRef,'node:0/0');assert.equal(objects[1].userData.sourceNodeRef,'node:0/1');assert.notEqual(selectionIdentity(objects[1]).ref,selectionIdentity(objects[2]).ref);
+});
+
+test('KI-Referenzen transformieren, kopieren und bewegen ausschließlich das gewählte gleichnamige Bauteil', () => {
+  const root = new THREE.Group(), parts = [0, 1].map(i => {
+    const part = new THREE.Mesh(new THREE.BoxGeometry(.2, .6, .02), new THREE.MeshBasicMaterial());
+    part.name = 'Gleicher CAD-Name'; part.position.x = i;
+    part.userData.sourceNodeRef = `node:0/${i}`; root.add(part); return part;
+  });
+  const rule = { ref: 'node:0/1' };
+  transformGlbNodes(THREE, root, [{ ...rule, position: [200, 0, 0], scale: [2, 1, 1] }], v => v);
+  assert.equal(parts[0].position.x, 0); assert.equal(parts[0].scale.x, 1);
+  assert.equal(parts[1].position.x, 1.2); assert.equal(parts[1].scale.x, 2);
+  repeatGlbNodes(THREE, root, [{ ...rule, count: 3, step: 700, axis: 'x' }], v => v);
+  const moving = root.children.filter(n => modelNodeMatches(rule, n));
+  assert.equal(moving.length, 3); assert.equal(root.children.length, 4);
+  for (const node of moving) attachJoint(node, { ...rule, id: 'tuer', type: 'rotate', axis: 'y', from: 0, to: 90, pivot: [0, 0, 0] }, THREE).set(1);
+  assert.equal(parts[0].parent, root); assert.equal(parts[0].rotation.y, 0);
+  for (const node of moving) assert.ok(Math.abs(node.parent.rotation.y - Math.PI / 2) < 1e-6);
+});
+
+test('Referenzprüfung lehnt unbekannte, doppelte und verschachtelte Ziele ab und unterstützt namenlose Teile', () => {
+  const nodes = glbNodeCatalog(duplicateJson), meta = { nodes, materials: [], animations: [] };
+  const model = { type: 'glb', url: '/test.glb', transforms: [{ ref: 'node:0/1', scale: [2, 1, 1] }], repetitions: [{ ref: 'node:0/0', count: 2, axis: 'x', step: 100 }], movements: [{ id: 'tuer', ref: 'node:0/1', type: 'rotate', axis: 'y', to: 90, pivot: [0, 0, 0] }] };
+  assert.deepEqual(modelIssues(model, meta), []);
+  nodes.forEach(n => n.name = ''); assert.deepEqual(modelIssues(model, meta), []);
+  for (const key of ['transforms', 'repetitions', 'movements']) {
+    const bad = structuredClone(model); bad[key][0].ref = 'node:99'; assert.ok(modelIssues(bad, meta).some(i => /fehlt/.test(i.message)));
+  }
+  model.repetitions.push({ ref: 'node:0', axis: 'x', count: 2, step: 100 });
+  assert.ok(modelIssues(model, meta).some(i => /übergeordneten/.test(i.message)));
+  nodes[0].name = 'Gruppe'; model.transforms.push({ name: 'Gruppe', scale: [2, 1, 1] }, { ref: 'node:0', scale: [3, 1, 1] });
+  assert.ok(modelIssues(model, meta).some(i => /mehrfach/.test(i.message)));
 });

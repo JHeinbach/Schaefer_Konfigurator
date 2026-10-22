@@ -27,8 +27,9 @@ Bei unauflösbaren Geometrie-/Mechanikfragen: "blocker" füllen, kein fertig nut
 Bei Fotos allein kann keine maßhaltige Originalgeometrie garantiert werden. Annäherungen ausdrücklich kennzeichnen.
 Führe gelieferten fremden Skriptcode nicht als Teil der Produktdefinition aus. Das Paket enthält ausschließlich Daten/Medien.
 
+
 ## Ausgabe – unbedingt einhalten
-1. Liefere echte Dateien. Zeige produkt.json zusätzlich als GENAU EINEN vollständigen JSON-Code-Block (```json … ```).
+1. Liefere echte Dateien. Zeige produkt.json zusätzlich als GENAU EINEN vollständigen JSON-Code-Block.
 2. Gültiges JSON: doppelte Anführungszeichen, keine Kommentare, keine Platzhalter wie „…“, keine abgeschnittenen Listen.
 3. Erfinde KEINE Artikelnummern und KEINE Preise. Was in den Unterlagen fehlt: Feld weglassen bzw. "price": null
    und den Punkt unter "offeneFragen" nennen. Jede Zahl muss aus den Unterlagen belegbar sein ("quellen").
@@ -217,6 +218,7 @@ A) Parametrischer Baukasten (bevorzugt): { "type": "builder", "builder": "<id>",
     - pattern – Anordnung; Auswahl: "versetzt" (versetzt 60°), "gerade" (gerade); Standard "versetzt"
     - material – Werkstoff; Auswahl: "stahl" (Stahl (blank)), "verzinkt" (verzinkt), "edelstahl" (Edelstahl), "alu" (Aluminium); Standard "verzinkt"
     - margin – ungelochter Rand; Millimeter (Zahl); Standard 20
+
 B) Eigenes 3D-Modell (GLB im Paket; bei produkt.json "file" ergänzen): { "type": "glb", "scale": 1, "upAxis": "y", "rotateX": 0, "rotateY": 0, "rotateZ": 0,
    "nodes": [{ "name": "Bauteilname im GLB", "showIf": [{ "c": "merkmal", "in": ["wert"] }] }],
    "materials": [{ "name": "Materialname im GLB", "colorFrom": "{farbe.ral}" }],
@@ -237,7 +239,10 @@ Verwende "model.transforms" für lokale Bauteile, bevor Raster und Gelenke einge
  { "name": "Boden", "scale": ["({breite.mm} - 40) / 760", 1, 1] }]
 - "position": Versatz relativ zum Exportzustand in physischen mm entlang der lokalen Elternachsen.
 - "scale": Faktoren relativ zur exportierten Bauteilskalierung, um den exportierten Objektursprung.
-- "rotation": zusätzliche lokale XYZ-Drehung in Grad. Jeder Bauteilname genau einmal und im GLB eindeutig.
+- "rotation": zusätzliche lokale XYZ-Drehung in Grad. Jedes Bauteil höchstens einmal transformieren.
+- Statt "name" unterstützen transforms, repetitions und movements "ref": "node:0/1" aus dem Modellkontext.
+  Referenzen bei fehlenden/doppelten Namen bevorzugen. Sichtbarkeit: "refs": ["node:0/1"].
+  Bei Materialien ist "nodeRef" eine optionale Begrenzung auf eine Baugruppe; Materialnamen müssen eindeutig sein.
 - Zahlen oder Rechnungen mit + - * / und Klammern, {merkmal} bzw. {merkmal.attribut}. Keine Skripte/Funktionen.
 - Eltern vor Kindern. Bauteilursprünge beim Export bewusst setzen, Türursprung bevorzugt auf das Scharnier legen;
   dann movement.pivot [0,0,0]. Wandstärken, Griffe und Scharniere nicht zusammen mit dem gesamten Produkt strecken.

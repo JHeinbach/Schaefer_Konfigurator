@@ -30,3 +30,10 @@ export async function bindGlbNodeRefs(parser, catalog) {
     Object.assign(object.userData,{sourceNodeRef:n.ref,sourceNodeName:n.name || object.name,sourceNodeLabel:n.label,sourceNodeKind:n.kind});
   }));
 }
+
+/* Einzelzuordnungen aus KI-Regeln: Ref ist verbindlich, Name bleibt für ältere Produkte möglich. */
+export const modelNodeMatches = (rule, node) => rule.ref !== undefined
+  ? (node.ref ?? node.userData?.sourceNodeRef) === rule.ref
+  : (node.userData?.sourceNodeName || node.name) === rule.name;
+export const modelNodeTarget = rule => rule.ref ?? rule.name;
+export const validModelNodeTarget = rule => rule.ref !== undefined ? validNodeRef(rule.ref) : typeof rule.name === 'string' && !!rule.name.trim();

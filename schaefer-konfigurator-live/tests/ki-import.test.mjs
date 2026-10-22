@@ -22,6 +22,18 @@ const example = JSON.parse(fs.readFileSync(exampleFile, 'utf8'));
 const clone = () => JSON.parse(JSON.stringify(example));
 const errors = r => r.issues.filter(i => i.level === 'fehler');
 
+test('Modellbezogener Prompt verlangt ausschließlich Regeltext und übernimmt belegte Datei-/Bauteilidentität', () => {
+  const context = { dateien: [{ pfad: 'modelle/vorhanden.glb', sha256: 'a'.repeat(64) }], modelle: [{ file: 'modelle/vorhanden.glb', nodes: [{ name: 'CAD Körper', ref: 'node:0/1' }] }] };
+  const p = buildPrompt({ modelContext: context, beispiel: example });
+  assert.ok(p.includes(JSON.stringify(context, null, 2)));
+  assert.match(p, /Deine einzige Ausgabe ist Text/);
+  assert.match(p, /transforms, repetitions und movements/);
+  assert.match(p, /untrennbaren Geometrie/);
+  assert.match(p, /Neue anders geformte Teile benötigen ein zusätzliches GLB/);
+  assert.doesNotMatch(p, /Liefere echte Dateien|Du brauchst eine Umgebung mit Datei-|Liefere einen herunterladbaren Ordner|Parametrischer Baukasten \(bevorzugt\)/);
+  assert.ok(!p.includes('beispiel-kleiderspind'));
+});
+
 /* 1. */
 test('Prompt beschreibt Format, Baukästen, Farben und enthält das Beispiel', () => {
   const p = buildPrompt({ produktname: 'Werkbank X', hinweise: 'Nur Serie 2', beispiel: example });

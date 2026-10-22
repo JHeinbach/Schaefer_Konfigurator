@@ -5,6 +5,7 @@
      2. Bauteile samt Unterteilen in einem Raster vervielfältigen
      3. Fertig ausgerichtete Geometrie auf gewünschte Außenmaße skalieren
    ===================================================================== */
+import { modelNodeMatches } from '../../../../shared/model-node-refs.js';
 import { modelNumber } from '../../../../shared/model-expressions.js';
 export function glbColor(value, palette) {
   const color = String(value ?? '').replace(/^RAL\s*/i, '').trim();
@@ -13,7 +14,7 @@ export function glbColor(value, palette) {
 export function repeatGlbNodes(THREE, scene, repetitions, resolve) {
   const sources = [];
   scene.traverse(node => sources.push(node));
-  const groups = (repetitions || []).map(rule => ({ rule, node: sources.find(node => (node.userData.sourceNodeName || node.name) === rule.name) }));
+  const groups = (repetitions || []).map(rule => ({ rule, node: sources.find(node => modelNodeMatches(rule, node)) }));
   for (const { node } of groups) {
     if (!node?.parent) continue;
     for (const other of groups) if (other.node && other.node !== node) {

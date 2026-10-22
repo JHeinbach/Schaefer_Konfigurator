@@ -6,7 +6,7 @@
         Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
-import { validNodeRef } from './model-node-refs.js';
+import { validNodeRef, modelNodeMatches, modelNodeTarget, validModelNodeTarget } from './model-node-refs.js';
 import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
 import { expressionRange, transformIssues, integerExpression } from './model-expressions.js';
@@ -47,8 +47,8 @@ export function modelIssues(model, metadata, definition, leaf = false) {
   if ((model.repetitions || []).length > 20) add('Bitte höchstens 20 Bauteile vervielfältigen.');
   const repeated = new Set();
   for (const r of model.repetitions || []) {
-    if (!r.name || repeated.has(r.name)) add('Jede Vervielfältigung benötigt ein eigenes Bauteil.');
-    repeated.add(r.name);
+    if (!validModelNodeTarget(r) || repeated.has(modelNodeTarget(r))) add('Jede Vervielfältigung benötigt ein eigenes Bauteil.');
+    repeated.add(modelNodeTarget(r));
     if (!['x', 'y', 'z'].includes(r.axis)) add('Bitte eine gültige Achse für die Vervielfältigung wählen.');
     numeric(r.count ?? 1, 'Anzahl der Bauteile', 0, 100, true);
     numeric(r.step ?? 0, 'Abstand der Bauteile (mm)', -10000, 10000);
@@ -59,8 +59,8 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     if (!m.id || !/^[a-z][a-z0-9_-]{0,50}$/.test(m.id) || seen.has(m.id)) add('Jede Modellfunktion benötigt eine eindeutige Kennung.');
     seen.add(m.id);
     if (m.kind !== undefined && !['door','slide','height','custom'].includes(m.kind)) add('Bitte eine gültige Funktionsart auswählen.');
-    if (!m.name || moved.has(m.name)) add('Für jede Bewegungsfunktion ein eigenes Bauteil auswählen.');
-    moved.add(m.name);
+    if (!validModelNodeTarget(m) || moved.has(modelNodeTarget(m))) add('Für jede Bewegungsfunktion ein eigenes Bauteil auswählen.');
+    moved.add(modelNodeTarget(m));
     if (!['rotate','translate'].includes(m.type) || !['x','y','z'].includes(m.axis)) add('Bitte Bewegungsart und Achse der Modellfunktion auswählen.');
     if (![m.from ?? 0,m.to].every(v => Number.isFinite(Number(v))) || [m.from ?? 0,m.to].some(v => Math.abs(Number(v)) > (m.type === 'rotate' ? 360 : 10000))) add('Die Bewegung benötigt gültige Grenzen (maximal 360° oder 10.000 mm).');
     if ((m.pivot || []).length !== 3 || !(m.pivot || []).every(v => Number.isFinite(Number(v)))) add('Der Drehpunkt benötigt drei gültige Koordinaten in Millimetern.');
@@ -75,8 +75,12 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     const checkRef = ref => { if (!metadata.nodes.some(n=>n.ref === ref)) add(`Die Bauteilreferenz „${ref}“ fehlt im Modell. Bitte Bauteil oder Baugruppe erneut auswählen.`); };
     for (const rule of model.nodes || []) { if (Array.isArray(rule.refs)) rule.refs.forEach(checkRef); else for (const name of nodeRuleNames(rule)) check(metadata.nodes,name,'Bauteil'); }
     for (const m of model.materials || []) if (m.nodeRef) checkRef(m.nodeRef);
-    for (const n of [...(model.movements || []),...(model.repetitions || [])]) check(metadata.nodes,n.name,'Bauteil');
-    const selected = (model.repetitions || []).map(r => metadata.nodes.find(n => n.name === r.name)).filter(Boolean);
+    for (const n of [...(model.movements || []),...(model.repetitions || [])]) { if (n.ref !== undefined) checkRef(n.ref); else check(metadata.nodes,n.name,'Bauteil'); }
+    for (const rules of [model.movements || [], model.repetitions || []]) {
+      const targets = rules.map(r => metadata.nodes.find(n => modelNodeMatches(r, n))).filter(Boolean);
+      if (new Set(targets).size !== targets.length) add('Ein Bauteil darf nicht mehrfach über Namen und Referenz derselben Funktion zugeordnet werden.');
+    }
+    const selected = (model.repetitions || []).map(r => metadata.nodes.find(n => modelNodeMatches(r, n))).filter(Boolean);
     const byIndex = new Map(metadata.nodes.map(n => [n.index, n]));
     for (const root of selected) {
       const seenNodes = new Set(), stack = [root];
