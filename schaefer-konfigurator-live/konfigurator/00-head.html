@@ -6,6 +6,7 @@
 <title>Konfigurator – SCHÄFER Betriebseinrichtungen</title>
 <meta name="description" content="Arbeitstische, Werkbänke, Werkstatt-, Material-, Umwelt- und Büroschränke, Schubladenschränke und Spinde von SCHÄFER in 3D konfigurieren – mit Artikelnummern, Endproduktnummer, Stückliste und Anfrage.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4' width='22' height='24' rx='3' fill='%231D1D1B'/%3E%3Crect x='9' y='8' width='14' height='3' rx='1' fill='%23009FE3'/%3E%3Crect x='9' y='14' width='14' height='2' fill='%23fff' opacity='.7'/%3E%3Crect x='9' y='19' width='14' height='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/model-buttons.css">
 <meta name="theme-color" content="#F5F7F9">
 <!-- Alle Laufzeitdateien liegen auf dem eigenen Server (/vendor): keine Anfragen an CDNs oder Google Fonts. Erzeugt von tools/build-konfigurator.mjs aus konfigurator/ -->
 <link rel="preload" href="/vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -93,7 +94,7 @@
 html { scroll-behavior: smooth; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
 html, body { min-height: 100%; }
 body { margin: 0; overflow-x: clip; color: var(--ink); font: 400 var(--fs-base)/1.5 var(--font); letter-spacing: -.006em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
-  background: radial-gradient(1200px 520px at 78% -120px, #FFFFFF 0%, rgba(255,255,255,0) 70%), var(--bg); background-attachment: fixed; }
+  background: radial-gradient(1200px 520px at 78% -120px, #FFFFFF 0%, rgba(255,255,255,0) 70%), var(--bg); background-attachment: scroll; }
 html.ovl { overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -229,20 +230,6 @@ svg.i.l { width: 24px; height: 24px; }
 .hp-layer { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--t2) var(--ease), visibility 0s linear var(--t2); }
 #stage.live .hp-layer { opacity: 1; visibility: visible; transition: opacity var(--t3) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .stage-wrap:not(:hover) #stage.live .hp-layer { opacity: 0; visibility: hidden; transition: opacity .3s var(--ease), visibility 0s linear .3s; } }
-.hp { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; pointer-events: auto; will-change: transform; -webkit-tap-highlight-color: transparent; }
-.hp.off { visibility: hidden; pointer-events: none; }
-.hp:hover, .hp.hot, .hp:focus-visible { z-index: 2; }
-.hp i { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85), 0 3px 12px rgba(15,23,32,.22); transition: transform var(--t2) var(--ease-spring), background-color var(--t2) var(--ease); }
-.hp i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,32,.3); transition: transform var(--t2) var(--ease-spring); }
-.hp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); animation: ringPulse 2.6s var(--ease) infinite; pointer-events: none; }
-.hp.open::before { animation: none; opacity: 0; }
-.hp:hover i, .hp.hot i, .hp:focus-visible i { transform: translate(-50%, -50%) scale(1.14); background: rgba(255,255,255,.36); }
-.hp.open i::after { transform: scale(.7); }
-.hp:focus-visible { outline: none; }
-.hp:focus-visible i { box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px var(--brand-ring), 0 3px 12px rgba(15,23,32,.22); }
-.hp span { position: absolute; left: 46px; top: 50%; padding: 6px 11px; border-radius: var(--r-pill); white-space: nowrap; transform: translate(-6px, -50%); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--ink); font-size: var(--fs-sm); font-weight: 500; box-shadow: 0 0 0 1px var(--hair), var(--sh-md); opacity: 0; pointer-events: none; transition: opacity var(--t1) var(--ease), transform var(--t2) var(--ease); }
-.hp:hover span, .hp.hot span, .hp:focus-visible span { opacity: 1; transform: translate(0, -50%); }
-
 /* Ladezustand der Bühne */
 #stageLoader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--bg-stage); transition: opacity var(--t4) var(--ease), visibility 0s linear var(--t4); }
 #stageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -465,7 +452,7 @@ svg.i.l { width: 24px; height: 24px; }
 .cats { counter-reset: step; display: grid; gap: 16px; margin-top: 24px; }
 .cat { position: relative; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); scroll-margin-top: calc(var(--cbar-h) + 12px); overflow-anchor: none; }
 .cat-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 18px 18px 18px 20px; border: 0; border-radius: var(--r-lg); background: none; text-align: left; color: var(--ink); }
-.cat-h h2 { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 14px; font-size: var(--fs-xl); font-weight: 600; line-height: 1.25; letter-spacing: -.022em; }
+.cat-h h2 { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 14px; font-size: var(--fs-lg); font-weight: 600; line-height: 1.4; letter-spacing: -.012em; overflow-wrap: anywhere; }
 .cat-h h2::before { counter-increment: step; content: counter(step, decimal-leading-zero); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand-ink); font: 600 var(--fs-md)/1 var(--font); font-variant-numeric: tabular-nums lining-nums; letter-spacing: .02em; transition: background-color var(--t2), color var(--t2); }
 .cat.closed .cat-h h2::before { background: var(--fill); color: var(--ink-3); }
 .cat-h .n { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); background: var(--fill); border-radius: var(--r-pill); padding: 2px 9px; }
@@ -477,17 +464,17 @@ svg.i.l { width: 24px; height: 24px; }
 .cat-summary { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--t3) var(--ease), opacity var(--t2); }
 .cat-summary > div { min-height: 0; overflow: hidden; }
 .cat.closed .cat-summary { grid-template-rows: 1fr; opacity: 1; }
-.cat-sum { margin: -6px 0 0; padding: 0 20px 18px 66px; color: var(--ink-3); font-size: var(--fs-md); line-height: 1.5; }
+.cat-sum { overflow-wrap: anywhere; margin: -6px 0 0; padding: 0 20px 18px 66px; color: var(--ink-3); font-size: var(--fs-md); line-height: 1.5; }
 .cat .cat-b, .cat.closed .cat-b { display: grid; grid-template-rows: 1fr; padding: 0 20px; transition: grid-template-rows var(--t3) var(--ease); }
 .cat.closed .cat-b { grid-template-rows: 0fr; }
-.cat-bi { min-height: 0; overflow: hidden; contain: layout style; }
+.cat-bi { min-height: 0; overflow: hidden; }
 .cat-bi::after { content: ''; display: block; height: 18px; }
 .cat-bi > * { transition: opacity var(--t2) var(--ease), transform var(--t3) var(--ease); }
 .cat.closed .cat-bi > * { opacity: 0; transform: translateY(-6px); }
 .cat-lead, .cat-note { display: none; }
 
 /* Untergruppen (aufklappbar) */
-.grp { overflow-anchor: none; contain: layout style; }
+.grp { overflow-anchor: none; }
 .grp > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 28px; column-gap: 10px; align-items: center; padding: 14px 0 12px; cursor: pointer; user-select: none; border-top: 1px solid var(--hair); }
 .cat-bi > .grp:first-child > summary { padding-top: 2px; border-top: 0; }
 .grp > summary::-webkit-details-marker { display: none; }
@@ -1029,6 +1016,15 @@ html.rk-failed body { overflow: hidden; }
   #printDoc tr { page-break-inside: avoid; }
 }
 
+/* Eingebettete Entwurfsvorschau: echte Bühne mit ihren originalen Werkzeugen. */
+html.editor-preview, html.editor-preview body { height: 100%; min-height: 0; overflow: hidden; background: #ECEEF0; }
+html.editor-preview :is(.gh, .cbar, .preview-bar, #panel, .vstrip, .sumsec, .mobilebar, footer, #catalogPage, #projectsPage) { display: none !important; }
+html.editor-preview .cfg { display: block; margin: 0; padding: 0; max-width: none; }
+html.editor-preview .stage-col { position: relative; top: 0; height: 100dvh; min-height: 0; max-height: none; padding: 0; display: block; }
+html.editor-preview .stage-wrap { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+html.editor-preview .stage-wrap, html.editor-preview .pill-tools { animation: none; }
+html.editor-preview .pill-tools { opacity: 1; }
+
 /* ---------- 14. Auftakt und Bewegung ----------
    Kopfzeile → Bühne → Spalte, gestaffelt; beginnt erst mit den Produktdaten (html.intro-content). */
 html.intro-waiting:not(.rk-failed) :is(#panel, .vstrip, .pill-tools) { opacity: 0; }
@@ -1045,8 +1041,8 @@ html.intro-content .panel > .qsearch { animation-delay: .24s; }
 html.intro-content .reco-card { animation: rise .7s var(--ease) both; }
 html.intro-content .reco-card:nth-child(1) { animation-delay: .18s; } html.intro-content .reco-card:nth-child(2) { animation-delay: .23s; } html.intro-content .reco-card:nth-child(3) { animation-delay: .28s; }
 /* Ausstattungskarten erscheinen beim Hineinscrollen (einmalig) */
-.cat.rv { opacity: 0; transform: translate3d(0, 16px, 0); }
-.cat.rv.in { opacity: 1; transform: none; transition: opacity .5s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0s); }
+.cat.rv { opacity: 1; }
+.cat.rv.in { opacity: 1; }
 html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 /* Zusammenfassung: scrollgebundene Inszenierung, wo der Browser Scroll-Zeitleisten kennt */
 @supports (animation-timeline: view()) {

@@ -95,7 +95,7 @@ export class Stage {
     this.useAO = quality !== 'standard';
 
     this.model = null; this.anims = {}; this.tweens = []; this.dims = null; this.showDims = false;
-    this.modelButtons = createModelButtonLayer(THREE, host, this.camera, id => this.toggle(id), id => this.anims[id]);
+    this.modelButtons = createModelButtonLayer(THREE, host, this.camera, id => this.toggle(id), id => this.anims[id], () => this.model);
     this.needs = true; this.running = false; this.disposed = false;
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
     this.resize();
