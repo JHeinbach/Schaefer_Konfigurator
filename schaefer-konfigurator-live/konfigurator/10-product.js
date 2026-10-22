@@ -32,6 +32,7 @@ const ACTIONS_EXTRA = {};
 const errText = e => !e ? '' : (e.message || String(e)) + (e.hint ? ' ' + e.hint : '');
 const API = {
   async call(path, opts = {}) {
+    if (CONFIG.editorPreview && opts.method && !['GET', 'HEAD'].includes(opts.method.toUpperCase())) throw new Error('Bitte Änderungen im Produkt-Assistenten speichern.');
     try { return await requestJson(path, opts); }
     catch (e) { if (e.status === 401 && e.code === 'zugang') location.reload(); throw e; }
   },
@@ -39,7 +40,7 @@ const API = {
 
 /* ---------- Produkt ---------- */
 const BRAND = { name: 'SCHÄFER Betriebseinrichtungen', vat: 0.19, phone: '+49 2741 283-770', dataDate: '06.10.2026' };
-const CONFIG = { url: k => ({ imprint: 'https://www.schaefer-betriebseinrichtungen.com/de/impressum/', privacy: 'https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/', contact: 'https://www.schaefer-betriebseinrichtungen.com/de/kontakt/' }[k] || '/'), internal: false, embed: /[?&]embed=1\b/.test(location.search) };
+const CONFIG = { url: k => ({ imprint: 'https://www.schaefer-betriebseinrichtungen.com/de/impressum/', privacy: 'https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/', contact: 'https://www.schaefer-betriebseinrichtungen.com/de/kontakt/' }[k] || '/'), internal: false, editorPreview: window.parent !== window && new URLSearchParams(location.search).get('editorVorschau') === '1', embed: /[?&]embed=1\b/.test(location.search) };
 const P = { id: null, def: null, priceList: {}, discount: 0, preview: false, texte: {}, catalog: [], user: null };
 const FAMILIES = { betrieb: 'Betriebseinrichtung', buero: 'Büroeinrichtung', it: 'IT-Infrastruktur', blech: 'Lochbleche' };
 let DEF = null;

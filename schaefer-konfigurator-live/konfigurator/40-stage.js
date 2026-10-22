@@ -400,50 +400,9 @@ const Stage = (() => {
      ruhig pulsierender Punkt zeigt, was sich anklicken lässt; er folgt dem Teil (auch der aufschwingenden Tür) und
      verschwindet, wenn die Fläche von der Kamera abgewandt ist. Klick öffnet bzw. schließt. Keine Last im Ruhezustand:
      Positionen werden nur in Bildern berechnet, die ohnehin neu entstehen. */
-  const HS = (() => {
-    const layer = document.createElement('div'); layer.className = 'hp-layer'; host.appendChild(layer);
-    let list = [], onHit = () => {};
-    const p = new THREE.Vector3(), nw = new THREE.Vector3(), toCam = new THREE.Vector3(), camDir = new THREE.Vector3();
-    // Verdeckung nur gegen einfache Trefferkörper (Ebene 1), statt Tausende sichtbare Dreiecke; höchstens alle 150 ms.
-    const occRay = new THREE.Raycaster(); occRay.layers.set(1); let occT = 0;
-    function occluded(world) {
-      const dir = world.clone().sub(camera.position), dist = dir.length(); occRay.set(camera.position, dir.normalize()); occRay.far = dist - 0.004;
-      for (const hit of occRay.intersectObject(root, true)) { let o = hit.object, ok = true; while (o) { if (!o.visible) { ok = false; break; } o = o.parent; } if (ok && !(hit.object.material && hit.object.material.alphaTest > 0)) return true; }
-      return false;
-    }
-    function set(items) {
-      layer.textContent = '';
-      list = (items || []).map(h => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'hp'; b.innerHTML = '<i></i><span></span>';
-        b.addEventListener('pointerdown', e => e.stopPropagation());
-        b.addEventListener('click', e => { e.stopPropagation(); onHit(h); });
-        layer.append(b); return { ...h, el: b, lbl: b.querySelector('span') };
-      });
-      update();
-    }
-    function update(force = false) {
-      if (!list.length) return;
-      camera.updateMatrixWorld();
-      const now = performance.now(), occ = force || now - occT > 150; if (occ) occT = now;
-      camera.getWorldDirection(camDir);
-      for (const h of list) {
-        h.obj.updateWorldMatrix(true, false);
-        p.copy(h.at).applyMatrix4(h.obj.matrixWorld); nw.copy(h.n).transformDirection(h.obj.matrixWorld);
-        toCam.copy(camera.position).sub(p);
-        const ahead = -toCam.dot(camDir) > camera.near * 4, facing = ahead && (h.twoSided || nw.dot(toCam.normalize()) > 0.12);   // vor der Kamera und ihr zugewandt
-        if (occ) h.hidden = facing && occluded(p);
-        p.project(camera);
-        const vis = visibleAnchor(h.obj) && facing && !h.hidden && p.z > -1 && p.z < 1 && Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.94;
-        h.el.classList.toggle('off', !vis);
-        h.el.tabIndex = vis ? 0 : -1; h.el.setAttribute('aria-hidden', String(!vis));
-        if (vis) h.el.style.transform = `translate3d(${((p.x + 1) / 2 * W).toFixed(1)}px, ${((1 - p.y) / 2 * H).toFixed(1)}px, 0)`;
-        const d = Doors.list.find(x => x.id === h.anim), open = !!d && d.target > 0.5;
-        if (h.open !== open) { h.open = open; h.el.classList.toggle('open', open); const t = `${h.label} ${d?.door ? open ? 'schließen' : 'öffnen' : open ? 'zurücksetzen' : 'ausführen'}`; h.el.setAttribute('aria-label', t); h.el.setAttribute('aria-pressed', String(open)); h.lbl.textContent = t; }
-      }
-    }
-    function hover(anim) { for (const h of list) h.el.classList.toggle('hot', !!anim && h.anim === anim); }
-    return { set, update, hover, onHit(fn) { onHit = fn; } };
-  })();
+  let onHotspot = () => {};
+  const HS = createModelButtonLayer(THREE, host, camera, id => onHotspot({ anim: id }), id => Doors.list.find(d => d.id === id), () => root);
+  HS.onHit = fn => { onHotspot = fn; };
   renderer.domElement.addEventListener('pointerup', e => {
     const d = down; down = null;
     if (!d || controls.dragged || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
