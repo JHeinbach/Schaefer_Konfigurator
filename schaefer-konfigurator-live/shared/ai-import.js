@@ -19,6 +19,7 @@
 import { evaluate, combinationCount, renderTemplate, charById, valueOf, calc } from './engine.js';
 import { BUILDERS, builderById, RAL_COLORS } from './builders-meta.js';
 import { checkProduct } from './product-check.js';
+import { isProductPackage, linkPackage, PACKAGE_FORMAT, PACKAGE_VERSION } from './product-package.js';
 
 export const IMPORT_FORMAT = 'schaefer-produkt';
 export const IMPORT_VERSION = 1;
@@ -41,16 +42,40 @@ function builderDoc(b) {
  * @param {{ produktname?: string, hinweise?: string, beispiel?: object }} opts
  */
 export function buildPrompt({ produktname = '', hinweise = '', beispiel = null } = {}) {
+  const caseValues = beispiel ? [...new Map(sampleValues(beispiel, 12).map(v => { const values = evaluate(beispiel, v).values; return [JSON.stringify(values), values]; })).values()].slice(0, 3) : [];
+  const exampleCases = caseValues.map((values, i) => ({ name: i ? `Alternative ${i}` : 'Standard', values }));
   const ral = Object.entries(RAL_COLORS).map(([k, v]) => `${k} ${v.name}`).join(', ');
-  return `# Auftrag: Produktdaten für den SCHÄFER 3D-Konfigurator erstellen
+  return `# Auftrag: Vollständiges Produktpaket für einen 3D-Konfigurator erstellen
 
-Du bist Produktdaten-Spezialist für SCHÄFER Betriebseinrichtungen (Stahlschränke, Spinde, Werkbänke, Büromöbel).
-Erstelle aus den Unterlagen, die ich dir gebe (Kataloge, Preislisten, Typenlisten, Excel/CSV, Fotos, Zeichnungen),
-EINE vollständige Produktdefinition im JSON-Format „${IMPORT_FORMAT}“ Version ${IMPORT_VERSION}. Die Datei wird
-automatisch in den Konfigurator eingelesen, geprüft und als Entwurf angelegt.
+Du bist Produktdaten- und 3D-Spezialist. Der Auftrag gilt für JEDEN Hersteller und Produkttyp, nicht nur SCHÄFER.
+Erstelle aus meinen Unterlagen und Originalmodellen ein vollständiges, eigenständig nutzbares PRODUKTPAKET.
+Der nachfolgende Entwickler erhält ausschließlich deine Ausgabedateien, keine Originalunterlagen und keine Chat-Historie.
+Er muss damit Auswahlmöglichkeiten, Regeln, Artikel, Preise, 3D-Geometrie, Maßänderungen, Farben, Anordnungen und
+Bewegungen einrichten können. Keine erforderliche Information darf nur im Begleittext stehen.
+
+## Verbindliches Lieferformat
+Liefere einen herunterladbaren Ordner (optional als ZIP zum Entpacken) mit:
+- produkt.json: { "format": "konfigurator-produktpaket", "version": 1, "produkt": <Definition unten>,
+  "dateien": [{ "pfad": "modelle/produkt.glb", "sha256": "64 kleine Hexzeichen, aus der echten Datei berechnet" }],
+  "prueffaelle": [{ "name": "Standard", "values": { "jedes-merkmal": "wert" } }, { "name": "Andere Größe", "values": { "jedes-merkmal": "wert" } }],
+  "blocker": [], "offeneFragen": [] }
+- Alle referenzierten GLB-Dateien und optional JPG/PNG/WebP, mit sicheren relativen ASCII-Dateipfaden.
+- Optional README.md mit Quellen, Umwandlungsschritten, fachlichen Grenzen und tatsächlich ausgeführten Prüfungen.
+Verwende bei GLB "file": "modelle/produkt.glb" statt "url", "urlUltra" oder "assetId".
+Produktbilder referenzieren eigene Dateien als "paket:bilder/produkt.png". Jede benötigte Datei in "dateien" aufführen.
+SHA-256 über die endgültigen Dateibytes berechnen, nicht über Namen/Text. Keine Remote-Downloads, Base64-Blöcke,
+fehlenden Dateien oder bloßen Dateinamen als vermeintlich fertiges Modell liefern. Alle Texturen in GLB einbetten.
+Ein vorhandener Baukasten darf ohne GLB verwendet werden, wenn er die gelieferten Produktanforderungen wirklich abdeckt.
+
+Du brauchst eine Umgebung mit Datei- und Codeausführung sowie geeignetem 3D-/CAD-Konverter (z. B. Blender/CAD).
+Prüfe zuerst, ob du die Eingaben tatsächlich lesen und in GLB umwandeln kannst. Kannst du das nicht, sage es klar und
+nenne das benötigte Werkzeug/Format. Behaupte niemals einen Export oder Test, den du nicht ausgeführt hast.
+Bei unauflösbaren Geometrie-/Mechanikfragen: "blocker" füllen, kein fertig nutzbares Paket vortäuschen.
+Bei Fotos allein kann keine maßhaltige Originalgeometrie garantiert werden. Annäherungen ausdrücklich kennzeichnen.
+Führe gelieferten fremden Skriptcode nicht als Teil der Produktdefinition aus. Das Paket enthält ausschließlich Daten/Medien.
 ${produktname ? `\nProdukt: **${produktname}**\n` : ''}${hinweise ? `\nZusätzliche Hinweise des Teams:\n${hinweise}\n` : ''}
 ## Ausgabe – unbedingt einhalten
-1. Antworte mit GENAU EINEM JSON-Code-Block (\`\`\`json … \`\`\`), danach optional eine kurze Liste offener Fragen.
+1. Liefere echte Dateien. Zeige produkt.json zusätzlich als GENAU EINEN vollständigen JSON-Code-Block (\`\`\`json … \`\`\`).
 2. Gültiges JSON: doppelte Anführungszeichen, keine Kommentare, keine Platzhalter wie „…“, keine abgeschnittenen Listen.
 3. Erfinde KEINE Artikelnummern und KEINE Preise. Was in den Unterlagen fehlt: Feld weglassen bzw. "price": null
    und den Punkt unter "offeneFragen" nennen. Jede Zahl muss aus den Unterlagen belegbar sein ("quellen").
@@ -59,7 +84,9 @@ ${produktname ? `\nProdukt: **${produktname}**\n` : ''}${hinweise ? `\nZusätzli
 ## Aufbau
 \`\`\`json
 {
-  "format": "${IMPORT_FORMAT}", "version": ${IMPORT_VERSION},
+  "format": "${PACKAGE_FORMAT}", "version": ${PACKAGE_VERSION},
+  "dateien": [], "blocker": [],
+  "prueffaelle": [{ "name": "Standard", "values": { … alle Merkmale … } }, { "name": "Alternative", "values": { … alle Merkmale … } }],
   "offeneFragen": ["Was nicht belegt werden konnte …"],
   "produkt": {
     "id": "kurz-und-klein",            // a–z, 0–9, Bindestrich, 2–41 Zeichen
@@ -111,19 +138,59 @@ A) Parametrischer Baukasten (bevorzugt): { "type": "builder", "builder": "<id>",
    (Millimeter als Zahl, RAL aus der Liste unten, Auswahl-Parameter nur mit den genannten Werten).
    Verfügbare Baukästen:
 ${BUILDERS.map(builderDoc).join('\n')}
-B) Eigenes 3D-Modell (GLB, wird separat hochgeladen): { "type": "glb", "scale": 1, "rotateY": 0,
+B) Eigenes 3D-Modell (GLB im Paket; bei produkt.json "file" ergänzen): { "type": "glb", "scale": 1, "upAxis": "y", "rotateX": 0, "rotateY": 0, "rotateZ": 0,
    "nodes": [{ "name": "Bauteilname im GLB", "showIf": [{ "c": "merkmal", "in": ["wert"] }] }],
    "materials": [{ "name": "Materialname im GLB", "colorFrom": "{farbe.ral}" }],
    "movements": [{ "id": "tuer-links", "label": "Tür links", "kind": "door" | "slide" | "height" | "custom", "name": "Bauteilname",
                    "type": "rotate" | "translate", "axis": "x" | "y" | "z", "from": 0, "to": 110, "pivot": [x, y, z] }] }
+   upAxis: x, y, z, -x, -y oder -z (Standard y); erst Hochachse ausrichten, danach Drehungen um Welt-X, -Y, -Z in Grad.
    Bauteil- und Materialnamen exakt wie im GLB (Blender-Objektnamen); Drehpunkt in Millimetern; Drehung in Grad (max. 360).
-C) Nur Bilder: { "type": "images", "images": ["/media/…"] }
+C) Nur Bilder reichen für diesen Auftrag nicht. Fehlt ein nutzbares 3D-Modell, trage dies unter "blocker" ein.
+   Bilder können eine 3D-Darstellung ergänzen: produkt.images: ["paket:bilder/produkt.png"].
 
 RAL-Farben, die das 3D-Modell kennt: ${ral}.
 
+### Parametrische Originalmodelle – keine pauschale Verformung
+Bereite das GLB in Metern vor, +Y oben, Front +Z, getrennte benannte Teile, keine negativen Skalen.
+Statische Geometrie enthält keine CAD-Parametrik. Leite Bindungen nur aus meinen belegten Konstruktionsvorgaben ab.
+Verwende "model.transforms" für lokale Bauteile, bevor Raster und Gelenke eingerichtet werden:
+[{ "name": "Seitenwand_rechts", "position": ["({breite.mm} - 800) / 2", 0, 0] },
+ { "name": "Boden", "scale": ["({breite.mm} - 40) / 760", 1, 1] }]
+- "position": Versatz relativ zum Exportzustand in physischen mm entlang der lokalen Elternachsen.
+- "scale": Faktoren relativ zur exportierten Bauteilskalierung, um den exportierten Objektursprung.
+- "rotation": zusätzliche lokale XYZ-Drehung in Grad. Jeder Bauteilname genau einmal und im GLB eindeutig.
+- Zahlen oder Rechnungen mit + - * / und Klammern, {merkmal} bzw. {merkmal.attribut}. Keine Skripte/Funktionen.
+- Eltern vor Kindern. Bauteilursprünge beim Export bewusst setzen, Türursprung bevorzugt auf das Scharnier legen;
+  dann movement.pivot [0,0,0]. Wandstärken, Griffe und Scharniere nicht zusammen mit dem gesamten Produkt strecken.
+- "model.dimensions": { "width": "{breite.mm}", "height": 1800, "depth": 500 } skaliert das GESAMTMODELL;
+  nur verwenden, wenn dies konstruktiv richtig ist. Bauteiltransformationen bevorzugen.
+- "model.repetitions": [{ "name": "Fachboden", "count": "{anzahl}", "axis": "y", "step": 250 }].
+  count enthält das Original (0 blendet aus), max.100; step in physischen mm entlang lokaler Elternachse.
+- "model.animations": [{ "id": "oeffnen", "clip": "Open", "kind": "door", "label": "Türen" }]
+  für tatsächlich exportierte Clips. Nicht denselben Knoten zugleich über Clip und movement animieren.
+- Jede Farbe über eindeutig benanntes Material + "colorFrom" binden (RAL oder #RRGGBB).
+- Varianten entweder über "nodes"/"showIf" oder als "components" mit eigenen GLBs:
+  [{ "id": "tuer-glatt", "label": "Glatte Tür", "slot": "tuer", "when": [{ "c": "tuer", "in": ["glatt"] }],
+     "model": { "type": "glb", "file": "modelle/tuer-glatt.glb" },
+     "mount": { "parent": "base", "origin": "file", "targetNode": "Scharnieranker", "sourceNode": "Drehpunkt",
+       "position": [0,0,0], "rotation": [0,0,0], "scale": 1 } }]
+  parent kann base oder eine Komponenten-ID sein; max.40, keine verschachtelten components.
+  slot-Varianten müssen sich durch Bedingungen ausschließen. Anker müssen eindeutig sein und dürfen nicht im Raster liegen.
+  Ohne targetNode/sourceNode werden die Dateiursprünge montiert. mount.position/rotation sind feste Zahlen.
+  Optionale "positionId" verknüpft eine Komponente mit einer aktiven Artikelposition.
+
+### Verbindliche Übergabeprüfung
+Mindestens Standard, kleinste/größte Maße, jede mechanische Variante, Raster 0/1/Maximum und Öffnen/Schließen prüfen.
+In "prueffaelle" 2–100 vollständige gültige Auswahlen liefern. Protokolliere Messwerte/Ansichten und Grenzen im README.
+Kontrolliere reale GLB-Knoten-/Materialnamen, Außenmaße, Einheiten, Scharnierlage und Materialzuordnung nach dem Export.
+Geometrie-/Kollisionsprüfung ausdrücklich vom bloßen Bestehen der JSON-/Regelprüfung unterscheiden.
+Können Originalteile nicht sinnvoll parametrisch verändert werden, liefere getrennte Varianten-GLBs mit Bedingungen.
+Fehlende Konstruktionsangaben nicht erraten. SAP ist optional, die originalen Shop-/Herstellernummern ebenso erhalten.
+"family" ist nur die bestehende Oberflächengruppe (betrieb/buero/blech), keine Herstellerbeschränkung.
+
 ### Vorlagen ("presets")
 2–4 typische Konfigurationen (z. B. „Standard“, „Werkstatt“) mit vollständigen "values" (jede Merkmal-ID → Werte-ID bzw. Zahl).
-${beispiel ? `\n## Vollständiges, gültiges Beispiel (verkürzt auf wenige Kombinationen)\n\`\`\`json\n${JSON.stringify({ format: IMPORT_FORMAT, version: IMPORT_VERSION, offeneFragen: [], produkt: beispiel }, null, 1)}\n\`\`\`\n` : ''}
+${beispiel ? `\n## Vollständiges, gültiges Beispiel (verkürzt auf wenige Kombinationen)\n\`\`\`json\n${JSON.stringify({ format: PACKAGE_FORMAT, version: PACKAGE_VERSION, dateien: [], blocker: [], offeneFragen: [], prueffaelle: exampleCases, produkt: beispiel }, null, 1)}\n\`\`\`\n` : ''}
 ## Selbstprüfung vor der Ausgabe
 - Jede Regel hat "message"; jede Werte-ID in "when"/"then"/"rows"/"presets" existiert beim Merkmal.
 - Die Standardwerte aller Merkmale ergeben zusammen eine Zeile der Hauptartikel-Tabelle.
@@ -172,6 +239,8 @@ const priceNum = v => {
 export function normalizeImport(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ImportError('Die Datei enthält kein Produkt-Objekt.', `Erwartet wird { "format": "${IMPORT_FORMAT}", "produkt": { … } } oder direkt die Produktdefinition.`);
   const notes = [];
+  if (isProductPackage(input) && (!input.produkt || typeof input.produkt !== 'object' || Array.isArray(input.produkt))) throw new ImportError('Im Paket fehlt ein gültiges Produkt.', 'produkt.json mit vollständigem produkt-Objekt liefern.');
+  if (isProductPackage(input)) input = { ...input, produkt: linkPackage(input), format: IMPORT_FORMAT, version: IMPORT_VERSION };
   if (input.format && input.format !== IMPORT_FORMAT) notes.push(`Unbekanntes Format „${input.format}“ – als Produktdefinition gelesen.`);
   if (input.version && Number(input.version) > IMPORT_VERSION) notes.push(`Formatversion ${input.version} ist neuer als diese Prüfung (${IMPORT_VERSION}).`);
   const def = JSON.parse(JSON.stringify(input.produkt || input.definition || input.product || input));
@@ -185,7 +254,7 @@ export function normalizeImport(input) {
   // Werte-IDs immer als Text (KI schreibt oft 300 statt "300"); Standardwerte ebenso
   for (const ch of Array.isArray(def.characteristics) ? def.characteristics : []) {
     if (ch && (ch.type || 'choice') === 'choice') {
-      for (const v of ch.values || []) if (v && typeof v.id === 'number') v.id = String(v.id);
+      for (const v of Array.isArray(ch.values) ? ch.values : []) if (v && typeof v.id === 'number') v.id = String(v.id);
       if (typeof ch.default === 'number') ch.default = String(ch.default);
     }
   }
@@ -194,13 +263,13 @@ export function normalizeImport(input) {
     const out = [];
     for (const r of def.rules) { if (r && Array.isArray(r.then)) { notes.push(`Regel „${r.message || '?'}“ in ${r.then.length} Einzelregeln geteilt.`); for (const e of r.then) out.push({ ...r, then: e }); } else out.push(r); }
     def.rules = out;
-    for (const r of def.rules) for (const c of (r && r.when) || []) for (const k of ['in', 'notIn']) if (Array.isArray(c[k])) c[k] = c[k].map(String);
+    for (const r of def.rules) for (const c of Array.isArray(r?.when) ? r.when.filter(Boolean) : []) for (const k of ['in', 'notIn']) if (Array.isArray(c[k])) c[k] = c[k].map(String);
     for (const r of def.rules) for (const k of ['only', 'not']) if (r && r.then && Array.isArray(r.then[k])) r.then[k] = r.then[k].map(String);
   }
   // Preise vereinheitlichen; Nummern als Text
   for (const pos of Array.isArray(def.positions) ? def.positions : []) {
     if (!pos) continue;
-    for (const holder of [pos, ...(pos.rows || [])]) {
+    for (const holder of [pos, ...(Array.isArray(pos.rows) ? pos.rows : [])]) {
       if (!holder || typeof holder !== 'object') continue;
       if ('price' in holder) { const p = priceNum(holder.price); if (p !== holder.price) { if (Number.isNaN(p)) notes.push(`Preis „${holder.price}“ unlesbar – bitte prüfen.`); holder.price = Number.isNaN(p) ? holder.price : p; } }
       for (const k of ['sap', 'shop']) if (typeof holder[k] === 'number') holder[k] = String(holder[k]);
@@ -334,14 +403,17 @@ function modelIssuesForImport(def) {
    --------------------------------------------------------------------- */
 /** @param {any} def normalisierte Definition */
 export function analyzeImport(def) {
-  const structural = structuralIssues(def);
+  let structural;
+  try { structural = structuralIssues(def); }
+  catch { structural = [issue('fehler', 'Grunddaten', 'Ungültige Produktstruktur: Eine Liste oder Zuordnung hat das falsche Format.', 'Merkmale, Werte, Regeln und Artikelzeilen als JSON-Listen gemäß Prompt liefern.')]; }
   const product = structural.some(i => i.level === 'fehler' && i.area === 'Grunddaten') ? [] : (() => { try { return checkProduct(def); } catch (e) { return [issue('fehler', 'Prüfung', 'Die Produktprüfung ist fehlgeschlagen: ' + e.message)]; } })();
   const seen = new Set(), issues = [];
   for (const i of [...structural, ...product]) { const k = i.level + '|' + i.message; if (!seen.has(k)) { seen.add(k); issues.push(i); } }
   const order = { fehler: 0, warnung: 1, hinweis: 2 };
   issues.sort((a, b) => order[a.level] - order[b.level]);
-  const stats = { merkmale: (def.characteristics || []).length, werte: (def.characteristics || []).reduce((s, c) => s + ((c && c.values) || []).length, 0), regeln: (def.rules || []).length,
-    positionen: (def.positions || []).length, tabellenzeilen: (def.positions || []).reduce((s, p) => s + ((p && p.rows) || []).length, 0), vorlagen: (def.presets || []).length, kombinationen: 0, ohneArtikel: 0, ohnePreis: 0 };
+  const list = key => Array.isArray(def[key]) ? def[key] : [];
+  const stats = { merkmale: list('characteristics').length, werte: list('characteristics').reduce((s, c) => s + ((c && c.values) || []).length, 0), regeln: list('rules').length,
+    positionen: list('positions').length, tabellenzeilen: list('positions').reduce((s, p) => s + ((p && p.rows) || []).length, 0), vorlagen: list('presets').length, kombinationen: 0, ohneArtikel: 0, ohnePreis: 0 };
   if (!issues.some(i => i.level === 'fehler' && ['Grunddaten', 'Auswahlmöglichkeiten'].includes(i.area))) {
     try { stats.kombinationen = combinationCount(def); } catch { /* egal */ }
     for (const vals of sampleValues(def, 200)) { try { const ev = evaluate(def, vals); if (ev.bom.mainMissing) stats.ohneArtikel++; if (!ev.bom.complete) stats.ohnePreis++; } catch { /* in issues */ } }
@@ -358,7 +430,9 @@ export function correctionPrompt(report) {
 
 ${list || '(keine Fehler oder Warnungen)'}
 
-Bitte korrigiere ALLE Punkte und gib das VOLLSTÄNDIGE JSON im Format „${IMPORT_FORMAT}“ Version ${IMPORT_VERSION} erneut aus –
-als einen einzigen \`\`\`json-Code-Block, ohne Kürzungen und ohne Kommentare. Erfinde keine Artikelnummern oder Preise;
+Bitte korrigiere ALLE Punkte und gib das VOLLSTÄNDIGE JSON im selben Format wie zuvor erneut aus –
+als einen einzigen \`\`\`json-Code-Block, ohne Kürzungen und ohne Kommentare.
+Falls du ein „konfigurator-produktpaket“ geliefert hast: dieses Format samt dateien, prueffaelle und echten Dateien
+beibehalten; bei geänderten GLBs die SHA-256-Prüfsummen neu berechnen und das vollständige Paket erneut liefern. Erfinde keine Artikelnummern oder Preise;
 was in den Unterlagen fehlt, unter "offeneFragen" nennen.`;
 }

@@ -4,7 +4,7 @@
    Inhalt
      1. npm run ki -- prompt [--name "Produkt"] [--hinweise "…"] [--datei prompt.md]
         → fertiger Prompt (wie im Mitarbeiterbereich), auf die Konsole oder in eine Datei
-     2. npm run ki -- pruefen antwort.json|antwort.md [--korrektur] [--ausgabe produkt.json]
+     2. npm run ki -- pruefen produkt.json|antwort.json|antwort.md [--korrektur] [--ausgabe produkt.json]
         → Prüfbericht; --korrektur gibt den Korrektur-Prompt für die KI aus;
           --ausgabe schreibt die normalisierte Produktdefinition (z. B. für data/seed/products/)
         Exit-Code 0 = keine Fehler, 1 = Fehler gefunden, 2 = Datei/JSON unlesbar
@@ -12,6 +12,8 @@
    Übernehmen in die Datenbank: Mitarbeiterbereich → Produkte → „Mit KI importieren“
    (oder POST /api/intern/ki-import/uebernehmen, siehe docs/KI-IMPORT.md).
    ===================================================================== */
+import { isProductPackage, packageCaseIssues, appendImportIssues } from '../../shared/product-package.js';
+import { inspectPackageFiles } from '../../server/lib/product-package-files.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,10 +32,11 @@ if (cmd === 'prompt') {
 } else if (cmd === 'pruefen') {
   const file = positional[0];
   if (!file) { console.error('Bitte Datei angeben: npm run ki -- pruefen antwort.json'); process.exit(2); }
-  let n;
-  try { n = normalizeImport(extractJson(fs.readFileSync(file, 'utf8'))); }
+  let n, parsed;
+  try { parsed = extractJson(fs.readFileSync(file, 'utf8')); n = normalizeImport(parsed); }
   catch (e) { console.error(e instanceof ImportError ? `${e.message}\n${e.hint}` : e.message); process.exit(2); }
   const r = analyzeImport(n.definition);
+  if (isProductPackage(parsed)) appendImportIssues(r, [...await inspectPackageFiles(parsed, file), ...packageCaseIssues(parsed, n.definition)]);
   if (opt('korrektur')) { process.stdout.write(correctionPrompt(r) + '\n'); process.exit(r.ok ? 0 : 1); }
   const s = r.stats;
   console.log(`${n.definition.name || '(ohne Namen)'} [${n.definition.id}] – ${r.ok ? 'KEINE FEHLER' : `${r.counts.fehler} FEHLER`}, ${r.counts.warnungen} Warnungen, ${r.counts.hinweise} Hinweise`);

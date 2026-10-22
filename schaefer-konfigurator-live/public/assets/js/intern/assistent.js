@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Zustand, Laden, Rechte
-     2. Speichern: automatisch nach jeder Änderung, mit Konfliktschutz (Revision)
+     2. Speichern: ausdrücklich per Knopf oder Ja beim Verlassen, mit Konfliktschutz (Revision)
      3. Prüfung: sofort im Browser (shared/product-check.js) + Modellprüfung vom Server
      4. Rahmen: Schrittleiste mit Fehlerzählern, Speicherstand, Befunde des Schritts
      5. Schritt 1 Grunddaten       – Name, Texte, Kennwerte, Produktbilder
@@ -27,26 +27,34 @@ import { app, go, pageHead, helpBox, noteBox, fail, esc, icon, api, toast, $, $$
 import { openDialog, confirmDialog, promptDialog, relTime, fmtDateTime, fmtEUR, errHtml, debounce } from '../ui.js';
 import { checkProduct, STEPS } from '/shared/product-check.js';
 import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, combinationCount } from '/shared/engine.js';
-import { BUILDERS, builderById, RAL_COLORS } from '/shared/builders-meta.js';
+import { BUILDERS, builderById } from '/shared/builders-meta.js';
+import { COMPONENT_LIMIT } from '/shared/model-assembly.js';
+import { switchModel, editorActionAllowed } from '/shared/model-editor.js';
+import { ruleNodeRefs, withRuleNodeRefs, refContains } from '/shared/model-node-refs.js';
+import { pickPreview, bindPreviewPicking, selectionIdentity } from '../preview-selection.js';
+import { surfaceOptions } from '/shared/surface-library.js';
+import { loadSurfaceLibrary } from '../surface-library.js';
 import { uploadFile } from './upload.js';
-import { createAutosave } from '../autosave.js';
+import { createDraftSession } from '../draft-session.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
    --------------------------------------------------------------------- */
-let editorEpoch = 0, autosave = null;
+let editorEpoch = 0, draftSession = null;
 const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [], step: 'grunddaten', issues: [], serverIssues: [], canEdit: false, canPublish: false,
   save: { state: 'ok', at: null, msg: '' }, preview: null, buildModel: null, assets: {}, tableFilter: '', pending: false };
 
 export async function render(el, { id, query }) {
   const epoch = ++editorEpoch;
-  autosave?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
+  E.pickState = { mode: 'none', items: [], target: null }; E.previewView = null; E.nodeCatalogs = {}; E.groupHit = null;
+  draftSession?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.publishing = false; E.operation = false; E.leaveQuestion = null; E.uploadBatch = false; E.activeComponent = ''; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
   E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
   app.cleanup = () => {
     if (epoch !== editorEpoch) return;
-    editorEpoch++; autosave?.dispose(); E.upload?.abort(); disposePreview();
+    editorEpoch++; draftSession?.dispose(); E.upload?.abort(); disposePreview();
     for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.removeEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
   };
+  await loadSurfaceLibrary(true);
   if (!(await load())) return;
   for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.addEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
   setupSave(epoch); paint();
@@ -73,8 +81,8 @@ const chars = () => E.def.characteristics;
    2. Speichern
    --------------------------------------------------------------------- */
 function setupSave(epoch = editorEpoch) {
-  autosave?.dispose();
-  autosave = createAutosave({
+  draftSession?.dispose();
+  draftSession = createDraftSession({
     read: () => {
       if (E.invalid.size) throw { message: 'Eine Zahl ist noch ungültig.', hint: 'Bitte das markierte Zahlenfeld korrigieren, zum Beispiel 1.234,50.', code: 'eingabe_zahl' };
       return structuredClone(E.def);
@@ -82,16 +90,16 @@ function setupSave(epoch = editorEpoch) {
     write: async definition => {
       const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition, expectedRevision: E.revision } });
       if (epoch !== editorEpoch) return;
-      E.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+      E.revision = r.revision; E.product.hasDraft = true; E.product.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
     },
     onState: (state, error) => {
       if (epoch !== editorEpoch) return;
       E.pending = state !== 'ok';
       E.save = { state, at: state === 'ok' ? new Date() : E.save.at, msg: error?.message || '', hint: error?.hint || '' };
-      app.leaveGuard = state === 'ok' && !E.upload ? null : leaveGuard;
+      updateLeaveGuard();
       check(); paintChrome();
       if (error?.code === 'veraltet') {
-        autosave.dispose();
+        draftSession.dispose();
         const d = openDialog({ title: 'Inzwischen von jemand anderem geändert', dismissable: false, body: '<p>Ihre Änderungen wurden nicht gespeichert, damit keine fremden Änderungen überschrieben werden. Sichern Sie Ihren Entwurf als Datei und laden Sie anschließend den aktuellen Stand.</p>', foot: '<button class="btn ghost" id="backup">Meinen Entwurf sichern</button><button class="btn primary" id="rl">Neuen Stand laden</button>' });
         d.$('#backup').onclick = () => {
           const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E.def, null, 2)], { type: 'application/json' })); a.download = `${E.id}-entwurf.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -103,19 +111,40 @@ function setupSave(epoch = editorEpoch) {
 }
 function changed({ rerender = false } = {}) {
   if (!E.canEdit) return;
-  check(); autosave.mark();
+  check(); draftSession.mark();
   if (rerender) paintStep(); else if (E.step === 'darstellung') schedulePreview();
 }
-async function save() { return flush(); }
-async function flush() {
-  try { await autosave?.flush(); return E.save.state !== 'err'; }
-  catch { return false; }
+async function save() {
+  if (E.upload || E.uploadBatch) { toast('Bitte den Upload zuerst abschließen oder abbrechen.', { kind: 'err' }); return false; }
+  try { await draftSession?.save(); return !E.pending; } catch { return false; }
+}
+function updateLeaveGuard() { app.leaveGuard = E.pending || E.upload || E.uploadBatch || E.save.state === 'busy' || E.operation ? leaveGuard : null; }
+function setOperation(active) { E.operation = active; lockUploadControls(active); updateLeaveGuard(); paintChrome(); }
+async function savedStandRequired() {
+  try { await draftSession?.wait(); } catch { return false; }
+  if (E.pending) { toast('Bitte die Änderungen zuerst mit „Als Entwurf speichern“ sichern.', { kind: 'err', ms: 7000 }); return false; }
+  return true;
 }
 async function leaveGuard() {
-  if (E.invalid.size) { toast('Bitte zuerst das rot markierte Zahlenfeld korrigieren. Der ungültige Wert wurde nicht gespeichert.', { kind: 'err', ms: 8000 }); E.el.querySelector('[aria-invalid="true"]')?.focus(); return false; }
-  if (E.upload) return confirmDialog({ title: 'Upload noch nicht abgeschlossen', text: 'Beim Verlassen wird der laufende Upload abgebrochen. Das bisherige Modell bleibt erhalten. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
-  const ok = await flush();
-  return ok || confirmDialog({ title: 'Änderungen nicht gespeichert', text: 'Die letzte Änderung konnte nicht gespeichert werden. Ihre Eingaben würden beim Verlassen verloren gehen. Trotzdem verlassen?', ok: 'Verlassen', danger: true });
+  if (E.operation) { toast('Bitte den laufenden Vorgang zuerst abschließen lassen.', { kind: 'err' }); return false; }
+  if (E.leaveQuestion) return E.leaveQuestion;
+  E.leaveQuestion = (async () => {
+    try { await draftSession?.wait(); } catch { /* Bei Fehlern entscheiden die Nutzer über Speichern oder Verwerfen. */ }
+    if (!E.pending && !E.upload && !E.uploadBatch) return true;
+    const choice = await new Promise(resolve => {
+      const d = openDialog({ title: 'Entwurf speichern?', body: `<p>Sie haben ungespeicherte Änderungen.</p>${E.upload ? '<p>Der laufende Upload wird beim Verlassen abgebrochen. Bereits zugeordnete Dateien können Sie speichern.</p>' : ''}<p>Mit „Ja“ speichern Sie den aktuellen Entwurf. Mit „Nein“ verlassen Sie die Bearbeitung ohne diese Änderungen zu speichern.</p>`, foot: '<button class="btn ghost" data-draft-no>Nein</button><button class="btn primary" data-draft-yes>Ja</button>', onClose: resolve });
+      d.$('[data-draft-no]').onclick = () => d.close(false); d.$('[data-draft-yes]').onclick = () => d.close(true);
+    });
+    if (choice === undefined) return false;
+    E.upload?.abort();
+    // Die Queue darf nach einem bewussten Abbruch keine weitere Datei mehr zuordnen.
+    if (E.uploadBatch) { E.uploadBatch = false; E.uploadBatchCancelled = true; }
+    if (!choice) return true;
+    // Ein abgebrochener Upload fügt nichts mehr hinzu; bereits zugeordnete Teile sind in E.def.
+    E.upload = null; lockUploadControls(false);
+    return save();
+  })();
+  try { return await E.leaveQuestion; } finally { E.leaveQuestion = null; }
 }
 
 /* ---------------------------------------------------------------------
@@ -132,18 +161,26 @@ const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span clas
 function paint() {
   const p = E.product;
   E.el.innerHTML = pageHead({ title: esc(E.def.name || 'Produkt'), crumbs: '<a href="/intern/produkte">Produkte</a> ›',
-    lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} <span class="mono small">${esc(E.id)}</span> · Änderungen hier sind ein Entwurf, bis Sie veröffentlichen.`,
-    acts: `<a class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Vorschau im Konfigurator</a>` })
+    lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} <span class="mono small">${esc(E.id)}</span> · Änderungen bleiben ungespeichert, bis Sie „Als Entwurf speichern“ wählen.`,
+    acts: `<a id="savedPreview" class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Gespeicherten Stand ansehen</a>` })
     + (!E.canEdit ? noteBox('eye', 'Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
-    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div></aside><div id="stepBody"></div></div>`;
+    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
   paintChrome(); paintStep();
 }
 function paintChrome() {
   $('#steps', E.el).innerHTML = STEPS.map((s, i) => { const iss = issuesOf(s.id), e = iss.filter(x => x.level === 'fehler').length, w = iss.filter(x => x.level === 'warnung').length;
     return `<button data-act="goStep" data-arg="${s.id}" ${s.id === E.step ? 'aria-current="step"' : ''}><span class="no">${i + 1}</span><span>${s.title}<br><span class="small muted" style="font-weight:400">${s.sub}</span></span>${e ? `<span class="err" title="${e} Fehler">${e}</span>` : w ? `<span class="warn" title="${w} Warnungen">${w}</span>` : ''}</button>`; }).join('');
   const s = E.save;
-  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="retrySave">Erneut speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Alles gespeichert'}`;
+  $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'dirty' ? '<span class="dot" style="background:var(--warn)"></span> Ungespeicherte Änderungen' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="saveDraft">Erneut als Entwurf speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Gespeicherter Stand'}`;
+  $('#draftButtons', E.el).innerHTML = E.canEdit ? `<button class="btn primary" data-act="saveDraft" ${!E.pending || E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>Als Entwurf speichern</button>${E.product.hasDraft ? `<button class="btn ghost sm" data-act="deleteDraft" ${E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>${icon('trash', 's')} Entwurf löschen</button>` : ''}` : '';
+  paintPublishState();
   const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
+}
+function paintPublishState() {
+  const button = $('[data-act="publish"]', E.el);
+  if (button) button.disabled = !E.product.hasDraft || E.pending || E.issues.some(i => i.level === 'fehler') || !!E.publishing;
+  const hint = $('#publishHint', E.el); if (hint) hint.textContent = E.pending ? 'Bitte Änderungen zuerst als Entwurf speichern.' : !E.product.hasDraft && E.product.publishedVersion ? 'Keine Änderungen seit der letzten Veröffentlichung.' : '';
+  const preview = $('#savedPreview', E.el); if (preview) { preview.setAttribute('aria-disabled', String(E.pending)); preview.title = E.pending ? 'Für die Vorschau bitte zuerst als Entwurf speichern.' : 'Gespeicherten Stand im Konfigurator öffnen'; }
 }
 const issuesBox = step => { const iss = issuesOf(step); return iss.length ? `<section class="card ed-card"><h3>Offene Punkte in diesem Schritt (${iss.length})</h3>${iss.map(i => issueHtml(i)).join('')}</section>` : ''; };
 function paintStep() {
@@ -153,6 +190,8 @@ function paintStep() {
   $('#stepBody', E.el).innerHTML = `<div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
+  paintPublishState();
+  if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
   if (E.step === 'darstellung') initPreview();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
@@ -192,8 +231,8 @@ function stepBasics() {
 const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht aus den Auswahlmöglichkeiten (z. B. Spind mit Abteilen, Farben).'], ['glb', 'upload', 'Eigenes GLB-Modell', 'Modell aus CAD/Blender. Wird geprüft und in zwei Qualitäten optimiert (Web und Ultra).'], ['images', 'image', 'Nur Bilder', 'Zeigt die Produktbilder aus Schritt 1.'], ['none', 'eyeOff', 'Ohne Darstellung', 'Nur Auswahl und Preise.']];
 function stepModel() {
   const m = E.def.model;
-  const choose = card('Art der Darstellung', '', `<div class="big-choice">${MODEL_TYPES.map(([k, i, t, s]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>`);
-  const preview = `<div class="pv-col"><div class="preview3d" id="pv"></div><div class="toolbar" id="pvTools" style="margin-top:10px"></div><p class="small muted">Vorschau mit den Voreinstellungen. Mit der Maus ziehen zum Drehen.</p></div>`;
+  const choose = card('Art der Darstellung', 'Beim Wechsel bleiben die bisherigen Modelle und alle Einstellungen erhalten – auch nach Speichern und Neuladen.', `<div class="big-choice">${MODEL_TYPES.map(([k, i, t, s]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${s}</span></button>`).join('')}</div>`);
+  const preview = `<div class="pv-col"><div class="preview3d" id="pv"></div><div class="toolbar" id="pvTools" style="margin-top:10px"></div><p class="small muted">Vorschau mit den Voreinstellungen. Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen.</p>${previewPickControls()}</div>`;
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
   if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
   if (m.type === 'images') return choose + helpBox('Bilder', `Es werden die ${E.def.images.length} Produktbilder aus Schritt 1 gezeigt.`);
@@ -209,7 +248,7 @@ function builderCard() {
     const v = m.params[p.id], fromChar = typeof v === 'string' && v.includes('{');
     const fixed = p.type === 'enum' ? sel(`model.params.${p.id}`, p.options.map(o => [o.v, o.label]), v ?? p.default, { rerender: false })
       : p.type === 'bool' ? sel(`model.params.${p.id}`, [['true', 'ja'], ['false', 'nein']], String(v ?? p.default), { rerender: false })
-      : p.type === 'ral' ? sel(`model.params.${p.id}`, Object.entries(RAL_COLORS).map(([k, x]) => [k, `RAL ${k} ${x.name}`]), v ?? p.default, { rerender: false })
+      : p.type === 'ral' ? sel(`model.params.${p.id}`, surfaceOptions(String(v ?? p.default)), v ?? p.default, { rerender: false })
       : `<input data-path="model.params.${p.id}" ${p.type === 'text' ? '' : 'data-t="num"'} value="${esc(v ?? p.default)}">`;
     return `<div class="maprow"><span class="lbl">${esc(p.label)}${p.help ? `<small>${esc(p.help)}</small>` : ''}</span>
       <select data-act-mode="${p.id}" data-edit><option value="fest" ${fromChar ? '' : 'selected'}>fest</option><option value="merkmal" ${fromChar ? 'selected' : ''} ${sources.length ? '' : 'disabled'}>aus Auswahl</option></select>
@@ -219,19 +258,24 @@ function builderCard() {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0"><b>Einstellgrößen</b>${btn('suggestParams', '', 'Aus Merkmalsnamen vorschlagen', 'ghost sm', 'wand')}</div>${rows}`);
 }
 /* GLB: Upload, Optimierungsbericht, Zuordnungen */
-function glbCards() {
-  const m = E.def.model; m.nodes ||= []; m.materials ||= []; m.movements ||= [];
-  const a = m.assetId ? E.assets[m.assetId] : null;
-  if (m.assetId && !a && !E.assetRequests.has(m.assetId)) {
+function assetReportFor(m) {
+  const a = m?.assetId ? E.assets[m.assetId] : null;
+  if (m?.assetId && !a && !E.assetRequests.has(m.assetId)) {
     const id = m.assetId, epoch = editorEpoch; E.assetRequests.add(id);
     api(`/api/intern/medien/${encodeURIComponent(id)}`).then(r => {
-      if (epoch !== editorEpoch) return; E.assets[id] = r.item; if (E.step === 'darstellung' && E.def.model.assetId === id) paintStep();
-    }).catch(error => { if (epoch !== editorEpoch) return; E.assets[id] = { error }; if (E.step === 'darstellung' && E.def.model.assetId === id) paintStep(); })
+      if (epoch !== editorEpoch) return; E.assets[id] = r.item; if (E.step === 'darstellung' && !E.upload && !E.uploadBatch) paintStep();
+    }).catch(error => { if (epoch !== editorEpoch) return; E.assets[id] = { error }; if (E.step === 'darstellung' && !E.upload && !E.uploadBatch) paintStep(); })
       .finally(() => { if (epoch === editorEpoch) E.assetRequests.delete(id); });
   }
+  return a;
+}
+function glbCards(m = E.def.model, path = 'model') {
+  m.nodes ||= []; m.materials ||= []; m.movements ||= []; m.repetitions ||= [];
+  const a = assetReportFor(m);
   const rep = a && a.report;
-  const upload = card('3D-Modell (GLB)', 'Aus CAD oder Blender als „glTF Binary (.glb)“ mit eingebetteten Texturen exportieren. Draco-/Meshopt-Kompression ist erlaubt.', `<label class="dropzone" style="display:block" data-edit>${icon('upload')}<br>${m.assetId ? 'Anderes Modell hochladen' : 'GLB-Datei hierher ziehen oder klicken (bis 150 MB)'}<input type="file" accept=".glb" data-upload="modell" hidden></label><div id="upProg"></div>`);
-  if (!rep) return upload + (a?.error ? `<div class="note err" role="alert"><span>${errHtml(a.error)}<br><button type="button" class="btn ghost sm" data-act="retryAssetReport">Bericht erneut laden</button></span></div>` : m.assetId ? '<p class="muted" role="status">Bericht wird geladen …</p>' : '');
+  const upload = card('3D-Modell (GLB)', 'Aus CAD oder Blender als „glTF Binary (.glb)“ mit eingebetteten Texturen exportieren. Draco-/Meshopt-Kompression ist erlaubt.', `<label class="dropzone" style="display:block" data-edit>${icon('upload')}<br>${m.assetId ? 'Anderes Modell hochladen' : 'GLB-Datei hierher ziehen oder klicken (bis 150 MB)'}<input type="file" accept=".glb" data-upload="modell" data-upload-path="${path}" hidden></label>${btn('chooseGlb', path, 'Vorhandene GLB-Datei wählen', 'ghost sm', 'folder')}${m.url ? btn('clearGlb', path, 'Dateizuordnung entfernen', 'ghost sm', 'trash') : ''}<div id="upProg-${path.replace(/[^a-z0-9]/gi, '-')}"></div>`);
+  const assembly = path === 'model' ? glbComponentsCard() : '';
+  if (!rep) return upload + (a?.error ? `<div class="note err" role="alert"><span>${errHtml(a.error)}<br><button type="button" class="btn ghost sm" data-act="retryAssetReport" data-arg="${esc(m.assetId)}">Bericht erneut laden</button></span></div>` : m.assetId ? '<p class="muted" role="status">Bericht wird geladen …</p>' : '') + assembly;
   const mb = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} KB` : `${(n / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`;
   const v = rep.varianten || {};
   const report = card('Optimierung', `Geprüft mit dem Khronos-Validator (0 Fehler). Geometrie <b>${esc(rep.geometrie)}</b>: Maße und Kanten bleiben exakt.`, `<table class="vtable"><thead><tr><th></th><th>Original</th><th>Web (Standard/Hoch)</th><th>Ultra</th></tr></thead><tbody>
@@ -239,20 +283,113 @@ function glbCards() {
       <tr><td>Texturen</td><td class="small">${rep.original.textures.map(t => `${t.w}×${t.h}`).join(', ') || '–'}</td><td class="small">${v.web.textures.map(t => `${t.w}×${t.h} WebP`).join(', ') || '–'}</td><td class="small">${v.ultra.textures.map(t => `${t.w}×${t.h} WebP`).join(', ') || '–'}</td></tr>
       <tr><td>Umfang</td><td colspan="3">${rep.original.triangles.toLocaleString('de-DE')} Dreiecke · ${plural(rep.original.meshes, 'Teil', 'Teile')} · ${plural(rep.materialien.length, 'Material', 'Materialien')} · ${plural(rep.animationen.length, 'Animation', 'Animationen')}</td></tr>
       <tr><td>Maße</td><td colspan="3">${rep.masse ? `${rep.masse.breiteMm.toLocaleString('de-DE')} × ${rep.masse.hoeheMm.toLocaleString('de-DE')} × ${rep.masse.tiefeMm.toLocaleString('de-DE')} mm (B × H × T, Einheit im Modell: ${rep.masse.einheit === 'mm' ? 'Millimeter' : 'Meter'})` : 'unbekannt'}</td></tr></tbody></table>
-      ${rep.hinweise.length ? `<div style="margin-top:12px">${rep.hinweise.map(h => `<div class="note warn" style="margin-top:6px">${icon('info')}<span>${esc(h)}</span></div>`).join('')}</div>` : ''}
-      <div class="grid2" style="margin-top:14px"><div class="field"><label for="model-scale">Maßstab</label><input id="model-scale" data-path="model.scale" data-t="num" value="${esc(m.scale ?? 1)}"><div class="help">1 = Modell in Metern, 0,001 = Millimeter. Vorschlag: ${String(rep.vorschlagMassstab).replace('.', ',')}</div></div><div class="field"><label>Drehung um die Hochachse</label>${sel('model.rotateY', [['0', '0°'], ['90', '90°'], ['180', '180°'], ['270', '270°']], String(m.rotateY || 0), { t: 'num', rerender: false })}</div></div>`);
+      ${rep.hinweise.length ? `<div style="margin-top:12px">${rep.hinweise.map(h => `<div class="note warn" style="margin-top:6px">${icon('info')}<span>${esc(h.startsWith('Bauteile mit mehrfachen Namen:') ? 'Mehrere Bauteile tragen denselben CAD-Namen. Einzelne Teile und Baugruppen können über ihre Modellbaumposition ausgewählt werden.' : h)}</span></div>`).join('')}</div>` : ''}
+      <div class="grid2" style="margin-top:14px"><div class="field"><label for="model-scale-${path.replace(/[^a-z0-9]/gi, '-')}">Maßstab</label><input id="model-scale-${path.replace(/[^a-z0-9]/gi, '-')}" data-path="${path}.scale" data-t="num" value="${esc(m.scale ?? 1)}"><div class="help">1 = Modell in Metern, 0,001 = Millimeter. Vorschlag: ${String(rep.vorschlagMassstab).replace('.', ',')}</div></div><div class="field"><label>Welche Modellachse zeigt nach oben?</label>${sel(path + '.upAxis', [['y', '+Y (Standard)'], ['z', '+Z'], ['x', '+X'], ['-y', '−Y'], ['-z', '−Z'], ['-x', '−X']], m.upAxis || 'y', { rerender: false })}</div></div>
+      <div class="grid3" style="margin-top:14px">${['X', 'Y', 'Z'].map(axis => `<div class="field"><label for="model-rotate${axis}-${path.replace(/[^a-z0-9]/gi, '-')}">Drehung um ${axis} (Grad)</label><input id="model-rotate${axis}-${path.replace(/[^a-z0-9]/gi, '-')}" data-path="${path}.rotate${axis}" data-t="num" inputmode="decimal" value="${esc(m['rotate' + axis] ?? 0)}"></div>`).join('')}</div>
+      <div class="help">Zuerst wird die gewählte Modellachse nach oben ausgerichtet. Danach erfolgen zusätzliche Drehungen um X (quer), Y (hoch) und Z (Tiefe), in dieser Reihenfolge. Beispiel: Für ein Modell mit Z als Hochachse „+Z“ wählen und die Drehungen auf 0 lassen.</div>`);
   const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
-  const colorSources = []; for (const c of chars()) { colorSources.push([`{${c.id}}`, `${c.name} (RAL-Wert)`]); for (const at of attrsOf(c)) colorSources.push([`{${c.id}.${at}}`, `${c.name} → ${at}`]); }
-  const vis = card('Bauteile ein- und ausblenden', 'Ein Bauteil ist nur sichtbar, wenn die Bedingung erfüllt ist – z. B. „Sitzbank“ nur bei Unterbau = Sitzbank.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1fr 1fr 2fr auto"><span>${sel(`model.nodes.${i}.name`, nodeOpts, n.name, { empty: '– Bauteil –' })}</span><span>${sel(`model.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`model.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `model.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', 'model.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const colors = card('Farben auf Materialien', 'Die gewählte Farbe eines Merkmals (Wert = RAL-Nummer, z. B. 7035) färbt das Material im Modell.', `${m.materials.map((x, i) => `<div class="maprow" style="grid-template-columns:1fr 1fr auto"><span>${sel(`model.materials.${i}.name`, matOpts, x.name, { empty: '– Material –' })}</span><span>${sel(`model.materials.${i}.colorFrom`, colorSources, x.colorFrom, { empty: '– Farbe aus –' })}</span>${btn('delItem', `model.materials|${i}`, icon('trash', 's'), 'icn del')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', 'model.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const vis = card('Bauteile ein- und ausblenden', 'Bauteile und Baugruppen werden über ihre Position im Modellbaum unterschieden, auch bei gleichen CAD-Namen. Mehrfachauswahl mit Strg/⌘ oder direkt in der Vorschau.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Bauteile (Mehrfachauswahl)</label><select multiple size="5" data-node-rule="${path}.nodes.${i}" data-edit aria-label="Bauteile der Sichtbarkeitsregel">${nodeChoiceOptions(m,path,n)}</select></div>${btn('pickRule', `${path}|${i}`, 'Bauteile in Vorschau auswählen', 'ghost sm', 'target')}<div class="maprow"><span>${sel(`${path}.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`${path}.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `${path}.nodes|${i}`, icon('trash', 's'), 'icn del')}</div></div>`; }).join('')}<div style="margin-top:10px">${btn('addItem', path + '.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
+  const colors = card('Farben und Texturen auf Materialien', 'Oberfläche aus der Bibliothek oder aus einem Merkmal zuordnen. Fehlende Texturkoordinaten werden automatisch erzeugt.', `${m.materials.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="field"><label>Material</label>${sel(`${path}.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${btn('pickMaterial', `${path}|${i}`, 'Material in Vorschau auswählen', 'ghost sm', 'target')}<div class="field"><label>Gilt für</label><select data-surface-scope="${path}.materials.${i}" data-edit>${materialScopeOptions(m,path,x.nodeRef)}</select></div>${glbBinding('Farbe / Textur', `${path}.materials.${i}.colorFrom`, { color: true })}${textureMappingFields(x,`${path}.materials.${i}`)}${btn('delItem', `${path}.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}</div>`).join('')}<div style="margin-top:10px">${btn('addItem', path + '.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
   const moves = card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3">
-      <div class="field"><label>Bezeichnung</label><input data-path="model.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${sel(`model.movements.${i}.name`, nodeOpts, x.name, { empty: '– Bauteil –', rerender: false })}</div>
-      <div class="field"><label>Art</label>${sel(`model.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)']], x.kind, { rerender: false })}</div>
-      <div class="field"><label>Bewegung</label>${sel(`model.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`model.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
-      <div class="field"><label>Weg bis offen</label><input data-path="model.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
-      <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="model.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
-      ${btn('delItem', `model.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}</div>`).join('')}${btn('addMovement', '', 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
-  return upload + report + vis + colors + moves;
+      <div class="field"><label>Bezeichnung</label><input data-path="${path}.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${sel(`${path}.movements.${i}.name`, nodeOpts, x.name, { empty: '– Bauteil –', rerender: false })}</div>
+      <div class="field"><label>Art</label>${sel(`${path}.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind, { rerender: false })}</div>
+      <div class="field"><label>Bewegung</label>${sel(`${path}.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`${path}.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
+      <div class="field"><label>Startwert</label><input data-path="${path}.movements.${i}.from" data-t="num" value="${esc(x.from ?? 0)}"></div><div class="field"><label>Weg bis offen</label><input data-path="${path}.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
+      <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="${path}.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
+      ${btn('delItem', `${path}.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}</div>`).join('')}${btn('addMovement', path, 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
+  const animations = card('Animationen aus der GLB-Datei', 'Vorhandene Clips als Modellfunktionen anbieten. Für vervielfältigte Teile die oben definierten Bewegungen verwenden; importierte Clips steuern die ursprünglichen Bauteile.',
+    (m.animations || []).map((x, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid3"><div class="field"><label>Bezeichnung</label><input data-path="${path}.animations.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Clip</label>${sel(`${path}.animations.${i}.clip`, rep.animationen.map(name => [name, name]), x.clip, { empty: '– Animation –', rerender: false })}</div><div class="field"><label>Art</label>${sel(`${path}.animations.${i}.kind`, [['door', 'Tür'], ['slide', 'Schublade'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind || 'custom', { rerender: false })}</div></div>${btn('delItem', `${path}.animations|${i}`, 'Animation entfernen', 'danger sm', 'trash')}</div>`).join('') + btn('addAnimation', path, 'Animation hinzufügen', 'ghost sm', 'plus'));
+  return upload + report + glbDimensionsCard(path) + vis + colors + glbRepetitionsCard(nodeOpts, m, path) + moves + (rep.animationen.length ? animations : '') + assembly;
+}
+/* GLB-Zahlen und Farben: feste Einstellung oder Wert/Attribut aus einem Merkmal */
+function nodeCatalogFor(model, path) {
+  const cached = E.nodeCatalogs?.[path];
+  if (cached?.source === (model.assetId || model.url)) return cached.nodes;
+  return (E.assets[model.assetId]?.report?.bauteilMetadaten || []).filter(n=>n.ref);
+}
+function nodeChoiceOptions(model, path, rule) {
+  const catalog = nodeCatalogFor(model,path), refs = ruleNodeRefs(rule,catalog);
+  const known = catalog.filter(n=>n.ref), unknown = (rule.refs || []).filter(ref=>!known.some(n=>n.ref===ref));
+  return known.map(n=>`<option value="${esc(n.ref)}" ${refs.includes(n.ref) ? 'selected' : ''}>${esc((n.kind === 'group' ? 'Baugruppe: ' : '') + (n.label || n.name))}</option>`).join('') + unknown.map(ref=>`<option selected value="${esc(ref)}">Nicht im Modell gefunden: ${esc(ref)}</option>`).join('');
+}
+function materialScopeOptions(model,path,ref) {
+  const catalog = nodeCatalogFor(model,path);
+  return '<option value="">Alle Bauteile mit diesem Material</option>' + catalog.map(n=>`<option value="${esc(n.ref)}" ${n.ref===ref?'selected':''}>${esc((n.kind === 'group'?'Baugruppe: ':'')+(n.label||n.name))}</option>`).join('') + (ref && !catalog.some(n=>n.ref===ref) ? `<option selected value="${esc(ref)}">Nicht im Modell gefunden: ${esc(ref)}</option>` : '');
+}
+function refreshNodeChoices() {
+  const stage = E.preview; if (!stage?.model) return;
+  stage.model.traverse(o=>{ if (o.userData.modelPath && o.userData.nodeCatalog) { const path = o.userData.modelPath, model = getPath(E.def,path); if (model) E.nodeCatalogs[path] = { source:model.assetId || model.url,nodes:o.userData.nodeCatalog.filter(n=>n.ref) }; } });
+  for (const select of $$('[data-node-rule]',E.el)) {
+    const path = select.dataset.nodeRule.replace(/\.nodes\.\d+$/,''), model = getPath(E.def,path), rule = getPath(E.def,select.dataset.nodeRule);
+    if (model && rule) select.innerHTML = nodeChoiceOptions(model,path,rule);
+  }
+  for (const select of $$('[data-surface-scope]',E.el)) {
+    const path = select.dataset.surfaceScope.replace(/\.materials\.\d+$/,''), model = getPath(E.def,path), mapping = getPath(E.def,select.dataset.surfaceScope);
+    if (model && mapping) select.innerHTML = materialScopeOptions(model,path,mapping.nodeRef);
+  }
+}
+
+function textureMappingFields(material, path) {
+  const t = material.texture || {};
+  return `<details><summary>Texturausrichtung</summary><div class="field"><label>Projektion</label>${sel(path+'.texture.projection', [['auto','Automatisch (UV erhalten, sonst Flächenprojektion)'],['xy','XY – Vorderseite'],['xz','XZ – Oberseite'],['yz','YZ – Seite']],t.projection || 'auto',{rerender:false})}</div><div class="grid2">${[['rotation','Drehung (Grad)',0],['repeatX','Kachelung waagerecht',1],['repeatY','Kachelung senkrecht',1],['offsetX','Versatz waagerecht',0],['offsetY','Versatz senkrecht',0]].map(([key,label,value])=>`<div class="field"><label>${label}</label><input data-path="${path}.texture.${key}" data-t="num" inputmode="decimal" value="${esc(t[key] ?? value)}"></div>`).join('')}</div></details>`;
+}
+function previewPickControls() {
+  if (E.def.model.type !== 'glb' || !E.canEdit) return '';
+  return `<div class="card" style="padding:12px"><div class="toolbar">${btn('previewMode','none','Drehen / Zoom','ghost sm')}${btn('previewMode','nodes','Bauteile auswählen','ghost sm')}${btn('previewMode','groups','Baugruppe auswählen','ghost sm')}${btn('previewMode','material','Material auswählen','ghost sm')}</div><p id="pvSelection" role="status" class="small"></p><div id="pvGroups" class="toolbar"></div><div class="toolbar">${btn('applyPickedNodes','','Auswahl als Regel übernehmen','ghost sm')}${btn('clearPicked','','Auswahl leeren','ghost sm')}</div></div>`;
+}
+
+function glbBinding(label, path, { color = false, optional = false, fallback = 0 } = {}) {
+  const value = getPath(E.def, path), linked = typeof value === 'string' && value.includes('{');
+  const sources = [];
+  for (const c of chars().filter(c => c.type !== 'text')) {
+    sources.push([`{${c.id}}`, `${c.name} (Wert)`]);
+    for (const a of attrsOf(c)) sources.push([`{${c.id}.${a}}`, `${c.name} → ${a}`]);
+  }
+  const fixed = color ? sel(path, surfaceOptions(value).concat(value && !surfaceOptions(value).some(([id]) => id === value) ? [[value, value]] : []), value, { empty: '– Originalfarbe –', rerender: false })
+    : `<input data-path="${path}" data-t="num" inputmode="decimal" value="${esc(value ?? '')}" placeholder="${optional ? 'Originalmaß' : fallback}">`;
+  return `<div class="maprow"><span class="lbl">${esc(label)}</span><select data-glb-mode="${path}" data-default="${fallback}" data-optional="${optional || color ? '1' : ''}" data-edit><option value="fixed" ${linked ? '' : 'selected'}>fest</option><option value="source" ${linked ? 'selected' : ''} ${sources.length ? '' : 'disabled'}>aus Auswahl</option></select><span>${linked ? sel(path, sources, value, { empty: '– Merkmal wählen –', rerender: false }) : fixed}</span></div>`;
+}
+function glbDimensionsCard(path = 'model') {
+  return card('Außenmaße', 'Breite, Höhe und Tiefe in Millimetern: fest oder aus einem Merkmal. Leer lässt das Originalmaß bestehen. Die gesamte Geometrie wird nach Ausrichtung und Vervielfältigung gestreckt; Materialstärken und Abstände ändern sich dabei mit.',
+    [['width', 'Breite (mm)'], ['height', 'Höhe (mm)'], ['depth', 'Tiefe (mm)']].map(([key, label]) => glbBinding(label, `${path}.dimensions.${key}`, { optional: true })).join(''));
+}
+function glbRepetitionsCard(nodeOpts, model = E.def.model, path = 'model') {
+  return card('Bauteile vervielfältigen', 'Die Anzahl enthält das ursprüngliche Bauteil (0 blendet es aus, maximal 100). Kopien entstehen mit gleichem Abstand entlang der gewählten Achse im Koordinatensystem des übergeordneten Bauteils, vor der Modellausrichtung und der Anpassung der Außenmaße. Farben, Sichtbarkeit und zugeordnete Tür-/Schubladenbewegungen gelten auch für die Kopien. Übergeordnete und untergeordnete Bauteile nicht gleichzeitig vervielfältigen.',
+    model.repetitions.map((r, i) => `<div class="ed-card" style="padding:12px;margin:8px 0;border:1px solid var(--line)"><div class="grid2"><div class="field"><label>Bauteil</label>${sel(`${path}.repetitions.${i}.name`, nodeOpts, r.name, { empty: '– Bauteil –', rerender: false })}</div><div class="field"><label>Achse</label>${sel(`${path}.repetitions.${i}.axis`, [['x', 'X (quer)'], ['y', 'Y (hoch)'], ['z', 'Z (Tiefe)']], r.axis, { rerender: false })}</div></div>${glbBinding('Anzahl', `${path}.repetitions.${i}.count`, { fallback: 1 })}${glbBinding('Abstand (mm)', `${path}.repetitions.${i}.step`, { fallback: 300 })}${btn('delItem', `${path}.repetitions|${i}`, 'Vervielfältigung entfernen', 'danger sm', 'trash')}</div>`).join('') + btn('addRepetition', path, 'Vervielfältigung hinzufügen', 'ghost sm', 'plus'));
+}
+/* Bauteildateien, Varianten, Artikelzuordnung und Montage */
+function componentFromAsset(item = null) {
+  const list = E.def.model.components ||= [], label = item?.name?.replace(/\.glb$/i, '') || 'Neues Bauteil';
+  const part = { id: uniqueId('teil-' + label, list), label, slot: '', when: [], model: { type: 'glb', scale: 1, upAxis: 'y', nodes: [], materials: [], movements: [], repetitions: [] }, mount: { parent: '', origin: 'file', position: [0, 0, 0], rotation: [0, 0, 0], scale: 1 } };
+  if (item) assignGlb(part.model, item);
+  list.push(part); E.activeComponent = part.id; return part;
+}
+function assignGlb(model, item) {
+  Object.assign(model, { type: 'glb', assetId: item.id, url: item.url, urlUltra: item.urlUltra, scale: item.report?.vorschlagMassstab ?? model.scale ?? 1 });
+  E.assets[item.id] = item;
+}
+function glbComponentsCard() {
+  const parts = E.def.model.components ||= [];
+  const list = parts.map((p, i) => `<div class="maprow" style="grid-template-columns:1fr auto auto"><span><b>${esc(p.label || p.id)}</b><br><span class="small muted">${p.slot ? `Variante: ${esc(p.slot)}` : 'Zusätzliches Bauteil'} · ${p.model?.url ? 'GLB zugeordnet' : 'Datei fehlt'}${p.when?.length ? ` · ${p.when.length} Bedingung(en)` : ' · immer'}</span></span><button class="btn ghost sm" data-act="editComponent" data-arg="${esc(p.id)}">${E.canEdit ? 'Bearbeiten' : 'Ansehen'}</button>${btn('delComponent', p.id, 'Entfernen', 'danger sm', 'trash')}</div>`).join('');
+  const upload = `<label class="dropzone" style="display:block" data-edit>${icon('upload')} Mehrere GLB-Bauteile hinzufügen<input type="file" accept=".glb" multiple data-upload="components" hidden></label><div id="upProg-components"></div>`;
+  const active = parts.findIndex(p => p.id === E.activeComponent);
+  return card('GLB-Bauteile & Varianten', 'Zusätzliche Dateien für Türen, Unterbauten, Gehäuse und Zubehör. Eine leere Variantengruppe bedeutet zusätzliches Bauteil. Dateien derselben Gruppe wechseln sich anhand ihrer Bedingungen ab. Ohne Grundmodell lässt sich das Produkt vollständig aus diesen Dateien zusammensetzen.', list + upload + btn('addComponent', '', 'Bauteil anlegen / Datei auswählen', 'ghost sm', 'plus'))
+    + (active >= 0 ? componentEditor(parts[active], active) : '');
+}
+function componentEditor(part, i) {
+  part.mount ||= {}; part.when ||= [];
+  const path = `model.components.${i}`, mount = part.mount;
+  const parentModel = mount.parent === 'base' ? E.def.model : E.def.model.components.find(p => p.id === mount.parent)?.model;
+  const parentReport = assetReportFor(parentModel)?.report, ownReport = assetReportFor(part.model)?.report;
+  const targets = (parentReport?.bauteile || []).map(name => [name, name]), anchors = (ownReport?.bauteile || []).map(name => [name, name]);
+  const header = `<div class="grid2">${fld('Bezeichnung', `${path}.label`)}${fld('Variantengruppe (leer = zusätzlich)', `${path}.slot`, { ph: 'z. B. Türen oder Unterbau' })}<div class="field"><label>Artikel-/Teilproduktposition (optional)</label>${sel(`${path}.positionId`, E.def.positions.map(p => [p.id, p.name || p.id]), part.positionId, { empty: '– nur grafisches Bauteil –', rerender: false })}<div class="help">Wird nur eingebaut, wenn diese Stücklistenposition in der Konfiguration vorhanden ist. Preise und Artikel werden weiterhin in „Artikel & Preise“ gepflegt.</div></div></div>`;
+  const conditions = `<h4>Einsatz je Konfiguration</h4><p class="small muted">Alle Bedingungen müssen passen. Ohne Bedingung wird die Datei immer eingesetzt, sofern ihr Montageziel vorhanden ist.</p>${part.when.map((c, k) => `<div class="maprow" style="grid-template-columns:1fr 2fr auto">${sel(`${path}.when.${k}.c`, charOpts(c => (c.type || 'choice') === 'choice'), c.c, { empty: '– Merkmal –' })}${chips(`${path}.when.${k}.in`, c.c, c.in)}${btn('delItem', `${path}.when|${k}`, 'Bedingung entfernen', 'ghost sm')}</div>`).join('')}${btn('addComponentCondition', part.id, 'Bedingung hinzufügen', 'ghost sm', 'plus')}`;
+  const parents = [['', 'Produkt / gemeinsamer Ursprung'], ...(E.def.model.url ? [['base', 'Grundmodell']] : []), ...E.def.model.components.filter(p => p.id !== part.id).map(p => [p.id, p.label || p.id])];
+  const montage = `<h4>Montage & Verbindungspunkte</h4><div class="grid2"><div class="field"><label>Montieren an</label>${sel(`${path}.mount.parent`, parents, mount.parent || '')}</div><div class="field"><label>Ziel-Verbindungspunkt</label>${sel(`${path}.mount.targetNode`, targets, mount.targetNode, { empty: '– Ursprung des Montageziels –', rerender: false })}</div><div class="field"><label>Eigener Verbindungspunkt</label>${sel(`${path}.mount.sourceNode`, anchors, mount.sourceNode, { empty: '– gewählter Bezugspunkt –', rerender: false })}</div><div class="field"><label>Bezug ohne eigenen Verbindungspunkt</label>${sel(`${path}.mount.origin`, [['file', 'Dateiursprung (CAD)'], ['center', 'Unten / mittig']], mount.origin || 'file', { rerender: false })}</div><div class="field"><label>Originalbauteil am Montageziel ausblenden</label>${sel(`${path}.mount.replaceNode`, targets, mount.replaceNode, { empty: '– nichts ersetzen –', rerender: false })}</div>${fld('Montageskalierung (1 = Originalgröße)', `${path}.mount.scale`, { type: 'num', value: mount.scale ?? 1 })}</div>
+    <p class="small muted">Verbindungspunkte sind eindeutig benannte Bauteile oder Leerobjekte aus CAD/Blender. Eigener Punkt und Zielpunkt werden einschließlich ihrer Ausrichtung verbunden. Der Versatz gilt anschließend entlang der Zielachsen. Ein angebautes Teil folgt den Bewegungen seines Montageziels. Ein ausgeblendetes Originalteil darf den Zielpunkt nicht enthalten.</p>
+    <div class="grid3">${['X', 'Y', 'Z'].map((axis, k) => fld(`Versatz ${axis} (mm)`, `${path}.mount.position.${k}`, { type: 'num', value: mount.position?.[k] ?? 0 })).join('')}</div>
+    <div class="grid3">${['X', 'Y', 'Z'].map((axis, k) => fld(`Montagedrehung ${axis} (Grad)`, `${path}.mount.rotation.${k}`, { type: 'num', value: mount.rotation?.[k] ?? 0 })).join('')}</div>`;
+  return card(`Bauteil: ${esc(part.label || part.id)}`, '', header + conditions + montage) + glbCards(part.model, `${path}.model`);
 }
 const plural = (n, one, many) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
 const attrsOf = c => { const s = new Set(); for (const v of c.values || []) for (const k of Object.keys(v)) if (!['id', 'name', 'code', 'description', 'image', 'default'].includes(k) && typeof v[k] !== 'object') s.add(k); return [...s]; };
@@ -343,8 +480,8 @@ function stepPublish() {
   const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
   const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
-  const publish = card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div>${!p.hasDraft && p.publishedVersion ? '<p class="small muted" style="margin-top:8px">Keine Änderungen seit der letzten Veröffentlichung.</p>' : ''}` : '');
-  const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Als Entwurf zurückholen', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
+  const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div><p id="publishHint" class="small muted" style="margin-top:8px"></p>` : '');
+  const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Zur Bearbeitung laden', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
   return issues + test + presets + publish + versions;
 }
 
@@ -359,20 +496,32 @@ const uniqueId = (base, list) => { let id = slugify(base) || 'neu', k = 2; while
 
 function onInput(e) {
   const t = e.target;
+  if (t.dataset.nodeRule && e.type === 'change') {
+    if (!E.canEdit) return;
+    const rule = getPath(E.def,t.dataset.nodeRule); setPath(E.def,t.dataset.nodeRule,withRuleNodeRefs(rule,[...t.selectedOptions].map(o=>o.value)));
+    changed(); return;
+  }
+  if (t.dataset.surfaceScope && e.type === 'change') { if (!E.canEdit) return; const mapping = getPath(E.def,t.dataset.surfaceScope); if (t.value) mapping.nodeRef = t.value; else delete mapping.nodeRef; changed(); return; }
   if (t.dataset.actFilter && e.type === 'change') { E.tableFilter = t.value === '|' ? '' : t.value; paintStep(); return; }
+  if (t.dataset.glbMode && e.type === 'change') {
+    if (!E.canEdit) return;
+    const value = t.value === 'source' ? (chars().find(c => c.type !== 'text') ? `{${chars().find(c => c.type !== 'text').id}}` : '') : t.dataset.optional ? undefined : Number(t.dataset.default);
+    setPath(E.def, t.dataset.glbMode, value); changed({ rerender: true }); return;
+  }
   if (t.dataset.actMode && e.type === 'change') { modeChange(t.dataset.actMode, t.value); return; }
-  if (t.dataset.upload && e.type === 'change') { if (t.files[0]) doUpload(t.files[0], t.dataset.upload); t.value = ''; return; }
+  if (t.dataset.upload && e.type === 'change') { handleUploadFiles([...t.files], t).catch(fail); t.value = ''; return; }
   const path = t.dataset.path; if (!path || !E.canEdit) return;
   if (e.type === 'input' && t.tagName === 'SELECT') return;
-  if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Speichern ist schon über „input“ angestoßen
+  if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Änderung wurde bereits über „input“ gemerkt
   // Sonderfälle: Operator/Wirkung in Regeln
   if (path.endsWith('.__op')) { const base = path.slice(0, -5), c = getPath(E.def, base); const vals = c.in || c.notIn || []; delete c.in; delete c.notIn; c[t.value] = vals; return changed({ rerender: true }); }
   if (path.endsWith('.__kind')) { const base = path.slice(0, -7), eff = getPath(E.def, base); for (const k of ['only', 'not', 'set', 'hide']) delete eff[k]; eff[t.value] = t.value === 'hide' ? true : t.value === 'set' ? undefined : []; return changed({ rerender: true }); }
   let v = t.value;
-  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { E.invalid.add(path); t.setAttribute('aria-invalid', 'true'); t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; autosave.mark(); return; } E.invalid.delete(path); t.removeAttribute('aria-invalid'); t.style.borderColor = ''; t.title = ''; }
+  if (t.dataset.t === 'num') { v = num(v); if (Number.isNaN(v)) { E.invalid.add(path); t.setAttribute('aria-invalid', 'true'); t.style.borderColor = 'var(--err)'; t.title = 'Bitte eine Zahl eingeben, z. B. 1.234,50'; draftSession.mark(); return; } E.invalid.delete(path); t.removeAttribute('aria-invalid'); t.style.borderColor = ''; t.title = ''; }
   if (path.startsWith('model.params.') && (v === 'true' || v === 'false')) v = v === 'true';
   // Wechsel des Merkmals in einer Bedingung/Wirkung: zugehörige Werte leeren
   if (/\.(c)$/.test(path) && t.tagName === 'SELECT') { const base = getPath(E.def, path.slice(0, -2)) || {}; for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(base[k])) base[k] = []; if (base.set !== undefined) delete base.set; }
+  if (/^model\.components\.\d+\.mount\.parent$/.test(path)) { const mount = getPath(E.def, path.slice(0, -7)); delete mount.targetNode; delete mount.replaceNode; }
   setPath(E.def, path, v === '' && t.tagName === 'SELECT' ? undefined : v);
   if (path === 'name') { $('h1', E.el).textContent = v || 'Produkt'; }
   if (/^characteristics\.\d+\.values\.\d+\.name$/.test(path)) { /* ID bleibt bewusst fest */ }
@@ -386,21 +535,70 @@ function modeChange(pid, mode) {
 }
 
 const ACT = {
+  previewMode: mode => { const old = E.pickState; E.pickState = { mode, items: ['nodes','groups'].includes(mode) && ['nodes','groups'].includes(old.mode) ? old.items : [], target: ['nodes','groups'].includes(mode) && ['nodes','groups'].includes(old.mode) ? old.target : null }; E.groupHit = null; paintPickState(); },
+  clearPicked: () => { E.pickState.items = []; E.pickState.target = null; paintPickState(); },
+  pickRule: arg => { const [path,index] = arg.split('|'); const rule = getPath(E.def,path).nodes[+index]; E.pickState = { mode:'nodes', target:{path,index:+index}, items:ruleNodeRefs(rule,nodeCatalogFor(getPath(E.def,path),path)).map(ref=>({path,ref,...nodeCatalogFor(getPath(E.def,path),path).find(n=>n.ref===ref)})) }; paintPickState(); $('#pv',E.el)?.scrollIntoView({block:'center',behavior:'smooth'}); },
+  pickGroup: ref => { const hit = E.groupHit, item = hit?.ancestors.find(n=>n.ref === ref); if (item) togglePickedNode({...item,path:hit.path}); },
+  pickMaterial: arg => { const [path,index] = arg.split('|'); E.pickState = {mode:'material', target:{path,index:+index},items:[]}; paintPickState(); $('#pv',E.el)?.scrollIntoView({block:'center',behavior:'smooth'}); },
+  applyPickedNodes: () => {
+    const state = E.pickState; if (!state.items.length) { toast('Bitte Bauteile in der Vorschau anklicken.'); return; }
+    const path = state.items[0].path, model = getPath(E.def,path); model.nodes ||= [];
+    const refs = state.items.map(i=>i.ref), target = state.target;
+    if (target && target.path === path && model.nodes[target.index]) model.nodes[target.index] = withRuleNodeRefs(model.nodes[target.index],refs);
+    else model.nodes.push({refs:[...new Set(refs)],showIf:[{c:'',in:[]}]});
+    state.mode = 'none'; state.target = null; changed({rerender:true});
+  },
+
+  addComponent: () => { if ((E.def.model.components || []).length >= COMPONENT_LIMIT) { toast(`Höchstens ${COMPONENT_LIMIT} GLB-Bauteile pro Produkt.`, { kind: 'err' }); return; } componentFromAsset(); changed({ rerender: true }); },
+  editComponent: id => { E.activeComponent = id; paintStep(); },
+  delComponent: async id => {
+    const parts = E.def.model.components, part = parts.find(p => p.id === id);
+    if (parts.some(p => p.mount?.parent === id)) { toast('Bitte zuerst die an diesem Bauteil montierten Teile auf ein anderes Montageziel umstellen.', { kind: 'err' }); return; }
+    if (!(await confirmDialog({ title: 'GLB-Bauteil entfernen?', text: `„${part.label || id}“ und dessen Zuordnungen werden aus diesem Produkt entfernt. Die hochgeladene Datei bleibt in der Medienbibliothek.`, ok: 'Entfernen', danger: true }))) return;
+    E.def.model.components = parts.filter(p => p.id !== id); if (E.activeComponent === id) E.activeComponent = ''; changed({ rerender: true });
+  },
+  addComponentCondition: id => { E.def.model.components.find(p => p.id === id).when.push({ c: '', in: [] }); changed({ rerender: true }); },
+  clearGlb: async path => {
+    if (!(await confirmDialog({ title: 'Dateizuordnung entfernen?', text: 'Die GLB-Datei bleibt in der Medienbibliothek. Bestehende Modell- und Montageeinstellungen bleiben erhalten und werden beim erneuten Zuordnen geprüft.', ok: 'Zuordnung entfernen' }))) return;
+    const model = getPath(E.def, path); delete model.url; delete model.urlUltra; delete model.assetId; changed({ rerender: true });
+  },
+  chooseGlb: async path => {
+    const epoch = editorEpoch, model = getPath(E.def, path), r = await api('/api/intern/medien?art=modell');
+    if (epoch !== editorEpoch) return;
+    const d = openDialog({ title: 'Vorhandene GLB-Datei wählen', body: `<div class="field"><label>GLB-Datei</label><select id="glbAsset">${r.items.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></div>${r.items.length ? '' : '<p class="muted">Noch keine GLB-Dateien vorhanden. Bitte eine Datei hochladen.</p>'}`, foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="assignAsset" ${r.items.length ? '' : 'disabled'}>Zuordnen</button>` });
+    d.$('#assignAsset').onclick = () => { if (epoch !== editorEpoch || E.upload || getPath(E.def, path) !== model) return; const item = r.items.find(a => a.id === d.$('#glbAsset').value); assignGlb(model, item); d.close(); changed({ rerender: true }); };
+  },
+  saveDraft: async () => { if (await save()) toast('Entwurf gespeichert.', { kind: 'ok' }); },
   retrySave: () => save(),
-  retryAssetReport: () => { delete E.assets[E.def.model.assetId]; paintStep(); },
-  goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (!(await flush())) return; E.step = id; paint(); window.scrollTo({ top: 0 }); },
+  deleteDraft: async () => {
+    if (E.save.state === 'busy') return;
+    const text = E.product.publishedVersion ? 'Der gespeicherte Entwurf und ungespeicherte Eingaben werden verworfen. Die veröffentlichte Version bleibt erhalten.' : 'Dieses noch nie veröffentlichte Produkt wird einschließlich seines Entwurfs entfernt. Hochgeladene Dateien bleiben erhalten.';
+    if (!(await confirmDialog({ title: 'Entwurf löschen?', text, ok: 'Entwurf löschen', danger: true }))) return;
+    const epoch = editorEpoch; setOperation(true);
+    try {
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/verwerfen`, { method: 'POST', body: { expectedRevision: E.revision } });
+      draftSession?.dispose(); E.pending = false; app.leaveGuard = null;
+      if (r.removed) { E.operation = false; toast('Entwurf gelöscht.', { kind: 'ok' }); await go('/intern/produkte'); }
+      else { await load(); setupSave(); E.save = { state: 'ok', at: null, msg: '' }; paint(); toast('Entwurf gelöscht. Die veröffentlichte Version ist wieder geladen.', { kind: 'ok' }); }
+    } catch (e) { fail(e); } finally { if (epoch === editorEpoch) setOperation(false); }
+  },
+  retryAssetReport: id => { delete E.assets[id || E.def.model.assetId]; paintStep(); },
+  goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; } E.step = id; paint(); window.scrollTo({ top: 0 }); },
   addFact: () => { E.def.facts.push({ label: '', value: '' }); changed({ rerender: true }); },
   delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
   delImage: i => { E.def.images.splice(+i, 1); changed({ rerender: true }); },
   modelType: t => {
-    const m = E.def.model; if (m.type === t) return;
-    E.def.model = t === 'builder' ? { type: 'builder', builder: 'locker', params: {} } : t === 'glb' ? { type: 'glb', url: '', urlUltra: '', assetId: '', scale: 1, rotateY: 0, nodes: [], materials: [], movements: [] } : { type: t };
-    if (t === 'builder') suggest(); changed({ rerender: true });
+    if (E.upload || E.uploadBatch || E.def.model.type === t) return;
+    if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
+    const fresh = switchModel(E.def, t);
+    if (fresh && t === 'builder') suggest(); changed({ rerender: true });
   },
   suggestParams: () => { const n = suggest(); toast(n ? `${n} Einstellgrößen zugeordnet.` : 'Keine passenden Merkmalsnamen gefunden – bitte von Hand zuordnen.'); changed({ rerender: true }); },
-  addItem: path => { const list = getPath(E.def, path) || []; list.push(path === 'model.nodes' ? { name: '', showIf: [{ c: '', in: [] }] } : path === 'model.materials' ? { name: '', colorFrom: '' } : {}); setPath(E.def, path, list); changed({ rerender: true }); },
+  addItem: path => { const list = getPath(E.def, path) || []; list.push(path.endsWith('.nodes') ? { name: '', showIf: [{ c: '', in: [] }] } : path.endsWith('.materials') ? { name: '', colorFrom: '' } : {}); setPath(E.def, path, list); changed({ rerender: true }); },
   delItem: arg => { const [path, i] = arg.split('|'); getPath(E.def, path).splice(+i, 1); changed({ rerender: true }); },
-  addMovement: () => { const m = E.def.model; m.movements.push({ id: uniqueId('bewegung', m.movements), label: 'Tür', name: '', kind: 'door', type: 'rotate', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }); changed({ rerender: true }); },
+  addAnimation: path => { const m = getPath(E.def, path || 'model'); m.animations ||= []; m.animations.push({ id: uniqueId('animation', [...m.movements, ...m.animations]), label: 'Animation', clip: '', kind: 'custom' }); changed({ rerender: true }); },
+  addRepetition: path => { getPath(E.def, path || 'model').repetitions.push({ name: '', count: 1, axis: 'y', step: 300 }); changed({ rerender: true }); },
+  addMovement: path => { const m = getPath(E.def, path || 'model'); m.movements.push({ id: uniqueId('bewegung', [...m.movements, ...(m.animations || [])]), label: 'Tür', name: '', kind: 'door', type: 'rotate', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }); changed({ rerender: true }); },
   addGroup: async () => { const name = (await promptDialog({ title: 'Neue Kategorie', label: 'Name', help: 'z. B. „Ausstattung“ oder „Farben“' }) || '').trim(); if (!name) return; E.def.groups.push({ id: uniqueId(name, E.def.groups), name }); changed({ rerender: true }); },
   delGroup: i => { const g = E.def.groups[+i]; for (const c of chars()) if (c.group === g.id) c.group = undefined; E.def.groups.splice(+i, 1); changed({ rerender: true }); },
   addChar: async type => {
@@ -493,31 +691,36 @@ const ACT = {
   runTest: async () => {
     const out = $('#testOut', E.el); out.innerHTML = '<span class="spinner"></span>';
     try {
-      if (!(await flush())) return;
-      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: {} });
+      if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
+      const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/testen`, { method: 'POST', body: { definition: structuredClone(E.def) } });
       out.innerHTML = `<div class="note ${r.ohneArtikel ? 'err' : 'ok'}" style="margin-bottom:12px">${icon(r.ohneArtikel ? 'warn' : 'ok')}<span><b>${r.gesamt - r.ohneArtikel} von ${r.gesamt}</b> zufälligen Auswahlen ergeben einen Artikel. ${r.ohnePreis} ohne vollständigen Preis, ${r.angepasst} wurden durch Regeln/Tabelle angepasst (das ist normal).${r.beispiele.length ? `<br><br><b>Beispiele ohne Artikel</b> (Zeile in Schritt 5 ergänzen oder per Regel verbieten):<br>${r.beispiele.map(esc).join('<br>')}` : ''}</span></div>`;
     } catch (e) { out.innerHTML = `<div class="note err">${icon('warn')}<span>${errHtml(e)}</span></div>`; }
   },
   publish: async () => {
-    if (!(await flush())) return;
-    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); paint(); }
+    if (!(await savedStandRequired()) || E.publishing) return;
+    E.publishing = true; setOperation(true);
+    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); setupSave(); paint(); }
     catch (e) { if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
+    finally { E.publishing = false; setOperation(false); }
   },
   setStatus: async status => {
     if (status === 'archiviert' && !(await confirmDialog({ title: 'Produkt archivieren?', text: 'Es verschwindet aus dem Konfigurator. Gespeicherte Konfigurationen bleiben erhalten. Es kann wieder hervorgeholt werden.', ok: 'Archivieren', danger: true }))) return;
-    if (!(await flush())) return;
-    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status, expectedRevision: E.revision } }); toast('Status geändert.', { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
+    if ((E.pending || E.save.state === 'busy') && !(await leaveGuard())) return;
+    setOperation(true);
+    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/status`, { method: 'POST', body: { status, expectedRevision: E.revision } }); toast('Status geändert.', { kind: 'ok' }); await load(); setupSave(); E.pending = false; E.save = { state: 'ok', at: null, msg: '' }; updateLeaveGuard(); paint(); } catch (e) { fail(e); } finally { setOperation(false); }
   },
   restore: async v => {
-    if (!(await confirmDialog({ title: `Version ${v} zurückholen?`, text: 'Der aktuelle Entwurf wird durch diese Version ersetzt. Veröffentlicht wird erst, wenn Sie es bestätigen.', ok: 'Zurückholen' }))) return;
-    if (!(await flush())) return;
-    try { await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version`, { method: 'POST', body: { version: Number(v), expectedRevision: E.revision } }); toast(`Version ${v} als Entwurf geladen.`, { kind: 'ok' }); await load(); paint(); } catch (e) { fail(e); }
+    if (!(await confirmDialog({ title: `Version ${v} zur Bearbeitung laden?`, text: 'Ungespeicherte Eingaben werden ersetzt. Der gespeicherte Entwurf bleibt erhalten, bis Sie ausdrücklich „Als Entwurf speichern“ wählen.', ok: 'Version laden' }))) return;
+    setOperation(true);
+    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version/${encodeURIComponent(v)}`); E.def = strip(r.definition); ensureShape(E.def); E.invalid.clear(); E.serverIssues = []; changed(); paint(); toast('Version geladen. Änderungen sind noch nicht gespeichert.', { kind: 'ok' }); } catch (e) { fail(e); } finally { setOperation(false); }
   },
   testMove: id => { if (E.preview) E.preview.toggle(id); },
 };
 function onClick(e) {
+  if (e.target.closest('#savedPreview') && E.pending) { e.preventDefault(); toast('Bitte zuerst als Entwurf speichern, um den bearbeiteten Stand im Konfigurator zu sehen.', { kind: 'err' }); return; }
   const b = e.target.closest('[data-act]'); if (!b || !E.el.contains(b)) return;
-  if (b.dataset.act !== 'goStep' && b.dataset.act !== 'runTest' && b.dataset.act !== 'testMove' && b.dataset.act !== 'retryAssetReport' && !E.canEdit) return;
+  if ((E.upload || E.uploadBatch) && !['testMove', 'retrySave'].includes(b.dataset.act)) { toast('Bitte den laufenden Upload zuerst abschließen oder abbrechen.', { kind: 'err' }); return; }
+  if (E.operation || b.disabled || !editorActionAllowed(b.dataset.act, { canEdit: E.canEdit, canPublish: E.canPublish, archived: E.product.status === 'archiviert' }, b.dataset.arg)) return;
   if (b.tagName !== 'INPUT') e.preventDefault();
   const fn = ACT[b.dataset.act]; if (!fn) return;
   Promise.resolve().then(() => fn(b.dataset.arg, b)).catch(fail);
@@ -528,21 +731,28 @@ function refsTo(cid) {
   const out = [];
   const nRules = E.def.rules.filter(r => (r.when || []).some(c => c.c === cid) || (r.then || {}).c === cid).length; if (nRules) out.push(`${nRules} Regel(n)`);
   if ((main().keys || []).includes(cid)) out.push('Spalte der Artikeltabelle');
-  if (JSON.stringify(E.def.model || {}).includes(`{${cid}`)) out.push('Zuordnung im 3D-Modell');
+  if (JSON.stringify([E.def.model, E.def.modelAlternatives || {}]).includes(`{${cid}`)) out.push('Zuordnung im 3D-Modell');
+  const componentConditions = [E.def.model, ...Object.values(E.def.modelAlternatives || {})].flatMap(m => m.components || []).filter(p => p.when?.some(c => c.c === cid)).length;
+  if (componentConditions) out.push(`${componentConditions} Einsatzbedingung(en) von GLB-Bauteilen`);
   if (E.def.presets.some(p => (p.values || {})[cid] !== undefined)) out.push('Werte in Vorlagen');
   return out;
 }
 function removeChar(cid) {
   E.def.rules = E.def.rules.filter(r => (r.then || {}).c !== cid).map(r => ({ ...r, when: (r.when || []).filter(c => c.c !== cid) })).filter(r => (r.when || []).length);
   for (const p of E.def.positions) { if (p.keys) { p.keys = p.keys.filter(k => k !== cid); for (const r of p.rows || []) if (r.v) delete r.v[cid]; } p.when = (p.when || []).filter(c => c.c !== cid); }
-  const m = E.def.model;
-  if (m.params) for (const [k, v] of Object.entries(m.params)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.params[k];
-  for (const list of ['nodes', 'materials']) if (m[list]) m[list] = m[list].filter(x => !JSON.stringify(x).includes(cid));
+  const models = [E.def.model, ...Object.values(E.def.modelAlternatives || {})];
+  for (const root of [...models]) for (const part of root.components || []) { part.when = (part.when || []).filter(c => c.c !== cid); models.push(part.model); }
+  for (const m of models) {
+    if (m.params) for (const [k, v] of Object.entries(m.params)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.params[k];
+    if (m.dimensions) for (const [k, v] of Object.entries(m.dimensions)) if (typeof v === 'string' && v.includes(`{${cid}`)) delete m.dimensions[k];
+    for (const list of ['nodes', 'materials', 'repetitions']) if (m[list]) m[list] = m[list].filter(x => !JSON.stringify(x).includes(cid));
+  }
   for (const p of E.def.presets) if (p.values) delete p.values[cid];
 }
 function removeValue(cid, vid) {
   const s = String(vid);
   for (const r of E.def.rules) for (const c of [...(r.when || []), r.then || {}]) if (c.c === cid) { for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(c[k])) c[k] = c[k].filter(x => String(x) !== s); if (String(c.set) === s) delete c.set; }
+  for (const root of [E.def.model, ...Object.values(E.def.modelAlternatives || {})]) for (const part of root.components || []) for (const condition of part.when || []) if (condition.c === cid && Array.isArray(condition.in)) condition.in = condition.in.filter(v => String(v) !== s);
   const mp = main(); mp.rows = (mp.rows || []).filter(r => String(r.v?.[cid]) !== s);
   for (const p of E.def.presets) if (p.values && String(p.values[cid]) === s) delete p.values[cid];
 }
@@ -570,34 +780,50 @@ function onDrop(event) {
   if (event.type !== 'drop') return;
   zone.classList.remove('over');
   const files = [...(event.dataTransfer?.files || [])];
-  if (files.length !== 1) { toast('Bitte genau eine Datei auf einmal hochladen.', { kind: 'err' }); return; }
   const input = zone.querySelector('[data-upload]');
-  if (input && !input.disabled) doUpload(files[0], input.dataset.upload);
+  if (input && !input.disabled) handleUploadFiles(files, input).catch(fail);
 }
-async function doUpload(file, kind) {
+function lockUploadControls(locked) {
+  if (locked) for (const field of $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody button[data-edit]', E.el)) {
+    if (!field.disabled) { field.dataset.uploadLocked = '1'; field.disabled = true; }
+  }
+  else for (const field of $$('[data-upload-locked]', E.el)) { field.disabled = !E.canEdit; delete field.dataset.uploadLocked; }
+}
+async function handleUploadFiles(files, input) {
+  if (!files.length || !E.canEdit || E.upload || E.uploadBatch) return;
+  const kind = input.dataset.upload;
+  if (kind !== 'components') {
+    if (files.length !== 1) { toast('Bitte hier genau eine Datei auswählen. Mehrere GLB-Dateien können Sie unter „GLB-Bauteile & Varianten“ hinzufügen.', { kind: 'err' }); return; }
+    await doUpload(files[0], kind, input.dataset.uploadPath || 'model'); return;
+  }
+  if ((E.def.model.components || []).length + files.length > COMPONENT_LIMIT) { toast(`Höchstens ${COMPONENT_LIMIT} GLB-Bauteile pro Produkt.`, { kind: 'err' }); return; }
+  const epoch = editorEpoch; E.uploadBatch = true; E.uploadBatchCancelled = false;
+  try { for (const file of files) { if (epoch !== editorEpoch || E.uploadBatchCancelled || !(await doUpload(file, 'component'))) break; } }
+  finally { if (epoch === editorEpoch) { E.uploadBatch = false; lockUploadControls(false); updateLeaveGuard(); paintChrome(); } }
+}
+async function doUpload(file, kind, path = 'model') {
   if (!E.canEdit || E.upload) return;
-  const epoch = editorEpoch, model = E.def.model, controller = new AbortController();
+  const epoch = editorEpoch, rootModel = E.def.model, model = getPath(E.def, path), controller = new AbortController();
   E.upload = controller; app.leaveGuard = leaveGuard;
-  const prog = $('#upProg', E.el);
+  const prog = kind === 'bild' ? $('#upProg', E.el) : $('#upProg-' + (kind === 'component' ? 'components' : path.replace(/[^a-z0-9]/gi, '-')), E.el);
   const show = html => { if (prog?.isConnected) { prog.innerHTML = html; const cancel = prog.querySelector('[data-cancel-upload]'); if (cancel) cancel.onclick = () => controller.abort(); } };
   const cancel = '<button class="btn ghost sm" type="button" data-cancel-upload>Abbrechen</button>';
-  const inputs = $$('[data-upload], [data-act="modelType"]', E.el); inputs.forEach(x => { x.disabled = true; });
+  lockUploadControls(true);
   try {
-    show(`<div class="note" role="status" style="margin-top:10px">${icon('upload')}<span>Lädt hoch … <b id="pc">0 %</b></span>${cancel}</div>`);
-    const result = await uploadFile(file, { produkt: E.id, kind, signal: controller.signal, onProgress: p => { const el = prog?.querySelector('#pc'); if (el) el.textContent = Math.round(p * 100) + ' %'; }, onPhase: phase => phase === 'verarbeiten' && show(`<div class="note" role="status" style="margin-top:10px"><span class="spinner"></span><span>Wird geprüft und optimiert … Bei großen Modellen kann dies einige Minuten dauern.</span>${cancel}</div>`) });
-    if (epoch !== editorEpoch || controller.signal.aborted || (kind === 'modell' && E.def.model !== model)) return;
+    show(`<div class="note" role="status" style="margin-top:10px">${icon('upload')}<span>${esc(file.name)}: Lädt hoch … <b id="pc">0 %</b></span>${cancel}</div>`);
+    const result = await uploadFile(file, { produkt: E.id, kind: kind === 'component' ? 'modell' : kind, signal: controller.signal, onProgress: p => { const el = prog?.querySelector('#pc'); if (el) el.textContent = Math.round(p * 100) + ' %'; }, onPhase: phase => phase === 'verarbeiten' && show(`<div class="note" role="status" style="margin-top:10px"><span class="spinner"></span><span>Wird geprüft und optimiert … Bei großen Modellen kann dies einige Minuten dauern.</span>${cancel}</div>`) });
+    if (epoch !== editorEpoch || controller.signal.aborted || E.def.model !== rootModel || (kind === 'modell' && getPath(E.def, path) !== model)) return;
     const item = result.item;
     if (kind === 'bild') { E.def.images.push(item.url); toast(result.vorhanden ? 'Das vorhandene Bild wurde wiederverwendet.' : 'Bild hochgeladen.', { kind: 'ok' }); }
     else {
-      Object.assign(model, { type: 'glb', assetId: item.id, url: item.url, urlUltra: item.urlUltra, scale: item.report?.vorschlagMassstab ?? model.scale ?? 1 });
-      E.assets[item.id] = item; toast('Modell geprüft und optimiert. Web- und Ultra-Variante sind verfügbar.', { kind: 'ok' });
+      if (kind === 'component') componentFromAsset(item); else assignGlb(model, item); toast('Modell geprüft und optimiert. Web- und Ultra-Variante sind verfügbar.', { kind: 'ok' });
     }
-    changed({ rerender: true });
+    changed({ rerender: true }); return true;
   } catch (error) {
     if (epoch !== editorEpoch) return;
     show(controller.signal.aborted ? '<div class="note" role="status" style="margin-top:10px">Upload abgebrochen. Die bisherige Darstellung bleibt erhalten.</div>' : `<div class="note err" role="alert" style="margin-top:10px">${icon('warn')}<span>${errHtml(error)}</span></div>`);
   } finally {
-    if (epoch === editorEpoch) { E.upload = null; inputs.forEach(x => { x.disabled = false; }); if (!E.pending) app.leaveGuard = null; }
+    if (epoch === editorEpoch) { E.upload = null; if (!E.uploadBatch) lockUploadControls(false); updateLeaveGuard(); paintChrome(); }
   }
 }
 
@@ -610,10 +836,13 @@ async function initPreview() {
   const host = $('#pv', E.el); if (!host || !['builder', 'glb'].includes(E.def.model.type)) return;
   const gen = ++pvGen;
   try {
-    const [{ Stage, disposeOwned }, mod] = await Promise.all([import('../stage.js'), import('../builders/index.js')]);
+    const [{ Stage, disposeOwned }, mod, THREE] = await Promise.all([import('../stage.js'), import('../builders/index.js'),import('three')]);
     if (gen !== pvGen || !host.isConnected) return;
-    E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = false;
+    E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = true; E.THREE = THREE;
+    E.unbindPicking = bindPreviewPicking(E.preview.renderer.domElement,e=>onPreviewPick(e));
     await updatePreview(true);
+    if (E.previewView && E.preview) { E.preview.camera.position.fromArray(E.previewView.position); E.preview.controls.target.fromArray(E.previewView.target); E.preview.userMoved = true; E.preview.controls.update(); E.preview.invalidate(); }
+    paintPickState();
   } catch (e) { host.innerHTML = `<div style="padding:20px" class="muted">3D-Vorschau nicht verfügbar: ${esc(e.message)}. Die Grafikkarte oder der Browser unterstützt WebGL eventuell nicht.</div>`; }
 }
 async function updatePreview(first) {
@@ -621,12 +850,56 @@ async function updatePreview(first) {
   const stage = E.preview, dispose = E.disposeModel, gen = ++pvGen;
   try {
     const def = structuredClone(E.def), ev = evaluate(def, {});
-    if (def.model.type === 'glb' && !def.model.url) return;
+    if (def.model.type === 'glb' && !def.model.url && !def.model.components?.length) return;
     const g = await E.buildModel(def, ev.values);
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
+    clearPickHighlights();
     if (g) stage.setModel(g, { keepView: !first });
+    refreshNodeChoices();
+    paintPickState();
     const tools = $('#pvTools', E.el); if (tools) tools.innerHTML = Object.entries(stage.anims || {}).map(([id, a]) => `<button class="btn ghost sm" data-act="testMove" data-arg="${esc(id)}">${esc(a.label || id)} testen</button>`).join('');
   } catch (e) { if (gen === pvGen) toast('Vorschau: ' + e.message, { kind: 'err' }); }
 }
-function disposePreview() { ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+function clearPickHighlights() {
+  for (const helper of E.pickHighlights || []) { helper.removeFromParent(); helper.geometry.dispose(); helper.material.dispose(); }
+  E.pickHighlights = [];
+}
+function paintPickState() {
+  const state = E.pickState; if (!state) return;
+  for (const b of $$('[data-act="previewMode"]',E.el)) b.setAttribute('aria-pressed',String(b.dataset.arg === state.mode));
+  const label = $('#pvSelection',E.el);
+  if (label) label.textContent = state.mode === 'material' ? 'Material am Modell anklicken.' : state.items.length ? `${state.items.length} Bauteil(e): ${state.items.map(i=>i.label || i.name || i.ref).join(', ')}${state.target ? ' – Auswahl ersetzt die Bauteilauswahl der gewählten Regel.' : ''}` : state.mode === 'groups' ? 'Eine Fläche anklicken, anschließend die gewünschte Baugruppe im Modellbaum wählen.' : state.mode === 'nodes' ? 'Bauteile anklicken. Ein weiterer Klick entfernt sie aus der Auswahl.' : 'Ziehen zum Drehen, Mausrad zum Zoomen.';
+  const groupChoices = $('#pvGroups',E.el); if (groupChoices) groupChoices.innerHTML = state.mode === 'groups' && E.groupHit ? E.groupHit.ancestors.filter(n=>n.kind === 'group').map(n=>btn('pickGroup',n.ref,esc(n.label || n.name),'ghost sm')).join('') || '<span class="small">Diese Fläche gehört zu keiner CAD-Baugruppe.</span>' : '';
+  clearPickHighlights();
+  const stage = E.preview; if (!stage?.model || !E.THREE) return;
+  stage.model.traverseVisible(o=>{if (!o.isMesh) return; const id = selectionIdentity(o); if (state.items.some(i=>i.path===id.path && id.ancestors.some(a=>refContains(i.ref,a.ref)))) {const helper = new E.THREE.BoxHelper(o,0x00a5df); helper.material.depthTest = false; helper.renderOrder = 1000; stage.scene.add(helper); E.pickHighlights.push(helper);}});
+  stage.invalidate();
+}
+function onPreviewPick(e) {
+  const state = E.pickState, stage = E.preview; if (!E.canEdit || !stage || state.mode === 'none') return;
+  const hit = pickPreview(E.THREE,stage.model,stage.camera,stage.renderer.domElement.getBoundingClientRect(),e.clientX,e.clientY); if (!hit) return;
+  if (state.target && state.target.path !== hit.path) { toast('Bitte ein Bauteil aus der zugehörigen GLB-Datei auswählen.'); return; }
+  if (state.mode === 'material') {
+    if (!hit.material) { toast('Das getroffene Material hat keinen Namen. Bitte im CAD-Modell einen Namen vergeben.'); return; }
+    const model = getPath(E.def,hit.path); model.materials ||= [];
+    let index = state.target?.index ?? model.materials.findIndex(m=>m.name === hit.material && m.nodeRef === hit.ref);
+    if (index < 0) { index = model.materials.length; model.materials.push({name:hit.material,nodeRef:hit.ref,colorFrom:''}); }
+    else { model.materials[index].name = hit.material; model.materials[index].nodeRef = hit.ref; }
+    state.mode = 'none'; state.target = null;
+    changed({rerender:true});
+    setTimeout(()=>{ const input = $$('[data-path]',E.el).find(x=>x.dataset.path===`${hit.path}.materials.${index}.name`); input?.scrollIntoView({block:'center',behavior:'smooth'}); input?.focus({preventScroll:true}); },0);
+    toast(`Material „${hit.material}“ ausgewählt.`); return;
+  }
+  if (!hit.ref) { toast('Dieses Teil hat keine auswählbare Position im CAD-Modellbaum.'); return; }
+  if (state.mode === 'groups') { E.groupHit = hit; paintPickState(); return; }
+  togglePickedNode({path:hit.path,ref:hit.ref,name:hit.name,label:hit.label});
+}
+function togglePickedNode(hit) {
+  const state = E.pickState;
+  if (state.items.length && state.items[0].path !== hit.path) { toast('Eine gemeinsame Regel gilt für Bauteile derselben GLB-Datei.'); return; }
+  const i = state.items.findIndex(item=>item.path===hit.path && item.ref===hit.ref);
+  if (i < 0) state.items.push(hit); else state.items.splice(i,1);
+  paintPickState();
+}
+function disposePreview() { E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
 export { fmtEUR, relTime, combinationCount, valueOf };

@@ -7,6 +7,7 @@
      1. buildCabinet(p): Korpus, Fronten, Einteilung; jede Tür, Schublade und jeder Auszug einzeln klickbar (Klickpunkte)
      2. buildLeaf: einzelner Türflügel (Vollblech, Sichtfenster, Glas, Lüftung)
    ===================================================================== */
+import { TEXTURES } from '/shared/surface-library.js';
 import { THREE, MM, M, powder, perforated, perfGeometry, block, plane, pivot, mesh, rbox, cyl, labelMaterial, mergeStatic, woodMaterial, extrude, shape, clickTarget } from '../kit.js';
 import { bin, fillZone, tool, rng, drum, canister } from './props.js';
 
@@ -327,7 +328,7 @@ export function buildCabinet(p) {
 /** Dekore für Büroschränke (Abdeckplatten, Fronten) */
 function decorMaterial(id) {
   if (!id || id === 'none' || id === 'ral') return null;
-  return { weiss: M.melamine('#F1F1EE'), lichtgrau: M.melamine('#D5D7D4'), buche: woodMaterial('buche'), ahorn: woodMaterial('ahorn'), eiche: woodMaterial('eiche'), kirsche: woodMaterial('kirsche'), silber: powder('9006') }[id] || null;
+  return { weiss: M.melamine('#F1F1EE'), lichtgrau: M.melamine('#D5D7D4'), buche: woodMaterial('buche'), ahorn: woodMaterial('ahorn'), eiche: woodMaterial('eiche'), kirsche: woodMaterial('kirsche'), silber: powder('9006') }[id] || (TEXTURES[id] ? woodMaterial(id) : null);
 }
 const ease = v => v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
 

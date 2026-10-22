@@ -12,16 +12,7 @@ import { calc } from './engine.js';
    Der Mitarbeiterbereich zeigt diese Liste im Schritt „Bilder & 3D“: Für jede Einstellgröße wird festgelegt,
    ob sie fest ist oder aus einer Auswahlmöglichkeit (Merkmal) kommt – ganz ohne Programmierung. */
 
-export const RAL_COLORS = {
-  '1004': { name: 'Goldgelb', hex: '#E2A70B' }, '1021': { name: 'Rapsgelb', hex: '#EEB200' }, '1023': { name: 'Verkehrsgelb', hex: '#F0B400' }, '2004': { name: 'Reinorange', hex: '#E25303' },
-  '3000': { name: 'Feuerrot', hex: '#A72920' }, '3003': { name: 'Rubinrot', hex: '#9B1B24' }, '3020': { name: 'Verkehrsrot', hex: '#C1121C' },
-  '5010': { name: 'Enzianblau', hex: '#0E4C92' }, '5012': { name: 'Lichtblau', hex: '#3B83BD' }, '5015': { name: 'Himmelblau', hex: '#1E6FB0' },
-  '6011': { name: 'Resedagrün', hex: '#587F40' }, '6018': { name: 'Gelbgrün', hex: '#57A639' }, '6016': { name: 'Türkisgrün', hex: '#00694C' }, '6024': { name: 'Verkehrsgrün', hex: '#008754' },
-  '7016': { name: 'Anthrazitgrau', hex: '#3A3E41' }, '7021': { name: 'Schwarzgrau', hex: '#2F3234' }, '7035': { name: 'Lichtgrau', hex: '#CDCFCC' },
-  '7012': { name: 'Basaltgrau', hex: '#575D5E' }, '7024': { name: 'Graphitgrau', hex: '#45494E' }, '9003': { name: 'Signalweiß', hex: '#ECECE7' },
-  '9005': { name: 'Tiefschwarz', hex: '#0E0E10' }, '9006': { name: 'Weißaluminium', hex: '#C4C7C8', metallic: true }, '9007': { name: 'Graualuminium', hex: '#8F8F8C', metallic: true },
-  '9010': { name: 'Reinweiß', hex: '#F1EDE1' }, '9016': { name: 'Verkehrsweiß', hex: '#F1F0EA' },
-};
+export { COLORS as RAL_COLORS } from './surface-library.js';
 
 const ral = (id, label, def, help) => ({ id, label, type: 'ral', default: def, help });
 const mm = (id, label, def, help) => ({ id, label, type: 'mm', default: def, help });
@@ -163,6 +154,16 @@ export const builderById = id => BUILDERS.find(b => b.id === id) || null;
 
 /** Modellparameter aus der Konfiguration auflösen (Platzhalter wie in der Engine) */
 export function resolveModelParams(def, values, renderTemplate) {
+  if (def.model?.type === 'glb') {
+    const out = {};
+    for (const key of ['width', 'height', 'depth']) {
+      const raw = def.model.dimensions?.[key];
+      if (raw === undefined || raw === null || raw === '') continue;
+      const value = Number(typeof raw === 'string' ? renderTemplate(raw, def, values) : raw);
+      if (Number.isFinite(value) && value > 0 && value <= 100000) out[key] = value;
+    }
+    return out;
+  }
   const b = builderById(def.model && def.model.builder);
   const raw = (def.model && def.model.params) || {};
   const out = {};

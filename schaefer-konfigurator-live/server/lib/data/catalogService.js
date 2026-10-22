@@ -223,9 +223,18 @@ export async function discardDraft(id, actor, expectedRevision) {
   return tx(async () => {
     const p = await lockProduct(id);
     assertRevision(p, expectedRevision);
-    if (!p.published_version) throw new HttpError(409, 'Ein nie veröffentlichtes Produkt hat nur den Entwurf.', { hinweis: 'Zum Entfernen das Produkt archivieren.', code: 'nur_entwurf' });
-    await q.run('UPDATE products SET draft = NULL, draft_revision = draft_revision + 1 WHERE id = $1', id);
-    await audit(actor.email, 'entwurf-verworfen', id);
+    if (!p.draft) throw new HttpError(409, 'Es gibt keinen gespeicherten Entwurf zu löschen.', { hinweis: 'Die veröffentlichte Version bleibt erhalten.', code: 'kein_entwurf' });
+    if (!p.published_version) {
+      const used = await q.one('SELECT (SELECT count(*) FROM quotes WHERE product_id = $1) + (SELECT count(*) FROM product_numbers WHERE product_id = $1) AS n', id);
+      if (Number(used.n)) throw new HttpError(409, 'Dieser Entwurf wird bereits von gespeicherten Vorgängen oder Endproduktnummern verwendet.', { hinweis: 'Das Produkt stattdessen archivieren. Bestehende Konfigurationen bleiben dann erhalten.', code: 'entwurf_verwendet' });
+      await q.run('DELETE FROM products WHERE id = $1', id);
+      await audit(actor.email, 'entwurf-geloescht', id, { produktEntfernt: true });
+      return { removed: true };
+    }
+    const published = await publishedDefinition(id, p.published_version);
+    await q.run('UPDATE products SET draft = NULL, name = $2, draft_revision = draft_revision + 1, draft_updated_at = NULL, draft_updated_by = NULL WHERE id = $1', id, published?.name || p.name);
+    await audit(actor.email, 'entwurf-geloescht', id, { produktEntfernt: false });
+    return { removed: false };
   });
 }
 /** @param {string} id @param {number} version @param {Editor} actor @param {number | undefined} expectedRevision */
@@ -304,6 +313,8 @@ export function ensureSeed() {
         if (errors.length) throw new Error(`Startprodukt ${file} ist fehlerhaft: ${errors.map(e => e.message).join(' | ')}`);
       }
       await tx(async () => {
+        // Absichtlich gelöschte Start-Entwürfe bleiben gelöscht, auch nach einem Neustart.
+        if (await q.one("SELECT 1 AS x FROM deleted_records WHERE table_name = 'products' AND record_id = $1 AND restored_at IS NULL LIMIT 1", def.id)) return;
         // ON CONFLICT: parallel startende Instanzen legen das Produkt nicht doppelt an
         const ins = status === 'entwurf'
           ? await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by) VALUES($1,$2,'DRAFT',$3,$4,1,now(),'Erstbefüllung','Erstbefüllung') ON CONFLICT (id) DO NOTHING", def.id, def.name, sort, JSON.stringify(def))

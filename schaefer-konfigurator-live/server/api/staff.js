@@ -27,8 +27,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
 import { config, ROOT } from '../lib/config.js';
+import { isProductPackage, packageIssues, packageReferences, linkPackage, packageCaseIssues, appendImportIssues } from '../../shared/product-package.js';
 import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
 import { requireStaff, can, ROLES, normEmail, validEmail, createLinkCode, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
+import * as surfaces from '../lib/data/surfaceService.js';
 import { audit, auditList } from '../lib/data/system.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
@@ -39,6 +41,8 @@ import { sampleTest } from '../lib/data/ruleEngineService.js';
 import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.js';
 import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
 import { combinationCount } from '../../shared/engine.js';
+import { inspectGlb } from '../lib/glb-inspect.js';
+import { assemblyIssues } from '../../shared/model-assembly.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
 import { toCsv } from '../lib/tables.js';
@@ -55,6 +59,13 @@ const origin = req => publicOrigin(req);
 const codePage = (req, kind) => pageText(origin(req), kind);
 
 export function registerStaff(r) {
+  r.get('/api/intern/oberflaechen', async (req, res, { user }) => {
+    requireStaff(user, 'team'); sendJson(res, 200, await surfaces.library());
+  });
+  r.put('/api/intern/oberflaechen/:kind/:id', async (req, res, { user, params }) => {
+    requireStaff(user, 'team');
+    sendJson(res, 200, { item: await surfaces.save(params.kind, params.id, await readJson(req, 16 * 1024), user.email) });
+  });
   /* ---------------------------------------------------------------
      1. Übersicht
      --------------------------------------------------------------- */
@@ -336,7 +347,7 @@ export function registerStaff(r) {
     requireStaff(user);
     const p = await catalog.productRow(params.id); if (!p) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
     const def = await catalog.draftDefinition(p.id);
-    sendJson(res, 200, { product: catalog.productListItem(p, def), definition: def, revision: p.draft_revision, versions: await catalog.versions(p.id), issues: await catalog.issuesFor(def, await modelCheck(def.model)), combinations: combinationCount(def), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe') });
+    sendJson(res, 200, { product: catalog.productListItem(p, def), definition: def, revision: p.draft_revision, versions: await catalog.versions(p.id), issues: await catalog.issuesFor(def, await modelCheck(def.model, def)), combinations: combinationCount(def), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe') });
   });
   r.get('/api/intern/produkte/:id/version/:v', async (req, res, { user, params }) => {
     requireStaff(user);
@@ -352,7 +363,7 @@ export function registerStaff(r) {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 5 * 1024 * 1024);
     const saved = await catalog.saveDraft(params.id, b.definition, user, b.expectedRevision);
-    sendJson(res, 200, { ok: true, ...saved, issues: await catalog.issuesFor(b.definition, await modelCheck(b.definition.model)), combinations: combinationCount(b.definition) });
+    sendJson(res, 200, { ok: true, ...saved, issues: await catalog.issuesFor(b.definition, await modelCheck(b.definition.model, b.definition)), combinations: combinationCount(b.definition) });
   });
   r.post('/api/intern/produkte/:id/testen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
@@ -365,7 +376,7 @@ export function registerStaff(r) {
     requireStaff(user, 'freigabe');
     const b = await readJson(req, 8192);
     const def = await catalog.draftDefinition(params.id);
-    sendJson(res, 200, { ok: true, ...(await catalog.publishProduct(params.id, user, b.notiz, b.expectedRevision, def ? await modelCheck(def.model) : [])) });
+    sendJson(res, 200, { ok: true, ...(await catalog.publishProduct(params.id, user, b.notiz, b.expectedRevision, def ? await modelCheck(def.model, def) : [])) });
   });
   r.post('/api/intern/produkte/:id/status', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
@@ -376,8 +387,8 @@ export function registerStaff(r) {
   r.post('/api/intern/produkte/:id/verwerfen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 4096);
-    await catalog.discardDraft(params.id, user, b.expectedRevision);
-    sendJson(res, 200, { ok: true });
+    const result = await withActor(user.email, () => catalog.discardDraft(params.id, user, b.expectedRevision));
+    sendJson(res, 200, { ok: true, ...result });
   });
   r.post('/api/intern/produkte/:id/version', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
@@ -395,13 +406,14 @@ export function registerStaff(r) {
   r.post('/api/intern/ki-import/pruefen', async (req, res, { user }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 5 * 1024 * 1024);
-    sendJson(res, 200, readAiImport(b));
+    sendJson(res, 200, await readAiImport(b));
   });
   r.post('/api/intern/ki-import/uebernehmen', async (req, res, { user }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 5 * 1024 * 1024);
-    const x = readAiImport(b);   // Server prüft selbst – dem Browser wird nichts geglaubt
+    const x = await readAiImport(b);   // Server prüft selbst – dem Browser wird nichts geglaubt
     if (x.bericht.issues.some(i => i.level === 'fehler' && i.area === 'Grunddaten')) fail(422, 'Die Grunddaten sind ungültig – so kann kein Entwurf angelegt werden.', { hinweis: 'Die gemeldeten Grunddaten-Fehler korrigieren (Korrektur-Prompt an die KI geben) und erneut prüfen.', code: 'ki_grunddaten', details: { issues: x.bericht.issues } });
+    if (x.paket && !x.bericht.ok) fail(422, 'Das Produktpaket ist unvollständig oder fehlerhaft.', { hinweis: 'Dateien und Zuordnungen mit dem Korrektur-Prompt verbessern lassen. Pakete werden nur ohne Fehler übernommen.', code: 'ki_paket', details: { issues: x.bericht.issues } });
     if (!x.bericht.ok && !b.trotzFehlern) fail(409, `Die Daten enthalten noch ${x.bericht.counts.fehler} Fehler.`, { hinweis: 'Entweder mit dem Korrektur-Prompt von der KI verbessern lassen oder bewusst „Trotzdem als Entwurf anlegen“ wählen und im Produkt-Assistenten korrigieren. Veröffentlichen ist erst ohne Fehler möglich.', code: 'ki_fehler', details: { issues: x.bericht.issues } });
     const target = b.ziel && b.ziel !== 'neu' ? clip(b.ziel, 60) : null;
     sendJson(res, 200, { ok: true, ...(await catalog.importDraft(x.definition, user, { targetId: target, expectedRevision: b.expectedRevision })) });
@@ -487,15 +499,35 @@ export function registerStaff(r) {
    Hilfen
    --------------------------------------------------------------------- */
 /** Antwort eines KI-Werkzeugs lesen und prüfen: { text } (Rohantwort) oder { definition } (Objekt) */
-function readAiImport(b) {
+async function readAiImport(b) {
   let parsed;
   try { parsed = b.definition && typeof b.definition === 'object' ? b.definition : extractJson(b.text); }
   catch (e) { if (e instanceof ImportError) fail(422, e.message, { hinweis: e.hint, code: 'ki_json' }); throw e; }
   let n;
   try { n = normalizeImport(parsed); }
   catch (e) { if (e instanceof ImportError) fail(422, e.message, { hinweis: e.hint, code: 'ki_format' }); throw e; }
-  const bericht = analyzeImport(n.definition);
-  return { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht, korrekturPrompt: correctionPrompt(bericht) };
+  const extra = [], paket = isProductPackage(parsed);
+  if (paket) {
+    const mapping = b.dateien && typeof b.dateien === 'object' && !Array.isArray(b.dateien) ? b.dateien : {};
+    extra.push(...packageIssues(parsed, Object.keys(mapping)));
+    const assets = new Map();
+    // Ausschließlich IDs entgegennehmen, niemals vom Browser gelieferte URLs oder Metadaten.
+    for (const ref of packageReferences(parsed).slice(0, 80)) {
+      const id = mapping[ref.path];
+      if (typeof id !== 'string' || !/^[a-z0-9]{8,20}$/.test(id)) continue;
+      const row = await assetsDb.findById(id), asset = row && assetsDb.toDto(row);
+      const expected = parsed.dateien?.find?.(f => f?.pfad === ref.path);
+      if (!asset || asset.kind !== ref.kind || row.sha256 !== expected?.sha256) {
+        extra.push({ level: 'fehler', area: 'Produktpaket', message: `Datei „${ref.path}“ fehlt, hat den falschen Typ oder stimmt nicht mit der SHA-256-Prüfsumme überein.` });
+      } else assets.set(ref.path, asset);
+    }
+    // Normalisierung erst nach dem Verknüpfen; alte Importantworten bleiben kompatibel.
+    n = normalizeImport({ ...parsed, produkt: linkPackage(parsed, assets), format: IMPORT_FORMAT, version: IMPORT_VERSION });
+    extra.push(...packageCaseIssues(parsed, n.definition));
+  }
+  const bericht = appendImportIssues(analyzeImport(n.definition), extra);
+  if (!bericht.issues.some(i => i.level === 'fehler' && ['Grunddaten', 'Produktpaket'].includes(i.area))) appendImportIssues(bericht, await modelCheck(n.definition.model, n.definition));
+  return { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht, paket, korrekturPrompt: correctionPrompt(bericht) };
 }
 let exampleCache = null;
 function aiExample() {
@@ -503,12 +535,31 @@ function aiExample() {
   return exampleCache;
 }
 /** GLB-Zuordnungen gegen den Optimierungsbericht prüfen (Bauteil-, Material-, Animationsnamen) */
-async function modelCheck(model) {
+const legacyModelMetadata = new Map();
+async function modelCheck(model, definition) {
   if (!model || model.type !== 'glb') return [];
-  const issues = modelIssues(model).map(i => ({ ...i, step: 'darstellung' }));
-  if (!model.assetId) return issues;
-  const report = await assetsDb.modelReport(model.assetId);
-  if (!report) return [...issues, { level: 'fehler', area: 'Darstellung', step: 'darstellung', message: 'Das zugeordnete 3D-Modell ist nicht mehr vorhanden.', hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }];
-  const meta = { nodes: (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
-  return [...issues, ...modelIssues(model, meta).filter(i => !issues.some(x => x.message === i.message))].map(i => ({ ...i, step: 'darstellung', hint: i.hint || 'Im Schritt „3D-Darstellung“ die Zuordnung neu wählen.' }));
+  const issues = modelIssues(model, undefined, definition), metadata = new Map();
+  const sources = [['base', model, 'Grundmodell']];
+  if (Array.isArray(model.components)) for (const part of model.components) if (part?.model?.type === 'glb') sources.push([part.id, part.model, part.label || part.id]);
+  for (const [id, source, label] of sources) {
+    if (!source.assetId) continue;
+    const report = await assetsDb.modelReport(source.assetId);
+    if (!report) { issues.push({ level: 'fehler', area: 'Darstellung', message: `${label}: Das zugeordnete 3D-Modell ist nicht mehr vorhanden.`, hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }); continue; }
+    const meta = { nodes: report.bauteilMetadaten || (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
+    const needsRefs = source.nodes?.some(n=>n.refs?.length) || source.materials?.some(m=>m.nodeRef);
+    if (needsRefs && !meta.nodes.some(n=>n.ref) || !report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
+      // Bei älteren Uploads die unveränderte Hierarchie einmalig aus der Originaldatei lesen.
+      const metadataKey = source.assetId + (needsRefs ? ':web' : ':original');
+      if (!legacyModelMetadata.has(metadataKey)) {
+        if (legacyModelMetadata.size >= 16) legacyModelMetadata.delete(legacyModelMetadata.keys().next().value);
+        const task = assetsDb.findById(source.assetId).then(async asset => inspectGlb(await getObjectBuffer(needsRefs ? asset.variants.web.key : asset.storage_key), { allowCompressed: true }).nodes);
+        legacyModelMetadata.set(metadataKey, task); task.catch(() => legacyModelMetadata.delete(metadataKey));
+      }
+      meta.nodes = await legacyModelMetadata.get(metadataKey);
+    }
+    metadata.set(id, meta);
+    issues.push(...modelIssues(source, meta, definition, true).map(i => ({ ...i, message: id === 'base' ? i.message : `${label}: ${i.message}` })));
+  }
+  issues.push(...assemblyIssues(model, definition, metadata));
+  return issues.filter((issue, i, all) => all.findIndex(x => x.message === issue.message) === i).map(i => ({ ...i, step: 'darstellung', hint: i.hint || 'Im Schritt „3D-Darstellung“ die Zuordnung und Montage prüfen.' }));
 }

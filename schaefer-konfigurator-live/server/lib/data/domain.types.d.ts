@@ -30,12 +30,25 @@ export interface Position {
   rows?: VariantRow[]; when?: Condition[]; sap?: string; shop?: string; text?: string; price?: number | null;
   restrict?: boolean; missing?: 'ignore'; missingMessage?: string;
 }
+/** Montage: Millimeter/Grad im Koordinatensystem des Ziel-Verbindungspunkts. Leerer parent = Produktursprung. */
+export interface GlbMount {
+  parent?: string; targetNode?: string; sourceNode?: string; replaceNode?: string; origin?: 'file' | 'center';
+  position?: [number, number, number]; rotation?: [number, number, number]; scale?: number;
+}
+/** Eine GLB-Datei als konfigurationsabhängiges Bauteil oder exklusive Variante einer Gruppe. */
+export interface GlbComponent {
+  id: string; label: string; slot?: string; when?: Condition[]; positionId?: string; mount?: GlbMount;
+  model: { type: 'glb'; assetId?: string; url?: string; urlUltra?: string; scale?: number; [k: string]: unknown };
+}
+export interface ProductModel {
+  type: string; builder?: string; params?: Record<string, unknown>; components?: GlbComponent[]; [k: string]: unknown;
+}
 export interface ProductDefinition {
   schema: 1; id: string; name: string; family?: string; category?: string; brand?: string; tagline?: string; description?: string;
   facts?: Array<{ label: string; value: string }>; dataStatus?: string; sources?: Array<{ title: string; url?: string; date?: string }>;
   images?: string[]; groups?: Array<{ id: string; name: string }>; characteristics: Characteristic[]; rules: Rule[]; positions: Position[];
   pricing?: { currency?: string; vat?: number; source?: string }; numbering?: { prefix?: string; typeKey?: string; typeKeyPrefix?: string; typeKeyOrder?: string[] };
-  model?: { type: string; builder?: string; params?: Record<string, unknown>; [k: string]: unknown }; presets?: Array<{ id: string; name: string; description?: string; values: Record<string, string | number> }>;
+  model?: ProductModel; presets?: Array<{ id: string; name: string; description?: string; values: Record<string, string | number> }>;
   /** Nur in data/seed/products/*.json: Startzustand und Reihenfolge bei der Erstbefüllung */
   _seedStatus?: 'live' | 'offline' | 'entwurf'; _sort?: number;
   /** Laufzeitangaben (nicht gespeichert) */

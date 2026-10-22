@@ -9,6 +9,12 @@
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
         • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
    ===================================================================== */
+import { applySurfaceMapping } from './model-surfaces.js';
+import { glbNodeCatalog, bindGlbNodeRefs, refContains } from '/shared/model-node-refs.js';
+import { nodeRuleNames } from '/shared/model-selection.js';
+import { loadSurfaceLibrary } from '../surface-library.js';
+import { TEXTURES } from '/shared/surface-library.js';
+import { woodMaterial, waitForSurfaceTextures } from '../kit.js';
 import * as THREE from 'three';
 import { buildCabinet } from './cabinet.js';
 import { buildWorkbench } from './workbench.js';
@@ -18,24 +24,34 @@ import { buildContainer } from './container.js';
 import { buildSheet } from './sheet.js';
 import { buildDrawers } from './drawers.js';
 import { buildBench } from './bench.js';
+import { mountComponent, finishAssembly } from './model-assembly.js';
+import { activeComponents } from '/shared/model-assembly.js';
+import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
+import { orientGlb } from './model-orientation.js';
+import { transformGlbNodes } from './model-transforms.js';
 import { attachJoint } from './model-bindings.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
-import { renderTemplate, condsHold } from '/shared/engine.js';
+import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
 
 /* 1. Baukästen */
 export const BUILD = { cabinet: buildCabinet, workbench: buildWorkbench, locker: buildLocker, container: buildContainer, sheet: buildSheet, drawers: buildDrawers, bench: buildBench };
 
 /* 2. Modell zur aktuellen Auswahl erzeugen. Rückgabe: THREE.Group oder null (dann Bildergalerie) */
 export async function buildModel(def, values) {
+  await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
     const detail = m.builder === 'workbench' && params.frame === 'elektrisch' ? await loadDetailedWorkbench(params) : null;
     const g = BUILD[m.builder](params, detail);
     g.userData.params = params;
+    await waitForSurfaceTextures();
     return g;
   }
-  if (m.type === 'glb' && m.url) return loadGlb(def, values);
+  if (m.type === 'glb') {
+    if (m.components?.length) return loadAssembly(def, values);
+    if (m.url) return loadGlb(def, values);
+  }
   return null;
 }
 
@@ -58,7 +74,7 @@ function gltfLoader() {
   })();
   return loaderP;
 }
-async function loadGlb(def, values) {
+async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model') {
   const m = def.model;
   const url = glbOptions.quality === 'ultra' && m.urlUltra ? m.urlUltra : m.url;
   if (!glbCache.has(url)) {
@@ -69,33 +85,77 @@ async function loadGlb(def, values) {
     }).catch(err => { glbCache.delete(url); throw new Error('Das 3D-Modell konnte nicht geladen werden (' + (err && err.message || 'Netzwerkfehler') + '). Bitte die Seite neu laden.'); }));
   }
   const gltf = await glbCache.get(url);
-  gltf.scene.traverse(o => { const n = gltf.parser.associations.get(o)?.nodes; if (n !== undefined) o.userData.sourceNodeName = gltf.parser.json.nodes[n].name || o.name; });
+  const catalog = glbNodeCatalog(gltf.parser.json);
+  await bindGlbNodeRefs(gltf.parser,catalog);
   const g = gltf.scene.clone(true);
-  const findNode = name => { let found = null; g.traverse(o => { if ((o.userData.sourceNodeName || o.name) === name && !found) found = o; }); return found; };
+  const findNodes = name => { const found = []; g.traverse(o => { if ((o.userData.sourceNodeName || o.name) === name) found.push(o); }); return found; };
+  const resolve = value => typeof value === 'string' ? renderTemplate(value, def, values) : value;
   g.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); o.userData.ownMaterial = true; } });
   const s = Number(m.scale) || 1; g.scale.setScalar(s);
-  if (m.rotateY) g.rotation.y = THREE.MathUtils.degToRad(Number(m.rotateY));
-  for (const n of m.nodes || []) { const o = findNode(n.name); if (o) o.visible = condsHold(n.showIf || [], values); }
+  transformGlbNodes(THREE, g, m.transforms, resolve);
+  repeatGlbNodes(THREE, g, m.repetitions, resolve);
+  for (const rule of m.nodes || []) {
+    const visible = condsHold(rule.showIf || [],values);
+    g.traverse(o=>{ if (Array.isArray(rule.refs) ? rule.refs.includes(o.userData.sourceNodeRef) : nodeRuleNames(rule).includes(o.userData.sourceNodeName || o.name)) o.visible = o.visible && visible; });
+  }
   for (const mm of m.materials || []) {
-    const col = renderTemplate(mm.colorFrom || '', def, values).replace(/^RAL\s*/i, '');
-    const hex = RAL_COLORS[col] ? RAL_COLORS[col].hex : (/^#?[0-9a-f]{6}$/i.test(col) ? (col[0] === '#' ? col : '#' + col) : null);
+    const col = String(resolve(mm.colorFrom || '')).trim();
+    const hex = glbColor(col, RAL_COLORS);
+    const inScope = o => { if (!mm.nodeRef) return true; for (let p=o;p && p!==g.parent;p=p.parent) if (p.userData.sourceNodeRef && refContains(mm.nodeRef,p.userData.sourceNodeRef)) return true; return false; };
+    if (TEXTURES[col]) {
+      g.traverse(o => { if (!o.isMesh || !inScope(o)) return; const replace = mat => { if (mat.name !== mm.name) return mat; const result = woodMaterial(col).clone(); result.name = mat.name; applySurfaceMapping(THREE,o,result,mm.texture); mat.dispose(); return result; }; o.material = Array.isArray(o.material) ? o.material.map(replace) : replace(o.material); });
+      continue;
+    }
     if (!hex) continue;
-    g.traverse(o => { if (o.isMesh) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
+    g.traverse(o => { if (o.isMesh && inScope(o)) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
   // auf den Boden stellen und mittig ausrichten
-  const box = new THREE.Box3().setFromObject(g); const c = box.getCenter(new THREE.Vector3());
-  const wrap = new THREE.Group(); g.position.sub(new THREE.Vector3(c.x, box.min.y, c.z)); wrap.add(g);
+  const { wrap } = orientGlb(THREE, g, m, { preserveOrigin });
+  const size = sizeGlb(THREE, wrap, m.dimensions, resolve);
   const anims = {};
   const clips = m.animations === undefined ? (gltf.animations || []).map(a => ({ id: a.name, clip: a.name, label: a.name.replace(/_/g,' ') })) : m.animations;
   const mixer = new THREE.AnimationMixer(g);
   for (const config of clips || []) {
     const a = (gltf.animations || []).find(a => a.name === config.clip); if (!a) continue;
     const act = mixer.clipAction(a); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play(); act.paused = true;
-    anims[config.id] = { label: config.label || a.name, value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
+    anims[config.id] = { label: config.label || a.name, door: ['door', 'slide'].includes(config.kind), openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
-  for (const motion of m.movements || []) { const node = findNode(motion.name); if (node && node.parent) anims[motion.id] = attachJoint(node,motion,THREE,1 / s); }
+  for (const motion of m.movements || []) {
+    const joints = findNodes(motion.name).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
+    if (joints.length) anims[motion.id] = { ...joints[0], set: progress => joints.forEach(joint => joint.set(progress)) };
+  }
+  wrap.userData.nodeCatalog = catalog;
+  wrap.userData.modelPath = modelPath;
   wrap.userData.anims = anims;
-  const size = box.getSize(new THREE.Vector3());
   wrap.userData.dims = { w: Math.round(size.x * 1000), h: Math.round(size.y * 1000), d: Math.round(size.z * 1000) };
+  await waitForSurfaceTextures();
   return wrap;
+}
+
+/* Mehrere Dateien erst auswählen, dann an der definierten Montagehierarchie aufbauen. */
+async function loadAssembly(def, values) {
+  const model = def.model, assembly = new THREE.Group(), loaded = new Map(), models = [];
+  const bom = model.components.some(p => p.positionId) ? evaluate(def, values).bom.lines : [];
+  const selected = activeComponents(model, values, id => bom.some(line => line.pos === id && line.qty > 0 && !line.missing));
+  if (!model.url && !selected.length) return null;
+  try {
+    if (model.url) { const base = await loadGlb(def, values); assembly.add(base); loaded.set('base', base); models.push(['base', base, 'Grundmodell']); }
+    const byId = new Map(selected.map(p => [p.id, p]));
+    async function build(part) {
+      if (loaded.has(part.id)) return loaded.get(part.id);
+      const parentId = part.mount?.parent;
+      const parent = !parentId ? assembly : parentId === 'base' ? loaded.get('base') : await build(byId.get(parentId));
+      const item = await loadGlb({ ...def, model: part.model }, values, (part.mount?.origin || 'file') === 'file', 'model.components.' + model.components.indexOf(part) + '.model');
+      // Schon vor der Montage erfassen, damit fehlgeschlagene Verknüpfungen aufgeräumt werden.
+      models.push([part.id, item, part.label || part.id]);
+      mountComponent(THREE, assembly, parent, part, item);
+      loaded.set(part.id, item); return item;
+    }
+    for (const part of selected) await build(part);
+    return finishAssembly(THREE, assembly, models);
+  } catch (error) {
+    const disposed = new Set();
+    for (const [, item] of models) item.traverse(node => { if (node.isMesh) for (const material of [].concat(node.material)) if (!disposed.has(material)) { disposed.add(material); material.dispose(); } });
+    throw error;
+  }
 }

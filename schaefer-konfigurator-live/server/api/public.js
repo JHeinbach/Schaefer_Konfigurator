@@ -14,6 +14,7 @@
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { requireCustomer, requireStaff, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
+import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
 import { withActor } from '../lib/data/trashService.js';
@@ -23,6 +24,7 @@ import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/export
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export function registerPublic(r) {
+  r.get('/api/oberflaechen', async (req, res) => sendJson(res, 200, await surfaceLibrary()));
   /* ---------------------------------------------------------------
      1. Katalog und Produkt
      --------------------------------------------------------------- */

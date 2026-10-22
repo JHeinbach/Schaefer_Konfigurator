@@ -30,6 +30,7 @@ test('GLB-Upload erzeugt geprüfte Web- und Ultra-Variante mit Bericht', async (
   assert.match(asset.url, /^\/media\/[a-z0-9]+\/web$/); assert.match(asset.urlUltra, /\/ultra$/);
   const rep = asset.report;
   assert.equal(rep.varianten.web.validation.errors, 0); assert.equal(rep.varianten.ultra.validation.errors, 0);
+  assert.ok(rep.bauteilMetadaten.every(n => Number.isInteger(n.index) && Array.isArray(n.children)));
   assert.deepEqual(rep.bauteile.sort(), ['Korpus', 'Tuer_links'].sort());
   assert.deepEqual(rep.materialien.sort(), ['Lack_Korpus', 'Lack_Tuer'].sort());
   assert.equal(rep.masse.breiteMm, 800); assert.equal(rep.masse.hoeheMm, 1800); assert.equal(rep.masse.tiefeMm, 500);
@@ -95,4 +96,83 @@ test('Draco-komprimiertes GLB wird entpackt, optimiert und behält Bauteilnamen 
   assert.equal(uploaded.j.item.report.varianten.web.validation.errors, 0);
   assert.equal(uploaded.j.item.report.masse.breiteMm, 800);
   assert.deepEqual(uploaded.j.item.report.bauteile.sort(), ['Korpus', 'Tuer_links'].sort());
+});
+
+test('GLB-Rasterprüfung verwendet für alte Uploads die Originaldatei und meldet fehlende Bauteile', async () => {
+  const { q } = await import('../server/lib/db.js');
+  // Nur Testaufbau: alten Bericht ohne neue Hierarchiedaten nachstellen.
+  await q.run("UPDATE assets SET report = report - 'bauteilMetadaten' WHERE id = $1", asset.id);
+  const created = await admin.post('/api/intern/produkte', { name: 'GLB Raster Test', vorlage: 'glb' });
+  const path = `/api/intern/produkte/${created.j.id}`, loaded = await admin.get(path), def = loaded.j.definition;
+  Object.assign(def.model, { url: asset.url, assetId: asset.id, repetitions: [{ name: 'Korpus', count: 2, axis: 'x', step: 900 }] });
+  const good = await admin.put(path, { definition: def, expectedRevision: loaded.j.revision });
+  assert.equal(good.status, 200); assert.ok(!good.j.issues.some(i => i.area === 'Darstellung' && i.level === 'fehler'));
+  def.model.repetitions[0].name = 'FehlendesBauteil';
+  const bad = await admin.put(path, { definition: def, expectedRevision: good.j.revision });
+  assert.ok(bad.j.issues.some(i => /FehlendesBauteil/.test(i.message)));
+  const publish = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: bad.j.revision });
+  assert.equal(publish.status, 422);
+});
+
+test('Mehrere GLB-Dateien: Montage und Varianten speichern, veröffentlichen und Medienzugriff korrekt freigeben', async () => {
+  const { NodeIO } = await import('@gltf-transform/core');
+  const io = new NodeIO(), doc = await io.readBinary(new Uint8Array(await makeTestGlb()));
+  doc.getRoot().getDefaultScene().setName('Zusätzliches GLB');
+  const upload = await admin.post('/api/intern/medien?name=variante.glb', Buffer.from(await io.writeBinary(doc)));
+  assert.equal(upload.status, 200); const componentAsset = upload.j.item;
+  const kunde = await unlocked(srv.base);
+  assert.equal((await kunde.get(componentAsset.url, { raw: true })).status, 404);
+  const created = await admin.post('/api/intern/produkte', { name: 'GLB Baugruppe', vorlage: 'spind' });
+  const path = `/api/intern/produkte/${created.j.id}`, loaded = await admin.get(path), def = loaded.j.definition;
+  Object.assign(def.positions[0], { keys: [], rows: [], sap: 'BAUGRUPPE', price: 100 });
+  const component = id => ({ id, label: id, slot: 'Tür', when: [{ c: 'verschluss', in: [id === 'rund' ? 'zylinder' : 'drehriegel'] }], model: { type: 'glb', assetId: componentAsset.id, url: componentAsset.url, urlUltra: componentAsset.urlUltra }, mount: { parent: 'base', targetNode: 'Korpus', sourceNode: 'Tuer_links', replaceNode: 'Tuer_links', position: [0, 0, 20], rotation: [0, 90, 0], scale: 1 } });
+  def.model = { type: 'glb', assetId: asset.id, url: asset.url, urlUltra: asset.urlUltra, components: [component('rund'), component('eckig')] };
+  let saved = await admin.put(path, { definition: def, expectedRevision: loaded.j.revision });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.j.issues.filter(i => i.level === 'fehler'), []);
+  const published = await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision });
+  assert.equal(published.status, 200, JSON.stringify(published.j));
+  const version = await admin.get(`${path}/version/1`);
+  assert.deepEqual(version.j.definition.model.components, def.model.components);
+  assert.equal((await kunde.get(componentAsset.url, { raw: true })).status, 200, 'Nur in einer Bauteildatei verwendetes Medium muss öffentlich abrufbar sein.');
+  let current = await admin.get(path);
+  def.model.components[0].mount.sourceNode = 'FehlendesScharnier';
+  saved = await admin.put(path, { definition: def, expectedRevision: current.j.revision });
+  assert.ok(saved.j.issues.some(i => /FehlendesScharnier/.test(i.message)));
+  assert.equal((await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision })).status, 422);
+  def.model.components[0].mount.sourceNode = 'Tuer_links';
+  def.model.components[1].when = def.model.components[0].when;
+  saved = await admin.put(path, { definition: def, expectedRevision: saved.j.revision });
+  assert.ok(saved.j.issues.some(i => /gleichzeitig/.test(i.message)));
+  assert.equal((await admin.post(`${path}/veroeffentlichen`, { expectedRevision: saved.j.revision })).status, 422);
+});
+
+test('KI-Produktpaket: echte Dateien prüfen, automatisch verknüpfen und ausschließlich als Entwurf speichern', async () => {
+  const fs = await import('node:fs/promises');
+  const pack=JSON.parse(await fs.readFile(new URL('../data/ki-import/produktpaket/produkt.json',import.meta.url),'utf8'));
+  const glb=await fs.readFile(new URL('../data/ki-import/produktpaket/modelle/schrank.glb',import.meta.url));
+  const upload=await admin.post('/api/intern/medien?name=ki-demopaket.glb',glb);
+  assert.equal(upload.status,200,upload.text);
+  const request={definition:pack,dateien:{'modelle/schrank.glb':upload.j.item.id},ziel:'neu'};
+  const checked=await admin.post('/api/intern/ki-import/pruefen',request);
+  assert.equal(checked.status,200,checked.text); assert.equal(checked.j.bericht.ok,true,checked.text);
+  assert.equal(checked.j.definition.model.url,upload.j.item.url); assert.equal(checked.j.definition.model.file,undefined);
+  const saved=await admin.post('/api/intern/ki-import/uebernehmen',request);
+  assert.equal(saved.status,200,saved.text);
+  const product=await admin.get(`/api/intern/produkte/${saved.j.id}`);
+  assert.equal(product.j.definition.model.assetId,upload.j.item.id);
+  assert.deepEqual(product.j.definition.model.transforms,pack.produkt.model.transforms);
+  assert.equal(product.j.definition.importChecks.cases.length,5);
+  assert.equal(product.j.issues.filter(i=>i.level==='fehler').length,0,product.text);
+  const visitor=await unlocked(srv.base);
+  assert.ok(!(await visitor.get('/api/katalog')).j.items.some(p=>p.id===saved.j.id));
+  // Fehlende oder manipulierte Dateien lassen sich auch mit trotzFehlern nicht übernehmen.
+  for (const body of [{...request,dateien:{}},{...request,definition:{...pack,dateien:[{...pack.dateien[0],sha256:'0'.repeat(64)}]}}]) {
+    const result=await admin.post('/api/intern/ki-import/uebernehmen',{...body,trotzFehlern:true});
+    assert.equal(result.status,422,result.text); assert.equal(result.j.code,'ki_paket');
+  }
+  // Der Server prüft echte optimierte Namen, nicht die Behauptung der KI.
+  const bad=structuredClone(request); bad.definition.produkt.model.transforms[0].name='Fehlendes_Bauteil';
+  const result=await admin.post('/api/intern/ki-import/pruefen',bad);
+  assert.equal(result.j.bericht.ok,false); assert.match(JSON.stringify(result.j.bericht.issues),/Fehlendes_Bauteil/);
 });

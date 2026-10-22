@@ -187,6 +187,9 @@ function swatchBg(ch, id) {
   const v = valueOfC(ch, id) || {};
   const a = ralHexOf(v.korpus || v.ral || v.id), b = ralHexOf(v.front || v.door || v.tuer);
   if (a && b && a !== b) return `linear-gradient(135deg, ${a} 0 50%, ${b} 50% 100%)`;
+  const texture = TEXTURES[String(v.ral || v.id)];
+  if (texture?.type === 'image') return `url("${texture.imageUrl}") center/cover`;
+  if (texture) return `repeating-linear-gradient(4deg, rgb(${texture.early.join(',')}) 0 5px, rgb(${texture.late.join(',')}) 6px, rgb(${texture.early.join(',')}) 9px 16px)`;
   return a || b || '#C8CBC8';
 }
 const neutralWords = /^(ohne|nein|keine?|0|kein[e]?\s.*|none)$/i;
