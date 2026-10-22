@@ -502,8 +502,8 @@ export function registerStaff(r) {
    --------------------------------------------------------------------- */
 /** Antwort eines KI-Werkzeugs lesen und prüfen: { text } (Rohantwort) oder { definition } (Objekt) */
 async function readAiImport(b) {
-  let parsed;
-  try { parsed = b.definition && typeof b.definition === 'object' ? b.definition : extractJson(b.text); }
+  let parsed; const repairs = [];
+  try { parsed = b.definition && typeof b.definition === 'object' ? b.definition : extractJson(b.text, repairs); }
   catch (e) { if (e instanceof ImportError) fail(422, e.message, { hinweis: e.hint, code: 'ki_json' }); throw e; }
   let n;
   try { n = normalizeImport(parsed); }
@@ -529,7 +529,7 @@ async function readAiImport(b) {
   }
   const bericht = appendImportIssues(analyzeImport(n.definition), extra);
   if (!bericht.issues.some(i => i.level === 'fehler' && ['Grunddaten', 'Produktpaket'].includes(i.area))) appendImportIssues(bericht, await modelCheck(n.definition.model, n.definition));
-  return { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht, paket, korrekturPrompt: correctionPrompt(bericht) };
+  return { definition: n.definition, notes: [...repairs, ...n.notes], offeneFragen: n.openQuestions, bericht, paket, korrekturPrompt: correctionPrompt(bericht) };
 }
 let exampleCache = null;
 function aiExample() {

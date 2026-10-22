@@ -287,11 +287,11 @@ Buttons über "model.buttons" anlegen:
 
 ### Nur einen bestehenden Modellabschnitt ändern
 Im Produkteditor "Gezielt mit KI ändern" öffnen. Der dortige Prompt enthält den aktuellen Abschnitt und Modellkontext.
-Für solche Folgeaufträge nur die Hülle "konfigurator-modellabschnitt", version 1, produktId, modelId, modelSource,
-section und data zurückgeben. Identitätsfelder unverändert lassen. data darf nur die dort benannten Felder enthalten.
-Gelieferte Listen werden vollständig ersetzt; ausgelassene Felder bleiben erhalten. Animationen & Buttons:
-movements, animations, buttons; Baugruppen: assemblies; Oberflächen: materials; Geometrie: dimensions, transforms,
-repetitions. Keine fremden Produktbereiche und kein ausführbares JavaScript einfügen. Referenzen gemeinsam prüfen.
+Für Folgeaufträge genügen geänderte Abschnittsfelder/Einträge mit bestehenden IDs. Fehlendes bleibt erhalten.
+Animationen & Buttons: movements, animations, buttons; Baugruppen: assemblies; Oberflächen: materials;
+Geometrie: dimensions, transforms, repetitions. Löschen ausdrücklich über remove:{feld:["id/ref"]} angeben.
+Die bisherige Hülle konfigurator-modellabschnitt bleibt möglich; ihre Identitätsfelder unverändert lassen.
+Keine fremden Produktbereiche oder Skripte. Korrekturen und Modellbezüge werden vor der Übernahme geprüft.
 
 ### Mehrere GLB-Dateien und Varianten
 - Varianten entweder über "nodes"/"showIf" oder als "components" mit eigenen GLBs:

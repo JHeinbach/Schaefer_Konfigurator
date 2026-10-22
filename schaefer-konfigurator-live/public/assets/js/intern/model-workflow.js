@@ -23,5 +23,5 @@ export function buttonCards(model, path, targetSelect, { card, fld, sel, btn, es
     }).join('') + btn('newModelButton', path, 'Animationsbutton hinzufügen', 'ghost sm', 'plus'));
 }
 export function sectionCard(path, { card, btn }) {
-  return card('Gezielt mit KI ändern', 'Einen Abschnitt mit Modellkontext an die externe KI geben, ihre Antwort prüfen und nur diesen Abschnitt übernehmen. Danach den Entwurf wie gewohnt ausdrücklich speichern.', `<div class="toolbar">${Object.entries(MODEL_SECTIONS).map(([id, s]) => btn('modelSection', `${path}|${id}`, s.label, 'ghost sm')).join('')}</div>`);
+  return card('Gezielt mit KI ändern', 'Bereich wählen, Änderung beschreiben und den kurzen Prompt mit aktuellem Stand an die KI geben. Das GLB kann separat mitgeschickt werden. Antwort prüfen, übernehmen und als Entwurf speichern.', `<div class="toolbar">${Object.entries(MODEL_SECTIONS).map(([id, s]) => btn('modelSection', `${path}|${id}`, s.label, 'ghost sm')).join('')}</div>`);
 }
