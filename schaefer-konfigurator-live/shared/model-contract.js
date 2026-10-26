@@ -10,6 +10,7 @@ import { validNodeRef, modelNodeMatches, modelNodeTarget, validModelNodeTarget }
 import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
 import { expressionRange, transformIssues, integerExpression } from './model-expressions.js';
+import { groupIssues } from './model-groups.js';
 export function modelIssues(model, metadata, definition, leaf = false) {
   if (!model || model.type !== 'glb') return [];
   const issues = [], add = message => issues.push({ level: 'fehler', area: 'Darstellung', message });
@@ -21,6 +22,7 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].some(x => !x || typeof x !== 'object'))) add('Ungültige Liste für Modellzuordnungen: ' + key);
   }
   if (issues.some(i => i.message.startsWith('Ungültige Liste'))) return issues;
+  issues.push(...groupIssues(model, metadata));
   for (const rule of model.nodes || []) {
     if (rule.refs !== undefined ? !Array.isArray(rule.refs) || !rule.refs.length || rule.refs.some(r=>!validNodeRef(r)) : !nodeRuleNames(rule).length || rule.names !== undefined && (!Array.isArray(rule.names) || rule.names.some(n => typeof n !== 'string' || !n.trim()))) add('Bitte mindestens ein gültiges Bauteil für die Sichtbarkeitsregel wählen.');
   }
@@ -59,8 +61,9 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     if (!m.id || !/^[a-z][a-z0-9_-]{0,50}$/.test(m.id) || seen.has(m.id)) add('Jede Modellfunktion benötigt eine eindeutige Kennung.');
     seen.add(m.id);
     if (m.kind !== undefined && !['door','slide','height','custom'].includes(m.kind)) add('Bitte eine gültige Funktionsart auswählen.');
-    if (!validModelNodeTarget(m) || moved.has(modelNodeTarget(m))) add('Für jede Bewegungsfunktion ein eigenes Bauteil auswählen.');
-    moved.add(modelNodeTarget(m));
+    const target = m.assembly !== undefined ? 'assembly:' + m.assembly : modelNodeTarget(m);
+    if (m.assembly === undefined && !validModelNodeTarget(m) || moved.has(target)) add('Für jede Bewegungsfunktion ein eigenes Bauteil oder eine eigene Baugruppe auswählen.');
+    moved.add(target);
     if (!['rotate','translate'].includes(m.type) || !['x','y','z'].includes(m.axis)) add('Bitte Bewegungsart und Achse der Modellfunktion auswählen.');
     if (![m.from ?? 0,m.to].every(v => Number.isFinite(Number(v))) || [m.from ?? 0,m.to].some(v => Math.abs(Number(v)) > (m.type === 'rotate' ? 360 : 10000))) add('Die Bewegung benötigt gültige Grenzen (maximal 360° oder 10.000 mm).');
     if ((m.pivot || []).length !== 3 || !(m.pivot || []).every(v => Number.isFinite(Number(v)))) add('Der Drehpunkt benötigt drei gültige Koordinaten in Millimetern.');
@@ -75,9 +78,9 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     const checkRef = ref => { if (!metadata.nodes.some(n=>n.ref === ref)) add(`Die Bauteilreferenz „${ref}“ fehlt im Modell. Bitte Bauteil oder Baugruppe erneut auswählen.`); };
     for (const rule of model.nodes || []) { if (Array.isArray(rule.refs)) rule.refs.forEach(checkRef); else for (const name of nodeRuleNames(rule)) check(metadata.nodes,name,'Bauteil'); }
     for (const m of model.materials || []) if (m.nodeRef) checkRef(m.nodeRef);
-    for (const n of [...(model.movements || []),...(model.repetitions || [])]) { if (n.ref !== undefined) checkRef(n.ref); else check(metadata.nodes,n.name,'Bauteil'); }
+    for (const n of [...(model.movements || []),...(model.repetitions || [])]) { if (n.assembly !== undefined) continue; if (n.ref !== undefined) checkRef(n.ref); else check(metadata.nodes,n.name,'Bauteil'); }
     for (const rules of [model.movements || [], model.repetitions || []]) {
-      const targets = rules.map(r => metadata.nodes.find(n => modelNodeMatches(r, n))).filter(Boolean);
+      const targets = rules.filter(r => r.assembly === undefined).map(r => metadata.nodes.find(n => modelNodeMatches(r, n))).filter(Boolean);
       if (new Set(targets).size !== targets.length) add('Ein Bauteil darf nicht mehrfach über Namen und Referenz derselben Funktion zugeordnet werden.');
     }
     const selected = (model.repetitions || []).map(r => metadata.nodes.find(n => modelNodeMatches(r, n))).filter(Boolean);

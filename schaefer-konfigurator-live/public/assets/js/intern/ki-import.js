@@ -139,10 +139,10 @@ export async function render(el) {
       if (modelBusy) throw new Error('Bitte warten, bis die Modelle vollständig hochgeladen wurden.');
       if (rulesMode()) await getPrompt();
       if (attempt !== checkId) return;
-      parsed = extractJson(text);
+      const repairs = []; parsed = extractJson(text, repairs);
       if (rulesMode() && !isProductPackage(parsed)) throw new Error('Die Regeldatei muss das Format „konfigurator-produktpaket“ aus dem Prompt verwenden. Für bisherige Baukasten-Antworten den anderen Ablauf wählen.');
       const n = normalizeImport(parsed);
-      local = { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht: analyzeImport(n.definition), paket: isProductPackage(parsed) };
+      local = { definition: n.definition, notes: [...repairs, ...n.notes], offeneFragen: n.openQuestions, bericht: analyzeImport(n.definition), paket: isProductPackage(parsed) };
       if (local.paket) {
         for (const ref of packageReferences(parsed)) {
           const exact = selectedFiles.filter(f => f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') === ref.path : f.name === ref.path);

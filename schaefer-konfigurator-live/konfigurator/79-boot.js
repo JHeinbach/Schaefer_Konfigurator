@@ -208,6 +208,29 @@ function topBar(html) { const el = document.createElement('div'); el.className =
 /* ---------- Start ---------- */
 (async function boot() {
   hydrateIcons();
+  // Die Mitarbeiter-Vorschau benutzt dieselbe Bühne und dieselben Bedienelemente.
+  // Der eigene Startpfad liest nur: kein Wiederherstellen oder Speichern von Kundenentwürfen.
+  if (CONFIG.editorPreview) {
+    document.documentElement.classList.add('editor-preview');
+    try {
+      await loadSessionUser();
+      if (!isStaff()) throw new Error('Bitte im Mitarbeiterbereich anmelden.');
+      const pid = QS.get('p');
+      await loadProduct(pid, { draft: true });
+      const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q;
+      Stage.applyQuality();
+      startWith({}); showView('config'); Shell.views.setMode('3d');
+      serveEditorPreview({ productId: pid, apply: definition => {
+        DEF = P.def = definition; evMemo.clear(); buildSections();
+        Shell.views.invalidateKey(); startWith({});
+      } });
+    } catch (error) {
+      window.parent.postMessage({ type: 'schaefer:editor-preview:error', message: errText(error) }, location.origin);
+      $('#loaderText').textContent = errText(error);
+    }
+    window.__rkOk && window.__rkOk();
+    return;
+  }
   { const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q; Stage.applyQuality(); }
   { const sc = LS.get('skp-scene'); if (sc && sc !== 'studio') Shell.setScene(sc); }
   App.ui.gross = LS.get('skp-gross') === '1';

@@ -1,0 +1,1143 @@
+{
+  "format": "konfigurator-produktpaket",
+  "version": 1,
+  "dateien": [
+    {
+      "pfad": "modelle/ruv1jnm0q6jm1g.glb",
+      "sha256": "e1cf7d3e04aaaf27cfec6363de5f6427b87c997993f9de0f54ec5549b68b8f96"
+    }
+  ],
+  "blocker": [],
+  "offeneFragen": [],
+  "produkt": {
+    "schema": 1,
+    "id": "porsche-911-gt3-rs",
+    "name": "Porsche 911 GT3 RS (992)",
+    "family": "betrieb",
+    "category": "Sportwagen",
+    "brand": "Porsche",
+    "tagline": "Kompromisslose Rundstrecken-Performance mit 525 PS Hochdrehzahl-Saugmotor und aktiver Aerodynamik.",
+    "description": "Der Porsche 911 GT3 RS der Generation 992 ist für maximale Rundstrecken-Performance konzipiert. Sein 4,0-Liter-Sechszylinder-Boxer-Saugmotor leistet 386 kW (525 PS). Markante Aerodynamikelemente wie der Schwanenhals-Heckflügel mit DRS (Drag Reduction System) sowie konsequenter Leichtbau garantieren ein unvergleichliches Fahrerlebnis.",
+    "images": [],
+    "facts": [
+      {
+        "label": "Leistung",
+        "value": "386 kW / 525 PS"
+      },
+      {
+        "label": "Beschleunigung 0–100 km/h",
+        "value": "3,2 s"
+      },
+      {
+        "label": "Höchstgeschwindigkeit",
+        "value": "296 km/h"
+      },
+      {
+        "label": "Leergewicht (DIN)",
+        "value": "1.450 kg"
+      },
+      {
+        "label": "Abmessungen (L × B × H)",
+        "value": "4.572 × 2.029 × 1.404 mm"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Porsche AG – Technische Daten & Spezifikationen 911 GT3 RS (992)",
+        "url": "https://www.porsche.com/germany/models/911/911-gt3-rs/911-gt3-rs/",
+        "date": "2026-10-22"
+      }
+    ],
+    "groups": [
+      {
+        "id": "exterieur",
+        "name": "Lackierung & Exterieur"
+      },
+      {
+        "id": "antrieb",
+        "name": "Antrieb & Fahrwerk"
+      },
+      {
+        "id": "interieur",
+        "name": "Interieur & Komfort"
+      }
+    ],
+    "characteristics": [
+      {
+        "id": "aussenfarbe",
+        "name": "Außenfarbe",
+        "group": "exterieur",
+        "type": "choice",
+        "display": "swatches",
+        "default": "indischrot",
+        "values": [
+          {
+            "id": "indischrot",
+            "name": "Indischrot",
+            "hex": "#C41230",
+            "ral": "3020",
+            "code": "G1"
+          },
+          {
+            "id": "kreide",
+            "name": "Kreide",
+            "hex": "#D3D3CD",
+            "code": "3H"
+          },
+          {
+            "id": "racinggelb",
+            "name": "Racinggelb",
+            "hex": "#F3C800",
+            "ral": "1023",
+            "code": "1T"
+          },
+          {
+            "id": "sharkblue",
+            "name": "Sharkblue",
+            "hex": "#005B94",
+            "ral": "5015",
+            "code": "D5"
+          },
+          {
+            "id": "gt_silber",
+            "name": "GT-Silbermetallic",
+            "hex": "#8A8D8F",
+            "ral": "9006",
+            "code": "U2"
+          },
+          {
+            "id": "tiefschwarz",
+            "name": "Tiefschwarzmetallic",
+            "hex": "#0A0A0A",
+            "ral": "9005",
+            "code": "2T"
+          },
+          {
+            "id": "arktikgrau",
+            "name": "Arktikgrau",
+            "hex": "#5A6269",
+            "ral": "7012",
+            "code": "U0"
+          },
+          {
+            "id": "python_gruen",
+            "name": "Python-Grün",
+            "hex": "#2CB342",
+            "ral": "6018",
+            "code": "3I"
+          }
+        ]
+      },
+      {
+        "id": "felgenfarbe",
+        "name": "20-/21-Zoll GT3 RS Räder",
+        "group": "exterieur",
+        "type": "choice",
+        "display": "cards",
+        "default": "silber",
+        "values": [
+          {
+            "id": "silber",
+            "name": "Silber",
+            "hex": "#D0D0D0",
+            "code": "SIL"
+          },
+          {
+            "id": "schwarz",
+            "name": "Schwarz Seidenglanz",
+            "hex": "#1E1E1E",
+            "code": "SCH"
+          },
+          {
+            "id": "darksilver",
+            "name": "Darksilver",
+            "hex": "#4B4F54",
+            "code": "DS"
+          },
+          {
+            "id": "pyro_red",
+            "name": "Pyro Red",
+            "hex": "#C41230",
+            "code": "RED"
+          },
+          {
+            "id": "neodyme",
+            "name": "Neodyme (Goldbronze)",
+            "hex": "#9B8559",
+            "code": "NEO"
+          }
+        ]
+      },
+      {
+        "id": "bremse",
+        "name": "Bremsanlage & Bremssättel",
+        "group": "antrieb",
+        "type": "choice",
+        "display": "cards",
+        "default": "rot",
+        "values": [
+          {
+            "id": "rot",
+            "name": "Grauguss-Bremssättel Rot",
+            "hex": "#C41230",
+            "code": "STD"
+          },
+          {
+            "id": "pccb_gelb",
+            "name": "PCCB Keramikbremse (Gelb)",
+            "hex": "#FFCC00",
+            "code": "PCCB"
+          },
+          {
+            "id": "schwarz",
+            "name": "Bremssättel Schwarz hochglanz",
+            "hex": "#1A1A1A",
+            "code": "SCH"
+          }
+        ]
+      },
+      {
+        "id": "abgasanlage",
+        "name": "Sportabgasanlage Endrohre",
+        "group": "exterieur",
+        "type": "choice",
+        "display": "buttons",
+        "default": "schwarz",
+        "values": [
+          {
+            "id": "schwarz",
+            "name": "Schwarz (Titan/Antichrom)",
+            "code": "EX_SCH"
+          },
+          {
+            "id": "silber",
+            "name": "Silber (Glanzchrom)",
+            "code": "EX_SIL"
+          }
+        ]
+      },
+      {
+        "id": "getriebe",
+        "name": "Getriebe",
+        "group": "antrieb",
+        "type": "choice",
+        "display": "buttons",
+        "default": "pdk",
+        "values": [
+          {
+            "id": "pdk",
+            "name": "7-Gang PDK",
+            "code": "PDK"
+          },
+          {
+            "id": "schalter",
+            "name": "6-Gang GT-Schaltgetriebe",
+            "code": "MAN"
+          }
+        ]
+      },
+      {
+        "id": "weissach_paket",
+        "name": "Weissach-Paket",
+        "group": "exterieur",
+        "type": "choice",
+        "display": "cards",
+        "default": "basis",
+        "values": [
+          {
+            "id": "basis",
+            "name": "Serienausstattung",
+            "code": "STD"
+          },
+          {
+            "id": "weissach",
+            "name": "Weissach-Paket (Sichtcarbon & Leichtbau)",
+            "code": "WP"
+          }
+        ]
+      },
+      {
+        "id": "sport_chrono",
+        "name": "Sport Chrono Paket",
+        "group": "interieur",
+        "type": "choice",
+        "display": "buttons",
+        "default": "mit_uhr",
+        "values": [
+          {
+            "id": "mit_uhr",
+            "name": "Inkl. analoger Stoppuhr",
+            "code": "SC_JA"
+          },
+          {
+            "id": "ohne_uhr",
+            "name": "Ohne Stoppuhr",
+            "code": "SC_NEIN"
+          }
+        ]
+      },
+      {
+        "id": "interieur_leisten",
+        "name": "Interieur-Zierleisten",
+        "group": "interieur",
+        "type": "choice",
+        "display": "buttons",
+        "default": "schwarz",
+        "values": [
+          {
+            "id": "schwarz",
+            "name": "Schwarz matt / Race-Tex",
+            "code": "INT_SCH"
+          },
+          {
+            "id": "chrom",
+            "name": "Aluminium gebürstet",
+            "code": "INT_ALU"
+          }
+        ]
+      },
+      {
+        "id": "exterieur_leisten",
+        "name": "Exterieur-Fensterleisten",
+        "group": "exterieur",
+        "type": "choice",
+        "display": "buttons",
+        "default": "schwarz",
+        "values": [
+          {
+            "id": "schwarz",
+            "name": "Schwarz matt",
+            "code": "EXT_SCH"
+          },
+          {
+            "id": "chrom",
+            "name": "Glanzchrom",
+            "code": "EXT_CHR"
+          }
+        ]
+      },
+      {
+        "id": "fondsitze",
+        "name": "Fond-Konfiguration",
+        "group": "interieur",
+        "type": "choice",
+        "display": "cards",
+        "default": "entfall",
+        "values": [
+          {
+            "id": "entfall",
+            "name": "Entfall Fondsitze (2-Sitzer Leichtbau)",
+            "code": "2SITZ"
+          },
+          {
+            "id": "sitze_2plus2",
+            "name": "2+2 Sitzanlage",
+            "code": "4SITZ"
+          }
+        ]
+      },
+      {
+        "id": "verglasung",
+        "name": "Verglasung",
+        "group": "exterieur",
+        "type": "choice",
+        "display": "buttons",
+        "default": "klar",
+        "values": [
+          {
+            "id": "klar",
+            "name": "Leichtbau-Klarglas",
+            "code": "GL_KLAR"
+          },
+          {
+            "id": "privacy",
+            "name": "Privacy-Verglasung (getönt)",
+            "code": "GL_TINT"
+          }
+        ]
+      },
+      {
+        "id": "gurtfarbe",
+        "name": "Sicherheitsgurte",
+        "group": "interieur",
+        "type": "choice",
+        "display": "swatches",
+        "default": "schwarz",
+        "values": [
+          {
+            "id": "schwarz",
+            "name": "Schwarz",
+            "hex": "#1E1E1E",
+            "code": "G_SCH"
+          },
+          {
+            "id": "rot",
+            "name": "Indischrot",
+            "hex": "#C41230",
+            "code": "G_ROT"
+          },
+          {
+            "id": "gelb",
+            "name": "Racinggelb",
+            "hex": "#F3C800",
+            "code": "G_GELB"
+          },
+          {
+            "id": "silber",
+            "name": "Silbergrau",
+            "hex": "#B0B0B0",
+            "code": "G_SIL"
+          }
+        ]
+      },
+      {
+        "id": "nahtfarbe",
+        "name": "Kontrastnähte Interieur",
+        "group": "interieur",
+        "type": "choice",
+        "display": "swatches",
+        "default": "rot",
+        "values": [
+          {
+            "id": "rot",
+            "name": "Indischrot",
+            "hex": "#C41230",
+            "code": "N_ROT"
+          },
+          {
+            "id": "silber",
+            "name": "GT-Silber",
+            "hex": "#D0D0D0",
+            "code": "N_SIL"
+          },
+          {
+            "id": "gelb",
+            "name": "Racinggelb",
+            "hex": "#F3C800",
+            "code": "N_GELB"
+          },
+          {
+            "id": "blau",
+            "name": "Sharkblue",
+            "hex": "#005B94",
+            "code": "N_BLAU"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "message": "Das 6-Gang GT-Sportschaltgetriebe ist nur bei Entfall der Fondsitze (2-Sitzer Leichtbau) lieferbar.",
+        "when": [
+          {
+            "c": "getriebe",
+            "in": [
+              "schalter"
+            ]
+          }
+        ],
+        "then": {
+          "c": "fondsitze",
+          "only": [
+            "entfall"
+          ]
+        }
+      },
+      {
+        "message": "Das Weissach-Paket ist aus Gründen der Rundstreckenabstimmung nur mit 7-Gang PDK lieferbar.",
+        "when": [
+          {
+            "c": "weissach_paket",
+            "in": [
+              "weissach"
+            ]
+          }
+        ],
+        "then": {
+          "c": "getriebe",
+          "only": [
+            "pdk"
+          ]
+        }
+      },
+      {
+        "message": "Das Weissach-Paket ist für maximale Gewichtsreduzierung nur als 2-Sitzer ohne Fondsitze lieferbar.",
+        "when": [
+          {
+            "c": "weissach_paket",
+            "in": [
+              "weissach"
+            ]
+          }
+        ],
+        "then": {
+          "c": "fondsitze",
+          "only": [
+            "entfall"
+          ]
+        }
+      }
+    ],
+    "positions": [
+      {
+        "id": "grundmodell",
+        "role": "main",
+        "name": "Porsche 911 GT3 RS (992)",
+        "qty": 1,
+        "keys": [
+          "getriebe"
+        ],
+        "rows": [
+          {
+            "v": {
+              "getriebe": "pdk"
+            },
+            "sap": "992850",
+            "shop": "992-GT3RS-PDK",
+            "text": "Porsche 911 GT3 RS (992) mit 7-Gang Porsche Doppelkupplung (PDK)",
+            "price": 208487.39
+          },
+          {
+            "v": {
+              "getriebe": "schalter"
+            },
+            "sap": "992851",
+            "shop": "992-GT3RS-MAN",
+            "text": "Porsche 911 GT3 RS (992) mit 6-Gang GT-Sportschaltgetriebe",
+            "price": 208487.39
+          }
+        ]
+      },
+      {
+        "id": "pos_weissach",
+        "role": "option",
+        "name": "Weissach-Paket",
+        "when": [
+          {
+            "c": "weissach_paket",
+            "in": [
+              "weissach"
+            ]
+          }
+        ],
+        "qty": 1,
+        "sap": "P74",
+        "shop": "OPT-WEISSACH",
+        "text": "Weissach-Paket mit Sichtcarbon-Elementen und Fahrwerksoptimierung",
+        "price": 30542.02
+      },
+      {
+        "id": "pos_pccb",
+        "role": "option",
+        "name": "Porsche Ceramic Composite Brake (PCCB)",
+        "when": [
+          {
+            "c": "bremse",
+            "in": [
+              "pccb_gelb"
+            ]
+          }
+        ],
+        "qty": 1,
+        "sap": "450",
+        "shop": "OPT-PCCB",
+        "text": "Porsche Ceramic Composite Brake (PCCB) mit gelben Bremssätteln",
+        "price": 8500
+      },
+      {
+        "id": "pos_sonderfarbe",
+        "role": "option",
+        "name": "Sonderfarbe",
+        "when": [
+          {
+            "c": "aussenfarbe",
+            "in": [
+              "sharkblue",
+              "python_gruen",
+              "kreide",
+              "arktikgrau"
+            ]
+          }
+        ],
+        "qty": 1,
+        "sap": "SND-COL",
+        "shop": "OPT-COLOR-SPEC",
+        "text": "Sonderlackierung Exclusive Manufaktur",
+        "price": 3500
+      },
+      {
+        "id": "pos_privacy",
+        "role": "option",
+        "name": "Privacy-Verglasung",
+        "when": [
+          {
+            "c": "verglasung",
+            "in": [
+              "privacy"
+            ]
+          }
+        ],
+        "qty": 1,
+        "sap": "VW7",
+        "shop": "OPT-PRIVACY",
+        "text": "Privacy-Verglasung (Fondscheiben getönt)",
+        "price": 500
+      }
+    ],
+    "pricing": {
+      "currency": "EUR",
+      "vat": 0.19,
+      "source": "Porsche AG Preisliste 911 GT3 RS (Stand 2024/2026, Preise netto zzgl. 19% USt.)"
+    },
+    "numbering": {
+      "prefix": "P992-GT3RS",
+      "typeKeyOrder": [
+        "getriebe",
+        "weissach_paket",
+        "aussenfarbe",
+        "felgenfarbe"
+      ]
+    },
+    "model": {
+      "type": "glb",
+      "file": "modelle/ruv1jnm0q6jm1g.glb",
+      "scale": 1,
+      "upAxis": "y",
+      "assemblies": [
+        {
+          "id": "tuer_links",
+          "label": "Fahrertür links",
+          "refs": [
+            "node:0/0/0/11",
+            "node:0/0/0/75",
+            "node:0/0/0/76",
+            "node:0/0/0/79",
+            "node:0/0/0/81",
+            "node:0/0/0/90"
+          ]
+        },
+        {
+          "id": "tuer_rechts",
+          "label": "Beifahrertür rechts",
+          "refs": [
+            "node:0/0/0/12",
+            "node:0/0/0/77",
+            "node:0/0/0/78",
+            "node:0/0/0/80",
+            "node:0/0/0/82",
+            "node:0/0/0/91"
+          ]
+        },
+        {
+          "id": "fronthaube",
+          "label": "Fronthaube / Kofferraum",
+          "refs": [
+            "node:0/0/0/2"
+          ]
+        },
+        {
+          "id": "heckfluegel",
+          "label": "Heckflügel DRS",
+          "refs": [
+            "node:0/0/0/0"
+          ]
+        }
+      ],
+      "nodes": [
+        {
+          "refs": [
+            "node:0/0/0/18"
+          ],
+          "showIf": [
+            {
+              "c": "abgasanlage",
+              "in": [
+                "schwarz"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/59"
+          ],
+          "showIf": [
+            {
+              "c": "abgasanlage",
+              "in": [
+                "silber"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/97"
+          ],
+          "showIf": [
+            {
+              "c": "getriebe",
+              "in": [
+                "pdk"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/62",
+            "node:0/0/0/98",
+            "node:0/0/0/99",
+            "node:0/0/0/100"
+          ],
+          "showIf": [
+            {
+              "c": "getriebe",
+              "in": [
+                "schalter"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/73"
+          ],
+          "showIf": [
+            {
+              "c": "sport_chrono",
+              "in": [
+                "mit_uhr"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/74"
+          ],
+          "showIf": [
+            {
+              "c": "sport_chrono",
+              "in": [
+                "ohne_uhr"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/68"
+          ],
+          "showIf": [
+            {
+              "c": "interieur_leisten",
+              "in": [
+                "schwarz"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/71"
+          ],
+          "showIf": [
+            {
+              "c": "interieur_leisten",
+              "in": [
+                "chrom"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/75",
+            "node:0/0/0/77"
+          ],
+          "showIf": [
+            {
+              "c": "exterieur_leisten",
+              "in": [
+                "schwarz"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/70",
+            "node:0/0/0/76",
+            "node:0/0/0/78"
+          ],
+          "showIf": [
+            {
+              "c": "exterieur_leisten",
+              "in": [
+                "chrom"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/96"
+          ],
+          "showIf": [
+            {
+              "c": "fondsitze",
+              "in": [
+                "sitze_2plus2"
+              ]
+            }
+          ]
+        },
+        {
+          "refs": [
+            "node:0/0/0/67",
+            "node:0/0/0/79",
+            "node:0/0/0/80",
+            "node:0/0/0/93"
+          ],
+          "showIf": [
+            {
+              "c": "verglasung",
+              "in": [
+                "privacy"
+              ]
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "TwiXeR_992_carPaint.003",
+          "colorFrom": "{aussenfarbe.hex}"
+        },
+        {
+          "name": "TwiXeR_992_wheels_chrome_1",
+          "colorFrom": "{felgenfarbe.hex}"
+        },
+        {
+          "name": "amdb11_caliper.002",
+          "colorFrom": "{bremse.hex}"
+        },
+        {
+          "name": "TwiXeR_992_seatbelt.001",
+          "colorFrom": "{gurtfarbe.hex}"
+        },
+        {
+          "name": "TwiXeR_992_ID03_stitch_001_111111FF.005",
+          "colorFrom": "{nahtfarbe.hex}"
+        },
+        {
+          "name": "TwiXeR_992_ID03_stitch_001_111111FF.006",
+          "colorFrom": "{nahtfarbe.hex}"
+        }
+      ],
+      "movements": [
+        {
+          "id": "tuer-links",
+          "label": "Fahrertür öffnen",
+          "kind": "door",
+          "assembly": "tuer_links",
+          "type": "rotate",
+          "axis": "y",
+          "from": 0,
+          "to": -55,
+          "pivot": [
+            845,
+            540,
+            645
+          ]
+        },
+        {
+          "id": "tuer-rechts",
+          "label": "Beifahrertür öffnen",
+          "kind": "door",
+          "assembly": "tuer_rechts",
+          "type": "rotate",
+          "axis": "y",
+          "from": 0,
+          "to": 55,
+          "pivot": [
+            -845,
+            540,
+            645
+          ]
+        },
+        {
+          "id": "haube",
+          "label": "Fronthaube öffnen",
+          "kind": "door",
+          "assembly": "fronthaube",
+          "type": "rotate",
+          "axis": "x",
+          "from": 0,
+          "to": -45,
+          "pivot": [
+            0,
+            856,
+            659
+          ]
+        },
+        {
+          "id": "drs",
+          "label": "DRS Heckflügel (High-Speed)",
+          "kind": "custom",
+          "assembly": "heckfluegel",
+          "type": "rotate",
+          "axis": "x",
+          "from": 0,
+          "to": -18,
+          "pivot": [
+            0,
+            1266,
+            -2090
+          ]
+        }
+      ],
+      "buttons": [
+        {
+          "id": "btn-tuer-l",
+          "label": "Fahrertür öffnen",
+          "animation": "tuer-links",
+          "assembly": "tuer_links",
+          "position": [
+            890,
+            600,
+            -350
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "btn-tuer-r",
+          "label": "Beifahrertür öffnen",
+          "animation": "tuer-rechts",
+          "assembly": "tuer_rechts",
+          "position": [
+            -890,
+            600,
+            -350
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "btn-haube",
+          "label": "Fronthaube öffnen",
+          "animation": "haube",
+          "assembly": "fronthaube",
+          "position": [
+            0,
+            620,
+            1850
+          ],
+          "normal": [
+            0,
+            0.7,
+            0.7
+          ]
+        },
+        {
+          "id": "btn-drs",
+          "label": "DRS aktivieren",
+          "animation": "drs",
+          "assembly": "heckfluegel",
+          "position": [
+            0,
+            1320,
+            -2050
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    "presets": [
+      {
+        "id": "standard",
+        "name": "GT3 RS Serie Indischrot",
+        "description": "Klassische Rennstrecken-Ausstattung in Indischrot mit 7-Gang PDK und roten Bremssätteln.",
+        "values": {
+          "aussenfarbe": "indischrot",
+          "felgenfarbe": "silber",
+          "bremse": "rot",
+          "abgasanlage": "schwarz",
+          "getriebe": "pdk",
+          "weissach_paket": "basis",
+          "sport_chrono": "mit_uhr",
+          "interieur_leisten": "schwarz",
+          "exterieur_leisten": "schwarz",
+          "fondsitze": "entfall",
+          "verglasung": "klar",
+          "gurtfarbe": "schwarz",
+          "nahtfarbe": "rot"
+        }
+      },
+      {
+        "id": "weissach_performance",
+        "name": "GT3 RS Weissach Kreide",
+        "description": "Maximale Performance mit Weissach-Paket in Kreide, PCCB Keramikbremse und Pyro Red Rädern.",
+        "values": {
+          "aussenfarbe": "kreide",
+          "felgenfarbe": "pyro_red",
+          "bremse": "pccb_gelb",
+          "abgasanlage": "schwarz",
+          "getriebe": "pdk",
+          "weissach_paket": "weissach",
+          "sport_chrono": "mit_uhr",
+          "interieur_leisten": "schwarz",
+          "exterieur_leisten": "schwarz",
+          "fondsitze": "entfall",
+          "verglasung": "privacy",
+          "gurtfarbe": "rot",
+          "nahtfarbe": "rot"
+        }
+      },
+      {
+        "id": "clubsport_shark",
+        "name": "GT3 RS Clubsport Sharkblue",
+        "description": "Auffälliger Rennstrecken-Auftritt in Sharkblue mit schwarzen Rädern und PCCB Keramikbremse.",
+        "values": {
+          "aussenfarbe": "sharkblue",
+          "felgenfarbe": "schwarz",
+          "bremse": "pccb_gelb",
+          "abgasanlage": "schwarz",
+          "getriebe": "pdk",
+          "weissach_paket": "basis",
+          "sport_chrono": "mit_uhr",
+          "interieur_leisten": "schwarz",
+          "exterieur_leisten": "schwarz",
+          "fondsitze": "entfall",
+          "verglasung": "privacy",
+          "gurtfarbe": "schwarz",
+          "nahtfarbe": "blau"
+        }
+      },
+      {
+        "id": "gt_silber_purist",
+        "name": "GT3 RS Purist Handschalter",
+        "description": "Puristische Sportwagen-Faszination in GT-Silber mit 6-Gang GT-Schaltgetriebe und Glanzchrom-Details.",
+        "values": {
+          "aussenfarbe": "gt_silber",
+          "felgenfarbe": "darksilver",
+          "bremse": "schwarz",
+          "abgasanlage": "silber",
+          "getriebe": "schalter",
+          "weissach_paket": "basis",
+          "sport_chrono": "mit_uhr",
+          "interieur_leisten": "chrom",
+          "exterieur_leisten": "chrom",
+          "fondsitze": "entfall",
+          "verglasung": "klar",
+          "gurtfarbe": "silber",
+          "nahtfarbe": "silber"
+        }
+      }
+    ]
+  },
+  "prueffaelle": [
+    {
+      "name": "Standardkonfiguration (Indischrot / PDK)",
+      "values": {
+        "aussenfarbe": "indischrot",
+        "felgenfarbe": "silber",
+        "bremse": "rot",
+        "abgasanlage": "schwarz",
+        "getriebe": "pdk",
+        "weissach_paket": "basis",
+        "sport_chrono": "mit_uhr",
+        "interieur_leisten": "schwarz",
+        "exterieur_leisten": "schwarz",
+        "fondsitze": "entfall",
+        "verglasung": "klar",
+        "gurtfarbe": "schwarz",
+        "nahtfarbe": "rot"
+      }
+    },
+    {
+      "name": "Weissach Paket (Kreide / Pyro Red / PCCB)",
+      "values": {
+        "aussenfarbe": "kreide",
+        "felgenfarbe": "pyro_red",
+        "bremse": "pccb_gelb",
+        "abgasanlage": "schwarz",
+        "getriebe": "pdk",
+        "weissach_paket": "weissach",
+        "sport_chrono": "mit_uhr",
+        "interieur_leisten": "schwarz",
+        "exterieur_leisten": "schwarz",
+        "fondsitze": "entfall",
+        "verglasung": "privacy",
+        "gurtfarbe": "rot",
+        "nahtfarbe": "rot"
+      }
+    },
+    {
+      "name": "Handschalter Purist (GT-Silber / Darksilver / Chrom)",
+      "values": {
+        "aussenfarbe": "gt_silber",
+        "felgenfarbe": "darksilver",
+        "bremse": "schwarz",
+        "abgasanlage": "silber",
+        "getriebe": "schalter",
+        "weissach_paket": "basis",
+        "sport_chrono": "mit_uhr",
+        "interieur_leisten": "chrom",
+        "exterieur_leisten": "chrom",
+        "fondsitze": "entfall",
+        "verglasung": "klar",
+        "gurtfarbe": "silber",
+        "nahtfarbe": "silber"
+      }
+    },
+    {
+      "name": "Sharkblue Trackday (PCCB / Schwarz Seidenglanz)",
+      "values": {
+        "aussenfarbe": "sharkblue",
+        "felgenfarbe": "schwarz",
+        "bremse": "pccb_gelb",
+        "abgasanlage": "schwarz",
+        "getriebe": "pdk",
+        "weissach_paket": "basis",
+        "sport_chrono": "mit_uhr",
+        "interieur_leisten": "schwarz",
+        "exterieur_leisten": "schwarz",
+        "fondsitze": "entfall",
+        "verglasung": "privacy",
+        "gurtfarbe": "schwarz",
+        "nahtfarbe": "blau"
+      }
+    },
+    {
+      "name": "Python-Grün 2+2 Sitzer (PDK / Neodyme)",
+      "values": {
+        "aussenfarbe": "python_gruen",
+        "felgenfarbe": "neodyme",
+        "bremse": "rot",
+        "abgasanlage": "schwarz",
+        "getriebe": "pdk",
+        "weissach_paket": "basis",
+        "sport_chrono": "ohne_uhr",
+        "interieur_leisten": "schwarz",
+        "exterieur_leisten": "schwarz",
+        "fondsitze": "sitze_2plus2",
+        "verglasung": "klar",
+        "gurtfarbe": "gelb",
+        "nahtfarbe": "gelb"
+      }
+    }
+  ]
+}

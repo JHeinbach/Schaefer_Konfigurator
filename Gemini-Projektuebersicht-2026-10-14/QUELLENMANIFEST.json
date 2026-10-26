@@ -1,0 +1,778 @@
+{
+  "created": "14.10.2026, 12:30 (CEST, Europe/Berlin)",
+  "sources": [
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/05-imports.js",
+      "relative": "konfigurator/05-imports.js",
+      "start": 1,
+      "end": 25,
+      "sha256": "08f63fc6784dddbde05696b39974ee32f74835e5bc703c61dd7e97369939fa3f",
+      "bytes": 1750
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/tools/build-konfigurator.mjs",
+      "relative": "tools/build-konfigurator.mjs",
+      "start": 1,
+      "end": 43,
+      "sha256": "641d5d2edc95070f4d8efcf5f05925fe53b6ae6860158bf846aba37b158b0434",
+      "bytes": 2434
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/10-product.js",
+      "relative": "konfigurator/10-product.js",
+      "start": 1,
+      "end": 176,
+      "sha256": "d22660536d66a1a418397ecdaa89ae8074f320bf4240f923027f901005067509",
+      "bytes": 13642
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/70-ui-core.js",
+      "relative": "konfigurator/70-ui-core.js",
+      "start": 1,
+      "end": 378,
+      "sha256": "93028c8a076f0af2b809eff5380f07841544284896f96b3b788346fccbade15b",
+      "bytes": 29877
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/74-ui-options.js",
+      "relative": "konfigurator/74-ui-options.js",
+      "start": 1,
+      "end": 274,
+      "sha256": "0200842d8f4901d97b0e5c24c3746818fcef351c1246acd8de627455e622120e",
+      "bytes": 23702
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/73-ui-shell.js",
+      "relative": "konfigurator/73-ui-shell.js",
+      "start": 1,
+      "end": 557,
+      "sha256": "c3c7c58d58819630f4217b165fad328588b0c7801393f7c4d5bc1130bf95d5e3",
+      "bytes": 46378
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/75-account.js",
+      "relative": "konfigurator/75-account.js",
+      "start": 1,
+      "end": 240,
+      "sha256": "d1c96219ee840ab30a9c52030af682b60afffab46880cff3cb34da279ea89b6c",
+      "bytes": 24285
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/72-ui-pages.js",
+      "relative": "konfigurator/72-ui-pages.js",
+      "start": 1,
+      "end": 220,
+      "sha256": "07711daaab637d0603509fb86baef8718ee9eb724f30cb4e6af81b8ada91044a",
+      "bytes": 24691
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/79-boot.js",
+      "relative": "konfigurator/79-boot.js",
+      "start": 1,
+      "end": 243,
+      "sha256": "3dbc780fca59f85b2885d03e4b666c4a236881ae63ad9f3e29949179ec26f30b",
+      "bytes": 20779
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/data/seed/products/spind.json",
+      "relative": "data/seed/products/spind.json",
+      "start": 1,
+      "end": 2595,
+      "sha256": "399b96ba78b8fe0d1201abfb14c4705f131e09f44ee6cea8047b1083f1b5a5c1",
+      "bytes": 64060
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/shared/engine.js",
+      "relative": "shared/engine.js",
+      "start": 1,
+      "end": 693,
+      "sha256": "6d8ec05abf54e06d799c7c508a07f3fe6b01bca7c5cc10156ec810b315bf7930",
+      "bytes": 43701
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/shared/product-check.js",
+      "relative": "shared/product-check.js",
+      "start": 1,
+      "end": 88,
+      "sha256": "23b75fce79e6ce72a7b34149f920dd28da64c91fef162be9e5a5999ebed6fd5d",
+      "bytes": 8866
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/shared/builders-meta.js",
+      "relative": "shared/builders-meta.js",
+      "start": 1,
+      "end": 183,
+      "sha256": "04e4accdf6f4aa4f1b0bd3b04a1ee6194f38abb81ca1e0350f0aedc13a690cb5",
+      "bytes": 17138
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/kit.js",
+      "relative": "public/assets/js/kit.js",
+      "start": 1,
+      "end": 272,
+      "sha256": "5f645f12f3a056ffcaf89499f3a76233cba23f0e79ad0fb21346ea56c5d30026",
+      "bytes": 21361
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/locker.js",
+      "relative": "public/assets/js/builders/locker.js",
+      "start": 1,
+      "end": 131,
+      "sha256": "203e5abec46c91266f5f8af3b03bf350508fe483aa11e6fc460ca5c37a10d441",
+      "bytes": 10679
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/cabinet.js",
+      "relative": "public/assets/js/builders/cabinet.js",
+      "start": 1,
+      "end": 414,
+      "sha256": "9502f8dfa221f0d1ff678e9224f40bcf70f668595e6d0d3e3a50afe49fe8f0ba",
+      "bytes": 32577
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/drawers.js",
+      "relative": "public/assets/js/builders/drawers.js",
+      "start": 1,
+      "end": 116,
+      "sha256": "8dd0dbe8c6cc50266156899cc237d40b666a54ded18bc7f21c2f9b14892dc920",
+      "bytes": 8796
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/container.js",
+      "relative": "public/assets/js/builders/container.js",
+      "start": 1,
+      "end": 67,
+      "sha256": "35f1adcb0e352232dd80465a38ea4b83779415e1f883a7b9e7afd94653726dbb",
+      "bytes": 5014
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/bench.js",
+      "relative": "public/assets/js/builders/bench.js",
+      "start": 1,
+      "end": 118,
+      "sha256": "660f08fa39b4828fe6816695c0d0be3eceb5bc97cd9089377581fe48877cfd7c",
+      "bytes": 9247
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/sheet.js",
+      "relative": "public/assets/js/builders/sheet.js",
+      "start": 1,
+      "end": 31,
+      "sha256": "18d71540b820394a7d94d83f5e4af069b2f9b3eafdac985f0559153fbd2c4d80",
+      "bytes": 2548
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/props.js",
+      "relative": "public/assets/js/builders/props.js",
+      "start": 1,
+      "end": 176,
+      "sha256": "f980110f2d4ba9b4f3f8865a38642d77ca46c09b9211ee50f63bc032bbf9196d",
+      "bytes": 13223
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/30-gfx.js",
+      "relative": "konfigurator/30-gfx.js",
+      "start": 1,
+      "end": 34,
+      "sha256": "ae878f002b1f93b22e2dc2ebe7583f90db090340ee35012aba7f480ca6ffc90d",
+      "bytes": 2195
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/40-stage.js",
+      "relative": "konfigurator/40-stage.js",
+      "start": 1,
+      "end": 1182,
+      "sha256": "8d3dc68773c2b98eee931c16368be72bf9a5104992b6249e5ca05c7f528e790c",
+      "bytes": 85709
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/45-previews.js",
+      "relative": "konfigurator/45-previews.js",
+      "start": 1,
+      "end": 104,
+      "sha256": "690f26aca36c2d3b1d1bc6d53edab6dfc2a4da98e3706a9aeba7644c1a9a03fc",
+      "bytes": 7128
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/78-motion.js",
+      "relative": "konfigurator/78-motion.js",
+      "start": 1,
+      "end": 33,
+      "sha256": "30919ebe553bedf0c6a397b594ab933b32472c9df912c8d1309739e5e97e4e7e",
+      "bytes": 2179
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/index.js",
+      "relative": "public/assets/js/builders/index.js",
+      "start": 1,
+      "end": 101,
+      "sha256": "a7790e4a0fa3b421c6c7545cb5dced0c20574ca7f4dd06eac5ff9ef75874247c",
+      "bytes": 6714
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/model-bindings.js",
+      "relative": "public/assets/js/builders/model-bindings.js",
+      "start": 1,
+      "end": 24,
+      "sha256": "6186904fbfdb6f28685babab078194a2a56c304276405aaa3707be160e5e33b7",
+      "bytes": 1972
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/shared/model-contract.js",
+      "relative": "shared/model-contract.js",
+      "start": 1,
+      "end": 44,
+      "sha256": "9594e0cefba31bef610a5ec994ed74cec147fba4a30c92ffbcd141eb0c91da62",
+      "bytes": 3404
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/glb-inspect.js",
+      "relative": "server/lib/glb-inspect.js",
+      "start": 1,
+      "end": 66,
+      "sha256": "ba788f7eb516c6fb4e745873561eb31459ecf513aec72b5b5902aceaea19d01b",
+      "bytes": 5561
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/glb-optimize.js",
+      "relative": "server/lib/glb-optimize.js",
+      "start": 1,
+      "end": 149,
+      "sha256": "7ee5b568f0e824538ec31b5b3279a065a45fec97718a2e3c944acd9024ead75c",
+      "bytes": 10093
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/assets.js",
+      "relative": "server/lib/assets.js",
+      "start": 1,
+      "end": 115,
+      "sha256": "50eb0c7aa533c9265efacecfafd13322ab2cc4b24e23da7cebe3498b1591af4d",
+      "bytes": 8440
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/storage.js",
+      "relative": "server/lib/storage.js",
+      "start": 1,
+      "end": 104,
+      "sha256": "f4b9699f307c92b9d79d02270e31d73db3625b2850ea2c2b709c2160ad2dbe34",
+      "bytes": 5478
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/workbench-detail.js",
+      "relative": "public/assets/js/builders/workbench-detail.js",
+      "start": 1,
+      "end": 57,
+      "sha256": "b6b7b362f194855c46428a1608a5ae90ab3ae7baa47f9232299177d11ede255d",
+      "bytes": 3065
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/public/assets/js/builders/workbench.js",
+      "relative": "public/assets/js/builders/workbench.js",
+      "start": 1,
+      "end": 285,
+      "sha256": "9b2542fe3b40eaa1d09c3a111d9938a606da5ff98c0eec242c924a179c24f67b",
+      "bytes": 22561
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/shared/ast31-model.js",
+      "relative": "shared/ast31-model.js",
+      "start": 1,
+      "end": 18,
+      "sha256": "1a1c5d0e392e5dcb1694d303399586683ef3bbb410eab50529ca453bdbcca4cf",
+      "bytes": 971
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/app.js",
+      "relative": "server/app.js",
+      "start": 1,
+      "end": 91,
+      "sha256": "f9c37ebdc9f1597b8786a21a60137f3a5bc8424cabb4feb8031d067ba5cb35b8",
+      "bytes": 5144
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/api/public.js",
+      "relative": "server/api/public.js",
+      "start": 1,
+      "end": 156,
+      "sha256": "c2df21cac6ce8f8dac02fa884881f062673f12de812e48fba65285bc3f433319",
+      "bytes": 11733
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/api/staff.js",
+      "relative": "server/api/staff.js",
+      "start": 1,
+      "end": 463,
+      "sha256": "6949a8aa69be10206a525be56b9098451d3beaeabc43be4b2672216a24b3c570",
+      "bytes": 36682
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/api/auth.js",
+      "relative": "server/api/auth.js",
+      "start": 1,
+      "end": 184,
+      "sha256": "9c917ba4cd20412a6c29b828d80749e732471f1736e10df0f1565d365067115c",
+      "bytes": 14340
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/configs.js",
+      "relative": "server/lib/configs.js",
+      "start": 1,
+      "end": 204,
+      "sha256": "f4ad2e5cbc1e0d9a53793c4106cc89bd1724677584bff229f0fb9a5c3de30887",
+      "bytes": 15692
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/products.js",
+      "relative": "server/lib/products.js",
+      "start": 1,
+      "end": 206,
+      "sha256": "29f552a4c7b92057f7812796ad67a2c68a16a7fd32d464c33b35bbe1edcd875a",
+      "bytes": 14796
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/auth.js",
+      "relative": "server/lib/auth.js",
+      "start": 1,
+      "end": 172,
+      "sha256": "ffb18a2c9a53f8894ba26c47a07ba05d82c9d98b2474d4d41ca4830947501ccf",
+      "bytes": 11509
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/db.js",
+      "relative": "server/lib/db.js",
+      "start": 1,
+      "end": 265,
+      "sha256": "b1a0671147660fe3ad0cdd94b90bf9cf2f7f00a1f7742bc64a5f0b4ad5d5ff5c",
+      "bytes": 14934
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/config.js",
+      "relative": "server/lib/config.js",
+      "start": 1,
+      "end": 90,
+      "sha256": "f85d896228fd6f8a7bc4e4fc7e438a3bed1a65f816bcc4d5fd62fd6eebced9d5",
+      "bytes": 5182
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/http.js",
+      "relative": "server/lib/http.js",
+      "start": 1,
+      "end": 165,
+      "sha256": "b33dc233edcece4dcc786d74fcac1836b8ef6c1cb491daa6f360cab1c6e40445",
+      "bytes": 9768
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/server/lib/exporters.js",
+      "relative": "server/lib/exporters.js",
+      "start": 1,
+      "end": 90,
+      "sha256": "8221c0bfaf3a6711c108d51a64412e1146063928e33fbaa1e815a8e3f941b257",
+      "bytes": 9667
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/supabase/migrations/0001_initial_schema.sql",
+      "relative": "supabase/migrations/0001_initial_schema.sql",
+      "start": 1,
+      "end": 1052,
+      "sha256": "005852aae023d853794bea1bfde088b0af8fdc08f1ff626c1d5e46f9755aa4d0",
+      "bytes": 69514
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/supabase/migrations/0002_security_hardening.sql",
+      "relative": "supabase/migrations/0002_security_hardening.sql",
+      "start": 1,
+      "end": 56,
+      "sha256": "fe4d92b8c1d9c27b269e6a02801f83e1908216ca9de6ac1a60b3196fdf5d7aa3",
+      "bytes": 3717
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/data/quoteService.js",
+      "relative": "server/lib/data/quoteService.js",
+      "start": 1,
+      "end": 357,
+      "sha256": "4dc5ae079cb25c04a0089bfafa9f507a911ea942d93c79fdcbfbe5f23d54ff13",
+      "bytes": 30012
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/data/ruleEngineService.js",
+      "relative": "server/lib/data/ruleEngineService.js",
+      "start": 1,
+      "end": 115,
+      "sha256": "61936fd56f080199a290c848dadfde6b24dec60766d8c810cbb2e6d50f5c6efc",
+      "bytes": 6817
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/data/catalogService.js",
+      "relative": "server/lib/data/catalogService.js",
+      "start": 1,
+      "end": 375,
+      "sha256": "3dd2a5b17c9420b19e1960b8a01dc4e93cac8ca2ca24aea2df89e38582906515",
+      "bytes": 26605
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/data/customerService.js",
+      "relative": "server/lib/data/customerService.js",
+      "start": 1,
+      "end": 196,
+      "sha256": "5547cd5f7b54b87d214c07cb713363458b4dffaca9054acaf50686e12065e2e1",
+      "bytes": 14638
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/data/codes.js",
+      "relative": "server/lib/data/codes.js",
+      "start": 1,
+      "end": 55,
+      "sha256": "80ab2e469a11c0837ca790c274e1e0967e088add0ecd78b6edd156a42f1cf7c4",
+      "bytes": 3814
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/permissions.js",
+      "relative": "server/lib/permissions.js",
+      "start": 1,
+      "end": 30,
+      "sha256": "418d00f72e575a7567d168b1e27149b71ad12169f57d47a291094116874a7ffe",
+      "bytes": 2042
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/server/lib/db.js",
+      "relative": "server/lib/db.js",
+      "start": 1,
+      "end": 183,
+      "sha256": "842e1454efaa8e6a73d537c73de1aceba3339439de0fd1d5a359917cad3793e8",
+      "bytes": 9633
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/shared/engine.js",
+      "relative": "shared/engine.js",
+      "start": 1,
+      "end": 731,
+      "sha256": "b15f7421c6980f42d92ef7cf7eb56d30482c2a6455b55b68505da3878e836bdc",
+      "bytes": 46475
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/data/seed/products/06-spind.json",
+      "relative": "data/seed/products/06-spind.json",
+      "start": 1,
+      "end": 2596,
+      "sha256": "3932eac69edef283e5aaae4391d3582b424eedb4083c966d1826064507221066",
+      "bytes": 77084
+    },
+    {
+      "context": "A",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/10-product.js",
+      "relative": "konfigurator/10-product.js",
+      "start": 1,
+      "end": 176,
+      "sha256": "d22660536d66a1a418397ecdaa89ae8074f320bf4240f923027f901005067509",
+      "bytes": 13642,
+      "representation": "unified diff"
+    },
+    {
+      "context": "B",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/konfigurator/10-product.js",
+      "relative": "konfigurator/10-product.js",
+      "start": 1,
+      "end": 202,
+      "sha256": "adc0e528d0434c90c3679b1c3b3f91922cd962911f21b142719b249846f2a7a5",
+      "bytes": 16627,
+      "representation": "unified diff"
+    },
+    {
+      "context": "A",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/40-stage.js",
+      "relative": "konfigurator/40-stage.js",
+      "start": 1,
+      "end": 1182,
+      "sha256": "8d3dc68773c2b98eee931c16368be72bf9a5104992b6249e5ca05c7f528e790c",
+      "bytes": 85709,
+      "representation": "unified diff"
+    },
+    {
+      "context": "B",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/konfigurator/40-stage.js",
+      "relative": "konfigurator/40-stage.js",
+      "start": 1,
+      "end": 1193,
+      "sha256": "6689e8f920bea2e8669a7e4657f42176ff1858fbbb057eafafcf56160bbd7a41",
+      "bytes": 86740,
+      "representation": "unified diff"
+    },
+    {
+      "context": "A",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/70-ui-core.js",
+      "relative": "konfigurator/70-ui-core.js",
+      "start": 1,
+      "end": 378,
+      "sha256": "93028c8a076f0af2b809eff5380f07841544284896f96b3b788346fccbade15b",
+      "bytes": 29877,
+      "representation": "unified diff"
+    },
+    {
+      "context": "B",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/konfigurator/70-ui-core.js",
+      "relative": "konfigurator/70-ui-core.js",
+      "start": 1,
+      "end": 382,
+      "sha256": "453a4343fc81f0d8fe2f0c97164ff5c334cd486c927a870dcf12b61b6a7c2179",
+      "bytes": 30424,
+      "representation": "unified diff"
+    },
+    {
+      "context": "A",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/konfigurator/75-account.js",
+      "relative": "konfigurator/75-account.js",
+      "start": 1,
+      "end": 240,
+      "sha256": "d1c96219ee840ab30a9c52030af682b60afffab46880cff3cb34da279ea89b6c",
+      "bytes": 24285,
+      "representation": "unified diff"
+    },
+    {
+      "context": "B",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/konfigurator/75-account.js",
+      "relative": "konfigurator/75-account.js",
+      "start": 1,
+      "end": 250,
+      "sha256": "63b141ca57c9f3bea32a6c749efb5ab13930be6af2f70fc787fc54ca8c7a9956",
+      "bytes": 25048,
+      "representation": "unified diff"
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/README.md",
+      "relative": "README.md",
+      "start": 1,
+      "end": 103,
+      "sha256": "ed7a0041977e294c2b3f9c6b236f23f9ccc73cdbaf863c709939498267f5d91c",
+      "bytes": 5599
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/docs/INFRASTRUKTUR.md",
+      "relative": "docs/INFRASTRUKTUR.md",
+      "start": 1,
+      "end": 168,
+      "sha256": "a74b1da2835ea19c691df2282e29ae08700f55fa955e0fde1b7008e7192950f3",
+      "bytes": 9646
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/vercel.json",
+      "relative": "vercel.json",
+      "start": 1,
+      "end": 41,
+      "sha256": "c797439a9de7ff0a9784dbf7e05ce052e78a8fc2c0f21d9cd9621db23f7645fa",
+      "bytes": 1850
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/middleware.js",
+      "relative": "middleware.js",
+      "start": 1,
+      "end": 38,
+      "sha256": "a66296328dcb2578ee97a7a70e52e3ef15e0af27df48f9dbd27b68dcb3e6ce04",
+      "bytes": 2854
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/api/index.js",
+      "relative": "api/index.js",
+      "start": 1,
+      "end": 22,
+      "sha256": "19fa64765846919c41e08ad17275779e12ed8c6b0e6bebcf93814dfb2e41f1fb",
+      "bytes": 1149
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/docs/DATABASE_AND_SAP_ARCHITECTURE.md",
+      "relative": "docs/DATABASE_AND_SAP_ARCHITECTURE.md",
+      "start": 1,
+      "end": 485,
+      "sha256": "4e98f0d9d1441a8a3a5f5d9b7da9ae38dccb395112fceeb4e5018b8adef1dcec",
+      "bytes": 34603
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/docs/INFRASTRUKTUR.md",
+      "relative": "docs/INFRASTRUKTUR.md",
+      "start": 1,
+      "end": 174,
+      "sha256": "b29d1402c9df4a5799389ad8f5b593acfd0a3f794b7f052a2677350e0a605b5f",
+      "bytes": 11312
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/docs/SICHERHEIT.md",
+      "relative": "docs/SICHERHEIT.md",
+      "start": 1,
+      "end": 190,
+      "sha256": "0e515b12a17a5b864c655883a0d231ef73c722dba20039cb86a35308aefe83b0",
+      "bytes": 17854
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/docs/VEROEFFENTLICHEN.md",
+      "relative": "docs/VEROEFFENTLICHEN.md",
+      "start": 1,
+      "end": 88,
+      "sha256": "8ba0b7e8677a2882517f42bc04d273d5c080df763b0ac5690fcf95b3eb884605",
+      "bytes": 7234
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/docs/KI-IMPORT.md",
+      "relative": "docs/KI-IMPORT.md",
+      "start": 1,
+      "end": 75,
+      "sha256": "98ce86157d5b6a60717a634e17c67cf64a65f3a687332d3c6350611298190b41",
+      "bytes": 5436
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/docs/BEDIENUNG.md",
+      "relative": "docs/BEDIENUNG.md",
+      "start": 1,
+      "end": 72,
+      "sha256": "575822da81a1e78dfd9401ef49b43752c7ac76f5943b6787b1285d8cc3b05145",
+      "bytes": 6583
+    },
+    {
+      "context": "C — vorhandene redaktionelle Dokumentation; kein unabhängiger Betriebsnachweis",
+      "path": "/Users/jakobheinbach/Documents/Documents/Obsidian Vault/03 Ressourcen/SCHÄFER Konfigurator Live – Technik-Handbuch.md",
+      "relative": "03 Ressourcen/SCHÄFER Konfigurator Live – Technik-Handbuch.md",
+      "start": 1,
+      "end": 693,
+      "sha256": "fa600095a04b852199e483843ccec294a46b77ce65853120962b24cd971c7b1c",
+      "bytes": 44594
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/tests/engine.test.mjs",
+      "relative": "tests/engine.test.mjs",
+      "start": 1,
+      "end": 81,
+      "sha256": "21c423cefa7bfb581582d7a295be26085e90d70dec9ab6ec5eb5b331a9885229",
+      "bytes": 4801
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/tests/api.test.mjs",
+      "relative": "tests/api.test.mjs",
+      "start": 1,
+      "end": 211,
+      "sha256": "86824c190dce52b3a653f1fad0ddecc2adee702262050d79b77ae36d92cd1dba",
+      "bytes": 14350
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/tests/assets.test.mjs",
+      "relative": "tests/assets.test.mjs",
+      "start": 1,
+      "end": 79,
+      "sha256": "192c3e12c8f2fc2fbf7abdfd2a6007acccdef7e6a1e82217a6cb90364d785445",
+      "bytes": 4987
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/tests/fixtures.mjs",
+      "relative": "tests/fixtures.mjs",
+      "start": 1,
+      "end": 41,
+      "sha256": "3e72a7b67e64b3a36664a3ebd56f7326c62fe6d9f16bd9af4aa165e4850ded61",
+      "bytes": 2419
+    },
+    {
+      "context": "A — angefragter Live-Checkout (konfig-live)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/SCHAEFER Konfigurator-Live/package.json",
+      "relative": "package.json",
+      "start": 1,
+      "end": 36,
+      "sha256": "2cfe56330defb47bbb31acdb0bdc09e35fc717b3589345c949bcbddbe9f73446",
+      "bytes": 1237
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/tests/database.test.mjs",
+      "relative": "tests/database.test.mjs",
+      "start": 1,
+      "end": 184,
+      "sha256": "6e4cd301944757a69b805a88e4ccbabb58079a9465cf05a980a1a1eba7b83c92",
+      "bytes": 14645
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/tests/schema-files.test.mjs",
+      "relative": "tests/schema-files.test.mjs",
+      "start": 1,
+      "end": 99,
+      "sha256": "b06788a4e70c284552d6e37eaf8b832b8828ee2a3e33494130932cd0e19ad1e1",
+      "bytes": 6951
+    },
+    {
+      "context": "B — separater neuer Entwicklungscheckout (feat/live-supabase)",
+      "path": "/Users/jakobheinbach/Documents/Documents/Schaefer_Konfigurator_supabase/schaefer-konfigurator-live/package.json",
+      "relative": "package.json",
+      "start": 1,
+      "end": 42,
+      "sha256": "83ce48d527b88c64b4ff873708516c91833d8aa73163171851853b4ba0cb246d",
+      "bytes": 1516
+    }
+  ]
+}

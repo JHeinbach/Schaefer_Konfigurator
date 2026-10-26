@@ -1,0 +1,20 @@
+GEMINI-PAKET – SCHÄFER KONFIGURATOR
+Quellenstand: 14.10.2026
+
+1. In Gemini einen neuen Chat öffnen und eine Variante mit Dokumentanalyse und Dateierstellung verwenden, sofern verfügbar.
+2. Genau die zehn .txt-Dateien aus UPLOAD_DIESE_10_DATEIEN gemeinsam anhängen. Jede Datei bündelt mehrere zusammengehörige Originalquellen. Es sind zusammen etwa 1,5 MB Text; die größte Datei hat etwa 356 KB.
+3. GEMINI_PROMPT.txt öffnen, den gesamten Text kopieren und als Nachricht in denselben Chat einfügen. Der Prompt zählt so nicht als elfter Dateianhang.
+4. Gemini soll das fertige Erklär-PDF erstellen. Das Paket enthält bewusst noch kein fertiges Erklär-PDF.
+
+Nicht zusätzlich hochladen: SO_BENUTZEN.txt, QUELLENMANIFEST.json oder das gesamte ZIP. Das ZIP dient nur dem gemeinsamen Transport/Entpacken; für die Analyse die zehn enthaltenen Textdateien auswählen.
+
+WAS DU BEKOMMST
+- Originalcode mit Originaldateinamen, Zeilennummern und Prüfsummen.
+- Schwerpunkte: Breitenklick und Zustand, Produktregeln und Artikel, parametrische 3D-Modelle, GLB, Kamera, Rendering, Datenfluss und Speichern, Rechte, Datenbank, Infrastruktur.
+- Reale Spind-Beispielrechnungen und Testbelege.
+- Klare Trennung zwischen dem von dir genannten Live-Ordner und der neueren lokalen Datenbankentwicklung.
+- Ein ausführlicher Prompt für verständliche Erklärungen, professionelle Diagramme, Quellenbelege und kritische Kollegenfragen.
+
+PRÜFUNG DIESES PAKETS
+Der angefragte Live-Stand wurde im Code untersucht und seine vorhandenen Tests erneut ausgeführt: 24/24 bestanden. Die Beispielauswahl wurde mit der echten Engine gerechnet. Der neuere Entwicklungsstand und die bestehende Infrastruktur-Dokumentation wurden nur gelesen; Cloudbetrieb und neue Entwicklung wurden nicht erneut als Ganzes getestet.
+Keine Zugangsdaten-, Umgebungs- oder Kundendatenbankdateien beigelegt. Kein Anwendungscode geändert, kein Commit, kein manueller Push und kein Deployment vorgenommen.

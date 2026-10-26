@@ -371,7 +371,7 @@ export function registerStaff(r) {
     const b = await readJson(req, 5 * 1024 * 1024);
     const def = b.definition || await catalog.draftDefinition(params.id);
     if (!def) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
-    sendJson(res, 200, sampleTest(def));
+    sendJson(res, 200, { ...sampleTest(def), modellBefunde: await modelCheck(def.model, def) });
   });
   r.post('/api/intern/produkte/:id/veroeffentlichen', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
@@ -502,8 +502,8 @@ export function registerStaff(r) {
    --------------------------------------------------------------------- */
 /** Antwort eines KI-Werkzeugs lesen und prüfen: { text } (Rohantwort) oder { definition } (Objekt) */
 async function readAiImport(b) {
-  let parsed;
-  try { parsed = b.definition && typeof b.definition === 'object' ? b.definition : extractJson(b.text); }
+  let parsed; const repairs = [];
+  try { parsed = b.definition && typeof b.definition === 'object' ? b.definition : extractJson(b.text, repairs); }
   catch (e) { if (e instanceof ImportError) fail(422, e.message, { hinweis: e.hint, code: 'ki_json' }); throw e; }
   let n;
   try { n = normalizeImport(parsed); }
@@ -529,7 +529,7 @@ async function readAiImport(b) {
   }
   const bericht = appendImportIssues(analyzeImport(n.definition), extra);
   if (!bericht.issues.some(i => i.level === 'fehler' && ['Grunddaten', 'Produktpaket'].includes(i.area))) appendImportIssues(bericht, await modelCheck(n.definition.model, n.definition));
-  return { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht, paket, korrekturPrompt: correctionPrompt(bericht) };
+  return { definition: n.definition, notes: [...repairs, ...n.notes], offeneFragen: n.openQuestions, bericht, paket, korrekturPrompt: correctionPrompt(bericht) };
 }
 let exampleCache = null;
 function aiExample() {
@@ -548,7 +548,8 @@ async function modelCheck(model, definition) {
     const report = await assetsDb.modelReport(source.assetId);
     if (!report) { issues.push({ level: 'fehler', area: 'Darstellung', message: `${label}: Das zugeordnete 3D-Modell ist nicht mehr vorhanden.`, hint: 'Bitte das Modell erneut hochladen oder ein anderes wählen.' }); continue; }
     const meta = { nodes: report.bauteilMetadaten || (report.bauteile || []).map(name => ({ name })), materials: (report.materialien || []).map(name => ({ name })), animations: (report.animationen || []).map(name => ({ name })) };
-    const needsRefs = source.nodes?.some(n=>n.refs?.length) || source.materials?.some(m=>m.nodeRef) || [source.transforms, source.movements, source.repetitions].some(list => list?.some(r => r.ref));
+    const some = (list, check) => Array.isArray(list) && list.some(item => item && check(item));
+    const needsRefs = some(source.nodes, n => n.refs?.length) || some(source.assemblies, g => g.refs?.length) || some(source.materials, m => m.nodeRef) || [source.transforms, source.movements, source.repetitions, source.buttons].some(list => some(list, r => r.ref));
     if (needsRefs && !meta.nodes.some(n=>n.ref) || !report.bauteilMetadaten && (source.repetitions?.length || model.components?.length)) {
       // Bei älteren Uploads die unveränderte Hierarchie einmalig aus der Originaldatei lesen.
       const metadataKey = source.assetId + (needsRefs ? ':web' : ':original');

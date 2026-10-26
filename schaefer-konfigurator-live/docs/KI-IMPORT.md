@@ -3,6 +3,53 @@
 Stand 22.10.2026. Der Standardablauf benötigt nur **Ihr GLB auf der Website und Text als KI-Ausgabe**.
 Die Website erzeugt den passenden Prompt aus den tatsächlich ausgewählten Modellen. Herstellerunabhängig.
 
+## Bewegliche Baugruppen und Buttons
+
+Die KI kann einzelne CAD-Teile mit `model.assemblies` zu benannten, verschachtelten Baugruppen verbinden.
+Beispiel: Türblatt und Schloss gehören zu „Tür links“, die Klinke zu deren Untergruppe „Klinke“.
+Eine Bewegung mit `assembly: "tuer-links"` bewegt alle Teile gemeinsam. Eine zweite Bewegung der
+Untergruppe dreht nur die Klinke relativ zur Tür. Die ursprünglichen CAD-Referenzen bleiben erhalten.
+
+- Gruppen: `id`, `label`, `refs` (eindeutige `node:…`-Referenzen), optional `parent` (Gruppen-ID)
+  und `originRef` (eindeutiger CAD-Knoten als Bezugspunkt, z. B. das Scharnier).
+- Bewegungsziel: genau eines von `assembly`, `ref` oder `name`. Sonstige Bewegungsfelder wie bisher.
+- Mit `originRef` gilt der Pivot relativ zu diesem Bezug und dessen Ausrichtung; für einen Scharnierknoten
+  meist `[0,0,0]`. Der Bezug folgt parametrischen Bauteilversätzen. Ohne Bezugspunkt gilt der Pivot in physischen
+  Millimetern relativ zum GLB-Dateiursprung. Bei CAD-Knotenzielen bleibt er im lokalen Bauteil-Koordinatensystem.
+- Das Menü zeigt sichtbare Funktionen nach oberster Baugruppe. `menu: false` versteckt z. B. die
+  Unterbewegung der Klinke; sie bleibt durch einen eigenen Button steuerbar.
+- Buttons unter `model.buttons`: `id`, `label`, `animation` (Bewegungs-/Clip-ID) und ein Ziel
+  (`assembly`, `ref` oder `name`). Ohne `position` automatisch an der lokalen Vorderseite.
+  Optional `position: [X,Y,Z]` in physischen lokalen Millimetern; der Button folgt dem bewegten Ziel.
+  Optional `normal: [X,Y,Z]` begrenzt die Sichtbarkeit auf die zugewandte Seite.
+- Je GLB maximal 100 Gruppen und 100 Buttons. Referenzen, Kreisfreiheit und Querverweise werden
+  beim Import, bei der Abschnittsprüfung und vor Veröffentlichung geprüft.
+
+Die neue Gruppierung ergänzt die bestehende Montage mehrerer GLB-Dateien. Bauteile derselben Datei
+werden über `assemblies` zusammengefasst, zusätzliche Dateien weiterhin über `components`/`mount`
+montiert. An einer Tür montierte weitere Dateien folgen deren Bewegung. Geometrie muss getrennt
+vorliegen; eine verschmolzene Tür kann durch die Gruppierung nicht aus einem Korpus gelöst werden.
+
+## Einzelne Abschnitte mit KI ändern
+
+Im bestehenden Produkt: **3D-Darstellung → Gezielt mit KI ändern**. Verfügbare Abschnitte:
+
+| Abschnitt | Austauschbare Felder |
+|---|---|
+| Animationen & Buttons | `movements`, `animations`, `buttons` |
+| Bewegliche Baugruppen | `assemblies` |
+| Farben & Texturen | `materials` |
+| Maße & Anordnung | `dimensions`, `transforms`, `repetitions` |
+
+1. Abschnitt öffnen, Änderungswunsch eingeben und den kurzen Prompt kopieren. Er enthält den aktuellen Abschnitt und nur benötigte Verknüpfungen. Das GLB separat beilegen; eine kompakte Bauteilreferenzliste ist optional.
+2. KI-Antwort einfügen. Einzelne geänderte Einträge mit ihrer `id` reichen, z. B. `{"movements":[{"id":"tuer-links","to":"90°"}]}`. Ausgelassene Einträge und Felder bleiben erhalten.
+3. **Abschnitt prüfen** vereinheitlicht eindeutige Schreibweisen, Zahlen/Einheiten, XYZ-Objekte und Referenzen. Auch Codeblöcke, Kommentare, einfache Anführungszeichen und letzte Kommas sind erlaubt. Unter **Korrekturen und geprüfte Fassung anzeigen** steht das genaue Ergebnis. Die tatsächliche GLB-Zuordnung wird zusätzlich serverseitig geprüft.
+4. **Geprüften Abschnitt übernehmen**, Vorschau kontrollieren und **Als Entwurf speichern**.
+
+Direkte Abschnittsfelder, `{data: …}` und die bisherige Hülle `konfigurator-modellabschnitt` bleiben nutzbar. Bei einer Hülle müssen Produkt, Modell, Quelldatei und Abschnitt weiterhin übereinstimmen. Unbekannte Felder, mehrdeutige CAD-Namen, fehlende mechanische Angaben oder ungültige Grenzen werden nicht geraten; die Antwort bleibt dann zur Korrektur im Dialog.
+
+**Löschen bewusst angeben:** `{"remove":{"movements":["tuer-links"],"buttons":["tuer-button"]}}`. Buttons müssen bei entfernten Bewegungen mit entfernt oder neu verknüpft werden. Leere Listen im normalen Teilimport löschen nichts. Für einen bewusst vollständigen Listenaustausch ist `"mode":"replace"` möglich; die Prüfung zeigt dies vor der Übernahme an. Die Prüfung verändert weder den Editor noch gespeicherte Produkte. Andere Produktbereiche bleiben erhalten.
+
 ## Standardablauf: GLB hochladen, KI liefert ausschließlich JSON
 
 1. **Produkte → Mit KI importieren** öffnen. Ablauf **Eigenes GLB + Regeldatei der KI** wählen (voreingestellt).

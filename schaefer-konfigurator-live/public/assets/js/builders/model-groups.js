@@ -1,0 +1,78 @@
+/* =====================================================================
+   Bewegliche GLB-Baugruppen zur Laufzeit
+   Inhalt
+     1. CAD-Bauteile ohne Verschiebung oder Verlust ihrer lokalen Achsen gruppieren
+     2. Verschachtelte Gruppen erlauben unabhängige Unterbewegungen
+     3. Animationsbuttons lokal am beweglichen Ziel verankern
+   ===================================================================== */
+import { modelNodeMatches } from '../../../../shared/model-node-refs.js';
+import { groupForTarget, rootGroup } from '../../../../shared/model-groups.js';
+export function buildGroups(THREE, root, specs = []) {
+  if (!specs.length) return new Map();
+  const groups = new Map(), byRef = new Map(), visibility = new Map();
+  root.updateWorldMatrix(true, true);
+  root.traverse(node => { const ref = node.userData.sourceNodeRef; if (!ref) return; if (!byRef.has(ref)) byRef.set(ref, []); byRef.get(ref).push(node); let visible = true; for (let p = node.parent; p; p = p.parent) visible &&= p.visible; visibility.set(node, visible); });
+  const depth = spec => { let d = 0, p = spec; const seen = new Set(); while (p?.parent && !seen.has(p.id)) { seen.add(p.id); d++; p = specs.find(x => x.id === p.parent); } return d; };
+  const ordered = [...specs].sort((a, b) => depth(a) - depth(b));
+  for (const spec of specs) {
+    const group = new THREE.Group(); group.name = spec.label || spec.id;
+    Object.assign(group.userData, { sourceAssemblyId: spec.id, sourceAssemblyLabel: spec.label });
+    groups.set(spec.id, group);
+  }
+  for (const spec of ordered) {
+    const parent = groups.get(spec.parent) || root, frame = new THREE.Group(); frame.matrixAutoUpdate = false;
+    let origin = root.matrixWorld;
+    if (spec.originRef) {
+      const anchors = byRef.get(spec.originRef) || [];
+      if (anchors.length !== 1) throw new Error('Der Baugruppen-Bezugspunkt fehlt oder wird vervielfältigt. Bitte einen eindeutigen Punkt wählen.');
+      const position = new THREE.Vector3(), rotation = new THREE.Quaternion(), scale = new THREE.Vector3();
+      anchors[0].matrixWorld.decompose(position, rotation, scale);
+      // CAD-Skalierung des Ankers nicht auf die Baugruppe übertragen; Millimeter bleiben physisch.
+      root.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), scale);
+      origin = new THREE.Matrix4().compose(position, rotation, scale);
+    }
+    parent.updateWorldMatrix(true, false); frame.matrix.copy(parent.matrixWorld).invert().multiply(origin);
+    parent.add(frame); frame.add(groups.get(spec.id));
+  }
+  // Eltern zuerst: der feste Zwischenrahmen bewahrt auch Scherungen aus skalierten CAD-Eltern.
+  // Die Originaltransformation des Bauteils bleibt für seine eigene Bewegung unverändert.
+  for (const spec of ordered) {
+    const group = groups.get(spec.id);
+    for (const ref of spec.refs || []) for (const node of byRef.get(ref) || []) {
+      if (!node.parent) continue;
+      group.updateWorldMatrix(true, false); node.parent.updateWorldMatrix(true, false);
+      const frame = new THREE.Group(); frame.matrixAutoUpdate = false;
+      frame.visible = visibility.get(node);
+      frame.matrix.copy(group.matrixWorld).invert().multiply(node.parent.matrixWorld);
+      group.add(frame); frame.add(node);
+    }
+  }
+  return groups;
+}
+export function movementPresentation(model, motion, catalog) {
+  const group = rootGroup(model, groupForTarget(model, motion, catalog));
+  return { menu: motion.menu !== false, ...(group ? { assembly: group.id, assemblyLabel: group.label } : {}) };
+}
+export function buildModelButtons(THREE, root, model, groups, unitScale = 1) {
+  const buttons = [];
+  for (const b of model.buttons || []) {
+    const targets = [];
+    if (b.assembly) { if (groups.has(b.assembly)) targets.push(groups.get(b.assembly)); }
+    else root.traverse(node => { if (modelNodeMatches(b, node)) targets.push(node); });
+    for (const obj of targets) {
+      if (b.assembly) { let visible = false; obj.traverseVisible(n => { if (n.isMesh) visible = true; }); if (!visible) continue; }
+      let at;
+      if (b.position) at = new THREE.Vector3(...b.position).multiplyScalar(.001 * unitScale);
+      else {
+        // Grenzen in lokalen Zielachsen bestimmen, auch bei gedrehten Gruppen.
+        obj.updateWorldMatrix(true, true);
+        const inv = obj.matrixWorld.clone().invert(), box = new THREE.Box3();
+        obj.traverseVisible(n => { if (n.isMesh) { n.geometry.computeBoundingBox(); box.union(n.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(n.matrixWorld))); } });
+        at = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+        if (!box.isEmpty()) at.z = box.max.z + .008 * unitScale;
+      }
+      buttons.push({ anim: b.animation, obj, at, n: new THREE.Vector3(...(b.normal || [0, 0, 1])).normalize(), twoSided: b.normal === undefined, label: b.label });
+    }
+  }
+  return buttons;
+}
