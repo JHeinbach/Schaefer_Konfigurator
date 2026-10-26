@@ -10,6 +10,7 @@ const StageFloat = createStageFloat({
   topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
   setZoom: (z, ms) => Stage.setViewZoom(z, ms),
+  onVisibility: visible => Stage.setPresentationVisible(visible),
   onChange(st) {
     // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
     Stage.controls.touchScroll = st === 'docked';
