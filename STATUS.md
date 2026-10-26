@@ -1,3 +1,14 @@
+<!-- claude:rack-ausbau-20261026:start -->
+## Rack-Bereich: Datenbank, eigener Mitarbeiterbereich, Produktpflege – 26.10.2026, 10:59 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #448701):** Rack-Konfigurationen in die Datenbank; 3D-Knopf weg und Bedienung wie beim Spind; Mitarbeiterbereich wie beim Spind, aber nur mit Rack-Produkten (zwei Bereiche, eine Infrastruktur, Konten für beide); Produktpflege inkl. Anlegen; präsentationsreif, Modelle optimiert.
+- **Umsetzung:** Migration 0009 (`products.area`); Rack-Produkte als Produktversionen (`engine: 'rack'`, 6 Startprodukte mit Vorlagen und Shop-Preisen); Server-Rack-Engine (`server/lib/rack-engine.js`, node:vm mit rack/src) rechnet beim Speichern neu; Rack-Konfigurator mit Produkten aus der DB, Konto-Funktionen (Speichern, Senden, Mitarbeiter für Kunden, Vorgang öffnen, Als Vorlage speichern, Entwurf testen), 3D-Knopf entfernt (Kamerafahrten); `/rack` für Mitarbeiter- und Kundenkonten (sonst Anmeldeseite, `RACK_OEFFENTLICH=1` für Gäste); `/rack/intern` = Mitarbeiterbereich IT-Racks (Listen, Kennzahlen, Aufgaben, Suche nach Bereich); Rack-Produktpflege `rack-produkt.js` (5 Schritte, Preise je Bestellnummer inkl. aller Komplettschränke). Leistung: Nahansicht der Wabenlochung erst bei Bedarf (Grafikspeicher ~halbiert). Fehler im Kundenportal behoben (leere Seite für angemeldete Kunden, auch auf main).
+- **Prüfungen (lokal, belegt):** 242/242 Tests (neu `tests/rack-db.test.mjs`), Format, Typen, Build ohne Befunde. Browser: Mitarbeiter speichern/öffnen/Vorlage, Produktpflege Preis → Veröffentlichen v2 → Preis im Konfigurator, Kunde senden → Portal. Lokale Testkonten nur in lokaler PGlite.
+- **GitHub:** Branch `feat/rack-ausbau` (Commits `14b2437`, `3975b12`), [PR #34](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/34) offen. Kein Deployment ausgelöst.
+- **Offen:** IS-1-Schrankpreise fehlen (nur öffentliche Shop-Preise vorhanden) → in Produktpflege eintragen; Anfragen per E-Mail-Benachrichtigung wie im Spind-Bereich ungeprüft; nach Merge legt die Erstbefüllung die 6 Rack-Produkte in Produktion an.
+
+<!-- claude:rack-ausbau-20261026:end -->
+
 <!-- claude:rack-bereich-20261026:start -->
 ## Rack-Konfigurator als versteckter Bereich /rack in Live – 26.10.2026, 09:31 (Europe/Berlin), Claude Code
 
