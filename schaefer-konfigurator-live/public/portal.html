@@ -55,6 +55,9 @@ import { $, $$, esc, icon, api, toast, openDialog, openSheet, confirmDialog, ses
 
 const QS = new URLSearchParams(location.search);
 let filter = 'alle', data = { items: [], statuses: {} };
+// Vor dem ersten await definieren: render() läuft schon beim Start (vorher „Cannot access 'inGroup' before initialization“ → leere Seite)
+const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
+const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
 await loadSession();
 if (QS.get('bestaetigen')) await renderConfirm(QS.get('bestaetigen'));
 else if (QS.get('link')) await renderLink(QS.get('link'));
@@ -179,8 +182,7 @@ function renderSignupSent(r, body) {
 }
 
 /* ---------- 4. Meine Konfigurationen ---------- */
-const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
-const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
+
 async function reload() { try { data = await api('/api/meine/konfigurationen'); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); } render(); }
 function render() {
   const u = session.user, items = data.items.filter(i => inGroup(filter, i));

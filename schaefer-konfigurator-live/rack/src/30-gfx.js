@@ -321,6 +321,8 @@ const GFX = (() => {
       return g;
     });
   }
+  // Platzhalter für noch nicht gebaute Nahansichten (keine Eckpunkte → nichts zu zeichnen)
+  const EMPTY_GEO = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); g.boundingSphere = new THREE.Sphere(); return g; })();
   // Lochblech mit LOD: nah = echte Löcher, fern = mipmap-gemittelte Alphatextur (vermeidet Moiré)
   function perfPanel(w, h, material, { kind = 'hex', pitch = 6.7, flat = 6.0, dia = 3.8, thick = 1.5, lodDist = 1.6 } = {}) {
     const lod = new THREE.LOD(); lod.name = kind === 'hex' ? `Wabenlochung SW ${flat}/${pitch}` : kind === 'square' ? `Quadratlochung Qg ${dia}–${pitch}` : `Rundlochung Rv ${dia}–${pitch}`;
@@ -348,9 +350,14 @@ const GFX = (() => {
       }));
     far.renderOrder = 2;
     if (quality.level === 'standard' || kind !== 'hex') { lod.addLevel(far, 0); return lod; }
-    const near = new THREE.Mesh(perfSheet(w, h, pitch, flat, thick), material);
+    // Nahansicht (echte Löcher, bis ~1 Mio. Dreiecke je Tür) erst bauen, wenn die Kamera tatsächlich so nah kommt:
+    // spart beim Aufbau Rechenzeit, Arbeits- und Grafikspeicher (vorher für jede Tür und Größe vorab erzeugt)
+    const near = new THREE.Mesh(EMPTY_GEO, material);
     near.castShadow = true;
     lod.addLevel(near, 0); lod.addLevel(far, lodDist);
+    const update = lod.update.bind(lod);
+    lod.update = camera => { update(camera); if (near.geometry === EMPTY_GEO && lod.autoUpdate && lod.getCurrentLevel() === 0) near.geometry = perfSheet(w, h, pitch, flat, thick); };
+    lod.userData.nearLazy = true;
     return lod;
   }
 

@@ -8,6 +8,7 @@
      3. Listen je Bereich: /intern sieht keine Rack-Vorgänge, /rack/intern keine der Betriebseinrichtung
      4. Produktpflege: anlegen nur im eigenen Bereich, Prüfung, Preis ändern, veröffentlichen, neuer Preis gilt
      5. Gäste: keine Rack-Anfragen ohne Konto; Rack-Produkte nicht im Konfigurator Betriebseinrichtung
+     6. Kundenportal: lädt für angemeldete Kunden, Rack-Vorgänge öffnen im Rack-Konfigurator
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -128,4 +129,13 @@ test('Gäste: keine Rack-Anfrage ohne Konto; Rack-Produkte nicht im Konfigurator
   assert.equal((await rackGet(staff, '/api/produkt/rack-px')).status, 200);
   assert.equal((await rackGet(staff, '/api/produkt/spind')).status, 404);
   assert.equal((await client(B).get('/api/katalog?bereich=rack')).status, 401);
+});
+
+/* 6. Kundenportal */
+test('Kundenportal: Filter vor dem ersten await definiert (sonst leere Seite), Rack-Vorgänge öffnen /rack', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync(new URL('../public/portal.html', import.meta.url), 'utf8');
+  const firstAwait = html.search(/^await /m), groups = html.indexOf('const inGroup');
+  assert.ok(groups > 0 && groups < firstAwait, 'inGroup muss vor dem ersten top-level await stehen');
+  assert.match(html, /c\.bereich === 'rack' \? `\/rack\?vorgang=/);
 });

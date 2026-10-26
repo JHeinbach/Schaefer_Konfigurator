@@ -1,32 +1,50 @@
-# Rack-Konfigurator im Live-Konfigurator (Bereich `/rack`)
+# Rack-Konfigurator im Live-Konfigurator (Bereich IT-Racks)
 
-Der 3D-Rack-Konfigurator von SCHÄFER IT-Systems (sechs Grundmodelle, Kühlung, Strom, Monitoring, Zubehör, Prüfbericht, Exporte) läuft als **eigener, versteckter Bereich** in `schaefer-konfigurator-live`.
+Eine Infrastruktur, zwei Bereiche: **Betriebseinrichtung** (Konfigurator `/`, Mitarbeiterbereich `/intern`) und **IT-Racks** (Rack-Konfigurator `/rack`, Mitarbeiterbereich `/rack/intern`). Konten (Mitarbeiter und Kunden), Kunden, Team, Protokoll und Papierkorb sind gemeinsam; Produkte und Konfigurationen gehören je zu einem Bereich (`products.area`, Migration 0009).
 
 ## Zugang
 
-- Adresse `/rack` – kein Link im Kundenkonfigurator. Einstieg im Mitarbeiterbereich über das Konto-Menü („Rack-Konfigurator (intern)“).
-- Immer hinter dem Entwicklerpasswort **und** der Mitarbeiteranmeldung. Ohne Anmeldung: Weiterleitung zur Anmeldung, danach zurück zu `/rack`.
-- Ausgeliefert ausschließlich von `server/lib/rack.js` (lokal über `server/local.js`, auf Vercel über die Funktion `api/index.js`). Deshalb liegt hier nichts unter `public/`.
+| Adresse | Wer | Was |
+|---|---|---|
+| `/rack` | Mitarbeiter- **oder** Kundenkonto (ohne Konto: Anmeldeseite) | Rack-Konfigurator; Speichern, Senden, Teilen über das Konto |
+| `/rack/intern` | Mitarbeiter (Anmeldung mit Zwei-Faktor wie in `/intern`) | Mitarbeiterbereich IT-Racks: Übersicht, Konfigurationen, Kunden, Rack-Produkte, Verwaltung |
+
+- Immer hinter dem Entwicklerpasswort. Kein Link im Konfigurator Betriebseinrichtung; Einstieg über das Konto-Menü im Mitarbeiterbereich („Zum Bereich IT-Racks“) oder die Adresse.
+- `RACK_OEFFENTLICH=1` öffnet `/rack` für Gäste (unverbindliche Anfrage ohne Konto). Standard: aus.
+- Ausgeliefert nur von `server/lib/rack.js` (Vercel: Umleitung auf die Funktion, `includeFiles rack/**`), deshalb nichts unter `public/`.
+
+## Daten und Berechnung
+
+- **Rack-Produkte** sind echte Produktversionen (`definition.engine = 'rack'`): Grundmodell, Name, Beschreibung, erlaubte Breiten/Höhen/Tiefen/Farben (NT Box: Varianten), Vorlagen und Netto-Listenpreise je Bestellnummer. Startprodukte: die sechs Grundmodelle (`data/seed/products/2N-rack-*.json`, erzeugt mit `node tools/rack/startprodukte.mjs`).
+- **Rack-Engine** (`server/lib/rack-engine.js`): lädt `rack/src/10, 11, 12, 13, 20` – denselben Code wie der Browser – in einem abgeschotteten `node:vm`-Kontext. Beim Speichern rechnet der Server Ausführung, Stückliste, Preise (Cent), Endproduktnummer und Merkmalsbewertung neu; unbekannte Felder aus dem Browser werden verworfen. Gespeichert wird wie im Bereich Betriebseinrichtung über `quoteService.save()` → `save_quote_atomic`.
+- Preise: nur, was in der Preisliste des Produkts steht (Startwerte = öffentliche Shop-Preise); sonst „auf Anfrage“. Gespeicherte Vorgänge behalten ihren Preis.
 
 ## Aufbau
 
 | Pfad | Inhalt |
 |---|---|
 | `src/00-head.html` | Seitenkopf, Designsystem „Werkstattlicht“ des Kundenkonfigurators, Rack-spezifische Bausteine, Seitengerüst |
-| `src/05-imports.js` | Three.js-Module aus `/vendor` |
-| `src/10-…79-*.js` | Katalog, Regeln, Engine, 3D-Modelle, Bühne, Exporte, Projekte, Oberfläche (aus `SCHAEFER Rack-Konfigurator/src2`) |
-| `assets/` | Laufzeitbilder: Ansichten der Vorlagen (`views/`), freigestellte Modell-/Vorlagenbilder (`thumbs/`), Optionsbilder (`options/`) |
+| `src/05-imports.js` | Three.js, Ansichtsführung (`view-guidance.js`), Serveranfragen (`request.js`) |
+| `src/10…20` | Katalog, Artikel, Regeln, **Produkte aus der Datenbank (`13-produkte.js`)**, Prüfbericht und Stückliste |
+| `src/30…60` | 3D-Modelle, Bühne, Vorschaubilder, Exporte, Projekte auf diesem Gerät |
+| `src/70…79` | Oberfläche, **Konto (`75-konto.js`)**, Start |
+| `assets/` | Laufzeitbilder (Ansichten, freigestellte Modelle/Vorlagen, Optionsbilder) |
 
-Der Server setzt `00-head.html` und alle `NN-*.js` zu einer Seite mit **einem** Modul zusammen (lokal bei jedem Aufruf, auf Vercel einmal je Instanz). Bildpfade sind absolut (`/rack/assets/…`), Three.js und die Schrift kommen aus `/vendor` des Live-Konfigurators.
+Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`), `rack-produkt.js` (Produktpflege).
 
-## Ändern
+## Bedienung im Überblick
 
-1. Bausteine in `src/` bearbeiten; lokal `npm start` und `/rack` neu laden.
-2. Kein wörtliches `</script>` in Bausteinen (würde das eingebettete Modul beenden).
-3. Prüfen: `npm test` (u. a. `tests/rack.test.mjs`), `npm run check`.
+- Konfigurator: Bühne immer frei drehbar (kein „3D-Ansicht“-Knopf mehr); feste Ansichten in der Bildleiste sind Kamerafahrten; Abschnitte rechts führen die Kamera mit.
+- Speichern: Kunde → „Meine Konfigurationen“ (auch im Kundenportal); Mitarbeiter → Vorgang für einen Kunden. „Unverbindlich anfragen“ sendet an SCHÄFER (Kunde) bzw. speichert (Mitarbeiter).
+- Mitarbeiter im Konfigurator: Konto-Menü → „Als Vorlage für dieses Produkt speichern“ (landet im Entwurf), Produktpflege, Konfigurationen.
+- Produktpflege (`/rack/intern/produkte`): neues Produkt auf Basis eines Grundmodells oder als Kopie; Schritte Grunddaten, Ausführungen, Vorlagen, Artikel & Preise, Prüfen & Veröffentlichen; „Im Konfigurator testen“ öffnet den Entwurfsstand (`/rack?entwurf=<Produkt>`).
 
-## Stand und nächste Schritte (26.10.2026)
+## Ändern und prüfen
 
-- Design an den Kundenkonfigurator angeglichen (Kopfzeile mit Wortmarke, Konfigurationsleiste, Vorlagen-Karten, nummerierte Ausstattungskategorien, Werkzeugleiste, Zusammenfassung, Fußzeile).
-- Projekte weiterhin im Browser (IndexedDB) und als Datei; **noch nicht** in der Datenbank. Speichern/Teilen über Konten wie im Kundenkonfigurator braucht eine neue Migration und ist der nächste Schritt.
-- Anfragen öffnen weiterhin das E-Mail-Programm (`RK_CONFIG.requestEndpoint` leer).
+1. Bausteine in `src/` bearbeiten; lokal `npm start`, `/rack` neu laden (Server-Module nach Änderung neu starten).
+2. Kein wörtliches `</script>` in Bausteinen.
+3. `npm test` (u. a. `tests/rack.test.mjs`, `tests/rack-db.test.mjs`), `npm run check`, `npm run typecheck`.
+
+## Leistung
+
+Die Nahansicht der Wabenlochung (echte Löcher, bis ~1 Mio. Dreiecke je Tür) entsteht erst, wenn eine Kamera so nah herankommt (`30-gfx.js`, `perfPanel`). Aus der Ferne zeichnet die Bühne eine Alphatextur. Batching und Instanzierung fassen gleiche Teile zusammen.
