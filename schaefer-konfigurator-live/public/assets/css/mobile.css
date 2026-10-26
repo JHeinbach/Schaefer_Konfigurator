@@ -125,12 +125,12 @@ a, label, [role="button"], .cat-h, .vw, .rc, .reco-card { -webkit-tap-highlight-
    • iOS Safari lässt eine WebGL-Leinwand flackern, wenn darüber eine Ebene mit Weichzeichner (backdrop-filter)
      ein- oder ausblendet → Überlagerungen auf dem Telefon fast deckend statt Glas.
    • overflow: hidden am Dokument baut auf iOS haftende und feste Ebenen neu auf → Seite stattdessen über
-     abgedunkelten Hintergrund und eingegrenztes Scrollen der Blätter sperren. */
+     eingegrenztes Scrollen der Blätter begrenzen; Antippen des Hintergrunds schließt wie gewohnt. */
 @media (max-width: 920px), (pointer: coarse) {
   .modal, .drawer, .flyout, .isheet, .menu, .scrim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .modal, .drawer, .flyout, .isheet, .menu { background: rgba(250,251,252,.985); }
   html.ovl { overflow: visible; }
-  .scrim { touch-action: none; }
+  /* iOS löst Klicks auf reinen Flächen nur zuverlässig aus, wenn sie als anklickbar gelten */
+  .scrim { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .modal, .drawer, .flyout, .isheet, .sheet, .db, .menu { overscroll-behavior: contain; }
-  :is(.modal, .drawer, .flyout) :is(.dh, .df) { touch-action: none; }
 }
