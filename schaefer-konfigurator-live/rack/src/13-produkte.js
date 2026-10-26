@@ -36,7 +36,7 @@ function rackProduct(def) {
     allowed: { widths: numList(a.widths), hes: numList(a.hes), depths: numList(a.depths), colors: strList(a.colors), ntVariants: strList(a.ntVariants) },
     presets: (Array.isArray(r.presets) ? r.presets : []).filter(p => p && p.id && p.state && typeof p.state === 'object')
       .map(p => ({ id: String(p.id), name: String(p.name || p.id), text: String(p.text || ''), state: p.state })),
-    modelSettings: def.model || {}, prices, priceNote: String(r.priceNote || ''),
+    definition: def, modelSettings: def.model || {}, prices, priceNote: String(r.priceNote || ''),
   };
 }
 /** Produkte übernehmen (Reihenfolge = Reihenfolge der Liste). Vorlagen gelten je Produkt. Ohne gültige Produkte:
@@ -128,6 +128,7 @@ function rackSummary(s) {
   ];
   if (s.series === 'nt') rows.splice(2, 0, row('Schrank', 'variante', 'Ausführung', s.ntVariant, (S.variants[s.ntVariant] || {}).name || s.ntVariant));
   if (s.compartments > 1) rows.splice(2, 0, row('Schrank', 'abteile', 'Abteile', s.compartments, `${s.compartments} Abteile`));
+  if (p?.definition) rows.push(...ProductEngine.summarize(p.definition, ProductEngine.evaluate(p.definition, s)));
   return rows;
 }
 

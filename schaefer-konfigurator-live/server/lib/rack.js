@@ -45,6 +45,7 @@ export function rackHtml() {
 /** Derselbe Rack-Baukasten im gemeinsamen 3D-Editor: keine zweite Modellkopie. */
 export function rackModelModule() {
   const imports = `import * as THREE from 'three';
+import * as ProductEngine from '/shared/engine.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRackDoors } from '/assets/js/rack-doors.js';

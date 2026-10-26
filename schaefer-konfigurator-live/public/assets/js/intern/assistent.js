@@ -212,8 +212,8 @@ function paintStep() {
   E.foldBodies.clear();
   disposePreview();
   const i = STEPS.findIndex(s => s.id === E.step), s = STEPS[i];
-  const rackFields = isRack() && ['auswahl', 'regeln', 'artikel'].includes(E.step);
-  const body = rackFields ? '<div id="rackFields"></div>' : { grunddaten: stepBasics, darstellung: stepModel, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
+  const rackFields = isRack() && ['auswahl', 'artikel'].includes(E.step);
+  const body = (rackFields ? '<section class="card ed-card"><h3>Katalogausführung</h3><div id="rackFields"></div></section>' : '') + { grunddaten: stepBasics, darstellung: stepModel, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
   $('#stepBody', E.el).innerHTML = `<header class="step-intro"><span class="eyebrow">Schritt ${i + 1} von ${STEPS.length}</span><h2>${s.title}</h2><p>${s.sub}</p></header><div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   for (const fold of $$('[data-fold]', E.el)) fold.open = E.openFolds.has(fold.dataset.fold);
@@ -484,6 +484,8 @@ function stepChars() {
   const groups = card('Kategorien', 'Abschnitte im Konfigurator, z. B. „Maße“, „Ausstattung“, „Farben“.', `<div style="display:grid;gap:8px">${d.groups.map((g, i) => `<div style="display:flex;gap:8px"><input class="input" data-path="groups.${i}.name" value="${esc(g.name)}">${btn('delGroup', i, icon('trash', 's'), 'icn del')}</div>`).join('')}</div><div style="margin-top:10px">${btn('addGroup', '', 'Kategorie hinzufügen', 'ghost sm', 'plus')}</div>`);
   const list = chars().map((c, i) => `<details class="charbox" ${E.openChar === c.id || E.openChars.has(c.id) ? 'open' : ''} data-char="${esc(c.id)}"><summary>${icon(c.type === 'quantity' ? 'plus' : 'layers')}<span><span class="t">${esc(c.name || '(ohne Namen)')}</span><br><span class="s">${c.type === 'quantity' ? `Anzahl ${c.min ?? 0}–${c.max ?? 10}` : `${(c.values || []).length} Werte`} · ${esc((d.groups.find(g => g.id === c.group) || {}).name || 'ohne Kategorie')}</span></span><span>${btn('moveChar', `${i}|-1`, '↑', 'icn')}${btn('moveChar', `${i}|1`, '↓', 'icn')}</span></summary><div class="inner">
       <div class="grid3">${fld('Name', `characteristics.${i}.name`)}<div class="field"><label>Kategorie</label>${sel(`characteristics.${i}.group`, d.groups.map(g => [g.id, g.name]), c.group, { empty: '– keine –' })}</div>${c.type === 'quantity' ? fld('Einheit', `characteristics.${i}.unit`, { ph: 'Stück' }) : `<div class="field"><label>Darstellung</label>${sel(`characteristics.${i}.display`, DISPLAY, c.display || 'buttons')}</div>`}</div>
+      ${fld('SAP-Merkmal (optional)', `characteristics.${i}.sapName`, { ph: 'z. B. SCHLOSS' })}
+      ${isRack() ? E.rackEditor.featureFields(c, i) : ''}
       ${fld('Hilfetext für Kunden (optional)', `characteristics.${i}.help`, { ph: 'z. B. Gesamtbreite = Abteile × Abteilbreite + 30 mm' })}
       ${c.type === 'quantity' ? `<div class="grid3">${fld('Minimum', `characteristics.${i}.min`, { type: 'num' })}${fld('Maximum', `characteristics.${i}.max`, { type: 'num' })}${fld('Voreinstellung', `characteristics.${i}.default`, { type: 'num' })}</div>` : valuesTable(c, i)}
       <div style="margin-top:12px">${btn('delChar', i, 'Merkmal löschen', 'danger sm', 'trash')}</div></div></details>`).join('');
@@ -526,10 +528,11 @@ function stepRules() {
    --------------------------------------------------------------------- */
 const MAX_SHOWN = 400;
 function stepArticles() {
-  const mp = main(), keys = mp.keys || [], combos = keys.length ? keys.reduce((n, k) => n * Math.max(1, (charById(E.def, k)?.values || []).length), 1) : 1;
+  const mp = main() || { keys: [], rows: [] }, keys = mp.keys || [], combos = keys.length ? keys.reduce((n, k) => n * Math.max(1, (charById(E.def, k)?.values || []).length), 1) : 1;
   const keyCard = card('Was bestimmt die Artikelnummer?', 'Wählen Sie die Merkmale, für die es eigene Artikelnummern gibt (z. B. Abteile, Breite, Farbe). Ohne Auswahl gilt eine Artikelnummer für alle Ausführungen.', `<div class="chipsel">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<button type="button" data-act="toggleKey" data-arg="${esc(c.id)}" aria-pressed="${keys.includes(c.id)}" data-edit>${esc(c.name)}</button>`).join('')}</div><p class="small muted" style="margin-top:8px">${keys.length ? `${combos.toLocaleString('de-DE')} mögliche Kombinationen · ${mp.rows.length.toLocaleString('de-DE')} Zeilen angelegt` : 'Eine Artikelnummer für alle Ausführungen.'}</p>`);
   let table;
-  if (!keys.length) {
+  if (isRack()) table = '';
+  else if (!keys.length) {
     mp.rows = mp.rows.length ? [{ ...mp.rows[0], v: {} }] : [{ v: {}, sap: '', price: null, text: '' }];
     const pi = E.def.positions.indexOf(mp);
     table = card('Grundartikel', 'Eine Artikelnummer und ein Preis für alle Ausführungen. Aufpreise für einzelne Optionen legen Sie unten an.', `<div class="grid3">${fld('Artikelnummer (SAP)', `positions.${pi}.rows.0.sap`)}${fld('Preis netto (€)', `positions.${pi}.rows.0.price`, { type: 'num' })}${fld('Bezeichnung', `positions.${pi}.rows.0.text`)}</div>`);
@@ -549,7 +552,7 @@ function stepArticles() {
   const opts = E.def.positions.map((p, i) => [p, i]).filter(([p]) => p.role !== 'main');
   const extras = card('Aufpreise und Zubehör', 'Zusätzliche Stücklistenposition, wenn ein bestimmter Wert gewählt ist – z. B. „Sitzbank“ als eigener Artikel.', `${opts.map(([p, i]) => { const c = (p.when || [])[0] || {}; return `<div class="maprow" style="grid-template-columns:1.3fr 1fr 1fr 1fr 110px auto"><input data-path="positions.${i}.name" value="${esc(p.name || '')}" placeholder="Bezeichnung">${sel(`positions.${i}.when.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}${c.c ? sel(`positions.${i}.when.0.in.0`, valueOpts(c.c), (c.in || [])[0], { empty: '– Wert –', rerender: false }) : '<span></span>'}<input data-path="positions.${i}.sap" value="${esc(p.sap || '')}" placeholder="Artikelnummer"><input data-path="positions.${i}.price" data-t="num" value="${p.price ?? ''}" placeholder="Preis">${btn('delItem', `positions|${i}`, icon('trash', 's'), 'icn del')}</div>`; }).join('')}<div style="margin-top:10px">${btn('addExtra', '', 'Aufpreis hinzufügen', 'ghost sm', 'plus')}</div>`);
   const pricing = card('Preisangaben', '', `<div class="grid2">${fld('Preisstand (für Kunden sichtbar)', 'pricing.source', { ph: 'z. B. Preisliste 2027, netto zzgl. USt.' })}${fld('Mehrwertsteuer (z. B. 0,19)', 'pricing.vat', { type: 'num' })}</div>`);
-  return keyCard + table + extras + pricing;
+  return (isRack() ? '' : keyCard + table) + extras + pricing;
 }
 
 /* ---------------------------------------------------------------------
@@ -783,7 +786,7 @@ const ACT = {
   delGroup: i => { const g = E.def.groups[+i]; for (const c of chars()) if (c.group === g.id) c.group = undefined; E.def.groups.splice(+i, 1); changed({ rerender: true }); },
   addChar: async type => {
     const name = (await promptDialog({ title: type === 'quantity' ? 'Neues Anzahl-Merkmal' : 'Neues Merkmal', label: 'Name', help: type === 'quantity' ? 'z. B. „Zusätzliche Fachböden“' : 'z. B. „Abteilbreite“ oder „Farbe Türen“' }) || '').trim(); if (!name) return;
-    const c = { id: uniqueId(name, chars()), name, group: (E.def.groups[0] || {}).id, type };
+    const c = { id: uniqueId(name, [...chars(), ...(E.rackCatalog?.reservedFields || []).map(id => ({ id }))]), name, group: (E.def.groups[0] || {}).id, type };
     if (type === 'quantity') Object.assign(c, { min: 0, max: 10, default: 0, unit: 'Stück' }); else Object.assign(c, { display: 'buttons', values: [] });
     chars().push(c); E.openChar = c.id; changed({ rerender: true });
   },
@@ -802,7 +805,7 @@ const ACT = {
   addAttr: async i => { const c = chars()[+i]; const a = slugify(await promptDialog({ title: 'Weitere Eigenschaft', label: 'Name der Eigenschaft', help: 'Für Zuordnungen im 3D-Modell, z. B. „lock“ für die Verschlussart. Nur Kleinbuchstaben.' }) || '').replace(/-/g, '_'); if (!a) return; for (const v of c.values) v[a] ??= ''; E.openChar = c.id; changed({ rerender: true }); },
   delValue: async arg => {
     const [i, k] = arg.split('|').map(Number), c = chars()[i], v = c.values[k];
-    const rows = (main().rows || []).filter(r => String(r.v?.[c.id]) === String(v.id)).length;
+    const rows = (main()?.rows || []).filter(r => String(r.v?.[c.id]) === String(v.id)).length;
     if (!(await confirmDialog({ title: `Wert „${esc(v.name)}“ löschen?`, text: `${rows ? `${rows} Zeile(n) der Artikeltabelle mit diesem Wert werden gelöscht. ` : ''}Regeln und Vorlagen werden angepasst.`, ok: 'Löschen', danger: true }))) return;
     removeValue(c.id, v.id); c.values.splice(k, 1); if (String(c.default) === String(v.id)) delete c.default; E.openChar = c.id; changed({ rerender: true });
   },
@@ -911,7 +914,7 @@ function onClick(e) {
 function refsTo(cid) {
   const out = [];
   const nRules = E.def.rules.filter(r => (r.when || []).some(c => c.c === cid) || (r.then || {}).c === cid).length; if (nRules) out.push(`${nRules} Regel(n)`);
-  if ((main().keys || []).includes(cid)) out.push('Spalte der Artikeltabelle');
+  if ((main()?.keys || []).includes(cid)) out.push('Spalte der Artikeltabelle');
   if (JSON.stringify([E.def.model, E.def.modelAlternatives || {}]).includes(`{${cid}`)) out.push('Zuordnung im 3D-Modell');
   const componentConditions = [E.def.model, ...Object.values(E.def.modelAlternatives || {})].flatMap(m => m.components || []).filter(p => p.when?.some(c => c.c === cid)).length;
   if (componentConditions) out.push(`${componentConditions} Einsatzbedingung(en) von GLB-Bauteilen`);
@@ -934,7 +937,7 @@ function removeValue(cid, vid) {
   const s = String(vid);
   for (const r of E.def.rules) for (const c of [...(r.when || []), r.then || {}]) if (c.c === cid) { for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(c[k])) c[k] = c[k].filter(x => String(x) !== s); if (String(c.set) === s) delete c.set; }
   for (const root of [E.def.model, ...Object.values(E.def.modelAlternatives || {})]) for (const part of root.components || []) for (const condition of part.when || []) if (condition.c === cid && Array.isArray(condition.in)) condition.in = condition.in.filter(v => String(v) !== s);
-  const mp = main(); mp.rows = (mp.rows || []).filter(r => String(r.v?.[cid]) !== s);
+  for (const p of E.def.positions) if (p.rows) p.rows = p.rows.filter(r => String(r.v?.[cid]) !== s);
   for (const p of E.def.presets) if (p.values && String(p.values[cid]) === s) delete p.values[cid];
 }
 /* Baukasten-Einstellgrößen aus Merkmalsnamen vorschlagen (Breite → width usw.) */

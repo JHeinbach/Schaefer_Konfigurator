@@ -34,3 +34,7 @@ import { buildModel, setGlbOptions } from '/assets/js/builders/index.js';
 import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.js';
 
 import { serveEditorPreview } from '/assets/js/editor-preview.js';
+
+import { createProductStage } from '/assets/js/product-stage.js';
+
+import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';

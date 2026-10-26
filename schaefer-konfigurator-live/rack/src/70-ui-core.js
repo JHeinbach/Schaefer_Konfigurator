@@ -118,7 +118,7 @@ const STEPS = [
 ];
 const CHECK_STEP = { statics: 'setup', install: 'fit', power: 'power', climate: 'climate', access: 'security' };
 // Akkordeon-Abschnitte der Konfigurationsspalte (die Übersicht ist ein eigenes Vollbild-Blatt)
-const ACC = STEPS.filter(st => st.id !== 'summary');
+const BASE_ACC = STEPS.filter(st => st.id !== 'summary'), ACC = [...BASE_ACC];
 const SEC_TITLE = { model: 'Modell', size: 'Maße & Farbe', doors: 'Türen & Dach', setup: 'Aufstellung', climate: 'Klimatisierung', power: 'Stromverteilung', security: 'Sicherheit & Monitoring', fit: 'Bestückung', acc: 'Zubehör' };
 // Ansicht, die beim Öffnen eines Abschnitts gezeigt wird
 const SEC_VIEW = { model: 'hero', size: 'hero', doors: 'front', setup: 'base', climate: 'top', power: 'rearOpen', security: 'handle', fit: 'open' };
@@ -145,6 +145,7 @@ function set(patch, opts = {}) {
 }
 function applyState(next, { fit = false, rebuild = true } = {}) {
   App.state = next;
+  App.optionEvaluation = ProductEngine.evaluate(productOf(next)?.definition || {}, next);
   App.report = checkReport(next);
   App.bom = bom(next);
   if (App.ui.sel && !next.devices.some(d => d.id === App.ui.sel)) App.ui.sel = null;
@@ -168,11 +169,14 @@ async function build3D(fit) {
   // Ein Aufbaufehler darf die Bühne nie blockieren: das bisherige Modell bleibt stehen, die Oberfläche bleibt bedienbar
   try {
     root = RackModel.build(App.state, { detailLevel: GFX.quality.level === 'standard' ? 'low' : 'auto', batch: true });
+    const preparedDoors = Stage.Doors.snapshot();
+    Stage.Doors.restore(doorsBefore);
     await Stage.prepare(root);
     while (Stage.exporting && token === buildToken) await new Promise(r => setTimeout(r, 150));   // laufendes Export-Rendering nicht mit neuem Modell mischen
     if (token !== buildToken) return;
     App.perf = { build: Math.round(performance.now() - t0) };
-    restoreRackDoors(doorsBefore.list, Stage.Doors.list);
+    restoreRackDoors(Stage.Doors.list, preparedDoors.list);
+    Stage.Doors.restore(preparedDoors);
     Stage.setContent(root); root = null;
   } catch (e) {
     if (token !== buildToken) return;
@@ -201,6 +205,7 @@ function applyToggles(fresh = false) {
 // Technische Bemaßung: Außenmaße, Einbauhöhe, Reihenlänge, Türschwenkbereiche aus der Kinematik
 function drawDims() {
   Stage.Dims.clear();
+  Stage.Dims.show(App.ui.dims);
   if (!App.ui.dims) return;
   const s = App.state, root = Stage.root.children[0]; if (!root) return;
   const racks = root.userData.racks || []; if (!racks.length) return;
@@ -276,7 +281,10 @@ const catHtml = {};
 function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
 function renderAcc() {
   const box = $('#pbody');
-  if (!box.children.length) {
+  syncProductSections();
+  const sectionKey = ACC.map(g => g.id).join('|');
+  if (!box.children.length || box.dataset.sections !== sectionKey) {
+    box.dataset.sections = sectionKey; for (const k of Object.keys(catHtml)) delete catHtml[k];
     box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
     Motion.reveal();   // Karten beim Hineinscrollen einblenden
   }

@@ -45,11 +45,12 @@ async function modelRuntime(){
   const out=await build({stdin:{contents:rackModelModule(),resolveDir:ROOT},bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'local-modules',setup(b){b.onResolve({filter:/.*/},a=>{
     if(a.path==='three')return {path:path.join(ROOT,'public/vendor/three/build/three.module.js')};
     if(a.path.startsWith('three/addons/'))return {path:path.join(ROOT,'public/vendor/three/examples/jsm',a.path.slice(13))};
+    if(a.path.startsWith('/shared/'))return {path:path.join(ROOT,a.path.slice(1))};
     if(a.path.startsWith('/assets/'))return {path:path.join(ROOT,'public',a.path.slice(1))};
   });}}]});
   const gradient={addColorStop(){}};
   const context=new Proxy({measureText:t=>({width:String(t).length*8}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(o,k)=>k in o?o[k]:()=>{}});
-  const sandbox={exports:{},module:{exports:{}},console,window:{},location:{search:'',protocol:'https:',hostname:'test.example'},document:{createElement:()=>({width:0,height:0,getContext:()=>context})},URLSearchParams,Intl,Date,Math,JSON,Uint8Array,Float32Array,Uint8ClampedArray,performance};
+  const sandbox={exports:{},module:{exports:{}},console,window:{},location:{search:'',protocol:'https:',hostname:'test.example'},document:{createElement:()=>({width:0,height:0,getContext:()=>context})},URLSearchParams,Intl,Date,Math,JSON,Uint8Array,Float32Array,Uint8ClampedArray,performance,TextEncoder};
   vm.runInNewContext(out.outputFiles[0].text,sandbox,{timeout:30000});runtime=sandbox.module.exports;return runtime;
 }
 test('Editor baut alle Rack-Modelle aus denselben Quellen; Punkte folgen den bewegten Türen',async()=>{

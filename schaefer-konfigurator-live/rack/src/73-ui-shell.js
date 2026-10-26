@@ -131,6 +131,7 @@ const Shell = (() => {
     const suggest = (id, opts) => follower.suggest(id, opts);
     const takeControl = () => { const at = spy.current(); follower.manual(at && rackSectionKey(at.feature, at.sec)); spy.manual(1200); hint(false); };
     Stage.controls.addEventListener('start', takeControl);
+    Stage.controls.addEventListener('input', takeControl);
     $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
     // Nachbarbilder vorab dekodieren → Blättern ohne Verzögerung
     const decoded = new Set();
@@ -594,7 +595,7 @@ const Shell = (() => {
     active: () => App.view === 'config',
     blocked: () => !!$('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open'),
     select(sec, feature) {
-      const key = rackSectionKey(feature, sec); const view = rackFeatureView(key, SEC_VIEW[sec], App.state);
+      const key = rackSectionKey(feature, sec); const view = customFeatureView(key, SEC_VIEW[sec]);
       App.step = ACC.findIndex(a => a.id === sec);
       views.suggest(view, { section: key });
     },
@@ -655,7 +656,7 @@ const Shell = (() => {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(v, { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
     else if (fit && !views.userControlled && !App.focusFeature) Stage.reframe(700);   // freie 3D-Ansicht: neu einpassen, die eigene Blickrichtung bleibt
-    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; views.suggest(rackFeatureView(feature, SEC_VIEW[ACC[App.step]?.id], App.state), { section: feature }); }
+    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; views.suggest(customFeatureView(feature, SEC_VIEW[ACC[App.step]?.id]), { section: feature }); }
     views.refreshKey();
     hotspots.refresh();
     summary.refresh();

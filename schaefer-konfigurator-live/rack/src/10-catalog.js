@@ -638,6 +638,11 @@ function normalize(input) {
   s.devices.sort((a, b) => b.u - a.u);
   s._dropped = dropped;
   applyFrontSpace(s);
+  const definition = productOf(s)?.definition;
+  if (definition) {
+    const ev = ProductEngine.evaluate(definition, s); Object.assign(s, ev.values);
+    for (const a of ev.adjustments) (s._fixed ||= []).push({ id: `feature:${a.c}`, text: a.reason || `${a.c} wurde passend angepasst.` });
+  }
   return s;
 }
 function findSlot(occ, he, U, pref = 'mid', near = null) {

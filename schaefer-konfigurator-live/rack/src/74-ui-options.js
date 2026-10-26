@@ -51,6 +51,8 @@ function stateDiff(a, b) {
     if (a[k] === undefined && b[k] === undefined) continue;
     if (!eq(a[k], b[k])) out.push({ k, label, from: a[k] === undefined || a[k] === null ? '–' : fmt(a[k]), to: b[k] === undefined || b[k] === null ? '–' : fmt(b[k]), w, kind: 'change' });
   }
+  const def = productOf(b)?.definition;
+  for (const c of def?.characteristics || []) if (!eq(a[c.id], b[c.id])) out.push({ k: c.id, label: c.name, from: ProductEngine.nameOf(c, a[c.id]), to: ProductEngine.nameOf(c, b[c.id]), w: 1, kind: 'change' });
   const pa = a.pdu || {}, pb = b.pdu || {};
   if (!eq(pa, pb)) {
     const pn = s => { const p = pduProduct(s); return p ? `${s.pdu.count} × ${p.name}` : (PDU_CLASSES[s.pdu.cls] || {}).name || 'ohne'; };
@@ -366,4 +368,25 @@ function openInfo(spec) {
       <div class="is-cta">${cur ? `<button class="btn grey" data-act="close">Schließen</button>` : `<button class="btn primary" data-act="infoTake" data-arg="${esc(spec)}">Zur Auswahl hinzufügen</button>`}</div>
     </div>`;
   closeOverlays(true); $('#scrim').classList.add('on'); lockScroll(true); sh.classList.add('on');
+}
+
+/* Eigene Merkmale: dieselbe Darstellung und Engine wie Betriebseinrichtungen. */
+const renderRackCharacteristic = createCharacteristicRenderer({ getState: () => App.state,
+  getEvaluation: () => App.optionEvaluation || { state: {} }, nameOfV: ProductEngine.nameOf,
+  esc, grp, stepper, rows, tiles, chips, feasAttr, RAL_COLORS,
+  swatchBg(ch, id) { const v = ProductEngine.valueOf(ch, id) || {}; return RAL_COLORS[String(v.ral || id)]?.hex || (/^#[0-9a-f]{6}$/i.test(v.hex || '') ? v.hex : '#C8CBC8'); },
+});
+function customFeatureView(key, fallback = 'hero') {
+  return productOf(App.state)?.definition.characteristics?.find(c => c.id === key)?.view || rackFeatureView(key, fallback, App.state);
+}
+function syncProductSections() {
+  const def = productOf(App.state)?.definition, chars = def?.characteristics || [];
+  const groups = [...(def?.groups || [])];
+  if (chars.some(c => !groups.some(g => g.id === c.group))) groups.push({ id: 'weitere', name: 'Weitere Ausstattung', ungrouped: true });
+  const sections = groups.map(g => ({ id: 'custom-' + g.id, name: g.name, chars: chars.filter(c => g.ungrouped ? !def.groups?.some(x => x.id === c.group) : c.group === g.id) })).filter(g => g.chars.length);
+  ACC.splice(BASE_ACC.length);
+  for (const g of sections) {
+    ACC.push(g); SEC_TITLE[g.id] = g.name; SEC_VIEW[g.id] = g.chars[0]?.view || 'hero';
+    STEP_RENDER[g.id] = () => g.chars.map(renderRackCharacteristic).join('');
+  }
 }
