@@ -14,6 +14,8 @@
 
 - **Scrollgekoppelter Übergang (beide Richtungen):** Keine Zeitanimation mehr beim Schweben/Andocken. Die Bühne scrollt nativ, wird oberhalb der Leiste mit runden Ecken ausgeschnitten, das Modell bleibt mittig und zoomt mit; beim Erreichen der Fensterhöhe Wechsel in die feste Lage mit identischem Bild (Messung: ≤ 0,6 px Versatz am Wechselpunkt, sonst nur der Scrollschritt). Liegt das Fenster nicht an der Grundposition (unten, geparkt, Querformat), gleitet es per Feder, die dem bewegten Ziel jedes Bild folgt. Unterhalb der Ausstattung blendet es weich aus. Geprüft 320×568, 375×667, 390×844, 430×932, 768×1024, 844×390, 1024×768; Rack identisch. 260/260 Tests.
 
+- **Keine harten Wechsel mehr (Rückweg vom Rand/unten):** Feder 2. Ordnung (`dampedStep`, startet aus der Ruhe bzw. mit dem Fingerschwung, rollt ohne Nachwippen aus). Ein gemeinsamer Fortschritt `--mp` blendet Werkzeugleiste, Fenster-Tasten und Schatten auf jedem Weg stufenlos über; Schatten als eigene Ebene auch im Fenster; Lasche gleitet aus dem Rand. Großansicht wächst als Karte aus der aktuellen Stelle und schrumpft dorthin zurück. Messung bei 120 Hz: Deckkraft ≤ 0,13 je Bild, kein Umschalten am Landepunkt. 260/260 Tests.
+
 <!-- claude:iphone-20261026:end -->
 
 ## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex

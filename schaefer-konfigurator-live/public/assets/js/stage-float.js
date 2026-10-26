@@ -15,12 +15,15 @@
    an seiner Grundposition liegt, gleitet es mit einer Feder, die dem bewegten Ziel jedes Bild folgt.
    ===================================================================== */
 
+import { dampedStep } from './camera-framing.js';
+
 /* ---------- 1. Geometrie ---------- */
 export const FLOAT_GAP = 8;
 // Höhe im Verhältnis zur Breite: flacher als die angedockte Bühne, das Produkt bleibt ganz im Bild
 export const FLOAT_RATIO = .58;
-// Federstärke (1/s): ~95 % in 250 ms, ohne Nachwippen – wie iOS-Übergänge
-export const SPRING_K = 13;
+// Eigenfrequenz der kritisch gedämpften Feder (1/s): weicher Start, ~0,45 s bis zur Ruhe, ohne Nachwippen
+export const SPRING_W = 13;
+const EASE = 'cubic-bezier(.32, .72, 0, 1)';
 
 // Kamera-Zoom, damit das Bild der angedockten Bühne (skaliert auf Fensterbreite) ins flachere Band passt
 export function floatZoom({ h, slotH, scale = 1 }) {
@@ -133,40 +136,62 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
   }
   const atRest = () => !parked && pref.edge === 'top' && Math.abs(frame.w - dockW) < .5;
 
-  /* ---------- Darstellung ---------- */
+  /* ---------- Darstellung ----------
+     Ein einziger stufenloser Fortschritt (--mp, 0 = Bühne in der Seite, 1 = schwebendes Fenster) steuert
+     Werkzeugleiste, Fenster-Tasten und Schatten – in der Seite, beim Schweben und auf jedem Federweg.
+     So schaltet nie etwas hart um; alles blendet mit der Bewegung über. */
   function occupy(px) { root.style.setProperty('--float-top', Math.max(0, Math.round(px)) + 'px'); }
+  let shownMp = -1;
+  function setMp(mp, clip = 0) {
+    mp = Math.max(0, Math.min(1, mp));
+    if (Math.abs(mp - shownMp) < 5e-4 && !clip) return;
+    shownMp = mp;
+    wrap.style.setProperty('--mp', mp.toFixed(3)); wrap.style.setProperty('--mclip', clip.toFixed(1) + 'px');
+    wrap.classList.toggle('ctl-late', mp > .45);   // Werkzeugleiste nicht mehr bedienbar
+    wrap.classList.toggle('ctl-on', mp > .7);      // Fenster-Tasten bedienbar
+    shadow.style.setProperty('--so', mp.toFixed(3));
+  }
+  // Fortschritt eines festen Zustands: Höhe in Bühnenmaß zwischen voller Bühne (0) und Fenster (1)
+  const mpOf = st => slotH > geo.h0 ? (slotH - st.h / Math.max(.01, st.sc)) / (slotH - geo.h0) : 1;
   function clearPage() {
-    wrap.style.clipPath = ''; wrap.style.removeProperty('--mp'); wrap.style.removeProperty('--mclip');
-    wrap.classList.remove('morph', 'morph-late'); shadow.style.opacity = '0';
+    wrap.style.clipPath = ''; wrap.classList.remove('morph');
+    setMp(0); shownMp = -1; wrap.style.removeProperty('--mp'); wrap.style.removeProperty('--mclip');
   }
   // In der Seite: Bühne scrollt nativ mit (kein Nachlaufen), nur Ausschnitt, Inhalt und Zoom folgen der Scrollposition
   function applyPage(g) {
     const m = morphFrame({ s: g.s, slotH, y0: g.y0, h0: g.h0 });
+    shadow.classList.remove('fixed');
     if (m.clip <= 0) { clearPage(); stage.style.transform = ''; zoom(1); occupy(0); return m; }
-    wrap.classList.add('morph'); wrap.classList.toggle('morph-late', m.p > .45);
+    wrap.classList.add('morph');
     wrap.style.clipPath = `inset(${m.clip.toFixed(1)}px 0 0 0 round ${radius()}px)`;
-    wrap.style.setProperty('--mp', m.p.toFixed(3)); wrap.style.setProperty('--mclip', m.clip.toFixed(1) + 'px');
+    setMp(m.p, m.clip);
     stage.style.transform = `translate3d(0, ${m.hostTop.toFixed(1)}px, 0)`;
-    shadow.style.transform = `translate3d(0, ${m.clip.toFixed(1)}px, 0)`; shadow.style.height = m.h + 'px'; shadow.style.opacity = m.p.toFixed(3);
+    shadow.style.transform = `translate3d(0, ${m.clip.toFixed(1)}px, 0)`; shadow.style.width = ''; shadow.style.height = m.h + 'px';
     zoom(m.zoom);
     occupy(g.s + slotH - topInset());
     return m;
   }
-  // Schwebend: feste Lage, Leinwand nur verschoben und skaliert
+  // Schwebend: feste Lage, Leinwand nur verschoben und skaliert; Schatten als eigene Ebene mit derselben Lage
   function applyFixed(st) {
-    wrap.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0)`;
+    const tr = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0)`;
+    wrap.style.transform = tr;
     wrap.style.setProperty('--fw', st.w.toFixed(1) + 'px'); wrap.style.setProperty('--fh', st.h.toFixed(1) + 'px');
     stage.style.transform = `translate3d(0, ${st.ht.toFixed(1)}px, 0) scale(${st.sc.toFixed(4)})`;
+    shadow.classList.add('fixed'); shadow.style.transform = tr; shadow.style.width = st.w.toFixed(1) + 'px'; shadow.style.height = st.h.toFixed(1) + 'px';
+    setMp(mpOf(st));
     zoom(st.z);
     wrap.dataset.edge = pref.edge;
-    const showTab = !!parked && !flyTo;
-    tab.hidden = !showTab;
-    if (showTab) { tab.dataset.side = parked; tab.style.top = Math.round(st.y + st.h / 2 - 32) + 'px'; }
+    showTab(!!parked && !flyTo && !away, st);
     occupy(!parked && pref.edge === 'top' ? st.y + st.h - topInset() : 0);
+  }
+  // Lasche gleitet aus dem Rand herein bzw. hinaus (nie hartes Ein-/Ausblenden)
+  function showTab(on, st = cur) {
+    if (on) { tab.dataset.side = parked; tab.style.top = Math.round(st.y + st.h / 2 - 32) + 'px'; }
+    tab.classList.toggle('on', on);
   }
   function toFixed(from) {
     mode = 'float';
-    clearPage();
+    wrap.style.clipPath = ''; wrap.classList.remove('morph');
     col.style.setProperty('--slot-h', slotH + 'px');
     stage.style.width = dockW + 'px'; stage.style.height = slotH + 'px';
     col.classList.add('is-floating'); wrap.classList.add('floating');
@@ -177,8 +202,9 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     stopFly();
     mode = 'page';
     col.classList.remove('is-floating'); wrap.classList.remove('floating', 'dragging', 'away');
+    shadow.classList.remove('fixed', 'lift'); shadowFade?.cancel(); shadowFade = null;
     wrap.style.transform = ''; stage.style.width = ''; stage.style.height = ''; stage.style.transform = '';
-    tab.hidden = true; parked = null; away = false;
+    showTab(false); parked = null; away = false;
     report('docked');
   }
 
@@ -204,37 +230,48 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
       else if (!flyTo) { Object.assign(cur, restTarget()); applyFixed(cur); }
     }
   }
+  // Unterhalb der Ausstattung: Fenster und Schatten treten gemeinsam weich zurück
+  let shadowFade = null;
   function setAway(on) {
     if (on === away) return;
     away = on; wrap.classList.toggle('away', on);
-    if (on) tab.hidden = true; else if (parked) applyFixed(cur);
+    const so = parseFloat(shadow.style.getPropertyValue('--so')) || 0;
+    shadowFade?.cancel();
+    shadowFade = shadow.animate([{ opacity: on ? so : 0 }, { opacity: on ? 0 : so }], { duration: 280, easing: EASE, fill: on ? 'forwards' : 'none' });
+    showTab(!on && !!parked && !flyTo);
   }
   addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', () => { if (mode === 'float' || mode === 'drag') { stopFly(); toPage(); } sync(); });
   window.visualViewport?.addEventListener('resize', () => { if (mode === 'float') sync(); });
   mq.addEventListener?.('change', sync);
 
-  /* ---------- 4. Feder ---------- */
+  /* ---------- 4. Feder ----------
+     Kritisch gedämpfte Feder je Größe (Lage, Maße, Ausschnitt, Zoom): beginnt aus der Ruhe bzw. mit dem
+     Schwung des Fingers, beschleunigt weich und rollt ohne Nachwippen aus. Das Ziel wird jedes Bild neu
+     berechnet – scrollt man während der Bewegung weiter, folgt das Fenster, statt am Ende zu springen. */
   let flyTo = null, flyRaf = 0, lastT = 0;
+  const vel = Object.fromEntries(KEYS.map(k => [k, 0]));
   function fly(to) {
-    flyTo = to; tab.hidden = true;
+    flyTo = to; showTab(false);
     if (reduced()) { step(performance.now(), true); return; }
     if (!flyRaf) { lastT = performance.now(); flyRaf = requestAnimationFrame(t => step(t)); }
   }
-  function stopFly() { if (flyRaf) cancelAnimationFrame(flyRaf); flyRaf = 0; flyTo = null; }
+  function stopFly() { if (flyRaf) cancelAnimationFrame(flyRaf); flyRaf = 0; flyTo = null; for (const k of KEYS) vel[k] = 0; }
   function step(now, snap = false) {
     flyRaf = 0;
     if (mode !== 'float' || !flyTo) { flyTo = null; return; }
     measure();
     const t = flyTo === 'page' ? pageTarget() : restTarget();
-    const dt = Math.min(.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
-    const k = snap ? 1 : 1 - Math.exp(-dt * SPRING_K);
+    const dt = Math.min(1 / 30, Math.max(0, (now - lastT) / 1000)); lastT = now;
     let done = true;
     for (const key of KEYS) {
-      cur[key] += (t[key] - cur[key]) * k;
-      if (Math.abs(t[key] - cur[key]) > (key === 'sc' || key === 'z' ? .002 : .5)) done = false;
+      if (snap) { cur[key] = t[key]; vel[key] = 0; continue; }
+      const r = dampedStep(cur[key], vel[key], t[key], dt, SPRING_W);
+      cur[key] = r.position; vel[key] = r.velocity;
+      const fine = key === 'sc' || key === 'z';
+      if (Math.abs(t[key] - cur[key]) > (fine ? .003 : .6) || Math.abs(vel[key]) > (fine ? .05 : 24)) done = false;
     }
-    if (done) Object.assign(cur, t);
+    if (done) { Object.assign(cur, t); for (const k of KEYS) vel[k] = 0; }
     applyFixed(cur);
     if (!done) { flyRaf = requestAnimationFrame(t2 => step(t2)); return; }
     const to = flyTo; flyTo = null;
@@ -248,7 +285,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     if (mode !== 'float' || drag) return;
     e.preventDefault(); e.stopPropagation();
     try { grip.setPointerCapture(e.pointerId); } catch (_) {}
-    stopFly(); mode = 'drag'; wrap.classList.add('dragging');
+    stopFly(); mode = 'drag'; wrap.classList.add('dragging'); shadow.classList.add('lift');
     drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, px: cur.x, py: cur.y, moved: false, hist: [[performance.now(), e.clientX, e.clientY]] };
   });
   grip.addEventListener('pointermove', e => {
@@ -258,11 +295,12 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     drag.moved = true;
     cur.x = drag.px + dx; cur.y = drag.py + dy;
     drag.hist.push([performance.now(), e.clientX, e.clientY]); if (drag.hist.length > 6) drag.hist.shift();
-    wrap.style.transform = `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0)`;
+    const tr = `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0)`;
+    wrap.style.transform = tr; shadow.style.transform = tr;
   });
   function release(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null; mode = 'float'; wrap.classList.remove('dragging');
+    const d = drag; drag = null; mode = 'float'; wrap.classList.remove('dragging'); shadow.classList.remove('lift');
     try { grip.releasePointerCapture(e.pointerId); } catch (_) {}
     if (!d.moved) { sync(); return; }
     let vx = 0, vy = 0;
@@ -270,6 +308,8 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     const g = measure();
     const st = settleFloat({ dx: cur.x - frame.x, y: cur.y, vx, vy, w: frame.w, stops: g.stops });
     if (st.parked) parked = st.parked; else { parked = null; pref.edge = st.edge; save(pref); }
+    // Schwung des Fingers geht in die Feder über (px/ms → px/s)
+    vel.x = vx * 1000; vel.y = vy * 1000;
     fly('rest');
   }
   grip.addEventListener('pointerup', release);
@@ -285,23 +325,32 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
   /* ---------- 6. Großansicht ----------
      Die Leinwand bekommt hier wirklich eine neue Größe. Das passiert unsichtbar (kurz ausgeblendet),
      erst danach zoomt die fertige Ansicht weich auf – der Größenwechsel ist nie als Ruckeln sichtbar. */
-  let fullTok = 0, scrollY0 = 0, anim = null;
+  let fullTok = 0, scrollY0 = 0, anim = null, back = null;
   const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const fade = (frames, opts) => { anim?.cancel(); anim = wrap.animate(frames, { easing: 'cubic-bezier(.32, .72, 0, 1)', ...opts }); return anim; };
+  const play = (el, frames, opts) => el.animate(frames, { easing: EASE, ...opts });
+  // Ausschnitt eines Bildschirmrechtecks innerhalb der Großansicht (die Karte wächst daraus bzw. schrumpft dorthin)
+  const insetOf = (r, rad) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${rad}px)`;
   async function openFull() {
     if (mode === 'full' || mode === 'closing') return;
     const tok = ++fullTok;
     stopFly(); drag = null;
-    wrap.style.opacity = '0';
+    // Stelle merken, an der die Ansicht gerade sichtbar ist (Fenster oder angeschnittene Bühne)
+    const r = wrap.getBoundingClientRect(), clipTop = mode === 'page' ? parseFloat(wrap.style.getPropertyValue('--mclip')) || 0 : 0;
+    back = { top: r.top + clipTop, left: r.left, right: r.right, bottom: r.bottom, rad: radius() };
+    // 1. Fenster löst sich kurz weich auf
+    if (!reduced()) { anim?.cancel(); anim = play(wrap, [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.015' }], { duration: 130, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }); await anim.finished.catch(() => {}); if (tok !== fullTok) return; }
+    // 2. Unsichtbar: neue Größe übernehmen, Ansicht fürs Hochformat einpassen
+    wrap.style.opacity = '0'; anim?.cancel(); anim = null;
     if (mode !== 'page') toPage();
-    clearPage(); stage.style.transform = ''; zoom(1); occupy(0);
+    clearPage(); stage.style.transform = ''; zoom(1); occupy(0); shadow.classList.remove('fixed');
     mode = 'full'; scrollY0 = scrollY;
     root.classList.add('stage-locked'); wrap.classList.add('stage-full'); close.hidden = false;
     if (!(history.state && history.state.stageFull)) try { history.pushState({ ...(history.state || {}), stageFull: true }, ''); } catch (e) {}
-    reported = 'full'; onChange('full');   // Bühne misst neu und passt die Ansicht fürs Hochformat ein
+    reported = 'full'; onChange('full');
     await nextPaint(); if (tok !== fullTok) return;
+    // 3. Die fertige Großansicht wächst als Karte aus genau dieser Stelle auf den ganzen Bildschirm
     wrap.style.opacity = '';
-    if (!reduced()) fade([{ opacity: 0, scale: '.94', borderRadius: '20px' }, { opacity: 1, scale: '1', borderRadius: '0px' }], { duration: 480 });
+    if (!reduced()) anim = play(wrap, [{ clipPath: insetOf(back, back.rad), opacity: 0 }, { clipPath: insetOf(back, back.rad), opacity: 1, offset: .12 }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }], { duration: 560 });
     close.focus({ preventScroll: true });
   }
   async function closeFull({ viaHistory = false } = {}) {
@@ -309,16 +358,26 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     if (!viaHistory && history.state && history.state.stageFull) { history.back(); return; }   // popstate schließt
     const tok = ++fullTok;
     mode = 'closing';
-    if (!reduced()) await fade([{ opacity: 1, scale: '1' }, { opacity: 0, scale: '.96' }], { duration: 200, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).finished.catch(() => {});
-    if (tok !== fullTok) return;
+    // 1. Karte schrumpft an ihren Platz zurück und löst sich zum Schluss weich auf
+    if (!reduced() && back) {
+      anim?.cancel();
+      anim = play(wrap, [{ clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }, { opacity: 1, offset: .6 }, { clipPath: insetOf(back, back.rad), opacity: 0 }], { duration: 420, fill: 'forwards' });
+      await anim.finished.catch(() => {}); if (tok !== fullTok) return;
+    }
+    // 2. Unsichtbar: zurück auf die Größe der Seite bzw. des Fensters
     wrap.style.opacity = '0'; anim?.cancel(); anim = null;
     root.classList.remove('stage-locked'); wrap.classList.remove('stage-full'); close.hidden = true;
     scrollTo({ top: scrollY0, behavior: 'instant' });
     mode = 'page'; reported = 'docked'; onChange('docked');
     sync();   // genau der Zustand, der zur Scrollposition gehört – ohne Zwischenschritt
     await nextPaint(); if (tok !== fullTok) return;
+    // 3. Fenster bzw. Bühne erscheint weich an derselben Stelle, Schatten mit
     wrap.style.opacity = '';
-    if (!reduced()) fade([{ opacity: 0, scale: '.97' }, { opacity: 1, scale: '1' }], { duration: 360 });
+    if (!reduced()) {
+      anim = play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
+      const so = parseFloat(shadow.style.getPropertyValue('--so')) || 0;
+      if (so > 0) play(shadow, [{ opacity: 0 }, { opacity: so }], { duration: 240 });
+    }
   }
   addEventListener('popstate', () => { if (mode === 'full') closeFull({ viaHistory: true }); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'full' && !document.querySelector('.modal.on, .drawer.on, .menu.on, .sheet.on, .isheet.on, .flyout.on')) closeFull(); });
