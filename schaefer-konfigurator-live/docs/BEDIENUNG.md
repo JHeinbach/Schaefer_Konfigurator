@@ -11,6 +11,7 @@
 9. [Zwei-Faktor-Anmeldung für Mitarbeiter](#9-zwei-faktor-anmeldung-für-mitarbeiter)
 10. [Schneller arbeiten im Mitarbeiterbereich](#10-schneller-arbeiten-im-mitarbeiterbereich)
 11. [Papierkorb – nichts geht verloren](#11-papierkorb--nichts-geht-verloren)
+12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
 
 ## 1. Für Kunden
 
@@ -196,3 +197,12 @@ Für die Einrichtung auf dem Server (Vercel): `TOTP_SCHLUESSEL` (mindestens 32 Z
 - Ist eine E-Mail-Adresse oder Kundennummer inzwischen anders vergeben, erklärt eine Meldung, was zu tun ist.
 - Der Papierkorb wird nie geleert; Wiederherstellungen stehen im Protokoll.
 - **Lokale Arbeit** (`npm start`): Die lokale Datenbank wird beim Start nicht mehr ersetzt. Den Online-Stand holt nur `npm run daten:holen` – der bisherige lokale Stand bleibt als Sicherung unter `data/pglite-sicherungen/` liegen.
+
+## 12. Rack-Konfigurator (interner Bereich)
+
+Der Rack-Konfigurator von SCHÄFER IT-Systems (Serverrack IS-1, Netzwerk-, Colocation- und Schutzschrank, PX Rack, NT Box) steht im selben Design wie der Kundenkonfigurator zur Verfügung – bewusst nur über einen Umweg:
+
+- Im Mitarbeiterbereich unten links auf den eigenen Namen klicken → **„Rack-Konfigurator (intern) ↗“**, oder direkt die Adresse `/rack` öffnen.
+- Ohne Anmeldung führt `/rack` zur Mitarbeiter-Anmeldung und nach dem Anmelden zurück zum Rack-Konfigurator. Kundenkonten und nicht angemeldete Besucher sehen weder Seite noch Bilder.
+- Im Kundenkonfigurator gibt es keinen Link dorthin.
+- Projekte speichert der Rack-Konfigurator wie bisher im Browser (automatisch) und auf Wunsch als Datei `Name.rack.json`; Preisliste einlesen und CAD-Abgleich sind eingeschaltet.

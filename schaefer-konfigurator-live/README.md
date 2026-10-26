@@ -98,6 +98,7 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 | `/portal` | Kundenportal |
 | `/intern` | Mitarbeiterbereich (Vertrieb, Produktmanagement, Verwaltung) |
 | `/zugang` | Zugangsseite der Entwicklungsphase |
+| `/rack` | Rack-Konfigurator von SCHÄFER IT-Systems – versteckter interner Bereich, nur mit Entwicklerpasswort **und** Mitarbeiteranmeldung ([rack/README.md](rack/README.md)) |
 
 ## Dokumentation
 

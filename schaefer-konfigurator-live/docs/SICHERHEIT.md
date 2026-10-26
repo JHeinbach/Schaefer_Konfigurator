@@ -20,6 +20,7 @@ Stand: 19.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 14. [Was tun bei einem Sicherheitsvorfall?](#14-was-tun-bei-einem-sicherheitsvorfall)
 15. [Nachweise (Tests)](#15-nachweise-tests)
 16. [Verfügbarkeit und Angriffsfestigkeit (seit 19.10.2026)](#16-verfügbarkeit-und-angriffsfestigkeit-seit-19102026)
+17. [Rack-Bereich /rack (seit 26.10.2026)](#17-rack-bereich-rack-seit-26102026)
 
 ---
 
@@ -260,3 +261,11 @@ Was die Tests **nicht** abdecken: Last-/Penetrationstests, Verhalten unter echte
 
 - Die globale Obergrenze der Passworteingabe kann ein Angreifer bewusst auslösen, um neue Passwort-Anmeldungen für 15 Minuten zu verhindern (bestehende Zugänge und Codes laufen weiter). Abwägung zugunsten der Vertraulichkeit; bei Bedarf über die Firewall-Regel oben abfangen.
 - Zwei-Faktor-Anmeldung für Mitarbeiter fehlt weiterhin (siehe Abschnitt 12) – wichtigster nächster Schritt vor dem öffentlichen Start.
+
+## 17. Rack-Bereich /rack (seit 26.10.2026)
+
+- **Zwei Schranken:** Entwicklerpasswort (Middleware bzw. `server/app.js`) und zusätzlich eine Mitarbeiteranmeldung (`server/lib/rack.js`). Die zweite Schranke bleibt auch bestehen, wenn der Zugangsschutz für Kunden später abgeschaltet wird (`ZUGANG_AKTIV=0`).
+- **Nichts im CDN:** Seite und Bilder liegen unter `rack/`, nicht unter `public/`. Vercel leitet `/rack` und `/rack/*` auf die Funktion um (`vercel.json`), die jede Anfrage prüft. Bilder tragen `Cache-Control: private`, die Seite `no-store`; alles mit `noindex`.
+- **Ohne Anmeldung:** Seitenaufruf → Weiterleitung `/intern?weiter=/rack` (nur genau dieses Ziel ist erlaubt, keine offene Weiterleitung); Dateien → 401. Kundenkonten zählen nicht.
+- **Pfade:** Nur Dateien innerhalb von `rack/assets` mit bekanntem Dateityp; `..`-Ausbrüche und Quelltexte liefern 404.
+- **Nachweis:** `tests/rack.test.mjs`.
