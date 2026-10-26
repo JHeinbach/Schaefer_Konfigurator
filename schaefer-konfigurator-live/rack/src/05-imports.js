@@ -21,5 +21,10 @@ import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createViewFollower } from '/assets/js/view-guidance.js';
+import { createViewFollower, observeViewSections, rackFeatureView, rackSectionKey } from '/assets/js/view-guidance.js';
 import { requestJson } from '/assets/js/request.js';
+
+import { createRackDoors } from '/assets/js/rack-doors.js';
+import { createModelButtonLayer } from '/assets/js/model-buttons.js';
+import { rackPresentation, restoreRackDoors } from '/assets/js/rack-presentation.js';
+import { serveEditorPreview } from '/assets/js/editor-preview.js';

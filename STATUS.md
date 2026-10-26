@@ -1,3 +1,12 @@
+## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex
+
+- Grundlage: GitHub `main` nach Merge von PR #34 (`2bfff0a`); per GitHub-Compare bestätigt identischer Quellbaum zum lokal vorhandenen `eff38a5`. Originalcheckout samt offenen KI-/UX-Änderungen unverändert erhalten. Separater Checkout `/tmp/schaefer-konfigurator-gemeinsam`, Branch `codex/rack-spind-gemeinsam`.
+- Gemeinsame Produktliste, Erstellungsdialog und sechs Schritte des Produktassistenten für beide Bereiche. Rack-Fachfelder als Adapter statt eigenem Editor-/Speicher-/Freigabeablauf; auch Bilder, Kennwerte, Konfliktschutz, Versionswiederherstellung und Archivstatus verfügbar.
+- Rack-Modellquellen werden direkt für die gemeinsame Editorbühne bereitgestellt; echte Kundenansicht als unspeichernde Live-Entwurfsvorschau. Dieselben Animationspunkte wie beim Spind; Beschriftung, Sichtbarkeit und Position je Türseite editierbar. Anschläge und Kollisionen aus der bestehenden Rack-Kinematik bleiben erhalten.
+- Gemeinsame Scroll-/Kameraführung: manuellen Ausschnitt bei Änderungen im selben Merkmal erhalten; beim Wechsel des sichtbaren Merkmals erneut automatisch führen. Geöffnete Türen beim Modellwechsel übernehmen.
+- Prüfungen: Typprüfung, Formatprüfung und Build bestanden. 253/253 Tests beim finalen vollständigen Lauf mit temporärem In-Memory-HTTP-Transport (Anfragen an echte Handler/PGlite, keine TCP-Sockets). Enthält neue Tests zu Kamerakontext, Rack-Modulauslieferung, allen sechs Modellgeometrien, Speichern/Veröffentlichen der Punkte und Türzustand.
+- Grenze der Prüfung: reguläres `npm test` kann hier keine lokalen Ports öffnen (EPERM). Browserprüfung der lokalen Datei wurde von der URL-Sicherheitsrichtlinie abgewiesen; daher kein visueller End-to-End-Nachweis. Keine Produktionsdaten geändert, kein Merge/Produktionsdeployment ausgelöst.
+
 <!-- claude:rack-ausbau-20261026:start -->
 ## Rack-Bereich: Datenbank, eigener Mitarbeiterbereich, Produktpflege – 26.10.2026, 10:59 (Europe/Berlin), Claude Code
 

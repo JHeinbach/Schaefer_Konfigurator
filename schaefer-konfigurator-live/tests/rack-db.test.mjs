@@ -139,3 +139,17 @@ test('Kundenportal: Filter vor dem ersten await definiert (sonst leere Seite), R
   assert.ok(groups > 0 && groups < firstAwait, 'inGroup muss vor dem ersten top-level await stehen');
   assert.match(html, /c\.bereich === 'rack' \? `\/rack\?vorgang=/);
 });
+
+/* 7. Darstellung im gemeinsamen Assistenten */
+test('Bearbeitete Rack-Punkte werden im Entwurf gespeichert und als neue Produktversion veröffentlicht', async () => {
+  const made = await rackPost(staff, '/api/intern/produkte', { name: 'Rack mit eigenen Türpunkten', vorlage: 'rack:is1server' });
+  assert.equal(made.status, 200);
+  const id = made.j.id, p = await rackGet(staff, `/api/intern/produkte/${id}`), def = p.j.definition;
+  def.model.rackButtons = { front: { label: 'Servicetür', offset: [0, .1, .02] }, rear: { enabled: false } };
+  const saved = await staff.put(`/api/intern/produkte/${id}`, { definition: def, expectedRevision: p.j.revision }, RACK);
+  assert.equal(saved.status, 200); assert.equal(saved.j.issues.filter(i => i.level === 'fehler').length, 0);
+  const pub = await rackPost(staff, `/api/intern/produkte/${id}/veroeffentlichen`, { expectedRevision: saved.j.revision });
+  assert.equal(pub.status, 200);
+  const publicDef = await rackGet(staff, `/api/produkt/${id}`);
+  assert.deepEqual(publicDef.j.definition.model.rackButtons, def.model.rackButtons);
+});

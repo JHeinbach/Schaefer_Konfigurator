@@ -70,11 +70,7 @@ const NAV = [
   { id: 'papierkorb', href: '/intern/papierkorb', icon: 'trash', name: 'Papierkorb', perm: 'protokoll' },
 ];
 /* Rack-Bereich: eigene Produktpflege (rack-produkt.js), keine Oberflächen-Bibliothek und kein KI-Import (beides Betriebseinrichtung) */
-const RACK_ROUTES = [
-  { re: /^\/intern\/produkte$/, mod: './rack-produkt.js', fn: 'list', nav: 'produkte' },
-  { re: /^\/intern\/produkte\/([^/]+)$/, mod: './rack-produkt.js', nav: 'produkte' },
-];
-const routes = () => (BEREICH === 'rack' ? [...RACK_ROUTES, ...ROUTES.filter(r => !/produkte|oberflaechen/.test(r.mod))] : ROUTES);
+const routes = () => ROUTES.filter(r => BEREICH !== 'rack' || !/ki-import|oberflaechen/.test(r.mod));
 const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && n.id === 'oberflaechen'));
 /* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
 const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };

@@ -91,7 +91,7 @@ const Shell = (() => {
       pump();
     }
     function show(id, { animate = true, dir = 0, automatic = false } = {}) {
-      follower.cancel(); if (!automatic) spy.manual(950);
+      follower.cancel(); if (!automatic) { follower.manual(); spy.manual(950); }
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
@@ -136,7 +136,7 @@ const Shell = (() => {
       show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
     });
     const suggest = (id, opts) => follower.suggest(id, opts);
-    const takeControl = () => { follower.cancel(); spy.manual(1200); hint(false); };
+    const takeControl = () => { const at = spy.current(); follower.manual(at && (at.feature || at.sec)); spy.manual(1200); hint(false); };
     Stage.controls.addEventListener('start', takeControl);
     Stage.controls.addEventListener('input', takeControl);
     $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
@@ -265,6 +265,7 @@ const Shell = (() => {
     });
     return {
       show, suggest, step, setMode, refreshKey,
+      resetGuidance() { follower.reset(); }, get userControlled() { return follower.userControlled; },
       dismissHint() { hint(false); },
       enter3D() { if (mode === '3d') hint(true); else setMode('3d'); }, hidePhoto: hideImage, note, get list() { return VL(); }, keyFor: viewKey, version: SHOT_VERSION, presetDir: null,
       get current() { return cur; }, get photoOn() { return photoOn; }, get mode() { return mode; },
@@ -573,32 +574,17 @@ const Shell = (() => {
   })();
 
   /* ---------- Scroll-Spy: feste Positionen folgen der Kategorie im Blick ---------- */
-  const spy = (() => {
-    let holdUntil = 0, timer = null, last = null, raf = 0;
-    function update() {
-      raf = 0;
-      if (performance.now() < holdUntil || Stage.controls.interacting || Stage.idleMs < 700 || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open')) return;
-      const panel = $('#pbody').getBoundingClientRect();
-      if (panel.top > innerHeight || panel.bottom < 90) return;
-      const focus = Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * 0.3);
-      const cats = [...document.querySelectorAll('#pbody .cat')].filter(e => !e.hidden);
-      const hit = focusSection(cats.map(el => ({ el, ...rect(el) })), focus);
-      if (!hit) return;
-      const groups = [...hit.el.querySelectorAll('.grp')].filter(e => e.getBoundingClientRect().height > 0);
-      const group = focusSection(groups.map(el => ({ el, ...rect(el) })), focus);
-      const sec = hit.el.dataset.sec, feature = group?.el.dataset.grp;
-      const ch = feature ? charById(feature) : null, view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
-      const key = `${sec}:${feature || ''}:${view}`;
-      if (key === last) return;
-      last = key; App.step = ACC.findIndex(a => a.id === sec); views.suggest(view);
-    }
-    const rect = el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
-    function schedule() { if (!raf) raf = requestAnimationFrame(update); }
-    // Laufende Positionsprüfung erfasst lange Abschnitte, Rückwärtsscrollen und schnelle Sprünge.
-    addEventListener('scroll', e => { if (e.target instanceof Element && e.target.closest('#stageWrap, #views, .modal, .flyout, .isheet')) return; schedule(); }, { passive: true, capture: true });
-    addEventListener('resize', () => { last = null; schedule(); }, { passive: true });
-    return { observe() { last = null; }, manual(ms) { holdUntil = performance.now() + ms; last = null; clearTimeout(timer); }, hold(ms) { holdUntil = performance.now() + ms; clearTimeout(timer); timer = setTimeout(() => { last = null; schedule(); }, ms + 20); } };
-  })();
+  const spy = observeViewSections({
+    root: () => $('#pbody'),
+    focus: () => Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * .3),
+    active: () => App.view === 'config',
+    blocked: () => !!$('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open'),
+    select(sec, feature) {
+      const ch = charById(feature); const view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
+      App.step = ACC.findIndex(a => a.id === sec);
+      views.suggest(view, { section: feature || sec });
+    },
+  });
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
     const bar = $('#cbar'), q = $('#qsearch');
@@ -649,9 +635,9 @@ const Shell = (() => {
   function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit && !App.focusFeature && !App.focusView) Stage.reframe(700);
+    else if (fit && !views.userControlled && !App.focusFeature && !App.focusView) Stage.reframe(700);
     if (App.focusView) { const nextView = App.focusView; App.focusView = null; views.suggest(nextView); }
-    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group])); }
+    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group]), { section: ch?.id }); }
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);

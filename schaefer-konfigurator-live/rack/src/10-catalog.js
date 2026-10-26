@@ -17,6 +17,7 @@ const CONFIG = (() => {
   const local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const c = Object.assign({ embed: false, internal: local, local, requestEndpoint: '', site: 'https://www.schaefer-it-systems.de',
     legal: { imprint: '/de/impressum/', privacy: '/de/datenschutz/', contact: '/de/kontakt/' } }, window.RK_CONFIG || {});
+  c.editorPreview = q.get('editorVorschau') === '1';
   if (q.has('embed')) c.embed = q.get('embed') !== '0';
   if (q.has('intern')) c.internal = q.get('intern') !== '0';
   c.url = key => { const u = (c.legal && c.legal[key]) || ''; return /^https?:/.test(u) ? u : c.site.replace(/\/$/, '') + u; };
