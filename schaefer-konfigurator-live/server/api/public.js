@@ -2,7 +2,7 @@
    SCHÄFER Konfigurator Live – Schnittstellen: Katalog und Kundenportal
    ---------------------------------------------------------------------
    Inhalt
-     1. Katalog und Produkt              GET /api/katalog, /api/produkt/:id
+     1. Katalog und Produkt              GET /api/katalog, /api/produkt/:id – je Bereich (betrieb/rack)
      2. Endproduktnummer                 POST /api/nummer, GET /api/nummer/:nr
      3. Unverbindliche Anfrage (Gast)    POST /api/anfrage
      4. Meine Konfigurationen (Kunde)    GET/POST /api/meine/konfigurationen …
@@ -13,6 +13,7 @@
    :id ist immer die Vorgangsnummer (z. B. K26-00001).
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
+import { config } from '../lib/config.js';
 import { requireCustomer, requireStaff, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
 import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
@@ -22,16 +23,26 @@ import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+/** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
+const rackVisible = user => config.rackPublic || !!(user && (user.kind === 'staff' || user.kind === 'kunde'));
 
 export function registerPublic(r) {
   r.get('/api/oberflaechen', async (req, res) => sendJson(res, 200, await surfaceLibrary()));
   /* ---------------------------------------------------------------
      1. Katalog und Produkt
      --------------------------------------------------------------- */
-  r.get('/api/katalog', async (req, res, { user }) => sendJson(res, 200, { items: await catalog.catalog(user) }));
+  // Bereich: Kopfzeile X-Bereich (Rack-Konfigurator) bzw. ?bereich=rack; ohne Angabe Betriebseinrichtung
+  r.get('/api/katalog', async (req, res, { user, query }) => {
+    const area = catalog.normArea(query.get('bereich') || req.headers['x-bereich']);
+    // Der Rack-Konfigurator ist nur mit Konto erreichbar (server/lib/rack.js) – sein Katalog ebenso
+    if (area === 'rack' && !rackVisible(user)) fail(401, 'Der Rack-Katalog ist nur mit Anmeldung sichtbar.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
+    sendJson(res, 200, { items: await catalog.catalog(user, area, { withDefinition: area === 'rack' }) });
+  });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
     const p = await catalog.productRow(params.id);
     if (!p) fail(404, 'Dieses Produkt gibt es nicht.', { hinweis: 'Bitte zur Startseite zurückkehren.', code: 'produkt_fehlt' });
+    // Jeder Konfigurator öffnet nur Produkte seines Bereichs
+    if (catalog.normArea(p.area) !== catalog.normArea(query.get('bereich') || req.headers['x-bereich'])) fail(404, 'Dieses Produkt gibt es in diesem Konfigurator nicht.', { hinweis: 'Bitte zur Startseite zurückkehren.', code: 'produkt_fehlt' });
     let def = null;
     if (query.get('entwurf') === '1') { requireStaff(user, null); def = await catalog.draftDefinition(p.id); }
     else if (catalog.isLive(p)) def = await catalog.publishedDefinition(p.id);
@@ -64,6 +75,8 @@ export function registerPublic(r) {
   r.post('/api/anfrage', async (req, res, { user }) => {
     const b = await readJson(req, 600 * 1024);
     if (b.website) fail(400, 'Anfrage abgelehnt.', { code: 'spam' });     // Honigtopf-Feld
+    const rp = await catalog.productRow(String(b.productId || ''));
+    if (rp && rp.area === 'rack' && !rackVisible(user)) fail(401, 'Anfragen zu IT-Racks sind nur mit Anmeldung möglich.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
     const k = b.kontakt || {};
     if (!clip(k.name, 120) || !validEmail(k.email)) fail(400, 'Bitte Ihren Namen und eine gültige E-Mail-Adresse angeben.', { hinweis: 'Wir brauchen beides, um Ihnen antworten zu können.', code: 'kontakt_fehlt' });
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { code: 'einwilligung' });

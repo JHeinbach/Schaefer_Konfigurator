@@ -3,6 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Three.js und Zusatzmodule aus /vendor (Importmap in 00-head.html)
+     2. Ansichtsführung des Kundenkonfigurators (public/assets/js/view-guidance.js), Serveranfragen (request.js)
    Alle Bausteine rack/src/NN-*.js ergeben zusammen EIN Modul (server/lib/rack.js).
    ===================================================================== */
 import * as THREE from 'three';
@@ -20,3 +21,5 @@ import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createViewFollower } from '/assets/js/view-guidance.js';
+import { requestJson } from '/assets/js/request.js';

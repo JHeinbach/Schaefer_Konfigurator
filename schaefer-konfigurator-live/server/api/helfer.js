@@ -21,14 +21,14 @@ export function registerHelfer(r) {
   /* 1. Aufgaben */
   r.get('/api/intern/aufgaben', async (req, res, { user }) => {
     requireStaff(user);
-    sendJson(res, 200, { items: await tasks(user) });
+    sendJson(res, 200, { items: await tasks(user, req.headers['x-bereich'] === 'rack' ? 'rack' : 'betrieb') });
   });
 
   /* 2. Schnellsuche */
   r.get('/api/intern/suche', async (req, res, { user, query }) => {
     requireStaff(user);
     const text = String(query.get('q') || '').trim();
-    sendJson(res, 200, text.length < 2 ? { kunden: [], konfigurationen: [], produkte: [], team: [] } : await search(user, text));
+    sendJson(res, 200, text.length < 2 ? { kunden: [], konfigurationen: [], produkte: [], team: [] } : await search(user, text, 6, req.headers['x-bereich'] === 'rack' ? 'rack' : 'betrieb'));
   });
 
   /* 3. Papierkorb */

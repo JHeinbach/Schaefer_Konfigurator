@@ -439,25 +439,31 @@ function modelValues(id) {
   return { hes: u(L.map(e => e.he)).join(' / ') + ' HE', widths: u(L.map(e => e.w)).map(v => fmtNum(v)).join(' / ') + ' mm', depths: u(L.map(e => e.d)).map(v => fmtNum(v)).join(' / ') + ' mm' };
 }
 // Öffentlicher Einstiegspreis (nur SCHÄFER Shop: PX Rack, NT Box)
+// Produkt (Datenbank) zu Produkt-ID oder Grundmodell
+const productRef = id => rackProductById(id) || RACK_PRODUCTS.find(p => p.model === id) || null;
 function modelFromPrice(id) {
-  const keys = Object.keys(PUBLIC_PRICES).filter(k => id === 'px' ? /^B7/.test(k) : id === 'nt' ? /^7[34]\d{5}$/.test(k) : false);
-  return keys.length ? Math.min(...keys.map(k => PUBLIC_PRICES[k].price)) : null;
+  const pr = productRef(id), mid = pr ? pr.model : id;
+  const keys = Object.keys(PUBLIC_PRICES).filter(k => mid === 'px' ? /^B7/.test(k) : mid === 'nt' ? /^7[34]\d{5}$/.test(k) : false);
+  const vals = keys.map(k => (pr ? pr.prices[k] : PUBLIC_PRICES[k].price)).filter(v => v != null);
+  return vals.length ? Math.min(...vals) : null;
 }
 // Modellwechsel: Ausführung der ersten Vorlage des Zielmodells; Bestückung und Infrastruktur bleiben innerhalb derselben Baureihe
+// id: Produkt-ID (Datenbank) oder Grundmodell; ohne Vorlage gilt die Grundausführung
 function modelFrom(s, id) {
-  const p = presetsFor(id)[0][1], same = MODELS[id].series === MODELS[s.model].series;
+  const pr = productRef(id), mid = pr ? pr.model : id, first = presetsFor(pr ? pr.id : mid)[0], same = MODELS[mid].series === MODELS[s.model].series;
   const keep = same ? { pdu: clone(s.pdu), rms: s.rms, sensors: clone(s.sensors), lock: s.lock, fire: s.fire, color: s.color, devices: clone(s.devices), accessories: clone(s.accessories) } : {};
-  return { ...clone(BASE_STATE), ...clone(p.state), ...keep, model: id, preset: null };
+  return { ...clone(BASE_STATE), ...(first ? clone(first[1].state) : {}), ...keep, model: mid, product: pr ? pr.id : null, preset: null };
 }
 const NT_TEXT = { std: 'Wandgehäuse, vormontiert, T 400/500/600', flat: 'zerlegt geliefert, T 500', '3part': 'Mittelteil schwenkbar, T 500 + 150', mini: 'Standgehäuse 18 HE, T 600', slim: '4 oder 6 HE, 245/350 mm Wandaufbau' };
 const STEP_RENDER = {};
 const STEP_AFTER = {};
 STEP_RENDER.model = () => {
   const s = App.state;
-  let html = grp('Grundmodell', MODELS[s.model].name, `<div class="tiles models2">${MODEL_ORDER.map(id => { const M = MODELS[id], on = s.model === id, pr = modelFromPrice(id); return `<div class="tl model2 ${on ? 'on' : ''} ok" role="radio" tabindex="0" aria-checked="${on}" data-act="model" data-arg="${id}">
-      <span class="tl-img cut"><img src="${modelImg(id)}" alt="" loading="lazy"></span>
-      <span class="tl-b"><span class="tl-t">${esc(M.name)}</span><span class="tl-d">${esc(M.line)}</span><span class="pr">${on ? 'Ausgewählt' : pr != null ? `ab ${fmtPrice(pr * priceFactor())}` : 'Preis auf Anfrage'}</span></span>
-      <button class="ib" data-info="model:${id}" aria-label="Mehr Informationen über ${esc(M.name)}">${icon('info', 's')}</button><span class="tl-ck">${icon('check', 's')}</span></div>`; }).join('')}</div>`);
+  // Produkte aus der Datenbank (je ein Grundmodell mit eigenen Ausführungen, Vorlagen und Preisen)
+  let html = grp('Produkt', productName(s), `<div class="tiles models2">${productList().map(P => { const on = s.product === P.id, pr = modelFromPrice(P.id); return `<div class="tl model2 ${on ? 'on' : ''} ok" role="radio" tabindex="0" aria-checked="${on}" data-act="model" data-arg="${esc(P.id)}">
+      <span class="tl-img cut"><img src="${modelImg(P.model)}" alt="" loading="lazy"></span>
+      <span class="tl-b"><span class="tl-t">${esc(P.name)}${P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="tl-d">${esc(P.line)}</span><span class="pr">${on ? 'Ausgewählt' : pr != null ? `ab ${fmtPrice(pr * priceFactor())}` : 'Preis auf Anfrage'}</span></span>
+      <button class="ib" data-info="model:${P.model}" aria-label="Mehr Informationen über ${esc(P.name)}">${icon('info', 's')}</button><span class="tl-ck">${icon('check', 's')}</span></div>`; }).join('')}</div>`);
   if (s.model === 'px') {
     const cur = pxKind(s), img = { network: 'glass', backwall: 'wall', server: 'perf' };
     html += grp('Ausführung', PX_KINDS[cur].name, tiles(Object.entries(PX_KINDS).map(([k, v]) => ({ patch: { doorFront: v.doorFront, doorRear: v.doorRear }, t: esc(v.name), d: esc(v.d), img: optImg('pxType', img[k]), checked: cur === k }))));
@@ -465,7 +471,7 @@ STEP_RENDER.model = () => {
   if (s.model === 'is1colo') html += grp('Abteile', `${s.compartments} Abteile`, tiles([2, 3].map(n => ({ patch: { compartments: n }, t: `${n} Abteile`, d: n === 2 ? '20 bis 23 HE je Abteil' : '13 bis 15 HE je Abteil', img: optImg('type', 'colo' + n), checked: s.compartments === n }))));
   if (s.model === 'nt') {
     const V = SERIES.nt.variants;
-    html += grp('Ausführung', V[s.ntVariant].name, tiles(Object.keys(V).map(k => ({ patch: { ntVariant: k }, t: esc(V[k].name.replace('NT Box ', '').replace('NT ', '')), d: esc(NT_TEXT[k]), img: optImg('ntVariant', k), checked: s.ntVariant === k }))));
+    html += grp('Ausführung', V[s.ntVariant].name, tiles(allowedNt(s, Object.keys(V), 'variant').map(k => ({ patch: { ntVariant: k }, t: esc(V[k].name.replace('NT Box ', '').replace('NT ', '')), d: esc(NT_TEXT[k]), img: optImg('ntVariant', k), checked: s.ntVariant === k }))));
   }
   return html;
 };

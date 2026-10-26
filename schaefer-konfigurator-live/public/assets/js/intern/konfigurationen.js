@@ -8,14 +8,14 @@
         übernehmen, Status, Verlauf mit Nachrichten (für Kunden) und Notizen (intern; angefangener Text bleibt beim Seitenwechsel erhalten),
         im Konfigurator bearbeiten, Kopie, Export
    ===================================================================== */
-import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, showCode, esc, icon, api, toast, $, $$ } from './app.js';
+import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, showCode, esc, icon, api, toast, $, $$, BEREICH, KONFIGURATOR, configuratorUrl } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, download, openDialog, errHtml } from '../ui.js';
 
 /* ---------- 1. Liste ---------- */
 export async function render(el, { query }) {
   let filter = query.get('filter') || 'meine', status = query.get('status') || '', suche = '';
   const tabs = [['meine', 'Meine'], ['eingang', 'Eingang'], ...(can('kunden_alle') ? [['alle', 'Alle']] : [])];
-  el.innerHTML = pageHead({ title: 'Konfigurationen', lead: 'Alle Vorgänge von der Anfrage bis zur Bestellung.', acts: `<a class="btn primary" href="/" target="_blank" rel="noopener">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="xl">${icon('table', 's')} Excel</button><button class="btn ghost" id="sapx" title="Alle bestellten, noch nicht an SAP übertragenen Vorgänge als CSV (Belegpositionen mit Debitor und Material)">${icon('sap', 's')} SAP-Export</button>` })
+  el.innerHTML = pageHead({ title: 'Konfigurationen', lead: BEREICH === 'rack' ? 'Alle Rack-Vorgänge von der Anfrage bis zur Bestellung.' : 'Alle Vorgänge von der Anfrage bis zur Bestellung.', acts: `<a class="btn primary" href="${KONFIGURATOR}" target="_blank" rel="noopener">${icon('plus', 's')} Neue Konfiguration</a><button class="btn ghost" id="xl">${icon('table', 's')} Excel</button><button class="btn ghost" id="sapx" title="Alle bestellten, noch nicht an SAP übertragenen Vorgänge als CSV (Belegpositionen mit Debitor und Material)">${icon('sap', 's')} SAP-Export</button>` })
     + helpBox('Meine, Eingang, Alle', '„Meine“ = Ihre eigenen und die Ihrer Kunden. „Eingang“ = neue Anfragen und Konfigurationen ohne Betreuung – mit „Übernehmen“ werden sie Ihre.' + (can('kunden_alle') ? ' „Alle“ zeigt jeden Vorgang (Verwaltung, Technik).' : ''))
     + `<div class="toolbar"><div class="chipsel" id="tabs">${tabs.map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n}</button>`).join('')}</div>
       <select class="input" id="st"><option value="">Alle Status (ohne Archiv)</option><option value="offen" ${status === 'offen' ? 'selected' : ''}>Offen (angefragt, in Prüfung, Rückfrage)</option></select>
@@ -42,7 +42,7 @@ export async function detail(el, { id }) {
   const c = r.item, s = c.summary || {}, bom = s.bom || { lines: [] };
   const own = c.ownerId === app.user.id || (c.kunde && c.kunde.ownerId === app.user.id) || can('kunden_alle');
   const unassigned = !c.ownerId && !(c.kunde && c.kunde.ownerId);
-  const editHref = `/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}`;
+  const editHref = configuratorUrl(c);
   const kontakt = c.kontakt ? `${esc(c.kontakt.name)}${c.kontakt.unternehmen ? ', ' + esc(c.kontakt.unternehmen) : ''}<br><a href="mailto:${esc(c.kontakt.email)}">${esc(c.kontakt.email)}</a>${c.kontakt.telefon ? ' · ' + esc(c.kontakt.telefon) : ''}${c.kontakt.plz || c.kontakt.ort ? '<br>' + esc([c.kontakt.plz, c.kontakt.ort].join(' ')) : ''}` : '';
   el.innerHTML = pageHead({ title: esc(c.title), crumbs: '<a href="/intern/konfigurationen">Konfigurationen</a> ›', lead: `${statusBadge(c.status, c.statusName)} <span class="mono">${esc(c.id)}</span> · ${esc(s.productName || c.productId)}${c.productVersion ? ` (Version ${c.productVersion})` : ''} · geändert ${relTime(c.updatedAt)}${c.updatedBy ? ' von ' + esc(c.updatedBy) : ''}`,
     acts: `${unassigned ? `<button class="btn primary" id="take">${icon('check', 's')} Übernehmen</button>` : ''}${c.staffEdit && own ? `<a class="btn ${unassigned ? 'ghost' : 'primary'}" href="${editHref}">${icon('edit', 's')} Im Konfigurator bearbeiten</a>` : `<a class="btn ghost" href="${editHref}">${icon('eye', 's')} Im Konfigurator ansehen</a>`}<button class="btn ghost" id="copy">${icon('copy', 's')} Kopie</button><button class="btn ghost" id="exp">${icon('download', 's')} Export</button>` })

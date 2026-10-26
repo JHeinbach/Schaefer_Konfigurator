@@ -43,6 +43,7 @@ import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLO
 import { combinationCount } from '../../shared/engine.js';
 import { aiModelContext } from '../lib/ai-model-context.js';
 import { inspectGlb } from '../lib/glb-inspect.js';
+import { rackCatalogInfo, evaluateRack } from '../lib/rack-engine.js';
 import { assemblyIssues } from '../../shared/model-assembly.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx } from '../lib/exporters.js';
@@ -54,6 +55,10 @@ import * as mails from '../lib/mail-vorlagen.js';
 import { createCodes, listCodes, listCodeAccounts, codeOut, revokeCode, codeAccountCount, deleteCode, MINUTEN, TAGE } from '../lib/access-codes.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+/** Bereich der aufrufenden Seite (/intern = betrieb, /rack/intern = rack; Kopfzeile X-Bereich aus request.js) */
+const areaOf = req => catalog.normArea(req.headers['x-bereich']);
+/** Konfigurator eines Vorgangs (Betriebseinrichtung oder Rack) @param {string} area @param {string} productId @param {string} number */
+const configuratorPath = (area, productId, number) => area === 'rack' ? `/rack?vorgang=${encodeURIComponent(number)}` : `/konfigurator?p=${encodeURIComponent(productId)}&vorgang=${encodeURIComponent(number)}`;
 // Links (auch in E-Mails) nie aus der Host-Kopfzeile bauen – siehe server/lib/mail.js
 const origin = req => publicOrigin(req);
 /** Wo der Code eingegeben wird – als Text für E-Mail und Anzeige (z. B. „konfig.hnbdev.de/portal“) @param {'kunde' | 'staff'} kind */
@@ -73,9 +78,10 @@ export function registerStaff(r) {
   r.get('/api/intern/uebersicht', async (req, res, { user }) => {
     requireStaff(user);
     const out = { user, rollen: ROLES };
-    if (can(user, 'konfigurationen')) Object.assign(out, await quotes.stats(user), await customers.stats(user));
+    out.bereich = areaOf(req);
+    if (can(user, 'konfigurationen')) Object.assign(out, await quotes.stats(user, areaOf(req)), await customers.stats(user));
     if (can(user, 'team')) out.wartend = await profiles.countPending();
-    if (can(user, 'produkte')) out.produkte = await catalog.listForStaff();
+    if (can(user, 'produkte')) out.produkte = await catalog.listForStaff(areaOf(req));
     sendJson(res, 200, out);
   });
 
@@ -158,7 +164,7 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/konfigurationen', async (req, res, { user, query }) => {
     requireStaff(user, 'konfigurationen');
-    const items = await quotes.listForStaff(user, { filter: query.get('filter') || 'meine', status: query.get('status') || '', customerId: query.get('kunde') || '', search: query.get('suche') || '' });
+    const items = await quotes.listForStaff(user, { filter: query.get('filter') || 'meine', status: query.get('status') || '', customerId: query.get('kunde') || '', search: query.get('suche') || '', area: areaOf(req) });
     if (query.get('format') === 'xlsx') { sendFile(res, listToXlsx(items.map(i => ({ ...i, product_id: i.productId, submitted_at: i.submittedAt, bearbeiter: i.owner, base: '' }))), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name: `Konfigurationen_${new Date().toISOString().slice(0, 10)}.xlsx` }); return; }
     sendJson(res, 200, { items, statuses: quotes.STATUS });
   });
@@ -211,7 +217,7 @@ export function registerStaff(r) {
       await customers.setPortalStatus(k.id, 'eingeladen');
       seite = codePage(req, 'kunde'); zweck = 'einladung';
       gesendet = await notify({ to: k.email, ...mails.inviteCustomer({ name: customers.contactName(k), firma: k.company_name, code, page: seite, email: k.email, days: TOKEN_DAYS.einladung, from: user.name, konfiguration: c.quote_number }) });
-    } else if (k.portal_status === 'ACTIVE') link = `${origin(req)}/konfigurator?p=${encodeURIComponent(c.product_id)}&vorgang=${encodeURIComponent(c.quote_number)}`;
+    } else if (k.portal_status === 'ACTIVE') link = `${origin(req)}${configuratorPath((await catalog.productRow(c.product_id))?.area || 'betrieb', c.product_id, c.quote_number)}`;
     await audit(user.email, 'konfiguration-geteilt', c.quote_number, { kunde: k.id });
     sendJson(res, 200, { ok: true, shared: true, link, code, seite, gueltigTage: code ? TOKEN_DAYS.einladung : null, zweck, gesendet, email: k.email || '', hinweis: !k.email ? 'Der Kunde hat noch keine E-Mail-Adresse. Bitte beim Kunden eintragen, dann kann er eingeladen werden.' : '' });
   });
@@ -342,7 +348,13 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/produkte', async (req, res, { user }) => {
     requireStaff(user);
-    sendJson(res, 200, { items: await catalog.listForStaff(), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe') });
+    sendJson(res, 200, { items: await catalog.listForStaff(areaOf(req)), bereich: areaOf(req), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe'),
+      ...(areaOf(req) === 'rack' ? { grundmodelle: rackCatalogInfo().models.map(m => ({ id: m.id, name: m.name, line: m.line })) } : {}) });
+  });
+  /* Rack-Produktpflege: Grundmodelle mit Ausführungen, alle Artikel, öffentliche Shop-Preise */
+  r.get('/api/intern/rack/katalog', async (req, res, { user }) => {
+    requireStaff(user);
+    sendJson(res, 200, rackCatalogInfo());
   });
   r.get('/api/intern/produkte/:id', async (req, res, { user, params }) => {
     requireStaff(user);
@@ -358,6 +370,10 @@ export function registerStaff(r) {
   r.post('/api/intern/produkte', async (req, res, { user }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 16 * 1024);
+    // Jeder Bereich legt nur eigene Produkte an: /rack/intern Rack-Produkte (Vorlage „rack:<Grundmodell>“), /intern alle übrigen
+    const rackVorlage = String(b.vorlage || '').startsWith('rack:');
+    if (b.kopieVon) { const src = await catalog.productRow(b.kopieVon); if (!src || catalog.normArea(src.area) !== areaOf(req)) fail(404, 'Das Produkt, das kopiert werden soll, gibt es in diesem Bereich nicht.', { code: 'vorlage_fehlt' }); }
+    else if (rackVorlage !== (areaOf(req) === 'rack')) fail(400, areaOf(req) === 'rack' ? 'Bitte ein Rack-Grundmodell als Ausgangspunkt wählen.' : 'Rack-Produkte werden im Mitarbeiterbereich IT-Racks angelegt.', { hinweis: areaOf(req) === 'rack' ? 'Serverrack, Netzwerkrack, Colocation-Rack, Schutzschrank, PX Rack oder NT Box.' : 'Konto-Menü → „Rack-Konfigurator (intern)“, dort unter Produkte.', code: 'vorlage_bereich' });
     sendJson(res, 200, { id: await catalog.createProduct({ name: b.name, vorlage: b.vorlage, kopieVon: b.kopieVon }, user) });
   });
   r.put('/api/intern/produkte/:id', async (req, res, { user, params }) => {

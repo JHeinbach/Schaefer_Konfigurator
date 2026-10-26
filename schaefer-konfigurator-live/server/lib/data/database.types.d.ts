@@ -29,6 +29,7 @@ export type RoleCode = 'ADMIN' | 'SALES' | 'PRODUCT' | 'TECHNICIAN';
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'LOCKED';
 export type PortalStatus = 'NONE' | 'INVITED' | 'ACTIVE' | 'LOCKED';
 export type CustomerSource = 'SALES' | 'SELF_SERVICE';
+export type ProductArea = 'betrieb' | 'rack';
 export type ProductStatus = 'DRAFT' | 'LIVE' | 'ARCHIVED';
 export type ValueType = 'CHOICE' | 'QUANTITY' | 'TEXT';
 export type RuleType = 'REQUIRES' | 'EXCLUDES' | 'MIN_MAX_QUANTITY' | 'CONDITIONAL_SPEC';
@@ -75,6 +76,8 @@ export interface Tables {
     id: string; name: string; category_id: Uuid | null; sort_order: number; status: ProductStatus; draft: ProductDefinition | null;
     draft_revision: number; draft_updated_at: Timestamp | null; draft_updated_by: string | null; published_version: number | null;
     created_by: string; created_at: Timestamp; updated_at: Timestamp;
+    /** Bereich aus Migration 0009 – betrieb = Betriebseinrichtung, rack = IT-Racks */
+    area: ProductArea;
   };
   product_versions: { product_id: string; version: number; definition: ProductDefinition; published_at: Timestamp; published_by: string; note: string };
   components: {

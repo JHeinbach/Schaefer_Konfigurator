@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "id": "rack-is1colo",
+  "engine": "rack",
+  "family": "rack",
+  "name": "Colocation-Rack IS-1",
+  "brand": "SCHÄFER IT-Systems",
+  "category": "IT-Racks",
+  "tagline": "Zwei oder drei getrennt verschließbare Abteile",
+  "description": "Colocation-Rack IS-1 aus dem Katalog IT-Rack (Dr.-Nr. 0109/05.24). Server-, Netzwerk- und Colocation-Racks für Serverraum und Rechenzentrum.",
+  "images": [],
+  "facts": [
+    {
+      "label": "Schutzart",
+      "value": "IP20"
+    },
+    {
+      "label": "Farben",
+      "value": "RAL 7035 / RAL 9005"
+    },
+    {
+      "label": "Lieferung",
+      "value": "komplett montiert, stehend auf Palette"
+    }
+  ],
+  "sources": [
+    "Katalog IT-Rack 05/2024, S. 20–21"
+  ],
+  "characteristics": [],
+  "rules": [],
+  "positions": [],
+  "presets": [],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop, Stand 01.10.2026 · netto zzgl. USt. und Verpackungspauschale"
+  },
+  "numbering": {
+    "prefix": "RCO"
+  },
+  "model": {
+    "type": "rack"
+  },
+  "rack": {
+    "model": "is1colo",
+    "allowed": {
+      "widths": [],
+      "hes": [],
+      "depths": [],
+      "colors": [],
+      "ntVariants": []
+    },
+    "presets": [
+      {
+        "id": "colo2",
+        "name": "Colocation 2 Abteile",
+        "text": "Zwei Mieter in einem Rack: getrennte Abteile mit eigenen Türen und e-lock Stand-Alone.",
+        "state": {
+          "model": "is1colo",
+          "compartments": 2,
+          "width": 600,
+          "he": 47,
+          "depth": 1200,
+          "color": "9005",
+          "base": "feet",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "containment": "none",
+          "pdu": {
+            "cls": "I",
+            "count": 2,
+            "id": "7860206"
+          },
+          "rms": "none",
+          "sensors": {},
+          "lock": "eStandalone",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 46
+            },
+            {
+              "type": "switch48",
+              "u": 45
+            },
+            {
+              "type": "server1",
+              "u": 43
+            },
+            {
+              "type": "server2",
+              "u": 41
+            },
+            {
+              "type": "server2",
+              "u": 38
+            },
+            {
+              "type": "patch24",
+              "u": 22
+            },
+            {
+              "type": "switch48",
+              "u": 21
+            },
+            {
+              "type": "server2",
+              "u": 19
+            },
+            {
+              "type": "storage2",
+              "u": 16
+            }
+          ]
+        }
+      },
+      {
+        "id": "colo3",
+        "name": "Colocation 3 Abteile",
+        "text": "Drei Abteile je 15 HE für kleine Mieteinheiten, Zutritt mit e-lock Wireless.",
+        "state": {
+          "model": "is1colo",
+          "compartments": 3,
+          "width": 800,
+          "he": 47,
+          "depth": 1200,
+          "color": "9005",
+          "base": "feet",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "containment": "none",
+          "pdu": {
+            "cls": "M",
+            "count": 2,
+            "id": "7860226"
+          },
+          "rms": "rms842",
+          "sensors": {
+            "temp": 3,
+            "door": 6
+          },
+          "lock": "eWireless",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 46
+            },
+            {
+              "type": "switch48",
+              "u": 45
+            },
+            {
+              "type": "server2",
+              "u": 42
+            },
+            {
+              "type": "patch24",
+              "u": 30
+            },
+            {
+              "type": "switch48",
+              "u": 29
+            },
+            {
+              "type": "server2",
+              "u": 26
+            },
+            {
+              "type": "patch24",
+              "u": 14
+            },
+            {
+              "type": "switch48",
+              "u": 13
+            },
+            {
+              "type": "server2",
+              "u": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "coloRow",
+        "name": "Colocation-Reihe mit Kaltgang",
+        "text": "Zwei Reihen mit je drei Colocation-Racks und Kaltgangeinhausung – serienmäßige Luftschottung je Abteil.",
+        "state": {
+          "model": "is1colo",
+          "compartments": 2,
+          "width": 600,
+          "he": 43,
+          "depth": 1000,
+          "color": "9005",
+          "base": "feet",
+          "cooling": "passive",
+          "racksPerRow": 3,
+          "rows": 2,
+          "sides": "bay",
+          "containment": "cold",
+          "aisleDoor": "slideMech",
+          "aisleWidth": 1200,
+          "pdu": {
+            "cls": "I",
+            "count": 2,
+            "id": "7860206"
+          },
+          "rms": "rms842",
+          "sensors": {
+            "temp": 2,
+            "door": 4
+          },
+          "lock": "eWired",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "server2",
+              "u": 38
+            },
+            {
+              "type": "server2",
+              "u": 35
+            },
+            {
+              "type": "patch24",
+              "u": 20
+            },
+            {
+              "type": "switch48",
+              "u": 19
+            },
+            {
+              "type": "server2",
+              "u": 16
+            },
+            {
+              "type": "server2",
+              "u": 13
+            }
+          ]
+        }
+      }
+    ],
+    "prices": {
+      "7100900": 26.99,
+      "7306400": 309,
+      "7306500": 289,
+      "7306600": 319,
+      "7309400": 359,
+      "7309500": 339,
+      "7309600": 349,
+      "7312400": 409,
+      "7312500": 379,
+      "7312600": 499,
+      "7315400": 429,
+      "7315500": 389,
+      "7315600": 499,
+      "7317000": 259,
+      "7318000": 279,
+      "7318400": 469,
+      "7318500": 429,
+      "7318600": 549,
+      "7318680": 529,
+      "7318690": 629,
+      "7321500": 469,
+      "7321600": 549,
+      "7406500": 229,
+      "7409500": 249,
+      "7412500": 279,
+      "7415500": 309,
+      "7418500": 329,
+      "7421500": 369,
+      "703060800": 77.99,
+      "703061000": 82.99,
+      "703080800": 87.99,
+      "703081000": 87.99,
+      "B75612081222": 829,
+      "B75612101222": 929,
+      "B75812081222": 949,
+      "B75820101222": 1099,
+      "B75820081222": 1049,
+      "B75620081722": 879,
+      "B75820081722": 879,
+      "B70620103322": 1049,
+      "B70820103322": 1049
+    },
+    "priceNote": ""
+  },
+  "_seedStatus": "live",
+  "_sort": 620
+}

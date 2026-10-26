@@ -210,7 +210,7 @@ function item(c) {
       <div class="meta"><span>${c.quantity} Stück</span><span>${esc(net)} netto</span><span>geändert ${esc(relTime(c.updatedAt))}${c.updatedBy ? ` von ${esc(c.updatedBy)}` : ''}</span>${c.submittedAt ? `<span>gesendet ${esc(fmtDateTime(c.submittedAt))}</span>` : ''}</div>
       <p class="small muted" style="margin-top:6px">${esc(c.statusHint)}</p></div>
     <div class="acts">
-      <a class="btn ${c.customerEdit ? 'dark' : 'ghost'} sm" href="/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}">${icon(c.customerEdit ? 'edit' : 'eye', 's')} ${c.customerEdit ? 'Bearbeiten' : 'Ansehen'}</a>
+      <a class="btn ${c.customerEdit ? 'dark' : 'ghost'} sm" href="${c.bereich === 'rack' ? `/rack?vorgang=${encodeURIComponent(c.id)}` : `/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}`}">${icon(c.customerEdit ? 'edit' : 'eye', 's')} ${c.customerEdit ? 'Bearbeiten' : 'Ansehen'}</a>
       ${c.customerEdit ? `<button class="btn primary sm" data-act="submit" data-id="${esc(c.id)}">${icon('send', 's')} An SCHÄFER senden</button>` : ''}
       <button class="btn ghost sm" data-act="msgs" data-id="${esc(c.id)}">${icon('chat', 's')} Verlauf</button>
       <button class="btn ghost sm" data-act="export" data-id="${esc(c.id)}">${icon('download', 's')} Export</button>

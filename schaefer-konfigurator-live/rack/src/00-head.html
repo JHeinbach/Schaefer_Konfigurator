@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="light" class="intro">
+<html lang="de" data-theme="light" data-bereich="rack" class="intro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1360,13 +1360,6 @@ body.paged .site-foot { display: none; }
 /* Kopfzeile: Rücksprung in den Mitarbeiterbereich (statt „Anmelden“ des Kundenkonfigurators) */
 .gh-r a.gh-acc { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border-radius: var(--r-sm); color: var(--ink); font-size: var(--fs-md); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color var(--t1) var(--ease); }
 .gh-r a.gh-acc:hover { background: rgba(21,33,46,.055); }
-/* Werkzeugleiste der Bühne: zusätzlich „3D-Ansicht“ (Galerie ⇄ freie 3D-Ansicht) – Knöpfe teilen sich die Breite */
-.pill-tools, .pill-tools.open { width: min(600px, calc(100% - 32px)); }
-.pill-tools .pt-row, .pill-tools .pt-row:has(#tDoors[hidden]) { display: flex; }
-.pill-tools .pt-row > .pt:not(.icon) { flex: 1 1 0; }
-.pill-tools .pt-row > .pt.icon { flex: none; }
-.pt.mode[aria-pressed="false"] { color: var(--brand-ink); }
-@media (max-width: 1100px) { .pill-tools .pt.mode .lbl { display: none; } }
 /* Serienausstattung in der Ausstattungsspalte: lange Katalogtexte linksbündig lesbar */
 .gb .kv { grid-template-columns: minmax(96px, .55fr) minmax(0, 1.45fr); }
 .gb .kv dd { text-align: left; font-weight: 400; color: var(--ink-2); line-height: 1.45; }
@@ -1389,11 +1382,11 @@ body.paged .site-foot { display: none; }
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
   <a class="gh-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>IT-Systems</small></span><span>Rack-Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Produktwelt" aria-label="Produktwelt"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><a class="gh-acc" href="/intern" id="accBtn" title="Zurück zum Mitarbeiterbereich" aria-label="Zurück zum Mitarbeiterbereich"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Mitarbeiterbereich</span></a></nav>
+  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Produktwelt" aria-label="Produktwelt"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Konto" aria-label="Konto"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Konto</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
   <button class="cb icon" data-act="changeModel" title="Modell wechseln" aria-label="Modell wechseln"><svg class="i" data-ic="back"></svg><span class="lbl">Modell</span></button>
-  <button class="cb hide-s" data-act="saveNow" title="Alle Änderungen werden automatisch gesichert"><span class="save" id="saveState" data-s="saved" aria-live="polite"><svg class="i" data-ic="bookmark"></svg><span class="lbl">Speichern</span><i class="dot"></i></span></button>
+  <button class="cb hide-s" data-act="saveNow" title="In Ihrem Konto speichern"><span class="save" id="saveState" data-s="saved" aria-live="polite"><svg class="i" data-ic="bookmark"></svg><span class="lbl">Speichern</span><i class="dot"></i></span></button>
   <button class="cb hide-s" data-act="code" title="Konfigurationscode erstellen"><svg class="i" data-ic="share"></svg><span class="lbl">Teilen</span></button>
   <span class="sep"></span>
   <button class="cb icon hide-s" id="undoBtn" title="Rückgängig (⌘Z)" aria-label="Rückgängig"><svg class="i" data-ic="undo"></svg></button>
@@ -1418,7 +1411,6 @@ body.paged .site-foot { display: none; }
         <div class="pt-row">
         <button class="pt" id="tScene" aria-expanded="false" aria-controls="scenePanel" title="Szene anpassen" aria-label="Szene anpassen"><svg class="i" data-ic="up"></svg><span class="lbl">Szene anpassen</span></button>
         <button class="pt" id="tCompare" title="Vergleichen" aria-label="Vergleichen"><svg class="i" data-ic="compare"></svg><span class="lbl">Vergleichen</span></button>
-        <button class="pt mode" id="tMode" aria-pressed="false" title="3D-Ansicht: frei drehen, verschieben und zoomen – feste Positionen unten in der Bildleiste" aria-label="3D-Ansicht"><svg class="i" data-ic="orbit"></svg><span class="lbl">3D-Ansicht</span></button>
         <button class="pt only3d" id="tDoors" aria-pressed="false" title="Türen öffnen (T)" hidden><svg class="i" data-ic="door"></svg><span class="lbl">Türen</span></button>
         <span class="sep"></span>
         <button class="pt icon" id="tDownload" aria-haspopup="menu" title="Bilder und Export" aria-label="Bilder und Export"><svg class="i" data-ic="download"></svg></button>
