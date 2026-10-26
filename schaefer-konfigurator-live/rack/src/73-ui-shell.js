@@ -100,56 +100,38 @@ const Shell = (() => {
       if (mode === 'gallery') { if (entry[cur]) showImage(entry[cur].full); else { Stage.applyShot(cur, { dur: 0 }); Stage.renderOnce(); hideImage(); } }
       pump();
     }
-    /* Feste Position (Bildleiste, Pfeile, Tasten 1–9): verlässt die freie 3D-Ansicht. Die Kamera fliegt von der
-       eigenen Position zur festen Ansicht, dort blendet das fertige Standbild ein. */
-    function show(id, { animate = true, dir = 0 } = {}) {
+    /* Feste Position (Bildleiste, Pfeile, Tasten 1–9) – wie im Kundenkonfigurator: Die Bühne ist immer live und frei
+       drehbar, feste Ansichten sind Kamerafahrten (Türen öffnen/schließen dabei), keine Bildwechsel. */
+    function show(id, { animate = true, automatic = false } = {}) {
       if (!Stage.shots[id]) return;
       if (!VL().some(v => v.id === id)) id = 'rear';
-      if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
-      const from3d = mode === '3d', prev = cur;
+      follower.cancel(); if (!automatic) spy.manual(950);
+      if (mode !== '3d') setMode('3d', { quiet: true });
       cur = id;
       const sh = Stage.shots[id];
       App.ui.doors = !!sh.doors && sh.doors !== 'closed';
-      if (from3d) setMode('gallery', { animate });
-      else if (animate && (prev !== id || flying) && canFly()) flyTo(id);
-      else {
-        hotspots.hide(); endFly();
-        Stage.applyShot(id, { dur: 0 });                     // Live-Kamera verdeckt an derselben Stelle (sofortiger Wechsel in 3D)
-        if (entry[id]) showImage(entry[id].full, dir); else { Stage.renderOnce(); hideImage(); }
-      }
+      Stage.applyShot(id, { dur: animate && canFly() ? 'auto' : 0 });
+      hideImage();
       markSelected(); counter();
       $('#tDoors').setAttribute('aria-pressed', App.ui.doors);
       App.camView = id === 'hero' ? 'iso' : id;
-      note(); pump(); preloadNeighbours();
+      hotspots.refresh(); note(); pump(); preloadNeighbours();
     }
-    /* Feste Position → feste Position: die Live-Kamera fliegt sichtbar auf einer Kreisbahn von der einen Ansicht
-       zur nächsten (Türen öffnen und schließen dabei), am Ziel blendet das geglättete Standbild ein und die GPU ruht.
-       Ein weiterer Klick während des Flugs setzt die Fahrt von der aktuellen Kameraposition aus fort. */
     let flying = false;
     const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const canFly = () => !reduced() && App.view === 'config' && !App.building && Stage.root.children.length > 0 && !Stage.contextLost && !Stage.exporting && !document.hidden;
-    // Flug abbrechen: ausstehende Schritte verwerfen, Live-Bühne ruht wieder (vorher ggf. Stage.halt() für „hier anhalten“)
+    // Flug abbrechen (nur noch für die Bildergalerie nach dauerhaft verlorenem Grafikkontext)
     function endFly() { if (!flying) return; flying = false; ++modeTok; wrap.classList.remove('flying'); Stage.setMode('gallery'); note(); }
-    function flyTo(id) {
-      const tok = ++modeTok; flying = true;
-      hotspots.hide(); hint(false); note();
-      wrap.classList.add('flying');
-      Stage.setMode('fly');
-      // erst das erste Live-Bild an der Ausgangsposition abwarten, dann Standbild aus- und Kamerafahrt einblenden
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (tok !== modeTok) return;
-        hideImage();
-        const dur = Stage.applyShot(id, { dur: 'auto' }) || 0;
-        setTimeout(() => {
-          if (tok !== modeTok) return;
-          wrap.classList.remove('flying');
-          if (entry[id]) showImage(entry[id].full);
-          setTimeout(() => { if (tok !== modeTok) return; flying = false; Stage.setMode('gallery'); hotspots.refresh(); note(); }, entry[id] ? 800 : 450);
-        }, dur + 40);
-      }));
-    }
-    // Automatische Ansichtswechsel (Scrollen, Kategorie, Vorlage) nur bei festen Positionen – in 3D steuert allein der Nutzer
-    function suggest(id, opts) { if (mode === 'gallery' && id !== cur) show(id, opts); }
+    // Ausstattung gewählt bzw. Abschnitt erreicht: passende Ansicht anfliegen – nie, solange jemand selbst dreht oder zoomt
+    const follower = createViewFollower({
+      isActive: () => App.view === 'config',
+      isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && Stage.idleMs >= 700,
+      show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
+    });
+    function suggest(id, opts) { if (id !== cur) follower.suggest(id, opts); }
+    const takeControl = () => { follower.cancel(); spy.manual(1200); hint(false); };
+    Stage.controls.addEventListener('start', takeControl);
+    $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
     // Nachbarbilder vorab dekodieren → Blättern ohne Verzögerung
     const decoded = new Set();
     function preloadNeighbours() {
@@ -171,7 +153,7 @@ const Shell = (() => {
     };
     $('#stage').addEventListener('pointerdown', () => hint(false));
     let modeTok = 0;
-    function setMode(m, { drag = false, animate = true } = {}) {
+    function setMode(m, { drag = false, animate = true, quiet = false } = {}) {
       if (m === mode) return;
       const wasFlying = flying; if (flying) { Stage.halt(); endFly(); }
       mode = m; wrap.classList.toggle('mode-3d', m === '3d');
@@ -189,7 +171,7 @@ const Shell = (() => {
           wrap.classList.add('handoff');
           requestAnimationFrame(() => requestAnimationFrame(() => { if (tok !== modeTok) return; hideImage(); setTimeout(() => { if (tok === modeTok) wrap.classList.remove('handoff'); }, 450); }));
         } else {
-          wrap.classList.add('opening'); hint(true);   // Kamera bleibt exakt an der festen Position – kein Einschwenken, kein Zoom
+          wrap.classList.add('opening'); if (!quiet) hint(true);   // Kamera bleibt exakt an der festen Position – kein Einschwenken, kein Zoom
           setTimeout(() => { if (tok === modeTok) { hideImage(); wrap.classList.remove('opening'); } }, 380);
         }
       } else {
@@ -286,7 +268,6 @@ const Shell = (() => {
     });
     return {
       show, suggest, step, setMode, refreshKey,
-      // „3D-Ansicht“: schaltet immer in die freie Ansicht – ist sie schon aktiv, erscheint nur der Bedienhinweis
       enter3D() { if (mode === '3d') hint(true); else setMode('3d'); }, hidePhoto: hideImage, note, list: VIEW_LIST, keyFor: viewKey, version: SHOT_VERSION, get presetDir() { return presetDir; },
       get current() { return cur; }, get photoOn() { return photoOn; }, get mode() { return mode; },
       thumbFull: id => (entry[id] ? entry[id].full : null),
@@ -397,13 +378,14 @@ const Shell = (() => {
   function presetPrice(k) { try { const b = bom(normalize(presetState(k))); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
   const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
   function openRecos() {
-    const s = App.state, order = [s.model, ...MODEL_ORDER.filter(id => id !== s.model)];
+    const s = App.state, cur = productOf(s), order = [cur, ...productList().filter(p => p !== cur)].filter(Boolean).map(p => p.id);
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationsempfehlungen</h2><p>Geprüfte Vorlagen je Grundmodell – als Ausgangspunkt übernehmen und anpassen. Alle Schränke sind Katalogausführungen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-      <div class="db">${order.map(id => `<h3 class="rgrp">${esc(MODELS[id].name)}</h3><div class="recos">${presetsFor(id).map(([k, p]) => presetCard(k, p, s.preset)).join('')}</div>`).join('')}</div>`;
+      <div class="db">${order.filter(id => presetsFor(id).length).map(id => `<h3 class="rgrp">${esc(rackProductById(id).name)}</h3><div class="recos">${presetsFor(id).map(([k, p]) => presetCard(k, p, s.preset)).join('')}</div>`).join('')}</div>`;
     openModal(true);
   }
   function renderRecoCard() {
-    const s = App.state, list = presetsFor(s ? s.model : 'is1server');
+    const s = App.state, list = presetsFor(s ? (s.product || s.model) : 'is1server');
+    $('.reco').hidden = !list.length;
     // Vorlagen-Karten wie im Kundenkonfigurator (Bild, Name, Preis, Pfeil); „Alle ansehen“ öffnet alle Grundmodelle
     $('#recoImgs').innerHTML = list.slice(0, 3).map(([k, p]) => { const pr = presetPrice(k); return `<button class="reco-card" data-act="presetClose" data-arg="${k}" aria-pressed="${!!s && s.preset === k}" aria-label="Vorlage ${esc(p.name)} übernehmen" title="${esc(p.text)}">
         <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
@@ -416,7 +398,7 @@ const Shell = (() => {
   function openModels() {
     const s = App.state;
     $('#modal').innerHTML = `<div class="dh"><div><h2>Grundmodell wechseln</h2><p>Übernimmt die Standardausführung des Grundmodells; Bestückung und Infrastruktur bleiben innerhalb derselben Baureihe erhalten.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-      <div class="recos">${MODEL_ORDER.map(id => { const M = MODELS[id], on = s.model === id, pv = modelValues(id), pr = modelFromPrice(id); return `<button class="rc" data-act="modelClose" data-arg="${id}" aria-pressed="${on}"><span class="ri"><img src="${modelImg(id)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(M.name)}</span><span class="rd">${esc(M.line)}</span><span class="rd">${esc(pv.hes)}</span><span class="rp">${pr != null ? `<span style="color:var(--ink);font-weight:700">ab ${fmtPrice(pr * priceFactor())}</span>` : '<span class="rq">Preis auf Anfrage</span>'}<span>${on ? 'Aktuelles Modell' : 'Wählen'} ›</span></span></span></button>`; }).join('')}</div>`;
+      <div class="recos">${productList().map(P => { const id = P.id, M = { name: P.name, line: P.line }, on = s.product === id, pv = modelValues(P.model), pr = modelFromPrice(id); return `<button class="rc" data-act="modelClose" data-arg="${esc(id)}" aria-pressed="${on}"><span class="ri"><img src="${modelImg(P.model)}" alt="" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(M.name)}</span><span class="rd">${esc(M.line)}</span><span class="rd">${esc(pv.hes)}</span><span class="rp">${pr != null ? `<span style="color:var(--ink);font-weight:700">ab ${fmtPrice(pr * priceFactor())}</span>` : '<span class="rq">Preis auf Anfrage</span>'}<span>${on ? 'Aktuelles Modell' : 'Wählen'} ›</span></span></span></button>`; }).join('')}</div>`;
     openModal(true);
   }
 
@@ -606,16 +588,16 @@ const Shell = (() => {
 
   /* ---------- Scroll-Spy: die Bühne zeigt passend zur Kategorie im Blick die passende Ansicht (wie Räder → Radansicht) ---------- */
   const spy = (() => {
-    let holdUntil = 0, t = null, last = null, scrolledAt = -1e9;
+    let holdUntil = 0, t = null, last = null, scrolledAt = -1e9, manualUntil = 0;
     addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
     const io = new IntersectionObserver(es => {
       // Feste Positionen folgen der Kategorie im Blick – nur auf echtes Scrollen hin (nicht durch Einblendungen beim Laden).
       // In der freien 3D-Ansicht bewegt sich die Kamera nie von allein.
-      if (performance.now() < holdUntil || performance.now() - scrolledAt > 800 || App.view !== 'config' || views.mode !== 'gallery') return;
+      if (performance.now() < holdUntil || performance.now() < manualUntil || performance.now() - scrolledAt > 800 || App.view !== 'config') return;
       const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
       clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
     }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; } };
+    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; }, manual(ms) { manualUntil = performance.now() + ms; } };
   })();
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {

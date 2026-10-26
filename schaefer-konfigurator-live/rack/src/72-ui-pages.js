@@ -54,20 +54,20 @@ function modelFacts(id) {
 function presetPriceOf(k) { try { const b = bom(normalize(presetState(k))); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
 function renderCatalog() {
   const s = App.state, page = $('#catalogPage');
-  const total = MODEL_ORDER.reduce((n, id) => n + presetsFor(id).length, 0);
+  const products = productList(), total = products.reduce((n, P) => n + presetsFor(P.id).length, 0);
   const card = (k, p) => { const pr = presetPriceOf(k), cur = s.preset === k; return `<button class="rc" data-act="pwPreset" data-arg="${k}" aria-pressed="${cur}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? `<b class="num">${fmtPrice(pr * priceFactor())}</b>` : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur ? 'Geladen' : 'Übernehmen'} ›</span></span></span></button>`; };
   page.innerHTML = `<div class="page-in"><button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>
-    <div class="page-h"><div><h1>Produktwelt</h1><p>Sechs Grundmodelle von SCHÄFER IT-Systems – jedes im Konfigurator frei einstellbar. Dazu ${total} geprüfte Vorlagen für typische Einsatzzwecke. Alle Maße entsprechen den Komplettschränken im Katalog IT-Rack; Datenstand ${esc(BRAND.dataDate)}.</p></div>
+    <div class="page-h"><div><h1>Produktwelt</h1><p>${products.length} Produkte von SCHÄFER IT-Systems – jedes im Konfigurator frei einstellbar. Dazu ${total} geprüfte Vorlagen für typische Einsatzzwecke. Alle Maße entsprechen den Komplettschränken im Katalog IT-Rack; Datenstand ${esc(BRAND.dataDate)}.</p></div>
       <button class="btn ghost" data-go="config">${icon('cube', 's')} Zum Konfigurator</button></div>
-    <nav class="pw-nav" aria-label="Grundmodelle">${MODEL_ORDER.map((id, i) => `<button class="chip" data-act="pwJump" data-arg="${id}" aria-pressed="${i === 0}">${esc(MODELS[id].name)}</button>`).join('')}</nav>
-    ${MODEL_ORDER.map(id => { const M = MODELS[id], pr = modelFromPrice(id), cur = s.model === id, list = presetsFor(id); return `<section class="pw-model" id="pw-${id}" aria-labelledby="pwh-${id}">
+    <nav class="pw-nav" aria-label="Grundmodelle">${products.map((P, i) => `<button class="chip" data-act="pwJump" data-arg="${esc(P.id)}" aria-pressed="${i === 0}">${esc(P.name)}</button>`).join('')}</nav>
+    ${products.map(P => { const id = P.id, M = { ...MODELS[P.model], name: P.name, line: P.line }, pr = modelFromPrice(id), cur = s.product === id, list = presetsFor(id); return `<section class="pw-model" id="pw-${id}" aria-labelledby="pwh-${id}">
       <div class="pw-head">
-        <div class="pw-img"><img src="${modelImg(id)}" alt="${esc(M.name)}" loading="lazy" onerror="this.style.visibility='hidden'"></div>
+        <div class="pw-img"><img src="${modelImg(P.model)}" alt="${esc(M.name)}" loading="lazy" onerror="this.style.visibility='hidden'"></div>
         <div class="pw-info">
           <span class="pw-fam">${esc(SERIES[M.series].family)}${cur ? ' · <b>aktuelles Grundmodell</b>' : ''}</span>
           <h2 id="pwh-${id}">${esc(M.name)}</h2>
           <p class="pw-line">${esc(M.line)}</p>
-          <dl class="kv">${modelFacts(id).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+          <dl class="kv">${modelFacts(P.model).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
           <div class="pw-acts"><button class="btn primary" data-act="pwModel" data-arg="${id}">${icon('cube', 's')} ${cur ? 'Weiter konfigurieren' : 'Konfigurieren'}</button><a class="btn ghost" href="${esc(M.url)}" target="_blank" rel="noopener">${icon('link', 's')} Produktseite</a><span class="pw-pr">${pr != null ? `ab <b class="num">${fmtPrice(pr * priceFactor())}</b> netto` : 'Preis auf Anfrage'}</span></div>
           <p class="pw-src">Quelle: ${esc(M.src)}</p>
         </div>
@@ -129,12 +129,13 @@ function openProduct(id) {
 }
 /* ---------- Projekte ---------- */
 async function renderProjects() {
-  const list = await Projects.list(), f = Projects.folder;
-  $('#projCount').textContent = list.length;
+  const list = await Projects.list(), f = Projects.folder, saved = await savedList();
+  $('#projCount').textContent = K.user ? saved.length : list.length;
   const fmtD = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   $('#projectsPage').innerHTML = `<div class="page-in"><button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>
-    <div class="page-h"><div><h1>Projekte</h1><p>Jede Änderung wird automatisch gespeichert. Ein neues Projekt lässt alle bisherigen unverändert.</p></div>
+    <div class="page-h"><div><h1>${K.user ? 'Meine Konfigurationen' : 'Projekte'}</h1><p>Im Konto gespeicherte Konfigurationen sehen auch Ihre Ansprechpartner bei SCHÄFER. Auf diesem Gerät wird jede Änderung zusätzlich automatisch gesichert.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="importProj">${icon('upload', 's')} Projektdatei öffnen</button><button class="btn primary" data-act="newProj">${icon('plus', 's')} Neues Projekt</button></div></div>
+    ${savedListHtml(saved)}
     <div class="folder">${icon('folder', 'l')}<div class="grow"><div class="t">${f.linked ? `Projektverzeichnis „${esc(f.name)}“` : 'Projektverzeichnis'}</div><div class="d">${f.linked ? 'Jedes Projekt liegt dort zusätzlich als eigene Datei „Name (ID).rack.json“ und wird bei jeder Änderung aktualisiert.' : f.supported ? (f.name ? `Zuletzt verknüpft: „${esc(f.name)}“ – Zugriff erneut erlauben, um die Synchronisierung fortzusetzen.` : 'Einen Ordner verknüpfen, um alle Projekte zusätzlich als Dateien abzulegen (z. B. im Netzlaufwerk).') : 'Ordnersynchronisierung erfordert Chrome oder Edge. Projekte bleiben im Browser gespeichert und lassen sich als Datei exportieren.'}</div></div>
       ${f.supported ? (f.linked ? `<button class="btn sm ghost" data-act="syncFolder">${icon('download', 's')} Aus Ordner einlesen</button><button class="btn sm ghost" data-act="unlinkFolder">Trennen</button>` : `<button class="btn sm dark" data-act="linkFolder">${icon('link', 's')} ${f.name ? 'Zugriff erlauben' : 'Ordner verknüpfen'}</button>`) : ''}</div>
     ${list.length ? `<div class="plist">${list.map(p => `<article class="pj ${App.project && p.id === App.project.id ? 'cur' : ''}"><div class="pv" data-act="openProj" data-arg="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name)} öffnen">${p.thumb ? `<img src="${p.thumb}" alt="">` : icon('rack', 'l')}</div>
@@ -142,9 +143,10 @@ async function renderProjects() {
       <div class="acts">${App.project && p.id === App.project.id ? `<span class="pill ok">${icon('check', 's')} Geöffnet</span>` : `<button class="btn sm dark" data-act="openProj" data-arg="${p.id}">Öffnen</button>`}<button class="btn sm ghost" data-act="dupProj" data-arg="${p.id}">${icon('copy', 's')} Duplizieren</button><button class="btn sm ghost" data-act="fileProj" data-arg="${p.id}">${icon('download', 's')} Datei</button><button class="btn sm ghost" data-act="delProj" data-arg="${p.id}" aria-label="Löschen">${icon('trash', 's')}</button></div></article>`).join('')}</div>` : `<div class="empty">Noch keine Projekte.</div>`}
   </div>`;
 }
-async function refreshProjCount() { try { $('#projCount').textContent = (await Projects.list()).length; } catch (e) {} }
+// Zähler oben rechts: im Konto gespeicherte Konfigurationen (angemeldet), sonst Projekte auf diesem Gerät
+async function refreshProjCount() { try { $('#projCount').textContent = K.user ? (await savedList()).length : (await Projects.list()).length; } catch (e) {} }
 function loadProject(p) {
-  App.project = p; App.hist = []; App.fut = []; App.ui.sel = null;
+  App.project = p; App.hist = []; App.fut = []; App.ui.sel = null; K.saved = null;
   App.step = Math.min(ACC.length - 1, p.step ?? 0);
   $('#projName').value = p.name;
   applyState(normalize(p.state), { fit: true });
@@ -161,7 +163,7 @@ let saveThumbTimer = null;
 function saveSoon() {
   if (!App.project) return;
   Projects.autosave(App.project, App.state, { net: App.bom.complete ? App.bom.netAfter : null, code: articleStatus(App.state).art, title: configTitle(App.state), step: App.step });
-  saveThumbSoon();
+  saveThumbSoon(); renderSaveState();
 }
 // Projekt-Vorschaubild aus dem ohnehin berechneten Standbild „Perspektive“ – nie ein zusätzliches Rendering
 // (früher entstand nach jeder Änderung synchron ein Bild auf der Grafikkarte → spürbares Stocken)
@@ -183,10 +185,8 @@ function saveThumbSoon(tries = 0) {
     im.src = hero;
   }, tries ? 3000 : 2500);
 }
-function setSaveState(st) {
-  const el = $('#saveState'); el.dataset.s = st; el.title = st === 'saving' ? 'Speichert …' : st === 'error' ? 'Nicht gespeichert' : 'Automatisch gespeichert' + (Projects.folder.linked ? ` · Ordner „${Projects.folder.name}“` : ' im Browser');
-  el.querySelector('span').textContent = st === 'saving' ? 'Speichert …' : st === 'error' ? 'Nicht gespeichert' : Projects.folder.linked ? `Gespeichert · ${Projects.folder.name}` : 'Gespeichert';
-}
+// Sicherung auf diesem Gerät läuft still mit; die Leiste zeigt den Stand im Konto (75-konto.js)
+function setSaveState(st) { renderSaveState(st === 'error' ? 'error' : ''); }
 
 /* ---------- Export ---------- */
 async function doExport(k) {
@@ -214,7 +214,7 @@ function openExportMenu(anchor) {
   const m = $('#menu'), r = anchor.getBoundingClientRect();
   m.innerHTML = `<div class="lbl">Export</div>${EXPORTS.map(e => `<button role="menuitem" data-act="export" data-arg="${e.k}"><span class="ext" style="font-size:10px;font-weight:800;color:var(--ink-3)">${e.ext}</span><span><span class="t">${e.t}</span><br><span class="d">${e.d}</span></span></button>`).join('')}<hr><div class="lbl">Import</div>
     <button role="menuitem" data-act="importProj">${icon('upload', 's')}<span><span class="t">Projektdatei öffnen</span><br><span class="d">.rack.json</span></span></button>
-    ${CONFIG.internal ? `<div class="lbl">Intern (Vertrieb)</div><button role="menuitem" data-act="importCsv">${icon('file', 's')}<span><span class="t">Preisliste einlesen</span><br><span class="d">CSV: Artikelnummer; Preis netto</span></span></button>
+    ${CONFIG.internal ? `<div class="lbl">Intern (Vertrieb)</div><a role="menuitem" href="/rack/intern/produkte/${encodeURIComponent(App.state.product || '')}" style="display:grid;grid-template-columns:20px 1fr;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit">${icon('file', 's')}<span><span class="t">Preise und Vorlagen pflegen</span><br><span class="d">Mitarbeiterbereich IT-Racks</span></span></a>
     <button role="menuitem" data-act="importGlb">${icon('cube', 's')}<span><span class="t">CAD-Modell einblenden</span><br><span class="d">GLB aus SCHÄFER-CAD zum Abgleich</span></span></button>${Object.keys(PRICE_OVERRIDES).length ? `<button role="menuitem" data-act="clearPrices">${icon('trash', 's')}<span><span class="t">Preisliste entfernen</span><br><span class="d">${plural(Object.keys(PRICE_OVERRIDES).length, 'Preis', 'Preise')} eingelesen</span></span></button>` : ''}` : ''}`;
   placeMenu(m, r);
 }
@@ -271,41 +271,4 @@ function printDoc() {
   setTimeout(() => window.print(), 250);
 }
 
-/* ---------- Anfrage ---------- */
-function openRequest() {
-  const s = App.state, b0 = App.bom, src = priceSources(b0).list ? 'Preisliste' : 'SCHÄFER Shop', api = CONFIG.requestEndpoint;
-  $('#modal').innerHTML = `<div class="dh"><div><h2>Jetzt anfragen</h2><p>${esc(configTitle(s))}${b0.complete ? ` · ${fmtPrice(b0.netAfter)} netto (${src})` : ''}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-    <form class="db" id="reqForm" style="padding-top:18px">
-      <div class="grid2"><div class="field"><label for="rqName">Name</label><input id="rqName" autocomplete="name" required></div><div class="field"><label for="rqCompany">Unternehmen</label><input id="rqCompany" autocomplete="organization" required></div></div>
-      <div class="grid2"><div class="field"><label for="rqMail">E-Mail</label><input id="rqMail" type="email" autocomplete="email" required></div><div class="field"><label for="rqPhone">Telefon</label><input id="rqPhone" type="tel" autocomplete="tel"></div></div>
-      <div class="grid2"><div class="field"><label for="rqSite">Standort / Lieferort</label><input id="rqSite" autocomplete="address-level2"></div><div class="field"><label for="rqDate">Gewünschter Liefertermin</label><input id="rqDate" type="month"></div></div>
-      <div class="field"><label for="rqNote">Anmerkungen</label><textarea id="rqNote" rows="3" placeholder="z. B. Anzahl, Aufstellort, Montage vor Ort"></textarea></div>
-      ${api ? `<label class="consent"><input type="checkbox" id="rqConsent" required> <span>Ich bin einverstanden, dass SCHÄFER IT-Systems meine Angaben zur Bearbeitung der Anfrage verwendet. Hinweise in der <a href="${esc(CONFIG.url('privacy'))}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>`
-        : `<p class="hint">Die Anfrage wird mit Konfiguration und Stückliste in Ihrem E-Mail-Programm an ${esc(BRAND.requestEmail || BRAND.email)} vorbereitet. Es werden keine Daten an Dritte übertragen.</p>`}
-    </form>
-    <div class="df"><button class="btn ghost" data-act="export" data-arg="pdf">${icon('print', 's')} PDF beilegen</button><button class="btn primary" type="submit" form="reqForm" id="rqSend">${icon('mail', 's')} ${api ? 'Anfrage senden' : 'Anfrage vorbereiten'}</button></div>`;
-  openModal();
-  $('#reqForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const v = id => $('#' + id).value.trim();
-    const st = App.state, b = App.bom, art = articleStatus(st).art, lsrc = priceSources(b).list ? 'Preisliste' : 'SCHÄFER Shop';
-    const lines = b.lines.map((l, i) => `${i + 1}. ${l.qty} × ${l.name}${l.id ? ` (Bestell-Nr. ${l.id})` : ''}`).join('\n');
-    const contact = { name: v('rqName'), unternehmen: v('rqCompany'), email: v('rqMail'), telefon: v('rqPhone'), standort: v('rqSite'), wunschtermin: v('rqDate'), anmerkungen: v('rqNote') };
-    const body = `Sehr geehrte Damen und Herren,\n\nbitte senden Sie mir ein Angebot für folgende Konfiguration:\n\n${configTitle(st)}\nBestellnummer: ${art}${b.complete ? `\nPreis netto (${lsrc}): ${fmtPrice(b.netAfter)}` : ''}\n\nStückliste:\n${lines}\n\nName: ${contact.name}\nUnternehmen: ${contact.unternehmen}\nE-Mail: ${contact.email}\nTelefon: ${contact.telefon}\nStandort: ${contact.standort}\nWunschtermin: ${contact.wunschtermin}\n\n${contact.anmerkungen}\n\nProjekt: ${App.project ? App.project.name : ''}`;
-    const mail = () => { location.href = `mailto:${BRAND.requestEmail || BRAND.email}?subject=${encodeURIComponent('Anfrage Rack-Konfiguration – ' + art)}&body=${encodeURIComponent(body)}`; };
-    if (!api) { mail(); closeOverlays(); toast('Anfrage im E-Mail-Programm vorbereitet'); return; }
-    // Schnittstelle der Website (z. B. TYPO3-Formular/CRM): Kontakt, Konfiguration und Stückliste als JSON
-    const btn = $('#rqSend'); btn.disabled = true;
-    try {
-      const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        kontakt: contact, titel: configTitle(st), bestellnummer: art, zustand: canonicalState(st),
-        stueckliste: b.lines.map(l => ({ gruppe: l.group, bestellnummer: l.id, bezeichnung: l.name, menge: l.qty, einzelpreis: l.unit, quelle: l.src })),
-        summeNetto: b.complete ? b.netAfter : null, erstellt: new Date().toISOString() }) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      closeOverlays(); toast('Vielen Dank – Ihre Anfrage ist bei SCHÄFER IT-Systems eingegangen.', { ms: 6000 });
-    } catch (err) {
-      console.warn('Anfrage', err); btn.disabled = false;
-      toast('Die Anfrage konnte nicht gesendet werden – sie wird stattdessen im E-Mail-Programm vorbereitet.', { kind: 'err', ms: 6000 }); mail();
-    }
-  });
-}
+/* ---------- Anfrage: 75-konto.js (An SCHÄFER senden, Vorgang in der Datenbank) ---------- */

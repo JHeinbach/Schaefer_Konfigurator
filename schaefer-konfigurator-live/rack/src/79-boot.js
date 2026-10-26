@@ -45,7 +45,8 @@ function openQualMenu(anchor) {
 
 /* ---------- Klick-Aktionen (Delegation) ---------- */
 const ACTIONS = {
-  model: id => { if (!MODELS[id]) return; if (App.state.model !== id) set(s => modelFrom(s, id), { fit: true }); },
+  // id: Produkt-ID (Datenbank) oder Grundmodell (Info-Blatt, Serienwechsel)
+  model: id => { const P = productRef(id); if (!P) return; if (App.state.product !== P.id) set(s => modelFrom(s, P.id), { fit: true }); },
   series: id => ACTIONS.model({ is1: 'is1server', is1ip54: 'is1ip54', px: 'px', nt: 'nt' }[id] || id),
   preset: k => { const p = PRESETS[k]; if (!p) return; Shell.views.suggest('hero', { animate: false }); set(() => presetState(k), { fit: true, quiet: true }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
   num: arg => { const [k, d] = arg.split('|'); if (k.startsWith('sensors.')) { const key = k.slice(8); set(s => { s.sensors[key] = Math.max(0, (s.sensors[key] || 0) + +d); return s; }); } else set(s => { s[k] = (s[k] || 0) + +d; if (k === 'racksPerRow' && s[k] > 1 && s.sides === 'closed') s.sides = 'bay'; return s; }); },
@@ -64,7 +65,7 @@ const ACTIONS = {
   export: k => doExport(k),
   request: () => openRequest(),
   undo: () => undo(),
-  pwModel: id => { if (!MODELS[id]) return; showView('config'); ACTIONS.model(id); goStep(0); },
+  pwModel: id => { if (!productRef(id)) return; showView('config'); ACTIONS.model(id); goStep(0); },
   pwPreset: k => { if (!PRESETS[k]) return; showView('config'); ACTIONS.preset(k); },
   // Abschnitt der Produktwelt anfahren: Ziel direkt berechnen (unter Kopfleiste und Modellleiste), sanft scrollen
   pwJump: id => { const el = $('#pw-' + id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
@@ -100,6 +101,7 @@ const ACTIONS = {
   infoTake: spec => { const [k, raw] = spec.split(':'); const v = /^\d+$/.test(raw) && k !== 'color' ? +raw : raw; closeOverlays(); if (k === 'model' || k === 'series') ACTIONS[k](v); else trySet({ [k]: v }, infoData(k, v).t); },
 };
 Shell.registerActions();
+Object.assign(ACTIONS, KONTO_ACTIONS);   // Speichern, Anfragen, Konto (75-konto.js) ersetzen die reine Gerätesicherung
 // Sicherheitsnetz: scheitert eine Aktion, bleibt die Oberfläche bedienbar und der Nutzer erhält einen Hinweis
 function actionFailed(e) {
   console.error('Aktion fehlgeschlagen', e);
@@ -131,8 +133,6 @@ $('#tCompare').addEventListener('click', () => Shell.openCompare());
 // Türen, Maße und Freiansicht sind Funktionen der 3D-Ansicht – aus der Galerie heraus wird dorthin gewechselt
 function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
 $('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.setAisle(App.ui.doors); applyToggles(); });
-// „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
-$('#tMode').addEventListener('click', () => Shell.views.enter3D());
 $('#tFull').addEventListener('click', () => {
   const el = $('#stageWrap');
   // Vollbild kann vom Browser abgelehnt werden (z. B. eingebettete Ansicht) – dann einfach nichts tun
@@ -206,10 +206,12 @@ Stage.onPick(h => {
   try { const sc = localStorage.getItem('rk-scene'); if (sc && sc !== 'studio') Shell.setScene(sc); } catch (e) {}
   Projects.onStatus(setSaveState);
   Projects.onChange(() => refreshProjCount());
+  // Konto und Rack-Produkte (Datenbank) vor dem ersten Aufbau: Namen, erlaubte Ausführungen, Vorlagen und Preise je Produkt
+  await Promise.all([loadSession(), loadRackProducts()]);
+  renderAccount();
   let project = null;
   try {
     await Projects.open();
-    const prices = CONFIG.internal ? await Projects.meta('prices') : null; if (prices) Object.assign(PRICE_OVERRIDES, prices);   // eingelesene Preislisten nur im internen Einsatz
     await Projects.restoreFolder(false).catch(() => {});
     const last = await Projects.meta('last');
     project = (last && await Projects.get(last)) || (await Projects.list())[0] || null;
@@ -230,7 +232,8 @@ Stage.onPick(h => {
     toast('Das zuletzt geöffnete Projekt war beschädigt – ein neues Projekt wurde angelegt.', { kind: 'err', ms: 7000 });
   }
   Shell.spy.observe();
-  await Shell.openFromHash();
+  if (!(await openSavedFromUrl())) await Shell.openFromHash();
+  applyPreviewProduct();
   setSaveState('saved');
   window.addEventListener('beforeunload', () => { Projects.flush(); });
   // Im Leerlauf vorbereiten: alle Vorlagen und Baureihen einmal bauen, Shader kompilieren, gemeinsame Geometrie hochladen

@@ -293,14 +293,15 @@ function sideCoolerCount(s) { let c = 0; for (let i = 0; i < s.racksPerRow; i++)
 const doorWord = k => ({ perf: 'passiv belüftet', glass: 'Sichttür', steel: 'geschlossen', backwall: 'Rückwand verschraubt' }[k] || (DOORS[k] ? DOORS[k].name : k));
 // Herkunft der Preise einer Stückliste: öffentlicher SCHÄFER Shop und/oder eingelesene Preisliste
 function priceSources(b) { const set = new Set(b.lines.map(l => l.src).filter(Boolean)); return { shop: set.has('shop'), list: set.has('list') }; }
-function priceLegal(b) { const p = priceSources(b); return p.list ? `Preise aus der eingelesenen Preisliste${p.shop ? ` und dem SCHÄFER Shop (${SHOP_SRC})` : ''}` : `Preise nur wie öffentlich im SCHÄFER Shop angegeben (${SHOP_SRC})`; }
+function priceLegal(b) { const p = priceSources(b); return p.list ? `Preise aus der SCHÄFER-Preisliste${p.shop ? ` und dem SCHÄFER Shop (${SHOP_SRC})` : ''}, netto zzgl. USt.` : `Preise nur wie öffentlich im SCHÄFER Shop angegeben (${SHOP_SRC})`; }
 function bom(s) {
   const S = SERIES[s.series], m = metrics(s), n = m.racks;
   const lines = [];
   const findP = pred => P.find(pred);
   const add = (group, id, name, detail, qty) => {
     if (qty <= 0) return;
-    const unit = id ? priceOf(id) : null, pub = id ? publicPrice(id) : null, own = id && artKey(id) in PRICE_OVERRIDES;
+    // Quelle: Shop, wenn der Preis dem öffentlichen Shop-Preis entspricht; sonst Preisliste (Produkt bzw. eingelesene Liste)
+    const unit = id ? priceOf(id, s) : null, pub = id ? publicPrice(id) : null, own = unit != null && !(pub && pub.price === unit);
     lines.push({ group, id: id || '', name, detail, qty, unit, total: unit == null ? null : Math.round(unit * qty * 100) / 100, src: unit == null ? null : own ? 'list' : 'shop', shop: pub && !own ? pub : null });
   };
   const colorId = p => p ? (p.colors ? p.colors[s.color] || p.id : p.id) : '';

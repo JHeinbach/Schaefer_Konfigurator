@@ -2,7 +2,7 @@
    Robuste Serveranfragen
    Inhalt
      1. Einheitliche Fehler mit nächstem Schritt und stabiler Kennung
-     2. Zeitgrenze, Abbruch und Prüfung erfolgreicher JSON-Antworten
+     2. Zeitgrenze, Abbruch und Prüfung erfolgreicher JSON-Antworten; Bereichskennung (X-Bereich) der Seite
    ===================================================================== */
 export class RequestError extends Error {
   constructor(status, message, { hint = '', code = '', details } = {}) { super(message); this.name = 'RequestError'; this.status = status; this.hint = hint; this.code = code; this.details = details; }
@@ -19,7 +19,9 @@ export async function requestJson(path, { method = 'GET', body, raw, headers = {
   const cancel = () => controller.abort(signal?.reason);
   if (signal?.aborted) cancel(); else signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
-  const opts = { method, headers: { 'X-SKP': '1', ...headers }, credentials: 'same-origin', signal: controller.signal };
+  // Bereich der Seite (Rack-Konfigurator, Rack-Mitarbeiterbereich: data-bereich="rack") – der Server filtert Listen danach
+  const bereich = typeof document !== 'undefined' ? document.documentElement.dataset.bereich : '';
+  const opts = { method, headers: { 'X-SKP': '1', ...(bereich ? { 'X-Bereich': bereich } : {}), ...headers }, credentials: 'same-origin', signal: controller.signal };
   if (raw !== undefined) opts.body = raw;
   else if (body !== undefined) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
   try {

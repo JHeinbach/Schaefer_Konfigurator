@@ -200,9 +200,23 @@ Für die Einrichtung auf dem Server (Vercel): `TOTP_SCHLUESSEL` (mindestens 32 Z
 
 ## 12. Rack-Konfigurator (interner Bereich)
 
-Der Rack-Konfigurator von SCHÄFER IT-Systems (Serverrack IS-1, Netzwerk-, Colocation- und Schutzschrank, PX Rack, NT Box) steht im selben Design wie der Kundenkonfigurator zur Verfügung – bewusst nur über einen Umweg:
+Zwei Bereiche, eine Infrastruktur: **Betriebseinrichtung** (Spinde usw., `/` und `/intern`) und **IT-Racks** (`/rack` und `/rack/intern`). Ihre Anmeldung gilt für beide Bereiche – als Mitarbeiter wie als Kunde.
 
-- Im Mitarbeiterbereich unten links auf den eigenen Namen klicken → **„Rack-Konfigurator (intern) ↗“**, oder direkt die Adresse `/rack` öffnen.
-- Ohne Anmeldung führt `/rack` zur Mitarbeiter-Anmeldung und nach dem Anmelden zurück zum Rack-Konfigurator. Kundenkonten und nicht angemeldete Besucher sehen weder Seite noch Bilder.
-- Im Kundenkonfigurator gibt es keinen Link dorthin.
-- Projekte speichert der Rack-Konfigurator wie bisher im Browser (automatisch) und auf Wunsch als Datei `Name.rack.json`; Preisliste einlesen und CAD-Abgleich sind eingeschaltet.
+**Rack-Konfigurator (`/rack`)**
+
+- Erreichbar über das Konto-Menü im Mitarbeiterbereich („Rack-Konfigurator (intern)“) oder die Adresse. Ohne Anmeldung erscheint eine Anmeldeseite (Kundenkonto oder Mitarbeiter).
+- Die 3D-Ansicht ist immer frei drehbar. Die Bilder unten fahren die Kamera zu festen Ansichten (Front, Innenraum, Griff …).
+- **Speichern** oben links: Kunden speichern in „Meine Konfigurationen“ (auch im Kundenportal), Mitarbeiter speichern einen Vorgang für einen Kunden. Preise, Stückliste und Endproduktnummer berechnet der Server.
+- **Unverbindlich anfragen**: Kunden senden die Konfiguration an SCHÄFER (Status „Angefragt“).
+- Mitarbeiter: Konto-Menü → „Als Vorlage für dieses Produkt speichern“ legt die aktuelle Ausführung als Vorlage in den Entwurf des Produkts.
+
+**Mitarbeiterbereich IT-Racks (`/rack/intern`)**
+
+- Gleicher Aufbau wie `/intern`, aber nur mit Rack-Produkten und Rack-Konfigurationen. Kunden, Team, Zugangscodes, Protokoll und Papierkorb sind gemeinsam. Wechsel über das Konto-Menü unten links („Zum Bereich …“).
+- **Rack-Produkte**: „Neues Produkt“ → Grundmodell wählen (Serverrack, Netzwerkrack, Colocation-Rack, Schutzschrank IP54, PX Rack, NT Box) oder ein Produkt kopieren. Danach in fünf Schritten:
+  1. Grunddaten (Name, Kurzbeschreibung, Beschreibung, Preishinweis)
+  2. Ausführungen (erlaubte Breiten, Höhen, Tiefen, Farben; NT Box: Varianten)
+  3. Vorlagen (umbenennen, sortieren, löschen; neu aus dem Konfigurator oder aus einem gespeicherten Vorgang)
+  4. Artikel & Preise (Komplettschränke und Zubehör mit Bestellnummer; leer = „auf Anfrage“; Shop-Preis mit einem Klick übernehmen)
+  5. Prüfen & Veröffentlichen (offene Punkte mit „Beheben“, Versionen, online/offline)
+- „Als Entwurf speichern“ sichert, „Veröffentlichen“ macht die neue Version für Kunden sichtbar. „Im Konfigurator testen“ zeigt den Entwurf, bevor Kunden ihn sehen.

@@ -16,9 +16,9 @@ import { keyReady, requiredFor } from './two-factor.js';
 const ORDER = { fehler: 0, warnung: 1, hinweis: 2 };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-/** @param {{ id: string, role: string, kind: string, perms: string[] }} user */
-export async function tasks(user) {
-  const z = await counts(user, { mfaRoles: config.totp.required, mfaReady: keyReady() });
+/** @param {{ id: string, role: string, kind: string, perms: string[] }} user @param {'betrieb' | 'rack'} [area] Bereich des Mitarbeiterbereichs */
+export async function tasks(user, area = 'betrieb') {
+  const z = await counts(user, { mfaRoles: config.totp.required, mfaReady: keyReady(), area });
   const out = [];
   const scope = user.perms.includes('kunden_alle') ? 'alle' : 'meine';
   const cfg = st => `/intern/konfigurationen?filter=${scope}&status=${st}`;

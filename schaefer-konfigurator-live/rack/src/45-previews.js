@@ -137,7 +137,7 @@ const Previews = (() => {
     if (/Sockel/i.test(n)) return extract(refState(p, { base: /belüftet|perforiert/i.test(n) ? 'plinthVent' : 'plinth' }), named(/^Sockel/));
     if (/Bodenmodul|Bodenblech/i.test(n)) { const st = refState(p); st.accessories = { [p.id]: 1 }; return extract(st, named(/^Bodenmodul/)); }
     if (/19"-Profil|Lochwinkel|19"-Ebene|Einbauholm/i.test(n)) return extract(refState(p), named(/^19"-Profile/));
-    if (/Micro|Mini/i.test(n) && p.cat === 'edge') { const s = normalize({ ...clone(BASE_STATE), he: 43, depth: 1200, width: 800, color: '9005', devices: PRESETS.dc.state.devices }); const g = new THREE.Group(); const r = RackModel.cabinet(s, { leftWall: true, rightWall: true, detail: false, cables: false, rackId: 'pv' }); g.add(r); if (/Mini/i.test(n)) { const sc = RackModel.sideCoolerUnit(s, 'eco10'); sc.position.x = mm(550); g.add(sc); } return g; }
+    if (/Micro|Mini/i.test(n) && p.cat === 'edge') { const s = normalize({ ...clone(BASE_STATE), he: 43, depth: 1200, width: 800, color: '9005', devices: BUILTIN_PRESETS.dc.state.devices }); const g = new THREE.Group(); const r = RackModel.cabinet(s, { leftWall: true, rightWall: true, detail: false, cables: false, rackId: 'pv' }); g.add(r); if (/Mini/i.test(n)) { const sc = RackModel.sideCoolerUnit(s, 'eco10'); sc.position.x = mm(550); g.add(sc); } return g; }
     return null;
   }
 

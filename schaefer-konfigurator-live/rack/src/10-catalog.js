@@ -232,7 +232,8 @@ const PORTFOLIO = (() => {
 // Portfolio-Einträge, die zur aktuellen Ausprägung passen (Colocation: Anzahl Abteile; Netzwerkrack: Lüfter ja/nein)
 function portfolioFor(s, { anyFans = false, anyComp = false } = {}) {
   const k = modelKind(s);
-  return PORTFOLIO.filter(e => e.m === s.model && e.k === k && (anyComp || s.model !== 'is1colo' || e.comp === s.compartments) && (anyFans || s.model !== 'is1network' || e.fans === (s.cooling === 'roof2')));
+  // allowedEntry: Einschränkungen des gewählten Produkts (13-produkte.js)
+  return PORTFOLIO.filter(e => e.m === s.model && e.k === k && (anyComp || s.model !== 'is1colo' || e.comp === s.compartments) && (anyFans || s.model !== 'is1network' || e.fans === (s.cooling === 'roof2')) && allowedEntry(s, e));
 }
 const portfolioEntry = s => portfolioFor(s).find(e => e.w === s.width && e.he === s.he && e.d === s.depth && e.dbl === (s.doorStyle === 'double')) || null;
 // Werte, die es für die Ausprägung überhaupt gibt (für die Auswahl in „Maße“)
@@ -501,8 +502,9 @@ const PRESETS = {
     state: { model: 'nt', ...NONE_EXTRAS, ntVariant: '3part', he: 15, depth: 500, doorFront: 'glass', base: 'wall',
       devices: [dev('patch24', 15), dev('switch48', 14), dev('patch24', 12), dev('switch48', 11), dev('fiber', 9)] } },
 };
-const presetsFor = model => Object.entries(PRESETS).filter(([, p]) => p.model === model);
-const presetState = k => ({ ...clone(BASE_STATE), ...clone(PRESETS[k].state), preset: k });
+// Vorlagen je Produkt (Produkt-ID) bzw. je Grundmodell; nach installProducts() stammen sie aus der Datenbank
+const presetsFor = id => Object.entries(PRESETS).filter(([, p]) => (PRODUCT_MAP.has(id) ? p.product === id : p.model === id));
+const presetState = k => ({ ...clone(BASE_STATE), ...clone(PRESETS[k].state), preset: k, model: PRESETS[k].model, product: PRESETS[k].product || null });
 const DEFAULT_STATE = { ...clone(BASE_STATE), ...clone(PRESETS.srvRoom.state), preset: null };
 
 /* ---------- PDU-Auswahl ---------- */
@@ -525,10 +527,15 @@ function normalize(input) {
   s.accessories = Object.assign({}, obj(s.accessories));
   // Grundmodell bestimmt die Baureihe; ältere Projekte/Links ohne Modell: aus Baureihe, Türen und Abteilen ableiten
   if (!SERIES[s.series]) s.series = 'is1';
-  if (!(input && MODELS[input.model])) s.model = deriveModel(s);
+  // Produkt (Datenbank) bestimmt das Grundmodell; ohne gültiges Produkt: Grundmodell wie bisher, dann dessen erstes Produkt
+  const chosen = PRODUCT_MAP.get(s.product);
+  if (chosen) s.model = chosen.model;
+  else if (!(input && MODELS[input.model])) s.model = deriveModel(s);
+  if (!chosen) { const first = RACK_PRODUCTS.find(x => x.model === s.model) || RACK_PRODUCTS[0]; if (first) s.model = first.model; s.product = first ? first.id : null; }
   s.series = MODELS[s.model].series;
   const S = SERIES[s.series];
-  if (!S.colors.includes(s.color)) s.color = S.colors[0];
+  const colors = allowedColors(s);
+  if (!colors.includes(s.color)) s.color = colors[0];
   if (!['entry', 'closed', 'closedRaised'].includes(s.roof)) s.roof = 'entry';
   if (!['single', 'double'].includes(s.doorStyle)) s.doorStyle = 'single';
   if (!SIDECOOLERS[s.sideCooler]) s.sideCooler = 'ent30';
@@ -546,9 +553,12 @@ function normalize(input) {
   // Maße: NT nach Variante, sonst nächstgelegener Komplettschrank aus der Bestelltabelle
   let entry = null;
   if (S.id === 'nt') {
-    const V = S.variants[s.ntVariant] || S.variants.std; if (!S.variants[s.ntVariant]) s.ntVariant = 'std';
-    const hes = V.hes || S.hes; if (!hes.includes(s.he)) s.he = nearest(hes, s.he);
-    if (!V.depths.includes(s.depth)) s.depth = V.depths[0] === 650 ? 500 : nearest(V.depths, s.depth);
+    const variants = allowedNt(s, Object.keys(S.variants), 'variant');
+    if (!variants.includes(s.ntVariant)) s.ntVariant = variants.includes('std') ? 'std' : variants[0];
+    const V = S.variants[s.ntVariant];
+    const hes = allowedNt(s, V.hes || S.hes, 'he'); if (!hes.includes(s.he)) s.he = nearest(hes, s.he);
+    const depths = allowedNt(s, V.depths, 'depth');
+    if (!depths.includes(s.depth)) s.depth = depths[0] === 650 ? 500 : nearest(depths, s.depth);
     if (s.ntVariant === '3part') s.depth = 500;
     if (s.ntVariant === 'mini') { s.he = 18; s.depth = 600; }
     s.width = V.widthByHe ? V.widthByHe[s.he] : 570;
@@ -768,4 +778,9 @@ const PUBLIC_PRICES = (() => {
 const PRICE_OVERRIDES = {};   // Bestellnummer → Preis netto (aus eingelesener Preisliste)
 const artKey = id => String(id || '').replace(/\s+/g, '');
 function publicPrice(id) { return PUBLIC_PRICES[artKey(id)] || null; }
-function priceOf(id) { const k = artKey(id); if (k in PRICE_OVERRIDES) return PRICE_OVERRIDES[k]; const pp = PUBLIC_PRICES[k]; return pp ? pp.price : null; }
+// Preis je Bestellnummer: eingelesene Preisliste (nur ohne Server) → Preisliste des Produkts (Datenbank) → öffentlicher Shop-Preis
+function priceOf(id, s = typeof App === "undefined" ? null : App.state) {
+  const k = artKey(id); if (k in PRICE_OVERRIDES) return PRICE_OVERRIDES[k];
+  const p = productOf(s); if (p) return k in p.prices ? p.prices[k] : null;
+  const pp = PUBLIC_PRICES[k]; return pp ? pp.price : null;
+}

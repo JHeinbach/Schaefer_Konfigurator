@@ -9,7 +9,7 @@
      4. Zuletzt geändert (eigene und Eingang)
      5. So funktioniert es (aufklappbar) – Erste Schritte je Rolle
    ===================================================================== */
-import { app, can, helpBox, esc, icon, api } from './app.js';
+import { app, can, helpBox, esc, icon, api, BEREICH, KONFIGURATOR } from './app.js';
 import { statusBadge, relTime, fmtEUR } from '../ui.js';
 
 const TON_ICON = { fehler: 'warn', warnung: 'flag', hinweis: 'info' };
@@ -22,9 +22,9 @@ export async function render(el) {
   const datum = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   const kpi = (href, n, l, hint, hot) => `<a class="card kpi${hot && n ? ' hot' : ''}" href="${href}"><span class="n">${n ?? 0}</span><span class="l">${l}</span>${hint ? `<span class="small muted">${hint}</span>` : ''}</a>`;
   const quick = [
-    can('konfigurationen') && `<a href="/" target="_blank" rel="noopener"><span class="qi">${icon('plus')}</span><span>Neue Konfiguration<small>im Konfigurator</small></span></a>`,
+    can('konfigurationen') && `<a href="${KONFIGURATOR}" target="_blank" rel="noopener"><span class="qi">${icon('plus')}</span><span>Neue Konfiguration<small>${BEREICH === 'rack' ? 'im Rack-Konfigurator' : 'im Konfigurator'}</small></span></a>`,
     can('kunden') && `<a href="/intern/kunden/neu"><span class="qi">${icon('users')}</span><span>Neuer Kunde<small>Taste n</small></span></a>`,
-    can('produkte') && `<a href="/intern/produkte?neu=1"><span class="qi">${icon('box')}</span><span>Neues Produkt<small>Assistent starten</small></span></a>`,
+    can('produkte') && `<a href="/intern/produkte?neu=1"><span class="qi">${icon('box')}</span><span>Neues Produkt<small>${BEREICH === 'rack' ? 'auf Basis eines Grundmodells' : 'Assistent starten'}</small></span></a>`,
     can('zugang') && `<a href="/intern/zugangscodes?neu=1"><span class="qi">${icon('key')}</span><span>Zugangscode<small>Vorschau freigeben</small></span></a>`,
   ].filter(Boolean).join('');
 

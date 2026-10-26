@@ -460,3 +460,9 @@ a.row-item:hover .t { color: var(--brand-ink); }
   .customer-preview, .map-layout .preview3d { height: 400px; }
 }
 .steps button > span:nth-child(2) { overflow-wrap: anywhere; line-height: 1.4; }
+
+/* Rack-Produktpflege (rack-produkt.js): Befundliste der Prüfung */
+ul.issues { list-style: none; margin: 8px 0 18px; padding: 0; display: grid; gap: 8px; }
+ul.issues li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); }
+ul.issues li.err { box-shadow: inset 3px 0 0 var(--err, #e5484d); }
+ul.issues li.hint { box-shadow: inset 3px 0 0 var(--line-2); }

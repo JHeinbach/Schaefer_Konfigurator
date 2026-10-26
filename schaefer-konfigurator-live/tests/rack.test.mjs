@@ -3,9 +3,9 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Ohne Entwicklerpasswort: weder Seite noch Dateien
-     2. Mit Entwicklerpasswort, aber ohne Mitarbeiteranmeldung: Seite → Anmeldung, Dateien → 401;
-        Kundenkonten zählen nicht
-     3. Angemeldete Mitarbeiter: Seite (noindex, kein Zwischenspeichern), Bilder nur „private“
+     2. Mit Entwicklerpasswort, aber ohne Konto: Anmeldeseite ohne Konfigurator, Dateien → 401
+     3. Konten gelten für beide Bereiche: Mitarbeiter und Kunden öffnen /rack (noindex, kein Zwischenspeichern),
+        Bilder nur „private“; /rack/intern ist der Mitarbeiterbereich mit Bereichskennung
      4. Kein Ausbruch aus rack/assets, keine ändernden Methoden
      5. Seite: alle Bausteine als ein gültiges Modul, nur eigene Adressen, keine fremden Server
      6. Vercel: Umleitung auf die Funktion, Dateien im Funktionspaket, nichts unter public/
@@ -38,21 +38,31 @@ test('Ohne Entwicklerpasswort: Rack-Seite und -Dateien gesperrt', async () => {
   for (const p of ['/rack', IMG, '/rack/assets/views/manifest.json']) assert.equal((await c.get(p)).status, 401, p);
 });
 
-/* 2. Mitarbeiteranmeldung */
-test('Ohne Mitarbeiteranmeldung: Seite leitet zur Anmeldung, Dateien 401', async () => {
+/* 2. Ohne Konto */
+test('Ohne Konto: Anmeldeseite ohne Konfigurator-Code, Dateien und Rack-Katalog 401', async () => {
   const c = await unlocked(B);
   const r = await page(c, '/rack');
-  assert.equal(r.status, 302);
-  assert.equal(r.headers.get('location'), '/intern?weiter=%2Frack');
+  assert.equal(r.status, 200);
   assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const html = await r.text();
+  assert.match(html, /Rack-Konfigurator/); assert.match(html, /Als Mitarbeiter anmelden/);
+  assert.doesNotMatch(html, /installProducts|RackModel/, 'ohne Anmeldung kein Konfigurator-Code');
   const img = await c.get(IMG);
   assert.equal(img.status, 401); assert.equal(img.j.code, 'nicht_angemeldet');
+  assert.equal((await c.get('/api/katalog?bereich=rack')).status, 401);
 });
-test('Kundenkonto öffnet den Rack-Bereich nicht', async () => {
+test('Kundenkonto öffnet den Rack-Konfigurator (dieselben Konten wie im Konfigurator Betriebseinrichtung)', async () => {
   const k = await unlocked(B);
   assert.equal((await registerCustomer(k, { firma: 'Rack Kunde GmbH', name: 'Kim Kunde', email: 'rack-kunde@kunde.example', passwort: strongPw(), einwilligung: true })).status, 200);
-  assert.equal((await page(k, '/rack')).status, 302);
-  assert.equal((await k.get(IMG)).status, 401);
+  const r = await page(k, '/rack');
+  assert.equal(r.status, 200); assert.match(await r.text(), /installProducts/);
+  assert.equal((await k.get(IMG)).status, 200);
+});
+test('/rack/intern: Mitarbeiterbereich mit Bereichskennung (Anmeldung erledigt die Anwendung)', async () => {
+  const r = await page(await unlocked(B), '/rack/intern/produkte');
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /data-bereich="rack"/); assert.match(html, /\/assets\/js\/intern\/app\.js/);
 });
 
 /* 3. Angemeldete Mitarbeiter */
@@ -63,7 +73,8 @@ test('Mitarbeiter: Seite ohne Zwischenspeicher und noindex, Bilder nur privat zw
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.ok(r.headers.get('content-security-policy'));
-  assert.match(await r.text(), /Rack-Konfigurator – SCHÄFER IT-Systems/);
+  const html = await r.text();
+  assert.match(html, /Rack-Konfigurator – SCHÄFER IT-Systems/); assert.match(html, /data-bereich="rack"/);
   const img = await staff.get(IMG, { raw: true });
   assert.equal(img.status, 200);
   assert.equal(img.headers.get('content-type'), 'image/webp');
@@ -74,7 +85,7 @@ test('Mitarbeiter: Seite ohne Zwischenspeicher und noindex, Bilder nur privat zw
 
 /* 4. Pfade und Methoden */
 test('Kein Ausbruch aus rack/assets, unbekannte Dateien 404, keine ändernden Methoden', async () => {
-  for (const p of ['/rack/assets/..%2F..%2Fserver%2Flib%2Fconfig.js', '/rack/assets/%2e%2e/src/10-catalog.js', '/rack/src/10-catalog.js', '/rack/assets/gibt-es-nicht.webp']) {
+  for (const p of ['/rack/assets/..%2F..%2Fserver%2Flib%2Fconfig.js', '/rack/assets/%2e%2e/src/10-catalog.js', '/rack/src/10-catalog.js', '/rack/assets/gibt-es-nicht.webp', '/rack/intern/app.js']) {
     assert.equal((await staff.get(p)).status, 404, p);
   }
   assert.equal((await staff.post('/rack', {})).status, 405);

@@ -142,8 +142,8 @@ const Feas = (() => {
     }
     if (best) return best.n;
     // Letzte Stufe: Wechsel des Grundmodells (z. B. e-lock Wired nur IS-1) – mit der Standardausführung des Zielmodells
-    if (!('model' in patch)) for (const id of MODEL_ORDER) {
-      if (id === cur.model) continue;
+    if (!('model' in patch)) for (const id of productList().map(p => p.id)) {
+      if (id === cur.product) continue;
       const n = normalize(Object.assign(modelFrom(clone(cur), id), clone(patch)));
       if (keeps(n, patch)) consider(n);
     }

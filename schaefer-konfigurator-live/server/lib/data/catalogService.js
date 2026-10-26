@@ -11,6 +11,8 @@
      6. Erstbefüllung aus data/seed/products/*.json (fehlende Produkte, nie überschreiben)
      7. Endproduktnummern registrieren und nachschlagen
      8. Abfragen für Mitarbeiter: Materialstamm, Regeln, Datenqualität
+     9. Bereiche (Migration 0009): betrieb = Betriebseinrichtung, rack = IT-Racks. Rack-Produkte haben eine
+        eigene Definition (engine: 'rack', Prüfung und Berechnung in server/lib/rack-engine.js).
 
    Prinzip: Gepflegt wird die Produktdefinition (Produkt-Assistent). Jede Veröffentlichung
    erzeugt eine neue, unveränderliche Version und baut in derselben Transaktion die abfragbare
@@ -25,10 +27,26 @@ import { PRODUCT_STATUS } from './codes.js';
 import { audit } from './system.js';
 import { checkProduct, blocking } from '../../../shared/product-check.js';
 import { combinationCount, extendedNumber } from '../../../shared/engine.js';
+import { checkRackDefinition, rackDefinitions } from '../rack-engine.js';
 
 /** @typedef {import('./database.types.js').Row<'products'>} ProductRow */
 /** @typedef {import('./domain.types.js').ProductDefinition} ProductDefinition */
 /** @typedef {{ name: string, email: string }} Editor */
+
+/* ---------------------------------------------------------------------
+   9. Bereiche – vor allem anderen, weil Lesen, Anlegen und Prüfen davon abhängen
+   --------------------------------------------------------------------- */
+/** @typedef {import('./database.types.js').ProductArea} ProductArea */
+/** @param {unknown} a @returns {ProductArea} */
+export const normArea = a => (a === 'rack' ? 'rack' : 'betrieb');
+/** Bereich einer Produktdefinition @param {Partial<ProductDefinition> | null | undefined} def @returns {ProductArea} */
+export const areaOf = def => (def && (/** @type {any} */ (def).engine === 'rack' || def.family === 'rack') ? 'rack' : 'betrieb');
+const RACK_AREA = { grunddaten: 'Grunddaten', ausfuehrungen: 'Ausführungen', vorlagen: 'Vorlagen', preise: 'Artikel & Preise' };
+/** Prüfung je Bereich: Rack-Produkte mit der Rack-Engine, alle anderen mit shared/product-check.js @param {ProductDefinition} def */
+export function checkDefinition(def) {
+  if (areaOf(def) !== 'rack') return checkProduct(def);
+  return checkRackDefinition(/** @type {any} */ (def)).map(i => ({ level: i.level, area: RACK_AREA[/** @type {keyof typeof RACK_AREA} */ (i.step || 'grunddaten')] || 'Grunddaten', ref: i.step || '', message: i.message, hint: '' }));
+}
 
 /* ---------------------------------------------------------------------
    1. Lesen
@@ -56,38 +74,43 @@ export async function draftDefinition(id) {
 export function productListItem(p, def) {
   const d = def || p.draft || /** @type {Partial<ProductDefinition>} */ ({});
   return {
-    id: p.id, name: d.name || p.name, status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
+    id: p.id, name: d.name || p.name, area: normArea(p.area), status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
     hasDraft: !!p.draft, revision: p.draft_revision, draftUpdatedAt: p.draft_updated_at, draftUpdatedBy: p.draft_updated_by,
     image: (d.images || [])[0] || null, tagline: d.tagline || '', category: d.category || '',
     modelType: d.model ? d.model.type : 'none', characteristics: (d.characteristics || []).length,
-    articles: (d.positions || []).reduce((s, x) => s + (x.rows || []).length, 0),
+    articles: areaOf(d) === 'rack' ? Object.keys((/** @type {any} */ (d).rack || {}).prices || {}).length : (d.positions || []).reduce((s, x) => s + (x.rows || []).length, 0),
+    rackModel: areaOf(d) === 'rack' ? ((/** @type {any} */ (d).rack || {}).model || '') : '',
+    presetCount: areaOf(d) === 'rack' ? (((/** @type {any} */ (d).rack || {}).presets || []).length) : (d.presets || []).length,
   };
 }
-/** Katalog: Kunden sehen nur Veröffentlichtes, Mitarbeiter zusätzlich Entwürfe (gekennzeichnet) @param {{ kind: string } | null} user */
-export async function catalog(user) {
+/** Katalog eines Bereichs: Kunden sehen nur Veröffentlichtes, Mitarbeiter zusätzlich Entwürfe (gekennzeichnet)
+    @param {{ kind: string } | null} user @param {ProductArea} [area] @param {{ withDefinition?: boolean }} [opts] Rack-Konfigurator braucht die Definitionen */
+export async function catalog(user, area = 'betrieb', { withDefinition = false } = {}) {
   const staff = !!user && user.kind === 'staff';
-  const rows = await q.all("SELECT * FROM products WHERE status <> 'ARCHIVED' ORDER BY sort_order, name");
+  const rows = await q.all("SELECT * FROM products WHERE status <> 'ARCHIVED' AND area = $1 ORDER BY sort_order, name", normArea(area));
   const items = [];
   for (const p of rows) {
     if (!isLive(p) && !staff) continue;
     const def = isLive(p) ? await publishedDefinition(p.id) : await draftDefinition(p.id);
     if (!def) continue;
     items.push({ ...productListItem(p, def), description: def.description || '', facts: def.facts || [], images: def.images || [], combinations: combinationCount(def), brand: def.brand || '',
-      presets: (def.presets || []).map(x => ({ id: x.id, name: x.name, description: x.description || '' })), priceFrom: priceFrom(def) });
+      presets: (def.presets || []).map(x => ({ id: x.id, name: x.name, description: x.description || '' })), priceFrom: priceFrom(def),
+      ...(withDefinition ? { definition: def, preview: !!def._draft } : {}) });
   }
   return items;
 }
 /** @param {ProductDefinition} def */
 function priceFrom(def) {
+  if (areaOf(def) === 'rack') return null;   // Rack: Preis hängt von Maßen und Ausstattung ab, der Konfigurator rechnet selbst
   /** @type {number | null} */ let min = null;
   for (const pos of def.positions || []) if (pos.role === 'main') for (const r of pos.rows && pos.rows.length ? pos.rows : [pos]) {
     if (typeof r.price === 'number' && r.price > 0 && (min === null || r.price < min)) min = r.price;
   }
   return min;
 }
-/** Produktliste im Mitarbeiterbereich (mit Anzahl Vorgänge) */
-export async function listForStaff() {
-  const rows = await q.all("SELECT p.*, v.definition AS published_definition, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p LEFT JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name");
+/** Produktliste im Mitarbeiterbereich eines Bereichs (mit Anzahl Vorgänge) @param {ProductArea} [area] */
+export async function listForStaff(area = 'betrieb') {
+  const rows = await q.all("SELECT p.*, v.definition AS published_definition, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p LEFT JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version WHERE p.area = $1 ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name", normArea(area));
   return rows.map(p => ({ ...productListItem(p, p.draft || p.published_definition), konfigurationen: p.n }));
 }
 /** @param {string} id */
@@ -108,13 +131,22 @@ export async function createProduct({ name, vorlage = 'spind', kopieVon }, actor
     const source = await draftDefinition(kopieVon);
     if (!source) throw new HttpError(404, 'Das Produkt, das kopiert werden soll, gibt es nicht mehr.', { code: 'vorlage_fehlt' });
     def = JSON.parse(JSON.stringify(source)); delete def._draft; delete def._version; delete def._publishedAt;
+  } else if (String(vorlage).startsWith('rack:')) {
+    // Rack-Produkt auf Basis eines Katalog-Grundmodells: Ausführungen, Vorlagen und Preise werden übernommen und angepasst
+    const base = rackDefinitions().find(d => /** @type {any} */ (d).rack.model === String(vorlage).slice(5));
+    if (!base) throw new HttpError(400, 'Dieses Grundmodell gibt es nicht.', { hinweis: 'Bitte eines der angebotenen Grundmodelle wählen.', code: 'vorlage_fehlt' });
+    def = base;
   } else def = blankDefinition(vorlage);
   def.name = name;
   let id = slug(name), k = 2;
   while (await productRow(id)) id = `${slug(name)}-${k++}`;
   def.id = id;
+  if (areaOf(def) === 'rack') {
+    // Vorlagen-Kennungen sind je Produkt eindeutig (Vorlagen erscheinen im Konfigurator produktweise)
+    const r = /** @type {any} */ (def).rack; r.presets = (r.presets || []).map((/** @type {any} */ x) => ({ ...x, id: `${id.replace(/[^a-z0-9]/g, '').slice(0, 12)}_${x.id}`.slice(0, 40) }));
+  }
   def.numbering = { ...(def.numbering || {}), prefix: id.replace(/-/g, '').slice(0, 5).toUpperCase() };
-  await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by) VALUES($1,$2,'DRAFT',500,$3,1,now(),$4,$4)", id, name, JSON.stringify(def), actor.name);
+  await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area) VALUES($1,$2,'DRAFT',500,$3,1,now(),$4,$4,$5)", id, name, JSON.stringify(def), actor.name, areaOf(def));
   await audit(actor.email, 'produkt-angelegt', id, { vorlage, kopieVon: kopieVon || null });
   return id;
 }
@@ -188,7 +220,7 @@ export function assertRevision(p, expected) {
    4. Prüfen und veröffentlichen
    --------------------------------------------------------------------- */
 /** @param {ProductDefinition} def @param {Array<Record<string, unknown>>} [extra] */
-export async function issuesFor(def, extra = []) { return [...checkProduct(def), ...extra]; }
+export async function issuesFor(def, extra = []) { return [...checkDefinition(def), ...extra]; }
 
 /** @param {string} id @param {Editor} actor @param {string} note @param {number | undefined} expectedRevision @param {Array<Record<string, unknown>>} [extraIssues] */
 export async function publishProduct(id, actor, note, expectedRevision, extraIssues = []) {
@@ -196,7 +228,7 @@ export async function publishProduct(id, actor, note, expectedRevision, extraIss
     const p = await lockProduct(id);
     assertRevision(p, expectedRevision);
     if (!p.draft) throw new HttpError(409, 'Es gibt keine Änderungen zum Veröffentlichen.', { hinweis: 'Die aktuelle Version ist bereits veröffentlicht.', code: 'keine_aenderung' });
-    const errors = blocking([...checkProduct(p.draft), ...extraIssues]);
+    const errors = blocking([...checkDefinition(p.draft), ...extraIssues]);
     if (errors.length) throw new HttpError(422, `Das Produkt kann noch nicht veröffentlicht werden – ${errors.length} Punkt${errors.length === 1 ? '' : 'e'} offen.`, { hinweis: 'Die offenen Punkte stehen in der Liste; „Beheben“ führt direkt zur richtigen Stelle.', code: 'pruefung', details: { issues: errors } });
     const v = (await q.one('SELECT coalesce(max(version), 0) + 1 AS v FROM product_versions WHERE product_id = $1', id)).v;
     await q.run('INSERT INTO product_versions(product_id, version, definition, published_by, note) VALUES($1,$2,$3,$4,$5)', id, v, JSON.stringify(p.draft), actor.name, String(note || '').slice(0, 500));
@@ -269,8 +301,8 @@ export async function importDraft(def, actor, { targetId = null, expectedRevisio
   while (await productRow(id)) id = `${slug(def.id || def.name)}-${k++}`;
   const json = JSON.stringify({ ...def, id });
   if (json.length > MAX_DEF_BYTES) throw new HttpError(413, 'Die Produktdaten sind zu umfangreich (über 4 MB).', { code: 'zu_gross' });
-  await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by) VALUES($1,$2,'DRAFT',500,$3,1,now(),$4,$4)",
-    id, String(def.name || id).slice(0, 120), json, actor.name);
+  await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area) VALUES($1,$2,'DRAFT',500,$3,1,now(),$4,$4,$5)",
+    id, String(def.name || id).slice(0, 120), json, actor.name, areaOf(def));
   await syncProjection(id);
   await audit(actor.email, 'produkt-ki-import', id, { ziel: 'neu' });
   return { id, revision: 1, neu: true };
@@ -309,7 +341,7 @@ export function ensureSeed() {
     /** @type {string[]} */ const added = [];
     for (const { file, def, status, sort } of seedProducts()) {
       if (status !== 'entwurf') {
-        const errors = blocking(checkProduct(def));
+        const errors = blocking(checkDefinition(def));
         if (errors.length) throw new Error(`Startprodukt ${file} ist fehlerhaft: ${errors.map(e => e.message).join(' | ')}`);
       }
       await tx(async () => {
@@ -317,8 +349,8 @@ export function ensureSeed() {
         if (await q.one("SELECT 1 AS x FROM deleted_records WHERE table_name = 'products' AND record_id = $1 AND restored_at IS NULL LIMIT 1", def.id)) return;
         // ON CONFLICT: parallel startende Instanzen legen das Produkt nicht doppelt an
         const ins = status === 'entwurf'
-          ? await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by) VALUES($1,$2,'DRAFT',$3,$4,1,now(),'Erstbefüllung','Erstbefüllung') ON CONFLICT (id) DO NOTHING", def.id, def.name, sort, JSON.stringify(def))
-          : await q.run("INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by) VALUES($1,$2,$3,$4,1,1,'Erstbefüllung') ON CONFLICT (id) DO NOTHING", def.id, def.name, status === 'live' ? 'LIVE' : 'DRAFT', sort);
+          ? await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area) VALUES($1,$2,'DRAFT',$3,$4,1,now(),'Erstbefüllung','Erstbefüllung',$5) ON CONFLICT (id) DO NOTHING", def.id, def.name, sort, JSON.stringify(def), areaOf(def))
+          : await q.run("INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by, area) VALUES($1,$2,$3,$4,1,1,'Erstbefüllung',$5) ON CONFLICT (id) DO NOTHING", def.id, def.name, status === 'live' ? 'LIVE' : 'DRAFT', sort, areaOf(def));
         if (!ins) return;
         if (status !== 'entwurf') await q.run("INSERT INTO product_versions(product_id, version, definition, published_by, note) VALUES($1, 1, $2, 'Erstbefüllung', 'Startprodukt der Live-Umgebung')", def.id, JSON.stringify(def));
         await syncProjection(def.id);
