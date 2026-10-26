@@ -30,14 +30,14 @@ Eine Infrastruktur, zwei Bereiche: **Betriebseinrichtung** (Konfigurator `/`, Mi
 | `src/70…79` | Oberfläche, **Konto (`75-konto.js`)**, Start |
 | `assets/` | Laufzeitbilder (Ansichten, freigestellte Modelle/Vorlagen, Optionsbilder) |
 
-Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`), `rack-produkt.js` (Produktpflege).
+Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`). Beide Bereiche verwenden dieselbe Produktliste (`produkte.js`), denselben Erstellungsdialog und denselben sechs Schritte umfassenden Assistenten (`assistent.js`). `rack-produkt.js` liefert ausschließlich Rack-Fachfelder (Ausführungen, Vorlagen, Preise); es hat keinen eigenen Speicher- oder Freigabeablauf.
 
 ## Bedienung im Überblick
 
 - Konfigurator: Bühne immer frei drehbar (kein „3D-Ansicht“-Knopf mehr); feste Ansichten in der Bildleiste sind Kamerafahrten; Abschnitte rechts führen die Kamera mit.
 - Speichern: Kunde → „Meine Konfigurationen“ (auch im Kundenportal); Mitarbeiter → Vorgang für einen Kunden. „Unverbindlich anfragen“ sendet an SCHÄFER (Kunde) bzw. speichert (Mitarbeiter).
 - Mitarbeiter im Konfigurator: Konto-Menü → „Als Vorlage für dieses Produkt speichern“ (landet im Entwurf), Produktpflege, Konfigurationen.
-- Produktpflege (`/rack/intern/produkte`): neues Produkt auf Basis eines Grundmodells oder als Kopie; Schritte Grunddaten, Ausführungen, Vorlagen, Artikel & Preise, Prüfen & Veröffentlichen; „Im Konfigurator testen“ öffnet den Entwurfsstand (`/rack?entwurf=<Produkt>`).
+- Produktpflege (`/rack/intern/produkte`): neues Produkt auf Basis eines Grundmodells oder als Kopie; Schritte Grunddaten, 3D-Darstellung, Auswahlmöglichkeiten, Regeln, Artikel & Preise, Prüfen & Veröffentlichen; „Im Konfigurator testen“ öffnet den Entwurfsstand (`/rack?entwurf=<Produkt>`).
 
 ## Ändern und prüfen
 
@@ -48,3 +48,11 @@ Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`
 ## Leistung
 
 Die Nahansicht der Wabenlochung (echte Löcher, bis ~1 Mio. Dreiecke je Tür) entsteht erst, wenn eine Kamera so nah herankommt (`30-gfx.js`, `perfPanel`). Aus der Ferne zeichnet die Bühne eine Alphatextur. Batching und Instanzierung fassen gleiche Teile zusammen.
+
+## Gemeinsame 3D-Bedienung und Kameraführung
+
+- `view-guidance.js` steuert beide Produktwelten. Ein Wechsel des sichtbaren Merkmals rechts führt zur passenden Ansicht, auch beim Zurückscrollen. Eigene Drehung, Verschiebung und Zoom bleiben innerhalb desselben Merkmals bei Auswahländerungen erhalten. Ein ausdrücklich gewähltes Ansichtsbild bleibt jederzeit ansteuerbar.
+- Türpunkte verwenden dieselbe Ebene `model-buttons.js` wie beim Spind. Sie folgen dem Türflügel und lassen sich mit Maus, Touch und Tastatur bedienen. `rack-presentation.js` verbindet die Rack-Kinematik mit der gemeinsamen Editorbühne.
+- Im Schritt „3D-Darstellung“ schaltet „Ansehen“ auf die echte Kundenansicht des ungespeicherten Entwurfs, „Bearbeiten“ auf die gemeinsame 3D-Bühne. Beschriftung, Sichtbarkeit und Anker-Versatz je Front-/Rücktür sind unter `model.rackButtons` gespeichert. Türen behalten beim Modellwechsel ihren Öffnungsstand.
+- `/rack/model-runtime.js` liefert den Rack-Baukasten aus denselben Quellen wie die Kundenansicht; weiterhin hinter Zugangsschutz und Kontoanmeldung. Es gibt keine zweite Kopie der Modellgeometrie. Die Entwurfsvorschau speichert keine Kundenkonfiguration und verändert keine Kundenprojekte.
+- Produktspezifische Katalogregeln, HE-Planer und Einhausungen bleiben im Rack-Adapter. Die Kundenrouten `/` und `/rack` haben weiterhin eigene Produktinhalte. Die Rack-Prüfung unter `shared/rack-product-check.js` läuft im Assistenten und auf dem Server.

@@ -36,7 +36,7 @@ function rackProduct(def) {
     allowed: { widths: numList(a.widths), hes: numList(a.hes), depths: numList(a.depths), colors: strList(a.colors), ntVariants: strList(a.ntVariants) },
     presets: (Array.isArray(r.presets) ? r.presets : []).filter(p => p && p.id && p.state && typeof p.state === 'object')
       .map(p => ({ id: String(p.id), name: String(p.name || p.id), text: String(p.text || ''), state: p.state })),
-    prices, priceNote: String(r.priceNote || ''),
+    modelSettings: def.model || {}, prices, priceNote: String(r.priceNote || ''),
   };
 }
 /** Produkte übernehmen (Reihenfolge = Reihenfolge der Liste). Vorlagen gelten je Produkt. Ohne gültige Produkte:

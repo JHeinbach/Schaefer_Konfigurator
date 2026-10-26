@@ -39,6 +39,7 @@ function setQuality(q) {
 
 /* ---------- Konfiguration starten (Produkt geladen) ---------- */
 function startWith(values, { name = '', saved = null } = {}) {
+  Shell.views.resetGuidance(); Shell.spy.reset();
   App.hist = []; App.fut = []; App.saved = saved; App.preset = null;
   $('#projName').value = name;
   applyState(normalize(values || {}), { fit: true });
@@ -222,7 +223,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       startWith({}); showView('config'); Shell.views.setMode('3d');
       serveEditorPreview({ productId: pid, apply: definition => {
         DEF = P.def = definition; evMemo.clear(); buildSections();
-        Shell.views.invalidateKey(); startWith({});
+        Shell.views.invalidateKey(); applyState(normalize(App.state || {}), { fit: false });
       } });
     } catch (error) {
       window.parent.postMessage({ type: 'schaefer:editor-preview:error', message: errText(error) }, location.origin);

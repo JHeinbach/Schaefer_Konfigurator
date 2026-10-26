@@ -156,13 +156,13 @@ export class Stage {
 
   /** Neues Modell zeigen. keepView: Blickrichtung und Abstand relativ beibehalten */
   setModel(group, { keepView = true } = {}) {
-    const old = this.model;
+    const old = this.model, previous = new Map(Object.entries(this.anims || {}).map(([id, a]) => [id, a.value || 0]));
     if (old) { this.scene.remove(old); disposeOwned(old); }
     this.tweens = []; this.model = group; this.scene.add(group);
-    group.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
+    group.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
     this.anims = group.userData.anims || {};
     this.modelButtons.set(group.userData.hotspots);
-    for (const a of Object.values(this.anims)) a.set(a.value || 0);
+    for (const [id, a] of Object.entries(this.anims)) { a.value = previous.get(id) ?? a.value ?? 0; a.set(a.value); }
     const assemblyBounds = group.userData.assemblyBounds;
     const box = assemblyBounds ? new THREE.Box3(new THREE.Vector3(...assemblyBounds.min), new THREE.Vector3(...assemblyBounds.max)) : new THREE.Box3().setFromObject(group, true);
     const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
@@ -175,7 +175,7 @@ export class Stage {
     this.cs.cam.far = Math.max(0.6, size.y * 0.35); this.cs.cam.updateProjectionMatrix();
     this.cs.dirty = true;
     if (!old || !keepView || !this.userMoved) this.setView(group.userData.defaultView || 'perspektive', { animate: !!old && !reduceMotion() });
-    else this.refit();
+    // keepView erhält Position und Ziel auch beim Austausch der Geometrie.
     this.updateDims();
     this.invalidate();
   }
@@ -353,6 +353,7 @@ export class Stage {
 
 export function disposeOwned(root) {
   root.traverse(o => {
+    if (o.isInstancedMesh) o.dispose();
     if (o.isMesh && o.name && o.name.startsWith('zusammengefasst:')) o.geometry.dispose();
     if (o.userData && o.userData.ownGeometry && o.geometry) o.geometry.dispose();
     if (o.userData?.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) { for (const t of mat?.userData?.surfaceTextures || []) t.dispose(); mat?.dispose(); }

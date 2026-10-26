@@ -209,6 +209,24 @@ Stage.onPick(h => {
   // Konto und Rack-Produkte (Datenbank) vor dem ersten Aufbau: Namen, erlaubte Ausführungen, Vorlagen und Preise je Produkt
   await Promise.all([loadSession(), loadRackProducts()]);
   renderAccount();
+  if (CONFIG.editorPreview) {
+    document.documentElement.classList.add('editor-preview');
+    if (!isStaff()) throw new Error('Bitte im Mitarbeiterbereich anmelden.');
+    const pid = new URLSearchParams(location.search).get('entwurf');
+    const apply = definition => {
+      const values = App.state || {};
+      installProducts([definition]); K.preview = pid;
+      Shell.views.invalidateKey();
+      applyState(normalize({ ...values, product: pid, model: definition.rack.model }), { fit: !App.state });
+      showView('config');
+    };
+    const def = (await API.call(`/api/produkt/${encodeURIComponent(pid)}?entwurf=1`)).definition;
+    apply(def);
+    serveEditorPreview({ productId: pid, apply });
+    window.__rkOk && window.__rkOk();
+    window.RK = { App, set, Stage, Shell, THREE };
+    return;
+  }
   let project = null;
   try {
     await Projects.open();

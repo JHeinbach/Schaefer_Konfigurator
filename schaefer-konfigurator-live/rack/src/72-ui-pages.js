@@ -161,7 +161,7 @@ async function newProject() {
 }
 let saveThumbTimer = null;
 function saveSoon() {
-  if (!App.project) return;
+  if (CONFIG.editorPreview || !App.project) return;
   Projects.autosave(App.project, App.state, { net: App.bom.complete ? App.bom.netAfter : null, code: articleStatus(App.state).art, title: configTitle(App.state), step: App.step });
   saveThumbSoon(); renderSaveState();
 }

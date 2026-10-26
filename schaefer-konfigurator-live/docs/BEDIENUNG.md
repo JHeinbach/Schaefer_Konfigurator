@@ -220,3 +220,11 @@ Zwei Bereiche, eine Infrastruktur: **Betriebseinrichtung** (Spinde usw., `/` und
   4. Artikel & Preise (Komplettschränke und Zubehör mit Bestellnummer; leer = „auf Anfrage“; Shop-Preis mit einem Klick übernehmen)
   5. Prüfen & Veröffentlichen (offene Punkte mit „Beheben“, Versionen, online/offline)
 - „Als Entwurf speichern“ sichert, „Veröffentlichen“ macht die neue Version für Kunden sichtbar. „Im Konfigurator testen“ zeigt den Entwurf, bevor Kunden ihn sehen.
+
+## Rack-Produkte und gemeinsame 3D-Bedienung
+
+Unter `/rack/intern/produkte` öffnet sich derselbe Produkt-Assistent wie bei Betriebseinrichtung. Beim Anlegen wählen Sie ein Rack-Grundmodell oder eine Kopie. Grunddaten, Bilder, Speicherung, Versionen und Freigabe funktionieren in beiden Bereichen gleich. Rack-Ausführungen und Bestellnummern erscheinen in den entsprechenden Schritten; Vorlagen stehen unter „Prüfen & Veröffentlichen“.
+
+Unter „3D-Darstellung“ zeigt „Ansehen“ die Kundenansicht Ihres aktuellen, auch ungespeicherten Entwurfs. „Bearbeiten“ öffnet die 3D-Bühne. Mit den Punkten am Modell öffnen Sie einzelne Türen. Für Front- und Rücktür lassen sich Beschriftung, Sichtbarkeit und Versatz des Punkts einstellen.
+
+Die Kameraführung gilt für Racks und Spinde: Scrollen zu einem anderen Merkmal führt die Kamera dorthin. Wenn Sie selbst zoomen, drehen oder verschieben, bleibt dieser Ausschnitt bei Änderungen desselben Merkmals erhalten. Erst beim Wechsel zu einem anderen Merkmal übernimmt die automatische Führung wieder. Die Ansichtsleiste bleibt jederzeit manuell bedienbar.

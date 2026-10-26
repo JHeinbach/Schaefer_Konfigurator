@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { ROOT } from './config.js';
+import { checkRackProductData } from '../../shared/rack-product-check.js';
 import { extendedNumber } from '../../shared/engine.js';
 
 const SRC = path.join(ROOT, 'rack', 'src');
@@ -124,35 +125,15 @@ export function rackCatalogInfo() {
   for (const [v, V] of Object.entries(NT.variants)) for (const he of /** @type {any} */ (V).hes || NT.hes) for (const d of /** @type {any} */ (V).depths) push({ model: 'nt', ntVariant: v, he, depth: d === 650 ? 500 : d }, `${he} HE · T ${d}`);
   const articles = R.P.map((/** @type {any} */ p) => ({ id: R.artKey(p.id), name: p.name, cat: p.cat, sub: p.sub || '', series: (p.fits && p.fits.series) || null }));
   const shop = Object.entries(R.PUBLIC_PRICES).map(([id, v]) => ({ id, price: /** @type {any} */ (v).price, shop: /** @type {any} */ (v).shop }));
-  return { models, articles, shop, cabinets };
+  return { models, articles, shop, cabinets, entries: JSON.parse(JSON.stringify(R.PORTFOLIO)) };
 }
 
 /* 4. Prüfen */
 /** @param {Record<string, any>} def @returns {Array<{ level: 'fehler' | 'hinweis', message: string, step?: string }>} */
 export function checkRackDefinition(def) {
-  const R = load(), out = /** @type {Array<{ level: 'fehler' | 'hinweis', message: string, step?: string }>} */ ([]);
-  const r = def.rack || {};
-  if (!String(def.name || '').trim()) out.push({ level: 'fehler', message: 'Der Produktname fehlt.', step: 'grunddaten' });
-  if (!R.MODELS[r.model]) { out.push({ level: 'fehler', message: 'Das Grundmodell fehlt oder ist unbekannt.', step: 'grunddaten' }); return out; }
-  const a = r.allowed || {};
-  const M = R.MODELS[r.model];
-  if (r.model !== 'nt') {
-    const fits = R.PORTFOLIO.filter((/** @type {any} */ e) => e.m === r.model && (!(a.widths || []).length || a.widths.includes(e.w)) && (!(a.hes || []).length || a.hes.includes(e.he)) && (!(a.depths || []).length || a.depths.includes(e.d)));
-    if (!fits.length) out.push({ level: 'fehler', message: `Mit den gewählten Breiten, Höhen und Tiefen gibt es keinen Katalogschrank „${M.name}“.`, step: 'ausfuehrungen' });
-  }
-  if ((a.colors || []).length && !(a.colors || []).some((/** @type {string} */ c) => R.SERIES[M.series].colors.includes(c))) out.push({ level: 'fehler', message: 'Keine der gewählten Farben gibt es für diese Baureihe.', step: 'ausfuehrungen' });
-  const ids = new Set();
-  for (const p of r.presets || []) {
-    if (!p || !p.id || !/^[A-Za-z][A-Za-z0-9_-]{1,40}$/.test(p.id)) out.push({ level: 'fehler', message: `Vorlage „${(p && p.name) || '?'}“: Kennung fehlt oder enthält Sonderzeichen.`, step: 'vorlagen' });
-    else if (ids.has(p.id)) out.push({ level: 'fehler', message: `Die Vorlagen-Kennung „${p.id}“ ist doppelt vergeben.`, step: 'vorlagen' });
-    ids.add(p && p.id);
-    if (p && !String(p.name || '').trim()) out.push({ level: 'fehler', message: `Vorlage „${p.id}“ hat keinen Namen.`, step: 'vorlagen' });
-  }
-  if (!(r.presets || []).length) out.push({ level: 'hinweis', message: 'Noch keine Vorlage – Kunden starten dann mit der Standardausführung.', step: 'vorlagen' });
-  for (const [k, v] of Object.entries(r.prices || {})) {
-    if (!/^[A-Z0-9]{5,20}$/i.test(k)) out.push({ level: 'fehler', message: `Ungültige Bestellnummer „${k}“ in der Preisliste.`, step: 'preise' });
-    if (!(typeof v === 'number' && Number.isFinite(v) && v >= 0 && Math.round(v * 100) === Math.round(v * 100 * 1000) / 1000)) out.push({ level: 'fehler', message: `Preis für ${k} ist keine gültige Zahl mit höchstens zwei Nachkommastellen.`, step: 'preise' });
-  }
-  try { evaluateRack(/** @type {any} */ (def), {}); } catch (e) { out.push({ level: 'fehler', message: 'Die Standardausführung lässt sich nicht berechnen: ' + /** @type {Error} */ (e).message, step: 'ausfuehrungen' }); }
+  const out = checkRackProductData(def, rackCatalogInfo());
+  if (out.some(i => i.step === 'grunddaten')) return out;
+  try { evaluateRack(/** @type {any} */ (def), {}); }
+  catch (e) { out.push({ level: 'fehler', message: 'Die Standardausführung lässt sich nicht berechnen: ' + /** @type {Error} */ (e).message, step: 'ausfuehrungen', hint: 'Ausführungen prüfen.' }); }
   return out;
 }

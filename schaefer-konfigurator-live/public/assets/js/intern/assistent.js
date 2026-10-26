@@ -41,6 +41,8 @@ import { GROUP_LIMIT } from '/shared/model-groups.js';
 import { animationSections } from '/shared/animation-menu.js';
 import { exportModelSection, replaceModelSection, MODEL_SECTIONS } from '/shared/model-rule-sections.js';
 import { extractJson } from '/shared/ai-import.js';
+import { createRackEditor } from './rack-produkt.js';
+import { checkRackProductData, rackIssueStep } from '/shared/rack-product-check.js';
 import { connectEditorPreview } from '../editor-preview.js';
 
 /* ---------------------------------------------------------------------
@@ -74,15 +76,21 @@ async function load() {
   if (epoch !== editorEpoch) return false;
   E.def = strip(r.definition); E.revision = r.revision; E.product = r.product; E.versions = r.versions;
   E.canEdit = r.darfBearbeiten && E.product.status !== 'archiviert'; E.canPublish = r.darfFreigeben;
-  E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+  E.serverIssues = (r.issues || []).filter(i => E.def.engine === 'rack' || i.step === 'darstellung' && i.area === 'Darstellung').map(i => E.def.engine === 'rack' ? { ...i, step: rackIssueStep(i.ref) } : i);
+  E.rackCatalog = E.def.engine === 'rack' ? await api('/api/intern/rack/katalog') : null;
+  if (epoch !== editorEpoch) return false;
+  E.rackEditor = E.rackCatalog ? createRackEditor(E, E.rackCatalog, changed) : null;
   ensureShape(E.def); check(); return true;
 }
 const strip = d => { const x = structuredClone(d); delete x._draft; delete x._version; delete x._publishedAt; return x; };
 function ensureShape(d) {
   d.characteristics ||= []; d.rules ||= []; d.groups ||= []; d.images ||= []; d.facts ||= []; d.presets ||= [];
-  d.positions ||= []; if (!d.positions.some(p => p.role === 'main')) d.positions.unshift({ id: 'grundartikel', role: 'main', name: 'Grundartikel', group: 'Grundartikel', qty: 1, keys: [], rows: [], restrict: true });
+  d.positions ||= []; if (d.engine !== 'rack' && !d.positions.some(p => p.role === 'main')) d.positions.unshift({ id: 'grundartikel', role: 'main', name: 'Grundartikel', group: 'Grundartikel', qty: 1, keys: [], rows: [], restrict: true });
   d.pricing ||= { currency: 'EUR', vat: 0.19, source: '' }; d.numbering ||= { prefix: d.id.replace(/-/g, '').slice(0, 5).toUpperCase() }; d.model ||= { type: 'none' };
 }
+const isRack = () => E.def?.engine === 'rack';
+const previewUrl = () => isRack() ? `/rack?entwurf=${encodeURIComponent(E.id)}&editorVorschau=1` : `/konfigurator?p=${encodeURIComponent(E.id)}&editorVorschau=1`;
+const savedPreviewUrl = () => isRack() ? `/rack?entwurf=${encodeURIComponent(E.id)}` : `/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1`;
 const main = () => E.def.positions.find(p => p.role === 'main');
 const chars = () => E.def.characteristics;
 
@@ -99,7 +107,7 @@ function setupSave(epoch = editorEpoch) {
     write: async definition => {
       const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}`, { method: 'PUT', body: { definition, expectedRevision: E.revision } });
       if (epoch !== editorEpoch) return;
-      E.revision = r.revision; E.product.hasDraft = true; E.product.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => i.step === 'darstellung' && i.area === 'Darstellung');
+      E.revision = r.revision; E.product.hasDraft = true; E.product.revision = r.revision; E.serverIssues = (r.issues || []).filter(i => E.def.engine === 'rack' || i.step === 'darstellung' && i.area === 'Darstellung').map(i => E.def.engine === 'rack' ? { ...i, step: rackIssueStep(i.ref) } : i);
     },
     onState: (state, error) => {
       if (epoch !== editorEpoch) return;
@@ -159,7 +167,7 @@ async function leaveGuard() {
 /* ---------------------------------------------------------------------
    3. Prüfung
    --------------------------------------------------------------------- */
-function check() { const issues = checkProduct(E.def); E.issues = [...issues, ...E.serverIssues.filter(s => !issues.some(i => i.message === s.message))]; }
+function check() { const issues = isRack() ? checkRackProductData(E.def, E.rackCatalog).map(i => ({ ...i, step: rackIssueStep(i.step) })) : checkProduct(E.def); E.issues = [...issues, ...E.serverIssues.filter(s => !issues.some(i => i.message === s.message))]; }
 const issuesOf = step => E.issues.filter(i => i.step === step);
 const LEVEL = { fehler: ['err', 'Muss behoben werden'], warnung: ['warn', 'Sollte geklärt werden'], hinweis: ['info', 'Empfehlung'] };
 const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'err' ? 'warn' : LEVEL[i.level][0] === 'warn' ? 'warn' : 'info', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ghost sm" data-act="goStep" data-arg="${i.step}">Beheben</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
@@ -171,7 +179,7 @@ function paint() {
   const p = E.product;
   E.el.innerHTML = pageHead({ title: esc(E.def.name || 'Produkt'), crumbs: '<a href="/intern/produkte">Produkte</a> ›',
     lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} · Produkt bearbeiten`,
-    acts: `<a id="savedPreview" class="btn ghost" href="/konfigurator?p=${encodeURIComponent(E.id)}&entwurf=1" target="_blank" rel="noopener">${icon('eye', 's')} Gespeicherten Stand ansehen</a>` })
+    acts: `<a id="savedPreview" class="btn ghost" href="${savedPreviewUrl()}" target="_blank" rel="noopener">${icon('eye', 's')} Gespeicherten Stand ansehen</a>` })
     + (!E.canEdit ? noteBox('eye', 'Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
     + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
   paintChrome(); paintStep();
@@ -204,12 +212,15 @@ function paintStep() {
   E.foldBodies.clear();
   disposePreview();
   const i = STEPS.findIndex(s => s.id === E.step), s = STEPS[i];
-  const body = { grunddaten: stepBasics, darstellung: stepModel, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
+  const rackFields = isRack() && ['auswahl', 'regeln', 'artikel'].includes(E.step);
+  const body = rackFields ? '<div id="rackFields"></div>' : { grunddaten: stepBasics, darstellung: stepModel, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
   $('#stepBody', E.el).innerHTML = `<header class="step-intro"><span class="eyebrow">Schritt ${i + 1} von ${STEPS.length}</span><h2>${s.title}</h2><p>${s.sub}</p></header><div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   for (const fold of $$('[data-fold]', E.el)) fold.open = E.openFolds.has(fold.dataset.fold);
   for (const input of $$('[data-path]', E.el)) if (invalidInputs.has(input.dataset.path)) { input.value = invalidInputs.get(input.dataset.path); input.setAttribute('aria-invalid', 'true'); input.style.borderColor = 'var(--err)'; }
   if (focusPath) { const next = $$('[data-path]', E.el).find(input => input.dataset.path === focusPath); if (next) { next.focus({ preventScroll: true }); if (selection) next.setSelectionRange?.(...selection); } }
+  if (rackFields) E.rackEditor.mount($('#rackFields', E.el), E.step);
+  if (isRack() && E.step === 'pruefen') E.rackEditor.mount($('#rackPresets', E.el), 'pruefen');
   wrapEditorTables($('#stepBody', E.el));
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
   paintPublishState();
@@ -271,11 +282,12 @@ const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht au
 function stepModel() {
   const m = E.def.model;
   const current = MODEL_TYPES.find(([id]) => id === m.type);
-  const choose = itemFold('darstellungsart', 'Darstellung: ' + (current?.[2] || m.type), 'Art ändern', () => `<p class="small muted">Bisherige Modelle und Einstellungen bleiben beim Wechsel erhalten.</p><div class="big-choice">${MODEL_TYPES.map(([k, i, t, sub]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${sub}</span></button>`).join('')}</div>`);
+  const choose = isRack() ? '' : itemFold('darstellungsart', 'Darstellung: ' + (current?.[2] || m.type), 'Art ändern', () => `<p class="small muted">Bisherige Modelle und Einstellungen bleiben beim Wechsel erhalten.</p><div class="big-choice">${MODEL_TYPES.map(([k, i, t, sub]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${sub}</span></button>`).join('')}</div>`);
   const editing = E.previewWorkspace === 'edit';
   const preview = `<section class="pv-col card"><header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
-    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="/konfigurator?p=${encodeURIComponent(E.id)}&editorVorschau=1" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p>`}
-    ${editing ? previewPickControls() : ''}</section>`;
+    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p>`}
+    ${editing && !isRack() ? previewPickControls() : ''}</section>`;
+  if (m.type === 'rack') return `<div class="map-layout"><div>${E.rackEditor.modelCard()}</div>${preview}</div>`;
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
   if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
   if (m.type === 'images') return choose + helpBox('Bilder', `Es werden die ${E.def.images.length} Produktbilder aus Schritt 1 gezeigt.`);
@@ -551,7 +563,7 @@ function stepPublish() {
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
   const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div><p id="publishHint" class="small muted" style="margin-top:8px"></p>` : '');
   const versions = card('Versionen', '', E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>Von</th><th>Notiz</th><th></th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${fmtDateTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note)}</td><td>${btn('restore', v.version, 'Zur Bearbeitung laden', 'ghost sm')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch nie veröffentlicht.</p>');
-  return issues + test + presets + publish + versions;
+  return issues + (isRack() ? '<section class="card ed-card"><h3>Vorlagen (Startpunkte für Kunden)</h3><div id="rackPresets"></div></section>' : test + presets) + publish + versions;
 }
 
 /* ---------------------------------------------------------------------
@@ -601,6 +613,7 @@ function onInput(e) {
   // Wechsel des Merkmals in einer Bedingung/Wirkung: zugehörige Werte leeren
   if (/\.(c)$/.test(path) && t.tagName === 'SELECT') { const base = getPath(E.def, path.slice(0, -2)) || {}; for (const k of ['in', 'notIn', 'only', 'not']) if (Array.isArray(base[k])) base[k] = []; if (base.set !== undefined) delete base.set; }
   if (/^model\.components\.\d+\.mount\.parent$/.test(path)) { const mount = getPath(E.def, path.slice(0, -7)); delete mount.targetNode; delete mount.replaceNode; }
+  if (/^model\.rackButtons\.(front|rear)\.offset\.[0-2]$/.test(path)) { const base = path.slice(0, -2); if (!getPath(E.def, base)) setPath(E.def, base, [0, 0, 0]); }
   setPath(E.def, path, v === '' && t.tagName === 'SELECT' ? undefined : v);
   if (path === 'name') { $('h1', E.el).textContent = v || 'Produkt'; }
   if (/^characteristics\.\d+\.values\.\d+\.name$/.test(path)) { /* ID bleibt bewusst fest */ }
@@ -1009,7 +1022,7 @@ async function initPreview() {
     } });
     return;
   }
-  const host = $('#pv', E.el); if (!host || !['builder', 'glb'].includes(E.def.model.type)) return;
+  const host = $('#pv', E.el); if (!host || !['builder', 'glb', 'rack'].includes(E.def.model.type)) return;
   const gen = ++pvGen;
   try {
     const [{ Stage, disposeOwned }, mod, THREE] = await Promise.all([import('../stage.js'), import('../builders/index.js'),import('three')]);
@@ -1026,7 +1039,7 @@ async function updatePreview(first) {
   if (!E.preview || !E.buildModel) return;
   const stage = E.preview, dispose = E.disposeModel, gen = ++pvGen;
   try {
-    const def = structuredClone(E.def), ev = evaluate(def, {});
+    const def = structuredClone(E.def), ev = isRack() ? { values: {} } : evaluate(def, {});
     if (def.model.type === 'glb' && !def.model.url && !def.model.components?.length) return;
     const g = await E.buildModel(def, ev.values);
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }

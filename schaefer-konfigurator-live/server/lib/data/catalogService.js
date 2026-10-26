@@ -41,11 +41,11 @@ import { checkRackDefinition, rackDefinitions } from '../rack-engine.js';
 export const normArea = a => (a === 'rack' ? 'rack' : 'betrieb');
 /** Bereich einer Produktdefinition @param {Partial<ProductDefinition> | null | undefined} def @returns {ProductArea} */
 export const areaOf = def => (def && (/** @type {any} */ (def).engine === 'rack' || def.family === 'rack') ? 'rack' : 'betrieb');
-const RACK_AREA = { grunddaten: 'Grunddaten', ausfuehrungen: 'Ausführungen', vorlagen: 'Vorlagen', preise: 'Artikel & Preise' };
+const RACK_AREA = { darstellung: 'Darstellung', grunddaten: 'Grunddaten', ausfuehrungen: 'Ausführungen', vorlagen: 'Vorlagen', preise: 'Artikel & Preise' };
 /** Prüfung je Bereich: Rack-Produkte mit der Rack-Engine, alle anderen mit shared/product-check.js @param {ProductDefinition} def */
 export function checkDefinition(def) {
   if (areaOf(def) !== 'rack') return checkProduct(def);
-  return checkRackDefinition(/** @type {any} */ (def)).map(i => ({ level: i.level, area: RACK_AREA[/** @type {keyof typeof RACK_AREA} */ (i.step || 'grunddaten')] || 'Grunddaten', ref: i.step || '', message: i.message, hint: '' }));
+  return checkRackDefinition(/** @type {any} */ (def)).map(i => ({ level: i.level, area: RACK_AREA[/** @type {keyof typeof RACK_AREA} */ (i.step || 'grunddaten')] || 'Grunddaten', ref: i.step || '', message: i.message, hint: /** @type {any} */ (i).hint || '' }));
 }
 
 /* ---------------------------------------------------------------------
