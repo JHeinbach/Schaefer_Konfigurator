@@ -5,7 +5,8 @@
      15a. Einheitliche Rundungen: Bühne, schwebendes Fenster, Karten und Blätter teilen einen Radius;
           innere Elemente sind konzentrisch (Außenradius minus Abstand)
      15b. Schwebende 3D-Ansicht in Kartenbreite, Griff, Lasche am Rand, Großansicht
-     15c. App-Gefühl: kein Zoom beim Antippen, sichere Ränder, Dialoge als Blatt von unten, Tippflächen
+     15c. App-Gefühl: kein Zoom beim Antippen, sichere Ränder, Dialoge als Blatt von unten, Tippflächen,
+          Überlagerungen ohne Flackern (kein Weichzeichner über der 3D-Leinwand, Sperre ohne overflow-Wechsel)
    Wird NACH dem Seitenstil eingebunden und überschreibt ihn gezielt.
    ===================================================================== */
 
@@ -119,4 +120,17 @@ a, label, [role="button"], .cat-h, .vw, .rc, .reco-card { -webkit-tap-highlight-
   .cbar .cb { width: 40px; height: 40px; }
   .gh-r button, .gh-r .gh-acc { width: 40px; height: 40px; }
   .xbtn { width: 40px; height: 40px; }
+}
+/* Kein Flackern beim Öffnen/Schließen von Menüs und Dialogen auf Telefonen:
+   • iOS Safari lässt eine WebGL-Leinwand flackern, wenn darüber eine Ebene mit Weichzeichner (backdrop-filter)
+     ein- oder ausblendet → Überlagerungen auf dem Telefon fast deckend statt Glas.
+   • overflow: hidden am Dokument baut auf iOS haftende und feste Ebenen neu auf → Seite stattdessen über
+     abgedunkelten Hintergrund und eingegrenztes Scrollen der Blätter sperren. */
+@media (max-width: 920px), (pointer: coarse) {
+  .modal, .drawer, .flyout, .isheet, .menu, .scrim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .modal, .drawer, .flyout, .isheet, .menu { background: rgba(250,251,252,.985); }
+  html.ovl { overflow: visible; }
+  .scrim { touch-action: none; }
+  .modal, .drawer, .flyout, .isheet, .sheet, .db, .menu { overscroll-behavior: contain; }
+  :is(.modal, .drawer, .flyout) :is(.dh, .df) { touch-action: none; }
 }
