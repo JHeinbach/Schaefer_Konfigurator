@@ -290,3 +290,6 @@ Stage.onPick(h => {
   window.__rkOk && window.__rkOk();
   window.RK = { App, set, Stage, Shell, Exporter, Photo, Feas, M: GFX.M, LOCKS, COOLING, BASES, DOORS, ACC, curStep, normalize, goStep, setCam, openChecks, openOptimize, showView, RackModel, GFX, PRESETS, DEFAULT_STATE, MODELS, MODEL_ORDER, PORTFOLIO, presetState, presetsFor, publicPrice, PUBLIC_PRICES, bom, checkReport, P, DEVICES, SERIES, Projects, Previews, Batch, THREE, rearSpace, articleStatus, accessoryStatus, deviceStatus, optionReason, frontSpaceOptions, usableDepthMm, metrics, drawingSVG };
 })();
+
+// Freitextmerkmale aus der gemeinsamen Produktdefinition.
+document.addEventListener('change', e => { const input = e.target.closest('[data-txt]'); if (input && productOf(App.state)?.definition.characteristics?.some(c => c.id === input.dataset.txt && c.type === 'text')) set({ [input.dataset.txt]: input.value }); });

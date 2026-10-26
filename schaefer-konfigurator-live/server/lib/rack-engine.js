@@ -18,7 +18,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { ROOT } from './config.js';
 import { checkRackProductData } from '../../shared/rack-product-check.js';
-import { extendedNumber } from '../../shared/engine.js';
+import * as ProductEngine from '../../shared/engine.js';
+const { extendedNumber } = ProductEngine;
 
 const SRC = path.join(ROOT, 'rack', 'src');
 const PARTS = ['10-catalog.js', '11-products.js', '12-rules.js', '13-produkte.js', '20-engine.js'];
@@ -32,7 +33,7 @@ function load() {
   if (api) return api;
   const code = PARTS.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n;\n') + `\n;globalThis.__rack = { ${EXPORTS.join(', ')} };`;
   // Nur, was der Katalogcode zum Laden braucht: keine Seite, kein Netz, keine Dateien
-  const ctx = vm.createContext({ console, window: {}, location: { search: '', protocol: 'https:', hostname: 'server' }, URLSearchParams, Intl, Date, Math, JSON });
+  const ctx = vm.createContext({ ProductEngine, console, window: {}, location: { search: '', protocol: 'https:', hostname: 'server' }, URLSearchParams, Intl, Date, Math, JSON });
   vm.runInContext(code, ctx, { filename: 'rack-engine.js', timeout: 5000 });
   api = /** @type {Record<string, any>} */ (ctx.__rack);
   return api;
@@ -51,7 +52,7 @@ export function evaluateRack(def, values, discountPercent = 0) {
   R.installProducts([def]);
   // Nur bekannte Merkmale übernehmen – unbekannte Felder aus dem Browser (z. B. Preise) werden verworfen
   const raw = values && typeof values === 'object' ? JSON.parse(JSON.stringify(values)) : {};
-  const known = new Set([...Object.keys(R.BASE_STATE), 'product']);
+  const known = new Set([...Object.keys(R.BASE_STATE), ...(def.characteristics || []).map(c => c.id), 'product']);
   const input = Object.fromEntries(Object.entries(raw).filter(([k]) => known.has(k)));
   const s = R.normalize({ ...input, product: def.id });
   const b = R.bom(s);
@@ -61,7 +62,7 @@ export function evaluateRack(def, values, discountPercent = 0) {
     const unitCents = listUnitCents === null ? null : Math.round(listUnitCents * (100 - pct) / 100);
     const totalCents = unitCents === null ? null : unitCents * l.qty;
     return {
-      pos: `${l.group}:${i + 1}`, role: /** @type {'main' | 'option'} */ (i === 0 ? 'main' : 'option'), group: l.group, sap: l.id || '', shop: l.shop && l.shop.shop ? String(l.shop.shop) : '',
+      pos: l.pos || `${l.group}:${i + 1}`, role: /** @type {'main' | 'option'} */ (i === 0 ? 'main' : 'option'), group: l.group, sap: l.id || '', shop: l.shop && l.shop.shop ? String(l.shop.shop) : '',
       text: [l.name, l.detail].filter(Boolean).join(' – ').slice(0, 400), qty: l.qty,
       unit: unitCents === null ? null : unitCents / 100, total: totalCents === null ? null : totalCents / 100,
       listUnit: listUnitCents === null ? null : listUnitCents / 100, listUnitCents, unitCents, totalCents, weight: null, missing: false, variant: null,
@@ -69,7 +70,7 @@ export function evaluateRack(def, values, discountPercent = 0) {
   });
   const complete = lines.every((/** @type {any} */ l) => l.listUnitCents !== null);
   const netCents = complete ? lines.reduce((/** @type {number} */ a, /** @type {any} */ l) => a + l.totalCents, 0) : 0;
-  const vat = Number(def.pricing && def.pricing.vat) || 0.19;
+  const vat = Number.isFinite(def.pricing?.vat) ? Number(def.pricing?.vat) : 0.19;
   const grossCents = Math.round(netCents * (1 + vat));
   const canonical = R.rackCanonical(s);
   const prefix = String((def.numbering && def.numbering.prefix) || 'RACK').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'RACK';
@@ -125,7 +126,7 @@ export function rackCatalogInfo() {
   for (const [v, V] of Object.entries(NT.variants)) for (const he of /** @type {any} */ (V).hes || NT.hes) for (const d of /** @type {any} */ (V).depths) push({ model: 'nt', ntVariant: v, he, depth: d === 650 ? 500 : d }, `${he} HE · T ${d}`);
   const articles = R.P.map((/** @type {any} */ p) => ({ id: R.artKey(p.id), name: p.name, cat: p.cat, sub: p.sub || '', series: (p.fits && p.fits.series) || null }));
   const shop = Object.entries(R.PUBLIC_PRICES).map(([id, v]) => ({ id, price: /** @type {any} */ (v).price, shop: /** @type {any} */ (v).shop }));
-  return { models, articles, shop, cabinets, entries: JSON.parse(JSON.stringify(R.PORTFOLIO)) };
+  return { models, articles, shop, cabinets, reservedFields: [...Object.keys(R.BASE_STATE), 'product', '__proto__', 'constructor', 'prototype'], entries: JSON.parse(JSON.stringify(R.PORTFOLIO)) };
 }
 
 /* 4. Prüfen */

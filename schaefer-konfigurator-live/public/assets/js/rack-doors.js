@@ -60,12 +60,15 @@ export function createRackDoors(THREE) {
         const parentYaw = new THREE.Euler().setFromQuaternion(pq, 'YXZ').y;
         const d = { pivot, rackId: info.rackId, side: info.side, w: info.w, t: info.t, hx: tmp.x, hz: tmp.z, parentYaw, leafDir: info.leafDir,
           specMax: info.specMax, max: 0, ang: 0, vel: 0, target: 0, name: info.name, limitReason: '' };
+        d.door = true; d.openWithView = true; d.anim = { value: 0 };
+        d.set = angle => { d.ang = angle; d.anim.value = angle; d.pivot.rotation.y = -d.leafDir * angle; };
         pivot.userData.door = d; list.push(d); return d;
       },
       tip,
       finalize() { computeLimits(); },
       get list() { return list; },
       setAll(side, open) { for (const d of list) if (side === 'all' || d.side === side) d.target = open ? d.max : 0; },
+      set(id, value) { const d = list.find(d => d.id === id); if (d) d.target = Math.max(0, Math.min(1, value)) * d.max; return d; },
       toggle(d) { d.target = d.target > 0.01 ? 0 : d.max; },
       anyMoving: () => list.some(d => Math.abs(d.vel) > 1e-3 || Math.abs(d.target - d.ang) > 1e-3),
       step(dt) {

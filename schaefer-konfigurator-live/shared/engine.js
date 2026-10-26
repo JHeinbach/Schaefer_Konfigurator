@@ -604,9 +604,9 @@ export function validateDefinition(def, opts = {}) {
   if (!def.name || !String(def.name).trim()) add('fehler', 'Grunddaten', 'Der Produktname fehlt.');
   if (!def.description) add('hinweis', 'Grunddaten', 'Eine kurze Beschreibung hilft Kundinnen und Kunden bei der Auswahl.');
   if (def.externalUrl) { if (!/^(\/|https:\/\/)/.test(def.externalUrl)) add('fehler', 'Grunddaten', 'Die Adresse des externen Konfigurators muss mit / oder https:// beginnen.'); return out; }
-  out.push(...modelIssues(def.model, undefined, def));
+  if (!opts.catalogBase) out.push(...modelIssues(def.model, undefined, def));
   const chars = def.characteristics || [];
-  if (!chars.length) add('fehler', 'Auswahlmöglichkeiten', 'Es ist noch keine Auswahlmöglichkeit (Merkmal) angelegt.');
+  if (!chars.length && !opts.catalogBase) add('fehler', 'Auswahlmöglichkeiten', 'Es ist noch keine Auswahlmöglichkeit (Merkmal) angelegt.');
   const ids = new Set();
   const groups = new Set((def.groups || []).map(g => g.id));
   for (const ch of chars) {
@@ -646,7 +646,7 @@ export function validateDefinition(def, opts = {}) {
   });
   const positions = def.positions || [];
   const mains = positions.filter(p => p.role === 'main');
-  if (!mains.length) add('fehler', 'Artikelnummern & Preise', 'Es ist kein Grundartikel (Hauptposition) angelegt.');
+  if (!mains.length && !opts.catalogBase) add('fehler', 'Artikelnummern & Preise', 'Es ist kein Grundartikel (Hauptposition) angelegt.');
   if (mains.length > 1) add('fehler', 'Artikelnummern & Preise', 'Es darf nur einen Grundartikel geben.');
   for (const p of positions) {
     const pn = p.name || p.id;

@@ -122,8 +122,11 @@ export function createRackEditor(E, cat, changed) {
       if (step === 'auswahl') stepVariants(box);
       if (step === 'artikel') stepPrices(box);
       if (step === 'pruefen') stepPresets(box);
-      if (step === 'regeln') box.innerHTML = helpBox('Katalogregeln', 'Maße, Türanschläge, Einbautiefen, Kühlung und Stromversorgung werden mit denselben Katalogregeln wie im Rack-Konfigurator geprüft. Die lieferbaren Ausführungen grenzen Sie im Schritt „Auswahlmöglichkeiten“ ein.') + '<a class="btn ghost" href="/rack?entwurf=' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Regeln im Konfigurator prüfen ↗</a>';
       if (!E.canEdit) $$('input, select, textarea, button', box).forEach(x => { x.disabled = true; });
+    },
+    featureFields(c, i) {
+      const views = [['hero','Gesamtansicht'],['front','Front'],['open','Innenraum'],['rearOpen','Rückseite innen'],['handle','Schloss / Griff'],['top','Dach'],['base','Sockel'],['macro','19-Zoll-Schiene'],['side','Seite']];
+      return `<div class="field"><label>3D-Ansicht beim Aufrufen</label><select data-path="characteristics.${i}.view"><option value="">Gesamtansicht</option>${views.map(([id, name]) => `<option value="${id}" ${c.view === id ? 'selected' : ''}>${name}</option>`).join('')}</select></div>`;
     },
     modelCard() {
       return '<section class="card ed-card"><h3>' + esc(model().name) + '</h3><p class="sub">Derselbe Baukasten wie in der Kundenansicht. Punkte am Modell öffnen und schließen einzelne Türen.</p>' + ['front', 'rear'].map(side => {
