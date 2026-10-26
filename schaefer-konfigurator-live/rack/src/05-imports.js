@@ -28,3 +28,10 @@ import { createRackDoors } from '/assets/js/rack-doors.js';
 import { createModelButtonLayer } from '/assets/js/model-buttons.js';
 import { rackPresentation, restoreRackDoors } from '/assets/js/rack-presentation.js';
 import { serveEditorPreview } from '/assets/js/editor-preview.js';
+
+import { createProductStage } from '/assets/js/product-stage.js';
+
+import * as ProductEngine from '/shared/engine.js';
+
+import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';
+import { RAL_COLORS } from '/shared/builders-meta.js';

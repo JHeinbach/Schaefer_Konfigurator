@@ -2,6 +2,7 @@
    Gemeinsame Rack-Produktprüfung für Browser und Server
    Inhalt: Ausführungen, Katalogkombinationen, Vorlagen, Preise, 3D-Punkte.
    ===================================================================== */
+import { checkProduct } from './product-check.js';
 export const rackIssueStep = step => ({ ausfuehrungen: 'auswahl', vorlagen: 'pruefen', preise: 'artikel' }[step] || step || 'grunddaten');
 export function checkRackProductData(def, catalog) {
   /** @type {Array<{level:'fehler'|'hinweis',message:string,step:string,hint:string}>} */
@@ -10,6 +11,15 @@ export function checkRackProductData(def, catalog) {
   if (!String(def.name || '').trim()) add('grunddaten', 'Der Produktname fehlt.', 'Bitte einen Produktnamen eingeben.');
   const r = def.rack || {}, m = catalog?.models?.find(m => m.id === r.model);
   if (!m) { add('grunddaten', 'Das Grundmodell fehlt oder ist unbekannt.', 'Ein Produkt auf Basis eines Katalog-Grundmodells anlegen.'); return out; }
+  for (const issue of checkProduct(def, { catalogBase: true })) add(issue.step, issue.message, issue.hint, issue.level === 'fehler' ? 'fehler' : 'hinweis');
+  for (const ch of def.characteristics || []) {
+    if ((catalog.reservedFields || []).includes(ch.id) || !/^[a-z][a-z0-9_-]*$/.test(ch.id || '')) add('auswahl', `Die Kennung „${ch.id}“ ist reserviert oder ungültig.`, 'Ein eigenes Merkmal mit anderer Kennung anlegen.');
+    if (ch.view && !['hero','front','open','rearOpen','handle','perf','macro','base','door','rearDoor','side','rear','top'].includes(ch.view)) add('darstellung', `Unbekannte Ansicht für „${ch.name}“.`);
+  }
+  for (const pos of def.positions || []) {
+    if (pos.role === 'main') add('artikel', 'Der Grundartikel wird aus dem Rack-Katalog bestimmt. Eigene Positionen als Zubehör anlegen.');
+    for (const row of [pos, ...(pos.rows || [])]) if (row.price != null && (typeof row.price !== 'number' || !Number.isFinite(row.price) || row.price < 0 || Math.abs(row.price * 100 - Math.round(row.price * 100)) > 1e-6)) add('artikel', `Ungültiger Preis für „${pos.name || pos.id}“.`);
+  }
   const a = r.allowed || {};
   for (const key of ['widths', 'hes', 'depths', 'colors', 'ntVariants']) {
     if (a[key] != null && !Array.isArray(a[key])) { add('ausfuehrungen', 'Ungültige Ausführungen: ' + key); continue; }

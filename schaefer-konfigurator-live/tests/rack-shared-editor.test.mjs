@@ -45,6 +45,7 @@ async function modelRuntime(){
   const out=await build({stdin:{contents:rackModelModule(),resolveDir:ROOT},bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'local-modules',setup(b){b.onResolve({filter:/.*/},a=>{
     if(a.path==='three')return {path:path.join(ROOT,'public/vendor/three/build/three.module.js')};
     if(a.path.startsWith('three/addons/'))return {path:path.join(ROOT,'public/vendor/three/examples/jsm',a.path.slice(13))};
+    if(a.path.startsWith('/shared/'))return {path:path.join(ROOT,a.path.slice(1))};
     if(a.path.startsWith('/assets/'))return {path:path.join(ROOT,'public',a.path.slice(1))};
   });}}]});
   const gradient={addColorStop(){}};

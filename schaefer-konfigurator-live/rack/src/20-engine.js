@@ -407,6 +407,8 @@ function bom(s) {
   // Frei gewähltes Zubehör
   for (const [id, q] of Object.entries(s.accessories)) { const p = productById(id); if (p) add('Zubehör', colorId(p), p.name, Object.entries(p.specs || {}).slice(0, 2).map(([k, v]) => `${k}: ${v}`).join(' · '), q); }
 
+  const custom = productOf(s)?.definition;
+  if (custom) for (const l of ProductEngine.evaluate(custom, s).bom.lines) lines.push({ ...l, id: l.sap, name: l.text, detail: '', src: 'list', shop: l.shop ? { shop: l.shop } : null });
   const net = Math.round(lines.reduce((a, l) => a + (l.total || 0), 0) * 100) / 100;
   const complete = lines.every(l => l.unit != null), vat = Math.round(net * BRAND.vat * 100) / 100;
   return { lines, net, discount: 0, netAfter: net, vat, gross: Math.round((net + vat) * 100) / 100, complete, onRequest: !complete, priced: lines.some(l => l.unit != null), perRack: net / n, article: st };
