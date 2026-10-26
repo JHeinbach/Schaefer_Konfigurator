@@ -10,6 +10,7 @@
            Zugang kosten die Datenbank nichts (Schutz der Verfügbarkeit bei Angriffen).
         2c Schutz vor fremden Seiten (CSRF): eigene Kopfzeile X-SKP + gleiche Herkunft (Origin bzw. Sec-Fetch-Site)
         2d Anmeldung lesen, Route ausführen, Fehler einheitlich beantworten
+           (Rack-Bereich /rack: server/lib/rack.js, nur für angemeldete Mitarbeiter)
      3. gateOk(req): prüft das Zugangs-Cookie (auch vom lokalen Server genutzt);
         Zugänge über Einmal-Codes zusätzlich gegen die Datenbank (widerrufen?)
 
@@ -23,6 +24,7 @@ import { openDb, dbUnavailable } from './lib/db.js';
 import { ensureSeed } from './lib/data/catalogService.js';
 import { currentUser } from './lib/auth.js';
 import { serveAsset } from './lib/assets.js';
+import { isRackPath, serveRack } from './lib/rack.js';
 import { registerAuth } from './api/auth.js';
 import { registerPublic } from './api/public.js';
 import { registerStaff } from './api/staff.js';
@@ -111,7 +113,8 @@ export async function handleApi(req, res) {
 
     // 2d Ausführen
     const user = await currentUser(req);
-    const media = /^\/media\/([a-z0-9]+)\/([a-z]+)$/.exec(pathname);
+    if (isRackPath(pathname)) { await serveRack(req, res, user, pathname, { secure: config.secure }); return; }
+    const media =/^\/media\/([a-z0-9]+)\/([a-z]+)$/.exec(pathname);
     if (media) {
       if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(405, 'Methode nicht erlaubt.', { code: 'methode' });
       await serveAsset(req, res, user, media[1], media[2]);

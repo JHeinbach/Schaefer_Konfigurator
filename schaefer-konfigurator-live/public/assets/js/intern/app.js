@@ -7,7 +7,7 @@
         smarte Helfer: Befehlsleiste (⌘K), Tastenkürzel, zuletzt geöffnete Seiten (palette.js)
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
      4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
-        Tastenkürzel, Abmelden, Version des laufenden Stands)
+        Tastenkürzel, Rack-Konfigurator, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
@@ -55,6 +55,8 @@ const NAV = [
 /* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
 const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
+/** Ziel nach der Anmeldung: /intern oder – nur dieser eine versteckte Bereich – zurück zum Rack-Konfigurator (?weiter=/rack) */
+const afterLogin = () => (new URLSearchParams(location.search).get('weiter') === '/rack' ? '/rack' : '/intern');
 
 /* ---------------------------------------------------------------------
    2. Start
@@ -193,7 +195,7 @@ function renderShell(active) {
   window.scrollTo(0, 0);
 }
 
-/* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Abmelden, laufender Stand */
+/* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Rack-Konfigurator (versteckter Bereich /rack), Abmelden, laufender Stand */
 let versionText = '';
 function closeMeMenu() { const m = $('.me-menu'); if (m) m.remove(); const b = $('#bMe'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function toggleMeMenu() {
@@ -201,7 +203,7 @@ function toggleMeMenu() {
   const m = document.createElement('div');
   m.className = 'me-menu'; m.setAttribute('role', 'menu');
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
-    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a><hr>
+    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('layers', 's')} Rack-Konfigurator (intern) ↗</a><hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
   const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => leaveAndLogout() };
@@ -260,7 +262,7 @@ function renderLogin(tab = 'login') {
         const r = await api('/api/auth/mitarbeiter', { method: 'POST', body: { email: $('#u').value, passwort: $('#p').value } });
         if (r.zweiterSchritt === 'code') renderCodeStep();
         else if (r.zweiterSchritt === 'einrichten') renderSetupStep();
-        else location.href = '/intern';
+        else location.href = afterLogin();
       }
     } catch (x) { btn.disabled = false; err.hidden = false; $('span', err).innerHTML = errHtml(x); }
   };
@@ -298,7 +300,7 @@ function renderCodeStep(recovery = false) {
     try {
       const r = await api('/api/auth/mitarbeiter/code', { method: 'POST', body: { code: $('#c').value } });
       if (r.art === 'wiederherstellung') sessionStorage.setItem('skl_2fa_rest', String(r.restCodes));
-      location.href = '/intern';
+      location.href = afterLogin();
     } catch (x) { err.hidden = false; $('span', err).innerHTML = errHtml(x); if (x.code === 'zwei_faktor_abgelaufen') setTimeout(() => renderLogin(), 2500); }
   };
 }
@@ -309,7 +311,7 @@ function renderSetupStep() {
   $('.card').style.width = 'min(640px,100%)';
   runSetup($('#su'), { start: '/api/auth/mitarbeiter/einrichten', confirm: '/api/auth/mitarbeiter/einrichten/bestaetigen', onCodes: codes => {
     $('#su').innerHTML = `${codesBlock(codes)}<button class="btn primary lg block" style="margin-top:16px" id="go">Weiter zum Mitarbeiterbereich</button>`;
-    wireCodes($('#su'), codes, $('#go')); $('#go').onclick = () => { location.href = '/intern'; };
+    wireCodes($('#su'), codes, $('#go')); $('#go').onclick = () => { location.href = afterLogin(); };
   } });
 }
 async function renderPasswordLink(token) {
