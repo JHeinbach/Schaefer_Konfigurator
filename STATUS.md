@@ -1,3 +1,15 @@
+<!-- claude:rack-bereich-20261026:start -->
+## Rack-Konfigurator als versteckter Bereich /rack in Live – 26.10.2026, 09:31 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #448022):** Rack-Konfigurator auf das Niveau des Live-Konfigurators bringen; vorher Backup des lokalen Stands; in Live als komplett eigener Bereich, nur über Umweg erreichbar, alles hinter Passwort.
+- **Backup:** Branch `backup/lokal-2026-10-26` (Commit `4b4ef68`, gepusht) mit allen lokalen Änderungen und nicht versionierten Dateien des Checkouts (`codex/ki-produktpaket`, ohne node_modules/PGlite). Zusätzlich Archiv `~/Documents/Documents/Backups/Schaefer-IT-Systeme-lokal-2026-10-26.tar.gz` (305 MB). Arbeitsbaum und Index des Hauptcheckouts unverändert.
+- **Umsetzung:** `schaefer-konfigurator-live/rack/` (Quellen aus `SCHAEFER Rack-Konfigurator/src2`, Laufzeitbilder 23 MB). Design auf Live-Designsystem „Werkstattlicht“ umgestellt (Kopfzeile mit Wortmarke „SCHÄFER IT-Systems“, Konfigurationsleiste, Vorlagen-Karten, nummerierte Kategorien, Werkzeugleiste, Zusammenfassung, Fußzeile); Katalog, Regeln, 3D, Prüfbericht, Exporte unverändert. Auslieferung nur über `server/lib/rack.js`: Entwicklerpasswort UND Mitarbeiteranmeldung (bleibt auch bei `ZUGANG_AKTIV=0`), ohne Anmeldung → `/intern?weiter=/rack` → nach Login zurück; Bilder `private`, Seite `no-store`, `noindex`; nichts unter `public/` (Vercel-Umleitung auf Funktion, `includeFiles rack/**`). Einstieg: Konto-Menü im Mitarbeiterbereich „Rack-Konfigurator (intern)“ oder direkte Adresse. Keine Migration.
+- **Prüfungen (lokal, belegt):** `npm test` 234/234 (neu `tests/rack.test.mjs`, 7 Tests), Typprüfung, Formatprüfung, Build ohne Befunde. Browser (lokaler Worktree-Server Port 5194, lokales Testkonto `rack-test@firma.example` nur in lokaler PGlite): Weiterleitung/Login/Rücksprung, 3D, Vorlagen, Optionen, Zusammenfassung, Menü, Produktwelt, Projekte, Handy 375 px ohne Querscrollen, keine Konsolenfehler.
+- **GitHub:** Branch `feat/rack-bereich`, Commit `7b1d59f`, [PR #33](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/33) offen (nicht gemergt). Kein Vercel-Deployment ausgelöst. Arbeit im Worktree `.claude/worktrees/rack-bereich` (Basis `origin/main` `8214530`), damit die uncommitteten Codex-Änderungen im Hauptcheckout unberührt bleiben.
+- **Offen/nächste Schritte:** PR prüfen/mergen, Vorschau-Deployment (Funktionspaket +~25 MB) testen; Rack-Projekte serverseitig speichern/teilen (Migration nötig); Anfrageweg an Live-Vorgänge anbinden; `SCHAEFER Rack-Konfigurator/` als Altstand belassen, Weiterentwicklung in `schaefer-konfigurator-live/rack/`.
+
+<!-- claude:rack-bereich-20261026:end -->
+
 <!-- codex:mitarbeiter-ux-20261022:start -->
 ## Mitarbeiter-UX und originale Kundenvorschau – 22.10.2026, Codex
 
