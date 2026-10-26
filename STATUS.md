@@ -1,3 +1,12 @@
+<!-- claude:iphone-sticky-20261026:start -->
+## iPhone-Fenster auf sticky-Basis, PR #38 zurückgenommen – 26.10.2026, Claude Code
+
+- **Auftrag:** ChatGPT-Stand (PR #38) zurücknehmen; auf dem Handy liefen die Animationen schlechter als am Laptop: geparktes Fenster tauchte beim Hochscrollen vorzeitig wieder auf, Übergang ins Fenster nicht flüssig.
+- **Umsetzung:** Revert von PR #38 (`ffa9958`, kein Force-Push). Bühne haftet jetzt per `position: sticky` (Spalte `display: contents`, Raster bis zum Ende der Ausstattung) – iOS führt sie selbst synchron zum Finger nach; JavaScript schaltet nur an Schwellen (Haften beginnt/endet) und startet kurze CSS-Übergänge (Inhalt mittig, Kamera-Zoom 450 ms, Tasten/Werkzeugleiste/Schatten). Runde Ecken an der Leiste per konkaver Masken, deckender Streifen. Geparkt: Bühne scrollt als normaler Inhalt, haftet nicht, Lasche nur außerhalb des Bildes; erst ganz oben wieder normal. Unten/geparkt/Lasche über Feder; Großansicht wie zuvor.
+- **Prüfungen:** 258/258 Tests, Typen, Format, Build. Browser 390×844: Haften ab Scroll 300 (Streifen 66–274 px), Leinwand bleibt 716×716; Parken→Hochscrollen haftet nicht, Lasche korrekt; Lasche→Fenster haftet; unten→hoch gleitet erst bei auftauchender Bühne zurück; Großansicht hin/zurück; Rack haftet; Desktop unverändert. Nicht auf echtem iPhone geprüft.
+
+<!-- claude:iphone-sticky-20261026:end -->
+
 <!-- claude:iphone-20261026:start -->
 ## iPhone-Optimierung: schwebende 3D-Ansicht, Großansicht, Touch – 26.10.2026, Claude Code
 
