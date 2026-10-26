@@ -2,38 +2,57 @@
    TELEFON UND SCHMALE FENSTER – gemeinsam für Konfigurator und Rack-Konfigurator
    ---------------------------------------------------------------------
    Inhalt
-     15b. Schwebende 3D-Ansicht (Bild-in-Bild), Lasche am Rand, Großansicht
+     15a. Einheitliche Rundungen: Bühne, schwebendes Fenster, Karten und Blätter teilen einen Radius;
+          innere Elemente sind konzentrisch (Außenradius minus Abstand)
+     15b. Schwebende 3D-Ansicht in Kartenbreite, Griff, Lasche am Rand, Großansicht
      15c. App-Gefühl: kein Zoom beim Antippen, sichere Ränder, Dialoge als Blatt von unten, Tippflächen
    Wird NACH dem Seitenstil eingebunden und überschreibt ihn gezielt.
    ===================================================================== */
-/* ---------- 15b. Telefon: schwebende 3D-Ansicht, Großansicht, sichere Ränder ---------- */
+
+/* ---------- 15a. Einheitliche Rundungen ---------- */
+:root { --r-surface: var(--r-lg); --fc-inset: 8px; }
+@media (max-width: 920px) {
+  .stage-wrap, .stage-slot, .cat { border-radius: var(--r-surface); }
+  /* Werkzeugleiste sitzt 10 px vom Bühnenrand: Radius = Außenradius − Abstand, Knöpfe darin nochmals konzentrisch */
+  .stage-wrap .pill-tools, .stage-wrap .pill-tools.open { border-radius: calc(var(--r-surface) - 10px); }
+  .stage-wrap .pill-tools .pt { border-radius: max(4px, calc(var(--r-surface) - 10px - var(--pt-pad))); }
+}
+
+/* ---------- 15b. Schwebende 3D-Ansicht ---------- */
 /* Platzhalter hält beim Schweben exakt die Höhe der Bühne – die Seite springt nicht */
 .stage-slot { display: none; }
-.stage-col.is-floating .stage-slot { display: grid; place-items: center; height: var(--slot-h, 0px); border-radius: var(--r-md); background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-3); font-size: var(--fs-sm); }
-.stage-wrap.floating { position: fixed; left: 0; top: 0; z-index: 35; width: var(--fw); height: var(--fh); max-height: none; aspect-ratio: auto; margin: 0; border-radius: 16px; transform-origin: 0 0; will-change: transform; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 2px 6px rgba(15,23,32,.12), 0 22px 48px -14px rgba(15,23,32,.45); }
-.stage-wrap.floating.settling { transition: transform .42s cubic-bezier(.22, 1, .36, 1), width .3s var(--ease), height .3s var(--ease); }
-.stage-wrap.floating.dragging { box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 4px 10px rgba(15,23,32,.14), 0 30px 64px -16px rgba(15,23,32,.5); }
-.stage-wrap.floating .pill-tools, .stage-wrap.floating .gnav, .stage-wrap.floating .gmeta, .stage-wrap.floating .stage-note, .stage-wrap.floating .drag-hint, .stage-wrap.floating .hovertip, .stage-wrap.floating .hp-layer, .stage-wrap.floating #stageLabels, .stage-wrap.floating .stage-error { display: none !important; }
+.stage-col.is-floating .stage-slot { display: grid; place-items: center; height: var(--slot-h, 0px); background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-3); font-size: var(--fs-sm); }
+/* Fenster: gleiche Breite wie die Karten, flacher, schwebt mit weichem Schatten über der Ausstattung */
+.stage-wrap.floating { position: fixed; left: 0; top: 0; z-index: 35; width: var(--fw); height: var(--fh); max-height: none; aspect-ratio: auto; margin: 0; transform-origin: 0 0; will-change: transform; animation: none !important; box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(15,23,32,.10), 0 20px 44px -12px rgba(15,23,32,.42); }
+.stage-wrap.floating.settling { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.stage-wrap.floating.dragging { box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 4px 12px rgba(15,23,32,.14), 0 30px 64px -16px rgba(15,23,32,.5); }
+.stage-wrap.stage-full { animation: none !important; }
+/* Im Fenster bleibt die Bedienung am Modell (drehen, zoomen, Türpunkte); nur Galerie- und Hinweisflächen ruhen */
+.stage-wrap.floating :is(.pill-tools, .gnav, .gmeta, .stage-note, .drag-hint, .hovertip) { display: none !important; }
 .stage-wrap.floating .loader .gh-word, .stage-wrap.floating .loader #loaderText { display: none; }
-/* Gestenfläche über dem Fenster: ziehen, schnippen, zwei Finger skalieren, tippen = Großansicht */
+/* Bedienelemente des Fensters: Griff oben mittig, Großansicht links, an den Rand legen rechts */
 .float-ctl { display: none; }
-.stage-wrap.floating .float-ctl { position: absolute; inset: 0; z-index: 20; display: block; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.stage-wrap.floating.dragging .float-ctl { cursor: grabbing; }
-.float-ctl .fc-big { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); pointer-events: none; }
-.float-ctl .fc-big svg { width: 14px; height: 14px; }
-.float-ctl .fc-park { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
-.float-ctl .fc-park span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); }
-.float-ctl .fc-park svg { width: 14px; height: 14px; }
-.stage-wrap.floating[data-side="left"] .fc-park { right: auto; left: 0; }
+.stage-wrap.floating .float-ctl { position: absolute; inset: 0 0 auto; z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; padding: var(--fc-inset); pointer-events: none; }
+.fc-btn { pointer-events: auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); -webkit-tap-highlight-color: transparent; }
+.fc-btn svg { width: 15px; height: 15px; }
+.fc-btn:active { transform: scale(.94); }
+.stage-wrap.floating .fc-park svg { transition: transform var(--t2) var(--ease); }
+.fc-grip { pointer-events: auto; flex: 1; display: grid; place-items: start center; height: 40px; margin: calc(var(--fc-inset) * -1) 8px 0; padding-top: 9px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.fc-grip i { display: block; width: 40px; height: 5px; border-radius: 3px; background: rgba(21,33,46,.34); box-shadow: 0 0 0 1px rgba(255,255,255,.35); transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
+.stage-wrap.dc .fc-grip i { background: rgba(255,255,255,.62); box-shadow: none; }
+.stage-wrap.floating.dragging .fc-grip { cursor: grabbing; }
+.stage-wrap.floating.dragging .fc-grip i { width: 52px; }
 /* Lasche am Rand: geparktes Fenster mit Pfeil zurückholen */
-.float-tab { position: fixed; z-index: 35; display: grid; place-items: center; width: 30px; height: 64px; padding: 0; border: 0; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), 0 10px 26px -10px rgba(15,23,32,.4); animation: fadein .3s var(--ease); }
-.float-tab[data-side="right"] { right: 0; border-radius: 14px 0 0 14px; padding-right: env(safe-area-inset-right); width: calc(30px + env(safe-area-inset-right)); }
-.float-tab[data-side="left"] { left: 0; border-radius: 0 14px 14px 0; padding-left: env(safe-area-inset-left); width: calc(30px + env(safe-area-inset-left)); }
+.float-tab { position: fixed; z-index: 35; display: grid; place-items: center; width: 32px; height: 64px; padding: 0; border: 0; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), 0 10px 26px -10px rgba(15,23,32,.4); animation: fadein .3s var(--ease); -webkit-tap-highlight-color: transparent; }
+.float-tab[data-side="right"] { right: 0; border-radius: var(--r-surface) 0 0 var(--r-surface); padding-right: env(safe-area-inset-right); width: calc(32px + env(safe-area-inset-right)); }
+.float-tab[data-side="left"] { left: 0; border-radius: 0 var(--r-surface) var(--r-surface) 0; padding-left: env(safe-area-inset-left); width: calc(32px + env(safe-area-inset-left)); }
 .float-tab[data-side="left"] svg { transform: rotate(180deg); }
 .float-tab[hidden] { display: none; }
 .float-tab svg { width: 18px; height: 18px; }
-/* Überlagerungen (Dialoge, Menüs) haben Vorrang vor dem schwebenden Fenster */
+/* Überlagerungen (Dialoge, Menüs, eigene Seiten) haben Vorrang vor dem schwebenden Fenster */
 body:has(.modal.on, .drawer.on, .sheet.on, .isheet.on, .flyout.on, .page.on) :is(.stage-wrap.floating, .float-tab) { visibility: hidden; }
+/* Sprungziele der Ausstattung landen unter dem Fenster, nicht dahinter */
+.cat { scroll-margin-top: calc(var(--cbar-h) + 12px + var(--float-top, 0px)); }
 /* Großansicht: ganze Fläche, volle Bedienung (Drehen in alle Richtungen, zwei Finger zoomen) */
 html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavior: none; }
 .stage-wrap.stage-full { position: fixed; inset: 0; z-index: 58; width: auto; height: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
@@ -43,9 +62,6 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
 .stage-close { position: fixed; z-index: 59; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: var(--r-pill); color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-md); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; animation: fadein .3s var(--ease); }
 .stage-close[hidden] { display: none; }
 .stage-close svg { width: 18px; height: 18px; }
-/* Einblend-Animation der Bühne darf die Fensterposition nicht überschreiben */
-.stage-wrap.floating, .stage-wrap.stage-full { animation: none !important; }
-.stage-wrap.floating[data-side="left"] .fc-park svg { transform: rotate(180deg); }
 
 /* ---------- 15c. Telefon: App-Gefühl ---------- */
 /* Kein Doppeltipp-Zoom, kein Seitenzoom beim Antippen von Eingabefeldern (iOS vergrößert unter 16 px) */
@@ -59,8 +75,8 @@ a, label, [role="button"], .cat-h, .vw, .rc, .reco-card { -webkit-tap-highlight-
 .lfoot { padding-bottom: max(36px, calc(env(safe-area-inset-bottom) + 20px)); }
 .toast { bottom: max(28px, calc(env(safe-area-inset-bottom) + 12px)); }
 @media (max-width: 640px) {
-  /* Dialoge als Blatt von unten – wie in iOS-Apps, mit dem Daumen erreichbar */
-  .modal, .modal.wide, .drawer, .flyout { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; height: auto; max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - 8px); padding-bottom: env(safe-area-inset-bottom); border-radius: 22px 22px 0 0; transform: translateY(32px); transform-origin: center bottom; }
+  /* Dialoge als Blatt von unten – wie in iOS-Apps, mit dem Daumen erreichbar, gleicher Radius wie Karten und Bühne */
+  .modal, .modal.wide, .drawer, .flyout { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; height: auto; max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - 8px); padding-bottom: env(safe-area-inset-bottom); border-radius: var(--r-surface) var(--r-surface) 0 0; transform: translateY(32px); transform-origin: center bottom; }
   .modal.on, .drawer.on, .flyout.on { transform: none; }
   .toast { bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); }
   .gh { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }

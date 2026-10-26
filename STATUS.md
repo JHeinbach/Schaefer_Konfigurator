@@ -6,6 +6,10 @@
 - **Prüfungen (lokal):** 256/256 Tests (neu `tests/stage-float.test.mjs`), Format, Typen, Build ohne Befunde. Browser (375×812, 320×640, 844×390, 1440×900): Fenster erscheint/dockt, Ziehen/Parken/Lasche, Großansicht hin/zurück inkl. Verlauf und Scrollposition, Drehen des Geräts, Rack identisch, Desktop unverändert, kein Überlauf in Buttons. Nicht auf echtem iPhone geprüft.
 - **GitHub:** Branch `feat/iphone-optimierung` (Worktree `.claude/worktrees/iphone`).
 
+- **Nachbesserung (Prompt „wie bei Apple“):** Fenster jetzt in voller Kartenbreite und flacher (58 % der Breite), rastet oben/unten ein; volle Bedienung im Fenster (drehen in alle Richtungen, zoomen, Türpunkte); Verschieben über Griff oben, Pfeil/Schnippen parkt am Rand; Großansicht über Symbol im Fenster. Einheitlicher Eckenradius (20 px) für Bühne, Fenster, Karten, Platzhalter, Dialogblätter; Werkzeugleiste konzentrisch. Lesefokus und Sprungziele berücksichtigen das Fenster. Kamera passt sich beim Wechsel ins Fenster an. 258/258 Tests.
+
+- **Nachbesserung „wie bei Apple“:** Fenster in voller Kartenbreite und flacher (58 % der Breite), rastet oben/unten ein; volle Bedienung im Fenster (drehen, zoomen, Türpunkte); Verschieben über Griff oben, Pfeil/Schnippen parkt am Rand; Großansicht über Symbol im Fenster. Einheitlicher Eckenradius (20 px) für Bühne, Fenster, Karten, Platzhalter und Dialogblätter, Werkzeugleiste konzentrisch. Lesefokus und Sprungziele berücksichtigen das Fenster; Kamera passt sich beim Wechsel ins Fenster an.
+
 <!-- claude:iphone-20261026:end -->
 
 ## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex

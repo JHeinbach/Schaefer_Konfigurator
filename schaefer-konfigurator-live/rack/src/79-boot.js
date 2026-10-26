@@ -13,6 +13,8 @@ const StageFloat = createStageFloat({
     // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
     Stage.controls.touchScroll = st === 'docked';
     Shell.views.dismissHint?.();
+    // Fenster flacher als die Bühne: Produkt bei gleicher Blickrichtung neu einpassen (nicht, wenn selbst gedreht wurde)
+    if (st !== 'full' && !Shell.views.userControlled) requestAnimationFrame(() => { Stage.resize(); Stage.reframe(450); });
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
       // Hochformat-Großansicht: feste Ansicht für das neue Seitenverhältnis neu einpassen
