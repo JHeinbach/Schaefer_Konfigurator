@@ -16,6 +16,8 @@ import { createModelButtonLayer } from './model-buttons.js';
 import { createRoomScenery } from './room-scenes.js';
 import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from './camera-framing.js';
 const mm = v => v / 1000;
+// Verdeckter Tab: requestAnimationFrame ruht, ein Nachrichtenkanal gibt trotzdem kurz an den Browser ab
+const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 // Umgebungsverdeckung (GTAO): Hilfsebenen am Boden (Schatten-, Kontaktschatten-, Umgebungsschattenebene) nicht einbeziehen –
 // sonst entstehen bei flachem Blickwinkel konzentrische Ringe auf dem Boden
 { const ov = GTAOPass.prototype.overrideVisibility; GTAOPass.prototype.overrideVisibility = function () { ov.call(this); this.scene.traverse(o => { if (o.userData.noAO) o.visible = false; }); }; }
@@ -549,13 +551,20 @@ export function createProductStage({ host = document.getElementById('stage'), la
        Ruht die Ansicht, wird sie in wenigen Durchläufen
        zum Standbild verfeinert; danach steht die GPU still. Verdeckter Tab: kein Rendern. */
   let live = false, lastRenderT = 0, lastChange = 0, liveSince = 0;
+  // Ausschnitt-Zoom (Telefon: schwebendes Fenster zeigt nur das mittlere Band der Leinwand)
+  // zoomKick: Ausschnitt hat sich durch Scrollen geändert – dieses Bild sofort zeichnen, auch während UI-Einblendungen
+  let zoomAnim = null, zoomKick = false;
+  function setViewZoom(z, dur = 0) {
+    if (reduceMotion() || !dur || !live) { zoomAnim = null; if (camera.zoom === z) return; camera.zoom = z; camera.updateProjectionMatrix(); zoomKick = true; invalidate(); return; }
+    zoomAnim = { from: camera.zoom, to: z, t0: performance.now(), dur }; invalidate();
+  }
   let ctxLost = false, ctxEpoch = 0, exporting = false, errN = 0, errUntil = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     if (paused || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
     // UI-Einblendungen haben Vorrang vor freiwilliger Standbildverfeinerung.
     // Eine echte Kamera- oder Türbewegung läuft weiterhin im Bildschirmtakt.
-    if (now < (getApp().motionUntil || 0) && !tween && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
+    if (now < (getApp().motionUntil || 0) && !tween && !zoomAnim && !zoomKick && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
     // Ein fehlerhaftes Einzelbild darf die Bühne nie anhalten: Zustand bereinigen, kurz aussetzen, erneut versuchen
     try { frame(now); errN = 0; }
     catch (e) { recoverFrame(e); errUntil = now + Math.min(2000, 120 * errN); }
@@ -574,6 +583,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const dt = Math.min(inputDt, 1 / 20);
     lastRenderT = now;
     let moving = false;
+    // Bildausschnitt des schwebenden Fensters: weicher Zoom um die Bildmitte, ohne Leinwand neu anzulegen
+    zoomKick = false;
+    if (zoomAnim) { const k = elapsedProgress(zoomAnim.t0, now, zoomAnim.dur), e = 1 - Math.pow(1 - k, 3); camera.zoom = zoomAnim.from + (zoomAnim.to - zoomAnim.from) * e; camera.updateProjectionMatrix(); if (k >= 1) zoomAnim = null; moving = true; }
     if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); tweenPose(tween, tween.t, now); if (tween.t >= 1) { const th = tween.then; tween = null; cameraVelocity = null; controls.sync(); if (th) th(); } moving = true; }
     // Nachlauf der Kamera in Echtzeit statt je Bild – gleiches Gefühl bei 60, 75 oder 90 Bildern/s
     if (stepWheel(now)) moving = true;
@@ -733,7 +745,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
         if (i) await new Promise(r => document.hidden ? yieldTask().then(r) : requestAnimationFrame(r));
         if (gate) await gate();
         if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) return null;
-        const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
+        const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
           helpers: helpers.visible, scenery: scenery.visible, contact: CS.group.visible, floor: floorShadow.visible, floorColor: floorShadow.material.color.clone(), floorOpacity: floorShadow.material.opacity, root: root.visible,
           bg: scene.background, environment: scene.environmentIntensity, exposure: renderer.toneMappingExposure, hemi: hemi.intensity, key: key.intensity, keyColor: key.color.clone(), rim: rim.intensity, rimColor: rim.color.clone(), sun: SUN.clone(), autoClear: renderer.autoClear };
         helpers.visible = false;
@@ -749,7 +761,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
             key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
             SUN.set(-3 + (halton(i + 1, 2) - .5) * 5, 10, 4 + (halton(i + 1, 3) - .5) * 4); shadowKey = '';
           }
-          camera.aspect = w / h; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
+          camera.aspect = w / h; camera.zoom = 1; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
           camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(pose.target) * .012, .0015, .05); camera.updateProjectionMatrix();
           if (doorsChange || i === 0 || editorial) renderer.shadowMap.needsUpdate = true;
           fitShadow(pose.position, pose.target);
@@ -775,7 +787,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           scene.background = prev.bg; scene.fog = fog; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
           key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
-          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
+          camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
           if (editorial) shadowKey = ''; fitShadow(); if (editorial || doorsChange) renderer.shadowMap.needsUpdate = true;
         }
       }
@@ -960,14 +972,14 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
     if (exporting) throw new Error('Es wird gerade ein Rendering berechnet – bitte kurz warten');
     // laufende Kamerafahrt und aktuelle Ansicht merken (das Standbild entsteht synchron, die Fahrt läuft danach weiter)
-    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, bg: scene.background, near: camera.near, tween, current };
+    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, bg: scene.background, near: camera.near, tween, current };
     const hid = helpers.visible; helpers.visible = false;
     // Freisteller: Farbe vor Schwarz + Deckungsmaske (gleicher Subpixel-Versatz) → Farbe/Alpha ohne Saum; Boden und Schatten ausgeblendet
     const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });   // Hilfsobjekte (z. B. Montagewand) nicht freistellen
     let comp = null, out = null, mask = null, maskTmp = null, maskMat = null, ok = false;
     try {
-      camera.aspect = w / h; camera.updateProjectionMatrix();
+      camera.aspect = w / h; camera.zoom = 1; camera.updateProjectionMatrix();
       if (view) { tween = null; fit(view, 0, true); }
       if (pose) { tween = null; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target); }
       camera.near = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.012, 0.0015, 0.05); camera.updateProjectionMatrix();
@@ -998,7 +1010,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       if (maskTmp) { maskTmp.dispose(); maskMat.dispose(); }
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); fitShadow();
+      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true); fitShadow();
       tween = prev.tween; current = prev.current;
       // Das sichtbare Bild bleibt gültig (eigene Puffer) – nur Schatten für die nächste Live-Ansicht neu berechnen, nicht neu verfeinern
       renderer.shadowMap.needsUpdate = true; CS.mark();
@@ -1030,13 +1042,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
     exporting = true;
     const ep = ctxEpoch;
-    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, bg: scene.background, near: camera.near, tween, current, ctl: controls.enabled };
+    const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, bg: scene.background, near: camera.near, tween, current, ctl: controls.enabled };
     const hid = helpers.visible; helpers.visible = false; controls.enabled = false;
     const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });
     let comp = null, out = null, mask = null, maskTmp = null, maskMat = null;
     try {
-      camera.aspect = w / h; camera.updateProjectionMatrix();
+      camera.aspect = w / h; camera.zoom = 1; camera.updateProjectionMatrix();
       if (view) { tween = null; fit(view, 0, true); }
       if (pose) { tween = null; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target); }
       const dist = camera.position.distanceTo(controls.target);
@@ -1102,7 +1114,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       [out, mask, maskTmp].forEach(t => t && t.dispose()); if (maskMat) maskMat.dispose();
       hideForAlpha.forEach(o => { o.visible = true; });
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid; controls.enabled = prev.ctl;
-      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
+      camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
       tween = prev.tween; current = prev.current;
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark();
       exporting = false; dirty = true; acc = 0;
@@ -1159,6 +1171,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Freie 3D-Ansicht nach einem Umbau (z. B. andere Aufstellung): neu einpassen, die gewählte Blickrichtung bleibt
     // Der vom Nutzer gewählte Zoom und die Verschiebung bleiben im Verhältnis zum Inhalt erhalten –
     // die Kamera springt nach einer Änderung nie auf einen engen Standardausschnitt zurück.
+    setViewZoom, get viewZoom() { return zoomAnim ? zoomAnim.to : camera.zoom; },
     reframe(dur = 700) {
       const b = contentBox(); if (b.isEmpty()) return;
       const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target, dir = base.clone().sub(t);

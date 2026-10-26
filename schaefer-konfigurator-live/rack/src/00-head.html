@@ -1365,6 +1365,7 @@ body.paged .site-foot { display: none; }
 .gb .kv dd { text-align: left; font-weight: 400; color: var(--ink-2); line-height: 1.45; }
 </style>
 <link rel="stylesheet" href="/assets/css/model-buttons.css">
+<link rel="stylesheet" href="/assets/css/mobile.css">
 </head>
 <body>
 <!-- Hinweis, falls die 3D-Anwendung nicht starten kann (siehe Startprüfung im Kopf) -->
@@ -1401,6 +1402,8 @@ body.paged .site-foot { display: none; }
 
 <main class="cfg" id="app">
   <section class="stage-col" aria-label="Ansichten">
+    <div class="stage-slot" aria-hidden="true">3D-Ansicht im Fenster</div>
+    <div class="stage-shadow" aria-hidden="true"></div>
     <div class="stage-wrap" id="stageWrap">
       <div id="stage"><div id="stageLabels"></div></div>
       <div class="photo" id="photo" aria-hidden="true"><img alt=""><img alt=""></div>
@@ -1423,7 +1426,10 @@ body.paged .site-foot { display: none; }
       <div class="gmeta"><span id="gLabel">Perspektive</span><span class="gc num" id="gCount">1 / 11</span></div>
       <div class="stage-note" id="stageNote"></div>
       <div class="hovertip" id="hoverTip"></div>
+      <div class="float-ctl" id="floatCtl"><button class="fc-btn fc-full" data-float="full" aria-label="3D-Ansicht groß anzeigen"><svg class="i" data-ic="expand"></svg></button><div class="fc-grip" data-float="grip" role="button" aria-label="Fenster verschieben (ziehen)"><i></i></div><button class="fc-btn fc-park" data-float="park" aria-label="Fenster an den Rand legen"><svg class="i" data-ic="right"></svg></button></div>
     </div>
+    <button class="stage-close" id="stageClose" hidden><svg class="i" data-ic="down"></svg>Zur Auswahl</button>
+    <button class="float-tab" id="floatTab" aria-label="3D-Ansicht wieder einblenden"><svg class="i" data-ic="left"></svg></button>
     <div class="vstrip"><button class="vs-nav prev" id="vsPrev" aria-label="Weitere Ansichten links"><span><svg class="i s" data-ic="left"></svg></span></button><div class="views" id="views" role="tablist" aria-label="Ansichten"></div><button class="vs-nav next" id="vsNext" aria-label="Weitere Ansichten rechts"><span><svg class="i s" data-ic="right"></svg></span></button></div>
   </section>
 

@@ -12,6 +12,7 @@
 10. [Schneller arbeiten im Mitarbeiterbereich](#10-schneller-arbeiten-im-mitarbeiterbereich)
 11. [Papierkorb – nichts geht verloren](#11-papierkorb--nichts-geht-verloren)
 12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
+13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
 
 ## 1. Für Kunden
 
@@ -228,3 +229,15 @@ Unter `/rack/intern/produkte` öffnet sich derselbe Produkt-Assistent wie bei Be
 Unter „3D-Darstellung“ zeigt „Ansehen“ die Kundenansicht Ihres aktuellen, auch ungespeicherten Entwurfs. „Bearbeiten“ öffnet die 3D-Bühne. Mit den Punkten am Modell öffnen Sie einzelne Türen. Für Front- und Rücktür lassen sich Beschriftung, Sichtbarkeit und Versatz des Punkts einstellen.
 
 Die Kameraführung gilt für Racks und Spinde: Scrollen zu einem anderen Merkmal führt die Kamera dorthin. Wenn Sie selbst zoomen, drehen oder verschieben, bleibt dieser Ausschnitt bei Änderungen desselben Merkmals erhalten. Erst beim Wechsel zu einem anderen Merkmal übernimmt die automatische Führung wieder. Die Ansichtsleiste bleibt jederzeit manuell bedienbar.
+
+## 13. Auf dem iPhone und anderen Telefonen
+
+Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px Breite (Telefon, kleines Tablet, schmales Fenster).
+
+- **Schwebende 3D-Ansicht:** Sobald Sie in die Ausstattung scrollen, bleibt die 3D-Ansicht als schwebendes Fenster oben sichtbar – so breit wie die Karten darunter, nur flacher. Jede Änderung sehen Sie sofort; die Kamera fährt wie gewohnt zum gewählten Merkmal.
+- **Im Fenster bedienen:** Wie in der großen Ansicht – mit einem Finger drehen, mit zwei Fingern zoomen und verschieben, Punkte am Modell öffnen Türen.
+- **Verschieben:** Am grauen Griff oben ziehen. Das Fenster rastet oben unter der Leiste oder unten am Bildschirmrand ein; die Lage bleibt auf dem Gerät gespeichert.
+- **An den Rand legen:** Am Griff zur Seite schnippen oder den Pfeil oben rechts antippen. Am Rand bleibt eine Lasche mit Pfeil; Antippen holt das Fenster zurück.
+- **Großansicht:** Symbol oben links im Fenster (oder Vollbild-Symbol in der Werkzeugleiste). „Zur Auswahl“ oder die Zurück-Geste führt genau an die Stelle der Ausstattung zurück.
+- **In der Seite:** Steht die 3D-Ansicht oben in der Seite, dreht waagrechtes Ziehen das Modell und senkrechtes Wischen scrollt die Seite.
+- Bühne, Fenster, Karten und Dialogblätter haben denselben Eckenradius; Dialoge erscheinen als Blatt von unten, Eingabefelder vergrößern die Seite beim Antippen nicht mehr. Ränder an Notch und Home-Leiste werden freigehalten.

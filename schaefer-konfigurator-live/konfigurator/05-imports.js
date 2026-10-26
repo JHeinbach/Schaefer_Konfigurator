@@ -36,5 +36,6 @@ import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.j
 import { serveEditorPreview } from '/assets/js/editor-preview.js';
 
 import { createProductStage } from '/assets/js/product-stage.js';
+import { createStageFloat } from '/assets/js/stage-float.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';

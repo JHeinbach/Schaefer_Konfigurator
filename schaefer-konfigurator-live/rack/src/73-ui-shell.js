@@ -591,7 +591,8 @@ const Shell = (() => {
   /* ---------- Scroll-Spy: die Bühne zeigt passend zur Kategorie im Blick die passende Ansicht (wie Räder → Radansicht) ---------- */
   const spy = observeViewSections({
     root: () => $('#pbody'),
-    focus: () => Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * .3),
+    // Schwebt die 3D-Ansicht oben, liegt der Lesefokus unter ihr
+    focus: () => Math.max($('#cbar').getBoundingClientRect().bottom + 32 + (parseFloat(document.documentElement.style.getPropertyValue('--float-top')) || 0), innerHeight * .3),
     active: () => App.view === 'config',
     blocked: () => !!$('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open'),
     select(sec, feature) {
