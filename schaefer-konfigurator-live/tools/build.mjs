@@ -1,0 +1,56 @@
+/* =====================================================================
+   SCHÄFER Konfigurator Live – Build („npm run build“, auch auf Vercel)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Konfigurator-Seite aus konfigurator/*.js zusammensetzen → public/konfigurator.html
+     2. Gemeinsame Module (shared/) für den Browser bereitstellen → public/shared/
+     3. Upload-Baustein von Vercel Blob für den Browser bündeln → public/vendor/blob-client.js
+     4. Versionsinfo schreiben → public/version.json (Commit, Zeit, Auslöser)
+     5. Formatprüfung (tools/check-format.mjs) – Build bricht bei Fehlern ab
+
+   Alles, was hier erzeugt wird, steht in .gitignore und wird bei jedem Build neu erstellt.
+   ===================================================================== */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { buildKonfigurator } from './build-konfigurator.mjs';
+import { checkFormat } from './check-format.mjs';
+import { checkRuntime } from './check-runtime.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/* 5. zuerst prüfen – ein fehlerhafter Stand wird gar nicht erst gebaut */
+const problems = checkFormat();
+if (problems.length) { console.error('Formatprüfung fehlgeschlagen:\n' + problems.join('\n')); process.exit(1); }
+
+await checkRuntime();
+
+/* 1. Konfigurator */
+buildKonfigurator();
+
+/* 2. shared/ → public/shared/ */
+const out = path.join(ROOT, 'public', 'shared');
+fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+for (const f of fs.readdirSync(path.join(ROOT, 'shared')).filter(f => f.endsWith('.js'))) fs.copyFileSync(path.join(ROOT, 'shared', f), path.join(out, f));
+
+/* 3. Blob-Upload für den Browser (nur der Client-Teil, ohne Geheimnisse) */
+const { build } = await import('esbuild');
+await build({
+  stdin: { contents: "export { upload } from '@vercel/blob/client';", resolveDir: ROOT, loader: 'js' },
+  bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true, legalComments: 'eof',
+  outfile: path.join(ROOT, 'public', 'vendor', 'blob-client.js'), logLevel: 'warning',
+});
+
+/* 4. Versionsinfo – zeigt im Mitarbeiterbereich, welcher Stand läuft */
+const git = cmd => { try { return execSync(cmd, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+const info = {
+  commit: (process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || git('git rev-parse HEAD')).slice(0, 12),
+  branch: process.env.GITHUB_REF_NAME || process.env.VERCEL_GIT_COMMIT_REF || git('git rev-parse --abbrev-ref HEAD'),
+  ausgeloestVon: process.env.GITHUB_ACTOR || process.env.USER || '',
+  gebaut: new Date().toISOString(),
+  lokalGeaendert: !process.env.VERCEL && !!git('git status --porcelain'),
+  umgebung: process.env.VERCEL_ENV || 'lokal',
+};
+fs.writeFileSync(path.join(ROOT, 'public', 'version.json'), JSON.stringify(info, null, 2));
+console.log(`Build fertig: ${info.commit || 'ohne Git'} (${info.branch}) – ${info.gebaut}`);

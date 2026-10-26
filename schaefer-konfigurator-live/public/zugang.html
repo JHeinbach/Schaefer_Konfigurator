@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Zugang – SCHÄFER Konfigurator</title>
+<!--
+  Zugangsseite des Entwickler-Zugangsschutzes.
+  Inhalt: 1. Gestaltung (eigenständig, lädt nichts nach)  2. Formular (Entwicklerpasswort oder Einmal-Code, ?code= füllt vor)
+           3. Anmeldung über POST /api/zugang; Hinweis bei abgelaufenem Einmal-Zugang
+  Die Seite ist bewusst ohne externe Dateien, weil vor der Anmeldung nichts anderes geladen werden darf.
+-->
+<style>
+  :root { --ink: #1D1D1B; --ink-2: #4a4a48; --bg: #f4f5f6; --panel: #fff; --line: #dfe2e5; --accent: #009FE3; --err: #c62828; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #f2f3f4; --ink-2: #b9bcbf; --bg: #141516; --panel: #1e2022; --line: #33373a; --err: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px; }
+  main { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 32px 28px; box-shadow: 0 10px 40px rgba(0, 0, 0, .08); }
+  .mark { display: flex; gap: 10px; align-items: center; font-weight: 700; letter-spacing: .02em; }
+  .mark i { width: 26px; height: 30px; border-radius: 5px; background: var(--ink); position: relative; }
+  .mark i::after { content: ""; position: absolute; left: 5px; right: 5px; top: 6px; height: 4px; border-radius: 2px; background: var(--accent); }
+  h1 { font-size: 1.35rem; margin: 22px 0 6px; }
+  p { margin: 0 0 18px; color: var(--ink-2); }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input { width: 100%; font: inherit; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent; color: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { margin-top: 16px; width: 100%; font: inherit; font-weight: 600; padding: 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--panel); cursor: pointer; }
+  button[disabled] { opacity: .6; cursor: wait; }
+  .err { color: var(--err); margin: 12px 0 0; display: none; }
+  .err b { display: block; }
+  small { display: block; margin-top: 18px; color: var(--ink-2); }
+  input.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .switch { margin-top: 10px; background: transparent; color: var(--accent); padding: 6px; font-weight: 600; }
+  .info { display: none; margin: 0 0 16px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 159, 227, .1); border: 1px solid rgba(0, 159, 227, .35); }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark"><i></i>SCHÄFER Konfigurator</div>
+  <h1 id="h">Interne Vorschau</h1>
+  <p id="lead">Diese Umgebung ist noch nicht öffentlich. Bitte das Entwicklerpasswort oder Ihren Einmal-Code eingeben.</p>
+  <div class="info" id="i" role="status"></div>
+  <form id="f" autocomplete="on">
+    <label for="pw" id="lbl">Entwicklerpasswort</label>
+    <input id="pw" type="password" autocomplete="current-password" required autofocus>
+    <button id="b" type="submit">Weiter</button>
+    <div class="err" id="e" role="alert"></div>
+  </form>
+  <button class="switch" id="sw" type="button">Ich habe einen Einmal-Code</button>
+  <small id="foot">Der Zugang mit Passwort gilt auf diesem Gerät für einige Tage. Kein Passwort? Bitte beim Entwicklungsteam melden.</small>
+</main>
+<script>
+  // 3. Anmeldung: Bei Erfolg wird die ursprünglich aufgerufene Adresse neu geladen (ohne ?code=)
+  const $ = id => document.getElementById(id);
+  const f = $('f'), e = $('e'), b = $('b'), pw = $('pw'), info = $('i');
+  const params = new URLSearchParams(location.search);
+  let codeMode = false;
+  const hhmm = s => new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  function setMode(code) {
+    codeMode = code;
+    $('h').textContent = code ? 'Einmaliger Vorschauzugang' : 'Interne Vorschau';
+    $('lead').textContent = code ? 'Mit diesem Code können Sie sich den Konfigurator einmal ansehen. Die Zeit läuft ab dem Klick auf „Vorschau starten“.' : 'Diese Umgebung ist noch nicht öffentlich. Bitte das Entwicklerpasswort oder Ihren Einmal-Code eingeben.';
+    $('lbl').textContent = code ? 'Einmal-Code' : 'Entwicklerpasswort';
+    pw.type = code ? 'text' : 'password';
+    pw.autocomplete = code ? 'off' : 'current-password';
+    pw.placeholder = code ? 'ABCD-EFGH-JK23' : '';
+    pw.spellcheck = false; pw.autocapitalize = code ? 'characters' : 'off';
+    pw.classList.toggle('code', code);
+    b.textContent = code ? 'Vorschau starten' : 'Weiter';
+    $('sw').textContent = code ? 'Ich habe ein Entwicklerpasswort' : 'Ich habe einen Einmal-Code';
+    $('foot').textContent = code ? 'Jeder Code lässt sich nur einmal verwenden. Danach gilt der Zugang auf diesem Gerät für die vereinbarte Zeit (meist 1 Stunde).' : 'Der Zugang mit Passwort gilt auf diesem Gerät für einige Tage. Kein Passwort? Bitte beim Entwicklungsteam melden.';
+  }
+  $('sw').onclick = () => { setMode(!codeMode); pw.value = ''; e.style.display = 'none'; pw.focus(); };
+  if (params.get('code')) { setMode(true); pw.value = params.get('code'); b.focus(); }
+
+  // Abgelaufenen oder beendeten Einmal-Zugang erklären
+  const beendet = /(?:^|;\s*)skl_zugang_info=beendet/.test(document.cookie);
+  fetch('/api/zugang/status', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(st => {
+    if (beendet && (!st || !st.aktiv)) st = { art: 'code', aktiv: false, widerrufen: true };
+    if (!st || st.art !== 'code' || st.aktiv) return;
+    info.textContent = st.widerrufen ? 'Ihr Vorschauzugang wurde vom Entwicklungsteam beendet.' : `Ihr Vorschauzugang ist um ${hhmm(st.bis)} Uhr abgelaufen. Danke fürs Anschauen! Für einen weiteren Zugang bitte beim Entwicklungsteam melden.`;
+    info.style.display = 'block';
+  }).catch(() => {});
+
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); e.style.display = 'none'; b.disabled = true;
+    try {
+      const body = codeMode ? { code: pw.value } : { passwort: pw.value };
+      const r = await fetch('/api/zugang', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-SKP': '1' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw d;
+      const u = new URL(location.href); u.searchParams.delete('code');
+      location.replace(u.pathname === '/zugang' || u.pathname === '/zugang.html' ? '/' : u.pathname + u.search + u.hash);
+    } catch (x) {
+      e.innerHTML = ''; const t = document.createElement('b'); t.textContent = x.fehler || 'Keine Verbindung zum Server.'; e.append(t);
+      if (x.hinweis) e.append(document.createTextNode(x.hinweis));
+      e.style.display = 'block'; b.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

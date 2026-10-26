@@ -1,0 +1,380 @@
+{
+  "schema": 1,
+  "id": "rack-is1network",
+  "engine": "rack",
+  "family": "rack",
+  "name": "Netzwerkrack IS-1",
+  "brand": "SCHÄFER IT-Systems",
+  "category": "IT-Racks",
+  "tagline": "Sichttür vorne, geschlossene Rücktür, Sockel passiv belüftet",
+  "description": "Netzwerkrack IS-1 aus dem Katalog IT-Rack (Dr.-Nr. 0109/05.24). Server-, Netzwerk- und Colocation-Racks für Serverraum und Rechenzentrum.",
+  "images": [],
+  "facts": [
+    {
+      "label": "Schutzart",
+      "value": "IP20"
+    },
+    {
+      "label": "Farben",
+      "value": "RAL 7035 / RAL 9005"
+    },
+    {
+      "label": "Lieferung",
+      "value": "komplett montiert, stehend auf Palette"
+    }
+  ],
+  "sources": [
+    "Katalog IT-Rack 05/2024, S. 16–17"
+  ],
+  "characteristics": [],
+  "rules": [],
+  "positions": [],
+  "presets": [],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop, Stand 01.10.2026 · netto zzgl. USt. und Verpackungspauschale"
+  },
+  "numbering": {
+    "prefix": "RNW"
+  },
+  "model": {
+    "type": "rack"
+  },
+  "rack": {
+    "model": "is1network",
+    "allowed": {
+      "widths": [],
+      "hes": [],
+      "depths": [],
+      "colors": [],
+      "ntVariants": []
+    },
+    "presets": [
+      {
+        "id": "netFloor",
+        "name": "Etagenverteiler",
+        "text": "Netzwerkrack mit 43 HE für Patchfelder und Switches, Kabelmanager zwischen den Feldern.",
+        "state": {
+          "model": "is1network",
+          "width": 800,
+          "he": 43,
+          "depth": 800,
+          "color": "7035",
+          "doorStyle": "single",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "pdu": {
+            "cls": "I",
+            "count": 1,
+            "id": "7860202"
+          },
+          "rms": "none",
+          "sensors": {},
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 43
+            },
+            {
+              "type": "hcm1",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "patch24",
+              "u": 40
+            },
+            {
+              "type": "hcm1",
+              "u": 39
+            },
+            {
+              "type": "switch48",
+              "u": 38
+            },
+            {
+              "type": "patch24",
+              "u": 37
+            },
+            {
+              "type": "hcm1",
+              "u": 36
+            },
+            {
+              "type": "switch48",
+              "u": 35
+            },
+            {
+              "type": "fiber",
+              "u": 33
+            },
+            {
+              "type": "firewall",
+              "u": 31
+            },
+            {
+              "type": "ups2",
+              "u": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "netVent",
+        "name": "Netzwerk belüftet",
+        "text": "Netzwerkrack mit zwei Aktivlüftern im Dach – für aktive Netzwerktechnik mit spürbarer Abwärme.",
+        "state": {
+          "model": "is1network",
+          "width": 800,
+          "he": 43,
+          "depth": 1000,
+          "color": "9005",
+          "doorStyle": "single",
+          "cooling": "roof2",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "pdu": {
+            "cls": "S",
+            "count": 2,
+            "id": "7860216"
+          },
+          "rms": "rms442",
+          "sensors": {
+            "temp": 2,
+            "door": 2
+          },
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 43
+            },
+            {
+              "type": "hcm1",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "patch24",
+              "u": 40
+            },
+            {
+              "type": "hcm1",
+              "u": 39
+            },
+            {
+              "type": "switch48",
+              "u": 38
+            },
+            {
+              "type": "switch48",
+              "u": 37
+            },
+            {
+              "type": "fiber",
+              "u": 35
+            },
+            {
+              "type": "firewall",
+              "u": 33
+            },
+            {
+              "type": "ups3",
+              "u": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "netCompact",
+        "name": "Kompaktverteiler",
+        "text": "Netzwerkrack mit 25 HE und 600 mm Tiefe für kleine Technikräume.",
+        "state": {
+          "model": "is1network",
+          "width": 600,
+          "he": 25,
+          "depth": 600,
+          "color": "7035",
+          "doorStyle": "single",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "pdu": {
+            "cls": "B",
+            "count": 1,
+            "id": "7805102"
+          },
+          "rms": "none",
+          "sensors": {},
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 23
+            },
+            {
+              "type": "cable",
+              "u": 22
+            },
+            {
+              "type": "switch48",
+              "u": 21
+            },
+            {
+              "type": "patch24",
+              "u": 20
+            },
+            {
+              "type": "cable",
+              "u": 19
+            },
+            {
+              "type": "switch48",
+              "u": 18
+            }
+          ]
+        }
+      },
+      {
+        "id": "netDouble",
+        "name": "Zweiflügelig für schmale Gänge",
+        "text": "Netzwerkrack mit 47 HE und zweiteiligen Türen – halber Schwenkradius vor dem Schrank.",
+        "state": {
+          "model": "is1network",
+          "width": 800,
+          "he": 47,
+          "depth": 800,
+          "color": "9005",
+          "doorStyle": "double",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "pdu": {
+            "cls": "I",
+            "count": 2,
+            "id": "7860206"
+          },
+          "rms": "rms442",
+          "sensors": {
+            "temp": 1,
+            "door": 2
+          },
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 46
+            },
+            {
+              "type": "hcm1",
+              "u": 45
+            },
+            {
+              "type": "switch48",
+              "u": 44
+            },
+            {
+              "type": "patch24",
+              "u": 43
+            },
+            {
+              "type": "hcm1",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "patch24",
+              "u": 40
+            },
+            {
+              "type": "hcm1",
+              "u": 39
+            },
+            {
+              "type": "switch48",
+              "u": 38
+            },
+            {
+              "type": "core",
+              "u": 35
+            },
+            {
+              "type": "fiber",
+              "u": 33
+            },
+            {
+              "type": "ups2",
+              "u": 1
+            }
+          ]
+        }
+      }
+    ],
+    "prices": {
+      "7100900": 26.99,
+      "7306400": 309,
+      "7306500": 289,
+      "7306600": 319,
+      "7309400": 359,
+      "7309500": 339,
+      "7309600": 349,
+      "7312400": 409,
+      "7312500": 379,
+      "7312600": 499,
+      "7315400": 429,
+      "7315500": 389,
+      "7315600": 499,
+      "7317000": 259,
+      "7318000": 279,
+      "7318400": 469,
+      "7318500": 429,
+      "7318600": 549,
+      "7318680": 529,
+      "7318690": 629,
+      "7321500": 469,
+      "7321600": 549,
+      "7406500": 229,
+      "7409500": 249,
+      "7412500": 279,
+      "7415500": 309,
+      "7418500": 329,
+      "7421500": 369,
+      "703060800": 77.99,
+      "703061000": 82.99,
+      "703080800": 87.99,
+      "703081000": 87.99,
+      "B75612081222": 829,
+      "B75612101222": 929,
+      "B75812081222": 949,
+      "B75820101222": 1099,
+      "B75820081222": 1049,
+      "B75620081722": 879,
+      "B75820081722": 879,
+      "B70620103322": 1049,
+      "B70820103322": 1049
+    },
+    "priceNote": ""
+  },
+  "_seedStatus": "live",
+  "_sort": 610
+}
