@@ -149,7 +149,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     wrap.style.setProperty('--mp', mp.toFixed(3)); wrap.style.setProperty('--mclip', clip.toFixed(1) + 'px');
     wrap.classList.toggle('ctl-late', mp > .45);   // Werkzeugleiste nicht mehr bedienbar
     wrap.classList.toggle('ctl-on', mp > .7);      // Fenster-Tasten bedienbar
-    shadow.style.setProperty('--so', mp.toFixed(3));
+    shadow.style.opacity = mp.toFixed(3);   // Deckkraft direkt: nur Überblenden, kein Neumalen
   }
   // Fortschritt eines festen Zustands: Höhe in Bühnenmaß zwischen voller Bühne (0) und Fenster (1)
   const mpOf = st => slotH > geo.h0 ? (slotH - st.h / Math.max(.01, st.sc)) / (slotH - geo.h0) : 1;
@@ -160,13 +160,13 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
   // In der Seite: Bühne scrollt nativ mit (kein Nachlaufen), nur Ausschnitt, Inhalt und Zoom folgen der Scrollposition
   function applyPage(g) {
     const m = morphFrame({ s: g.s, slotH, y0: g.y0, h0: g.h0 });
-    shadow.classList.remove('fixed');
+    // Schatten in der Seite: feste Größe am unteren Ende der Bühne (dort, wo das Fenster entsteht) – ändert sich beim Scrollen nicht
+    shadowBox(false, g.h0, slotH - g.h0, '');
     if (m.clip <= 0) { clearPage(); stage.style.transform = ''; zoom(1); occupy(0); return m; }
     wrap.classList.add('morph');
     wrap.style.clipPath = `inset(${m.clip.toFixed(1)}px 0 0 0 round ${radius()}px)`;
     setMp(m.p, m.clip);
     stage.style.transform = `translate3d(0, ${m.hostTop.toFixed(1)}px, 0)`;
-    shadow.style.transform = `translate3d(0, ${m.clip.toFixed(1)}px, 0)`; shadow.style.width = ''; shadow.style.height = m.h + 'px';
     zoom(m.zoom);
     occupy(g.s + slotH - topInset());
     return m;
@@ -177,12 +177,25 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     wrap.style.transform = tr;
     wrap.style.setProperty('--fw', st.w.toFixed(1) + 'px'); wrap.style.setProperty('--fh', st.h.toFixed(1) + 'px');
     stage.style.transform = `translate3d(0, ${st.ht.toFixed(1)}px, 0) scale(${st.sc.toFixed(4)})`;
-    shadow.classList.add('fixed'); shadow.style.transform = tr; shadow.style.width = st.w.toFixed(1) + 'px'; shadow.style.height = st.h.toFixed(1) + 'px';
+    // Schatten im Fenster: Grundgröße = Fenster, Abweichungen (Federweg) nur über Skalierung – keine neue Malfläche
+    shadowBox(true, frame.h, 0, frame.w);
+    shadow.style.transform = `${tr} scale(${(st.w / Math.max(1, frame.w)).toFixed(4)}, ${(st.h / Math.max(1, frame.h)).toFixed(4)})`;
     setMp(mpOf(st));
     zoom(st.z);
     wrap.dataset.edge = pref.edge;
     showTab(!!parked && !flyTo && !away, st);
     occupy(!parked && pref.edge === 'top' ? st.y + st.h - topInset() : 0);
+  }
+  // Größe der Schattenebene nur bei echter Änderung setzen (sonst malt der Browser den weichen Schatten jedes Bild neu)
+  let shadowKey = '';
+  function shadowBox(fixed, h, top, w) {
+    const key = `${fixed}|${Math.round(h)}|${Math.round(top)}|${w === '' ? '' : Math.round(w)}`;
+    if (key === shadowKey) return;
+    shadowKey = key;
+    shadow.classList.toggle('fixed', fixed);
+    shadow.style.height = Math.round(h) + 'px'; shadow.style.top = fixed ? '0px' : Math.round(top) + 'px';
+    shadow.style.width = w === '' ? '' : Math.round(w) + 'px';
+    if (!fixed) shadow.style.transform = '';
   }
   // Lasche gleitet aus dem Rand herein bzw. hinaus (nie hartes Ein-/Ausblenden)
   function showTab(on, st = cur) {
@@ -202,7 +215,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     stopFly();
     mode = 'page';
     col.classList.remove('is-floating'); wrap.classList.remove('floating', 'dragging', 'away');
-    shadow.classList.remove('fixed', 'lift'); shadowFade?.cancel(); shadowFade = null;
+    shadow.classList.remove('fixed', 'lift'); shadowKey = ''; shadowFade?.cancel(); shadowFade = null;
     wrap.style.transform = ''; stage.style.width = ''; stage.style.height = ''; stage.style.transform = '';
     showTab(false); parked = null; away = false;
     report('docked');
@@ -235,7 +248,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
   function setAway(on) {
     if (on === away) return;
     away = on; wrap.classList.toggle('away', on);
-    const so = parseFloat(shadow.style.getPropertyValue('--so')) || 0;
+    const so = parseFloat(shadow.style.opacity) || 0;
     shadowFade?.cancel();
     shadowFade = shadow.animate([{ opacity: on ? so : 0 }, { opacity: on ? 0 : so }], { duration: 280, easing: EASE, fill: on ? 'forwards' : 'none' });
     showTab(!on && !!parked && !flyTo);
@@ -296,7 +309,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     cur.x = drag.px + dx; cur.y = drag.py + dy;
     drag.hist.push([performance.now(), e.clientX, e.clientY]); if (drag.hist.length > 6) drag.hist.shift();
     const tr = `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0)`;
-    wrap.style.transform = tr; shadow.style.transform = tr;
+    wrap.style.transform = tr; shadow.style.transform = `${tr} scale(${(cur.w / Math.max(1, frame.w)).toFixed(4)}, ${(cur.h / Math.max(1, frame.h)).toFixed(4)})`;
   });
   function release(e) {
     if (!drag || e.pointerId !== drag.id) return;
@@ -375,7 +388,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     wrap.style.opacity = '';
     if (!reduced()) {
       anim = play(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
-      const so = parseFloat(shadow.style.getPropertyValue('--so')) || 0;
+      const so = parseFloat(shadow.style.opacity) || 0;
       if (so > 0) play(shadow, [{ opacity: 0 }, { opacity: so }], { duration: 240 });
     }
   }

@@ -54,7 +54,8 @@
 /* Schatten des Fensters: eigene Ebene, damit der runde Ausschnitt ihn nicht abschneidet; Stärke = Fortschritt */
 .stage-shadow { display: none; }
 @media (max-width: 920px) {
-  .stage-shadow { position: absolute; left: 0; right: 0; top: 0; z-index: 0; display: block; height: 0; border-radius: var(--r-surface); opacity: var(--so, 0); pointer-events: none; will-change: transform, opacity; box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(15,23,32,.10), 0 20px 44px -12px rgba(15,23,32,.42); transition: box-shadow .3s cubic-bezier(.32, .72, 0, 1); }
+  /* Nur Verschieben/Skalieren und Deckkraft ändern sich je Bild – die weiche Schattenfläche wird nie neu gemalt */
+  .stage-shadow { position: absolute; left: 0; right: 0; top: 0; z-index: 0; display: block; height: 0; border-radius: var(--r-surface); opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(15,23,32,.10), 0 20px 44px -12px rgba(15,23,32,.42); }
   .stage-shadow.fixed { position: fixed; right: auto; z-index: 34; }
   .stage-shadow.lift { box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 4px 12px rgba(15,23,32,.14), 0 30px 64px -16px rgba(15,23,32,.5); }
 }
