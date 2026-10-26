@@ -624,6 +624,8 @@ const GFX = (() => {
   }
 
   return {
+    // maxAniso: gemeinsame Produktbühne (public/assets/js/product-stage.js) fragt die Texturfilterung ab
+    maxAniso: () => maxAniso,
     init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials,
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,

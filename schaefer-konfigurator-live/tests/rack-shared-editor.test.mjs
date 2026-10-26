@@ -50,7 +50,7 @@ async function modelRuntime(){
   });}}]});
   const gradient={addColorStop(){}};
   const context=new Proxy({measureText:t=>({width:String(t).length*8}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(o,k)=>k in o?o[k]:()=>{}});
-  const sandbox={exports:{},module:{exports:{}},console,window:{},location:{search:'',protocol:'https:',hostname:'test.example'},document:{createElement:()=>({width:0,height:0,getContext:()=>context})},URLSearchParams,Intl,Date,Math,JSON,Uint8Array,Float32Array,Uint8ClampedArray,performance};
+  const sandbox={exports:{},module:{exports:{}},console,window:{},location:{search:'',protocol:'https:',hostname:'test.example'},document:{createElement:()=>({width:0,height:0,getContext:()=>context})},URLSearchParams,Intl,Date,Math,JSON,Uint8Array,Float32Array,Uint8ClampedArray,performance,TextEncoder};
   vm.runInNewContext(out.outputFiles[0].text,sandbox,{timeout:30000});runtime=sandbox.module.exports;return runtime;
 }
 test('Editor baut alle Rack-Modelle aus denselben Quellen; Punkte folgen den bewegten Türen',async()=>{
