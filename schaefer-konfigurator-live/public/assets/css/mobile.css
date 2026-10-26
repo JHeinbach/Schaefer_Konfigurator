@@ -24,7 +24,9 @@
 .stage-col.is-floating .stage-slot { display: grid; place-items: center; height: var(--slot-h, 0px); background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-3); font-size: var(--fs-sm); }
 /* Fenster: gleiche Breite wie die Karten, flacher, schwebt mit weichem Schatten über der Ausstattung */
 .stage-wrap.floating { position: fixed; left: 0; top: 0; z-index: 35; width: var(--fw); height: var(--fh); max-height: none; aspect-ratio: auto; margin: 0; transform-origin: 0 0; will-change: transform; animation: none !important; box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(15,23,32,.10), 0 20px 44px -12px rgba(15,23,32,.42); }
-.stage-wrap.floating.settling { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.stage-wrap.floating.settling { transition: transform .5s cubic-bezier(.32, .72, 0, 1); }
+/* Zeichenfläche behält die Größe der angedockten Bühne (keine neue Leinwand = kein Ruckeln); das Fenster zeigt den mittleren Ausschnitt */
+.stage-wrap.floating #stage { inset: auto; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .stage-wrap.floating.dragging { box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 4px 12px rgba(15,23,32,.14), 0 30px 64px -16px rgba(15,23,32,.5); }
 .stage-wrap.stage-full { animation: none !important; }
 /* Im Fenster bleibt die Bedienung am Modell (drehen, zoomen, Türpunkte); nur Galerie- und Hinweisflächen ruhen */

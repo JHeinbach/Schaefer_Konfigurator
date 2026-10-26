@@ -1,11 +1,12 @@
 /* =====================================================================
    TESTS – Schwebende 3D-Ansicht auf dem Telefon (Geometrie)
    Inhalt: Fenster in Kartenbreite und flacher als die Bühne, Querformat,
-   Einrasten oben/unten, Parken beim Schnippen oder weiten Ziehen zur Seite.
+   Einrasten oben/unten, Parken beim Schnippen oder weiten Ziehen zur Seite,
+   Ausschnitt-Zoom bei unveränderter Leinwand.
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { floatFrame, floatStops, settleFloat, FLOAT_GAP, FLOAT_RATIO } from '../public/assets/js/stage-float.js';
+import { floatFrame, floatStops, settleFloat, floatZoom, FLOAT_GAP, FLOAT_RATIO } from '../public/assets/js/stage-float.js';
 
 const phone = { vw: 390, vh: 844, left: 16, width: 358, top: 58, bottom: 34 };
 test('Fenster hat auf dem iPhone die volle Kartenbreite und ist flacher als die Bühne', () => {
@@ -38,4 +39,12 @@ test('Zur Seite schnippen oder weit ziehen parkt das Fenster am Rand', () => {
   assert.equal(settleFloat({ dx: -140, y: 70, w: 358, stops }).parked, 'left');
   // Leichtes seitliches Wackeln beim Verschieben parkt nicht
   assert.equal(settleFloat({ dx: 30, y: 400, vx: .2, vy: .8, w: 358, stops }).parked, null);
+});
+test('Ausschnitt-Zoom bringt das Bild der unveränderten Leinwand genau ins flachere Band', () => {
+  // iPhone: Leinwand bleibt 358 × 358, Fenster 358 × 208 → Produkt um 208/358 verkleinert, nie vergrößert
+  assert.equal(floatZoom({ h: 208, slotH: 358 }), 208 / 358);
+  assert.equal(floatZoom({ h: 400, slotH: 358 }), 1);
+  // Querformat: Leinwand auf Fensterbreite skaliert, Zoom bezieht sich auf die skalierte Höhe
+  const z = floatZoom({ h: 167, slotH: 502, scale: 288 / 804 });
+  assert.ok(z > .9 && z <= 1, `Zoom ${z}`);
 });

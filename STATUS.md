@@ -10,6 +10,8 @@
 
 - **Nachbesserung „wie bei Apple“:** Fenster in voller Kartenbreite und flacher (58 % der Breite), rastet oben/unten ein; volle Bedienung im Fenster (drehen, zoomen, Türpunkte); Verschieben über Griff oben, Pfeil/Schnippen parkt am Rand; Großansicht über Symbol im Fenster. Einheitlicher Eckenradius (20 px) für Bühne, Fenster, Karten, Platzhalter und Dialogblätter, Werkzeugleiste konzentrisch. Lesefokus und Sprungziele berücksichtigen das Fenster; Kamera passt sich beim Wechsel ins Fenster an.
 
+- **Ruckelfreie Übergänge (Apple-Animationen):** Die 3D-Leinwand behält beim Wechsel ins Fenster ihre Größe (kein Neuanlegen der Puffer); das Fenster zeigt nur einen skalierten Ausschnitt, das Modell gleitet per Kamera-Zoom im Bildschirmtakt ins Band (iOS-Federkurve, 520 ms). Andocken umgekehrt. Großansicht wechselt die Größe unsichtbar und blendet erst danach weich auf/ab. Entfernt: Render-Sperre (`motionUntil`) und Kamera-Neueinpassung beim Übergang – beides verursachte das Stocken. 259/259 Tests.
+
 <!-- claude:iphone-20261026:end -->
 
 ## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex

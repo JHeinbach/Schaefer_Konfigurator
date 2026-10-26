@@ -18,20 +18,19 @@ const QS = new URLSearchParams(location.search);
    Unter 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als kleines Fenster.
    Großansicht ersetzt auf dem iPhone den dort fehlenden Vollbildmodus für Elemente. */
 const StageFloat = createStageFloat({
-  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'),
+  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'),
   allowed: () => App.view === 'config' && !!P.def && !(Shell.summary && Shell.summary.isOpen),
   topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
+  setZoom: (z, ms) => Stage.setViewZoom(z, ms),
   onChange(st) {
-    App.motionUntil = performance.now() + 450;
     // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
     Stage.controls.touchScroll = st === 'docked';
     Shell.views.dismissHint?.();
-    // Fenster flacher als die Bühne: Produkt bei gleicher Blickrichtung neu einpassen (nicht, wenn selbst gedreht wurde)
-    if (st !== 'full' && !Shell.views.userControlled) requestAnimationFrame(() => { Stage.resize(); Stage.reframe(450); });
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
-      // Hochformat-Großansicht: feste Ansicht für das neue Seitenverhältnis neu einpassen
-      requestAnimationFrame(() => { Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 'auto' }); });
+      // Großansicht noch unsichtbar: neue Größe übernehmen und die Ansicht sofort fürs Hochformat einpassen
+      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0 });
     }
   },
 });
