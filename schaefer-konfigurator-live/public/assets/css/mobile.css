@@ -1,0 +1,72 @@
+/* =====================================================================
+   TELEFON UND SCHMALE FENSTER – gemeinsam für Konfigurator und Rack-Konfigurator
+   ---------------------------------------------------------------------
+   Inhalt
+     15b. Schwebende 3D-Ansicht (Bild-in-Bild), Lasche am Rand, Großansicht
+     15c. App-Gefühl: kein Zoom beim Antippen, sichere Ränder, Dialoge als Blatt von unten, Tippflächen
+   Wird NACH dem Seitenstil eingebunden und überschreibt ihn gezielt.
+   ===================================================================== */
+/* ---------- 15b. Telefon: schwebende 3D-Ansicht, Großansicht, sichere Ränder ---------- */
+/* Platzhalter hält beim Schweben exakt die Höhe der Bühne – die Seite springt nicht */
+.stage-slot { display: none; }
+.stage-col.is-floating .stage-slot { display: grid; place-items: center; height: var(--slot-h, 0px); border-radius: var(--r-md); background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-3); font-size: var(--fs-sm); }
+.stage-wrap.floating { position: fixed; left: 0; top: 0; z-index: 35; width: var(--fw); height: var(--fh); max-height: none; aspect-ratio: auto; margin: 0; border-radius: 16px; transform-origin: 0 0; will-change: transform; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 2px 6px rgba(15,23,32,.12), 0 22px 48px -14px rgba(15,23,32,.45); }
+.stage-wrap.floating.settling { transition: transform .42s cubic-bezier(.22, 1, .36, 1), width .3s var(--ease), height .3s var(--ease); }
+.stage-wrap.floating.dragging { box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 4px 10px rgba(15,23,32,.14), 0 30px 64px -16px rgba(15,23,32,.5); }
+.stage-wrap.floating .pill-tools, .stage-wrap.floating .gnav, .stage-wrap.floating .gmeta, .stage-wrap.floating .stage-note, .stage-wrap.floating .drag-hint, .stage-wrap.floating .hovertip, .stage-wrap.floating .hp-layer, .stage-wrap.floating #stageLabels, .stage-wrap.floating .stage-error { display: none !important; }
+.stage-wrap.floating .loader .gh-word, .stage-wrap.floating .loader #loaderText { display: none; }
+/* Gestenfläche über dem Fenster: ziehen, schnippen, zwei Finger skalieren, tippen = Großansicht */
+.float-ctl { display: none; }
+.stage-wrap.floating .float-ctl { position: absolute; inset: 0; z-index: 20; display: block; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stage-wrap.floating.dragging .float-ctl { cursor: grabbing; }
+.float-ctl .fc-big { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); pointer-events: none; }
+.float-ctl .fc-big svg { width: 14px; height: 14px; }
+.float-ctl .fc-park { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); }
+.float-ctl .fc-park span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); }
+.float-ctl .fc-park svg { width: 14px; height: 14px; }
+.stage-wrap.floating[data-side="left"] .fc-park { right: auto; left: 0; }
+/* Lasche am Rand: geparktes Fenster mit Pfeil zurückholen */
+.float-tab { position: fixed; z-index: 35; display: grid; place-items: center; width: 30px; height: 64px; padding: 0; border: 0; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), 0 10px 26px -10px rgba(15,23,32,.4); animation: fadein .3s var(--ease); }
+.float-tab[data-side="right"] { right: 0; border-radius: 14px 0 0 14px; padding-right: env(safe-area-inset-right); width: calc(30px + env(safe-area-inset-right)); }
+.float-tab[data-side="left"] { left: 0; border-radius: 0 14px 14px 0; padding-left: env(safe-area-inset-left); width: calc(30px + env(safe-area-inset-left)); }
+.float-tab[data-side="left"] svg { transform: rotate(180deg); }
+.float-tab[hidden] { display: none; }
+.float-tab svg { width: 18px; height: 18px; }
+/* Überlagerungen (Dialoge, Menüs) haben Vorrang vor dem schwebenden Fenster */
+body:has(.modal.on, .drawer.on, .sheet.on, .isheet.on, .flyout.on, .page.on) :is(.stage-wrap.floating, .float-tab) { visibility: hidden; }
+/* Großansicht: ganze Fläche, volle Bedienung (Drehen in alle Richtungen, zwei Finger zoomen) */
+html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavior: none; }
+.stage-wrap.stage-full { position: fixed; inset: 0; z-index: 58; width: auto; height: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.stage-wrap.stage-full::after { display: none; }
+.stage-wrap.stage-full #stage canvas, .stage-wrap.floating #stage canvas { touch-action: none !important; }
+.stage-wrap.stage-full .pill-tools { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: min(480px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-width: none; }
+.stage-close { position: fixed; z-index: 59; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: var(--r-pill); color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-md); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; animation: fadein .3s var(--ease); }
+.stage-close[hidden] { display: none; }
+.stage-close svg { width: 18px; height: 18px; }
+/* Einblend-Animation der Bühne darf die Fensterposition nicht überschreiben */
+.stage-wrap.floating, .stage-wrap.stage-full { animation: none !important; }
+.stage-wrap.floating[data-side="left"] .fc-park svg { transform: rotate(180deg); }
+
+/* ---------- 15c. Telefon: App-Gefühl ---------- */
+/* Kein Doppeltipp-Zoom, kein Seitenzoom beim Antippen von Eingabefeldern (iOS vergrößert unter 16 px) */
+html { touch-action: manipulation; }
+a, label, [role="button"], .cat-h, .vw, .rc, .reco-card { -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em) !important; }
+}
+/* Sichere Ränder: Notch und abgerundete Ecken im Querformat, Home-Leiste unten */
+.gh, .cbar, .cfg, .sumsec, .lfoot { padding-left: max(var(--gut), env(safe-area-inset-left)); padding-right: max(var(--gut), env(safe-area-inset-right)); }
+.lfoot { padding-bottom: max(36px, calc(env(safe-area-inset-bottom) + 20px)); }
+.toast { bottom: max(28px, calc(env(safe-area-inset-bottom) + 12px)); }
+@media (max-width: 640px) {
+  /* Dialoge als Blatt von unten – wie in iOS-Apps, mit dem Daumen erreichbar */
+  .modal, .modal.wide, .drawer, .flyout { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; height: auto; max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - 8px); padding-bottom: env(safe-area-inset-bottom); border-radius: 22px 22px 0 0; transform: translateY(32px); transform-origin: center bottom; }
+  .modal.on, .drawer.on, .flyout.on { transform: none; }
+  .toast { bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); }
+  .gh { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .cbar { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  /* Tippflächen mindestens 40 px */
+  .cbar .cb { width: 40px; height: 40px; }
+  .gh-r button, .gh-r .gh-acc { width: 40px; height: 40px; }
+  .xbtn { width: 40px; height: 40px; }
+}

@@ -30,6 +30,7 @@ import { rackPresentation, restoreRackDoors } from '/assets/js/rack-presentation
 import { serveEditorPreview } from '/assets/js/editor-preview.js';
 
 import { createProductStage } from '/assets/js/product-stage.js';
+import { createStageFloat } from '/assets/js/stage-float.js';
 
 import * as ProductEngine from '/shared/engine.js';
 

@@ -1,6 +1,25 @@
 /* =====================================================================
    START – Ereignisse, Tastatur, 3D-Interaktion, Ansichten, Initialisierung
    ===================================================================== */
+/* ---------- Telefon: schwebende 3D-Ansicht und Großansicht ----------
+   Unter 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als kleines Fenster.
+   Großansicht ersetzt auf dem iPhone den dort fehlenden Vollbildmodus für Elemente. */
+const StageFloat = createStageFloat({
+  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'),
+  allowed: () => App.view === 'config' && !(Shell.summary && Shell.summary.isOpen),
+  topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  onChange(st) {
+    App.motionUntil = performance.now() + 450;
+    // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
+    Stage.controls.touchScroll = st === 'docked';
+    Shell.views.dismissHint?.();
+    if (st === 'full') {
+      if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
+      // Hochformat-Großansicht: feste Ansicht für das neue Seitenverhältnis neu einpassen
+      requestAnimationFrame(() => { Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 'auto' }); });
+    }
+  },
+});
 function showView(v) {
   App.view = v;
   $$('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
@@ -13,6 +32,7 @@ function showView(v) {
   if (v === 'projects') { Projects.flush().then(renderProjects); }
   if (v === 'config') { Stage.resize(); }
   window.scrollTo({ top: 0, behavior: 'instant' });
+  StageFloat.check();
   document.title = { config: 'Rack-Konfigurator', catalog: 'Produktwelt', projects: 'Projekte' }[v] + ' – SCHÄFER IT-Systems';
 }
 const CAM_VIEW = { iso: 'hero', front: 'front', side: 'side', rear: 'rear', top: 'top' };
@@ -134,6 +154,8 @@ $('#tCompare').addEventListener('click', () => Shell.openCompare());
 function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
 $('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.setAisle(App.ui.doors); applyToggles(); });
 $('#tFull').addEventListener('click', () => {
+  // Telefon: eigene Großansicht (iPhone kennt kein Vollbild für Elemente); sonst echtes Vollbild
+  if (StageFloat.enabled || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { StageFloat.toggleFull(); return; }
   const el = $('#stageWrap');
   // Vollbild kann vom Browser abgelehnt werden (z. B. eingebettete Ansicht) – dann einfach nichts tun
   try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}

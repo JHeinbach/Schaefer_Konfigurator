@@ -14,6 +14,25 @@
      7. Start: Sitzung, Katalog (ein Produkt → direkt öffnen), gespeicherte Konfiguration, Link, Nummer, Vorlage
    ===================================================================== */
 const QS = new URLSearchParams(location.search);
+/* ---------- Telefon: schwebende 3D-Ansicht und Großansicht ----------
+   Unter 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als kleines Fenster.
+   Großansicht ersetzt auf dem iPhone den dort fehlenden Vollbildmodus für Elemente. */
+const StageFloat = createStageFloat({
+  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'),
+  allowed: () => App.view === 'config' && !!P.def && !(Shell.summary && Shell.summary.isOpen),
+  topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  onChange(st) {
+    App.motionUntil = performance.now() + 450;
+    // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
+    Stage.controls.touchScroll = st === 'docked';
+    Shell.views.dismissHint?.();
+    if (st === 'full') {
+      if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
+      // Hochformat-Großansicht: feste Ansicht für das neue Seitenverhältnis neu einpassen
+      requestAnimationFrame(() => { Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 'auto' }); });
+    }
+  },
+});
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;
@@ -27,6 +46,7 @@ function showView(v) {
   if (v === 'projects') renderProjects();
   if (v === 'config') Stage.resize();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  StageFloat.check();
   Motion.enter(v);
   document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produktwelt', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
 }
@@ -133,6 +153,8 @@ $('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.u
 // „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
 // keine eigene 3D-Taste mehr: die Bühne ist immer frei drehbar
 $('#tFull').addEventListener('click', () => {
+  // Telefon: eigene Großansicht (iPhone kennt kein Vollbild für Elemente); sonst echtes Vollbild
+  if (StageFloat.enabled || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { StageFloat.toggleFull(); return; }
   const el = $('#stageWrap');
   try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 });

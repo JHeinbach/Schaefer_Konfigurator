@@ -16,6 +16,8 @@ import { createModelButtonLayer } from './model-buttons.js';
 import { createRoomScenery } from './room-scenes.js';
 import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from './camera-framing.js';
 const mm = v => v / 1000;
+// Verdeckter Tab: requestAnimationFrame ruht, ein Nachrichtenkanal gibt trotzdem kurz an den Browser ab
+const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 // Umgebungsverdeckung (GTAO): Hilfsebenen am Boden (Schatten-, Kontaktschatten-, Umgebungsschattenebene) nicht einbeziehen –
 // sonst entstehen bei flachem Blickwinkel konzentrische Ringe auf dem Boden
 { const ov = GTAOPass.prototype.overrideVisibility; GTAOPass.prototype.overrideVisibility = function () { ov.call(this); this.scene.traverse(o => { if (o.userData.noAO) o.visible = false; }); }; }

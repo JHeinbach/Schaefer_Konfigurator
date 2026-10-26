@@ -1,3 +1,13 @@
+<!-- claude:iphone-20261026:start -->
+## iPhone-Optimierung: schwebende 3D-Ansicht, Großansicht, Touch – 26.10.2026, Claude Code
+
+- **Auftrag (Prompt #453835):** Konfigurator perfekt fürs iPhone: beim Konfigurieren eine frei platzierbare „Medienwiedergabe“ (Bild-in-Bild), an den Rand schiebbar und per Pfeil zurückholbar; hohe Usability, kein Text läuft aus Buttons, Zoomen/Drehen einfach und zuverlässig, aufgeräumt wie eine App.
+- **Umsetzung:** neues Modul `public/assets/js/stage-float.js` (Konfigurator und `/rack`): bis 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als Fenster (Platzhalter hält die Höhe, kein Seitensprung), ziehen + Einrasten an der näheren Seite, Schnippen/Pfeil parkt am Rand mit Lasche, zwei Finger skalieren, Lage gespeichert. Antippen → Großansicht (ersetzt das auf dem iPhone fehlende Element-Vollbild; auch das Vollbild-Symbol), ein Finger dreht frei, zwei zoomen, „Zur Auswahl“/Zurück-Geste kehrt an die Scrollstelle zurück. `public/assets/css/mobile.css`: Dialoge als Blatt von unten, Eingabefelder 16 px (kein iOS-Zoom), sichere Ränder (Notch/Home-Leiste), Tippflächen ≥ 40 px, kein Doppeltipp-Zoom. `product-controls.js`: `touchScroll` (senkrechtes Wischen scrollt nur angedockt). Fehler `yieldTask is not defined` in `product-stage.js` behoben (Standbilder bei verdecktem Tab).
+- **Prüfungen (lokal):** 256/256 Tests (neu `tests/stage-float.test.mjs`), Format, Typen, Build ohne Befunde. Browser (375×812, 320×640, 844×390, 1440×900): Fenster erscheint/dockt, Ziehen/Parken/Lasche, Großansicht hin/zurück inkl. Verlauf und Scrollposition, Drehen des Geräts, Rack identisch, Desktop unverändert, kein Überlauf in Buttons. Nicht auf echtem iPhone geprüft.
+- **GitHub:** Branch `feat/iphone-optimierung` (Worktree `.claude/worktrees/iphone`).
+
+<!-- claude:iphone-20261026:end -->
+
 ## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex
 
 - Grundlage: GitHub `main` nach Merge von PR #34 (`2bfff0a`); per GitHub-Compare bestätigt identischer Quellbaum zum lokal vorhandenen `eff38a5`. Originalcheckout samt offenen KI-/UX-Änderungen unverändert erhalten. Separater Checkout `/tmp/schaefer-konfigurator-gemeinsam`, Branch `codex/rack-spind-gemeinsam`.
