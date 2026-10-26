@@ -41,7 +41,7 @@
 .stage-wrap.floating .loader .gh-word, .stage-wrap.floating .loader #loaderText { display: none; }
 /* Bedienelemente des Fensters: Griff oben mittig, Großansicht links, an den Rand legen rechts */
 .float-ctl { display: none; }
-.stage-wrap:is(.morph, .floating) .float-ctl { position: absolute; inset: var(--mclip, 0px) 0 auto; z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; padding: var(--fc-inset); pointer-events: none; opacity: calc((var(--mp, 0) - .55) * 2.3); }
+.stage-wrap:is(.morph, .floating) .float-ctl { position: absolute; inset: 0 0 auto; transform: translate3d(0, var(--mclip, 0px), 0); z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; padding: var(--fc-inset); pointer-events: none; opacity: calc((var(--mp, 0) - .55) * 2.3); }
 .stage-wrap:not(.ctl-on) .float-ctl * { pointer-events: none !important; }
 .fc-btn { pointer-events: auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); -webkit-tap-highlight-color: transparent; transition: transform .2s cubic-bezier(.32, .72, 0, 1); }
 .fc-btn svg { width: 15px; height: 15px; }
@@ -68,6 +68,12 @@
 .float-tab[data-side="left"] svg { transform: rotate(180deg); }
 .float-tab svg { width: 18px; height: 18px; }
 .float-tab:active { scale: .94; }
+/* Bewegte Glasflächen würden auf dem Telefon die 3D-Ansicht und den dahinter
+   scrollenden Inhalt zusätzlich je Bild weichzeichnen. Deckende Flächen halten
+   die Tasten ebenso lesbar, ohne diesen zusätzlichen Renderdurchlauf. */
+@media (pointer: coarse) {
+  .fc-btn, .float-tab { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 /* Überlagerungen (Dialoge, Menüs, eigene Seiten) haben Vorrang vor dem schwebenden Fenster */
 body:has(.modal.on, .drawer.on, .sheet.on, .isheet.on, .flyout.on, .page.on) :is(.stage-wrap.floating, .float-tab, .stage-shadow.fixed) { visibility: hidden; }
 /* Sprungziele der Ausstattung landen unter dem Fenster, nicht dahinter */
