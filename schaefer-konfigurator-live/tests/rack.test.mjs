@@ -117,3 +117,15 @@ test('Vercel: /rack geht über die Funktion, Dateien liegen im Paket und nicht u
   const mw = fs.readFileSync(path.join(ROOT, 'middleware.js'), 'utf8');
   assert.doesNotMatch(/matcher: \[([^\]]*)\]/.exec(mw)[1], /rack/, 'Middleware darf /rack nicht vom Zugangsschutz ausnehmen');
 });
+
+/* 7. Gemeinsamer 3D-Editor */
+test('Rack-Modul für den Produkteditor ist geschützt und wird nur aus vorhandenen Quellen erzeugt', async () => {
+  const guest = await unlocked(B);
+  assert.equal((await guest.get('/rack/model-runtime.js')).status, 401);
+  const r = await staff.get('/rack/model-runtime.js');
+  assert.equal(r.status, 200); assert.match(r.text, /export function buildRackModel/);
+  const code = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'skl-rack-runtime-')), 'runtime.mjs');
+  fs.writeFileSync(code, r.text);
+  try { execFileSync(process.execPath, ['--check', code], { stdio: 'pipe' }); }
+  finally { fs.rmSync(path.dirname(code), { recursive: true, force: true }); }
+});

@@ -42,6 +42,7 @@ export const BUILD = { cabinet: buildCabinet, workbench: buildWorkbench, locker:
 export async function buildModel(def, values) {
   await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
+  if (m.type === 'rack') { const { buildRackModel } = await import('/rack/model-runtime.js'); return buildRackModel(def, values); }
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
     const detail = m.builder === 'workbench' && params.frame === 'elektrisch' ? await loadDetailedWorkbench(params) : null;

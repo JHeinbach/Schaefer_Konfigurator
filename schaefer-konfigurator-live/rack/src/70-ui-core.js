@@ -133,6 +133,8 @@ function set(patch, opts = {}) {
   if (JSON.stringify(next) === JSON.stringify(prev)) { if (opts.always) renderAll(); return false; }
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const fit = opts.fit ?? (GEO_KEYS.some(k => prev[k] !== next[k]) || (prev.cooling !== next.cooling && ['sideCooler', 'wallCooler'].some(c => c === prev.cooling || c === next.cooling)));
+  App.focusFeature = (typeof patch === 'object' && patch ? Object.keys(patch)[0] : Object.keys(next).find(k => JSON.stringify(prev[k]) !== JSON.stringify(next[k])));
+  if (prev.product !== next.product) { Shell.views.resetGuidance(); Shell.spy.reset(); }
   applyState(next, { fit });
   // Automatische Anpassungen durch das Regelwerk mitteilen (mit Begründung)
   const prevFix = new Set((prev._fixed || []).map(x => x.id));
@@ -170,6 +172,7 @@ async function build3D(fit) {
     while (Stage.exporting && token === buildToken) await new Promise(r => setTimeout(r, 150));   // laufendes Export-Rendering nicht mit neuem Modell mischen
     if (token !== buildToken) return;
     App.perf = { build: Math.round(performance.now() - t0) };
+    restoreRackDoors(doorsBefore.list, Stage.Doors.list);
     Stage.setContent(root); root = null;
   } catch (e) {
     if (token !== buildToken) return;
@@ -312,7 +315,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (catClosed(id)) { App.ui.catClosed[id] = false; renderAcc(); }
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
-  if (view && v && App.view === 'config') Shell.views.suggest(v);   // nur bei festen Positionen – die freie 3D-Ansicht bleibt, wo sie ist
+  if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });   // nur bei festen Positionen – die freie 3D-Ansicht bleibt, wo sie ist
   saveSoon();
 }
 function scrollToSec(id) {

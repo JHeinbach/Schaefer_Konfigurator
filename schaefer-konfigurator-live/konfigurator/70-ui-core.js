@@ -300,7 +300,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (catClosed(id)) { App.ui.catClosed[id] = false; renderAcc(); }
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
-  if (view && v && App.view === 'config') Shell.views.suggest(v);
+  if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });
 }
 function scrollToSec(id) {
   const el = $(`#pbody [data-sec="${id}"]`); if (!el) return;

@@ -1,110 +1,17 @@
 /* =====================================================================
-   Mitarbeiterbereich IT-Racks – Rack-Produkte (Liste, Anlegen, Bearbeiten, Veröffentlichen)
-   ---------------------------------------------------------------------
-   Inhalt
-     1. Liste (/rack/intern/produkte): alle Rack-Produkte mit Stand, Vorlagen, Preisen, Konfigurationen;
-        „Neues Produkt“ auf Basis eines Katalog-Grundmodells oder als Kopie
-     2. Editor (/rack/intern/produkte/:id) in fünf Schritten
-        • Grunddaten: Name, Kurzbeschreibung, Beschreibung, Preishinweis
-        • Ausführungen: erlaubte Breiten, Höhen, Tiefen, Farben (NT Box: Varianten) – leer = alle aus dem Katalog
-        • Vorlagen: Name, Text, Reihenfolge, löschen; neue Vorlage aus einem gespeicherten Vorgang oder direkt
-          im Rack-Konfigurator („Als Vorlage speichern“)
-        • Artikel & Preise: Komplettschränke und Zubehör mit Bestellnummer, Netto-Listenpreis, Shop-Preis zum Übernehmen
-        • Prüfen & Veröffentlichen: Befunde, Versionen, online/offline, Entwurf verwerfen, im Konfigurator testen
-     3. Speichern nur ausdrücklich („Als Entwurf speichern“), mit Konfliktschutz (Revision); beim Verlassen
-        mit ungespeicherten Änderungen wird nachgefragt
-
-   Dieselben Schnittstellen wie der Produkt-Assistent (/api/intern/produkte …); Prüfung und Berechnung auf dem
-   Server mit der Rack-Engine (server/lib/rack-engine.js). Freigegebene Versionen bleiben unveränderlich.
+   Rack-Fachfelder im gemeinsamen Produkt-Assistenten
+   Inhalt: Katalog-Ausführungen, Vorlagen und Bestellnummern; Speichern,
+   Rechte, Freigabe, Grunddaten und 3D-Bühne kommen aus assistent.js.
    ===================================================================== */
-import { app, can, go, pageHead, helpBox, noteBox, fail, esc, icon, api, $, $$ } from './app.js';
-import { openDialog, relTime, errHtml, toast, confirmDialog, fmtEUR } from '../ui.js';
-
-const STATE = p => p.status === 'archiviert' ? ['grau', 'archiviert'] : p.live ? ['gruen', `veröffentlicht · Version ${p.publishedVersion}`] : p.publishedVersion ? ['gelb', 'offline'] : ['grau', 'noch nie veröffentlicht'];
-const modelImg = m => `/rack/assets/thumbs/cut-model-${encodeURIComponent(m)}.webp`;
-
-/* ---------- 1. Liste ---------- */
-export async function list(el, params = {}) {
-  const r = await api('/api/intern/produkte');
-  el.innerHTML = pageHead({ title: 'Rack-Produkte', lead: 'Was Kunden im Rack-Konfigurator sehen – je Produkt Ausführungen, Vorlagen und Preise.',
-    acts: `${r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button>` : ''}<a class="btn ghost" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator ↗</a>` })
-    + helpBox('Wie Änderungen sichtbar werden', 'Änderungen werden erst mit „Als Entwurf speichern“ gesichert. „Veröffentlichen“ macht den Entwurf als neue Version für Kunden sichtbar; bestehende Vorgänge rechnen mit ihrer Version weiter.')
-    + (r.darfBearbeiten ? '' : noteBox('eye', 'Nur ansehen', 'Ihre Rolle darf Produkte ansehen und im Konfigurator testen, aber nicht ändern.'))
-    + `<div class="prod-grid">${r.items.map(p => { const [c, t] = STATE(p); return `<a class="card prod-card" href="/intern/produkte/${encodeURIComponent(p.id)}">
-        <span class="im rack-im"><img src="${modelImg(p.rackModel)}" alt="" loading="lazy" onerror="this.remove()"><span class="badges"><span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf offen</span>' : ''}</span></span>
-        <span class="bd"><b>${esc(p.name)}</b><span class="small muted">${esc(p.tagline || '')}</span><span class="m"><span>${p.presetCount} Vorlagen</span><span>${p.articles} Preise</span><span>${p.konfigurationen} Konfigurationen</span></span>
-        <span class="small muted">${p.draftUpdatedAt ? `Entwurf ${relTime(p.draftUpdatedAt)} von ${esc(p.draftUpdatedBy || '–')}` : ''}</span></span></a>`; }).join('') || '<p class="muted">Noch keine Rack-Produkte.</p>'}</div>`;
-  if ($('#neu')) $('#neu').onclick = () => newProduct(r);
-  if ($('#neu') && params.query && params.query.get('neu') === '1') { history.replaceState(null, '', location.pathname); newProduct(r); }
-}
-function newProduct(r) {
-  let base = (r.grundmodelle || [])[0]?.id || 'is1server';
-  const d = openDialog({ title: 'Neues Rack-Produkt', sub: 'Ausgangspunkt ist ein Grundmodell aus dem Katalog IT-Rack – mit allen Ausführungen, Vorlagen und Shop-Preisen. Danach einschränken, Vorlagen anpassen und Preise pflegen. Für Kunden ist noch nichts sichtbar.',
-    body: `<div class="field"><label for="pn">Produktname</label><input id="pn" placeholder="z. B. Serverrack IS-1 Rechenzentrum"><div class="help">Kann später geändert werden.</div></div>
-      <div class="label" style="margin-bottom:8px">Grundmodell</div><div class="big-choice" id="bc">${(r.grundmodelle || []).map(m => `<button type="button" data-k="${esc(m.id)}" aria-pressed="${m.id === base}"><img src="${modelImg(m.id)}" alt="" style="height:54px;object-fit:contain" onerror="this.remove()"><b>${esc(m.name)}</b><span>${esc(m.line)}</span></button>`).join('')}</div>
-      ${r.items.length ? `<div class="field" style="margin-top:16px"><label for="cp">… oder ein bestehendes Rack-Produkt kopieren</label><select id="cp"><option value="">– keine Kopie –</option>${r.items.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>` : ''}
-      <div class="note err" id="ne" hidden>${icon('warn')}<span></span></div>`,
-    foot: `<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="go">${icon('plus', 's')} Als Entwurf anlegen</button>` });
-  $$('#bc button', d.el).forEach(b => b.onclick = () => { base = b.dataset.k; $$('#bc button', d.el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  setTimeout(() => d.$('#pn').focus(), 50);
-  d.$('#go').onclick = async () => {
-    const err = d.$('#ne'), button = d.$('#go'); if (button.disabled) return; button.disabled = true; err.hidden = true;
-    try { const x = await api('/api/intern/produkte', { method: 'POST', body: { name: d.$('#pn').value, vorlage: `rack:${base}`, kopieVon: d.$('#cp') ? d.$('#cp').value : '' } }); d.close(); go(`/intern/produkte/${encodeURIComponent(x.id)}`); }
-    catch (e) { err.hidden = false; $('span', err).innerHTML = errHtml(e); }
-    finally { if (button.isConnected) button.disabled = false; }
-  };
-}
-
-/* ---------- 2. Editor ---------- */
-const STEPS = [['grunddaten', 'Grunddaten'], ['ausfuehrungen', 'Ausführungen'], ['vorlagen', 'Vorlagen'], ['preise', 'Artikel & Preise'], ['pruefen', 'Prüfen & Veröffentlichen']];
-const AREA_STEP = { Grunddaten: 'grunddaten', 'Ausführungen': 'ausfuehrungen', Vorlagen: 'vorlagen', 'Artikel & Preise': 'preise' };
+import { api, $, $$, esc, icon, helpBox } from './app.js';
+import { openDialog, toast, fmtEUR, errHtml } from '../ui.js';
 const parsePrice = v => { const t = String(v).trim().replace(/[\s€]/g, ''); if (!t) return null; const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN; };
-const priceText = v => (v === null || v === undefined ? '' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-
-export async function render(el, { id, query }) {
-  const [r, cat] = await Promise.all([api(`/api/intern/produkte/${encodeURIComponent(id)}`), api('/api/intern/rack/katalog')]);
-  if (!r.definition || r.definition.engine !== 'rack') { el.innerHTML = noteBox('warn', 'Kein Rack-Produkt', 'Dieses Produkt gehört zum Bereich Betriebseinrichtung.'); return; }
-  const E = { id, def: r.definition, revision: r.revision, product: r.product, versions: r.versions, issues: r.issues || [], dirty: false, step: (query && query.get('schritt')) || 'grunddaten', search: '', onlyPriced: false };
-  delete E.def._draft; delete E.def._version; delete E.def._publishedAt;
-  const editable = !!r.darfBearbeiten;
-  const R = () => E.def.rack;
+const priceText = v => v == null ? '' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export function createRackEditor(E, cat, changed) {
+  const id = E.id, R = () => E.def.rack;
   const model = () => cat.models.find(m => m.id === R().model) || cat.models[0];
-  const touch = () => { E.dirty = true; app.leaveGuard = askLeave; $('#saveBtn') && ($('#saveBtn').disabled = false); $('#dirty') && ($('#dirty').hidden = false); };
-  const askLeave = () => new Promise(res => confirmDialog({ title: 'Änderungen speichern?', text: 'Es gibt ungespeicherte Änderungen an diesem Produkt.', ok: 'Ja, speichern', cancel: 'Nein, verwerfen' }).then(async ok => { if (ok) { try { await save(); res(true); } catch (e) { fail(e); res(false); } } else res(true); }));
-
-  async function save() {
-    const x = await api(`/api/intern/produkte/${encodeURIComponent(id)}`, { method: 'PUT', body: { definition: E.def, expectedRevision: E.revision } });
-    E.revision = x.revision; E.issues = x.issues || []; E.dirty = false; E.product.hasDraft = true; app.leaveGuard = null;
-    toast('Entwurf gespeichert – für Kunden ändert sich erst etwas mit „Veröffentlichen“.', { kind: 'ok' });
-    draw();
-  }
-  const errorsBy = step => E.issues.filter(i => AREA_STEP[i.area] === step && i.level === 'fehler').length;
-
-  function draw() {
-    const p = E.product, [c, t] = STATE(p);
-    el.innerHTML = pageHead({ title: esc(E.def.name || p.name), crumbs: '<a href="/intern/produkte">Rack-Produkte</a> ›',
-      lead: `<span class="badge ${c}">${t}</span> · Grundmodell ${esc(model().name)} · <span class="mono">${esc(id)}</span>`,
-      acts: `<span class="small muted" id="dirty" ${E.dirty ? '' : 'hidden'}>Ungespeicherte Änderungen</span><a class="btn ghost" href="/rack?entwurf=${encodeURIComponent(id)}" target="_blank" rel="noopener">${icon('eye', 's')} Im Konfigurator testen</a>${editable ? `<button class="btn primary" id="saveBtn" ${E.dirty ? '' : 'disabled'}>${icon('check', 's')} Als Entwurf speichern</button>` : ''}` })
-      + `<div class="chipsel" id="steps" style="margin:6px 0 18px;flex-wrap:wrap">${STEPS.map(([k, n], i) => `<button data-s="${k}" aria-pressed="${E.step === k}">${i + 1}. ${n}${errorsBy(k) ? ` <span class="badge rot">${errorsBy(k)}</span>` : ''}</button>`).join('')}</div>
-      <div id="stepBody"></div>`;
-    $$('#steps button').forEach(b => b.onclick = () => { E.step = b.dataset.s; history.replaceState(null, '', `?schritt=${E.step}`); draw(); });
-    if ($('#saveBtn')) $('#saveBtn').onclick = async () => { $('#saveBtn').disabled = true; try { await save(); } catch (e) { fail(e); $('#saveBtn').disabled = false; } };
-    ({ grunddaten: stepBasics, ausfuehrungen: stepVariants, vorlagen: stepPresets, preise: stepPrices, pruefen: stepPublish })[E.step]($('#stepBody'));
-    if (!editable) $$('#stepBody input, #stepBody textarea, #stepBody select, #stepBody button:not([data-view])').forEach(x => { x.disabled = true; });
-  }
-
-  /* Grunddaten */
-  function stepBasics(box) {
-    box.innerHTML = `<div class="card box"><div class="grid2">
-      <div class="field"><label for="fName">Produktname</label><input id="fName" value="${esc(E.def.name)}"></div>
-      <div class="field"><label>Grundmodell</label><input value="${esc(model().name)}" disabled><div class="help">Bestimmt 3D-Modell, Bestellnummern und Katalogregeln. Für ein anderes Grundmodell ein neues Produkt anlegen.</div></div></div>
-      <div class="field"><label for="fTag">Kurzbeschreibung (erscheint unter dem Namen)</label><input id="fTag" value="${esc(E.def.tagline || '')}" maxlength="160"></div>
-      <div class="field"><label for="fDesc">Beschreibung</label><textarea id="fDesc" rows="4">${esc(E.def.description || '')}</textarea></div>
-      <div class="field"><label for="fNote">Preishinweis (optional, z. B. Gültigkeit der Preisliste)</label><input id="fNote" value="${esc(R().priceNote || '')}" maxlength="240"></div></div>`;
-    const bind = (sel, fn) => $(sel).addEventListener('input', e => { fn(e.target.value); touch(); });
-    bind('#fName', v => { E.def.name = v; }); bind('#fTag', v => { E.def.tagline = v; }); bind('#fDesc', v => { E.def.description = v; }); bind('#fNote', v => { R().priceNote = v; });
-  }
-
+  E.search = ''; E.onlyPriced = false;
+  const touch = () => { if (E.canEdit) changed(); };
   /* Ausführungen */
   function stepVariants(box) {
     const m = model(), a = R().allowed || (R().allowed = { widths: [], hes: [], depths: [], colors: [], ntVariants: [] });
@@ -190,11 +97,12 @@ export async function render(el, { id, query }) {
       ${shown.length > 400 ? `<p class="small muted">${shown.length - 400} weitere – bitte die Suche nutzen.</p>` : ''}</div>`;
     $('#ps', box).addEventListener('input', e => { E.search = e.target.value; const pos = e.target.selectionStart; stepPrices(box); const n = $('#ps', box); n.focus(); n.setSelectionRange(pos, pos); });
     $('#po', box).onchange = e => { E.onlyPriced = e.target.checked; stepPrices(box); };
-    $$('[data-art]', box).forEach(inp => inp.addEventListener('change', () => {
+    $$('[data-art]', box).forEach(inp => inp.addEventListener('input', () => {
       const v = parsePrice(inp.value);
-      if (Number.isNaN(v)) { toast(`Ungültiger Preis für ${inp.dataset.art}: bitte z. B. 1.249,00 eingeben.`, { kind: 'err' }); inp.focus(); return; }
+      if (Number.isNaN(v)) { E.invalid.add('rack.prices.' + inp.dataset.art); touch(); inp.setAttribute('aria-invalid', 'true'); toast(`Ungültiger Preis für ${inp.dataset.art}: bitte z. B. 1.249,00 eingeben.`, { kind: 'err' }); inp.focus(); return; }
+      E.invalid.delete('rack.prices.' + inp.dataset.art); inp.removeAttribute('aria-invalid');
       if (v === null) delete prices[inp.dataset.art]; else prices[inp.dataset.art] = v;
-      inp.value = priceText(v); touch();
+      touch();
     }));
     $$('[data-shop]', box).forEach(b => b.onclick = () => { prices[b.dataset.shop] = shop.get(b.dataset.shop).price; touch(); stepPrices(box); });
     $('#addArt', box).onclick = () => {
@@ -209,27 +117,19 @@ export async function render(el, { id, query }) {
     };
   }
 
-  /* Prüfen & Veröffentlichen */
-  function stepPublish(box) {
-    const p = E.product, errs = E.issues.filter(i => i.level === 'fehler'), hints = E.issues.filter(i => i.level !== 'fehler');
-    box.innerHTML = `<div class="card box">
-      <h2 style="margin-top:0">Prüfung</h2>${E.dirty ? noteBox('warn', 'Noch nicht gespeichert', 'Die Prüfung gilt für den zuletzt gespeicherten Entwurf. Bitte zuerst „Als Entwurf speichern“.') : ''}
-      ${errs.length || hints.length ? `<ul class="issues">${[...errs, ...hints].map(i => `<li class="${i.level === 'fehler' ? 'err' : 'hint'}">${icon(i.level === 'fehler' ? 'warn' : 'info', 's')} <span><b>${esc(i.area)}:</b> ${esc(i.message)}</span>${AREA_STEP[i.area] ? ` <button class="lnk" data-go-step="${AREA_STEP[i.area]}">Beheben</button>` : ''}</li>`).join('')}</ul>` : `<p>${icon('check', 's')} Keine offenen Punkte.</p>`}
-      <h2>Veröffentlichen</h2>
-      <p class="muted">${p.publishedVersion ? `Kunden sehen Version ${p.publishedVersion}${p.live ? '' : ' (zurzeit offline)'}.` : 'Noch nie veröffentlicht.'} ${p.hasDraft || E.dirty ? 'Ein Entwurf mit Änderungen liegt vor.' : ''}</p>
-      ${can('freigabe') ? `<div class="field"><label for="pubNote">Notiz zur Version (optional)</label><input id="pubNote" placeholder="z. B. Preise Oktober 2026"></div>
-        <div class="toolbar"><button class="btn primary" id="pub" ${errs.length || E.dirty || !p.hasDraft ? 'disabled' : ''} title="${!p.hasDraft && !E.dirty ? 'Keine Änderungen seit der letzten Version' : ''}">${icon('check', 's')} Veröffentlichen</button>
-        ${p.publishedVersion ? `<button class="btn ghost" id="onoff">${p.live ? 'Offline schalten' : 'Wieder online schalten'}</button>` : ''}
-        ${editable && (p.hasDraft || !p.publishedVersion) ? `<button class="btn ghost" id="discard">${icon('trash', 's')} ${p.publishedVersion ? 'Entwurf verwerfen' : 'Produkt löschen'}</button>` : ''}</div>` : noteBox('lock', 'Freigabe', 'Veröffentlichen darf nur, wer das Recht „Freigabe“ hat (Produktmanagement, Verwaltung).')}
-      <h2>Versionen</h2>${E.versions.length ? `<table class="vtable"><thead><tr><th>Version</th><th>Veröffentlicht</th><th>von</th><th>Notiz</th></tr></thead><tbody>${E.versions.map(v => `<tr><td>${v.version}</td><td>${relTime(v.publishedAt)}</td><td>${esc(v.publishedBy)}</td><td>${esc(v.note || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Noch keine Version.</p>'}</div>`;
-    $$('[data-go-step]', box).forEach(b => b.onclick = () => { E.step = b.dataset.goStep; draw(); });
-    const refresh = async () => { const x = await api(`/api/intern/produkte/${encodeURIComponent(id)}`); E.product = x.product; E.revision = x.revision; E.versions = x.versions; E.issues = x.issues || []; draw(); };
-    if ($('#pub', box)) $('#pub', box).onclick = async () => { try { const x = await api(`/api/intern/produkte/${encodeURIComponent(id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', box).value, expectedRevision: E.revision } }); toast(`Version ${x.version} ist veröffentlicht – Kunden sehen sie sofort.`, { kind: 'ok', ms: 7000 }); await refresh(); } catch (e) { fail(e); } };
-    if ($('#onoff', box)) $('#onoff', box).onclick = async () => { try { await api(`/api/intern/produkte/${encodeURIComponent(id)}/status`, { method: 'POST', body: { status: E.product.live ? 'entwurf' : 'live', expectedRevision: E.revision } }); await refresh(); } catch (e) { fail(e); } };
-    if ($('#discard', box)) $('#discard', box).onclick = async () => {
-      if (!(await confirmDialog({ title: E.product.publishedVersion ? 'Entwurf verwerfen?' : 'Produkt löschen?', text: E.product.publishedVersion ? 'Alle gespeicherten, nicht veröffentlichten Änderungen gehen verloren. Die veröffentlichte Version bleibt.' : 'Das Produkt wurde nie veröffentlicht und wird entfernt (Kopie im Papierkorb).', ok: 'Ja', danger: true }))) return;
-      try { const x = await api(`/api/intern/produkte/${encodeURIComponent(id)}/verwerfen`, { method: 'POST', body: { expectedRevision: E.revision } }); app.leaveGuard = null; if (x.removed) go('/intern/produkte'); else { const y = await api(`/api/intern/produkte/${encodeURIComponent(id)}`); E.def = y.definition; delete E.def._draft; delete E.def._version; delete E.def._publishedAt; E.dirty = false; await refresh(); } } catch (e) { fail(e); }
-    };
-  }
-  draw();
+  return {
+    mount(box, step) {
+      if (step === 'auswahl') stepVariants(box);
+      if (step === 'artikel') stepPrices(box);
+      if (step === 'pruefen') stepPresets(box);
+      if (step === 'regeln') box.innerHTML = helpBox('Katalogregeln', 'Maße, Türanschläge, Einbautiefen, Kühlung und Stromversorgung werden mit denselben Katalogregeln wie im Rack-Konfigurator geprüft. Die lieferbaren Ausführungen grenzen Sie im Schritt „Auswahlmöglichkeiten“ ein.') + '<a class="btn ghost" href="/rack?entwurf=' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Regeln im Konfigurator prüfen ↗</a>';
+      if (!E.canEdit) $$('input, select, textarea, button', box).forEach(x => { x.disabled = true; });
+    },
+    modelCard() {
+      return '<section class="card ed-card"><h3>' + esc(model().name) + '</h3><p class="sub">Derselbe Baukasten wie in der Kundenansicht. Punkte am Modell öffnen und schließen einzelne Türen.</p>' + ['front', 'rear'].map(side => {
+        const c = E.def.model.rackButtons?.[side] || {}, label = side === 'front' ? 'Fronttür' : 'Rücktür';
+        return `<details class="editor-item"><summary><b>${label}: Animationspunkt</b><span>Name und Position</span></summary><div class="item-body"><div class="field"><label>Beschriftung</label><input data-path="model.rackButtons.${side}.label" value="${esc(c.label || label)}"></div><div class="field"><label>Punkt anzeigen</label><select data-path="model.rackButtons.${side}.enabled" data-t="bool"><option value="true" ${c.enabled !== false ? 'selected' : ''}>Ja</option><option value="false" ${c.enabled === false ? 'selected' : ''}>Nein</option></select></div><div class="grid3">${['X', 'Y', 'Z'].map((axis, i) => `<div class="field"><label>Versatz ${axis} (m)</label><input data-path="model.rackButtons.${side}.offset.${i}" data-t="num" inputmode="decimal" value="${esc(c.offset?.[i] || 0)}"></div>`).join('')}</div></div></details>`;
+      }).join('') + '</section>';
+    },
+  };
 }

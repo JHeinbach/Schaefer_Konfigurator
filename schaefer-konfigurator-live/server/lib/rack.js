@@ -42,6 +42,32 @@ export function rackHtml() {
   cached = `${head}<script type="module" onerror="window.__rkFailLoad && window.__rkFailLoad()">\n${code}\n</script></body></html>\n`;
   return cached;
 }
+/** Derselbe Rack-Baukasten im gemeinsamen 3D-Editor: keine zweite Modellkopie. */
+export function rackModelModule() {
+  const imports = `import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createRackDoors } from '/assets/js/rack-doors.js';
+import { rackPresentation } from '/assets/js/rack-presentation.js';
+const Stage = { Doors: createRackDoors(THREE) };`;
+  const parts = ['10-catalog.js', '11-products.js', '12-rules.js', '13-produkte.js', '20-engine.js', '30-gfx.js', '31-devices.js', '32-rack.js', '42-batch.js'];
+  return imports + '\n' + parts.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') + `
+GFX.defineMaterials();
+export function buildRackModel(def, values = {}) {
+  installProducts([def]);
+  const s = normalize({ ...values, product: def.id, model: def.rack.model });
+  GFX.quality.level = 'standard';
+  const g = RackModel.build(s, { detailLevel: 'low', batch: true });
+  rackPresentation(THREE, g, Stage.Doors.list, def.model);
+  g.traverse(o => { if (o.isMesh && !o.geometry.userData.shared) o.userData.ownGeometry = true; });
+  g.userData.dims = { w: s.width, h: rackHeightMm(s), d: s.depth };
+  return g;
+}
+export function checkRackProduct(def) {
+  installProducts([def]);
+  return checkReport(normalize({ product: def.id, model: def.rack.model }));
+}`;
+}
 /** Mitarbeiterbereich mit Bereichskennung: gleiche Anwendung, eigener Titel, eigene Startadresse */
 function internHtml() {
   return fs.readFileSync(INTERN_HTML, 'utf8')
@@ -100,6 +126,11 @@ export async function serveRack(req, res, user, pathname, opts = {}) {
     throw new HttpError(401, 'Der Rack-Konfigurator ist nur mit Anmeldung erreichbar.', { hinweis: 'Bitte unter /rack mit dem Kundenkonto oder als Mitarbeiter anmelden.', code: 'nicht_angemeldet' });
   }
   if (page) { html(rackHtml()); return; }
+  if (pathname === '/rack/model-runtime.js') {
+    securityHeaders(res, { ...opts, noindex: true });
+    res.writeHead(200, { 'Content-Type': MIME['.js'], 'Cache-Control': 'private, no-cache' });
+    res.end(req.method === 'HEAD' ? undefined : rackModelModule()); return;
+  }
   const m = /^\/rack\/assets\/(.+)$/.exec(pathname);
   let rel = '';
   try { rel = m ? decodeURIComponent(m[1]) : ''; } catch { rel = ''; }

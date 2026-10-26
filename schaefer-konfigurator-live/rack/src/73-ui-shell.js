@@ -105,7 +105,7 @@ const Shell = (() => {
     function show(id, { animate = true, automatic = false } = {}) {
       if (!Stage.shots[id]) return;
       if (!VL().some(v => v.id === id)) id = 'rear';
-      follower.cancel(); if (!automatic) spy.manual(950);
+      follower.cancel(); if (!automatic) { follower.manual(); spy.manual(950); }
       if (mode !== '3d') setMode('3d', { quiet: true });
       cur = id;
       const sh = Stage.shots[id];
@@ -128,8 +128,8 @@ const Shell = (() => {
       isReady: () => !App.building && !Stage.exporting && !Stage.contextLost && Stage.idleMs >= 700,
       show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
     });
-    function suggest(id, opts) { if (id !== cur) follower.suggest(id, opts); }
-    const takeControl = () => { follower.cancel(); spy.manual(1200); hint(false); };
+    const suggest = (id, opts) => follower.suggest(id, opts);
+    const takeControl = () => { const at = spy.current(); follower.manual(at && rackSectionKey(at.feature, at.sec)); spy.manual(1200); hint(false); };
     Stage.controls.addEventListener('start', takeControl);
     $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
     // Nachbarbilder vorab dekodieren → Blättern ohne Verzögerung
@@ -268,6 +268,7 @@ const Shell = (() => {
     });
     return {
       show, suggest, step, setMode, refreshKey,
+      resetGuidance() { follower.reset(); }, get userControlled() { return follower.userControlled; },
       enter3D() { if (mode === '3d') hint(true); else setMode('3d'); }, hidePhoto: hideImage, note, list: VIEW_LIST, keyFor: viewKey, version: SHOT_VERSION, get presetDir() { return presetDir; },
       get current() { return cur; }, get photoOn() { return photoOn; }, get mode() { return mode; },
       thumbFull: id => (entry[id] ? entry[id].full : null),
@@ -587,18 +588,17 @@ const Shell = (() => {
   })();
 
   /* ---------- Scroll-Spy: die Bühne zeigt passend zur Kategorie im Blick die passende Ansicht (wie Räder → Radansicht) ---------- */
-  const spy = (() => {
-    let holdUntil = 0, t = null, last = null, scrolledAt = -1e9, manualUntil = 0;
-    addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
-    const io = new IntersectionObserver(es => {
-      // Feste Positionen folgen der Kategorie im Blick – nur auf echtes Scrollen hin (nicht durch Einblendungen beim Laden).
-      // In der freien 3D-Ansicht bewegt sich die Kamera nie von allein.
-      if (performance.now() < holdUntil || performance.now() < manualUntil || performance.now() - scrolledAt > 800 || App.view !== 'config') return;
-      const hit = es.filter(e => e.isIntersecting).map(e => e.target.dataset.sec)[0]; if (!hit || hit === last) return;
-      clearTimeout(t); t = setTimeout(() => { last = hit; App.step = ACC.findIndex(a => a.id === hit); const v = SEC_VIEW[hit]; if (v) views.suggest(v); }, 220);
-    }, { rootMargin: '-42% 0px -52% 0px' });
-    return { observe() { $$('#pbody .cat').forEach(el => io.observe(el)); }, hold(ms) { holdUntil = performance.now() + ms; }, manual(ms) { manualUntil = performance.now() + ms; } };
-  })();
+  const spy = observeViewSections({
+    root: () => $('#pbody'),
+    focus: () => Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * .3),
+    active: () => App.view === 'config',
+    blocked: () => !!$('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open'),
+    select(sec, feature) {
+      const key = rackSectionKey(feature, sec); const view = rackFeatureView(key, SEC_VIEW[sec], App.state);
+      App.step = ACC.findIndex(a => a.id === sec);
+      views.suggest(view, { section: key });
+    },
+  });
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
     const bar = $('#cbar'), q = $('#qsearch');
@@ -654,7 +654,8 @@ const Shell = (() => {
   function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(v, { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit) Stage.reframe(700);   // freie 3D-Ansicht: neu einpassen, die eigene Blickrichtung bleibt
+    else if (fit && !views.userControlled && !App.focusFeature) Stage.reframe(700);   // freie 3D-Ansicht: neu einpassen, die eigene Blickrichtung bleibt
+    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; views.suggest(rackFeatureView(feature, SEC_VIEW[ACC[App.step]?.id], App.state), { section: feature }); }
     views.refreshKey();
     hotspots.refresh();
     summary.refresh();
