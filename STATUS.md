@@ -1,13 +1,3 @@
-## Handy-Popup: bewusste Steuerung und weniger Arbeit beim Scrollen – 26.10.2026, Codex
-
-- Grundlage: aktueller Handy-Branch `feat/iphone-optimierung`, Basis `90040b3`, Worktree `.claude/worktrees/iphone`. Änderungen betreffen die gemeinsame Ansicht von Betriebseinrichtungen und IT-Racks.
-- Bewusst geparktes Fenster bleibt beim Hochscrollen am Rand. Die große Ansicht kehrt erst zurück, wenn ihr ursprünglicher Platz vollständig unter der Kopfleiste liegt. Erneutes Hinunterscrollen, Adressleistenhöhe, Drehung und Zwischenansichten löschen die Parkentscheidung nicht. Die Lasche öffnet ausdrücklich.
-- Scrollen, Viewport-Ereignisse und Feder teilen einen Bildtakt. Unveränderte CSS-Werte werden auch bei browserseitig normalisierten Zahlen nicht erneut geschrieben. Maße und sichere Ränder werden vor den Änderungen gelesen; Tasten verschieben sich über Transformationen statt Layout. Auf Touch-Geräten entfällt der Hintergrund-Weichzeichner der bewegten Tasten.
-- Die analytische Feder verwendet echte verstrichene Zeit statt einer auf 30 Hz begrenzten Schrittweite. Das vermeidet verlängerten Nachlauf auf langsamen Handys. Verdeckte/geparkte Ansichten pausieren Live-Rendering und Bildverfeinerung, unveränderte Leinwandmaße legen keine neuen GPU-Puffer an. Scrollzoom wird als Bewegung behandelt, damit Schatten währenddessen nicht wiederholt auf Ruhequalität umschalten.
-- Regressionen im echten Controller mit kontrollierter DOM-Geometrie: Parken/Hochscrollen, Richtungswechsel, iOS-Adressleiste, Hoch-/Querformat, Ereignisbündelung, Tasten-Ausschnitt, Zusammenfassung, Griffabbruch, reduzierte Bewegung, Großansicht, Renderpause, 15/30/60/120-Hz-Zeitverlauf und Zwischenansichten. Geometrie- und Steuerungstests erfolgreich.
-- Final geprüft: **271/271 Tests** mit temporärem In-Process-HTTP-Transport gegen echte Handler und PGlite; Typprüfung, Formatprüfung, Build und `git diff --check` bestanden. Der Adapter ist kein Bestandteil des Repositorys. Prüfgrenzen: Unverändertes `npm test` erreichte beim ersten Lauf 161 erfolgreiche Tests; 12 HTTP-Testdateien konnten wegen `listen EPERM` keine lokalen Ports öffnen. Browserstart ebenfalls durch die Umgebung gesperrt; kein Bildraten- oder Sichtnachweis auf einem echten Handy.
-- Veröffentlichung am 26.10.2026 vom Nutzer freigegeben. Die Korrekturen werden über einen eigenen Pull Request auf dem aktuellen Produktionsstand integriert; CI- und Deployment-Ergebnis stehen im zugehörigen GitHub-Verlauf und in der AgentHub-Übergabe. Die redaktionelle Obsidian-Projektnotiz liegt außerhalb der erlaubten Schreibpfade.
-
 <!-- claude:iphone-20261026:start -->
 ## iPhone-Optimierung: schwebende 3D-Ansicht, Großansicht, Touch – 26.10.2026, Claude Code
 
