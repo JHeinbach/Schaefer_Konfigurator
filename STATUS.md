@@ -12,6 +12,8 @@
 
 - **Ruckelfreie Übergänge (Apple-Animationen):** Die 3D-Leinwand behält beim Wechsel ins Fenster ihre Größe (kein Neuanlegen der Puffer); das Fenster zeigt nur einen skalierten Ausschnitt, das Modell gleitet per Kamera-Zoom im Bildschirmtakt ins Band (iOS-Federkurve, 520 ms). Andocken umgekehrt. Großansicht wechselt die Größe unsichtbar und blendet erst danach weich auf/ab. Entfernt: Render-Sperre (`motionUntil`) und Kamera-Neueinpassung beim Übergang – beides verursachte das Stocken. 259/259 Tests.
 
+- **Scrollgekoppelter Übergang (beide Richtungen):** Keine Zeitanimation mehr beim Schweben/Andocken. Die Bühne scrollt nativ, wird oberhalb der Leiste mit runden Ecken ausgeschnitten, das Modell bleibt mittig und zoomt mit; beim Erreichen der Fensterhöhe Wechsel in die feste Lage mit identischem Bild (Messung: ≤ 0,6 px Versatz am Wechselpunkt, sonst nur der Scrollschritt). Liegt das Fenster nicht an der Grundposition (unten, geparkt, Querformat), gleitet es per Feder, die dem bewegten Ziel jedes Bild folgt. Unterhalb der Ausstattung blendet es weich aus. Geprüft 320×568, 375×667, 390×844, 430×932, 768×1024, 844×390, 1024×768; Rack identisch. 260/260 Tests.
+
 <!-- claude:iphone-20261026:end -->
 
 ## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex

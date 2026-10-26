@@ -552,9 +552,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
        zum Standbild verfeinert; danach steht die GPU still. Verdeckter Tab: kein Rendern. */
   let live = false, lastRenderT = 0, lastChange = 0, liveSince = 0;
   // Ausschnitt-Zoom (Telefon: schwebendes Fenster zeigt nur das mittlere Band der Leinwand)
-  let zoomAnim = null;
+  // zoomKick: Ausschnitt hat sich durch Scrollen geändert – dieses Bild sofort zeichnen, auch während UI-Einblendungen
+  let zoomAnim = null, zoomKick = false;
   function setViewZoom(z, dur = 0) {
-    if (reduceMotion() || !dur || !live) { zoomAnim = null; camera.zoom = z; camera.updateProjectionMatrix(); invalidate(); return; }
+    if (reduceMotion() || !dur || !live) { zoomAnim = null; if (camera.zoom === z) return; camera.zoom = z; camera.updateProjectionMatrix(); zoomKick = true; invalidate(); return; }
     zoomAnim = { from: camera.zoom, to: z, t0: performance.now(), dur }; invalidate();
   }
   let ctxLost = false, ctxEpoch = 0, exporting = false, errN = 0, errUntil = 0;
@@ -563,7 +564,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     if (paused || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
     // UI-Einblendungen haben Vorrang vor freiwilliger Standbildverfeinerung.
     // Eine echte Kamera- oder Türbewegung läuft weiterhin im Bildschirmtakt.
-    if (now < (getApp().motionUntil || 0) && !tween && !zoomAnim && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
+    if (now < (getApp().motionUntil || 0) && !tween && !zoomAnim && !zoomKick && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
     // Ein fehlerhaftes Einzelbild darf die Bühne nie anhalten: Zustand bereinigen, kurz aussetzen, erneut versuchen
     try { frame(now); errN = 0; }
     catch (e) { recoverFrame(e); errUntil = now + Math.min(2000, 120 * errN); }
@@ -583,6 +584,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     lastRenderT = now;
     let moving = false;
     // Bildausschnitt des schwebenden Fensters: weicher Zoom um die Bildmitte, ohne Leinwand neu anzulegen
+    zoomKick = false;
     if (zoomAnim) { const k = elapsedProgress(zoomAnim.t0, now, zoomAnim.dur), e = 1 - Math.pow(1 - k, 3); camera.zoom = zoomAnim.from + (zoomAnim.to - zoomAnim.from) * e; camera.updateProjectionMatrix(); if (k >= 1) zoomAnim = null; moving = true; }
     if (tween) { tween.started ??= now - dt * 1000; tween.t = elapsedProgress(tween.started, now, tween.dur * 1000); tweenPose(tween, tween.t, now); if (tween.t >= 1) { const th = tween.then; tween = null; cameraVelocity = null; controls.sync(); if (th) th(); } moving = true; }
     // Nachlauf der Kamera in Echtzeit statt je Bild – gleiches Gefühl bei 60, 75 oder 90 Bildern/s

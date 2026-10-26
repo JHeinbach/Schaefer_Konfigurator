@@ -2,11 +2,11 @@
    TESTS – Schwebende 3D-Ansicht auf dem Telefon (Geometrie)
    Inhalt: Fenster in Kartenbreite und flacher als die Bühne, Querformat,
    Einrasten oben/unten, Parken beim Schnippen oder weiten Ziehen zur Seite,
-   Ausschnitt-Zoom bei unveränderter Leinwand.
+   Ausschnitt-Zoom bei unveränderter Leinwand, stetiger scrollgekoppelter Übergang in beide Richtungen.
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { floatFrame, floatStops, settleFloat, floatZoom, FLOAT_GAP, FLOAT_RATIO } from '../public/assets/js/stage-float.js';
+import { floatFrame, floatStops, settleFloat, floatZoom, morphFrame, FLOAT_GAP, FLOAT_RATIO } from '../public/assets/js/stage-float.js';
 
 const phone = { vw: 390, vh: 844, left: 16, width: 358, top: 58, bottom: 34 };
 test('Fenster hat auf dem iPhone die volle Kartenbreite und ist flacher als die Bühne', () => {
@@ -47,4 +47,25 @@ test('Ausschnitt-Zoom bringt das Bild der unveränderten Leinwand genau ins flac
   // Querformat: Leinwand auf Fensterbreite skaliert, Zoom bezieht sich auf die skalierte Höhe
   const z = floatZoom({ h: 167, slotH: 502, scale: 288 / 804 });
   assert.ok(z > .9 && z <= 1, `Zoom ${z}`);
+});
+test('Scrollgekoppelter Übergang ist stetig und endet exakt im Bild des schwebenden Fensters', () => {
+  const slotH = 358, y0 = 66, h0 = 208;
+  // Ganz sichtbar: kein Ausschnitt, kein Zoom
+  assert.deepEqual(morphFrame({ s: 120, slotH, y0, h0 }), { clip: 0, h: 358, p: 0, hostTop: 0, zoom: 1, floating: false });
+  // In 1-px-Schritten nach unten und zurück: keine Größe springt um mehr als den Scrollschritt
+  let prev = null;
+  for (const dir of [-1, 1]) {
+    for (let i = 0; i <= 260; i++) {
+      const s = dir < 0 ? 120 - i : -140 + i, m = morphFrame({ s, slotH, y0, h0 });
+      if (prev) { assert.ok(Math.abs(m.h - prev.h) <= 1.0001); assert.ok(Math.abs(m.hostTop - prev.hostTop) <= .5001); assert.ok(Math.abs(m.zoom - prev.zoom) <= 1 / slotH + 1e-9); }
+      prev = m;
+    }
+  }
+  // Wechselpunkt: sichtbarer Teil = Fensterhöhe, Inhalt mittig, Zoom wie im Fenster
+  const edge = morphFrame({ s: y0 + h0 - slotH, slotH, y0, h0 });
+  assert.equal(edge.h, h0); assert.equal(edge.floating, true); assert.equal(edge.p, 1);
+  assert.equal(edge.hostTop, (slotH - h0) / 2);
+  assert.equal(edge.zoom, floatZoom({ h: h0, slotH }));
+  // Innerhalb des Fensters liegt das Bild genau dort, wo es beim Schweben liegt: (h0 − slotH) / 2 unter der Fensteroberkante
+  assert.equal(-edge.clip + edge.hostTop, (h0 - slotH) / 2);
 });

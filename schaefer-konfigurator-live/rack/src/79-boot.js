@@ -5,7 +5,7 @@
    Unter 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als kleines Fenster.
    Großansicht ersetzt auf dem iPhone den dort fehlenden Vollbildmodus für Elemente. */
 const StageFloat = createStageFloat({
-  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'),
+  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
   allowed: () => App.view === 'config' && !(Shell.summary && Shell.summary.isOpen),
   topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
