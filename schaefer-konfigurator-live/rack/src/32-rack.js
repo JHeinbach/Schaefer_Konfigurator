@@ -588,6 +588,13 @@ const RackModel = (() => {
     add(mesh(box(mm(2), h - mm(60), mm(3)), M.seal), x - w / 2 + mm(4), yc, zFront - colD - pD * 0.45).name = 'Modulfuge';
     // Vordere Säule (schwarz) mit Elektrobox und Anschlusskasten
     add(mesh(rbox(w, h, colD, mm(2), 2), black, { cast: true }), x, yc, zFront - colD / 2).name = 'Ventilatormodul vorne';
+    // Ausblasgitter zur 19"-Ebene (Katalog S. 33: schwarze, geschlitzte Säule mit Display-Fenster auf halber Höhe)
+    const grill = memo('slotGrill' + Math.round(h * 1000), () => { const holes = []; for (let y = -h / 2 + mm(260); y < h / 2 - mm(260); y += mm(16)) if (Math.abs(y - (h * 0.48 - h / 2)) > mm(60)) holes.push(slotPath(0, y, colD - mm(40), mm(7))); return holedPlate('slotGrill' + Math.round(h * 1000), colD - mm(10), h - mm(20), mm(1.5), holes); });
+    const gr = mesh(grill, black); gr.rotation.y = -Math.PI / 2; gr.position.set(x - w / 2 - mm(1), yc, zFront - colD / 2); gr.name = 'Ausblasgitter'; g.add(gr);
+    add(mesh(box(mm(2), h - mm(540), colD - mm(50)), M.steelBlack), x - w / 2 + mm(4), yc, zFront - colD / 2);
+    const kp = memo('slotKeypad', () => { const parts = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) parts.push([new THREE.BoxGeometry(mm(2), mm(9), mm(9)), '#5C6369', mat4(0, -r * mm(13), (c - 1) * mm(13))]); return mergeColored(parts); });
+    const kpm = mesh(kp, M.vc); kpm.position.set(x - w / 2 - mm(2), yb + h - mm(140), zFront - colD / 2); kpm.name = 'Tastenfeld'; g.add(kpm);
+    const disp2 = mesh(plane(mm(70), mm(44)), screenMat('slotDisp2', 'Zuluft 22 °C', { w: 256, h: 160, font: '700 34px "Inter"', color: '#0B2330', bg: '#9FD3F2' })); disp2.rotation.y = -Math.PI / 2; disp2.position.set(x - w / 2 - mm(2.5), yb + h - mm(70), zFront - colD / 2); g.add(disp2);
     const eb = add(mesh(rbox(w + mm(2), mm(200), colD + mm(4), mm(2), 2), light), x, yb + h - mm(100), zFront - colD / 2); eb.name = 'Elektrobox';
     const sw = add(mesh(box(mm(36), mm(36), mm(6)), memo('mainSwitch', () => new THREE.MeshStandardMaterial({ name: 'Hauptschalter', color: '#E3B617', roughness: 0.5 }))), x, yb + h - mm(50), zFront + mm(3)); sw.name = 'Hauptschalter';
     add(mesh(box(mm(8), mm(30), mm(8)), memo('redKnob', () => new THREE.MeshStandardMaterial({ color: '#C4161C', roughness: 0.4 }))), x, yb + h - mm(50), zFront + mm(8));
@@ -611,6 +618,7 @@ const RackModel = (() => {
       add(mesh(cyl(mm(18), mm(18), mm(10), 18), ring), x, yb - mm(20), zp);
     }
     add(mesh(cyl(mm(8.5), mm(8.5), pl, 14), M.copper), x + mm(30), pipeBot + pl / 2, zFront - mm(130)).name = 'Kondensat ½" (DN15)';
+    for (let k = 0; k < 8; k++) { const bend = mesh(GFX.torus(mm(7), mm(2.6), 6, 12, Math.PI), M.copper); bend.rotation.set(Math.PI, Math.PI / 2, 0); bend.position.set(x + mm(20), yb + mm(16), zFront - colD - mm(40) - k * (pD - mm(80)) / 7); g.add(bend); }
     return g;
   }
   /* ================= WallCooler (auf Konsole seitlich am Rack) =================
@@ -677,13 +685,23 @@ const RackModel = (() => {
     for (const ex of [-1, 1]) { const br = mesh(box(mm(12), H - mm(160), mm(30)), M.brush); br.position.set(ex * (W / 2 - mm(6)), 0, -t - mm(15)); br.name = 'Lufttrennung Bürstenleiste'; leaf.add(br); }
     const hd = handleFor(s.lock, 'is1'); hd.position.set(-W / 2 + mm(32), 0, 0); leaf.add(hd);
     if (s.backCoolerIVU) {
+      // Inside Ventilation-Unit (Katalog IT-Cooling S. 56–57): schwarze Säule 403/503/603 × 1.702/1.902 × 153 mm,
+      // 4 EC-Axialventilatoren übereinander in quadratischen Gitterrahmen, Bedienfeld mit rot-gelbem Hauptschalter
       const ivu = new THREE.Group(); ivu.name = 'Inside Ventilation-Unit';
-      const ivW = mm({ 600: 403, 700: 503, 800: 603 }[s.width] || 403), ivH = H - mm(300);
-      ivu.add(mesh(box(ivW, ivH, mm(20)), frameM));
-      for (let i = 0; i < 4; i++) { const f = GFX.fanUnit(200); f.rotation.y = Math.PI; f.scale.setScalar(0.85); f.position.set((i % 2 - 0.5) * ivW * 0.5, (i < 2 ? 1 : -1) * ivH * 0.28, -mm(15)); ivu.add(f); }
-      const sw = mesh(box(mm(40), mm(40), mm(20)), memo('mainSwitch', () => new THREE.MeshStandardMaterial({ name: 'Hauptschalter', color: '#E3B617', roughness: 0.5 }))); sw.position.set(0, 0, -mm(20)); ivu.add(sw);
-      const knob = mesh(box(mm(10), mm(34), mm(10)), memo('redKnob', () => new THREE.MeshStandardMaterial({ color: '#C4161C', roughness: 0.4 }))); knob.position.set(0, 0, -mm(32)); ivu.add(knob);
-      const ivd = mesh(plane(mm(56), mm(22)), screenMat('ivuDisp', '1,5 m/s', { w: 256, h: 96, font: '700 54px "JetBrains Mono", monospace', color: '#DDF6FF', bg: '#0B2330' })); ivd.rotation.y = Math.PI; ivd.position.set(0, mm(70), -mm(10.6)); ivu.add(ivd);
+      const ivW = mm({ 600: 403, 700: 503, 800: 603 }[s.width] || 403), ivH = mm(H > mm(2000) ? 1902 : 1702);
+      ivu.add(mesh(box(ivW, ivH, mm(20)), frameM, { cast: true }));
+      for (const ex of [-1, 1]) ivu.add(mesh(box(mm(20), ivH, mm(153)), frameM).translateX(ex * (ivW / 2 - mm(10))).translateZ(mm(66)));
+      const fanD = Math.min(ivW - mm(70), mm(330)), panelH = mm(170), pitch = (ivH - panelH - mm(60)) / 4;
+      for (let i = 0; i < 4; i++) {
+        const yy = ivH / 2 - mm(30) - pitch * (i + 0.5) - (i >= 2 ? panelH : 0);
+        const fr = mesh(holedPlate('ivuFr' + Math.round(fanD * 1000), fanD + mm(30), fanD + mm(30), mm(3), [circlePath(0, 0, fanD / 2)]), M.plasticBlack); fr.position.set(0, yy, -mm(12)); ivu.add(fr);
+        const f = GFX.fanUnit(Math.round(fanD * 1000)); f.rotation.y = Math.PI; f.position.set(0, yy, -mm(22)); f.name = 'EC-Axialventilator ' + (i + 1); ivu.add(f);
+      }
+      const py = ivH / 2 - mm(30) - 2 * pitch - panelH / 2;
+      const pnl = mesh(rbox(ivW - mm(60), panelH - mm(20), mm(8), mm(3), 2), M.devBody); pnl.position.set(0, py, -mm(14)); pnl.name = 'Bedienfeld'; ivu.add(pnl);
+      const sw = mesh(box(mm(44), mm(44), mm(16)), memo('mainSwitch', () => new THREE.MeshStandardMaterial({ name: 'Hauptschalter', color: '#E3B617', roughness: 0.5 }))); sw.position.set(-mm(60), py, -mm(22)); ivu.add(sw);
+      const knob = mesh(box(mm(10), mm(36), mm(10)), memo('redKnob', () => new THREE.MeshStandardMaterial({ color: '#C4161C', roughness: 0.4 }))); knob.position.set(-mm(60), py, -mm(33)); ivu.add(knob);
+      const ivd = mesh(plane(mm(56), mm(22)), screenMat('ivuDisp', '1,5 m/s', { w: 256, h: 96, font: '700 54px "JetBrains Mono", monospace', color: '#DDF6FF', bg: '#0B2330' })); ivd.rotation.y = Math.PI; ivd.position.set(mm(50), py, -mm(18.6)); ivu.add(ivd);
       ivu.position.set(0, 0, -t - mm(30)); leaf.add(ivu);
     }
     pivot.add(leaf);
@@ -740,16 +758,36 @@ const RackModel = (() => {
     for (let k = 0; k < 2; k++) { const rj = mesh(box(mm(14), mm(12), mm(4)), M.portInner); rj.position.set(mm(55), mm(48) - k * mm(20), mm(151)); cb.add(rj); }
     const sw = mesh(rbox(mm(22), mm(40), mm(8), mm(2), 2), M.plasticBlack); sw.position.set(mm(55), -mm(30), mm(152)); cb.add(sw);
     const cbr = mesh(box(mm(90), mm(10), mm(14)), M.plasticBlack); cbr.position.set(-mm(10), -mm(60), mm(155)); cbr.name = 'Griffleiste'; cb.add(cbr);
-    // Lamellen-Wärmeübertrager zur Rackseite (flach, im Rahmen verschraubt)
-    const coilMat = memo('scCoil3' + !!SC.dx, () => { const t = (SC.dx ? GFX.finTex('#3E444B') : GFX.gridCoilTex()).clone(); t.repeat.set(4, 12); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ name: 'Lamellen-Wärmeübertrager', map: t, metalness: 0.55, roughness: 0.4 }); });
-    const cH = h - mm(420), cD = d - mm(420);
-    const coil = mesh(box(mm(30), cH, cD), coilMat); coil.name = 'Wärmeübertrager'; coil.position.set(-w / 2 + mm(40), base + h / 2 + mm(60), -mm(60)); g.add(coil);
-    for (const sy of [-1, 1]) add(mesh(box(mm(36), mm(30), cD + mm(30)), chassis), -w / 2 + mm(40), base + h / 2 + mm(60) + sy * (cH / 2 + mm(15)), -mm(60));
-    for (const sz of [-1, 1]) add(mesh(box(mm(36), cH + mm(60), mm(30)), chassis), -w / 2 + mm(40), base + h / 2 + mm(60), -mm(60) + sz * (cD / 2 + mm(15)));
-    for (let k = 0; k < 8; k++) for (const sy of [-1, 1]) { const sc = mesh(GFX.FAST.lensTX20Black(), M.vc); sc.rotation.y = -Math.PI / 2; sc.position.set(-w / 2 + mm(21.5), base + h / 2 + mm(60) + sy * (cH / 2 + mm(15)), -mm(60) - cD / 2 + k * cD / 7); g.add(sc); }
-    // Anschlüsse Kaltwasser 1¼" (Kältemittel bei DX) im Bodenbereich, Wanne für Kondensat
+    // Zwei V-förmig angeordnete Hochleistungs-Wärmeübertrager mit Spritzschutz (Manual Sidecooler cw S. 18–19):
+    // in der Draufsicht von den hinteren Ecken zum Lüfterschacht vorne zusammenlaufend, dazwischen die
+    // innenliegende Rohrbaugruppe mit Regelventil; Lamellenfläche hellblau mit Raster (Katalog IT-Cooling S. 38/42)
+    const coilMat = memo('scCoil4' + !!SC.dx, () => { const t = (SC.dx ? GFX.finTex('#3E444B') : GFX.gridCoilTex()).clone(); t.repeat.set(5, 12); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ name: 'Lamellen-Wärmeübertrager', map: t, metalness: 0.55, roughness: 0.4 }); });
+    const cH = h - mm(420), cY = base + h / 2 + mm(40);
+    const zRear = -d / 2 + mm(60), zFrontC = d / 2 - mm(250);
+    for (const sx of [-1, 1]) {
+      const x0 = sx * (w / 2 - mm(52)), x1 = sx * mm(26);
+      const len = Math.hypot(zFrontC - zRear, x1 - x0), ang = Math.atan2(x1 - x0, zFrontC - zRear);
+      const cg = new THREE.Group(); cg.name = 'Hochleistungswärmeübertrager ' + (sx < 0 ? 'links' : 'rechts'); cg.position.set((x0 + x1) / 2, cY, (zRear + zFrontC) / 2); cg.rotation.y = ang; g.add(cg);
+      cg.add(mesh(box(mm(36), cH, len), coilMat, { cast: true }));
+      for (const sy of [-1, 1]) cg.add(mesh(box(mm(42), mm(24), len + mm(10)), M.zincDark).translateY(sy * (cH / 2 + mm(12))));
+      for (const sz of [-1, 1]) cg.add(mesh(box(mm(42), cH + mm(48), mm(14)), M.zincDark).translateZ(sz * (len / 2 + mm(7))));
+      const spl = mesh(box(mm(2), cH, len), memo('scSpray', () => new THREE.MeshStandardMaterial({ name: 'Spritzschutz', color: '#2B2E33', roughness: 0.7, transparent: true, opacity: 0.55 }))); spl.position.x = -sx * mm(20); spl.name = 'Spritzschutz'; cg.add(spl);
+      for (let k = 0; k < 7; k++) for (const yy of [-cH / 2 - mm(30), cH / 2 + mm(30)]) { const bend = mesh(GFX.torus(mm(8), mm(3), 6, 12, Math.PI), M.copper); bend.rotation.set(yy > 0 ? 0 : Math.PI, Math.PI / 2, 0); bend.position.set(0, yy, -len / 2 + mm(40) + k * (len - mm(80)) / 6); cg.add(bend); }
+    }
+    // Innenliegende Rohrbaugruppe mit Regelventil (Kupfer, Stellantrieb orange) zwischen den Wärmeübertragern;
+    // Kaltwasseranschluss 1¼" von unten (Bodenöffnung Ø 35 bei 656,1 mm ab Front, Manual S. 20)
+    const zConn = d / 2 - mm(656.1), pipeTop = base + h * 0.62;
+    for (const [dx, ring] of [[-mm(22), M.pipeSupply], [mm(22), M.pipeReturn]]) {
+      add(mesh(cyl(mm(21), mm(21), pipeTop - base - mm(40), 18), M.copper), dx, base + mm(40) + (pipeTop - base - mm(40)) / 2, zConn).name = 'Rohrbaugruppe Kupfer 1¼"';
+      add(mesh(cyl(mm(22.5), mm(22.5), mm(14), 18), ring), dx, base + mm(120), zConn);
+      add(mesh(cyl(mm(17), mm(17), Math.abs(zFrontC - zConn) * 0.6, 14), M.copper), dx, pipeTop, zConn + (zFrontC - zConn) * 0.3).rotation.x = Math.PI / 2;
+    }
+    add(mesh(cyl(mm(30), mm(30), mm(70), 20), M.brass), -mm(22), base + h * 0.42, zConn).name = 'Regelventil';
+    const act = add(mesh(rbox(mm(70), mm(90), mm(110), mm(6), 3), memo('belimoOrange', () => new THREE.MeshStandardMaterial({ name: 'Stellantrieb', color: '#E8762C', roughness: 0.45 }))), -mm(22), base + h * 0.42 + mm(80), zConn); act.name = 'Stellantrieb Regelventil';
+    add(mesh(box(mm(60), mm(30), mm(100)), M.plasticGrey), -mm(22), base + h * 0.42 + mm(140), zConn);
+    // Kondensatwanne mit Ablauf Ø 16,5 mm (außen) und Pumpe/Schwimmerschalter-Gehäuse
     add(mesh(box(w - mm(84), mm(30), d - mm(300)), chassis), 0, base + mm(55), -mm(80)).name = 'Kondensatwanne';
-    for (const [dx, mat] of [[-mm(45), M.pipeSupply], [mm(45), M.pipeReturn]]) { const p = mesh(cyl(mm(21), mm(21), mm(160), 16), M.insulation); p.position.set(dx, base + mm(80), -d / 2 + mm(140)); g.add(p); const r = mesh(cyl(mm(22), mm(22), mm(16), 16), mat); r.position.set(dx, base + mm(150), -d / 2 + mm(140)); g.add(r); }
+    add(mesh(cyl(mm(8.25), mm(8.25), mm(80), 12), M.plasticGrey), mm(60), base + mm(20), d / 2 - mm(300)).name = 'Kondensatanschluss Ø 16,5';
     // Geschlossene Stahltür mit Innenblech, Touch-Display außen oben
     const door = new THREE.Group(); door.name = 'Tür SideCooler'; door.position.set(0, base + h / 2, d / 2 + mm(6));
     door.add(mesh(rbox(w - mm(4), h - mm(8), mm(22), mm(2), 2), pm, { cast: true, receive: true }).translateZ(-mm(11)));
