@@ -33,12 +33,12 @@ export function connectEditorPreview({ frame, read, onStatus = () => {}, win = w
   };
   win.addEventListener('message', receiveShot);
   /** Aktuelle Ansicht der Vorschau als freigestelltes Bild (WebP) @returns {Promise<Blob>} */
-  function capture({ timeoutMs = 60000 } = {}) {
+  function capture({ timeoutMs = 90000, view = 'hero' } = {}) {
     if (!ready) return Promise.reject(new Error('Die Kundenansicht ist noch nicht bereit.'));
     return new Promise((resolve, reject) => {
       const id = ++shotNo;
       shots.set(id, { resolve, reject, timer: setTimeout(() => { shots.delete(id); reject(new Error('Die Aufnahme dauert zu lange.')); }, timeoutMs) });
-      send({ type: PREFIX + 'capture', id });
+      send({ type: PREFIX + 'capture', id, view: view === 'current' ? 'current' : 'hero' });
     });
   }
   win.addEventListener('message', receive); frame.addEventListener('load', connect); connect();
@@ -48,7 +48,7 @@ export function connectEditorPreview({ frame, read, onStatus = () => {}, win = w
 /* ---------- 3. Titelbild ---------- */
 // Transparenten Rand entfernen und auf ein einheitliches Seitenverhältnis (4:3) mit etwas Luft setzen:
 // Alle Kacheln der Übersicht zeigen ihr Produkt so gleich groß und mittig.
-export async function trimToCard(blob, { ratio = 4 / 3, pad = .08, maxW = 1200 } = {}) {
+export async function trimToCard(blob, { ratio = 4 / 3, pad = .06, maxW = 1600 } = {}) {
   const bmp = await createImageBitmap(blob);
   const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
@@ -75,7 +75,7 @@ export function serveEditorPreview({ productId, apply, capture = null, win = win
     if (data?.type === PREFIX + 'connect') { ready(); return; }
     if (data?.type === PREFIX + 'capture' && Number.isSafeInteger(data.id)) {
       if (!capture) { send({ type: PREFIX + 'capture-error', id: data.id, message: 'Diese Vorschau kann keine Aufnahmen erstellen.' }); return; }
-      Promise.resolve().then(capture).then(raw => trimToCard(raw))
+      Promise.resolve().then(() => capture({ view: data.view === 'current' ? 'current' : 'hero' })).then(raw => trimToCard(raw))
         .then(blob => send({ type: PREFIX + 'captured', id: data.id, blob }))
         .catch(error => send({ type: PREFIX + 'capture-error', id: data.id, message: error.message || 'Die Ansicht konnte nicht aufgenommen werden.' }));
       return;

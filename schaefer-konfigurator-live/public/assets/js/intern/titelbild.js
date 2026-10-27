@@ -35,17 +35,19 @@ async function captureHidden(url, read, { timeoutMs = 90000 } = {}) {
         if (status === 'error') { clearTimeout(timer); reject(new Error(message || 'Die Kundenansicht ist nicht verfügbar.')); }
       } });
     });
-    // Modell, Texturen und Schatten fertig aufbauen lassen
-    await new Promise(r => setTimeout(r, 1200));
-    return await conn.capture();
+    // Die Vorschau wartet selbst, bis das Modell fertig aufgebaut ist (captureCover)
+    return await conn.capture({ view: 'hero' });
   } finally { conn?.dispose(); frame.remove(); }
 }
 
 /* ---------- 2. Speichern ---------- */
+// Fassung des automatischen Bildaufbaus: ältere automatische Bilder (falscher Ausschnitt, zu klein) werden neu erstellt
+export const COVER_VERSION = 2;
+const outdated = cover => !!cover?.auto && (cover.v || 1) < COVER_VERSION;
 async function store(productId, blob, auto) {
   const file = new File([blob], `titelbild-${productId}.webp`, { type: 'image/webp' });
   const up = await uploadFile(file, { produkt: productId, kind: 'bild' });
-  return (await api(`/api/intern/produkte/${encodeURIComponent(productId)}/titelbild`, { method: 'PUT', body: { url: up.item.url, auto } })).cover;
+  return (await api(`/api/intern/produkte/${encodeURIComponent(productId)}/titelbild`, { method: 'PUT', body: { url: up.item.url, auto, v: COVER_VERSION } })).cover;
 }
 
 /**
@@ -73,15 +75,15 @@ export function createCoverTool({ productId, previewUrl, read, visiblePreview, p
     async takeVisible() {
       const pv = visiblePreview();
       if (!pv?.ready) throw new Error('Bitte warten, bis die Kundenansicht geladen ist.');
-      await run('wahl', async () => store(productId(), await pv.capture(), false));
+      await run('wahl', async () => store(productId(), await pv.capture({ view: 'current' }), false));
     },
     // Automatisch: Standardansicht des aktuellen Entwurfs (unsichtbar im Hintergrund)
     async refreshAuto({ force = false } = {}) {
       const p = product(), id = productId();
       if (!canRender() || busy || (p.cover && !p.cover.auto && !force)) return;
-      if (!force && (p.cover || autoTried === id)) return;
+      if (!force && ((p.cover && !outdated(p.cover)) || autoTried === id)) return;
       autoTried = id;
-      await run('auto', async () => store(id, await captureHidden(previewUrl(), read), true)).catch(() => {});
+      await run('auto', async () => store(id, await captureHidden(previewUrl(), read), true)).catch(() => {});   // Fehler steht im Baustein
     },
     /* ---------- 3. Baustein ---------- */
     html({ withTake = true } = {}) {
@@ -105,7 +107,7 @@ let listRun = null;
 const previewFor = p => p.area === 'rack' ? `/rack?entwurf=${encodeURIComponent(p.id)}&editorVorschau=1` : `/konfigurator?p=${encodeURIComponent(p.id)}&editorVorschau=1`;
 export function autoCoversFor(items, { onDone = () => {}, alive = () => true } = {}) {
   if (listRun) return listRun;
-  const todo = items.filter(p => !p.cover && p.status !== 'archiviert' && ['builder', 'glb', 'rack'].includes(p.modelType));
+  const todo = items.filter(p => (!p.cover || outdated(p.cover)) && p.status !== 'archiviert' && ['builder', 'glb', 'rack'].includes(p.modelType));
   listRun = (async () => {
     for (const p of todo) {
       if (!alive()) break;

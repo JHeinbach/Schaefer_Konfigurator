@@ -971,11 +971,11 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Eigener Offscreen-Composer ohne MSAA (die Akkumulation glättet), Auflösung bis 8K,
      64 Subpixel-Durchläufe mit Umgebungsverdeckung, Rücklesen in Streifen, Kodierung
      asynchron im Browser (mehrere Kerne).                                             */
-  function makeComposer(w, h) {
+  function makeComposer(w, h, { ao = false } = {}) {
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 0 });
     const c = new EffectComposer(renderer, rt); c.setPixelRatio(1); c.setSize(w, h);
     c.addPass(new RenderPass(scene, camera));
-    if (GFX.quality.level !== 'standard') { const g = new GTAOPass(scene, camera, w, h); g.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 24 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); g.blendIntensity = 0.55; c.addPass(g); }
+    if (ao || GFX.quality.level !== 'standard') { const g = new GTAOPass(scene, camera, w, h); g.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 24 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); g.blendIntensity = 0.55; c.addPass(g); }
     c.addPass(new OutputPass());
     return c;
   }
@@ -1057,7 +1057,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Jede Kachel bleibt klein genug für jede Grafikkarte, nach wenigen Durchläufen wird synchronisiert und der
      Browser bedient – kein Einfrieren, kein Abbruch durch den GPU-Watchdog, Speicherbedarf unabhängig von der
      Zielgröße. Die Überlappung folgt dem Radius der Umgebungsverdeckung, damit an Kachelgrenzen keine Nähte entstehen. */
-  async function renderLarge(w, h, { transparent = false, samples = 64, view = null, pose = null, onProgress = null } = {}) {
+  /* Großes Rendering (4K/8K, Titelbild): unabhängig von der Darstellungsqualität immer mit voller Detailstufe,
+     4096er-Schatten und Umgebungsverdeckung – sonst hätte ein 8K-Bild nur die Details der Live-Ansicht.
+     framing: 'current' = Blickrichtung der Live-Ansicht, aber passend auf das Bildformat eingerahmt (nichts abgeschnitten). */
+  async function renderLarge(w, h, { transparent = false, samples = 64, view = null, pose = null, framing = null, onProgress = null } = {}) {
     if (exporting) throw new Error('Es wird bereits ein Rendering berechnet');
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
     exporting = true;
@@ -1067,6 +1070,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });
     let comp = null, out = null, mask = null, maskTmp = null, maskMat = null;
+    const lods = [], shadowSize = key.shadow.mapSize.clone();
+    if (framing === 'current' && !pose && baseBox && !baseBox.isEmpty()) pose = poseForBox(baseBox, camera.position.clone().sub(controls.target).normalize().toArray(), 1.06, w / h);
+    root.traverse(o => { if (o.isLOD) { lods.push([o, o.autoUpdate]); o.autoUpdate = false; o.levels.forEach((v, i) => { v.object.visible = i === 0; }); } });
+    if (shadowSize.x < 4096) { key.shadow.mapSize.set(4096, 4096); key.shadow.map?.dispose(); key.shadow.map = null; }
     try {
       camera.aspect = w / h; camera.zoom = 1; camera.updateProjectionMatrix();
       if (view) { tween = null; fit(view, 0, true); }
@@ -1080,7 +1087,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       const aoR = THREE.MathUtils.clamp(dist * 0.045, 0.012, 0.12), pxPerM = h / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
       const pad = cols * rows > 1 ? Math.min(320, Math.max(48, Math.ceil(aoR * pxPerM * 1.4))) : 0;
       const tw = cw + 2 * pad, th = ch + 2 * pad;
-      comp = makeComposer(tw, th); aoFor(comp, dist);
+      comp = makeComposer(tw, th, { ao: true }); aoFor(comp, dist);
       out = new THREE.WebGLRenderTarget(tw, th, { type: THREE.FloatType, depthBuffer: false });
       if (transparent) {
         mask = new THREE.WebGLRenderTarget(tw, th, { type: THREE.FloatType, depthBuffer: false });
@@ -1136,6 +1143,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid; controls.enabled = prev.ctl;
       camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
       tween = prev.tween; current = prev.current;
+      for (const [l, auto] of lods) l.autoUpdate = auto;
+      if (!key.shadow.mapSize.equals(shadowSize)) { key.shadow.mapSize.copy(shadowSize); key.shadow.map?.dispose(); key.shadow.map = null; }
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark();
       exporting = false; dirty = true; acc = 0;
     }

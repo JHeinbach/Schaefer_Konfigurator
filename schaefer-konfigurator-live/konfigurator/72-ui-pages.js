@@ -146,7 +146,8 @@ async function renderProjects() {
 /* ---------- Export ---------- */
 const EXPORTS = [
   { k: 'pdf', ext: 'PDF', t: 'Angebotsunterlage', d: 'Bild, Daten und Stückliste zum Drucken oder als PDF' },
-  { k: 'png', ext: 'PNG', t: 'Rendering 4K', d: '3.840 × 2.160 Pixel, geglättet' },
+  { k: 'png', ext: 'PNG', t: 'Rendering 4K', d: '3.840 × 2.160 Pixel, volle Detailstufe' },
+  { k: 'png8', ext: 'PNG', t: 'Rendering 8K', d: '7.680 × 4.320 Pixel für Druck und Messe' },
   { k: 'pngT', ext: 'PNG', t: 'Freigestelltes Rendering', d: 'transparenter Hintergrund, 3.000 × 3.000' },
   { k: 'glb', ext: 'GLB', t: '3D-Modell', d: 'Blender, CAD-Viewer, Unreal (glTF 2.0)' },
   { k: 'usdz', ext: 'USDZ', t: 'AR-Modell', d: 'Augmented Reality auf iPhone und iPad' },
@@ -191,7 +192,8 @@ const Exporter = {
       preise: { waehrung: o.waehrung, vollstaendig: o.vollstaendig, mwstSatz: o.mwstSatz, ...o.summen } };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), fileBase() + '.json');
   },
-  async png(w, h, transparent, onProgress) { const blob = await Stage.renderBlob(w, h, { transparent, samples: 48, pose: Stage.shotPose('hero', w / h), onProgress }); saveBlob(blob, `${fileBase()}${transparent ? '_freigestellt' : ''}.png`); },
+  // Aktueller Blickwinkel, passend auf das Bildformat eingerahmt (nichts abgeschnitten), volle Detailstufe
+  async png(w, h, transparent, onProgress) { const blob = await Stage.renderBlob(w, h, { transparent, samples: 48, framing: 'current', onProgress }); saveBlob(blob, `${fileBase()}${w >= 7680 ? '_8K' : w >= 3840 ? '_4K' : ''}${transparent ? '_freigestellt' : ''}.png`); },
 };
 async function doExport(k) {
   closeOverlays();
@@ -205,9 +207,11 @@ async function doExport(k) {
     else if (k === 'usdz') { toast('AR-Modell wird erstellt …', { ms: 8000 }); await Exporter.usdz(); toast('USDZ exportiert'); }
     else if (k === 'csv') { Exporter.csv(); toast('Stückliste exportiert'); }
     else if (k === 'json') { Exporter.json(); toast('Konfiguration exportiert'); }
-    else if (k === 'png' || k === 'pngT') {
+    else if (k === 'png' || k === 'png8' || k === 'pngT') {
       if (Stage.exporting) { toast('Es wird bereits ein Rendering berechnet – bitte einen Moment warten.'); return; }
-      const [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      let [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], png8: [7680, 4320, false, 'Rendering 8K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      // iPhone/iPad begrenzen Bildflächen auf ~16,7 Mio. Pixel – dort 8K nicht versuchen
+      if (w * h > 16.7e6 && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { [w, h, label] = [3840, 2160, 'Rendering 4K']; toast('8K ist auf diesem Gerät nicht möglich – es wird in 4K gerendert.'); }
       let pct = -1; const prog = f => { const p = Math.min(99, Math.floor(f * 100)); if (p !== pct) { pct = p; toast(`${label} wird berechnet … ${p} %`, { ms: 120000 }); } };
       prog(0); await new Promise(r => setTimeout(r, 30));
       await Exporter.png(w, h, tr, prog);

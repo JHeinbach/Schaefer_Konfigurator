@@ -399,7 +399,7 @@ export function registerStaff(r) {
   r.put('/api/intern/produkte/:id/titelbild', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 4096);
-    sendJson(res, 200, { ok: true, ...(await catalog.setCover(params.id, b.url ?? null, user, { auto: b.auto === true })) });
+    sendJson(res, 200, { ok: true, ...(await catalog.setCover(params.id, b.url ?? null, user, { auto: b.auto === true, v: Number(b.v) || 1 })) });
   });
   r.post('/api/intern/produkte/:id/status', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');

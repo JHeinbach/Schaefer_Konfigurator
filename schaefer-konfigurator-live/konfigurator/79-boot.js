@@ -37,7 +37,14 @@ const StageFloat = createStageFloat({
 /* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
    Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
    übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */
-const captureCover = () => Stage.renderBlob(1600, 1200, { transparent: true, samples: 32 });
+// Erst aufnehmen, wenn das Modell fertig aufgebaut ist; automatisch = Standardansicht, gewählt = aktueller
+// Blickwinkel – beide passend eingerahmt, damit in der Übersicht nichts abgeschnitten oder winzig ist.
+const captureCover = async ({ view = 'hero' } = {}) => {
+  for (let i = 0; i < 300 && (App.building || !Stage.contentBox || Stage.contentBox.isEmpty()); i++) await new Promise(r => setTimeout(r, 100));
+  await new Promise(r => setTimeout(r, 250));
+  const opts = view === 'current' ? { framing: 'current' } : { pose: Stage.shotPose('hero', 4 / 3) || undefined, framing: 'current' };
+  return Stage.renderBlob(2000, 1500, { transparent: true, samples: 32, ...opts });
+};
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;

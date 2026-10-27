@@ -172,7 +172,8 @@ async function doExport(k) {
     else if (k === 'png' || k === 'png8' || k === 'pngT') {
       // Große Renderings entstehen gekachelt im Hintergrund – die Seite bleibt bedienbar, der Fortschritt steht in der Meldung
       if (Stage.exporting) { toast('Es wird bereits ein Rendering berechnet – bitte einen Moment warten.'); return; }
-      const [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], png8: [7680, 4320, false, 'Rendering 8K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      let [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], png8: [7680, 4320, false, 'Rendering 8K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      if (w * h > 16.7e6 && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { [w, h, label] = [3840, 2160, 'Rendering 4K']; toast('8K ist auf diesem Gerät nicht möglich – es wird in 4K gerendert.'); }
       let pct = -1; const prog = f => { const p = Math.min(99, Math.floor(f * 100)); if (p !== pct) { pct = p; toast(`${label} wird berechnet … ${p} %`, { ms: 120000 }); } };
       prog(0); await new Promise(r => setTimeout(r, 30));
       await Exporter.png(s, w, h, tr, 64, prog);

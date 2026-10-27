@@ -960,6 +960,7 @@ body.no-product #cbar { display: none; }
 .pk { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); animation: riseSm .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); transition: box-shadow var(--t3) var(--ease), transform var(--t3) var(--ease); }
 .pk.cur { box-shadow: 0 0 0 2px var(--brand), var(--sh-sm); }
 .pk-img { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; color: var(--ink-3); background: radial-gradient(ellipse 90% 80% at 50% 35%, #FFFFFF, #E9EDF0); cursor: pointer; }
+.pk-img img { position: absolute; inset: 0; box-sizing: border-box; }
 .pk-img img, .pk-pv img { width: 100%; height: 100%; object-fit: contain; padding: 6%; filter: drop-shadow(0 12px 16px rgba(0,0,0,.14)); transition: transform .6s var(--ease); }
 .pk-pv { display: grid; width: 100%; height: 100%; }
 .pk-ph { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.7); box-shadow: 0 0 0 1px var(--hair); }
