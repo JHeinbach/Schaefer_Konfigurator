@@ -10,6 +10,7 @@ const RackModel = (() => {
   const { M, box, rbox, cyl, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath, plane, memo, powder } = GFX;
   const PROFILE = 43.5, DOOR_T = 22;
   const ral9006 = () => memo('ral9006', () => new THREE.MeshStandardMaterial({ name: 'RAL 9006 Weißaluminium', color: '#A5A8A6', metalness: 0.8, roughness: 0.35 }));
+  const k5 = v => v.toFixed(5);
   const screenMat = (key, text, o) => memo(key, () => { const t = GFX.textTex(text, o); return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.12 }); });
 
   /* ================= Griffe / Schließsysteme ================= */
@@ -44,14 +45,23 @@ const RackModel = (() => {
     // Serien-Schwenkhebelgriff (schwarz, SCHÄFER-Logo) mit EK333 bzw. Profilhalbzylinder
     g.name = lock === 'cyl' ? 'Schwenkhebelgriff mit Profilhalbzylinder 30/10' : 'Schwenkhebelgriff EK333';
     const H = mm(series === 'px' ? 170 : 186), W = mm(38);
-    g.add(mesh(rbox(W, H, mm(11), mm(9), 4), M.plasticBlack, { cast: true }).translateZ(mm(5.5)));
-    const well = mesh(rbox(W - mm(8), H - mm(24), mm(2), mm(6), 3), M.plasticMatte); well.position.set(0, -mm(6), mm(10.4)); g.add(well);
-    const lever = mesh(rbox(W - mm(12), H - mm(52), mm(9), mm(7), 4), M.plasticBlack, { cast: true }); lever.position.set(0, -mm(14), mm(14)); lever.name = 'Hebel'; g.add(lever);
-    const logo = mesh(plane(mm(104), mm(12)), memo('logoHandleMat', () => new THREE.MeshStandardMaterial({ map: GFX.textTex('SCHÄFER', { w: 512, h: 64, font: '800 50px "Inter", Arial', color: '#8C9096' }), transparent: true, roughness: 0.5 })));
-    logo.rotation.z = Math.PI / 2; logo.position.set(0, -mm(14), mm(18.6)); g.add(logo);
-    const cylM = mesh(cyl(mm(8.5), mm(8.5), mm(4), 28), lock === 'cyl' ? M.brass : M.chrome); cylM.rotation.x = Math.PI / 2; cylM.position.set(0, H / 2 - mm(20), mm(12)); g.add(cylM);
-    const kw = mesh(box(mm(1.6), mm(9), mm(1)), M.portInner); kw.position.set(0, H / 2 - mm(20), mm(14.2)); g.add(kw);
-    if (lock !== 'cyl') { const tri = mesh(box(mm(4.5), mm(4.5), mm(1)), M.portInner); tri.rotation.z = Math.PI / 4; tri.position.set(0, H / 2 - mm(20), mm(14.25)); g.add(tri); }
+    // Griffschale und Hebel als Langrund (Katalogbild: vollständig gerundete Enden)
+    const pill = (w, h, d, bev) => memo(`pill${k5(w)}${k5(h)}${k5(d)}`, () => {
+      const r = w / 2, hh = h / 2 - r, sh = new THREE.Shape();
+      sh.absarc(0, hh, r, 0, Math.PI, false); sh.lineTo(-r, -hh); sh.absarc(0, -hh, r, Math.PI, Math.PI * 2, false); sh.lineTo(r, hh);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: d - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 24 });
+      geo.translate(0, 0, bev); return geo;
+    });
+    g.add(mesh(pill(W, H, mm(11), mm(1.5)), M.plasticMatte, { cast: true }));
+    const lever = mesh(pill(W - mm(9), H - mm(14), mm(8), mm(1.6)), M.plasticBlack, { cast: true }); lever.position.set(0, 0, mm(10.5)); lever.name = 'Hebel'; g.add(lever);
+    // Katalogbild S. 13/20: Emblem und Schriftzug hellgrau im oberen Hebelteil, Schließzylinder unten
+    const logoMat = memo('logoHandleMat2', () => new THREE.MeshStandardMaterial({ map: GFX.textTex('SCHÄFER', { w: 512, h: 64, font: '700 46px "Inter", Arial', color: '#C4C8CC' }), transparent: true, roughness: 0.45 }));
+    const logo = mesh(plane(mm(78), mm(10)), logoMat); logo.rotation.z = Math.PI / 2; logo.position.set(0, mm(6), mm(18.6)); logo.name = 'Logo'; g.add(logo);
+    const emb = mesh(GFX.torus(mm(4.2), mm(1.1), 8, 28), memo('logoEmb', () => new THREE.MeshStandardMaterial({ color: '#C4C8CC', roughness: 0.4 }))); emb.position.set(0, mm(54), mm(18.7)); emb.scale.z = 0.3; g.add(emb);
+    const cy = -H / 2 + mm(30);
+    const cylM = mesh(cyl(mm(7.5), mm(7.5), mm(4), 28), lock === 'cyl' ? M.brass : M.chrome); cylM.rotation.x = Math.PI / 2; cylM.position.set(0, cy, mm(17)); cylM.name = lock === 'cyl' ? 'Profilhalbzylinder 30/10' : 'Schließung EK333'; g.add(cylM);
+    const kw = mesh(box(mm(1.6), mm(8), mm(1)), M.portInner); kw.position.set(0, cy, mm(19.2)); g.add(kw);
+    if (lock !== 'cyl') { const tri = mesh(box(mm(4), mm(4), mm(1)), M.portInner); tri.rotation.z = Math.PI / 4; tri.position.set(0, cy, mm(19.25)); g.add(tri); }
     return g;
   }
 
@@ -407,21 +417,47 @@ const RackModel = (() => {
     } else if (b === 'rubber') {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(mesh(cyl(mm(12), mm(14), mm(11), 20), M.rubber, { cast: true }), sx * (W / 2 - mm(40)), mm(5.5), sz * (D / 2 - mm(50)));
     } else if (b.startsWith('plinth')) {
-      const h = mm(BASES[b].h), vent = /Vent/.test(b);
+      // Sockel nach Katalog S. 27: Sockelecken in Schrankfarbe (verschraubt), abnehmbare Blenden,
+      // belüftet mit versetzten Langlochreihen; nivellierbar über die Serien-Stellfüße unter den Ecken
+      const h = mm(BASES[b].h), vent = /Vent/.test(b), lift = mm(8);
       const pg = new THREE.Group(); pg.name = BASES[b].name; g.add(pg);
       const pAdd = (m, x, y, z) => { m.position.set(x, y, z); pg.add(m); return m; };
+      const cw = mm(62), hb = h - lift;
+      const slotRows = h > 0.15 ? 7 : 5, slotL = mm(64), slotH = mm(7), pitchX = mm(76);
+      const panel = (len, key) => {
+        const pw = len - 2 * cw - mm(2), ph = hb - mm(14);
+        if (!vent) return { geo: box(pw, ph, mm(1.5)), pw, ph };
+        const geo = memo(`plinthVentGeo${key}${Math.round(len * 1000)}${Math.round(h * 1000)}`, () => {
+          const holes = [], cols = Math.floor((pw - mm(30)) / pitchX), rowPitch = Math.min(mm(13), (ph - mm(24)) / (slotRows - 1)) * (h > 0.15 ? 1.7 : 1);
+          const y0r = -((slotRows - 1) * rowPitch) / 2;
+          for (let r = 0; r < slotRows; r++) {
+            const odd = r % 2, n = odd ? cols - 1 : cols, x0 = -((n - 1) * pitchX) / 2;
+            for (let c = 0; c < n; c++) holes.push(slotPath(x0 + c * pitchX, y0r + r * rowPitch, slotL, slotH));
+          }
+          return holedPlate(`plinthVent${key}${Math.round(len * 1000)}${Math.round(h * 1000)}`, pw, ph, mm(1.5), holes);
+        });
+        return { geo, pw, ph };
+      };
       for (const sz of [-1, 1]) {
-        const pw = W - mm(64), ph = h - mm(20);
-        const geo = vent ? memo(`plinthVentGeo${s.width}${Math.round(h * 1000)}`, () => {
-          const holes = []; const rows = h > 0.15 ? 6 : 3, cols = Math.floor((pw - mm(40)) / mm(58));
-          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) holes.push(slotPath(-((cols - 1) * mm(58)) / 2 + c * mm(58) + (r % 2 ? mm(29) : 0) - (r % 2 && c === cols - 1 ? mm(58) : 0), -(ph - mm(30)) / 2 + mm(6) + r * ((ph - mm(30)) / Math.max(1, rows - 1)), mm(42), mm(6)));
-          return holedPlate(`plinthVent${s.width}${Math.round(h * 1000)}`, pw, ph, mm(1.5), holes);
-        }) : box(pw, ph, mm(1.5));
-        const panel = mesh(geo, pm, { cast: true, receive: true }); panel.name = vent ? 'Sockelblende belüftet' : 'Sockelblende'; pAdd(panel, 0, mm(10) + ph / 2, sz * (D / 2 - mm(4)));
-        if (vent) { const back = mesh(box(pw - mm(20), ph - mm(20), mm(1)), M.filterMat); pAdd(back, 0, mm(10) + ph / 2, sz * (D / 2 - mm(14))); }
+        const { geo, ph } = panel(W, 'f');
+        const pn = mesh(geo, pm, { cast: true, receive: true }); pn.name = vent ? 'Sockelblende belüftet' : 'Sockelblende'; pAdd(pn, 0, lift + mm(7) + ph / 2, sz * (D / 2 - mm(2)));
+        if (vent) { const back = mesh(box(W - 2 * cw - mm(20), ph - mm(10), mm(1)), M.steelBlack); pAdd(back, 0, lift + mm(7) + ph / 2, sz * (D / 2 - mm(30))); }
       }
-      for (const sx of [-1, 1]) pAdd(mesh(box(mm(1.5), h - mm(20), D - mm(64)), pm, { cast: true, receive: true }), sx * (W / 2 - mm(4)), mm(10) + (h - mm(20)) / 2, 0);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) pAdd(mesh(box(mm(62), h, mm(62)), M.steelBlack, { cast: true }), sx * (W / 2 - mm(31)), h / 2, sz * (D / 2 - mm(31)));
+      for (const sx of [-1, 1]) {
+        const { geo, ph } = panel(D, 's');
+        const pn = mesh(geo, pm, { cast: true, receive: true }); pn.rotation.y = Math.PI / 2; pn.name = vent ? 'Sockelblende seitlich belüftet' : 'Sockelblende seitlich'; pAdd(pn, sx * (W / 2 - mm(2)), lift + mm(7) + ph / 2, 0);
+      }
+      // Sockelecken: gekantetes Eckblech mit Befestigungsschraube je Sichtseite
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const cx = sx * (W / 2 - cw / 2), cz = sz * (D / 2 - cw / 2);
+        pAdd(mesh(box(cw, hb, mm(1.5)), pm, { cast: true, receive: true }), cx, lift + hb / 2, sz * (D / 2 - mm(0.75))).name = 'Sockelecke';
+        pAdd(mesh(box(mm(1.5), hb, cw), pm, { cast: true, receive: true }), sx * (W / 2 - mm(0.75)), lift + hb / 2, cz);
+        pAdd(mesh(box(cw - mm(3), mm(1.5), cw - mm(3)), pm), cx, h - mm(0.75), cz);
+        const s1 = mesh(GFX.FAST.lensTX20Black(), M.vc); s1.name = 'Sockelschraube'; pAdd(s1, cx + sx * mm(6), lift + hb * 0.55, sz * (D / 2 + mm(0.2)));
+        if (sz < 0) s1.rotation.y = Math.PI;
+        const s2 = mesh(GFX.FAST.lensTX20Black(), M.vc); s2.rotation.y = sx * Math.PI / 2; pAdd(s2, sx * (W / 2 + mm(0.2)), lift + hb * 0.55, cz + sz * mm(6));
+        const f = mesh(GFX.levelFoot(), M.vc, { cast: true }); f.name = 'Stellfuß M12 (Sockel)'; f.scale.set(1, lift / mm(40), 1); pAdd(f, cx, 0, cz);
+      }
     } else if (b === 'castors' || b === 'castorsHeavy') {
       const heavy = b === 'castorsHeavy';
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const c = mesh(GFX.castor(!heavy && sz > 0), M.vc, { cast: true }); c.name = heavy ? 'Schwerlastrolle' : (sz > 0 ? 'Lenkrolle mit Feststeller' : 'Lenkrolle'); if (heavy) c.scale.set(1.1, 0.44, 1.1); add(c, sx * (W / 2 - mm(55)), 0, sz * (D / 2 - mm(70))); }
@@ -437,11 +473,13 @@ const RackModel = (() => {
     for (const [yy, inlet] of [[y0 + mm(big ? 380 : 300), true], [y0 + Hf - mm(big ? 380 : 300), false]]) {
       const u = new THREE.Group(); u.name = inlet ? 'Filterlüfter (Zuluft)' : 'Austrittsfilter'; u.position.set(W / 2, yy, 0); u.rotation.y = Math.PI / 2;
       u.add(mesh(rbox(size, size, depthOut, mm(4)), light, { cast: true }).translateZ(depthOut / 2));
-      const lamN = big ? 17 : 11;
+      // Durchgehende Lamellen im umlaufenden Rahmen (Katalog S. 28 / S. 81)
+      const lamN = big ? 26 : 16, inner = size - mm(big ? 28 : 18);
       const lam = [];
-      for (let i = 0; i < lamN; i++) for (const sx of [-1, 1]) lam.push([new THREE.BoxGeometry(size * 0.4, mm(2.2), mm(10)), '#C9CBC7', mat4(sx * size * 0.23, -size * 0.4 + i * size * 0.8 / (lamN - 1), depthOut + mm(1), -0.55, 0, 0)]);
-      u.add(mesh(memo('louvre' + big, () => mergeColored(lam)), M.vc));
-      u.add(mesh(box(mm(6), size * 0.86, mm(8)), light).translateZ(depthOut + mm(1)));
+      for (let i = 0; i < lamN; i++) lam.push([new THREE.BoxGeometry(inner, mm(1.6), mm(9)), '#C9CBC7', mat4(0, -inner / 2 + mm(3) + i * (inner - mm(6)) / (lamN - 1), depthOut + mm(3), -0.6, 0, 0)]);
+      const bw = (size - inner) / 2;
+      for (const sy of [-1, 1]) { lam.push([new THREE.BoxGeometry(size, bw, mm(6)), '#CDCFCB', mat4(0, sy * (size / 2 - bw / 2), depthOut + mm(3))]); lam.push([new THREE.BoxGeometry(bw, inner, mm(6)), '#CDCFCB', mat4(sy * (size / 2 - bw / 2), 0, depthOut + mm(3))]); }
+      u.add(mesh(memo('louvre2' + big, () => mergeColored(lam)), M.vc));
       const matF = mesh(box(size * 0.84, size * 0.84, mm(3)), M.filterMat); matF.position.z = depthOut - mm(4); u.add(matF);
       if (inlet) { const f = GFX.fanUnit(big ? 200 : 120, { grille: false }); f.position.z = -mm(15); f.scale.setScalar(0.9); u.add(f); }
       g.add(u);
@@ -456,7 +494,8 @@ const RackModel = (() => {
     const hw = mm(easy ? 44 : 65), hd = mm(easy ? 47 : 52.6);
     const body = memo('pduBody' + easy, () => easy ? new THREE.MeshStandardMaterial({ name: 'Alu natur', color: '#C3C7CB', metalness: 0.85, roughness: 0.35 }) : new THREE.MeshStandardMaterial({ name: 'Alu eloxiert schwarz', color: '#16171A', metalness: 0.55, roughness: 0.38 }));
     g.add(mesh(rbox(hw, len, hd, mm(3), 2), body));
-    for (const sy of [-1, 1]) g.add(mesh(box(hw + mm(2), mm(8), hd + mm(2)), M.plasticBlack).translateY(sy * (len / 2 - mm(4))));
+    // Endkappen Alu natur (iFlex-Produktbild), Gravurlinien der Sicherungsgruppen hell auf schwarzem Eloxal
+    for (const sy of [-1, 1]) g.add(mesh(rbox(hw + mm(1), mm(10), hd + mm(1), mm(2), 2), memo('pduCap', () => new THREE.MeshStandardMaterial({ name: 'Endkappe Alu natur', color: '#C6CACE', metalness: 0.85, roughness: 0.32 }))).translateY(sy * (len / 2 - mm(5))));
     const out = [], P2 = [];
     const face = hd / 2 + mm(1);
     const smart = p.pdu.cls !== 'B';
@@ -465,7 +504,7 @@ const RackModel = (() => {
     const groups = Math.max(1, (p.pdu.ph === 3 ? 3 : 1) * (p.pdu.amp === 32 ? 2 : 1));
     const per = { c13: Math.ceil((p.pdu.c13 || 0) / groups), c19: Math.ceil((p.pdu.c19 || 0) / groups), sch: Math.ceil((p.pdu.sch || 0) / groups) };
     let l13 = p.pdu.c13 || 0, l19 = p.pdu.c19 || 0, lsch = p.pdu.sch || 0;
-    const frameLine = (ya, yb) => { for (const yy of [ya, yb]) P2.push([new THREE.BoxGeometry(hw - mm(8), mm(0.8), mm(0.3)), '#6C7178', mat4(0, yy, face)]); for (const sx of [-1, 1]) P2.push([new THREE.BoxGeometry(mm(0.8), ya - yb, mm(0.3)), '#6C7178', mat4(sx * (hw / 2 - mm(4)), (ya + yb) / 2, face)]); };
+    const frameLine = (ya, yb) => { for (const yy of [ya, yb]) P2.push([new THREE.BoxGeometry(hw - mm(8), mm(0.8), mm(0.3)), '#AEB3B8', mat4(0, yy, face)]); for (const sx of [-1, 1]) P2.push([new THREE.BoxGeometry(mm(0.8), ya - yb, mm(0.3)), '#AEB3B8', mat4(sx * (hw / 2 - mm(4)), (ya + yb) / 2, face)]); };
     for (let gi = 0; gi < groups && y > -len / 2 + mm(60); gi++) {
       const gStart = y + mm(16);
       for (let k = 0; k < per.sch && lsch > 0; k++, lsch--) { P2.push([new THREE.CylinderGeometry(mm(19), mm(19), mm(2), 32).rotateX(Math.PI / 2), '#1C1D20', mat4(0, y, face)], [new THREE.CylinderGeometry(mm(16.5), mm(16.5), mm(3), 32).rotateX(Math.PI / 2), '#050506', mat4(0, y, face + mm(0.4))]); for (const sx of [-1, 1]) P2.push([new THREE.BoxGeometry(mm(2), mm(8), mm(3.2)), '#A9AEB3', mat4(sx * mm(15.5), y, face + mm(0.5))]); out.push({ y, type: 'Schuko' }); y -= mm(46); }
@@ -913,46 +952,98 @@ const RackModel = (() => {
   }
 
   /* ================= Gangeinhausung (Kalt-/Warmgang) ================= */
+  /* ================= Gangeinhausung iQdata Cold Section =================
+     Nach Katalog IT-Cooling (0112/03.24, S. 14–27) und Datenblättern Cold Section (02.12.2020):
+     Gangdach aus PC-Platten 6 mm (B1, milchig-transparent) auf eloxierten Alu-T-Profilen 50 × 50 × 2 mm
+     an jeder Schrankfuge und Alu-L-Auflagewinkeln entlang der Rackdächer; LED-Leuchte 1.197 × 297 × 50 mm
+     ersetzt ein Dachelement B 300 (nur Gangbreite 1.200/1.800). Stirnseiten: Schiebetür zweiflügelig
+     (Türblatt 1 mm Stahlschale + 30 mm Hartschaum, Sichtfenster ESG 3 mm, Muschelgriffe beidseitig,
+     lichte Breite ≈ Gangbreite − 150 mm, lichte Höhe 2.000 mm) mit Schienenträger 3 mm und Blende darüber,
+     alternativ Flügeltür (Alu-Rahmen 40 × 40 mm, Fenster PC 4 mm, Bügelgriffe). Blechteile in Schrankfarbe. */
   function containment(s, rowLen, aisle, top, target) {
-    const g = new THREE.Group(); g.name = s.containment === 'cold' ? 'Kaltgangeinhausung' : 'Warmgangeinhausung';
-    const cold = s.containment === 'cold';
-    const W = mm(s.width);
-    const pc = memo('pcRoof' + cold, () => new THREE.MeshPhysicalMaterial({ name: 'Polycarbonat 6 mm (B1)', color: cold ? '#DCEBFA' : '#FAE3DC', roughness: 0.18, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.2 }));
+    const g = new THREE.Group(); g.name = s.containment === 'cold' ? 'Kaltgangeinhausung iQdata Cold Section' : 'Warmgangeinhausung iQdata Cold Section';
+    const W = mm(s.width), base = mm(BASES[s.base].h);
+    const pc = memo('pcRoofOpal', () => new THREE.MeshPhysicalMaterial({ name: 'Polycarbonat 6 mm (B1)', color: '#E3ECF2', roughness: 0.28, metalness: 0,
+      transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.1 }));
+    const ledMatC = memo('csLed', () => new THREE.MeshStandardMaterial({ name: 'LED-Abdeckung Acrylglas', color: '#ffffff', emissive: '#F7F9FF', emissiveIntensity: 2.4, roughness: 0.4 }));
     const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
     const pm = powder(s.color);
-    for (const sz of [-1, 1]) add(mesh(box(rowLen + mm(120), mm(50), mm(50)), M.alu, { cast: true }), 0, top + mm(25), sz * (aisle / 2 + mm(25))).name = 'Dachträger';
-    const nBays = Math.max(1, Math.round(rowLen / W));
-    const bayW = rowLen / nBays;
-    for (let i = 0; i <= nBays; i++) { const tp = new THREE.Group(); tp.name = 'T-Profil'; tp.add(mesh(box(mm(50), mm(2), aisle + mm(50)), M.alu)); tp.add(mesh(box(mm(2), mm(50), aisle + mm(50)), M.alu).translateY(-mm(25))); add(tp, -rowLen / 2 + i * bayW, top + mm(52), 0); }
+    const k4 = v => v.toFixed(5);
+    const tShape = memo('csAluT', () => { const sh = new THREE.Shape(); const a = mm(50), t = mm(2); sh.moveTo(-a / 2, 0); sh.lineTo(a / 2, 0); sh.lineTo(a / 2, -t); sh.lineTo(t / 2, -t); sh.lineTo(t / 2, -a); sh.lineTo(-t / 2, -a); sh.lineTo(-t / 2, -t); sh.lineTo(-a / 2, -t); sh.lineTo(-a / 2, 0); return sh; });
+    const extr = (key, shape, len) => memo(key + k4(len), () => new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false }));
+    // Auflagewinkel Alu-L 50 × 50 × 2 entlang beider Rackreihen (auf dem Dach, Schenkel an der Gangkante)
+    for (const sz of [-1, 1]) {
+      add(mesh(box(rowLen, mm(50), mm(2)), M.alu, { cast: true }), 0, top + mm(25), sz * (aisle / 2 + mm(1))).name = 'Auflagewinkel Alu-L 50 × 50 × 2';
+      add(mesh(box(rowLen, mm(2), mm(50)), M.alu), 0, top + mm(1), sz * (aisle / 2 + mm(25)));
+    }
+    // Dachelemente: Teilung = Rackbreite; mittiges Element bei GB 1.200/1.800 als LED-Leuchte B 300
+    const nBays = Math.max(1, Math.round(rowLen / W)), bayW = rowLen / nBays;
+    const withLed = nBays >= 2 && (s.aisleWidth === 1200 || s.aisleWidth === 1800);
+    const plateY = top + mm(50) + mm(3);
+    for (let i = 0; i <= nBays; i++) {
+      const t = mesh(extr('csT', tShape, aisle + mm(40)), M.alu, { cast: true }); t.name = 'Gangdach T-Profil 50 × 50 × 2';
+      t.position.set(-rowLen / 2 + i * bayW, top + mm(50), -aisle / 2 - mm(20)); g.add(t);
+    }
     for (let i = 0; i < nBays; i++) {
       const cx = -rowLen / 2 + bayW * (i + 0.5);
-      const isLed = nBays >= 3 && i === Math.floor(nBays / 2);
-      if (isLed) {
-        add(mesh(box(bayW - mm(60), mm(50), mm(297)), M.alu), cx, top + mm(30), 0).name = 'LED-Leuchte';
-        add(mesh(box(bayW - mm(80), mm(4), mm(280)), memo('ledPanel', () => new THREE.MeshStandardMaterial({ color: '#000', emissive: '#F5F8FF', emissiveIntensity: 2.2 }))), cx, top + mm(4), 0);
-        for (const sz of [-1, 1]) { const gl2 = add(mesh(box(bayW - mm(52), mm(6), (aisle - mm(297)) / 2), pc), cx, top + mm(52), sz * (aisle / 4 + mm(297) / 4)); gl2.renderOrder = 4; }
-      } else { const gl = add(mesh(box(bayW - mm(52), mm(6), aisle), pc), cx, top + mm(52), 0); gl.renderOrder = 4; gl.name = 'Dachelement PC'; }
+      const led = withLed && i === Math.floor((nBays - 1) / 2);
+      const pw = (led ? bayW - mm(300) : bayW) - mm(4);
+      const px = led ? cx - mm(150) : cx;
+      const pl = add(mesh(box(pw, mm(6), aisle - mm(2)), pc), px, plateY, 0); pl.renderOrder = 4; pl.name = `Dachelement PC 6 mm L ${Math.round(bayW * 1000)}`;
+      // Vorreiber (2 je Element) zur werkzeuglosen Entriegelung im Brandfall
+      for (const sz of [-1, 1]) add(mesh(rbox(mm(30), mm(6), mm(14), mm(2), 2), M.plasticBlack), px, plateY + mm(5), sz * (aisle / 2 - mm(60))).name = 'Vorreiber';
+      if (led) {
+        const lx = cx + bayW / 2 - mm(150);
+        const lg = new THREE.Group(); lg.name = 'LED-Beleuchtung 50 W, 1.197 × 297 × 50 mm'; lg.position.set(lx, top + mm(50) - mm(25), 0); g.add(lg);
+        lg.add(mesh(box(mm(297), mm(50), Math.min(mm(1197), aisle - mm(3))), pm, { cast: true }));
+        const diff = mesh(box(mm(270), mm(2), Math.min(mm(1170), aisle - mm(30))), ledMatC); diff.position.y = -mm(26); lg.add(diff);
+      }
     }
+    // Stirnseiten: Türeinheit mit Schienenträger, Blende und zwei Flügeln
     const slide = s.aisleDoor !== 'swing';
     const doors = [];
+    const clearW = aisle - mm(150);                                    // lichte Breite
+    const leafW = slide ? clearW / 2 + mm(40) : aisle / 2 - mm(30);    // Schiebeflügel überlappen den Rahmen um 40 mm
+    const leafH = Math.min(mm(2000) + base, top - mm(160));            // lichte Höhe 2.000 mm (+ Türverlängerung bei Sockel)
+    const leafT = mm(slide ? 32 : 40);
+    const hdrH = top - leafH - mm(12);
+    const glazing = slide ? M.glass : M.clearPlastic;
     for (const sx of [-1, 1]) {
-      const x = sx * (rowLen / 2 + mm(30));
-      for (const sz of [-1, 1]) add(mesh(box(mm(60), top + mm(50), mm(60)), pm, { cast: true }), x, (top + mm(50)) / 2, sz * (aisle / 2 + mm(10))).name = 'Türpfosten';
-      add(mesh(box(mm(70), mm(150), aisle + mm(20)), pm, { cast: true }), x, top - mm(50), 0).name = 'Türsturz';
-      const leafH = top - mm(140), leafW = aisle / 2 - mm(35);
+      const x = sx * (rowLen / 2 + mm(4));
+      // Rahmenpfosten an der Gangkante (Anschlag), in Schrankfarbe
+      for (const sz of [-1, 1]) add(mesh(box(mm(40), top, mm(40)), pm, { cast: true }), x + sx * mm(20), top / 2, sz * (aisle / 2 - mm(20))).name = 'Türrahmen Pfosten';
+      // Schienenträger 3 mm + Blende (Laufschiene verdeckt), über den Schiebeweg hinaus
+      const span = slide ? aisle + 2 * leafW - mm(40) : aisle;
+      const hdr = add(mesh(box(mm(60), hdrH, span), pm, { cast: true, receive: true }), x + sx * mm(40), top - hdrH / 2, 0); hdr.name = slide ? 'Schienenträger mit Blende' : 'Türsturz';
+      add(mesh(box(mm(2), mm(3), span - mm(60)), M.seal), x + sx * mm(71), top - hdrH + mm(10), 0).name = 'Schattenfuge';
       for (const sz of [-1, 1]) {
-        // Drehpunkt: Schiebetür = Laufschiene (Verschiebung in z), Flügeltür = Scharnier am Pfosten
         const pv = new THREE.Group(); pv.name = `${slide ? (s.aisleDoor === 'slideElec' ? 'Automatik-Schiebetür' : 'Schiebetür') : 'Flügeltür'} ${sx < 0 ? 'links' : 'rechts'} ${sz < 0 ? 'A' : 'B'}`;
         const lf = new THREE.Group();
-        lf.add(mesh(box(mm(30), leafH, leafW), pm, { cast: true }));
-        const win = mesh(box(mm(34), leafH - mm(500), leafW - mm(120)), M.glass); win.position.y = mm(80); win.renderOrder = 4; lf.add(win);
-        if (slide) { const shell = mesh(GFX.torus(mm(28), mm(6), 8, 20, Math.PI), M.stainless); shell.rotation.set(0, Math.PI / 2, Math.PI / 2); shell.position.set(sx * mm(18), 0, -sz * (leafW / 2 - mm(70))); lf.add(shell); }
-        else { const bar = mesh(rbox(mm(24), mm(400), mm(28), mm(10)), M.stainless); bar.position.set(sx * mm(28), 0, -sz * (leafW / 2 - mm(80))); lf.add(bar); }
+        // Türblatt als Rahmen um das Sichtfenster: Seiten 70 mm, oben 120 mm, unten 260 mm (Katalogbild)
+        const fs = mm(70), ft = mm(120), fb = mm(260), gw = leafW - 2 * fs, gh = leafH - ft - fb, gy = (fb - ft) / 2;
+        for (const [bw, bh, bz, by] of [[leafW, ft, 0, leafH / 2 - ft / 2], [leafW, fb, 0, -leafH / 2 + fb / 2], [fs, gh, -leafW / 2 + fs / 2, gy], [fs, gh, leafW / 2 - fs / 2, gy]])
+          { const b = mesh(rbox(leafT, bh, bw, mm(3), 2), pm, { cast: true, receive: true }); b.position.set(0, by, bz); lf.add(b); }
+        const gl = mesh(box(mm(3), gh + mm(16), gw + mm(16)), glazing); gl.position.set(0, gy, 0); gl.renderOrder = 4; gl.name = slide ? 'Sichtfenster ESG 3 mm' : 'Sichtfenster PC 4 mm'; lf.add(gl);
+        for (const fx of [-1, 1]) {   // Glashalteleisten / Dichtung beidseitig
+          for (const sy of [-1, 1]) { const e = mesh(box(mm(6), mm(8), gw), M.seal); e.position.set(fx * mm(4.5), gy + sy * (gh / 2 - mm(2)), 0); lf.add(e); }
+          for (const ez of [-1, 1]) { const e = mesh(box(mm(6), gh, mm(8)), M.seal); e.position.set(fx * mm(4.5), gy, ez * (gw / 2 - mm(2))); lf.add(e); }
+        }
+        const edgeZ = -sz * (leafW / 2 - mm(60));    // Griffseite = Mittelstoß
         if (slide) {
-          pv.position.set(x + sx * mm(18), mm(15) + leafH / 2, sz * (leafW / 2 + mm(12)));
+          for (const fx of [-1, 1]) {   // Muschelgriff (eingelassene Griffmulde Edelstahl), beidseitig
+            const cup = mesh(rbox(mm(4), mm(140), mm(42), mm(2), 3), M.stainless); cup.position.set(fx * (leafT / 2 + mm(1)), -mm(40), edgeZ); cup.name = 'Muschelgriff'; lf.add(cup);
+            const well = mesh(rbox(mm(2), mm(116), mm(26), mm(10), 3), M.plasticMatte); well.position.set(fx * (leafT / 2 + mm(2.6)), -mm(40), edgeZ); lf.add(well);
+          }
+          const bs = mesh(box(mm(14), mm(10), leafW - mm(20)), M.brush); bs.position.set(0, -leafH / 2 + mm(2), 0); bs.name = 'Bodendichtung Bürste'; lf.add(bs);
+          for (const rz of [-1, 1]) { const r = mesh(cyl(mm(14), mm(14), mm(10), 20), M.plasticBlack); r.rotation.z = Math.PI / 2; r.position.set(0, leafH / 2 + mm(18), rz * (leafW / 2 - mm(80))); r.name = 'Laufrolle'; lf.add(r); }
+        } else {
+          const bar = mesh(rbox(mm(24), mm(400), mm(28), mm(10)), M.stainless); bar.position.set(sx * (leafT / 2 + mm(16)), -mm(40), edgeZ); bar.name = 'Bügelgriff'; lf.add(bar);
+        }
+        if (slide) {
+          pv.position.set(x + sx * mm(18), mm(10) + leafH / 2, sz * (leafW / 2 - mm(2)));
           pv.userData.aisle = { mode: 'slide', axis: 'z', dir: sz, dist: leafW - mm(60), base: pv.position.z, open: 0, target: 0 };
         } else {
-          pv.position.set(x + sx * mm(18), mm(15) + leafH / 2, sz * (aisle / 2 - mm(20)));
+          pv.position.set(x + sx * mm(22), mm(10) + leafH / 2, sz * (aisle / 2 - mm(40)));
           lf.position.z = -sz * leafW / 2;
           pv.userData.aisle = { mode: 'swing', dir: sx * sz, max: Math.PI / 2 * 0.95, open: 0, target: 0 };
         }
@@ -960,8 +1051,6 @@ const RackModel = (() => {
         pv.userData.pick = { kind: 'aisleDoor', label: pv.name };
         g.add(pv); doors.push(pv);
       }
-      const sign = mesh(plane(mm(560), mm(100)), memo('sign' + cold, () => new THREE.MeshBasicMaterial({ map: GFX.textTex(cold ? 'KALTGANG' : 'WARMGANG', { w: 640, h: 112, font: '700 56px "Inter"', color: '#FFFFFF', bg: cold ? '#009FE3' : '#D8342E' }) })));
-      sign.rotation.y = sx * Math.PI / 2; sign.position.set(x + sx * mm(36), top - mm(50), 0); g.add(sign);
     }
     g.userData.aisleDoors = doors;
     target.add(g);
