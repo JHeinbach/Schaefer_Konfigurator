@@ -8,6 +8,15 @@
 - **GitHub:** Branch `feat/konfigurator-perfekt` gepusht, PR folgt. Nicht gemergt, kein Deployment.
 - **Hinweis Hauptordner:** Der Hauptcheckout steht noch auf `codex/ki-produktpaket` (54 Commits hinter `main`) mit nicht committeten Codex-Änderungen; unverändert gelassen.
 
+- **Nachtrag 27.10.2026, 15:10 (Prompts: Menüecken, eingeklappte Abschnitte, Vorlagenbilder, Schwebefenster, Großansicht, Drehpunkt im 3D):**
+  - Großansicht auf dem Handy war leer (CSS-Spezifität) – behoben.
+  - Geparktes Fenster kehrt an seine Stelle zurück; Türstellung bleibt beim Wechsel in die Großansicht.
+  - Menükasten konzentrisch zur Bühne (gleicher Abstand an Seiten und Ecken, Desktop 28/10/18, Handy 24/10/14); Szenenfelder ohne Spalt; Rack-Menü wie Konfigurator.
+  - Rack: Bestückung/Zubehör eingeklappt, kompakter; Vorlagenbilder beschnitten und neu erzeugt (Bildfassung `tb2`).
+  - Drehpunkt im Assistenten per Schnellwahl (nach Weltachsen) oder Klick im 3D mit Einzelansicht.
+  - Code-Prüfung (Subagent) umgesetzt: Absturz bei eingeklappten Abschnitten, Lochblech-Nahansicht bei geklonten Türen und im Export, Galerie-Schlüssel, verschachtelte Komponenten, Verdeckung durch ausgeblendete Teile, Rack-Kachel und Auto-Öffnen.
+  - Prüfungen: 269/269 Tests, Format; Browser (Handy/Desktop) beider Konfiguratoren. **Offen:** Einzelteil-Bewegungen an CAD-skalierten Knoten verwenden jetzt physische Millimeter wie Baugruppen – bestehende Online-Produkte mit solchen Knoten nicht geprüft (Lesezugriff auf die Produktionsdatenbank wurde nicht freigegeben).
+
 <!-- claude:perfekt-20261027:end -->
 
 <!-- claude:tuerbutton-20261027:start -->
