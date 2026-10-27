@@ -56,6 +56,13 @@ test('Tür nimmt Schloss und Klinke mit; Klinke und ihr Button behalten ihre eig
   const identity = selectionIdentity(parts[2]); assert.equal(identity.ref, 'node:0/2'); assert.deepEqual(identity.assemblies.map(g => g.id), ['klinke', 'tuer']);
   groups.get('tuer').visible = false; assert.equal(visibleAnchor(button.obj), false);
 });
+test('Tür-Knopf: eigene Bewegungen öffnen mit, Höhenverstellung nicht', () => {
+  const { root } = scene(), groups = buildGroups(THREE, root, base().assemblies);
+  const custom = attachJoint(groups.get('klinke'), { id: 'eigen', kind: 'custom', type: 'rotate', axis: 'z', from: 0, to: 30, pivot: [0, 0, 0] }, THREE);
+  const height = attachJoint(groups.get('tuer'), { id: 'hoehe', kind: 'height', type: 'move', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }, THREE);
+  assert.equal(custom.door, false); assert.equal(custom.opens, true);
+  assert.equal(height.opens, false);
+});
 test('Gruppierung erhält geerbte Sichtbarkeit; Baugruppennamen stören CAD-Montagepunkte nicht', () => {
   const { root, parts } = scene(), hidden = new THREE.Group(); hidden.visible = false; root.add(hidden); hidden.add(parts[0]);
   const groups = buildGroups(THREE, root, base().assemblies); assert.equal(visibleAnchor(parts[0]), false);

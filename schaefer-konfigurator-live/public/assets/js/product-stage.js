@@ -175,7 +175,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
       restore(x) { list = x.list; },
       register(id, a) {
         const door = a.door !== undefined ? !!a.door : id !== 'hoehe';
-        const d = { id, label: a.label || id, set: a.set, ang: a.value || 0, vel: 0, target: a.value || 0, max: 1, side: door ? 'front' : 'none', door, openWithView: a.openWithView !== false && door, anim: a, range: a.range, limitReason: 'Anschlag' };
+        // opens: Bewegung gehört zum Tür-Knopf „Öffnen“ (alles außer Höhenverstellung, auch eigene GLB-Animationen)
+        const opens = a.opens !== undefined ? !!a.opens : door;
+        const d = { id, label: a.label || id, set: a.set, ang: a.value || 0, vel: 0, target: a.value || 0, max: 1, side: door ? 'front' : 'none', door, opens, openWithView: a.openWithView !== false && door, anim: a, range: a.range, limitReason: 'Anschlag' };
         try { a.set(d.ang); } catch (e) {}
         list.push(d); return d;
       },

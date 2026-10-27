@@ -199,7 +199,7 @@ function applyToggles(fresh = false) {
   Stage.invalidate(true);
   if (fresh) { if (u.doors) { Stage.Doors.setAll('all', true); Stage.setAisle(true); } }
   drawDims();
-  $('#tDoors').setAttribute('aria-pressed', u.doors);
+  const td = $('#tDoors'); td.hidden = !Stage.Doors.list.length; td.setAttribute('aria-pressed', u.doors);   // Racks, Cooler und NT Box haben Türen
   Shell.hotspots.refresh();
 }
 // Technische Bemaßung: Außenmaße, Einbauhöhe, Reihenlänge, Türschwenkbereiche aus der Kinematik

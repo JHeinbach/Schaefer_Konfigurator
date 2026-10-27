@@ -155,7 +155,7 @@ $('#tDownload').addEventListener('click', e => openExportMenu(e.currentTarget));
 $('#tCompare').addEventListener('click', () => runSafe(Shell.openCompare));
 // Türen, Maße und Freiansicht sind Funktionen der 3D-Ansicht – aus der Galerie heraus wird dorthin gewechselt
 function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
-$('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.invalidate(true); applyToggles(); });
+$('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); for (const d of Stage.Doors.list) if (d.opens && !d.door) d.target = App.ui.doors ? d.max : 0; Stage.invalidate(true); applyToggles(); });
 // „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
 // keine eigene 3D-Taste mehr: die Bühne ist immer frei drehbar
 $('#tFull').addEventListener('click', () => {
