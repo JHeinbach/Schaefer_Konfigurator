@@ -15,7 +15,8 @@
      ===================================================================== -->
 <title>Rack-Konfigurator – SCHÄFER IT-Systems</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='3' width='18' height='26' rx='2' fill='%231D1D1B'/%3E%3Crect x='10' y='7' width='12' height='3' fill='%23009FE3'/%3E%3Crect x='10' y='12' width='12' height='2' fill='%23fff' opacity='.6'/%3E%3Crect x='10' y='16' width='12' height='2' fill='%23fff' opacity='.6'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/schaefer-zeichen-32.png">
+<link rel="apple-touch-icon" href="/assets/img/schaefer-zeichen-180.png">
 <meta name="theme-color" content="#F5F7F9">
 <link rel="preload" href="/vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/inter.css">
@@ -144,8 +145,8 @@ svg.i.l { width: 24px; height: 24px; }
 .gh-logo { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink-3); }
 .gh-logo > span:not(.gh-word) { font: var(--label); letter-spacing: .14em; text-transform: uppercase; padding-left: 16px; border-left: 1px solid var(--hair-2); line-height: 1.6; }
 .gh-word { display: inline-grid; line-height: 1; color: var(--brand); }
-.gh-word b { font-weight: 800; font-size: 22px; letter-spacing: .04em; }
-.gh-word small { margin-top: 3px; font-size: 7.2px; font-weight: 600; letter-spacing: .21em; text-transform: uppercase; color: var(--ink-2); }
+.gh-word img { display: block; height: 26px; width: auto; }
+.gh-word small { margin-top: 4px; font-size: 7.2px; font-weight: 600; letter-spacing: .21em; text-transform: uppercase; color: var(--ink-2); }
 .gh-r { justify-self: end; display: flex; align-items: center; gap: 4px; }
 .gh-r button { position: relative; width: 40px; height: 40px; border: 0; border-radius: var(--r-sm); background: none; display: grid; place-items: center; color: var(--ink); transition: background-color var(--t1) var(--ease), color var(--t1) var(--ease); }
 .gh-r .count { position: absolute; right: 2px; top: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-pill); background: var(--brand-ink); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
@@ -246,7 +247,7 @@ svg.i.l { width: 24px; height: 24px; }
 #stageLoader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--bg-stage); transition: opacity var(--t4) var(--ease), visibility 0s linear var(--t4); }
 #stageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .loader { display: grid; justify-items: center; gap: 18px; color: var(--ink-3); font-size: var(--fs-md); animation: riseSm .6s var(--ease) both; }
-.loader .gh-word b { font-size: 30px; } .loader .gh-word small { font-size: 9.4px; }
+.loader .gh-word img { height: 34px; } .loader .gh-word small { font-size: 9.4px; }
 .loader .bar { width: 168px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(21,33,46,.1); }
 .loader .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--brand); animation: load 1.25s var(--ease-io) infinite; }
 .gl-note { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; background: rgba(236,239,242,.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadein .3s var(--ease); }
@@ -1005,7 +1006,7 @@ body.paged #cbar { display: none; }
 /* ---------- 13. Fußzeile, Startprüfung, Druck ---------- */
 .lfoot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 44px var(--gut) 36px; text-align: center; border-top: 1px solid var(--hair); font-size: var(--fs-md); color: var(--ink-3); }
 .lfoot .lf-logo { display: inline-grid; justify-items: center; text-decoration: none; }
-.lfoot .lf-logo .gh-word b { font-size: 28px; } .lfoot .lf-logo .gh-word small { font-size: 9px; }
+.lfoot .lf-logo .gh-word img { height: 32px; } .lfoot .lf-logo .gh-word small { font-size: 9px; }
 .lfoot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
 .lfoot a { color: var(--ink-2); text-decoration: none; transition: color var(--t1); }
 .lfoot a:hover { color: var(--brand-ink); }
@@ -1016,7 +1017,7 @@ html.embed { --gh-h: 0px; }
 .preview-bar a { color: inherit; }
 .rk-fail { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: var(--bg); text-align: center; }
 .rk-fail-in { display: grid; justify-items: center; gap: 14px; max-width: 560px; animation: rise .6s var(--ease) both; }
-.rk-fail-in .gh-word { margin-bottom: 10px; } .rk-fail-in .gh-word b { font-size: 32px; }
+.rk-fail-in .gh-word { margin-bottom: 10px; } .rk-fail-in .gh-word img { height: 40px; }
 .rk-fail-in h1 { margin: 0; font-size: var(--fs-2xl); letter-spacing: -.02em; line-height: 1.25; }
 .rk-fail-in p { margin: 0; color: var(--ink-2); }
 .rk-fail-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
@@ -1129,7 +1130,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .gh { grid-template-columns: auto 1fr auto; padding-inline: 12px; }
   .gh-logo { justify-self: center; }
   .gh-menu { width: 40px; padding: 0; justify-content: center; overflow: hidden; font-size: 0; gap: 0; }
-  .gh-word b { font-size: 19px; } .gh-word small { font-size: 6.2px; }
+  .gh-word img { height: 22px; } .gh-word small { font-size: 6.2px; }
   .gh-r { gap: 0; }
   .gh-r button, .gh-r .gh-acc { width: 36px; height: 38px; }
   .gh-r #projBtn { display: none; }
@@ -1414,7 +1415,7 @@ body.paged .site-foot { display: none; }
 <!-- Hinweis, falls die 3D-Anwendung nicht starten kann (siehe Startprüfung im Kopf) -->
 <div class="rk-fail" id="rkFail" role="alert" hidden>
   <div class="rk-fail-in">
-    <span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>IT-Systems</small></span>
+    <span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>IT-Systems</small></span>
     <h1 class="t-webgl">Ihr Browser kann die 3D-Ansicht nicht darstellen</h1>
     <h1 class="t-load">Der Rack-Konfigurator konnte nicht geladen werden</h1>
     <p class="t-webgl">Der Konfigurator benötigt WebGL 2 – enthalten in aktuellen Versionen von Chrome, Edge, Firefox und Safari. Bitte aktualisieren Sie Ihren Browser oder schalten Sie in den Browser-Einstellungen die Hardwarebeschleunigung ein.</p>
@@ -1426,7 +1427,7 @@ body.paged .site-foot { display: none; }
 <noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der Rack-Konfigurator von SCHÄFER IT-Systems benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770 · beratung@schaefer-it-systems.de</p></div></div></noscript>
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
-  <a class="gh-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>IT-Systems</small></span><span>Rack-Konfigurator</span></a>
+  <a class="gh-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>IT-Systems</small></span><span>Rack-Konfigurator</span></a>
   <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Alle Produkte" aria-label="Alle Produkte"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Konto" aria-label="Konto"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Konto</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
@@ -1452,7 +1453,7 @@ body.paged .site-foot { display: none; }
       <div class="photo" id="photo" aria-hidden="true"><img alt=""><img alt=""></div>
       <div class="hotspots" id="hotspots"></div>
       <div class="drag-hint" id="dragHint"><div><svg class="i" data-ic="hand"></svg><span><span class="dh-t">Klicken und ziehen Sie zum Drehen</span><small></small></span></div></div>
-      <div id="stageLoader"><div class="loader"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>IT-Systems</small></span><div class="bar"><i></i></div><span id="loaderText">Konfiguration wird geladen …</span></div></div>
+      <div id="stageLoader"><div class="loader"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>IT-Systems</small></span><div class="bar"><i></i></div><span id="loaderText">Konfiguration wird geladen …</span></div></div>
       <div class="pill-tools" id="pillTools" role="toolbar" aria-label="Ansicht">
         <div class="scene-panel" id="scenePanel"><div class="sp-in" id="scenePanelIn"></div></div>
         <div class="pt-row">
@@ -1494,7 +1495,7 @@ body.paged .site-foot { display: none; }
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produkte"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>IT-Systems</small></span></a><nav aria-label="Rechtliches"><a href="/intern">Mitarbeiterbereich</a><a href="/">Konfigurator Betriebseinrichtung</a><a data-legal="imprint" href="https://www.schaefer-it-systems.de/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-it-systems.de/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-it-systems.de/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER IT-Systems · Rack-Konfigurator · interne Vorschau</span></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>IT-Systems</small></span></a><nav aria-label="Rechtliches"><a href="/intern">Mitarbeiterbereich</a><a href="/">Konfigurator Betriebseinrichtung</a><a data-legal="imprint" href="https://www.schaefer-it-systems.de/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-it-systems.de/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-it-systems.de/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER IT-Systems · Rack-Konfigurator · interne Vorschau</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>
