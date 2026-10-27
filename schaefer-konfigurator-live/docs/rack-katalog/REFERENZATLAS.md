@@ -39,12 +39,23 @@ Quellen: IT-Cooling S. 14–27, Datenblätter Schiebetür 1-/2-teilig, Dacherhö
 | Flügeltür | Alu-Rahmen 40 × 40, Fenster PC 4 mm, Bügelgriffe | Rahmentür mit PC-Fenster |
 | Gangschild „KALTGANG“ | nicht im Referenzbild | entfernt |
 
+## Kühlgeräte
+
+Quellen: IT-Cooling (0112/03.24) S. 33–61 und die Bildauswertung in `archiv/SCHAEFER Rack-Konfigurator/research/B-kuehlung-edge.md` (Herstellerbilder `IT-Cooling-Enterprise`, `Back-Cooler`, `slot-in_cooler`).
+
+| Gerät | Daten | Wie es aussieht | Umsetzung |
+|---|---|---|---|
+| SideCooler Enterprise/HPC/DX | B 300 mm, T 1.000/1.200, 1–6 EC-Ventilatoren, V-Wärmeübertrager, Touchpanel SCHÄFER Logic Interface | Rahmentür mit großem schmalem Sichtfenster, innen senkrechter Stapel quadratischer silbergrauer EC-Radialmodule, dahinter hellblauer Lamellen-Wärmeübertrager in V-Form (DX dunkel mit Kupferbögen), ausziehbare Steuerungsbox oben, Touch-Display außen oben | `sideCoolerUnit()` mit `GFX.ecModule()` (Trägerplatte, Einlaufdüse, Laufrad, Motor), Lamellen als Textur, Kupfer-Rohrbögen, Steuerungsbox; Wärmeübertrager bleiben im 300-mm-Gehäuse (vorher ragten sie seitlich heraus) |
+| BackCooler 19/23/30 kW | Bautiefe 120 mm, ersetzt Rücktür, 180°, Gleichrichter mit Filter G3, wasserführende Drehgelenke, 2 Anschlüsse senkrecht übereinander (Achsabstand 50,5 mm, Ø 60 mm), Flexschläuche 1¼" | Schwarzer Rahmen, zwei sandfarbene Filtermatten oben/unten mit Mittelriegel | `backCooler()`: Faservlies-Textur, Drehgelenke Vorlauf/Rücklauf mit Farbring an der Scharnierseite oben, Flexschläuche, Scharniere, Bürstenleisten der Lufttrennung |
+| Inside Ventilation-Unit | 403/503/603 × 1.702/1.902 × 153 mm, RAL 9005, 4 EC-Axialventilatoren, Luftstromsensor | Schwarze Platte, 4 runde Lüfter, mittig rot-gelber Hauptschalter und Display | Display ergänzt |
+| Slot-InCooler 10 kW | 105 × 934–1.134 × 1.710 mm, 2 Module (Ventilatormodul + Elektrobox / Wärmeübertragermodul + Regelventil), 4 Ventilatoren im kalten Bereich, Kaltwasser 1", Kondensat ½" | Schlanke anthrazitfarbene Einheit zwischen 19"-Ebene und Seitenwand, oben Elektrobox mit Display, darunter 4 runde Ventilatoren, unten Kupferrohre | `slotInCooler()`: zwei Module mit Fuge, Lüfter im vorderen Modul, Elektrobox mit Display und LEDs, Mikrokanal-Lamellen, Kupferrohre mit Kugelhahn, Kondensat, Regelventil |
+
 ## Bilder neu erzeugen
 
-Nach Änderungen an Modell, Licht oder Kamera: `SHOT_VERSION` in `rack/src/73-ui-shell.js` erhöhen, lokalen Server mit `RACK_OEFFENTLICH=1` starten und `node tools/rack/vorlagenbilder.mjs --url http://localhost:<Port>/rack` ausführen. Das Werkzeug rendert alle Vorlagen mit der echten Bühne in einem Headless-Chrome und schreibt Ansichten, Kartenbilder und Manifest.
+Nach Änderungen an Modell, Licht oder Kamera: `SHOT_VERSION` in `rack/src/73-ui-shell.js` erhöhen, lokalen Server mit `RACK_OEFFENTLICH=1` starten und `node tools/rack/vorlagenbilder.mjs --url http://localhost:<Port>/rack` ausführen. Das Werkzeug rendert mit der echten Bühne in einem Headless-Chrome alle Vorlagen (Ansichten, Kartenbilder, Manifest) und die Optionsbilder je Baureihe und Farbe (`--teil vorlagen|optionen|alle`).
 
 ## Offen
 
-- Optionsbilder (`rack/assets/options/`) zeigen noch den alten Stand. Sie entstanden mit dem Pathtracer-Werkzeug des Archivs und werden von `vorlagenbilder.mjs` nicht erzeugt.
-- SideCooler, BackCooler, Slot-InCooler und WallCooler sind gegen die Recherchenotizen modelliert, aber nicht gegen Herstellerfotos in hoher Auflösung geprüft (der Katalog IT-Rack enthält sie nur als Symbolbilder, S. 4).
+- Zwei Optionsbilder bleiben im alten Stand: IS-1 „Fronttür Stahl“ und „Rücktür Glas“. Keine Komplettschrank-Bestellnummer hat diese Türen (es gibt sie nur als Einzeltür, S. 25), deshalb setzt die Machbarkeitsprüfung die Serientür und das Werkzeug überspringt sie.
+- Die Kühlgeräte sind nach den Bildbeschreibungen der Recherche modelliert, nicht neben hochaufgelösten Herstellerfotos abgeglichen (der Katalog IT-Rack zeigt sie nur als Symbolbilder, S. 4). WallCooler unverändert.
 - Langlochmaße der Sockelblenden (64 × 7 mm, Teilung 76 mm) sind aus den Katalogfotos abgeschätzt, nicht vermaßt.

@@ -595,6 +595,40 @@ const GFX = (() => {
     }
     return g;
   }
+  // EC-Radialventilatormodul (SideCooler Enterprise/HPC, Herstellerbild): quadratische Trägerplatte silbergrau,
+  // Einlaufdüse, rückwärts gekrümmtes Laufrad zwischen Deck- und Tragscheibe, Außenläufermotor. Blasrichtung +z.
+  function ecModule(size = 260) {
+    return memo('ecModule' + size, () => {
+      const S = mm(size), R = S * 0.4, parts = [];
+      const plate = holedPlate('ecPlate' + size, S, S, mm(2), [circlePath(0, 0, R * 0.86)]);
+      parts.push([plate, '#AEB3B8']);
+      for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) parts.push([new THREE.CylinderGeometry(mm(4), mm(4), mm(3), 12).rotateX(Math.PI / 2), '#7E848A', mat4(sx * (S / 2 - mm(14)), sy * (S / 2 - mm(14)), mm(2))]);
+      const nozzle = new THREE.TorusGeometry(R * 0.88, mm(7), 10, 48); parts.push([nozzle, '#9EA4AA', mat4(0, 0, mm(4))]);
+      const back = new THREE.CylinderGeometry(R, R, mm(2.5), 48).rotateX(Math.PI / 2); parts.push([back, '#3A3E43', mat4(0, 0, -mm(46))]);
+      const shroud = new THREE.TorusGeometry(R * 0.93, mm(2.2), 6, 48); parts.push([shroud, '#4A4F55', mat4(0, 0, -mm(10))]);
+      const nB = 9, bl = new THREE.BoxGeometry(R * 0.5, mm(1.8), mm(34));
+      for (let i = 0; i < nB; i++) { const a = i * Math.PI * 2 / nB; const r = R * 0.62; parts.push([bl, '#2F3337', mat4(Math.cos(a) * r, Math.sin(a) * r, -mm(28), 0, 0, a + 0.75)]); }
+      const motor = new THREE.CylinderGeometry(R * 0.36, R * 0.36, mm(40), 32).rotateX(Math.PI / 2); parts.push([motor, '#1D1F22', mat4(0, 0, -mm(26))]);
+      const cap = new THREE.CylinderGeometry(R * 0.2, R * 0.22, mm(4), 24).rotateX(Math.PI / 2); parts.push([cap, '#8C9298', mat4(0, 0, -mm(4))]);
+      return mergeColored(parts);
+    });
+  }
+  // Lamellen-Wärmeübertrager: feine senkrechte Lamellen (≈ 2 mm Teilung) als Textur, Farbe je Beschichtung
+  function finTex(color = '#8EC5E6') {
+    return canvasTex('fins' + color, 256, 64, (x, w, h) => {
+      x.fillStyle = color; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < w; i += 4) { x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(i, 0, 1, h); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(i + 2, 0, 1, h); }
+    }, { repeat: true });
+  }
+  // Filtermatte G3 (BackCooler-Gleichrichter): sandfarbenes Faservlies
+  function filterMatTex() {
+    return canvasTex('filterMatG3', 512, 512, (x, w, h) => {
+      x.fillStyle = '#CDBB97'; x.fillRect(0, 0, w, h);
+      let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      x.lineWidth = 0.8;
+      for (let i = 0; i < 2600; i++) { const px = rnd() * w, py = rnd() * h, a = rnd() * Math.PI, l = 6 + rnd() * 16; x.strokeStyle = rnd() < 0.5 ? 'rgba(120,98,60,.22)' : 'rgba(255,246,222,.28)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+    }, { repeat: true });
+  }
   // Bürstenleiste (Kabeldurchführung): Rahmen + Borstenkämme
   function brushStrip(len, width = 60) {
     const g = new THREE.Group(); g.name = 'Bürstenleiste';
@@ -639,7 +673,7 @@ const GFX = (() => {
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,
     perfSheet, perfPanel, rail19, holeStrip, slotPanel,
-    screwM6, screwBlack, thumbScrew, hinge, FAST, rackMountSet, rackMountSetFar, driveHead, swingHandle, levelFoot, castor, fanUnit, brushStrip, earthStrap, InstanceBin,
+    screwM6, screwBlack, thumbScrew, hinge, FAST, rackMountSet, rackMountSetFar, driveHead, swingHandle, levelFoot, castor, fanUnit, ecModule, finTex, filterMatTex, brushStrip, earthStrap, InstanceBin,
     clearCache: prefix => { for (const k of [...cache.keys()]) if (!prefix || k.startsWith(prefix)) { const v = cache.get(k); if (v && v.dispose) v.dispose(); cache.delete(k); } },
   };
 })();
