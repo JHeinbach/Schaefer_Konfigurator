@@ -1,3 +1,17 @@
+<!-- claude:tuerbutton-20261027:start -->
+## Tür-Knopf bei Racks und eigenen Produkten, Cooler-Türen öffnen – 27.10.2026, 11:32 (Europe/Berlin), Claude Code
+
+- **Auftrag:** Tür-Knopf in der Bildleiste fehlt bei Serverschränken und einem selbst angelegten Spind; Cooler-Türen sollen sich öffnen lassen.
+- **Ursachen:** Im Rack war `#tDoors` im HTML fest ausgeblendet, kein Code blendete ihn ein. Bei eigenen Produkten legt der Assistent GLB-Animationen und Unterbaugruppen als „Eigene“ (`custom`) an, und die zählten nicht als Öffnen.
+- **Umsetzung:**
+  - Rack zeigt den Knopf, sobald Türen vorhanden sind.
+  - Neues Merkmal `opens` (alles außer Höhenverstellung) für Sichtbarkeit und Schalten des Knopfs; Beschriftungen und Ansichtsautomatik bleiben gleich.
+  - SideCooler- und WallCooler-Tür als Schwenktür über die Türkinematik (Scharnier links, Kollision mit Nachbarflügel).
+- **Prüfungen (lokal):** 265/265 Tests, Typen, Format, Build. Browser: Knopf bei Serverrack, SideCooler, WallCooler, NT Box sichtbar; Rack- und Cooler-Türen öffnen; Standard-Spind unverändert. Nicht geprüft mit einem echten selbst angelegten Spind aus der Live-Datenbank.
+- **GitHub:** Branch `fix/tuerbutton-cooler`, [PR #44](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/44) offen, nicht gemergt.
+
+<!-- claude:tuerbutton-20261027:end -->
+
 <!-- claude:rack-realismus-20261027:start -->
 ## Rack-Konfigurator: Katalogabgleich IT-Rack und Darstellung nach Katalogfotos – 27.10.2026, 10:20 (Europe/Berlin), Claude Code
 
