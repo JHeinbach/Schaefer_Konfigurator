@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/slotin__w105_h1710_d934_sideleft_top1.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

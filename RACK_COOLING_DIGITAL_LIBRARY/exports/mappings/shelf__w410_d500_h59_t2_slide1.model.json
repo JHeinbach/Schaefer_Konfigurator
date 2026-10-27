@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/shelf__w410_d500_h59_t2_slide1.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "SLIDE_TRAY__SHELF_3E35C503",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "z",
+      "from": 0,
+      "to": 500,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

@@ -1,0 +1,5018 @@
+[
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      1245,
+      906
+    ],
+    "sha256": "eb111e8e898e4b34869e38bb7c5b04018543df16a06a10dfb3a85ba2fd95f981",
+    "file": "sources/images/eb111e8e898e4b34.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.png",
+    "pixels": [
+      1245,
+      697
+    ],
+    "sha256": "3f061fdd8909d0be9459c23a9cb7a8a8cbac2c4e82a1e345f896b7871da2dba7",
+    "file": "sources/images/3f061fdd8909d0be.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.png",
+    "pixels": [
+      461,
+      562
+    ],
+    "sha256": "269c9c0e05c439b9cc54c7a2847034e05b68a3845475bed8a3a9a57e511176bf",
+    "file": "sources/images/269c9c0e05c439b9.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.png",
+    "pixels": [
+      305,
+      562
+    ],
+    "sha256": "d91be64f5814ba7657eec3e7f38e6f68a74b6694c38cde7e415292a540c2c21d",
+    "file": "sources/images/d91be64f5814ba76.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      326,
+      542
+    ],
+    "sha256": "40da28e00009210d5a07eb0713807ec7f4970a16929e0ad11e3f03e2b0cf6a04",
+    "file": "sources/images/40da28e00009210d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      202,
+      491
+    ],
+    "sha256": "6ffd4e8e8c84391b0ff166b04bf7c6e0d405bc21636f705e192c2e4f779a87b6",
+    "file": "sources/images/6ffd4e8e8c84391b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      463,
+      391
+    ],
+    "sha256": "a2fa2067cd39e65c88205aeed6666f9c07cb6fe9726fa0c334bed22047309c44",
+    "file": "sources/images/a2fa2067cd39e65c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      251,
+      477
+    ],
+    "sha256": "5e5936f1f6737e6a3766bd8ab213e9697db34a646ef1f3fd4a99bb777fd7e8b5",
+    "file": "sources/images/5e5936f1f6737e6a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 2,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      368,
+      709
+    ],
+    "sha256": "08530576bd9773edadda93ad9d308410d009c365ab320781d1c0c94181de6d24",
+    "file": "sources/images/08530576bd9773ed.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 2,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      525,
+      766
+    ],
+    "sha256": "8e33d46ef3417ac8012941f232c59bf75845f6cbce22926a2966baad3da5775a",
+    "file": "sources/images/8e33d46ef3417ac8.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 2,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      340,
+      649
+    ],
+    "sha256": "2afd57e1a0deaeabe961015f93d6ad47f258599fc15be7ba99db7f0eb37a763f",
+    "file": "sources/images/2afd57e1a0deaeab.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 3,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      684,
+      578
+    ],
+    "sha256": "73da5826ff3e7c3c5c289e450f68ccd4a8b8c4633363aee0dfe84ee8c3d26d6b",
+    "file": "sources/images/73da5826ff3e7c3c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 3,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      871,
+      736
+    ],
+    "sha256": "aabcdee080686ae98723fbdf009b58ca4fe7166645ca18e440ae9342725b4c15",
+    "file": "sources/images/aabcdee080686ae9.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 4,
+    "image_name": "Im0.png",
+    "pixels": [
+      1199,
+      1318
+    ],
+    "sha256": "edc84edc3a79e6a9de25b17355e299766cd7d9e385b6791d32e359d3a985835c",
+    "file": "sources/images/edc84edc3a79e6a9.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 4,
+    "image_name": "Im0.png",
+    "pixels": [
+      204,
+      109
+    ],
+    "sha256": "d184214aca3ca65d9c33e755a465c2d9cffd0a8d79bd93e36bbf09214ee84e71",
+    "file": "sources/images/d184214aca3ca65d.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 4,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1199,
+      1214
+    ],
+    "sha256": "fdf71970d008f5d81869a9df738ccfe191c95c5cf1e0b4c2e1e814ebbcc6c833",
+    "file": "sources/images/fdf71970d008f5d8.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 4,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      204,
+      238
+    ],
+    "sha256": "4f3e1c3ed3b45006ba1609b8f3011fcb47bfc14e2ea7849b5570c1ced1cdd07d",
+    "file": "sources/images/4f3e1c3ed3b45006.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 4,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      183,
+      286
+    ],
+    "sha256": "8855c9a8b6a378b883d8312dedd905163ba6a71d00a0b42f532281c57bcc831d",
+    "file": "sources/images/8855c9a8b6a378b8.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 5,
+    "image_name": "Im0.png",
+    "pixels": [
+      1148,
+      1318
+    ],
+    "sha256": "81abbdba78b9712ef99c974b77227ae55b5f51cedf382a4d222c151cd3148e10",
+    "file": "sources/images/81abbdba78b9712e.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 5,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1148,
+      1214
+    ],
+    "sha256": "fd76775e92c228792079423266fa822b2157136affa28bc892a0dd016121c415",
+    "file": "sources/images/fd76775e92c22879.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 5,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      187,
+      288
+    ],
+    "sha256": "1e955180251a84604f1c928d6931ce07afb7bd9d69d8ae90c4ceeeea623a62eb",
+    "file": "sources/images/1e955180251a8460.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 5,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      204,
+      252
+    ],
+    "sha256": "c19c31df22078462bb5cce91b549c29a13713093a09bacd3eebeb2e307a6fba1",
+    "file": "sources/images/c19c31df22078462.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 5,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      187,
+      304
+    ],
+    "sha256": "dfd29f1e25f830299f7c4273bb5f202678314c4cb8401e41d0c84eb2894f6250",
+    "file": "sources/images/dfd29f1e25f83029.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 7,
+    "image_name": "Im0.png",
+    "pixels": [
+      323,
+      564
+    ],
+    "sha256": "98813ae6d8b17cfa7f8c5e92add804de9507040f0433b64d79360ba582ac8f51",
+    "file": "sources/images/98813ae6d8b17cfa.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 7,
+    "image_name": "Im0.png",
+    "pixels": [
+      555,
+      564
+    ],
+    "sha256": "1ed74fd7bc4e60b872e9b77f534a287f3117cd88da75cd8f8c1b4ab04fafccef",
+    "file": "sources/images/1ed74fd7bc4e60b8.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 7,
+    "image_name": "Im0.png",
+    "pixels": [
+      336,
+      564
+    ],
+    "sha256": "2a2626981a873de4ebe1cd5949bb5b11d51187e2248ef31aac5710c64c31e94b",
+    "file": "sources/images/2a2626981a873de4.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 8,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      537,
+      473
+    ],
+    "sha256": "0a8b919bc2a861abd5551d922fe759c50f9094057e72782fedd1181136c7a06d",
+    "file": "sources/images/0a8b919bc2a861ab.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 9,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1097,
+      1536
+    ],
+    "sha256": "acae1795ebfe6d0d9cd311f93ef85369deb1f1a598aaf480d8a3514abd128b5f",
+    "file": "sources/images/acae1795ebfe6d0d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 10,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      861,
+      564
+    ],
+    "sha256": "971e58d93c7f888a7d807240a9618b94f274fc236c9bf6587e36a5d3297d76a7",
+    "file": "sources/images/971e58d93c7f888a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 11,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      1097,
+      1558
+    ],
+    "sha256": "7ea6ab6fcd969bb4e88f2cd63bbc993489e6169d29c9fc2a002f0db2121431d0",
+    "file": "sources/images/7ea6ab6fcd969bb4.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 12,
+    "image_name": "Im0.png",
+    "pixels": [
+      539,
+      871
+    ],
+    "sha256": "13fd2f2cd6a1fdbb84786181ab98fb6ac3baae53fb98f9a876b9d8d46b71fcab",
+    "file": "sources/images/13fd2f2cd6a1fdbb.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im0.png",
+    "pixels": [
+      1245,
+      1267
+    ],
+    "sha256": "9a7b8cfad81d19206619d2667d9b32005604ce0419eec3c133e2a62e020a3a4a",
+    "file": "sources/images/9a7b8cfad81d1920.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      164,
+      230
+    ],
+    "sha256": "9062efc308ac90abb2874aba2dc895f981d14a46567729647f4840ea97dd4c77",
+    "file": "sources/images/9062efc308ac90ab.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      260,
+      240
+    ],
+    "sha256": "e416b7d80b1f559d2e9395b970bcf369f29742b15c471efe9fa58108718bb961",
+    "file": "sources/images/e416b7d80b1f559d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      139,
+      234
+    ],
+    "sha256": "e21b538c393caaaefea4af627feafcea1632b4b6269440407d835dee58f4fcde",
+    "file": "sources/images/e21b538c393caaae.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      139,
+      228
+    ],
+    "sha256": "153aeedf9d0410dcb3609655113bc8fdc56b1e99dea7946789fb7cecbaa9f69f",
+    "file": "sources/images/153aeedf9d0410dc.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im5.jp2",
+    "pixels": [
+      143,
+      207
+    ],
+    "sha256": "e33b23dbfe1efae4accf8d9def0d6a609b2efbbf39e968b92f1286bbcb48eed2",
+    "file": "sources/images/e33b23dbfe1efae4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 13,
+    "image_name": "Im6.png",
+    "pixels": [
+      260,
+      269
+    ],
+    "sha256": "26f7e78418cbff4665bb1b77a2e4a2727fb9f10543b010bd4447854ee66bf20e",
+    "file": "sources/images/26f7e78418cbff46.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 15,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      345,
+      312
+    ],
+    "sha256": "f434759aebd329f8306ddadf637af366d62707cac9c026c1d17dacbef356d08d",
+    "file": "sources/images/f434759aebd329f8.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 15,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      345,
+      391
+    ],
+    "sha256": "ab23a6537d7546a3036762787ebc25a1d1d8d17006b823136e93661a158cbceb",
+    "file": "sources/images/ab23a6537d7546a3.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im0.png",
+    "pixels": [
+      260,
+      176
+    ],
+    "sha256": "ca0f050f204faa4bda50b8edadad60dce3d6db665dcb3063193d6ac7db386c66",
+    "file": "sources/images/ca0f050f204faa4b.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      260,
+      222
+    ],
+    "sha256": "8383ce23c5fb5f259959b7f7ac3e767bd201c51892a224d8e0a5aeb2f6d5dea8",
+    "file": "sources/images/8383ce23c5fb5f25.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      685,
+      819
+    ],
+    "sha256": "2c46929f1fe528bd7997a1af8964371c8cd243d6ce4d5f7889719c42d62fe05c",
+    "file": "sources/images/2c46929f1fe528bd.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im2.png",
+    "pixels": [
+      644,
+      294
+    ],
+    "sha256": "d284030dd3ddb99867e3d4179358cf0bb3a9c61e8cdad0d54aecbd71fc750b7c",
+    "file": "sources/images/d284030dd3ddb998.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      260,
+      220
+    ],
+    "sha256": "54a383d9cdd8dba01413ad5fad60e42a51450dd8510de89f0476cd28fe41f2aa",
+    "file": "sources/images/54a383d9cdd8dba0.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      260,
+      238
+    ],
+    "sha256": "c23500c2c8e3001036b385dcefb0038ec981245244277af63fe97b8ffbd6f9da",
+    "file": "sources/images/c23500c2c8e30010.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 16,
+    "image_name": "Im5.jp2",
+    "pixels": [
+      260,
+      238
+    ],
+    "sha256": "734dd171237a9cafd14e3055d9349b6b1378f8dcf2a113c7f6ee12c715155718",
+    "file": "sources/images/734dd171237a9caf.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 18,
+    "image_name": "Im0.png",
+    "pixels": [
+      1168,
+      347
+    ],
+    "sha256": "3f6887ce513a3039dbe7d9735273bff09b43540c366f7d5e6b4d9be100187341",
+    "file": "sources/images/3f6887ce513a3039.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 18,
+    "image_name": "Im0.png",
+    "pixels": [
+      586,
+      363
+    ],
+    "sha256": "3033d19df72f8ac69dc928453b713ab058822833d1f890b91f402105a3993e16",
+    "file": "sources/images/3033d19df72f8ac6.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 18,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      369,
+      690
+    ],
+    "sha256": "181c6a97c34ff01e4beb8e3fc0bafd9635685f653e6875eb7faf158089a40df0",
+    "file": "sources/images/181c6a97c34ff01e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 18,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      607,
+      722
+    ],
+    "sha256": "f4ceab43894063032b705d1955f1fafa98d1ececf741eee47f8b6671871f8353",
+    "file": "sources/images/f4ceab4389406303.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 18,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      901,
+      600
+    ],
+    "sha256": "abeab1d3d49e0de273cc4170f65d3ba406eb3a444a239ba1024ac8aa75f271a0",
+    "file": "sources/images/abeab1d3d49e0de2.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 20,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      678,
+      467
+    ],
+    "sha256": "b7dba03e25996b6b16694835086b9f84249af7dc64ef8e0f3fdd3882a56e3975",
+    "file": "sources/images/b7dba03e25996b6b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 20,
+    "image_name": "Im0.png",
+    "pixels": [
+      729,
+      352
+    ],
+    "sha256": "caf30fd8b7eef8a229810c66165b38dbb71bb40403808d16f5c987e82f48cc6e",
+    "file": "sources/images/caf30fd8b7eef8a2.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 20,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      406,
+      919
+    ],
+    "sha256": "a530c15581bd3179541732b61cfd3e6d82bc5fd2cc0d9af24892f0c135daf355",
+    "file": "sources/images/a530c15581bd3179.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 20,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      506,
+      880
+    ],
+    "sha256": "1c2eb820f4533792ca3f88fbe8475079585f3b655b9e0fc1e226691d70f8400a",
+    "file": "sources/images/1c2eb820f4533792.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 20,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      901,
+      600
+    ],
+    "sha256": "abeab1d3d49e0de273cc4170f65d3ba406eb3a444a239ba1024ac8aa75f271a0",
+    "file": "sources/images/abeab1d3d49e0de2.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 22,
+    "image_name": "Im0.png",
+    "pixels": [
+      756,
+      455
+    ],
+    "sha256": "4ac9412b23a4872a44edef8b4f7b3b796184d9a80ccfe65407bc63912e971f91",
+    "file": "sources/images/4ac9412b23a4872a.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 22,
+    "image_name": "Im0.png",
+    "pixels": [
+      686,
+      404
+    ],
+    "sha256": "a7d3982e366ec3d8623438a7440c8ce5ffe4327036f6daa413d536fd9aa1917b",
+    "file": "sources/images/a7d3982e366ec3d8.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 22,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      756,
+      903
+    ],
+    "sha256": "4593d18f7681a48fcd39525f2a199c3177164ee76b108cbe9c8caa50857f67ac",
+    "file": "sources/images/4593d18f7681a48f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 22,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      686,
+      903
+    ],
+    "sha256": "6a20449f4a648360d2e9280e28d60b9fc0ad3621641e082e5959302efd646d38",
+    "file": "sources/images/6a20449f4a648360.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 24,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      248,
+      280
+    ],
+    "sha256": "99d80651d5326eb153b6869bf841d6f9e99c3c6231325712bde7a9368432b440",
+    "file": "sources/images/99d80651d5326eb1.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 24,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      260,
+      265
+    ],
+    "sha256": "523f4b6b993f97f245180e0942e82e3471302c86a934130a7592181ded06d403",
+    "file": "sources/images/523f4b6b993f97f2.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 25,
+    "image_name": "Im4.jpg",
+    "pixels": [
+      564,
+      376
+    ],
+    "sha256": "9f7a698c9683620bbcfd4f6c6857337a298fa4b8bbd28f9fe9886c5aaeaa9a15",
+    "file": "sources/images/9f7a698c9683620b.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 25,
+    "image_name": "Im5.png",
+    "pixels": [
+      237,
+      268
+    ],
+    "sha256": "c636bb5918e950a0338125c5269b79660c64081f53ff6fa216a41aabaa5e838e",
+    "file": "sources/images/c636bb5918e950a0.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 26,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      260,
+      271
+    ],
+    "sha256": "5b75b9f78e6dbade01515e1daaf219a9cb46dd6af5e1100b65f4ca0c4b0d3e93",
+    "file": "sources/images/5b75b9f78e6dbade.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 26,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      140,
+      234
+    ],
+    "sha256": "738d7a8deb4cb4021dac5a4644b695a969eab4753f6980c85e501857b71bab11",
+    "file": "sources/images/738d7a8deb4cb402.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 27,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      260,
+      262
+    ],
+    "sha256": "a52926ac745378bea4bf5922bc18cede4100a23f3638231c77cf6a096ca6e1cd",
+    "file": "sources/images/a52926ac745378be.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 27,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      261,
+      260
+    ],
+    "sha256": "dcb046511590a30290743dc62ecaa9279aab907f66f942a3df4e5b5655fbfa71",
+    "file": "sources/images/dcb046511590a302.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 27,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      261,
+      249
+    ],
+    "sha256": "13a3700431f99b90b52df9c4b414ee19ce3508acd1041b3f08178440205aa4b6",
+    "file": "sources/images/13a3700431f99b90.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 27,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      257,
+      229
+    ],
+    "sha256": "1ac7496a6513ad42e575b87412d2f15b751c46dcc81874c7441cbba10f2b9d08",
+    "file": "sources/images/1ac7496a6513ad42.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 28,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      138,
+      107
+    ],
+    "sha256": "d1ac8f340ad2ca57a1ba34dd294b64e1e481f91830c022ffb78faae502333ee0",
+    "file": "sources/images/d1ac8f340ad2ca57.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 28,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      261,
+      189
+    ],
+    "sha256": "cb816d285656f14b4b158a193ced11be1dd81d237e682a36b964bc9143c2e568",
+    "file": "sources/images/cb816d285656f14b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 28,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      260,
+      236
+    ],
+    "sha256": "89862251f10575516e3b255811c53b19cd590af69c311649374acde0e8db82ec",
+    "file": "sources/images/89862251f1057551.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 29,
+    "image_name": "Im0.png",
+    "pixels": [
+      196,
+      508
+    ],
+    "sha256": "71fe480eb56b7e0ae093ca985e7134cd7d35a7bb22a85a777987618f04a1cda3",
+    "file": "sources/images/71fe480eb56b7e0a.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 29,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      131,
+      207
+    ],
+    "sha256": "4348c262aa2bcbd579c38da470b0e753ca3e5c9bb7e66bf1f0cfe805d2b3a842",
+    "file": "sources/images/4348c262aa2bcbd5.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 29,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      246,
+      169
+    ],
+    "sha256": "be32f0cdbba7567e261ea19f0f4cacf581143118a438c30b8f4692749c99f710",
+    "file": "sources/images/be32f0cdbba7567e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 29,
+    "image_name": "Im3.png",
+    "pixels": [
+      245,
+      243
+    ],
+    "sha256": "8b69eca3882cd781df5e71705cb878e5b4559ab9647b26ebe042da1b40d29c46",
+    "file": "sources/images/8b69eca3882cd781.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 30,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      256,
+      103
+    ],
+    "sha256": "bfb2bcc9aacb553aaf783938f78deaa8dc5d2786840ab069d252ad283f4da23a",
+    "file": "sources/images/bfb2bcc9aacb553a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 30,
+    "image_name": "Im1.png",
+    "pixels": [
+      228,
+      548
+    ],
+    "sha256": "6ba4d86a3a6a1ea748e412425f605595f1e0bcb72315572765cb433d2535b757",
+    "file": "sources/images/6ba4d86a3a6a1ea7.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 31,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      259,
+      128
+    ],
+    "sha256": "790843a0ca539310f9ec92820318705dac374e8ac0e1ea31f3872c98e128b3e4",
+    "file": "sources/images/790843a0ca539310.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 31,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      260,
+      174
+    ],
+    "sha256": "d6a26ec994c22763c734ef5360c9fc86b1e87ab9891eda0e553bf285313e4551",
+    "file": "sources/images/d6a26ec994c22763.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 31,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      348,
+      189
+    ],
+    "sha256": "cdc3a39395cdd617e8201c504da6b07234304af9d81bcb429e2f37671c55e2d7",
+    "file": "sources/images/cdc3a39395cdd617.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 32,
+    "image_name": "Im0.png",
+    "pixels": [
+      240,
+      524
+    ],
+    "sha256": "27c2b6508fcae6f2c37c327764753f9f71b7a1f2ed40f9340b77173cebb03934",
+    "file": "sources/images/27c2b6508fcae6f2.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 32,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      184,
+      125
+    ],
+    "sha256": "e6220f8233cb2c34e4a1b651d73378d4e2f55e7f4f46ce89f3cfd9aee96e49e9",
+    "file": "sources/images/e6220f8233cb2c34.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 32,
+    "image_name": "Im2.png",
+    "pixels": [
+      227,
+      137
+    ],
+    "sha256": "c3f37ec49acf151fd3f42abfaac5feddfbab760665993941d6723bf7356117d2",
+    "file": "sources/images/c3f37ec49acf151f.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 32,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      177,
+      108
+    ],
+    "sha256": "8f3dffdd098a108bd4a08e9a6ef43698b15f4166e623fffae8e7a324063d5cf5",
+    "file": "sources/images/8f3dffdd098a108b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 32,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      252,
+      180
+    ],
+    "sha256": "a8db098e5efae689e6a0be1284a474e0d7387d69e8ebe82c9f4ed637a03de9f6",
+    "file": "sources/images/a8db098e5efae689.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 33,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      238,
+      396
+    ],
+    "sha256": "4bf17c0413d68883958986b04e582fd4781953fe5f466d14bfb9201f89704b9e",
+    "file": "sources/images/4bf17c0413d68883.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 33,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      197,
+      203
+    ],
+    "sha256": "685b76fcf31656a4adcbe620035b5fd479943a4f72e36aa8210c37c5383cc6ff",
+    "file": "sources/images/685b76fcf31656a4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 33,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      238,
+      167
+    ],
+    "sha256": "1070da3126f614236abde480605af2c5913f3773c14c6d10c913163c332f8c90",
+    "file": "sources/images/1070da3126f61423.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 34,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      255,
+      229
+    ],
+    "sha256": "1acb2d83e1b549f5136b957771f25ecae1835f9167c3fd60be6746c317c9e76d",
+    "file": "sources/images/1acb2d83e1b549f5.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 35,
+    "image_name": "Im0.png",
+    "pixels": [
+      209,
+      180
+    ],
+    "sha256": "9ae855009d957f179f06014909e627cb9a8e799b21d29029a089051b85607a99",
+    "file": "sources/images/9ae855009d957f17.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 35,
+    "image_name": "Im1.png",
+    "pixels": [
+      156,
+      409
+    ],
+    "sha256": "c09c4b44f6984e2d91fa561cc33c8bfc6ff772d741fdff58ec3ea0227286f755",
+    "file": "sources/images/c09c4b44f6984e2d.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 35,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      202,
+      180
+    ],
+    "sha256": "0b157452c5120003369ce8cbeb71834b030fbcb8d860dbc30819e4306c377c41",
+    "file": "sources/images/0b157452c5120003.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 36,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      175,
+      247
+    ],
+    "sha256": "912178a31d1c20a4a68f4b89d4542bf1024685bc9c3eb8b714f6e5246a04f3ad",
+    "file": "sources/images/912178a31d1c20a4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 37,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      1095,
+      1522
+    ],
+    "sha256": "b9ad76c2809f8daecd1706b1035da05f72bca91e2961cd67df1856282d20f600",
+    "file": "sources/images/b9ad76c2809f8dae.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 39,
+    "image_name": "Im0.png",
+    "pixels": [
+      762,
+      714
+    ],
+    "sha256": "b62f4b89a7912b437ae355e065a9cc81944a1a4e67cc24c16a589ba618e1858a",
+    "file": "sources/images/b62f4b89a7912b43.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 39,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      972,
+      1098
+    ],
+    "sha256": "a59ae8be099d8f08e9d8db04b8a053179a597dc8b87d06102763de4a48fc30a9",
+    "file": "sources/images/a59ae8be099d8f08.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 39,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      1095,
+      1486
+    ],
+    "sha256": "bf09ed573f7401775c0b1a22dba9aea0115a9cea535bcd243dc895e57c9d3fc4",
+    "file": "sources/images/bf09ed573f740177.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 40,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      369,
+      239
+    ],
+    "sha256": "a6a64247d115d20fba7a938678e5a317013800c54b3fe4a0f4b313aa65d1314c",
+    "file": "sources/images/a6a64247d115d20f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 40,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      502,
+      247
+    ],
+    "sha256": "e79ac1d6f25eaad5c58c1ada9e492a1ee8c378732e4bf04597b05848645e3603",
+    "file": "sources/images/e79ac1d6f25eaad5.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 40,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      413,
+      232
+    ],
+    "sha256": "f259d37aaac1420c419272e0b2922700a9e52684d3b55b7894ca8e602e88b040",
+    "file": "sources/images/f259d37aaac1420c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 40,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      360,
+      221
+    ],
+    "sha256": "80eebe87ecaa214aaac7abd71e3feb36eab883a93bf2e2e8ebae9bdaadbbd135",
+    "file": "sources/images/80eebe87ecaa214a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 41,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      234,
+      255
+    ],
+    "sha256": "e9a02d822c562601021504fb130df9e7bade4ecc98d803c903b2eade45a3bf6c",
+    "file": "sources/images/e9a02d822c562601.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 41,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      270,
+      255
+    ],
+    "sha256": "32105e4589398a299d00a42afb02b5a9602f1fb8f43c2ff0d052d60212275c5e",
+    "file": "sources/images/32105e4589398a29.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 41,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      402,
+      286
+    ],
+    "sha256": "cf18ba913cdddf42ad1ee071f2676476ffae163f7c17694ef91ea49cb5922be1",
+    "file": "sources/images/cf18ba913cdddf42.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 41,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      221,
+      222
+    ],
+    "sha256": "d5d4610b02085b8d97fe5445c04cae84cdac911d8e83c2715b5b4065828e997c",
+    "file": "sources/images/d5d4610b02085b8d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 41,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      211,
+      198
+    ],
+    "sha256": "c5e900e88afb3440d8c6d82b37bc6d4d0fbc7263fac46255637d27f8e7cef0e8",
+    "file": "sources/images/c5e900e88afb3440.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 43,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      527,
+      257
+    ],
+    "sha256": "af1d7afdd1e8a241ff0871c05ea811d40070e4a5464690f38e5391952ea697d5",
+    "file": "sources/images/af1d7afdd1e8a241.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 43,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      742,
+      162
+    ],
+    "sha256": "e9064980f9f6560a74ad0699368ecdd6e59fe7abe1284b47a339978c09ba9c6e",
+    "file": "sources/images/e9064980f9f6560a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 43,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      368,
+      221
+    ],
+    "sha256": "d74f8551ec3258c6b865c5cd21d49c3863da18c942e2ec63d7e44f710cb41357",
+    "file": "sources/images/d74f8551ec3258c6.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 43,
+    "image_name": "Im5.jp2",
+    "pixels": [
+      313,
+      235
+    ],
+    "sha256": "10ad629d40b06ed9f092d50c4859c63a75319963274f671bceb67b7291184a8a",
+    "file": "sources/images/10ad629d40b06ed9.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 44,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      126,
+      195
+    ],
+    "sha256": "4f8b9f6e044ee9eff1c6d922f309e0bf9334f11cfedf4cb4d18be76d62036778",
+    "file": "sources/images/4f8b9f6e044ee9ef.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 46,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      130,
+      350
+    ],
+    "sha256": "e6bbd483246068438f2b29d810c925b24a78b4b0c457f03ce7f3fb460a9e8d9b",
+    "file": "sources/images/e6bbd48324606843.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 47,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      222,
+      128
+    ],
+    "sha256": "fbe45d16747c12d8d71f1ad6f78900d4f26f770bb7b5622f5420c01e33427095",
+    "file": "sources/images/fbe45d16747c12d8.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 47,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      222,
+      100
+    ],
+    "sha256": "360d16fa46ad8f6e75ac858bda5113e93f72e5211892f5701773dce7e4a0f8bb",
+    "file": "sources/images/360d16fa46ad8f6e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 49,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      251,
+      321
+    ],
+    "sha256": "89432774013149740a3b1b3ab44acd205bf56243904fe79e8cd989cccd2853d0",
+    "file": "sources/images/8943277401314974.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 50,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      152,
+      330
+    ],
+    "sha256": "27dda5ee2c4de12b900739e224e65abeb5952b2a003682d546389e57ff268631",
+    "file": "sources/images/27dda5ee2c4de12b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 50,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      258,
+      214
+    ],
+    "sha256": "54da4d8b63a9fbb6936fbbc91683ffce68d52ef795614aaa005b12066547aa0c",
+    "file": "sources/images/54da4d8b63a9fbb6.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 51,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1118,
+      1536
+    ],
+    "sha256": "ff8f9c19c76cb1f04d25fba88e0b63ddb0273aa0c4f678c9f1174188d2b0a2c4",
+    "file": "sources/images/ff8f9c19c76cb1f0.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 52,
+    "image_name": "Im0.png",
+    "pixels": [
+      1093,
+      931
+    ],
+    "sha256": "e3b8ad3afc35f09f5db859eed845ec8cec79de536e2f5635682e5de9c22410e0",
+    "file": "sources/images/e3b8ad3afc35f09f.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 54,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1243,
+      1050
+    ],
+    "sha256": "7c5d6d83184cb7b47841b88069a84b1869d0088eedb995b87d3ddccfb7133cc0",
+    "file": "sources/images/7c5d6d83184cb7b4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 55,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      260,
+      238
+    ],
+    "sha256": "12d6dcfe327fe0f65710f094224ff41e28049da7cda031dda799eaacf64792d0",
+    "file": "sources/images/12d6dcfe327fe0f6.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 55,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      224,
+      238
+    ],
+    "sha256": "afde974bcb9c08802a496561065420fa150fb601dfc4002500f28738648cfe72",
+    "file": "sources/images/afde974bcb9c0880.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 56,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1243,
+      1050
+    ],
+    "sha256": "7c5d6d83184cb7b47841b88069a84b1869d0088eedb995b87d3ddccfb7133cc0",
+    "file": "sources/images/7c5d6d83184cb7b4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 57,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      395,
+      366
+    ],
+    "sha256": "8ed746f5c045e61befad5ee0581944e06640e135c93ee6af2df882d58f686a20",
+    "file": "sources/images/8ed746f5c045e61b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 57,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      395,
+      363
+    ],
+    "sha256": "8fe5fd27801b3b3b5e145bba694ad3bdb734feedd35f0f0aace0a2b77cc9a9c4",
+    "file": "sources/images/8fe5fd27801b3b3b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 58,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1245,
+      1050
+    ],
+    "sha256": "98561dc9c1c7b2b39e4c198d6493d0f21745f9011f0d33eeb5cf92034d85c864",
+    "file": "sources/images/98561dc9c1c7b2b3.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 59,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      517,
+      473
+    ],
+    "sha256": "25ac705a774e00b429faa4e75b466064c7132d5eb45e777223b0451ee136558d",
+    "file": "sources/images/25ac705a774e00b4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 60,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      252,
+      137
+    ],
+    "sha256": "6426024dabcb90519bef689e5713f883da28d342e2f436e15f9c798c1e390aac",
+    "file": "sources/images/6426024dabcb9051.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 60,
+    "image_name": "Im1.png",
+    "pixels": [
+      252,
+      137
+    ],
+    "sha256": "5a3201aa747b6d9dfe285ca939cdfd8af5035382e5f8cb9046387ac283ad3180",
+    "file": "sources/images/5a3201aa747b6d9d.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 61,
+    "image_name": "Im1.png",
+    "pixels": [
+      207,
+      188
+    ],
+    "sha256": "f2f9dc9ee0e7736b222dc5ce695a54df14bc16271a420a063b2203fb0a8e7ccd",
+    "file": "sources/images/f2f9dc9ee0e7736b.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 61,
+    "image_name": "Im2.png",
+    "pixels": [
+      196,
+      330
+    ],
+    "sha256": "ff7f3e12aad7b6fcc18265cb4493b65839ea2345d65a262eaee46db21daed2af",
+    "file": "sources/images/ff7f3e12aad7b6fc.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 61,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      261,
+      155
+    ],
+    "sha256": "8cec90be08cc703b2545c6cce9fb386225380103cbd1a41ee8e1f4817e89a30e",
+    "file": "sources/images/8cec90be08cc703b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 61,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      241,
+      126
+    ],
+    "sha256": "42683aa9f1f10545fbc3f949c6ec6bd59ee58e27418c9dd608c4ad3c761a3379",
+    "file": "sources/images/42683aa9f1f10545.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 62,
+    "image_name": "Im0.png",
+    "pixels": [
+      1022,
+      776
+    ],
+    "sha256": "a31e784a469d3a0f77be4b78180cb018d5a9a4b1e33dc2172cb3b6f215f6a100",
+    "file": "sources/images/a31e784a469d3a0f.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 63,
+    "image_name": "Im0.png",
+    "pixels": [
+      1093,
+      830
+    ],
+    "sha256": "bacdf6ae1359940284c1544bf89c303afe94eb9dd202b573cea5e1cb8329f747",
+    "file": "sources/images/bacdf6ae13599402.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 63,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      948,
+      1010
+    ],
+    "sha256": "a16d1dc0b06475fafbd5c46c88d641b5674986f867fb9fca9a70ed22ea43f22c",
+    "file": "sources/images/a16d1dc0b06475fa.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 63,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      178,
+      267
+    ],
+    "sha256": "fd4e27bc1874f5caaf7dcfda1fb514cf8d7073064e75abd6cf8a7d3a3eaccfe3",
+    "file": "sources/images/fd4e27bc1874f5ca.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 64,
+    "image_name": "Im1.png",
+    "pixels": [
+      1097,
+      546
+    ],
+    "sha256": "6f5acc8c09cd0c20371422f42b4e9d1cda55363f542ca557bce76dd4a9f69599",
+    "file": "sources/images/6f5acc8c09cd0c20.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 65,
+    "image_name": "Im0.png",
+    "pixels": [
+      964,
+      748
+    ],
+    "sha256": "4330e7597d2d26ad921d71d34f95cb28a35ea1f4848d8c66ebd731713bff0677",
+    "file": "sources/images/4330e7597d2d26ad.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 65,
+    "image_name": "Im1.png",
+    "pixels": [
+      924,
+      698
+    ],
+    "sha256": "94179ec3220481d89a70e49a681835a8a3b7249c7fc23543577bed80c266a24e",
+    "file": "sources/images/94179ec3220481d8.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 67,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      351,
+      284
+    ],
+    "sha256": "3168564ba35849406c6198872182be4b70f9ca15725795881ac599be3fa48b74",
+    "file": "sources/images/3168564ba3584940.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 67,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      353,
+      289
+    ],
+    "sha256": "43e5446dac9e9d253e215cbcccc5217b270809202b964b9997c4c753a4dda9f5",
+    "file": "sources/images/43e5446dac9e9d25.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 67,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      333,
+      289
+    ],
+    "sha256": "c8dc9c03553210b6060a3081eacf430c226f78ff72382e0f7b14bf659a7de84f",
+    "file": "sources/images/c8dc9c03553210b6.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 67,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      335,
+      279
+    ],
+    "sha256": "dc974e3b8e2d5405cf9f02f46e05f1af070033f91960d4b935d8074c6cc7dd2e",
+    "file": "sources/images/dc974e3b8e2d5405.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 67,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      244,
+      288
+    ],
+    "sha256": "b1e104b63b67c8d7a8a296c108e12415b543c2f3c6df48ec8bfd9b84e9627780",
+    "file": "sources/images/b1e104b63b67c8d7.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 67,
+    "image_name": "Im5.jp2",
+    "pixels": [
+      353,
+      286
+    ],
+    "sha256": "bb6edd6949a7d5db14d51f6be7146481acd6d79ae70ceb8d7b00ba528ac841a3",
+    "file": "sources/images/bb6edd6949a7d5db.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 69,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1099,
+      1170
+    ],
+    "sha256": "c6484b841b99162b2663413929217eb9b4b2ce3c4fb6b0ab747c07144af54f44",
+    "file": "sources/images/c6484b841b99162b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 69,
+    "image_name": "Im1.png",
+    "pixels": [
+      1168,
+      850
+    ],
+    "sha256": "b0d67f00f0dc89d7c884aaef29a86c551ecfd5335de73efda50dbadd8192a06c",
+    "file": "sources/images/b0d67f00f0dc89d7.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 71,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1526,
+      1497
+    ],
+    "sha256": "6c8d5f66b6743792c09c94720b234d78f7b7b8760eba2854372af52fae71ca76",
+    "file": "sources/images/6c8d5f66b6743792.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 73,
+    "image_name": "Im0.png",
+    "pixels": [
+      454,
+      384
+    ],
+    "sha256": "c7d72943ccb413c83bb0742ca4156d437102bf6147bd55f5f1abe52846ce9b52",
+    "file": "sources/images/c7d72943ccb413c8.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 73,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      1177,
+      877
+    ],
+    "sha256": "558c888d327b72ae39c3e2744b65428249439cf4b35707ffb2aa67bfe8d417b8",
+    "file": "sources/images/558c888d327b72ae.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 73,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      493,
+      516
+    ],
+    "sha256": "ce1530a91acd6efc27e9ff7d20b37c5507f20905836e0f412c2609971449c9c2",
+    "file": "sources/images/ce1530a91acd6efc.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 73,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      377,
+      427
+    ],
+    "sha256": "740011c8a2a48a82f089648d814491b2999ad80fce0fec109e6b497d36fabc02",
+    "file": "sources/images/740011c8a2a48a82.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 74,
+    "image_name": "Im0.png",
+    "pixels": [
+      406,
+      229
+    ],
+    "sha256": "9717eed5be875c244b98b4a96338678760938b4822c2258593b62b6daff2b560",
+    "file": "sources/images/9717eed5be875c24.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 75,
+    "image_name": "Im2.png",
+    "pixels": [
+      223,
+      170
+    ],
+    "sha256": "23a82237f738995a598564ce551cf7ca0a2fe3e03cf0c69f414bb5cc1b64c264",
+    "file": "sources/images/23a82237f738995a.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 75,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      172,
+      183
+    ],
+    "sha256": "56bbe8a822cf58e333ffeaabe9b8a97f891780aa980ebc0f424aefc8c664a369",
+    "file": "sources/images/56bbe8a822cf58e3.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 76,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      243,
+      180
+    ],
+    "sha256": "0c844f32ccb3ea704c6d4e2fa79804cd1fe57febd56651596713f4cda0b8dfe7",
+    "file": "sources/images/0c844f32ccb3ea70.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 76,
+    "image_name": "Im1.png",
+    "pixels": [
+      229,
+      182
+    ],
+    "sha256": "d7d9cf9b26ec78af67010e4c0977c15d55580b287e621fd07a7aa51119bbe603",
+    "file": "sources/images/d7d9cf9b26ec78af.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 76,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      203,
+      169
+    ],
+    "sha256": "de9804d35c04f64e14c196615cb7c847d5bda3d1d925322ef27bf75ac2f01a62",
+    "file": "sources/images/de9804d35c04f64e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 76,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      245,
+      187
+    ],
+    "sha256": "f3042a4624e2fd35a7128ee66674805aaea0769c46273d5bf82c4d92e0575ba0",
+    "file": "sources/images/f3042a4624e2fd35.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 77,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      261,
+      197
+    ],
+    "sha256": "16bdf9299d5e55c21aab3a942414918d027f6e7f99ad8d708b46bf73ecfa21f1",
+    "file": "sources/images/16bdf9299d5e55c2.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 77,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      260,
+      222
+    ],
+    "sha256": "09bb44db52eb5d99ccbf525422150876c479a7fcd92b2649db7560969bf478db",
+    "file": "sources/images/09bb44db52eb5d99.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 77,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      147,
+      286
+    ],
+    "sha256": "02f175bbd6135e86e4357335b282ae2545003760c7513868f2dc511b8850390d",
+    "file": "sources/images/02f175bbd6135e86.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 77,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      229,
+      162
+    ],
+    "sha256": "f4649a8fd97ae0bc419feb0d6e27cc7f4fb406e3f9e31a10518ded1edb9d7550",
+    "file": "sources/images/f4649a8fd97ae0bc.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 78,
+    "image_name": "Im0.png",
+    "pixels": [
+      260,
+      104
+    ],
+    "sha256": "5883cd92b571b72ac4cc6b3c0fc27303f30afc4087655fa8da3b739f1608b828",
+    "file": "sources/images/5883cd92b571b72a.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 78,
+    "image_name": "Im1.png",
+    "pixels": [
+      259,
+      118
+    ],
+    "sha256": "b4b55396f397aed6fb9fbafb5dde94640dd158f0e02e4455888cf3662d651970",
+    "file": "sources/images/b4b55396f397aed6.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 78,
+    "image_name": "Im2.png",
+    "pixels": [
+      260,
+      103
+    ],
+    "sha256": "9a4510ccd10bce9cb07ee3b094c197aacde0b00d8ce47800a65928a5ab9d52f5",
+    "file": "sources/images/9a4510ccd10bce9c.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 78,
+    "image_name": "Im3.png",
+    "pixels": [
+      211,
+      121
+    ],
+    "sha256": "a29ec67ea546d0a1ff2c59256f61d2ed144afb8e20273f6c175a431c6c4f2892",
+    "file": "sources/images/a29ec67ea546d0a1.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 79,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      133,
+      248
+    ],
+    "sha256": "ade43a0a2644d209bb2d6ceb579444563be577e41f83fdbc1c0c86e93b4d5104",
+    "file": "sources/images/ade43a0a2644d209.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 79,
+    "image_name": "Im2.png",
+    "pixels": [
+      207,
+      110
+    ],
+    "sha256": "366b583516f89aebe133691bca52eec453b9f1b91c2eb2cfa79f98bd87279f6a",
+    "file": "sources/images/366b583516f89aeb.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 79,
+    "image_name": "Im3.jpg",
+    "pixels": [
+      260,
+      155
+    ],
+    "sha256": "a1205bd3359b677118dcaa1e18d14c9187461e29af2afab8dbcfca12727cefc0",
+    "file": "sources/images/a1205bd3359b6771.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 79,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      260,
+      156
+    ],
+    "sha256": "6e776febc525cb1c04a499f1b07981607803f3a1d255341c2633a4bc7026e996",
+    "file": "sources/images/6e776febc525cb1c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 80,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      222,
+      288
+    ],
+    "sha256": "439656f54003503d68d49340c1a59942fb9a8ec6d5a3e7b2c0cd20367190ac4b",
+    "file": "sources/images/439656f54003503d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 80,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      245,
+      119
+    ],
+    "sha256": "4e9542c10a29d68fc6f64b4feb1eb3ae0c80e2eea56649a34653a65b08b2489b",
+    "file": "sources/images/4e9542c10a29d68f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 80,
+    "image_name": "Im2.png",
+    "pixels": [
+      256,
+      202
+    ],
+    "sha256": "99f0a550bc7b51f3606cd93055184a5ee273d8083e4e613af790da2802939d19",
+    "file": "sources/images/99f0a550bc7b51f3.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 81,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      260,
+      233
+    ],
+    "sha256": "ba727538f9799fced3a84d51cb9a12839cc82e0f451b05523bc26d02afb61c80",
+    "file": "sources/images/ba727538f9799fce.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 81,
+    "image_name": "Im1.png",
+    "pixels": [
+      278,
+      215
+    ],
+    "sha256": "b44a7284f1defde14379754381423300f7dadf4d4e95af2e75d12f56cf63cc93",
+    "file": "sources/images/b44a7284f1defde1.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 82,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      355,
+      304
+    ],
+    "sha256": "6931ff5287de5472ea334e876db5a41cbd5893150808088652ccf925fe1e0491",
+    "file": "sources/images/6931ff5287de5472.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 82,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      245,
+      148
+    ],
+    "sha256": "1955105a6cfb177df1a4896d647ea1401fc0b08dc5ef067a68cacdecb2bde035",
+    "file": "sources/images/1955105a6cfb177d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 82,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      256,
+      123
+    ],
+    "sha256": "f5d64574ba7eeeb98ed521a0a4c601b6d64e133a78c63b02d890a3e387eb39b5",
+    "file": "sources/images/f5d64574ba7eeeb9.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 82,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      222,
+      252
+    ],
+    "sha256": "9440036aa6330271f179ed1bdc4c56c3b6011a44d5da74636d114490ebb1d0b3",
+    "file": "sources/images/9440036aa6330271.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 83,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      239,
+      106
+    ],
+    "sha256": "1958cc44e1cbc5e06dd13c9b52c5377470e650de392a70858c2ae56ad373f2b2",
+    "file": "sources/images/1958cc44e1cbc5e0.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 83,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      258,
+      234
+    ],
+    "sha256": "5994516bbe72afd36b6052d7b8340b04980f3600b6ea0bdc10868f3d16f2ecd9",
+    "file": "sources/images/5994516bbe72afd3.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 83,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      206,
+      121
+    ],
+    "sha256": "ba768b2ed5b91401e8f70e2191e92a6d4562516a5f8eb4f1449ce08268654467",
+    "file": "sources/images/ba768b2ed5b91401.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 84,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      260,
+      238
+    ],
+    "sha256": "3823e0d909c79ea380cd60d362fd05eed5c15c7f8f6cea8586658fe8b4444e2f",
+    "file": "sources/images/3823e0d909c79ea3.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 84,
+    "image_name": "Im1.png",
+    "pixels": [
+      256,
+      174
+    ],
+    "sha256": "389d20f8e107f5f6ddedf1cc3e649685e736da21ed9b2a8310e4be3e6a89221a",
+    "file": "sources/images/389d20f8e107f5f6.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 84,
+    "image_name": "Im2.png",
+    "pixels": [
+      260,
+      207
+    ],
+    "sha256": "7355638c3d8dcd38ac53d67e5454deadc1495bd7a50c2be8d77c950a0b3e6d5b",
+    "file": "sources/images/7355638c3d8dcd38.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 85,
+    "image_name": "Im0.png",
+    "pixels": [
+      260,
+      201
+    ],
+    "sha256": "663874de9516a3245fa30e90827ff927e8233c7038ad919c42db910487d29cfc",
+    "file": "sources/images/663874de9516a324.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 85,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      260,
+      255
+    ],
+    "sha256": "bc1e95982d2586237e00106dd300f90b17d85a02fafaa33eb3feb1be53b2324a",
+    "file": "sources/images/bc1e95982d258623.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 85,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      245,
+      123
+    ],
+    "sha256": "5bc613274c52ac209f1791211a5a104c440a39941016dc1b1df895576586178b",
+    "file": "sources/images/5bc613274c52ac20.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 86,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      260,
+      255
+    ],
+    "sha256": "3acbde10e211582984b267b4a4c833dcbe51443d3dbedde883934f3ab702b775",
+    "file": "sources/images/3acbde10e2115829.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 86,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      250,
+      184
+    ],
+    "sha256": "76c3cbbac16e345f49d873f00fd6dfa4df0269d5295bc713364f1ec8a6a02b7b",
+    "file": "sources/images/76c3cbbac16e345f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 86,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      222,
+      179
+    ],
+    "sha256": "dfd68dda6bb3f69cd1e88c068dc65844fd70ebdb6709b549bc120cd0a6957c28",
+    "file": "sources/images/dfd68dda6bb3f69c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 86,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      245,
+      141
+    ],
+    "sha256": "a1d9ee4e1a4f936202d4e57a202ecfbef8a522d2ef4528db9e294bc3f4fe094e",
+    "file": "sources/images/a1d9ee4e1a4f9362.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 87,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      1095,
+      1522
+    ],
+    "sha256": "98b14c14bc6a46fe8255e52e0f89d12b8c3b38384e7e1980c03bb47ec34b9ac4",
+    "file": "sources/images/98b14c14bc6a46fe.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 88,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      539,
+      686
+    ],
+    "sha256": "f87d5b761504766f3f6cad0cc7817892b8192d5a11b1b7fc6e1f2a434cee8909",
+    "file": "sources/images/f87d5b761504766f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 90,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      537,
+      336
+    ],
+    "sha256": "eaa5129f112643650ec3e40974cb0716e2e53344e0bcbcac003eb1544609521b",
+    "file": "sources/images/eaa5129f11264365.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      587,
+      402
+    ],
+    "sha256": "52d539fa46035552dc966d51a44b09de024eccd1269930fe68e043399e330366",
+    "file": "sources/images/52d539fa46035552.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      587,
+      402
+    ],
+    "sha256": "2b09b98a7af71d6e91d6e279951a967a999ba595e643012482f1983068dc7ef5",
+    "file": "sources/images/2b09b98a7af71d6e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      583,
+      400
+    ],
+    "sha256": "a67bd8eaaba5a062bd32ca1cccf5bc27f5287a9485d5b9b27a2586ff9d6a61ff",
+    "file": "sources/images/a67bd8eaaba5a062.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      583,
+      402
+    ],
+    "sha256": "96bff7a6eb559e7edaaf9aed5e985e4b23dd8d9c03785faadcedab7f862260b4",
+    "file": "sources/images/96bff7a6eb559e7e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      592,
+      353
+    ],
+    "sha256": "fb7745c76e1dd96d54289c2a7af488edba370e5545a058b335a380c6e54777d4",
+    "file": "sources/images/fb7745c76e1dd96d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im5.jpg",
+    "pixels": [
+      648,
+      500
+    ],
+    "sha256": "2f9737f25d55629ae9ff647d35921d274cc06fb0841e0b8be52a2b09d60d19af",
+    "file": "sources/images/2f9737f25d55629a.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 91,
+    "image_name": "Im6.jpg",
+    "pixels": [
+      584,
+      405
+    ],
+    "sha256": "f3d660c5cc6f7990bb9c97a537c96278817cff88e8a69afa979c4a0d515561d2",
+    "file": "sources/images/f3d660c5cc6f7990.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 92,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      260,
+      255
+    ],
+    "sha256": "0b0d40730711b58867303663b2d4fe98771a6383013a88cd0720baa96fdc5ea5",
+    "file": "sources/images/0b0d40730711b588.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 92,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      260,
+      255
+    ],
+    "sha256": "8e8ef7e13d54e1476e9c61dfb341724fe041113c9b8a03282f38565d8629d62d",
+    "file": "sources/images/8e8ef7e13d54e147.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 92,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      260,
+      253
+    ],
+    "sha256": "7ee845e80ee803453d71c76ea0513bb6997736b95c74e5a161913653ab128318",
+    "file": "sources/images/7ee845e80ee80345.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 92,
+    "image_name": "Im3.jpg",
+    "pixels": [
+      1095,
+      521
+    ],
+    "sha256": "e7159f0b4f3e8bd3eeef7225a2fc12155149f8b7f652ca096ec45c07a06e0d1b",
+    "file": "sources/images/e7159f0b4f3e8bd3.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 92,
+    "image_name": "Im4.tiff",
+    "pixels": [
+      213,
+      213
+    ],
+    "sha256": "c0e2fea29c8c2f20a22794d21515c2b9384dd56e8cf902d90ddb03cf14b27713",
+    "file": "sources/images/c0e2fea29c8c2f20.tiff",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Rack_D.pdf",
+    "pdf_page": 92,
+    "image_name": "Im5.jp2",
+    "pixels": [
+      260,
+      255
+    ],
+    "sha256": "ad5b44d0ce9e63632a4be518ca001b0bcce30209091173cce9b85423cef2a130",
+    "file": "sources/images/ad5b44d0ce9e6363.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      830,
+      623
+    ],
+    "sha256": "c9374f9a266fba6f224d50a87cac870470aa110d3247ef6d687df322c7dfa484",
+    "file": "sources/images/c9374f9a266fba6f.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.png",
+    "pixels": [
+      1196,
+      650
+    ],
+    "sha256": "c4d4fbceb6b8ae2c5b07a5ffc214bdd431869201032a8cbe392145d2f94a6550",
+    "file": "sources/images/c4d4fbceb6b8ae2c.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.png",
+    "pixels": [
+      1196,
+      650
+    ],
+    "sha256": "c4d4fbceb6b8ae2c5b07a5ffc214bdd431869201032a8cbe392145d2f94a6550",
+    "file": "sources/images/c4d4fbceb6b8ae2c.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 1,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      829,
+      452
+    ],
+    "sha256": "4f6850d82da68da25fc7d47804c0bb90ec9df83f73d7bbbb7db0e9e5a2c995d6",
+    "file": "sources/images/4f6850d82da68da2.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 2,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      417,
+      960
+    ],
+    "sha256": "650f1e30ede16273143d66f28f8ba02a63e895fd95e9d128abc60a33091950e7",
+    "file": "sources/images/650f1e30ede16273.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 3,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      395,
+      254
+    ],
+    "sha256": "9862fa31d93c65db6af6b96a435565b2c16d5a181f5af84ed2aab0148fe8dd74",
+    "file": "sources/images/9862fa31d93c65db.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 3,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      396,
+      253
+    ],
+    "sha256": "df0827a340b0c26d4f978961d177453f75ccc5951635a8a3652d0694f61e90ce",
+    "file": "sources/images/df0827a340b0c26d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 4,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      799,
+      967
+    ],
+    "sha256": "a8a1a45998072522d1f7b3a0e3a86b0848a5fb7eda0a1061e50fdec0fb5491bd",
+    "file": "sources/images/a8a1a45998072522.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 4,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      136,
+      159
+    ],
+    "sha256": "120c08a1b134c7ff70a68d017f6348a5412882a6c7f5c36e09b7b6f24adbda20",
+    "file": "sources/images/120c08a1b134c7ff.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 4,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      122,
+      191
+    ],
+    "sha256": "efde8f4fb9e2c55e592e9ef18a479bdc21e10079426bb906255ef0c5c87273d0",
+    "file": "sources/images/efde8f4fb9e2c55e.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 5,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      766,
+      967
+    ],
+    "sha256": "8facb18f9d1742e0d0b09ad1c3012e759f9d668b5586c6e2ae6c14f103569655",
+    "file": "sources/images/8facb18f9d1742e0.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 5,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      125,
+      192
+    ],
+    "sha256": "31f12c9f575c79939f736f66d630038e9b9310ea0bbb20397b066a95dff5236d",
+    "file": "sources/images/31f12c9f575c7993.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 5,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      136,
+      168
+    ],
+    "sha256": "f83a7a50e077af4850652566c25a00ecd9f42c44bb2e0664e3b51608f864eb32",
+    "file": "sources/images/f83a7a50e077af48.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 5,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      125,
+      203
+    ],
+    "sha256": "9b269d6a35382219e81825001ee4b66b21c958bffb887c7c2c5913df1187ca00",
+    "file": "sources/images/9b269d6a35382219.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 6,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      136,
+      148
+    ],
+    "sha256": "b680f967f5f092ec70db70fcf3d9fe25e59832e35551684c510a0f340b3445c0",
+    "file": "sources/images/b680f967f5f092ec.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 6,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      730,
+      545
+    ],
+    "sha256": "0332cc4a28b2fd863e6f1a58d6c365f5f264d3ff15ccd45b1beeb16efded6756",
+    "file": "sources/images/0332cc4a28b2fd86.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 6,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      236,
+      150
+    ],
+    "sha256": "ba681b2fc189891d2a10c079f76d8412654324d8abcadb1f6f5ab40380940a19",
+    "file": "sources/images/ba681b2fc189891d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 6,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      236,
+      149
+    ],
+    "sha256": "bd6942c4cf4d32883abb9feca859caa111a895af836c38aa2f6488ac437ab31d",
+    "file": "sources/images/bd6942c4cf4d3288.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 6,
+    "image_name": "Im3.jpg",
+    "pixels": [
+      233,
+      150
+    ],
+    "sha256": "7315b926852cdd56a7de6344193fae8abc15abb5018873963d15ec2e3d71d457",
+    "file": "sources/images/7315b926852cdd56.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 7,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      208,
+      256
+    ],
+    "sha256": "bf37c855c7159093c5b11ba14fd736c4ad2d311e3762e4b095082d247d9c3898",
+    "file": "sources/images/bf37c855c7159093.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 7,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      357,
+      284
+    ],
+    "sha256": "891206514c0b8ba6edf7143c915e4be9349582f8ea7b115229e7434330addadd",
+    "file": "sources/images/891206514c0b8ba6.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 7,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      130,
+      256
+    ],
+    "sha256": "3ed24f2c44594814ed770856ff061d072d1f5384097e646c0a5da920b15e9ab8",
+    "file": "sources/images/3ed24f2c44594814.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 8,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      732,
+      462
+    ],
+    "sha256": "c3572beef421c41aa019a97752dff58731daa4b877c867dfe3a14f4262cb8ba8",
+    "file": "sources/images/c3572beef421c41a.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 9,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      732,
+      462
+    ],
+    "sha256": "f0bb8d8cbb62995da03f9847a0da2af519cc8b022407d276dde7dd522b49394c",
+    "file": "sources/images/f0bb8d8cbb62995d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 10,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      184,
+      170
+    ],
+    "sha256": "a1099e663c7f7f909b5838ef33ad2e5c4e4cd7c5b0e4c0a68dc7b3fc093f2532",
+    "file": "sources/images/a1099e663c7f7f90.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 10,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      126,
+      204
+    ],
+    "sha256": "98e4b328f606a28b7548a1878d1edf2a05dd45cab12d9e6737dd0f3c51f439db",
+    "file": "sources/images/98e4b328f606a28b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 10,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      223,
+      190
+    ],
+    "sha256": "0d8d6432ab1d69d938f327ed9535418cc832fa03d92bde8224d544cd1184761f",
+    "file": "sources/images/0d8d6432ab1d69d9.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 12,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      781,
+      959
+    ],
+    "sha256": "2d9bf9f99ff310206eef631966d287e6bf8441b67b3bc961de2fc661484772bb",
+    "file": "sources/images/2d9bf9f99ff31020.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 13,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      355,
+      215
+    ],
+    "sha256": "a0eaccd816dab950cde5c3840775b7c5c4ab87fd952ab9780d0424078110c487",
+    "file": "sources/images/a0eaccd816dab950.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 14,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      781,
+      960
+    ],
+    "sha256": "865692ac5caee3a93a28758c7143477f742aee943ffc0575df4683c058643263",
+    "file": "sources/images/865692ac5caee3a9.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 16,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      782,
+      1121
+    ],
+    "sha256": "35f3851f72b68f7822d9516f9f1a9db314ff7eba30e8ac07604de170aa2d0be0",
+    "file": "sources/images/35f3851f72b68f78.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 18,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      781,
+      960
+    ],
+    "sha256": "2d5306633af49bdd9776f4a2514473092e93c2d8d9861a771140ce6ccebfbec4",
+    "file": "sources/images/2d5306633af49bdd.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 20,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      481
+    ],
+    "sha256": "33c759287c10fb156b9ed1a6c90aafc3bd78756762ebbcc9d4dee67c85e5dcfd",
+    "file": "sources/images/33c759287c10fb15.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 20,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      655,
+      483
+    ],
+    "sha256": "9f9957b0d2ae78ea0ce6f108d42778abc63fe4e4b9179569155480b865f71003",
+    "file": "sources/images/9f9957b0d2ae78ea.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 21,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      481
+    ],
+    "sha256": "33c759287c10fb156b9ed1a6c90aafc3bd78756762ebbcc9d4dee67c85e5dcfd",
+    "file": "sources/images/33c759287c10fb15.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 21,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      780,
+      483
+    ],
+    "sha256": "d25cd7b4e5b5f2fe0b6caf5124068d77fd3cbed49a423faa63c07c24d7019a36",
+    "file": "sources/images/d25cd7b4e5b5f2fe.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 22,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      174,
+      175
+    ],
+    "sha256": "1401d3bf06bc253ff272cdf499b35ddba7bdff6c79292f38398e218d89a28b41",
+    "file": "sources/images/1401d3bf06bc253f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 22,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      174,
+      175
+    ],
+    "sha256": "1401d3bf06bc253ff272cdf499b35ddba7bdff6c79292f38398e218d89a28b41",
+    "file": "sources/images/1401d3bf06bc253f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 23,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      174,
+      191
+    ],
+    "sha256": "55a32b5253d81a8f62744cf12e16723a7233499b3452e6bfe6b84a6637070d2f",
+    "file": "sources/images/55a32b5253d81a8f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 23,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      174,
+      170
+    ],
+    "sha256": "c4df5fffd16edc2a36df1ddee28162398a42f8ddb984d8dd88f0f12311387f53",
+    "file": "sources/images/c4df5fffd16edc2a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 23,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      174,
+      166
+    ],
+    "sha256": "1cb80d68c76996b448e5c56f3a77c2e1e7c5c95fdd7d7f98fbfc39be811bfef7",
+    "file": "sources/images/1cb80d68c76996b4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 24,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      174,
+      180
+    ],
+    "sha256": "f9d7aa1b4daf1e0d85b8da63ddc1d2c5c20ec35835b19c78a1014e1aca910a36",
+    "file": "sources/images/f9d7aa1b4daf1e0d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 24,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      174,
+      203
+    ],
+    "sha256": "2af3ead2191a05aad94b7907a7b51fd458a50ec4cf738b5c7fb4f6dff8e16855",
+    "file": "sources/images/2af3ead2191a05aa.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 24,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      174,
+      162
+    ],
+    "sha256": "46aa980981bc91ea52bcaabb31176119e02b65280d4cceafc5763fa870eafac7",
+    "file": "sources/images/46aa980981bc91ea.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 25,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      174,
+      128
+    ],
+    "sha256": "7877cfa36f25157a0ded8eaa5a72b16febd7296964d8a0d018912d7ca9c31122",
+    "file": "sources/images/7877cfa36f25157a.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 25,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      174,
+      170
+    ],
+    "sha256": "253606bbd515943d3324109d175e84f9b6f572405c467276a0e0e31d53be0735",
+    "file": "sources/images/253606bbd515943d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 25,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      174,
+      162
+    ],
+    "sha256": "880648bafd93dfdd70db2f94100dbff6664b4c0c96d668b644babf9847ad6d11",
+    "file": "sources/images/880648bafd93dfdd.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 26,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      174,
+      191
+    ],
+    "sha256": "0259a01a3dd886ed07d592296a093188193023f7b99b62a3b37fa3a6034bc0b9",
+    "file": "sources/images/0259a01a3dd886ed.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 26,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      174,
+      180
+    ],
+    "sha256": "2dc84344962f4c79437f98aa0ecf9c986f0ed18c96784bd4abfe9ac5771159d9",
+    "file": "sources/images/2dc84344962f4c79.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 26,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      164,
+      128
+    ],
+    "sha256": "f595c83325d8159b8c7810e6b1eb676857654e9efbec6be241519051cc93c408",
+    "file": "sources/images/f595c83325d8159b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 27,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      174,
+      149
+    ],
+    "sha256": "7bf57efe1006bbed18151466a68fcf86f59e951408d714c219c82d7db295585e",
+    "file": "sources/images/7bf57efe1006bbed.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 27,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      174,
+      123
+    ],
+    "sha256": "2fdc5daea1a35457f811d8bf2190ef1d5a99439d4102c0d08efe1e22975d6fce",
+    "file": "sources/images/2fdc5daea1a35457.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 28,
+    "image_name": "Im0.png",
+    "pixels": [
+      164,
+      103
+    ],
+    "sha256": "1c4103e690c285576cf78e4947b52e6941b96860d89e9c32c1d99749a597a584",
+    "file": "sources/images/1c4103e690c28557.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 28,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      135,
+      110
+    ],
+    "sha256": "f642c61e1fd5249106408bc90f4433b938ef06b8a7e4242b19466dfb173717bf",
+    "file": "sources/images/f642c61e1fd52491.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 29,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      166,
+      106
+    ],
+    "sha256": "86bf1d3795112ce3ac1ad7e2a34a29986a7e44a66b8a23fff52a1b124da7013a",
+    "file": "sources/images/86bf1d3795112ce3.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 29,
+    "image_name": "Im2.png",
+    "pixels": [
+      171,
+      135
+    ],
+    "sha256": "7efbd7b0035142cdb4f8b319fb92120363889cbf3e8e1fdb7eba95676d7c20bc",
+    "file": "sources/images/7efbd7b0035142cd.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 30,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      173,
+      136
+    ],
+    "sha256": "c4af53400522a725d6de8404df836f613af5ac2f64e45f158df0a97c24944910",
+    "file": "sources/images/c4af53400522a725.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 31,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      781,
+      967
+    ],
+    "sha256": "8e44db330aeffc5641d9251e40a30e36d63d57563e6c7de62038fd884507a3e7",
+    "file": "sources/images/8e44db330aeffc56.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 32,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 32,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      477,
+      918
+    ],
+    "sha256": "0eae5bf1c60f69af77e08d62289cc4af6910a4bc12a52622e085bbe97b3b5d65",
+    "file": "sources/images/0eae5bf1c60f69af.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 33,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      360,
+      483
+    ],
+    "sha256": "10e9d147a45e3aab5a46981917ea7cc9b59242f74e3d9cab09d332c67497c8b9",
+    "file": "sources/images/10e9d147a45e3aab.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 33,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      360,
+      449
+    ],
+    "sha256": "2c4a04966b922bd114da22bfd34fb264d1e82f4e5e1b79233893eb4a4bd02492",
+    "file": "sources/images/2c4a04966b922bd1.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 34,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 34,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      477,
+      919
+    ],
+    "sha256": "28f61c80d0e1b3bd8f635120b55b88bcac4836b8d24e1b198ab1f1edfd582ab8",
+    "file": "sources/images/28f61c80d0e1b3bd.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 36,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 36,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      781,
+      961
+    ],
+    "sha256": "5df60eed7f9bdbb1b4e4069fd58a7dd71483ca3b4bda4956a55186043e847d02",
+    "file": "sources/images/5df60eed7f9bdbb1.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 37,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      360,
+      233
+    ],
+    "sha256": "d74da2e442816b511a62f4d37c6f0745d61c315e1874387707f977738cbfc7fd",
+    "file": "sources/images/d74da2e442816b51.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 37,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      216,
+      177
+    ],
+    "sha256": "89adc48dcfaf27ee4516230fb20136895f48fe500e8704afd80a8b877e32fb6f",
+    "file": "sources/images/89adc48dcfaf27ee.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 38,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      755,
+      496
+    ],
+    "sha256": "87b39c95dc82cd5bbcfee782f1ed9e4ff92a585066fd34282ae2c799ea2ff143",
+    "file": "sources/images/87b39c95dc82cd5b.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 38,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 38,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      486,
+      951
+    ],
+    "sha256": "97ceaa4091543bda8467ffdb83c2237c078d9410e4d906196228d85c2910fe10",
+    "file": "sources/images/97ceaa4091543bda.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 40,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      756,
+      498
+    ],
+    "sha256": "e5af2977c44f9bf934908d586b3002fd5596b7327ee64e588cd3c4ca8930c236",
+    "file": "sources/images/e5af2977c44f9bf9.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 40,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 40,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      756,
+      862
+    ],
+    "sha256": "b3a2c3fa6926150cc0df144e6344e7ab421f3cdeb767b1c6506e544fcb38f4b3",
+    "file": "sources/images/b3a2c3fa6926150c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 42,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 42,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      781,
+      893
+    ],
+    "sha256": "76a12aedace27ce11c60e0d7626f22ffb1f0510c9e6e9702e70e878b88cd89fb",
+    "file": "sources/images/76a12aedace27ce1.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 44,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      790,
+      734
+    ],
+    "sha256": "52c857ea86244453ef979017cfacb3c81af162be38564345133aa8e827d45847",
+    "file": "sources/images/52c857ea86244453.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 45,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      360,
+      237
+    ],
+    "sha256": "1cebc37e2f896859fe4525bad7093ca52d33039c802e755588ee6dac0db38cd5",
+    "file": "sources/images/1cebc37e2f896859.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 45,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      294,
+      237
+    ],
+    "sha256": "a846942ea11b2e470a8aec47d612d39329e604690ea2514396971e71c21ce1f9",
+    "file": "sources/images/a846942ea11b2e47.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 46,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      459
+    ],
+    "sha256": "7e1f76e533ca292fc48407d4c246ad3f99db5e11e4ac81122806c6de6f8aa20c",
+    "file": "sources/images/7e1f76e533ca292f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 46,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 46,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      492,
+      961
+    ],
+    "sha256": "32e54209c35cd72cca0a13c6e8a169c482d5641628319047a58e4f87b6293cb0",
+    "file": "sources/images/32e54209c35cd72c.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 48,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      399
+    ],
+    "sha256": "91891fd10c0fb4311fd7f6bd120244735bea9cbf652179c80b754096b2c06ef5",
+    "file": "sources/images/91891fd10c0fb431.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 48,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 48,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      781,
+      849
+    ],
+    "sha256": "e599536f78dc5a255c84dc80d8a00b3d9e9e28e3872fc97a5e2cf47226b09f05",
+    "file": "sources/images/e599536f78dc5a25.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 50,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      778,
+      671
+    ],
+    "sha256": "6f22931d4d7ce67e39b27b080e09eb970097d64665e5846046713811811704a5",
+    "file": "sources/images/6f22931d4d7ce67e.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 52,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 52,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      781,
+      774
+    ],
+    "sha256": "a52ebaba6a1715bd6a93bc19b91542ba26d0f0dbd259db9f95f81236516090de",
+    "file": "sources/images/a52ebaba6a1715bd.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 53,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      360,
+      337
+    ],
+    "sha256": "acd061e22974d0987bcb6ac6909fdda5ad7fe3634a750f787df20b073b5817a8",
+    "file": "sources/images/acd061e22974d098.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 55,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      484,
+      274
+    ],
+    "sha256": "f9c5e9a75c5b3df071c985a619dd591be7a98c8c2e389ac4d6741664df5443c6",
+    "file": "sources/images/f9c5e9a75c5b3df0.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 55,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      730,
+      369
+    ],
+    "sha256": "4ec3df9853b8ea64a5864f13bc104bf41d4abcd4b7fd5fde5ca5a07fa40b3b07",
+    "file": "sources/images/4ec3df9853b8ea64.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 56,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      544
+    ],
+    "sha256": "9ab8f9a1869e11fd831df2ec43f7114fa80dfbd16d193e8f57b76182d69db093",
+    "file": "sources/images/9ab8f9a1869e11fd.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 56,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      434,
+      517
+    ],
+    "sha256": "0fdb7c048c71f30ae88ea3c1d53797164f22d24215987edfdaa878b98a1d255d",
+    "file": "sources/images/0fdb7c048c71f30a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 56,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      311,
+      525
+    ],
+    "sha256": "746068cac1953fcd6f380036b3a6cc06d919ae6bbc963e862a87b6548c96a342",
+    "file": "sources/images/746068cac1953fcd.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 56,
+    "image_name": "Im3.jp2",
+    "pixels": [
+      230,
+      253
+    ],
+    "sha256": "8aeb9da76bff5d61c60a6ddecac4e39103e2fffc6cfaaffb61a012209d830c2e",
+    "file": "sources/images/8aeb9da76bff5d61.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 58,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      958
+    ],
+    "sha256": "64145599cd3d5297c6fe3f56c407d13bb0d222dbef9dedc8e509060668b3d49b",
+    "file": "sources/images/64145599cd3d5297.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 58,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      781,
+      921
+    ],
+    "sha256": "307ff17d14d8c9b69f1d2859d3d7b11f2b158e651565ad7dc136d07845508f68",
+    "file": "sources/images/307ff17d14d8c9b6.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 59,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      732,
+      501
+    ],
+    "sha256": "24f2cce336b1f4f401f5012c09c31d381a113d0cb333b4128eb578235f561198",
+    "file": "sources/images/24f2cce336b1f4f4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 59,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      732,
+      502
+    ],
+    "sha256": "04450c7105083596c10bde6f9476cdb52b1dfb77121a884c7a8e95eaa7abd62d",
+    "file": "sources/images/04450c7105083596.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 60,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      732,
+      462
+    ],
+    "sha256": "5ac678067b3ea29a8d0cf09de2ba8b003699f5994263d1e1a2802869a3130651",
+    "file": "sources/images/5ac678067b3ea29a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 60,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      645,
+      465
+    ],
+    "sha256": "ccffdaff0d55ba01ca56e8650746c2cbcd772a440b638ba2c8a2a36857a3a494",
+    "file": "sources/images/ccffdaff0d55ba01.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 62,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      955,
+      360
+    ],
+    "sha256": "7fb766cf3cdd62ce76469ee30d4946b21410fe5ed182b4fff9aea9154de08a34",
+    "file": "sources/images/7fb766cf3cdd62ce.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 62,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      315,
+      868
+    ],
+    "sha256": "8607a334e674f1b2290de7e1776ddfac4ee548b0c2de8c0b759c8b4b7495d813",
+    "file": "sources/images/8607a334e674f1b2.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 64,
+    "image_name": "Im0.png",
+    "pixels": [
+      368,
+      270
+    ],
+    "sha256": "10dfa6821a21943220a881e770fb6f73363afe94c39a60e234dff8b17c0dc449",
+    "file": "sources/images/10dfa6821a219432.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 64,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      599
+    ],
+    "sha256": "1c1685454f64c314ad75930c893d6dadba0a181ae124438ace2aa7aaa529838c",
+    "file": "sources/images/1c1685454f64c314.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 64,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      285,
+      599
+    ],
+    "sha256": "50dc42456297374ab7ebf0e1af6752401f7894f5b09cc719f5e4fbf54227548c",
+    "file": "sources/images/50dc42456297374a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 65,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      171,
+      168
+    ],
+    "sha256": "1243c507cc05440b18e8b41ab8e1618c728ae9a45465f4a3c419ede320e05d46",
+    "file": "sources/images/1243c507cc05440b.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 65,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      178,
+      186
+    ],
+    "sha256": "f5e78cdc22a2e21b57c036c33e879db6bf85ba32b80e55a2fb9cd6ceaebfb6ce",
+    "file": "sources/images/f5e78cdc22a2e21b.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 65,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      172,
+      180
+    ],
+    "sha256": "eee5636af8086730c1c0677611a9d302c990e2fac0ab0fc359affb018faafee0",
+    "file": "sources/images/eee5636af8086730.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 65,
+    "image_name": "Im3.jpg",
+    "pixels": [
+      177,
+      173
+    ],
+    "sha256": "8fb25a8020fd8ce7b1127b04f4945e31af7f19a43c956060c5fc9fa18f174c57",
+    "file": "sources/images/8fb25a8020fd8ce7.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 65,
+    "image_name": "Im4.jpg",
+    "pixels": [
+      174,
+      181
+    ],
+    "sha256": "6cfc2a042eb7413c8f5cdb07dc01721749cb847dfd45ecbec87ccc5203ac158d",
+    "file": "sources/images/6cfc2a042eb7413c.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 65,
+    "image_name": "Im5.jpg",
+    "pixels": [
+      174,
+      181
+    ],
+    "sha256": "8b960a6427e2a9a014dcbcb88d9b20934546835b86b6f2ff625ba0b4d5592b5e",
+    "file": "sources/images/8b960a6427e2a9a0.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 66,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      597
+    ],
+    "sha256": "75df59249b2c0f3544251527337ba4c970b3dcedbda2faa7a3f7a6b876bdb014",
+    "file": "sources/images/75df59249b2c0f35.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 66,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      960
+    ],
+    "sha256": "88374f65fbc609aae87b16756c3bd0ab1cd3e244bdf3ac2a4daf45573ddb1b3d",
+    "file": "sources/images/88374f65fbc609aa.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 68,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      727
+    ],
+    "sha256": "ddacc2fa6874482d9fb5f70d3d9025a38c31af40e66687b194ad485c36bdb0b6",
+    "file": "sources/images/ddacc2fa6874482d.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 68,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      960
+    ],
+    "sha256": "88374f65fbc609aae87b16756c3bd0ab1cd3e244bdf3ac2a4daf45573ddb1b3d",
+    "file": "sources/images/88374f65fbc609aa.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 70,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      400,
+      157
+    ],
+    "sha256": "bffc2bab24afe27ad6c8ba0e32557712e43e0048136c7bc543daf53c1d0f4c7d",
+    "file": "sources/images/bffc2bab24afe27a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 70,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      400,
+      157
+    ],
+    "sha256": "bffc2bab24afe27ad6c8ba0e32557712e43e0048136c7bc543daf53c1d0f4c7d",
+    "file": "sources/images/bffc2bab24afe27a.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 70,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      781,
+      499
+    ],
+    "sha256": "e294ebf23ff40fa3d4d8b095517ae50a4581e5dfab38063b7936b7f61ff4660f",
+    "file": "sources/images/e294ebf23ff40fa3.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 70,
+    "image_name": "Im1.jp2",
+    "pixels": [
+      397,
+      428
+    ],
+    "sha256": "bf4c16df51ec4cd0d81aabc049f3e8e9ed32d6812ebf69fb3cd9f0aa448b2f3e",
+    "file": "sources/images/bf4c16df51ec4cd0.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 70,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      333,
+      295
+    ],
+    "sha256": "ca10c126a2ee37038e6a03e66bd0d02136e74bf1f70df8cd57badeabc9890771",
+    "file": "sources/images/ca10c126a2ee3703.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 72,
+    "image_name": "Im0.jp2",
+    "pixels": [
+      778,
+      960
+    ],
+    "sha256": "9d42761015c630f4c918b96aee1c1ea89e5d5633271c685fd969a05d3bfee6d8",
+    "file": "sources/images/9d42761015c630f4.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 73,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      357,
+      232
+    ],
+    "sha256": "ad7af2a8e3346d8095d45e52cc594be2b9a366cc31712085f949dabc88f0ae0b",
+    "file": "sources/images/ad7af2a8e3346d80.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 73,
+    "image_name": "Im2.jpg",
+    "pixels": [
+      358,
+      233
+    ],
+    "sha256": "3e21decccb7fcd6bb3dfa21b130e77b042eb2babb34698dedc479352b6839308",
+    "file": "sources/images/3e21decccb7fcd6b.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 74,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      779,
+      961
+    ],
+    "sha256": "df41d38334805bc2a68eff78e6f1aaeb32e1142b1ae5cc7feabce9338b7979dd",
+    "file": "sources/images/df41d38334805bc2.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 76,
+    "image_name": "Im0.jpg",
+    "pixels": [
+      146,
+      148
+    ],
+    "sha256": "616c7d7a27fb5a6b89b44288ffa661f9cc8ef2358a1b6c18a8ae4bbe7a747844",
+    "file": "sources/images/616c7d7a27fb5a6b.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 76,
+    "image_name": "Im1.jpg",
+    "pixels": [
+      146,
+      147
+    ],
+    "sha256": "0d0b5157b594cb6207f4eb8f7e4a2f9af2c9faa801fc84931f21ddf4bf645f63",
+    "file": "sources/images/0d0b5157b594cb62.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 76,
+    "image_name": "Im2.jp2",
+    "pixels": [
+      146,
+      145
+    ],
+    "sha256": "29479b980e8eeff9636a93aac6914519c561b549f1abb36ac6840ea91860402d",
+    "file": "sources/images/29479b980e8eeff9.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 76,
+    "image_name": "Im3.jpg",
+    "pixels": [
+      730,
+      348
+    ],
+    "sha256": "b041c302c94aaac3a87801d70c96f88ffe91adede5f15e4104636865fa8eaaca",
+    "file": "sources/images/b041c302c94aaac3.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 76,
+    "image_name": "Im4.jp2",
+    "pixels": [
+      146,
+      146
+    ],
+    "sha256": "2e5c80b6de7233316301fe18c35d41d9ee2526790566ba3148f87bb3763bb048",
+    "file": "sources/images/2e5c80b6de723331.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "IT_Cooling_DE.pdf",
+    "pdf_page": 76,
+    "image_name": "Im5.jpg",
+    "pixels": [
+      146,
+      146
+    ],
+    "sha256": "44072a995b1952fa3179c27e92373ea36b06332de372345ec5372b3953bd78ce",
+    "file": "sources/images/44072a995b1952fa.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 1,
+    "image_name": "Image25.jpg",
+    "pixels": [
+      337,
+      770
+    ],
+    "sha256": "3afd325aed1a3eddfb319f45ae8d4d5609ab8877168587c9cd4c2988c021ce42",
+    "file": "sources/images/3afd325aed1a3edd.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 4,
+    "image_name": "Image187.png",
+    "pixels": [
+      200,
+      185
+    ],
+    "sha256": "42fd35eba780fcbb29cacb16c7f134ce1b47c27bb013cf2c028caa535a368e50",
+    "file": "sources/images/42fd35eba780fcbb.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 5,
+    "image_name": "Image191.png",
+    "pixels": [
+      120,
+      108
+    ],
+    "sha256": "97156e5c1427b48751546caea931a178b01e87b541fa0c21051345bc1f9b239f",
+    "file": "sources/images/97156e5c1427b487.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 6,
+    "image_name": "Image205.png",
+    "pixels": [
+      168,
+      168
+    ],
+    "sha256": "c92d6bb9857a7f710ad39d310b0bfcea0e54d2860914bf6814eb0ded10a79227",
+    "file": "sources/images/c92d6bb9857a7f71.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 8,
+    "image_name": "Image191.png",
+    "pixels": [
+      120,
+      108
+    ],
+    "sha256": "97156e5c1427b48751546caea931a178b01e87b541fa0c21051345bc1f9b239f",
+    "file": "sources/images/97156e5c1427b487.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 12,
+    "image_name": "Image226.png",
+    "pixels": [
+      130,
+      114
+    ],
+    "sha256": "1d7d421205d1d707a7f1d004375a6659d5be6de8468f03f941d132506fb136db",
+    "file": "sources/images/1d7d421205d1d707.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 13,
+    "image_name": "Image229.png",
+    "pixels": [
+      603,
+      745
+    ],
+    "sha256": "3d447b809f90755515c7dc9918821d47bf9e69f7e4829c2b176586e155e341a1",
+    "file": "sources/images/3d447b809f907555.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 16,
+    "image_name": "Image237.jpg",
+    "pixels": [
+      384,
+      249
+    ],
+    "sha256": "c927800a1ee3cf0f34bf1f28618930aa00bab5307626960171970109f78ec1df",
+    "file": "sources/images/c927800a1ee3cf0f.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 17,
+    "image_name": "Image241.jpg",
+    "pixels": [
+      384,
+      264
+    ],
+    "sha256": "75c0a2f414ff16d63c387b5408dffc170f8fbc8640cea572789223fc247155c5",
+    "file": "sources/images/75c0a2f414ff16d6.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 17,
+    "image_name": "Image243.jpg",
+    "pixels": [
+      395,
+      280
+    ],
+    "sha256": "0aa9a269f5518a714f25cf7f876df70fd2801a51c5a9026868ea4702eb01fe21",
+    "file": "sources/images/0aa9a269f5518a71.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 18,
+    "image_name": "Image246.jpg",
+    "pixels": [
+      579,
+      720
+    ],
+    "sha256": "3eb71417032a57feb4a2cc8c3da8b548c7ecc5ed720ff419f363058392cba4a8",
+    "file": "sources/images/3eb71417032a57fe.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 18,
+    "image_name": "Image247.jpg",
+    "pixels": [
+      579,
+      720
+    ],
+    "sha256": "943248d9d4a527baac435139fb34bcc60288aa72580c25cebf3cf7149f963c7f",
+    "file": "sources/images/943248d9d4a527ba.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 18,
+    "image_name": "Image254.png",
+    "pixels": [
+      194,
+      241
+    ],
+    "sha256": "b04e7074fd28ffccdbbd2838ea804cc135b87637c697342f5adf09ef9596db06",
+    "file": "sources/images/b04e7074fd28ffcc.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 19,
+    "image_name": "Image266.jpg",
+    "pixels": [
+      485,
+      142
+    ],
+    "sha256": "ee6cd4e62ccbf1214f5a4495854036e13b7ac8b723f885ad9acb81fd3bad26c1",
+    "file": "sources/images/ee6cd4e62ccbf121.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 19,
+    "image_name": "Image267.jpg",
+    "pixels": [
+      579,
+      720
+    ],
+    "sha256": "f02c2daf8c65c19e5085bb5f83a89324664d33bee629120283cef58447383c02",
+    "file": "sources/images/f02c2daf8c65c19e.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 20,
+    "image_name": "Image271.jpg",
+    "pixels": [
+      885,
+      937
+    ],
+    "sha256": "8b297826697619bd1fbd13f09e19446d6bcfd3c09e43f0a5e50a3abf977c70a5",
+    "file": "sources/images/8b297826697619bd.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 20,
+    "image_name": "Image273.png",
+    "pixels": [
+      1047,
+      492
+    ],
+    "sha256": "1fda0ffb1d22ef2b1c3f6cc55629b2767cc228ad3de88f8e285ee839fc60ca14",
+    "file": "sources/images/1fda0ffb1d22ef2b.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 21,
+    "image_name": "Image279.png",
+    "pixels": [
+      661,
+      817
+    ],
+    "sha256": "c3c90479fd54f2c4824718f11dea76ea26b4a361666cef57976e837ce82a654e",
+    "file": "sources/images/c3c90479fd54f2c4.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 24,
+    "image_name": "Image191.png",
+    "pixels": [
+      120,
+      108
+    ],
+    "sha256": "97156e5c1427b48751546caea931a178b01e87b541fa0c21051345bc1f9b239f",
+    "file": "sources/images/97156e5c1427b487.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 24,
+    "image_name": "Image290.jpg",
+    "pixels": [
+      476,
+      400
+    ],
+    "sha256": "99fa52fda6b35499fc126719cd0faefe6cf0deda6e7843ea8487f98b8fde01a3",
+    "file": "sources/images/99fa52fda6b35499.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 25,
+    "image_name": "Image293.jpg",
+    "pixels": [
+      704,
+      556
+    ],
+    "sha256": "ff6a9298e7d5fac309e2cde6ca9ad25f241d89b34bf6f03197df66c90c13e741",
+    "file": "sources/images/ff6a9298e7d5fac3.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 27,
+    "image_name": "Image301.jpg",
+    "pixels": [
+      847,
+      633
+    ],
+    "sha256": "3b1ce90cd42e31bf808984e4e961a958ed74a2af1b7fb0cfea34b5c0aa4b9211",
+    "file": "sources/images/3b1ce90cd42e31bf.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 28,
+    "image_name": "Image304.jpg",
+    "pixels": [
+      1162,
+      824
+    ],
+    "sha256": "c36a76f10d57323c07c3205efc820206cd7679fe0936bbdbd68732fc08c8e844",
+    "file": "sources/images/c36a76f10d57323c.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 29,
+    "image_name": "Image308.jpg",
+    "pixels": [
+      771,
+      564
+    ],
+    "sha256": "2d5804db83a82ea6885264f96a4966dc540cd4f9009fc9caa402e582b02f553b",
+    "file": "sources/images/2d5804db83a82ea6.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 30,
+    "image_name": "Image312.jpg",
+    "pixels": [
+      791,
+      689
+    ],
+    "sha256": "6a636409779286c48fdca9e4f1d92d9c34e4038135cd2b9365087c9b2a84c5af",
+    "file": "sources/images/6a636409779286c4.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 31,
+    "image_name": "Image317.jp2",
+    "pixels": [
+      510,
+      453
+    ],
+    "sha256": "2f2c9221fdccbc2f849d0aada84c3bf7f1155b6d809e2e940b317413dc465043",
+    "file": "sources/images/2f2c9221fdccbc2f.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 32,
+    "image_name": "Image322.jpg",
+    "pixels": [
+      553,
+      345
+    ],
+    "sha256": "00cf61b14d719f345370ee07d17c71e3ecb5d578b7f12e2b4001e3c3dc8d26af",
+    "file": "sources/images/00cf61b14d719f34.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 32,
+    "image_name": "Image323.jpg",
+    "pixels": [
+      194,
+      706
+    ],
+    "sha256": "86a55e30542221c40fedb1cb07beb527efd67eb6f08e92bfa1be891bcf2ed9ed",
+    "file": "sources/images/86a55e30542221c4.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 33,
+    "image_name": "Image328.jpg",
+    "pixels": [
+      825,
+      371
+    ],
+    "sha256": "d3f590ac47661bb322d3d3f15f4547ea066b4d55a83e7ee1888ef1f2df7e40dd",
+    "file": "sources/images/d3f590ac47661bb3.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 34,
+    "image_name": "Image333.jpg",
+    "pixels": [
+      587,
+      565
+    ],
+    "sha256": "e0e242a6bea23e584b911b88dde1db04802ee8220415e839ae9c170cd36cd731",
+    "file": "sources/images/e0e242a6bea23e58.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 35,
+    "image_name": "Image336.jpg",
+    "pixels": [
+      454,
+      868
+    ],
+    "sha256": "3525f12f5027039211ce11524b550ee61a9a34bccc8470d107ad689004081262",
+    "file": "sources/images/3525f12f50270392.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 39,
+    "image_name": "Image348.jpg",
+    "pixels": [
+      606,
+      475
+    ],
+    "sha256": "970e9ad5ebec19eb0ab1bf3e4cd4fbd066e4c147fadac235b784eaf27a4fdf61",
+    "file": "sources/images/970e9ad5ebec19eb.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 42,
+    "image_name": "Image357.png",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "57c2e56dd3981be37abec5156d2b46557f4cae64ebf69d70eef1e55780977605",
+    "file": "sources/images/57c2e56dd3981be3.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 43,
+    "image_name": "Image360.jpg",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "a33e73d9485f7decb274f51ebad8499c5433d7fad5df635be872aadd425b134c",
+    "file": "sources/images/a33e73d9485f7dec.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 43,
+    "image_name": "Image361.png",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "a2bc5de4289b07c3de1249109782ae14d446c26d040ca118520af2cd5ec3e3e2",
+    "file": "sources/images/a2bc5de4289b07c3.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 44,
+    "image_name": "Image364.png",
+    "pixels": [
+      484,
+      272
+    ],
+    "sha256": "2b5eb035072735481eb736bf2a7527d900e2a9940d611dd4817ff76f731b7573",
+    "file": "sources/images/2b5eb03507273548.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 45,
+    "image_name": "Image360.jpg",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "a33e73d9485f7decb274f51ebad8499c5433d7fad5df635be872aadd425b134c",
+    "file": "sources/images/a33e73d9485f7dec.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 45,
+    "image_name": "Image367.png",
+    "pixels": [
+      477,
+      270
+    ],
+    "sha256": "d8f5274434d4d27cbee368acc4e0a8292b591cea8accc66cd7cfffaf0caa213e",
+    "file": "sources/images/d8f5274434d4d27c.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 46,
+    "image_name": "Image373.png",
+    "pixels": [
+      477,
+      269
+    ],
+    "sha256": "6992119000d37214a393d7d058f879e7ba0e16c4589474074af85fad439d51be",
+    "file": "sources/images/6992119000d37214.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 47,
+    "image_name": "Image377.png",
+    "pixels": [
+      478,
+      270
+    ],
+    "sha256": "8eaf01c83a2a4c8356e36b3b5681233aca98993b4d1d934a69a63024bf7126f7",
+    "file": "sources/images/8eaf01c83a2a4c83.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 48,
+    "image_name": "Image381.png",
+    "pixels": [
+      478,
+      270
+    ],
+    "sha256": "2778e982f7fc1fe7c7895678c47e1397184d6edb75c3dc47db3f936e53f5fa99",
+    "file": "sources/images/2778e982f7fc1fe7.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 49,
+    "image_name": "Image385.png",
+    "pixels": [
+      478,
+      270
+    ],
+    "sha256": "e5b4ce4cf15fe8efb64cd549d0a5de461ad82dcd29524a7f77cc18dd183cb466",
+    "file": "sources/images/e5b4ce4cf15fe8ef.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 49,
+    "image_name": "Image386.jpg",
+    "pixels": [
+      478,
+      270
+    ],
+    "sha256": "164e556077e979fd1e1e7c49f4166da34c031f20f7fb202f7310d665144db877",
+    "file": "sources/images/164e556077e979fd.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 50,
+    "image_name": "Image389.png",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "2e251e24a581044b1dd474af29931fd799edb3f87f2e7fb216df034696c769ea",
+    "file": "sources/images/2e251e24a581044b.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 50,
+    "image_name": "Image390.png",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "a73c479f38a310a17fcb13923ae9b98e0cba6149f8f5c13d1ee20c0026292cf3",
+    "file": "sources/images/a73c479f38a310a1.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 51,
+    "image_name": "Image393.png",
+    "pixels": [
+      478,
+      270
+    ],
+    "sha256": "2c5e2be02d719543a5e5b704c9accd9b087642807e51248deeaba2f305f8e478",
+    "file": "sources/images/2c5e2be02d719543.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 52,
+    "image_name": "Image396.jpg",
+    "pixels": [
+      479,
+      272
+    ],
+    "sha256": "a5b7853166c17a70deada35bd5275588e04e51031a68b7c98c636c1cf33423c8",
+    "file": "sources/images/a5b7853166c17a70.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 52,
+    "image_name": "Image397.jpg",
+    "pixels": [
+      478,
+      271
+    ],
+    "sha256": "663857429bed770041aa562423388b0a4197ef623c7f4eccbc5bb3ca8050d06c",
+    "file": "sources/images/663857429bed7700.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 52,
+    "image_name": "Image398.png",
+    "pixels": [
+      477,
+      270
+    ],
+    "sha256": "b8e1daeb8c9ddde7b9191225205a664e845a7aad6964f12ccb440e594f93ad8e",
+    "file": "sources/images/b8e1daeb8c9ddde7.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 53,
+    "image_name": "Image402.png",
+    "pixels": [
+      477,
+      269
+    ],
+    "sha256": "c71478660fcb46d0ff1cb2e92cc0ae3a3cbc1d2bb4c6d1efbada67f0842f66a8",
+    "file": "sources/images/c71478660fcb46d0.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 53,
+    "image_name": "Image403.png",
+    "pixels": [
+      477,
+      270
+    ],
+    "sha256": "e3619b6a95ef2bc12eccfa34408dc32a6821d3143140263b98134f728784793f",
+    "file": "sources/images/e3619b6a95ef2bc1.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 54,
+    "image_name": "Image406.png",
+    "pixels": [
+      479,
+      271
+    ],
+    "sha256": "78839ac6b84274cd5aa49db1bcafd778b1add7c3243d29ef245273745488dbe4",
+    "file": "sources/images/78839ac6b84274cd.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 55,
+    "image_name": "Image410.png",
+    "pixels": [
+      477,
+      270
+    ],
+    "sha256": "285f28c2670ab6f891d79f7aa0b0ad97e634100946fa2ad9b0458f67ec01f987",
+    "file": "sources/images/285f28c2670ab6f8.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 55,
+    "image_name": "Image411.png",
+    "pixels": [
+      478,
+      270
+    ],
+    "sha256": "5eabe9938303f4bf5d05015789d57f057d2e6180ec5a78bf78960f78bdad12fe",
+    "file": "sources/images/5eabe9938303f4bf.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 56,
+    "image_name": "Image414.png",
+    "pixels": [
+      479,
+      271
+    ],
+    "sha256": "695d23c244998b13917e67143b4251b9ab2627f3065aa003fe5ced34f82315dc",
+    "file": "sources/images/695d23c244998b13.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 56,
+    "image_name": "Image415.png",
+    "pixels": [
+      480,
+      272
+    ],
+    "sha256": "d9eb9459aaf62abf9021f8838cfed1bd6cb5c10bd9600c898a42e7b0c6dd8e5a",
+    "file": "sources/images/d9eb9459aaf62abf.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 57,
+    "image_name": "Image418.png",
+    "pixels": [
+      478,
+      271
+    ],
+    "sha256": "c961a8af294835cfa015bb169aabe95717f325d6852a21c21ed52898953ff84d",
+    "file": "sources/images/c961a8af294835cf.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 57,
+    "image_name": "Image419.png",
+    "pixels": [
+      479,
+      272
+    ],
+    "sha256": "ebc08c34a71363a2a99804dcf0796d5ad36de9419ecf2b0127b832246d6ae8f6",
+    "file": "sources/images/ebc08c34a71363a2.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 58,
+    "image_name": "Image425.png",
+    "pixels": [
+      479,
+      271
+    ],
+    "sha256": "0fd25d8e1ed25206ee5d44b3f741bf7c85d561032850e54268ca89d9bee6d3cb",
+    "file": "sources/images/0fd25d8e1ed25206.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 59,
+    "image_name": "Image428.png",
+    "pixels": [
+      478,
+      271
+    ],
+    "sha256": "35e034537b50c42227291d12ce62b688307189249caeee602eb0c70fc09ac6c9",
+    "file": "sources/images/35e034537b50c422.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 60,
+    "image_name": "Image431.png",
+    "pixels": [
+      479,
+      272
+    ],
+    "sha256": "4fed4c205fdcf6d5f9e83fce82084b42bb755a693edbf241ab8376eca3578c50",
+    "file": "sources/images/4fed4c205fdcf6d5.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 72,
+    "image_name": "Image456.png",
+    "pixels": [
+      504,
+      319
+    ],
+    "sha256": "76e2b75e47cdbf3fcce80404246b066b1728d32c4465463d5b7f95a1ede9b3f0",
+    "file": "sources/images/76e2b75e47cdbf3f.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 73,
+    "image_name": "Image459.png",
+    "pixels": [
+      639,
+      322
+    ],
+    "sha256": "3926be1a287f3575a27df5b6bc879a43b7609ebc1dc912ccf862fa70f00bd517",
+    "file": "sources/images/3926be1a287f3575.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "manual-sidecooler_cw-20220909.pdf",
+    "pdf_page": 74,
+    "image_name": "Image462.png",
+    "pixels": [
+      1008,
+      711
+    ],
+    "sha256": "eb876b263e516eca051062947224c383560e172c4e1c2f4e7811e8de0f2d6a6d",
+    "file": "sources/images/eb876b263e516eca.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "pdf_page": 1,
+    "image_name": "R15.jpg",
+    "pixels": [
+      485,
+      142
+    ],
+    "sha256": "84bbbe544e85c0929b1e5e9d1cf098ed33f480f390b9a1d07ae639ba2e79cc51",
+    "file": "sources/images/84bbbe544e85c092.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "pdf_page": 2,
+    "image_name": "R67.jpg",
+    "pixels": [
+      293,
+      282
+    ],
+    "sha256": "369acc54a97d046818ff683287197078cab46d48d4eaebab8b08419e571e8d9a",
+    "file": "sources/images/369acc54a97d0468.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "pdf_page": 4,
+    "image_name": "R94.jpg",
+    "pixels": [
+      687,
+      728
+    ],
+    "sha256": "185cce0db3e7ab4e9b87d8ba8e6f243e6caf12ea465b0c7dcf5b6baed06573ad",
+    "file": "sources/images/185cce0db3e7ab4e.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "pdf_page": 5,
+    "image_name": "R103.jpg",
+    "pixels": [
+      476,
+      400
+    ],
+    "sha256": "43a3be05ac602c6840deafe52f0f596e3a5b6bd30c672c57d07b4810f10b7077",
+    "file": "sources/images/43a3be05ac602c68.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "pdf_page": 6,
+    "image_name": "R112.jpg",
+    "pixels": [
+      480,
+      380
+    ],
+    "sha256": "aec47c6845c54f4e8faaccc8cde43fa0293e47cf7b0e62722a916e935a8e9ffe",
+    "file": "sources/images/aec47c6845c54f4e.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "pdf_page": 7,
+    "image_name": "R124.jpg",
+    "pixels": [
+      644,
+      481
+    ],
+    "sha256": "afd59f20e17168272a93c1e58133b99fdd5e8ed1dc4eecd2f05a4de37f147c11",
+    "file": "sources/images/afd59f20e1716827.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+    "pdf_page": 1,
+    "image_name": "Image17.jpg",
+    "pixels": [
+      736,
+      830
+    ],
+    "sha256": "ed181b95c044ceaf139ab457281af1c43479e9956f406cd2a7f1af16c783998c",
+    "file": "sources/images/ed181b95c044ceaf.jpg",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+    "pdf_page": 4,
+    "image_name": "Image29.png",
+    "pixels": [
+      147,
+      105
+    ],
+    "sha256": "21291295f2de2d385c8df87cdeb1b855c42d758df8fe6ca54418d2ff69ba0ee7",
+    "file": "sources/images/21291295f2de2d38.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+    "pdf_page": 4,
+    "image_name": "Image33.jp2",
+    "pixels": [
+      147,
+      101
+    ],
+    "sha256": "6bab41a0cd1b7750ecf626ca949b8c9c4b0cedf616b1cfa827e48e74c90a8dc6",
+    "file": "sources/images/6bab41a0cd1b7750.jp2",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  },
+  {
+    "pdf": "sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+    "pdf_page": 6,
+    "image_name": "Image40.png",
+    "pixels": [
+      1075,
+      669
+    ],
+    "sha256": "7bdb5db8a410af9bbf9cb063cb5ac6179487eb0aa9b6e3f59892a0422e5f249e",
+    "file": "sources/images/7bdb5db8a410af9b.png",
+    "note": "Native embedded PDF visual. No assumption that photo perspective is orthographic or true scale."
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "R15-height",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 15,
+      "detail": ""
+    },
+    "issue": "Gedruckte Gestellhöhen-Tabelle enthält unplausible Werte (z.B. HE25: Nennmaß1300/A600/B25); im Seitenbild bestätigt. Nicht als Fertigungsmaß verwenden.",
+    "resolution": "Nomenklatur S15 für Nennhöhe; exakte Rahmenhöhe und HE-Nullpunkt bleiben D."
+  },
+  {
+    "id": "R17-height",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "issue": "Netzwerkschrankhöhen umfassen 100-mm-Sockel; einzelne Zeile B56820104520 nennt 2300 statt zur Artikelkodierung passender 2100.",
+    "resolution": "Originalzeile erhalten; Geometrie nach Nennhöhe im Artikelcode; Widerspruch markieren."
+  },
+  {
+    "id": "R19-code21",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "issue": "B5062109/B5082109: Tabelle Höhe2000, Nomenklatur kennt nur20 für2000; gedruckte Nummer21 erhalten.",
+    "resolution": "Kein erfundener Ersatzartikel. Nominalgeometrie2000 laut Zeile, Artikelklärung offen."
+  },
+  {
+    "id": "R22-IP",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "issue": "Fließtext IP54, technische Kurzzeile IP20.",
+    "resolution": "S23 Tabelle IP54; keine IP-Zertifizierung des 3D-Modells."
+  },
+  {
+    "id": "R57-duplicate",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "issue": "Zwei B600/H2000-Zeilen (2 Lochwinkel) wiederholen B800-Bestellnummern.",
+    "resolution": "Beide Originalzeilen speichern; diese beiden Rezepte sperren, keine Nummer automatisch korrigieren."
+  },
+  {
+    "id": "C25-LED",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "issue": "LED für GB1200 und1800 gelistet, einziges Maß1197x297x50.",
+    "resolution": "Keine Skalierung auf1797. 1800-Montageschnittstelle unbelegt."
+  },
+  {
+    "id": "C54-rating",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "issue": "Leistungstabelle19/23/30kW; sämtliche Artikeltypen lauten BackCooler23 3R auch bei600/800.",
+    "resolution": "Typbezeichnung und Leistungstabelle getrennt halten."
+  },
+  {
+    "id": "SC-generations",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "issue": "2017 Datenblatt: Rahmen1=100/2=200; Manual2022:2=100/3=200; Katalog2026:1=200/2=100/3=>300. 19 vs17 Positionen.",
+    "resolution": "Drei versionierte Codeschemata; kein stilles Umschlüsseln."
+  },
+  {
+    "id": "SC-width",
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 20,
+      "detail": ""
+    },
+    "issue": "Deckelzeichnung298mm; IS1-Rahmen297mm; Nennbreite300mm.",
+    "resolution": "Separate Größen. Aktueller Enterprise übernimmt nur Nennmaß, keine ungeprüfte Übertragung alter Fertigungsmaße."
+  },
+  {
+    "id": "C49-DX25",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 49,
+      "detail": ""
+    },
+    "issue": "Spaltenname DX25kW, Nennleistung28kW.",
+    "resolution": "Beides im Datensatz erhalten."
+  },
+  {
+    "id": "C65-no-dimensions",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 65,
+      "detail": ""
+    },
+    "issue": "ProtectaCool enthält keine vermaßte Gehäuse-/Hydraulikzeichnung.",
+    "resolution": "Digitale Komponentenliste, keine als exakt ausgegebene Geometrie."
+  }
+]

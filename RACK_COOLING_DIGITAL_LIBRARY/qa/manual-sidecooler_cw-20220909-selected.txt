@@ -1,0 +1,343 @@
+=== manual-sidecooler_cw-20220909 PDF PAGE 13 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+2. Gerätekonfigurator
+Seite 13 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 14 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+3. Komponenten & bestimmungsgemäßer Einsatz
+3.1 Bestimmungsgemäßer Einsatz
+Das Gerät wurde zur Abführung von Wärmeenergie aus IT-Komponenten entwickelt und ist für die
+Aufstellung in wettergeschützten Räumen geeignet. Das Kühlsystem verhindert Probleme durch hohe
+Temperaturen und führt die Wärmeenergie über den Kühlkreislauf an das gebäudeseitige
+Rückkühlsystem ab. Die Hauptfunktion des Gerätes ist die Kühlung von IT-Komponenten. SCHÄFER
+IT-Systems haftet nicht für Funktionsstörungen, die auf die Missachtung dieser Hinweise
+zurückzuführen sind.
+3.2 Nicht bestimmungsgemäßer Einsatz
+Das Klimagerät kann nicht auf beweglichen, vibrierenden, schwingenden, schiefen (nicht geebneten)
+Teilen installiert werden.
+Allgemein kann das Klimagerät nicht in folgenden Bereichen installiert werden:
+▪ mit starker Wärmestrahlung
+▪ mit Frostgefahr
+▪ mit starken Magnetfeldern
+▪ mit offenem Feuer
+▪ mit Brandgefahr
+▪ mit entzündlichen Produkten
+▪ mit explosiver Atmosphäre
+▪ mit salzhaltiger Atmosphäre
+▪ mit aggressiver Atmosphäre
+Bitte wenden Sie sich im Zweifelsfall an den Hersteller.
+Zur sicheren Funktion vom Sidecooler muss Kühlwasser in einer abgestimmten Wassermenge,
+Temperatur und Druck vorliegen. Wasserqualität gemäß VGB-R 455 P einhalten (siehe Anhang).
+Bitte beachten Sie bei der Installation der Raumklimaanlage folgende Punkte:
+▪ Bei sehr niedrigen Kaltwasertemperaturen sollte die Luft entsprechend
+konditioniert sein (8 g/kg tr. Luft)
+▪ Raumluft sollte gefiltert sein (Filterklasse F 7)
+▪ Im Serverraum sollte ausreichend Frischluft vorhanden sein.
+▪ Bei der geschlossenen Anwendung des Sidecoolers beträgt die
+Wärmebelastung des Raumes max. 2 % der Nennwärmelast.
+Seite 14 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 15 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+4. Technische Daten
+Technische Angaben
+Temperatur im 10 °C bis 35 °C
+Aufstellungsort: (andere Temperaturen nach Absprache)
+Absolute Feuchte im
+empfohlen 8 g H2O/kg Luft
+Aufstellungsort:
+4 - 30 °C
+Wassertemperaturen Vorlauf:
+15 °C Vorlauf (tiefere Temperature auf Anfrage)
+Standardleistung bei:
+21 °C Rücklauf und 20 – 25 °C Serverzuluft
+Verwendung von
+Frostschutzmittel bis 35 % Frostschutzanteil
+im Kühlwasser:
+Wasseranschluss: von unten (optional von oben)
+Kondensatanschluss: von unten, optional mit Kondensatpumpe nach oben
+ohne Ventilatoren in der Variante geschlossen und Hybrid bis 28 kW
+möglich (abhängig von IT-Komponenten und Rackpostionierung).
+Ventilatoren: Ventilatormodule nachrüstbar:
+bis 6 Ventilatoren für Bauhöhe 2.200 mm
+bis 5 Ventilatoren für Bauhöhe 2.000 mm
+200 V bis 264 V
+Nennspannung bei max.
+50/60 Hz
+Ventilatorenbelegung:
+1010 W
+Max. Betriebsdruck: 10 bar (optional bis 16 bar möglich)
+min. +1 °C
+Lagergrenzen Temperatur:
+max. +50 °C
+Relative Luftfeuchte: max. 90 %
+5. Allgemeine Funktion / Betriebsarten
+Der Sidecooler erfüllt die Bedingungen der Norm EN 60950. Lieferbar ist der Sidecooler, welcher
+zwischen die Serverracks gestellt wird, in offener, geschlossener oder hybrider Ausführung.
+In der offenen Ausführung saugt der Sidecooler warme Luft aus dem Warmgang an und gibt diese
+gekühlt wieder in den Kaltgang ab. Bei dem geschlossenen Sidecooler befindet sich der Sidecooler
+zwischen den Racks und kühlt die erwärmte Serverabluft in einem geschlossenen Kreislauf wieder auf
+die gewünschte Sollwerttemperatur zurück. Der hybride Sidecooler ist auf der warmen Rückseite
+geschlossen und auf der vorderen Seite offen, so dass die Serverabluft gekühlt und klimaneutral dem
+Serveraum wieder zur Verfügung gestellt wird. Der luftseitige Druckverlust im Sidecooler wurde so
+niedrig gehalten, dass je nach verwendeten Servern, Kühlleistung und der Verkabelung im Rack die
+Kühlung ohne zusätzliche Ventilatoren erfolgen kann (nur bei der geschlossenen und hybriden
+Ausführung).
+Seite 15 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 18 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Die gewünschten Luftverhältnisse können am Sidecooler exakt über die Sollwerte eingestellt werden.
+Für weitere Informationen über die Verbundregelung von mehreren Sidecoolern gehen Sie bitte zum
+Abschnitt: „Verbundregelung mehrerer Sidecooler“.
+Strömungsgeschwindigkeit 1 m/s
+(entspricht 0,7 Pa)
+35 °C
+22 °C
+Überdruck
+6. Übersicht und Abmessungen
+Hochleistungswärmeübertrager t Bis zu sechs modulare
+Ventilatoren, auch nachrüstbar
+Seite 18 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 19 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Innenliegende Rohrbaugruppe mit
+Regelventil
+V-förmig angeordnete
+Hochleistungswärmeübertrager mit Spritzschutz
+Innenliegende Rohrbaugruppe
+Ventilatoren
+mit Regelventil
+6.1 Gewichtstabelle Sidecooler
+Gewicht [kg]
+Bautiefe
+Bauhöhe 2.000 mm Bauhöhe 2.200 mm
+Ohne Ohne
+Mit Ventilatoren Mit Ventilatoren
+1.000 mm Ventilatoren Ventilatoren
+145 158 160 175
+1.200 mm 155 168 167 182
+Sondertiefe - - - -
+Seite 19 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 20 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+7. Anschlüsse Kaltwasser
+Anschlussmaß, Rohrbaugruppe von oben
+(Schranktiefe 1. 200 mm)
+Schrankrückseite
+Abmessungen Deckel, Bodenplatte/Öffnungen
+Seite 20 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 21 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+Abstand der Stellfüße:
+Für die Fußabstände vom Sidecooler ist das Nennmaß IS-1 mit einer Breite von 300 mm maßgebend.
+Achtung!
+Gefahr durch Wasseraustritt!
+Dadurch kann es zu Gebäudeschäden und Ausfall wichtiger Ausrüstungen in
+Rechenzentren kommen. Die Geräte erfordern einen Wasserablaufanschluss.
+Unsachgemäße Installation, Anwendungen und Wartungspraktiken können zu
+Wasseraustritt aus dem Gerät führen. Vor Inbetriebnahme ist eine ausreichender
+Drucktest durchzuführen.
+Zum sicheren Betrieb der Sidecooler und Kühlwasserleitungen wird die
+Installation von Leckagewarnsystemen empfohlen.
+Warnhinweis! Gefahr durch Korrosion. Dies kann Beschädigungen der Ausrüstung
+bewirken. Zur Vermeidung von Korrosion sind sauerstoffdiffusionsdichte Flexschläuche
+und Rohrleitungen einzusetzen. In die gesamte Anlage darf kein Sauerstoff eintreten.
+Der Sidecooler enthält Eisen- und Kupferlegierungen, die einen entsprechenden
+Korrosionsschutz erfordern.
+Seite 21 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 31 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+9. Mechanische Komponenten
+Achtung!
+Gefahr durch elektrische Spannung
+Jegliche Arbeit im Gerät darf nur Fachpersonal durchführen. Das Personal muss sicherstellen, dass für
+den Zeitpunkt der Arbeiten das Gerät spannungsfrei ist.
+10. Gehäuse
+Diese Geräte sind aus selbsttragenden verzinkten Blechteilen aufgebaut, um eine gute
+Korrosionsbeständigkeit zu gewährleisten. Der Sidecooler ist nicht zur Aufstellung in einer salzhaltigen
+oder feuchten Umgebung geeignet. Das Gerät ist so konzipiert, dass für Wartungszwecke alle Bauteile
+gut erreicht werden können. Auch die Kältemittelleitung ist nach Abbau der Ventilatoren zugänglich.
+11. Filter
+Der Filter (optional) dient zur Verbesserung der Luftqualität und dem Schutz der IT-Komponenten.
+Lieferbar ist dieser in Effizienzklasse EU 3 oder EU 4. Zusätzlich dient der Filter als Gleichrichter und
+ermöglicht eine gleichmäßige Kühlung der Serverabluft.
+Der Verschmutzungsgrad des Spritzschutzes wird über einen einstellbaren Differenzdruckschalter
+überwacht. Über diesen wird ein Alarm regeneriert wenn der Druckverlust den eingestellten Sollwert
+übersteigt.
+Der Sollwert (Schaltpunkt) des Differenzdruckschalters kann mit Hilfe eines Schraubendrehers
+eingestellt werden. Der Differenzschalter ist nach Abbau der oberen beiden Lüfter zugänglich.
+Empfohlener Einstellwert: 120 Pa
+Seite 31 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 34 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+14. Rohrbaugruppe
+Die Rohrbaugruppe befindet sich während des Transportes im Sidecooler und muss nach Aufstellung
+abgelassen werden (Anschluss von unten). Beim Kaltwasseranschluss von oben kann die
+Rohrbaugruppe nach oben geschoben werden.
+Rohrbaugruppe absenken, bzw. nach oben schieben.
+Rohrbaugruppe absenken Rohrbaugruppe nach oben
+Mit der Hand hineingreifen und Mit der Hand hineingreifen und
+Bügel zusammendrücken. Bügel zusammendrücken.
+Beim zusammendrücken etwas Rohrbaugruppe auf die gewünschte
+anheben und dann Rohrbaugruppe Höhe anheben.
+ablassen.
+Kugelhahn zum Umstellen von
+2-Wegeventil auf 3-Wegeventil
+Wird ein konstanter Kaltwasservolumenstrom benötigt (3-Wegeventil) ist der Kugelhahn auf Durchgang
+zu stellen, d. h. der Griff befindet sich in Längsrichtung zum Sidecooler. Für einen variablen
+Kaltwasservolumenstrom (2-Wegeventil) ist der Kugelhahn zu schließen, d. h. der Griff vom Kugelhahn
+steht quer zum Sidecooler.
+Seite 34 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 35 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+15. Anschlussbaugruppe
+Die Anschlussbaugruppe wird einzeln geliefert und ist durch einen Fachbetrieb zu installieren.
+1. Nach dem Ablassen der Rohrbaugruppe 2 Stück IG/AG-Nippel MS auf Rohrbaugruppe
+schrauben (entsprechendes Dichtmittel bauseits).
+2. Flexschlauch, Länge 1,5 m, sauerstoffdiffusionsdicht, in den Kugelhahn, bzw. in das
+Regulierventil mit geeignetem Dichtmaterial einschrauben.
+3. Messnippel in Strangregulierventil einschrauben.
+4. Die flachdichtende Seite vom Flexschlauch mit Dichtung an den Sidecooler schrauben.
+16. Umgebungsüberwachung
+Der Sidecooler ist standardmäßig mit einem Luftfeuchte-Sensor ausgestattet, der permanent die
+relative Luftfeuchte misst und am Display anzeigt. Diese Messung hat keinen Einfluss auf die Regelung
+des Sidecoolers.
+Zusätzlich kann der Sidecooler mit einem optischen Rauchschalter
+ausgestattet werden und überwacht permanent die Zuluft auf
+Rauchpartikel. Im Fall einer Auslösung des Rauchmelders wird der
+Sidecooler abgeschaltet (Ventilatoren werden, sofern vorhanden
+abgeschaltet).
+Zusätzlich können bei der optionalen Erweiterung der Nottüröffnung
+die Türen der Racks automatisch geöffnet werden, um den Zugang
+des Löschgases zu gewährleisten. Die überwachten Werte sind über
+SNMP und Modbus sowie optional über BACnet auslesbar und
+werden auch per SNMP Trap gemeldet.
+Hinweis!
+Um einen jederzeit zuverlässigen Betrieb des Rauchmelders zu
+gewährleisten, ist eine jährliche Funktionsprüfung durchzuführen.
+Rauchmelder sollten spätestens alle 10 Jahre ausgewechselt
+werden.
+Seite 35 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 36 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+17. Technische Daten
+Technische Daten
+Rahmen aus Stahl, ST 37/Stahlblech, verzinkt und
+Gehäusewerkstoff:
+beschichtet
+Temperatureinsatz: 10 °C bis 35 °C (andere Temperaturen nach Absprache)
+Absolute Luftfeuchte: Empfohlen 8 g/kg
+20 – 27 °C gemäß ASHRAE (Temperaturdifferenz
+Luftaustritt nach Wärmetauscher:
+Kaltwasservorlauf/Serverzuluft 5 K)
+ca. 15 K, abhängig von Serverequipment bzw.
+Temperaturdifferenz über Server:
+mit Ventilatoren einstellbar
+54 dB(A) Schalldruck in 1 m Entfernung (geschlossen)
+50 % Lüfterdrehzahl
+65 dB(A) Schalldruck in 1m Entfernung (offen)
+50 % Lüfterdrehzahl
+Schallpegel:
+67 dB(A) Schalldruck in 1 m Entfernung (geschlossen)
+100 % Lüfterdrehzahl
+83 dB(A) Schalldruck in 1 m Entfernung (offen)
+100 % Lüfterdrehzahl
+Kühlwasser
+Kühlleistung je nach Ventilatorenanzahl: Stufenlos bis 34 kW
+Kühlwassertemperatur Vorlauf: 4 – 20 °C
+12 °C Vorlauf (tiefere Temperaturen auf Anfrage)
+Standardleistung bei:
+18 °C Rücklauf und 20 – 27 °C Serverzuluft
+Max. Betriebsdruck Kühlwasser: 10 bar
+Anschluss Vorlauf / Rücklauf: 1 ¼“ AG
+Elektroangaben
+Spannungsfestigkeit: 1,5 kV
+Überspannungskategorie: I
+Schutzklasse: I
+1 x C 16A
+Bauseitig empfohlene Absicherung:
+2 x gL/gG 16A (bei Option mit A/B Netzumschalter)
+Nennstrom: Max. 10,2 A
+Nennspannung: 230 VAV 50 Hz
+Leistungsaufnahme Ventilatoren: Max. 170 W / Ventilator
+Stromaufnahme Ventilatoren: Max. 1,4 A
+Seite 36 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)
+
+=== manual-sidecooler_cw-20220909 PDF PAGE 37 ===
+Bedienungsanleitung
+iQdata Cooling – Sidecooler cw
+17.1 Datenübersicht Sidecooler, geschlossene Ausführung, beidseitig ein Rack
+Kühl- Wasserseitiger Luftseitiger Volumenstrom Volumenstrom Elektrische Stromversorgung
+Ventilator- Höhe Breite Tiefe
+leistung Druckverlust Druckverlust Wasser, max. Luft Anschlüsse Sicherungen
+anzahl [mm] [mm] [mm]
+[kW] [kPa] [Pa] [m³/h] [m³/h] [W/VAC/ Hz] A/mm²
+450/230 16/3 x 2,5
+20 0 2.000 300 1.000 42 10 2,9 4.000
+AC/50 Typ C
+770/230 16/3 x 2,5
+25 5 2.000 300 1.000 65 20 3,6 5.000
+AC/50 Typ C
+550/230 16/3 x 2,5
+22 0 2.000 300 1.200 51 8 3,15 4.400
+AC/50 Typ C
+16/3 x 2,5
+28 5 2.000 300 1.200 82 15 4,1 5.600 860/230 AC/50
+Typ C
+690/230 16/3 x 2,5
+24 0 2.200 300 1.000 60 18 3,4 4.800
+AC/50 Typ C
+820/230 16/3 x 2,5
+26 6 2.200 300 1.000 71 16 3,7 5.300
+AC/50 Typ C
+860/230 16/3 x 2,5
+28 0 2.200 300 1.200 82 8 4,1 5.600
+AC/50 Typ C
+930/230 16/3 x 2,5
+38 6 2.200 300 1.200 150 20 5,4 7.100
+AC/50 Typ C
+Seite 37 von 82 SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+Stand: 09.09.2022 (technische Änderungen vorbehalten)

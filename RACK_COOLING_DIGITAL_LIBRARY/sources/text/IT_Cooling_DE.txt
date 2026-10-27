@@ -1,0 +1,2370 @@
+=== PDF PAGE 1 ===
+IT-Cooling –
+Intelligente Klimatisierung
+für Ihr Rechenzentrum
+Cooling-Lösungen von SCHÄFER IT-Systems für
+höchste Energieeffizienz und nachhaltigen Investitionsschutz
+www.schaefer-it-systems.de
+1
+
+=== PDF PAGE 2 ===
+Das intelligente Rechenzentrum
+Inhalt
+3 SCHÄFER IT-Systems
+4 Der Blick aufs Ganze
+6 iQdata Cooling
+7 Anwendungen in dezentralen Rechenzentren,
+wie z. B. in Filialen
+8 Anwendungen in klassischen Rechenzentren,
+wie z. B. bei RZ-Betreibern
+9 Anwendungen in High-Performance-Rechenzentren,
+wie z. B. in Universitäten
+10 Schrankklimatisierung von SCHÄFER – Immer die
+richtige Lösung
+12 Zukunftsorientierte Kältetechnik mit SCHÄFER –
+Kühlung durch alternatives Kältemittel R290 (Propan)
+14 Warum ist Wasserqualität entscheidend für
+Betrieb und Effizienz in Rechenzentren
+18 Einhausungen und Lüfterlösungen von SCHÄFER –
+Energieeffizient und individuell
+20 Einhausungen von SCHÄFER – Modular und flexibel
+22 Einhausungen von SCHÄFER – Regelung und Systemzubehör
+32 Slot-InCooler von SCHÄFER – Das nachrüstbare und
+platzsparende System
+36 SideCooler Enterprise von SCHÄFER – Die intelligente
+und skalierbare Klimalösung
+44 SideCooler HPC von SCHÄFER – Die leistungsstarke
+Klimalösung
+46 SideCooler DX von SCHÄFER – Die traditionelle Klimalösung
+52 BackCooler von SCHÄFER – Die nachrüstbare und
+effiziente Klimalösung
+56 Inside Ventilation-Unit von SCHÄFER – Die aktive
+Rücktürkühlungslösung
+58 InRack DLC Systeme Standard / Extreme –
+Die Direktwasserkühlung mit Warmwasser
+62 Manifoldsystem von SCHÄFER – Universelle Verteilungs-
+einheit für Hochleistungsserver
+64 ProtectaCool Rack –
+Effiziente & sichere Wasseraufbereitung für Direct Liquid Cooling
+66 Kaltwassersätze von SCHÄFER – Zukunftsorientierte
+Kältetechnik durch alternatives Kältemittel R290 (Propan)
+Service von SCHÄFER
+72 Service von SCHÄFER – Komplett und flexibel
+Kontakt
+75 Individuelle Beratung
+2
+
+=== PDF PAGE 3 ===
+SCHÄFER IT-Systems
+Der Spezialist für die IT-Infrastruktur
+iQdata iQdata Cooling
+iQdata ist die Marke für ganzheitliche Systemlösungen rund
+um Ihr Rechenzentrum. Als erfahrener Spezialist für IT-Infra-
+struktur bietet Ihnen SCHÄFER IT-Systems jetzt mit iQdata
+das gesamte Produktspektrum für die Komplettausstattung
+Ihres Rechenzentrums an:
+n Rack
+n Cooling
+n Power
+n Monitoring
+n Security
+n Service
+iQdata vereint die bekannte SCHÄFER-Produktqualität Die Kühlung kann mehr als ein Drittel des gesamten Energie-
+mit innovativen und intelligenten IT-Lösungen, mit denen verbrauchs im Rechenzentrum ausmachen. Cooling-
+Sie Ihr Unternehmen zukunftssicher machen. In einer nie Lösungen von SCHÄFER IT-Systems kühlen die Infrastruktur
+dagewesenen Fertigungstiefe entwickelt und produziert Ihres Rechenzentrums mit höchster Energieeffizienz und
+SCHÄFER IT-Systems eigene Rechenzentrumslösungen reduzieren Ihre Kosten nachhaltig. Zu dem vielfältigen Pro-
+und liefert Ihnen das Komplettsystem aus einer Hand. duktprogramm gehören eigenentwickelte Side-, Back-
+oder InRackcooler sowie Einhausungen für Kalt- oder Warm-
+Vertrauen Sie iQdata! gänge. Die modulare Architektur der Cooling-Lösungen
+sorgt für eine individuelle Anpassung an Ihre Anforderun-
+gen. Das einheitliche Regelungsinterface aller Produkte
+aus dem Bereich Cooling ermöglicht die Kommunikation
+der Infrastruktur über standardisierte Protokolle.
+Möchten Sie die Kühlung Ihrer IT-Komponenten
+optimieren? Wir erstellen Ihnen eine
+Wirtschaftlichkeits-Berechnung.
+Leistungsmatrix
+Lüfter n Luft
+n Kältemittel (R32)
+Slot-InCooler
+n Kaltwasser
+Einhausung
+SideCooler DX
+BackCooler
+BackCooler mit IVU
+SideCooler Enterprise
+InRack DLC Standard
+SideCooler HPC
+InRack DLC Extreme
+0 5 10 20 30 40 50 60 ~150
+Leistung in kW pro Rack
+3
+
+=== PDF PAGE 4 ===
+Das intelligente Rechenzentrum
+Rack Cooling Power
+ Netzwerk- und Server-Racks IS1  InRack DLC (optional mit Manifold)  Smart Rack PDUs
+ Colocation-Racks IS1  SideCooler  Basic Rack PDUs
+ IP54 Racks IS1  BackCooler/IVU  Individuelle PDUs
+ Sondergehäuse  Slot-InCooler
+ Kabelmanagement  Einhausung
+ Zubehör  Lüfter
+ Kaltwassersätze
+(optional mit Freikühlung)
+ ProtectaCool Rack
+4
+
+=== PDF PAGE 5 ===
+SCHÄFER IT-Systems
+Der Blick aufs Ganze
+Monitoring Security Service
+ Data Center Energy Management (DCEM)  Türschließsysteme  Planungsunterstützungen
+ Rack Monitoring Systeme  Zutrittssteuerung  Energieeffizienzanalysen
+ Umgebungssensoren  Wartung/Ersatzteile
+ Inbetrieb- und Werkabnahmen
+ Montagen
+5
+
+=== PDF PAGE 6 ===
+Lösungen
+6
+lartnezeD
+lartneZ
+Einhausungen
+SideCooler Enterprise
+BackCooler/IVU
+InRack DLC Standard
+tethcidrev
+hcoH
+iQdata Cooling
+Lösungen der SCHÄFER IT-Systems für verschiedenste
+Anforderungen der IT- und Infrastrukturen
+Lüfter SideCooler Enterprise
+BackCooler/IVU
+BackCooler/IVU
+Slot-InCooler
+SideCooler HPC
+Einhausungen
+SideCooler Enterprise InRack DLC Extreme
+
+=== PDF PAGE 7 ===
+iQdata Cooling
+Anwendungen in dezentralen Rechenzentren,
+wie z. B. in Filialen
+Herausforderung
+Die wachsenden Anforderungen durch die digitalen Prozesse führen
+zu einem exponentiellen Anstieg des Datenvolumens. Daraus re-
+sultierend entsteht für viele Unternehmen die Notwendigkeit der
+dezentralen Datenverarbeitung. Vor allem im Filialumfeld werden
+vorkonfektionierte Schranksysteme mit Klimatisierungskonzepten
+gefordert. Der sichere, effiziente und skalierfähige Betrieb im Büro
+oder im Lager muss sichergestellt sein.
+Oftmals sind die IT-Räume zu klein dimensioniert oder werden nicht
+ausschließlich für die IT-Anwendung genutzt. Hier ist dann auch auf
+Herausforderungen, wie z. B. Schallschutz, zu achten.
+Für die Klimatisierung werden kleine kompakte Lösungen bis 10 kW
+benötigt, welche skalierbar mit den wachsenden Datenmengen und
+daraus resultierend den Wärmelasten ausgelegt sind.
+Beim Einsatz von aktiven Klimatisierungsprodukten, wie z. B. dem
+Lösung Slot-InCooler, ist darauf zu achten, dass Innen- und Außengerät
+Wir bieten auf den jeweiligen Kunden angepasst die maßgeschnei- mit der Verrohrung abgestimmt sind.
+derte IT-Schranklösungen. Hier werden in Absprache mit dem
+Kunden alle Anforderungen, wie z. B. räumliche Voraussetzungen, Die installationsfertige und geprüfte Anlieferung von Schrank-
+sicherheitsrelevante Aspekte oder die Einbindung in bestehende systemen ist ebenso gewährleistet wie die Versorgung mit Ersatz-
+Monitoring- und Zutrittssysteme, berücksichtigt. teilen im Rahmen des Servicekonzepts.
+Im Ergebnis stellen wir komplette Einzel- oder Mehrschranklösun- Vorteile auf einen Blick
+gen mit integriertem Kabelmanagement und Klimatisierung zur  Standardisierte, vorkonfektionierte Schranksysteme für
+Verfügung. Ob eine rackbasierte, passive Klimatisierungslösung dezentrale IT-Standorte.
+über drehzahlgeregelte Ventilatoren mit Filtern oder eine aktive  Sichere und wartungsarme Infrastrukturlösungen,
+wassergekühlte Serverschranklösung zum Einsatz kommt, liegt an mit integrierten Klimatisierungskonzepten.
+den Anforderungen des Kunden.  Breites Produktportfolio bis 10 kW mit den Kühlmedien Luft,
+Kaltwasser und Kältemittel verfügbar.
+Lösungen  Nachträglich in oder am Schrank nachrüstbar.
+ Lüfter  Skalierbare Produktlösungen ermöglichen ein IT-Wachstum
+ BackCooler/IVU ohne mechanische Anpassungen.
+ Slot-InCooler  Reduzierung der Ausfallzeiten durch Einsatz hochwertiger
+ Einhausungen Komponenten „Made in Germany“.
+ SideCooler Enterprise
+7
+
+=== PDF PAGE 8 ===
+iQdata Cooling
+Anwendungen in klassischen Rechenzentren,
+wie z. B. bei RZ-Betreibern
+Lösungen  Sollte es erweiterte Anforderungen an die Entwärmungs-
+ Einhausungen leistungen geben, werden oft Nachrüstlösungen wie
+ SideCooler Enterprise z. B. BackCooler oder separate High-Density-Bereiche ge-
+ BackCooler/IVU schaffen. In diesen Umgebungen kommen überwiegend
+ InRack DLC Standard wassergekühlte Serverschranklösungen zum Einsatz, wie z. B.
+SideCooler, und neuerdings auch Liquid-to-Chip-Kühlung,
+ Die Anforderungen im Rechenzentrumsumfeld, z. B. bei Colo- etwa der InRack-DLC-Standard, um Vorgaben wie dem EnEffG
+catern, unterscheiden sich von den dezentralen IT-Standorten. gerecht zu werden.
+ Öfter stehen größere Flächen zur Aufstellung von Racksystemen  Da in diesem Segment das Rechenzentrum oftmals das
+zur Verfügung. Die Wärmelast pro Rack bewegt sich in der Regel Geschäftsmodell ist, stehen Energieeffizienz, Skalierbarkeit und
+bei max. 5 kW. Hier kommen oftmals Einhausungslösungen Wirtschaftlichkeit an oberster Stelle.
+zum Einsatz.  So werden Rechenzentren nach gültigen Normen wie
+ Ob Warm- oder Kaltgangeinhausung hängt häufig von den ISO 22237 oder ISO 27001 zertifiziert.
+Räumlichkeiten und den Nutzungsparametern ab.  SCHÄFER IT-Systems bietet neben einer Vielzahl von Produkt-
+Eine besondere Herausforderung stellen IT-Systeme dar, lösungen auch ein vollständiges Montage-, Service- und
+die eine Front-to-back Lüftung ermöglichen. Wartungskonzept an. Die daraus resultierenden kurzen
+SCHÄFER IT-Systems bietet hierfür alle mechanischen Reaktionszeiten führen zu einer deutlichen Erhöhung der
+Anforderungen und Lösungen. Verfügbarkeit Ihrer IT.
+8
+
+=== PDF PAGE 9 ===
+iQdata Cooling
+Lösungen  In diesem Markt kommen immer mehr direktwassergekühlte
+ SideCooler Enterprise Serverlösungen zum Einsatz.
+ BackCooler/IVU  Die Wärme wird am Server, dem Entstehungsort, durch
+ SideCooler HPC sogenannte Cold-Plate-Systeme abgeführt.
+ InRack DLC Extreme  Die von SCHÄFER IT-Systems entwickelten InRack-Cooling-
+Systeme oder InRack-DLC-Systeme nehmen die hohen
+ Hier steht die Rechenleistung an oberster Stelle. Häufig sind Wassertemperaturen auf und kühlen sie in der im Rack
+die zur Verfügung gestellten Räumlichkeiten klein. integrierten Wärmeüberträgerstation zurück.
+Dadurch findet eine Verdichtung der IT-Systeme auf engstem  Oftmals ermöglichen die hohen Temperaturen auch die sog.
+Raum statt und daraus resultierende Leistungen von bis zu Abwärmenutzung. SCHÄFER IT-Systems stellt im System eine
+150 kW pro Schrank. Anschlussmöglichkeit eines Bedarfskühlers zur Verfügung.
+ Die Klimatisierung findet ausschließlich auf Basis Kaltwasser Die Abwärme (50°-60° C) kann somit effektiv genutzt werden.
+statt. Hohe Temperaturen, sowohl in der Kaltwasserversorgung  Durch die hohen Temperaturen im Wasser- und Luftbereich ist
+als auch in den luftseitigen Schrankinnentemperaturen, auf die Spezifikation der Steckdosenleisten und Monitoring-
+ermöglichen den effizienten Betrieb der sogenannten systeme zu achten.
+Clusterlösung.
+9
+mlU
+tätisrevinU
+/
+tdrahrebE
+arivlE
+Anwendungen in High-Performance-
+Rechenzentren, wie z. B. in Universitäten
+
+=== PDF PAGE 10 ===
+Das intelligente Rechenzentrum
+Die von SCHÄFER IT-Systems entwickelten Kühllösungen stellen
+eine breite Auswahl an rackbasierten Klimatisierungsvarianten zur
+Verfügung, welche im Einklang mit normativen Vorgaben und unter
+Einhaltung der Klimaziele der Europäischen Union stehen.
+Neben den Anforderungen an die zu kühlenden Wärmelasten
+ist die Bewertung der räumlichen Gegebenheiten sowie der
+sicherheitsrelevanten Aspekte wichtig. Aus diesem Grund bietet
+10
+NEFFO
+NESSOLHCSEG
+SCHÄFER IT-Systems Klimatisierungslösungen für offene und ge-
+schlossene Anwendungen an. So kann bspw. der SideCooler in den
+Varianten offen, hybrid und geschlossen verwendet werden.
+Von der Klimatisierung von Netzwerkräumen mit geringer
+Wärmelast bis hin zu High Performance Anwendungen mit sehr
+hohen Energiedichten bietet SCHÄFER IT -Systems ein durch-
+gängiges Portfolio.
+Lüfter, Einhausung SideCooler DX BackCooler
+offene Lösung 10 kW pro Schrank von 4,8 bis 28 kW bis 40 kW
+2 kW pro Schrank Seite 18 Seite 46 Seite 52
+Seite 29
+bis 2 kW bis 7 kW 28 kW
+Slot-InCooler SideCooler DX
+bis 7 kW von 4,8 bis 28 kW
+Seite 32 Seite 46
+
+=== PDF PAGE 11 ===
+iQdata Cooling
+Schrankklimatisierung von SCHÄFER –
+Immer die richtige Lösung
+Inside Ventilation Unit SideCooler SideCooler
+(IVU) Enterprise Enterprise HPC
+bis 40 kW bis 40 kW bis 60 kW
+Seite 56 Seite 36 Seite 44
+40 kW 50 kW 60 kW 150 kW
+SideCooler
+InRack DLC SideCooler InRack DLC
+Enterprise
+Standard HPC Extreme
+bis 40 kW
+bis 50 kW bis 60 kW bis 150 kW
+Seite 36
+Seite 58 Seite 44 Seite 58
+11
+
+=== PDF PAGE 12 ===
+Das intelligente Rechenzentrum
+12
+
+=== PDF PAGE 13 ===
+iQdata Cooling
+Zukunftsorientierte Kältetechnik mit SCHÄFER –
+Kühlung durch alternatives Kältemittel R290 (Propan)
+Effizient und umweltschonend gekühlt aufnahme im Rechenzentrum und dem im Verhältnis der
+Die effiziente Kühlung ist ein Kernthema beim Betrieb jedes tatsächlichen Energieaufnahme der IT-Ausstattung lässt sich
+Datacenters. Durch den technischen Wandel wie Cloud Com- auf den ersten Blick eine grobe Aussage zur Energieeffizienz
+puting und den ständig wachsenden Einsatz von mobilen End- geben. Während in der Vergangenheit ein PUE-Faktor > 2 weit
+geräten im privaten und unternehmerischen Umfeld kommt verbreitet war, sind inzwischen Faktoren unter 1,3 möglich.
+es zunehmend zu einer Verlagerung von Rechenleistung in die Die Produkte und Lösungen des iQdata Cooling Segmentes
+Rechenzentren. Dabei kann es sich bei einem Rechenzentrum helfen bei der Erreichung der Effizienzziele ohne die Faktoren
+um einen dezentralen, mobilen IT-Raum aber auch um ein Betriebssicherheit und Redundanz zu vernachlässigen.
+Colocation-Rechenzentrum handeln, welches an einem zen-
+tralen, festen Standort eingerichtet ist. Ihre Vorteile:
+ Einhaltung der internationalen Standards und Normen.
+Der Energieverbrauch steigt demzufolge exponentiell an, was  iQdata Cooling Lösungen führen zu höchster Effizienz und
+zu hohen Energiekosten führt. Vor allem in Deutschland sind tragen zu geringen PUE-Werten bei.
+die Kosten für Energie letztendlich auch durch hohe Umlagen  Einhaltung der Vorgaben aus der F-Gas-Verordnung durch
+auf einem sehr hohen Stand. Um diesen Spannungsbogen Einsatz des alternativen Kältemittels R290 (Propan).
+zwischen steigenden Energiebedarfen und hohen Stromkosten  Ausnutzen der Effizienzpotentiale durch größte
+gerecht zu werden, sind energieeffiziente Lösungen elementar Wärmeübertrager im Rack.
+wichtig. So hat SCHÄFER IT-Systems bei der Produktentwick-  SCHÄFER iQdata Lösung sind zukunftssicher und wachsen
+lung konsequent auf größtmögliche Wärmeübertragerflächen mit den IT-Anforderungen.
+geachtet, die sehr hohe Luft- und Kaltwassertemperaturen
+im Kalt- und Warmbereich ermöglichen. Der aktuell gültige
+ASHRAE-Standard (s. Bild) ermöglicht hier den Einsatz von IT Equipment Environment – ASHRAE Psychrometric Chart
+höheren luftseitigen Temperaturen und erweitert ebenso den
+Rahmen für die zulässigen Raumluftwerte in Prozent.
+SCHÄFER IT-Systems nutzt diese Standards, um hier in Ver-
+bindung mit Kaltwassersätzen und Freikühlern einen höchst-
+möglichen aber sicheren Effizienzbetrieb des zentralen oder
+dezentralen Rechenzentrums zu ermöglichen.
+Der möglichst effiziente Umgang mit Energie wird aus Kosten-
+und Umweltgründen immer wichtiger. Um diesen effizienten
+Ansatz messen zu können, gibt es verschiedene Kenn- und
+Messgrößen. Im Rechenzentrumsumfeld hat sich der PUE-
+Faktor etabliert. Durch die Messung der Gesamtenergie-
+Ihre Vorteile
+ Senkung des Energiebedarfs und der CO2-Emission
+ Reduzierung von Investitions- und Servicekosten
+ Kühlung erfolgt mit umweltfreundlichem Wasser statt mit Kältemitteln
+ Kühlung im energiesparenden Freikühlbetrieb wo immer es möglich ist
+13
+
+=== PDF PAGE 14 ===
+Das intelligente Rechenzentrum
+14
+
+=== PDF PAGE 15 ===
+iQdata Cooling
+Warum ist Wasserqualität entscheidend für
+Betrieb und Effizienz in Rechenzentren
+Ungehinderter Durchfluss und geringe Korrosion Vermeidung von Verunreinigungen
+In geschlossenen Kühlsystemen von Rechenzentren befinden sich In geschlossenen Kühlsystemen entstehen durch Korrosionspro-
+häufig Gase, insbesondere Luft bzw. Sauerstoff. Diese gelangen zesse kontinuierlich feine Partikel (z. B. Magnetit). Diese zirkulieren
+durch Befüllung, Nachspeisung oder kleinste Undichtigkeiten in im System und lagern sich bevorzugt an sensiblen Komponenten
+den Kreislauf. Sauerstoff zählt zu den Hauptursachen für Korro- wie Cold Plates, engen Kühlkanälen und Wärmetauschern ab.
+sion im System und kann Rohrleitungen, Cold Plates, Manifolds, Die Folgen sind:
+Verbindungen sowie weitere empfindliche Komponenten langfris-  Reduzierter Durchfluss durch Verengungen oder Verstopfungen.
+tig schädigen. Zusätzlich bilden sich Mikroblasen und Luftpolster,  Verminderte Wärmeabfuhr und sinkende Kühlleistung.
+die den Durchfluss beeinträchtigen und zu instabilen Betriebs-  Bildung von Hotspots mit erhöhtem Risiko für IT-Ausfälle.
+bedingungen führen. Besonders kritisch ist dies in sensiblen
+Bereichen wie Cold Plates, da bereits kleinste Luftansammlungen Dies führt zu erhöhtem Wartungsaufwand, steigenden Betriebs-
+die Wärmeübertragung deutlich reduzieren. kosten sowie einem erhöhten Risiko ungeplanter Stillstände. Ohne
+Die Folgen sind: geeignete Abscheidung verschlechtert sich die Systemleistung
+ Verminderte Kühlleistung kontinuierlich und kann langfristig zu Schäden an der gesamten
+ Bildung von Hotspots Kühlanlage führen.
+ Erhöhtes Risiko von Ausfällen der IT-Hardware
+Magnetit- und Schlammabscheider
+Mikroblasenabscheider und Entlüftungssysteme Der Einsatz eines hocheffizienten Magnetit- und Schlammabschei-
+Zur zuverlässigen Entfernung von Luft und Gasen kommen hoch- ders ermöglicht die kontinuierliche Entfernung von magnetischen
+effiziente Mikroblasenabscheider und Entlüftungskomponenten und nicht-magnetischen Partikeln aus dem Kühlsystem.
+zum Einsatz. Leistungsmerkmale:
+Leistungsmerkmale:  Abscheidung feinster Magnetitpartikel durch integrierten
+ Kontinuierliche Abscheidung von Mikroblasen und freien Gasen. Hochleistungsmagnet.
+ Schutz der Wärmeübertragung in sensiblen Komponenten.  Schutz sensibler Komponenten wie Cold Plates, Wärmetauscher
+ Stabilisierung des Systembetriebs. und Kühlkanäle.
+ Vermeidung von Ablagerungen und Verstopfungen.
+Produktvarianten und Einsatzbereiche:
+Vorteile:
+ SpiroVent (Messing): Für Standardanwendungen in
+ Stabiler Durchfluss und konstant hohe Wärmeüber-
+geschlossenen Kühlsystemen mit moderaten Temperaturen.
+tragung.
+ SpiroVent (Edelstahl): Für höhere Systemtemperaturen sowie
+ Erhöhte Betriebssicherheit und reduzierte Ausfallrisiken.
+anspruchsvolle Anwendungen, z. B. in Rechenzentren oder
+ Minimierung von Hotspots in der IT-Infrastruktur.
+industriellen Kühlsystemen.
+ Reduzierter Wartungsaufwand und geringere Betriebs-
+ SpiroTop (Edelstahl): Kompakte Hochpunktentlüfter, ideal für den
+kosten.
+Einsatz auf Manifolds, Verteilern und Hochpunkten im System.
+ Verlängerung der Lebensdauer der gesamten
+ SpiroVent Superior: Vakuumentgaser zur zentralen Entfernung
+Kühlanlage.
+gelöster Gase aus dem Systemwasser, besonders geeignet für
+größere Anlagen und Systeme mit erhöhtem Gasanteil.
+Vorteile:
+ Konstant hohe Kühlleistung durch optimale Wärme-
+übertragung.
+ Reduzierung von Korrosion und Folgeschäden.
+ Minimierung von Hotspots und Ausfallrisiken.
+ Erhöhte Betriebssicherheit und längere Lebensdauer
+der Anlage.
+15
+
+=== PDF PAGE 16 ===
+Das intelligente Rechenzentrum
+16
+
+=== PDF PAGE 17 ===
+iQdata Cooling
+Warum ist Wasserqualität entscheidend für
+Betrieb und Effizienz in Rechenzentren
+Gleichbleibende Wasserqualität Konstanter Wasserdruck im Kühlsystem
+In geschlossenen Kühlsystemen verändert sich die Wasserqualität Ein stabiler Systemdruck ist in geschlossenen Kühlsystemen
+im Betrieb kontinuierlich. Ohne geeignete Aufbereitung kann es zu entscheidend für einen sicheren und effizienten Betrieb. Druck-
+erhöhtem Salzgehalt sowie zu pH-Wert-Schwankungen kommen. schwankungen im Kreislauf führen zu einer Beeinträchtigung der
+Mögliche Ursachen und Folgen: Systemstabilität.
+ Veränderung der Wasserchemie durch Betriebsprozesse. Mögliche Ursachen und Folgen:
+ Erhöhtes Korrosionsrisiko im gesamten System.  Wasserverlust oder Lufteintritt in den Kreislauf.
+ Schädigung von Rohrleitungen, Komponenten und sensiblen  Störungen der Zirkulation des Kühlmediums.
+Kühlstrukturen.  Verminderte Wärmeabfuhr.
+Die Herausforderungen: Die Auswirkungen:
+ Veränderungen der Wasserqualität sind oft nicht direkt sichtbar.  Entstehung von Temperaturspitzen (Hotspots).
+ Kritische Zustände werden häufig erst spät erkannt.  Gefährdung der IT-Hardware.
+ Fehlende Überwachung führt zu verzögerten Wartungs-  Erhöhtes Risiko von Systemausfällen.
+maßnahmen.
+Eine instabile Druckhaltung beeinflusst die Betriebssicherheit direkt
+Die Auswirkungen: und kann den gesamten Kühlkreislauf aus dem Gleichgewicht brin-
+ Leistungseinbußen im Kühlsystem. gen. Die Druckhaltung ist somit eine zentrale Schlüsselkomponente
+ Erhöhter Verschleiß von Komponenten. für den zuverlässigen Anlagenbetrieb.
+ Risiko ungeplanter Ausfälle der Kühlinfrastruktur.
+Pumpengesteuerte Druckhaltung für sicheren Systemdruck
+Ohne geeignete Kontrolle und Aufbereitung entsteht eine Eine pumpengesteuerte Druckhaltung gewährleistet einen kons-
+schleichende, oft unerkannte Gefährdung der Betriebssicherheit tanten und stabilen Systemdruck im gesamten Kühlkreislauf.
+des gesamten Systems. Leistungsmerkmale:
+ Kontinuierliche Überwachung und präzise Regelung des
+Systemdrucks.
+ Schneller Ausgleich von Druckschwankungen durch geregelte
+Pumpentechnologie.
+ Vermeidung von Druckspitzen und Druckabfällen.
+Systemvorteile:
+ Verhinderung von Wasserverlusten und Lufteintritt.
+ Stabiler, geschlossener Kreislauf mit gleichbleibenden Betriebs-
+bedingungen.
+ Sicherstellung der hydraulischen Balance im System.
+Vorteile:
+ Konstant hohe Kühlleistung.
+ Schutz der IT-Infrastruktur vor Störungen und Ausfällen.
+ Erhöhte Betriebssicherheit und Systemeffizienz.
+Die pumpengesteuerte Druckhaltung übernimmt eine zentrale
+Funktion im Kühlsystem und sorgt für Stabilität, Sicherheit und
+Effizienz im gesamten Kühlprozess.
+17
+
+=== PDF PAGE 18 ===
+Das intelligente Rechenzentrum
+Einhausungen und Lüfterlösungen
+18
+
+=== PDF PAGE 19 ===
+iQdata Cooling
+Einhausungen und Lüfterlösungen von
+SCHÄFER – Energieeffizient und individuell
+Die Balance zwischen Energieeffizienz und  Die Steuerung der Kühlung erfolgt durch den SC-
+Hochverfügbarkeit Verbund. Der Strömungssensor erfasst den Istwert und
+Stetig steigende Anforderungen an die IT-Leistung führen übergibt ihn an den Master. Dieser vergleicht Soll- und
+zu immer neuen Herausforderungen im Betrieb von Istwert und passt die Lüfterdrehzahl entsprechend an
+Rechenzentren und Rechnerräumen. Hochverfügbare IT Dadurch ist eine gleichmäßige Luft- und Temperatur-
+muss gleichzeitig energieeffizient und ökonomisch sein. Die verteilung im Kalt- oder Warmgang gewährleistet.
+damit einhergehende Reduzierung der CO₂-Werte stellt ein  Digitale und analoge Eingänge ermöglichen die
+zentrales Thema bei der Errichtung und Optimierung von Überwachung von Temperaturen, Türen, Rauchschalter,
+IT-Räumen und Rechenzentren dar. Leckagemelder etc.
+ Potenzialfreie Kontakte und digitale Ausgänge bieten die
+ Individueller Energiereport ermittelt grundlegende Möglichkeit zur Weiterleitung von Meldungen,
+Maßnahmen wie z. B. die mechanische Trennung von z. B. an die GLT oder Signalleuchten. Die Kontakte sind
+kalter und warmer Luft. im SideCooler vorhanden.
+ Einfache Lösungen wie Blindplatten und Luft-
+schottungen aus dem umfangreichen Produktportfolio
+von SCHÄFER IT-Systems erzielen meist schon eine erste
+Optimierung.
+ Die Entscheidung für eine Kaltgang- oder Warmgang-
+einhausung hängt oftmals von den räumlichen Strömungssensor
+direkt in der Dacher-
+Gegebenheiten und nicht von den Energieeffizienz- höhung montiert
+möglichkeiten ab.
+ Lieferung und Montage aus einer Hand sichern
+eine ganzheitliche Lösung und die Erreichung der
+Effizienzziele und Betriebssicherheit.
+Rack/ Rack/
+SideCooler SideCooler
+Unschlagbar flexibel
+Die Einhausungskomponenten sind für den Einsatz mit dem
+SCHÄFER IT-Systems Rackportfolio optimiert. Das offene
+Konzept ermöglicht aber auch jederzeit das Nachrüsten Zwei potenzialfreie Kontakte für z. B.
+einer Einhausungslösung für bestehende Infrastrukturen.  Sammelstörmeldungen
+ Betriebsstatusmeldungen
+ Flexibel auf die IT-Lasten reagierende Einhausungs-
+4 analoge Eingänge
+lösungen.
+zur Erfassung der Strömungsverhältnisse
+ Umfangreiches Zubehörprogramm
+4 digitale Eingänge
+(auch für bestehende Umgebungen).
+die Kontakte sind im SideCooler integriert.
+ Der gewünschte Druck in der Einhausung kann über
+Strömungssensoren bedarfsgerecht eingestellt werden.
+Ihre Vorteile
+ Hochverfügbarkeit bei optimaler Energieeffizienz und Ökonomie
+ Offenes System ermöglicht jederzeit ein Nachrüsten der bestehenden IT-Infrastruktur
+ Investitionssicher durch modularen Aufbau
+ Herstellerunabhängiges Regelungskonzept ermöglicht die Nutzung der existierenden
+Infrastruktur
+19
+
+=== PDF PAGE 20 ===
+Das intelligente Rechenzentrum
+Einhausungen
+Vielseitige Abschlussvarianten Jederzeit anpass- und erweiterbar
+Egal ob manuelle oder elektrische Schiebetüren, Klapptüren Das bei Türen, Dacherhöhungen und Gangabschlusselementen
+oder Wandelemente – SCHÄFER IT-Systems lässt auch hier keine eingesetzte Sandwichelement besteht aus 1 mm Stahlblechschalen
+Wünsche offen. mit 20-30 mm Styrodurfüllung und kann entsprechend der Anfor-
+derungen bearbeitet werden. Jegliche Anpassungen an Sonder-
+ Ein- oder zweiflügelige Schiebetüren mit mechanischer und höhen und -breiten werden auf Kundenwunsch in unserer eigenen
+elektrischer Türschließung. Produktion durchgeführt.
+ Zweiflügelige Klapptüren mit mechanischer Schließung und
+Feststeller.  Individuelle Einhausungslösungen bei Neuinstallation oder
+ Gangabschlusselemente (Sandwichplatten) können für Erweiterung der Rechenzentrumsarchitektur.
+Wandabschlüsse eingesetzt werden .  Zukunftssichere Investition: bei wachsender RZ-Struktur wächst
+ Durch die im Standard verfügbaren Schiebetürabdeckungen die Einhausungslösung mit.
+und Türverlängerungen ist der Einsatz von Schränken mit einer  Optionale seitliche Installationsadapter und Dachinstallations-
+Höhe von 2.000 mm oder 2.400 mm und Sockeln mit der Höhe leisten für die Installation von Strömungssensoren oder Lösch-
+von 100 mm und 200 mm möglich. düsen in der Einhausung.
+ Dachelemente für unterschiedliche Gangbreiten bestehen  Montage und Inbetriebnahme erfolgt durch
+durchgängig aus Polycarbonat (UL94 HB, halogenfrei). SCHÄFER IT-Systems.
+ Bei Bedarf können Gangdächer mit LED-Lichtelementen
+integriert werden.
+ Integration von Löschdüsen über Installationsadapter oder
+Dachinstallationsleisten einfach und schnell möglich.
+20
+
+=== PDF PAGE 21 ===
+iQdata Cooling
+Einhausungen von SCHÄFER –
+Modular und flexibel
+Polycarbonat Gangdach Dachinstallationsleiste
+Installationsadapter
+Dacherhöhung
+Zweiflügelige Schiebetür
+Racks
+Lösungsvarianten Sondereinhausungen
+SCHÄFER IT-Systems verfügt über ein breites Produktportfolio. So In allen Varianten schnell und flexibel umsetzbar
+finden Sie die Einhausungslösung für Ihre individuellen Anforderungen  Aufmaß vor Ort.
+und machen Ihr Rechenzentrum fit für die Zukunft.  Zeichnungserstellung der Einhausungslösung.
+ Passgenaue Anfertigung und Montage vor Ort.
+ Einhausungen in Kaltgang- und Warmgangausführung.  Nachträglicher Ein- und Ausbau der IT-Systeme möglich.
+ Einhausungen gegen die Decke oder die Wand.
+ Standardkomponenten für alle gängigen Abmaße Zubehör Einhausungen
+– Gangbreite 1.000 mm bis 1.800 mm  Individuelle AirTube Produkte zur Optimierung der
+– Schrankhöhe 2.000 mm bis 2.600 mm Luftführung von Switches.
+– Universelle Sandwichelemente im Standard, z. B. für Gang-  Blindplatten, Swap Panel, Kabeldurchführungen mit
+abschlusselemente, Ausgleichselemente oder zum Ausgleich Bürstenleisten.
+unterschiedlicher Rackhöhen in der Einhausung.  Einhausungsregelung.
+Ihre Vorteile
+ Durch modulare Bauweise höchste Flexibilität bei Neuinstallation oder Erweiterung
+ Optimale und passgenaue Abstimmung auf alle peripheren Produktkomponenten
+ Kurze Lieferzeiten
+ Alle SCHÄFER IT-Systems Einhausungs-Produkte sind „Made in Germany“
+21
+
+=== PDF PAGE 22 ===
+Das intelligente Rechenzentrum
+Regelung und Systemzubehör
+Schiebetür zweiflügelig, mechanisch
+Zweiflügelige Schiebetür mit mechanischem Schließer für Höhe Gangbreite RAL 7035 RAL 9005
+iQdata Einhausungen. Türblätter mit beidseitigen Muschel- (mm) (mm)
+griffen für komfortables Öffnen und Schließen 2.000 1.000/1.200 B506340000 B506340050
+2.000 1.800 B506340700 B506340750
+der Tür sowie großflächigem Sichtfenster. Die Türblätter
+2.200 1.000 B506340600 B506340650
+können bei Bedarf in offenem Zustand kraftschlüssig
+2.200 1.200 B506340300 B506340350
+arretiert werden. Nach manuellem Überwinden der 2.200 1.800 B506340900 B506340950
+Arretierung erfolgt das automatische, voneinander unab-
+hängige Schließen beider Türblätter. Mit SmartStop für
+einen sanften Türzulauf. Passend für alle IS-1 Racks ab Tiefe
+1.000 mm. Eine Nachrüstung auf elektrische Schließung
+oder mechanische Synchronschließung ist auf Anfrage
+möglich.
+Lichte Maße (B x H): Breite ca. Gangbreite abzüglich
+150 mm, Höhe ca. 2.000 mm
+Material: Türblätter Stahlblechschale 1 mm mit
+Styrodurfüllung 30 mm, Sichtfenster ESG-Glas 3 mm,
+Blenden Stahlblech 1,50 mm
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 2 Türblätter mit Schienenträger,
+2 mechanische Schließer, 2 SmartStop Dämpfer,
+Abdeckungen, Montagematerial
+Schiebetür zweiflügelig, elektrisch
+Zweiflügelige Schiebetür mit elektrischem Schließer Höhe Gangbreite RAL 7035 RAL 9005
+für iQdata Einhausungen. Türblätter mit beidseitigen (mm) (mm)
+Muschelgriffen für komfortables Öffnen und Schließen 2.000 1.000/1.200 B509122000 B509122050
+2.000 1.800 B509182000 B509182050
+der Tür sowie großflächigem Sichtfenster. Vollautomati-
+2.200 1.000 B509102200 B509102250
+sches, synchrones Öffnen und Schließen beider Türblätter.
+2.200 1.200 B509122200 B509122250
+Öffnen durch „push to open“, Schließung durch „push to 2.200 1.800 B509182200 B509182250
+close“. Automatischer Schließvorgang nach einstellbarer
+Zeit (von 0 s bis 30 s). Externe Ansteuerung des Antriebes
+möglich (z. B. BMA, Funksender, Taster, usw.). Passend für
+alle IS-1 Racks ab Tiefe 1.000 mm.
+Lichte Maße (B x H): Breite ca. Gangbreite abzüglich
+150 mm, Höhe ca. 2.000 mm
+Material: Türblätter Stahlblechschale 1 mm mit
+Styrodurfüllung 30 mm, Sichtfenster ESG-Glas 3 mm,
+Blenden Stahlblech 1,50 mm
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Technische Daten: Anschlusswerte 230 VAC, 50/60 Hz
+(bauseitige Absicherung erforderlich), Öffnungs-
+geschwindigkeit ca. 0,4 m/s, Schließgeschwindigkeit
+ca. 0,2 m/s, Offenhaltezeit ca. 0 s bis 30 s, Zugkraft: 30 N
+Lieferumfang: 2 Türblätter mit Schienenträger,
+1 elektrischer Türschließer, Abdeckungen, Montage-
+material
+22
+
+=== PDF PAGE 23 ===
+iQdata Cooling
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+Türverlängerung für Schiebetür zweiflügelig
+Türverlängerung zum Höhenausgleich bei Verwendung Höhe RAL 7035 RAL 9005
+von Racks mit Sockeln H 100, H 200 und H 300. (mm)
+Passend für alle zweiflügeligen Schiebetüren. 100 B506345000 B506345050
+200 B506346000 B506346050
+300 B506346300 B506346350
+Material: Stahlblechschale 1 mm mit
+Styrodurfüllung 30 mm
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 2 Türverlängerungen (re + li),
+Montagematerial
+Schiebetürabdeckung oben
+Abdeckung zum Höhenausgleich bei Verwendung Gangbreite RAL 7035 RAL 9005
+einer Dacherhöhung mit Höhe 200 mm. (mm)
+Passend für alle zweiflügeligen Schiebetüren. 1.000 B506344000 B506344050
+1.200 B506344100 B506344150
+Material: Stahlblech 1,5 mm 1.800 B506344200 B506344250
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Schiebetürabdeckung
+Schiebetür einflügelig
+Einflügelige Schiebetür für einseitige Einhausungen Höhe Gangbreite RAL 7035 RAL 9005
+gegen die Wand. Türblatt mit beidseitigen Muschel- (mm) (mm)
+griffen für komfortables Öffnen und Schließen der Tür 2.000 1.000 B506344650 B506344670
+2.000 1.200 B506344660 B506344680
+sowie großflächigem Sichtfenster.
+2.200 1.000 B506344690 B506344720
+Das Türblatt kann bei Bedarf in offenem Zustand
+2.200 1.200 B506344710 B506344730
+arretiert werden. Passend für alle IS-1 Racks ab Tiefe
+1.000 mm.
+Lichte Maße (B x H): Breite ca. Gangbreite abzüglich
+150 mm; Höhe ca. 2.000 mm
+Material: Türblatt Stahlblechschale 1 mm mit
+Styrodurfüllung 30 mm, Sichtfenster ESG-Glas 3 mm
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Türblatt mit Schienenträger,
+1 mechanischer Schließer mit Zugkrafteinstellung,
+Haltefunktion und Soft-Close, Abdeckungen,
+Montagematerial
+23
+
+=== PDF PAGE 24 ===
+Das intelligente Rechenzentrum
+Regelung und Systemzubehör
+Türverlängerung für Schiebetür einflügelig
+Türverlängerung zum Höhenausgleich bei Verwendung Höhe Gangbreite RAL 7035 RAL 9005
+von Racks mit Sockeln H 100, H 200 und H 300. (mm) (mm)
+Passend für alle einflügeligen Schiebetüren. 100 1.000 B506347000 B506348000
+100 1.200 B506347010 B506348010
+200 1.000 B506347050 B506348050
+Material: Stahlblechschale 1 mm mit
+200 1.200 B506347060 B506348060
+Styrodurfüllung 30 mm 300 1.000 B506347350 B506348350
+Oberfläche: pulverbeschichtet 300 1.200 B506347360 B506348360
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Türverlängerung,
+Montagematerial
+Flügeltür zweiflügelig
+Zweiteilige Flügeltür für Einhausungen mit beidseitigen Höhe Gangbreite RAL 7035 RAL 9005
+Bügelgriffen und mechanischen Türschließern mit (mm) (mm)
+Haltefunktion. Der Festhaltewinkel der Schließer beträgt 2.000 1.000 B6349000 B6349050
+2.000 1.200 B6349100 B6349150
+ab Werk ca. 120° (einstellbar).
+2.000 1.800 B6349300 B6349350
+Passend für IS-1 Racks und kompatibel mit den meisten
+2.200 1.000 B6349400 B6349450
+Fabrikaten anderer Hersteller. 2.200 1.200 B6349500 B6349550
+2.200 1.800 B6349700 B6349750
+Lichte Maße: Breite 1.000 mm, Höhe 2.000 mm
+Material: Trägerrahmen Aluminium-Strangpressprofil,
+40 x 40 mm
+Füllmaterial: Aluminiumverbundplatte 3 mm
+Abdeckungen: Stahlblech 2 mm
+Sichtfenster: Polycarbonat transparent 4 mm/B1
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 2 Türelemente, 2 mechanische
+Türschließer, inkl. Feststeller, Abdeckungen,
+Montagematerial
+Gangdach
+Gangdach zur oberen Abdeckung von Einhausungen. Gang- L 300 L 600 L 700 L 800
+Transparente Dachplatten für optimale Lichtdurch- breite
+lässigkeit. Optionale LED-Beleuchtung verfügbar. (mm)
+1.000 B506341300 B506341600B506341000 B506341920
+1.200 B506341700 B506341100 B506341900 B506341400
+Material: Dachplatte Polycarbonat 6 mm/B1;
+1.800 B506341800 B506341200 B506341910 B506341500
+Auflagewinkel Aluminium-T-Profil 50 x 50 x 2 mm,
+eloxiert
+Lieferumfang:
+- 1 Polycarbonatplatte 6 mm/B1
+- 1 Aluminium-T-Profil 50 x 50 x 2 mm
+- 2 Vorreiber
+- Dichtmaterial
+- Montagematerial
+24
+
+=== PDF PAGE 25 ===
+iQdata Cooling
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+LED-Beleuchtung
+LED-Dachbeleuchtung als zusätzliche Lichtquelle in der
+Gangbreite (mm) Bestell-Nr.
+Einhausung. Bessere Ausleuchtung innerhalb der 1.200 B506342100
+Einhausung bei zu geringer Beleuchtungsstärke im Raum. 1.800 B506342180
+Hinweis: Ersetzt ein Dachelement B 300.
+Technische Daten:
+Lieferumfang:
+- Lebensdauer: 40.000 h nach IEC/PAS 62717
+- 1 LED-Panel
+- Schutzklasse: II schutzisoliert
+- 1 LED-Treiber
+- Schutzart: IP20
+- 1 Aluminium-T-Profil 50 x 50 x 2 mm
+- Nennleistung: 50 W
+- 2 Vorreiber
+- Betriebsspannung: 220 – 240 V, 50/60 Hz (Festanschluss)
+- Dichtmaterial
+- Farbtemperatur: 4.000 - 4.500 K
+- Montagematerial
+- Farbwiedergabeindex Ra: >80
+- Lichtstrom: 4.450 lm
+- Abmessungen: 1.197 x 297 x 50 mm (L x B x H)
+- Material Korpus: Stahlblech
+- Material Abdeckung: Acrylglas
+Dacherhöhung
+Dacherhöhung für die Einhausung. Dient zur lichten Höhe (mm) RAL 7035 RAL 9005
+Erhöhung und als Auflage des Gangdaches. Durch die 100 B506345100 B506345150
+Sandwichbauweise leichte Montage von Zubehör, 200 B506345200 B506345250
+z. B. Leuchten oder Rauchmelder.
+Material: Stahlblechschale 1 mm
+mit Styrodurfüllung 20 mm;
+Montageprofile Aluminium 2 mm
+Oberfläche: Sandwichelement pulverbeschichtet,
+Montageprofile eloxiert
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang:
+- 1 Sandwichelement, L 2.400 mm
+- 1 Aluminium-F-Profil, L 2.400 mm
+- 1 Aluminium-L-Profil, L 2.400 mm
+- Montagematerial
+Wandauflagewinkel
+Wandauflagewinkel zur Montage des Gangdachs an der Länge (mm) Bestell-Nr.
+Gebäudewand bei einreihigen Einhausungen zur Wand. 2.400 B506356250
+Hinweis: Montagematerial (Schrauben, Dübel usw.)
+nicht im Lieferumfang enthalten.
+Material: Aluminium-L-Profil 50 x 50 x 2 mm
+Oberfläche: eloxiert
+Lieferumfang:
+- 1 Wandauflagewinkel L 2.400 mm
+- Dichtmaterial
+25
+
+=== PDF PAGE 26 ===
+Das intelligente Rechenzentrum
+Regelung und Systemzubehör
+Gangabschlusselement
+Zum einseitigen Abschluss von Einhausungen, die Gangbreite (mm) RAL 7035 RAL 9005
+z. B. im Raum ohne Anschluss an eine Gebäudewand bis 1.200 B506349000 B506349050
+montiert werden, oder zum Ausgleich von schiefen bis 1.800 B506350100 B506350150
+oder optisch unansehnlichen Raumwänden.
+Die Abschlusselemente bestehen aus drei Sandwich-
+elementen, die flexibel an Ganghöhe und -breite
+angepasst werden können.
+Geeignet für Ganghöhen bis 2.400 mm.
+Material: Stahlblechschale 1 mm mit
+Styrodurfüllung 20 mm, Aluminium-F-Profil 2 mm,
+Aluminium-L-Profil 50 x 50 x 2 mm
+Oberfläche: Sandwichelemente pulverbeschichtet,
+Montageprofile eloxiert
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang:
+- 3 Sandwichelemente H 800 mm, L 1.200/1.800 mm
+- 2 Aluminium-F-Profile L 2.400 mm
+- 2 Aluminium-L-Profile L 2.400 mm
+- Montagematerial
+Ausgleichselement
+Zum Verschließen von Lücken zwischen zwei Schränken Breite (mm) RAL 7035 RAL 9005
+oder zum Ausgleich von tragenden Säulen im Raum. bis 800 B506344300 B506344350
+Die Ausgleichselemente bestehen aus zwei Sandwich-
+elementen, die flexibel an die Ganghöhe und Breite
+der zu verschließenden Lücke angepasst werden
+können. Geeignet für Ganghöhen bis 2.400 mm.
+Material: Stahlblechschale 1 mm mit Styrodur-
+füllung 20 mm, Aluminium-F-Profil 2 mm eloxiert
+Oberfläche: Sandwichelemente pulverbeschichtet,
+Montageprofile eloxiert
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang:
+- 2 Sandwichelemente B 800 mm, H 1.200 mm
+- 2 Aluminium-F-Profile L 2.400 mm
+Installationsadapter
+Installationsadapter zur Integration in Dacherhöhungen. Höhe (mm) RAL 7035 RAL 9005
+Universell verwendbar zur Einführung von Kabeln, 100 B506349100 B506349150
+Löschdüsen oder Verwendung als Überströmöffnung 200 B506349200 B506349250
+zur Einhausungsregelung mit Strömungssensoren.
+Material: Stahlblech 1mm Lieferumfang:
+Oberfläche: pulverbeschichtet - 1 Installationsadapter
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz - 1 Gummimembran DG53 (H 200)/DG36 (H 100)
+- Montagematerial
+26
+
+=== PDF PAGE 27 ===
+iQdata Cooling
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+Dachinstallationsleiste
+Installationsleiste mit einer Breite von 200 mm zur Gangbreite (mm) RAL 7035 RAL 9005
+Integration in Gangdächer. Universell verwendbar zur 1.000 B506349300 B506349350
+Einführung von Kabeln oder Löschdüsen, Montage von 1.200 B506349400 B506349450
+Zubehör (z. B. Leuchten, Rauchmelder), oder Verwen- 1.800 B506349600 B506349650
+dung als Überströmöffnung zur Einhausungsregelung
+mit Strömungssensoren.
+Material: Dachinstallationsleiste Stahlblech 1,5 mm;
+Auflagewinkel Aluminium-T-Profil 50 x 50 x 2 mm
+Oberfläche: Dachinstallationsleiste pulverbeschichtet,
+Auflagewinkel eloxiert
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang:
+- 1 Dachinstallationsleiste
+- 1 Aluminium-T-Profil 50 x 50 x 2 mm
+- 2 Vorreiber
+- Dichtmaterial
+- Montagematerial
+Strömungssensor
+Bidirektionaler Strömungssensor zur Regelung von Bezeichnung Bestell-Nr.
+Kalt- und Warmgang-Einhausungen. Passend zur Strömungssensor B506347100
+Reglereinheit AREA Controller und iQdata Sidecoolern.
+Abb. fehlt Technische Daten:
+Lieferumfang: 1 Strömungssensor, - Messbereich: - 5 m/s (0 V) bis + 5 m/s (10 V)
+Befestigungsmaterial - Betriebsspannung 12 – 26,4 V DC
+- Analogausgang 0 bis 10 V, kurzschlussgeschützt
+- Kabellänge: 5 m
+- Schutzart: IP65
+- Abmessungen: D = 9 mm, L = 110 mm
+Temperatursensor PT1000
+Sensor zur Überwachung von Temperaturen z. B. in Kabellänge Bestell-Nr.
+Racks oder Einhausungen. Passend zur Reglereinheit. 2 m B506347200
+Durch den PT1000-Standard ist eine hersteller- 3 m B506347300
+unabhängige Verwendung möglich. 5 m B506347500
+Lieferumfang: 1 Temperatursensor PT1000, Technische Daten:
+Befestigungsmaterial - Typ: PT1000
+- Genauigkeitsklasse: Typ B
+- Schaltungsart: 2-Leiter
+- Schutzhülse: D = 5 mm, L = 50 mm, V4A
+- Schutzart: IP65
+- Messbereich: - 35 °C bis + 105 °C
+27
+
+=== PDF PAGE 28 ===
+Das intelligente Rechenzentrum
+Regelung und Systemzubehör
+Rauchschalter
+Zur optischen Raucherkennung in Einhausungen, Racks Bezeichnung Bestell-Nr.
+oder Räumen. Passend zur AREA Controller Reglerein- Rauchschalter B506347600
+heit. Herstellerunabhängige Verwendung möglich.
+Technische Daten:
+Lieferumfang: 1 Rauchschalter, - Revisionsanzeige nach DIN 14677
+1 Aufputz-Montagesockel - Messkammerüberwachung
+- Potenzialfreier Öffner
+- Betriebsspannung: 18 – 28 V DC
+- Schaltspannung: max. 30 V DC
+- Schaltstrom: max. 1 A
+- Schutzart: IP42
+- Farbe Gehäuse: weiß, RAL 9010
+Leckagesensor
+Leckage-Sensoren werden an Niveauwächter wie Bezeichnung Bestell-Nr.
+den ENW-E12 (Art.-Nr. 110308xx) und MR-LD6 Leckagesensor auf Anfrage
+(Art.-Nr. 11084413) angeschlossen, um z. B. bei einem
+Rohrleitungsbruch leitende Flüssigkeiten festzu- Technische Daten:
+stellen. Gelangt eine elektrisch leitende Flüssigkeit Drahtbruchüberwachungseinheit: nein
+(z. B. Wasser) zwischen die beiden Elektroden, entsteht Anschlussleitung: 2 x 0,75 mm²
+eine elektrische Verbindung, die beim angeschlosse- Leitungslänge: 3 m
+nen Niveauwächter ENW-E12 oder MR-LD6 den Alarm Elektrode: Edelstahl
+auslöst. Farbe grau. Abmessungen: 44 x 16 x 29 mm (B x H x T)
+Montage: mit einer Schraube
+Lieferumfang: 1 Leckagesensor,
+Befestigungsmaterial
+19"-Blindblende (Kunststoff)
+Zur Abdeckung von Leerfeldern oder objektspezifi- HE RAL 7035 RAL 9005
+schen Bestückungen im 19"-Bereich. Durch die Kunst- 1 B7978400 B7978450
+stoffausführung ist eine kostengünstige Vollbestückung
+von nicht genutzten Schränken möglich.
+Die SnapIn Blindblenden sind werkzeuglos montierbar.
+Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm Material: ABS, UL94 V-0
+Quadratlochung. Lieferumfang: 10 Blindblenden
+19“-Blindblende, SnapIn
+Zur Abdeckung von Leerfeldern oder objektspezifischen HE VE RAL 7035 RAL 9005
+Bestückung im 19"-Bereich. Durch die hochwertige und 1 10 B507976000 B507976050
+robuste Ausführung aus Stahlblech wird die Brandlast im 2 5 B507976500 B507976550
+RZ im Vergleich zu Kunststoffblenden erheblich gesenkt. 3 5 B507977000 B507977050
+Alle SnapIn Blenden sind werkzeuglos zu montieren. 5 2 B507976800 B507976850
+Für den Einbau reicht ein einfacher Druck auf die Schnell-
+verschlüsse aus („push to close“). Das Öffnen der Ver- Material: Blindblende Stahlblech 1,25 mm, Schnell-
+schlüsse erfolgt durch eine Vierteldrehung („turn to open“). verschluss POM (Polyacetal), UL94-HB
+Abb. 2 HE
+Durch den Entfall der Montage von Käfigmuttern und Oberfläche: pulverbeschichtet
+Schrauben wird bis zu 85 % der Montagezeit eingespart. Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm Lieferumfang: 1 VE 19"-SnapIn Blindblenden
+Quadratlochung. (Anzahl, siehe Tabelle)
+28
+
+=== PDF PAGE 29 ===
+iQdata Cooling
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+19“-Kabeleinführblende SnapIn mit Bürstenleiste
+Kabeldurchführblenden für die Durchführung von
+HE RAL 7035 RAL 9005
+Kabeln von hinten nach vorne. Die Kabeldurchführung
+1 B507977600 B507977650
+ist einseitig offen. Durch die direkt anschließende, um
+180° gedrehte Montage einer zweiten Blende kann der
+Kabeldurchführungsbereich verdoppelt werden.
+Werkzeuglose SnapIn Montage. Für den Einbau reicht
+ein einfacher Druck auf die Schnellverschlüsse aus
+(„push to close“). Das Öffnen der Verschlüsse erfolgt
+Material: Blindblende Stahlblech 1,5 mm,
+durch eine Vierteldrehung („turn to open“). Durch den
+Bürstenleiste TPE-V/ PP, UL94-HB,
+Entfall der Montage von Käfigmuttern und Schrauben
+Schnellverschluss POM (Polyacetal), UL94-HB
+wird bis zu 85 % der Montagezeit eingespart.
+Oberfläche: pulverbeschichtet
+Hinweis: Nur geeignet für 19“-Lochwinkel mit 9,5 mm
+Farbe: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Quadratlochung.
+Lieferumfang: 2 Kabeleinführblenden
+Aktivlüfter
+Aktivlüfter zur vertikalen Belüftung von Schränken. Aktivlüfter Bestell-Nr.
+Einfache Montage in dafür vorbereitetem Dachblech.
+Ein Modul enthält zwei Lüfter. Die Lüftermodule sind Lüftermodul 2-fach B7719300
+Ersatzlüfter B7719100
+kaskadierbar. Durch das verschraubte Gehäuse können
+Netzanschlussleitung 2,0 m B6763200
+einzelne Lüfter einfach ausgetauscht werden.
+Hinweis: Netzkabel mitbestellen.
+Material: Gehäuse Stahlblech 0,75 mm, verzinkt;
+Schutzgitter ABS
+Technische Daten Lüfter:
+- Betriebsspannung: 230 VAC, 50/ 60 Hz
+- Nennleistung: 22/21 W
+- Luftdurchsatz pro Lüfter (freiblasend): 162/195 m³/h
+- Temperaturbereich: - 20 °C bis + 70 °C
+- Geräuschemission pro Lüfter: max. 45/50 dB (A)
+Lieferumfang: 1 Lüftermodul 2-fach, Befestigungsmaterial
+Thermostat für Lüfteransteuerung
+Komplett vorverdrahtetes Thermostat zur Temperatur- Thermostat Bestell-Nr.
+regelung mit Aktivlüftern im Schrankdach. Es sind keine
+Verdrahtungsarbeiten nötig (Plug & Play). B6763000
+Hinweis: wenn noch nicht vorhanden bitte Netzanschluss-
+leitung mitbestellen.
+Technische Daten:
+- Einstellbereich: 0-60 °C
+- Schaltleistung max. 6 A/230 VAC
+- Funkentstörgrad: N
+- Schutzart: IP30
+Lieferumfang: 1 Thermostat, 1 Anschlussbox,
+Befestigungsmaterial
+29
+
+=== PDF PAGE 30 ===
+Das intelligente Rechenzentrum
+Regelung und Systemzubehör
+19" Drehzahl- und Temperaturregler 1 HE
+Kompakte 1 HE Reglereinheit zur temperaturabhängigen, 1HE Drehzahl- und Temperaturregler Bestell-Nr.
+stufenlosen Drehzahlregelung von Lüftermodulen. Der
+Anschluss der Lüfter sowie der Netzanschluss erfolgt über B6670500
+rückseitige Kaltgerätekontakte. Die Parametrierung erfolgt
+über das frontseitige Bedienterminal mit LC-Display, über Technische Daten:
+das auch die aktuelle sowie gespeicherte Min.- und Max.- - Betriebsspannung: 110 – 240 VAC, 50/60 Hz
+Temperaturen abgelesen werden können. Steigt die vom - Leistungsaufnahme: max. 250 W
+Temperatursensor erfasste Temperatur über den ein- - Schaltleistung: max. 10 A
+gestellten Sollwert, wechselt die grüne Hintergrund- - Leistungsaufnahme im Leerlauf: ~ 1 W
+beleuchtung des Displays auf Rot. Beim Überschreiten - Alarmausgang: 1 Wechsler, 24 VUC/5 A
+der eingestellten Alarmtemperatur blinkt die Anzeige rot, - Sicherung: M 1,6 A – 250 V (5 x 20 mm)
+und der Alarmkontakt (Wechsler) wird geschaltet. - Einsatztemperatur: + 5 °C bis + 60 °C
+- Schaltbereich: + 5 °C bis + 50 °C
+Material: Gehäuse, Stahlblech verzinkt; - Hysterese: 1 °C bis 5 °C
+Frontblende Stahlblech, pulverbeschichtet, RAL 9005 - Temperatureinheit: °C/°F
+Maße: - Temperatursensor: PTC-Fühler mit Steckkontakt
+- Einbautiefe: 210 mm (KTY81-2), 1,5 m
+- Breite Frontplatte: 482,6 mm (19“) - Anzeige-/Schaltgenauigkeit: ± 2 K
+- Breite Gehäuse: 437 mm
+- Höhe: 1 HE
+Lieferumfang: 1 Drehzahlregler, 1 Netzanschlussleitung,
+1 Temperaturfühler 1,5 m
+19" Lüftereinschub 1 HE
+19" Lüftereinschub mit temperaturabhängiger, stufen- Anzahl der Ventilatoren Bestell-Nr.
+loser Drehzahlregelung. Der Anschluss erfolgt über Kalt-
+gerätekontakte. Die Parametrierung erfolgt über das 6 B6670520
+frontseitige Bedienterminal mit LC-Display, über das
+auch die aktuelle sowie gespeicherte Min.- und Max.-
+Temperaturen abgelesen werden können. Steigt die Technische Daten:
+vom Temperatursensor erfasste Temperatur über den - Betriebsspannung: 230 VAC, 50 Hz
+eingestellten Sollwert, wechselt die grüne Hintergrund- - Axiallüfter kugelgelagert, Lebensdauer: 50.000 h bei 25 °C
+beleuchtung des Displays auf Rot. Beim Überschreiten der - Max. Luftleistung: 900 m³/h
+eingestellten Alarmtemperatur blinkt die Anzeige rot, und - Leistungsaufnahme max. : 124 W
+der Alarmkontakt (Wechsler) wird geschaltet. - Alarmausgang: 1 Wechsler, 24 VUC/5 A
+- Sicherung: M 1,6 A – 250 V (5 x 20 mm)
+Material: Gehäuse, Stahlblech verzinkt; - Einsatztemperatur: + 5 °C bis + 60 °C
+Frontblende Stahlblech, pulverbeschichtet, RAL 9005 - Hysterese: 1 °C bis 5 °C
+Maße: - Temperatureinheit: °C/°F
+- Einbautiefe: 375 mm - Temperatursensor: PTC-Fühler mit Steckkontakt
+- Breite Frontplatte: 482,6 mm (19") (KTY81-2), 1,5 m
+- Breite Gehäuse: 437 mm - Anzeige-/Schaltgenauigkeit: ± 2 K
+- Höhe: 1 HE
+Lieferumfang: 1 Drehzahlregler, 1 Netzanschlussleitung,
+1 Temperaturfühler 1,5 m
+30
+
+=== PDF PAGE 31 ===
+iQdata Cooling
+Einhausungen von SCHÄFER –
+Regelung und Systemzubehör
+31
+
+=== PDF PAGE 32 ===
+Das intelligente Rechenzentrum
+Slot-InCooler
+32
+
+=== PDF PAGE 33 ===
+iQdata Cooling
+Slot-InCooler von SCHÄFER –
+Das nachrüstbare und platzsparende System
+Zuverlässige Kühlung ohne Raumverlust
+Der Slot-InCooler wird direkt zwischen die 19"-Ebene und die IS-1
+Außenwand geschoben und kühlt zuverlässig und besonders
+energiesparend alle IT-Komponenten ohne Verlust von Höhen-
+einheiten bzw. Aufstellfläche im Serverraum. Dabei ermöglicht ein
+neu entwickelter Mikrowärmetauscher eine besonders effiziente
+Übertragung der Wärmeenergie in das Kühlmedium Wasser (bzw.
+Wasser-/Glykol-Gemisch).
+Durch die große Wärmeübertragerfläche können die Server mit
+sehr hohen Kaltwassertemperaturen gekühlt werden, so dass ein
+großer Anteil im Jahr mit energiesparender Freikühlung möglich
+ist. Drehzahlgeregelte Ventilatoren, welche im kalten Bereich des
+Slot-InCooler angeordnet sind, saugen die warme Abluft der Server
+an und blasen diese wieder gekühlt vor die 19"-Ebene im Server-
+schrank (Front to Back). Über ein Regelventil lässt sich die Server-
+zulufttemperatur auf den gewünschten Wert einstellen.
+Der Slot-InCooler besteht aus 2 Modulen, welche ineinander
+verschiebbar sind:
+ Modul 1: Ventilatormodul mit Elektrobox
+ Modul 2: Wärmeübertragermodul einschließlich Regelventil
+und Wasseranschlüssen
+Die zueinander in der Tiefe verschiebbaren Module gewährleisten IT-Monitoring
+immer eine optimale Anpassung der Luftansaugung (warme Bei Ventilator-Störung wird eine Sammelstörmeldung als potential-
+Serverabluft) der vorhandenen Einbauten im Serverrack (Kabel, freier Kontakt ausgegeben. Die Störung wird zusätzlich am Display
+19"-Ebene, PDU usw.). über eine Leuchtdiode angezeigt. Am Display lässt sich die vor-
+handene Temperatur der Zuluft ablesen.
+Kundennutzen
+ Betrieb ohne umweltschädliche Kältemittel möglich. Redundanz
+ Energiesparend durch hohe Kaltwassertemperaturen in Die Ventilatoren wurden so ausgelegt, dass bei einem Ventilator-
+Verbindung mit einer Freikühlung. Ausfall die verbleibenden Ventilatoren den zur Kühlung benötigten
+ Durch geringe Breite kann der Slot-InCooler auch in Luftvolumenstrom allein fördern. Fällt ein Ventilator aus, wird dies
+vorhandene Racks montiert werden und arbeitet unabhängig von dem Regler erkannt und stellt die verbleibenden Ventilatoren
+vom Schranktyp und -hersteller. automatisch auf eine Drehzahl von 100 %.
+ Durch modulare Bauweise auf unterschiedliche Racktiefen
+bzw. 19"-Serverebenen einstellbar. Bei dem Einsatz von zwei Slot-InCoolern, die redundant ausgelegt
+ In Verbindung mit einer Wärmepumpe zur Energierück- sind, würde bei dem Ausfall eines Slot-lnCoolers der andere die
+gewinnung besonders gut geeignet. gesamte Wärmelast aufnehmen und abführen. Bei einer Störung
+ Geringe Servicekosten. des Regelventils öffnet dieses automatisch auf 100 % Kühlwasser-
+ Symmetrische Anordnung der 19"-Ebene bei 800 mm breiten durchfluss.
+IT-Rack bzw. Micro Data Center möglich.
+33
+
+=== PDF PAGE 34 ===
+Das intelligente Rechenzentrum
+Slot-InCooler
+34
+
+=== PDF PAGE 35 ===
+iQdata Cooling
+Slot-InCooler von SCHÄFER –
+Technische Daten
+Slot-InCooler
+Technische Daten
+Kühlung
+Nennkühlleistung* (Vorlauf: 18 °C / Rücklauf: 24 °C) 7 kW
+Kaltwasservolumenstrom * 1,1m³/h
+Kühlmedium Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust * 40 kPa
+Betriebsdruck max. 10 bar
+Nenn-Luftvolumenstrom 1.500 m³/h
+Anschluss Kaltwasser 1" (DN25)
+Anschluss Kondensat ½" (DN15)
+Abmessungen und Gewicht
+Breite 105 mm
+Tiefe 934 mm bis 1.134 mm
+Höhe 1.710 mm
+Gewicht ca. 85 kg
+Elektro
+Anzahl der Ventilatoren 4 Stück
+Leistungsaufnahme max. 650 W
+Nennspannung 230 V / 1~ / 50 Hz
+Schutzgrad IP 20
+* In Abhängigkeit von der kundenspezifischen Auslegung
+Typ Bestell-Nr.
+Anschlussbaugruppe oben, Einbau in linke Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt B503201011
+IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt B503201211
+IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt B503221011
+IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt B503221211
+Anschlussbaugruppe oben, Einbau in rechte Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt B503201021
+IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt B503201221
+IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt B503221021
+IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt B503221221
+Anschlussbaugruppe unten, Einbau in linke Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt B503201010
+IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt B503201210
+IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt B503221010
+IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt B503221210
+Anschlussbaugruppe unten, Einbau in rechte Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt B503201020
+IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt B503201220
+IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt B503221020
+IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt B503221220
+Anschluss-Set
+Ausführung Lieferumfang Bestell-Nr.
+1 Strangregulierventil
+Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 11/4" B526000449
+1 Kugelhahn 11/4"
+35
+
+=== PDF PAGE 36 ===
+Das intelligente Rechenzentrum
+SideCooler Enterprise
+36
+
+=== PDF PAGE 37 ===
+iQdata Cooling
+SideCooler Enterprise von SCHÄFER –
+Die intelligente und skalierbare Klimalösung
+Seitenkühlung neu definiert SCHÄFER Logic Interface
+Die Reduzierung der Betriebskosten bei gleichzeitiger Optimierung Das SCHÄFER Logic Interface ist die zentrale Bedieneinheit für den
+und Erhöhung der Ausfallsicherheit spielt heute mehr denn je RZ-Administrator. Alle relevanten Parameter werden via Touchpanel
+eine wichtige Rolle. Ein Fokus liegt dabei auf der Reduzierung des abgelesen bzw. angepasst.
+Energieverbrauchs im Rechenzentrum. SCHÄFER IT-Systems vereint  Statusübersicht für Abluft-, Zuluft-, Vorlauf-, Rücklauftemperatur,
+mit dem zukunftsorientierten Seitenkühlungs-Konzept (SideCooler) Lüfterdrehzahl in % und Ventilöffnung in %.
+einen deutlich höheren Wirkungsgrad mit deutlich niedrigeren  Passwortgeschützte Eingabe von Parameteränderungen.
+Energiekosten.  Schnell, einfach und intuitiv dank optimierter Bedienlogik.
+ Kontinuierliche Überwachung durch 13 Sensoren.
+ Bei geschlossener und hybrider Kühlarchitektur kann der  Integrierter Webserver (Ethernet, TCP/IP, FTP, UDP,
+SideCooler, in Abhängigkeit der eingebauten IT-Komponenten, Modbus RTU oder Modbus TCP Master/Slave).
+bis zu einer Kühlleistung von 40 kW betrieben werden.
+ Drastisch reduzierter Energiebedarf für die Kühlung. Datensicherheit
+ Durch die modulare Bauweise ist eine Nachrüstung von  Der Zugriff auf die Steuerung erfolgt via HTTP(S) und
+energieoptimierten EC-Ventilatoren jederzeit ohne Ausfall SNMP v2c und v3.
+möglich.
+ Wasser- und Elektroanschlüsse wahlweise von oben oder Modulare Ventilatoreinheiten
+unten.  Für Komplettausbau vorverdrahtet.
+ Maximale Kühlleistung kann auf Wunsch angepasst  Ventilatoren können bei Bedarf später einfach nachgerüstet
+werden – zukunftssicher. werden ohne das Gerät abzuschalten.
+ Durch eine intelligente Steuerung wird die aktuelle Auslastung  Ständige Überwachung und Abgleich der Ventilatoren-
+erkannt und über ein 0 – 10 V Signal die Kaltwasservorlauf- Drehzahlen durch intelligente Regelung.
+temperatur am Kälteerzeuger (Sollwertverschiebung) erhöht,  Master-Slave in Verbindung mit einer Einhausung.
+womit eine Verlängerung der Freikühlung möglich ist.
+Optimierte Kühlung:
+Wir legen Ihren SideCooler aus.
+Ihre Vorteile
+ Nachrüstung von Ventilatoren auf Wunsch jederzeit möglich (auch im laufenden Betrieb)
+ Höchste Zugänglichkeit und Wartungsfreundlichkeit der Steuerungsbox (ausziehbar)
+ Masterdisplay mit intuitiver Benutzerführung und kompletter Statusüberwachung
+ Lastabhängige Anpassung der Kaltwasservorlauftemperatur und Wärmelast durch die Steuerung
+37
+
+=== PDF PAGE 38 ===
+Das intelligente Rechenzentrum
+SideCooler Enterprise
+38
+
+=== PDF PAGE 39 ===
+iQdata Cooling
+SideCooler Enterprise von SCHÄFER –
+Wirtschaftlich und umweltfreundlich
+Sidecooler Sidecooler
+Server Server Server Server
+Geschlossene Lüftungsarchitektur Offene Lüftungsarchitektur
+Bei der geschlossenen Lüftungsarchitektur erfolgt die Lüftung zwischen Bei der offenen Lüftungsarchitektur fördern die Ventilatoren im SideCooler
+SideCooler und Rack völlig unabhängig von den Raumtemperaturen. Dabei exakt den Luftvolumenstrom, der tatsächlich zur Abführung der Wärme-
+sind die Schallemissionen auf ein Minimum reduziert. Über einen optionalen energie von den Servern benötigt wird. Damit werden hohe Leckageluft-
+Hochleistungswärmeübertrager mit vergrößerter Wärmeübertragerfläche, mengen vermieden und somit Energie eingespart. SideCooler von SCHÄFER
+sind Kaltwasservorlauftemperaturen bis 30 °C bei einer Serverzulufttempe- IT-Systems können dabei als Master-Slave geschaltet werden. Das heißt:
+ratur von 35 °C möglich (deltaT Kaltwasservorlauf/Serverzuluft 5K). Alle Ventilatoren einer Einhausung arbeiten mit gleicher Ventilatordrehzahl.
+Insgesamt können bis zu 64 SideCooler im Master-Slave-Verbund arbeiten.
+Sidecooler Sidecooler
+Server Server Server Server
+Hybride Lüftungsarchitektur/Rückseite geschlossen Hybride Lüftungsarchitektur/Vorderseite geschlossen
+Bei der hybriden Lüftungsarchitektur bildet die Rückseite der Rack-Reihe Bei der Lüftungsarchitektur mit geschlossener Vorderseite wird eine kom-
+einen Warmgang. Mit dieser Variante wird eine komplette Warmgangein- plette Kaltgangeinhausung ersetzt. In Verbindung mit einer Warmgang-
+hausung ersetzt. Durch die offene Architektur auf der Vorderseite der Rack- einhausung kann so der Einfluss von Kabeln auf den Kühlluftvolumenstrom
+Reihe wird mit einer redundanten Kühlung gearbeitet. Eine vorhandene erheblich reduziert werden. Besonders geeignet ist diese Variante für
+Raumfeuerlöschanlage wirkt dabei ohne zusätzlichen Installationsaufwand Racks mit einer Breite von 600 mm.
+auf die Rack-Reihe.
+Ihre Vorteile
+ Große Wärmeübertragungsfläche ermöglicht hohe Kaltwasservorlauftemperaturen
+ V-förmige Wärmeübertrager mit geringem wasserseitigen Druckverlust
+ Patentiertes platzsparendes Rohr-in-Rohr-Konzept
+ In unterschiedlichsten Lüftungsarchitekturen einsetzbar
+ Ausgestattet mit SCHÄFER Logic Interface zur Integration in alle Monitoringsysteme
+39
+
+=== PDF PAGE 40 ===
+Das intelligente Rechenzentrum
+SideCooler Enterprise
+40
+
+=== PDF PAGE 41 ===
+iQdata Cooling
+SideCooler Enterprise von SCHÄFER –
+Breites Spektrum mit hohem Wirkungsgrad
+SideCooler Enterprise 40 kW
+Technische Daten
+Schutzart gemäß IEC 60529 IP54 IP54
+Gehäuse: Abmessungen/Gewicht
+Höhe 2.000 mm 2.200 mm
+Breite 300 mm 300 mm
+Tiefe 1.000/1.200 mm 1.000/1.200 mm
+Gewicht 158 kg/168 kg 175 kg/182 kg
+Kühlung
+Nennkühlleistung bei 18 / 24 °C 30 kW 40 kW
+Nennvolumenstrom bei 18 / 24°C 4,5 m³/h 5,8 m³/h
+Wasserseitiger Druckverlust 72 kPa 92 kPa
+Maximaler Betriebsdruck 10 bar 10 bar
+Kaltwasseranschluss (Vor-/Rücklauf) 1 1/4" Außengewinde 1 1/4" Außengewinde
+Lüfter
+Maximaler Luftvolumenstrom (6 Ventilatoren) 5.000 m³/h 6.000 m³/h
+Maximale elektrische Leistungsaufnahme 850 W 1.020 W
+Elektro
+Betriebsspannung 1~; 230 V AC, 50 bis 60 Hz 1~; 230 V AC, 50 bis 60 Hz
+Elektrische Leistungsaufnahme 850 W (5 Ventilatoren, 100 % Drehzahl) 1.020 W (6 Ventilatoren, 100 % Drehzahl)
+Empfohlene Absicherung 1x LSC 16A 1x LSC 16A
+Empfohlener Anschlussquerschnitt 3 x 2,5 mm² 3 x 2,5 mm²
+Elektromagnetische Verträglichkeit EN 61800-3 EN 61800-3
+Störaussendung EN 61000-6-3 EN 61000-6-3
+Störfestigkeit EN61000-6-2; EN55022 EN61000-6-2; EN55022
+Schnittstellen
+Protokolle Ethernet, RS 485 Ethernet, RS 485
+SNMP v2 und v3 SNMP v2 und v3
+Modbus TCP, RTU Modbus TCP, RTU
+TCP/IP TCP/IP
+Anschluss-Set
+Ausführung Lieferumfang Bestell-Nr.
+1 Strangregulierventil 1½"
+Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 1½" B526000448
+1 Kugelhahn mit Entleerung 1½"
+Wärmemengenzähler 1 Belimo Wärmemengenzähler B526000455
+1 Strangregulierventil 2"
+B526000448
+Standardanschlussset + Wärmemengenzähler 1 Kugelhahn mit Entleerung 1½“
+B526000455
+1 Belimo Durchflusssensor
+Ihre Vorteile
+ Sollwertverschiebung der Kaltwassertemperatur verlängert die Freikühlung
+ Sehr große Wärmeübertragungsfläche zur Kühlung
+ Sehr hohe Kaltwassertemperatur bis 30° C möglich
+ Patentierte Lösung von SCHÄFER
+41
+
+=== PDF PAGE 42 ===
+Das intelligente Rechenzentrum
+SideCooler Enterprise
+42
+
+=== PDF PAGE 43 ===
+iQdata Cooling
+SideCooler Enterprise von SCHÄFER –
+Einfach und individuell konfigurieren
+Jetzt konfigurieren
+Mechanik Kühlmediumanschluss Steuerung/Monitoring
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+SC
+SC
+SC
+SC
+SC
+SC
+1. Bauform 8. Kühlanschlüsse
+O Offener Loop U von unten
+C Geschlossener Loop O von oben
+H Hybrid Loop, hinten geschlossen S durch Sockelrahmengestell oder Doppelboden
+Y Hybrid Loop, vorne geschlossen 9. Anschluss-Set
+2. Kühlmedium U universal
+W Wasser 10. Kondensatpumpe
+3. Höhe 0 ohne Kondensatpumpe
+H 2.200 mm 1 mit Kondensatpumpe
+M 2.400 mm 11. Wärmemengenzähler
+N 2.000 mm 0 ohne Zähler
+4. Tiefe 1 mit Zähler
+1 1.000 mm
+2 1.200 mm 12. Raucherkennung
+3 1.400 mm 0 ohne Raucherkennung
+5. Farbe 1 mit Raucherkennung
+1 RAL 7035 Lichtgrau 13. Kommunikationsschnittstelle
+2 RAL 9005 Tiefschwarz S Standard (HTTP, Modbus TCP, RTU, SNMP V2 und V3), FTP
+6. Rahmen B BACnet
+0 ohne Sockel 14. Serverschranküberwachung
+1 mit Sockel 200 mm 0 ohne Temperatursensoren
+2 mit Sockel 100 mm 1 Temperatursensoren für einen Schrank
+3 mit Sockelrahmengestell > 300 2 Temperatursensoren für zwei Schränke
+7. Anzahl der Ventilatormodule 3 Temperatursensoren für drei Schränke
+0 ohne 4 Temperatursensoren für vier Schränke
+1 1 Stck. Modul 15. Türüberwachung für Serverschränke
+2 2 Stck. Modul 0 ohne Türüberwachung
+3 3 Stck. Modul 1 Türüberwachung für einen Schrank
+4 4 Stck. Modul 2 Türüberwachung für zwei Schränke
+5 5 Stck. Modul 3 Türüberwachung für drei Schränke
+6 6 Stck. Modul (nur für Höhe 2.200 und 2.400mm) 4 Türüberwachung für vier Schränke
+16. Konfigurierbare Ein- und Ausgänge
+Für HPC in der Höhen H 2.200 mm und mit 5 Ventilatoren möglich.
+0 keine
+1 2 x potenzialfreie Kontakte und 2 x Digitaleingänge
+17. Netzversorgung
+0 einfache Einspeisung
+1 A/B-Einspeisung
+43
+
+=== PDF PAGE 44 ===
+Das intelligente Rechenzentrum
+SideCooler HPC
+44
+mlU
+tätisrevinU
+/
+tdrahrebE
+arivlE
+SideCooler HPC
+Der iQdata SideCooler HPC ist ein Hochleistungskühlgerät zur ener- Ein übersichtlich gestaltetes Touch-Panel ermöglicht das Monito-
+giesparenden Kühlung von IT-Komponenten in einem Leistungs- ring und die Einstellung individueller Sollwerte. Der SideCooler HPC
+bereich bis zu 60 kW. Mit den zwei Hochleistungswärmeübertragern, bietet höchste Leistungsdichte auf engstem Raum.
+welche V-förmig angeordnet sind, wird eine hohe Wärmeüber-
+tragerleistung garantiert. Durch die große Wärmeübertragerfläche Liefermöglichkeiten
+kann der SideCooler mit sehr hohen Kaltwassertemperaturen  Auf Anforderung mit automatischer Türnotöffnung lieferbar.
+betrieben werden. Durch die Verwendung von EC-Ventilatoren  Bei sehr hohen Kaltwasser- und Lufttemperaturen mit Isolierung
+und einem geringen luftseitigen Druckverlust kann der SideCooler der Verkleidungsteile.
+besonders energiesparend betrieben werden.  Lieferbar in Racks bis zu 1.400 mm Tiefe.
+
+=== PDF PAGE 45 ===
+iQdata Cooling
+SideCooler HPC von SCHÄFER –
+Die leistungsstarke Klimalösung
+SideCooler HPC 60 kW
+Technische Daten
+Schutzart gemäß IEC 60529 IP54
+Gehäuse: Abmessungen/Gewicht
+Höhe 2.200 mm
+Breite 300 mm
+Tiefe 1.200 mm
+Gewicht 210 kg
+Kühlung
+Nennkühlleistung bei 18 / 24 °C 60 kW
+Nennvolumenstrom bei 18 / 24 °C 8,5 m³/h
+Wasserseitiger Druckverlust 96 kPa
+Maximaler Betriebsdruck 6 bar
+Kaltwasseranschluss (Vor-/Rücklauf) 1 ½" Außengewinde
+Lüfter
+Maximaler Luftvolumenstrom (5 Ventilatoren) 8.000 m³/h
+Maximale elektrische Leistungsaufnahme 2.650 W
+Elektro
+Betriebsspannung 1~; 230 V AC, 50 bis 60 Hz
+Elektrische Leistungsaufnahme 2.650 W (5 Ventilatoren, 100 % Drehzahl)
+Empfohlene Absicherung 1x LSC 16A
+Empfohlener Anschlussquerschnitt 3 x 2,5 mm²
+Elektromagnetische Verträglichkeit EN 61800-3
+Störaussendung EN 61000-6-3
+Störfestigkeit EN61000-6-2; EN55022
+Schnittstellen
+Protokolle Ethernet, RS 485
+SNMP v2 und v3
+Modbus TCP, RTU
+TCP/IP
+Anschluss-Set
+Ausführung Lieferumfang Bestell-Nr.
+1 Strangregulierventil 1½"
+Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 1½" B526000448
+1 Kugelhahn mit Entleerung 1½"
+Wärmemengenzähler 1 Belimo Wärmemengenzähler B526000475
+1 Strangregulierventil 2"
+B526000448
+Standardanschlussset + Wärmemengenzähler 1 Kugelhahn mit Entleerung 1½“
+B526000475
+1 Belimo Durchflusssensor
+45
+
+=== PDF PAGE 46 ===
+Das intelligente Rechenzentrum
+SideCooler DX
+46
+
+=== PDF PAGE 47 ===
+iQdata Cooling
+SideCooler DX von SCHÄFER –
+Die traditionelle Klimalösung
+Bedienungshinweise zur Nutzung von Kältemittel Höchstmenge für das Inverkehrbringen von teilfluorierten
+R410A und R32 Kohlenwasserstoffen*
+Bei dem Einsatz von Kältemittel, wie z. B. R410A und R32 sind
+50
+einige Voraussetzungen für den Einsatz und sicheren Betrieb zu
+45
+beachten. Nachfolgend einige Bedienungshinweise zur Nutzung
+40
+der SideCooler DX Lösungen: 35
+30
+1. Es ist von Beginn eine Mindestlast von 40 % zu gewährleisten 25
+Bei geringeren Lasten kann es zu einem Takten der Kälteanlage 20
+15
+kommen. Bei der Auslegung der Kälteanlagen ist auf die Kennlinien
+10 der Geräte zu achten. Bei höheren oder niedrigeren Temperaturen 5
+im Außen- und Innenbereich, verändern sich die Kennlinien, was zu
+0
+anderen Leistungen führt.
+Ein Takten der Kälteanlage führt zu
+ Höherem Energieverbrauch 3. Die Betriebs- und Wartungskosten steigen in den
+ Höherem Verschleiß der Kälteanlage kommenden Jahren
+ Großen Temperaturschwankungen der Serverzuluft Durch die F-Gas-Verordnung und die bestehenden Geräterichtlinien
+ Kondensatbildung werden die Betriebs- und Wartungskosten stark steigen. Durch die
+Verknappung der traditionellen Kältemittel R410A und R32 werden
+2. Die F-Gas-Verordnung der Europäischen Union reduziert die reduziert zur Verfügung stehenden Kapazitäten zu massiven
+den GWP in den kommenden Jahren deutlich Preissteigerungen führen. Hier muss sicher auch die Verfügbarkeit
+Dies führt dazu, dass klassische Kältemittel wie R410A und R32 in den und Sicherheit der Kältesysteme in den Folgejahren betrachtet
+kommenden Jahren für Neuanlagen nicht mehr zu verwenden sind. werden.
+Ab dem Jahr 2029 wird ein Verbot des Inverkehrbringens von Luft/-
+Luftklimaanlagen bis 12 kW Leistung und mit einem GWP größer 4. Beachtung von Sicherheitshinweisen beim Einsatz
+150 in Kraft treten. Ein komplettes Verbot gilt anschließend ab von R410A und R32
+2035. Bei Luft-/Luftklimaanlagen über 12 kW Leistung wird die GWP Bei geschlossenen Schranksystemen kann es bei Einsatz einer
+Grenze ab dem Jahr 2027 bei unter 750 liegen. Die Abkürzung GWP Feuerlöschanlage (Novec) im Rack zu einem Auslösen kommen,
+steht für „Global Warming Potential”, also das Erderwärmungs- bzw. wenn es Undichtigkeiten im Kältekreislauf mit R410A und R32
+Treibhauspotenzial einer Substanz. Der GWP-Wert eines Kältemittels gibt. Dabei ist das Kältemittel weder riechbar noch sichtbar.
+definiert dessen relatives Treibhauspotenzial in Bezug auf CO2 (auch
+als CO2-Äquivalent bezeichnet). Bei einer durchschnittlichen Laufzeit R32 zählt zu den schwer entflammbaren Kältemitteln der Klasse
+eines Rechenzentrums von 10 Jahren sollte der Einsatz von natür- A2L. Damit es Feuer fangen kann, müssen die Voraussetzungen an
+lichen Kältemitteln in Bezug auf Nachhaltigkeit geprüft werden. Sauerstoffgehalt, Sättigung R32 in der Umgebung und eine Zünd-
+quelle erfüllt sein. Bei geschlossenen Schranksystemen ist beim
+Einsatz von R32 auf eine mögliche Auslösung von Feuer zu achten.
+ACHTUNG: Die SideCooler DX können nur mit den
+Außeneinheiten aus der nachfolgenden Aufstellung
+betrieben werden! Fabrikat Mitsubishi Electric
+Außeneinheit R32
+4,5 kW > PUZ-ZM 50VKA 15,0 kW > PUZ-ZM 140YDA
+8,0 kW > PUZ-ZM 71VHA 20,0 kW > PUZ-ZM200YKA
+10,0 kW > PUZ-ZM 100YDA 25,0 kW > PUZ-ZM250YKA
+47
+5202 6202 7202 8202 9202 0302 1302 2302 3302 4302 5302 6302 7302 8302 9302 0402 1402 2402 3402 4402 5402 6402 7402 8402 9402 0502
+42,9 25 %
+24,3 %
+20 %
+15 %
+21,7
+12,3 %
+10 %
+9,13 8,45 5,2 % 4,8 % 3 6 , , 8 7 % 8 3 6 ,5 ,1 % 4 3 5 ,1 ,4 % 9 2 4 , , 7 8 % 5 2 4 , , 4 2 % 0 5 %
+0
+0 %
+).qe2OC
+tM(
+egnemtshcöH-WKFH
+5102
+serhaJ
+sed
+trewsisaB
+ma
+lietnA
+relautnezorP
+ab
+* gemäß Verordnung (EU) 2024/573 Basiswert = 176,7 Mt CO2eq.
+
+=== PDF PAGE 48 ===
+Das intelligente Rechenzentrum
+SideCooler DX
+48
+
+=== PDF PAGE 49 ===
+iQdata Cooling
+SideCooler DX von SCHÄFER –
+Die Kühllösung mit Kältemittel
+Technische Daten
+Allgemeine Daten DX 4,5 kW DX 8 kW DX 10 kW DX 15 kW DX 20 kW DX 25 kW
+Nennkühlleistung SideCooler, trocken, 4,5 kW 8 kW 10 kW 15 kW 20 kW 28 kW
+ohne latente Wärme
+Regelung Kühlleistung Stufenlos von 40 % bis 100 %
+Kältemitteltyp R32
+SideCooler technische Daten
+Anzahl der Ventilatoren bei Nennkühlleistung 2 Stück 2 Stück 3 Stück 4 Stück 5 Stück 5/6 Stück
+Max. mögliche Anzahl der Ventilatoren* 5/6 Stück 5/6 Stück 5/6 Stück 5/6 Stück 5/6 Stück 5/6 Stück
+Luftdurchsatz bei Nennleistung 1.400 m3/h 2.500 m3/h 3.500 m3/h 4.600 m3/h 6.200 m3/h 7.200 m3/h
+Luftdurchsatz bei max. Ventilatorbestückung* 6.300/7.000 m3/h
+Max. Leistung je EC-Ventilator 170 W
+Max. Strom je EC-Ventilator 1,4 A
+Max. Strom bei vollständiger Ventilatorbestückung 1.050 W
+Elektrische Einspeisung Innengerät 230 V/1 ph/50 Hz
+Leistungsaufnahme bei Nennkühlleistung 300 W 300 W 470 W 650 W 820 W 1.050 W
+Filterklasse (optional) EU 3 oder EU 4
+Wärmetauscher Oberfläche 8,4 m2 18,4 m2 18,4 m2 37,2 m2 37,2 m2 59,4 m2
+Rohrinhalt 0,8 dm3 1,6 dm3 1,6 dm3 3,6 dm3 3,6 dm3 5,4 dm3
+Material Rohrleitung Kupfer/Lamellen Aluminium
+Maße Innengerät
+Breite 300 mm 300 mm 300 mm 300 mm 300 mm 300 mm
+Höhe 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm
+Tiefe 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm
+Gewicht mit Ventilatoren* 150/160 kg 150/160 kg 154/168 kg 160/170 kg 160/170 kg 165/175 kg
+Geräuschpegel bei Nennkühlleistung, off. Ausführung 79 dB(A) 79 dB(A) 85 dB(A) 85 dB(A) 87 dB(A) 90 dB(A)
+Anschlüsse Innengerät
+Flüssigkeitsleitung Ø 10 mm 10 mm 10 mm 10 mm 10 mm 12 mm
+Gasleitung Ø 16 mm 16 mm 16 mm 16 mm 22 mm 28 mm
+Kondensatleitung Ø ½ " ½ " ½ " ½ " ½ " ½ "
+Außengerät technische Daten Zum Sidecooler immer das dazugehörige Außengerät bestellen
+Breite 809 mm 950 mm 1.050 mm 1.050 mm 1.050 mm 1.050 mm
+Höhe 630 mm 943 mm 1.338 mm 1.338 mm 1.338 mm 1.338 mm
+Tiefe 300 mm 330 mm 370 mm 370 mm 370 mm 370 mm
+Gewicht (netto) 46 kg 71 kg 121 kg 129 kg 129 kg 135 kg
+Inhalt Kältemittel 2,5 kg 3,5 kg 5,0 kg 5,0 kg 7,7 kg 7,7 kg
+Max. Leistung (Abstand/Höhenunterschied) 50/30 m
+Leitungsanschlüsse
+Flüssigkeitsleitung Ø 10 mm 10 mm 10 mm 10 mm 10 mm 12 mm
+Gasleitung Ø 16 mm 16 mm 16 mm 16 mm 22 mm 28 mm
+Vorfüllung m. Kältemittel ausreichend f. Leitungslänge 30 m
+Geräuschpegel (Abstand 1 m, Höhe 1,5 m) 44 dB(A) 47 dB(A) 49 dB(A) 50 dB(A) 58 dB(A) 58 dB(A)
+Leistungsaufnahme 0,89 kW 1,89 kW 2,5 kW 4,06 kW 6,21 kW 7,26 kW
+Stromverbrauch 4,01 A 8,04 A 12,53 A 6,49 A 10,0 A 11,5 A
+Elektrische Einspeisung 230 V/1 ph/50 Hz 230 V/1 ph/50 Hz 230 V/1 ph/50 Hz 400 V/3 ph/50 Hz 400 V/3 ph/50 Hz 400 V/3 ph/50 Hz
+Außentemperaturbereich - 15 bis + 43 °C
+Kühlleistung
+4,5 kW 8 kW 11 kW 14 kW 22 kW 28 kW
+Außenluft 35 °C/Rückluft 35 °C/25 % Feuchte
+* Bauhöhe 2.000/2.200 mm
+49
+
+=== PDF PAGE 50 ===
+Das intelligente Rechenzentrum
+SideCooler DX
+Kaltgang
+Warmgang
+Warmgang
+Rückkühler
+Wasser
+Außeneinheit
+SideCooler DX
+Verbrauchsverbesserung durch eine bedarfsgerechte Kühlung Vorteile
+Bei dem intelligenten Regelkonzept arbeiten nur die SideCooler DX,  Alle Ventilatoren der aktiven SideCooler laufen mit gleicher Drehzahl.
+welche tatsächlich zur Abführung der Wärmeenergie benötigt  Regelgröße ist die Strömungsgeschwindigkeit, gemessen über
+werden. Nicht benötigte SideCooler DX befinden sich im Standby- einen Ausschnitt in der Einhausung.
+Betrieb. Die Steuerung überwacht dabei die gesamte Anlage, er-  Es sind nur die tatsächlich zur Abführung der Wärmeenergie
+kennt Störungen und die vorhandene Kühlauslastung der SideCooler. benötigten SideCooler DX in Betrieb, die zur Kühlung nicht
+Bei Störungen werden Fehler an das Monitoring-Gebäudenetz benötigten SideCooler DX befinden sich im Standby-Betrieb.
+weitergeleitet. Automatisch werden von der SideCooler-Steuerung  Rotation der SideCooler DX, welche sich im Standby befinden.
+die entsprechenden fail-safe-Funktionen eingeleitet.  Im Standby-Betrieb sind die Ventilatoren abgeschaltet.
+ Kombination von kaltwasser- und kältemittelbasierenden
+ Alle SideCooler mit Netzwerkkabel verbinden. SideCoolern möglich.
+ Master festlegen.  Optimaler Ausgleich zwischen Betriebssicherheit und
+ IP-Adresse vergeben. Energieeffizienz.
+50
+
+=== PDF PAGE 51 ===
+iQdata Cooling
+SideCooler DX von SCHÄFER –
+Das Regelungskonzept
+Die SideCooler in einer Einhausung arbeiten mit 2 Regelkreisen. Variante 1: SideCooler DX in einer Einhausung
+Durch den Verbund der SideCooler DX (Master-Slave) ist ein beson-
+Regelkreis 1 ders energiesparender Betrieb möglich. Befinden sich mehrere
+ Regelt die Drehzahl der Ventilatoren in Abhängigkeit der frei SideCooler in einer Einhausung werden automatisch nicht zur
+einstellbaren Strömungsgeschwindigkeit im Bypass. Kühlung benötigte SideCooler in einen Standby-Modus versetzt.
+ Es wird ein ausgeglichenes Druckverhältnis in der Einhausung
+erreicht, d. h. es wird nur soviel Luftvolumenstrom gefördert, Variante 2: SideCooler DX und SideCooler Enterprise
+wie tatsächlich zur Kühlung benötigt wird. Leckagen über in einer Einhausung
+Öffnungen im Doppelboden, bzw. Durchführungen in den Bei der Aufstellung von SideCooler Enterprise und DX in einer
+Racks werden auf ein Minimum reduziert. Einhausung gibt es folgende Vorteile:
+ Zur Erfassung der Strömungsgeschwindigkeit sind ein oder  SideCooler Enterprise können an einen Freikühler angeschlossen
+mehrere Strömungssensoren notwendig. werden. Steigt die Außentemperatur schalten automatisch die
+SideCooler Enterprise ab und die SideCooler DX ein.
+Regelkreis 2  Redundanz, d. h. fällt die Kühlwasserversorgung der SideCooler
+ Regelt die Inverter-Kompressoren in Abhängigkeit der Enterprise aus, schalten automatisch die SideCooler DX zu.
+Wärmelast (9 Leistungsstufen).  Schalten die SideCooler Enterprise ab, wird automatisch auch
+ Die benötigte Kühlleistung und erzeugte Kühlleistung in der das wasserseitige Regelventil geschlossen. Dadurch ist eine
+gesamten Einhausung wird ständig berechnet und verglichen, erhebliche Einsparung von Energie möglich.
+nicht benötigte SideCooler DX werden in den Standby-Modus
+geschaltet. Rotationsregelung im Verbund
+ Wird wieder eine größere Kühlleistung angefordert, werden Im Verbund von mehr als 2 SideCoolern besteht die Möglichkeit
+einzelne SideCooler, in Abhängigkeit der notwendigen einer Rotationsregelung zur bedarfsgerechten Kühlung in Kalt- bzw.
+Kühlleistung, zugeschaltet. Warmgang. Die Konfiguration der Regelung erlaubt die Festlegung
+ Die Obergrenzen, bei denen die SideCooler DX in den Standby- folgender Parameter:
+Betrieb schalten, können am Display vom Master eingestellt  Zuschaltschwelle: Prozentuale Angabe zum Zuschalten eines
+werden. weiteren Gerätes aus dem Stand-By.
+ Die Untergrenzen, bei denen die einzelnen SideCooler DX wieder  Abschaltschwelle: Prozentuale Angabe zum Abschalten eines
+zuschalten, können am Display vom Master frei gewählt und Geräts in den Stand-By.
+eingestellt werden.  Wartezeit Ein/Stand-By: Eine Wartezeit bis ein weiteres Gerät in
+ Es erfolgt eine ständige Rotation von SideCooler DX, d. h. den Stand-By-Betrieb gesetzt werden darf.
+SideCooler im Standby-Modus werden zugeschaltet und in  Wechselzeit: Die eingestellte Zeit zur Rotation der Betriebszeit
+Kühlfunktion arbeitende SideCooler werden abgeschaltet. der Geräte.
+SideCooler mit den dazugehörigen Außeneinheiten haben  Temperaturlimit für Verbund: Eine Temperaturgrenze welche
+eine gleichlange Betriebszeit. bei Überschreitung das jeweilige Gerät aus dem Verbund trennt
+und eigenständig auf den benötigten Sollwert regeln lässt, bis
+zum Zuschalten in den Verbund.
+ Rückschaltverzögerung in Verbund: Eine Wartezeit zum wieder
+zuschalten eines aus dem Verbund getrennten Geräts durch z. B.
+Störung um ein Überschwingen der Regelung zu vermeiden.
+51
+
+=== PDF PAGE 52 ===
+Das intelligente Rechenzentrum
+BackCooler
+52
+
+=== PDF PAGE 53 ===
+iQdata Cooling
+BackCooler von SCHÄFER – Die nachrüstbare
+und effiziente Klimalösung
+BackCooler
+Der BackCooler wird direkt an der Rückseite des IS-1 Schrankes
+montiert und vermeidet damit einen Eintritt von warmer Server- Luftauslass
+abluft in den Aufstellungsraum. Die Wärmeenergie der IT-Kom- Wärmeüberträger
+ponenten wird ohne zusätzliche Ventilatoren vom BackCooler Gehäuse Spritzschutz/
+Gleichrichter/Filter
+aufgenommen und kann durch das darin enthaltene Kaltwasser
+zur Rückkühlanlage gefördert werden. Durch den Wegfall der Warmbereich Rückseite
+IT-Komponente
+Ventilatoren und einen besonders niedrigen luftseitigen Druck- Verschiebbare
+Lufttrennung
+verlust arbeitet der BackCooler besonders energieeffizient. zwischen Kalt- und
+Warmbereich
+IT-Komponente
+Der BackCooler ersetzt die Rücktür des Serverschrankes und kann Kaltbereich
+bis 180 Grad geöffnet werden. Ein Verdrehen der Anschlussleitungen
+Frontseite
+wird durch spezielle wasserführende Scharniere vermieden. Der IT Komponente
+wasserseitige Durchflusswiderstand vom Kaltwasser ist äußerst gering.
+Ein Gleichrichter gewährleistet eine gleichmäßige Durchströmung Lufteinlässe
+des Wärmeübertragers. Zusätzlich verfügt der Gleichrichter über
+eine Luftfilterfunktion nach DIN EN 779 der Filterklasse G3 und nach Der Kaltwasseranschluss erfolgt über eine spezielle Rohrbaugruppe,
+ISO 16890 der Filterklasse Coarse 50 %. in die wasserführende Drehgelenke integriert sind.
+ Keine Kreuzung zwischen Kaltwasservor- und Kaltwasserrücklauf.
+Die Lufttrennung zwischen dem warmen und kalten IS-1 Schrank-  Sehr geringe Bautiefe.
+bereich erfolgt im hinteren Bereich der IT-Komponenten. Damit  Die verschiebbare Lufttrennung läßt sich an die jeweiligen
+befinden sich die IT-Komponenten im kalten Rackbereich und es IT-Komponenten anpassen.
+gelangt keine Wärmeenergie durch Transmission in die Server oder  Die Abdichtung erfolgt über spezielle Bürstenleisten.
+Blades zurück. Switches können ohne einen zusätzlichen Aufwand  Freie Höheneinheiten werden mit einhängbaren Schottblenden
+(AirTube) im Schrank installiert werden. Durch den nur sehr kleinen verschlossen.
+Raumbereich, in dem sich warme Luft befindet, wird eine Abstrah-
+lung von Wärmeenergie in den Aufstellungsraum vermieden. BackCooler Schottblende
+Die Schottblenden werden an die
+verschiebbare Lufttrennung, zwi-
+Beim BackCooler befindet sich die Lufttrennung, zwischen warmem
+schen warmen und kalten Server-
+und kaltem Schrankbereich, hinten. Dies bietet den Vorteil, dass der
+bereich, montiert. Die Lufttrennung
+größte Teil der IT-Komponenten (z. B. Server) sich im kalten Schrank- befindet sich im hinteren Server-
+bereich befinden. Die Lufttrennung ist verschiebbar und wird immer bereich, womit der größte Teil der
+Server im kalten Bereich liegt.
+auf den kürzesten Server eingestellt.
+Ihre Vorteile
+ Keine zusätzliche Wärmelast im Raum
+ Verschiebbare Lufttrennung ermöglicht Einsatz von fast allen IT-Komponenten
+ Kaltraumkonzept, d. h. die Raumtemperatur bleibt gekühlt
+ Hot Spots von einzelnen Schränken können zielgerichtet gekühlt werden
+ Keine warmen Bereiche im Serverraum
+ Geringer Platzbedarf
+53
+
+=== PDF PAGE 54 ===
+Das intelligente Rechenzentrum
+BackCooler
+BackCooler
+Technische Daten 19 kW 23 kW 30 kW
+Kühlung
+Nennkühlleistung * (Vorlauf: 18 °C / Rücklauf: 24 °C) 19 kW 23 kW 30 kW
+Kaltwasservolumenstrom * 3,0 m³/h 3,6 m³/h 4,7 m³/h
+Kühlmedium Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust * 19 KPa 18 KPa 29 KPa
+Betriebsdruck max. 10 bar 10 bar 10 bar
+Max. Luftvolumenstrom* 4.000 m³/h 5.000 m³/h 6.000 m³/h
+Max. Raumfeuchte 8 g/kg tr. Luft 8 g/kg tr. Luft 8 g/kg tr. Luft
+Anschluss Kaltwasser 1 1/4" 1 1/4" 1 1/4"
+Abmessungen und Gewicht
+Tiefe 120 mm 120 mm 120 mm
+Breite 600 mm 700 mm 800 mm
+Höhe 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm
+Gewicht 53 kg 54 kg 55 kg
+* Andere Leistungen, z. B. 40 kW auf Anfrage
+BackCooler
+Bestell-Nr. Bestell-Nr.
+Typ
+RAL 7035 RAL 9005
+Anschlussbaugruppe oben, Türanschlag links
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620100 B512620150
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622100 B512622150
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720100 B512720150
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722100 B512722150
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820100 B512820150
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822100 B512822150
+Anschlussbaugruppe oben, Türanschlag rechts
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620300 B512620350
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622300 B512622350
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720300 B512720350
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722300 B512722350
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820300 B512820350
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822300 B512822350
+Anschlussbaugruppe unten, Türanschlag links
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620200 B512620250
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622200 B512622250
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720200 B512720250
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722200 B512722250
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820200 B512820250
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822200 B512822250
+Anschlussbaugruppe unten, Türanschlag rechts
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620400 B512620450
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622400 B512622450
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720400 B512720450
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722400 B512722450
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820400 B512820450
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822400 B512822450
+Zubehör
+BackCooler Schottblende B506783950 B506783960
+* In Abhängigkeit von der kundenspezifischen Auslegung
+54
+
+=== PDF PAGE 55 ===
+iQdata Cooling
+BackCooler von SCHÄFER –
+Das Regelungskonzept
+Regelung der Kühlleistung Vorteile
+Über ein 2-Wege Regelventil erfolgt die Regelung der Kühlleistung  Automatische Regelung der Kühlleistung durch ein Regelventil
+in Abhängigkeit der Wärmelast. Eingebaut wird das Regelventil in und Sensoren .
+die bauseitige Kaltwasserrohrleitung.  Einsparungen an Elektroenergie von bis zu 80 % möglich,
+da die Pumpen nur den tatsächlichen Bedarf an Kaltwasser
+fördern müssen.
+ Die frei wählbare Einstellung der wasserseitigen Temperatur-
+differenz ermöglicht einen sehr stabilen Betrieb der Kaltwasser-
+sätze (kein Takten) und erhöht die Betriebsdauer.
+ Die Kaltwasserrücklauftemperatur kann sehr hoch gewählt
+werden und steigert so den Anteil an freier Kühlung.
+Regelventil
+Ausführung Lieferumfang Bestell-Nr.
+Temperaturdifferenzregelung 1 Belimo Energy Valve mit Notstellfunktion B506789100
+1 Klemmkasten mit Netzgerät
+1 Tauchhülse mit Fühler
+Temperaturdifferenzregelung mit Anschlussschlauch 1 Belimo Energy Valve mit Notstellfunktion B506789110
+1 Klemmkasten mit Netzgerät
+1 Tauchhülse mit Fühler
+2 sauerstoffdiffusionsdichte Flexschläuche 11/4“
+Standardanschlussset und Strangregulierventil 1 Strangregulierventil B506789120
+2 sauerstoffdiffusionsdichte Flexschläuche 11/4“
+1 Kugelhahn 11/4“
+55
+
+=== PDF PAGE 56 ===
+Das intelligente Rechenzentrum
+Inside Ventilation-Unit
+Die Inside Ventilation-Unit von SCHÄFER – Für den sicheren
+Betrieb des BackCoolers
+Ein Hitzestau zwischen Serverrückseite und BackCooler kann dazu und -richtung an einer 1HE Schottblende (Front- oder Mittelschot-
+führen, dass es zu einer Rückströmung warmer Luft über die tung) erfasst. Die Regelung wertet diese aus und steuert Ventila-
+Schottung auf die Serverzuluftseite kommt. Die Inside Ventilation- toren mit gleicher Drehzahl an, um einen einstellbaren Sollwert
+Unit ermöglicht den sicheren Betrieb des BackCoolers auch dann, (i.d.R. 1,5 m/s) an der Warm-/Kalttrennung zu erreichen.
+wenn die serverseitige Luftleistung zu gering ist, um den Druck- Sollte im laufenden Betrieb ein Fehler auftreten (z. B. Ventilator-
+verlust des Wärmeübertragers zu überwinden. Dieser Fall kann ausfall oder Kabelbruch am Sensor) erfolgt über einen potenzial-
+eintreten, wenn eine heterogene Verteilung aktiver IT-Komponen- freien Kontakt eine Fehlermeldung.
+ten im Rack vorliegt.
+Die Inside Ventilation-Unit eignet sich hervorragend als Nach-
+rüstkomponente. Somit ist es kein Problem, wenn die Leistung Vorteile
+der Server geringer ausfällt als bei Bestellung des BackCoolers  Die IVU kann im laufenden Betrieb an einen passiven
+zunächst angenommen. BackCooler nachgerüstet werden. Eine Abdichtung zum
+BackCooler ist durch die Befestigung sichergestellt.
+Funktionsprinzip  Bei heterogener Bestückung der Serverschränke und im
+Die Inside Ventilation-Unit mit seinen 4 EC-Axialventilatoren sitzt Schwachlastbereich unterstützt die IVU die Luftführung auf
+auf der Innenseite des BackCoolers. Mit Hilfe eines bidirektionalen der Warmseite und stellt den Wärmetransport in den
+Luftstromsensors wird die aktuelle Strömungsgeschwindigkeit BackCooler sicher.
+56
+
+=== PDF PAGE 57 ===
+iQdata Cooling
+Inside Ventilation-Unit von SCHÄFER –
+Die aktive Rücktürkühlungslösung
+ Beim Einsatz der IVU wird gezielt durch die Axialventilatoren  Die Konstruktion der IVU ist so ausgeführt, dass bei einem
+die Luftführung im Warmbereich optimiert. Dadurch werden Einsatz ausreichend Platz für Kabelmanagement und
+Wärmenester vermieden und ein Rückströmen in den Steckdosenleisten vorhanden ist.
+Kaltbereich verhindert.  Wirtschaftliche Lösung durch den Einsatz einer standardi-
+ Im Bereich der Schwachlast der verbauten Komponenten sierten Industriesteuerung.
+wird durch die IVU die Wärmeübertragung in den BackCooler  Ausfallsicherer Betrieb der IVU durch optionale externe
+gewährleistet. A/B Umschaltung.
+ Der Aufbau der IVU erfolgt an der Innenseite des BackCoolers.
+Aufgrund dieser innenliegenden Montage wird das Außen-
+maß des Schrankes nicht verändert, so dass bestehende
+Fluchtwege in Gängen eingehalten werden.
+Technische Daten
+Gehäuse Stahlblech pulverbeschichtet RAL 9005
+Abmessungen entsprechend BackCooler-Größe Nennmaß Rack (H x B) Maße IVU (H x B x T)
+Art. Nr. B506020600 2.000 x 600 mm 1.702 x 403 x 153 mm
+Art. Nr. B506020700 2.000 x 700 mm 1.702 x 503 x 153 mm
+Art. Nr. B506020800 2.000 x 800 mm 1.702 x 603 x 153 mm
+Art. Nr. B506022600 2.200 x 600 mm 1.902 x 403 x 153 mm
+Art. Nr. B506022700 2.200 x 700 mm 1.902 x 503 x 153 mm
+Art. Nr. B506022800 2.200 x 800 mm 1.902 x 603 x 153 mm
+Kühlung
+Ventilatoren 4 Stück EC-Axialventilatoren, stufenlos regelbar, jew. 1.125 m³/h bei Δp = 100 Pa
+Luftvolumenstrom max. 4.500 m³/h
+Elektronik
+Netzanschluss 1~ / 230 V / 50 Hz, IEC 60320 C14 Einbaustecker inkl. Auszugsicherungsbügel
+Leistungsaufnahme max. 570 W
+Vorsicherung 10 A
+Steuerspannung 24 V
+Schutzgrad IP20
+Sensoren
+Bidirektionaler Luftstromsensor Messung der Normalgeschwindigkeit (w) von Luft
+N
+Messbereich: - 2,5…0…+ 2,5 m/s
+Messgenauigkeit: ± 5 % v. Mw. (Messwert) + (1 % v. MBE (Messbereichsendwert); min. 0,05 m/s)
+Anschluss über Rundsteckverbinder
+Externe Schnittstellen
+Potentialfreier Ausgang Sammelstörmeldung bei:
+- Ventilatorstörung
+- Kabelbruch am Luftstromsensor
+- Ausfall der Regelung
+Die Störung wird zusätzlich am Display in Rot angezeigt, dort lässt sich die vorhandene Strömungs-
+geschwindigkeit ablesen und die Nummer des defekten Ventilators wird eingeblendet
+Redundanz
+Ventilatoren Die Ventilatoren wurden so ausgelegt, dass bei Ausfall eines Ventilators die verbleibenden Ventilatoren
+den zur Kühlung benötigten Luftvolumenstrom allein fördern können. Fällt ein Ventilator aus, wird
+das von der Regelung erkannt und die übrigen Ventilatoren laufen dann mit einer Drehzahl von 100 %.
+Optional
+A/B Umschaltung Externe A/B-Box zur automatischen, unterbrechungsfreien Umschaltung der Versorgungsspannung
+für die Inside Ventilation-Unit. Die A/B-Box kann an einer Halterung im Rack montiert werden.
+Art. Nr. B506347600 Maße / Gewicht: 160 x 145 x 77 mm / 450 g
+Umschaltzeit 0,5 s
+Eingangsspannung 2 x 230 V AC
+Eingangsstrom max. 16 A
+Leistung max. 3600 VA
+57
+
+=== PDF PAGE 58 ===
+Das intelligente Rechenzentrum
+InRack DLC Standard / Extreme
+58
+
+=== PDF PAGE 59 ===
+iQdata Cooling
+InRack DLC Systeme von SCHÄFER –
+Die Direktwasserkühlung mit Warmwasser
+InRack DLC Standard und Extreme – die kompakte und DLC Systemen Standard (50 kW) und Extreme (150 kW) stellt
+energiesparende Kühlung SCHÄFER IT-Systems ein extrem leistungsfähiges und energie-
+Die zunehmende Rechenleistung von Prozessoren und Chips so- sparendes Kühlungssystem zur Verfügung. Ein kompakter Hoch-
+wie eine höhere Computerdichte können Luftkühlungs-Systeme leistungs-Plattenwärmeübertrager trennt das primäre Kaltwasser-
+an ihre Grenzen bringen. SCHÄFER IT-Systems bietet mit den netz vom Kühlkreislauf. Ein externes Regelventil steuert die Kalt-
+InRack DLC Systemen die Lösung für eine sichere, energiesparen- wasservorlauftemperatur des sekundären Serverkreislaufs.
+de und wassergekühlte Kühlung von IT-Komponenten. Wasser- Das integrierte Monitoring-System überwacht kontinuierlich alle
+gekühlte Systeme kommen nicht nur in großen Rechenzentren relevanten Parameter. Die Tempe-ratur im Serverkreislauf, die stets
+zum Tragen, sondern auch bei „Insellösungen“ im High Perfor- über der Taupunkttemperatur liegt, kann flexibel eingestellt werden,
+mance Computing oder im Edge-Bereich. um Kondensatbildung an den IT-Komponenten zu vermeiden;
+eine Isolierung ist daher nicht erforderlich. Zudem sorgt die Druck-
+InRack DLC Systeme – wirtschaftlich und variabel einsetzbar überwachung für effektiven Schutz vor möglichen Leckagen. Die
+Direct Liquid Cooling (DLC) bezeichnet flüssigkeitsgekühlte Sys- gesamten InRack DLC-Lösungen können in 19"-Schranklösungen
+teme. Im Vergleich zur Luftkühlung ermöglichen sie eine höhere eingebaut oder nachgerüstet werden.
+Leistungsdichte und Effizienz im Vergleich zu Luft. Mit den InRack
+59
+
+=== PDF PAGE 60 ===
+Das intelligente Rechenzentrum
+InRack DLC
+Benefits Features
+ Durch die Direktwasserkühlung ist eine platzsparende Konstruktion
+ Thermische Leistung bis 150 kW, variabler Einsatz
+möglich und mehr thermische Energie wird übertragen
+ Durch höhere Systemtemperaturen kann die Wärmeenergie einfacher
+ Bis zu einer Wassertemperatur von ca. 60 °C
+genutzt werden
+ Raumgewinn durch kompakte Bauweise  Mehr Platz für weitere Komponenten wie z. B. PDUs oder Verrohrung
+ Geringe Leistungsaufnahme, somit trägt diese wesentlich zur
+ Leistungseffiziente Komponenten, wie z. B. kompakte Wasserpumpen
+Stromverbrauchseffektivität (PUE) bei
+ Problemlose Integration in Managementsysteme  Standardisierte Schnittstellen wie Modbus, SNMP
+ Integrierter Leckagesensor erkennt Wasseraustritt der InRack DLC Systeme
+ Integrierte Erkennung und Meldung führt zu kurzen Reaktionszeiten
+ Drucksensoren sorgen dafür, dass die Pumpen ab eines bestimmten
+und einem hohen Servicelevel
+unterschreiten des Drucks abschalten
+ Lose mitgelieferter Wärmemengenzähler für den Primärkreis dient zur
+ Echtzeitdarstellung der erfassten Werte
+Erfassung der thermischen Energie und des Volumenstroms
+ Integrierte Taupunkttemperatur Überwachung sorgt dafür, dass die
+ Keine Kondensatbildung in der Serverumgebung
+Wassertemperatur oberhalb der luftseitigen Taupunkttemperatur liegt
+ Integrierte A/B Umschaltung sorgt für eine unterbrechungsfreie
+ Gesicherte Spannungsversorgung, auch bei Netzausfall
+Umschaltung
+ Variabilität der Verteilung, einfache und schnellere Abläufe  Manifold Systeme in unterschiedlichen Ausführungen
+60
+
+=== PDF PAGE 61 ===
+iQdata Cooling
+InRack DLC Standard und Extreme –
+Die Direktwasserkühlung mit Warmwasser
+Maße
+Abmessungen IS-1 Serverrack
+Breite 800 mm
+Höhe 2.200 mm
+Tiefe 1.400 mm
+Abmessungen Wärmeübertragereinschub
+Breite 19“
+Höhe 6 HE
+Tiefe 1.000 mm, ohne Kupplungen
+Technische Daten
+Standard Extreme
+Kühlleistung (bis zu) 50 kW 150 kW
+Volumenstrom 4,5 m³/h 15 m³/h
+Kaltwasservorlauf, primär 39 °C 40 °C
+Kaltwasserrücklauf, primär 44 °C 50 °C
+Kaltwasservorlauf, sekundär 50 °C 43 °C
+Kaltwasserrücklauf, sekundär 55 °C 55 °C
+Differenzdruck für IT-Komponenten 50 kPa 170 kPa
+Differenzdruck primär 22 kPa 80 kPa
+Anzahl der anschließbaren IT-Komponenten In Abhängigkeit des verwendeten Manifold
+Anschluss an Manifold DN32 (11/4“ ÜM flachdichtend)
+Anschluss an IT-Komponenten DN8 (1/4“ AG gew. dich. Manifold, Leck. freie Ku.)
+Netzanschluss 1 ph-230V / 50 Hz
+Leistungsaufnahme max. 2 kW
+Kommunikationsschnittstellen
+Schnittstellen Modbus TCP, http / https, BACnet IP (optional), SNMP V2 und V3
+Potentialfreie Ausgänge 4 Stück (konfigurierbar)
+61
+
+=== PDF PAGE 62 ===
+Das intelligente Rechenzentrum
+Manifoldsystem
+Die direkte Zuführung von Kühlflüssigkeit zum Chip oder sogar
+zu den Wärmetauschern an der Rückseite wäre ohne dieses oft
+übersehene Glied in der Kette nicht möglich. Das sekundäre
+Flüssigkeitsnetzwerk, zu dem Reihen- und Rack-basierte Verteiler
+gehören, sorgt für die erforderliche Weiterleitung der Flüssigkeit
+zu den flüssigkeitsgekühlten Racks.
+Das Manifoldsystem dient als universelle Verteilungsleitung und
+verbindet die Hochleistungsserver direkt mit Direktwasserkühl-
+einheiten InRack DLC Standard und InRack DLC Extreme. Die Edel-
+stahlkonstruktion sorgt für eine robuste Bauweise, und zahlreiche
+Kupplungsgrößen sowie Kombinationen aus Anschlussanzahlen
+ermöglichen maßgeschneiderte Lösungen für jede Anwendung
+der Direkt-Chip-Flüssigkeitskühlung.
+Features
+ Edelstahlkonstruktion sorgt für ein langlebiges und robustes
+Produkt.
+ Verschiedene Größen und Durchflussraten ermöglichen
+die individuelle Anpassung Ihrer Flüssigkeitskühlung.
+ Universelle Montagehalterung ermöglicht die Montage an
+jedem Rack nach Industriestandard.
+ Tropffreie Schnellkupplungen gewährleisten eine schnelle und
+sichere Installation sowie den sicheren Betrieb.
+ Ein Entlüftungsventil vereinfacht die Installation und erhöht die
+Systemeffizienz, wodurch die Menge an Kühlflüssigkeit im
+Kreislauf maximiert wird.
+ Ein integriertes Ablassventil ermöglicht eine einfache Installation
+und Wartung.
+ Anschlüsse oben oder unten ermöglichen die Konfiguration
+vor Ort und sorgen so für mehr Flexibilität bei der Installation
+und Anwendung.
+Weitere Materialien des Manifolds auf Anfrage.
+62
+
+=== PDF PAGE 63 ===
+iQdata Cooling
+Manifoldsystem von SCHÄFER – Universelle
+Verteilungseinheit für Hochleistungsserver
+Technische Daten Manifold 1500
+Modell 1500 UNF 7-16-20 1500 UNF 9-16-18 1500 UNF 3-4-16 1500 UNF 7-8-14
+Maße ohne Kupplung (L x B x H) 50 mm x 50 mm x 1.601mm 50 mm x 50 mm x 1.601mm 50 mm x 50 mm x 1.601mm 50 mm x 50 mm x 1.601mm
+Gewicht 12,81 kg 12,81 kg 12,81 kg 12,81 kg
+Kupplung UQD02 UQD04 UQD06 UQD08
+Anzahl Anschlüsse 31 31 31 31
+Wasseranschluss Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5
+Entlüftung Oben G ½ Oben G ½ Oben G ½ Oben G ½
+Entleerung Unten ¾ Unten ¾ Unten ¾ Unten ¾
+Material Edelstahl 304 Edelstahl 304 Edelstahl 304 Edelstahl 304
+Betriebsdruck 15 bar 15 bar 15 bar 15 bar
+Systemtemperatur -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C
+Bestell-Nr.
+Montiert B508061305 B508061315 B508061325 B508061335
+Bezeichnung Manifold UQD02 1500 m. Manifold UQD04 1500 m. Manifold UQD06 1500 m. Manifold UQD08 1500 m.
+Verpackt (Paket) B508061300 B508061310 B508061320 B508061330
+Bezeichnung Manifold UQD02 1500 p. Manifold UQD04 1500 p. Manifold UQD06 1500 p. Manifold UQD08 1500 p.
+Technische Daten Manifold 1800
+Modell 1800 UNF 7-16-20 1800 UNF 9-16-18 1800 UNF 3-4-16 1800 UNF 7-8-14
+Maße ohne Kupplung (L x B x H) 50 mm x 50 mm x 1.906 mm 50 mm x 50 mm x 1.906 mm 50 mm x 50 mm x 1.906 mm 50 mm x 50 mm x 1.906 mm
+Gewicht 15,37 kg 15,37 kg 15,37 kg 15,37 kg
+Kupplung UQD02 UQD04 UQD06 UQD08
+Anzahl Anschlüsse 38 38 38 38
+Wasseranschluss Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5
+Entlüftung Oben G ½ Oben G ½ Oben G ½ Oben G ½
+Entleerung Unten ¾ Unten ¾ Unten ¾ Unten ¾
+Material Edelstahl 304 Edelstahl 304 Edelstahl 304 Edelstahl 304
+Betriebsdruck 15 bar 15 bar 15 bar 15 bar
+Systemtemperatur -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C
+Bestell-Nr.
+Montiert B508061345 B508061355 B508061365 B508061375
+Bezeichnung Manifold UQD02 1800 m. Manifold UQD04 1800 m. Manifold UQD06 1800 m. Manifold UQD08 1800 m.
+Verpackt (Paket) B508061340 B508061350 B508061360 B508061370
+Bezeichnung Manifold UQD02 1800 p. Manifold UQD04 1800 p. Manifold UQD06 1800 p. Manifold UQD08 1800 p.
+63
+
+=== PDF PAGE 64 ===
+Das intelligente Rechenzentrum
+ProtectaCool Rack
+Ganzheitliche Wasseraufbereitung für wasserbasierte Eigenschaften
+IT-Kühlkonzepte  Dauerhaft hohe Wasserqualität im Kühlkreislauf
+Mit steigenden Leistungsdichten in Rechenzentren und Edge-  Reduktion von Luft, Partikeln & Korrosionsrisiken
+Umgebungen gewinnt Direct Liquid Cooling (DLC) zunehmend  Stabiler und zuverlässiger Betrieb der IT-Infrastruktur
+an Bedeutung. Eine konstante und kontrollierte Wasserqualität  Deutlich reduzierte Ausfallwahrscheinlichkeit
+ist dabei entscheidend für die Betriebssicherheit, Effizienz und  All-in-One-Lösung im standardisierten IT-Rack
+Lebensdauer der IT-Infrastruktur.  Anschlussfertig & Plug & Play einsetzbar
+Das ProtectaCool Rack von SCHÄFER IT-Systems in technolo-  Geeignet für Glykol-Wasser-Gemische
+gischer Partnerschaft mit Spirotech vereint alle zentralen  Unterstützt energieeffiziente & nachhaltige RZ-Konzepte
+Komponenten zur Wasseraufbereitung und Hydraulik in einem
+anschlussfertigen, modularen Rack-System. Es sorgt für luft-
+freies, partikelfreies und chemisch stabiles Kühlmedium – vom
+Primär- bis zum Sekundärkreislauf.
+64
+
+=== PDF PAGE 65 ===
+iQdata Cooling
+ProtectaCool Rack – Effiziente & sichere
+Wasseraufbereitung für Direct Liquid Cooling
+Das ProtectaCool Rack ist speziell für hohe Leistungsdichten
+bis zu 100 kW pro Rack ausgelegt und integriert alle hydrau-
+lischen Kernfunktionen in einem abgestimmten Gesamtsystem.
+Das System kann auf zwei Weisen eingesetzt werden, In Reihe
+(voll durchströmt) und parallel. Durch die Parallelschaltung
+lassen sich bis 1.000 kW mit den gleichen Komponenten be-
+dienen, da nur ein Teilstrom entnommen wird.
+Integrierte Hauptkomponenten
+ Vakuumentgaser: Entfernung freier und gelöster Gase
+für luftfreies Wasser
+ Schlamm- und Magnetitabscheider: Schutz vor Abrasion,
+Ablagerungen und Korrosion
+ Druckhaltungssystem: Konstante Systemdrücke und
+Betriebssicherheit
+ Entsalzungseinheit inkl. automatischer Nachspeisung:
+Regulierung und Stabilisierung der Wasserchemie
+ Optimierte Verrohrung: Minimierte Druckverluste und
+hohe Energieeffizienz
+ IS-1 Rack mit Stromversorgung und Beleuchtung
+ Monitoring-Schnittstellen (GLT und IP)
+Das System ist modular skalierbar – von kompakten Einzelrack-
+Lösungen bis hin zu redundanten Systemarchitekturen für
+hochverfügbare Umgebungen.
+ProtectaCool Rack – eine Lösung von
+Weitere Ausführungen in Material und Leistung auf Anfrage.
+SCHÄFER IT-Systems
+Benefits Features
+ Optimiert für Direct Liquid Cooling  Modularer Systemaufbau
+ Integration in Primär- und Sekundärkreisläufe  Vorkonfiguriert und getestete Plug-and-Play-Lösung
+ Reduzierter Energieverbrauch durch effiziente Flüssigkeitskühlung  Einfache Einbindung in bestehende Hydraulik-Systeme
+ Schnell implementierbar durch vorkonfigurierte Module  Wartungs- und betriebsfreundliches Design
+ Effiziente Wärmenutzung und bessere PUE-Werte  Dauerhafte Überwachung über GLT- und IP-Schnittstellen
+ Ressourcenschonender Betrieb durch stabile Wasserqualität  Kompatibel mit gängigen Protokollen
+ Zukunftssichere Infrastruktur für KI, HPC, Edge und Hybrid Cloud  Geeignet für Wasser und Glykolgemische
+65
+
+=== PDF PAGE 66 ===
+Das intelligente Rechenzentrum
+Kaltwassersätze von SCHÄFER
+66
+
+=== PDF PAGE 67 ===
+iQdata Cooling
+Zukunftsorientierte Kältetechnik durch
+alternatives Kältemittel R290 (Propan)
+SCHÄFER IT-Systems stellt mit dem luftgekühlten Flüssigkeits- Einsatzgrenzen
+kühler ein hocheffizientes Kühlsystem zur Verfügung. Das Pro- Für einen reibungslosen Gerätebetrieb und die Erhaltung
+dukt, das für effiziente Anwendungen entwickelt wurde, nutzt der gesetzlichen Gewährleistungsbedingungen ist ein Einsatz der
+Propan (R290) als Kältemittel und ist speziell für die industrielle Geräte in ihren jeweiligen Einsatzgrenzen zwingend einzuhalten.
+Prozesskühlung bei hohen Temperaturen und niedrigen
+Verwendung als Kaltwassersatz
+Betriebskosten konzipiert. Es ist zudem mit wichtigen Sicher-
+Umgebungstemperatur: -20 °C bis +45 °C
+heitselementen sowie ATEX-zertifizierten Komponenten
+Kaltwassereintrittstemperatur: 25 °C
+ausgestattet. Das Gerät ist für die Außenaufstellung bis + 45 °C
+ausgelegt und entspricht der EU-Verordnung 2016/2281 zur
+Ökodesign-Richtlinie. Zu den Hauptkomponenten gehören ein
+halbhermetischer Hubkolbenverdichter, Axialventilatoren und ein
+effizientes Verflüssigungsregister.
+Ein Mikroprozessor steuert die Verdichterleistung und über-
+wacht Betriebsalarme. Die kompakte Bauweise erleichtert die
+Wartung, und vor der Auslieferung wird das Gerät gründlich
+getestet. Diese Kältemaschine spiegelt die kontinuierliche
+Verbesserung wider und erfüllt die Qualitätsnorm
+UNI EN ISO 9001:2015.
+Ihre Vorteile
+n Stufenlose Leistungsregelung dank Inverter-Verdichter und elektronischem
+Expansionsventil
+n Einsatzgrenze Kühlbetrieb bis zu -15 °C serienmäßig
+n Potentialfreie Schaltkontakte zur Anbindung an GLT
+n Modernes Touchpad zur einfachen Bedienung
+n Modbus-Protokoll RS 485
+n Sammelstörmeldung
+67
+
+=== PDF PAGE 68 ===
+Das intelligente Rechenzentrum
+Kaltwassersätze
+68
+
+=== PDF PAGE 69 ===
+iQdata Cooling
+Kaltwassersätze von SCHÄFER – Für jedes
+Produkt die entsprechende Rückkühlung
+Technische Daten
+Slave-Version* Bestell-Nr. B7802700 B7802710 B7802720 B7802730
+Master-Version* Bestell-Nr. B7802740 B7802750 B7802760 B7802770
+Kühlleistung 11,3 kW 14,9 kW 26,9 kW 47,0 kW
+Gesamtleistungsaufnahme 3,62 kW 4,26 kW 8,64 kW 14,8 kW
+Stromaufnahme 9,33 A 9,89 A 18,00 A 27,90 A
+Luftvolumenstrom 6.211 m³/h 12.361 m³/h 11.481 m³/h 22.958 m³/h
+Kältemitteltyp R290
+GWP 3.0
+Kältemittelfüllmenge 1,2 kg 2,3 kg 3,0 kg 3,9 kg
+CO2-Äquivalent 3,6 kg 6,9 kg 9,0 kg 11,7 kg
+Ein-/Austrittstemp. Medium 24,0/18,0 °C
+Wasservolumenstrom 1,806 m³/h 2,364 m³/h 4,247 m³/h 7,474 m³/h
+Freie Kühlung Leistung 11,0 kW 14,0 kW 22,0 kW 40,0 kW
+Glykol Eintrittstemperatur 24,0 °C
+Außenlufttemperatur 4,0 °C
+Spannungsversorgung 3/400/50 Ph/V/Hz
+Ber. Schallleistungspegel 74 dB(A) 78 dB(A) 80 dB(A) 83 dB(A)
+Schalldruckpegel (10,0 m) 42 dB(A) 46 dB(A) 48 dB(A) 51 dB(A)
+Pufferspeicher – Volumen 30 L 60 L 60 L 160 L
+Maximale Leistungsaufnahme 1,1 kW 1,37 kW 2,41 kW 2,41 kW
+Maximale Stromaufnahme – FLA 2,10 A 2,50 A 4,10 A 4,10 A
+* Die Slave Version ist als Stand-alone Gerät konzipiert. Wird ein redundantes System benötigt, ist die Master Version mit auszuwählen.
+Maße/Gewicht
+Länge 1.700 mm 1.700 mm 2.330 mm 2.330 mm
+Breite 1.025 mm 1.025 mm 1.025 mm 1.025 mm
+Höhe 2.121 mm 2.121 mm 2.121 mm 2.221 mm
+Gewicht 600 kg 650 kg 850 kg 950 kg
+69
+
+=== PDF PAGE 70 ===
+Das intelligente Rechenzentrum
+Kaltwassersätze ohne Freikühlung
+Kompakter Kaltwassererzeuger für die Außenaufstellung, ideal für keit und Umweltfreundlichkeit. Das integrierte Sicherheitskonzept
+Prozessanwendungen. Der Inverter-Kompressor ermöglicht eine gewährleistet maximale Betriebssicherheit. Die Standardbetriebs-
+präzise Regelung im Leistungsbereich von 30-100 %. Mit einer Kühl- grenze der Geräte liegt bei -15 °C im Kühlbetrieb, wodurch sie eine
+leistung von 6-26 kW deckt die Serie ein breites Anwendungsspekt- perfekte Wahl für unterschiedlichste Anwendungen darstellen.
+rum ab. Das dezente Design und die besonders geräuscharme Be-
+triebsweise machen die Kaltwassererzeuger zu einer optimalen Arbeitsbereich
+Lösung für anspruchsvolle Umgebungen. Die Geräte sind in 4 • Kühlen: -15 bis +45 °C
+Baugrößen und 6 Leistungsgrößen verfügbar. Mit dem natürlichen Einstellbereich
+Kältemittel R290 (Propan) ausgestattet, setzt die Serie auf Nachhaltig- • Rücklauf Kühlen: +7 bis +25 °C
+Ihre Vorteile
+ Stufenlose Leistungsregelung im Bereich von 30-100 % dank modernster lnverter-Technologie
+ Potentialfreie Schaltkontakte zur Anbindung an eine Gebäudeleittechnik
+ Moderner, intuitiver Regler direkt am Gerät mit wetterfestem Gehäuse
+ Einsatzgrenze im Kühlbetrieb bis zu -15 °C, serienmäßig
+ Stabiler Heizbetrieb dank serienmäßiger EVI-Einspritzung auch bei tiefen
+Umgebungstemperaturen
+ Förderfähig
+70
+
+=== PDF PAGE 71 ===
+iQdata Cooling
+Kaltwassersätze von SCHÄFER –
+Mit Inverter-Technologie ohne Freikühlung
+Technische Daten
+Bestell-Nr. B7802600 B7802610 B7802620 B7802630 B7802640 B7802650
+Leistung 5 kW 8 kW 13 kW 18 kW 22 KW 26 kW
+Kühlleistung 1) 6,0 (2,1 ~ 7,4) kW 8,0 (2,8 ~ 9,8) kW 11,0 (3,9 ~ 13,0) kW 15,0 (5,4 ~ 18,0) kW 19,0 (7,6 ~ 21,0) kW 23,0 (8,2 ~ 26,0) kW
+Heizleistung 2) 6,0 (2,5 ~ 10,5) kW 8,0 (3,6 ~ 13,0) kW 11,0 (4,8 ~ 16,0) kW 16,0 (6,3 ~ 22,0) kW 20,0 (8,3 ~ 26,3) kW 25,0 (8,5 ~ 33,0) kW
+SEER 5,0 5,0 5,2 5,2 5,0 4,4
+Sc 197 % 196 % 205 % 205 % 197 % 173 %
+EER 3,2 3,0 3,0 3,0 3,0 3,0
+SCOP 4,9 4,9 4,9 4,9 4,5 4,3
+Sh 193 % 191 % 193 % 192 % 177 % 169 %
+COP 4,7 4,6 4,7 4,6 4,5 4,4
+Leistungsbereich Inverter 30-100 % 30-100 % 30-100 % 30-100 % 35-100 % 30-100 %
+Kältemittel R290
+Kältemittelfüllmenge 0,8 kg 0,9 kg 1,2 kg 1,8 kg 2,4 kg 2,4 kg
+Anzahl Kältekreisläufe 1 1 1 1 1 1
+Anzahl Kompressoren 1 1 1 1 1 1
+Elektr. Leistungsaufnahme Kühlen 1) 1,9 kW 2,7 kW 3,7 kW 5,0 kW 6,3 kW 8,5 kW
+Elektr. Leistungsaufnahme Heizen 1,3 kW 1,7 kW 2,3 kW 3,5 kW 4,4 kW 5,7 kW
+Elektr. Nennstromaufnahme, Kühlen 8,3 A 11,7 A 5,6 A 7,6 A 9,6 A 12,9 A
+Elektrische Stromaufnahme max. 18,7 A 19,1 A 11,1 A 11,7 A 15,2 A 16,7 A
+Spannungsversorgung 230/1~/50 V/Ph/Hz 400/3~/50 V/Ph/Hz
+Schutzart IP X4
+Schallleistungspegel Standard 66,0 dB(A) 68,0 dB(A) 69,0 dB(A) 70,0 dB(A) 72,0 dB(A) 74,0 dB(A)
+Schalldruckpegel Standard 3) 35,0 dB(A) 37,0 dB(A) 38,0 dB(A) 39,0 dB(A) 40,0 dB(A) 42,0 dB(A)
+Nennvolumenstrom Kühlen 1,0 m³/h 1,4 m³/h 1,9 m³/h 2,6 m³/h 3,3 m³/h 4,0 m³/h
+Nennvolumenstrom Heizen 1,0 m³/h 1,4 m³/h 1,9 m³/h 2,8 m³/h 3,4 m³/h 4,3 m³/h
+Druckverlust intern 15 kPa 20 kPa 25 kPa 40 kPa 45 kPa 50 kPa
+Druckverlust Verfügbar 65 kPa 50 kPa 49 kPa 75 kPa 150 kPa 100 kPa
+Mediumanschluss, Eintritt 1" 1" 1" 1" 1 1/4" 1 1/4"
+Mediumanschluss, Austritt 1" 1" 1" 1" 1 1/4" 1 1/4"
+Luftvolumenstrom Kühlen 3.000 m³/h 4.000 m³/h 5.500 m³/h 7.000 m³/h 12.000 m³/h 13.000 m³/h
+Luftvolumenstrom Heizen 3.000 m³/h 3.600 m³/h 5.100 m³/h 6.000 m³/h 10.000 m³/h 11.000 m³/h
+Anzahl der Ventilatoren 1 1 1 2 2 2
+Maße / Gewicht
+Länge 1.126 mm 1.276 mm 1.126 mm 1.276 mm
+Breite 486 mm 522 mm 509 mm 540 mm
+Höhe 873 mm 973 mm 1.378 mm 1.580 mm
+Transportgewicht ca. 112 114 152 168 240 250
+Betriebsgewicht ca. 148 150 190 208 281 291
+Arbeitsbereiche
+Kühlen -15 bis +45 °C Außentemperatur
+Heizen -25 bis +32 °C Außentemperatur
+Kühlen -15 bis + 25 °C Mediumaustrittstemperatur
+Heizen +30 bis + 70 °C Mediumaustrittstemperatur
+Zubehör
+Bestell-Nr.
+VK-KWS Schwingungsdämpferset SD2 B7802660
+VK-KWS Externer Netztrennschalter RVS B7802670
+VK-KWS Kabel-FB RVS 50-260 Pro B7802680
+1) Lufteintrittstemperatur TK 35 °C, Mediumeintritt 12 °C, Mediumaustritt 7 °C, 0 % Glykolkonzentration
+2) Lufteintrittstemperatur TK 7 °C, Mediumeintritt 30 °C, Mediumaustritt 35 °C, 0 % Glykolkonzentration
+3) Abstand 10 m Freifeld
+71
+
+=== PDF PAGE 72 ===
+Das intelligente Rechenzentrum
+72
+
+=== PDF PAGE 73 ===
+iQdata Cooling
+Service von SCHÄFER –
+Komplett und flexibel
+Montagen
+Auch bei der Projektrealisierung stehen wir Ihnen mit unserem um-
+fangreichen Montageportfolio immer zur Seite. Ob Serverschrank
+oder eine komplette iQdata Lösung inkl. Freikühler und Kaltwas-
+sersatz, wir finden den optimalen Montageablauf. Im Projektfall ist
+auch die Erbringung von anlagentechnischen Dienstleistungen
+möglich. Unser Team aus erfahrenen Projektleitern unterstützt von
+der Planungs- bis zur Realisierungsphase.
+Service Klimatisierung
+Der Service für Ihre Klimatisierungseinheiten umfasst den Aufbau,
+die Montage und die Installation einschließlich der Inbetriebnahme
+Planungsunterstützung durch hochqualifizierte Klimatechniker. Kurze Reaktionszeiten der
+Ob bei Neuinstallation oder Anpassung Ihrer existierenden RZ-Infra- Einsatzteams sorgen für eine Minimierung der Ausfallzeiten.
+struktur, der Entscheidungsfindung zu Ihrem optimalen Kühlungs- Auf Ihren Bedarf abgestimmte Wartungs- und Inspektionsverträge
+konzept oder der idealen Aufstellvariante – vom Projektstart an unterstützen Ihre individuellen Sicherheitskonzepte.
+stehen wir Ihnen auch vor Ort mit unserem Expertenteam zur Seite.
+Wartung/Ersatzteile
+Energieeffizienzanalysen Ein unterbrechungsfreier Ablauf Ihrer Rechenzentrumsprozesse
+Die Basis für jede Optimierung ist der Status quo. Je genauer dieser muss jederzeit gewährleistet sein. Wir stimmen mit Ihnen gemeinsam
+erfasst wird, desto höher ist das reale Einsparpotenzial. das auf Ihre Anforderungen zugeschnittene Wartungskonzept inkl.
+Im Rahmen der Vor-Ort-Analyse Ihrer RZ-Infrastruktur erhalten Sie den gewünschten Reaktionszeiten ab.
+ein komplettes Bild Ihrer energetischen Optimierungspotenziale.
+n Vorbeugende Wartung der Komponenten wie SideCooler,
+DCIM, PDUs, Kaltwassersätze, Freikühler, USV,
+Löschanlagen, BackCooler, Racks und Einhausungen
+n Anpassbare Wartungsrhythmen (1 x , 2 x oder 4 x pro Jahr)
+n Services mit Rufbereitschaft (bis zu 24 h, 7-Tage-Woche)
+n Ersatzteile auf Lager, kurzfristig lieferbar
+n Speziell geschulte und zertifizierte Techniker
+n Ersatzteilpakete projektspezifisch auf Lager
+Inbetriebnahme/Werkabnahme/Lasttests
+Möchten Sie schon vorher die Garantie haben, dass alle
+Anforderungen an Ihre RZ-Lösung erfüllt werden? Unser modulares
+„Installation-Concept“ ermöglicht im Vorfeld die individuelle
+Prüfung aller installierten Komponenten und Lösungen.
+73
+
+=== PDF PAGE 74 ===
+Das intelligente Rechenzentrum
+74
+
+=== PDF PAGE 75 ===
+Kontakt
+Individuelle Beratung
+Bereichsleitung
+Herr Thomas Wermke (ppa.) Herr Mirco Kenk
+sales@schaefer-it-systems.de
+Bereichsleiter Vertrieb IT Vertriebsassistent
+T +49 2741 283-781 T +49 2741 283-870
+twermke@schaefer-it-systems.de mkenk@schaefer-it-systems.de +49 2741 283-770
+Vertrieb national Vertrieb international
+DE Nord: PLZ 1, 2 DE Mitte: PLZ 30-32, 34-39, 60-65 DE West: 33, 4, 5 Europa
+Herr Dirk Richter Herr Roman Bernz Herr Philipp Maibom Herr Paul Noack
+M +49 151 46743756 M +49 160 2243964 Vertriebsleiter Deutschland Vertriebsleiter international
+drichter@schaefer-it-systems.de rbernz@schaefer-it-systems.de M +49 175 5845251 M +49 151 70227038
+pmaibom@schaefer-it-systems.de pnoack@schaefer-it-systems.de
+DE Süd-West: PLZ 66-69, 7 DE Süd-Ost: PLZ 0, 8, 9 Systemhäuser
+Herr Markus Haaser Herr Siegfried Bachmann Herr Lorenzo Vetter
+M +49 170 3890803 M +49 171 9771017 Junior Sales IT
+mhaaser@schaefer-it-systems.de sbachmann@schaefer-it-systems.de M +49 160 97527313
+lovetter@schaefer-it-systems.de
+Produktmanagement
+Herr Thomas Hofbauer Herr Jonas Herkersdorf Herr Jan Uellendahl Herr Niklas Quarz
+Leiter Produktmanagement / Consulting Produktmanager Racks und Lösungen Produktmanager Cooling Produktmanager Power und Monitoring
+M +49 171 3183882 M +49 171 6481954 M +49 171 3580263 M +49 151 53055319
+thofbauer@schaefer-it-systems.de jherkersdorf@schaefer-it-systems.de jluellendahl@schaefer-it-systems.de nquarz@schaefer-it-systems.de
+Herr Daniel Di Bella Herr Ludger Hüsch
+Produktmanager Cooling Vertriebscontroller & Qualitätssicherung
+M +49 151 53760496 M +49 160 97207994
+ddibella@schaefer-it-systems.de lhuesch@schaefer-it-systems.de
+Auftragsbearbeitung
+Frau Karina Wagner Frau Verena Neuser Herr Lukas Moos Herr Noah Jung
+Teamleiterin Vertriebsinnendienst Vertriebsinnendienst IT Rack-Lösungen Vertriebsinnendienst IT Rack-Lösungen Vertriebsinnendienst IT Rack-Lösungen
+T +49 2741 283-240 T +49 2741 283-730 T +49 2741 283-740 T +49 2741 283-871
+kwagner@schaefer-it-systems.de vneuser@schaefer-it-systems.de lmoos@schaefer-it-systems.de njung@schaefer-it-systems.de
+Herr Jürgen Schmidt Frau Jessica Theis
+Vertriebsinnendienst IT Rack-Lösungen Vertriebsinnendienst IT Rack-Lösungen
+T +49 2741 283-776 T +49 2741 283-735
+jschmidt@schaefer-it-systems.de jtheis@schaefer-it-systems.de
+Service
+Herr Marcelo Flügge Herr Bernhard Johannes Germann Herr Sedat Cetin Herr Marvin Gabriel Hohmann
+Teamleiter IT-Service Projektleiter IT Bauleiter IT Junior Projektleiter IT
+M +49 151 20084762 M +49 151 65077297 M +49 151 14903788 T +49 2741 283-8362
+mfluegge@schaefer-it-systems.de bjgermann@schaefer-it-systems.de scetin@schaefer-it-systems.de mghohmann@schaefer-it-systems.de
+Herr Sergej Warkentin
+IT-Service
+M +49 160 4118113
+swarkentin@schaefer-it-systems.de
+75
+
+=== PDF PAGE 76 ===
+76
+netlahebrov
+negnurednÄ
+ehcsinhceT
+· 62.90/2110
+.rN-.rD
+Unsere Standorte
+Hauptverwaltung und Werk Neunkirchen, Deutschland
+Werk Betzdorf, Werk Treuen, Werk OKS Iserlohn, Werk Automationstechnik Werk Ledeč nad Sázavou,
+Deutschland Deutschland Deutschland Langenwang, Österreich Tschechien
+Mit diversifizierten Geschäftsbereichen weltweit tätig
+An unseren hochmodernen Standorten in Deutschland, in Österreich, der Tschechischen Republik und in den USA tragen täglich
+über 1.200 Mitarbeitende zum Erfolg der SCHÄFER WERKE Gruppe bei. Als Unternehmensgruppe mit über 85 Jahren Erfahrung
+in der Stahlverarbeitung und Hauptsitz in Neunkirchen im Siegerland sind wir mit den diversifizierten Geschäftsbereichen
+EMW Stahl-Service-Center, SCHÄFER Büro- und Betriebseinrichtungen, SCHÄFER Container Systems IBC, SCHÄFER Container
+Systems KEG, SCHÄFER IT-Systems und SCHÄFER Lochbleche weltweit tätig. Unternehmergeist, Marktorientierung und
+Diversifikation sind seit Gründung die Antriebskräfte unseres Familienunternehmens. Herausragende Produktqualität unter
+Einbindung modernster Technologien und die enge Zusammenarbeit mit unseren Geschäftspartnern sind die Basis
+unseres Erfolgs.
+SCHÄFER Ausstattungssysteme GmbH
+Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+Vertrieb und Produktion:
+Industriestr. 41 · 57518 Betzdorf · Germany
+T +49 2741 283-770
+sales@schaefer-it-systems.de
+www.schaefer-it-systems.de

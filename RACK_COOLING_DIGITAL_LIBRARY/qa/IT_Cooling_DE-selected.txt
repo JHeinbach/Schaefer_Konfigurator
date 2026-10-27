@@ -1,0 +1,583 @@
+=== IT_Cooling_DE PDF PAGE 35 ===
+iQdata Cooling
+Slot-InCooler von SCHÄFER –
+Technische Daten
+Slot-InCooler
+Technische Daten
+Kühlung
+Nennkühlleistung* (Vorlauf: 18 °C / Rücklauf: 24 °C) 7 kW
+Kaltwasservolumenstrom * 1,1m³/h
+Kühlmedium Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust * 40 kPa
+Betriebsdruck max. 10 bar
+Nenn-Luftvolumenstrom 1.500 m³/h
+Anschluss Kaltwasser 1" (DN25)
+Anschluss Kondensat ½" (DN15)
+Abmessungen und Gewicht
+Breite 105 mm
+Tiefe 934 mm bis 1.134 mm
+Höhe 1.710 mm
+Gewicht ca. 85 kg
+Elektro
+Anzahl der Ventilatoren 4 Stück
+Leistungsaufnahme max. 650 W
+Nennspannung 230 V / 1~ / 50 Hz
+Schutzgrad IP 20
+* In Abhängigkeit von der kundenspezifischen Auslegung
+Typ Bestell-Nr.
+Anschlussbaugruppe oben, Einbau in linke Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt B503201011
+IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt B503201211
+IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt B503221011
+IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt B503221211
+Anschlussbaugruppe oben, Einbau in rechte Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt B503201021
+IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt B503201221
+IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt B503221021
+IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt B503221221
+Anschlussbaugruppe unten, Einbau in linke Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt B503201010
+IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt B503201210
+IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt B503221010
+IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt B503221210
+Anschlussbaugruppe unten, Einbau in rechte Schrankseite
+IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt B503201020
+IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt B503201220
+IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt B503221020
+IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt B503221220
+Anschluss-Set
+Ausführung Lieferumfang Bestell-Nr.
+1 Strangregulierventil
+Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 11/4" B526000449
+1 Kugelhahn 11/4"
+35
+
+=== IT_Cooling_DE PDF PAGE 41 ===
+iQdata Cooling
+SideCooler Enterprise von SCHÄFER –
+Breites Spektrum mit hohem Wirkungsgrad
+SideCooler Enterprise 40 kW
+Technische Daten
+Schutzart gemäß IEC 60529 IP54 IP54
+Gehäuse: Abmessungen/Gewicht
+Höhe 2.000 mm 2.200 mm
+Breite 300 mm 300 mm
+Tiefe 1.000/1.200 mm 1.000/1.200 mm
+Gewicht 158 kg/168 kg 175 kg/182 kg
+Kühlung
+Nennkühlleistung bei 18 / 24 °C 30 kW 40 kW
+Nennvolumenstrom bei 18 / 24°C 4,5 m³/h 5,8 m³/h
+Wasserseitiger Druckverlust 72 kPa 92 kPa
+Maximaler Betriebsdruck 10 bar 10 bar
+Kaltwasseranschluss (Vor-/Rücklauf) 1 1/4" Außengewinde 1 1/4" Außengewinde
+Lüfter
+Maximaler Luftvolumenstrom (6 Ventilatoren) 5.000 m³/h 6.000 m³/h
+Maximale elektrische Leistungsaufnahme 850 W 1.020 W
+Elektro
+Betriebsspannung 1~; 230 V AC, 50 bis 60 Hz 1~; 230 V AC, 50 bis 60 Hz
+Elektrische Leistungsaufnahme 850 W (5 Ventilatoren, 100 % Drehzahl) 1.020 W (6 Ventilatoren, 100 % Drehzahl)
+Empfohlene Absicherung 1x LSC 16A 1x LSC 16A
+Empfohlener Anschlussquerschnitt 3 x 2,5 mm² 3 x 2,5 mm²
+Elektromagnetische Verträglichkeit EN 61800-3 EN 61800-3
+Störaussendung EN 61000-6-3 EN 61000-6-3
+Störfestigkeit EN61000-6-2; EN55022 EN61000-6-2; EN55022
+Schnittstellen
+Protokolle Ethernet, RS 485 Ethernet, RS 485
+SNMP v2 und v3 SNMP v2 und v3
+Modbus TCP, RTU Modbus TCP, RTU
+TCP/IP TCP/IP
+Anschluss-Set
+Ausführung Lieferumfang Bestell-Nr.
+1 Strangregulierventil 1½"
+Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 1½" B526000448
+1 Kugelhahn mit Entleerung 1½"
+Wärmemengenzähler 1 Belimo Wärmemengenzähler B526000455
+1 Strangregulierventil 2"
+B526000448
+Standardanschlussset + Wärmemengenzähler 1 Kugelhahn mit Entleerung 1½“
+B526000455
+1 Belimo Durchflusssensor
+Ihre Vorteile
+ Sollwertverschiebung der Kaltwassertemperatur verlängert die Freikühlung
+ Sehr große Wärmeübertragungsfläche zur Kühlung
+ Sehr hohe Kaltwassertemperatur bis 30° C möglich
+ Patentierte Lösung von SCHÄFER
+41
+
+=== IT_Cooling_DE PDF PAGE 43 ===
+iQdata Cooling
+SideCooler Enterprise von SCHÄFER –
+Einfach und individuell konfigurieren
+Jetzt konfigurieren
+Mechanik Kühlmediumanschluss Steuerung/Monitoring
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+SC
+SC
+SC
+SC
+SC
+SC
+1. Bauform 8. Kühlanschlüsse
+O Offener Loop U von unten
+C Geschlossener Loop O von oben
+H Hybrid Loop, hinten geschlossen S durch Sockelrahmengestell oder Doppelboden
+Y Hybrid Loop, vorne geschlossen 9. Anschluss-Set
+2. Kühlmedium U universal
+W Wasser 10. Kondensatpumpe
+3. Höhe 0 ohne Kondensatpumpe
+H 2.200 mm 1 mit Kondensatpumpe
+M 2.400 mm 11. Wärmemengenzähler
+N 2.000 mm 0 ohne Zähler
+4. Tiefe 1 mit Zähler
+1 1.000 mm
+2 1.200 mm 12. Raucherkennung
+3 1.400 mm 0 ohne Raucherkennung
+5. Farbe 1 mit Raucherkennung
+1 RAL 7035 Lichtgrau 13. Kommunikationsschnittstelle
+2 RAL 9005 Tiefschwarz S Standard (HTTP, Modbus TCP, RTU, SNMP V2 und V3), FTP
+6. Rahmen B BACnet
+0 ohne Sockel 14. Serverschranküberwachung
+1 mit Sockel 200 mm 0 ohne Temperatursensoren
+2 mit Sockel 100 mm 1 Temperatursensoren für einen Schrank
+3 mit Sockelrahmengestell > 300 2 Temperatursensoren für zwei Schränke
+7. Anzahl der Ventilatormodule 3 Temperatursensoren für drei Schränke
+0 ohne 4 Temperatursensoren für vier Schränke
+1 1 Stck. Modul 15. Türüberwachung für Serverschränke
+2 2 Stck. Modul 0 ohne Türüberwachung
+3 3 Stck. Modul 1 Türüberwachung für einen Schrank
+4 4 Stck. Modul 2 Türüberwachung für zwei Schränke
+5 5 Stck. Modul 3 Türüberwachung für drei Schränke
+6 6 Stck. Modul (nur für Höhe 2.200 und 2.400mm) 4 Türüberwachung für vier Schränke
+16. Konfigurierbare Ein- und Ausgänge
+Für HPC in der Höhen H 2.200 mm und mit 5 Ventilatoren möglich.
+0 keine
+1 2 x potenzialfreie Kontakte und 2 x Digitaleingänge
+17. Netzversorgung
+0 einfache Einspeisung
+1 A/B-Einspeisung
+43
+
+=== IT_Cooling_DE PDF PAGE 45 ===
+iQdata Cooling
+SideCooler HPC von SCHÄFER –
+Die leistungsstarke Klimalösung
+SideCooler HPC 60 kW
+Technische Daten
+Schutzart gemäß IEC 60529 IP54
+Gehäuse: Abmessungen/Gewicht
+Höhe 2.200 mm
+Breite 300 mm
+Tiefe 1.200 mm
+Gewicht 210 kg
+Kühlung
+Nennkühlleistung bei 18 / 24 °C 60 kW
+Nennvolumenstrom bei 18 / 24 °C 8,5 m³/h
+Wasserseitiger Druckverlust 96 kPa
+Maximaler Betriebsdruck 6 bar
+Kaltwasseranschluss (Vor-/Rücklauf) 1 ½" Außengewinde
+Lüfter
+Maximaler Luftvolumenstrom (5 Ventilatoren) 8.000 m³/h
+Maximale elektrische Leistungsaufnahme 2.650 W
+Elektro
+Betriebsspannung 1~; 230 V AC, 50 bis 60 Hz
+Elektrische Leistungsaufnahme 2.650 W (5 Ventilatoren, 100 % Drehzahl)
+Empfohlene Absicherung 1x LSC 16A
+Empfohlener Anschlussquerschnitt 3 x 2,5 mm²
+Elektromagnetische Verträglichkeit EN 61800-3
+Störaussendung EN 61000-6-3
+Störfestigkeit EN61000-6-2; EN55022
+Schnittstellen
+Protokolle Ethernet, RS 485
+SNMP v2 und v3
+Modbus TCP, RTU
+TCP/IP
+Anschluss-Set
+Ausführung Lieferumfang Bestell-Nr.
+1 Strangregulierventil 1½"
+Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 1½" B526000448
+1 Kugelhahn mit Entleerung 1½"
+Wärmemengenzähler 1 Belimo Wärmemengenzähler B526000475
+1 Strangregulierventil 2"
+B526000448
+Standardanschlussset + Wärmemengenzähler 1 Kugelhahn mit Entleerung 1½“
+B526000475
+1 Belimo Durchflusssensor
+45
+
+=== IT_Cooling_DE PDF PAGE 49 ===
+iQdata Cooling
+SideCooler DX von SCHÄFER –
+Die Kühllösung mit Kältemittel
+Technische Daten
+Allgemeine Daten DX 4,5 kW DX 8 kW DX 10 kW DX 15 kW DX 20 kW DX 25 kW
+Nennkühlleistung SideCooler, trocken, 4,5 kW 8 kW 10 kW 15 kW 20 kW 28 kW
+ohne latente Wärme
+Regelung Kühlleistung Stufenlos von 40 % bis 100 %
+Kältemitteltyp R32
+SideCooler technische Daten
+Anzahl der Ventilatoren bei Nennkühlleistung 2 Stück 2 Stück 3 Stück 4 Stück 5 Stück 5/6 Stück
+Max. mögliche Anzahl der Ventilatoren* 5/6 Stück 5/6 Stück 5/6 Stück 5/6 Stück 5/6 Stück 5/6 Stück
+Luftdurchsatz bei Nennleistung 1.400 m3/h 2.500 m3/h 3.500 m3/h 4.600 m3/h 6.200 m3/h 7.200 m3/h
+Luftdurchsatz bei max. Ventilatorbestückung* 6.300/7.000 m3/h
+Max. Leistung je EC-Ventilator 170 W
+Max. Strom je EC-Ventilator 1,4 A
+Max. Strom bei vollständiger Ventilatorbestückung 1.050 W
+Elektrische Einspeisung Innengerät 230 V/1 ph/50 Hz
+Leistungsaufnahme bei Nennkühlleistung 300 W 300 W 470 W 650 W 820 W 1.050 W
+Filterklasse (optional) EU 3 oder EU 4
+Wärmetauscher Oberfläche 8,4 m2 18,4 m2 18,4 m2 37,2 m2 37,2 m2 59,4 m2
+Rohrinhalt 0,8 dm3 1,6 dm3 1,6 dm3 3,6 dm3 3,6 dm3 5,4 dm3
+Material Rohrleitung Kupfer/Lamellen Aluminium
+Maße Innengerät
+Breite 300 mm 300 mm 300 mm 300 mm 300 mm 300 mm
+Höhe 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm
+Tiefe 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm 1.000/1.200 mm
+Gewicht mit Ventilatoren* 150/160 kg 150/160 kg 154/168 kg 160/170 kg 160/170 kg 165/175 kg
+Geräuschpegel bei Nennkühlleistung, off. Ausführung 79 dB(A) 79 dB(A) 85 dB(A) 85 dB(A) 87 dB(A) 90 dB(A)
+Anschlüsse Innengerät
+Flüssigkeitsleitung Ø 10 mm 10 mm 10 mm 10 mm 10 mm 12 mm
+Gasleitung Ø 16 mm 16 mm 16 mm 16 mm 22 mm 28 mm
+Kondensatleitung Ø ½ " ½ " ½ " ½ " ½ " ½ "
+Außengerät technische Daten Zum Sidecooler immer das dazugehörige Außengerät bestellen
+Breite 809 mm 950 mm 1.050 mm 1.050 mm 1.050 mm 1.050 mm
+Höhe 630 mm 943 mm 1.338 mm 1.338 mm 1.338 mm 1.338 mm
+Tiefe 300 mm 330 mm 370 mm 370 mm 370 mm 370 mm
+Gewicht (netto) 46 kg 71 kg 121 kg 129 kg 129 kg 135 kg
+Inhalt Kältemittel 2,5 kg 3,5 kg 5,0 kg 5,0 kg 7,7 kg 7,7 kg
+Max. Leistung (Abstand/Höhenunterschied) 50/30 m
+Leitungsanschlüsse
+Flüssigkeitsleitung Ø 10 mm 10 mm 10 mm 10 mm 10 mm 12 mm
+Gasleitung Ø 16 mm 16 mm 16 mm 16 mm 22 mm 28 mm
+Vorfüllung m. Kältemittel ausreichend f. Leitungslänge 30 m
+Geräuschpegel (Abstand 1 m, Höhe 1,5 m) 44 dB(A) 47 dB(A) 49 dB(A) 50 dB(A) 58 dB(A) 58 dB(A)
+Leistungsaufnahme 0,89 kW 1,89 kW 2,5 kW 4,06 kW 6,21 kW 7,26 kW
+Stromverbrauch 4,01 A 8,04 A 12,53 A 6,49 A 10,0 A 11,5 A
+Elektrische Einspeisung 230 V/1 ph/50 Hz 230 V/1 ph/50 Hz 230 V/1 ph/50 Hz 400 V/3 ph/50 Hz 400 V/3 ph/50 Hz 400 V/3 ph/50 Hz
+Außentemperaturbereich - 15 bis + 43 °C
+Kühlleistung
+4,5 kW 8 kW 11 kW 14 kW 22 kW 28 kW
+Außenluft 35 °C/Rückluft 35 °C/25 % Feuchte
+* Bauhöhe 2.000/2.200 mm
+49
+
+=== IT_Cooling_DE PDF PAGE 54 ===
+Das intelligente Rechenzentrum
+BackCooler
+BackCooler
+Technische Daten 19 kW 23 kW 30 kW
+Kühlung
+Nennkühlleistung * (Vorlauf: 18 °C / Rücklauf: 24 °C) 19 kW 23 kW 30 kW
+Kaltwasservolumenstrom * 3,0 m³/h 3,6 m³/h 4,7 m³/h
+Kühlmedium Wasser- oder Wasser-Glykol-Gemisch bis 33 %
+Wasserseitiger Druckverlust * 19 KPa 18 KPa 29 KPa
+Betriebsdruck max. 10 bar 10 bar 10 bar
+Max. Luftvolumenstrom* 4.000 m³/h 5.000 m³/h 6.000 m³/h
+Max. Raumfeuchte 8 g/kg tr. Luft 8 g/kg tr. Luft 8 g/kg tr. Luft
+Anschluss Kaltwasser 1 1/4" 1 1/4" 1 1/4"
+Abmessungen und Gewicht
+Tiefe 120 mm 120 mm 120 mm
+Breite 600 mm 700 mm 800 mm
+Höhe 2.000/2.200 mm 2.000/2.200 mm 2.000/2.200 mm
+Gewicht 53 kg 54 kg 55 kg
+* Andere Leistungen, z. B. 40 kW auf Anfrage
+BackCooler
+Bestell-Nr. Bestell-Nr.
+Typ
+RAL 7035 RAL 9005
+Anschlussbaugruppe oben, Türanschlag links
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620100 B512620150
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622100 B512622150
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720100 B512720150
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722100 B512722150
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820100 B512820150
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822100 B512822150
+Anschlussbaugruppe oben, Türanschlag rechts
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620300 B512620350
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622300 B512622350
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720300 B512720350
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722300 B512722350
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820300 B512820350
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822300 B512822350
+Anschlussbaugruppe unten, Türanschlag links
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620200 B512620250
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622200 B512622250
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720200 B512720250
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722200 B512722250
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820200 B512820250
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822200 B512822250
+Anschlussbaugruppe unten, Türanschlag rechts
+IS-1 BackCooler 23 3R 600 x 2.000 mm B512620400 B512620450
+IS-1 BackCooler 23 3R 600 x 2.200 mm B512622400 B512622450
+IS-1 BackCooler 23 3R 700 x 2.000 mm B512720400 B512720450
+IS-1 BackCooler 23 3R 700 x 2.200 mm B512722400 B512722450
+IS-1 BackCooler 23 3R 800 x 2.000 mm B512820400 B512820450
+IS-1 BackCooler 23 3R 800 x 2.200 mm B512822400 B512822450
+Zubehör
+BackCooler Schottblende B506783950 B506783960
+* In Abhängigkeit von der kundenspezifischen Auslegung
+54
+
+=== IT_Cooling_DE PDF PAGE 57 ===
+iQdata Cooling
+Inside Ventilation-Unit von SCHÄFER –
+Die aktive Rücktürkühlungslösung
+ Beim Einsatz der IVU wird gezielt durch die Axialventilatoren  Die Konstruktion der IVU ist so ausgeführt, dass bei einem
+die Luftführung im Warmbereich optimiert. Dadurch werden Einsatz ausreichend Platz für Kabelmanagement und
+Wärmenester vermieden und ein Rückströmen in den Steckdosenleisten vorhanden ist.
+Kaltbereich verhindert.  Wirtschaftliche Lösung durch den Einsatz einer standardi-
+ Im Bereich der Schwachlast der verbauten Komponenten sierten Industriesteuerung.
+wird durch die IVU die Wärmeübertragung in den BackCooler  Ausfallsicherer Betrieb der IVU durch optionale externe
+gewährleistet. A/B Umschaltung.
+ Der Aufbau der IVU erfolgt an der Innenseite des BackCoolers.
+Aufgrund dieser innenliegenden Montage wird das Außen-
+maß des Schrankes nicht verändert, so dass bestehende
+Fluchtwege in Gängen eingehalten werden.
+Technische Daten
+Gehäuse Stahlblech pulverbeschichtet RAL 9005
+Abmessungen entsprechend BackCooler-Größe Nennmaß Rack (H x B) Maße IVU (H x B x T)
+Art. Nr. B506020600 2.000 x 600 mm 1.702 x 403 x 153 mm
+Art. Nr. B506020700 2.000 x 700 mm 1.702 x 503 x 153 mm
+Art. Nr. B506020800 2.000 x 800 mm 1.702 x 603 x 153 mm
+Art. Nr. B506022600 2.200 x 600 mm 1.902 x 403 x 153 mm
+Art. Nr. B506022700 2.200 x 700 mm 1.902 x 503 x 153 mm
+Art. Nr. B506022800 2.200 x 800 mm 1.902 x 603 x 153 mm
+Kühlung
+Ventilatoren 4 Stück EC-Axialventilatoren, stufenlos regelbar, jew. 1.125 m³/h bei Δp = 100 Pa
+Luftvolumenstrom max. 4.500 m³/h
+Elektronik
+Netzanschluss 1~ / 230 V / 50 Hz, IEC 60320 C14 Einbaustecker inkl. Auszugsicherungsbügel
+Leistungsaufnahme max. 570 W
+Vorsicherung 10 A
+Steuerspannung 24 V
+Schutzgrad IP20
+Sensoren
+Bidirektionaler Luftstromsensor Messung der Normalgeschwindigkeit (w) von Luft
+N
+Messbereich: - 2,5…0…+ 2,5 m/s
+Messgenauigkeit: ± 5 % v. Mw. (Messwert) + (1 % v. MBE (Messbereichsendwert); min. 0,05 m/s)
+Anschluss über Rundsteckverbinder
+Externe Schnittstellen
+Potentialfreier Ausgang Sammelstörmeldung bei:
+- Ventilatorstörung
+- Kabelbruch am Luftstromsensor
+- Ausfall der Regelung
+Die Störung wird zusätzlich am Display in Rot angezeigt, dort lässt sich die vorhandene Strömungs-
+geschwindigkeit ablesen und die Nummer des defekten Ventilators wird eingeblendet
+Redundanz
+Ventilatoren Die Ventilatoren wurden so ausgelegt, dass bei Ausfall eines Ventilators die verbleibenden Ventilatoren
+den zur Kühlung benötigten Luftvolumenstrom allein fördern können. Fällt ein Ventilator aus, wird
+das von der Regelung erkannt und die übrigen Ventilatoren laufen dann mit einer Drehzahl von 100 %.
+Optional
+A/B Umschaltung Externe A/B-Box zur automatischen, unterbrechungsfreien Umschaltung der Versorgungsspannung
+für die Inside Ventilation-Unit. Die A/B-Box kann an einer Halterung im Rack montiert werden.
+Art. Nr. B506347600 Maße / Gewicht: 160 x 145 x 77 mm / 450 g
+Umschaltzeit 0,5 s
+Eingangsspannung 2 x 230 V AC
+Eingangsstrom max. 16 A
+Leistung max. 3600 VA
+57
+
+=== IT_Cooling_DE PDF PAGE 61 ===
+iQdata Cooling
+InRack DLC Standard und Extreme –
+Die Direktwasserkühlung mit Warmwasser
+Maße
+Abmessungen IS-1 Serverrack
+Breite 800 mm
+Höhe 2.200 mm
+Tiefe 1.400 mm
+Abmessungen Wärmeübertragereinschub
+Breite 19“
+Höhe 6 HE
+Tiefe 1.000 mm, ohne Kupplungen
+Technische Daten
+Standard Extreme
+Kühlleistung (bis zu) 50 kW 150 kW
+Volumenstrom 4,5 m³/h 15 m³/h
+Kaltwasservorlauf, primär 39 °C 40 °C
+Kaltwasserrücklauf, primär 44 °C 50 °C
+Kaltwasservorlauf, sekundär 50 °C 43 °C
+Kaltwasserrücklauf, sekundär 55 °C 55 °C
+Differenzdruck für IT-Komponenten 50 kPa 170 kPa
+Differenzdruck primär 22 kPa 80 kPa
+Anzahl der anschließbaren IT-Komponenten In Abhängigkeit des verwendeten Manifold
+Anschluss an Manifold DN32 (11/4“ ÜM flachdichtend)
+Anschluss an IT-Komponenten DN8 (1/4“ AG gew. dich. Manifold, Leck. freie Ku.)
+Netzanschluss 1 ph-230V / 50 Hz
+Leistungsaufnahme max. 2 kW
+Kommunikationsschnittstellen
+Schnittstellen Modbus TCP, http / https, BACnet IP (optional), SNMP V2 und V3
+Potentialfreie Ausgänge 4 Stück (konfigurierbar)
+61
+
+=== IT_Cooling_DE PDF PAGE 63 ===
+iQdata Cooling
+Manifoldsystem von SCHÄFER – Universelle
+Verteilungseinheit für Hochleistungsserver
+Technische Daten Manifold 1500
+Modell 1500 UNF 7-16-20 1500 UNF 9-16-18 1500 UNF 3-4-16 1500 UNF 7-8-14
+Maße ohne Kupplung (L x B x H) 50 mm x 50 mm x 1.601mm 50 mm x 50 mm x 1.601mm 50 mm x 50 mm x 1.601mm 50 mm x 50 mm x 1.601mm
+Gewicht 12,81 kg 12,81 kg 12,81 kg 12,81 kg
+Kupplung UQD02 UQD04 UQD06 UQD08
+Anzahl Anschlüsse 31 31 31 31
+Wasseranschluss Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5
+Entlüftung Oben G ½ Oben G ½ Oben G ½ Oben G ½
+Entleerung Unten ¾ Unten ¾ Unten ¾ Unten ¾
+Material Edelstahl 304 Edelstahl 304 Edelstahl 304 Edelstahl 304
+Betriebsdruck 15 bar 15 bar 15 bar 15 bar
+Systemtemperatur -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C
+Bestell-Nr.
+Montiert B508061305 B508061315 B508061325 B508061335
+Bezeichnung Manifold UQD02 1500 m. Manifold UQD04 1500 m. Manifold UQD06 1500 m. Manifold UQD08 1500 m.
+Verpackt (Paket) B508061300 B508061310 B508061320 B508061330
+Bezeichnung Manifold UQD02 1500 p. Manifold UQD04 1500 p. Manifold UQD06 1500 p. Manifold UQD08 1500 p.
+Technische Daten Manifold 1800
+Modell 1800 UNF 7-16-20 1800 UNF 9-16-18 1800 UNF 3-4-16 1800 UNF 7-8-14
+Maße ohne Kupplung (L x B x H) 50 mm x 50 mm x 1.906 mm 50 mm x 50 mm x 1.906 mm 50 mm x 50 mm x 1.906 mm 50 mm x 50 mm x 1.906 mm
+Gewicht 15,37 kg 15,37 kg 15,37 kg 15,37 kg
+Kupplung UQD02 UQD04 UQD06 UQD08
+Anzahl Anschlüsse 38 38 38 38
+Wasseranschluss Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5 Tri Clamp 42,2/50,5
+Entlüftung Oben G ½ Oben G ½ Oben G ½ Oben G ½
+Entleerung Unten ¾ Unten ¾ Unten ¾ Unten ¾
+Material Edelstahl 304 Edelstahl 304 Edelstahl 304 Edelstahl 304
+Betriebsdruck 15 bar 15 bar 15 bar 15 bar
+Systemtemperatur -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C -20 °C / +100 °C
+Bestell-Nr.
+Montiert B508061345 B508061355 B508061365 B508061375
+Bezeichnung Manifold UQD02 1800 m. Manifold UQD04 1800 m. Manifold UQD06 1800 m. Manifold UQD08 1800 m.
+Verpackt (Paket) B508061340 B508061350 B508061360 B508061370
+Bezeichnung Manifold UQD02 1800 p. Manifold UQD04 1800 p. Manifold UQD06 1800 p. Manifold UQD08 1800 p.
+63
+
+=== IT_Cooling_DE PDF PAGE 65 ===
+iQdata Cooling
+ProtectaCool Rack – Effiziente & sichere
+Wasseraufbereitung für Direct Liquid Cooling
+Das ProtectaCool Rack ist speziell für hohe Leistungsdichten
+bis zu 100 kW pro Rack ausgelegt und integriert alle hydrau-
+lischen Kernfunktionen in einem abgestimmten Gesamtsystem.
+Das System kann auf zwei Weisen eingesetzt werden, In Reihe
+(voll durchströmt) und parallel. Durch die Parallelschaltung
+lassen sich bis 1.000 kW mit den gleichen Komponenten be-
+dienen, da nur ein Teilstrom entnommen wird.
+Integrierte Hauptkomponenten
+ Vakuumentgaser: Entfernung freier und gelöster Gase
+für luftfreies Wasser
+ Schlamm- und Magnetitabscheider: Schutz vor Abrasion,
+Ablagerungen und Korrosion
+ Druckhaltungssystem: Konstante Systemdrücke und
+Betriebssicherheit
+ Entsalzungseinheit inkl. automatischer Nachspeisung:
+Regulierung und Stabilisierung der Wasserchemie
+ Optimierte Verrohrung: Minimierte Druckverluste und
+hohe Energieeffizienz
+ IS-1 Rack mit Stromversorgung und Beleuchtung
+ Monitoring-Schnittstellen (GLT und IP)
+Das System ist modular skalierbar – von kompakten Einzelrack-
+Lösungen bis hin zu redundanten Systemarchitekturen für
+hochverfügbare Umgebungen.
+ProtectaCool Rack – eine Lösung von
+Weitere Ausführungen in Material und Leistung auf Anfrage.
+SCHÄFER IT-Systems
+Benefits Features
+ Optimiert für Direct Liquid Cooling  Modularer Systemaufbau
+ Integration in Primär- und Sekundärkreisläufe  Vorkonfiguriert und getestete Plug-and-Play-Lösung
+ Reduzierter Energieverbrauch durch effiziente Flüssigkeitskühlung  Einfache Einbindung in bestehende Hydraulik-Systeme
+ Schnell implementierbar durch vorkonfigurierte Module  Wartungs- und betriebsfreundliches Design
+ Effiziente Wärmenutzung und bessere PUE-Werte  Dauerhafte Überwachung über GLT- und IP-Schnittstellen
+ Ressourcenschonender Betrieb durch stabile Wasserqualität  Kompatibel mit gängigen Protokollen
+ Zukunftssichere Infrastruktur für KI, HPC, Edge und Hybrid Cloud  Geeignet für Wasser und Glykolgemische
+65
+
+=== IT_Cooling_DE PDF PAGE 69 ===
+iQdata Cooling
+Kaltwassersätze von SCHÄFER – Für jedes
+Produkt die entsprechende Rückkühlung
+Technische Daten
+Slave-Version* Bestell-Nr. B7802700 B7802710 B7802720 B7802730
+Master-Version* Bestell-Nr. B7802740 B7802750 B7802760 B7802770
+Kühlleistung 11,3 kW 14,9 kW 26,9 kW 47,0 kW
+Gesamtleistungsaufnahme 3,62 kW 4,26 kW 8,64 kW 14,8 kW
+Stromaufnahme 9,33 A 9,89 A 18,00 A 27,90 A
+Luftvolumenstrom 6.211 m³/h 12.361 m³/h 11.481 m³/h 22.958 m³/h
+Kältemitteltyp R290
+GWP 3.0
+Kältemittelfüllmenge 1,2 kg 2,3 kg 3,0 kg 3,9 kg
+CO2-Äquivalent 3,6 kg 6,9 kg 9,0 kg 11,7 kg
+Ein-/Austrittstemp. Medium 24,0/18,0 °C
+Wasservolumenstrom 1,806 m³/h 2,364 m³/h 4,247 m³/h 7,474 m³/h
+Freie Kühlung Leistung 11,0 kW 14,0 kW 22,0 kW 40,0 kW
+Glykol Eintrittstemperatur 24,0 °C
+Außenlufttemperatur 4,0 °C
+Spannungsversorgung 3/400/50 Ph/V/Hz
+Ber. Schallleistungspegel 74 dB(A) 78 dB(A) 80 dB(A) 83 dB(A)
+Schalldruckpegel (10,0 m) 42 dB(A) 46 dB(A) 48 dB(A) 51 dB(A)
+Pufferspeicher – Volumen 30 L 60 L 60 L 160 L
+Maximale Leistungsaufnahme 1,1 kW 1,37 kW 2,41 kW 2,41 kW
+Maximale Stromaufnahme – FLA 2,10 A 2,50 A 4,10 A 4,10 A
+* Die Slave Version ist als Stand-alone Gerät konzipiert. Wird ein redundantes System benötigt, ist die Master Version mit auszuwählen.
+Maße/Gewicht
+Länge 1.700 mm 1.700 mm 2.330 mm 2.330 mm
+Breite 1.025 mm 1.025 mm 1.025 mm 1.025 mm
+Höhe 2.121 mm 2.121 mm 2.121 mm 2.221 mm
+Gewicht 600 kg 650 kg 850 kg 950 kg
+69
+
+=== IT_Cooling_DE PDF PAGE 71 ===
+iQdata Cooling
+Kaltwassersätze von SCHÄFER –
+Mit Inverter-Technologie ohne Freikühlung
+Technische Daten
+Bestell-Nr. B7802600 B7802610 B7802620 B7802630 B7802640 B7802650
+Leistung 5 kW 8 kW 13 kW 18 kW 22 KW 26 kW
+Kühlleistung 1) 6,0 (2,1 ~ 7,4) kW 8,0 (2,8 ~ 9,8) kW 11,0 (3,9 ~ 13,0) kW 15,0 (5,4 ~ 18,0) kW 19,0 (7,6 ~ 21,0) kW 23,0 (8,2 ~ 26,0) kW
+Heizleistung 2) 6,0 (2,5 ~ 10,5) kW 8,0 (3,6 ~ 13,0) kW 11,0 (4,8 ~ 16,0) kW 16,0 (6,3 ~ 22,0) kW 20,0 (8,3 ~ 26,3) kW 25,0 (8,5 ~ 33,0) kW
+SEER 5,0 5,0 5,2 5,2 5,0 4,4
+Sc 197 % 196 % 205 % 205 % 197 % 173 %
+EER 3,2 3,0 3,0 3,0 3,0 3,0
+SCOP 4,9 4,9 4,9 4,9 4,5 4,3
+Sh 193 % 191 % 193 % 192 % 177 % 169 %
+COP 4,7 4,6 4,7 4,6 4,5 4,4
+Leistungsbereich Inverter 30-100 % 30-100 % 30-100 % 30-100 % 35-100 % 30-100 %
+Kältemittel R290
+Kältemittelfüllmenge 0,8 kg 0,9 kg 1,2 kg 1,8 kg 2,4 kg 2,4 kg
+Anzahl Kältekreisläufe 1 1 1 1 1 1
+Anzahl Kompressoren 1 1 1 1 1 1
+Elektr. Leistungsaufnahme Kühlen 1) 1,9 kW 2,7 kW 3,7 kW 5,0 kW 6,3 kW 8,5 kW
+Elektr. Leistungsaufnahme Heizen 1,3 kW 1,7 kW 2,3 kW 3,5 kW 4,4 kW 5,7 kW
+Elektr. Nennstromaufnahme, Kühlen 8,3 A 11,7 A 5,6 A 7,6 A 9,6 A 12,9 A
+Elektrische Stromaufnahme max. 18,7 A 19,1 A 11,1 A 11,7 A 15,2 A 16,7 A
+Spannungsversorgung 230/1~/50 V/Ph/Hz 400/3~/50 V/Ph/Hz
+Schutzart IP X4
+Schallleistungspegel Standard 66,0 dB(A) 68,0 dB(A) 69,0 dB(A) 70,0 dB(A) 72,0 dB(A) 74,0 dB(A)
+Schalldruckpegel Standard 3) 35,0 dB(A) 37,0 dB(A) 38,0 dB(A) 39,0 dB(A) 40,0 dB(A) 42,0 dB(A)
+Nennvolumenstrom Kühlen 1,0 m³/h 1,4 m³/h 1,9 m³/h 2,6 m³/h 3,3 m³/h 4,0 m³/h
+Nennvolumenstrom Heizen 1,0 m³/h 1,4 m³/h 1,9 m³/h 2,8 m³/h 3,4 m³/h 4,3 m³/h
+Druckverlust intern 15 kPa 20 kPa 25 kPa 40 kPa 45 kPa 50 kPa
+Druckverlust Verfügbar 65 kPa 50 kPa 49 kPa 75 kPa 150 kPa 100 kPa
+Mediumanschluss, Eintritt 1" 1" 1" 1" 1 1/4" 1 1/4"
+Mediumanschluss, Austritt 1" 1" 1" 1" 1 1/4" 1 1/4"
+Luftvolumenstrom Kühlen 3.000 m³/h 4.000 m³/h 5.500 m³/h 7.000 m³/h 12.000 m³/h 13.000 m³/h
+Luftvolumenstrom Heizen 3.000 m³/h 3.600 m³/h 5.100 m³/h 6.000 m³/h 10.000 m³/h 11.000 m³/h
+Anzahl der Ventilatoren 1 1 1 2 2 2
+Maße / Gewicht
+Länge 1.126 mm 1.276 mm 1.126 mm 1.276 mm
+Breite 486 mm 522 mm 509 mm 540 mm
+Höhe 873 mm 973 mm 1.378 mm 1.580 mm
+Transportgewicht ca. 112 114 152 168 240 250
+Betriebsgewicht ca. 148 150 190 208 281 291
+Arbeitsbereiche
+Kühlen -15 bis +45 °C Außentemperatur
+Heizen -25 bis +32 °C Außentemperatur
+Kühlen -15 bis + 25 °C Mediumaustrittstemperatur
+Heizen +30 bis + 70 °C Mediumaustrittstemperatur
+Zubehör
+Bestell-Nr.
+VK-KWS Schwingungsdämpferset SD2 B7802660
+VK-KWS Externer Netztrennschalter RVS B7802670
+VK-KWS Kabel-FB RVS 50-260 Pro B7802680
+1) Lufteintrittstemperatur TK 35 °C, Mediumeintritt 12 °C, Mediumaustritt 7 °C, 0 % Glykolkonzentration
+2) Lufteintrittstemperatur TK 7 °C, Mediumeintritt 30 °C, Mediumaustritt 35 °C, 0 % Glykolkonzentration
+3) Abstand 10 m Freifeld
+71

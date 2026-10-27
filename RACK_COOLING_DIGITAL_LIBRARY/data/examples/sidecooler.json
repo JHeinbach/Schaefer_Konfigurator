@@ -1,0 +1,10 @@
+{
+  "family": "sidecooler",
+  "generation": "enterprise2026",
+  "height_mm": 2200,
+  "depth_mm": 1200,
+  "fans": 4,
+  "form": "H",
+  "connection": "top",
+  "plinth_mm": 0
+}

@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/sidecooler_core__w297_h2000_d1200_generationcw2022.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

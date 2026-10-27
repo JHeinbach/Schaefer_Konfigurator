@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/rack_controller__w437_d210_he1_fans0.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

@@ -1,0 +1,1134 @@
+[
+  {
+    "article": "B503201011",
+    "module": "slotin__w105_h1710_d934_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1000,
+    "mount_side": "left",
+    "connection": "top"
+  },
+  {
+    "article": "B503201211",
+    "module": "slotin__w105_h1710_d1134_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1200,
+    "mount_side": "left",
+    "connection": "top"
+  },
+  {
+    "article": "B503221011",
+    "module": "slotin__w105_h1710_d934_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1000,
+    "mount_side": "left",
+    "connection": "top"
+  },
+  {
+    "article": "B503221211",
+    "module": "slotin__w105_h1710_d1134_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1200,
+    "mount_side": "left",
+    "connection": "top"
+  },
+  {
+    "article": "B503201021",
+    "module": "slotin__w105_h1710_d934_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1000,
+    "mount_side": "right",
+    "connection": "top"
+  },
+  {
+    "article": "B503201221",
+    "module": "slotin__w105_h1710_d1134_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1200,
+    "mount_side": "right",
+    "connection": "top"
+  },
+  {
+    "article": "B503221021",
+    "module": "slotin__w105_h1710_d934_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1000,
+    "mount_side": "right",
+    "connection": "top"
+  },
+  {
+    "article": "B503221221",
+    "module": "slotin__w105_h1710_d1134_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1200,
+    "mount_side": "right",
+    "connection": "top"
+  },
+  {
+    "article": "B503201010",
+    "module": "slotin__w105_h1710_d934_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1000,
+    "mount_side": "left",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503201210",
+    "module": "slotin__w105_h1710_d1134_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1200,
+    "mount_side": "left",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503221010",
+    "module": "slotin__w105_h1710_d934_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1000,
+    "mount_side": "left",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503221210",
+    "module": "slotin__w105_h1710_d1134_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1200,
+    "mount_side": "left",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503201020",
+    "module": "slotin__w105_h1710_d934_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1000,
+    "mount_side": "right",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503201220",
+    "module": "slotin__w105_h1710_d1134_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2000,
+    "rack_depth_mm": 1200,
+    "mount_side": "right",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503221020",
+    "module": "slotin__w105_h1710_d934_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1000,
+    "mount_side": "right",
+    "connection": "bottom"
+  },
+  {
+    "article": "B503221220",
+    "module": "slotin__w105_h1710_d1134_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "rack_height_mm": 2200,
+    "rack_depth_mm": 1200,
+    "mount_side": "right",
+    "connection": "bottom"
+  },
+  {
+    "article": "B512620100",
+    "module": "backcooler__w600_h2000_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620150",
+    "module": "backcooler__w600_h2000_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622100",
+    "module": "backcooler__w600_h2200_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622150",
+    "module": "backcooler__w600_h2200_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720100",
+    "module": "backcooler__w700_h2000_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720150",
+    "module": "backcooler__w700_h2000_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722100",
+    "module": "backcooler__w700_h2200_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722150",
+    "module": "backcooler__w700_h2200_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820100",
+    "module": "backcooler__w800_h2000_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820150",
+    "module": "backcooler__w800_h2000_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822100",
+    "module": "backcooler__w800_h2200_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822150",
+    "module": "backcooler__w800_h2200_d120_sideleft_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620300",
+    "module": "backcooler__w600_h2000_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620350",
+    "module": "backcooler__w600_h2000_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622300",
+    "module": "backcooler__w600_h2200_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622350",
+    "module": "backcooler__w600_h2200_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720300",
+    "module": "backcooler__w700_h2000_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720350",
+    "module": "backcooler__w700_h2000_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722300",
+    "module": "backcooler__w700_h2200_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722350",
+    "module": "backcooler__w700_h2200_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820300",
+    "module": "backcooler__w800_h2000_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820350",
+    "module": "backcooler__w800_h2000_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822300",
+    "module": "backcooler__w800_h2200_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822350",
+    "module": "backcooler__w800_h2200_d120_sideright_top1",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620200",
+    "module": "backcooler__w600_h2000_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620250",
+    "module": "backcooler__w600_h2000_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622200",
+    "module": "backcooler__w600_h2200_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622250",
+    "module": "backcooler__w600_h2200_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720200",
+    "module": "backcooler__w700_h2000_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720250",
+    "module": "backcooler__w700_h2000_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722200",
+    "module": "backcooler__w700_h2200_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722250",
+    "module": "backcooler__w700_h2200_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820200",
+    "module": "backcooler__w800_h2000_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820250",
+    "module": "backcooler__w800_h2000_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822200",
+    "module": "backcooler__w800_h2200_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822250",
+    "module": "backcooler__w800_h2200_d120_sideleft_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620400",
+    "module": "backcooler__w600_h2000_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512620450",
+    "module": "backcooler__w600_h2000_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622400",
+    "module": "backcooler__w600_h2200_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512622450",
+    "module": "backcooler__w600_h2200_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720400",
+    "module": "backcooler__w700_h2000_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512720450",
+    "module": "backcooler__w700_h2000_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722400",
+    "module": "backcooler__w700_h2200_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512722450",
+    "module": "backcooler__w700_h2200_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820400",
+    "module": "backcooler__w800_h2000_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512820450",
+    "module": "backcooler__w800_h2000_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822400",
+    "module": "backcooler__w800_h2200_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "7035",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B512822450",
+    "module": "backcooler__w800_h2200_d120_sideright_top0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "ral": "9005",
+    "rated_kw": null,
+    "issue": "C54-rating"
+  },
+  {
+    "article": "B506020600",
+    "module": "ivu__w403_h1702_d153",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B506022600",
+    "module": "ivu__w403_h1902_d153",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B506020700",
+    "module": "ivu__w503_h1702_d153",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B506022700",
+    "module": "ivu__w503_h1902_d153",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B506020800",
+    "module": "ivu__w603_h1702_d153",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B506022800",
+    "module": "ivu__w603_h1902_d153",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B508061300",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd02",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061305",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd02",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061310",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd04",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061315",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd04",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061320",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd06",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061325",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd06",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061330",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd08",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061335",
+    "module": "manifold__w50_d50_h1601_ports31_couplinguqd08",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061340",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd02",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061345",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd02",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061350",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd04",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061355",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd04",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061360",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd06",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061365",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd06",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B508061370",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd08",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": false
+  },
+  {
+    "article": "B508061375",
+    "module": "manifold__w50_d50_h1906_ports38_couplinguqd08",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "mounted": true
+  },
+  {
+    "article": "B7802700",
+    "module": "chiller__w1025_d1700_h2121_kw11p3",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": false
+  },
+  {
+    "article": "B7802740",
+    "module": "chiller__w1025_d1700_h2121_kw11p3",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": true
+  },
+  {
+    "article": "B7802710",
+    "module": "chiller__w1025_d1700_h2121_kw14p9",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": false
+  },
+  {
+    "article": "B7802750",
+    "module": "chiller__w1025_d1700_h2121_kw14p9",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": true
+  },
+  {
+    "article": "B7802720",
+    "module": "chiller__w1025_d2330_h2121_kw26p9",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": false
+  },
+  {
+    "article": "B7802760",
+    "module": "chiller__w1025_d2330_h2121_kw26p9",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": true
+  },
+  {
+    "article": "B7802730",
+    "module": "chiller__w1025_d2330_h2221_kw47",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": false
+  },
+  {
+    "article": "B7802770",
+    "module": "chiller__w1025_d2330_h2221_kw47",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "master": true
+  },
+  {
+    "article": "B7802600",
+    "module": "outdoor__w1126_h873_d486_fans1_kw5",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B7802610",
+    "module": "outdoor__w950_h943_d330_fans1_kw8",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B7802620",
+    "module": "outdoor__w1276_h973_d522_fans1_kw13",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B7802630",
+    "module": "outdoor__w1126_h1378_d509_fans2_kw18",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B7802640",
+    "module": "outdoor__w1276_h1580_d540_fans2_kw22",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    }
+  },
+  {
+    "article": "B7802650",
+    "module": "outdoor__w1276_h1580_d540_fans2_kw26",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    }
+  }
+]

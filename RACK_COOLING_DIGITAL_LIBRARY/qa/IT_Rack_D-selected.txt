@@ -1,0 +1,674 @@
+=== IT_Rack_D PDF PAGE 14 ===
+IT-Rack IS-1
+Schranksystem
+Unser IT-Rack IS-1 zeichnet sich durch eine hohe Flexibilität dank Unsere Produktlösungen
+des innovativen Konzepts „Standard in Standard“ aus. Diese einzig-  IS-1 Serverschränke verfügen über beidseitig perforierte Türen
+artige Kombination von Standardabmessungen und Zubehör-  IS-1 Netzwerkschränke haben eine Glastür vorne, geschlossene
+komponenten schafft neue Möglichkeiten bereits ab der Stück- Türen hinten und einen Sockel mit perforierten Blenden
+zahl eins.  IS-1 Colocationracks sind in zwei oder drei Abteile mit gegen-
+Eine klare Definition wird durch „selbstsprechende Artikel- seitigem Zugriffschutz unterteilt und verfügen über beidseitig
+nummern“ gewährleistet, die eine einfache Identifizierung und perforierte Türen
+Bestellung ermöglichen. Das umfangreiche und schnell verfüg-  IS-1 Schutzschränke verfügen über IP54, eine Glastür vorne,
+bare Basis Komplettschrankportfolio ist in vier Ausprägungen geschlossene Türen hinten sowie einen geschlossenen Sockel
+verfügbar.
+Je nach Projekt fertigen wir gerne Sonderlösungen für Sie an – mit Systemfeatures für das IT-Rack IS-1
+Sonder-Abmaßen, -Zubehör, -Verkleidungsteilen, und -Farben.  Ausbauhöhe max. 47 HE (im Projektfall bis 56 HE möglich)
+Zusätzlich steht ein umfangreiches Zubehörprogramm für Sie  Tiefen bis 1.400 mm
+zur Verfügung.  Türöffnungswinkel, freistehend 240°, angereiht 180°
+ Zerlegbar durch die Kombination aus Schweißen und Schrauben
+ Statische Belastbarkeit bis 1.800 kg
+Maße IS-1 Schranksystem
+C
+D
+14
+A B
+F
+G
+C E
+F
+G
+Vorderansicht Seitenansicht Draufsicht
+H
+A Höhe, Außenmaß
+B Höhe, Innenmaß
+C Breite, Außenmaß
+D Breite, Innenmaß
+E Breite, Abstand Stellfuß
+F Tiefe, Außenmaß
+G Tiefe, Innenmaß
+H Tiefe, Abstand Stellfuß
+
+=== IT_Rack_D PDF PAGE 15 ===
+IV. Lösungen IT-Rack IS-1
+Nomenklatur mit „selbstsprechenden Artikelnummern“
+Pos. Ziffer Bedeutung Merkmal Pos. Ziffer Bedeutung Merkmal
+1 B festes Präfix 9 0 ohne Fronttür
+2 5 IS-1 Schrankserie 1 Sichttür
+3 0 Serverschrank Schrankart 2 geschlossen
+1 Schutzschrank IP54 3 passiv belüftet
+2 Colo 2-fach 4 Sichttür, 2-teilig*
+3 Colo 3-fach 5 geschlossen, 2-teilig
+5 Netzwerk 6 passiv belüftet, 2-teilig*
+6 Netzwerk belüftet 7 Rückwand
+4 6 600 Breite (mm) 10 0 ohne Rücktür
+7 700 1 Sichttür
+8 800 2 geschlossen
+5 + 6 12 1.200 Höhe (mm) 3 passiv belüftet
+18 1.800 4 Sichttür, 2-teilig*
+20 2.000 5 geschlossen, 2-teilig
+22 2.200 6 passiv belüftet, 2-teilig*
+7 + 8 06 600 Tiefe (mm) 7 Rückwand
+08 800 11 0 ohne Seitenwände
+09 900 2 beidseitig
+10 1.000 12 0 Lichtgrau RAL 7035 Farbe
+12 1.200 5 Tiefschwarz RAL 9005
+* ab Rackhöhe 2.000 mm
+Beispiel
+1 2 3 4 5 + 6 7 + 8 9 10 11 12
+B 5 0 8 22 12 3 3 0 5
+Bedeutung
+ IS-1 Serverschrank B800
+ Höhe 2.200 mm
+ Tiefe 1.200 mm
+ Einflüglige perforierte Türen vorne und hinten
+ Ohne Seitenwände
+ RAL 9005 Tiefschwarz
+Gestellhöhe (mm) Gestellbreite (mm) Gestelltiefe (mm)
+HE Nennmaß A B Nennmaß C D E Nennmaß F G H
+25 1.300 600 25 300 297 210 234,5 600 597 510 534,5
+34* 2.100 800 43 600 597 510 534,5 800 797 710 734,5
+38 2.100 900 43 700 697 610 634,5 900 897 810 834,5
+43 2.100 1.000 43 800 797 710 734,5 1.000 997 910 934,5
+47 2.100 1.200 43 1.000* 997 910 934,5 1.200 1.197 1.110 1.134,5
+52* 2.100 800 43 1.200* 1.197 1.110 1.134,5 1.400* 1.397 1.310 1.334,5
+56* 2.300 1.000 43
+zzgl. Dach (ohne Schrauben): 4,5 mm zzgl. je Seitenwand: 4,5 mm zzgl. je Tür: 6 mm
+zzgl. Dach (mit Schrauben): 10,5 mm
+zzgl. Stellfüße: min. 16 mm
+* nur auf Anfrage erhältlich
+15
+
+=== IT_Rack_D PDF PAGE 16 ===
+IT-Rack IS-1
+für Netzwerk-
+anwendungen
+Das Netzwerkrack IS-1 ist mit einer Sichttür vorne, einer geschlos- Material
+senen Rücktür und einem passiv belüfteten Sockel ausgestattet.  Grundgestell: Stahlblech 1,50 mm
+Die IS-1 Netzwerkschränke sind mit ein- und zweiflügligen Türen  Türen, Dach, Sockelblenden: Stahlblech 1,50 mm
+erhältlich. Sie verfügen über eine leichte Verkabelung durch den  Seitenteile: Stahlblech 0,75 mm
+offenen Bodenrahmen sowie ein Dach mit Kabeleinführungen.  19"-Lochwinkel: Stahlblech 2,00 mm
+Der Grundrahmen sowie sämtliche Verkleidungsteile besitzen  Sichtglas: Einscheibensicherheitsglas 3,00 mm
+eine hochwertige und robuste Pulverbeschichtung.
+Oberfläche/Farbe
+Schutzart: IP20  Grundrahmen und Verkleidungsteile: pulverbeschichtet,
+Rahmenabstand vorne: 112 mm RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+Statische Belastbarkeit: bis zu 1.800 kg  Innenausbau: verzinkt
+16
+
+=== IT_Rack_D PDF PAGE 17 ===
+IV. Lösungen IT-Rack IS-1
+Ausstattung  1 Dach, zweiteilig mit Stanzungen für Kabeleinführungen
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender seitlich (nicht bei B 600) und hinten sowie für bis zu 6 Lüfter,
+25-mm-Rasterlochung hinterer Ausbruch für Kabeleinführung durch Bürstenleiste
+ 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front- verschlossen
+seitiger und seitlicher Vierkantlochung für die Aufnahme von  2 Aktivlüfter mit Anschlusskabel (nur bei belüfteten Netzwerk-
+Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster- schränken, siehe Tabelle)
+stanzungen und gegenläufiger HE-Beschriftung  Offener Bodenrahmen
+ 1 Fronttür, mit Einscheibensicherheitsglas 3 mm, Schwenk-  1 Sockel H 100 mm, passiv belüftet (bei 47 HE Racks lose
+hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und beigelegt)
+4-Punkt-Verriegelung (bei Höhe 1.200 mm 2-Punkt)  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 1 Rücktür, geschlossen, mit Schwenkhebelgriff und Profilhalb-
+zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung Prüfungen/Normen
+(bei Höhe 1.200 mm 2-Punkt)  Erdung nach DIN VDE 0100-540
+ 2 Seitenwände, verschraubt (nur bei Schränken mit Seiten-  Einbauten nach IEC 60297, EIA 310-D
+wänden, siehe Tabelle)
+Schutzart: IP20
+Netzwerkschränke ohne Belüftung
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+Ausführung mit einflügligen Türen
+600 1.300 600 25 547 • B55612061220 B55612061225
+600 2.100 600 43 547 • B55620061220 B55620061225
+600 2.100 800 43 547 • B55620081220 B55620081225
+600 2.300 800 47 547 • B55622081220 B55622081225
+600 1.300 600 25 547 – B55612061200 B55612061205
+600 2.100 600 43 547 – B55620061200 B55620061205
+600 2.100 800 43 547 – B55620081200 B55620081205
+600 2.300 800 47 547 – B55622081200 B55622081205
+800 1.300 800 25 547 • B55812081220 B55812081225
+800 2.100 800 43 547 • B55820081220 B55820081225
+800 2.300 800 47 547 • B55822081220 B55822081225
+800 1.300 800 25 547 – B55812081200 B55812081205
+800 2.100 800 43 547 – B55820081200 B55820081205
+800 2.300 800 47 547 – B55822081200 B55822081205
+Ausführung mit geteilten Türen
+800 2.100 800 43 547 • B55820084520 B55820084525
+800 2.300 800 47 547 • B55822084520 B55822084525
+800 2.100 800 43 547 – B55820084500 B55820084505
+800 2.300 800 47 547 – B55822084500 B55822084505
+Netzwerkschränke mit Aktivlüfter im Dachblech
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+Ausführung mit einflügligen Türen
+600 1.300 600 25 347 • B56612061220 B56612061225
+800 2.100 800 43 547 • B56820081220 B56820081225
+800 2.100 900 43 647 • B56820091220 B56820091225
+800 2.100 1.000 43 747 • B56820101220 B56820101225
+800 2.100 1.200 43 747 • B56820121220 B56820121225
+Ausführung mit geteilten Türen
+800 2.100 800 43 547 • B56820084520 B56820084525
+800 2.300 1.000 43 747 • B56820104520 B56820104525
+800 2.100 1.200 43 747 • B56820124520 B56820124525
+17
+
+=== IT_Rack_D PDF PAGE 18 ===
+IT-Rack IS-1
+für Rechenzentrums-
+anwendungen
+Unser Serverrack IS-1 ist vielseitig verwendbar, vom kleinen Rechner- Oberfläche/Farbe
+raum bis zum Großrechenzentrum. Es ist für Anwendungen in  Grundrahmen und Verkleidungsteile: pulverbeschichtet,
+Kalt- oder Warmgangeinhausungen flexibel erweiterbar und mit RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+passiv belüfteten Türen (ein- oder zweiflüglig) und einem Dach  Innenausbau: verzinkt
+zur Kabeleinführung von oben ausgestattet. Der Grundrahmen
+sowie sämtliche Verkleidungsteile besitzen eine hochwertige Ausstattung
+und robuste Pulverbeschichtung.  1 Grundrahmen, zerlegbar, mit integrierter umlaufender
+25-mm-Rasterlochung
+Schutzart: IP20  4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front-
+Rahmenabstand vorne: 112 mm seitiger und seitlicher Vierkantlochung für die Aufnahme von
+Statische Belastbarkeit: bis zu 1.800 kg Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster-
+stanzungen und gegenläufiger HE-Beschriftung
+Material (bei Racks B 700 asymmetrisch rechts angeordnet)
+ Grundgestell: Stahlblech 1,50 mm  1 Fronttür, passiv belüftet (Hexagonallochung SW 6-6.7,
+ Türen/Dach: Stahlblech 1,50 mm freier Querschnitt 81 %), mit Schwenkhebelgriff und Profilhalb-
+ Seitenteile: Stahlblech 0,75 mm zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung
+ 19"-Lochwinkel: Stahlblech 2,00 mm (bei Höhe 1.200 mm 2-Punkt)
+18
+
+=== IT_Rack_D PDF PAGE 19 ===
+IV. Lösungen IT-Rack IS-1
+ 1 Rücktür, passiv belüftet (Hexagonallochung SW 6-6.7,  Offener Bodenrahmen
+freier Querschnitt 81 %), mit Schwenkhebelgriff und Profilhalb-  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung  1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+(bei Höhe 1.200 mm 2-Punkt) Erdungspunkt)
+ 2 Seitenwände, verschraubt (nur bei Schränken mit Seiten-
+wänden, siehe Tabelle unten) Prüfungen/Normen
+ 1 Dach, zweiteilig mit Stanzungen für Kabeleinführungen seitlich  Erdung nach DIN VDE 0100-540
+(nicht bei B 600) und hinten sowie für bis zu 6 Lüfter, hinterer  Einbauten nach IEC 60297, EIA 310-D
+Ausbruch für Kabeleinführung durch Bürstenleiste verschlossen
+Schutzart: IP20
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+Ausführung mit einflügligen Türen
+600 1.200 900 25 647 • B50612093320 B50612093325
+600 2.000 900 43 647 • B50621093320 B50621093325
+600 1.200 1.000 25 747 • B50612103320 B50612103325
+600 2.000 1.000 43 747 • B50620103320 B50620103325
+600 2.200 1.000 47 747 • B50622103320 B50622103325
+600 2.000 1.200 43 747 • B50620123320 B50620123325
+600 2.200 1.200 47 747 • B50622123320 B50622123325
+600 1.200 900 25 647 – B50612093300 B50612093305
+600 2.000 900 43 647 – B50621093300 B50621093305
+600 1.200 1.000 25 747 – B50612103300 B50612103305
+600 2.000 1.000 43 747 – B50620103300 B50620103305
+600 2.200 1.000 47 747 – B50622103300 B50622103305
+600 2.000 1.200 43 747 – B50620123300 B50620123305
+600 2.200 1.200 47 747 – B50622123300 B50622123305
+700 2.000 1.000 43 747 • B50720103320 B50720103325
+700 2.000 1.200 43 747 • B50720123320 B50720123325
+700 2.200 1.000 47 747 • B50722103320 B50722103325
+700 2.200 1.200 47 747 • B50722123320 B50722123325
+700 2.000 1.000 43 747 – B50720103300 B50720103305
+700 2.000 1.200 43 747 – B50720123300 B50720123305
+700 2.200 1.000 47 747 – B50722103300 B50722103305
+700 2.200 1.200 47 747 – B50722123300 B50722123305
+800 1.200 900 25 647 • B50812093320 B50812093325
+800 2.000 900 43 647 • B50821093320 B50821093325
+800 2.200 900 47 647 • B50822093320 B50822093325
+800 1.200 1.000 25 747 • B50812103320 B50812103325
+800 2.000 1.000 43 747 • B50820103320 B50820103325
+800 2.200 1.000 47 747 • B50822103320 B50822103325
+800 2.000 1.200 43 747 • B50820123320 B50820123325
+800 2.200 1.200 47 747 • B50822123320 B50822123325
+800 1.200 900 25 647 – B50812093300 B50812093305
+800 2.000 900 43 647 – B50821093300 B50821093305
+800 2.200 900 47 647 – B50822093300 B50822093305
+800 1.200 1.000 25 747 – B50812103300 B50812103305
+800 2.000 1.000 43 747 – B50820103300 B50820103305
+800 2.200 1.000 47 747 – B50822103300 B50822103305
+800 2.000 1.200 43 747 – B50820123300 B50820123305
+800 2.200 1.200 47 747 – B50822123300 B50822123305
+Ausführung mit geteilten Türen
+800 2.000 1.000 43 747 • B50820106620 B50820106625
+800 2.200 1.000 47 747 • B50822106620 B50822106625
+800 2.000 1.200 43 747 • B50820126620 B50820126625
+800 2.200 1.200 47 747 • B50822126620 B50822126625
+800 2.000 1.000 43 747 – B50820106600 B50820106605
+800 2.200 1.000 47 747 – B50822106600 B50822106605
+800 2.000 1.200 43 747 – B50820126600 B50820126605
+800 2.200 1.200 47 747 – B50822126600 B50822126605
+19
+
+=== IT_Rack_D PDF PAGE 20 ===
+IT-Rack IS-1
+Colocationrack für
+Rechenzentrumsbetreiber
+Die Einteilung unserer Komplettschränke in bis zu drei Abteile Schutzart: IP20
+lässt sich durch ganzflächig geschlossene Trennböden reali- Statische Belastbarkeit: bis zu 25 kg pro HE
+sieren. Die Kabeleinführung in die einzelnen Abteile erfolgt über
+voneinander getrennte Kabelkanäle. Jeder Kabelkanal verfügt Material
+zusätzlich über einen Trennsteg zur Aufteilung von Spannungs-  Grundgestell: Stahlblech 1,50 mm
+versorgung und Datenleitungen. Fremdzugriffe werden wirk-  Türen: Stahlblech 1,00–1,25 mm
+sam verhindert und ein Schrank kann bedenkenlos an mehrere  Seitenteile: Stahlblech 0,75 mm
+Anwender vermietet werden. Hierdurch lassen sich vorhandene  19"-Lochwinkel: Stahlblech 2,00 mm
+Rechenzentrumsflächen optimal nutzen. Die IS-1 Colocation-
+racks sind im Standard mit seitlicher Luftschottung zur Verwen-
+dung in Einhausungen ausgestattet.
+20
+
+=== IT_Rack_D PDF PAGE 21 ===
+IV. Lösungen IT-Rack IS-1
+Oberfläche/Farbe  Pro Abteil 1 Rücktür, einflüglig, passiv belüftet (freier Quer-
+ Grundrahmen, Verkleidungsteile und Trennböden: schnitt 81 %), mit Schwenkhebelgriff, vorbereitet für DIN-Profil-
+pulverbeschichtet, RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz halbzylinder 30/10, 2-Punkt-Verriegelung
+ Innenausbau: verzinkt  2 Seitenwände, zweiteilig, verschraubt
+ 1 Dach, einteilig geschlossen (nur bei B 600) bzw. mit Kabel-
+Ausstattung einführung (bei B 800)
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender  Je nach Ausführung 1 bzw. 2 geschlossene Trennböden
+25-mm-Rasterlochung  1 Bodenblech mit Kabeleinführungen
+ Pro Abteil 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel für  Je nach Ausführung 1 bis 4 Kabelkanäle
+die Aufnahme von Käfigmuttern gemäß IEC 60297, EIA 310-D,  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+inkl. HE-Beschriftung  1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+ Je Abteil seitliche Luftschottung vorne Erdungspunkt)
+ Pro Abteil 1 Fronttür, einflüglig, passiv belüftet (freier Quer-
+schnitt 81 %), mit Schwenkhebelgriff, vorbereitet für DIN-Profil- Prüfungen/Normen
+halbzylinder 30/10, 2-Punkt-Verriegelung  Erdung nach DIN VDE 0100-540
+ Einbauten nach IEC 60297, EIA 310-D
+Hinweis:
+ Bei Racks B 600 erfolgt die Kabeleinführung im Standard aus-
+schließlich von unten. Kabeleinführung von oben auf Anfrage
+ Bei Racks B 800 kann die Kabeleinführung sowohl von
+unten als auch von oben erfolgen
+ Schließungen und Schließanlagen auf Anfrage erhältlich, z. B.:
+- paarweise verschieden schließend
+- Zahlenschlösser
+- elektromechanische Schließung
+Schutzart: IP20
+Colocationracks mit Schutzart IP20
+HE Rahmenabstand Ebenenabstand Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) Abteile
+je Abteil vorne (mm) (mm) RAL 7035 RAL 9005
+600 2.000 1.000 2 20 112 747 B52620103320 B52620103325
+600 2.200 1.000 2 22 112 747 B52622103320 B52622103325
+600 2.000 1.200 2 20 162 747 B52620123320 B52620123325
+600 2.200 1.200 2 22 162 747 B52622123320 B52622123325
+800 2.000 1.000 2 21 112 747 B52820103320 B52820103325
+800 2.200 1.000 2 23 112 747 B52822103320 B52822103325
+800 2.000 1.200 2 21 112 747 B52820123320 B52820123325
+800 2.200 1.200 2 23 112 747 B52822123320 B52822123325
+600 2.000 1.000 3 13 112 747 B53620103320 B53620103325
+600 2.200 1.000 3 14 112 747 B53622103320 B53622103325
+600 2.000 1.200 3 13 162 747 B53620123320 B53620123325
+600 2.200 1.200 3 14 162 747 B53622123320 B53622123325
+800 2.000 1.000 3 13 112 747 B53820103320 B53820103325
+800 2.200 1.000 3 15 112 747 B53822103320 B53822103325
+800 2.000 1.200 3 13 112 747 B53820123320 B53820123325
+800 2.200 1.200 3 15 112 747 B53822123320 B53822123325
+21
+
+=== IT_Rack_D PDF PAGE 22 ===
+IT-Rack IS-1
+Komplettschränke für
+anspruchsvolle Umgebungen
+Ausgestattet mit Schutzart IP54, speziell für Industrieanwendungen Schutzart: IP20
+und anspruchsvolle Umgebungen. Bietet Schutz vor Fremdkörpern Rahmenabstand vorne: 112 mm
+und Spritzwasser aus allen Richtungen. Auch für Klimatisierungs- Statische Belastbarkeit: 1.800 kg
+und Office-Lösungen (optionale Schallisolierung auf Anfrage) Material
+hervorragend geeignet.  Grundgestell: Stahlblech 1,50 mm
+ Türen/Dach/Sockelblenden: Stahlblech 1,50 mm
+Hinweis: Spezielle Kabeleinführungen, z. B. Kabelflanschplatten  Seitenteile: Stahlblech 0,75 mm
+oder Kabelverschraubungen, sind auf Anfrage erhältlich.  19"-Lochwinkel: Stahlblech 2,00 mm
+ Sichtglas: Einscheibensicherheitsglas 3,00 mm
+22
+
+=== IT_Rack_D PDF PAGE 23 ===
+IV. Lösungen IT-Rack IS-1
+Oberfläche/Farbe  1 Rücktür, geschlossen, mit Schwenkhebelgriff und Profilhalb-
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet, zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung
+RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz (bei Höhe 1.200 mm 2-Punkt)
+ Innenausbau: verzinkt  2 Seitenwände, verschraubt
+ 1 Dach, einteilig, geschlossen
+Ausstattung  1 Bodenblech
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender  1 Sockel H 100 mm, geschlossen
+25-mm-Rasterlochung  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front-  1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+seitiger und seitlicher Vierkantlochung für die Aufnahme von Erdungspunkt)
+Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster-
+stanzungen und gegenläufiger HE-Beschriftung Prüfungen/Normen
+ 1 Fronttür, Stahlblech, mit Einscheibensicherheitsglas 3 mm,  Erdung nach DIN VDE 0100-540
+mit Schwenkhebelgriff und Profilhalbzylinder (30/10),  Einbauten nach IEC 60297, EIA 310-D
+Schließung EK333 und 4-Punkt-Verriegelung
+(bei Höhe 1.200 mm 2-Punkt)
+Schutzart: IP54
+Schutzschränke mit Schutzart IP54
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+600 1.300 1.000 25 747 • B51612101220 B51612101225
+600 2.100 1.000 43 747 • B51620101220 B51620101225
+800 1.300 800 25 547 • B51812081220 B51812081225
+800 2.100 800 43 547 • B51820081220 B51820081225
+800 2.100 900 43 647 • B51820091220 B51820091225
+800 2.100 1.000 43 747 • B51820101220 B51820101225
+Die IP-Schutzarten
+Kennziffer 1 (Berührungsschutz) Kennziffer 2 (Wasserschutz)
+0 Ungeschützt 0 Kein Wasserschutz
+1 Geschützt gegen feste Fremdkörper größer als 50 mm (Hand) 1 Geschützt gegen Tropfwasser
+2 Geschützt gegen feste Fremdkörper größer als 12 mm (Finger) 2 Geschützt gegen Tropfwasser bis zu einer Neigung von 15 Grad
+3 Geschützt gegen feste Fremdkörper größer als 2,5 mm (Werkzeug) 3 Geschützt gegen Sprühwasser bis zu einer Neigung von 60 Grad
+4 Geschützt gegen feste Fremdkörper größer als 1 mm (Draht) 4 Geschützt gegen Spritzwasser aus allen Richtungen
+5 Staubgeschützt 5 Geschützt gegen Strahlwasser aus allen Richtungen
+6 Staubdicht 6 Geschützt bei vorübergehender Überflutung
+7 Geschützt beim Eintauchen in Wasser
+8 Geschützt beim dauernden Eintauchen nach Herstellerangaben
+23
+
+=== IT_Rack_D PDF PAGE 53 ===
+1
+400
+2
+LB
+1. Bürstenfeld zum Ausbrechen
+(nur bei 800 mm Breite)
+2. Lüfterfeld zum Ausbrechen
+Gesamtbreite (Breite)
+53
+)ehöH(
+ehöhtmaseG
+)HN(
+ehöhuabniE
+erabztuN
+IV. Lösungen Netzwerktechnik PX Rack
+MADE IN
+GERMANY
+Nutzbare Einbaubreite (NB)
+404
+BF TF
+Gesamttiefe (Tiefe) Schutzart: IP20
+HE Höhe Breite Tiefe NB NH BF TF LB
+25 1.210 600 600 491 1.112,5 562,5 562,5 –
+25 1.210 600 800 491 1.112,5 562,5 762,5 –
+25 1.210 600 1.000 491 1.112,5 562,5 962,5 –
+25 1.210 800 600 691 1.112,5 762,5 562,5 400
+25 1.210 800 800 691 1.112,5 762,5 762,5 600
+25 1.210 800 1.000 691 1.112,5 762,5 962,5 600
+34 1.610 600 800 491 1.512,5 562,5 762,5 –
+34 1.610 800 800 691 1.512,5 762,5 762,5 600
+43 2.010 600 600 491 1.912,5 562,5 562,5 –
+43 2.010 600 800 491 1.912,5 562,5 762,5 –
+43 2.010 600 1.000 491 1.912,5 562,5 962,5 –
+43 2.010 800 600 691 1.912,5 762,5 562,5 400
+43 2.010 800 800 691 1.912,5 762,5 762,5 600
+43 2.010 800 1.000 691 1.912,5 762,5 962,5 600
+43 2.010 800 1.200 691 1.912,5 762,5 1.162,5 600
+
+=== IT_Rack_D PDF PAGE 55 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher  1 Rücktür, zweiflüglig, innenliegend, geschlossen, mit Schwenk-
+25-mm-Rasterlochung hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und
+ 4 galvanisch verz. 482,6 mm (19")-Lochwinkel mit frontseitiger 2-Punkt-Verriegelung (nur bei Schränken mit zweiflügliger
+und seitlicher Vierkantlochung für die Aufnahme von Käfigmuttern Rücktür, siehe Tabelle unten)
+gemäß IEC 60297, EIA 310-D, inkl. HE-Rasterstanzungen und  2 Seitenwände innenliegend, verschraubt
+gegenläufiger HE-Beschriftung (nur bei Schränken mit Seitenwänden, siehe Tabelle unten)
+ 1 Fronttür innenliegend, mit Einscheibensicherheitsglas 3 mm,  1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+Schwenkhebelgriff und Profilhalbzylinder (30/10), seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+Schließung EK333 und 1-Punkt-Verriegelung (nur bei Schränken zu sechs Lüfter
+mit einteiliger Rücktür, siehe Tabelle unten)  1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+ 1 Rücktür, einflüglig, innenliegend, geschlossen, mit Schwenk- seitlich vorgelasert (nur bei Breite 800 mm)
+hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und  4 Nivellierfüße
+1-Punkt-Verriegelung (nur bei Schränken mit einteiliger Rücktür,  1 zentraler Erdungspunkt
+siehe Tabelle unten)
+Schutzart: IP20
+Breite Höhe Tiefe Ebenenabstand Kabeleinführung Lüfteranzahl
+HE Seitenwände Express Bestell-Nr.
+(mm) (mm) (mm) (mm) seitlich max.
+Rücktür einflüglig
+600 1.200 600 25 347 – 4 • – B75 61206 122 2
+600 1.200 800 25 547 – 6 • B75 61208 122 2
+600 1.200 1.000 25 747 – 6 • B75 61210 122 2
+800 1.200 600 25 347 • 4 • – B75 81206 122 2
+800 1.200 800 25 547 • 6 • B75 81208 122 2
+800 1.200 1.000 25 747 • 6 • – B75 81210 122 2
+600 1.600 800 34 547 – 4 • – B75 61608 122 2
+800 1.600 800 34 547 • 6 • – B75 81608 122 2
+600 2.000 600 43 347 – 4 • – B75 62006 122 2
+600 2.000 800 43 547 – 6 • – B75 62008 122 2
+600 2.000 1.000 43 747 – 6 • – B75 62010 122 2
+800 2.000 600 43 347 • 4 • – B75 82006 122 2
+800 2.000 800 43 547 • 6 • B75 82008 122 2
+800 2.000 800 43 547 • 6 – – B75 82008 120 2
+800 2.000 1.000 43 747 • 6 • B75 82010 122 2
+800 2.000 1.000 43 747 • 6 – – B75 82010 120 2
+Rücktür zweiflüglig
+800 2.000 800 43 547 • 6 • – B75 82008 142 2
+800 2.000 800 43 547 • 6 – – B75 82008 140 2
+800 2.000 1.000 43 547 • 6 • – B75 82010 142 2
+800 2.000 1.000 43 547 • 6 – – B75 82010 140 2
+55
+
+=== IT_Rack_D PDF PAGE 57 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher  2 Seitenwände innenliegend, verschraubt
+25-mm-Rasterlochung  1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+ 2/4 (siehe Tabelle) galvanisch verz. 482,6 mm (19")-Lochwinkel mit seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+frontseitiger und seitlicher Vierkantlochung für die Aufnahme von zu sechs Lüfter
+Käfigmuttern gemäß EC 60297, EIA 310-D, inkl. HE-Raster-  1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+stanzungen und gegenläufiger HE-Beschriftung seitlich vorgelasert (nur bei Breite 800 mm)
+ 1 Fronttür innenliegend, mit Einscheibensicherheitsglas 3 mm,  4 Nivellierfüße
+Schwenkhebelgriff und Profilhalbzylinder (30/10),  1 zentraler Erdungspunkt
+Schließung EK333 und 1-Punkt-Verriegelung
+ 1 Rückwand verschraubt, innenliegend, geschlossen
+Schutzart: IP20
+Breite Höhe Tiefe 19"-Lochwinkel Ebenenabstand Kabeleinführung Lüfteranzahl
+HE Express Bestell-Nr.
+(mm) (mm) (mm) Anzahl (mm) seitlich max.
+600 1.200 600 25 4 347 – 4 – B75 61206 172 2
+600 1.200 800 25 4 547 – 6 – B75 61208 172 2
+800 1.200 600 25 4 347 • 4 – B75 81206 172 2
+800 1.200 800 25 4 547 • 6 – B75 81208 172 2
+600 2.000 600 43 4 347 – 4 – B75 62006 172 2
+600 2.000 800 43 4 547 – 6 B75 62008 172 2
+800 2.000 600 43 4 347 • 4 – B75 82006 172 2
+800 2.000 800 43 4 547 • 6 B75 82008 172 2
+600 1.200 600 25 2 – – 4 B75 61206 172 1
+600 1.200 800 25 2 – – 6 – B75 61208 172 1
+800 1.200 600 25 2 – • 4 – B75 81206 172 1
+800 1.200 800 25 2 – • 6 B75 81208 172 1
+600 2.000 600 43 2 – – 4 – B75 82006 172 1
+600 2.000 800 43 2 – – 6 – B75 82008 172 1
+800 2.000 600 43 2 – • 4 – B75 82006 172 1
+800 2.000 800 43 2 – • 6 B75 82008172 1
+57
+
+=== IT_Rack_D PDF PAGE 59 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher  1 Rücktür, zweiteilig, passiv belüftet (Rv 3,8-4,5; freier Querschnitt
+25-mm-Rasterlochung 64,7 %), innenliegend, mit 2-Punkt-Verriegelung, Schwenkhebel
+ 4 galvanisch verz. 19"-Lochwinkel mit frontseitiger und seitlicher und Schließung EK333 (austauschbar gegen DIN-Profilhalb-
+Vierkantlochung für die Aufnahme von Käfigmuttern gemäß zylinder 30/10) (nur bei Schränken mit zweiflügliger Rücktür,
+IEC 60297, EIA 310-D, inkl. HE-Rasterstanzungen und gegen- siehe Tabelle unten)
+läufiger HE-Beschriftung  2 Seitenwände innenliegend, verschraubt
+ 1 Fronttür, passiv belüftet (Rv 3,8-4,5; freier Querschnitt 64,7 %), (nur bei Schränken mit Seitenwänden, siehe Tabelle unten)
+innenliegend, mit 1-Punkt-Verriegelung (Vorreiber), Schwenk-  1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+hebel und Schließung EK333 (austauschbar gegen DIN-Profilhalb- seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+zylinder 30/10) zu sechs Lüfter
+ 1 Rücktür, passiv belüftet (Rv 3,8-4,5; freier Querschnitt 64,7 %),  1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+innenliegend, mit 1-Punkt-Verriegelung (Vorreiber), Schwenk- seitlich vorgelasert (nur bei Breite 800 mm)
+hebel und Schließung EK333 (austauschbar gegen DIN-Profilhalb-  4 Nivellierfüße
+zylinder 30/10) (nur bei Schränken mit Seitenwänden, siehe  1 zentraler Erdungspunkt
+Tabelle unten)
+Schutzart: IP20
+Breite Höhe Tiefe Ebenenabstand Kabeleinführung
+HE Seitenwände Express Bestell-Nr.
+(mm) (mm) (mm) (mm) seitlich
+Rücktür einflüglig
+600 1.200 1.000 25 747 – • B70 61210 332 2
+600 2.000 1.000 43 747 – • B70 62010 332 2
+600 2.000 1.000 43 747 – – – B70 62010 330 2
+800 1.200 1.000 25 747 • • – B70 81210 332 2
+800 2.000 800 43 747 • • – B70 82008 332 2
+800 2.000 1.000 43 747 • • B70 82010 332 2
+800 2.000 1.000 43 747 • – – B70 82010 330 2
+800 2.000 1.200 43 747 • • – B70 82012 332 2
+800 2.000 1.200 43 747 • – – B70 82012 330 2
+Rücktür zweiflüglig
+800 2.000 1.000 43 747 • • – B70 82010 362 2
+800 2.000 1.000 43 747 • – – B70 82010 360 2
+800 2.000 1.200 43 747 • • – B70 82012 362 2
+800 2.000 1.200 43 747 • – – B70 82012 360 2
+59
+
+=== IT_Rack_D PDF PAGE 65 ===
+IV. Lösungen NT Box/Flat-Pack/Mini Rack
+Material Lieferumfang
+ Korpus: 1,25 mm Stahlblech  1 Korpus mit 2 Bürstenleisten
+ Tür: 4,00 mm Ein scheibensicherheitsglas  1 Tür mit Schloss und Scharnierbefestigung
+ Seitenwände: 0,75 mm Stahlblech  2 Seitenwände, passiv belüftet
+ 482,6 mm (19")-Lochwinkel: 1,50 mm Stahlblech  2 x 19"-Lochwinkel, vorne
+ Erdungssatz, montiert
+Oberfläche
+ Korpus, Seitenwände: P ulverlackierung RAL 7035 Lichtgrau Belastbarkeit
+ 19"-Lochwinkel, Vertikalprofile: galvanisch verzinkt  Die NT Boxen sind mit 3 kg pro Höheneinheit belastbar
+Kabeleinführung Nutzbares Innenmaß
+ Tiefe: 35 mm, Länge: 400 mm  Boxtiefe abzüglich 55 mm
+65
+
+=== IT_Rack_D PDF PAGE 66 ===
+SCHÄFER NT Box –
+kompakt und wirtschaftlich
+NT Boxen vormontiert
+Tiefe (mm) (HE) Höhe (mm) Breite (mm) Express Bestell-Nr.
+400 6 350 570 7306400
+400 9 475 570 7309400
+400 12 625 570 7312400
+400 15 750 570 7315400
+400 18 875 570 7318400
+400 21 1.025 570 7321400
+500 6 350 570 7306500
+500 9 475 570 7309500
+500 12 625 570 7312500
+500 15 750 570 7315500
+500 18 875 570 7318500
+500 21 1.025 570 7321500
+600 6 350 570 7306600
+600 9 475 570 7309600
+600 12 625 570 7312600
+600 15 750 570 7315600
+600 18 875 570 7318600
+600 21 1.025 570 7321600
+NT Boxen Flat-Pack
+Tiefe (mm) (HE) Höhe (mm) Breite (mm) Express Bestell-Nr.
+500 6 350 570 7406500
+500 9 475 570 7409500
+500 12 625 570 7412500
+500 15 750 570 7415500
+500 18 875 570 7418500
+500 21 1.025 570 7421500
+66
+
+=== IT_Rack_D PDF PAGE 68 ===
+SCHÄFER NT Box 3-teilig –
+der ideale
+Wandverteiler
+Die NT Box 3-teilig verfügt über ein hochwertiges Stahlgehäuse Oberfläche
+(RAL 7035 Lichtgrau) und eine komplette Grundausstattung.  Korpus, Wandteil: P ulverlackierung RAL 7035 Lichtgrau
+Mit einem schwenkbaren Mittelteil von 500 mm und Doppel-  19"-Lochwinkel: galvanisch verzinkt
+bartschloss wird optimale Zugänglichkeit für eine schnelle
+Installation gewährleistet. Nach Aufschließen der Glastür können Verschluss
+die Seitenwände einfach vorgezogen werden.  Glastür: Verriegelung mit Vorreiber und Schließung EK333
+ Wandteil: Verriegelung mit Vorreiber und Doppelbart-
+Die NT Box wird installationsfertig geliefert, inklusive Glas- verschluss
+Fronttür mit Schloss, schwenkbarem Mittelteil, 19"-Lochwinkeln
+vorne und Kabeleinführung durch Dach- und Bodenbereich. Lieferumfang
+Die Verpackung ist einzelnversandfähig und das Gehäuse ist  1 Wandteil mit Bürstenleiste, perforiert, inkl. Doppelbart-
+in verschiedenen Höhen von 6 bis 18 HE erhältlich, bei einer schloss und Schlüssel
+Gesamttiefe von 650 mm.  1 Korpus mit 2 Bürstenleisten
+ 1 Tür mit Schloss und Scharnierbefestigung
+Material  2 Seitenwände, passiv belüftet
+ Korpus, Wandteil: 1,25 mm Stahlblech  2 x 19"-Lochwinkel, vorne
+ Tür: 4,00 mm Ein scheibensicherheitsglas  Erdungssatz, montiert
+ Seitenwände: 0,75 mm Stahlblech
+ 19"-Lochwinkel: 1,50 mm Stahlblech Belastbarkeit
+ Die NT Boxen sind mit 3 kg pro Höheneinheit belastbar
+Nutzbares Innenmaß
+ Mittelteil: Einbautiefe 445 mm
+NT Boxen 3-teilig
+Tiefe (mm) (HE) Höhe (mm) Breite (mm) Express Bestell-Nr.
+500 + 150 6 350 570 7306650
+500 + 150 9 475 570 7309650
+500 + 150 12 625 570 7312650
+500 + 150 15 750 570 7315650
+500 + 150 18 875 570 7318650
+68
+
+=== IT_Rack_D PDF PAGE 70 ===
+SCHÄFER NT Mini Rack 18 HE –
+die kompakte Lösung
+Speziell für kleinere Netzwerke, Unterverteilungen und Etagen- Oberfläche
+verteiler wurde das NT Mini Rack für die Standmontage entwickelt.  Korpus, Seitenwände: P ulverlackierung RAL 7035 Lichtgrau
+Gleichzeit ist das Rack auch als Wandbox nutzbar.  19"-Lochwinkel: galvanisch verzinkt
+Es verfügt über ein hochwertiges Stahlgehäuse (RAL 7035 Licht-
+grau) und eine komplette Grundausstattung und gewährleistet eine Verschluss
+optimale Zugänglichkeit für die schnelle Installation.  Verriegelung mit Vorreiber und Schließung EK333
+Nach dem Aufschließen der Tür können die Seitenwände einfach (Schwenkgriff für Profilhalbzylinder optional verfügbar,
+nach vorne herausgezogen werden. So ist das Gehäuse von drei siehe Seite 76)
+Seiten problemlos zugänglich.
+Das NT Mini Rack wird installationsfertig montiert und ist mit einer Lieferumfang
+Glas- oder perforierten Stahl-Fronttür inkl. Schloss ausgestattet.  1 Korpus mit 2 Bürstenleisten
+Außerdem verfügt es über eine 19"-Ebene vorne und eine Kabel-  1 Tür mit Schloss und S charnierbefestigung
+einführung durch Dach und Boden.  2 Seitenwände, passiv belüftet
+ 2 x 19"-Lochwinkel, vorne
+Material  Stellfüße
+ Korpus: 1,25 mm Stahlblech  Erdungssatz, beigelegt
+ Tür: 4,00 mm Ein scheibensicherheitsglas
+ Seitenwände: 0,75 mm Stahlblech Belastbarkeit
+ 19"-Lochwinkel: 1,50 mm Stahlblech  Die NT Mini Racks sind mit 3 kg pro Höheneinheit belastbar
+Nutzbares Innenmaß
+ 545 mm
+NT Mini Rack
+Fronttür Tiefe (mm) Höhe (mm) Breite (mm) Express Bestell-Nr.
+Glas 600 910 570 7318680
+perforiert 600 910 570 7318690
+70
+
+=== IT_Rack_D PDF PAGE 72 ===
+SCHÄFER NT Box Slimline –
+schlank und
+montagefreundlich
+Speziell für kleinere Netzwerke, Unterverteilungen und Etagen- Verschluss
+verteiler wurde die NT Box Slimline für die Wandmontage mit  Verriegelung mit Vorreiber und Schließung EK333
+geringem Wandaufbau entwickelt. Die Box verfügt über ein hoch-
+wertiges Stahlgehäuse (RAL 7035 Lichtgrau) und eine komplette Lieferumfang
+Grundausstattung.  1 Korpus mit 2 Bürstenleisten
+Sie wird installationsfertig montiert und ist mit einer Glas-Fronttür  1 Tür mit Schloss und S charnierbefestigung
+inkl. Schloss ausgestattet, verfügt über 19"-Lochwinkel vorne,  Winkeltür mit Schloss, passiv belüftet
+eine Kabeleinführung durch Dach und Boden sowie eine einzel-  2 x 19"-Lochwinkel, vorne
+versandfähige Verpackung.  Erdungssatz, beigelegt
+Material Belastbarkeit
+ Korpus: 1,25 mm Stahlblech  Die NT Box Slimline ist mit 5 kg pro Höheneinheit belastbar
+ Tür: 4,00 mm Ein scheibensicherheitsglas
+ 19"-Lochwinkel: 1,50 mm Stahlblech Nutzbare Tiefe
+ Winkeltür, hinten, abnehmbar: 1,25 mm Stahlblech  480 mm
+Oberfläche Abmessung Kabeleinführung (B x T)
+ Korpus, Seitenwände: P ulverlackierung RAL 7035 Lichtgrau  90 x 45 mm (standard)
+ 19"-Lochwinkel: galvanisch verzinkt  90 x 90 mm (optional)
+NT Boxen Slimline
+HE Tiefe (mm) Höhe (mm) Breite (mm) Express Bestell-Nr.
+4 600 600 245 7317000
+6 600 600 350 7318000
+72

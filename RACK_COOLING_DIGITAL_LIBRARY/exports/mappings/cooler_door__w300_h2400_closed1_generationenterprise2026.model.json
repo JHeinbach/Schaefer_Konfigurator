@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/cooler_door__w300_h2400_closed1_generationenterprise2026.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "DOOR_LEFT__COOLER_DOOR_3773BD24",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

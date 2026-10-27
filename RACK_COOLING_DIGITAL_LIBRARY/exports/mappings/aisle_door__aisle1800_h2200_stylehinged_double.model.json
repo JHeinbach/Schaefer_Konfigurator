@@ -1,0 +1,43 @@
+{
+  "type": "glb",
+  "url": "../modules/aisle_door__aisle1800_h2200_stylehinged_double.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "DOOR_LEFT__AISLE_DOOR_9CDB6150",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -120,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_1",
+      "name": "DOOR_RIGHT__AISLE_DOOR_9CDB6150",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": 120,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

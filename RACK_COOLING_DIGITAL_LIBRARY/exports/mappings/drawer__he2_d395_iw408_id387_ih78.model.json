@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/drawer__he2_d395_iw408_id387_ih78.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "DRAWER_1__DRAWER_91A71AB1",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "z",
+      "from": 0,
+      "to": 387,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

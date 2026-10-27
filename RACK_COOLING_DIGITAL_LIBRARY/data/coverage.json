@@ -1,0 +1,20 @@
+{
+  "source_pages": 263,
+  "raw_table_rows": 1062,
+  "article_mention_lines": 759,
+  "rack_recipe_rows": 237,
+  "rack_unique_articles": 235,
+  "nt_configurations": 33,
+  "cooling_article_assignments": 100,
+  "accessory_article_assignments": 351,
+  "geometric_modules": 517,
+  "not_fully_dimensioned": [
+    "ProtectaCool Rack internals",
+    "WallCooler",
+    "overhead cable-trunking fittings",
+    "universal mounting brackets/PDU brackets",
+    "small controls/sensor variants without sizes",
+    "all proprietary profile sections and final mounting-hole positions"
+  ],
+  "statement": "Full source digitization; modular reconstructed visualization assets. No claim of manufacturing accuracy or exhaustive physical reconstruction of every unspecified component."
+}

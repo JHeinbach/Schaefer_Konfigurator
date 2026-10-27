@@ -1,0 +1,4565 @@
+[
+  {
+    "article": "506520120",
+    "module": "roof__familyis1_w700_d1000_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506520150",
+    "module": "roof__familyis1_w700_d1000_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506905010",
+    "module": "roof__familyis1_w800_d600_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506905050",
+    "module": "roof__familyis1_w800_d600_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506915010",
+    "module": "roof__familyis1_w800_d800_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506951050",
+    "module": "roof__familyis1_w800_d800_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506920010",
+    "module": "roof__familyis1_w800_d900_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506920060",
+    "module": "roof__familyis1_w800_d900_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506930010",
+    "module": "roof__familyis1_w800_d1000_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506930050",
+    "module": "roof__familyis1_w800_d1000_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506940010",
+    "module": "roof__familyis1_w800_d1200_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506940050",
+    "module": "roof__familyis1_w800_d1200_closed1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506905030",
+    "module": "roof__familyis1_w800_d600_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506905060",
+    "module": "roof__familyis1_w800_d600_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506915030",
+    "module": "roof__familyis1_w800_d800_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506915060",
+    "module": "roof__familyis1_w800_d800_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506920030",
+    "module": "roof__familyis1_w800_d900_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506920080",
+    "module": "roof__familyis1_w800_d900_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506920120",
+    "module": "roof__familyis1_w800_d1000_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "557006102",
+    "module": "roof__familyis1_w800_d1000_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506920220",
+    "module": "roof__familyis1_w800_d1200_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506920250",
+    "module": "roof__familyis1_w800_d1200_closed0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506937000",
+    "module": "door__familyis1_w800_h2200_stylesolid",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506937050",
+    "module": "door__familyis1_w800_h2200_stylesolid",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506958000",
+    "module": "door__familyis1_w800_h2000_stylesolid_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506958050",
+    "module": "door__familyis1_w800_h2000_stylesolid_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506959000",
+    "module": "door__familyis1_w800_h2200_stylesolid_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506959050",
+    "module": "door__familyis1_w800_h2200_stylesolid_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506980500",
+    "module": "door__familyis1_w600_h1200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506980550",
+    "module": "door__familyis1_w600_h1200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506983500",
+    "module": "door__familyis1_w600_h2000_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506983550",
+    "module": "door__familyis1_w600_h2000_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506935500",
+    "module": "door__familyis1_w600_h2200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506935550",
+    "module": "door__familyis1_w600_h2200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506583500",
+    "module": "door__familyis1_w700_h2000_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506583550",
+    "module": "door__familyis1_w700_h2000_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506535500",
+    "module": "door__familyis1_w700_h2200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506535550",
+    "module": "door__familyis1_w700_h2200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506981000",
+    "module": "door__familyis1_w800_h1200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506981050",
+    "module": "door__familyis1_w800_h1200_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506984000",
+    "module": "door__familyis1_w800_h2000_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506984050",
+    "module": "door__familyis1_w800_h2000_styleglass",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506958500",
+    "module": "door__familyis1_w800_h2000_styleglass_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506958550",
+    "module": "door__familyis1_w800_h2000_styleglass_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506956000",
+    "module": "door__familyis1_w800_h2200_styleglass_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506956070",
+    "module": "door__familyis1_w800_h2200_styleglass_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506989000",
+    "module": "door__familyis1_w600_h1200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506989050",
+    "module": "door__familyis1_w600_h1200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506989500",
+    "module": "door__familyis1_w600_h2000_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506989550",
+    "module": "door__familyis1_w600_h2000_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506940000",
+    "module": "door__familyis1_w600_h2200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506940500",
+    "module": "door__familyis1_w600_h2200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506594500",
+    "module": "door__familyis1_w700_h2000_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506594550",
+    "module": "door__familyis1_w700_h2000_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506595500",
+    "module": "door__familyis1_w700_h2200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506595550",
+    "module": "door__familyis1_w700_h2200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506993000",
+    "module": "door__familyis1_w800_h1200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506993050",
+    "module": "door__familyis1_w800_h1200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506994500",
+    "module": "door__familyis1_w800_h2000_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506994550",
+    "module": "door__familyis1_w800_h2000_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506938000",
+    "module": "door__familyis1_w800_h2200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506938050",
+    "module": "door__familyis1_w800_h2200_stylehex",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506956500",
+    "module": "door__familyis1_w800_h2000_stylehex_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506956550",
+    "module": "door__familyis1_w800_h2000_stylehex_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506958060",
+    "module": "door__familyis1_w800_h2200_stylehex_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506958070",
+    "module": "door__familyis1_w800_h2200_stylehex_split",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "510120600",
+    "module": "side__familyis1_h1200_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510120650",
+    "module": "side__familyis1_h1200_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511120600",
+    "module": "side__familyis1_h1200_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511120650",
+    "module": "side__familyis1_h1200_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510120800",
+    "module": "side__familyis1_h1200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510120850",
+    "module": "side__familyis1_h1200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511120800",
+    "module": "side__familyis1_h1200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511120850",
+    "module": "side__familyis1_h1200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510120900",
+    "module": "side__familyis1_h1200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510120950",
+    "module": "side__familyis1_h1200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511120900",
+    "module": "side__familyis1_h1200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511120950",
+    "module": "side__familyis1_h1200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510121000",
+    "module": "side__familyis1_h1200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510121050",
+    "module": "side__familyis1_h1200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511121000",
+    "module": "side__familyis1_h1200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511121050",
+    "module": "side__familyis1_h1200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510180800",
+    "module": "side__familyis1_h1800_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510180850",
+    "module": "side__familyis1_h1800_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511180800",
+    "module": "side__familyis1_h1800_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511180850",
+    "module": "side__familyis1_h1800_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510180900",
+    "module": "side__familyis1_h1800_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510180950",
+    "module": "side__familyis1_h1800_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511180900",
+    "module": "side__familyis1_h1800_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511180950",
+    "module": "side__familyis1_h1800_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510181000",
+    "module": "side__familyis1_h1800_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510181050",
+    "module": "side__familyis1_h1800_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511181000",
+    "module": "side__familyis1_h1800_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511181050",
+    "module": "side__familyis1_h1800_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510181200",
+    "module": "side__familyis1_h1800_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510181250",
+    "module": "side__familyis1_h1800_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511181200",
+    "module": "side__familyis1_h1800_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511181250",
+    "module": "side__familyis1_h1800_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510200600",
+    "module": "side__familyis1_h2000_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510200650",
+    "module": "side__familyis1_h2000_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511200600",
+    "module": "side__familyis1_h2000_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511200650",
+    "module": "side__familyis1_h2000_d600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510200800",
+    "module": "side__familyis1_h2000_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510200850",
+    "module": "side__familyis1_h2000_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511200800",
+    "module": "side__familyis1_h2000_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511200850",
+    "module": "side__familyis1_h2000_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510200900",
+    "module": "side__familyis1_h2000_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510200950",
+    "module": "side__familyis1_h2000_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511200900",
+    "module": "side__familyis1_h2000_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511200950",
+    "module": "side__familyis1_h2000_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510201000",
+    "module": "side__familyis1_h2000_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510201050",
+    "module": "side__familyis1_h2000_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511201000",
+    "module": "side__familyis1_h2000_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511201050",
+    "module": "side__familyis1_h2000_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510201200",
+    "module": "side__familyis1_h2000_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510201250",
+    "module": "side__familyis1_h2000_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511201200",
+    "module": "side__familyis1_h2000_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511201250",
+    "module": "side__familyis1_h2000_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510201400",
+    "module": "side__familyis1_h2000_d1400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510201450",
+    "module": "side__familyis1_h2000_d1400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511201400",
+    "module": "side__familyis1_h2000_d1400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511201450",
+    "module": "side__familyis1_h2000_d1400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510220800",
+    "module": "side__familyis1_h2200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510220850",
+    "module": "side__familyis1_h2200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511220800",
+    "module": "side__familyis1_h2200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511220850",
+    "module": "side__familyis1_h2200_d800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510220900",
+    "module": "side__familyis1_h2200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510220950",
+    "module": "side__familyis1_h2200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511220900",
+    "module": "side__familyis1_h2200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511220950",
+    "module": "side__familyis1_h2200_d900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510221000",
+    "module": "side__familyis1_h2200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510221050",
+    "module": "side__familyis1_h2200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511221000",
+    "module": "side__familyis1_h2200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511221050",
+    "module": "side__familyis1_h2200_d1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "510221200",
+    "module": "side__familyis1_h2200_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "510221250",
+    "module": "side__familyis1_h2200_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP20"
+    }
+  },
+  {
+    "article": "511221200",
+    "module": "side__familyis1_h2200_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "511221250",
+    "module": "side__familyis1_h2200_d1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "ip": "IP54"
+    }
+  },
+  {
+    "article": "506721000",
+    "module": "plinth__w600_d600_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506721050",
+    "module": "plinth__w600_d600_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506723000",
+    "module": "plinth__w600_d600_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506723050",
+    "module": "plinth__w600_d600_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506722000",
+    "module": "plinth__w600_d800_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506722050",
+    "module": "plinth__w600_d800_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506724000",
+    "module": "plinth__w600_d800_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506724050",
+    "module": "plinth__w600_d800_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506726000",
+    "module": "plinth__w600_d900_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506726050",
+    "module": "plinth__w600_d900_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506725000",
+    "module": "plinth__w600_d900_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506725050",
+    "module": "plinth__w600_d900_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506722500",
+    "module": "plinth__w600_d1000_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506722550",
+    "module": "plinth__w600_d1000_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506723500",
+    "module": "plinth__w600_d1000_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506723550",
+    "module": "plinth__w600_d1000_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506728500",
+    "module": "plinth__w600_d1200_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506728550",
+    "module": "plinth__w600_d1200_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506727500",
+    "module": "plinth__w600_d1200_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506727550",
+    "module": "plinth__w600_d1200_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506522500",
+    "module": "plinth__w700_d1000_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506522550",
+    "module": "plinth__w700_d1000_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506523500",
+    "module": "plinth__w700_d1000_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506523550",
+    "module": "plinth__w700_d1000_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506521500",
+    "module": "plinth__w700_d1200_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506521550",
+    "module": "plinth__w700_d1200_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506524500",
+    "module": "plinth__w700_d1200_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506524550",
+    "module": "plinth__w700_d1200_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506922000",
+    "module": "plinth__w800_d800_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506922050",
+    "module": "plinth__w800_d800_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506924000",
+    "module": "plinth__w800_d800_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506924050",
+    "module": "plinth__w800_d800_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506926000",
+    "module": "plinth__w800_d900_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506926050",
+    "module": "plinth__w800_d900_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506925000",
+    "module": "plinth__w800_d900_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506925050",
+    "module": "plinth__w800_d900_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506922500",
+    "module": "plinth__w800_d1000_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506922550",
+    "module": "plinth__w800_d1000_h100_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506923500",
+    "module": "plinth__w800_d1000_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506923550",
+    "module": "plinth__w800_d1000_h100_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506966200",
+    "module": "plinth__w600_d600_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506966250",
+    "module": "plinth__w600_d600_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506966300",
+    "module": "plinth__w600_d600_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506966350",
+    "module": "plinth__w600_d600_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506968200",
+    "module": "plinth__w600_d800_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506968250",
+    "module": "plinth__w600_d800_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506968300",
+    "module": "plinth__w600_d800_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506968350",
+    "module": "plinth__w600_d800_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506969200",
+    "module": "plinth__w600_d900_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506969250",
+    "module": "plinth__w600_d900_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506969300",
+    "module": "plinth__w600_d900_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506969350",
+    "module": "plinth__w600_d900_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506961200",
+    "module": "plinth__w600_d1000_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506961250",
+    "module": "plinth__w600_d1000_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506961300",
+    "module": "plinth__w600_d1000_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506961350",
+    "module": "plinth__w600_d1000_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506962200",
+    "module": "plinth__w600_d1200_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506962250",
+    "module": "plinth__w600_d1200_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506962300",
+    "module": "plinth__w600_d1200_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506962350",
+    "module": "plinth__w600_d1200_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506971200",
+    "module": "plinth__w700_d1000_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506971250",
+    "module": "plinth__w700_d1000_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506971300",
+    "module": "plinth__w700_d1000_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506971350",
+    "module": "plinth__w700_d1000_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506972200",
+    "module": "plinth__w700_d1200_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506972250",
+    "module": "plinth__w700_d1200_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506972300",
+    "module": "plinth__w700_d1200_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506972350",
+    "module": "plinth__w700_d1200_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506922200",
+    "module": "plinth__w800_d800_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506922250",
+    "module": "plinth__w800_d800_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506924200",
+    "module": "plinth__w800_d800_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506924250",
+    "module": "plinth__w800_d800_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506926200",
+    "module": "plinth__w800_d900_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506926250",
+    "module": "plinth__w800_d900_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506925200",
+    "module": "plinth__w800_d900_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506925250",
+    "module": "plinth__w800_d900_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506928200",
+    "module": "plinth__w800_d1000_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506928260",
+    "module": "plinth__w800_d1000_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506923200",
+    "module": "plinth__w800_d1000_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506923250",
+    "module": "plinth__w800_d1000_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506921200",
+    "module": "plinth__w800_d1200_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506921250",
+    "module": "plinth__w800_d1200_h200_vent1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506927200",
+    "module": "plinth__w800_d1200_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506927260",
+    "module": "plinth__w800_d1200_h200_vent0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "507006060",
+    "module": "floor__w600_d600_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "509606000",
+    "module": "floor__w600_d600_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507007100",
+    "module": "floor__w700_d1000_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "507601000",
+    "module": "floor__w700_d1000_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507007120",
+    "module": "floor__w700_d1200_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "507601200",
+    "module": "floor__w700_d1200_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507008060",
+    "module": "floor__w800_d600_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "508806000",
+    "module": "floor__w800_d600_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507008080",
+    "module": "floor__w800_d800_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "508808000",
+    "module": "floor__w800_d800_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507008090",
+    "module": "floor__w800_d900_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "508809000",
+    "module": "floor__w800_d900_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507008100",
+    "module": "floor__w800_d1000_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "508801000",
+    "module": "floor__w800_d1000_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "507008120",
+    "module": "floor__w800_d1200_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": true
+    }
+  },
+  {
+    "article": "508801200",
+    "module": "floor__w800_d1200_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "brush": false
+    }
+  },
+  {
+    "article": "504000150",
+    "module": "foot_m12",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 4
+    }
+  },
+  {
+    "article": "506783500",
+    "module": "rail__familyis1_he25_t2",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506785000",
+    "module": "rail__familyis1_he43_t2",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506780500",
+    "module": "rail__familyis1_he47_t2",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506106000",
+    "module": "c_channel__length600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506107000",
+    "module": "c_channel__length700",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506108000",
+    "module": "c_channel__length800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506109000",
+    "module": "c_channel__length900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506110000",
+    "module": "c_channel__length1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506112000",
+    "module": "c_channel__length1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "504000010",
+    "module": "strut__length600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "504000130",
+    "module": "strut__length700",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "504000020",
+    "module": "strut__length800",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "506742500",
+    "module": "strut__length900",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "504000030",
+    "module": "strut__length1000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "504000040",
+    "module": "strut__length1200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "507760200",
+    "module": "earth_bus__length440",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "507760100",
+    "module": "earth_bus__length597",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "507760300",
+    "module": "earth_bus__length1880",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "507976000",
+    "module": "blank__he1_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "507976050",
+    "module": "blank__he1_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "507976500",
+    "module": "blank__he2_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "507976550",
+    "module": "blank__he2_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "507977000",
+    "module": "blank__he3_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "507977050",
+    "module": "blank__he3_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "507976800",
+    "module": "blank__he5_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "507976850",
+    "module": "blank__he5_brush0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "507977600",
+    "module": "blank__he1_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035",
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "507977650",
+    "module": "blank__he1_brush1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005",
+      "quantity_per_sales_unit": 2
+    }
+  },
+  {
+    "article": "7750250",
+    "module": "shelf__w445_d250_h44p45_t1p5_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "7750260",
+    "module": "shelf__w445_d250_h44p45_t1p5_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6750000",
+    "module": "shelf__w445_d400_h88p9_t1p5_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6750050",
+    "module": "shelf__w445_d400_h88p9_t1p5_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6750500",
+    "module": "shelf__w420_d400_h88p9_t1p5_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6750550",
+    "module": "shelf__w420_d400_h88p9_t1p5_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6550400",
+    "module": "shelf__w448_d400_h44p45_t1_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6550450",
+    "module": "shelf__w448_d400_h44p45_t1_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6550500",
+    "module": "shelf__w448_d500_h44p45_t1_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6550550",
+    "module": "shelf__w448_d500_h44p45_t1_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6550600",
+    "module": "shelf__w448_d600_h44p45_t1_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6550650",
+    "module": "shelf__w448_d600_h44p45_t1_slide0",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6757500",
+    "module": "shelf__w422_d400_h44p45_t1_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6757550",
+    "module": "shelf__w422_d400_h44p45_t1_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6758500",
+    "module": "shelf__w422_d500_h44p45_t1_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6758550",
+    "module": "shelf__w422_d500_h44p45_t1_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6760500",
+    "module": "shelf__w422_d600_h44p45_t1_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6760550",
+    "module": "shelf__w422_d600_h44p45_t1_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "6796000",
+    "module": "shelf__w410_d500_h59_t2_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "6796050",
+    "module": "shelf__w410_d500_h59_t2_slide1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "7963500",
+    "module": "drawer__he1_d485_iw415_id420_ih35",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "7963550",
+    "module": "drawer__he1_d485_iw415_id420_ih35",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "7540500",
+    "module": "drawer__he2_d395_iw408_id387_ih78",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "7800015",
+    "module": "drawer__he2_d395_iw408_id387_ih78",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "7680000",
+    "module": "filter_fan__w148_d64p5",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "7680500",
+    "module": "filter_fan__w250_d126",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "7809000",
+    "module": "handle__w40_h240_d26_variantwired",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809010",
+    "module": "handle__w40_h240_d26_variantwireless",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 44,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809020",
+    "module": "handle__w40_h240_d26_variantstandalone",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809030",
+    "module": "handle__w36_h170_d18_variant1150",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809040",
+    "module": "handle__w36_h170_d18_variant1150",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809070",
+    "module": "handle__w36_h170_d18_variant1150",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809120",
+    "module": "electronics__w135_h33_d126_variantaccess",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 47,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809100",
+    "module": "electronics__w135_h33_d126_variantaccess",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 47,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809140",
+    "module": "electronics__w135_h33_d235_variantlocking",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 48,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809130",
+    "module": "electronics__w140_h33_d123_variantcontrol",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 48,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809340",
+    "module": "electronics__w64_h113_d12_variantkeypad",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "507809320",
+    "module": "electronics__w9p5_h7_d50_variantdoorcontact",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809390",
+    "module": "electronics__w9p5_h7_d50_variantdoorcontact",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7809300",
+    "module": "electronics__w85p6_h53p98_d0p76_variantrfid",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7764200",
+    "module": "led_rack__w448_d54p5_h26",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7964500",
+    "module": "pocket__w264_h236_d32p5",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "7719300",
+    "module": "roof_fans__w280_d140_h45",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 80,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "506790300",
+    "module": "caster__h100",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "quantity_per_sales_unit": 4
+    }
+  },
+  {
+    "article": "506001000",
+    "module": "cable_manager__w90_h1822p45_d112",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506001050",
+    "module": "cable_manager__w90_h1822p45_d112",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506002000",
+    "module": "cable_manager__w90_h2000p2500000000002_d112",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506002050",
+    "module": "cable_manager__w90_h2000p2500000000002_d112",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506102000",
+    "module": "cable_tray__w100_h2000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506102050",
+    "module": "cable_tray__w100_h2000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506152000",
+    "module": "cable_tray__w150_h2000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506152050",
+    "module": "cable_tray__w150_h2000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506202000",
+    "module": "cable_tray__w200_h2000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506202050",
+    "module": "cable_tray__w200_h2000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506102200",
+    "module": "cable_tray__w100_h2200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506102250",
+    "module": "cable_tray__w100_h2200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506152200",
+    "module": "cable_tray__w150_h2200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506152250",
+    "module": "cable_tray__w150_h2200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506202200",
+    "module": "cable_tray__w200_h2200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506202250",
+    "module": "cable_tray__w200_h2200",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506005000",
+    "module": "cable_panel__he1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506005050",
+    "module": "cable_panel__he1",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "506006000",
+    "module": "cable_panel__he2",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "7035"
+    }
+  },
+  {
+    "article": "506006050",
+    "module": "cable_panel__he2",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "ral": "9005"
+    }
+  },
+  {
+    "article": "B6670500",
+    "module": "rack_controller__w437_d210_he1_fans0",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B6670520",
+    "module": "rack_controller__w437_d375_he1_fans6",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506347100",
+    "module": "sensor__diameter9_length110",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506347200",
+    "module": "sensor__diameter5_length50",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506347300",
+    "module": "sensor__diameter5_length50",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506347500",
+    "module": "sensor__diameter5_length50",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341300",
+    "module": "aisle_roof__aisle1000_length300",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341600",
+    "module": "aisle_roof__aisle1000_length600",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341000",
+    "module": "aisle_roof__aisle1000_length700",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341920",
+    "module": "aisle_roof__aisle1000_length800",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341700",
+    "module": "aisle_roof__aisle1200_length300",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341100",
+    "module": "aisle_roof__aisle1200_length600",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341900",
+    "module": "aisle_roof__aisle1200_length700",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341400",
+    "module": "aisle_roof__aisle1200_length800",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341800",
+    "module": "aisle_roof__aisle1800_length300",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341200",
+    "module": "aisle_roof__aisle1800_length600",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341910",
+    "module": "aisle_roof__aisle1800_length700",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506341500",
+    "module": "aisle_roof__aisle1800_length800",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {}
+  },
+  {
+    "article": "B506342100",
+    "module": "aisle_led__w1197_d297_h50",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "aisle_mm": 1200,
+      "issue": null
+    }
+  },
+  {
+    "article": "B506342180",
+    "module": "aisle_led__w1197_d297_h50",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "release": "reconstructed_visualization",
+    "details": {
+      "aisle_mm": 1800,
+      "issue": "C25-LED"
+    }
+  }
+]

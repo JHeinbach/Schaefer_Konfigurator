@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/plinth__w600_d600_h200_vent1.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_PLINTH",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

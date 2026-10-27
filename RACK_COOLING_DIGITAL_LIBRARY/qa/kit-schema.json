@@ -1,0 +1,3136 @@
+{
+  "pass": true,
+  "schema_errors": [],
+  "modules": 517,
+  "module_paths": [
+    {
+      "id": "foot_733bf3977c59",
+      "file": "modules/foot_m12.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_93182941701a",
+      "file": "modules/frame__familyis1_w600_h1200_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_c31cf23bbfd2",
+      "file": "modules/roof__familyis1_w600_d600_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_5c1dbec1f8ab",
+      "file": "modules/plinth__w600_d600_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_b6812acfc1d2",
+      "file": "modules/door__familyis1_w600_h1200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_405e185d224e",
+      "file": "modules/door__familyis1_w600_h1200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_005d4e1523b8",
+      "file": "modules/side__familyis1_h1200_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_938f3433b2cf",
+      "file": "modules/rail__familyis1_he25_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_b78999d56663",
+      "file": "modules/frame__familyis1_w600_h2000_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_2599f777c290",
+      "file": "modules/door__familyis1_w600_h2000_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_1412e309a885",
+      "file": "modules/door__familyis1_w600_h2000_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_a071cd180349",
+      "file": "modules/side__familyis1_h2000_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_26345ae1154f",
+      "file": "modules/rail__familyis1_he43_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_833e939586af",
+      "file": "modules/frame__familyis1_w600_h2000_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_ad258af12832",
+      "file": "modules/roof__familyis1_w600_d800_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_394f547e036b",
+      "file": "modules/plinth__w600_d800_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_cc298627a099",
+      "file": "modules/side__familyis1_h2000_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_3c64fe9825a8",
+      "file": "modules/frame__familyis1_w600_h2200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_cf9aee2e004e",
+      "file": "modules/door__familyis1_w600_h2200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_b7ab86d562ed",
+      "file": "modules/door__familyis1_w600_h2200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_f693fc3f074b",
+      "file": "modules/side__familyis1_h2200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_0f47e0161431",
+      "file": "modules/rail__familyis1_he47_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_81af4760fe7d",
+      "file": "modules/frame__familyis1_w800_h1200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_7a63d2a05025",
+      "file": "modules/roof__familyis1_w800_d800_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_9d251897ebdf",
+      "file": "modules/plinth__w800_d800_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_e1e583d76b4e",
+      "file": "modules/door__familyis1_w800_h1200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_21bada930edc",
+      "file": "modules/door__familyis1_w800_h1200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_3235c4e51df3",
+      "file": "modules/side__familyis1_h1200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_f31f6ca0cd6d",
+      "file": "modules/frame__familyis1_w800_h2000_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_f511a2e08f97",
+      "file": "modules/door__familyis1_w800_h2000_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_ddaf0a918681",
+      "file": "modules/door__familyis1_w800_h2000_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_525b1c4d5474",
+      "file": "modules/frame__familyis1_w800_h2200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_31b669647275",
+      "file": "modules/door__familyis1_w800_h2200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_46f515f0bf39",
+      "file": "modules/door__familyis1_w800_h2200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_1b365d4f7e3f",
+      "file": "modules/door__familyis1_w800_h2000_styleglass_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_005ddcdb701f",
+      "file": "modules/door__familyis1_w800_h2000_stylesolid_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_d66bdebd566a",
+      "file": "modules/door__familyis1_w800_h2200_styleglass_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_a04b686b1ffc",
+      "file": "modules/door__familyis1_w800_h2200_stylesolid_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_371a7dcbfc9d",
+      "file": "modules/frame__familyis1_w800_h2000_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_f2372e24d742",
+      "file": "modules/roof__familyis1_w800_d900_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_82df2f23e3a6",
+      "file": "modules/plinth__w800_d900_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_5ad29ce5def1",
+      "file": "modules/side__familyis1_h2000_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_78b5bce5c0be",
+      "file": "modules/frame__familyis1_w800_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_d8b38997fa0a",
+      "file": "modules/roof__familyis1_w800_d1000_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_34002e8e2721",
+      "file": "modules/plinth__w800_d1000_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_e68d942ea89a",
+      "file": "modules/side__familyis1_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_247a40c32126",
+      "file": "modules/frame__familyis1_w800_h2000_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_ef5e768dae1d",
+      "file": "modules/roof__familyis1_w800_d1200_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_8bb8607dbe6c",
+      "file": "modules/plinth__w800_d1200_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_279598446b5d",
+      "file": "modules/side__familyis1_h2000_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_e4b8c4f5f069",
+      "file": "modules/frame__familyis1_w600_h1200_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_14ca2c0d1d75",
+      "file": "modules/roof__familyis1_w600_d900_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_0a16777c643c",
+      "file": "modules/door__familyis1_w600_h1200_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_c79d4f515230",
+      "file": "modules/side__familyis1_h1200_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_d9491c8f9545",
+      "file": "modules/frame__familyis1_w600_h2000_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_53a9fcd39be1",
+      "file": "modules/door__familyis1_w600_h2000_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_db9bf9d0b583",
+      "file": "modules/frame__familyis1_w600_h1200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_4719413fd9e4",
+      "file": "modules/roof__familyis1_w600_d1000_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_be7334db0e90",
+      "file": "modules/side__familyis1_h1200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_ee69449fde59",
+      "file": "modules/frame__familyis1_w600_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_95422ae40071",
+      "file": "modules/frame__familyis1_w600_h2200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_fd2b44e08028",
+      "file": "modules/door__familyis1_w600_h2200_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_96d72831609a",
+      "file": "modules/side__familyis1_h2200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_92d79984a621",
+      "file": "modules/frame__familyis1_w600_h2000_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_3ab6ee1efbf0",
+      "file": "modules/roof__familyis1_w600_d1200_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_21b59e7f3c39",
+      "file": "modules/frame__familyis1_w600_h2200_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_5ca483e4ec45",
+      "file": "modules/side__familyis1_h2200_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_9d2415eb4fff",
+      "file": "modules/frame__familyis1_w700_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_564c98a42619",
+      "file": "modules/roof__familyis1_w700_d1000_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_1d40b94b02bb",
+      "file": "modules/door__familyis1_w700_h2000_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_97875e890bb3",
+      "file": "modules/frame__familyis1_w700_h2000_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_1ef623fd78e2",
+      "file": "modules/roof__familyis1_w700_d1200_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_755319622b4b",
+      "file": "modules/frame__familyis1_w700_h2200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_0f52f49d1768",
+      "file": "modules/door__familyis1_w700_h2200_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_25a071266883",
+      "file": "modules/frame__familyis1_w700_h2200_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_8d909db47c16",
+      "file": "modules/frame__familyis1_w800_h1200_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_6c4243488421",
+      "file": "modules/door__familyis1_w800_h1200_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_1df95e241dd9",
+      "file": "modules/door__familyis1_w800_h2000_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_0e7cbc1f4964",
+      "file": "modules/frame__familyis1_w800_h2200_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_5d63dfe414f5",
+      "file": "modules/door__familyis1_w800_h2200_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_dd86189cffda",
+      "file": "modules/side__familyis1_h2200_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_449ff385ef6e",
+      "file": "modules/frame__familyis1_w800_h1200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_8a5210fb29ca",
+      "file": "modules/frame__familyis1_w800_h2200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_6ba8907aa263",
+      "file": "modules/frame__familyis1_w800_h2200_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_c57115393699",
+      "file": "modules/door__familyis1_w800_h2000_stylehex_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_380ef1319d96",
+      "file": "modules/door__familyis1_w800_h2200_stylehex_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_c226404f0622",
+      "file": "modules/door__familyis1_w600_h950p0_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "partition_db7e050903a8",
+      "file": "modules/partition__w510_d910_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_742fd8ecb4bb",
+      "file": "modules/rail__familyis1_he20_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_46c5d524a388",
+      "file": "modules/door__familyis1_w600_h1050p0_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_a70d6aa1d7c4",
+      "file": "modules/rail__familyis1_he22_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "partition_a066fe787133",
+      "file": "modules/partition__w510_d1110_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_7db1e97ed80f",
+      "file": "modules/door__familyis1_w800_h950p0_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "partition_fe28262d7bb6",
+      "file": "modules/partition__w710_d910_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_f7afb3cc0a0f",
+      "file": "modules/rail__familyis1_he21_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_faebe9ce56c2",
+      "file": "modules/door__familyis1_w800_h1050p0_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_8b108aa82fee",
+      "file": "modules/rail__familyis1_he23_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "partition_b70d640cb0bc",
+      "file": "modules/partition__w710_d1110_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_eb28eae8de18",
+      "file": "modules/door__familyis1_w600_h633p3333333333334_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_b63be95aabcd",
+      "file": "modules/rail__familyis1_he13_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_a1bf4af8e743",
+      "file": "modules/door__familyis1_w600_h700p0_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_6259386f1b3e",
+      "file": "modules/rail__familyis1_he14_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_6d62fb7d167a",
+      "file": "modules/door__familyis1_w800_h633p3333333333334_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_60da91e4d163",
+      "file": "modules/door__familyis1_w800_h700p0_stylehex.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_bbe9119a0bf5",
+      "file": "modules/rail__familyis1_he15_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_dafe894c0abb",
+      "file": "modules/roof__familyis1_w600_d1000_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_37d2ef975fbe",
+      "file": "modules/plinth__w600_d1000_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_116b302f834f",
+      "file": "modules/roof__familyis1_w800_d800_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_65d7839c2683",
+      "file": "modules/plinth__w800_d800_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_e233af8667be",
+      "file": "modules/roof__familyis1_w800_d900_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_6450a73204d3",
+      "file": "modules/plinth__w800_d900_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_de5fd1252731",
+      "file": "modules/roof__familyis1_w800_d1000_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_10e5c4e3f608",
+      "file": "modules/plinth__w800_d1000_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_aadba93ee582",
+      "file": "modules/frame__familypx_w600_h1200_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_309ecac6195e",
+      "file": "modules/roof__familypx_w600_d600_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_0ee2e935b011",
+      "file": "modules/door__familypx_w600_h1200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_2ab73107418e",
+      "file": "modules/door__familypx_w600_h1200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_2410a4646722",
+      "file": "modules/side__familypx_h1200_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_de0c4ed42966",
+      "file": "modules/rail__familypx_he25_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_57ddd0556421",
+      "file": "modules/frame__familypx_w600_h1200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_40d646b9df2c",
+      "file": "modules/roof__familypx_w600_d800_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_a1cc81f01afb",
+      "file": "modules/side__familypx_h1200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_a74078855bc4",
+      "file": "modules/frame__familypx_w600_h1200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_8f3ca1bc8f0a",
+      "file": "modules/roof__familypx_w600_d1000_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_5ba5fb484e11",
+      "file": "modules/side__familypx_h1200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_c3729978239b",
+      "file": "modules/frame__familypx_w800_h1200_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_ed5bc7ab4607",
+      "file": "modules/roof__familypx_w800_d600_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_06c6ea158ad1",
+      "file": "modules/door__familypx_w800_h1200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_ad756c4797dc",
+      "file": "modules/door__familypx_w800_h1200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_4930ae2a87aa",
+      "file": "modules/frame__familypx_w800_h1200_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_d0fb1124df3a",
+      "file": "modules/roof__familypx_w800_d800_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_021a896c51be",
+      "file": "modules/frame__familypx_w800_h1200_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_2ecf3abc53c6",
+      "file": "modules/roof__familypx_w800_d1000_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_b01e3a7e1ec2",
+      "file": "modules/frame__familypx_w600_h1600_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_1ef8cfbb29f0",
+      "file": "modules/door__familypx_w600_h1600_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_d213a9064f68",
+      "file": "modules/door__familypx_w600_h1600_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_eb155cf4d915",
+      "file": "modules/side__familypx_h1600_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_231adf640481",
+      "file": "modules/rail__familypx_he34_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_36cca3fb1cce",
+      "file": "modules/frame__familypx_w800_h1600_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_830c86d347f3",
+      "file": "modules/door__familypx_w800_h1600_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_7884b2ecd86c",
+      "file": "modules/door__familypx_w800_h1600_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_ddd6158db9aa",
+      "file": "modules/frame__familypx_w600_h2000_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_378f2c4746ab",
+      "file": "modules/door__familypx_w600_h2000_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_b1490aa87d13",
+      "file": "modules/door__familypx_w600_h2000_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_4434ed96921d",
+      "file": "modules/side__familypx_h2000_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_3edd352d8565",
+      "file": "modules/rail__familypx_he43_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_5601d82c8fe7",
+      "file": "modules/frame__familypx_w600_h2000_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_d8922130a45d",
+      "file": "modules/side__familypx_h2000_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_38ee4c1dccc1",
+      "file": "modules/frame__familypx_w600_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_2d5a9d1c87d4",
+      "file": "modules/side__familypx_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_9bb926e60920",
+      "file": "modules/frame__familypx_w800_h2000_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_cd6764b97b98",
+      "file": "modules/door__familypx_w800_h2000_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_3d2c251485c5",
+      "file": "modules/door__familypx_w800_h2000_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_00edd644cfb5",
+      "file": "modules/frame__familypx_w800_h2000_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_337e7bb76631",
+      "file": "modules/frame__familypx_w800_h2000_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_c3ddacdf06a8",
+      "file": "modules/door__familypx_w800_h2000_stylesolid_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_51df2899de8c",
+      "file": "modules/door__familypx_w600_h1200_styleround.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_d5bd1523a333",
+      "file": "modules/door__familypx_w600_h2000_styleround.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_67f6bc17488a",
+      "file": "modules/door__familypx_w800_h1200_styleround.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_65cd21ab0a62",
+      "file": "modules/door__familypx_w800_h2000_styleround.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "frame_37a9a7eeb3f2",
+      "file": "modules/frame__familypx_w800_h2000_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_8629e974c2ca",
+      "file": "modules/roof__familypx_w800_d1200_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_160daa8f264b",
+      "file": "modules/side__familypx_h2000_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_571fefb2e816",
+      "file": "modules/door__familypx_w800_h2000_styleround_split.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_ae5585933997",
+      "file": "modules/nt__w570_h350_d400_he6_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_d9933ef92c99",
+      "file": "modules/nt__w570_h475_d400_he9_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_7f5cfb6dc04f",
+      "file": "modules/nt__w570_h625_d400_he12_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_8d185ec6d98a",
+      "file": "modules/nt__w570_h750_d400_he15_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_bb5736fdcf95",
+      "file": "modules/nt__w570_h875_d400_he18_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_abd27926de01",
+      "file": "modules/nt__w570_h1025_d400_he21_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_30e6d1551ee1",
+      "file": "modules/nt__w570_h350_d500_he6_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_7f89133ae983",
+      "file": "modules/nt__w570_h475_d500_he9_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_ec4bee06c351",
+      "file": "modules/nt__w570_h625_d500_he12_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_9f4c2b4821df",
+      "file": "modules/nt__w570_h750_d500_he15_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_fdf1ad7ec1ca",
+      "file": "modules/nt__w570_h875_d500_he18_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_af2d9b97b4c8",
+      "file": "modules/nt__w570_h1025_d500_he21_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_d887ae3f8b28",
+      "file": "modules/nt__w570_h350_d600_he6_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_0daf50046451",
+      "file": "modules/nt__w570_h475_d600_he9_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_bcbc94465fb6",
+      "file": "modules/nt__w570_h625_d600_he12_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_e1fd095a0772",
+      "file": "modules/nt__w570_h750_d600_he15_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_dbba47d30936",
+      "file": "modules/nt__w570_h875_d600_he18_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_3958f3cfd0a9",
+      "file": "modules/nt__w570_h1025_d600_he21_variantnt_box_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_7f7fc94d1ee5",
+      "file": "modules/nt__w570_h350_d500_he6_variantnt_flatpack_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_92eb72a83ab5",
+      "file": "modules/nt__w570_h475_d500_he9_variantnt_flatpack_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_1eeb3231f46c",
+      "file": "modules/nt__w570_h625_d500_he12_variantnt_flatpack_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_eafbb4f2e4bf",
+      "file": "modules/nt__w570_h750_d500_he15_variantnt_flatpack_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_6b793dbeb036",
+      "file": "modules/nt__w570_h875_d500_he18_variantnt_flatpack_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_49bcfc9ed3d6",
+      "file": "modules/nt__w570_h1025_d500_he21_variantnt_flatpack_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_496b4ff233b5",
+      "file": "modules/nt__w570_h350_d650_he6_variantnt_threepart_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_9b3ded147907",
+      "file": "modules/nt__w570_h475_d650_he9_variantnt_threepart_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_3d31a3a2c901",
+      "file": "modules/nt__w570_h625_d650_he12_variantnt_threepart_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_531405d9b921",
+      "file": "modules/nt__w570_h750_d650_he15_variantnt_threepart_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_4be82e2d741d",
+      "file": "modules/nt__w570_h875_d650_he18_variantnt_threepart_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_9a8894b99f3b",
+      "file": "modules/nt__w570_h910_d600_he18_variantnt_mini_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_f9804c311746",
+      "file": "modules/nt__w570_h910_d600_he18_variantnt_mini_styleround.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_2292a3f7b622",
+      "file": "modules/nt__w245_h600_d600_he4_variantnt_slimline_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "nt_93f250501f7a",
+      "file": "modules/nt__w350_h600_d600_he6_variantnt_slimline_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_8a4883175f59",
+      "file": "modules/door__familyis1_w700_h2000_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_1150c6ab2d18",
+      "file": "modules/door__familyis1_w700_h2000_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_bed5861202d8",
+      "file": "modules/door__familyis1_w700_h2200_styleglass.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "door_9d25599be5cb",
+      "file": "modules/door__familyis1_w700_h2200_stylesolid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_731b0049db0d",
+      "file": "modules/side__familyis1_h1800_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_715780f3937a",
+      "file": "modules/side__familyis1_h1800_d800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_5626fc48db39",
+      "file": "modules/side__familyis1_h1800_d900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_56896f215bf7",
+      "file": "modules/side__familyis1_h1800_d1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_0d279656622a",
+      "file": "modules/side__familyis1_h1800_d1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_3c2d3a95d87e",
+      "file": "modules/side__familyis1_h2000_d1400.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_9076a197bef6",
+      "file": "modules/side__familyis1_h2200_d600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "side_1832e991a92e",
+      "file": "modules/side__familyis1_h2200_d1400.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_12a5f98afd4d",
+      "file": "modules/roof__familyis1_w600_d600_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_dd9e7b3033d2",
+      "file": "modules/plinth__w600_d600_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_5e7c65a2ebe4",
+      "file": "modules/plinth__w600_d600_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_4f87e4571e51",
+      "file": "modules/plinth__w600_d600_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_c2273a93bca0",
+      "file": "modules/floor__w600_d600_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_aab0a30c2aae",
+      "file": "modules/floor__w600_d600_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_2d654134bdca",
+      "file": "modules/roof__familyis1_w600_d800_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_e2718b6ded01",
+      "file": "modules/plinth__w600_d800_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_4368af21c8c2",
+      "file": "modules/plinth__w600_d800_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_aa0a248235db",
+      "file": "modules/plinth__w600_d800_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_1b0578d6cbc9",
+      "file": "modules/floor__w600_d800_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_eebd4aae85c3",
+      "file": "modules/floor__w600_d800_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_bef22485de33",
+      "file": "modules/roof__familyis1_w600_d900_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_9054f105ec2a",
+      "file": "modules/plinth__w600_d900_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_875a7fa785cd",
+      "file": "modules/plinth__w600_d900_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_bd722648444b",
+      "file": "modules/plinth__w600_d900_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_c9d9847c7e13",
+      "file": "modules/plinth__w600_d900_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_9a6f7e410adc",
+      "file": "modules/floor__w600_d900_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_dc0f687dee37",
+      "file": "modules/floor__w600_d900_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_198b09d2af62",
+      "file": "modules/plinth__w600_d1000_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_f70dd9ea1e35",
+      "file": "modules/plinth__w600_d1000_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_02532d5303b3",
+      "file": "modules/plinth__w600_d1000_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_879d194c268a",
+      "file": "modules/floor__w600_d1000_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_83ceff333e1f",
+      "file": "modules/floor__w600_d1000_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_06e4c9173090",
+      "file": "modules/roof__familyis1_w600_d1200_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_8751a5be64d4",
+      "file": "modules/plinth__w600_d1200_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_df0ba399a072",
+      "file": "modules/plinth__w600_d1200_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_9dbfd52d3a7d",
+      "file": "modules/plinth__w600_d1200_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_21c0d905787f",
+      "file": "modules/plinth__w600_d1200_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_b4576b448c85",
+      "file": "modules/floor__w600_d1200_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_2d2072b54cb1",
+      "file": "modules/floor__w600_d1200_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_53faeb260b2d",
+      "file": "modules/roof__familyis1_w700_d1000_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_4ed6af29775c",
+      "file": "modules/plinth__w700_d1000_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_4942095358f1",
+      "file": "modules/plinth__w700_d1000_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_c4518b680cb2",
+      "file": "modules/plinth__w700_d1000_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_9534c2997399",
+      "file": "modules/plinth__w700_d1000_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_73fa8a0e326e",
+      "file": "modules/floor__w700_d1000_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_a4203a43ed3b",
+      "file": "modules/floor__w700_d1000_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_dd337fdc815d",
+      "file": "modules/roof__familyis1_w700_d1200_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_ee7eea2de576",
+      "file": "modules/plinth__w700_d1200_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_9e9ef715c746",
+      "file": "modules/plinth__w700_d1200_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_b01d7d388905",
+      "file": "modules/plinth__w700_d1200_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_d9ac6c0cd662",
+      "file": "modules/plinth__w700_d1200_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_810cf3b673c7",
+      "file": "modules/floor__w700_d1200_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_e639850f13e1",
+      "file": "modules/floor__w700_d1200_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_4ebf7c246568",
+      "file": "modules/roof__familyis1_w800_d600_closed0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_f6c70c1d1ec6",
+      "file": "modules/roof__familyis1_w800_d600_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_d08c480ff8bf",
+      "file": "modules/plinth__w800_d600_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_b6d73696ac55",
+      "file": "modules/plinth__w800_d600_h100_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_73e688f27bce",
+      "file": "modules/plinth__w800_d600_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_70b44a697a27",
+      "file": "modules/plinth__w800_d600_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_9f6341174112",
+      "file": "modules/floor__w800_d600_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_52448836fc17",
+      "file": "modules/floor__w800_d600_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_728e965fbe49",
+      "file": "modules/plinth__w800_d800_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_150be12c4964",
+      "file": "modules/plinth__w800_d800_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_4f41781f17b8",
+      "file": "modules/floor__w800_d800_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_181e7135b566",
+      "file": "modules/floor__w800_d800_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_7f06e01967e1",
+      "file": "modules/plinth__w800_d900_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_8c871ffed50b",
+      "file": "modules/plinth__w800_d900_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_5ec044592038",
+      "file": "modules/floor__w800_d900_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_d9484e54b154",
+      "file": "modules/floor__w800_d900_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_81549aaaab97",
+      "file": "modules/plinth__w800_d1000_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_c5d4ae3634bf",
+      "file": "modules/plinth__w800_d1000_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_315eeac2829a",
+      "file": "modules/floor__w800_d1000_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_895f473dac95",
+      "file": "modules/floor__w800_d1000_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_e5cf7eb11e67",
+      "file": "modules/roof__familyis1_w800_d1200_closed1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_0334b9b108c3",
+      "file": "modules/plinth__w800_d1200_h100_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_0b448002eaed",
+      "file": "modules/plinth__w800_d1200_h200_vent0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "plinth_64a47c4ef78c",
+      "file": "modules/plinth__w800_d1200_h200_vent1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_3c5bcbe696a7",
+      "file": "modules/floor__w800_d1200_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "floor_fe3123e2893a",
+      "file": "modules/floor__w800_d1200_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_cb9b5892c317",
+      "file": "modules/rail__familyis1_he6_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_5cf039fb66a4",
+      "file": "modules/rail__familyis1_he9_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_a12dc0e9bbc6",
+      "file": "modules/rail__familyis1_he12_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_81e50dc5fa92",
+      "file": "modules/rail__familyis1_he15_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_f09c37364df3",
+      "file": "modules/rail__familyis1_he18_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_61c02f60c6f2",
+      "file": "modules/rail__familyis1_he21_t1p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_f0ceadd5a9dc",
+      "file": "modules/rail__familyis1_he34_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_b19fd72e95e4",
+      "file": "modules/rail__familyis1_he38_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_2438becce58a",
+      "file": "modules/rail__familyis1_he52_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rail_ee10fb17ea87",
+      "file": "modules/rail__familyis1_he56_t2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "baffle_020c3e2bb026",
+      "file": "modules/baffle__w600_h2000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "baffle_98f10b3383ff",
+      "file": "modules/baffle__w600_h2200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "baffle_363d250d7a50",
+      "file": "modules/baffle__w700_h2000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "baffle_4b268dc31a08",
+      "file": "modules/baffle__w700_h2200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "baffle_eb8af0f1f147",
+      "file": "modules/baffle__w800_h2000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "baffle_fc2f86f59530",
+      "file": "modules/baffle__w800_h2200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "c_channel_7d116b5c95a8",
+      "file": "modules/c_channel__length600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "strut_10d5a4a99cc3",
+      "file": "modules/strut__length600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "c_channel_681a36f4180d",
+      "file": "modules/c_channel__length700.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "strut_f53db42fe807",
+      "file": "modules/strut__length700.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "c_channel_ce901bd1f351",
+      "file": "modules/c_channel__length800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "strut_2f8e5baf0a0c",
+      "file": "modules/strut__length800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "c_channel_5fc32950bb6f",
+      "file": "modules/c_channel__length900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "strut_534e6a6e86c8",
+      "file": "modules/strut__length900.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "c_channel_71c39779fbe3",
+      "file": "modules/c_channel__length1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "strut_453d2dffeee1",
+      "file": "modules/strut__length1000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "c_channel_c1c626f7e7c7",
+      "file": "modules/c_channel__length1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "strut_b66a0e0fef94",
+      "file": "modules/strut__length1200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_tray_ac2509722dbf",
+      "file": "modules/cable_tray__w100_h2000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_tray_1a69f8f427a5",
+      "file": "modules/cable_tray__w150_h2000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_tray_b761c83a91f0",
+      "file": "modules/cable_tray__w200_h2000.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_manager_70c3b36346fb",
+      "file": "modules/cable_manager__w90_h1822p45_d112.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_tray_52bc84d8b3f6",
+      "file": "modules/cable_tray__w100_h2200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_tray_ab9a45c55288",
+      "file": "modules/cable_tray__w150_h2200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_tray_69e69fb207ee",
+      "file": "modules/cable_tray__w200_h2200.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_manager_2b852a196b3f",
+      "file": "modules/cable_manager__w90_h2000p2500000000002_d112.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "earth_bus_e02508eb3edd",
+      "file": "modules/earth_bus__length440.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "earth_bus_2e951e317510",
+      "file": "modules/earth_bus__length597.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "earth_bus_0ed89624d023",
+      "file": "modules/earth_bus__length1880.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "blank_04d7b8420758",
+      "file": "modules/blank__he1_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "blank_cfa51b6a0578",
+      "file": "modules/blank__he2_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "blank_db8da29903f4",
+      "file": "modules/blank__he3_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "blank_7361582a58b9",
+      "file": "modules/blank__he5_brush0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "blank_514e0aa51a07",
+      "file": "modules/blank__he1_brush1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_15b8cdf99b5d",
+      "file": "modules/shelf__w445_d250_h44p45_t1p5_slide0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_9190bf7d1600",
+      "file": "modules/shelf__w445_d400_h88p9_t1p5_slide0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_da4766b307a5",
+      "file": "modules/shelf__w420_d400_h88p9_t1p5_slide1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_7505a1be73c3",
+      "file": "modules/shelf__w448_d400_h44p45_t1_slide0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_1d1943222852",
+      "file": "modules/shelf__w448_d500_h44p45_t1_slide0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_22fc498da4f7",
+      "file": "modules/shelf__w448_d600_h44p45_t1_slide0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_023b4d1fc95e",
+      "file": "modules/shelf__w422_d400_h44p45_t1_slide1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_93c121347ea2",
+      "file": "modules/shelf__w422_d500_h44p45_t1_slide1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_0b9feb1faf1b",
+      "file": "modules/shelf__w422_d600_h44p45_t1_slide1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "shelf_dddaca89b3b0",
+      "file": "modules/shelf__w410_d500_h59_t2_slide1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "drawer_bb5b029a3280",
+      "file": "modules/drawer__he1_d485_iw415_id420_ih35.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "drawer_bc25b082fba9",
+      "file": "modules/drawer__he2_d395_iw408_id387_ih78.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "filter_fan_7b72d2bae4f9",
+      "file": "modules/filter_fan__w148_d64p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "filter_fan_3624b9fd8cff",
+      "file": "modules/filter_fan__w250_d126.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "led_rack_cb4620ce11c3",
+      "file": "modules/led_rack__w448_d54p5_h26.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pocket_95405e318f6f",
+      "file": "modules/pocket__w264_h236_d32p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "handle_d63178f84df7",
+      "file": "modules/handle__w40_h240_d26_variantwired.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "handle_589e49f3c48b",
+      "file": "modules/handle__w40_h240_d26_variantwireless.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "handle_17c118944a38",
+      "file": "modules/handle__w40_h240_d26_variantstandalone.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "handle_5addf76c0191",
+      "file": "modules/handle__w36_h170_d18_variant1150.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "electronics_7124154e0def",
+      "file": "modules/electronics__w135_h33_d126_variantaccess.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "electronics_652138a9d267",
+      "file": "modules/electronics__w135_h33_d235_variantlocking.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "electronics_bc7ac830b43b",
+      "file": "modules/electronics__w140_h33_d123_variantcontrol.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "electronics_f6cba1ff51fe",
+      "file": "modules/electronics__w64_h113_d12_variantkeypad.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "electronics_4a9496d88eec",
+      "file": "modules/electronics__w9p5_h7_d50_variantdoorcontact.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "electronics_14ea87981aba",
+      "file": "modules/electronics__w85p6_h53p98_d0p76_variantrfid.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_panel_ed033fcdcefe",
+      "file": "modules/cable_panel__he1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cable_panel_0b7a3d7b0740",
+      "file": "modules/cable_panel__he2.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slide_rail_ffb4309ac9dc",
+      "file": "modules/slide_rail__length547.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slide_rail_bbf2c293ec8b",
+      "file": "modules/slide_rail__length647.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slide_rail_4287244bdca5",
+      "file": "modules/slide_rail__length747.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "roof_fans_ddc41cc3e02d",
+      "file": "modules/roof_fans__w280_d140_h45.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "caster_a020456e0537",
+      "file": "modules/caster__h100.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sensor_09d4b9b610a1",
+      "file": "modules/sensor__diameter9_length110.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sensor_a42315b847f9",
+      "file": "modules/sensor__diameter5_length50.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "leak_sensor_3a87a42b769c",
+      "file": "modules/leak_sensor__w44_h16_d29.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rack_controller_4ccd3316c718",
+      "file": "modules/rack_controller__w437_d210_he1_fans0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "rack_controller_e84b91b7f0c3",
+      "file": "modules/rack_controller__w437_d375_he1_fans6.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_3ad7d100a087",
+      "file": "modules/sidecooler_core__w300_h2000_d1000_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_7cab29ffbbdf",
+      "file": "modules/cooler_door__w300_h2000_closed0_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_da503d75c4c5",
+      "file": "modules/cooler_door__w300_h2000_closed1_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_4c85130e9ad3",
+      "file": "modules/coil_v__h2000_d1000_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_29a6d11309c8",
+      "file": "modules/sidecooler_core__w300_h2000_d1200_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_1fd2f8da4fe1",
+      "file": "modules/coil_v__h2000_d1200_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_60bdd77a11f7",
+      "file": "modules/sidecooler_core__w300_h2000_d1400_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_73958f6a0066",
+      "file": "modules/coil_v__h2000_d1400_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_65fc408e4d7e",
+      "file": "modules/sidecooler_core__w300_h2200_d1000_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_065ba28599f8",
+      "file": "modules/cooler_door__w300_h2200_closed0_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_35aa80daa674",
+      "file": "modules/cooler_door__w300_h2200_closed1_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_a00144d470a2",
+      "file": "modules/coil_v__h2200_d1000_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_3771d43e0e67",
+      "file": "modules/sidecooler_core__w300_h2200_d1200_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_622596d8462b",
+      "file": "modules/coil_v__h2200_d1200_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_8def6a3be46c",
+      "file": "modules/sidecooler_core__w300_h2200_d1400_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_a65c656fa0ab",
+      "file": "modules/coil_v__h2200_d1400_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_e65d0430584b",
+      "file": "modules/sidecooler_core__w300_h2400_d1000_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_e00c3ed4cac8",
+      "file": "modules/cooler_door__w300_h2400_closed0_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_bd22826da33b",
+      "file": "modules/cooler_door__w300_h2400_closed1_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_653a08e5aa3a",
+      "file": "modules/coil_v__h2400_d1000_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_5f5a83989bb2",
+      "file": "modules/sidecooler_core__w300_h2400_d1200_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_a5080754d8a5",
+      "file": "modules/coil_v__h2400_d1200_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_e46a48a63c23",
+      "file": "modules/sidecooler_core__w300_h2400_d1400_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_91db452d7bd4",
+      "file": "modules/coil_v__h2400_d1400_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_6d8bde511ffc",
+      "file": "modules/sidecooler_core__w297_h2000_d1000_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_2c7501a1019f",
+      "file": "modules/coil_v__h2000_d1000_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_4dbfb47c7db5",
+      "file": "modules/cooler_door__w297_h2000_closed0_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_6be378b17514",
+      "file": "modules/cooler_door__w297_h2000_closed1_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_3ef0fd067746",
+      "file": "modules/sidecooler_core__w297_h2000_d1200_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_628bd041b199",
+      "file": "modules/coil_v__h2000_d1200_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_a0b5e02ffab7",
+      "file": "modules/sidecooler_core__w297_h2200_d1000_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_76ff733737f4",
+      "file": "modules/coil_v__h2200_d1000_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_ca4715c170da",
+      "file": "modules/cooler_door__w297_h2200_closed0_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "cooler_door_4c3b3c7f5ee9",
+      "file": "modules/cooler_door__w297_h2200_closed1_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_01a497a95d7d",
+      "file": "modules/sidecooler_core__w297_h2200_d1200_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_b0a64d1b727a",
+      "file": "modules/coil_v__h2200_d1200_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_eeeeda379f08",
+      "file": "modules/sidecooler_core__w300_h2200_d1200_generationhpc2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_1c23822b515a",
+      "file": "modules/coil_v__h2200_d1200_generationhpc2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_039fb54e4183",
+      "file": "modules/sidecooler_core__w300_h2000_d1000_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_3f829fa48dae",
+      "file": "modules/coil_v__h2000_d1000_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_47787856eecf",
+      "file": "modules/sidecooler_core__w300_h2000_d1200_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_96af50b6ea09",
+      "file": "modules/coil_v__h2000_d1200_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_fafbbe63c25f",
+      "file": "modules/sidecooler_core__w300_h2200_d1000_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_7f9fb2f02b06",
+      "file": "modules/coil_v__h2200_d1000_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "sidecooler_core_6a4794016cb1",
+      "file": "modules/sidecooler_core__w300_h2200_d1200_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "coil_v_48d284d98208",
+      "file": "modules/coil_v__h2200_d1200_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ec_fan_046272d9da26",
+      "file": "modules/ec_fan__w260_h300_d190_generationenterprise2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_01489d4408ab",
+      "file": "modules/pipe_set__generationenterprise2026_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_ea0d38e83cff",
+      "file": "modules/pipe_set__generationenterprise2026_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ec_fan_fa16f1c74081",
+      "file": "modules/ec_fan__w260_h300_d190_generationcw2022.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_d4f70c27f4e3",
+      "file": "modules/pipe_set__generationcw2022_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_ca819ea1a9f9",
+      "file": "modules/pipe_set__generationcw2022_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ec_fan_a74ad777fae5",
+      "file": "modules/ec_fan__w260_h350_d190_generationhpc2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_021ec8e47f58",
+      "file": "modules/pipe_set__generationhpc2026_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_504f30a34c21",
+      "file": "modules/pipe_set__generationhpc2026_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ec_fan_fc06b540752e",
+      "file": "modules/ec_fan__w260_h300_d190_generationdx2026.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_440d2b8cafce",
+      "file": "modules/pipe_set__generationdx2026_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "pipe_set_564682e5f3ab",
+      "file": "modules/pipe_set__generationdx2026_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_31da41ac653f",
+      "file": "modules/backcooler__w600_h2000_d120_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_0e9d8bcd70f9",
+      "file": "modules/backcooler__w600_h2000_d120_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_dd0dd434e5a6",
+      "file": "modules/backcooler__w600_h2000_d120_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_eb26c1c30b88",
+      "file": "modules/backcooler__w600_h2000_d120_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ivu_657795ba60f8",
+      "file": "modules/ivu__w403_h1702_d153.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_cee656463e8e",
+      "file": "modules/backcooler__w700_h2000_d120_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_ac43472bd11c",
+      "file": "modules/backcooler__w700_h2000_d120_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_9adc08d0a529",
+      "file": "modules/backcooler__w700_h2000_d120_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_9ed662873b92",
+      "file": "modules/backcooler__w700_h2000_d120_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ivu_cdbcfa2d6689",
+      "file": "modules/ivu__w503_h1702_d153.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_768a61fd0c2c",
+      "file": "modules/backcooler__w800_h2000_d120_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_f3f8b63ed9f4",
+      "file": "modules/backcooler__w800_h2000_d120_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_2b4744e0b806",
+      "file": "modules/backcooler__w800_h2000_d120_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_b5a1b7ee2299",
+      "file": "modules/backcooler__w800_h2000_d120_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ivu_0ba2b0719a1a",
+      "file": "modules/ivu__w603_h1702_d153.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_3786c8afe70e",
+      "file": "modules/backcooler__w600_h2200_d120_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_d70ddafc8810",
+      "file": "modules/backcooler__w600_h2200_d120_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_97151c9b3fd1",
+      "file": "modules/backcooler__w600_h2200_d120_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_38dd044b15a5",
+      "file": "modules/backcooler__w600_h2200_d120_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ivu_0e8593b20a4a",
+      "file": "modules/ivu__w403_h1902_d153.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_647999b004d3",
+      "file": "modules/backcooler__w700_h2200_d120_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_0796c6f90b40",
+      "file": "modules/backcooler__w700_h2200_d120_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_3411f6670402",
+      "file": "modules/backcooler__w700_h2200_d120_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_92509d3bba48",
+      "file": "modules/backcooler__w700_h2200_d120_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ivu_e49ee4dc699c",
+      "file": "modules/ivu__w503_h1902_d153.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_9fd4f71a19be",
+      "file": "modules/backcooler__w800_h2200_d120_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_b105028555b8",
+      "file": "modules/backcooler__w800_h2200_d120_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_2afea536cfd1",
+      "file": "modules/backcooler__w800_h2200_d120_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "backcooler_415b6278a5b5",
+      "file": "modules/backcooler__w800_h2200_d120_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "ivu_fd7b8407459b",
+      "file": "modules/ivu__w603_h1902_d153.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_ee7d2e4b29d1",
+      "file": "modules/slotin__w105_h1710_d934_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_f75a5dc87602",
+      "file": "modules/slotin__w105_h1710_d934_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_04e5223a0f92",
+      "file": "modules/slotin__w105_h1710_d934_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_55c64f43f854",
+      "file": "modules/slotin__w105_h1710_d934_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_69f9e531c4d3",
+      "file": "modules/slotin__w105_h1710_d1134_sideleft_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_bc020a1b3a5c",
+      "file": "modules/slotin__w105_h1710_d1134_sideleft_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_cfa643688cb3",
+      "file": "modules/slotin__w105_h1710_d1134_sideright_top0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "slotin_c6f76b8f5019",
+      "file": "modules/slotin__w105_h1710_d1134_sideright_top1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "dlc_345fb5141914",
+      "file": "modules/dlc__w482p6_h266p70000000000005_d1000_extreme0.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "dlc_ad0beb99a314",
+      "file": "modules/dlc__w482p6_h266p70000000000005_d1000_extreme1.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_4ffeeebf7ef5",
+      "file": "modules/manifold__w50_d50_h1601_ports31_couplinguqd02.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_a17b71ebc53f",
+      "file": "modules/manifold__w50_d50_h1601_ports31_couplinguqd04.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_eeb4fc03fd40",
+      "file": "modules/manifold__w50_d50_h1601_ports31_couplinguqd06.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_9dd1af49a4b4",
+      "file": "modules/manifold__w50_d50_h1601_ports31_couplinguqd08.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_2df1a2343b0f",
+      "file": "modules/manifold__w50_d50_h1906_ports38_couplinguqd02.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_39d9a4675ec7",
+      "file": "modules/manifold__w50_d50_h1906_ports38_couplinguqd04.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_84a688c536fa",
+      "file": "modules/manifold__w50_d50_h1906_ports38_couplinguqd06.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "manifold_be6552a669c3",
+      "file": "modules/manifold__w50_d50_h1906_ports38_couplinguqd08.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_e0c5e90af896",
+      "file": "modules/outdoor__w809_h630_d300_fans1_kw4p5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_e0b2be314c8a",
+      "file": "modules/outdoor__w950_h943_d330_fans1_kw8.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_bc14add7ec0f",
+      "file": "modules/outdoor__w1050_h1338_d370_fans2_kw10.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_19e8c79d0089",
+      "file": "modules/outdoor__w1050_h1338_d370_fans2_kw15.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_3f40948626e8",
+      "file": "modules/outdoor__w1050_h1338_d370_fans2_kw20.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_b4d738423a85",
+      "file": "modules/outdoor__w1050_h1338_d370_fans2_kw25.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "chiller_9f93dd814775",
+      "file": "modules/chiller__w1025_d1700_h2121_kw11p3.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "chiller_f2fff19c19f1",
+      "file": "modules/chiller__w1025_d1700_h2121_kw14p9.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "chiller_f5ff42d921de",
+      "file": "modules/chiller__w1025_d2330_h2121_kw26p9.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "chiller_fe1edb3cfb67",
+      "file": "modules/chiller__w1025_d2330_h2221_kw47.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_342b9a85d89b",
+      "file": "modules/outdoor__w1126_h873_d486_fans1_kw5.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_a07d0b62cf35",
+      "file": "modules/outdoor__w1126_h873_d486_fans1_kw8.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_4c91fac844d0",
+      "file": "modules/outdoor__w1276_h973_d522_fans1_kw13.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_46c9cfe12927",
+      "file": "modules/outdoor__w1126_h1378_d509_fans2_kw18.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_1b99e3837a40",
+      "file": "modules/outdoor__w1276_h1580_d540_fans2_kw22.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "outdoor_2b4af91e3b1a",
+      "file": "modules/outdoor__w1276_h1580_d540_fans2_kw26.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_02bdd8a56caa",
+      "file": "modules/aisle_roof__aisle1000_length300.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_c4cb181444a5",
+      "file": "modules/aisle_roof__aisle1000_length600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_324f346081be",
+      "file": "modules/aisle_roof__aisle1000_length700.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_57e342859d96",
+      "file": "modules/aisle_roof__aisle1000_length800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_4dcbd7998475",
+      "file": "modules/aisle_door__aisle1000_h2000_styleslide_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_3130cea0bc1e",
+      "file": "modules/aisle_door__aisle1000_h2000_stylehinged_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_915b825ecff2",
+      "file": "modules/aisle_door__aisle1000_h2000_styleslide_single.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_fd2bee00b9a3",
+      "file": "modules/aisle_door__aisle1000_h2200_styleslide_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_06963fa6cd40",
+      "file": "modules/aisle_door__aisle1000_h2200_stylehinged_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_35086e551068",
+      "file": "modules/aisle_door__aisle1000_h2200_styleslide_single.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_797e31e1818b",
+      "file": "modules/aisle_roof__aisle1200_length300.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_6f714fcba8bb",
+      "file": "modules/aisle_roof__aisle1200_length600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_cb0f535d2e55",
+      "file": "modules/aisle_roof__aisle1200_length700.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_62dbe32d1898",
+      "file": "modules/aisle_roof__aisle1200_length800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_e88043f3e9b8",
+      "file": "modules/aisle_door__aisle1200_h2000_styleslide_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_a0e7f9f1fc97",
+      "file": "modules/aisle_door__aisle1200_h2000_stylehinged_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_706aa451b37e",
+      "file": "modules/aisle_door__aisle1200_h2000_styleslide_single.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_32e61e853067",
+      "file": "modules/aisle_door__aisle1200_h2200_styleslide_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_9c6a2e5d8aa1",
+      "file": "modules/aisle_door__aisle1200_h2200_stylehinged_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_eee2f05cdc44",
+      "file": "modules/aisle_door__aisle1200_h2200_styleslide_single.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_345d64ba4d72",
+      "file": "modules/aisle_roof__aisle1800_length300.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_72ba74b285f1",
+      "file": "modules/aisle_roof__aisle1800_length600.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_8e8d6866991a",
+      "file": "modules/aisle_roof__aisle1800_length700.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_roof_d6721ea41c98",
+      "file": "modules/aisle_roof__aisle1800_length800.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_29346242a010",
+      "file": "modules/aisle_door__aisle1800_h2000_styleslide_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_f46ca1e3dec8",
+      "file": "modules/aisle_door__aisle1800_h2000_stylehinged_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_b7f8ce92b6b0",
+      "file": "modules/aisle_door__aisle1800_h2200_styleslide_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_door_7f41af9b4271",
+      "file": "modules/aisle_door__aisle1800_h2200_stylehinged_double.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_led_233172300fe2",
+      "file": "modules/aisle_led__w1197_d297_h50.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_riser_2416deed6016",
+      "file": "modules/aisle_riser__w2400_h100_d22.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_riser_e27bf52c060f",
+      "file": "modules/aisle_riser__w2400_h200_d22.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_end_d076e46db5a3",
+      "file": "modules/aisle_end__w1200_h800_d22.glb",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "id": "aisle_end_07215642302e",
+      "file": "modules/aisle_end__w1800_h800_d22.glb",
+      "exists": true,
+      "inside_library": true
+    }
+  ],
+  "source_paths": [
+    {
+      "file": "../sources/originals/IT_Rack_D.pdf",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "file": "../sources/originals/IT_Cooling_DE.pdf",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "file": "../sources/originals/manual-sidecooler_cw-20220909.pdf",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "file": "../sources/originals/quickstartguide-sidecooler-cw_20170704de.pdf",
+      "exists": true,
+      "inside_library": true
+    },
+    {
+      "file": "../sources/originals/sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+      "exists": true,
+      "inside_library": true
+    }
+  ]
+}

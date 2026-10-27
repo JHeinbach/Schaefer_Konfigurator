@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/aisle_riser__w2400_h100_d22.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

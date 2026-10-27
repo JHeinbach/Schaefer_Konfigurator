@@ -1,0 +1,22 @@
+[
+  {
+    "file": "blender/SCHAEFER_Rack_Cooling_Library.blend",
+    "bytes": 68229923,
+    "automatic_backup": "excluded_by_20MiB_limit"
+  },
+  {
+    "file": "exports/modules/door__familypx_w800_h1200_styleround.glb",
+    "bytes": 27902928,
+    "automatic_backup": "excluded_by_20MiB_limit"
+  },
+  {
+    "file": "exports/modules/door__familypx_w800_h2000_styleround.glb",
+    "bytes": 25587604,
+    "automatic_backup": "excluded_by_20MiB_limit"
+  },
+  {
+    "file": "sources/originals/IT_Rack_D.pdf",
+    "bytes": 24518281,
+    "automatic_backup": "excluded_by_20MiB_limit"
+  }
+]

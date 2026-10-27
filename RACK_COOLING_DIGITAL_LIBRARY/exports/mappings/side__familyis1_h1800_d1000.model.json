@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/side__familyis1_h1800_d1000.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_SIDE_PANEL",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

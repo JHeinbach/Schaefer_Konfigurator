@@ -1,0 +1,52 @@
+[
+  {
+    "id": "IT_Rack_D",
+    "filename": "IT_Rack_D.pdf",
+    "original_path": "/Users/jakobheinbach/Downloads/IT_Rack_D.pdf",
+    "sha256": "050a9a0ddeb6c1d7f63253a993230066cb8c141c7436b2de67e40e8d59143a00",
+    "pages": 92,
+    "size_bytes": 24518281,
+    "extraction": "pdfplumber page text and detected tables; original remains authoritative",
+    "bundled_path": "sources/originals/IT_Rack_D.pdf"
+  },
+  {
+    "id": "IT_Cooling_DE",
+    "filename": "IT_Cooling_DE.pdf",
+    "original_path": "/Users/jakobheinbach/Downloads/IT_Cooling_DE.pdf",
+    "sha256": "4add612c63f94190ad33ffc434363911036d407c7f12b38d8f8affe0b35df18e",
+    "pages": 76,
+    "size_bytes": 9350438,
+    "extraction": "pdfplumber page text and detected tables; original remains authoritative",
+    "bundled_path": "sources/originals/IT_Cooling_DE.pdf"
+  },
+  {
+    "id": "manual-sidecooler_cw-20220909",
+    "filename": "manual-sidecooler_cw-20220909.pdf",
+    "original_path": "/Users/jakobheinbach/Downloads/manual-sidecooler_cw-20220909.pdf",
+    "sha256": "79e3beb8fd7a2b2c8f1e19d5cc67eb682acb92cb9f985dda5b112f6f3bdcfd23",
+    "pages": 82,
+    "size_bytes": 2652763,
+    "extraction": "pdfplumber page text and detected tables; original remains authoritative",
+    "bundled_path": "sources/originals/manual-sidecooler_cw-20220909.pdf"
+  },
+  {
+    "id": "quickstartguide-sidecooler-cw_20170704de",
+    "filename": "quickstartguide-sidecooler-cw_20170704de.pdf",
+    "original_path": "/Users/jakobheinbach/Downloads/quickstartguide-sidecooler-cw_20170704de.pdf",
+    "sha256": "4f6136ca5b28009f61e306e8feb054d7e364355441721cc60230681197d1546e",
+    "pages": 7,
+    "size_bytes": 818631,
+    "extraction": "pdfplumber page text and detected tables; original remains authoritative",
+    "bundled_path": "sources/originals/quickstartguide-sidecooler-cw_20170704de.pdf"
+  },
+  {
+    "id": "sidecooler-cw-vergroesserter-wue_pdb201906",
+    "filename": "sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+    "original_path": "/Users/jakobheinbach/Downloads/sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+    "sha256": "c395f3fcafe94b3af7bc52d84b60e99bdc90b96674ef95bd98a71ba7ef3cee8c",
+    "pages": 6,
+    "size_bytes": 470762,
+    "extraction": "pdfplumber page text and detected tables; original remains authoritative",
+    "bundled_path": "sources/originals/sidecooler-cw-vergroesserter-wue_pdb201906.pdf"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/drawer__he1_d485_iw415_id420_ih35.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "DRAWER_1__DRAWER_A1E7C974",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "z",
+      "from": 0,
+      "to": 315,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}
