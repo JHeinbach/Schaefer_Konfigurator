@@ -16,6 +16,13 @@
   - `vorlagenbilder.mjs --teil optionen` erzeugt alle 95 Optionsbilder. IS-1 „Fronttür Stahl“/„Rücktür Glas“ bleiben alt, weil es dafür keinen Komplettschrank gibt.
   - Vorlagen neu gerendert. 264/264 Tests, Typen, Format und Build ohne Befunde; Kühlgeräte im Browser gesichtet. Commit `1569723`, PR #42 aktualisiert.
 
+- **Nachtrag 27.10.2026, 10:58 (Prompt „jedes Einzelteil, Herstellerbilder, millimetergenau“):**
+  - Cooler nach Herstellerfotos der Website neu gebaut. SideCooler mit geschlossener Stahltür, EC-Modulen mit Nieren-Durchbrüchen und Gitter-Wärmetauscher. Slot-InCooler verzinkt mit schwarzen Säulen. WallCooler auf verzinktem Gestell ohne Gitter. BackCooler mit silberner Mittelleiste.
+  - Zubehör aus Katalog S. 26–36 und 82 als Geometrie.
+  - Stellfußabstand laut Maßtabelle S. 15 korrigiert (534,5 statt 531,5 mm).
+  - Alle Bilder neu erzeugt. 264/264 Tests, Typen, Format und Build ohne Befunde. Commit `796d5df`.
+  - Hinweis: Hochgeladen wurde nur IT_Rack_D.pdf; der Katalog IT-Cooling fehlt.
+
 <!-- claude:rack-realismus-20261027:end -->
 
 <!-- claude:uebersicht-20261027:start -->
