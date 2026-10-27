@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { modelFixture } from '../tools/model-fixture.mjs';
+import { validateGlb } from '../server/lib/glb-inspect.js';
+
+const root=path.resolve(import.meta.dirname,'..');
+test('CMS API: permissions, real GLB validation, CAS, public isolation and release lifecycle', async () => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'schaefer-cms-api-'));
+  const proc=spawn(process.execPath,['--disable-warning=ExperimentalWarning','server/index.js'],{cwd:root,env:{...process.env,DATA_DIR:dir,PORT:'0'},stdio:['ignore','pipe','pipe']});
+  let output='';proc.stderr.on('data',d=>output+=d);
+  try {
+    // The server logs its actual bound port, so tests cannot collide with a preview.
+    const base=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Testserver startet nicht: '+output)),10000);proc.once('exit',c=>{clearTimeout(timer);reject(new Error('Testserver beendet: '+c+' '+output));});proc.stdout.on('data',d=>{output+=d;const m=/http:\/\/localhost:(\d+)/.exec(output);if(m){clearTimeout(timer);resolve('http://localhost:'+m[1]);}});});
+    const client=()=>{let cookie='';return async (url,{method='GET',body,raw}={})=>{const r=await fetch(base+url,{method,headers:{'X-SKP':'1',...(cookie?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json'}:{})},body:raw ?? (body?JSON.stringify(body):undefined)});if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return {status:r.status,data:await r.json()};};};
+    const guest=client(),admin=client(),sales=client();
+    const demo=JSON.parse(fs.readFileSync(path.join(root,'data/seed/demo-zugaenge.json')));
+    const login=async(call,role)=>{const u=demo.mitarbeiter.find(u=>u.rolle===role);assert.equal((await call('/api/auth/mitarbeiter',{method:'POST',body:{benutzer:u.benutzer,passwort:u.passwort}})).status,200);};
+    await login(admin,'admin');await login(sales,'vertrieb');
+    assert.equal((await guest('/api/intern/produkte')).status,401);
+    assert.equal((await sales('/api/intern/produkte',{method:'POST',body:{name:'Verboten'}})).status,403);
+    const valid=await validateGlb(modelFixture());assert.equal(valid.validation.errors,0);
+    const upload=await admin('/api/intern/medien?name=CMS-Schulungsmodell.glb',{method:'POST',raw:modelFixture()});assert.equal(upload.status,200);assert.equal(upload.data.inspection.validation.errors,0);
+    assert.equal((await admin('/api/intern/medien?name=kaputt.glb',{method:'POST',raw:Buffer.from('kein modell')})).status,400);
+    const badGeometry=Buffer.from(modelFixture()),meshReference=badGeometry.indexOf(Buffer.from('"mesh":0'));assert.ok(meshReference>0);badGeometry[meshReference+7]=57;
+    assert.equal((await admin('/api/intern/medien?name=ungueltige-geometrie.glb',{method:'POST',raw:badGeometry})).status,400);
+    const created=await admin('/api/intern/produkte',{method:'POST',body:{name:'CMS Integration Test',kopieVon:'fs-serie'}});assert.equal(created.status,200);
+    const id=created.data.id,route='/api/intern/produkte/'+id;
+    const draft=(await admin(route)).data;
+    draft.definition.model={type:'glb',url:upload.data.item.url,scale:1,nodes:[],materials:[{name:'Front',colorFrom:'7035'}],animations:[],movements:[{id:'linke_tuer',name:'Tuer_links',label:'Linke Tür',type:'rotate',axis:'y',from:0,to:-100,pivot:[0,0,0]}]};
+    const saved=await admin(route,{method:'PUT',body:{definition:draft.definition,expectedRevision:draft.product.revision}});assert.equal(saved.status,200);
+    assert.equal((await admin(route,{method:'PUT',body:{definition:{...draft.definition,name:'Stale'},expectedRevision:draft.product.revision}})).status,409);
+    assert.equal((await guest('/api/produkt/'+id)).status,404);
+    assert.equal((await sales(route+'/freigeben',{method:'POST',body:{expectedRevision:saved.data.revision}})).status,403);
+    assert.equal((await admin(route+'/freigeben',{method:'POST',body:{expectedRevision:saved.data.revision}})).status,200);
+    assert.equal((await guest('/api/produkt/'+id)).data.definition.name,'CMS Integration Test');
+    const conf=await admin('/api/intern/konfigurationen',{method:'POST',body:{productId:id,values:{},quantity:2}});assert.equal(conf.status,200);
+    const exportRoute='/api/konfigurationen/'+conf.data.item.id+'/export?format=json';
+    const firstExport=(await admin(exportRoute)).data;
+    const customer=client(),account=demo.kunden[0];assert.equal((await customer('/api/auth/kunde',{method:'POST',body:{kundennummer:account.kundennummer,passwort:account.passwort}})).status,200);
+    assert.equal((await customer(exportRoute)).status,404);
+    const current=(await admin(route)).data;current.definition.name='Geheimer Entwurfsname';
+    await admin(route,{method:'PUT',body:{definition:current.definition,expectedRevision:current.product.revision}});
+    const after=(await admin(route)).data;
+    const future=new Date(Date.now()+3600e3).toISOString();
+    assert.equal((await admin(route+'/freigeben',{method:'POST',body:{liveAb:future,expectedRevision:after.product.revision}})).status,200);
+    const publicItem=(await guest('/api/katalog')).data.items.find(p=>p.id===id);
+    assert.equal(publicItem.name,'CMS Integration Test');assert.equal(publicItem.planned,undefined);
+    assert.equal((await guest('/api/produkt/'+id)).data.definition.name,'CMS Integration Test');
+    const planned=(await admin('/api/intern/planung')).data.items;assert.ok(planned.some(j=>j.product_id===id&&j.state==='planned'));
+    const revision=(await admin(route)).data.product.revision;
+    assert.equal((await admin(route+'/planung-aufheben',{method:'POST',body:{expectedRevision:revision}})).status,200);
+    const changed=(await admin(route)).data;
+    for (const p of changed.definition.positions) for (const row of p.rows || []) if (typeof row.price==='number') row.price*=2;
+    const newSave=await admin(route,{method:'PUT',body:{definition:changed.definition,expectedRevision:changed.product.revision}});
+    assert.equal((await admin(route+'/freigeben',{method:'POST',body:{expectedRevision:newSave.data.revision}})).status,200);
+    const material=firstExport.stueckliste.find(l=>l.sapMaterial)?.sapMaterial;assert.ok(material);
+    const prices=await admin('/api/intern/import/analyse?name=preise.csv',{method:'POST',raw:Buffer.from(`Material;Preis\n${material};99999\n`)});assert.equal(prices.status,200);
+    assert.equal((await admin('/api/intern/import/anwenden',{method:'POST',body:{token:prices.data.token,modus:'preisliste',mapping:{headerRow:prices.data.analysis.headerRow || 0,columns:prices.data.analysis.columns}}})).status,200);
+    assert.equal((await guest('/api/produkt/'+id)).data.priceList[material],99999);
+    const secondExport=(await admin(exportRoute)).data;
+    assert.deepEqual(secondExport.preise,firstExport.preise);assert.deepEqual(secondExport.stueckliste,firstExport.stueckliste);
+    assert.equal(secondExport.produkt.version,1);
+    const reopened=(await admin('/api/intern/konfigurationen/'+conf.data.item.id)).data.item;
+    assert.equal(reopened.summary.definition.name,'CMS Integration Test');assert.equal(reopened.summary.definition._version,1);
+    const edited=await admin('/api/intern/konfigurationen/'+conf.data.item.id,{method:'PUT',body:{values:reopened.values,title:'Explizit bearbeitet'}});assert.equal(edited.status,200);assert.equal(edited.data.item.productVersion,1);
+
+    const recovery=(await admin(route)).data;assert.ok(recovery.history.length>=2);
+    assert.equal((await admin(route+'/arbeitsstand',{method:'POST',body:{historyId:recovery.history[0].id,expectedRevision:recovery.product.revision}})).status,200);
+  } finally {proc.kill('SIGTERM');await once(proc,'exit');fs.rmSync(dir,{recursive:true,force:true});}
+});

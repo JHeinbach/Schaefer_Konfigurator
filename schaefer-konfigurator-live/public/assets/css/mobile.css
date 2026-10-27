@@ -1,0 +1,140 @@
+/* =====================================================================
+   TELEFON UND SCHMALE FENSTER – gemeinsam für Konfigurator und Rack-Konfigurator
+   ---------------------------------------------------------------------
+   Inhalt
+     15a. Einheitliche Rundungen: Bühne, schwebendes Fenster, Karten und Blätter teilen einen Radius;
+          innere Elemente sind konzentrisch (Außenradius minus Abstand)
+     15b. Schwebende 3D-Ansicht in Kartenbreite, Griff, Lasche am Rand, Großansicht
+     15c. App-Gefühl: kein Zoom beim Antippen, sichere Ränder, Dialoge als Blatt von unten, Tippflächen,
+          Überlagerungen ohne Flackern (kein Weichzeichner über der 3D-Leinwand, Sperre ohne overflow-Wechsel)
+   Wird NACH dem Seitenstil eingebunden und überschreibt ihn gezielt.
+   ===================================================================== */
+
+/* ---------- 15a. Einheitliche Rundungen ---------- */
+:root { --r-surface: var(--r-lg); --fc-inset: 8px; }
+@media (max-width: 920px) {
+  .stage-wrap, .stage-slot, .cat { border-radius: var(--r-surface); }
+  /* Werkzeugleiste sitzt 10 px vom Bühnenrand: Radius = Außenradius − Abstand, Knöpfe darin nochmals konzentrisch */
+  .stage-wrap .pill-tools, .stage-wrap .pill-tools.open { border-radius: calc(var(--r-surface) - 10px); }
+  .stage-wrap .pill-tools .pt { border-radius: max(4px, calc(var(--r-surface) - 10px - var(--pt-pad))); }
+}
+
+/* ---------- 15b. Schwebende 3D-Ansicht ----------
+   Die Bühne haftet per position: sticky unter der Leiste: Der Browser führt sie beim Scrollen selbst nach
+   (auf dem iPhone synchron zum Finger, ohne JavaScript je Bild). Haftet sie, ist nur ihr unterer Streifen
+   (--h0) sichtbar; Inhalt, Zoom, Schatten und Bedienelemente wechseln per kurzem Übergang. */
+.stage-slot, .stage-shadow, .float-ctl { display: none; }
+@media (max-width: 920px) {
+  html:not(.editor-preview) .stage-col { display: contents; }
+  html:not(.editor-preview) :is(.stage-slot, .stage-shadow, .stage-wrap) { grid-row: 1; grid-column: 1; }
+  html:not(.editor-preview) .vstrip { grid-row: 2; padding-bottom: 20px; }
+  html:not(.editor-preview) .cfg > .panel { grid-row: 3; }
+  html:not(.editor-preview) .stage-wrap { position: sticky; top: var(--stick-top, -100vh); z-index: 30; }
+  html:not(.editor-preview) .stage-wrap.parked-flow { position: relative; top: auto; }
+  /* Inhalt rückt in den sichtbaren Streifen (Kamera-Zoom läuft im selben Takt in der Bühne) */
+  .stage-wrap #stage { transition: transform .45s cubic-bezier(.32, .72, 0, 1); }
+  .stage-wrap.stuck #stage { transform: translate3d(0, var(--stick-shift, 0px), 0); }
+  .stage-wrap .pill-tools { transition: opacity .25s cubic-bezier(.32, .72, 0, 1); }
+  .stage-wrap:is(.stuck, .floating) .pill-tools { opacity: 0; pointer-events: none; }
+  .stage-wrap:is(.stuck, .floating) .pill-tools * { pointer-events: none !important; }
+  /* Schatten als eigene Ebene: haftet mit der Bühne, blendet beim Haften ein (nur Deckkraft – nie neu gemalt) */
+  html:not(.editor-preview) .stage-shadow { position: sticky; top: var(--stick-top, -100vh); z-index: 29; display: block; align-self: start; height: var(--slot-h, 0px); border-radius: var(--r-surface); opacity: 0; pointer-events: none; will-change: opacity; transition: opacity .35s cubic-bezier(.32, .72, 0, 1); box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 2px 6px rgba(15,23,32,.10), 0 20px 44px -12px rgba(15,23,32,.42); }
+  html.float-stuck .stage-shadow { opacity: 1; }
+  html:not(.editor-preview) .stage-shadow.fixed { position: fixed; left: 0; top: 0; z-index: 34; opacity: 1; transform-origin: 0 0; will-change: transform; transition: none; }
+  .stage-shadow.lift { box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 4px 12px rgba(15,23,32,.14), 0 30px 64px -16px rgba(15,23,32,.5); }
+  .stage-shadow.parked-flow { opacity: 0 !important; }
+  /* Leiste beim Haften: deckender Streifen bis zur Fensterkante und runde Ecken (konkave Masken) –
+     die verdeckte obere Bühnenhälfte bleibt unsichtbar, das Fenster wirkt rundum frei */
+  html.float-stuck .cbar::before { bottom: -8px; background: rgb(245,247,249); -webkit-mask-image: none; mask-image: none; }
+  .cbar::after { content: ''; position: absolute; top: calc(100% + 8px); left: max(var(--gut), env(safe-area-inset-left)); right: max(var(--gut), env(safe-area-inset-right)); height: var(--r-surface); pointer-events: none; opacity: 0; transition: opacity .2s linear; background: radial-gradient(circle at 100% 100%, transparent calc(var(--r-surface) - .5px), rgb(245,247,249) var(--r-surface)) left top / var(--r-surface) var(--r-surface) no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--r-surface) - .5px), rgb(245,247,249) var(--r-surface)) right top / var(--r-surface) var(--r-surface) no-repeat; }
+  html.float-stuck .cbar::after { opacity: 1; }
+  /* Bedienelemente des Fensters: oben im sichtbaren Streifen; blenden beim Haften ein */
+  html:not(.editor-preview) .float-ctl { position: absolute; left: 0; right: 0; top: calc(var(--slot-h, 0px) - var(--h0, 0px)); z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; padding: var(--fc-inset); pointer-events: none; opacity: 0; transition: opacity .3s cubic-bezier(.32, .72, 0, 1); }
+  .stage-wrap.floating .float-ctl { top: 0; }
+  .stage-wrap:is(.stuck, .floating) .float-ctl { opacity: 1; }
+  .stage-wrap:not(.stuck):not(.floating) .float-ctl * { pointer-events: none !important; }
+  /* Kurz ohne Übergänge: Zustandswechsel ohne sichtbare Änderung (frei ↔ haftend, Großansicht) */
+  html.float-instant :is(.stage-wrap #stage, .stage-shadow, .float-ctl, .pill-tools, .cbar::after) { transition: none !important; }
+}
+/* Freies Fenster (verschoben, unten, geparkt): fest positioniert; Platzhalter hält die Höhe */
+.stage-col.is-floating .stage-slot { display: grid; place-items: center; height: var(--slot-h, 0px); background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-3); font-size: var(--fs-sm); }
+.stage-wrap.floating { position: fixed !important; left: 0; top: 0 !important; z-index: 35; width: var(--fw); height: var(--fh); max-height: none; aspect-ratio: auto; margin: 0; transform-origin: 0 0; will-change: transform; animation: none !important; box-shadow: none; }
+.stage-wrap.floating::after { box-shadow: inset 0 0 0 1px rgba(21,33,46,.07), inset 0 1px 0 rgba(255,255,255,.55); }
+.stage-wrap.stuck { box-shadow: none; }
+/* Unterhalb der Ausstattung tritt das freie Fenster weich zurück (nur Deckkraft und Größe – kein Neumalen) */
+.stage-wrap.floating { transition: opacity .28s cubic-bezier(.32, .72, 0, 1), scale .28s cubic-bezier(.32, .72, 0, 1); }
+.stage-wrap.floating.away { opacity: 0 !important; scale: .96; pointer-events: none; }
+html:not(.editor-preview) .stage-shadow.fixed.away { opacity: 0; transition: opacity .28s cubic-bezier(.32, .72, 0, 1); }
+/* Leinwand behält die Größe der Bühne (keine neue Leinwand = kein Ruckeln); das Fenster zeigt den Streifen */
+.stage-wrap.floating #stage { inset: auto; left: 0; top: 0; width: 100%; height: var(--slot-h); transition: none; will-change: transform; }
+.stage-wrap.stage-full { animation: none !important; }
+/* Im Fenster bleibt die Bedienung am Modell (drehen, zoomen, Türpunkte); Galerie- und Hinweisflächen ruhen */
+.stage-wrap:is(.floating, .stuck) :is(.gnav, .gmeta, .stage-note, .drag-hint, .hovertip) { display: none !important; }
+.stage-wrap.floating .loader .gh-word, .stage-wrap.floating .loader #loaderText { display: none; }
+.fc-btn { pointer-events: auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); -webkit-tap-highlight-color: transparent; transition: transform .2s cubic-bezier(.32, .72, 0, 1); }
+.fc-btn svg { width: 15px; height: 15px; }
+.fc-btn:active { transform: scale(.92); }
+.fc-grip { pointer-events: auto; flex: 1; display: grid; place-items: start center; height: 40px; margin: calc(var(--fc-inset) * -1) 8px 0; padding-top: 9px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.fc-grip i { display: block; width: 40px; height: 5px; border-radius: 3px; background: rgba(21,33,46,.34); box-shadow: 0 0 0 1px rgba(255,255,255,.35); transition: width .25s cubic-bezier(.32, .72, 0, 1); }
+.stage-wrap.dc .fc-grip i { background: rgba(255,255,255,.62); box-shadow: none; }
+.stage-wrap.floating.dragging .fc-grip { cursor: grabbing; }
+.stage-wrap.floating.dragging .fc-grip i { width: 52px; }
+/* Lasche am Rand: gleitet aus dem Rand herein, holt das geparkte Fenster mit Pfeil zurück */
+.float-tab { position: fixed; z-index: 35; top: calc(var(--stick-top, 0px) + var(--slot-h, 0px) - var(--h0, 0px) + var(--h0, 0px) / 2 - 32px); display: grid; place-items: center; width: 32px; height: 64px; padding: 0; border: 0; color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), 0 10px 26px -10px rgba(15,23,32,.4); -webkit-tap-highlight-color: transparent; opacity: 0; pointer-events: none; visibility: hidden; transform: translateX(110%); transition: opacity .3s cubic-bezier(.32, .72, 0, 1), transform .45s cubic-bezier(.32, .72, 0, 1), visibility 0s linear .45s; }
+.float-tab[data-side="left"] { transform: translateX(-110%); }
+.float-tab.on { opacity: 1; pointer-events: auto; visibility: visible; transform: none; transition: opacity .3s cubic-bezier(.32, .72, 0, 1), transform .45s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+.float-tab:not([data-side="left"]) { right: 0; border-radius: var(--r-surface) 0 0 var(--r-surface); padding-right: env(safe-area-inset-right); width: calc(32px + env(safe-area-inset-right)); }
+.float-tab[data-side="left"] { left: 0; border-radius: 0 var(--r-surface) var(--r-surface) 0; padding-left: env(safe-area-inset-left); width: calc(32px + env(safe-area-inset-left)); }
+.float-tab[data-side="left"] svg { transform: rotate(180deg); }
+.float-tab svg { width: 18px; height: 18px; }
+.float-tab:active { scale: .94; }
+/* Überlagerungen (Dialoge, Menüs, eigene Seiten) haben Vorrang vor dem schwebenden Fenster */
+body:has(.modal.on, .drawer.on, .sheet.on, .isheet.on, .flyout.on, .page.on) :is(.stage-wrap.floating, .float-tab, .stage-shadow.fixed) { visibility: hidden; }
+/* Sprungziele der Ausstattung landen unter dem Fenster, nicht dahinter */
+.cat { scroll-margin-top: calc(var(--cbar-h) + 12px + var(--float-top, 0px)); }
+/* Großansicht: ganze Fläche, volle Bedienung (Drehen in alle Richtungen, zwei Finger zoomen) */
+html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavior: none; }
+.stage-wrap.stage-full { position: fixed; inset: 0; z-index: 58; width: auto; height: auto; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.stage-wrap.stage-full::after { display: none; }
+.stage-wrap.stage-full #stage canvas, .stage-wrap.floating #stage canvas, .stage-wrap.stuck #stage canvas { touch-action: none !important; }
+.stage-wrap.stage-full .pill-tools { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: min(480px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-width: none; }
+.stage-close { position: fixed; z-index: 59; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: var(--r-pill); color: var(--ink); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px var(--hair), var(--sh-md); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; animation: fadein .3s var(--ease); }
+.stage-close[hidden] { display: none; }
+.stage-close svg { width: 18px; height: 18px; }
+
+/* ---------- 15c. Telefon: App-Gefühl ---------- */
+/* Kein Doppeltipp-Zoom, kein Seitenzoom beim Antippen von Eingabefeldern (iOS vergrößert unter 16 px) */
+html { touch-action: manipulation; }
+a, label, [role="button"], .cat-h, .vw, .rc, .reco-card { -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(16px, 1em) !important; }
+}
+/* Sichere Ränder: Notch und abgerundete Ecken im Querformat, Home-Leiste unten */
+.gh, .cbar, .cfg, .sumsec, .lfoot { padding-left: max(var(--gut), env(safe-area-inset-left)); padding-right: max(var(--gut), env(safe-area-inset-right)); }
+.lfoot { padding-bottom: max(36px, calc(env(safe-area-inset-bottom) + 20px)); }
+.toast { bottom: max(28px, calc(env(safe-area-inset-bottom) + 12px)); }
+@media (max-width: 640px) {
+  /* Dialoge als Blatt von unten – wie in iOS-Apps, mit dem Daumen erreichbar, gleicher Radius wie Karten und Bühne */
+  .modal, .modal.wide, .drawer, .flyout { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; height: auto; max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - 8px); padding-bottom: env(safe-area-inset-bottom); border-radius: var(--r-surface) var(--r-surface) 0 0; transform: translateY(32px); transform-origin: center bottom; }
+  .modal.on, .drawer.on, .flyout.on { transform: none; }
+  .toast { bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px)); }
+  .gh { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .cbar { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  /* Tippflächen mindestens 40 px */
+  .cbar .cb { width: 40px; height: 40px; }
+  .gh-r button, .gh-r .gh-acc { width: 40px; height: 40px; }
+  .xbtn { width: 40px; height: 40px; }
+}
+/* Kein Flackern beim Öffnen/Schließen von Menüs und Dialogen auf Telefonen:
+   • iOS Safari lässt eine WebGL-Leinwand flackern, wenn darüber eine Ebene mit Weichzeichner (backdrop-filter)
+     ein- oder ausblendet → Überlagerungen auf dem Telefon fast deckend statt Glas.
+   • overflow: hidden am Dokument baut auf iOS haftende und feste Ebenen neu auf → Seite stattdessen über
+     eingegrenztes Scrollen der Blätter begrenzen; Antippen des Hintergrunds schließt wie gewohnt. */
+@media (max-width: 920px), (pointer: coarse) {
+  .modal, .drawer, .flyout, .isheet, .menu, .scrim { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .modal, .drawer, .flyout, .isheet, .menu { background: rgba(250,251,252,.985); }
+  html.ovl { overflow: visible; }
+  /* iOS löst Klicks auf reinen Flächen nur zuverlässig aus, wenn sie als anklickbar gelten */
+  .scrim { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .modal, .drawer, .flyout, .isheet, .sheet, .db, .menu { overscroll-behavior: contain; }
+}

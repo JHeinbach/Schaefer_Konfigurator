@@ -1,0 +1,417 @@
+{
+  "format": "konfigurator-produktpaket",
+  "version": 1,
+  "produkt": {
+    "schema": 1,
+    "id": "demo-parametrik",
+    "name": "Parametrischer Demoschrank",
+    "brand": "Herstellerneutrale Demonstration",
+    "family": "betrieb",
+    "category": "Demos",
+    "tagline": "Beispiel für vollständige KI-Produktpakete",
+    "description": "Technisches Beispiel ohne Herstellerfreigabe. Maße und Artikelnummern sind bewusst fiktive Demodaten; keine Preis- oder Bestellzusage.",
+    "images": [],
+    "facts": [
+      {
+        "label": "Hinweis",
+        "value": "Fiktives Demoprodukt"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Programmgenerierte Demonstration, keine Herstellerdaten",
+        "date": "2026-10-22"
+      }
+    ],
+    "groups": [
+      {
+        "id": "ausfuehrung",
+        "name": "Ausführung"
+      }
+    ],
+    "characteristics": [
+      {
+        "id": "breite",
+        "name": "Breite",
+        "group": "ausfuehrung",
+        "type": "choice",
+        "default": "800",
+        "values": [
+          {
+            "id": "800",
+            "name": "800 mm",
+            "mm": 800
+          },
+          {
+            "id": "1000",
+            "name": "1.000 mm",
+            "mm": 1000
+          },
+          {
+            "id": "1200",
+            "name": "1.200 mm",
+            "mm": 1200
+          }
+        ]
+      },
+      {
+        "id": "farbe",
+        "name": "Türfarbe",
+        "group": "ausfuehrung",
+        "type": "choice",
+        "display": "swatches",
+        "default": "blau",
+        "values": [
+          {
+            "id": "blau",
+            "name": "Blau",
+            "hex": "#1459a3"
+          },
+          {
+            "id": "gruen",
+            "name": "Grün",
+            "hex": "#2c775c"
+          },
+          {
+            "id": "rot",
+            "name": "Rot",
+            "hex": "#ac3437"
+          }
+        ]
+      },
+      {
+        "id": "aufteilung",
+        "name": "Innenaufteilung",
+        "group": "ausfuehrung",
+        "type": "choice",
+        "default": "offen",
+        "values": [
+          {
+            "id": "offen",
+            "name": "Fachböden"
+          },
+          {
+            "id": "geteilt",
+            "name": "Senkrecht geteilt"
+          }
+        ]
+      },
+      {
+        "id": "boeden",
+        "name": "Fachböden",
+        "group": "ausfuehrung",
+        "type": "quantity",
+        "min": 0,
+        "max": 3,
+        "step": 1,
+        "default": 2,
+        "showIf": [
+          {
+            "c": "aufteilung",
+            "in": [
+              "offen"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tuer",
+        "name": "Tür",
+        "group": "ausfuehrung",
+        "type": "choice",
+        "default": "ja",
+        "values": [
+          {
+            "id": "ja",
+            "name": "Mit Tür"
+          },
+          {
+            "id": "nein",
+            "name": "Ohne Tür"
+          }
+        ]
+      }
+    ],
+    "rules": [],
+    "positions": [
+      {
+        "id": "hauptartikel",
+        "role": "main",
+        "name": "Demoschrank",
+        "qty": 1,
+        "keys": [
+          "breite"
+        ],
+        "rows": [
+          {
+            "v": {
+              "breite": "800"
+            },
+            "shop": "DEMO-800",
+            "text": "Fiktiver Demoschrank 800 mm",
+            "price": null
+          },
+          {
+            "v": {
+              "breite": "1000"
+            },
+            "shop": "DEMO-1000",
+            "text": "Fiktiver Demoschrank 1000 mm",
+            "price": null
+          },
+          {
+            "v": {
+              "breite": "1200"
+            },
+            "shop": "DEMO-1200",
+            "text": "Fiktiver Demoschrank 1200 mm",
+            "price": null
+          }
+        ]
+      }
+    ],
+    "pricing": {
+      "currency": "EUR",
+      "vat": 0.19,
+      "source": "Keine Preise für Demonstration"
+    },
+    "numbering": {
+      "prefix": "DEMO",
+      "typeKeyOrder": [
+        "breite",
+        "aufteilung",
+        "tuer"
+      ]
+    },
+    "model": {
+      "type": "glb",
+      "file": "modelle/schrank.glb",
+      "scale": 1,
+      "upAxis": "y",
+      "transforms": [
+        {
+          "name": "Seite_links",
+          "position": [
+            "-({breite.mm}-800)/2",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Seite_rechts",
+          "position": [
+            "({breite.mm}-800)/2",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Boden",
+          "scale": [
+            "({breite.mm}-40)/760",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Deckel",
+          "scale": [
+            "({breite.mm}-40)/760",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Rueckwand",
+          "scale": [
+            "({breite.mm}-40)/760",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Fachboden",
+          "scale": [
+            "({breite.mm}-60)/740",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Scharnier",
+          "position": [
+            "-({breite.mm}-800)/2",
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Tuerblatt",
+          "scale": [
+            "({breite.mm}-44)/756",
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Griff",
+          "position": [
+            "{breite.mm}-800",
+            0,
+            0
+          ]
+        }
+      ],
+      "repetitions": [
+        {
+          "name": "Fachboden",
+          "count": "{boeden}",
+          "step": 400,
+          "axis": "y"
+        }
+      ],
+      "nodes": [
+        {
+          "name": "Scharnier",
+          "showIf": [
+            {
+              "c": "tuer",
+              "in": [
+                "ja"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trennwand",
+          "showIf": [
+            {
+              "c": "aufteilung",
+              "in": [
+                "geteilt"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Fachboden",
+          "showIf": [
+            {
+              "c": "aufteilung",
+              "in": [
+                "offen"
+              ]
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "Tuerlack",
+          "colorFrom": "{farbe.hex}"
+        }
+      ],
+      "movements": [
+        {
+          "id": "tuer",
+          "label": "Tür öffnen",
+          "kind": "door",
+          "name": "Scharnier",
+          "type": "rotate",
+          "axis": "y",
+          "from": 0,
+          "to": -110,
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "presets": [
+      {
+        "id": "standard",
+        "name": "Standard",
+        "values": {
+          "breite": "800",
+          "farbe": "blau",
+          "aufteilung": "offen",
+          "boeden": 2,
+          "tuer": "ja"
+        }
+      },
+      {
+        "id": "breit",
+        "name": "Breit und geteilt",
+        "values": {
+          "breite": "1200",
+          "farbe": "gruen",
+          "aufteilung": "geteilt",
+          "boeden": 2,
+          "tuer": "ja"
+        }
+      }
+    ]
+  },
+  "dateien": [
+    {
+      "pfad": "modelle/schrank.glb",
+      "sha256": "e0e551e35fa3c0d311c13594d4b41fa63bf6995e7dbcc47ea4bbd2666feeb59d"
+    }
+  ],
+  "blocker": [],
+  "offeneFragen": [],
+  "prueffaelle": [
+    {
+      "name": "Standard",
+      "values": {
+        "breite": "800",
+        "farbe": "blau",
+        "aufteilung": "offen",
+        "boeden": 2,
+        "tuer": "ja"
+      }
+    },
+    {
+      "name": "Breit / geteilt / grün",
+      "values": {
+        "breite": "1200",
+        "farbe": "gruen",
+        "aufteilung": "geteilt",
+        "boeden": 2,
+        "tuer": "ja"
+      }
+    },
+    {
+      "name": "Mittel / offen / rot / ohne Tür",
+      "values": {
+        "breite": "1000",
+        "farbe": "rot",
+        "aufteilung": "offen",
+        "boeden": 3,
+        "tuer": "nein"
+      }
+    },
+    {
+      "name": "Keine Fachböden",
+      "values": {
+        "breite": "800",
+        "farbe": "blau",
+        "aufteilung": "offen",
+        "boeden": 0,
+        "tuer": "ja"
+      }
+    },
+    {
+      "name": "Ein Fachboden",
+      "values": {
+        "breite": "800",
+        "farbe": "blau",
+        "aufteilung": "offen",
+        "boeden": 1,
+        "tuer": "ja"
+      }
+    }
+  ]
+}

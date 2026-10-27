@@ -1,0 +1,252 @@
+{
+ "schema": 1,
+ "id": "lochblech",
+ "name": "Lochblech nach Maß",
+ "family": "blech",
+ "category": "Lochbleche",
+ "brand": "SCHÄFER Lochbleche",
+ "_seedStatus": "entwurf",
+ "tagline": "Rund-, Quadrat- und Langlochung – Beispiel, wie weitere Geschäftsbereiche angebunden werden",
+ "description": "ENTWURF zur Abstimmung mit SCHÄFER Lochbleche: Werkstoff, Blechdicke, Format, Lochbild und ungelochte Ränder frei wählbar. Artikelnummern und Preise sind noch nicht hinterlegt – das Produkt ist deshalb nicht freigegeben.",
+ "facts": [
+  {
+   "label": "Lochformen",
+   "value": "Rund, Quadrat, Langloch"
+  }
+ ],
+ "dataStatus": "entwurf",
+ "sources": [
+  {
+   "title": "Annahmen zur Demonstration – vom Fachbereich zu bestätigen",
+   "url": "https://www.schaefer-lochbleche.de/de/",
+   "date": "2026-10-06"
+  }
+ ],
+ "images": [
+  "/assets/produkte/lochblech.jpg"
+ ],
+ "groups": [
+  {
+   "id": "blech",
+   "name": "Blech"
+  },
+  {
+   "id": "lochung",
+   "name": "Lochung"
+  }
+ ],
+ "characteristics": [
+  {
+   "id": "werkstoff",
+   "name": "Werkstoff",
+   "group": "blech",
+   "type": "choice",
+   "display": "cards",
+   "default": "verzinkt",
+   "values": [
+    {
+     "id": "verzinkt",
+     "name": "Stahl verzinkt",
+     "code": "DX51"
+    },
+    {
+     "id": "stahl",
+     "name": "Stahl blank",
+     "code": "DC01"
+    },
+    {
+     "id": "edelstahl",
+     "name": "Edelstahl",
+     "code": "1.4301"
+    },
+    {
+     "id": "alu",
+     "name": "Aluminium",
+     "code": "AL"
+    }
+   ]
+  },
+  {
+   "id": "dicke",
+   "name": "Blechdicke",
+   "group": "blech",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1.5",
+   "values": [
+    {
+     "id": "1.0",
+     "name": "1,0 mm",
+     "code": "T1.0"
+    },
+    {
+     "id": "1.5",
+     "name": "1,5 mm",
+     "code": "T1.5"
+    },
+    {
+     "id": "2.0",
+     "name": "2,0 mm",
+     "code": "T2.0"
+    },
+    {
+     "id": "3.0",
+     "name": "3,0 mm",
+     "code": "T3.0"
+    }
+   ]
+  },
+  {
+   "id": "format",
+   "name": "Format",
+   "group": "blech",
+   "type": "choice",
+   "display": "buttons",
+   "default": "1000x2000",
+   "values": [
+    {
+     "id": "1000x2000",
+     "name": "1.000 × 2.000 mm",
+     "code": "1x2",
+     "w": 1000,
+     "l": 2000
+    },
+    {
+     "id": "1250x2500",
+     "name": "1.250 × 2.500 mm",
+     "code": "1,25x2,5",
+     "w": 1250,
+     "l": 2500
+    },
+    {
+     "id": "1500x3000",
+     "name": "1.500 × 3.000 mm",
+     "code": "1,5x3",
+     "w": 1500,
+     "l": 3000
+    }
+   ]
+  },
+  {
+   "id": "lochbild",
+   "name": "Lochbild",
+   "group": "lochung",
+   "type": "choice",
+   "display": "cards",
+   "default": "rv5-8",
+   "values": [
+    {
+     "id": "rv5-8",
+     "name": "Rundloch 5 mm, versetzt, Teilung 8 mm",
+     "code": "Rv5-8",
+     "shape": "rund",
+     "hole": 5,
+     "pitch": 8,
+     "pattern": "versetzt"
+    },
+    {
+     "id": "rg10-15",
+     "name": "Rundloch 10 mm, gerade, Teilung 15 mm",
+     "code": "Rg10-15",
+     "shape": "rund",
+     "hole": 10,
+     "pitch": 15,
+     "pattern": "gerade"
+    },
+    {
+     "id": "qg10-14",
+     "name": "Quadratloch 10 mm, gerade, Teilung 14 mm",
+     "code": "Qg10-14",
+     "shape": "quadrat",
+     "hole": 10,
+     "pitch": 14,
+     "pattern": "gerade"
+    },
+    {
+     "id": "lv5x20",
+     "name": "Langloch 5 × 20 mm, versetzt",
+     "code": "LRv5x20",
+     "shape": "langloch",
+     "hole": 12,
+     "pitch": 24,
+     "pattern": "versetzt"
+    }
+   ]
+  },
+  {
+   "id": "rand",
+   "name": "Ungelochter Rand",
+   "group": "lochung",
+   "type": "choice",
+   "display": "buttons",
+   "default": "20",
+   "values": [
+    {
+     "id": "0",
+     "name": "ohne",
+     "code": "R0"
+    },
+    {
+     "id": "20",
+     "name": "20 mm",
+     "code": "R20"
+    },
+    {
+     "id": "50",
+     "name": "50 mm",
+     "code": "R50"
+    }
+   ]
+  },
+  {
+   "id": "menge",
+   "name": "Stückzahl",
+   "group": "blech",
+   "type": "quantity",
+   "display": "stepper",
+   "min": 1,
+   "max": 500,
+   "step": 1,
+   "default": 10,
+   "affectsNumber": false
+  }
+ ],
+ "rules": [],
+ "positions": [
+  {
+   "id": "blech",
+   "role": "main",
+   "name": "Lochblech",
+   "group": "Lochblech",
+   "qty": "{menge}",
+   "keys": [],
+   "rows": [],
+   "restrict": false
+  }
+ ],
+ "pricing": {
+  "currency": "EUR",
+  "vat": 0.19,
+  "source": ""
+ },
+ "numbering": {
+  "prefix": "LB"
+ },
+ "model": {
+  "type": "builder",
+  "builder": "sheet",
+  "params": {
+   "width": "{format.w}",
+   "length": "{format.l}",
+   "thickness": "{dicke}",
+   "shape": "{lochbild.shape}",
+   "hole": "{lochbild.hole}",
+   "pitch": "{lochbild.pitch}",
+   "pattern": "{lochbild.pattern}",
+   "material": "{werkstoff}",
+   "margin": "{rand}"
+  }
+ },
+ "presets": [],
+ "_sort": 95
+}

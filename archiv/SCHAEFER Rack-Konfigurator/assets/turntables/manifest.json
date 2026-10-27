@@ -1,0 +1,37 @@
+{
+ "version": "sr6",
+ "ext": "webp",
+ "w": 1920,
+ "h": 1080,
+ "frames": 72,
+ "entries": {
+  "1hx8e7q": {
+   "dir": "office",
+   "name": "Etagenverteiler"
+  },
+  "yperok": {
+   "dir": "network",
+   "name": "Netzwerkrack"
+  },
+  "ztte53": {
+   "dir": "smb",
+   "name": "Serverraum KMU"
+  },
+  "itjpvh": {
+   "dir": "dc",
+   "name": "Rechenzentrum"
+  },
+  "awhh13": {
+   "dir": "colo",
+   "name": "Colocation"
+  },
+  "vqq39t": {
+   "dir": "industry",
+   "name": "Industrie IP54"
+  },
+  "1jmg7l1": {
+   "dir": "hpc",
+   "name": "HPC / KI"
+  }
+ }
+}

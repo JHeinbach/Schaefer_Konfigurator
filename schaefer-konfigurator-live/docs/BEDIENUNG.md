@@ -1,0 +1,249 @@
+# Bedienung – SCHÄFER Konfigurator Live
+
+## Inhalt
+
+1. [Für Kunden](#1-für-kunden)
+2. [Für den Vertrieb](#2-für-den-vertrieb)
+3. [Für das Produktmanagement: neues Produkt anlegen](#3-für-das-produktmanagement-neues-produkt-anlegen)
+4. [Für die Verwaltung](#4-für-die-verwaltung)
+5. [Gemeinsam an einer Konfiguration arbeiten](#5-gemeinsam-an-einer-konfiguration-arbeiten)
+6. [Darstellungsqualität (Standard, Hoch, Ultra)](#6-darstellungsqualität-standard-hoch-ultra)
+9. [Zwei-Faktor-Anmeldung für Mitarbeiter](#9-zwei-faktor-anmeldung-für-mitarbeiter)
+10. [Schneller arbeiten im Mitarbeiterbereich](#10-schneller-arbeiten-im-mitarbeiterbereich)
+11. [Papierkorb – nichts geht verloren](#11-papierkorb--nichts-geht-verloren)
+12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
+13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
+
+## 1. Für Kunden
+
+- `konfig.hnbdev.de` öffnen – der Spind-Konfigurator startet sofort.
+- **3D-Ansicht:** Ziehen dreht zunächst um das Produkt. Mausrad oder Trackpad zoomen direkt zum Produktpunkt unter dem Zeiger; dieser Punkt bleibt an seiner Bildschirmposition und wird anschließend zum Drehpunkt. Rechte Maustaste oder Shift + Ziehen verschieben die Ansicht. Herauszoomen führt den Ausschnitt schrittweise und weich zum Produktzentrum zurück. Ein kleiner Zoomimpuls löst keine zusätzliche Kamerafahrt aus. Bewegungen werden einmal je Bildschirmbild verarbeitet und klingen kurz aus. Eigene Eingaben stoppen automatische Ansichtswechsel. Das Szenenmenü öffnet sich bei gleichbleibender Breite. Auf Touch-Geräten dreht waagrechtes Ziehen; senkrechtes Wischen lässt die Seite scrollen.
+- Jede Option zeigt vorher, ob sie passt. Passt sie nicht, erklärt ein Dialog **warum** (z. B. „„4 Abteile“ gibt es laut Lieferprogramm nicht zusammen mit Abteilbreite „400 mm““) und welche Anpassung nötig wäre.
+- **Ohne Konto**: „Unverbindlich anfragen“ – Name und E-Mail genügen.
+- **Mit Konto** (oben rechts „Anmelden“ → „Kundenkonto anlegen“ oder Einladung der Ansprechperson): speichern, später weiterbearbeiten, an SCHÄFER senden, Nachrichten im **Kundenportal** (`/portal`).
+- **Konto anlegen:** Passwort zweimal eingeben (die Seite zeigt sofort, ob beide gleich sind) → die E-Mail enthält einen **6-stelligen Code** → den Code direkt auf der Seite eingeben. Erst dann gibt es das Konto; man ist danach angemeldet und bleibt, wo man begonnen hat (die Auswahl im Konfigurator bleibt erhalten). Seite inzwischen geschlossen? Unter „Anmelden“ → **„Code aus E-Mail eingeben“**. Keine E-Mail? Spam-Ordner prüfen oder „Erneut senden“ – es gilt immer nur der neueste Code (24 Stunden).
+- **E-Mails enthalten keine Links** (seit 20.10.2026): Firmen-Mailsysteme wie Microsoft 365 schreiben Links um oder sortieren solche E-Mails aus. Jede E-Mail nennt nur die Seite als Text (z. B. konfig.hnbdev.de/portal) und – wo nötig – den Code. Ein Code gilt nur zusammen mit der E-Mail-Adresse; nach 5 falschen Eingaben ist er verbraucht (dann neu anfordern).
+- **Passwort vergessen?** Beim Anmelden auf „Passwort vergessen?“ klicken, E-Mail-Adresse eingeben → im selben Fenster den Code aus der E-Mail (gilt 1 Stunde) und das neue Passwort zweimal eingeben. Nach jeder Passwortänderung kommt zur Sicherheit eine kurze Bestätigung per E-Mail.
+- Vom Vertrieb freigegebene Konfigurationen erscheinen im Portal mit „von … freigegeben“.
+
+## 2. Für den Vertrieb
+
+1. Konto beantragen: `/intern` → „Konto beantragen“ (dienstliche E-Mail, Passwort zweimal) → Code aus der Bestätigungs-E-Mail auf der Seite eingeben. Die Verwaltung wird benachrichtigt; nach der Freischaltung kommt eine E-Mail, dann anmelden. Passwort vergessen? „Passwort vergessen?“ unter dem Passwortfeld. Mit Zwei-Faktor folgt nach dem Passwort der Code aus der Authenticator-App (siehe [Abschnitt 9](#9-zwei-faktor-anmeldung-für-mitarbeiter)).
+2. **Kunden** → „Neuer Kunde“ (Firma, Ansprechperson, E-Mail).
+3. **Konfiguration erstellen**: „Neue Konfiguration“ öffnet den Konfigurator; oben rechts „Speichern“ → Kunde wählen.
+4. **An Kunden senden**: Konfiguration öffnen → „An Kunden senden“. Hat der Kunde noch kein Konto, entsteht ein **Einladungscode** (6 Ziffern, 14 Tage, einmalig) und der Server schickt ihn dem Kunden per E-Mail. Der Kunde öffnet das Kundenportal, wählt „Code aus E-Mail eingeben“ und legt mit E-Mail-Adresse und Code sein Passwort fest. Der Code wird Ihnen zusätzlich angezeigt (zum Weitergeben, z. B. am Telefon, falls die E-Mail nicht ankommt). Registriert sich ein angelegter Kunde selbst mit derselben E-Mail, wird sein bestehendes Kundenkonto aktiviert – kein Doppel.
+5. **Eingang**: neue Anfragen ohne Konto und selbst registrierte Kunden. „Übernehmen“ macht Sie zur Ansprechperson.
+6. **Status** setzen (In Prüfung, Rückfrage, Angebot erstellt …). Ab „Angebot erstellt“ ist die Konfiguration festgeschrieben; Änderungen über „Kopie“.
+7. Nachrichten an den Kunden oder **interne Notizen** (sieht der Kunde nie).
+8. Export: Excel-Stückliste, SAP-CSV, JSON.
+
+## 3. Für das Produktmanagement: neues Produkt anlegen
+
+**Produkte** → „Neues Produkt“ → Name eingeben → Startpunkt wählen (empfohlen: *Spind (Baukasten)* oder *Eigenes 3D-Modell (GLB)*) → „Als Entwurf speichern“. Erst dieser Klick legt das Produkt an und öffnet den Assistenten.
+
+Der Assistent hat sechs Schritte. Links steht an jedem Schritt, wie viele Punkte noch offen sind (rot = muss behoben werden). Änderungen bleiben zunächst ungespeichert, auch beim Wechsel zwischen Schritten und bei der Stichprobe. Mit **„Als Entwurf speichern“** sichern Sie den aktuellen Stand. Bearbeitet jemand anderes gleichzeitig, wird nichts überschrieben, sondern ein Hinweis angezeigt.
+
+**Bearbeitung verlassen:** Bei ungespeicherten Änderungen erscheint innerhalb des Mitarbeiterbereichs **„Entwurf speichern?“**. **Ja** speichert und verlässt die Bearbeitung nach erfolgreicher Bestätigung; **Nein** verwirft die ungespeicherten Änderungen. Ein bereits gespeicherter Entwurf bleibt bei Nein erhalten. Schließen Sie die Rückfrage über das Kreuz oder Escape, bleiben Sie im Editor. Beim direkten Schließen oder Neuladen des Browser-Tabs erscheint die eigene Warnung des Browsers; dabei wird nicht automatisch gespeichert.
+
+**Entwurf löschen:** Links im Assistenten **„Entwurf löschen“** wählen und bestätigen. Bei einem bereits veröffentlichten Produkt wird nur der Entwurf entfernt und die veröffentlichte Version wieder geladen. Bei einem noch nie veröffentlichten Produkt wird das Produkt samt Entwurf entfernt und im Papierkorb gesichert; hochgeladene Medien bleiben erhalten. Verweisen gespeicherte Vorgänge oder Endproduktnummern darauf, wird das Löschen verhindert – dann das Produkt archivieren.
+
+**Veröffentlichen und Vorschau:** Zuerst ausdrücklich als Entwurf speichern. Die Stichprobe prüft auch ungespeicherte Eingaben. Im Schritt „Darstellung“ zeigt die **Kundenansicht** den aktuellen, auch ungespeicherten Entwurf mit der echten Konfigurator-Bühne und ihren originalen Animationsbuttons. Dabei wird nichts gespeichert. Der separate Link **„Gespeicherten Stand ansehen“** öffnet weiterhin den gespeicherten Produktstand. Das Laden einer früheren Version zur Bearbeitung speichert ebenfalls noch nichts.
+
+| Schritt | Was tun | Typische Hinweise |
+|---|---|---|
+| 1 Grunddaten | Name, Kurzbeschreibung, Beschreibung, Kennwerte, Produktbilder | „Eine kurze Beschreibung hilft …“ |
+| 2 3D-Darstellung | *Baukasten*: Einstellgrößen fest oder „aus Auswahl“ (Knopf „Aus Merkmalsnamen vorschlagen“). *GLB*: Datei hochladen → wird geprüft und optimiert (Bericht mit Größe, Maßen, Texturen) → Bauteile ein-/ausblenden, Farben auf Materialien, Türen/Schubladen als Bewegungen. Live-Vorschau rechts. | „Bauteil … fehlt im Modell“ nach Austausch der Datei |
+| 3 Auswahlmöglichkeiten | Kategorien, Merkmale (z. B. Abteilbreite) mit Werten. Die Kurzbezeichnung entsteht automatisch und bleibt fest. Farbfelder: Name mit „RAL 7035“ → ID 7035. | „… hat nur einen Wert“ |
+| 4 Regeln & Begründungen | „Wenn Abteile ist 4, dann Abteilbreite nur 300 mm“ + **Begründung für Kunden (Pflicht)**. | „Regel 1 hat keine Begründung“, „… ist unvollständig“ |
+| 5 Artikel & Preise | Merkmale wählen, die die Artikelnummer bestimmen → **„Zeilen für alle Kombinationen erzeugen“** (mit Muster wie `KS-{abteile.code}{abteilbreite.code}` und Startpreis) → nicht lieferbare Zeilen löschen. Alternativ „Aus Excel einfügen“, „Preise gesammelt setzen“. Aufpreise für Zubehör. | „Es ist noch keine Artikelnummer hinterlegt“ |
+| 6 Prüfen & Veröffentlichen | Befundliste mit „Beheben“, Stichprobe (500 zufällige Auswahlen), Vorlagen, Vorschau im Konfigurator, **Jetzt veröffentlichen**, Versionen, offline/archivieren | – |
+
+**GLB ausrichten:** Nach dem Upload unter **„Modellinformationen & Ausrichtung“** → „Welche Modellachse zeigt nach oben?“ die Hochachse der Quelldatei wählen, z. B. **+Z** für ein Modell mit Z als Hochachse. Auch negative Achsen sind möglich. Anschließend bei Bedarf zusätzliche Drehungen um X, Y und Z in Grad eingeben; sie werden in dieser Reihenfolge nach der Hochachsenausrichtung angewendet. Die Vorschau aktualisiert sich automatisch. Die Maße im Optimierungsbericht beschreiben weiterhin die Quelldatei.
+
+**Texturen am GLB:** Unter „Farben und Texturen auf Materialien“ eine Textur zuordnen. Bei Modellen ohne nutzbare Texturkoordinaten erzeugt die Darstellung automatisch eine Projektion pro Fläche. Unter **Texturausrichtung** lässt sich eine feste Projektion (Vorderseite XY, Oberseite XZ oder Seite YZ), Drehung in Grad, waagerechte/senkrechte Kachelung und Versatz einstellen. Diese Werte gelten nur für die jeweilige Produktzuordnung; das Texturbild in der Bibliothek bleibt unverändert.
+
+**Direkt in der Vorschau auswählen:** Zunächst von „Ansehen“ auf **„Bearbeiten“** wechseln. Aktionen wie „In Vorschau auswählen“ öffnen diesen Modus auch automatisch. Mit dem Mausrad bzw. zwei Fingern zoomen, durch Ziehen drehen. „Material auswählen“ aktivieren und eine Fläche anklicken, um die Farb-/Texturzuordnung für dieses einzelne Teil zu öffnen. Unter „Gilt für“ lässt sich der Bereich bei Bedarf auf eine Baugruppe oder alle Teile mit diesem Material erweitern.
+
+Mit **„Bauteile auswählen“** einzelne Körper anklicken. Auch wenn mehrere Teile „Volumenkörper 1“ heißen, markiert ein Klick nur den getroffenen Körper. Die Zuordnung verwendet dessen eindeutige Position im CAD-Modellbaum, nicht seinen Namen. Beschriftungen zeigen den Hierarchiepfad und eine Positionsnummer. **„Baugruppe auswählen“** aktiviert die Gruppenauswahl: eine Fläche anklicken, anschließend die gewünschte übergeordnete Baugruppe aus den angezeigten Modellbaum-Einträgen wählen. Alle enthaltenen Teile werden markiert. Gibt es keine CAD-Baugruppe, wird dies angezeigt.
+
+Mehrere Körper oder Baugruppen auswählen und **„Auswahl als Regel übernehmen“** anklicken, um eine gemeinsame Sichtbarkeitsregel anzulegen. Bei bestehenden Regeln öffnet „Bauteile in Vorschau auswählen“ die bisherige Auswahl; Teile können einzeln hinzugefügt oder abgewählt werden. Übernehmen ersetzt dann die Teileauswahl dieser Regel, ihre Bedingung bleibt erhalten. Alternativ mehrere Einträge in der Bauteilliste mit Strg/⌘ auswählen. Eine gemeinsame Regel gilt innerhalb derselben GLB-Datei; weitere Dateien einer Montage werden getrennt zugeordnet. Die Änderungen anschließend mit „Als Entwurf speichern“ sichern. Bereits vorhandene Namenszuordnungen bleiben bis zur bewussten Bearbeitung erhalten. Bei Ersatz einer GLB-Datei die Zuordnungen prüfen, da sich deren Modellbaum ändern kann.
+
+
+**Darstellungsart wechseln:** Ein Wechsel zwischen Baukasten, eigenem GLB-Modell, Bildern und „Ohne Darstellung“ erhält die bisherige Konfiguration jeder Art. Beim Zurückwechseln werden Upload, Ausrichtung, Materialien, Bewegungen und andere Zuordnungen wiederhergestellt. Die Einstellungen bleiben nach Speichern und Neuladen erhalten.
+
+**Aufgeräumte Modellpflege:** Zuerst zwischen „Dateien & Montage“, „Baugruppen“ und „Animationen & Buttons“ wählen. Unter **„Weitere Einstellungen“** liegen Farben/Texturen, Maße/Anordnung und Sichtbarkeit. Dateiaustausch, Optimierungsbericht/Ausrichtung, zusätzliche GLB-Dateien/Montage sowie „Gezielt mit KI ändern“ werden erst auf Wunsch aufgeklappt. Einzelne Gruppen, Bewegungen, Clips und Oberflächen sind ebenfalls einzeln aufklappbar; ihre Eingabefelder entstehen erst dabei. Lange Tabellen scrollen in ihrer eigenen Fläche.
+
+**Geführte Produktpflege:** Die sechs Schritte und „Als Entwurf speichern“ bleiben gut erreichbar. Prüfpunkte lassen sich pro Schritt öffnen. Marke, Nummerierung und Kennwerte stehen unter „Weitere Produktdetails“. Bei Auswahlmerkmalen erscheinen zunächst Namen und Voreinstellung; **„Codes & weitere Eigenschaften“** blendet die technischen Spalten ein. Kategorien werden separat verwaltet. Beim Ein-/Ausblenden bleiben Eingaben und geöffnete Merkmale erhalten. Der Mitarbeiterbereich ist bewusst dunkel, die echte Produktvorschau und der Kundenkonfigurator bleiben hell.
+
+**Bewegliche Baugruppe erstellen:** In der Vorschau „Bauteile auswählen“ wählen, z. B. Türblatt und Schloss anklicken und **„Als Baugruppe zusammenfassen“** wählen. Namen vergeben. Unter „Baugruppen“ lassen sich weitere Teile zuordnen und Untergruppen anlegen. Für eine unabhängig bewegliche Klinke eine zweite Gruppe anlegen und als deren übergeordnete Gruppe die Tür wählen. Jedes Teil nur einmal zuordnen. Bereits vorhandene CAD-Baugruppen und die Montage mehrerer Dateien bleiben verfügbar.
+
+**Bewegung und Öffnen-Button:** Bei der Baugruppe **„Bewegung hinzufügen“** oder direkt **„Animationsbutton hinzufügen“** wählen. Ein neuer Button legt bei Bedarf eine Türbewegung mit 90° an; Achse und Scharnierpunkt anschließend passend zum Modell einstellen. Mit „Bezugspunkt / Scharnier“ folgt die Gruppe auch parametrischen CAD-Versätzen; der Drehpunkt gilt dann relativ zu diesem Bezug (am Scharnier meist [0,0,0]), sonst relativ zum GLB-Dateiursprung in physischen Millimetern. Der Button sitzt zunächst automatisch an der Vorderseite seines Ziels. Unter „Animationen & Buttons“ Position in Millimetern eingeben oder **„Position in Vorschau anklicken“** wählen und eine Fläche des Ziels anklicken. Er folgt beim Öffnen der gesamten Baugruppe. Eine Unterbewegung kann mit „Im Animationsmenü anzeigen → Nein“ aus dem Menü genommen und weiterhin durch einen Button bedient werden.
+
+**Gesamtanimation – ein Button, mehrere Bewegungen (z. B. Tür mit Schloss):** Unter „Animationen & Buttons“ zeigt **„So hängt alles zusammen“** die vier Schritte (Baugruppen bilden → Bewegungen einstellen → zusammenfassen → Button setzen, erledigte Schritte mit ✓) und darunter, was wozu gehört: Baugruppe → Untergruppe → Bewegung → Gesamtanimation → Button. Jede Zeile hat **„Testen“**; ein zweiter Klick läuft zurück. In der Kundenansicht spielt „Testen“ die Bewegung im echten Konfigurator ab.
+
+So geht „Tür öffnen“ mit drehendem Schloss: 1. Türblatt und Schloss als Baugruppe „Tür“ zusammenfassen, das Schloss zusätzlich als Untergruppe „Schloss“ (übergeordnet: Tür). 2. Bei der Tür **„Gesamtanimation mit Untergruppen“** wählen. Tür und Schloss sind vorausgewählt; fehlende Bewegungen werden angelegt (Tür: 90° um Y, Schloss: 90° um Z). „Alle gleichzeitig“ und „Button am Modell anlegen“ sind voreingestellt → **Anlegen**. 3. Bei den neuen Bewegungen den Drehpunkt mit **„Linke Kante“/„Rechte Kante“** (Scharnier) bzw. **„Mitte“** (Schloss) automatisch setzen und mit „Testen“ prüfen. Fertig: Der Button zeigt „Tür öffnen“/„Tür schließen“; die Tür schwenkt mit dem Schloss, das sich dabei selbst dreht.
+
+Bestehende Bewegungen lassen sich ebenso über **„Gesamtanimation anlegen“** zusammenfassen (ankreuzen, Ablauf wählen). In der Gesamtanimation die Reihenfolge mit ↑/↓ ändern, weitere Bewegungen dazunehmen oder entfernen, **„Alle gleichzeitig“** oder **„Nacheinander“** wählen und bei Bedarf je Bewegung „von %/bis %“ der Gesamtdauer eintragen (z. B. Schloss 0–40 %, Tür 0–100 %). Schließen läuft immer rückwärts. Teilbewegungen einer Gesamtanimation erscheinen nicht mehr einzeln im Menü der Kunden; jede Bewegung gehört höchstens zu einer Gesamtanimation. „Gesamtanimation auflösen“ macht die Bewegungen wieder einzeln bedienbar.
+
+**Gezielte KI-Korrektur:** Unter „Gezielt mit KI ändern“ den Abschnitt, z. B. „Animationen & Buttons“, öffnen. Prompt kopieren, von der KI nur diesen Abschnitt ändern lassen, Antwort einfügen, **„Abschnitt prüfen“** und **„Geprüften Abschnitt übernehmen“** wählen. Andere Produktbereiche bleiben erhalten. Änderungen anschließend ausdrücklich als Entwurf speichern. Ausführliches Format: [KI-Import](KI-IMPORT.md).
+
+**GLB-Maße und Farben:** Unter „Außenmaße“ Breite, Höhe und Tiefe in Millimetern fest vorgeben oder „aus Auswahl“ mit einem Merkmal bzw. einem Zahlenattribut verbinden. Ein leeres Feld lässt das Originalmaß bestehen. Die gesamte Geometrie wird nach Ausrichtung und Vervielfältigung gestreckt, einschließlich Materialstärken und Abständen. Farben lassen sich als feste RAL-Farbe oder aus einem Merkmal zuordnen; ohne Zuordnung bleibt die Originalfarbe erhalten.
+
+**Bauteile vervielfältigen:** Ein eindeutig benanntes Bauteil wählen, Anzahl und Abstand in Millimetern festlegen oder mit Merkmalen verbinden und die Rasterachse auswählen. Die Anzahl enthält das Original: 1 erzeugt keine Kopie, 0 blendet es aus, maximal 100 sind erlaubt. Beispiel Fachböden: Bauteil „Boden“, Anzahl aus „Fachböden“, Achse Y, Abstand 300 mm. Das Raster verwendet die Achsen des übergeordneten Bauteils vor Ausrichtung und Außenmaßanpassung. Farb-, Sichtbarkeits- und selbst definierte Bewegungszuordnungen gelten auch für die Kopien. Übergeordnete und untergeordnete Bauteile dürfen nicht gleichzeitig vervielfältigt werden; Bauteile mit Skelettanimation müssen im 3D-Programm vervielfältigt werden.
+
+**Mehrere GLB-Dateien als Baugruppe:** Unter „GLB-Bauteile & Varianten“ mehrere Dateien gemeinsam auswählen oder einzeln Bauteile anlegen. Jede Datei wird separat geprüft und optimiert. Über „Vorhandene GLB-Datei wählen“ können Sie Dateien aus der Medienbibliothek erneut verwenden. Das Grundmodell ist optional: Gehäuse, Türen, Unterbau und Zubehör lassen sich auch vollständig aus der Bauteilliste zusammensetzen. Beim Abbruch einer Uploadserie bleiben bereits erfolgreich zugeordnete Dateien erhalten.
+
+- **Varianten:** Dateien, die sich gegenseitig ersetzen sollen, bekommen dieselbe Variantengruppe, beispielsweise „Tür“. Je Datei Bedingungen ergänzen, etwa „Lochung = rund“ bzw. „Lochung = eckig“. Alle Bedingungen einer Datei müssen passen. Die Freigabeprüfung verhindert überlappende Bedingungen innerhalb einer Variantengruppe. Passt keine Variante, wird keine dieser Dateien eingesetzt; ein vorhandenes Originalteil bleibt sichtbar.
+- **Zusätzliche Teile:** Variantengruppe leer lassen, beispielsweise für Haken, Böden oder Zubehör. Eine optionale Artikel-/Teilproduktposition verbindet die Darstellung mit einer Stücklistenposition: Die Datei erscheint nur, wenn die Position in dieser Konfiguration tatsächlich vorhanden ist. Artikelnummern und Preise werden weiterhin unter „Artikel & Preise“ gepflegt.
+- **Montageziel:** Produktursprung, Grundmodell oder ein anderes GLB-Bauteil wählen. Ein Teil erscheint nur, wenn auch sein Montageziel vorhanden ist. Kreisförmige Verknüpfungen sind unzulässig.
+- **Verbindungspunkte:** In CAD/Blender eindeutig benannte Leerobjekte oder Bauteile vorbereiten und als Zielpunkt und eigenen Verbindungspunkt auswählen. Beide Punkte werden samt Ausrichtung verbunden. Montagepunkte müssen eindeutig bleiben und dürfen nicht innerhalb eines Bauteilrasters vervielfältigt werden. Ohne eigenen Punkt dient wahlweise der originale Dateiursprung oder die untere Mitte des ausgerichteten Modells als Bezug.
+- **Versatz und Drehung:** X/Y/Z-Versatz in Millimetern und Montagedrehungen in Grad gelten relativ zu den Achsen des Zielpunkts. Der Montageskalierungsfaktor 1 erhält die Größe; der Dateimaßstab regelt separat die Umrechnung der GLB-Einheiten (z. B. 0,001 für Millimeterdateien). Ein angebautes Teil folgt Bewegungen seines Montageziels.
+- **Originalteile ersetzen:** Wenn das Grundmodell bereits eine Standardtür enthält, deren Namen unter „Originalbauteil am Montageziel ausblenden“ auswählen. Der Ziel-Verbindungspunkt muss außerhalb dieses ausgeblendeten Bauteils liegen, beispielsweise ein separates Leerobjekt am Scharnier. Ohne aktive Variante bleibt die Originaltür sichtbar.
+
+Beispiel: Grundmodell „Gehäuse“ mit Verbindungspunkt „Türanschluss“. Die Dateien „Tür_rund.glb“ und „Tür_eckig.glb“ erhalten die Gruppe „Tür“, passende Lochungsbedingungen, Montageziel „Grundmodell“, Zielpunkt „Türanschluss“ und jeweils den eigenen Punkt „Scharnier“. Für einen Unterbau entsprechend eine zweite Variantengruppe anlegen. Zubehör mit leerer Gruppe und eigener Bedingung an Gehäuse oder Unterbau montieren. Jede Datei behält ihre eigenen Farb-, Maß-, Bewegungs- und Vervielfältigungseinstellungen. Die fertige Baugruppe wird als Ganzes zentriert und auf den Boden gestellt; die Montageabstände der Teile bleiben dabei erhalten. Maximal 40 GLB-Bauteile je Produkt.
+
+**Archivierte Produkte zurückholen:** Produkt öffnen → „Prüfen & Veröffentlichen“ → „Aus dem Archiv holen“. Die Aktion steht Produktmanagement und Verwaltung zur Verfügung. Das Produkt wird wieder bearbeitbar und bleibt offline. Erst eine ausdrückliche Freigabe macht es wieder für Kunden sichtbar.
+
+**Produkt mit KI und eigenem GLB:** **Produkte → „Mit KI importieren“** → GLB hochladen oder aus vorhandenen Modellen auswählen → modellbezogenen Prompt kopieren → denselben Prompt zusammen mit GLB/CAD und Fachvorgaben an die KI geben. Die KI liefert ausschließlich Text/JSON. Antwort einfügen oder als Datei auswählen → **Prüfen** → **Als Entwurf anlegen**. Die Website verbindet die Regeln über geprüfte Dateiidentität und Bauteilreferenzen mit Ihrem GLB. Möglich sind Maßänderungen einzelner Teile, Farben, Sichtbarkeit, Kopien und Tür-/Schubladenbewegungen. Neue Formen benötigen zusätzliche GLBs; verschmolzene Teile müssen vorab getrennt werden. Im Entwurf die Prüffälle und Mechanik kontrollieren. Alternativ bietet der Ablaufwähler weiterhin vollständige KI-Pakete und bestehende Baukästen an. [Anleitung](KI-IMPORT.md).
+
+Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt eine Zeile in der Artikeltabelle, erklärt der Konfigurator Kunden automatisch, welche Auswahl nicht zusammenpasst. Regeln braucht es, wenn der Grund genauer erklärt oder eine Auswahl automatisch gesetzt werden soll.
+
+## 4. Für die Verwaltung
+
+**Farben & Texturen** öffnet die zentrale Oberflächenbibliothek. Die bekannten RAL-Farben und Holzarten sind bereits vorhanden. Über **Neu anlegen** eigene Farben oder Texturen ergänzen, über **Bearbeiten** Namen und Werte ändern. Kennungen bleiben fest, damit Produktzuordnungen erhalten bleiben.
+
+- **Farben:** Rot, Grün und Blau jeweils von 0 bis 255; bei Bedarf „Metallische Oberfläche“ aktivieren. Die Liste zeigt RGB, Hexwert und ein Farbmuster.
+- **Texturen:** Holzmaserung mit Grund- und Maserungsfarbe (RGB), Jahresringen, Poren, Holzstrahlen, Verzug und Rauheit einstellen. Alternativ ein eigenes Texturbild (JPG, PNG oder WebP) hochladen und Kachelung sowie Rauheit festlegen. Die Holzvorschau ist schematisch, die genaue Maserung erscheint am 3D-Modell.
+- **Verwenden:** Im Produkt-Assistenten bei festen Farbparametern eine Farbe oder Textur wählen. Bei GLB-Modellen unter „Farben auf Materialien“ direkt eine Oberfläche oder ein Merkmal zuordnen; dessen Wert kann die Kennung der Oberfläche enthalten.
+- **Löschen:** Entfernt den Eintrag aus der Auswahl. Bestehende Produkte behalten ihre Darstellung. Mit „Gelöschte zeigen“ und „Wieder aktivieren“ rückgängig machen. Änderungen an aktiven Oberflächen gelten nach erneutem Laden auch für bestehende Produkte und werden protokolliert. Gleichzeitige Änderungen werden nicht überschrieben.
+
+
+- **Team & Freischaltung**: Hier erscheinen nur Anfragen mit bestätigter E-Mail-Adresse; die Verwaltung bekommt zu jeder eine E-Mail. Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten – die Person erhält dann automatisch eine E-Mail. Sperren beendet alle Sitzungen sofort. Vergessene Passwörter setzt jede Person selbst über „Passwort vergessen?“ zurück; das Schlüssel-Symbol schickt zusätzlich einen Code zum Passwort-Neusetzen per E-Mail (2 Tage gültig; Eingabe unter „Code aus E-Mail eingeben“). Spalte **2FA** zeigt, wer die Zwei-Faktor-Anmeldung eingerichtet hat; **„2FA zurücksetzen“** hilft bei verlorenem Handy (vorher per Rückruf sicherstellen, dass die Anfrage echt ist – die Person wird abgemeldet, der Vorgang protokolliert).
+- **Zugangscodes**: „Code erstellen“ → für wen, Zugangsdauer (Standard 1 Stunde), einlösbar innerhalb von, Anzahl. Code oder Link sofort kopieren bzw. per E-Mail öffnen – er wird nur dieses eine Mal angezeigt. Die Person öffnet den Link und klickt „Vorschau starten“; unten links sieht sie die Restzeit. In der Liste sehen Sie, wann, von welcher Adresse und mit welchem Gerät eingelöst wurde. „Zugang beenden“/„Widerrufen“ sperrt sofort. „Neuer Code“ erstellt einen weiteren Code für dieselbe Person.
+- **Konten aus Zugangscodes** (auf derselben Seite): Wer sich während der Vorschau als Kunde registriert oder ein Mitarbeiterkonto beantragt, erscheint hier – öffnen, sperren/entsperren, Code zum Passwort-Neusetzen senden oder endgültig löschen. In Kunden- und Teamlisten sind diese Konten mit „über Zugangscode“ markiert.
+- **Kunden** → Betreuung neu zuordnen; Kunde endgültig löschen (Konfigurationen bleiben ohne Kundenbezug erhalten).
+- **Team** → Konten auch endgültig löschen (betreute Kunden landen im Eingang); zum vorübergehenden Ausschließen besser sperren.
+- **Protokoll**: Anmeldungen, Fehlversuche, Freigaben, Veröffentlichungen, Wiederherstellungen.
+- **Papierkorb**: alles, was gelöscht wurde – mit einem Klick wiederherstellen (siehe Abschnitt 11).
+
+## 5. Gemeinsam an einer Konfiguration arbeiten
+
+- Vertrieb und Kunde sehen **denselben Stand**. Wer speichert, erzeugt eine neue Revision; der Verlauf zeigt, wer was geändert hat („Abteilbreite: 300 mm → 400 mm“).
+- Hat die andere Seite inzwischen gespeichert, erscheint „Inzwischen geändert“ mit zwei Wegen: **Neuen Stand laden** oder **Als Kopie speichern**. Der fremde Stand wird nicht überschrieben; lokale Änderungen können als Kopie gesichert werden.
+- Der Kunde kann ändern, solange der Status „In Arbeit“ oder „Rückfrage“ ist; der Vertrieb zusätzlich bei „Angefragt“ und „In Prüfung“.
+
+## 6. Darstellungsqualität (Standard, Hoch, Ultra)
+
+Im Menü des Konfigurators → „Darstellungsqualität“:
+
+| Stufe | Pixeldichte | Schatten | Glättung | GLB-Modelle |
+|---|---|---|---|---|
+| Standard | 1-fach | 1024 px | 4 Durchläufe | Web-Variante (Texturen ≤ 2048 px) |
+| Hoch | bis 1,5-fach live, 2-fach im Standbild | 2048 px | 12 | Web-Variante |
+| Ultra | bis 2-fach live, **3-fach im Standbild** | 4096 px | 32 | **Ultra-Variante** (Texturen ≤ 4096 px, anisotrope Filterung maximal) |
+
+Die Geometrie ist in allen Stufen identisch und exakt (keine Rundung, keine Vereinfachung).
+
+
+## 7. Vorlagen, Stückzahlen und lokale Entwürfe (17.10.2026)
+
+- Vorlagen stehen als aufrechte Produktkarten nebeneinander. Auf schmalen Flächen seitlich wischen oder mit Tab zur nächsten Karte gehen. Bild, Ausstattung und Preis beziehen sich auf dieselbe vollständige Werksvorlage; die Übernahme ersetzt die Produktauswahl.
+- Der Seitenauftakt blendet den geladenen Inhalt kurz gestaffelt ein; das fertige 3D-Bild erhält einen eigenen sanften Übergang. Bei reduzierter Bewegung bleibt die Darstellung unmittelbar.
+- Die Kopfzeile zeigt den Preis je Stück. Änderungen zählen kurz vom sichtbaren zum neuen Betrag; schnelle Folgeänderungen übernehmen den aktuellen Zählerstand. Der Endpreis ist für assistive Technik sofort verfügbar, und Angebote verwenden immer den exakten berechneten Betrag. Die Abschlussübersicht zeigt eine bearbeitbare Stückzahl und den Gesamtpreis für diese Menge. Stückliste, Vollbild-Zusammenfassung, JSON und PDF verwenden dieselben Angebotsdaten.
+- Im Mitarbeiter-Speicherdialog geänderte Bezeichnung und Menge werden in die laufende Konfiguration übernommen. „Änderungen speichern“ bedeutet, dass die angezeigte Auswahl vom gespeicherten Vorgang abweicht.
+- Lokale Änderungen werden zusätzlich im Browser gesichert, auch unmittelbar vor dem Verlassen. Beim Neuladen desselben Vorgangs werden sie wiederhergestellt, sofern seine Serverrevision unverändert und der Vorgang bearbeitbar ist.
+- Bei inzwischen geändertem oder gesperrtem Vorgang bleibt der Serverstand sichtbar. Ein dauerhafter Hinweis bietet den lokalen Entwurf als neue Konfiguration an; der bestehende Vorgang wird dabei nicht überschrieben. Das ist keine Sicherung außerhalb dieses Browsers. Ist Browser-Speicher gesperrt oder voll, die Auswahl über Teilen/JSON sichern; die Anwendung zeigt eine Warnung.
+
+## 8. Upload und konkrete Fehlerbehebung (17.10.2026)
+
+Genau eine Datei im passenden Bild-/Modellbereich auswählen oder ablegen. Ein Bild gehört in Grunddaten, ein GLB in 3D-Darstellung. Während Übertragung und Verarbeitung zeigt der Bereich den Fortschritt; „Abbrechen“ erhält die bisherige Darstellung. Ein Abbruch kann eine bereits auf dem Server fertig verarbeitete Datei nicht rückwirkend löschen, übernimmt sie aber nicht automatisch in das Produkt.
+
+Der Produkteditor speichert nur nach ausdrücklichem Klick. Eingaben während eines laufenden Speichervorgangs bleiben als weitere ungespeicherte Änderungen erhalten. Ungültige Zahlen werden markiert und nicht stillschweigend durch den alten Wert ersetzt. Bei Fehlern bleibt „Nicht gespeichert“ mit Hinweis und „Erneut als Entwurf speichern“ sichtbar. Es gibt keinen automatischen Wiederholungsversuch. Bei fremder Produktrevision den eigenen Stand zunächst als Datei sichern, dann den neuen Stand laden. Hochgeladene Dateien werden separat in der Medienbibliothek abgelegt; ihre Zuordnung zum Produkt muss als Entwurf gespeichert werden.
+
+| Fehlercode | Bedeutung und nächster Schritt |
+|---|---|
+| `modell_defekt` | Dateiaufbau/GLB-Prüfung fehlgeschlagen. Den konkreten Befund korrigieren und als GLB mit eingebetteten Bildern neu exportieren. |
+| `modell_dekodieren` | Geometrie oder Textur kann nicht gelesen werden. Im 3D-Programm prüfen; testweise ohne Draco/Meshopt exportieren. |
+| `modell_werkzeuge` | Server-Werkzeuge/Decoder konnten nicht geladen werden. Später erneut versuchen; Entwicklungsteam prüft Serverinstallation und Vercel-Paket. Kein Nachweis einer defekten Datei. |
+| `modell_verarbeitung` | Unerwarteter Serverfehler bei der Optimierung. Uhrzeit, Code und angezeigte Referenz an das Entwicklungsteam geben. |
+| `datei_zuordnung`, `dateityp`, `leer`, `zu_gross` | Passenden Uploadbereich und erlaubten Typ wählen; Datei gegebenenfalls erneut exportieren/verkleinern. |
+| `zeitueberschreitung`, `upload_zeit`, `verbindung`, `upload_verbindung` | Verbindung bzw. aktuellen Medien-/Vorgangsstand prüfen. Eine fehlende Antwort beweist nicht, dass der Server nichts gespeichert hat; vor Wiederholen den aktuellen Stand laden. |
+| `antwort_unlesbar` | Keine lesbare Serverbestätigung. Vor Wiederholen prüfen, ob die Aktion bereits übernommen wurde. |
+| `modell_aufbau` | Die Bühne zeigt noch die vorige Auswahl. Verbindung prüfen und „3D-Ansicht erneut laden“ wählen. |
+| `grafik_kontext` | Browser hat die Grafikausgabe beendet. Automatische Wiederherstellung abwarten oder die 3D-Ansicht neu starten; bei Wiederholung Browser/Hardwarebeschleunigung prüfen. |
+
+Dialoge behalten den Tastaturfokus. Escape schließt die aktive Überlagerung, Tab bleibt im Dialog und der Fokus kehrt anschließend zur auslösenden Schaltfläche zurück. In offenen Dialogen verändern 3D-Tastenkürzel keine Auswahl im Hintergrund.
+
+## 9. Zwei-Faktor-Anmeldung für Mitarbeiter
+
+Zusätzlich zum Passwort fragt die Anmeldung einen 6-stelligen Code aus einer Authenticator-App ab (Microsoft Authenticator, Google Authenticator, 1Password …). Wer nur das Passwort kennt, kommt nicht hinein.
+
+- **Einrichten:** Im Mitarbeiterbereich unten links „Zwei-Faktor“ → „Jetzt einrichten“ → QR-Code mit der App scannen (geht das nicht: „QR-Code lässt sich nicht scannen?“ zeigt den Schlüssel zum Abtippen) → angezeigten Code eingeben. Ist Zwei-Faktor für Ihre Rolle Pflicht, erscheint dieser Schritt direkt nach dem Passwort.
+- **Wiederherstellungscodes:** Nach der Einrichtung zeigt der Mitarbeiterbereich 10 Codes – **nur dieses eine Mal**. Kopieren oder als Datei sichern und an einem sicheren Ort ablegen (Passwortmanager). Jeder Code ersetzt einmal die App. Unter „Zwei-Faktor“ sehen Sie, wie viele noch übrig sind, und erzeugen mit einem aktuellen App-Code neue (die alten werden ungültig).
+- **Anmelden:** E-Mail und Passwort → Code aus der App (wechselt alle 30 Sekunden, jeder gilt nur einmal). Kein Handy zur Hand: „Wiederherstellungscode verwenden“.
+- **Neues oder verlorenes Handy:** Mit einem Wiederherstellungscode anmelden, dann „Zwei-Faktor“ → abschalten und neu einrichten. Ist Zwei-Faktor Pflicht oder sind keine Codes mehr da: die Verwaltung setzt die Zwei-Faktor-Anmeldung unter *Team* zurück; danach neu einrichten.
+- **Zu viele falsche Codes:** Nach 6 Fehlversuchen ist die Anmeldung 15 Minuten gesperrt. Häufigste Ursache: falsche Uhrzeit am Handy – automatische Uhrzeit einschalten.
+
+Für die Einrichtung auf dem Server (Vercel): `TOTP_SCHLUESSEL` (mindestens 32 Zeichen, z. B. `openssl rand -base64 48`) setzen; Pflicht für Rollen mit `ZWEI_FAKTOR_PFLICHT=admin` (kommagetrennt, oder `alle`). Details: `docs/SICHERHEIT.md` Abschnitt 4.
+
+## 10. Schneller arbeiten im Mitarbeiterbereich
+
+- **Was ist zu tun** (Startseite): Der Mitarbeiterbereich sucht selbst nach Offenem und zeigt es dringend zuerst – z. B. Anfragen, die seit über 2 Tagen warten, neue Anfragen ohne Betreuung, Rückfragen ohne Antwort seit 5 Tagen, Bestellungen ohne SAP-Kundennummer, Preise „auf Anfrage“, Kunden ohne Betreuung, Einladungen, die nicht angenommen wurden, wartende Freischaltungen, Produktentwürfe, Auffälligkeiten im Materialstamm, viele Fehlanmeldungen, Konten ohne Zwei-Faktor. Jede Zeile hat einen Knopf, der direkt zur passenden, schon gefilterten Liste führt. Jede Rolle sieht nur, was sie auch erledigen darf.
+- **Befehlsleiste** (`⌘ K` am Mac, `Strg + K` unter Windows, oder `/`, oder „Suchen …“ links oben): Kunden, Konfigurationsnummern, Produkte und Teammitglieder finden, zu jeder Seite springen und Aktionen starten (Neuer Kunde, Neues Produkt, Zugangscode, SAP-Export, Zwei-Faktor, Passwort, Abmelden). Pfeiltasten + Enter, Esc schließt. Ohne Eingabe stehen dort die zuletzt geöffneten Seiten.
+- **Tastenkürzel** (`?` zeigt alle): `g o` Übersicht, `g c` Konfigurationen, `g k` Kunden, `g p` Produkte, `g t` Team, `g z` Zugangscodes, `g l` Protokoll, `g a` Papierkorb, `n` neuer Kunde. Sie wirken nicht, während man in ein Feld schreibt.
+- **Angefangene Nachricht** an einen Kunden bleibt erhalten, wenn man zwischendurch eine andere Seite öffnet.
+- **Konto-Menü** (unten links auf den eigenen Namen klicken): Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Abmelden und der laufende Stand.
+- **Produkte → Datenqualität im Materialstamm**: doppelte SAP-/Shop-Nummern und uneinheitliche Preise, die vor der SAP-Anbindung geklärt werden sollten.
+- Erklärungen sind zugeklappt (ⓘ-Zeilen) – ein Klick zeigt den vollen Text.
+
+## 11. Papierkorb – nichts geht verloren
+
+- Löschen funktioniert wie gewohnt (Kunde, Teammitglied, Zugangscode; Kunden löschen eigene Entwürfe im Portal). Die Datenbank legt dabei **vorher** eine vollständige Kopie ab.
+- **Verwaltung → Papierkorb**: Liste mit Art, Bezeichnung, Zeitpunkt und wer gelöscht hat. „Wiederherstellen“ holt den Eintrag mit allen Angaben zurück – bei Kunden samt ihren Konfigurationen, bei Teammitgliedern samt betreuten Kunden, bei Konfigurationen samt Positionen und Verlauf. Danach führt „Öffnen“ direkt dorthin.
+- Nicht zurück kommen aus Sicherheitsgründen: Sitzungen, alte Einladungs-/Passwort-Codes und die Zwei-Faktor-Anmeldung (bei Bedarf neuen Code senden bzw. neu einrichten).
+- Ist eine E-Mail-Adresse oder Kundennummer inzwischen anders vergeben, erklärt eine Meldung, was zu tun ist.
+- Der Papierkorb wird nie geleert; Wiederherstellungen stehen im Protokoll.
+- **Lokale Arbeit** (`npm start`): Die lokale Datenbank wird beim Start nicht mehr ersetzt. Den Online-Stand holt nur `npm run daten:holen` – der bisherige lokale Stand bleibt als Sicherung unter `data/pglite-sicherungen/` liegen.
+
+## 12. Rack-Konfigurator (interner Bereich)
+
+Zwei Bereiche, eine Infrastruktur: **Betriebseinrichtung** (Spinde usw., `/` und `/intern`) und **IT-Racks** (`/rack` und `/rack/intern`). Ihre Anmeldung gilt für beide Bereiche – als Mitarbeiter wie als Kunde.
+
+**Rack-Konfigurator (`/rack`)**
+
+- Erreichbar über das Konto-Menü im Mitarbeiterbereich („Rack-Konfigurator (intern)“) oder die Adresse. Ohne Anmeldung erscheint eine Anmeldeseite (Kundenkonto oder Mitarbeiter).
+- Die 3D-Ansicht ist immer frei drehbar. Die Bilder unten fahren die Kamera zu festen Ansichten (Front, Innenraum, Griff …).
+- **Speichern** oben links: Kunden speichern in „Meine Konfigurationen“ (auch im Kundenportal), Mitarbeiter speichern einen Vorgang für einen Kunden. Preise, Stückliste und Endproduktnummer berechnet der Server.
+- **Unverbindlich anfragen**: Kunden senden die Konfiguration an SCHÄFER (Status „Angefragt“).
+- Mitarbeiter: Konto-Menü → „Als Vorlage für dieses Produkt speichern“ legt die aktuelle Ausführung als Vorlage in den Entwurf des Produkts.
+
+**Mitarbeiterbereich IT-Racks (`/rack/intern`)**
+
+- Gleicher Aufbau wie `/intern`, aber nur mit Rack-Produkten und Rack-Konfigurationen. Kunden, Team, Zugangscodes, Protokoll und Papierkorb sind gemeinsam. Wechsel über das Konto-Menü unten links („Zum Bereich …“).
+- **Rack-Produkte**: „Neues Produkt“ → Grundmodell wählen (Serverrack, Netzwerkrack, Colocation-Rack, Schutzschrank IP54, PX Rack, NT Box) oder ein Produkt kopieren. Danach in fünf Schritten:
+  1. Grunddaten (Name, Kurzbeschreibung, Beschreibung, Preishinweis)
+  2. Ausführungen (erlaubte Breiten, Höhen, Tiefen, Farben; NT Box: Varianten)
+  3. Vorlagen (umbenennen, sortieren, löschen; neu aus dem Konfigurator oder aus einem gespeicherten Vorgang)
+  4. Artikel & Preise (Komplettschränke und Zubehör mit Bestellnummer; leer = „auf Anfrage“; Shop-Preis mit einem Klick übernehmen)
+  5. Prüfen & Veröffentlichen (offene Punkte mit „Beheben“, Versionen, online/offline)
+- „Als Entwurf speichern“ sichert, „Veröffentlichen“ macht die neue Version für Kunden sichtbar. „Im Konfigurator testen“ zeigt den Entwurf, bevor Kunden ihn sehen.
+
+## Rack-Produkte und gemeinsame 3D-Bedienung
+
+Unter `/rack/intern/produkte` öffnet sich derselbe Produkt-Assistent wie bei Betriebseinrichtung. Beim Anlegen wählen Sie ein Rack-Grundmodell oder eine Kopie. Grunddaten, Bilder, Speicherung, Versionen und Freigabe funktionieren in beiden Bereichen gleich. Rack-Ausführungen und Bestellnummern erscheinen in den entsprechenden Schritten; Vorlagen stehen unter „Prüfen & Veröffentlichen“.
+
+Unter „3D-Darstellung“ zeigt „Ansehen“ die Kundenansicht Ihres aktuellen, auch ungespeicherten Entwurfs. „Bearbeiten“ öffnet die 3D-Bühne. Mit den Punkten am Modell öffnen Sie einzelne Türen. Für Front- und Rücktür lassen sich Beschriftung, Sichtbarkeit und Versatz des Punkts einstellen.
+
+Die Kameraführung gilt für Racks und Spinde: Scrollen zu einem anderen Merkmal führt die Kamera dorthin. Wenn Sie selbst zoomen, drehen oder verschieben, bleibt dieser Ausschnitt bei Änderungen desselben Merkmals erhalten. Erst beim Wechsel zu einem anderen Merkmal übernimmt die automatische Führung wieder. Die Ansichtsleiste bleibt jederzeit manuell bedienbar.
+
+## 13. Auf dem iPhone und anderen Telefonen
+
+Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px Breite (Telefon, kleines Tablet, schmales Fenster).
+
+- **Schwebende 3D-Ansicht:** Sobald Sie in die Ausstattung scrollen, bleibt die 3D-Ansicht als schwebendes Fenster oben sichtbar – so breit wie die Karten darunter, nur flacher. Jede Änderung sehen Sie sofort; die Kamera fährt wie gewohnt zum gewählten Merkmal.
+- **Im Fenster bedienen:** Wie in der großen Ansicht – mit einem Finger drehen, mit zwei Fingern zoomen und verschieben, Punkte am Modell öffnen Türen.
+- **Verschieben:** Am grauen Griff oben ziehen. Das Fenster rastet oben unter der Leiste oder unten am Bildschirmrand ein; die Lage bleibt auf dem Gerät gespeichert.
+- **An den Rand legen:** Am Griff zur Seite schnippen oder den Pfeil oben rechts antippen. Am Rand bleibt eine Lasche mit Pfeil; Antippen holt das Fenster zurück. Geparkt bleibt geparkt: Beim Hochscrollen erscheint die 3D-Ansicht erst wieder ganz oben als normaler Teil der Seite.
+- **Großansicht:** Symbol oben links im Fenster (oder Vollbild-Symbol in der Werkzeugleiste). „Zur Auswahl“ oder die Zurück-Geste führt genau an die Stelle der Ausstattung zurück.
+- **In der Seite:** Steht die 3D-Ansicht oben in der Seite, dreht waagrechtes Ziehen das Modell und senkrechtes Wischen scrollt die Seite.
+- Bühne, Fenster, Karten und Dialogblätter haben denselben Eckenradius; Dialoge erscheinen als Blatt von unten, Eingabefelder vergrößern die Seite beim Antippen nicht mehr. Ränder an Notch und Home-Leiste werden freigehalten.

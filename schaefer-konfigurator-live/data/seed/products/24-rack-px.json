@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "id": "rack-px",
+  "engine": "rack",
+  "family": "rack",
+  "name": "PX Rack",
+  "brand": "SCHÄFER IT-Systems",
+  "category": "IT-Racks",
+  "tagline": "Standardisierter Netzwerk- und Serverschrank, 750 kg Traglast",
+  "description": "PX Rack aus dem Katalog IT-Rack (Dr.-Nr. 0109/05.24). Standardisierter Netzwerk- und Serverschrank – kurzfristig lieferbar, von einer Person montierbar.",
+  "images": [],
+  "facts": [
+    {
+      "label": "Schutzart",
+      "value": "IP20"
+    },
+    {
+      "label": "Farben",
+      "value": "RAL 7035"
+    },
+    {
+      "label": "Lieferung",
+      "value": "Komplettschrank – durch eine Person montierbar, komplett zerlegbar"
+    }
+  ],
+  "sources": [
+    "Katalog IT-Rack 05/2024, S. 52–61"
+  ],
+  "characteristics": [],
+  "rules": [],
+  "positions": [],
+  "presets": [],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop, Stand 01.10.2026 · netto zzgl. USt. und Verpackungspauschale"
+  },
+  "numbering": {
+    "prefix": "RPX"
+  },
+  "model": {
+    "type": "rack"
+  },
+  "rack": {
+    "model": "px",
+    "allowed": {
+      "widths": [],
+      "hes": [],
+      "depths": [],
+      "colors": [],
+      "ntVariants": []
+    },
+    "presets": [
+      {
+        "id": "pxNet",
+        "name": "Netzwerkschrank 43 HE",
+        "text": "PX Netzwerkschrank mit Sichttür, 800 × 2.000 × 800 mm.",
+        "state": {
+          "model": "px",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "width": 800,
+          "he": 43,
+          "depth": 800,
+          "doorFront": "glass",
+          "doorRear": "steel",
+          "doorStyle": "single",
+          "base": "feet",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "patch24",
+              "u": 40
+            },
+            {
+              "type": "switch48",
+              "u": 39
+            },
+            {
+              "type": "patch24",
+              "u": 38
+            },
+            {
+              "type": "switch48",
+              "u": 37
+            },
+            {
+              "type": "firewall",
+              "u": 35
+            },
+            {
+              "type": "ups2",
+              "u": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "pxServer",
+        "name": "Serverschrank 43 HE",
+        "text": "PX Serverschrank mit perforierten Türen vorne und hinten, 800 × 2.000 × 1.000 mm.",
+        "state": {
+          "model": "px",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "width": 800,
+          "he": 43,
+          "depth": 1000,
+          "doorFront": "perf",
+          "doorRear": "perf",
+          "doorStyle": "single",
+          "base": "feet",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "server1",
+              "u": 38
+            },
+            {
+              "type": "server1",
+              "u": 37
+            },
+            {
+              "type": "server2",
+              "u": 34
+            },
+            {
+              "type": "server2",
+              "u": 32
+            },
+            {
+              "type": "storage2",
+              "u": 28
+            },
+            {
+              "type": "ups3",
+              "u": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "pxWall",
+        "name": "An der Wand mit Rückwand",
+        "text": "PX Netzwerkschrank mit verschraubter Rückwand für die Aufstellung direkt an der Wand.",
+        "state": {
+          "model": "px",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "width": 600,
+          "he": 43,
+          "depth": 800,
+          "doorFront": "glass",
+          "doorRear": "backwall",
+          "planes": 2,
+          "doorStyle": "single",
+          "base": "feet",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "patch24",
+              "u": 40
+            },
+            {
+              "type": "switch48",
+              "u": 39
+            },
+            {
+              "type": "ups2",
+              "u": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "pxSmall",
+        "name": "Kompakt 25 HE mit Sockel",
+        "text": "PX Netzwerkschrank 600 × 1.200 × 800 mm auf PX Sockel.",
+        "state": {
+          "model": "px",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "width": 600,
+          "he": 25,
+          "depth": 800,
+          "doorFront": "glass",
+          "doorRear": "steel",
+          "doorStyle": "single",
+          "base": "plinth",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 24
+            },
+            {
+              "type": "switch48",
+              "u": 23
+            },
+            {
+              "type": "patch24",
+              "u": 22
+            },
+            {
+              "type": "switch48",
+              "u": 21
+            },
+            {
+              "type": "firewall",
+              "u": 19
+            }
+          ]
+        }
+      }
+    ],
+    "prices": {
+      "7100900": 26.99,
+      "7306400": 309,
+      "7306500": 289,
+      "7306600": 319,
+      "7309400": 359,
+      "7309500": 339,
+      "7309600": 349,
+      "7312400": 409,
+      "7312500": 379,
+      "7312600": 499,
+      "7315400": 429,
+      "7315500": 389,
+      "7315600": 499,
+      "7317000": 259,
+      "7318000": 279,
+      "7318400": 469,
+      "7318500": 429,
+      "7318600": 549,
+      "7318680": 529,
+      "7318690": 629,
+      "7321500": 469,
+      "7321600": 549,
+      "7406500": 229,
+      "7409500": 249,
+      "7412500": 279,
+      "7415500": 309,
+      "7418500": 329,
+      "7421500": 369,
+      "703060800": 77.99,
+      "703061000": 82.99,
+      "703080800": 87.99,
+      "703081000": 87.99,
+      "B75612081222": 829,
+      "B75612101222": 929,
+      "B75812081222": 949,
+      "B75820101222": 1099,
+      "B75820081222": 1049,
+      "B75620081722": 879,
+      "B75820081722": 879,
+      "B70620103322": 1049,
+      "B70820103322": 1049
+    },
+    "priceNote": ""
+  },
+  "_seedStatus": "live",
+  "_sort": 640
+}
