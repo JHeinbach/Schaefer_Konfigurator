@@ -9,6 +9,8 @@
 - **Prüfungen (lokal):** 261/261 Tests (neu `tests/titelbild.test.mjs`), Typen, Format, Build. Browser 375×812 und Desktop: Scrollen/Haften/Toleranz, Verschieben nach unten + Zurücktreten, Parken über Hochscrollen hinweg, Lasche; Rack ebenso; automatische Renders für 9 Spind- und 6 Rack-Produkte, gewählte Ansicht übernommen. Nicht auf echtem iPhone geprüft.
 - **GitHub:** Branch `feat/uebersicht-und-mobil` (Basis `origin/main` + PR #39). Kein Deployment ausgelöst.
 
+- **Gestenverständnis im Fenster (Nachtrag):** Ein Finger auf dem 3D-Bild verschiebt das Fenster, wenn die Absicht klar ist (Start in der oberen Hälfte oder kräftiges Wischen ≥ 1,1 px/ms); ruhiges Wischen in der unteren Hälfte dreht. Entscheidung nach 9 px, bevor sich etwas bewegt (`classifyGesture` in `stage-float.js`, Touch-Weiche `touchGate` in `product-controls.js`); der Weg bis zur Entscheidung geht beim Drehen nicht verloren; zwei Finger zoomen. Kräftig zur Seite = Parken, kräftig nach unten = unten einrasten. 263/263 Tests; Browser mit simulierten Touch-Gesten geprüft (nicht auf echtem iPhone).
+
 <!-- claude:uebersicht-20261027:end -->
 
 <!-- claude:iphone-sticky-20261026:start -->

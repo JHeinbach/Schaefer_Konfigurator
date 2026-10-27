@@ -26,6 +26,8 @@ const StageFloat = createStageFloat({
   onChange(st) {
     // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
     Stage.controls.touchScroll = st === 'docked';
+    // Im Fenster: einige Pixel mehr bis zur Entscheidung, damit Verschieben und Drehen sicher unterschieden werden
+    Stage.controls.touchSlop = st === 'docked' ? 5 : GESTURE_SLOP;
     Shell.views.dismissHint?.();
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
@@ -34,6 +36,8 @@ const StageFloat = createStageFloat({
     }
   },
 });
+// Gestenverständnis im Fenster: Die 3D-Steuerung fragt das Fenster, bevor ein Finger dreht
+Stage.controls.touchGate = info => StageFloat.touchGate(info);
 /* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
    Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
    übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */

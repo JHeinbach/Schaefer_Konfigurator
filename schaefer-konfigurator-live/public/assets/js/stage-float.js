@@ -6,7 +6,7 @@
      2. Zustände: haftend (CSS sticky) · frei (verschoben, unten, geparkt) · Großansicht
      3. Schwellen: Haften beginnt/endet → kurze weiche Übergänge (Inhalt, Zoom, Bedienelemente)
      4. Feder: freies Fenster folgt seinem Ziel (Verschieben, Parken, Rückweg)
-     5. Griff, Lasche, Tasten
+     5. Griff, Lasche, Tasten; Gestenverständnis im Fenster (verschieben oder drehen)
      6. Großansicht (ersetzt auf dem iPhone den fehlenden Vollbildmodus)
    Grundsätze
    • Beim Scrollen läuft kein JavaScript Bild für Bild: Die Bühne haftet per position: sticky unter der
@@ -49,6 +49,20 @@ export function stickGeometry({ barBottom, slotH, h0 }) {
 // Senkrechte Ruhelagen des freien Fensters: unter der Leiste oder über dem unteren Rand
 export function floatStops({ vh, h, top = 0, bottom = 0 }) {
   return { top: top + FLOAT_GAP, bottom: vh - bottom - FLOAT_GAP - h };
+}
+
+// Gestenverständnis im Fenster: Ein Finger auf dem 3D-Bild verschiebt das Fenster, wenn die Absicht
+// klar ist – Start in der oberen Hälfte (dort liegt auch der Griff) oder kräftiges Wischen. Ruhiges
+// Wischen in der unteren Hälfte dreht das Modell. Entschieden wird nach wenigen Pixeln (GESTURE_SLOP),
+// bevor sich etwas bewegt hat; zwei Finger zoomen immer.
+export const MOVE_ZONE = .5;         // Anteil der Fensterhöhe von oben, in dem Ziehen verschiebt
+export const FLICK_SPEED = 1.1;      // px/ms über die ersten Pixel: so schnell dreht niemand bewusst
+export const GESTURE_SLOP = 9;       // px bis zur Entscheidung (angedockt bleibt es bei 5 px)
+export function classifyGesture({ rel, dx, dy, dt }) {
+  const speed = Math.hypot(dx, dy) / Math.max(1, dt);
+  if (rel < MOVE_ZONE) return 'move';
+  if (speed >= FLICK_SPEED) return 'move';
+  return 'rotate';
 }
 
 // Loslassen am Griff: Schwung (px/ms) wird kurz vorausberechnet. Weit genug zur Seite
@@ -273,13 +287,14 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     toFree(bandState());
     return true;
   }
-  grip.addEventListener('pointerdown', e => {
-    if (drag || !(mode === 'free' || (mode === 'sticky' && stuck))) return;
-    e.preventDefault(); e.stopPropagation();
-    try { grip.setPointerCapture(e.pointerId); } catch (_) {}
-    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, hist: [[performance.now(), e.clientX, e.clientY]] };
-  });
-  grip.addEventListener('pointermove', e => {
+  const inWindow = () => mode === 'free' || (mode === 'sticky' && stuck);
+  // Ein Zug beginnt am Griff oder – nach erkannter Absicht – auf dem 3D-Bild. Die weiteren Ereignisse
+  // kommen gebündelt über das Fenster (Griff und Leinwand liegen darin), egal wo der Finger gerade ist.
+  function beginDrag(el, id, x0, y0, t0) {
+    try { el.setPointerCapture(id); } catch (_) {}
+    drag = { id, el, x0, y0, moved: false, hist: [[t0, x0, y0]] };
+  }
+  function dragMove(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (!drag.moved) {
@@ -290,11 +305,28 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     cur.x = drag.px + dx; cur.y = drag.py + dy;
     drag.hist.push([performance.now(), e.clientX, e.clientY]); if (drag.hist.length > 6) drag.hist.shift();
     applyFixed(cur);
+  }
+  grip.addEventListener('pointerdown', e => {
+    if (drag || !inWindow()) return;
+    e.preventDefault(); e.stopPropagation();
+    beginDrag(grip, e.pointerId, e.clientX, e.clientY, performance.now());
   });
+  /**
+   * Von der 3D-Steuerung gefragt, sobald sich ein einzelner Finger auf dem Bild GESTURE_SLOP px bewegt hat.
+   * „claim“ = das Fenster übernimmt den Zug (die Steuerung lässt den Finger los, das Modell hat sich nicht gedreht).
+   */
+  function touchGate({ pointerId, startX, startY, x, y, dt }) {
+    if (drag || !inWindow() || !geo) return null;
+    const top = mode === 'free' ? cur.y : geo.y0, h = mode === 'free' ? cur.h : geo.h0;
+    if (classifyGesture({ rel: (startY - top) / Math.max(1, h), dx: x - startX, dy: y - startY, dt }) !== 'move') return null;
+    beginDrag(wrap, pointerId, startX, startY, performance.now() - dt);
+    dragMove({ pointerId, clientX: x, clientY: y });
+    return 'claim';
+  }
   function release(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; wrap.classList.remove('dragging'); shadow.classList.remove('lift');
-    try { grip.releasePointerCapture(e.pointerId); } catch (_) {}
+    try { d.el.releasePointerCapture(e.pointerId); } catch (_) {}
     if (!d.moved) return;
     let vx = 0, vy = 0;
     if (d.hist.length > 1) { const a = d.hist[0], b = d.hist[d.hist.length - 1], dt = Math.max(16, b[0] - a[0]); if (performance.now() - b[0] < 90) { vx = (b[1] - a[1]) / dt; vy = (b[2] - a[2]) / dt; } }
@@ -304,9 +336,10 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     vel.x = vx * 1000; vel.y = vy * 1000;
     fly('rest');
   }
-  grip.addEventListener('pointerup', release);
-  grip.addEventListener('pointercancel', release);
-  grip.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === drag.id) release(e); });
+  wrap.addEventListener('pointermove', dragMove);
+  wrap.addEventListener('pointerup', release);
+  wrap.addEventListener('pointercancel', release);
+  wrap.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === drag.id) release(e); });
   ctl.querySelector('[data-float="park"]')?.addEventListener('click', e => {
     e.stopPropagation();
     if (!startFree()) return;
@@ -383,7 +416,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     get state() { return mode === 'sticky' ? (stuck ? 'float' : 'docked') : mode; },
     get enabled() { return enabled(); },
     check() { if (mode === 'sticky' && enabled()) { geo = null; layout(); } sync(); },
-    openFull, closeFull,
+    openFull, closeFull, touchGate,
     toggleFull() { mode === 'full' ? closeFull() : openFull(); },
   };
 }

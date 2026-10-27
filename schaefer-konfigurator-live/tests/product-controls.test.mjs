@@ -5,6 +5,7 @@
      2. Eingaberate, Richtungswechsel, Zeigerverlust und kurzer Nachlauf
      3. Getrennter Blickpunkt, Pan und Vorschau-Wiederherstellung
      4. Weiches Ende beim Herauszoomen: stetig, monoton, nie über die Höchstweite, nie Sprung nach innen
+     5. Touch-Weiche: Übernahme durch das Fenster ohne Drehung; sonst dreht der ganze Weg ab dem Startpunkt
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -114,4 +115,29 @@ test('Touch: senkrechtes Wischen scrollt angedockt die Seite, im schwebenden Fen
   for (let i = 1; i <= 6; i++) pointer(floating.surface, 'pointermove', 300, 300 + i * 12, touch);
   pointer(floating.surface, 'pointerup', 300, 372, touch); settle(floating.controls);
   assert.ok(Math.abs(floating.camera.position.y - y0) > .05, 'Kamera hat sich nicht geneigt');
+});
+
+test('Touch-Weiche: übernommener Zug dreht nicht, abgelehnter dreht ab dem Startpunkt ohne Verlust', () => {
+  const touch = { pointerType: 'touch' };
+  const run = (gate, path) => {
+    const { camera, surface, controls } = fixture(); controls.touchScroll = false; controls.touchSlop = 9; controls.touchGate = gate;
+    const before = camera.position.clone(); let t = 0;
+    // timeStamp ist bei echten Ereignissen nur lesbar: hier gezielt vorgeben (8 ms je Bewegung)
+    const at = (type, x, y, ms) => { const e = new Event(type, { cancelable: true }); Object.assign(e, { clientX: x, clientY: y, pointerId: 1, button: 0, ...touch }); Object.defineProperty(e, 'timeStamp', { value: ms }); surface.dispatchEvent(e); };
+    at('pointerdown', 100, 100, t);
+    for (const [x, y] of path) at('pointermove', x, y, t += 8);
+    pointer(surface, 'pointerup', path.at(-1)[0], path.at(-1)[1], touch);
+    settle(controls); return { moved: camera.position.distanceTo(before), controls };
+  };
+  const seen = [];
+  const claimed = run(info => { seen.push(info); return 'claim'; }, [[104, 100], [110, 100], [140, 100]]);
+  near(claimed.moved, 0);
+  assert.equal(seen.length, 1);
+  assert.deepEqual([seen[0].startX, seen[0].startY, seen[0].x, seen[0].y, seen[0].dt], [100, 100, 110, 100, 16]);
+  assert.equal(claimed.controls.interacting, false);
+  // Abgelehnt: gleiche Drehung wie ganz ohne Weiche (der Weg bis zur Entscheidung zählt mit)
+  const rejected = run(() => null, [[104, 100], [110, 100], [140, 100]]);
+  const plain = run(null, [[104, 100], [110, 100], [140, 100]]);
+  assert.ok(rejected.moved > 0.01);
+  near(rejected.moved, plain.moved, 1e-9);
 });

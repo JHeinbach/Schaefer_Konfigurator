@@ -4,6 +4,7 @@
      1. Bildratenunabhängige kurze Eingabedämpfung ohne künstlichen Nachlauf
      2. Getrennter Drehpunkt und Blickpunkt: Cursorzoom ohne automatische Kamerafahrt
      3. Maus, Stift, Touch, Zeigerverlust und unterbrechbare Bedienung
+     4. Touch-Weiche: vor der ersten Drehung darf die Umgebung (schwebendes Fenster) einen Zug übernehmen
    ===================================================================== */
 import { dampedStep } from './camera-framing.js';
 
@@ -18,7 +19,7 @@ export function createProductControls(THREE, camera, element) {
   const clearMotion = () => { for (const a of axes) a.value = a.velocity = a.goal = 0; };
   const api = {
     target, pivot, enabled: true, enableZoom: true, enablePan: true, autoRotate: false, autoRotateSpeed: .5,
-    rotateSpeed: .55, panSpeed: .8, touchScroll: true, zoomSpeed: .9, minDistance: .06, maxDistance: 40,
+    rotateSpeed: .55, panSpeed: .8, touchScroll: true, touchSlop: 5, touchGate: null, zoomSpeed: .9, minDistance: .06, maxDistance: 40,
     minPolarAngle: .025, maxPolarAngle: Math.PI - .025,
     get _pointers() { return [...pointers.keys()]; },
     get dragged() { return moved; },
@@ -91,7 +92,7 @@ export function createProductControls(THREE, camera, element) {
     onZoom: null,
   };
   element.style.touchAction = 'pan-y';
-  function point(e) { return { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, type: e.pointerType, button: e.button, pan: e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey }; }
+  function point(e) { return { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, t0: e.timeStamp, type: e.pointerType, button: e.button, pan: e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey }; }
   function pair() { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; }
   element.addEventListener('pointerdown', e => {
     if (!api.enabled || (e.pointerType !== 'touch' && ![0, 1, 2].includes(e.button))) return;
@@ -112,13 +113,22 @@ export function createProductControls(THREE, camera, element) {
       api.onZoom?.(Math.log(before.distance / after.distance), after.x, after.y);
       api.panBy(after.x - before.x, after.y - before.y);
     } else {
+      const sensitivity = 2 * Math.PI / Math.max(1, element.clientHeight) * api.rotateSpeed;
       if (prev.type === 'touch' && !touchMode) {
-        if (Math.hypot(prev.x - prev.startX, prev.y - prev.startY) < 5) return;
+        if (Math.hypot(prev.x - prev.startX, prev.y - prev.startY) < api.touchSlop) return;
+        // 4. Touch-Weiche: z. B. verschiebt das schwebende Fenster bei klarer Absicht, statt zu drehen
+        if (api.touchGate && api.touchGate({ pointerId: e.pointerId, startX: prev.startX, startY: prev.startY, x: prev.x, y: prev.y, dt: e.timeStamp - prev.t0 }) === 'claim') {
+          pointers.delete(e.pointerId); clearMotion(); touchMode = null;
+          try { element.releasePointerCapture(e.pointerId); } catch (_) {}
+          if (!pointers.size) emit('end');
+          return;
+        }
         // Senkrechtes Wischen scrollt die Seite nur, solange die Bühne in der Seite liegt (touchScroll)
         touchMode = api.touchScroll && Math.abs(prev.y - prev.startY) >= Math.abs(prev.x - prev.startX) ? 'scroll' : 'rotate';
+        // Der Weg bis zur Entscheidung geht nicht verloren: Die Drehung beginnt am Startpunkt des Fingers
+        if (touchMode === 'rotate') { api.rotateBy(-(prev.x - prev.startX) * sensitivity, -(prev.y - prev.startY) * sensitivity); e.preventDefault(); return; }
       }
       if (touchMode === 'scroll') return;
-      const sensitivity = 2 * Math.PI / Math.max(1, element.clientHeight) * api.rotateSpeed;
       if (prev.pan) api.panBy(dx, dy); else api.rotateBy(-dx * sensitivity, -dy * sensitivity);
     }
     e.preventDefault();
