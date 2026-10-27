@@ -133,8 +133,7 @@ svg.i.l { width: 24px; height: 24px; }
 .gh-logo { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink-3); }
 .gh-logo > span:not(.gh-word) { font: var(--label); letter-spacing: .14em; text-transform: uppercase; padding-left: 16px; border-left: 1px solid var(--hair-2); line-height: 1.6; }
 .gh-word { display: inline-grid; line-height: 1; color: var(--brand); }
-.gh-word img { display: block; height: 26px; width: auto; }
-.gh-word small { margin-top: 4px; font-size: 7.2px; font-weight: 600; letter-spacing: .21em; text-transform: uppercase; color: var(--ink-2); }
+.gh-word img { display: block; height: 40px; width: auto; }
 .gh-r { justify-self: end; display: flex; align-items: center; gap: 4px; }
 .gh-r button { position: relative; width: 40px; height: 40px; border: 0; border-radius: var(--r-sm); background: none; display: grid; place-items: center; color: var(--ink); transition: background-color var(--t1) var(--ease), color var(--t1) var(--ease); }
 .gh-r .count { position: absolute; right: 2px; top: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-pill); background: var(--brand-ink); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
@@ -235,7 +234,7 @@ svg.i.l { width: 24px; height: 24px; }
 #stageLoader { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: var(--bg-stage); transition: opacity var(--t4) var(--ease), visibility 0s linear var(--t4); }
 #stageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .loader { display: grid; justify-items: center; gap: 18px; color: var(--ink-3); font-size: var(--fs-md); animation: riseSm .6s var(--ease) both; }
-.loader .gh-word img { height: 34px; } .loader .gh-word small { font-size: 9.4px; }
+.loader .gh-word img { height: 52px; }
 .loader .bar { width: 168px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(21,33,46,.1); }
 .loader .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--brand); animation: load 1.25s var(--ease-io) infinite; }
 .gl-note { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; background: rgba(236,239,242,.66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadein .3s var(--ease); }
@@ -735,7 +734,7 @@ svg.i.l { width: 24px; height: 24px; }
 /* ---------- 11. Dialoginhalte ---------- */
 .dh { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px 28px 20px; border-bottom: 1px solid var(--hair); }
 .dh > div { min-width: 0; }
-.dh-logo { display: block; height: 24px; width: auto; margin: 0 0 14px; }
+.dh-logo { display: block; height: 40px; width: auto; margin: 0 0 16px; }
 .dh h2 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.03em; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .dh p { margin: 6px 0 0; max-width: 60ch; font-size: var(--fs-md); line-height: 1.55; color: var(--ink-3); overflow-wrap: anywhere; }
 .db { overflow-y: auto; padding: 20px 28px 28px; scrollbar-gutter: stable; }
@@ -1001,7 +1000,7 @@ body.single-product .p-crumbs { display: none; }
 /* ---------- 13. Fußzeile, Startprüfung, Druck ---------- */
 .lfoot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 44px var(--gut) 36px; text-align: center; border-top: 1px solid var(--hair); font-size: var(--fs-md); color: var(--ink-3); }
 .lfoot .lf-logo { display: inline-grid; justify-items: center; text-decoration: none; }
-.lfoot .lf-logo .gh-word img { height: 32px; } .lfoot .lf-logo .gh-word small { font-size: 9px; }
+.lfoot .lf-logo .gh-word img { height: 44px; }
 .lfoot nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
 .lfoot a { color: var(--ink-2); text-decoration: none; transition: color var(--t1); }
 .lfoot a:hover { color: var(--brand-ink); }
@@ -1012,7 +1011,7 @@ html.embed { --gh-h: 0px; }
 .preview-bar a { color: inherit; }
 .rk-fail { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: var(--bg); text-align: center; }
 .rk-fail-in { display: grid; justify-items: center; gap: 14px; max-width: 560px; animation: rise .6s var(--ease) both; }
-.rk-fail-in .gh-word { margin-bottom: 10px; } .rk-fail-in .gh-word img { height: 40px; }
+.rk-fail-in .gh-word { margin-bottom: 10px; } .rk-fail-in .gh-word img { height: 56px; }
 .rk-fail-in h1 { margin: 0; font-size: var(--fs-2xl); letter-spacing: -.02em; line-height: 1.25; }
 .rk-fail-in p { margin: 0; color: var(--ink-2); }
 .rk-fail-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
@@ -1027,7 +1026,7 @@ html.rk-failed body { overflow: hidden; }
   #printDoc { display: block; }
   #printDoc h1 { font-size: 18pt; margin: 0 0 2mm; letter-spacing: -.02em; } #printDoc h2 { font-size: 12pt; margin: 8mm 0 3mm; border-bottom: .3mm solid #15191E; padding-bottom: 1.5mm; }
   #printDoc .ph { display: flex; justify-content: space-between; align-items: center; border-bottom: .6mm solid #009FE3; padding-bottom: 4mm; margin-bottom: 6mm; }
-  #printDoc .ph img { height: 11mm; }
+  #printDoc .ph img { height: 13mm; }
   #printDoc .hero2 { width: 100%; max-height: 105mm; object-fit: contain; background: #EEF0F2; }
   #printDoc table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
   #printDoc td, #printDoc th { padding: 1.4mm 1.5mm 1.4mm 0; border-bottom: .2mm solid #ccc; vertical-align: top; text-align: left; overflow-wrap: anywhere; word-break: break-word; }
@@ -1125,7 +1124,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .gh { grid-template-columns: auto 1fr auto; padding-inline: 12px; }
   .gh-logo { justify-self: center; }
   .gh-menu { width: 40px; padding: 0; justify-content: center; overflow: hidden; font-size: 0; gap: 0; }
-  .gh-word img { height: 22px; } .gh-word small { font-size: 6.2px; }
+  .gh-word img { height: 34px; }
   .gh-r { gap: 0; }
   .gh-r button, .gh-r .gh-acc { width: 36px; height: 38px; }
   .gh-r #projBtn { display: none; }
@@ -1213,7 +1212,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <!-- Hinweis, falls die 3D-Anwendung nicht starten kann (siehe Startprüfung im Kopf) -->
 <div class="rk-fail" id="rkFail" role="alert" hidden>
   <div class="rk-fail-in">
-    <span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>Betriebseinrichtungen</small></span>
+    <span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span>
     <h1 class="t-webgl">Ihr Browser kann die 3D-Ansicht nicht darstellen</h1>
     <h1 class="t-load">Der Konfigurator konnte nicht geladen werden</h1>
     <p><a href="/index.html" class="btn ghost">Produktkatalog ohne 3D öffnen</a></p>
@@ -1226,7 +1225,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770. <a href="/index.html">Produktkatalog ohne 3D öffnen</a></p></div></div></noscript>
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
-  <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>Betriebseinrichtungen</small></span><span>Konfigurator</span></a>
+  <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span><span>Konfigurator</span></a>
   <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Alle Produkte" aria-label="Alle Produkte"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
@@ -1253,7 +1252,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
       <div class="photo" id="photo" aria-hidden="true"><img alt=""><img alt=""></div>
       <div class="hotspots" id="hotspots"></div>
       <div class="drag-hint" id="dragHint"><div><svg class="i" data-ic="hand"></svg><span><span class="dh-t">Klicken und ziehen Sie zum Drehen</span><small></small></span></div></div>
-      <div id="stageLoader"><div class="loader"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>Betriebseinrichtungen</small></span><div class="bar"><i></i></div><span id="loaderText">Konfiguration wird geladen …</span></div></div>
+      <div id="stageLoader"><div class="loader"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span><div class="bar"><i></i></div><span id="loaderText">Konfiguration wird geladen …</span></div></div>
       <div class="pill-tools" id="pillTools" role="toolbar" aria-label="Ansicht">
         <div class="scene-panel" id="scenePanel"><div class="sp-in" id="scenePanelIn"></div></div>
         <div class="pt-row">
@@ -1297,7 +1296,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produkte"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>Betriebseinrichtungen</small></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>

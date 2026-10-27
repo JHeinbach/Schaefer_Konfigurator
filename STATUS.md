@@ -4,8 +4,9 @@
 - **Auftrag (Prompt #489878):** Statt der Text-Schriftzüge überall das SCHÄFER-Logo, auch bei der Anmeldung – offiziell gebrandet.
 - **Umsetzung:** Wortmarke mit Schleife aus dem offiziellen `schaefer-it-systems-logo.png` (Unterzeile entfernt) als `public/assets/img/schaefer-logo.png`; Bereich darunter als Text. Eingesetzt in Konfigurator und Rack (Kopf, Ladeanzeige, Fußzeile, Fehlerseite, Druck, Anmeldung), Kundenportal, Mitarbeiterbereich (Seitenleiste, Anmeldung), Zugangsseite (eingebettet), E-Mails (eingebettetes Bild per `cid:`), Favicon/Apple-Touch-Icon aus der Schleife.
 - **Prüfungen (lokal, Worktree `.claude/worktrees/branding`):** 270/270 Tests, Typen, Format, Build ohne Befunde; Browser: Konfigurator 1440/375 px, Anmeldedialog, Portal, Mitarbeiter-Anmeldung, Rack-Anmeldung, Zugangsseite. Nicht geprüft: Seitenleiste angemeldet, echter SMTP-Versand.
-- **GitHub:** Branch `feat/schaefer-branding`, [PR #46](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/46). Nicht gemergt, kein Deployment.
-- **Offen:** Ein offizielles Logo-File „SCHÄFER Betriebseinrichtungen“ liegt nicht vor – Unterzeile ist Text. Bei Bedarf Datei nachreichen und austauschen.
+- **GitHub:** [PR #46](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/46) gemergt (9a1e34e) und auf Vercel Production veröffentlicht.
+- **Nachbesserung 27.10.2026, 15:40:** Jakob: Logo muss wie das Original aussehen (Schleife über beide Zeilen, Bereich darunter). Jetzt überall die vollständigen Logos: `schaefer-it-systems-logo.png` (Original) für Racks und `schaefer-betriebseinrichtungen-logo.png` (gleicher Aufbau; Unterzeile in Open Sans Bold, an Original-Unterzeilen kalibriert: gleiche Versalhöhe 41 px, gleiche Ober-/Unterkante, bündig von S bis R, Laufweite enger, damit das längere Wort passt), je mit `-dunkel`-Fassung (helle Unterzeile) für dunkles Design. Wortmarke ohne Unterzeile entfernt. 270/270 Tests; Prüfung mit Chrome (hell/dunkel, 1440 px) und Handy-Ansicht. Branch `fix/schaefer-logo-lockup`.
+- **Offen:** Eine echte Logo-Datei „SCHÄFER Betriebseinrichtungen“ aus dem Marketing wäre die sicherste Quelle; die Seite der Firma war von hier nicht erreichbar.
 <!-- claude:branding-20261027:end -->
 
 <!-- claude:perfekt-20261027:start -->
