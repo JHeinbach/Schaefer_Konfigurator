@@ -5,7 +5,8 @@
      1. Cookie-Namen
      2. Token erzeugen   createGateToken(secret, days)            – Entwicklerpasswort (v1)
                          createCodeGateToken(secret, codeId, min) – Einmal-Zugangscode (v2)
-     3. Token prüfen     readGateToken / verifyGateToken(secret, token)
+     3. Token prüfen     readGateToken / verifyGateToken(secret, token, maxTage)
+     4. Gültigkeitsdauer gateDays(ZUGANG_TAGE) – Standard 3 Tage, höchstens 7 (Middleware und Server gleich)
 
    Läuft unverändert in der Vercel Routing Middleware (Web Crypto) und im
    Node-Server. Das Token ist eine HMAC-SHA-256-Signatur über das Ablaufdatum:
@@ -41,8 +42,9 @@ export async function createCodeGateToken(secret, codeId, minutes = 60) {
 }
 
 /* 3. Token prüfen: Format, Signatur (crypto.subtle.verify vergleicht in konstanter Zeit), Ablauf.
-   readGateToken liefert { exp, codeId, abgelaufen } bei gültiger Signatur, sonst null. */
-export async function readGateToken(secret, token) {
+   readGateToken liefert { exp, codeId, abgelaufen } bei gültiger Signatur, sonst null.
+   maxDays: Passwort-Zugänge mit späterem Ablauf als jetzt + maxDays (+ 5 Minuten Uhrenspiel) gelten als abgelaufen. */
+export async function readGateToken(secret, token, maxDays = 0) {
   if (!secret || typeof token !== 'string' || token.length > 200) return null;
   const m = /^v1\.(\d{9,11})\.([A-Za-z0-9_-]{43})$/.exec(token) || /^v2\.(\d{9,11})\.([1-9]\d{0,9})\.([A-Za-z0-9_-]{43})$/.exec(token);
   if (!m) return null;
@@ -53,12 +55,17 @@ export async function readGateToken(secret, token) {
   if (b64u(sig) !== sigText) return null;   // nur die eindeutige Schreibweise (keine abweichenden Füllbits im letzten Zeichen)
   let ok = false;
   try { ok = await crypto.subtle.verify('HMAC', await keyFor(secret), sig, message(exp, codeId)); } catch { ok = false; }
-  return ok ? { exp, codeId, abgelaufen: exp < Date.now() / 1000 } : null;
+  const now = Date.now() / 1000;
+  const zuLang = !codeId && maxDays > 0 && exp > now + maxDays * 86400 + 300;
+  return ok ? { exp, codeId, abgelaufen: exp < now || zuLang } : null;
 }
-export async function verifyGateToken(secret, token) {
-  const t = await readGateToken(secret, token);
+export async function verifyGateToken(secret, token, maxDays = 0) {
+  const t = await readGateToken(secret, token, maxDays);
   return !!(t && !t.abgelaufen);
 }
+
+/* 4. Gültigkeitsdauer eines Passwort-Zugangs in Tagen aus ZUGANG_TAGE: Standard 3, erlaubt 1–7 */
+export const gateDays = value => Math.max(1, Math.min(7, Math.round(Number(value) || 3)));
 
 /** Token aus der Cookie-Kopfzeile lesen (beide Namen werden akzeptiert) */
 export function gateTokenFromCookieHeader(header) {

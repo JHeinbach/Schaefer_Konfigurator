@@ -98,7 +98,8 @@ export interface Problem { level: 'fehler' | 'hinweis'; message: string }
 export interface Evaluation { values: Record<string, string | number>; state: Record<string, unknown>; adjustments: Adjustment[]; valid: boolean; problems: Problem[]; bom: Bom; numbers: Numbers }
 
 /* 5. Personen und Medien */
-export interface StaffActor { kind: 'staff'; id: string; name: string; email: string; role: string; roleName: string; perms: string[] }
+/** bereiche: Konfiguratoren, die die Person sehen darf (Verwaltung immer beide); bereich: betrieb | rack | beide */
+export interface StaffActor { kind: 'staff'; id: string; name: string; email: string; role: string; roleName: string; perms: string[]; bereiche?: ('betrieb' | 'rack')[]; bereich?: string }
 export interface CustomerActor { kind: 'kunde'; id: string; name: string; firma: string; email: string; kundennummer: string; rabatt: number; ownerId: string | null }
 export interface GuestActor { kind: 'gast'; id: null; name: string }
 export type Actor = StaffActor | CustomerActor | GuestActor;

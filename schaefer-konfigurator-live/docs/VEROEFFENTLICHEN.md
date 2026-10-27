@@ -25,6 +25,7 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    | `DATABASE_CA_CERT` | optional – nur zum Überschreiben des eingebauten Supabase-Zertifikats (PEM oder Base64) |
    | `ZUGANG_PASSWORT` | Entwicklerpasswort, mind. 12 Zeichen. Nur an das Entwicklungsteam geben. |
    | `ZUGANG_SCHLUESSEL` | zufällig, mind. 32 Zeichen: `openssl rand -base64 48` |
+   | `ZUGANG_TAGE` | optional: wie viele Tage ein Browser nach Eingabe des Entwicklerpassworts drin bleibt (1–7, Standard 3). |
    | `ERSTER_ADMIN_EMAIL` | E-Mail des ersten Verwaltungskontos (z. B. Jakob) |
    | `MITARBEITER_DOMAINS` | optional, z. B. `schaefer-werke.de` (kommagetrennt) |
    | `OEFFENTLICHE_URL` | `https://konfig.hnbdev.de` (Seitenangabe in E-Mails) |

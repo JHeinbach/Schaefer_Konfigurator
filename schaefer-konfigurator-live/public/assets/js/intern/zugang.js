@@ -8,6 +8,7 @@
         Aktionen: widerrufen (beendet auch einen laufenden Zugang), löschen, neuer Code für dieselbe Person
      3. Konten aus Zugangscodes: Kunden- und Mitarbeiterkonten, die während eines
         Code-Zugangs angelegt wurden – öffnen, sperren/entsperren, Code zum Passwort-Neusetzen, löschen
+     4. Zugänge mit dem Entwicklerpasswort (letzte 30 Tage): wann, Netzadresse, Gerät, gültig bis; Fehlversuche
    ===================================================================== */
 import { pageHead, helpBox, fail, showCode, esc, icon, api, toast, $, $$ } from './app.js';
 import { relTime, fmtDateTime, confirmDialog, openDialog } from '../ui.js';
@@ -35,6 +36,7 @@ export async function render(el, params = {}) {
     + (r.schutzAktiv ? '' : `<div class="note warn" style="margin-bottom:20px">${icon('warn')}<span>Der Zugangsschutz ist in dieser Umgebung ausgeschaltet – die Seite ist ohnehin für alle offen, Codes werden hier nicht benötigt.</span></div>`)
     + `<section class="card box" style="margin-bottom:20px"><h2>Offen und laufend (${offen.length})</h2>${offen.length ? table(offen) : '<p class="muted">Keine offenen Codes. Mit „Code erstellen“ legen Sie einen neuen an.</p>'}</section>`
     + `<section class="card box" style="margin-bottom:20px"><h2>Konten aus Zugangscodes (${r.konten.length})</h2>${r.konten.length ? accounts(r.konten, r.items) : '<p class="muted">Noch hat niemand während eines Code-Zugangs ein Konto angelegt. Registriert sich jemand als Kunde oder beantragt ein Mitarbeiterkonto, erscheint es hier.</p>'}</section>`
+    + passwordSection(r)
     + `<section class="card box"><h2>Verlauf (${rest.length})</h2>${rest.length ? table(rest) : '<p class="muted">Noch keine genutzten oder beendeten Codes.</p>'}</section>`
     + `<div style="margin-top:20px">${helpBox('So funktioniert es', 'Code erstellen → Code oder Link weitergeben (z. B. per E-Mail oder Messenger) → die Person öffnet den Link und klickt „Vorschau starten“. Ab diesem Moment läuft die Zeit; unten links sieht sie die Restzeit. Danach ist der Code verbraucht. „Widerrufen“ beendet einen laufenden Zugang sofort (Schnittstellen sofort, bereits geöffnete Seiten spätestens nach Ablauf). Der Code selbst wird nur beim Erstellen angezeigt – geht er verloren, einfach einen neuen erstellen.')}</div>`;
 
@@ -74,6 +76,22 @@ function device(ua = '') {
   const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '';
   const br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
   return [br, os].filter(Boolean).join(' / ') || 'unbekanntes Gerät';
+}
+
+/* ---------- 4. Zugänge mit dem Entwicklerpasswort ---------- */
+const PW_ART = { erteilt: ['gruen', 'Zugang erteilt'], fehlversuch: ['rot', 'falsches Passwort'], gesperrt: ['rot', 'gesperrt (zu viele Versuche)'] };
+function passwordSection(r) {
+  const list = r.passwortZugaenge || [];
+  const ok = list.filter(x => x.art === 'erteilt').length, bad = list.length - ok;
+  const rows = list.map(x => `<tr><td class="small">${fmtDateTime(x.am)}<br><span class="muted">${relTime(x.am)}</span></td>
+    <td><span class="badge ${PW_ART[x.art][0]}">${PW_ART[x.art][1]}</span></td>
+    <td class="small mono">${esc(x.ip || '–')}</td>
+    <td class="small" title="${esc(x.geraet)}">${esc(device(x.geraet))}</td>
+    <td class="small">${x.art === 'erteilt' && x.bis ? (new Date(x.bis) > new Date() ? `bis ${fmtDateTime(x.bis)}` : '<span class="muted">abgelaufen</span>') : '–'}</td></tr>`).join('');
+  return `<section class="card box" style="margin-bottom:20px"><h2>Zugänge mit Entwicklerpasswort (letzte 30 Tage)</h2>
+    <p class="small muted" style="margin:0 0 12px">Ein Browser bleibt nach Eingabe des Entwicklerpassworts ${r.passwortTage || 3} Tag${r.passwortTage === 1 ? '' : 'e'} drin, danach wird das Passwort erneut abgefragt. ${ok} Zugänge, ${bad} Fehlversuche.</p>
+    ${list.length ? `<div style="overflow-x:auto"><table class="vtable" style="margin:0"><thead><tr><th>Zeitpunkt</th><th>Ergebnis</th><th>Netzadresse</th><th>Gerät</th><th>Gültig</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">In den letzten 30 Tagen hat sich niemand mit dem Entwicklerpasswort angemeldet.</p>'}
+    ${helpBox('Unbekannte Zugänge?', 'Taucht eine Netzadresse oder ein Gerät auf, das niemandem aus dem Team gehört, das Entwicklerpasswort in Vercel (ZUGANG_PASSWORT) ändern und den Schlüssel ZUGANG_SCHLUESSEL neu setzen – damit sind alle bisherigen Zugänge sofort beendet. Für Gäste besser Einmal-Codes verwenden.')}</section>`;
 }
 
 /* ---------- 1. Anlegen ---------- */

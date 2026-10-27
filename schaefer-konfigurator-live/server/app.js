@@ -64,7 +64,7 @@ async function gateToken(req) {
   if (!config.gate.active) return { ok: true, codeId: null };
   const raw = gateTokenFromCookieHeader(req.headers.cookie);
   if (!raw) return { ok: false, grund: 'fehlt' };
-  const t = await readGateToken(config.gate.secret, raw);
+  const t = await readGateToken(config.gate.secret, raw, config.gate.days);
   if (!t) return { ok: false, grund: 'ungueltig' };
   if (t.abgelaufen) return { ok: false, grund: 'abgelaufen' };
   return { ok: true, codeId: t.codeId };

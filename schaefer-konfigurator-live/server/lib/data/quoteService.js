@@ -5,7 +5,7 @@
    Inhalt
      1. Status: Bedeutung und wer in welchem Status ändern darf
      2. Sichtbarkeit: Vertrieb eigene + Kunden + gemeinsamer Eingang; Verwaltung/Technik alles;
-        Kunde nur eigene, ausdrücklich geteilte
+        Kunde nur eigene, ausdrücklich geteilte; Mitarbeiter nur im eigenen Bereich (Betriebseinrichtungen / IT Systems)
      3. Speichern: Engine neu rechnen → Endproduktnummer → save_quote_atomic (Kopf + Positionen +
         Merkmalsbewertung in EINER Transaktion); Verlauf
      4. Kopfänderungen: Titel/Menge, Kunde, Status, teilen, Betreuung übernehmen, kopieren, löschen
@@ -62,12 +62,22 @@ const qtyOf = v => Math.max(1, Math.min(9999, Math.round(Number(v) || 1)));
    --------------------------------------------------------------------- */
 /** SQL-Bedingung für Mitarbeiterlisten (Alias c = quotes, k = customers) @param {StaffActor} user @param {number} [i] */
 export function staffScope(user, i = 1) {
-  if (can(user, 'kunden_alle')) return { sql: 'TRUE', params: [] };
+  const only = singleArea(user);
+  // Bereich der Person (Betriebseinrichtungen oder IT Systems): fester Wert aus areasOf(), deshalb direkt im SQL
+  const inArea = only ? ` AND c.product_id IN (SELECT id FROM products WHERE area = '${only}')` : '';
+  if (can(user, 'kunden_alle')) return { sql: only ? `(TRUE${inArea})` : 'TRUE', params: [] };
   if (!can(user, 'konfigurationen')) return { sql: 'FALSE', params: [] };
-  return { sql: `(c.sales_user_id = $${i} OR k.assigned_sales_user_id = $${i} OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL))`, params: [user.id] };
+  return { sql: `((c.sales_user_id = $${i} OR k.assigned_sales_user_id = $${i} OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL))${inArea})`, params: [user.id] };
+}
+/** Einziger Bereich einer Person – null, wenn sie beide sehen darf @param {StaffActor} user @returns {'betrieb' | 'rack' | null} */
+function singleArea(user) {
+  const b = user.bereiche || ['betrieb', 'rack'];
+  return b.includes('betrieb') && b.includes('rack') ? null : b.includes('rack') ? 'rack' : 'betrieb';
 }
 /** @param {StaffActor} user @param {QuoteRow} c */
 async function staffCanSee(user, c) {
+  const only = singleArea(user);
+  if (only && (await areaOfProduct(c.product_id)) !== only) return false;
   if (can(user, 'kunden_alle')) return true;
   if (!can(user, 'konfigurationen')) return false;
   if (c.sales_user_id === user.id) return true;

@@ -5,6 +5,7 @@
    Inhalt
      1. ROLES: Rolle (API-Code) → Anzeigename, Erklärung, Rechte
      2. can(user, recht): darf diese Person das?
+     3. Bereiche: AREAS, areasOf(rolle, bereich), canArea(user, bereich) – welcher Konfigurator
 
    Rechte
      team             Mitarbeiter freischalten, Rollen ändern
@@ -14,6 +15,10 @@
      produkte         Produkte pflegen (Entwurf)   · freigabe  Produkte veröffentlichen
      medien           Bilder und 3D-Modelle hochladen · protokoll Protokoll einsehen
    Datenbank-Codes der Rollen: ADMIN, SALES, PRODUCT, TECHNICIAN (server/lib/data/codes.js).
+
+   Bereiche (Migration 0011): Jede Person arbeitet für Betriebseinrichtungen (/intern), IT Systems
+   (/rack/intern) oder beide. Die Verwaltung sieht immer beide. Rolle und Bereich ergänzen sich:
+   die Rolle sagt, WAS jemand darf, der Bereich, WO (welche Produkte und Konfigurationen).
    ===================================================================== */
 
 export const ROLES = {
@@ -28,3 +33,17 @@ export const ROLES = {
  * @param {string} perm
  */
 export const can = (user, perm) => !!(user && user.kind === 'staff' && user.role && /** @type {Record<string, { can: string[] }>} */ (ROLES)[user.role]?.can.includes(perm));
+
+/* 3. Bereiche */
+export const AREAS = {
+  betrieb: { name: 'Betriebseinrichtungen', hint: 'Nur der Konfigurator Betriebseinrichtungen (/intern): Spinde, Werkstatt- und Büroschränke.' },
+  rack:    { name: 'IT Systems', hint: 'Nur der Konfigurator IT Systems (/rack/intern): Serverracks, Netzwerkschränke, Kühlung.' },
+  beide:   { name: 'Beide Konfiguratoren', hint: 'Betriebseinrichtungen und IT Systems. Die Verwaltung hat immer beide.' },
+};
+/** Bereiche, die eine Person sehen darf @param {string} role API-Code der Rolle @param {string | null | undefined} area Wert aus profiles.staff_area @returns {('betrieb' | 'rack')[]} */
+export const areasOf = (role, area) => (role === 'admin' || !area || area === 'beide') ? ['betrieb', 'rack'] : area === 'rack' ? ['rack'] : ['betrieb'];
+/**
+ * @param {{ kind: string, bereiche?: string[] } | null | undefined} user
+ * @param {string} area 'betrieb' oder 'rack'
+ */
+export const canArea = (user, area) => !!(user && user.kind === 'staff' && (user.bereiche || ['betrieb', 'rack']).includes(area === 'rack' ? 'rack' : 'betrieb'));

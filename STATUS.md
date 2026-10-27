@@ -1,3 +1,12 @@
+<!-- claude:zugang-bereiche-20261027:start -->
+## Entwicklerpasswort alle 3 Tage, Mitarbeiter nach Bereichen – 27.10.2026, 18:55 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob, Prompt #492117):** Entwicklerpasswort im Browser etwa alle 3 Tage neu eingeben, damit nicht dauerhaft jeder ohne reinkommt und kontrolliert wird, wer reinkommt. Mitarbeiter auf die Konfiguratoren Betriebseinrichtungen und IT Systems aufteilen; Verwaltung greift auf beide zu.
+- **Umsetzung:** Zugang mit Entwicklerpasswort gilt 3 Tage (`ZUGANG_TAGE`, 1–7); länger gültige Alt-Cookies lehnen Middleware und Server sofort ab. Eingaben (erteilt, Fehlversuch, Sperre) mit Netzadresse und Gerät protokolliert, Liste der letzten 30 Tage unter „Zugangscodes“ (nur Verwaltung). Migration 0011 `profiles.staff_area` (betrieb | rack | beide, Bestand = beide); Auswahl „Bereich“ in Team & Freischaltung; Verwaltung immer beide. Server prüft Bereich bei Listen, Kennzahlen, Suche, Aufgaben, Vorgängen (`staffScope`), Produkten und `/rack`; Mitarbeiterbereich leitet in den eigenen Bereich um.
+- **Prüfungen (lokal, Worktree `.claude/worktrees/zugang-bereiche`):** 275/275 Tests (neu `tests/bereiche.test.mjs`), Typen, Format, Build ohne Befunde. Browser mit lokaler Testdatenbank: Zugangsseite „3 Tage“, IT-Konto wird von `/intern` nach `/rack/intern` umgeleitet, Team-Seite mit Bereichsauswahl (Speichern geprüft), Zugangscodes-Seite mit Passwort-Zugängen. Nicht geprüft: Online-Datenbank, Vercel-Variable `ZUGANG_TAGE` (Projekt über die Vercel-Verbindung nicht erreichbar).
+- **GitHub:** Branch `feat/zugang-bereiche`, PR offen. Nicht gemergt, kein Deployment.
+<!-- claude:zugang-bereiche-20261027:end -->
+
 <!-- claude:direktstart-20261027:start -->
 ## Direkt in den Konfigurator, ruhige Produktübersicht – 27.10.2026, 15:55 (Europe/Berlin), Claude Code
 

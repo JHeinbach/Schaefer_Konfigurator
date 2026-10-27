@@ -32,6 +32,8 @@ export type AccountStatus = 'PENDING' | 'ACTIVE' | 'LOCKED';
 export type PortalStatus = 'NONE' | 'INVITED' | 'ACTIVE' | 'LOCKED';
 export type CustomerSource = 'SALES' | 'SELF_SERVICE';
 export type ProductArea = 'betrieb' | 'rack';
+/** Bereich einer Person aus Migration 0011 (beide = beide Konfiguratoren) */
+export type StaffArea = ProductArea | 'beide';
 export type ProductStatus = 'DRAFT' | 'LIVE' | 'ARCHIVED';
 export type ValueType = 'CHOICE' | 'QUANTITY' | 'TEXT';
 export type RuleType = 'REQUIRES' | 'EXCLUDES' | 'MIN_MAX_QUANTITY' | 'CONDITIONAL_SPEC';
@@ -55,6 +57,8 @@ export interface Tables {
     sap_sales_person_code: string | null; password_hash: string; approved_at: Timestamp | null; approved_by: Uuid | null;
     last_login_at: Timestamp | null; password_changed_at: Timestamp | null; created_at: Timestamp; updated_at: Timestamp;
     access_code_id: number | null;
+    /** Bereich aus Migration 0011 – Verwaltung sieht unabhängig davon beide */
+    staff_area: StaffArea;
   };
   customers: {
     id: Uuid; sap_debitor_id: string | null; company_name: string; contact_first_name: string; contact_last_name: string;

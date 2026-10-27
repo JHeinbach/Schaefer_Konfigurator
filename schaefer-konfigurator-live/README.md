@@ -228,6 +228,7 @@ Die vollständige Vorlage ist [.env.example](.env.example). Lokale Einstellungen
 | `DATABASE_CA_CERT` | Optionales Datenbank-CA-Zertifikat; für Supabase ist ein Stammzertifikat enthalten. |
 | `BLOB_READ_WRITE_TOKEN` | Privater Vercel-Blob-Speicher. Ohne Token werden Dateien lokal abgelegt. |
 | `ZUGANG_PASSWORT`, `ZUGANG_SCHLUESSEL` | Zugangsschutz vor der eigentlichen Kontoanmeldung. Lokal zum gezielten Testen aktivieren. |
+| `ZUGANG_TAGE` | Wie lange ein Browser nach Eingabe des Entwicklerpassworts drin bleibt (1–7 Tage, Standard 3). |
 | `ERSTER_ADMIN_EMAIL` | E-Mail für die erste Registrierung als Verwaltung, solange noch keine Verwaltung existiert. |
 | `MITARBEITER_DOMAINS` | Erlaubte E-Mail-Domains für Mitarbeiteranträge; eine Freischaltung bleibt erforderlich. |
 | `KUNDEN_REGISTRIERUNG` | Selbstregistrierung von Kunden aktivieren oder deaktivieren. |

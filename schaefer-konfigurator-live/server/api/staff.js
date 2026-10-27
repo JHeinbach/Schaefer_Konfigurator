@@ -9,17 +9,20 @@
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
         Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge
      4. Team (nur Verwaltung)               /api/intern/team …
-        Registrierungen freischalten (mit E-Mail an die Person), Rolle ändern, sperren, SAP-Vertriebscode, Code zum Passwort-Neusetzen (per E-Mail), löschen,
+        Registrierungen freischalten (mit E-Mail an die Person), Rolle und Bereich ändern, sperren, SAP-Vertriebscode, Code zum Passwort-Neusetzen (per E-Mail), löschen,
         Zwei-Faktor-Anmeldung zurücksetzen (Handy verloren)
      4b Einmal-Zugangscodes (Verwaltung)    /api/intern/zugangscodes …
-        anlegen (auch mehrere), widerrufen, löschen; Konten aus Code-Zugängen
+        anlegen (auch mehrere), widerrufen, löschen; Konten aus Code-Zugängen;
+        Zugänge mit dem Entwicklerpasswort der letzten 30 Tage (Zeit, Netzadresse, Gerät)
      5. Produkte (Produkt-Assistent)        /api/intern/produkte …
         5b. KI-Import                       /api/intern/ki-import/vorlage | pruefen | uebernehmen
      6. Katalog (Materialstamm, Regeln, Datenqualität)  /api/intern/katalog …
      7. Medien (Bilder, GLB)                /api/intern/medien …
      8. Protokoll (nur Verwaltung)          GET /api/intern/protokoll
 
-   Rechte: siehe server/lib/permissions.js. Vertrieb sieht nur eigene Kunden und den gemeinsamen
+   Rechte: siehe server/lib/permissions.js. Bereiche: Personen mit nur einem Bereich (Betriebseinrichtungen oder
+   IT Systems) sehen nur dessen Produkte und Konfigurationen; die Verwaltung sieht beide.
+   Vertrieb sieht nur eigene Kunden und den gemeinsamen
    Eingang (noch niemandem zugeordnet). Fremde Datensätze werden wie „nicht gefunden“ behandelt.
    Datenzugriff ausschließlich über server/lib/data/ – hier steht kein SQL.
    ===================================================================== */
@@ -29,9 +32,9 @@ import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
 import { config, ROOT } from '../lib/config.js';
 import { isProductPackage, packageIssues, packageReferences, linkPackage, packageCaseIssues, appendImportIssues } from '../../shared/product-package.js';
 import { buildPromptParts, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
-import { requireStaff, can, ROLES, normEmail, validEmail, createLinkCode, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
+import { requireStaff, requireArea, can, canArea, ROLES, AREAS, normEmail, validEmail, createLinkCode, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
 import * as surfaces from '../lib/data/surfaceService.js';
-import { audit, auditList } from '../lib/data/system.js';
+import { audit, auditList, gateEntries } from '../lib/data/system.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
 import * as customers from '../lib/data/customerService.js';
@@ -55,8 +58,15 @@ import * as mails from '../lib/mail-vorlagen.js';
 import { createCodes, listCodes, listCodeAccounts, codeOut, revokeCode, codeAccountCount, deleteCode, MINUTEN, TAGE } from '../lib/access-codes.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
-/** Bereich der aufrufenden Seite (/intern = betrieb, /rack/intern = rack; Kopfzeile X-Bereich aus request.js) */
-const areaOf = req => catalog.normArea(req.headers['x-bereich']);
+/** Bereich der aufrufenden Seite (/intern = betrieb, /rack/intern = rack; Kopfzeile X-Bereich aus request.js) –
+    nur, wenn die Person für diesen Bereich freigeschaltet ist (sonst 403 „bereich“) */
+const areaOf = (req, user) => { const a = catalog.normArea(req.headers['x-bereich']); requireArea(user, a); return a; };
+/** Produkt laden, wenn es zum Bereich der Person gehört – fremde Bereiche wie „nicht vorhanden“ @param {any} user @param {string} id */
+async function productFor(user, id) {
+  const p = await catalog.productRow(id);
+  if (!p || !canArea(user, catalog.normArea(p.area))) fail(404, 'Dieses Produkt gibt es nicht.', { hinweis: 'Vielleicht gehört es zu einem anderen Bereich (Betriebseinrichtungen oder IT Systems).', code: 'produkt_fehlt' });
+  return p;
+}
 /** Konfigurator eines Vorgangs (Betriebseinrichtung oder Rack) @param {string} area @param {string} productId @param {string} number */
 const configuratorPath = (area, productId, number) => area === 'rack' ? `/rack?vorgang=${encodeURIComponent(number)}` : `/konfigurator?p=${encodeURIComponent(productId)}&vorgang=${encodeURIComponent(number)}`;
 // Links (auch in E-Mails) nie aus der Host-Kopfzeile bauen – siehe server/lib/mail.js
@@ -78,10 +88,10 @@ export function registerStaff(r) {
   r.get('/api/intern/uebersicht', async (req, res, { user }) => {
     requireStaff(user);
     const out = { user, rollen: ROLES };
-    out.bereich = areaOf(req);
-    if (can(user, 'konfigurationen')) Object.assign(out, await quotes.stats(user, areaOf(req)), await customers.stats(user));
+    out.bereich = areaOf(req, user);
+    if (can(user, 'konfigurationen')) Object.assign(out, await quotes.stats(user, areaOf(req, user)), await customers.stats(user));
     if (can(user, 'team')) out.wartend = await profiles.countPending();
-    if (can(user, 'produkte')) out.produkte = await catalog.listForStaff(areaOf(req));
+    if (can(user, 'produkte')) out.produkte = await catalog.listForStaff(areaOf(req, user));
     sendJson(res, 200, out);
   });
 
@@ -164,7 +174,7 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/konfigurationen', async (req, res, { user, query }) => {
     requireStaff(user, 'konfigurationen');
-    const items = await quotes.listForStaff(user, { filter: query.get('filter') || 'meine', status: query.get('status') || '', customerId: query.get('kunde') || '', search: query.get('suche') || '', area: areaOf(req) });
+    const items = await quotes.listForStaff(user, { filter: query.get('filter') || 'meine', status: query.get('status') || '', customerId: query.get('kunde') || '', search: query.get('suche') || '', area: areaOf(req, user) });
     if (query.get('format') === 'xlsx') { sendFile(res, listToXlsx(items.map(i => ({ ...i, product_id: i.productId, submitted_at: i.submittedAt, bearbeiter: i.owner, base: '' }))), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', name: `Konfigurationen_${new Date().toISOString().slice(0, 10)}.xlsx` }); return; }
     sendJson(res, 200, { items, statuses: quotes.STATUS });
   });
@@ -184,6 +194,7 @@ export function registerStaff(r) {
   r.post('/api/intern/konfigurationen', async (req, res, { user }) => {
     requireStaff(user, 'konfigurationen');
     const b = await readJson(req, 600 * 1024);
+    await productFor(user, clip(b.productId, 60));
     const customerId = b.customerId ? (await customers.loadVisible(user, b.customerId, { write: true })).id : null;
     const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, thumb: b.thumb, customerId, ownerId: user.id, shared: false, source: 'vertrieb', actor: user, useDraft: !!b.entwurf });
     sendJson(res, 200, { item: await quotes.toDto(c, { staff: true }) });
@@ -249,7 +260,7 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/team', async (req, res, { user }) => {
     requireStaff(user, 'team');
-    sendJson(res, 200, { items: await profiles.listTeam(), rollen: ROLES });
+    sendJson(res, 200, { items: await profiles.listTeam(), rollen: ROLES, bereiche: AREAS });
   });
   r.put('/api/intern/team/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'team');
@@ -260,6 +271,9 @@ export function registerStaff(r) {
     const role = b.role !== undefined ? b.role : current.role, status = b.status !== undefined ? b.status : current.status;
     if (!ROLES[role]) fail(400, 'Unbekannte Rolle.', { code: 'rolle' });
     if (!['wartet', 'aktiv', 'gesperrt'].includes(status)) fail(400, 'Unbekannter Status.', { code: 'status' });
+    // Bereich (Betriebseinrichtungen / IT Systems / beide); die Verwaltung hat ohnehin immer beide
+    const area = b.bereich !== undefined ? b.bereich : current.bereich;
+    if (!profiles.STAFF_AREAS.includes(area)) fail(400, 'Unbekannter Bereich.', { hinweis: 'Möglich sind Betriebseinrichtungen, IT Systems oder beide Konfiguratoren.', code: 'bereich_unbekannt' });
     if (u.id === user.id && (role !== 'admin' || status !== 'aktiv')) fail(409, 'Sie können sich nicht selbst sperren oder Ihre Verwaltungsrolle entfernen.', { hinweis: 'Das schützt davor, dass niemand mehr verwalten kann. Bitten Sie eine andere Person aus der Verwaltung.', code: 'selbst' });
     let sapCode;
     if (b.sapCode !== undefined) {
@@ -267,9 +281,9 @@ export function registerStaff(r) {
       if (sapCode && !/^[A-Za-z0-9_-]{1,20}$/.test(sapCode)) fail(400, 'Der SAP-Vertriebscode darf nur Buchstaben, Ziffern, _ und - enthalten (höchstens 20 Zeichen).', { code: 'sap_code' });
       if (sapCode && await profiles.sapCodeTaken(sapCode, u.id)) fail(409, `Der SAP-Vertriebscode ${sapCode} ist bereits vergeben.`, { code: 'sap_code_vorhanden' });
     }
-    await profiles.updateMember(u.id, { role, status, sapCode }, user.id);
+    await profiles.updateMember(u.id, { role, status, area, sapCode }, user.id);
     if (status !== 'aktiv' || role !== current.role) await endSessionsOf('staff', u.id);
-    await audit(user.email, 'mitarbeiter-geaendert', u.email, { role, status, ...(sapCode !== undefined ? { sapCode } : {}) });
+    await audit(user.email, 'mitarbeiter-geaendert', u.email, { role, status, bereich: area, ...(sapCode !== undefined ? { sapCode } : {}) });
     // Freischaltung: die Person erfährt es per E-Mail (Fehler beim Versand ändern nichts an der Freischaltung)
     let gesendet = false;
     if (current.status === 'wartet' && status === 'aktiv') gesendet = await notify({ to: u.email, ...mails.staffApproved({ name: u.full_name, roleName: ROLES[role].name, page: codePage(req, 'staff') }) });
@@ -314,7 +328,8 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/zugangscodes', async (req, res, { user }) => {
     requireStaff(user, 'zugang');
-    sendJson(res, 200, { items: await listCodes(), konten: await listCodeAccounts(), schutzAktiv: config.gate.active, minuten: MINUTEN, tage: TAGE });
+    sendJson(res, 200, { items: await listCodes(), konten: await listCodeAccounts(), schutzAktiv: config.gate.active, minuten: MINUTEN, tage: TAGE,
+      passwortTage: config.gate.days, passwortZugaenge: await gateEntries(30) });
   });
   r.post('/api/intern/zugangscodes', async (req, res, { user }) => {
     requireStaff(user, 'zugang');
@@ -348,8 +363,8 @@ export function registerStaff(r) {
      --------------------------------------------------------------- */
   r.get('/api/intern/produkte', async (req, res, { user }) => {
     requireStaff(user);
-    sendJson(res, 200, { items: await catalog.listForStaff(areaOf(req)), bereich: areaOf(req), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe'),
-      ...(areaOf(req) === 'rack' ? { grundmodelle: rackCatalogInfo().models.map(m => ({ id: m.id, name: m.name, line: m.line })) } : {}) });
+    sendJson(res, 200, { items: await catalog.listForStaff(areaOf(req, user)), bereich: areaOf(req, user), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe'),
+      ...(areaOf(req, user) === 'rack' ? { grundmodelle: rackCatalogInfo().models.map(m => ({ id: m.id, name: m.name, line: m.line })) } : {}) });
   });
   /* Rack-Produktpflege: Grundmodelle mit Ausführungen, alle Artikel, öffentliche Shop-Preise */
   r.get('/api/intern/rack/katalog', async (req, res, { user }) => {
@@ -358,12 +373,13 @@ export function registerStaff(r) {
   });
   r.get('/api/intern/produkte/:id', async (req, res, { user, params }) => {
     requireStaff(user);
-    const p = await catalog.productRow(params.id); if (!p) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
+    const p = await productFor(user, params.id);
     const def = await catalog.draftDefinition(p.id);
     sendJson(res, 200, { product: catalog.productListItem(p, def), definition: def, revision: p.draft_revision, versions: await catalog.versions(p.id), issues: await catalog.issuesFor(def, await modelCheck(def.model, def)), combinations: combinationCount(def), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe') });
   });
   r.get('/api/intern/produkte/:id/version/:v', async (req, res, { user, params }) => {
     requireStaff(user);
+    await productFor(user, params.id);
     const def = await catalog.publishedDefinition(params.id, Number(params.v)); if (!def) fail(404, 'Diese Version gibt es nicht.', { code: 'version_fehlt' });
     sendJson(res, 200, { definition: def });
   });
@@ -372,18 +388,20 @@ export function registerStaff(r) {
     const b = await readJson(req, 16 * 1024);
     // Jeder Bereich legt nur eigene Produkte an: /rack/intern Rack-Produkte (Vorlage „rack:<Grundmodell>“), /intern alle übrigen
     const rackVorlage = String(b.vorlage || '').startsWith('rack:');
-    if (b.kopieVon) { const src = await catalog.productRow(b.kopieVon); if (!src || catalog.normArea(src.area) !== areaOf(req)) fail(404, 'Das Produkt, das kopiert werden soll, gibt es in diesem Bereich nicht.', { code: 'vorlage_fehlt' }); }
-    else if (rackVorlage !== (areaOf(req) === 'rack')) fail(400, areaOf(req) === 'rack' ? 'Bitte ein Rack-Grundmodell als Ausgangspunkt wählen.' : 'Rack-Produkte werden im Mitarbeiterbereich IT-Racks angelegt.', { hinweis: areaOf(req) === 'rack' ? 'Serverrack, Netzwerkrack, Colocation-Rack, Schutzschrank, PX Rack oder NT Box.' : 'Konto-Menü → „Rack-Konfigurator (intern)“, dort unter Produkte.', code: 'vorlage_bereich' });
+    if (b.kopieVon) { const src = await catalog.productRow(b.kopieVon); if (!src || catalog.normArea(src.area) !== areaOf(req, user)) fail(404, 'Das Produkt, das kopiert werden soll, gibt es in diesem Bereich nicht.', { code: 'vorlage_fehlt' }); }
+    else if (rackVorlage !== (areaOf(req, user) === 'rack')) fail(400, areaOf(req, user) === 'rack' ? 'Bitte ein Rack-Grundmodell als Ausgangspunkt wählen.' : 'Rack-Produkte werden im Mitarbeiterbereich IT-Racks angelegt.', { hinweis: areaOf(req, user) === 'rack' ? 'Serverrack, Netzwerkrack, Colocation-Rack, Schutzschrank, PX Rack oder NT Box.' : 'Konto-Menü → „Rack-Konfigurator (intern)“, dort unter Produkte.', code: 'vorlage_bereich' });
     sendJson(res, 200, { id: await catalog.createProduct({ name: b.name, vorlage: b.vorlage, kopieVon: b.kopieVon }, user) });
   });
   r.put('/api/intern/produkte/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
+    await productFor(user, params.id);
     const b = await readJson(req, 5 * 1024 * 1024);
     const saved = await catalog.saveDraft(params.id, b.definition, user, b.expectedRevision);
     sendJson(res, 200, { ok: true, ...saved, issues: await catalog.issuesFor(b.definition, await modelCheck(b.definition.model, b.definition)), combinations: combinationCount(b.definition) });
   });
   r.post('/api/intern/produkte/:id/testen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
+    await productFor(user, params.id);
     const b = await readJson(req, 5 * 1024 * 1024);
     const def = b.definition || await catalog.draftDefinition(params.id);
     if (!def) fail(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
@@ -391,6 +409,7 @@ export function registerStaff(r) {
   });
   r.post('/api/intern/produkte/:id/veroeffentlichen', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
+    await productFor(user, params.id);
     const b = await readJson(req, 8192);
     const def = await catalog.draftDefinition(params.id);
     sendJson(res, 200, { ok: true, ...(await catalog.publishProduct(params.id, user, b.notiz, b.expectedRevision, def ? await modelCheck(def.model, def) : [])) });
@@ -398,23 +417,27 @@ export function registerStaff(r) {
   // Titelbild der Produktübersicht (automatisch gerendert oder gewählte Ansicht) – ohne neue Version sofort sichtbar
   r.put('/api/intern/produkte/:id/titelbild', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
+    await productFor(user, params.id);
     const b = await readJson(req, 4096);
     sendJson(res, 200, { ok: true, ...(await catalog.setCover(params.id, b.url ?? null, user, { auto: b.auto === true, v: Number(b.v) || 1 })) });
   });
   r.post('/api/intern/produkte/:id/status', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
+    await productFor(user, params.id);
     const b = await readJson(req, 4096);
     await catalog.setProductStatus(params.id, b.status, user, b.expectedRevision);
     sendJson(res, 200, { ok: true });
   });
   r.post('/api/intern/produkte/:id/verwerfen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
+    await productFor(user, params.id);
     const b = await readJson(req, 4096);
     const result = await withActor(user.email, () => catalog.discardDraft(params.id, user, b.expectedRevision));
     sendJson(res, 200, { ok: true, ...result });
   });
   r.post('/api/intern/produkte/:id/version', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
+    await productFor(user, params.id);
     const b = await readJson(req, 4096);
     sendJson(res, 200, { ok: true, ...(await catalog.restoreVersion(params.id, b.version, user, b.expectedRevision)) });
   });
@@ -441,6 +464,8 @@ export function registerStaff(r) {
     if (x.paket && !x.bericht.ok) fail(422, 'Das Produktpaket ist unvollständig oder fehlerhaft.', { hinweis: 'Dateien und Zuordnungen mit dem Korrektur-Prompt verbessern lassen. Pakete werden nur ohne Fehler übernommen.', code: 'ki_paket', details: { issues: x.bericht.issues } });
     if (!x.bericht.ok && !b.trotzFehlern) fail(409, `Die Daten enthalten noch ${x.bericht.counts.fehler} Fehler.`, { hinweis: 'Entweder mit dem Korrektur-Prompt von der KI verbessern lassen oder bewusst „Trotzdem als Entwurf anlegen“ wählen und im Produkt-Assistenten korrigieren. Veröffentlichen ist erst ohne Fehler möglich.', code: 'ki_fehler', details: { issues: x.bericht.issues } });
     const target = b.ziel && b.ziel !== 'neu' ? clip(b.ziel, 60) : null;
+    if (target) await productFor(user, target);
+    requireArea(user, catalog.areaOf(x.definition));
     sendJson(res, 200, { ok: true, ...(await catalog.importDraft(x.definition, user, { targetId: target, expectedRevision: b.expectedRevision })) });
   });
 
@@ -453,6 +478,7 @@ export function registerStaff(r) {
   });
   r.get('/api/intern/katalog/regeln/:produkt', async (req, res, { user, params }) => {
     requireStaff(user);
+    await productFor(user, params.produkt);
     sendJson(res, 200, { items: await catalog.listRules(params.produkt) });
   });
   r.get('/api/intern/katalog/datenqualitaet', async (req, res, { user }) => {
