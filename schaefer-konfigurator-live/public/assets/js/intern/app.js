@@ -15,7 +15,7 @@
      7. Bereiche: /intern = Betriebseinrichtung, /rack/intern = IT-Racks (data-bereich="rack"). Gleiche Anwendung und
         Konten; Listen zeigen nur Produkte und Konfigurationen des Bereichs (Kopfzeile X-Bereich, request.js)
    ===================================================================== */
-import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone } from '../ui.js';
+import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone, logoImg } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
 import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
 
@@ -198,7 +198,7 @@ function renderShell(active) {
   if (!$('.shell')) {
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const initials = String(app.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-    $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><span class="logo-mark">SCHÄFER</span><small>${BEREICH === 'rack' ? 'IT-Racks · Mitarbeiterbereich' : 'Mitarbeiterbereich'}</small></div>
+    $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><a href="${BASE}" aria-label="SCHÄFER Mitarbeiterbereich – Start">${logoImg()}</a><small>${BEREICH === 'rack' ? 'IT-Racks · Mitarbeiterbereich' : 'Mitarbeiterbereich'}</small></div>
       <button class="btn quiet sm cms-nav-toggle" id="navToggle" aria-expanded="false">${icon('menu', 's')} Menü</button>
       <button class="side-search" id="bSearch" type="button" title="Suchen, springen, Aktionen">${icon('search', 's')}<span>Suchen …</span><kbd>${mac ? '⌘' : 'Strg'} K</kbd></button>
       <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
@@ -241,7 +241,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.me-men
    5. Anmelden, Konto beantragen, Code aus E-Mail, früher versendete Links
    --------------------------------------------------------------------- */
 function loginFrame(inner) {
-  $('#app').innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg-2)"><div class="card" style="width:min(480px,100%);padding:36px"><span class="logo-mark" style="font-size:24px">SCHÄFER</span>${inner}</div></main>`;
+  $('#app').innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg-2)"><div class="card" style="width:min(480px,100%);padding:36px"><span class="logo-mark" style="margin-bottom:6px">${logoImg('logo-img logo-lg')}</span>${inner}</div></main>`;
 }
 function renderLogin(tab = 'login') {
   const reg = tab === 'neu';

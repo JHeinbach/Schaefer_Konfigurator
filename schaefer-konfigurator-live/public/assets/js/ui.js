@@ -142,8 +142,11 @@ export function openSheet({ title, sub = '', body = '', foot = '', onClose } = {
 export const session = { user: null, loaded: false };
 export async function loadSession() { try { const r = await api('/api/auth/ich'); session.user = r.user; } catch { session.user = null; } session.loaded = true; return session.user; }
 
+/** Offizielles SCHÄFER-Logo (Wortmarke mit Schleife) – überall dieselbe Datei */
+export const LOGO_SRC = '/assets/img/schaefer-logo.png';
+export const logoImg = (cls = 'logo-img') => `<img class="${cls}" src="${LOGO_SRC}" alt="SCHÄFER" width="983" height="195" decoding="async">`;
 export function logoHtml(sub = 'Konfigurator') {
-  return `<a class="logo" href="/" aria-label="SCHÄFER Konfigurator – Startseite"><span class="logo-mark">SCHÄFER<small>WERKE GRUPPE</small></span><span class="logo-sub">${esc(sub)}</span></a>`;
+  return `<a class="logo" href="/" aria-label="SCHÄFER ${esc(sub)} – Startseite"><span class="logo-mark">${logoImg()}</span><span class="logo-sub">${esc(sub)}</span></a>`;
 }
 export function headerHtml({ sub = 'Konfigurator', left = '' } = {}) {
   const u = session.user;

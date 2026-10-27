@@ -55,8 +55,9 @@ h1 { font-size: var(--fs-2xl); letter-spacing: -.02em; } h2 { font-size: var(--f
 /* ---------- 1. Rahmen ---------- */
 .shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 100vh; }
 .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 16px 12px 12px; gap: 2px; }
-.side .brand { padding: 4px 10px 14px; display: grid; gap: 2px; }
-.side .brand .logo-mark { font-size: 18px; }
+.side .brand { padding: 6px 10px 14px; display: grid; gap: 6px; }
+.side .brand .logo-img { height: 26px; }
+.side .brand a { justify-self: start; }
 .side .brand small { color: var(--ink-3); font: 600 var(--fs-xs)/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; }
 .side-search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; margin: 0 0 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--fill-3); color: var(--ink-3); font-size: var(--fs-md); text-align: left; transition: border-color var(--t1), background var(--t1); }
 .side-search:hover { border-color: var(--ink-4); background: var(--panel); color: var(--ink-2); }

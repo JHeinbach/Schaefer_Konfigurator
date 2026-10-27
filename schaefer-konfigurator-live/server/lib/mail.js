@@ -4,7 +4,7 @@
    Inhalt
      1. Betriebsart: SMTP (Einstellungen in server/lib/config.js), Postausgang (lokal/Test ohne SMTP), aus
      2. Öffentliche Adresse der Seite (nie aus der Host-Kopfzeile, außer lokal); in E-Mails nur als Text (pageText)
-     3. sendMail(): senden und auf das Ergebnis warten – Fehler verständlich als HttpError
+     3. sendMail(): senden und auf das Ergebnis warten – Fehler verständlich als HttpError; SCHÄFER-Logo als eingebettetes Bild
      4. notify(): Benachrichtigung, deren Fehler die eigentliche Aktion nicht scheitern lässt
      5. Postausgang (lokal/Test): letzte E-Mails im Arbeitsspeicher, Links in der Konsole
 
@@ -18,6 +18,7 @@
 import { HttpError } from './http.js';
 import { config, STAGE, mailProblems } from './config.js';
 import { audit } from './data/system.js';
+import { MAIL_LOGO_CID, mailLogoAttachment } from './mail-logo.js';
 
 /* ---------------------------------------------------------------------
    1. Betriebsart
@@ -80,7 +81,9 @@ export async function sendMail({ to, subject, html, text, art }) {
   }
   try {
     const t = await smtp();
-    await t.sendMail({ from: config.mail.from, to, subject, html, text, replyTo: config.mail.replyTo || undefined,
+    // Offizielles Logo als eingebettetes Bild (cid:) – erscheint ohne Nachladen aus dem Internet
+    const attachments = html.includes(`cid:${MAIL_LOGO_CID}`) ? [mailLogoAttachment()] : [];
+    await t.sendMail({ from: config.mail.from, to, subject, html, text, attachments, replyTo: config.mail.replyTo || undefined,
       headers: { 'Auto-Submitted': 'auto-generated', 'X-Auto-Response-Suppress': 'All' } });
   } catch (e) {
     console.error(`E-Mail „${art}“ an ${to} nicht gesendet:`, e && e.message);

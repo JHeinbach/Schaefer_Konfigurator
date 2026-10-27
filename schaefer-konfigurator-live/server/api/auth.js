@@ -43,6 +43,7 @@ import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCooki
 import { normalizeCode, redeemCode, codeStillValid } from '../lib/access-codes.js';
 import * as twoFactor from '../lib/two-factor.js';
 import { sendMail, notify, publicOrigin, pageText, outbox } from '../lib/mail.js';
+import { mailLogoInline } from '../lib/mail-logo.js';
 import * as mails from '../lib/mail-vorlagen.js';
 
 // Text aus Formularen: ohne Steuerzeichen (Zeilenumbrüche in Namen landen sonst in E-Mail-Betreffs)
@@ -497,7 +498,7 @@ export function registerAuth(r) {
     r.get('/api/dev/postausgang/:id', async (req, res, { params }) => {
       const m = outbox.find(x => String(x.id) === params.id);
       if (!m) fail(404, 'Diese E-Mail ist nicht (mehr) im Postausgang.', { code: 'nicht_gefunden' });
-      sendHtml(res, m.html);
+      sendHtml(res, mailLogoInline(m.html));
     });
   }
 }

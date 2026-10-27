@@ -11,7 +11,7 @@
         gesperrte Konten bleiben gesperrt
      6. Mitarbeiter: Code → wartet, Verwaltung wird benachrichtigt, Freischaltung per E-Mail
      7. Drossel je E-Mail-Adresse; Namen werden in E-Mails maskiert
-     8. Codes: keine Links in E-Mails, höchstens 5 Versuche, nur mit der richtigen Adresse, Format;
+     8. Codes: keine Links in E-Mails (Logo eingebettet), höchstens 5 Versuche, nur mit der richtigen Adresse, Format;
         früher versendete Links funktionieren weiter
    ===================================================================== */
 import test from 'node:test';
@@ -305,6 +305,14 @@ test('Keine einzige E-Mail enthält einen Link', () => {
     assert.doesNotMatch(m.html, /<a\s|href=/i, `${m.art}: kein Link im HTML`);
     assert.doesNotMatch(m.text, /https?:\/\//, `${m.art}: keine Adresse mit https:// im Text`);
   }
+});
+test('Jede E-Mail trägt das offizielle SCHÄFER-Logo als eingebettetes Bild (kein Nachladen aus dem Internet)', async () => {
+  const { MAIL_LOGO_CID, mailLogoAttachment, mailLogoInline } = await import('../server/lib/mail-logo.js');
+  for (const m of outbox) assert.match(m.html, new RegExp(`<img src="cid:${MAIL_LOGO_CID}"[^>]*alt="SCHÄFER"`), `${m.art}: Logo im Kopf`);
+  const a = mailLogoAttachment();
+  assert.equal(a.cid, MAIL_LOGO_CID); assert.equal(a.contentDisposition, 'inline');
+  assert.deepEqual([...a.content.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'gültige PNG-Datei');
+  assert.match(mailLogoInline(outbox[0].html), /src="data:image\/png;base64,/, 'Vorschau im Postausgang zeigt das Logo');
 });
 test('Code: höchstens 5 falsche Eingaben, danach verbraucht – auch der richtige gilt dann nicht mehr', async () => {
   await resetThrottle();
