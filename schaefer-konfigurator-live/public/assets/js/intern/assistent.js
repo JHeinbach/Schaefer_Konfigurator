@@ -828,6 +828,8 @@ const ACT = {
   pivotPreset: arg => {
     const [path, index, kind] = arg.split('|');
     if (applyPivotPreset(path, +index, kind)) return;
+    // Vorschau steht schon, aber die Bewegung hat kein Ziel: sofort sagen, was fehlt (nicht später unbemerkt anwenden)
+    if (E.preview?.model) { toast('Bitte der Bewegung zuerst ein Bauteil oder eine Baugruppe zuordnen.', { kind: 'err' }); return; }
     // Vorschau zum Rechnen nötig: Bearbeitungsansicht öffnen, nach dem Aufbau anwenden
     E.pendingPivot = { path, index: +index, kind };
     if (E.previewWorkspace !== 'edit') { E.previewWorkspace = 'edit'; paintStep(); }
@@ -1208,7 +1210,10 @@ const PIVOT_PRESETS = [['mitte', 'Mitte'], ['links', 'Kante links'], ['rechts', 
 function motionJoint(path, index) {
   const m = getPath(E.def, path)?.movements?.[index], root = E.preview?.model; if (!m || !root) return null;
   let wrap = null; root.traverse(o => { if (!wrap && o.userData.modelPath === path) wrap = o; });
-  let joint = null; (wrap || root).traverse(o => { const a = o.userData.pick?.kind === 'motion' && o.userData.pick.anim; if (!joint && a && (a === m.id || a.endsWith(':' + m.id))) joint = o; });
+  // Nur im eigenen Modell suchen (darin montierte Komponenten haben eigene Bewegungen gleicher Kennung)
+  let joint = null;
+  const visit = o => { if (joint || (o !== wrap && o.userData.componentRoot)) return; const a = o.userData.pick?.kind === 'motion' && o.userData.pick.anim; if (a && (a === m.id || a.endsWith(':' + m.id))) { joint = o; return; } o.children.forEach(visit); };
+  if (wrap) visit(wrap);
   return joint;
 }
 function frameLocal(joint, world) {
@@ -1238,11 +1243,21 @@ function setPivot(path, index, L, label) {
 function applyPivotPreset(path, index, kind) {
   const joint = motionJoint(path, index); if (!joint?.userData.rest) return false;
   const b = partBox(joint); if (b.isEmpty()) return false;
-  const c = b.getCenter(new E.THREE.Vector3()), m = getPath(E.def, path).movements[index];
-  const L = { mitte: c, links: c.clone().setX(b.min.x).setZ(b.max.z), rechts: c.clone().setX(b.max.x).setZ(b.max.z), oben: c.clone().setY(b.max.y).setZ(b.max.z), unten: c.clone().setY(b.min.y).setZ(b.max.z) }[kind];
-  if (!L) return false;
-  // Türen drehen um die senkrechte Kante, Klappen um die waagrechte
-  if (kind === 'links' || kind === 'rechts') m.axis = 'y'; else if (kind === 'oben' || kind === 'unten') m.axis = 'x';
+  const T = E.THREE, c = b.getCenter(new T.Vector3()), m = getPath(E.def, path).movements[index];
+  // „links/oben/vorne“ wie der Kunde es sieht: lokale Achsen des Bewegungsrahmens den Weltachsen des fertig
+  // ausgerichteten Modells zuordnen (CAD-Knoten können gedreht sein, Modelle mit Z oben exportiert)
+  joint.parent.updateWorldMatrix(true, false);
+  const q = joint.parent.getWorldQuaternion(new T.Quaternion()), used = new Set();
+  const local = { x: new T.Vector3(1, 0, 0), y: new T.Vector3(0, 1, 0), z: new T.Vector3(0, 0, 1) };
+  const along = world => { let best = null; for (const k of ['x', 'y', 'z']) { if (used.has(k)) continue; const d = local[k].clone().applyQuaternion(q).dot(world); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, d }; } used.add(best.k); return { k: best.k, sign: Math.sign(best.d) || 1 }; };
+  const up = along(new T.Vector3(0, 1, 0)), right = along(new T.Vector3(1, 0, 0)), front = along(new T.Vector3(0, 0, 1));
+  const end = (a, positive) => (positive === a.sign > 0 ? b.max[a.k] : b.min[a.k]);
+  const L = c.clone(); if (kind !== 'mitte') L[front.k] = end(front, true);   // Kanten an der Vorderseite (Scharnierseite)
+  if (kind === 'links') L[right.k] = end(right, false); else if (kind === 'rechts') L[right.k] = end(right, true);
+  else if (kind === 'oben') L[up.k] = end(up, true); else if (kind === 'unten') L[up.k] = end(up, false);
+  else if (kind !== 'mitte') return false;
+  // Türen drehen um die senkrechte Kante, Klappen um die waagrechte – Achse im Bewegungsrahmen
+  if (kind === 'links' || kind === 'rechts') m.axis = up.k; else if (kind === 'oben' || kind === 'unten') m.axis = right.k;
   setPivot(path, index, L, (PIVOT_PRESETS.find(p => p[0] === kind) || [])[1] || '');
   return true;
 }
@@ -1259,10 +1274,14 @@ function isolatePart(joint) {
   const fov = E.THREE.MathUtils.degToRad(stage.camera.fov), dist = r / (2 * Math.tan(fov / 2)) * 1.15 / Math.min(1, stage.camera.aspect);
   stage.flyTo(c.clone().addScaledVector(dir, dist), c, 500);
 }
-function restoreIsolation() {
+function restoreIsolation({ instant = false } = {}) {
   const iso = E.isolated; if (!iso) return; E.isolated = null;
   for (const o of iso.hidden) o.visible = true;
-  if (E.preview && iso.model === E.preview.model) E.preview.flyTo(iso.view.position, iso.view.target, 500);
+  if (E.preview && iso.model === E.preview.model) {
+    // sofort, wenn gleich neu gezeichnet wird – sonst würde der nahe Ausschnitt als Ansicht übernommen
+    if (instant) { E.preview.flight = null; E.preview.camera.position.copy(iso.view.position); E.preview.controls.target.copy(iso.view.target); E.preview.controls.update(); }
+    else E.preview.flyTo(iso.view.position, iso.view.target, 500);
+  }
   E.preview?.invalidate();
 }
 function pivotMarker(joint, index, path) {
@@ -1282,7 +1301,7 @@ function onPreviewPick(e) {
     const joint = motionJoint(state.target.path, state.target.index); if (!joint?.userData.rest) { toast('Die Bewegung ist in der Vorschau noch nicht aufgebaut. Bitte Bauteil oder Baugruppe zuerst wählen.'); return; }
     const L = snapPivot(frameLocal(joint, new E.THREE.Vector3(...hit.point)), partBox(joint));
     const { path, index } = state.target; E.pickState = { mode: 'none', items: [], target: null };
-    restoreIsolation(); setPivot(path, index, L, 'gesetzt'); return;
+    restoreIsolation({ instant: true }); setPivot(path, index, L, 'gesetzt'); return;
   }
   if (state.target && state.target.path !== hit.path) { toast('Bitte ein Bauteil aus der zugehörigen GLB-Datei auswählen.'); return; }
   if (state.mode === 'button') {

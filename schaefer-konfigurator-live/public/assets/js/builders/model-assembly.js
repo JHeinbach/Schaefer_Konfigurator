@@ -49,7 +49,8 @@ export function finishAssembly(THREE, assembly, models) {
     const prefix = id === 'base' ? '' : id + ':';
     for (const [key, animation] of Object.entries(item.userData.anims || {})) anims[prefix + key] = { ...animation, ...(animation.assembly ? { assembly: prefix + animation.assembly, assemblyLabel: prefix ? `${label}: ${animation.assemblyLabel}` : animation.assemblyLabel } : {}), label: prefix ? `${label}: ${animation.label || key}` : animation.label };
     for (const h of item.userData.hotspots || []) hotspots.push({ ...h, anim: prefix + h.anim });
-    if (prefix) item.traverse(node => { if (node.userData.pick?.kind === 'motion') node.userData.pick = { ...node.userData.pick, anim: prefix + node.userData.pick.anim }; });
+    // Nur die eigenen Gelenke umbenennen – darin montierte Komponenten haben ihr eigenes Präfix
+    if (prefix) { const visit = node => { if (node !== item && node.userData.componentRoot) return; if (node.userData.pick?.kind === 'motion') node.userData.pick = { ...node.userData.pick, anim: prefix + node.userData.pick.anim }; node.children.forEach(visit); }; visit(item); }
   }
   assembly.userData.anims = anims;
   assembly.userData.hotspots = hotspots;

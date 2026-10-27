@@ -278,7 +278,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   // Nur ein Produkt: kein Pfad „Produkte › …“ (es gibt nichts zu wählen)
   document.body.classList.toggle('single-product', (P.catalog || []).filter(x => !x.external).length < 2);
   // Live-Umgebung: Gibt es genau ein veröffentlichtes Produkt, startet der Konfigurator direkt damit
-  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live).length === 1 ? P.catalog.find(x => x.live).id : '');
+  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live && !x.external).length === 1 ? P.catalog.find(x => x.live && !x.external).id : '');
   // Ohne Produkt: Produktübersicht
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
   let storedItem = null;

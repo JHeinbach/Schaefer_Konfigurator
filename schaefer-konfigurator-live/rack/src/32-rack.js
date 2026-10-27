@@ -1409,6 +1409,8 @@ const RackModel = (() => {
     Stage.Doors.finalize();
 
     if (batch) Batch.apply(root);
+    // Geklonte Lochblech-Türen: Nahansicht (echte Löcher) beim Heranzoomen wieder anschließen
+    root.traverse(o => { if (o.isLOD && o.userData.nearLazy) GFX.attachLazyNear(o); });
     root.userData = { racks: units.filter(r => r.userData.rackId), coolers: units.filter(r => r.userData.cooler), containment: cont, rowLen, aisleWidth: aisle, occluders: rackOccluders(root, units) };
     return root;
   }

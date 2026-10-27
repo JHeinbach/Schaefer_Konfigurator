@@ -1082,7 +1082,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     let comp = null, out = null, mask = null, maskTmp = null, maskMat = null;
     const lods = [], shadowSize = key.shadow.mapSize.clone();
     if (framing === 'current' && !pose && baseBox && !baseBox.isEmpty()) pose = poseForBox(baseBox, camera.position.clone().sub(controls.target).normalize().toArray(), 1.06, w / h);
-    root.traverse(o => { if (o.isLOD) { lods.push([o, o.autoUpdate]); o.autoUpdate = false; o.levels.forEach((v, i) => { v.object.visible = i === 0; }); } });
+    root.traverse(o => { if (o.isLOD) { o.userData.buildNear?.(); lods.push([o, o.autoUpdate]); o.autoUpdate = false; o.levels.forEach((v, i) => { v.object.visible = i === 0; }); } });
     if (shadowSize.x < 4096) { key.shadow.mapSize.set(4096, 4096); key.shadow.map?.dispose(); key.shadow.map = null; }
     try {
       camera.aspect = w / h; camera.zoom = 1; camera.updateProjectionMatrix();

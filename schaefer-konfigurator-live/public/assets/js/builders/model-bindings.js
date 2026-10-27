@@ -37,12 +37,13 @@ export function markMovableParts(THREE, wrap, anims) {
   const inv = new THREE.Matrix4().copy(wrap.matrixWorld).invert(), boxes = [];
   wrap.traverse(o => {
     if (!o.isMesh) return;
+    let hidden = false; for (let p = o; p && p !== wrap.parent; p = p.parent) if (!p.visible) { hidden = true; break; }
     let joint = null; for (let p = o.parent; p && p !== wrap; p = p.parent) if (p.userData.pick?.kind === 'motion' && active.has(p.userData.pick.anim)) { joint = p; break; }
     if (joint) { o.layers.enable(1); return; }
-    if (boxes.length >= 4000) return;
+    if (hidden || boxes.length >= 4000) return;   // ausgeblendete Teile verdecken nichts
     o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
-    if (!b.isEmpty()) boxes.push(b);
+    if (!b.isEmpty()) boxes.push({ box: b, mesh: o });   // Mesh merken: später ausgeblendet (Montage ersetzt Teil) → verdeckt nicht mehr
   });
   // Bewegungen ohne Ziel (z. B. ausgeblendete Baugruppe) sind nicht anklickbar
   wrap.traverse(o => { if (o.userData.pick?.kind === 'motion' && !active.has(o.userData.pick.anim)) delete o.userData.pick; });

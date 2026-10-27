@@ -22,7 +22,10 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
       anchor.copy(world).applyMatrix4(inv);
       local.origin.copy(from).applyMatrix4(inv); local.direction.copy(anchor).sub(local.origin);
       const len = local.direction.length(); if (len < 1e-6) continue; local.direction.divideScalar(len);
-      for (const box of boxes) if (!box.containsPoint(anchor) && local.intersectBox(box, hit) && hit.distanceTo(local.origin) < len - .004) return true;
+      for (const entry of boxes) {
+        const box = entry.box || entry; if (entry.mesh && !visibleObject(entry.mesh)) continue;
+        if (!box.containsPoint(anchor) && local.intersectBox(box, hit) && hit.distanceTo(local.origin) < len - .004) return true;
+      }
     }
     return false;
   }

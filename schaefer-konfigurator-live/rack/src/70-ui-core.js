@@ -322,7 +322,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   const id = ACC[i].id;
   if (toggle) { toggleCat(id); return; }
   App.step = i;
-  if (catClosed(id)) { App.ui.catClosed[id] = false; renderAcc(); }
+  if (catClosed(id)) { (App.ui.catClosed ||= {})[id] = false; renderAcc(); }   // auch für standardmäßig eingeklappte Abschnitte
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
   if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });   // nur bei festen Positionen – die freie 3D-Ansicht bleibt, wo sie ist
