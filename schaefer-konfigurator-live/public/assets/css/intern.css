@@ -304,6 +304,32 @@ a.row-item:hover .t { color: var(--brand-ink); }
 .preview-animation-group { width: 100%; border-bottom: 1px solid var(--line); padding: 8px 0; }
 .preview-animation-group summary { cursor: pointer; overflow-wrap: anywhere; font-weight: 600; }
 .preview-animation-group .toolbar { margin-top: 8px; }
+/* Animationen: Ablaufschritte, Übersicht „Was gehört wozu“, Gesamtanimationen */
+.btn.xs { min-height: 26px; padding: 0 9px; font-size: var(--fs-sm); }
+.anim-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.anim-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 8px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+.anim-steps li > b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); font-size: var(--fs-sm); }
+.anim-steps li.done > b { background: var(--ok-soft); color: var(--ok); }
+.anim-steps li > span { display: grid; gap: 2px; font-weight: 600; } .anim-steps small { font-weight: 400; color: var(--ink-3); }
+.anim-steps li > .btn { grid-column: 2; justify-self: start; }
+.at-h { margin: 14px 0 6px; font-size: var(--fs-md); }
+.anim-tree, .anim-tree ul { margin: 0; padding: 0; list-style: none; }
+.anim-tree ul { margin-left: 10px; padding-left: 12px; border-left: 2px solid var(--line); }
+.anim-tree li { padding: 3px 0; overflow-wrap: anywhere; }
+.anim-tree .at-move, .anim-tree .at-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.anim-tree small { color: var(--ink-3); } .anim-tree .at-empty > span { color: var(--ink-3); font-style: italic; }
+.at-tag { font-style: normal; font-size: var(--fs-sm); padding: 1px 7px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); }
+.combo-mode .btn.on { background: var(--brand-soft); color: var(--brand-ink); }
+.combo-steps { margin: 6px 0 12px; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 8px; }
+.combo-steps li { counter-increment: step; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; padding: 10px; border: 1px solid var(--line); border-radius: var(--r); }
+.combo-step-name { display: grid; gap: 2px; align-self: center; } .combo-step-name b::before { content: counter(step) ". "; } .combo-step-name small { color: var(--ink-3); }
+.combo-step-time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .combo-step-time .field { margin: 0; }
+.combo-step-acts { display: flex; gap: 4px; flex-wrap: wrap; }
+.combo-pick { display: grid; gap: 6px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); }
+.combo-pick legend { padding: 0 4px; font-weight: 600; }
+.combo-pick label, .combo-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.combo-pick label > span { display: grid; gap: 1px; } .combo-pick small { color: var(--ink-3); }
+@media (max-width: 760px) { .combo-steps li { grid-template-columns: minmax(0, 1fr); } }
 .section-code { min-height: 180px; max-height: 34vh; font: 12px/1.5 ui-monospace, monospace; white-space: pre; overflow: auto; resize: vertical; }
 #sectionResult { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-sm); padding: 10px 0; }
 @media (max-width: 760px) {

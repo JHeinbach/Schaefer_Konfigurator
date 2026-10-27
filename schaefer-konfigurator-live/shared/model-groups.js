@@ -3,7 +3,7 @@
    Inhalt
      1. Logische Gruppen unabhängig von CAD-Namen und Dateimontage prüfen
      2. Untergruppen und Menüzugehörigkeit eindeutig auflösen
-     3. Buttons und Bewegungsziele gegen dieselben Modellreferenzen prüfen
+     3. Buttons (auch auf Gesamtanimationen) und Bewegungsziele gegen dieselben Modellreferenzen prüfen
    ===================================================================== */
 import { validNodeRef, refContains, modelNodeMatches } from './model-node-refs.js';
 const ID = /^[a-z][a-z0-9_-]{0,50}$/;
@@ -69,12 +69,12 @@ export function groupIssues(model, metadata) {
   for (const m of model.movements || []) { if (m.assembly !== undefined) target(m, 'Bewegung'); if (m.menu !== undefined && typeof m.menu !== 'boolean') add('Die Menüanzeige einer Bewegung muss ja oder nein sein.'); }
   for (const a of model.animations || []) if (a.menu !== undefined && typeof a.menu !== 'boolean') add('Die Menüanzeige einer Animation muss ja oder nein sein.');
   if (buttons.length > 100) add('Bitte höchstens 100 Animationsbuttons anlegen.');
-  const buttonIds = new Set(), functions = [...(model.movements || []), ...(model.animations || [])];
+  const buttonIds = new Set(), functions = [...(model.movements || []), ...(model.animations || []), ...(Array.isArray(model.combos) ? model.combos.filter(record) : [])];
   for (const b of buttons) {
     if (!ID.test(b.id) || buttonIds.has(b.id)) add('Jeder Animationsbutton benötigt eine eindeutige Kennung.');
     buttonIds.add(b.id);
     if (typeof b.label !== 'string' || !b.label.trim() || b.label.length > 160) add('Bitte jeden Animationsbutton kurz benennen.');
-    if (!functions.some(m => m.id === b.animation)) add(`Button „${b.label || b.id}“: die verknüpfte Animation fehlt.`);
+    if (!functions.some(m => m.id === b.animation)) add(`Button „${b.label || b.id}“: die verknüpfte Animation fehlt (Bewegung, Clip oder Gesamtanimation).`);
     target(b, `Button „${b.label || b.id}“`);
     if (b.position !== undefined && !vector(b.position, 100000)) add('Die Buttonposition benötigt drei gültige Millimeterwerte.');
     if (b.normal !== undefined && (!vector(b.normal, 1) || !b.normal.some(n => n !== 0))) add('Die Buttonrichtung benötigt einen gültigen Richtungsvektor.');

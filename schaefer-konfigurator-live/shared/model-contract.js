@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. modelIssues(model, metadata): Zuordnungen prüfen (Bauteile, Materialien,
-        Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
+        Bewegungen, Animationen, Gesamtanimationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
 import { validNodeRef, modelNodeMatches, modelNodeTarget, validModelNodeTarget } from './model-node-refs.js';
@@ -11,6 +11,7 @@ import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
 import { expressionRange, transformIssues, integerExpression } from './model-expressions.js';
 import { groupIssues } from './model-groups.js';
+import { comboIssues } from './model-combos.js';
 export function modelIssues(model, metadata, definition, leaf = false) {
   if (!model || model.type !== 'glb') return [];
   const issues = [], add = message => issues.push({ level: 'fehler', area: 'Darstellung', message });
@@ -22,7 +23,7 @@ export function modelIssues(model, metadata, definition, leaf = false) {
     if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].some(x => !x || typeof x !== 'object'))) add('Ungültige Liste für Modellzuordnungen: ' + key);
   }
   if (issues.some(i => i.message.startsWith('Ungültige Liste'))) return issues;
-  issues.push(...groupIssues(model, metadata));
+  issues.push(...groupIssues(model, metadata), ...comboIssues(model));
   for (const rule of model.nodes || []) {
     if (rule.refs !== undefined ? !Array.isArray(rule.refs) || !rule.refs.length || rule.refs.some(r=>!validNodeRef(r)) : !nodeRuleNames(rule).length || rule.names !== undefined && (!Array.isArray(rule.names) || rule.names.some(n => typeof n !== 'string' || !n.trim()))) add('Bitte mindestens ein gültiges Bauteil für die Sichtbarkeitsregel wählen.');
   }

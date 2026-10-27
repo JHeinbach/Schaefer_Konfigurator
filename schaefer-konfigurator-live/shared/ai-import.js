@@ -240,13 +240,22 @@ Buttons über "model.buttons" anlegen:
   Optional position [X,Y,Z] in physischen lokalen mm am Ziel; der Anker folgt allen Elternbewegungen und der Montage.
   Optional normal [X,Y,Z] als Richtungsvektor begrenzt die Anzeige auf die zugewandte Seite; ohne normal beidseitig.
 - IDs bei späteren Änderungen beibehalten. Buttons dürfen nie auf entfernte Bewegungen oder Gruppen zeigen.
+Gesamtanimationen über "model.combos", wenn EIN Button mehrere Bewegungen zugleich oder nacheinander ausführt:
+[{ "id": "tuer-komplett", "label": "Tür", "kind": "door",
+   "steps": [{ "animation": "tuer-oeffnen" }, { "animation": "schloss-drehen", "start": 0, "end": 40 }] }]
+- Beispiel: Schloss liegt als Untergruppe in der Tür. Die Tür schwenkt mit Schloss, das Schloss dreht sich
+  gleichzeitig zusätzlich um seine eigene Achse. Der Button zeigt dann auf "animation": "tuer-komplett".
+- steps: 1 bis 20 vorhandene movement-/Clip-IDs derselben GLB-Datei, jede nur in EINER Gesamtanimation.
+  start/end in Prozent der Gesamtdauer (Standard 0 und 100 = gleichzeitig); Schließen läuft rückwärts.
+- Teilbewegungen einer Gesamtanimation erscheinen nicht mehr einzeln im Menü; die Gesamtanimation schon (menu:false blendet aus).
+- id darf keine Bewegungs-/Clip-ID wiederholen. Button-label kurz als Gegenstand („Tür“), „öffnen/schließen“ ergänzt die Seite.
 
 ### Nur einen bestehenden Modellabschnitt ändern
 Im Produkteditor "Gezielt mit KI ändern" öffnen. Der dortige Prompt enthält den aktuellen Abschnitt und Modellkontext.
 Für solche Folgeaufträge nur die Hülle "konfigurator-modellabschnitt", version 1, produktId, modelId, modelSource,
 section und data zurückgeben. Identitätsfelder unverändert lassen. data darf nur die dort benannten Felder enthalten.
 Gelieferte Listen werden vollständig ersetzt; ausgelassene Felder bleiben erhalten. Animationen & Buttons:
-movements, animations, buttons; Baugruppen: assemblies; Oberflächen: materials; Geometrie: dimensions, transforms,
+movements, animations, combos, buttons; Baugruppen: assemblies; Oberflächen: materials; Geometrie: dimensions, transforms,
 repetitions. Keine fremden Produktbereiche und kein ausführbares JavaScript einfügen. Referenzen gemeinsam prüfen.
 
 ### Mehrere GLB-Dateien und Varianten

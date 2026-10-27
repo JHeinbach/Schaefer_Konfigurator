@@ -7,7 +7,7 @@
      3. setGlbOptions({ quality, maxAnisotropy }): Qualitätsstufe des Konfigurators übernehmen
      4. loadGlb: hochgeladene Modelle (vom Server optimiert, Meshopt-komprimiert)
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
-        • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
+        • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen, Gesamtanimationen
    ===================================================================== */
 import { applySurfaceMapping } from './model-surfaces.js';
 import { glbNodeCatalog, bindGlbNodeRefs, refContains, modelNodeMatches } from '/shared/model-node-refs.js';
@@ -32,6 +32,7 @@ import { transformGlbNodes } from './model-transforms.js';
 import { attachJoint } from './model-bindings.js';
 import { buildGroups, movementPresentation, buildModelButtons } from './model-groups.js';
 import { groupIssues } from '/shared/model-groups.js';
+import { combineAnimations } from '/shared/model-combos.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
 import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
 
@@ -131,6 +132,8 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     const joints = targets.filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], ...movementPresentation(m, motion, catalog), set: progress => joints.forEach(joint => joint.set(progress)) };
   }
+  // Gesamtanimationen zuletzt: ein Button steuert mehrere Bewegungen gleichzeitig oder nacheinander.
+  combineAnimations(anims, m);
   wrap.userData.hotspots = buildModelButtons(THREE, g, m, groups, 1 / s);
   wrap.userData.nodeCatalog = catalog;
   wrap.userData.modelPath = modelPath;
