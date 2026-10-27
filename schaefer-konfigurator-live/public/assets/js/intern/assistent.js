@@ -179,7 +179,58 @@ async function leaveGuard() {
 function check() { const issues = isRack() ? checkRackProductData(E.def, E.rackCatalog).map(i => ({ ...i, step: rackIssueStep(i.step) })) : checkProduct(E.def); E.issues = [...issues, ...E.serverIssues.filter(s => !issues.some(i => i.message === s.message))]; }
 const issuesOf = step => E.issues.filter(i => i.step === step);
 const LEVEL = { fehler: ['err', 'Muss behoben werden'], warnung: ['warn', 'Sollte geklärt werden'], hinweis: ['info', 'Empfehlung'] };
-const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'err' ? 'warn' : LEVEL[i.level][0] === 'warn' ? 'warn' : 'info', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ghost sm" data-act="goStep" data-arg="${i.step}">Beheben</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
+const issueHtml = (i, jump = true) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'info' ? 'info' : 'warn', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ${i.level === 'fehler' ? 'primary' : 'ghost'} sm" data-act="goIssue" data-arg="${E.issues.indexOf(i)}">Zur Stelle ${icon('arrowR', 's')}</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
+
+/* Befund → genaue Stelle im Assistenten: Schritt, Modell-Reiter, aufzuklappende Bereiche und Element zum Hervorheben.
+   Modellbefunde tragen path (z. B. model.movements.2), Produktbefunde ref (merkmal:…, regel:…, artikel). */
+const MODEL_TAB = { nodes: 'sichtbarkeit', materials: 'oberflaechen', movements: 'animationen', animations: 'animationen', buttons: 'animationen', assemblies: 'baugruppen', repetitions: 'geometrie', transforms: 'geometrie', dimensions: 'geometrie', components: 'dateien' };
+function issueTarget(i) {
+  const m = /^(model(?:\.components\.\d+\.model)?)\.([a-zA-Z]+)(?:\.(\d+))?/.exec(i.path || '');
+  if (m) {
+    const [, modelPath, key, idx] = m, tab = MODEL_TAB[key] || 'dateien';
+    const folds = idx !== undefined ? [`${modelPath}.${key}.${idx}`] : key === 'components' ? ['model.montage'] : tab === 'dateien' ? [modelPath + '.report'] : [];
+    // Feld innerhalb des Eintrags nach dem Inhalt der Meldung wählen (Bauteil, Achse, Grenzen, Drehpunkt …)
+    const item = `${modelPath}.${key}.${idx}`, field = idx === undefined ? '' : /Bauteil|Baugruppe|Ziel/.test(i.message) ? `[data-model-target="${item}"], [data-node-rule="${item}"]` : /Achse/.test(i.message) ? `[data-path="${item}.axis"]` : /Grenzen/.test(i.message) ? `[data-path="${item}.to"]` : /Drehpunkt/.test(i.message) ? `[data-path="${item}.pivot.0"]` : /Clip/.test(i.message) ? `[data-path="${item}.clip"]` : /Anzahl/.test(i.message) ? `[data-path="${item}.count"]` : /Abstand/.test(i.message) ? `[data-path="${item}.step"]` : /benennen|Bezeichnung/.test(i.message) ? `[data-path="${item}.label"]` : '';
+    return { step: 'darstellung', modelPath, tab, folds, field, selector: folds.length ? `[data-fold="${folds[0]}"]` : `[data-path^="${modelPath}.${key}"]` };
+  }
+  const ref = String(i.ref || '');
+  if (ref.startsWith('regel:')) return { step: 'regeln', folds: [`rules.${ref.slice(6)}`], selector: `[data-rule="${ref.slice(6)}"]`, field: /Begründung/.test(i.message) ? `[data-path="rules.${ref.slice(6)}.message"]` : '' };
+  const charId = ref.startsWith('merkmal:') ? ref.slice(8) : ref && charById(E.def, ref) ? ref : '';
+  if (charId) return { step: 'auswahl', char: charId, selector: `[data-char="${CSS.escape(charId)}"]` };
+  if (ref === 'artikel') return { step: 'artikel', selector: '#stepBody .editor-table, #stepBody .ed-card' };
+  if (i.step === 'grunddaten') return { step: 'grunddaten', selector: /name/i.test(i.message) ? '[data-path="name"]' : /kategorie/i.test(i.message) ? '[data-path="category"]' : /bild|3d/i.test(i.message) ? '.cover-tool, [data-path="images"]' : '#stepBody .ed-card' };
+  return { step: i.step, selector: '#stepIssues' };
+}
+function focusIssue(i) {
+  if (!i) return;
+  if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; }
+  if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
+  const t = issueTarget(i);
+  E.step = t.step || i.step;
+  if (t.modelPath) showModelTab(t.modelPath, t.tab);
+  for (const f of t.folds || []) E.openFolds.add(f);
+  if (t.char) E.openChars.add(t.char);
+  paint();
+  setTimeout(() => {
+    const el = (t.selector && $(t.selector, E.el)) || $('#stepIssues', E.el); if (!el) return;
+    if (el.tagName === 'DETAILS' && !el.open) el.open = true;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    const input = el.matches('input, select, textarea') ? el : (t.field && el.querySelector(t.field)) || el.querySelector('input:not([type=radio]):not([type=checkbox]):not([type=file]), select, textarea');
+    input?.focus({ preventScroll: true });
+  }, 80);
+}
+/* Felder mit offenen Fehlern im aktuellen Schritt rot markieren – Fehler sind ohne Suchen sichtbar */
+function markIssues() {
+  for (const x of $$('.has-issue', E.el)) { x.classList.remove('has-issue'); x.removeAttribute('data-issue'); }
+  for (const i of issuesOf(E.step)) {
+    if (i.level === 'hinweis') continue;
+    const t = issueTarget(i), el = t.step === E.step && t.selector !== '#stepIssues' && $(t.selector, E.el);
+    if (!el) continue;
+    el.classList.add('has-issue'); el.dataset.issue = i.level;
+    if (!el.title) el.title = i.message;
+  }
+}
 
 /* ---------------------------------------------------------------------
    4. Rahmen
@@ -190,7 +241,7 @@ function paint() {
     lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} · Produkt bearbeiten`,
     acts: `<a id="savedPreview" class="btn ghost" href="${savedPreviewUrl()}" target="_blank" rel="noopener">${icon('eye', 's')} Gespeicherten Stand ansehen</a>` })
     + (!E.canEdit ? noteBox('eye', 'Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
-    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
+    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><section id="todo" class="todo" aria-live="polite" aria-label="Offene Punkte"></section><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
   paintChrome(); paintStep();
 }
 function paintChrome() {
@@ -201,6 +252,19 @@ function paintChrome() {
   $('#draftButtons', E.el).innerHTML = E.canEdit ? `<button class="btn primary" data-act="saveDraft" ${!E.pending || E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>Als Entwurf speichern</button>${E.product.hasDraft ? `<button class="btn ghost sm" data-act="deleteDraft" ${E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>${icon('trash', 's')} Entwurf löschen</button>` : ''}` : '';
   paintPublishState();
   const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
+  paintTodo(); markIssues();
+}
+/* „Offene Punkte“ in der klebenden Schrittleiste: immer sichtbar, Klick öffnet die Liste, jeder Eintrag springt zur Stelle */
+function paintTodo() {
+  const el = $('#todo', E.el); if (!el) return;
+  const open = E.issues.filter(i => i.level !== 'hinweis'), errors = open.filter(i => i.level === 'fehler');
+  const wasOpen = !!el.querySelector('details[open]');
+  el.className = 'todo ' + (errors.length ? 'bad' : open.length ? 'warn' : 'good');
+  el.innerHTML = !open.length ? `<span class="todo-pill">${icon('check', 's')} Keine offenen Fehler</span>`
+    : `<details ${wasOpen ? 'open' : ''}><summary class="todo-pill">${icon('warn', 's')} ${errors.length ? `${errors.length} Fehler offen` : `${open.length} Punkt${open.length === 1 ? '' : 'e'} klären`}<span class="chev">▾</span></summary>
+      <div class="todo-list"><p class="small muted">Klicken Sie auf einen Punkt – der Assistent öffnet genau die betroffene Stelle.</p>
+      <ol>${open.slice(0, 12).map(i => `<li><button type="button" data-act="goIssue" data-arg="${E.issues.indexOf(i)}" class="${i.level}"><span class="st">${esc(STEPS.find(s => s.id === i.step)?.title.split(' ')[0] || '')}</span><span class="tx">${esc(i.message)}</span>${icon('arrowR', 's')}</button></li>`).join('')}</ol>
+      ${open.length > 12 ? `<button type="button" class="btn quiet sm" data-act="goStep" data-arg="pruefen">Alle ${open.length} ansehen</button>` : ''}</div></details>`;
 }
 function paintPublishState() {
   const button = $('[data-act="publish"]', E.el);
@@ -210,7 +274,8 @@ function paintPublishState() {
 }
 const issuesBox = step => {
   const iss = issuesOf(step), errors = iss.filter(i => i.level === 'fehler').length;
-  return iss.length ? `<details class="step-issues"><summary>${icon(errors ? 'warn' : 'info', 's')}<span>${errors ? `${errors} Punkt${errors === 1 ? '' : 'e'} noch zu erledigen` : `${iss.length} Hinweise zu diesem Schritt`}</span><span class="small muted">Ansehen</span></summary><div>${iss.map(i => issueHtml(i)).join('')}</div></details>` : '';
+  // Fehler sind sofort sichtbar (aufgeklappt); reine Hinweise bleiben eingeklappt
+  return iss.length ? `<details class="step-issues ${errors ? 'bad' : ''}" ${errors || iss.some(i => i.level === 'warnung') ? 'open' : ''}><summary>${icon(errors ? 'warn' : 'info', 's')}<span>${errors ? `${errors} Fehler in diesem Schritt – bitte beheben` : `${iss.length} Hinweis${iss.length === 1 ? '' : 'e'} zu diesem Schritt`}</span><span class="small muted">ein-/ausklappen</span></summary><div>${iss.map(i => issueHtml(i)).join('')}</div></details>` : '';
 };
 function paintStep() {
   const focused = document.activeElement, focusPath = focused?.dataset?.path;
@@ -235,6 +300,7 @@ function paintStep() {
   paintPublishState();
   if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
   if (E.step === 'darstellung') initPreview();
+  markIssues();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
 
@@ -492,14 +558,15 @@ const DISPLAY = [['buttons', 'Knöpfe nebeneinander'], ['cards', 'Kacheln mit Be
 function stepChars() {
   const d = E.def;
   const groups = card('Kategorien', 'Abschnitte im Konfigurator, z. B. „Maße“, „Ausstattung“, „Farben“.', `<div style="display:grid;gap:8px">${d.groups.map((g, i) => `<div style="display:flex;gap:8px"><input class="input" data-path="groups.${i}.name" value="${esc(g.name)}">${btn('delGroup', i, icon('trash', 's'), 'icn del')}</div>`).join('')}</div><div style="margin-top:10px">${btn('addGroup', '', 'Kategorie hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const list = chars().map((c, i) => `<details class="charbox" ${E.openChar === c.id || E.openChars.has(c.id) ? 'open' : ''} data-char="${esc(c.id)}"><summary>${icon(c.type === 'quantity' ? 'plus' : 'layers')}<span><span class="t">${esc(c.name || '(ohne Namen)')}</span><br><span class="s">${c.type === 'quantity' ? `Anzahl ${c.min ?? 0}–${c.max ?? 10}` : `${(c.values || []).length} Werte`} · ${esc((d.groups.find(g => g.id === c.group) || {}).name || 'ohne Kategorie')}</span></span><span>${btn('moveChar', `${i}|-1`, '↑', 'icn')}${btn('moveChar', `${i}|1`, '↓', 'icn')}</span></summary><div class="inner">
+  const list = chars().map((c, i) => `<details class="charbox" ${E.openChar === c.id || E.openChars.has(c.id) ? 'open' : ''} data-char="${esc(c.id)}" data-text="${esc([c.name, c.id, ...(c.values || []).map(v => v.name)].join(' ').toLowerCase())}"><summary>${icon(c.type === 'quantity' ? 'plus' : 'layers')}<span><span class="t">${esc(c.name || '(ohne Namen)')}</span><br><span class="s">${c.type === 'quantity' ? `Anzahl ${c.min ?? 0}–${c.max ?? 10}` : `${(c.values || []).length} Werte`} · ${esc((d.groups.find(g => g.id === c.group) || {}).name || 'ohne Kategorie')}</span></span><span>${btn('moveChar', `${i}|-1`, '↑', 'icn')}${btn('moveChar', `${i}|1`, '↓', 'icn')}</span></summary><div class="inner">
       <div class="grid3">${fld('Name', `characteristics.${i}.name`)}<div class="field"><label>Kategorie</label>${sel(`characteristics.${i}.group`, d.groups.map(g => [g.id, g.name]), c.group, { empty: '– keine –' })}</div>${c.type === 'quantity' ? fld('Einheit', `characteristics.${i}.unit`, { ph: 'Stück' }) : `<div class="field"><label>Darstellung</label>${sel(`characteristics.${i}.display`, DISPLAY, c.display || 'buttons')}</div>`}</div>
       ${fld('SAP-Merkmal (optional)', `characteristics.${i}.sapName`, { ph: 'z. B. SCHLOSS' })}
       ${isRack() ? E.rackEditor.featureFields(c, i) : ''}
       ${fld('Hilfetext für Kunden (optional)', `characteristics.${i}.help`, { ph: 'z. B. Gesamtbreite = Abteile × Abteilbreite + 30 mm' })}
       ${c.type === 'quantity' ? `<div class="grid3">${fld('Minimum', `characteristics.${i}.min`, { type: 'num' })}${fld('Maximum', `characteristics.${i}.max`, { type: 'num' })}${fld('Voreinstellung', `characteristics.${i}.default`, { type: 'num' })}</div>` : valuesTable(c, i)}
       <div style="margin-top:12px">${btn('delChar', i, 'Merkmal löschen', 'danger sm', 'trash')}</div></div></details>`).join('');
-  return card('Merkmale und Werte', 'Öffnen Sie das Merkmal, das Sie bearbeiten möchten. Die Reihenfolge entspricht der Kundenauswahl.', (list || '<p class="muted">Noch keine Merkmale.</p>') + `<div style="display:flex;gap:8px;margin-top:12px">${btn('addChar', 'choice', 'Auswahl-Merkmal hinzufügen', 'primary sm', 'plus')}${btn('addChar', 'quantity', 'Anzahl-Merkmal hinzufügen', 'ghost sm', 'plus')}</div>`) + itemFold('kategorien', 'Kategorien verwalten', `${d.groups.length} Abschnitte in der Kundenauswahl`, () => groups);
+  const tools = chars().length > 4 ? `<div class="list-tools"><label class="prod-search">${icon('search', 's')}<input type="search" data-filter="chars" placeholder="Merkmal oder Wert suchen" aria-label="Merkmale durchsuchen"></label><span class="small muted" data-filter-info="chars"></span><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="chars|1">Alle aufklappen</button><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="chars|0">Alle zuklappen</button></div>` : '';
+  return card('Merkmale und Werte', 'Öffnen Sie das Merkmal, das Sie bearbeiten möchten. Die Reihenfolge entspricht der Kundenauswahl.', tools + (list || '<p class="muted">Noch keine Merkmale.</p>') + `<div style="display:flex;gap:8px;margin-top:12px">${btn('addChar', 'choice', 'Auswahl-Merkmal hinzufügen', 'primary sm', 'plus')}${btn('addChar', 'quantity', 'Anzahl-Merkmal hinzufügen', 'ghost sm', 'plus')}</div>`) + itemFold('kategorien', 'Kategorien verwalten', `${d.groups.length} Abschnitte in der Kundenauswahl`, () => groups);
 }
 function valuesTable(c, i) {
   const extra = attrsOf(c);
@@ -523,14 +590,16 @@ function stepRules() {
     const conds = (r.when || []).map((c, k) => `<div class="line"><span class="w">${k ? 'und' : 'Wenn'}</span>${sel(`rules.${i}.when.${k}.c`, charOpts(), c.c, { empty: '– Merkmal –' })}${sel(`rules.${i}.when.${k}.__op`, [['in', 'ist'], ['notIn', 'ist nicht']], c.notIn ? 'notIn' : 'in')}<span>${c.c ? chips(`rules.${i}.when.${k}.${c.notIn ? 'notIn' : 'in'}`, c.c, c.notIn || c.in) : ''}</span>${btn('delItem', `rules.${i}.when|${k}`, icon('x', 's'), 'icn del')}</div>`).join('');
     const ok = String(r.message || '').trim();
     const complete = (r.when || []).length && (r.when || []).every(c => c.c && ((c.in || c.notIn || []).length)) && eff.c && (effKind === 'hide' || (effKind === 'set' ? eff.set !== undefined && eff.set !== '' : (eff[effKind] || []).length));
-    return `<div class="rulecard ${r.enabled === false ? 'off' : ''}"><div class="plain">${complete ? esc(describeRule(E.def, r)) : '<span class="muted">Regel noch unvollständig – bitte Merkmale wählen und Werte anklicken.</span>'}</div>
+    // Eingeklappt: Nummer + Klartext der Regel; aufgeklappt: Bearbeitung. So bleiben auch 100 Regeln überschaubar.
+    const chars0 = [...new Set([...(r.when || []).map(c => c.c), eff.c].filter(Boolean))].join(' ');
+    return `<details class="rulecard ${r.enabled === false ? 'off' : ''}" data-fold="rules.${i}" data-rule="${i}" data-chars="${esc(chars0)}" data-text="${esc((complete ? describeRule(E.def, r) : '') + ' ' + (r.message || '')).toLowerCase()}" ${E.openFolds.has('rules.' + i) ? 'open' : ''}><summary><span class="rule-no">Regel ${i + 1}${r.enabled === false ? ' · inaktiv' : ''}</span><span class="plain">${complete ? esc(describeRule(E.def, r)) : '<span class="muted">Regel noch unvollständig – bitte Merkmale wählen und Werte anklicken.</span>'}</span>${ok ? '' : '<span class="badge rot">Begründung fehlt</span>'}</summary><div class="rule-body">
       ${conds}<div style="margin:6px 0 0 78px">${btn('addCond', i, 'weitere Bedingung', 'quiet sm', 'plus')}</div>
       <div class="line"><span class="w">dann</span>${sel(`rules.${i}.then.c`, charOpts(), eff.c, { empty: '– Merkmal –' })}${sel(`rules.${i}.then.__kind`, EFFECTS, effKind)}<span>${eff.c && effKind !== 'hide' ? (effKind === 'set' ? sel(`rules.${i}.then.set`, valueOpts(eff.c), eff.set, { empty: '– Wert –' }) : chips(`rules.${i}.then.${effKind}`, eff.c, eff[effKind])) : ''}</span><span></span></div>
       <div class="field" style="margin-top:12px"><label>Begründung für Kunden *</label><textarea data-path="rules.${i}.message" placeholder="Warum geht das nicht? z. B. „Vier Abteile gibt es nur mit 300 mm Abteilbreite, sonst wird der Spind breiter als 1,2 m.“" style="${ok ? '' : 'border-color:var(--err)'}">${esc(r.message || '')}</textarea><div class="help">Erscheint im Konfigurator, wenn eine Auswahl dadurch nicht möglich ist oder angepasst wird. Pflichtfeld.</div></div>
-      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><label class="check small"><input type="checkbox" data-act="toggleRule" data-arg="${i}" ${r.enabled === false ? '' : 'checked'} data-edit> Regel aktiv</label>${btn('delItem', `rules|${i}`, 'Regel löschen', 'danger sm', 'trash')}</div></div>`;
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><label class="check small"><input type="checkbox" data-act="toggleRule" data-arg="${i}" ${r.enabled === false ? '' : 'checked'} data-edit> Regel aktiv</label>${btn('delItem', `rules|${i}`, 'Regel löschen', 'danger sm', 'trash')}</div></div></details>`;
   }).join('');
   return helpBox('Wozu Regeln?', 'Regeln beschreiben, was technisch nicht zusammenpasst. Fehlt eine Kombination in der Artikeltabelle (Schritt 5), erklärt der Konfigurator das automatisch („… gibt es laut Lieferprogramm nicht zusammen mit …“). Regeln brauchen Sie, wenn Sie den Grund genauer erklären oder eine Auswahl automatisch festlegen möchten.')
-    + card('Regeln', `${rules.length} Regel${rules.length === 1 ? '' : 'n'}`, (list || '<p class="muted">Noch keine Regeln.</p>') + `<div style="margin-top:10px">${btn('addRule', '', 'Regel hinzufügen', 'primary sm', 'plus')}</div>`);
+    + card('Regeln', `${rules.length} Regel${rules.length === 1 ? '' : 'n'} · zum Bearbeiten aufklappen`, (rules.length > 3 ? `<div class="list-tools"><label class="prod-search">${icon('search', 's')}<input type="search" data-filter="rules" placeholder="Regeln durchsuchen – Text oder Begründung" aria-label="Regeln durchsuchen"></label><select data-filter-char="rules" aria-label="Nach Merkmal filtern"><option value="">Alle Merkmale</option>${charOpts().map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select><span class="small muted" data-filter-info="rules"></span><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="rules|1">Alle aufklappen</button><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="rules|0">Alle zuklappen</button></div>` : '') + (list || '<p class="muted">Noch keine Regeln.</p>') + `<div style="margin-top:10px">${btn('addRule', '', 'Regel hinzufügen', 'primary sm', 'plus')}</div>`);
 }
 
 /* ---------------------------------------------------------------------
@@ -571,7 +640,7 @@ function stepArticles() {
 function stepPublish() {
   const errs = E.issues.filter(i => i.level === 'fehler'), rest = E.issues.filter(i => i.level !== 'fehler');
   const p = E.product;
-  const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
+  const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Zur Stelle“ öffnet genau das betroffene Feld und markiert es.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
   const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
   const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div><p id="publishHint" class="small muted" style="margin-top:8px"></p>` : '');
@@ -588,8 +657,20 @@ const num = v => { const s = String(v).trim().replace(/\s/g, ''); if (!s) return
 const slugify = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
 const uniqueId = (base, list) => { let id = slugify(base) || 'neu', k = 2; while (list.some(x => String(x.id) === id)) id = `${slugify(base) || 'neu'}-${k++}`; return id; };
 
+/* Listen filtern (nur Anzeige, ändert keine Daten): Regeln nach Text/Merkmal, Merkmale nach Name/Wert */
+function applyListFilter(kind) {
+  const q = ($(`[data-filter="${kind}"]`, E.el)?.value || '').trim().toLowerCase(), c = $(`[data-filter-char="${kind}"]`, E.el)?.value || '';
+  let shown = 0, total = 0;
+  for (const el of $$(kind === 'rules' ? '[data-rule]' : '[data-char]', E.el)) {
+    total++;
+    const hit = (!q || (el.dataset.text || el.textContent).toLowerCase().includes(q)) && (!c || (el.dataset.chars || '').split(' ').includes(c));
+    el.hidden = !hit; if (hit) shown++;
+  }
+  const info = $(`[data-filter-info="${kind}"]`, E.el); if (info) info.textContent = q || c ? `${shown} von ${total}` : '';
+}
 function onInput(e) {
   const t = e.target;
+  if (t.dataset.filter || t.dataset.filterChar) { applyListFilter(t.dataset.filter || t.dataset.filterChar); return; }
   if (t.dataset.modelTarget && e.type === 'change') {
     if (!E.canEdit) return;
     const rule = getPath(E.def, t.dataset.modelTarget), split = t.value.indexOf(':');
@@ -779,6 +860,7 @@ const ACT = {
     } catch (e) { fail(e); } finally { if (epoch === editorEpoch) setOperation(false); }
   },
   retryAssetReport: id => { delete E.assets[id || E.def.model.assetId]; paintStep(); },
+  goIssue: n => { $('#todo details', E.el)?.removeAttribute('open'); focusIssue(E.issues[Number(n)]); },
   goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; } E.step = id; paint(); window.scrollTo({ top: 0 }); },
   addFact: () => { E.def.facts.push({ label: '', value: '' }); changed({ rerender: true }); },
   delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
@@ -824,7 +906,8 @@ const ACT = {
   },
   setDefault: arg => { const [i, v] = arg.split('|'); chars()[+i].default = v; changed(); },
   toggleChip: (arg, b) => { const [path, v] = arg.split('|'); const list = (getPath(E.def, path) || []).map(String); const on = list.includes(v); setPath(E.def, path, on ? list.filter(x => x !== v) : [...list, v]); b.setAttribute('aria-pressed', String(!on)); changed({ rerender: E.step === 'regeln' }); },
-  addRule: () => { const c = chars(); E.def.rules.push({ when: [{ c: c[0]?.id || '', in: [] }], then: { c: c[1]?.id || '', only: [] }, message: '' }); changed({ rerender: true }); },
+  addRule: () => { const c = chars(); E.def.rules.push({ when: [{ c: c[0]?.id || '', in: [] }], then: { c: c[1]?.id || '', only: [] }, message: '' }); E.openFolds.add(`rules.${E.def.rules.length - 1}`); changed({ rerender: true }); },
+  foldAll: arg => { const [kind, on] = arg.split('|'); for (const d of $$(kind === 'rules' ? '[data-rule]' : '[data-char]', E.el)) if (!d.hidden) d.open = on === '1'; },
   addCond: i => { E.def.rules[+i].when.push({ c: '', in: [] }); changed({ rerender: true }); },
   toggleRule: (i, b) => { E.def.rules[+i].enabled = b.checked ? undefined : false; changed({ rerender: true }); },
   toggleKey: k => {

@@ -113,7 +113,13 @@ function priceFrom(def) {
 /** Produktliste im Mitarbeiterbereich eines Bereichs (mit Anzahl Vorgänge) @param {ProductArea} [area] */
 export async function listForStaff(area = 'betrieb') {
   const rows = await q.all("SELECT p.*, v.definition AS published_definition, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p LEFT JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version WHERE p.area = $1 ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name", normArea(area));
-  return rows.map(p => ({ ...productListItem(p, p.draft || p.published_definition), konfigurationen: p.n }));
+  return rows.map(p => {
+    const def = p.draft || p.published_definition;
+    // Offene Punkte je Produkt (gleiche Prüfung wie im Assistenten) – für Filter „Mit Fehlern“ und Hinweis in der Liste
+    let issues = { fehler: 0, warnungen: 0 };
+    try { const all = def ? checkDefinition(def) : []; issues = { fehler: all.filter(i => i.level === 'fehler').length, warnungen: all.filter(i => i.level === 'warnung').length }; } catch { /* Prüfung ist ein Zusatz */ }
+    return { ...productListItem(p, def), konfigurationen: p.n, offen: issues };
+  });
 }
 /** @param {string} id */
 export const versions = id => q.all('SELECT version, published_at AS "publishedAt", published_by AS "publishedBy", note FROM product_versions WHERE product_id = $1 ORDER BY version DESC', id);

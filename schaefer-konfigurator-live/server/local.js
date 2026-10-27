@@ -65,7 +65,9 @@ function hinweis() {
 function serveHtmlWithHinweis(req, res, page, opts) {
   const file = path.join(PUBLIC, page);
   if (!fs.existsSync(file)) return false;
-  const html = fs.readFileSync(file, 'utf8').replace(/<body[^>]*>/i, m => m + hinweis());
+  // Eingebettete Vorschau im Mitarbeiterbereich ohne zweite Hinweisleiste (die Seite darum zeigt sie schon)
+  const embedded = /[?&]editorVorschau=1/.test(req.url || '');
+  const html = fs.readFileSync(file, 'utf8').replace(/<body[^>]*>/i, m => embedded ? m : m + hinweis());
   securityHeaders(res, { ...opts, html: true });
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(req.method === 'HEAD' ? undefined : html);

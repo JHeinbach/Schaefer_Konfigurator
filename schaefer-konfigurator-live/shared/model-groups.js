@@ -22,7 +22,9 @@ export function rootGroup(model, group) {
   return group;
 }
 export function groupIssues(model, metadata) {
-  const out = [], add = message => out.push({ level: 'fehler', area: 'Darstellung', message });
+  // at = aktuelle Stelle (z. B. assemblies.2), damit der Assistent direkt zur Gruppe bzw. zum Button springt
+  let at = '';
+  const out = [], add = message => out.push({ level: 'fehler', area: 'Darstellung', message, ...(at ? { path: at } : {}) });
   for (const key of ['assemblies', 'buttons']) if (model[key] !== undefined && (!Array.isArray(model[key]) || model[key].some(x => !record(x)))) add(`Ungültige Liste für ${key === 'assemblies' ? 'Baugruppen' : 'Animationsbuttons'}.`);
   if (out.length) return out;
   const groups = model.assemblies || [], buttons = model.buttons || [], ids = new Set();
@@ -30,7 +32,8 @@ export function groupIssues(model, metadata) {
   if (groups.length > GROUP_LIMIT) add(`Bitte höchstens ${GROUP_LIMIT} bewegliche Baugruppen anlegen.`);
   const ancestor = (a, b) => { const seen = new Set(); while (b?.parent && !seen.has(b.id)) { seen.add(b.id); if (b.parent === a.id) return true; b = groups.find(g => g.id === b.parent); } return false; };
   const checkRef = ref => { if (knownRefs && !knownRefs.has(ref)) add(`Die Baugruppen-/Button-Referenz „${ref}“ fehlt im Modell.`); };
-  for (const g of groups) {
+  for (const [gi, g] of groups.entries()) {
+    at = `assemblies.${gi}`;
     if (!ID.test(g.id) || ids.has(g.id)) add('Jede bewegliche Baugruppe benötigt eine eindeutige Kennung.');
     ids.add(g.id);
     if (g.originRef !== undefined && g.originRef !== '') { if (!validNodeRef(g.originRef)) add('Bitte einen gültigen Bezugspunkt für die Baugruppe wählen.'); else checkRef(g.originRef); }
@@ -43,6 +46,7 @@ export function groupIssues(model, metadata) {
       if (ref && refContains(ref, g.originRef) && r.count !== undefined && r.count !== 1 && r.count !== 0) add(`Baugruppe „${g.label}“: der Bezugspunkt darf nicht in einem vervielfältigten Bauteil liegen.`);
     }
   }
+  at = 'assemblies';
   // Bei großen CAD-Dateien nur vorhandene Präfixe nachschlagen, keine quadratischen Bauteilpaare bilden.
   const owners = new Map(), reported = new Set();
   const conflict = (a, b) => {
@@ -66,11 +70,13 @@ export function groupIssues(model, metadata) {
     else if (typeof x.name !== 'string' || !x.name.trim()) add(`${label}: Baugruppe oder Bauteil fehlt.`);
     else if (metadata && metadata.nodes.filter(n => n.name === x.name).length !== 1) add(`${label}: Bauteilname fehlt oder ist nicht eindeutig.`);
   };
-  for (const m of model.movements || []) { if (m.assembly !== undefined) target(m, 'Bewegung'); if (m.menu !== undefined && typeof m.menu !== 'boolean') add('Die Menüanzeige einer Bewegung muss ja oder nein sein.'); }
+  for (const [mi, m] of (model.movements || []).entries()) { at = `movements.${mi}`; if (m.assembly !== undefined) target(m, `Bewegung „${m.label || m.id}“`); if (m.menu !== undefined && typeof m.menu !== 'boolean') add('Die Menüanzeige einer Bewegung muss ja oder nein sein.'); }
+  at = '';
   for (const a of model.animations || []) if (a.menu !== undefined && typeof a.menu !== 'boolean') add('Die Menüanzeige einer Animation muss ja oder nein sein.');
   if (buttons.length > 100) add('Bitte höchstens 100 Animationsbuttons anlegen.');
   const buttonIds = new Set(), functions = [...(model.movements || []), ...(model.animations || [])];
-  for (const b of buttons) {
+  for (const [bi, b] of buttons.entries()) {
+    at = `buttons.${bi}`;
     if (!ID.test(b.id) || buttonIds.has(b.id)) add('Jeder Animationsbutton benötigt eine eindeutige Kennung.');
     buttonIds.add(b.id);
     if (typeof b.label !== 'string' || !b.label.trim() || b.label.length > 160) add('Bitte jeden Animationsbutton kurz benennen.');
