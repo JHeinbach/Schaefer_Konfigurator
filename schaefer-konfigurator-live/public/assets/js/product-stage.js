@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createInteractionIndex } from './interaction-index.js';
+import { createInteractionIndex, visibleObject } from './interaction-index.js';
 import { createProductControls } from './product-controls.js';
 import { createModelButtonLayer } from './model-buttons.js';
 import { createRoomScenery } from './room-scenes.js';
@@ -292,6 +292,18 @@ export function createProductStage({ host = document.getElementById('stage'), la
     }
     return null;
   }
+  const exact = new THREE.Raycaster();
+  function frontMost(h, ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    exact.setFromCamera(ptr, camera); exact.far = camera.position.distanceTo(h.point) + .01;
+    for (const x of exact.intersectObject(root, true)) {
+      if (!x.object.isMesh || x.object.material?.visible === false || !visibleObject(x.object)) continue;
+      for (let o = x.object; o; o = o.parent) if (o === h.obj) return true;
+      return false;
+    }
+    return true;
+  }
   renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; });
   /* Zeigerverlust beendet die Geste zuverlässig, ohne alte Bewegungsimpulse. */
   function releaseControls() { controls.cancelInteraction(); }
@@ -410,7 +422,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
   renderer.domElement.addEventListener('pointerup', e => {
     const d = down; down = null;
     if (!d || controls.dragged || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
-    const h = pick(e);
+    let h = pick(e);
+    // GLB-Bauteile: nur auslösen, wenn das Teil wirklich vorne liegt (kein Klick durch den Korpus hindurch)
+    if (h?.info.kind === 'motion' && !frontMost(h, e)) h = null;
+    // Bewegliche Teile reagieren direkt auf Klick – genau wie ihr Drückpunkt (Racktüren, Gangtüren)
+    const door = h?.obj.userData.door;
+    if (door && typeof door === 'object' && Doors.list.includes(door)) { Doors.toggle(door); invalidate(true); }
+    else if (h?.info.kind === 'aisleDoor' && h.obj.userData.aisle && typeof h.obj.userData.aisle === 'object') { const a = h.obj.userData.aisle; a.target = a.target > 0.5 ? 0 : 1; invalidate(true); }
     onPick(h);
   });
 

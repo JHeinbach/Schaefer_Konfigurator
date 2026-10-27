@@ -29,7 +29,7 @@ import { activeComponents } from '/shared/model-assembly.js';
 import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
 import { transformGlbNodes } from './model-transforms.js';
-import { attachJoint } from './model-bindings.js';
+import { attachJoint, markMovableParts } from './model-bindings.js';
 import { buildGroups, movementPresentation, buildModelButtons } from './model-groups.js';
 import { groupIssues } from '/shared/model-groups.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
@@ -131,6 +131,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     const joints = targets.filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], ...movementPresentation(m, motion, catalog), set: progress => joints.forEach(joint => joint.set(progress)) };
   }
+  markMovableParts(THREE, wrap, anims);
   wrap.userData.hotspots = buildModelButtons(THREE, g, m, groups, 1 / s);
   wrap.userData.nodeCatalog = catalog;
   wrap.userData.modelPath = modelPath;

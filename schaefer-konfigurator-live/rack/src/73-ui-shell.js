@@ -39,7 +39,7 @@ const Shell = (() => {
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
     const strip = $('#views'), photo = $('#photo'), imgs = [...photo.querySelectorAll('img')], wrap = $('#stageWrap');
     const aspectBucket = () => { const [w, h] = Stage.size; return Math.round(Math.min(1.5, w / Math.max(1, h)) * 10) / 10; };
-    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
+    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, ex: App.ui.example, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
     const rasterSamples = () => ({ standard: 8, high: 16, ultra: 32 }[GFX.quality.level] || 16);
     const hqEnabled = () => false;   // Pathtracing nur im Werkzeug (tools/generate-assets.js), nie beim Nutzer
     let presetDir = null;
@@ -504,7 +504,7 @@ const Shell = (() => {
     const u = App.ui, tog = (act, t, d, on) => `<button class="tog" role="menuitemcheckbox" aria-checked="${on}" data-act="${act}"><span><span class="t">${t}</span><br><span class="d">${d}</span></span><span class="switch"></span></button>`;
     const m = $('#menu');
     m.innerHTML = `<div class="lbl">Umgebung</div><div class="scenes">${SCENES.map(sc => `<button class="scn" role="menuitemradio" aria-checked="${u.env === sc.k}" data-act="scene" data-arg="${sc.k}"><i style="background:${sc.bg}"></i>${sc.t}</button>`).join('')}</div><hr>
-      ${tog('togSides', 'Innenansicht', 'Seitenwände ausblenden (S)', u.sides)}${tog('togDims', 'Maße & Schwenkbereiche', 'Außenmaße, HE und Türradien (M)', u.dims)}${tog('togHot', 'Hotspots', 'Punkte zu Ausstattungsbereichen', u.hotspots)}<hr>
+      ${tog('togSides', 'Innenansicht', 'Seitenwände ausblenden (S)', u.sides)}${tog('togDims', 'Maße & Schwenkbereiche', 'Außenmaße, HE und Türradien (M)', u.dims)}${tog('togExample', 'Beispielbestückung', 'Server, Switches und USV als Platzhalter (B)', u.example)}${tog('togHot', 'Hotspots', 'Punkte zu Ausstattungsbereichen', u.hotspots)}<hr>
       <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}`;
     m.style.minWidth = '340px';
     placeMenu(m, anchor.getBoundingClientRect());
@@ -520,7 +520,8 @@ const Shell = (() => {
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
         <div><div class="sp-l">Türen</div>${seg('spDoors', [[0, 'Geschlossen'], [1, 'Offen']], u.doors ? 1 : 0)}</div>
         <div><div class="sp-l">Seitenwände</div>${seg('spSides', [[0, 'Sichtbar'], [1, 'Ausgeblendet']], u.sides ? 1 : 0)}</div>
-        <div><div class="sp-l">Maße</div>${seg('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`;
+        <div><div class="sp-l">Maße</div>${seg('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
+        <div><div class="sp-l">Beispielbestückung</div>${seg('spExample', [[1, 'Anzeigen'], [0, 'Ausblenden']], u.example ? 1 : 0)}</div></div>`;
     }
     function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());
@@ -529,6 +530,13 @@ const Shell = (() => {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) toggle(false); });
     return { toggle, refresh() { if (isOpen()) render(); } };
   })();
+  // Beispielbestückung ein-/ausblenden: nur Anzeige – Stückliste, Prüfungen und Angebot bleiben unverändert
+  function setExample(on) {
+    if (App.ui.example === on) return;
+    App.ui.example = on; build3D(false); scenePanel.refresh();
+    try { localStorage.setItem('rk-beispiel', on ? '1' : '0'); } catch (e) {}
+    toast(on ? 'Beispielbestückung wird angezeigt' : 'Beispielbestückung ausgeblendet – Stückliste und Angebot bleiben unverändert');
+  }
   function setScene(k) {
     App.ui.env = k; Stage.setEnvironment(k);
     const w = $('#stageWrap'); w.classList.toggle('dc', k === 'dc'); w.classList.toggle('room', k === 'room');
@@ -648,6 +656,8 @@ const Shell = (() => {
     spDims: v => { App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
     togSides: () => { App.ui.sides = !App.ui.sides; applyToggles(); views.refreshKey(); openScene($('#tScene')); },
     togDims: () => { App.ui.dims = !App.ui.dims; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); openScene($('#tScene')); },
+    spExample: v => setExample(v === '1'),
+    togExample: () => { setExample(!App.ui.example); openScene($('#tScene')); },
     togHot: () => { App.ui.hotspots = !App.ui.hotspots; hotspots.refresh(); try { localStorage.setItem('rk-hot', App.ui.hotspots ? '1' : '0'); } catch (e) {} openScene($('#tScene')); },
   });
 
@@ -670,5 +680,6 @@ const Shell = (() => {
   Stage.setMode('gallery');
   renderRecoCard();
   try { if (localStorage.getItem('rk-hot') === '1') App.ui.hotspots = true; } catch (e) {}   // Hotspots nur auf Wunsch (Szene anpassen)
-  return { views, hotspots, search, summary, spy, onBuild, openScene, setScene, openCompare, openFromHash, codeOf, registerActions, scenePanel };
+  try { if (localStorage.getItem('rk-beispiel') === '0') App.ui.example = false; } catch (e) {}
+  return { views, hotspots, search, summary, spy, onBuild, openScene, setScene, setExample, openCompare, openFromHash, codeOf, registerActions, scenePanel };
 })();

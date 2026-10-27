@@ -11,11 +11,26 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
   let items = [];
   const ray = new THREE.Raycaster(); ray.layers.set(1);
   const index = createInteractionIndex();
-  const direction = new THREE.Vector3(); let lastOcclusion = 0;
+  const direction = new THREE.Vector3(); let lastOcclusion = 0, occluders = [];
+  // Sichtschutz-Quader (userData.occluders im Rahmen ihres Objekts): Korpus verdeckt Punkte dahinter.
+  // Ein Quader, der den Punkt selbst enthält, zählt nicht – sonst wären Punkte innen liegender Teile nie sichtbar.
+  const local = new THREE.Ray(), inv = new THREE.Matrix4(), hit = new THREE.Vector3(), anchor = new THREE.Vector3();
+  function boxBlocks(world, from) {
+    for (const { frame, boxes } of occluders) {
+      if (!visibleObject(frame)) continue;
+      inv.copy(frame.matrixWorld).invert();
+      anchor.copy(world).applyMatrix4(inv);
+      local.origin.copy(from).applyMatrix4(inv); local.direction.copy(anchor).sub(local.origin);
+      const len = local.direction.length(); if (len < 1e-6) continue; local.direction.divideScalar(len);
+      for (const box of boxes) if (!box.containsPoint(anchor) && local.intersectBox(box, hit) && hit.distanceTo(local.origin) < len - .004) return true;
+    }
+    return false;
+  }
   return {
     set(hotspots = []) {
       layer.replaceChildren();
-      index.set(root()); lastOcclusion = 0;
+      index.set(root()); lastOcclusion = 0; occluders = [];
+      root()?.traverse(o => { if (Array.isArray(o.userData.occluders) && o.userData.occluders.length) occluders.push({ frame: o, boxes: o.userData.occluders }); });
       items = (hotspots || []).map(h => {
         const el = document.createElement('button'); el.type = 'button'; el.className = 'hp';
         el.innerHTML = '<i></i><span></span>';
@@ -31,20 +46,23 @@ export function createModelButtonLayer(THREE, host, camera, activate, state, roo
       const width = host.clientWidth, height = host.clientHeight;
       if (checkOcclusion) lastOcclusion = now;
       for (const h of items) {
+        // Rack-Türen laufen in Bogenmaß bis max, alle anderen Bewegungen 0…1
+        const animation = state(h.anim), max = animation?.max || 1;
+        const progress = (animation?.ang ?? animation?.value ?? 0) / max, open = (animation?.target ?? animation?.value ?? 0) / max > .5;
         h.obj.updateWorldMatrix(true, false);
         const world = h.obj.localToWorld(h.at.clone()), p = world.clone().project(camera);
         const toCamera = camera.position.clone().sub(world);
         const facing = -toCamera.dot(direction) > camera.near * 4 && (h.twoSided || h.n.clone().transformDirection(h.obj.matrixWorld).dot(toCamera.normalize()) > .12);
         const model = root();
-        const inView = visibleAnchor(h.obj) && facing && p.z > -1 && p.z < 1 && Math.abs(p.x) < .96 && Math.abs(p.y) < .94;
+        // Innenpunkt einer Tür erst zeigen, wenn sie spürbar offen ist (geschlossen liegt er im Korpus)
+        const inView = visibleAnchor(h.obj) && facing && (!h.whenOpen || progress > .25) && p.z > -1 && p.z < 1 && Math.abs(p.x) < .96 && Math.abs(p.y) < .94;
         if (checkOcclusion && model && inView) {
           const towards = world.clone().sub(camera.position); ray.set(camera.position, towards.clone().normalize()); ray.far = towards.length() - .004;
-          h.occluded = index.hits(ray).some(hit => !(hit.object.material?.alphaTest > 0));
+          h.occluded = index.hits(ray).some(hit => !(hit.object.material?.alphaTest > 0)) || boxBlocks(world, camera.position);
         }
         const visible = inView && !h.occluded;
         h.el.classList.toggle('off', !visible); h.el.tabIndex = visible ? 0 : -1; h.el.setAttribute('aria-hidden', String(!visible));
         if (visible) h.el.style.transform = `translate3d(${((p.x + 1) * .5 * width).toFixed(1)}px, ${((1 - p.y) * .5 * height).toFixed(1)}px, 0)`;
-        const animation = state(h.anim), open = (animation?.target ?? animation?.value ?? 0) > .5;
         h.el.classList.toggle('open', open);
         const label = `${h.label} ${animation?.door || animation?.kind === 'door' ? open ? 'schließen' : 'öffnen' : open ? 'zurücksetzen' : 'ausführen'}`;
         if (h.lastLabel !== label) { h.labelElement.textContent = label; h.el.setAttribute('aria-label', label); h.lastLabel = label; }

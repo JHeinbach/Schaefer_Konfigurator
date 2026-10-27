@@ -70,8 +70,12 @@ export function buildModelButtons(THREE, root, model, groups, unitScale = 1) {
         obj.traverseVisible(n => { if (n.isMesh) { n.geometry.computeBoundingBox(); box.union(n.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(n.matrixWorld))); } });
         at = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
         if (!box.isEmpty()) at.z = box.max.z + .008 * unitScale;
+        // Drehtüren: zusätzlich ein Punkt auf der Innenseite, sichtbar sobald die Tür offen ist
+        const motion = (model.movements || []).find(x => x.id === b.animation);
+        if (!box.isEmpty() && motion?.type === 'rotate' && (motion.kind ?? 'door') === 'door') buttons.push({ anim: b.animation, obj, at: new THREE.Vector3(at.x, at.y, box.min.z - .008 * unitScale), n: new THREE.Vector3(0, 0, -1), whenOpen: true, label: b.label });
       }
-      buttons.push({ anim: b.animation, obj, at, n: new THREE.Vector3(...(b.normal || [0, 0, 1])).normalize(), twoSided: b.normal === undefined, label: b.label });
+      // Ohne Vorgabe: Punkt auf der Vorderseite, verdeckt durch Teil und Korpus (Sichtschutz) – nicht durch das Modell hindurch
+      buttons.push({ anim: b.animation, obj, at, n: new THREE.Vector3(...(b.normal || [0, 0, 1])).normalize(), twoSided: b.normal === undefined && !!b.position, label: b.label });
     }
   }
   return buttons;

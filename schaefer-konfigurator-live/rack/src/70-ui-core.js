@@ -101,7 +101,7 @@ const plural = (n, a, b) => `${fmtNum(n)} ${n === 1 ? a : b}`;
 /* ---------- Anwendungszustand ---------- */
 const App = {
   state: null, project: null, step: 0, hist: [], fut: [], report: null, bom: null, view: 'config', camView: 'iso',
-  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, sel: null, accCat: 'fit', accQ: '', accOpen: {} },
+  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, example: true, sel: null, accCat: 'fit', accQ: '', accOpen: {} },
   heroCache: new Map(), lastThumb: 0,
 };
 const STEPS = [
@@ -168,7 +168,7 @@ async function build3D(fit) {
   const doorsBefore = Stage.Doors.snapshot();
   // Ein Aufbaufehler darf die Bühne nie blockieren: das bisherige Modell bleibt stehen, die Oberfläche bleibt bedienbar
   try {
-    root = RackModel.build(App.state, { detailLevel: GFX.quality.level === 'standard' ? 'low' : 'auto', batch: true });
+    root = RackModel.build(App.state, { detailLevel: GFX.quality.level === 'standard' ? 'low' : 'auto', batch: true, example: App.ui.example });
     const preparedDoors = Stage.Doors.snapshot();
     Stage.Doors.restore(doorsBefore);
     await Stage.prepare(root);

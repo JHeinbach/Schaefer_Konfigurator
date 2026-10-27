@@ -1317,8 +1317,25 @@ const RackModel = (() => {
     return c;
   }
 
+  /* Sichtschutz für Drückpunkte: Schrankkörper als Quader (im Szenenursprung), etwas kleiner als der Schrank,
+     damit Außenpunkte geschlossener Türen davor liegen. Reine Daten – keine zusätzlichen Meshes in der Szene. */
+  function rackOccluders(root, units) {
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), out = [];
+    for (const u of units) {
+      if (!u.userData.W || !u.userData.D) continue;
+      const b = new THREE.Box3().setFromObject(u); if (b.isEmpty()) continue;
+      const half = new THREE.Vector3(Math.max(mm(25), u.userData.W / 2 - mm(10)), Math.max(mm(25), (b.max.y - b.min.y) / 2 - mm(20)), Math.max(mm(25), u.userData.D / 2 - mm(45)));
+      const local = new THREE.Box3(half.clone().negate(), half).applyMatrix4(new THREE.Matrix4().makeTranslation(0, (b.min.y + b.max.y) / 2 - u.position.y, 0)).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, u.matrixWorld));
+      out.push(local);
+    }
+    return out;
+  }
+
   /* ================= Gesamtszene ================= */
-  function build(s, { detailLevel = 'auto', batch = false } = {}) {
+  function build(s, { detailLevel = 'auto', batch = false, example = true } = {}) {
+    // Anzeige ohne Beispielbestückung: Kundengeräte (Server, Switches, USV …) und deren Verkabelung weglassen
+    if (!example) s = { ...s, devices: (s.devices || []).filter(d => !isExampleDevice(d.type)) };
     const templates = new Map();
     const root = new THREE.Group(); root.name = 'Konfiguration';
     const nt = s.series === 'nt';
@@ -1327,7 +1344,7 @@ const RackModel = (() => {
     const nRow = nt ? 1 : s.racksPerRow, rows = nt ? 1 : s.rows, aisle = mm(s.aisleWidth || 1200);
     const total = nRow * rows;
     const detail = detailLevel === 'auto' ? total <= 4 : detailLevel !== 'low';
-    const cables = detail && total <= 4;
+    const cables = detail && total <= 4 && example;
     const scW = mm(300);
     const withSC = !nt && s.cooling === 'sideCooler';
     // Reihenaufbau: SideCooler nach je zwei Schränken bzw. rechts neben einem Einzelschrank
@@ -1390,8 +1407,9 @@ const RackModel = (() => {
     if (cont) for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * (rowLen / 2 + mm(30)), z = sz * (aisle / 2 + mm(10)); Stage.Doors.addObstacle(x - mm(30), z - mm(30), x + mm(30), z + mm(30), 'cont', 'Einhausung'); }
     for (const u of units) for (const d of (u.userData.doors || [])) Stage.Doors.register(d.pivot, d.info);
     Stage.Doors.finalize();
+
     if (batch) Batch.apply(root);
-    root.userData = { racks: units.filter(r => r.userData.rackId), coolers: units.filter(r => r.userData.cooler), containment: cont, rowLen, aisleWidth: aisle };
+    root.userData = { racks: units.filter(r => r.userData.rackId), coolers: units.filter(r => r.userData.cooler), containment: cont, rowLen, aisleWidth: aisle, occluders: rackOccluders(root, units) };
     return root;
   }
 

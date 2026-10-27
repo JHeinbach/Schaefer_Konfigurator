@@ -235,4 +235,6 @@ function createRackScenery({ container: scenery }) {
   };
 })();
 const Stage = createProductStage({ GFX, getApp: () => App, adapter: RackStageAdapter });
-Stage.onHotspot(({ anim }) => { const d = Stage.Doors.list.find(d => d.id === anim); if (d) { Stage.Doors.toggle(d); Stage.invalidate(true); } });
+// Drückpunkt und Klick auf die Tür selbst wirken gleich: Tür öffnen bzw. schließen, Türen-Knopf mitführen
+const syncDoorUi = () => setTimeout(() => { const any = Stage.Doors.list.some(d => d.target > 0.01); App.ui.doors = any; $('#tDoors').setAttribute('aria-pressed', any); Shell.scenePanel.refresh(); }, 0);
+Stage.onHotspot(({ anim }) => { const d = Stage.Doors.list.find(d => d.id === anim); if (d) { Stage.Doors.toggle(d); Stage.invalidate(true); syncDoorUi(); } });

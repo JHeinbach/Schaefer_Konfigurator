@@ -384,6 +384,9 @@ const DEVICES = {
   fire1:     { name: 'TITANUS RACK·SENS 1 HE (Detektion)', short: 'Brandfrüherkennung', u: 1, w: 5, kg: 6.4, d: 300, cat: 'system', pref: 'top', system: true, psu: 1 },
   dlcUnit:   { name: 'InRack DLC Wärmeübertrager 6 HE', short: 'InRack DLC', u: 6, w: 2000, kg: 95, d: 1002, cat: 'system', pref: 'bottom', system: true, psu: 2, heatless: true },
 };
+// Beispielbestückung = Stellvertreter für Kundengeräte (ohne SCHÄFER-Artikelnummer, keine Systemteile).
+// Sie lässt sich in der Anzeige ausblenden; Zubehör mit Artikelnummer und Systemteile bleiben immer sichtbar.
+const isExampleDevice = type => !!DEVICES[type] && !DEVICES[type].art && !DEVICES[type].system;
 const PALETTE = [
   { cat: 'net', items: ['patch24', 'switch48', 'core', 'firewall', 'fiber'] },
   { cat: 'compute', items: ['server1', 'server2', 'gpu4', 'kvm'] },

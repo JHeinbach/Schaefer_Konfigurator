@@ -221,7 +221,7 @@ Stage.onPick(h => {
   const i = h.info;
   if (i.kind === 'device' && !DEVICES[i.type].system) { App.ui.sel = i.id; if (curStep() !== 'fit') goStep('fit', { view: false, scroll: false }); else renderBody(); highlightSelection(); setTimeout(() => { const el = $(`.dev[data-dev="${i.id}"]`); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80); }
   else if (i.kind === 'cooler') goStep('climate', { view: false });
-  else if (i.kind === 'door') { setTimeout(() => { const any = Stage.Doors.list.some(d => d.target > 0.01); App.ui.doors = any; $('#tDoors').setAttribute('aria-pressed', any); Shell.scenePanel.refresh(); }, 0); }
+  else if (i.kind === 'door') syncDoorUi();   // geöffnet/geschlossen hat die Bühne bereits (Klick auf die Tür)
 });
 
 
