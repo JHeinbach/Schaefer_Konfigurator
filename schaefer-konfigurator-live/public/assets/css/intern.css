@@ -567,3 +567,5 @@ details.rulecard:hover > summary { background: color-mix(in srgb, var(--fill) 55
 .ki-anlagen { margin-top: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--info-soft); color: var(--ink); }
 .ki-anlagen p { margin: 0 0 8px; }
 .section-peek { margin: 4px 0 10px; } .section-peek > summary { cursor: pointer; font-size: var(--fs-md); color: var(--ink-3); padding: 4px 0; }
+.select-filter { display: block; width: 100%; min-height: 34px; margin: 0 0 6px; padding: 0 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--fill-3); color: var(--ink); font-size: var(--fs-md); }
+.select-filter:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }

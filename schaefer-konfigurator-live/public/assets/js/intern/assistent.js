@@ -295,7 +295,7 @@ function paintStep() {
   if (focusPath) { const next = $$('[data-path]', E.el).find(input => input.dataset.path === focusPath); if (next) { next.focus({ preventScroll: true }); if (selection) next.setSelectionRange?.(...selection); } }
   if (rackFields) E.rackEditor.mount($('#rackFields', E.el), E.step);
   if (isRack() && E.step === 'pruefen') E.rackEditor.mount($('#rackPresets', E.el), 'pruefen');
-  wrapEditorTables($('#stepBody', E.el));
+  wrapEditorTables($('#stepBody', E.el)); enhanceLongSelects($('#stepBody', E.el));
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
   paintPublishState();
   if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
@@ -314,6 +314,19 @@ const fld = (label, path, { help = '', type = 'text', area = false, ph = '', val
 const sel = (path, options, cur, { t = '', rerender = true, empty } = {}) => `<select data-path="${path}" ${t ? `data-t="${t}"` : ''} ${rerender ? 'data-rr="1"' : ''}>${empty !== undefined ? `<option value="">${esc(empty)}</option>` : ''}${options.map(([v, n]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
 const card = (title, sub, inner, acts = '') => `<section class="card ed-card"><h3>${title}${acts ? `<span style="display:flex;gap:8px;flex-wrap:wrap">${acts}</span>` : ''}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}</section>`;
 const itemFold = (key, label, sub, body) => { E.foldBodies.set(key, body); return `<details class="editor-item" data-fold="${esc(key)}"><summary><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</summary>${E.openFolds.has(key) ? `<div class="item-body">${body()}</div>` : ''}</details>`; };
+/* Lange Bauteil-/Materiallisten (CAD-Modelle mit Hunderten Teilen): Suchfeld direkt darüber, filtert die Einträge */
+function enhanceLongSelects(root) {
+  for (const select of $$('select', root)) {
+    if (select.options.length <= 25 || select.previousElementSibling?.classList.contains('select-filter')) continue;
+    const input = document.createElement('input');
+    input.type = 'search'; input.className = 'select-filter'; input.placeholder = `In ${select.options.length} Einträgen suchen …`; input.setAttribute('aria-label', 'Liste durchsuchen');
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      for (const o of select.options) o.hidden = !!q && !o.selected && !o.textContent.toLowerCase().includes(q) && o.value !== '';
+    });
+    select.before(input);
+  }
+}
 function wrapEditorTables(root) {
   for (const table of $$('table.vtable', root)) if (!table.parentElement.classList.contains('editor-table')) { const wrap = document.createElement('div'); wrap.className = 'editor-table'; table.before(wrap); wrap.append(table); }
 }
@@ -326,7 +339,7 @@ function onFold(event) {
   E.openFolds.add(key);
   if (!fold.querySelector('.item-body') && E.foldBodies.has(key) && !E.upload && !E.uploadBatch && !E.operation) {
     const body = document.createElement('div'); body.className = 'item-body'; body.innerHTML = E.foldBodies.get(key)(); fold.append(body);
-    wrapEditorTables(body);
+    wrapEditorTables(body); enhanceLongSelects(body);
     if (!E.canEdit) $$('input, select, textarea, [data-edit]', body).forEach(input => { input.disabled = true; });
   }
 }
@@ -475,6 +488,7 @@ function refreshNodeChoices() {
     const path = select.dataset.path.replace(/\.assemblies\.\d+\.originRef$/, ''), model = getPath(E.def, path), ref = getPath(E.def, select.dataset.path);
     if (model) select.innerHTML = '<option value="">– GLB-Dateiursprung –</option>' + materialScopeOptions(model, path, ref).replace('<option value="">Alle Bauteile mit diesem Material</option>', '');
   }
+  enhanceLongSelects($('#stepBody', E.el));
 }
 
 function textureMappingFields(material, path) {

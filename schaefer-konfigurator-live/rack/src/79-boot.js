@@ -203,6 +203,7 @@ document.addEventListener('keydown', e => {
   if (k === 't') { ensure3D(); $('#tDoors').click(); }
   else if (k === 's') { App.ui.sides = !App.ui.sides; applyToggles(); Shell.views.refreshKey(); }
   else if (k === 'm') { ensure3D(); App.ui.dims = !App.ui.dims; applyToggles(); }
+  else if (k === 'b') Shell.setExample(!App.ui.example);   // Beispielbestückung ein/aus
   else if (/^[1-9]$/.test(k) && Shell.views.list[+k - 1]) Shell.views.show(Shell.views.list[+k - 1].id);
   else if (App.ui.sel && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveDeviceBy(e.key === 'ArrowUp' ? 1 : -1); }
   else if (App.ui.sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); removeDevice(App.ui.sel); }

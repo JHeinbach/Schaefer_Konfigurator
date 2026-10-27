@@ -1,3 +1,15 @@
+<!-- claude:perfekt-20261027:start -->
+## Konfigurator-Überarbeitung: Kundenweg, 3D-Bedienung, Bilder, Produktpflege, KI-Prompts – 27.10.2026, 13:35 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #485356):** Beispielbestückung bei Racks schaltbar; Drückpunkte beidseitig, Türen auch direkt anklickbar; abgeschnittene/unscharfe Produktbilder; kurze KI-Prompts (GLB separat, Chat und Agenten); Produktanlage übersichtlich mit automatisch sichtbaren Fehlern und Führung zur Stelle; gleiche Animationen für Bauteilgruppen und Einzelteile; echte 4K/8K-Renderings; klarer Kundenweg; Darstellungsfehler.
+- **Ursachen (Auswahl):** Kachelbild war nicht an den 4:3-Rahmen gebunden und wurde beschnitten. Titelbilder entstanden mit nicht eingepasster Kamera und vor fertigem Modellaufbau. Seit Commit 361b9ca öffnete ein Klick auf die Racktür nichts mehr. GLB-Punkte schienen durch das Modell. Einzelteil-Bewegungen nutzten die CAD-Knotenskalierung, Gruppen nicht. Exportbilder nutzten die LOD-Stufe und Schatten der Live-Ansicht. Der Regel-Prompt bettete den kompletten Bauteilbaum samt Transformationen ein (bis 2 MB).
+- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 14. Kurz: Beispielbestückung (Taste B), Türklick überall, Innen-/Außenpunkte mit Korpus-Sichtschutz, Einzelteil = Baugruppe mit sich selbst als Bezug, Editor mit gleicher Feder, Titelbild-Fassung v2 (alte automatische Bilder werden erneuert), 4K/8K mit voller Detailstufe, Produktliste mit Suche/Filter/Gruppen, „Offene Punkte“ + „Zur Stelle“, Modellbefunde mit Pfad, Regeln eingeklappt mit Filter, Suchfelder für lange Listen, KI-Prompt ~8k mit kompakter Bauteilliste (große Modelle als Datei), Rack-Kachel in der Übersicht, Wegleiste für Kunden, mehrere Darstellungsfehler (Werkzeugleiste verdeckte Sockel, „Tür öffn…“, Schrittnamen, Handy-Überläufe).
+- **Prüfungen (lokal, Worktree `.claude/worktrees/perfekt`):** 269/269 Tests, Typen, Format, Build ohne Befunde. Browser (lokaler Server, lokale Testdatenbank ohne Online-Kopie): Rack-Türklick auf/zu, Punkte von hinten verdeckt, Beispielbestückung aus/an, GLB-Tür per Klick, Titelbilder 1600×1200 mittig, Rack-Kacheln vollständig, Fehlersprung über Schritte hinweg mit Fokus aufs Feld, Layoutprüfung per Skript bei 375 px und 1440 px (keine Überläufe). 1920×1080-Testrendering erzeugt. Nicht geprüft: echte Online-Produkte aus Supabase (keine `.env.quelle` auf diesem Gerät), echte 8K-Ausgabe auf schwacher Hardware.
+- **GitHub:** Branch `feat/konfigurator-perfekt` gepusht, PR folgt. Nicht gemergt, kein Deployment.
+- **Hinweis Hauptordner:** Der Hauptcheckout steht noch auf `codex/ki-produktpaket` (54 Commits hinter `main`) mit nicht committeten Codex-Änderungen; unverändert gelassen.
+
+<!-- claude:perfekt-20261027:end -->
+
 <!-- claude:tuerbutton-20261027:start -->
 ## Tür-Knopf bei Racks und eigenen Produkten, Cooler-Türen öffnen – 27.10.2026, 11:32 (Europe/Berlin), Claude Code
 
