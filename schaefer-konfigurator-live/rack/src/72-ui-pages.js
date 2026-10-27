@@ -63,11 +63,13 @@ function renderCatalog() {
   };
   page.innerHTML = `<div class="page-in pw">
     <button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(productName(s))}</button>
-    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Rack. Höheneinheiten, Breite, Tiefe und Ausstattung stellen Sie im nächsten Schritt im Konfigurator ein.</p></header>
+    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Rack. Höheneinheiten, Breite, Tiefe und Ausstattung stellen Sie im nächsten Schritt im Konfigurator ein.</p>${JOURNEY}</header>
     <div class="pw-grid">${products.map(card).join('')}</div>
-    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>.</p>
+    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>. Betriebs- und Büroeinrichtung finden Sie im <a href="/">SCHÄFER Konfigurator</a>.</p>
   </div>`;
 }
+// Der Weg des Kunden – überall gleich benannt: Produkt wählen → ausstatten → prüfen → anfragen
+const JOURNEY = `<ol class="pw-steps" aria-label="So funktioniert es"><li class="on"><b>1</b>Produkt wählen</li><li><b>2</b>Ausstattung zusammenstellen</li><li><b>3</b>Zusammenfassung prüfen</li><li><b>4</b>Unverbindlich anfragen</li></ol>`;
 function fitsText(p) {
   const f = p.fits; if (!f) return 'Universell';
   const parts = [];

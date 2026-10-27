@@ -254,7 +254,7 @@ a.row-item:hover .t { color: var(--brand-ink); }
 .prod-row .nm { display: grid; gap: 2px; min-width: 0; } .prod-row .nm > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prod-row .st { display: flex; gap: 6px; flex-wrap: wrap; }
 .empty.card { display: grid; justify-items: center; gap: 8px; padding: 48px 24px; text-align: center; color: var(--ink-3); }
-@media (max-width: 900px) { .prod-row { grid-template-columns: 48px minmax(0, 1fr) auto; } .prod-row > :nth-child(n+5) { display: none; } .prod-tools-r { margin-left: 0; } }
+@media (max-width: 900px) { .prod-row { grid-template-columns: 48px minmax(0, 1fr); gap: 4px 12px; } .prod-row .im { grid-row: span 2; } .prod-row .nm > * { white-space: normal; } .prod-row .st { grid-column: 2; } .prod-row .st:has(+ .is .badge) { display: flex; } .prod-row .is { grid-column: 2; } .prod-row .is:not(:has(.badge)) { display: none; } .prod-row > :nth-child(n+5) { display: none; } .prod-tools-r { margin-left: 0; } }
 .prod-card { display: grid; grid-template-rows: 170px auto; overflow: hidden; text-decoration: none; color: var(--ink); transition: box-shadow var(--t1), border-color var(--t1), transform var(--t1); }
 .prod-card:hover { box-shadow: var(--shadow-2); border-color: var(--line-2); transform: translateY(-1px); }
 .prod-card .im { background: var(--bg-stage); display: grid; place-items: center; color: var(--ink-4); position: relative; height: 170px; min-height: 0; overflow: hidden; }
@@ -557,3 +557,13 @@ details.rulecard[open] > summary::after { content: '−'; }
 details.rulecard > summary .badge { grid-column: 2; justify-self: start; }
 details.rulecard > .rule-body { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
 details.rulecard:hover > summary { background: color-mix(in srgb, var(--fill) 55%, transparent); border-radius: var(--r-lg); }
+/* Schmale Bildschirme: Knopfreihen im Assistenten umbrechen statt die Seite seitlich zu verbreitern */
+#stepBody [style*="display:flex"], #stepBody [style*="display: flex"], .ed-card > h3 > span { flex-wrap: wrap; }
+.editor .btn { max-width: 100%; white-space: normal; text-align: center; }
+/* KI-Import: Anleitung für Chat und Agenten, Bauteilliste als Datei */
+.ki-how { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--fill-3); }
+.ki-how > summary { cursor: pointer; padding: 10px 14px; font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
+.ki-how ul { margin: 0; padding: 0 18px 12px 34px; display: grid; gap: 6px; font-size: var(--fs-md); color: var(--ink-2); line-height: 1.5; }
+.ki-anlagen { margin-top: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--info-soft); color: var(--ink); }
+.ki-anlagen p { margin: 0 0 8px; }
+.section-peek { margin: 4px 0 10px; } .section-peek > summary { cursor: pointer; font-size: var(--fs-md); color: var(--ink-3); padding: 4px 0; }

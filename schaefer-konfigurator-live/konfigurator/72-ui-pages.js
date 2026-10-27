@@ -85,6 +85,8 @@ function renderChecks() {
    beim geöffneten Produkt ersatzweise ein frisch gerendertes Vorschaubild. */
 const CAT_ORDER = ['Arbeitsplätze', 'Arbeitstische & Werkbänke', 'Werkstatt- & Materialschränke', 'Schubladenschränke', 'Umwelt- & Gefahrstoffschränke', 'Spinde & Garderobe', 'Kleiderspinde', 'Büroschränke & Regale', 'Registraturen & Container', 'IT-Infrastruktur', 'Lochbleche'];
 const catRank = c => (CAT_ORDER.indexOf(c) + 1) || 99;
+// Der Weg des Kunden – überall gleich benannt: Produkt wählen → ausstatten → prüfen → anfragen
+const JOURNEY = `<ol class="pw-steps" aria-label="So funktioniert es"><li class="on"><b>1</b>Produkt wählen</li><li><b>2</b>Ausstattung zusammenstellen</li><li><b>3</b>Zusammenfassung prüfen</li><li><b>4</b>Unverbindlich anfragen</li></ol>`;
 let pwFilter = '';
 function renderCatalog() {
   const page = $('#catalogPage');
@@ -112,7 +114,7 @@ function renderCatalog() {
   };
   page.innerHTML = `<div class="page-in pw">
     ${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(DEF.name)}</button>` : ''}
-    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Produkt. Ausstattung, Maße und Farben stellen Sie im nächsten Schritt im Konfigurator ein.</p></header>
+    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Produkt. Ausstattung, Maße und Farben stellen Sie im nächsten Schritt im Konfigurator ein.</p>${JOURNEY}</header>
     ${cats.length > 1 ? `<nav class="pw-filter" aria-label="Kategorien"><button class="chip" data-act="pwFilter" data-arg="" aria-pressed="${!pwFilter}">Alle <span>${list.length}</span></button>${cats.map(c => `<button class="chip" data-act="pwFilter" data-arg="${esc(c)}" aria-pressed="${pwFilter === c}">${esc(c)}</button>`).join('')}</nav>` : ''}
     <div class="pw-grid">${shown.map(card).join('') || '<p class="hint">Derzeit sind keine Produkte verfügbar.</p>'}</div>
     <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a>${P.def ? ' oder <button class="lnk" data-act="request">unverbindlich anfragen</button>' : ''}.</p>

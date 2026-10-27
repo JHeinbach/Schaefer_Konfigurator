@@ -702,6 +702,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function anchorPoint() { return null; }
   const mirrored = () => false;
   function shotDoors(id) { return adapter.shotDoors ? adapter.shotDoors(id) : SHOTS[id] && SHOTS[id].doors; }
+  // Anteil der Bühnenhöhe, den die schwebende Werkzeugleiste unten verdeckt (0, wenn nicht sichtbar)
+  function toolbarCover() {
+    const wrap = host.closest('.stage-wrap, #stageWrap') || host.parentElement, bar = wrap?.querySelector('.pill-tools');
+    if (!wrap || !bar || !bar.offsetParent) return 0;
+    const w = wrap.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    return w.height > 0 ? Math.min(0.3, Math.max(0, (w.bottom - b.top) / w.height)) : 0;
+  }
   function shotPose(id, aspect = camera.aspect) {
     if (adapter.shotPose) return adapter.shotPose(id, { aspect, baseBox, r0Box, r0, root, poseForBox });
     const sh = SHOTS[id]; if (!sh || !baseBox || baseBox.isEmpty()) return null;
@@ -711,7 +718,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
       const dist = sh.span / (2 * Math.tan(Math.min(vf, hf) / 2));
       return { target, position: target.clone().addScaledVector(dir, dist) };
     }
-    const box = baseBox.clone(), hh = box.max.y - box.min.y; box.max.y += hh * 0.02; box.min.y -= hh * 0.08;   // unten Platz für die Werkzeugleiste
+    // Unten Platz für die schwebende Werkzeugleiste: so viel, wie sie die Bühne tatsächlich verdeckt (mind. 8 %)
+    const cover = toolbarCover(), box = baseBox.clone(), hh = box.max.y - box.min.y;
+    box.max.y += hh * 0.02; box.min.y -= hh * Math.max(0.08, cover / Math.max(0.5, 1 - cover) * 1.1);
     const p = poseForBox(box, sh.dir, sh.pad || 1.06, Math.min(SHOT_ASPECT, aspect));
     if (!sh.zoom && !sh.dy) return p;
     const dir = p.position.clone().sub(p.target), dist = dir.length(), target = p.target.clone(); target.y += sh.dy || 0;
