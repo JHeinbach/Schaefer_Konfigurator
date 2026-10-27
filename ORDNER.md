@@ -19,13 +19,16 @@ Laut `docs/VEROEFFENTLICHEN.md` ist Vercel mit diesem Repository verbunden und n
 
 ## Nur lokal (nicht im Repository, per `.gitignore` ausgeblendet)
 
-Diese Ordner können auf einem Rechner liegen, gehören aber nicht zum Projektstand:
+Am 27.10.2026 aufgeräumt (Freigabe Jakob):
 
-| Ordner | Was | Empfehlung |
-|---|---|---|
-| `SCHAEFER Konfigurator-Live/` (groß geschrieben, mit Leerzeichen) | Reste nach der Umbenennung in `schaefer-konfigurator-live` (13.–20.10.): nur `node_modules`, eine alte lokale Datenbank (`data/pglite`), Build-Ausgaben, alte `.vercel`-Verknüpfung. Keine Quelldateien. | Löschen, sobald die alte lokale Datenbank nicht mehr gebraucht wird |
-| `Umwandlung 3D modell/` | Testpaket vom 22.10. für den KI-Import (GLB + `produkt.json`) | Außerhalb des Repositorys ablegen (z. B. `~/Documents/Documents/3D Modelle`) |
-| `Gemini-Projektuebersicht-2026-10-14/` | Einmaliges Upload-Paket für Gemini | Archivieren oder löschen |
-| `.claude-shots/` | Bildschirmfotos aus einer Sitzung (18.10.) | Löschen |
-| `.claude/worktrees/` | Arbeitskopien einzelner Claude-Sitzungen (je ein Branch) | Nach dem Merge der Branches entfernen |
-| `.mcp.json` | Lokale MCP-Einstellung (Supabase) | Bleibt lokal |
+| Was | Wohin |
+|---|---|
+| `SCHAEFER Konfigurator-Live/` (Reste der Umbenennung, alte lokale Datenbank) | macOS-Papierkorb, wiederherstellbar bis zum Leeren |
+| `.claude-shots/` (Bildschirmfotos) | macOS-Papierkorb |
+| `Umwandlung 3D modell/` (KI-Import-Testpaket) | `~/Documents/Documents/3D Modelle/Umwandlung 3D modell/` |
+| `Gemini-Projektuebersicht-2026-10-14/` | `~/Documents/Documents/Backups/Schaefer-Archiv/` |
+| Gemergte Worktrees (`Schaefer_Konfigurator_main`, `_security`, `_supabase`, `.claude/worktrees/rack-bereich`, `pruefung-codex`, Codex `live-vercel`) | entfernt; offene Änderungen vorher gesichert: Branches `backup/worktree-konfigurator-neu-2026-10-27` und `backup/worktree-live-supabase-2026-10-27`, dazu Archive mit lokalen Datenbanken in `~/Documents/Documents/Backups/Schaefer-Archiv/` |
+
+Weiter lokal: `.claude/worktrees/` (laufende Arbeitskopien einzelner Sitzungen, nach dem Merge ihres Branches entfernen) und `.mcp.json` (lokale MCP-Einstellung).
+
+Hinweis: Im Hauptordner liegen `SCHAEFER Konfigurator-Plattform/` und `SCHAEFER Rack-Konfigurator/` noch an der alten Stelle, bis der dortige Branch den Stand von `main` mit `archiv/` übernimmt.
