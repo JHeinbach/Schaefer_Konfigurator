@@ -44,7 +44,7 @@ Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`
 1. Bausteine in `src/` bearbeiten; lokal `npm start`, `/rack` neu laden (Server-Module nach Änderung neu starten).
 2. Kein wörtliches `</script>` in Bausteinen.
 3. `npm test` (u. a. `tests/rack.test.mjs`, `tests/rack-db.test.mjs`, `tests/rack-katalog.test.mjs`), `npm run check`, `npm run typecheck`.
-4. Nach Änderungen an Modell, Licht oder Kamera: `SHOT_VERSION` in `src/73-ui-shell.js` erhöhen und die Vorlagenbilder neu erzeugen: `RACK_OEFFENTLICH=1 PORT=5202 node server/local.js`, dann `node tools/rack/vorlagenbilder.mjs --url http://localhost:5202/rack` (Headless-Chrome, schreibt `assets/views/`, `assets/thumbs/cut-preset-*` und das Manifest).
+4. Nach Änderungen an Modell, Licht oder Kamera: `SHOT_VERSION` in `src/73-ui-shell.js` erhöhen und die Vorlagenbilder neu erzeugen: `RACK_OEFFENTLICH=1 PORT=5202 node server/local.js`, dann `node tools/rack/vorlagenbilder.mjs --url http://localhost:5202/rack` (Headless-Chrome, schreibt `assets/views/`, `assets/thumbs/cut-preset-*`, das Manifest und mit `--teil optionen` die Optionsbilder `assets/options/`).
 
 Katalogtreue: `docs/rack-katalog/REFERENZATLAS.md` (welches Bauteil wie aussieht, Quelle, Umsetzung) und `docs/rack-katalog/schrank-bestellnummern.json` (alle Komplettschrank-Nummern des Katalogs IT-Rack, geprüft von `tests/rack-katalog.test.mjs`).
 

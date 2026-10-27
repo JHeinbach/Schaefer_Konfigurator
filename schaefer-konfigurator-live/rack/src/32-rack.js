@@ -412,7 +412,7 @@ const RackModel = (() => {
         if (px) {   // PX: Stellfüße M10 mit Sechskant
           const f = mesh(cyl(mm(8.5), mm(8.5), mm(7), 6), M.zincDark, { cast: true }); f.name = 'Stellfuß M10'; add(f, sx * (W / 2 - mm(28)), mm(6.5), sz * (D / 2 - mm(28)));
           add(mesh(cyl(mm(14), mm(16), mm(4), 20), M.plasticBlack), f.position.x, mm(2), f.position.z);
-        } else { const f = mesh(GFX.levelFoot(), M.vc, { cast: true }); f.name = 'Stellfuß M12'; f.scale.set(1, 16 / 40, 1); add(f, sx * (W / 2 - mm(32.75)), 0, sz * (D / 2 - mm(32.75))); }
+        } else { const f = mesh(GFX.levelFoot(), M.vc, { cast: true }); f.name = 'Stellfuß M12'; f.scale.set(1, 16 / 40, 1); add(f, sx * (W / 2 - mm(31.25)), 0, sz * (D / 2 - mm(31.25))); }   // Stellfußabstand E/H laut Maßtabelle S. 15 (B 600: 534,5 mm)
       }
     } else if (b === 'rubber') {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(mesh(cyl(mm(12), mm(14), mm(11), 20), M.rubber, { cast: true }), sx * (W / 2 - mm(40)), mm(5.5), sz * (D / 2 - mm(50)));
@@ -570,36 +570,83 @@ const RackModel = (() => {
   }
 
   /* ================= Slot-InCooler (im Rack, rechts neben der 19"-Ebene) ================= */
+  /* Slot-InCooler (IT-Cooling S. 33–35, Herstellerbild slot-in_cooler): 105 × 934–1.134 × 1.710 mm zwischen 19"-Ebene
+     und Seitenwand. Lange Seite zur 19"-Ebene als blankes verzinktes Blech; vorne schwarze Säule mit hellgrauer
+     Elektrobox (rot-gelber Hauptschalter, Display) und Anschlusskasten auf halber Höhe; hinten schwarze Säule mit
+     4 runden Ventilatoren, die zur 19"-Ebene vorstehen; unten Kupferrohre 1" mit Messingverschraubungen, Kondensat ½". */
   function slotInCooler(s, { innerHalf, P, y0, Hf, zf, zB }) {
-    const g = new THREE.Group(); g.name = 'Slot-InCooler';
-    const h = Math.min(mm(1710), Hf - 2 * P - mm(20)), w = mm(105), d = Math.max(mm(500), zf - zB - mm(60));
-    const x = innerHalf - w / 2 - mm(4), yc = y0 + P + mm(10) + h / 2, zc = (zf + zB) / 2 - mm(20);
-    const shell = mesh(box(w, h, d), M.steelBlack, { cast: true }); shell.position.set(x, yc, zc); g.add(shell);
-    for (let i = 0; i < 4; i++) { const f = GFX.fanUnit(120, { grille: true }); f.rotation.y = -Math.PI / 2; f.scale.setScalar(0.72); f.position.set(x - w / 2 - mm(2), yc + h / 2 - mm(360) - i * mm(h > mm(1500) ? 330 : 250), zc - d * 0.25); g.add(f); }
-    const ctrl = mesh(box(w + mm(2), mm(180), mm(240)), M.devBody); ctrl.name = 'Regelung'; ctrl.position.set(x, yc + h / 2 - mm(100), zc + d / 2 - mm(130)); g.add(ctrl);
-    const disp = mesh(plane(mm(60), mm(24)), screenMat('slotDisp', '22,4 °C', { w: 256, h: 96, font: '700 54px "JetBrains Mono", monospace', color: '#DDF6FF', bg: '#0B2330' }));
-    disp.rotation.y = -Math.PI / 2; disp.position.set(x - w / 2 - mm(1.2), yc + h / 2 - mm(90), zc + d / 2 - mm(130)); g.add(disp);
-    const hx = mesh(box(mm(20), h - mm(300), d * 0.9), memo('hexCoil', () => new THREE.MeshStandardMaterial({ name: 'Mikrokanal-Wärmeübertrager', color: '#9FC3DA', metalness: 0.7, roughness: 0.4 }))); hx.position.set(x + mm(30), yc - mm(60), zc); g.add(hx);
-    for (const dz of [0, mm(60)]) { const hl = Math.max(mm(20), yc - h / 2 - y0); const pipe = mesh(cyl(mm(14), mm(14), hl, 16), M.insulation); pipe.position.set(x, y0 + hl / 2, zc - d / 2 + mm(60) + dz); g.add(pipe); }
+    const g = new THREE.Group(); g.name = 'Slot-InCooler 10 kW';
+    const h = Math.min(mm(1710), Hf - 2 * P - mm(20)), w = mm(105), d = Math.min(mm(1134), Math.max(mm(500), zf - zB - mm(60)));
+    const x = innerHalf - w / 2 - mm(4), yb = y0 + P + mm(10), yc = yb + h / 2, zc = (zf + zB) / 2 - mm(20);
+    const zFront = zc + d / 2, colD = mm(150);
+    const black = powder('9005');
+    const light = memo('slotBoxGrey', () => new THREE.MeshStandardMaterial({ name: 'Elektrobox hellgrau', color: '#C9CDD0', metalness: 0.3, roughness: 0.5 }));
+    const add = (m, px, py, pz) => { m.position.set(px, py, pz); g.add(m); return m; };
+    // Verzinkte Seitenplatte (Wärmeübertragermodul) zur 19"-Ebene, Fuge der beiden verschiebbaren Module
+    const pD = d - 2 * colD;
+    add(mesh(box(w - mm(10), h - mm(40), pD), M.zinc, { cast: true, receive: true }), x + mm(5), yc, zFront - colD - pD / 2).name = 'Wärmeübertragermodul (verzinkt)';
+    add(mesh(box(mm(2), h - mm(60), mm(3)), M.seal), x - w / 2 + mm(4), yc, zFront - colD - pD * 0.45).name = 'Modulfuge';
+    // Vordere Säule (schwarz) mit Elektrobox und Anschlusskasten
+    add(mesh(rbox(w, h, colD, mm(2), 2), black, { cast: true }), x, yc, zFront - colD / 2).name = 'Ventilatormodul vorne';
+    // Ausblasgitter zur 19"-Ebene (Katalog S. 33: schwarze, geschlitzte Säule mit Display-Fenster auf halber Höhe)
+    const grill = memo('slotGrill' + Math.round(h * 1000), () => { const holes = []; for (let y = -h / 2 + mm(260); y < h / 2 - mm(260); y += mm(16)) if (Math.abs(y - (h * 0.48 - h / 2)) > mm(60)) holes.push(slotPath(0, y, colD - mm(40), mm(7))); return holedPlate('slotGrill' + Math.round(h * 1000), colD - mm(10), h - mm(20), mm(1.5), holes); });
+    const gr = mesh(grill, black); gr.rotation.y = -Math.PI / 2; gr.position.set(x - w / 2 - mm(1), yc, zFront - colD / 2); gr.name = 'Ausblasgitter'; g.add(gr);
+    add(mesh(box(mm(2), h - mm(540), colD - mm(50)), M.steelBlack), x - w / 2 + mm(4), yc, zFront - colD / 2);
+    const kp = memo('slotKeypad', () => { const parts = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) parts.push([new THREE.BoxGeometry(mm(2), mm(9), mm(9)), '#5C6369', mat4(0, -r * mm(13), (c - 1) * mm(13))]); return mergeColored(parts); });
+    const kpm = mesh(kp, M.vc); kpm.position.set(x - w / 2 - mm(2), yb + h - mm(140), zFront - colD / 2); kpm.name = 'Tastenfeld'; g.add(kpm);
+    const disp2 = mesh(plane(mm(70), mm(44)), screenMat('slotDisp2', 'Zuluft 22 °C', { w: 256, h: 160, font: '700 34px "Inter"', color: '#0B2330', bg: '#9FD3F2' })); disp2.rotation.y = -Math.PI / 2; disp2.position.set(x - w / 2 - mm(2.5), yb + h - mm(70), zFront - colD / 2); g.add(disp2);
+    const eb = add(mesh(rbox(w + mm(2), mm(200), colD + mm(4), mm(2), 2), light), x, yb + h - mm(100), zFront - colD / 2); eb.name = 'Elektrobox';
+    const sw = add(mesh(box(mm(36), mm(36), mm(6)), memo('mainSwitch', () => new THREE.MeshStandardMaterial({ name: 'Hauptschalter', color: '#E3B617', roughness: 0.5 }))), x, yb + h - mm(50), zFront + mm(3)); sw.name = 'Hauptschalter';
+    add(mesh(box(mm(8), mm(30), mm(8)), memo('redKnob', () => new THREE.MeshStandardMaterial({ color: '#C4161C', roughness: 0.4 }))), x, yb + h - mm(50), zFront + mm(8));
+    const disp = mesh(plane(mm(56), mm(24)), screenMat('slotDisp', '22,4 °C', { w: 256, h: 96, font: '700 54px "JetBrains Mono", monospace', color: '#DDF6FF', bg: '#0B2330' }));
+    disp.position.set(x, yb + h - mm(120), zFront + mm(2.3)); g.add(disp);
+    for (const [dy, c] of [[0, 'g'], [mm(12), 'a']]) { const l = mesh(GFX.sphere(mm(1.8), 10), GFX.ledMat(c, true)); l.position.set(x + mm(36), yb + h - mm(150) - dy, zFront + mm(2.3)); g.add(l); }
+    const cbx = add(mesh(rbox(w + mm(2), mm(90), mm(60), mm(2), 2), light), x, yb + h * 0.48, zFront - mm(30)); cbx.name = 'Anschlusskasten';
+    // Hintere Säule (schwarz) mit 4 Ventilatoren zur 19"-Ebene
+    const zr = zFront - d + colD / 2;
+    add(mesh(rbox(w, h, colD, mm(2), 2), black, { cast: true }), x, yc, zr).name = 'Ventilatorsäule hinten';
+    for (let i = 0; i < 4; i++) {
+      const f = GFX.fanUnit(120, { grille: true }); f.rotation.y = -Math.PI / 2; f.name = 'Ventilator ' + (i + 1);
+      f.position.set(x - w / 2 - mm(13), yb + h - mm(330) - i * ((h - mm(560)) / 3), zr); g.add(f);
+    }
+    // Wasseranschlüsse unten vorne: Kupfer 1" mit Messingverschraubungen, Kondensat ½"
+    const pipeBot = mm(20), pl = Math.max(mm(40), yb - pipeBot);
+    for (const [dz, ring] of [[-mm(40), M.pipeSupply], [-mm(95), M.pipeReturn]]) {
+      const zp = zFront + dz;
+      add(mesh(cyl(mm(16.7), mm(16.7), pl + mm(60), 18), M.copper), x, pipeBot + (pl + mm(60)) / 2, zp).name = 'Kaltwasser 1" (DN25)';
+      add(mesh(cyl(mm(21), mm(21), mm(22), 6), M.brass), x, yb + mm(10), zp).name = 'Verschraubung Messing';
+      add(mesh(cyl(mm(18), mm(18), mm(10), 18), ring), x, yb - mm(20), zp);
+    }
+    add(mesh(cyl(mm(8.5), mm(8.5), pl, 14), M.copper), x + mm(30), pipeBot + pl / 2, zFront - mm(130)).name = 'Kondensat ½" (DN15)';
+    for (let k = 0; k < 8; k++) { const bend = mesh(GFX.torus(mm(7), mm(2.6), 6, 12, Math.PI), M.copper); bend.rotation.set(Math.PI, Math.PI / 2, 0); bend.position.set(x + mm(20), yb + mm(16), zFront - colD - mm(40) - k * (pD - mm(80)) / 7); g.add(bend); }
     return g;
   }
-  /* ================= WallCooler (auf Konsole seitlich am Rack) ================= */
+  /* ================= WallCooler (auf Konsole seitlich am Rack) =================
+     Herstellerbild wallcooler: schwarzer Schrank in Racktiefe, Oberkante = Rackoberkante, geschlossene Tür mit
+     kleinem Anzeigefeld oben, Griff neben dem Rackgriff, Scharniere außen; verzinktes Untergestell aus Vierkantrohr. */
   function wallCooler(s, { W, y0, Hf, D }) {
     const g = new THREE.Group(); g.name = 'IS-1 SC WallCooler';
-    const w = mm(300), h = Math.min(mm(1500), Hf - mm(100)), d = Math.min(mm(800), D);
+    const w = mm(300), h = Math.min(mm(1500), Hf - mm(100)), d = Math.min(mm(1000), D);
     const x = -W / 2 - w / 2 - mm(2), top = y0 + Hf, zc = D / 2 - d / 2;
     const pm = powder(s.color);
-    const shell = mesh(box(w, h, d), pm, { cast: true, receive: true }); shell.position.set(x, top - h / 2, zc); g.add(shell);
-    const door = mesh(box(w - mm(6), h - mm(6), mm(4)), pm, { cast: true }); door.position.set(x, top - h / 2, D / 2 + mm(2)); g.add(door);
-    const grille = memo('wcGrille', () => { const holes = []; for (let r = 0; r < 12; r++) holes.push(slotPath(0, -mm(110) + r * mm(20), mm(200), mm(8))); return holedPlate('wcGrille', mm(240), mm(260), mm(1.5), holes); });
-    for (const yy of [top - mm(330), top - h + mm(200)]) { const gr = mesh(grille, M.steelBlack); gr.position.set(x, yy, D / 2 + mm(4.5)); g.add(gr); }
-    const disp = mesh(plane(mm(80), mm(30)), screenMat('wcDisp', 'Zuluft 22 °C', { w: 256, h: 96, font: '700 40px "Inter"', color: '#E6F6FF', bg: '#0B2330' })); disp.position.set(x, top - mm(120), D / 2 + mm(4.3)); g.add(disp);
-    const hd = handleFor('std', 'is1'); hd.position.set(x + w / 2 - mm(40), top - h / 2, D / 2 + mm(4)); g.add(hd);
-    // Konsole (Untergestell)
+    const add = (m, px, py, pz) => { m.position.set(px, py, pz); g.add(m); return m; };
+    add(mesh(rbox(w, h, d - mm(22), mm(2), 2), pm, { cast: true, receive: true }), x, top - h / 2, zc - mm(11)).name = 'Gehäuse WallCooler';
+    const door = new THREE.Group(); door.name = 'Tür WallCooler'; door.position.set(x, top - h / 2, D / 2); g.add(door);
+    door.add(mesh(rbox(w - mm(4), h - mm(6), mm(22), mm(2), 2), pm, { cast: true }).translateZ(-mm(11)));
+    const win = mesh(rbox(mm(80), mm(96), mm(2), mm(2), 2), M.plasticBlack); win.position.set(-mm(60), h / 2 - mm(150), mm(0.6)); win.name = 'Anzeigefeld'; door.add(win);
+    const disp = mesh(plane(mm(60), mm(30)), screenMat('wcDisp2', '22 °C', { w: 256, h: 128, font: '700 64px "JetBrains Mono", monospace', color: '#E6F6FF', bg: '#0B2330' })); disp.position.set(-mm(60), h / 2 - mm(140), mm(1.8)); door.add(disp);
+    const hd = handleFor(s.lock, 'is1'); hd.position.set(w / 2 - mm(30), Math.min(mm(250), h / 2 - mm(200)), 0); door.add(hd);
+    for (const f of [-0.4, 0, 0.4]) { const hg = mesh(GFX.hinge(), M.vc, { cast: true }); hg.scale.x = -1; hg.position.set(-w / 2 + mm(2), f * h, mm(1)); hg.name = 'Scharnier'; door.add(hg); }
+    // Verzinktes Untergestell: 4 Vierkantrohre 50 × 50, Rahmen oben und Bodentraverse, Stellfüße
     const legH = top - h;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const leg = mesh(box(mm(40), legH, mm(40)), M.steelBlack, { cast: true }); leg.position.set(x + sx * (w / 2 - mm(20)), legH / 2, zc + sz * (d / 2 - mm(20))); g.add(leg); }
-    for (const yy of [mm(60), legH - mm(15)]) { const rail = mesh(box(w, mm(30), d), M.steelBlack); rail.position.set(x, yy, zc); g.add(rail); }
-    for (const dz of [-mm(40), mm(40)]) { const pipe = mesh(cyl(mm(9), mm(9), legH, 12), M.copper); pipe.position.set(x - w / 2 + mm(30), legH / 2, zc - d / 2 + mm(80) + dz); g.add(pipe); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      add(mesh(box(mm(50), legH - mm(16), mm(50)), M.zinc, { cast: true }), x + sx * (w / 2 - mm(25)), mm(16) + (legH - mm(16)) / 2, zc + sz * (d / 2 - mm(25))).name = 'Untergestell Vierkantrohr';
+      const f = mesh(GFX.levelFoot(), M.vc); f.scale.set(1, 16 / 40, 1); add(f, x + sx * (w / 2 - mm(25)), 0, zc + sz * (d / 2 - mm(25)));
+    }
+    for (const sz of [-1, 1]) add(mesh(box(w, mm(40), mm(50)), M.zinc), x, legH - mm(20), zc + sz * (d / 2 - mm(25)));
+    for (const sx of [-1, 1]) add(mesh(box(mm(50), mm(40), d), M.zinc), x + sx * (w / 2 - mm(25)), legH - mm(20), zc);
+    add(mesh(box(w - mm(100), mm(60), d - mm(100)), M.zincDark), x, mm(140), zc).name = 'Bodentraverse';
+    for (const dz of [-mm(40), mm(40)]) { const pipe = mesh(cyl(mm(9), mm(9), legH - mm(60), 12), M.copper); pipe.position.set(x - w / 2 + mm(70), (legH - mm(60)) / 2 + mm(30), zc - d / 2 + mm(120) + dz); g.add(pipe); }
     g.userData.extra = { x0: x - w / 2, x1: x + w / 2, z0: zc - d / 2, z1: zc + d / 2 };
     return g;
   }
@@ -611,23 +658,50 @@ const RackModel = (() => {
     pivot.position.set(W / 2, y, zOuter + t);
     const leaf = new THREE.Group(); leaf.position.x = -W / 2;
     const frameM = powder('9005');
-    for (const [bw, bh, bx, by] of [[W, mm(70), 0, H / 2 - mm(35)], [W, mm(70), 0, -H / 2 + mm(35)], [mm(60), H, -W / 2 + mm(30), 0], [mm(60), H, W / 2 - mm(30), 0], [W, mm(50), 0, 0]]) { const b = mesh(box(bw, bh, t), frameM, { cast: true }); b.position.set(bx, by, -t / 2); leaf.add(b); }
-    const matM = memo('bcMat', () => new THREE.MeshStandardMaterial({ name: 'Filtermatte', color: '#CDBB98', roughness: 1 }));
-    const coilM = memo('bcCoil', () => new THREE.MeshStandardMaterial({ name: 'Lamellen-Wärmeübertrager', color: '#8FA6B5', metalness: 0.7, roughness: 0.4 }));
+    // Schmaler schwarzer Rahmen (Herstellerbild Back-Cooler), Mittelriegel als dünne silberne Leiste
+    for (const [bw, bh, bx, by] of [[W, mm(50), 0, H / 2 - mm(25)], [W, mm(50), 0, -H / 2 + mm(25)], [mm(40), H, -W / 2 + mm(20), 0], [mm(40), H, W / 2 - mm(20), 0]]) { const b = mesh(box(bw, bh, t), frameM, { cast: true }); b.position.set(bx, by, -t / 2); leaf.add(b); }
+    { const bar = mesh(rbox(W - mm(80), mm(18), mm(10), mm(3), 2), M.stainless); bar.position.set(0, 0, mm(3)); bar.name = 'Mittelriegel'; leaf.add(bar); const bb = mesh(box(W - mm(80), mm(30), t - mm(10)), frameM); bb.position.set(0, 0, -t / 2); leaf.add(bb); }
+    // Gleichrichter mit Filtermatte G3 (sandfarben, Herstellerbild), dahinter Lamellen-Wärmeübertrager
+    const matM = memo('bcMat2', () => { const t = GFX.filterMatTex().clone(); t.repeat.set(3, 4); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ name: 'Filtermatte G3', map: t, roughness: 1 }); });
+    const coilM = memo('bcCoil2', () => new THREE.MeshStandardMaterial({ name: 'Lamellen-Wärmeübertrager', map: GFX.finTex('#9AA9B4'), metalness: 0.7, roughness: 0.4 }));
     for (const sy of [-1, 1]) {
-      const m2 = mesh(box(W - mm(120), H / 2 - mm(110), mm(8)), matM); m2.position.set(0, sy * (H / 4), -mm(8)); leaf.add(m2);
-      const coil = mesh(box(W - mm(120), H / 2 - mm(110), mm(60)), coilM); coil.position.set(0, sy * (H / 4), -mm(60)); leaf.add(coil);
+      const mw = W - mm(84), mh = H / 2 - mm(68);
+      const m2 = mesh(plane(mw, mh), matM); m2.position.set(0, sy * (H / 4 + mm(8)), mm(0.5)); m2.name = 'Filtermatte G3'; leaf.add(m2);
+      for (const ex of [-1, 1]) { const e = mesh(box(mm(6), mh, mm(10)), M.seal); e.position.set(ex * (mw / 2 + mm(3)), sy * (H / 4 + mm(5)), -mm(4)); leaf.add(e); }
+      const coil = mesh(box(mw, mh, mm(60)), coilM); coil.position.set(0, sy * (H / 4 + mm(5)), -mm(55)); leaf.add(coil);
     }
-    for (const f of [-0.38, 0, 0.38]) { const joint = mesh(cyl(mm(30), mm(30), mm(60), 20), M.stainless); joint.name = 'Drehgelenk'; joint.position.set(W / 2, f * H, -mm(20)); leaf.add(joint); }
-    for (const [dy, mat] of [[0, M.pipeSupply], [mm(60), M.pipeReturn]]) { const hose = mesh(cyl(mm(22), mm(22), mm(300), 16), M.hoseBlack); hose.position.set(W / 2 - mm(32), H / 2 + mm(150) + dy, -mm(60)); leaf.add(hose); const ring = mesh(cyl(mm(23), mm(23), mm(20), 16), mat); ring.position.set(W / 2 - mm(32), H / 2 + mm(20) + dy, -mm(60)); leaf.add(ring); }
+    // Wasserführende Drehgelenke auf der Scharnierachse oben (Vorlauf/Rücklauf, Achsabstand 50,5 mm, Ø 60 mm),
+    // darüber Flexschläuche 1¼" flachdichtend zur Rohrtrasse; dazu zwei normale Türscharniere
+    for (const [k, mat] of [[0, M.pipeSupply], [1, M.pipeReturn]]) {
+      const yJ = H / 2 - mm(60) - k * mm(50.5);
+      const joint = mesh(cyl(mm(30), mm(30), mm(38.5), 24), M.stainless); joint.name = 'Drehgelenk ' + (k ? 'Rücklauf' : 'Vorlauf'); joint.position.set(W / 2 - mm(30), yJ, -mm(60)); leaf.add(joint);
+      const ring = mesh(GFX.torus(mm(30.5), mm(1.6), 8, 32), mat); ring.rotation.x = Math.PI / 2; ring.position.set(W / 2 - mm(30), yJ + mm(18), -mm(60)); leaf.add(ring);
+      const hl = mm(220) + mm(60) + k * mm(50.5);
+      const hose = mesh(cyl(mm(21), mm(21), hl, 18), M.hoseBlack); hose.name = 'Flexschlauch 1¼" ' + (k ? 'Rücklauf' : 'Vorlauf'); hose.position.set(W / 2 - mm(30) - (k ? mm(46) : 0), yJ + hl / 2, -mm(60)); leaf.add(hose);
+      if (k) { const el = mesh(cyl(mm(21), mm(21), mm(46), 18), M.hoseBlack); el.rotation.z = Math.PI / 2; el.position.set(W / 2 - mm(53), yJ, -mm(60)); leaf.add(el); }
+    }
+    for (const f of [-0.4, 0.05]) { const hg = mesh(GFX.hinge(), M.vc, { cast: true }); hg.scale.x = -1; hg.position.set(W / 2, f * H, mm(1)); hg.name = 'Scharnier'; leaf.add(hg); }
+    // Lufttrennung mit Bürstenleisten an den Längsseiten
+    for (const ex of [-1, 1]) { const br = mesh(box(mm(12), H - mm(160), mm(30)), M.brush); br.position.set(ex * (W / 2 - mm(6)), 0, -t - mm(15)); br.name = 'Lufttrennung Bürstenleiste'; leaf.add(br); }
     const hd = handleFor(s.lock, 'is1'); hd.position.set(-W / 2 + mm(32), 0, 0); leaf.add(hd);
     if (s.backCoolerIVU) {
+      // Inside Ventilation-Unit (Katalog IT-Cooling S. 56–57): schwarze Säule 403/503/603 × 1.702/1.902 × 153 mm,
+      // 4 EC-Axialventilatoren übereinander in quadratischen Gitterrahmen, Bedienfeld mit rot-gelbem Hauptschalter
       const ivu = new THREE.Group(); ivu.name = 'Inside Ventilation-Unit';
-      const ivW = mm({ 600: 403, 700: 503, 800: 603 }[s.width] || 403), ivH = H - mm(300);
-      ivu.add(mesh(box(ivW, ivH, mm(20)), frameM));
-      for (let i = 0; i < 4; i++) { const f = GFX.fanUnit(200); f.rotation.y = Math.PI; f.scale.setScalar(0.85); f.position.set((i % 2 - 0.5) * ivW * 0.5, (i < 2 ? 1 : -1) * ivH * 0.28, -mm(15)); ivu.add(f); }
-      const sw = mesh(box(mm(40), mm(40), mm(20)), memo('mainSwitch', () => new THREE.MeshStandardMaterial({ name: 'Hauptschalter', color: '#E3B617', roughness: 0.5 }))); sw.position.set(0, 0, -mm(20)); ivu.add(sw);
-      const knob = mesh(box(mm(10), mm(34), mm(10)), memo('redKnob', () => new THREE.MeshStandardMaterial({ color: '#C4161C', roughness: 0.4 }))); knob.position.set(0, 0, -mm(32)); ivu.add(knob);
+      const ivW = mm({ 600: 403, 700: 503, 800: 603 }[s.width] || 403), ivH = mm(H > mm(2000) ? 1902 : 1702);
+      ivu.add(mesh(box(ivW, ivH, mm(20)), frameM, { cast: true }));
+      for (const ex of [-1, 1]) ivu.add(mesh(box(mm(20), ivH, mm(153)), frameM).translateX(ex * (ivW / 2 - mm(10))).translateZ(mm(66)));
+      const fanD = Math.min(ivW - mm(70), mm(330)), panelH = mm(170), pitch = (ivH - panelH - mm(60)) / 4;
+      for (let i = 0; i < 4; i++) {
+        const yy = ivH / 2 - mm(30) - pitch * (i + 0.5) - (i >= 2 ? panelH : 0);
+        const fr = mesh(holedPlate('ivuFr' + Math.round(fanD * 1000), fanD + mm(30), fanD + mm(30), mm(3), [circlePath(0, 0, fanD / 2)]), M.plasticBlack); fr.position.set(0, yy, -mm(12)); ivu.add(fr);
+        const f = GFX.fanUnit(Math.round(fanD * 1000)); f.rotation.y = Math.PI; f.position.set(0, yy, -mm(22)); f.name = 'EC-Axialventilator ' + (i + 1); ivu.add(f);
+      }
+      const py = ivH / 2 - mm(30) - 2 * pitch - panelH / 2;
+      const pnl = mesh(rbox(ivW - mm(60), panelH - mm(20), mm(8), mm(3), 2), M.devBody); pnl.position.set(0, py, -mm(14)); pnl.name = 'Bedienfeld'; ivu.add(pnl);
+      const sw = mesh(box(mm(44), mm(44), mm(16)), memo('mainSwitch', () => new THREE.MeshStandardMaterial({ name: 'Hauptschalter', color: '#E3B617', roughness: 0.5 }))); sw.position.set(-mm(60), py, -mm(22)); ivu.add(sw);
+      const knob = mesh(box(mm(10), mm(36), mm(10)), memo('redKnob', () => new THREE.MeshStandardMaterial({ color: '#C4161C', roughness: 0.4 }))); knob.position.set(-mm(60), py, -mm(33)); ivu.add(knob);
+      const ivd = mesh(plane(mm(56), mm(22)), screenMat('ivuDisp', '1,5 m/s', { w: 256, h: 96, font: '700 54px "JetBrains Mono", monospace', color: '#DDF6FF', bg: '#0B2330' })); ivd.rotation.y = Math.PI; ivd.position.set(mm(50), py, -mm(18.6)); ivu.add(ivd);
       ivu.position.set(0, 0, -t - mm(30)); leaf.add(ivu);
     }
     pivot.add(leaf);
@@ -637,33 +711,92 @@ const RackModel = (() => {
     return { holder, doors: [{ pivot, info: { side: 'rear', w: W, t, leafDir: -1, specMax: 180, name: pivot.name } }] };
   }
 
-  /* ================= SideCooler (eigenes 300-mm-Gehäuse in der Reihe) ================= */
+  /* ================= SideCooler (eigenes 300-mm-Gehäuse in der Reihe) =================
+     Nach Herstellerbild IT-Cooling-Enterprise: schwarzer Rahmen (25-mm-Raster) mit geschlossener Stahltür
+     (Innenblech, Touch-Display außen oben), hellgraues Innenchassis, senkrechter Stapel EC-Ventilatormodule
+     (hellgraue Platte mit 4 Nieren-Durchbrüchen, silberne Motornabe), oben hellgraue Steuerungsbox mit
+     Lüftungsschlitzen und Buchsen, zur Rackseite großflächiger hellblauer Lamellen-Wärmeübertrager im Rahmen,
+     unten leerer Anschlussraum. Tiefe 1.000/1.200, Höhe = Rackhöhe. */
   function sideCoolerUnit(s, key) {
     const SC = SIDECOOLERS[key] || SIDECOOLERS.ent30;
     const g = new THREE.Group(); g.name = SC.name;
     const w = mm(297), h = mm(Math.min(2200, rackHeightMm(s))), d = mm(Math.max(1000, Math.min(1200, s.depth)) - 3);
     const base = mm(BASES[s.base].h);
     const pm = powder(s.color);
+    const chassis = memo('scChassis', () => new THREE.MeshStandardMaterial({ name: 'Innenchassis Stahl hellgrau', color: '#CDD1D4', metalness: 0.35, roughness: 0.45 }));
     const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
-    for (const sx of [-1, 1]) add(mesh(box(mm(1.5), h, d), pm, { cast: true, receive: true }), sx * (w / 2 - mm(0.75)), base + h / 2, 0);
-    add(mesh(box(w, mm(2), d), pm, { receive: true }), 0, base + h, 0);
-    add(mesh(box(w, h, mm(2)), pm), 0, base + h / 2, -d / 2);
-    const fanM = memo('ecFan', () => new THREE.MeshStandardMaterial({ name: 'EC-Ventilatormodul', color: '#A7ADB3', metalness: 0.6, roughness: 0.4 }));
-    for (let i = 0; i < SC.fans; i++) {
-      const y = base + mm(260) + i * ((h - mm(520)) / Math.max(1, SC.fans - 1));
-      add(mesh(box(w - mm(20), mm(260), mm(60)), fanM), 0, y, d / 2 - mm(120));
-      const f = GFX.fanUnit(200, { grille: true }); f.scale.setScalar(0.95); f.position.set(0, y, d / 2 - mm(85)); g.add(f);
+    const P = mm(PROFILE);
+    // Rahmen: 4 Eckprofile mit Systemlochung, Dach- und Bodenrahmen
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      add(mesh(box(mm(40), h - mm(80), mm(40)), pm, { cast: true, receive: true }), sx * (w / 2 - mm(20)), base + h / 2, sz * (d / 2 - mm(20))).name = 'Rahmenprofil';
+      const hs = mesh(GFX.holeStrip(h - mm(160), 14, 25, 6), pm); hs.position.set(sx * (w / 2 - mm(20)), base + h / 2, sz * (d / 2 - mm(40.5))); g.add(hs);
     }
-    const coil = memo('scCoil' + !!SC.dx, () => new THREE.MeshStandardMaterial({ name: 'Lamellen-Wärmeübertrager', color: SC.dx ? '#3A3F46' : '#8EC5E6', metalness: 0.65, roughness: 0.35 }));
-    for (const sx of [-1, 1]) { const c = mesh(box(mm(20), h - mm(200), d * 0.55), coil); c.rotation.y = sx * 0.35; c.position.set(sx * mm(70), base + h / 2, -d * 0.12); g.add(c); }
-    // Anschlüsse Kaltwasser/Kältemittel im Boden
-    for (const [dx, mat] of [[-mm(50), M.pipeSupply], [mm(50), M.pipeReturn]]) { const p = mesh(cyl(mm(20), mm(20), mm(120), 16), M.insulation); p.position.set(dx, base + mm(40), -d / 2 + mm(120)); g.add(p); const r = mesh(cyl(mm(21), mm(21), mm(16), 16), mat); r.position.set(dx, base + mm(90), -d / 2 + mm(120)); g.add(r); }
-    // Fronttür mit Sichtfenster + Touch-Display
+    for (const yy of [base + mm(20), base + h - mm(20)]) { for (const sz of [-1, 1]) add(mesh(box(w, mm(40), mm(40)), pm, { cast: true }), 0, yy, sz * (d / 2 - mm(20))); for (const sx of [-1, 1]) add(mesh(box(mm(40), mm(40), d - mm(80)), pm), sx * (w / 2 - mm(20)), yy, 0); }
+    add(mesh(box(w, mm(1.5), d), pm, { receive: true }), 0, base + h - mm(0.75), 0).name = 'Dach';
+    // Seitenwand außen (rackabgewandt, 2-teilig) und Rückwand; zur Rackseite offen (angereiht)
+    for (const zz of [-1, 1]) add(mesh(box(mm(1.5), h - mm(4), d / 2 - mm(2)), pm, { cast: true, receive: true }), w / 2 - mm(0.75), base + h / 2, zz * d / 4);
+    add(mesh(box(w - mm(4), h - mm(4), mm(1.5)), pm), 0, base + h / 2, -d / 2 + mm(0.75)).name = 'Rückwand';
+    // Hellgraues Innenchassis: Lüfterschacht vorne (Boden, Seitenblech, Leitblech)
+    const shaftZ = d / 2 - mm(110);
+    add(mesh(box(w - mm(84), mm(2), mm(200)), chassis), 0, base + mm(60), shaftZ).name = 'Chassisboden';
+    add(mesh(box(mm(2), h - mm(140), mm(200)), chassis), w / 2 - mm(44), base + h / 2, shaftZ);
+    add(mesh(box(w - mm(84), h - mm(140), mm(2)), chassis), 0, base + h / 2, shaftZ - mm(100)).name = 'Leitblech';
+    // Schwarze Montageholme vor den Modulen
+    for (const sx of [-1, 1]) add(mesh(box(mm(18), h - mm(200), mm(24)), M.steelBlack), sx * (w / 2 - mm(60)), base + h / 2, d / 2 - mm(52)).name = 'Montageholm';
+    // EC-Ventilatormodule
+    const modS = Math.round((w - mm(96)) * 1000), ms = modS / 1000, top = base + h - mm(260), bot = base + mm(440);
+    const pitch = SC.fans > 1 ? Math.min(ms + mm(22), (top - bot) / (SC.fans - 1)) : 0;
+    for (let i = 0; i < SC.fans; i++) {
+      const y = top - ms / 2 - i * pitch;
+      const f = mesh(GFX.ecModule(modS), M.vc, { cast: true }); f.name = `EC-Ventilatormodul ${i + 1}`; f.position.set(0, y, d / 2 - mm(66)); g.add(f);
+    }
+    // Steuerungsbox oben (ausziehbar): hellgrau, Lüftungsschlitze, Buchsen, Schaltereinsatz
+    const cb = new THREE.Group(); cb.name = 'Steuerungsbox SCHÄFER Logic Interface (ausziehbar)'; cb.position.set(0, base + h - mm(140), d / 2 - mm(170)); g.add(cb);
+    cb.add(mesh(rbox(w - mm(90), mm(170), mm(300), mm(2), 2), chassis, { cast: true }));
+    const slots = memo('scCtlSlots', () => { const holes = []; for (let r = 0; r < 4; r++) holes.push(slotPath(-mm(30), mm(30) - r * mm(12), mm(50), mm(5))); return holedPlate('scCtlSlots', mm(120), mm(70), mm(1), holes); });
+    const sl = mesh(slots, M.steelBlack); sl.position.set(-mm(10), mm(30), mm(150.6)); cb.add(sl);
+    for (let k = 0; k < 2; k++) { const rj = mesh(box(mm(14), mm(12), mm(4)), M.portInner); rj.position.set(mm(55), mm(48) - k * mm(20), mm(151)); cb.add(rj); }
+    const sw = mesh(rbox(mm(22), mm(40), mm(8), mm(2), 2), M.plasticBlack); sw.position.set(mm(55), -mm(30), mm(152)); cb.add(sw);
+    const cbr = mesh(box(mm(90), mm(10), mm(14)), M.plasticBlack); cbr.position.set(-mm(10), -mm(60), mm(155)); cbr.name = 'Griffleiste'; cb.add(cbr);
+    // Zwei V-förmig angeordnete Hochleistungs-Wärmeübertrager mit Spritzschutz (Manual Sidecooler cw S. 18–19):
+    // in der Draufsicht von den hinteren Ecken zum Lüfterschacht vorne zusammenlaufend, dazwischen die
+    // innenliegende Rohrbaugruppe mit Regelventil; Lamellenfläche hellblau mit Raster (Katalog IT-Cooling S. 38/42)
+    const coilMat = memo('scCoil4' + !!SC.dx, () => { const t = (SC.dx ? GFX.finTex('#3E444B') : GFX.gridCoilTex()).clone(); t.repeat.set(5, 12); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ name: 'Lamellen-Wärmeübertrager', map: t, metalness: 0.55, roughness: 0.4 }); });
+    const cH = h - mm(420), cY = base + h / 2 + mm(40);
+    const zRear = -d / 2 + mm(60), zFrontC = d / 2 - mm(250);
+    for (const sx of [-1, 1]) {
+      const x0 = sx * (w / 2 - mm(52)), x1 = sx * mm(26);
+      const len = Math.hypot(zFrontC - zRear, x1 - x0), ang = Math.atan2(x1 - x0, zFrontC - zRear);
+      const cg = new THREE.Group(); cg.name = 'Hochleistungswärmeübertrager ' + (sx < 0 ? 'links' : 'rechts'); cg.position.set((x0 + x1) / 2, cY, (zRear + zFrontC) / 2); cg.rotation.y = ang; g.add(cg);
+      cg.add(mesh(box(mm(36), cH, len), coilMat, { cast: true }));
+      for (const sy of [-1, 1]) cg.add(mesh(box(mm(42), mm(24), len + mm(10)), M.zincDark).translateY(sy * (cH / 2 + mm(12))));
+      for (const sz of [-1, 1]) cg.add(mesh(box(mm(42), cH + mm(48), mm(14)), M.zincDark).translateZ(sz * (len / 2 + mm(7))));
+      const spl = mesh(box(mm(2), cH, len), memo('scSpray', () => new THREE.MeshStandardMaterial({ name: 'Spritzschutz', color: '#2B2E33', roughness: 0.7, transparent: true, opacity: 0.55 }))); spl.position.x = -sx * mm(20); spl.name = 'Spritzschutz'; cg.add(spl);
+      for (let k = 0; k < 7; k++) for (const yy of [-cH / 2 - mm(30), cH / 2 + mm(30)]) { const bend = mesh(GFX.torus(mm(8), mm(3), 6, 12, Math.PI), M.copper); bend.rotation.set(yy > 0 ? 0 : Math.PI, Math.PI / 2, 0); bend.position.set(0, yy, -len / 2 + mm(40) + k * (len - mm(80)) / 6); cg.add(bend); }
+    }
+    // Innenliegende Rohrbaugruppe mit Regelventil (Kupfer, Stellantrieb orange) zwischen den Wärmeübertragern;
+    // Kaltwasseranschluss 1¼" von unten (Bodenöffnung Ø 35 bei 656,1 mm ab Front, Manual S. 20)
+    const zConn = d / 2 - mm(656.1), pipeTop = base + h * 0.62;
+    for (const [dx, ring] of [[-mm(22), M.pipeSupply], [mm(22), M.pipeReturn]]) {
+      add(mesh(cyl(mm(21), mm(21), pipeTop - base - mm(40), 18), M.copper), dx, base + mm(40) + (pipeTop - base - mm(40)) / 2, zConn).name = 'Rohrbaugruppe Kupfer 1¼"';
+      add(mesh(cyl(mm(22.5), mm(22.5), mm(14), 18), ring), dx, base + mm(120), zConn);
+      add(mesh(cyl(mm(17), mm(17), Math.abs(zFrontC - zConn) * 0.6, 14), M.copper), dx, pipeTop, zConn + (zFrontC - zConn) * 0.3).rotation.x = Math.PI / 2;
+    }
+    add(mesh(cyl(mm(30), mm(30), mm(70), 20), M.brass), -mm(22), base + h * 0.42, zConn).name = 'Regelventil';
+    const act = add(mesh(rbox(mm(70), mm(90), mm(110), mm(6), 3), memo('belimoOrange', () => new THREE.MeshStandardMaterial({ name: 'Stellantrieb', color: '#E8762C', roughness: 0.45 }))), -mm(22), base + h * 0.42 + mm(80), zConn); act.name = 'Stellantrieb Regelventil';
+    add(mesh(box(mm(60), mm(30), mm(100)), M.plasticGrey), -mm(22), base + h * 0.42 + mm(140), zConn);
+    // Kondensatwanne mit Ablauf Ø 16,5 mm (außen) und Pumpe/Schwimmerschalter-Gehäuse
+    add(mesh(box(w - mm(84), mm(30), d - mm(300)), chassis), 0, base + mm(55), -mm(80)).name = 'Kondensatwanne';
+    add(mesh(cyl(mm(8.25), mm(8.25), mm(80), 12), M.plasticGrey), mm(60), base + mm(20), d / 2 - mm(300)).name = 'Kondensatanschluss Ø 16,5';
+    // Geschlossene Stahltür mit Innenblech, Touch-Display außen oben
     const door = new THREE.Group(); door.name = 'Tür SideCooler'; door.position.set(0, base + h / 2, d / 2 + mm(6));
-    for (const [bw, bh, bx, by] of [[w, mm(140), 0, h / 2 - mm(70)], [w, mm(140), 0, -h / 2 + mm(70)], [mm(90), h - mm(280), -w / 2 + mm(45), 0], [mm(90), h - mm(280), w / 2 - mm(45), 0]]) { const b = mesh(box(bw, bh, mm(20)), pm, { cast: true }); b.position.set(bx, by, -mm(10)); door.add(b); }
-    const glass = mesh(box(w - mm(170), h - mm(270), mm(3)), M.glass); glass.position.z = -mm(12); door.add(glass);
-    const touch = mesh(plane(mm(110), mm(70)), screenMat('scTouch', 'SideCooler · 24 °C', { w: 512, h: 320, font: '600 42px "Inter"', color: '#E6F6FF', bg: '#0A2432' })); touch.position.set(0, h / 2 - mm(70), mm(0.6)); door.add(touch);
-    const hd = handleFor(s.lock, 'is1'); hd.position.set(w / 2 - mm(45), 0, 0); door.add(hd);
+    door.add(mesh(rbox(w - mm(4), h - mm(8), mm(22), mm(2), 2), pm, { cast: true, receive: true }).translateZ(-mm(11)));
+    const inner = mesh(rbox(w - mm(64), h - mm(120), mm(4), mm(8), 2), pm); inner.position.z = -mm(24); inner.name = 'Türinnenblech'; door.add(inner);
+    for (const sy of [-1, 1]) { const sl2 = mesh(box(w - mm(70), mm(6), mm(4)), M.seal); sl2.position.set(0, sy * (h / 2 - mm(30)), -mm(23)); door.add(sl2); }
+    const touch = mesh(plane(mm(110), mm(70)), screenMat('scTouch', 'SideCooler · 24 °C', { w: 512, h: 320, font: '600 42px "Inter"', color: '#E6F6FF', bg: '#0A2432' })); touch.position.set(0, h / 2 - mm(130), mm(0.8)); door.add(touch);
+    const bezel = mesh(rbox(mm(126), mm(86), mm(4), mm(3), 2), M.plasticBlack); bezel.position.set(0, h / 2 - mm(130), -mm(1.4)); door.add(bezel);
+    const hd = handleFor(s.lock, 'is1'); hd.position.set(w / 2 - mm(36), 0, 0); door.add(hd);
+    for (const f of [-0.4, 0, 0.4]) { const hg = mesh(GFX.hinge(), M.vc, { cast: true }); hg.position.set(-w / 2 + mm(2), f * h, mm(1)); hg.name = 'Scharnier'; door.add(hg); }
     g.add(door);
     baseParts(g, { ...s, base: s.base === 'wall' ? 'feet' : s.base, width: 300, depth: Math.round(d * 1000) }, { W: w, D: d, pm, px: false });
     g.userData = { W: mm(300), D: d + mm(3), H: h, top: base + h, doors: [], cooler: true, pick: { kind: 'cooler', label: SC.name } };
@@ -688,28 +821,123 @@ const RackModel = (() => {
   }
 
   /* ================= Sichtbares Zubehör aus der Zubehörliste ================= */
+  /* ================= Systemzubehör als Geometrie (Katalog IT-Rack S. 24–41, 78–87) =================
+     Maße laut Katalog; wo der Katalog kein Maß nennt, ist es aus dem Produktfoto abgeleitet (im Kommentar „Foto“). */
   function accessories3D(g, s, { W, D, P, innerHalf, y0, Hf, zf, zr, yR, railH, xOff, accNames }) {
     const has = re => accNames.some(n => re.test(n));
     const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
     const pm = powder(s.color);
+    const black = powder('9005');
+    const railX = mm(252);                     // Außenkante 19"-Lochwinkel
+    const usableD = zf - zr;
+    // Universalschottset (S. 30): 2 Schottblenden vertikal zwischen 19"-Ebene und Rahmen, 1 Schottung oben;
+    // bei B 800 je Seite 4 Ausbrüche 2 HE, mit SnapIn-Blindblenden verdeckt
     if (has(/Schott|Luftleit|Air-Seal|Abdichtung/i)) {
-      const sw = innerHalf - mm(252);
-      if (sw > mm(5)) for (const sx of [-1, 1]) { const a = add(mesh(box(sw, railH, mm(1.5)), pm), xOff + sx * (mm(252) + sw / 2), yR + railH / 2, zf - mm(3)); a.name = 'Luftschottung seitlich'; }
-      const t = add(mesh(box(2 * innerHalf, mm(1.5), mm(120)), pm), 0, yR + railH + mm(40), zf - mm(60)); t.name = 'Luftschottung oben';
+      const sw = innerHalf - railX;
+      if (sw > mm(5)) for (const sx of [-1, 1]) {
+        const cx = xOff + sx * (railX + sw / 2);
+        add(mesh(box(sw, railH, mm(1.5)), pm, { cast: true }), cx, yR + railH / 2, zf - mm(3)).name = 'Schottblende vertikal';
+        if (s.width >= 700) for (let k = 0; k < 4; k++) {
+          const yy = yR + railH * (0.14 + k * 0.24);
+          add(mesh(rbox(sw - mm(24), mm(2 * HE_MM - 2), mm(3), mm(1), 1), pm), cx, yy, zf - mm(1)).name = 'SnapIn-Blindblende 2 HE (Ausbruch)'; add(mesh(box(sw - mm(20), mm(2 * HE_MM + 2), mm(1)), M.seal), cx, yy, zf - mm(2.8));
+          for (const sy of [-1, 1]) add(mesh(cyl(mm(4), mm(4), mm(3), 12), M.plasticBlack), cx + sx * (sw / 2 - mm(18)), yy + sy * mm(28), zf + mm(0.6)).rotation.x = Math.PI / 2;
+        }
+      }
+      add(mesh(box(2 * innerHalf, mm(1.5), Math.min(mm(200), usableD * 0.3)), pm), 0, yR + railH + mm(30), zf - Math.min(mm(100), usableD * 0.15)).name = 'Schottung oben';
+      const br = GFX.brushStrip(2 * innerHalf - mm(40), 40); br.rotation.x = -Math.PI / 2; br.position.set(0, yR + railH + mm(31), zf - mm(180)); br.name = 'Bürstenleiste Schottung'; g.add(br);
     }
     if (has(/Innenleuchte|Leuchte/)) { const l = new THREE.Group(); l.name = 'LED-Innenleuchte'; l.add(mesh(rbox(mm(448), mm(26), mm(54.5), mm(4)), ral9006())); l.add(mesh(box(mm(420), mm(2), mm(40)), memo('ledWhite', () => new THREE.MeshStandardMaterial({ color: '#000', emissive: '#FFFFFF', emissiveIntensity: 3 }))).translateY(-mm(13))); add(l, 0, y0 + Hf - P - mm(30), zf - mm(60)); }
-    if (has(/Kabelmanager vertikal|Kabelführungssprossen|Kabelführungsbügel/) && s.width >= 800) {
-      for (const sx of [-1, 1]) {
-        const vx = xOff + sx * mm(300);
-        add(mesh(box(mm(90), railH, mm(4)), M.steelBlack), vx, yR + railH / 2, zf - mm(114));
-        const parts = []; for (let u = 1; u <= s.he; u++) for (let f = 0; f < 5; f++) parts.push([new THREE.BoxGeometry(mm(3), mm(8), mm(78)), '#141517', mat4(vx - mm(36) + f * mm(18), yR + (u - 0.5) * mm(HE_MM), zf - mm(70))]);
-        const m = mesh(memo(`vcmFingers${s.he}${sx}${s.width}`, () => mergeColored(parts)), M.vcMatte); m.name = 'Kabelmanager vertikal'; g.add(m);
+    // Kabelmanager vertikal (S. 33): Kanal 90 × 112 mm (B × T) Stahl 1,25 mm in Schrankfarbe, 18 Kabelfinger 5-fach
+    // (1 HE × 78 mm innen, PC+ABS schwarz) je Seite, 2 Deckel; nur B 700 asymmetrisch/800
+    if (has(/Kabelmanager vertikal/) && s.width >= 700) {
+      for (const sx of s.width === 700 ? [-1] : [-1, 1]) {
+        const vx = xOff + sx * (railX + mm(50));
+        const cg = new THREE.Group(); cg.name = 'Kabelmanager vertikal'; cg.position.set(vx, yR + railH / 2, zf - mm(56)); g.add(cg);
+        cg.add(mesh(box(mm(90), railH, mm(1.25)), pm, { cast: true }).translateZ(-mm(56)));
+        for (const ex of [-1, 1]) cg.add(mesh(box(mm(1.25), railH, mm(112)), pm, { cast: true }).translateX(ex * mm(45)));
+        const ko = memo(`vcmKo${s.he}`, () => { const holes = []; for (let u = 0; u + 3 <= s.he; u += 4) holes.push(rectPath(0, -railH / 2 + (u + 2) * mm(HE_MM), mm(60), mm(110))); return holedPlate(`vcmKo${s.he}`, mm(112), railH, mm(1.25), holes); });
+        const finger = memo('vcmFinger', () => { const parts = [];
+          for (let f = 0; f < 5; f++) { const fy = (f - 2) * mm(HE_MM);
+            parts.push([new THREE.BoxGeometry(mm(4), mm(10), mm(78)), '#141517', mat4(-mm(41), fy, mm(39))], [new THREE.BoxGeometry(mm(4), mm(10), mm(78)), '#141517', mat4(mm(41), fy, mm(39))]);
+            parts.push([new THREE.CylinderGeometry(mm(5), mm(5), mm(14), 12).rotateZ(Math.PI / 2), '#141517', mat4(-mm(36), fy, mm(78))], [new THREE.CylinderGeometry(mm(5), mm(5), mm(14), 12).rotateZ(Math.PI / 2), '#141517', mat4(mm(36), fy, mm(78))]); }
+          parts.push([new THREE.BoxGeometry(mm(90), mm(5 * HE_MM - 4), mm(3)), '#1B1C1F', mat4(0, 0, mm(1.5))]);
+          return mergeColored(parts); });
+        const nC = Math.floor(s.he / 5);
+        for (let c = 0; c < nC; c++) { const f = mesh(finger, M.vcMatte); f.name = 'Kabelfinger 5-fach'; f.position.set(0, -railH / 2 + (c * 5 + 2.5) * mm(HE_MM), mm(56)); cg.add(f); }
+        for (const half of [-1, 1]) { const lid = mesh(box(mm(92), railH / 2 - mm(2), mm(1.25)), pm); lid.position.set(0, half * railH / 4, mm(57)); lid.name = 'Deckel'; lid.visible = false; cg.add(lid); }
+        const side = mesh(ko, pm); side.rotation.y = Math.PI / 2; side.position.x = -sx * mm(46); side.name = 'Kabeldurchführungen'; cg.add(side);
       }
     }
-    if (has(/Potentialausgleich/)) add(mesh(box(mm(10), Math.min(railH, mm(1880)), mm(5)), M.copper), -innerHalf + mm(12), yR + railH / 2, zr - mm(40)).name = 'Potentialausgleichsschiene';
-    if (has(/C-Profil|C-Schiene/)) for (const yy of [y0 + P + mm(200), y0 + P + mm(400)]) add(mesh(box(2 * innerHalf, mm(20), mm(40)), M.zincIn), 0, yy, zr - mm(60)).name = 'C-Profilschiene';
+    // Kabelführungssprossen (S. 36): Montagewinkel 1,25 mm verzinkt, abgerundete Kunststoff-L-Finger je 1 HE
+    if (has(/Kabelführungssprossen/) && innerHalf - railX > mm(40)) {
+      const parts = []; const n = /5 HE/.test(accNames.find(x => /Kabelführungssprossen/.test(x))) ? 20 : s.he;
+      for (let u = 0; u < n; u++) for (const sx of [-1, 1]) { const yy = yR + (u + 0.5) * mm(HE_MM), x0 = xOff + sx * (railX + mm(8));
+        parts.push([new THREE.BoxGeometry(mm(40), mm(8), mm(3)), '#1A1B1E', mat4(x0 + sx * mm(20), yy, zf + mm(10))]);
+        parts.push([new THREE.CylinderGeometry(mm(4), mm(4), mm(30), 10).rotateX(Math.PI / 2), '#1A1B1E', mat4(x0 + sx * mm(40), yy, zf + mm(25))]); }
+      const m = mesh(memo(`sprossen${n}${s.width}`, () => mergeColored(parts)), M.vcMatte); m.name = 'Kabelführungssprossen'; g.add(m);
+      for (const sx of [-1, 1]) add(mesh(box(mm(30), n * mm(HE_MM), mm(1.25)), M.zincIn), xOff + sx * (railX + mm(20)), yR + n * mm(HE_MM) / 2, zf + mm(2)).name = 'Montagewinkel Sprossen';
+    }
+    // Tiefentraverse (S. 33): U-Kanal innen 60 × 67 mm (B × H), Stahl 1,0 mm, zwischen vorderem und hinterem Lochwinkel
+    if (has(/Tiefentraverse/)) {
+      const len = Math.min(mm(747), Math.max(mm(547), usableD - mm(10)));
+      const tg = new THREE.Group(); tg.name = 'Tiefentraverse'; tg.position.set(xOff - railX - mm(31), yR + railH - mm(60), (zf + zr) / 2); g.add(tg);
+      tg.add(mesh(box(mm(62), mm(1), len), pm, { cast: true }).translateY(-mm(34)));
+      for (const ex of [-1, 1]) tg.add(mesh(box(mm(1), mm(68), len), pm).translateX(ex * mm(31)));
+      for (const ez of [-1, 1]) tg.add(mesh(box(mm(20), mm(30), mm(3)), M.zincIn).translateX(mm(31)).translateZ(ez * (len / 2 - mm(2))));
+    }
+    if (has(/Quertraverse/)) { const q = add(mesh(box(2 * innerHalf, mm(1), mm(62)), pm), 0, yR + railH + mm(80), zr + mm(40)); q.name = 'Quertraverse'; }
+    // Potentialausgleichsschiene (S. 82): Kupferschiene 10 × 5 mm, 2/3 Schienenträger am 25-mm-Raster, 5 Leiteranschlussklemmen
+    if (has(/Potentialausgleich/)) {
+      const nm = accNames.find(x => /Potentialausgleich/.test(x)) || '', L = mm(/1\.?880/.test(nm) ? 1880 : /597/.test(nm) ? 597 : 440);
+      const vertical = L > mm(1000);
+      const pg = new THREE.Group(); pg.name = `Potentialausgleichsschiene L ${Math.round(L * 1000)}`; g.add(pg);
+      const len = vertical ? Math.min(L, railH) : Math.min(L, 2 * innerHalf - mm(20));
+      pg.add(mesh(box(mm(10), len, mm(5)), M.copper, { cast: true }));
+      const nT = vertical ? 3 : 2;
+      for (let k = 0; k < nT; k++) { const ty = -len / 2 + mm(30) + k * (len - mm(60)) / (nT - 1); const t = mesh(box(mm(34), mm(20), mm(22)), M.plasticGrey); t.position.set(0, ty, -mm(12)); t.name = 'Schienenträger'; pg.add(t); }
+      for (let k = 0; k < 5; k++) { const cl = mesh(box(mm(14), mm(16), mm(14)), M.zinc); cl.name = 'Leiteranschlussklemme'; cl.position.set(0, -len / 2 + mm(90) + k * mm(40), mm(8)); pg.add(cl); const sc = mesh(cyl(mm(2.5), mm(2.5), mm(4), 10), M.chrome); sc.rotation.x = Math.PI / 2; sc.position.set(0, -len / 2 + mm(90) + k * mm(40), mm(16)); pg.add(sc); }
+      if (vertical) pg.position.set(-innerHalf + mm(20), yR + len / 2, zr - mm(40));
+      else { pg.rotation.z = Math.PI / 2; pg.position.set(0, y0 + P + mm(80), zr - mm(40)); }
+    }
+    // C-Profilschienen (S. 31): Stahl 1,5 mm verzinkt, Montage am 25-mm-Raster in Breite (Foto: C 36 × 18 mm, Endplatte mit Langlöchern)
+    if (has(/C-Profil|C-Schiene/)) {
+      const cShape = memo('cProf', () => { const sh = new THREE.Shape(), a = mm(36), b = mm(18), t = mm(1.5), l = mm(7);
+        sh.moveTo(0, 0); sh.lineTo(a, 0); sh.lineTo(a, b); sh.lineTo(a - l, b); sh.lineTo(a - l, b - t); sh.lineTo(a - t, b - t); sh.lineTo(a - t, t); sh.lineTo(t, t); sh.lineTo(t, b - t); sh.lineTo(l, b - t); sh.lineTo(l, b); sh.lineTo(0, b); sh.lineTo(0, 0); return sh; });
+      const len = 2 * innerHalf - mm(4);
+      const geo = memo('cProfG' + Math.round(len * 1e4), () => { const gg = new THREE.ExtrudeGeometry(cShape, { depth: len, bevelEnabled: false }); gg.rotateY(Math.PI / 2); gg.translate(-len / 2, 0, 0); return gg; });
+      for (const yy of [y0 + P + mm(200), y0 + P + mm(450)]) {
+        const c = mesh(geo, M.zinc, { cast: true }); c.name = 'C-Profilschiene'; c.position.set(0, yy, zr - mm(80)); g.add(c);
+        for (const sx of [-1, 1]) { const ep = mesh(holedPlate('cEnd', mm(40), mm(60), mm(1.5), [slotPath(0, mm(14), mm(14), mm(6)), slotPath(0, -mm(14), mm(14), mm(6))]), M.zinc); ep.rotation.y = Math.PI / 2; ep.position.set(sx * (len / 2), yy + mm(9), zr - mm(62)); g.add(ep); }
+      }
+    }
+    // Systemstreben 75 mm (S. 31): Flachstrebe 75 mm verzinkt mit Rund- und Quadratlochung, am Vertikalprofil
+    if (has(/Systemstreben/)) {
+      const len = 2 * innerHalf - mm(4);
+      const geo = memo('streb' + Math.round(len * 1e4), () => { const holes = []; for (let x = -len / 2 + mm(20); x < len / 2 - mm(15); x += mm(25)) { holes.push(circlePath(x, mm(22), mm(3.4))); holes.push(rectPath(x + mm(12.5), -mm(10), mm(9.5), mm(9.5))); } return holedPlate('streb' + Math.round(len * 1e4), len, mm(75), mm(1.5), holes); });
+      const st = mesh(geo, M.zinc, { cast: true }); st.name = 'Systemstrebe 75 mm'; st.position.set(0, yR + railH - mm(150), zr - mm(30)); g.add(st);
+    }
+    // Systemprofil vertikal (S. 31): 2,0 mm verzinkt, Lochung im 25-mm-Raster, vorne zwischen Rahmen und 19"-Ebene
+    if (has(/Systemprofil/)) for (const sx of [-1, 1]) { const sp = mesh(GFX.holeStrip(Hf - 2 * P - mm(20), 30, 25, 7, 2), M.zinc, { cast: true }); sp.name = 'Systemprofil vertikal'; sp.position.set(sx * (innerHalf - mm(20)), y0 + Hf / 2, zf + mm(30)); g.add(sp); }
+    // Kabelrinne vertikal (S. 32): B 100/150/200, Stahl 1,5 mm pulverbeschichtet, Kabelfinger an den Kanten,
+    // Rundlochungen 4,8/6,5 mm und Quadratlochungen 9,5 / 12 × 12 mm (Tiefe Foto: 60 mm)
+    if (has(/Kabelrinne|Kabelkanal vertikal/)) {
+      const nm = accNames.find(x => /Kabelrinne/.test(x)) || ''; const bw = mm(/B 200/.test(nm) ? 200 : /B 100/.test(nm) ? 100 : 150);
+      const kg = new THREE.Group(); kg.name = 'Kabelrinne vertikal B ' + Math.round(bw * 1000); kg.position.set(innerHalf - bw / 2 - mm(8), yR + railH / 2, zr - mm(45)); g.add(kg);
+      const back = memo('krBack' + Math.round(bw * 1000) + s.he, () => { const holes = []; for (let y = -railH / 2 + mm(30); y < railH / 2 - mm(30); y += mm(50)) { holes.push(rectPath(-bw / 4, y, mm(9.5), mm(9.5))); holes.push(rectPath(bw / 4, y, mm(12), mm(12))); holes.push(circlePath(0, y + mm(25), mm(3.25))); } return holedPlate('krBack' + Math.round(bw * 1000) + s.he, bw, railH, mm(1.5), holes); });
+      kg.add(mesh(back, pm, { cast: true }));
+      const fingers = memo('krF' + Math.round(bw * 1000) + s.he, () => { const parts = []; for (let y = -railH / 2 + mm(20); y < railH / 2 - mm(20); y += mm(30)) for (const ex of [-1, 1]) parts.push([new THREE.BoxGeometry(mm(1.5), mm(20), mm(60)), '#808080', mat4(ex * bw / 2, y, -mm(30))]); return mergeColored(parts); });
+      const fm = mesh(fingers, pm); kg.add(fm);
+    }
+    // Trennwand (S. 26): Stahlblech 1,0 mm verzinkt zwischen angereihten Racks, oben und unten je 6 Knock-outs Ø 26 mm, 2 × Ø 7 mm
+    if (has(/Trennwand/)) {
+      const th = Hf - 2 * P, td = D - 2 * P;
+      const geo = memo(`trennw${Math.round(th * 1e3)}${Math.round(td * 1e3)}`, () => { const holes = []; for (const yy of [th / 2 - mm(60), -th / 2 + mm(60)]) for (let k = 0; k < 6; k++) holes.push(circlePath(-td / 2 + mm(80) + k * (td - mm(160)) / 5, yy, mm(13))); holes.push(circlePath(-td / 2 + mm(40), 0, mm(3.5)), circlePath(td / 2 - mm(40), 0, mm(3.5))); return holedPlate(`trennw${Math.round(th * 1e3)}${Math.round(td * 1e3)}`, td, th, mm(1), holes); });
+      const tw = mesh(geo, M.zincIn, { receive: true }); tw.rotation.y = Math.PI / 2; tw.name = 'Trennwand'; tw.position.set(W / 2 - mm(2), y0 + Hf / 2, 0); g.add(tw);
+    }
+    // Erdungsset (S. 29): 4 × H07V-K 6 mm² 300 mm + 4 × 150 mm, Ringkabelschuh M6 – Seitenwände und Dach zum Grundgestell
+    if (has(/Erdungsset/)) for (const [ax, ay, az, bx, by, bz] of [[-W / 2 + mm(4), y0 + Hf - mm(200), D / 4, -innerHalf + mm(10), y0 + Hf - mm(120), D / 4 - mm(60)], [W / 2 - mm(4), y0 + Hf - mm(200), D / 4, innerHalf - mm(10), y0 + Hf - mm(120), D / 4 - mm(60)], [-W / 2 + mm(4), y0 + mm(300), -D / 4, -innerHalf + mm(10), y0 + mm(220), -D / 4 + mm(60)], [W / 2 - mm(4), y0 + mm(300), -D / 4, innerHalf - mm(10), y0 + mm(220), -D / 4 + mm(60)]])
+      g.add(GFX.earthStrap(new THREE.Vector3(ax, ay, az), new THREE.Vector3(bx, by, bz)));
     if (has(/Schaltplantasche|Dokumententasche/)) add(mesh(box(mm(236), mm(264), mm(32.5)), memo('pocket', () => new THREE.MeshStandardMaterial({ name: 'Kunststoff grau', color: '#C8CAC6', roughness: 0.6 }))), 0, y0 + Hf * 0.6, -D / 2 + mm(40)).name = 'Schaltplantasche';
-    if (has(/Kabelrinne|Kabelkanal vertikal/)) add(mesh(box(mm(150), railH, mm(60)), pm), innerHalf - mm(80), yR + railH / 2, zr - mm(40)).name = 'Kabelrinne vertikal';
   }
 
   /* ================= Verkabelung (Patchkabel, LWL, Netzkabel, DLC-Schläuche) ================= */
