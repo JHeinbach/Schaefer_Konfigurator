@@ -32,9 +32,12 @@ export async function render(el, { query }) {
 }
 
 /* ---------- 2. Neuer Kunde ---------- */
-const FIELDS = [['firma', 'Firma *', 'organization'], ['ansprechpartner', 'Ansprechperson', 'name'], ['email', 'E-Mail der Ansprechperson', 'email', 'Für Einladung und Anmeldung des Kunden. Jede Adresse kann nur zu einem Kunden gehören.'], ['telefon', 'Telefon', 'tel'],
-  ['strasse', 'Straße', 'street-address'], ['plz', 'PLZ', 'postal-code'], ['ort', 'Ort', 'address-level2'], ['kundennummer', 'SAP-Kundennummer (optional)', 'off', 'Falls schon vorhanden; 3–20 Zeichen, Buchstaben/Ziffern/Bindestrich.'], ['rabatt', 'Rabatt in % (0–60)', 'off', 'Wird beim Kunden in alle Preise eingerechnet.']];
-const formHtml = (k = {}) => `<div class="grid2">${FIELDS.map(([f, l, ac, help]) => `<div class="field"><label for="f_${f}">${l}</label><input id="f_${f}" name="${f}" autocomplete="${ac}" ${f === 'email' ? 'type="email"' : ''} ${f === 'rabatt' ? 'inputmode="decimal"' : ''} value="${esc(k[f] ?? '')}">${help ? `<div class="help">${help}</div>` : ''}</div>`).join('')}</div>
+const FIELDS = [['firma', 'Firma *', 'organization'], ['kundennummer', 'Kundennummer (SAP-Debitor, optional)', 'off', 'Falls schon vorhanden; 3–20 Zeichen, Buchstaben/Ziffern/Bindestrich. Wird für die Übergabe an SAP gebraucht.'],
+  ['vorname', 'Vorname der Ansprechperson', 'given-name'], ['nachname', 'Nachname der Ansprechperson', 'family-name'],
+  ['email', 'E-Mail der Ansprechperson', 'email', 'Für Einladung und Anmeldung des Kunden. Jede Adresse kann nur zu einem Kunden gehören.'], ['telefon', 'Telefon', 'tel'],
+  ['strasse', 'Straße', 'street-address'], ['plz', 'PLZ', 'postal-code'], ['ort', 'Ort', 'address-level2'], ['land', 'Land (ISO-Code, z. B. DE)', 'country', 'Zwei Buchstaben: DE, AT, CH …'],
+  ['rabatt', 'Rabatt in % (0–60)', 'off', 'Wird beim Kunden in alle Preise eingerechnet.']];
+const formHtml = (k = {}) => `<div class="grid2">${FIELDS.map(([f, l, ac, help]) => `<div class="field"><label for="f_${f}">${l}</label><input id="f_${f}" name="${f}" autocomplete="${ac}" ${f === 'email' ? 'type="email"' : ''} ${f === 'rabatt' ? 'inputmode="decimal"' : ''}${f === 'land' ? ' maxlength="2"' : ''} value="${esc(k[f] ?? (f === 'land' ? 'DE' : ''))}">${help ? `<div class="help">${help}</div>` : ''}</div>`).join('')}</div>
   <div class="field"><label for="f_notiz">Interne Notiz (nur Mitarbeiter)</label><textarea id="f_notiz" name="notiz">${esc(k.notiz || '')}</textarea></div>`;
 const readForm = el => Object.fromEntries([...FIELDS.map(f => f[0]), 'notiz'].map(f => [f, $(`#f_${f}`, el).value.trim()]));
 
@@ -85,5 +88,5 @@ export async function detail(el, { id }) {
     if (lock && !(await confirmDialog({ title: 'Kundenkonto sperren?', text: 'Der Kunde wird sofort abgemeldet und kann sich nicht mehr anmelden. Seine Konfigurationen bleiben erhalten.', ok: 'Sperren', danger: true }))) return;
     try { await api(`/api/intern/kunden/${k.id}/sperren`, { method: 'POST', body: { gesperrt: lock } }); toast(lock ? 'Konto gesperrt.' : 'Konto entsperrt.', { kind: 'ok' }); detail(el, { id }); } catch (e) { fail(e); }
   });
-  $('#own') && ($('#own').onchange = async e => { try { await api(`/api/intern/kunden/${k.id}`, { method: 'PUT', body: { ownerId: Number(e.target.value) || null } }); toast('Betreuung geändert.', { kind: 'ok' }); } catch (x) { fail(x); } });
+  $('#own') && ($('#own').onchange = async e => { try { await api(`/api/intern/kunden/${k.id}`, { method: 'PUT', body: { ownerId: e.target.value || null } }); toast('Betreuung geändert.', { kind: 'ok' }); } catch (x) { fail(x); } });
 }

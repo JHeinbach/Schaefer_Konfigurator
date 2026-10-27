@@ -4,7 +4,7 @@
    Inhalt
      1. Liste aller Produkte mit Stand: veröffentlicht, Entwurf offen, offline, archiviert
      2. Neues Produkt: Name + Startpunkt wählen (Spind-Baukasten, eigenes GLB, Bilder, leer, Kopie)
-        → öffnet den Produkt-Assistenten
+        → öffnet den Produkt-Assistenten; „Mit KI importieren“ → ki-import.js
    ===================================================================== */
 import { can, go, pageHead, helpBox, fail, esc, icon, api, $, $$ } from './app.js';
 import { openDialog, relTime, errHtml } from '../ui.js';
@@ -14,7 +14,7 @@ const STATE = p => p.status === 'archiviert' ? ['grau', 'archiviert'] : p.live ?
 /* ---------- 1. Liste ---------- */
 export async function render(el) {
   const r = await api('/api/intern/produkte');
-  el.innerHTML = pageHead({ title: 'Produkte', lead: 'Was Kunden im Konfigurator sehen. Änderungen werden zuerst als Entwurf gespeichert und erst mit „Veröffentlichen“ sichtbar.', acts: r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button>` : '' })
+  el.innerHTML = pageHead({ title: 'Produkte', lead: 'Was Kunden im Konfigurator sehen. Änderungen werden zuerst als Entwurf gespeichert und erst mit „Veröffentlichen“ sichtbar.', acts: r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button><a class="btn ghost" href="/intern/produkte/ki-import">${icon('wand', 's')} Mit KI importieren</a>` : '' })
     + (r.darfBearbeiten ? '' : helpBox('Nur ansehen', 'Ihre Rolle darf Produkte ansehen und im Konfigurator testen, aber nicht ändern. Änderungswünsche bitte an das Produktmanagement.'))
     + `<div class="prod-grid">${r.items.map(p => { const [c, t] = STATE(p); return `<a class="card prod-card" href="/intern/produkte/${encodeURIComponent(p.id)}">
         <span class="im">${p.image ? `<img src="${esc(p.image)}" alt="">` : icon('cube', 'xl')}<span class="badges"><span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf offen</span>' : ''}</span></span>

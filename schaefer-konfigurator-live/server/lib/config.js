@@ -40,6 +40,21 @@ export const ON_VERCEL = !!env.VERCEL;
    --------------------------------------------------------------------- */
 const list = v => String(v || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const bool = (v, fallback) => v === undefined || v === '' ? fallback : /^(1|ja|true|an)$/i.test(String(v));
+/** Supabase-Datenbanken (*.supabase.co / *.pooler.supabase.com) sind mit „Supabase Root 2021 CA“ signiert.
+    Das öffentliche Stammzertifikat liegt im Projekt (server/certs/, SHA-256 80:70:25:AD:…:CA:FA, gültig bis 26.04.2031)
+    und wird automatisch verwendet – DATABASE_CA_CERT ist bei Supabase nur noch zum Überschreiben nötig. */
+function supabaseCa(url) {
+  if (!/\.supabase\.(co|com)\b/.test(url)) return '';
+  try { return fs.readFileSync(path.join(ROOT, 'server', 'certs', 'supabase-root-2021-ca.pem'), 'utf8'); } catch { return ''; }
+}
+/** PEM-Zertifikat aus einer Umgebungsvariablen: wörtlich, mit „\n“ statt Zeilenumbrüchen oder Base64-kodiert */
+function pem(v) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  if (s.includes('-----BEGIN')) return s.replace(/\\n/g, '\n');
+  const decoded = Buffer.from(s, 'base64').toString('utf8');
+  return decoded.includes('-----BEGIN') ? decoded : '';
+}
 
 export const config = {
   stage: STAGE,
@@ -47,8 +62,10 @@ export const config = {
   /** HTTPS erzwingen: Cookies nur mit Secure-Flag und __Host-Präfix (auf Vercel immer) */
   secure: ON_VERCEL || bool(env.SECURE_COOKIES, false),
 
-  /* Datenbank: DATABASE_URL (Postgres, z. B. Neon über Vercel) – ohne Angabe lokale PGlite-Datenbank im Ordner data/ */
+  /* Datenbank: DATABASE_URL (Postgres: Supabase, Neon, eigener Server) – ohne Angabe lokale PGlite-Datenbank im Ordner data/ */
   databaseUrl: env.DATABASE_URL || env.POSTGRES_URL || '',
+  /* Zertifikat der Zertifizierungsstelle der Datenbank (Supabase: „SSL Certificate“ im Dashboard), PEM oder Base64 */
+  databaseCaCert: pem(env.DATABASE_CA_CERT) || supabaseCa(env.DATABASE_URL || env.POSTGRES_URL || ''),
   localDbDir: env.PGLITE_DIR === 'memory' ? 'memory://' : path.resolve(ROOT, env.DATA_DIR || 'data', 'pglite'),
 
   /* Dateiablage: Vercel Blob (privat), sobald ein Token vorhanden ist – sonst lokaler Ordner */
@@ -84,7 +101,9 @@ export function configProblems() {
     else if (config.gate.password.length < 12) out.push('ZUGANG_PASSWORT ist zu kurz (mindestens 12 Zeichen).');
     if (config.gate.secret.length < 32) out.push('ZUGANG_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen (zufälliger Wert, z. B. mit „openssl rand -base64 48“ erzeugen).');
   }
-  if (ON_VERCEL && !config.databaseUrl) out.push('DATABASE_URL fehlt: Bitte eine Postgres-Datenbank (z. B. Neon) mit dem Vercel-Projekt verbinden.');
+  if (ON_VERCEL && !config.databaseUrl) out.push('DATABASE_URL fehlt: Bitte die Verbindungsadresse der Postgres-Datenbank (Supabase) im Vercel-Projekt hinterlegen.');
+  if (/\.supabase\.(co|com)\b/.test(config.databaseUrl) && !config.databaseCaCert) out.push('Supabase-Zertifikat fehlt: server/certs/supabase-root-2021-ca.pem ist nicht im Deployment (vercel.json → includeFiles) oder DATABASE_CA_CERT ist leer.');
+  if (process.env.DATABASE_CA_CERT && !config.databaseCaCert) out.push('DATABASE_CA_CERT ist gesetzt, enthält aber kein PEM-Zertifikat („-----BEGIN CERTIFICATE-----“ oder Base64 davon).');
   if (ON_VERCEL && !config.blobToken) out.push('BLOB_READ_WRITE_TOKEN fehlt: Bitte einen privaten Vercel-Blob-Speicher mit dem Projekt verbinden.');
   return out;
 }

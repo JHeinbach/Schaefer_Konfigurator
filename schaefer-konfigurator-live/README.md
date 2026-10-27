@@ -1,6 +1,8 @@
 # SCHÄFER Konfigurator Live
 
-Schlanke, veröffentlichungsfähige Umgebung des SCHÄFER-Konfigurators – zunächst mit **einem Produkt** (Kleiderspind, SCHÄFER Betriebseinrichtungen). Gedacht, um neue Spinde zusammen mit dem Konfigurator zu veröffentlichen, damit Kunden und Vertrieb direkt damit arbeiten.
+Veröffentlichungsfähige Umgebung des SCHÄFER-Konfigurators für Kunden und Vertrieb. Der Katalog umfasst die aus der Plattform übernommenen Produkte (Spind, FS-Serie, FS-Material, MS Betrieb/Büro, Umwelt, Registratur; Container und Lochblech als Entwurf; AST31 bewusst nicht). Für Kunden sichtbar ist zunächst der Kleiderspind, weitere Produkte schaltet das Produktmanagement frei.
+
+Datenbank: **PostgreSQL bei Supabase** mit SAP-bereitem Angebotsschema (Belegkopf, Belegpositionen, Merkmalsbewertung). **Regeln für Agenten und Entwickler: [AGENTS.md](AGENTS.md).** Datenbank und SAP: [docs/DATABASE_AND_SAP_ARCHITECTURE.md](docs/DATABASE_AND_SAP_ARCHITECTURE.md).
 
 ## Inhalt
 
@@ -38,7 +40,7 @@ npm run build
 npm start
 ```
 
-Dann http://localhost:5190 öffnen. Die lokale Datenbank (PGlite) entsteht in `data/pglite` und enthält beim ersten Start den Spind.
+Dann http://localhost:5190 öffnen. Die lokale Datenbank (PGlite, gleiches Schema wie Supabase) entsteht in `data/pglite` und enthält beim ersten Start den Katalog.
 
 Erstes Verwaltungskonto lokal anlegen (das Startpasswort wird nur im Terminal angezeigt):
 
@@ -55,10 +57,13 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 | `npm start` | lokaler Server auf Port 5190 |
 | `npm run dev` | wie `start`, startet bei Codeänderungen neu |
 | `npm run build` | Formatprüfung + Konfigurator-Seite + Browser-Module + Versionsinfo |
-| `npm test` | alle Tests (Schnittstellen, Sicherheit, Engine, GLB) |
+| `npm test` | alle Tests (Schnittstellen, Sicherheit, Engine, GLB, Datenbank, Upgrade, Schema-Dateien) |
+| `npm run typecheck` | TypeScript-Prüfung des Service-Layers (JSDoc, strict) |
 | `npm run check` | nur Formatprüfung (Zeichensalat, Leerzeichen, JSON, Syntax, Inhaltsverzeichnisse) |
 | `npm run admin -- --email … --name …` | Verwaltungskonto anlegen oder zurücksetzen |
-| `npm run migrate` | Datenbankschema aktualisieren (mit `DATABASE_URL` gegen Neon) |
+| `npm run migrate` | Schema, Startprodukte und Katalog-Projektion (mit `DATABASE_URL` gegen Supabase) |
+| `npm run db:seed-sql` | `supabase/seed.sql` (Katalog + fiktive Testdaten) neu erzeugen |
+| `npm run catalog:import` | Produkte aus der Plattform übernehmen (ohne AST31) |
 | `npm run glb -- modell.glb [ordner]` | GLB vorab optimieren und Bericht erzeugen |
 
 ## Adressen
@@ -74,6 +79,8 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 
 | Dokument | Inhalt |
 |---|---|
+| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | Architektur-Regeln für KI-Agenten und Entwickler |
+| [docs/DATABASE_AND_SAP_ARCHITECTURE.md](docs/DATABASE_AND_SAP_ARCHITECTURE.md) | Schema, JSONB, Regel-Engine, Preise, SAP, Supabase-Einrichtung, Umzug |
 | [docs/INFRASTRUKTUR.md](docs/INFRASTRUKTUR.md) | Systeme, Datenflüsse, Software, Ordner, Umgebungen, Kosten |
 | [docs/SICHERHEIT.md](docs/SICHERHEIT.md) | alle Sicherheitsmaßnahmen, Rechte, Restrisiken, Checkliste, Vorfall |
 | [docs/VEROEFFENTLICHEN.md](docs/VEROEFFENTLICHEN.md) | Vercel einrichten, über GitHub veröffentlichen, zurückrollen, sichern |
@@ -87,10 +94,12 @@ Jede Datei beginnt mit einem Kopfkommentar samt **Inhaltsverzeichnis** (die Form
 | Thema | Datei |
 |---|---|
 | Anfrage → Antwort (Zugangsschutz, CSRF, Fehlerformat) | `server/app.js` |
-| Datenbank, Schema, Migrationen | `server/lib/db.js` |
-| Anmeldung, Rollen, Sitzungen, Drossel | `server/lib/auth.js`, `server/api/auth.js` |
-| Kunden, Konfigurationen, Teilen | `server/api/staff.js`, `server/lib/configs.js` |
-| Produkte, Prüfung, Veröffentlichung | `server/lib/products.js`, `shared/product-check.js` |
+| Schema (Tabellen, Funktionen, Sichten, RLS) | `supabase/migrations/0001_initial_schema.sql`, `0002_security_hardening.sql` |
+| Datenbank-Treiber, Migrationen | `server/lib/db.js` |
+| Service-Layer (einziger Ort für SQL) | `server/lib/data/*.js`, Typen `server/lib/data/*.d.ts` |
+| Anmeldung, Rollen, Sitzungen, Drossel | `server/lib/auth.js`, `server/lib/permissions.js`, `server/api/auth.js` |
+| Kunden, Vorgänge/Angebote, Teilen | `server/api/staff.js`, `server/lib/data/customerService.js`, `server/lib/data/quoteService.js` |
+| Produkte, Prüfung, Veröffentlichung | `server/lib/data/catalogService.js`, `shared/product-check.js` |
 | Regeln, Preise, Begründungen | `shared/engine.js` |
 | GLB-Optimierung | `server/lib/glb-optimize.js` |
 | Konfigurator-Oberfläche | `konfigurator/*.js` (Konto/Speichern: `75-account.js`) |
@@ -100,4 +109,4 @@ Jede Datei beginnt mit einem Kopfkommentar samt **Inhaltsverzeichnis** (die Form
 
 ## Abgrenzung zur großen Plattform
 
-`SCHAEFER Konfigurator-Plattform` (SQLite, alle Produktfamilien, SAP-Import, Zeitplanung) bleibt unverändert die Gesamtinfrastruktur. Diese Umgebung übernimmt daraus Regel-Engine, 3D-Baukästen und Konfigurator, ergänzt sie um Postgres, Konten für Vertrieb und Kunden, Teilen und GLB-Optimierung und lässt Plattform-Funktionen bewusst weg (SAP-Listenimport, Veröffentlichungsplanung, Rack-Konfigurator, weitere Produktfamilien). Die Engine wurde erweitert (genaue Begründungen); diese Änderung kann bei Bedarf in die Plattform übernommen werden.
+`SCHAEFER Konfigurator-Plattform` (SQLite, SAP-Listenimport, Zeitplanung) bleibt unverändert. Diese Umgebung übernimmt daraus Regel-Engine, 3D-Baukästen, Konfigurator und die Produktdefinitionen (außer AST31), ergänzt sie um PostgreSQL/Supabase mit SAP-bereitem Angebotsschema, Konten für Vertrieb und Kunden, Teilen und GLB-Optimierung und lässt Plattform-Funktionen bewusst weg (SAP-Listenimport, Veröffentlichungsplanung, Rack-Konfigurator). Die Engine wurde erweitert (genaue Begründungen); diese Änderung kann bei Bedarf in die Plattform übernommen werden.

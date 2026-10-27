@@ -2,9 +2,9 @@
    SCHÄFER Konfigurator Live – Exporte einer Konfiguration
    ---------------------------------------------------------------------
    Inhalt
-     1. exportPacket: gemeinsames Datenpaket (gespeicherte Preise sind maßgeblich)
+     1. exportPacket: gemeinsames Datenpaket aus den gespeicherten Belegdaten (Preise eingefroren)
      2. JSON (vollständig), CSV für den SAP-Upload, XLSX (Excel)
-     3. SAP IDoc ORDERS05 (Vorlage, derzeit nicht freigeschaltet)
+     3. SAP IDoc ORDERS05 (XML-Vorlage zur Abstimmung mit der SAP-Basis; im Mitarbeiterbereich als format=idoc)
      4. listToXlsx: Liste vieler Konfigurationen für Excel
    ===================================================================== */
 import { toCsv, writeXlsx } from './tables.js';
@@ -12,20 +12,35 @@ import { toCsv, writeXlsx } from './tables.js';
 const xmlEsc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sapNum = v => (v === null || v === undefined) ? '' : Number(v).toFixed(2);
 
-/** Gemeinsames Datenpaket für alle Formate */
-export function exportPacket({ conf, def, ev, rows, customer, settings }) {
-  const qty = conf.quantity || 1;
+const money = v => (v === null || v === undefined ? null : Number(v));   // NUMERIC-Text → Zahl mit höchstens 2 Nachkommastellen
+
+/**
+ * Gemeinsames Datenpaket für alle Formate – ausschließlich aus den gespeicherten Belegdaten
+ * (quotes, quote_items, quote_characteristic_values), siehe quoteService.exportData().
+ */
+export function exportPacket({ quote: c, statusCode, sourceCode, items, characteristics, customer, numbers, owner }) {
+  const s = c.calculation_snapshot || {};
+  const addr = customer ? customer.billing_address || {} : {};
   return {
-    format: 'schaefer-konfiguration', version: 1,
+    format: 'schaefer-konfiguration', version: 2,
     erstellt: new Date().toISOString(),
-    vorgang: { nummer: conf.id, status: conf.status, titel: conf.title, menge: qty, erstelltAm: conf.created_at, uebermitteltAm: conf.submitted_at, quelle: conf.source, kommentar: conf.kommentar || '' },
-    kunde: customer ? { kundennummer: customer.kundennummer, firma: customer.firma, ansprechpartner: customer.ansprechpartner, email: customer.email, telefon: customer.telefon, rabatt: customer.rabatt } : (conf.kontakt ? (typeof conf.kontakt === 'string' ? JSON.parse(conf.kontakt) : conf.kontakt) : null),
-    produkt: { id: def.id, name: def.name, version: conf.product_version, marke: def.brand || '' },
-    nummern: { endproduktnummer: ev.numbers.endNumber, katalogartikel: ev.numbers.isCatalogItem, basisartikel: ev.numbers.base, typenschluessel: ev.numbers.typeKey, konfigurationsschluessel: ev.numbers.canonical },
-    merkmale: rows.map(r => ({ gruppe: r.group, merkmal: r.c, sapMerkmal: r.sapName || r.c.toUpperCase(), bezeichnung: r.name, wert: r.value, wertBezeichnung: r.valueName, code: r.code })),
-    stueckliste: ev.bom.lines.map((l, i) => ({ position: (i + 1) * 10, rolle: l.role, gruppe: l.group, material: l.sap || l.shop, materialQuelle: l.sap ? 'SAS' : (l.shop ? 'Shop' : ''), sapMaterial: l.sap, shopArtikel: l.shop, bezeichnung: l.text, menge: l.qty * qty, einzelpreis: l.unit, gesamtpreis: l.total === null ? null : Math.round(l.total * qty * 100) / 100 })),
-    preise: { waehrung: ev.bom.currency, netto: ev.bom.complete ? Math.round(ev.bom.net * qty * 100) / 100 : null, brutto: ev.bom.complete ? Math.round(ev.bom.gross * qty * 100) / 100 : null, mwst: ev.bom.vat, vollstaendig: ev.bom.complete, kundenrabatt: ev.bom.discount || 0, hinweis: ev.bom.complete ? 'Unverbindliche Preise netto zzgl. USt.' : 'Mindestens eine Position ohne Preis – Gesamtpreis auf Anfrage.' },
-    absender: settings && settings.company ? settings.company : undefined,
+    vorgang: { nummer: c.quote_number, version: c.version, status: statusCode, titel: c.title, menge: c.quantity, erstelltAm: c.created_at, uebermitteltAm: c.submitted_at, quelle: sourceCode, kommentar: c.notes || '',
+      sap: { status: c.sap_sync_status, beleg: c.sap_document_nr || null } },
+    kunde: customer
+      ? { kundennummer: customer.sap_debitor_id || '', firma: customer.company_name, ansprechpartner: `${customer.contact_first_name} ${customer.contact_last_name}`.trim(), vorname: customer.contact_first_name, nachname: customer.contact_last_name,
+          email: customer.email || '', telefon: customer.phone, rabatt: Number(customer.discount_percent), anschrift: { strasse: addr.street || '', plz: addr.postal_code || '', ort: addr.city || '', land: addr.country || '' } }
+      : (c.contact || null),
+    vertrieb: owner ? { name: owner.full_name, email: owner.email, sapVertriebsbeauftragter: owner.sap_sales_person_code || '' } : null,
+    produkt: { id: c.product_id, name: s.productName || c.product_id, version: c.product_version },
+    nummern: { endproduktnummer: c.product_number || '', katalogartikel: !!(s.numbers && s.numbers.isCatalogItem), basisartikel: numbers ? numbers.base_material : (s.numbers ? s.numbers.base : ''),
+      typenschluessel: numbers ? numbers.type_key : (s.numbers ? s.numbers.typeKey : ''), konfigurationsschluessel: numbers ? numbers.canonical_key : (s.numbers ? s.numbers.canonical : '') },
+    merkmale: characteristics.map(m => ({ gruppe: m.group_name, merkmal: m.char_key, sapMerkmal: m.sap_characteristic, bezeichnung: m.characteristic_name, wert: m.value_key, wertBezeichnung: m.value_name, code: m.value_code })),
+    stueckliste: items.map(l => ({ position: l.position_nr, rolle: l.item_role === 'MAIN' ? 'main' : 'option', gruppe: l.item_group, material: l.sap_material_nr_snapshot || l.shop_article_nr_snapshot || '',
+      materialQuelle: l.sap_material_nr_snapshot ? 'SAS' : (l.shop_article_nr_snapshot ? 'Shop' : ''), sapMaterial: l.sap_material_nr_snapshot || '', shopArtikel: l.shop_article_nr_snapshot || '', artikelschluessel: l.sku_snapshot || '',
+      bezeichnung: l.description, menge: l.quantity, mengeJeEinheit: l.quantity_per_unit, listenpreis: money(l.unit_price_snapshot), rabattProzent: Number(l.discount_percent),
+      einzelpreis: money(l.net_unit_price), gesamtpreis: money(l.line_total_net), aufAnfrage: l.price_on_request, ohneArtikel: l.is_material_missing })),
+    preise: { waehrung: c.currency, listenpreis: money(c.subtotal_net), rabatt: money(c.discount_total), netto: money(c.total_net), brutto: money(c.total_gross), mwst: Number(c.vat_rate), vollstaendig: c.prices_complete,
+      kundenrabatt: Number(c.discount_percent) / 100, hinweis: c.prices_complete ? 'Unverbindliche Preise netto zzgl. USt.' : 'Mindestens eine Position ohne Preis – Gesamtpreis auf Anfrage.' },
   };
 }
 

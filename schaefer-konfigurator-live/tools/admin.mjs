@@ -14,8 +14,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { openDb, closeDb, q, audit } from '../server/lib/db.js';
+import { openDb, closeDb } from '../server/lib/db.js';
 import { hashPassword, normEmail, validEmail, endSessionsOf } from '../server/lib/auth.js';
+import { upsertAdmin } from '../server/lib/data/profileService.js';
+import { audit } from '../server/lib/data/system.js';
 
 /* 1. Argumente */
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split(/\s*--/).filter(Boolean).map(a => { const i = a.indexOf(' '); return i < 0 ? [a, true] : [a.slice(0, i), a.slice(i + 1).trim().replace(/^"|"$/g, '')]; }));
@@ -26,10 +28,8 @@ if (!validEmail(email)) { console.error('Bitte eine gültige E-Mail angeben: npm
 await openDb();
 const pw = crypto.randomBytes(15).toString('base64url');
 const hash = await hashPassword(pw);
-const ex = await q.one('SELECT id FROM staff WHERE email = $1', email);
-let id;
-if (ex) { await q.run("UPDATE staff SET role = 'admin', status = 'aktiv', pw = $1, pw_changed_at = now() WHERE id = $2", hash, ex.id); id = ex.id; }
-else id = (await q.one("INSERT INTO staff(email, name, role, status, pw, approved_at) VALUES($1, $2, 'admin', 'aktiv', $3, now()) RETURNING id", email, String(args.name || email.split('@')[0]).slice(0, 120), hash)).id;
+const { id, created } = await upsertAdmin(email, String(args.name || email.split('@')[0]).slice(0, 120), hash);
+const ex = !created;
 await endSessionsOf('staff', id);
 await audit('kommandozeile', ex ? 'admin-zurueckgesetzt' : 'admin-angelegt', email);
 await closeDb();

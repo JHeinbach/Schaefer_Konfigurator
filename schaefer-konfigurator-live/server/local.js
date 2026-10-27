@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config, ROOT, configProblems } from './lib/config.js';
 import { openDb } from './lib/db.js';
-import { ensureSeed } from './lib/seed.js';
+import { ensureSeed } from './lib/data/catalogService.js';
 import { serveStatic, securityHeaders } from './lib/http.js';
 import { handleApi, gateOk } from './app.js';
 import { buildKonfigurator, needsBuild } from '../tools/build-konfigurator.mjs';

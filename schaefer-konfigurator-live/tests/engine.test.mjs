@@ -16,7 +16,7 @@ import { evaluate, charById } from '../shared/engine.js';
 import { checkProduct, blocking } from '../shared/product-check.js';
 import { createGateToken, verifyGateToken } from '../shared/gate-token.js';
 
-const spind = JSON.parse(fs.readFileSync(new URL('../data/seed/products/spind.json', import.meta.url), 'utf8'));
+const spind = JSON.parse(fs.readFileSync(new URL('../data/seed/products/06-spind.json', import.meta.url), 'utf8'));
 const choice = spind.characteristics.filter(c => (c.type || 'choice') === 'choice');
 const allInputs = () => choice.reduce((acc, c) => acc.flatMap(a => c.values.map(v => ({ ...a, [c.id]: v.id }))), [{}]);
 

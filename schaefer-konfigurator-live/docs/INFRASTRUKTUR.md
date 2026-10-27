@@ -1,6 +1,6 @@
 # Infrastruktur – SCHÄFER Konfigurator Live
 
-Stand: 13.10.2026
+Stand: 14.10.2026
 
 ## Inhalt
 
@@ -27,7 +27,7 @@ flowchart LR
     CDN[CDN<br/>Seiten, Skripte, 3D-Baukästen]
     FN[Vercel Function api/index.js<br/>Node 24: Anmeldung, Rechte,<br/>Regel-Engine, GLB-Optimierung]
   end
-  DB[(Neon Postgres<br/>Konten, Kunden,<br/>Konfigurationen, Produkte)]
+  DB[(Supabase PostgreSQL – West EU/Irland<br/>Konten, Kunden, Angebote,<br/>Katalog, SAP-Sichten)]
   BL[(Vercel Blob – privat<br/>Bilder, GLB-Varianten)]
   GH[GitHub JHeinbach/Schaefer_Konfigurator<br/>Code + Actions]
   K --> MW
@@ -42,6 +42,8 @@ flowchart LR
 
 **Adresse:** `https://konfig.hnbdev.de` (Domain `hnbdev.de` liegt bereits im Vercel-Team „chilloball's projects“ mit Vercel-DNS).
 
+> **Stand 14.10.2026:** Supabase-Projekt angelegt und mit Schema 0001 + Katalog befüllt (0002 lokal fertig). In Vercel ist das Projekt `schaefer-konfig` (Team „chilloball's projects“) mit Produktion vom Branch `konfig-live` (Commit `2fb8754`) vorhanden; `konfig.hnbdev.de` ist dort eingetragen, aber noch nicht verifiziert. `VEROEFFENTLICHEN.md` nennt als Ziel das Projekt `konfigurator-betriebseinrichtungen` (Team „jheinbach-7102's projects“) – welches Projekt künftig produktiv ist, ist noch festzulegen.
+
 ## 2. Systeme und wofür sie da sind
 
 | System | Aufgabe | Wer verwaltet | Zugang |
@@ -49,7 +51,7 @@ flowchart LR
 | **GitHub** – Repository `JHeinbach/Schaefer_Konfigurator` (privat) | Quellcode, Änderungsverlauf, automatische Prüfung, Veröffentlichen per Knopf | Jakob (Besitzer), Philipp (Mitarbeiter) | GitHub-Konten |
 | **GitHub Actions** – Workflow „Konfigurator Live“ | Prüft jede Änderung (Format, Tests, Sicherheitslücken); veröffentlicht auf Wunsch | automatisch | Actions-Tab im Repository |
 | **Vercel** – Team „chilloball's projects“, Projekt `schaefer-konfig` | Hosting: CDN für Seiten, Serverfunktion für Schnittstellen, Middleware für den Zugangsschutz, Domain | Jakob | vercel.com |
-| **Neon Postgres** (über Vercel Marketplace) | Datenbank: Konten, Kunden, Konfigurationen, Produkte, Protokoll | über Vercel | Vercel → Storage |
+| **Supabase** (nur PostgreSQL) – Projekt `ptjyuuzmysfyryaprtop`, Region West EU (Irland), Postgres 17 | Datenbank: Konten, Kunden, Angebote mit Belegpositionen, Katalog, Protokoll, SAP-Sichten – Schema siehe [DATABASE_AND_SAP_ARCHITECTURE.md](DATABASE_AND_SAP_ARCHITECTURE.md). Supabase Auth und Daten-API werden **nicht** genutzt. | Jakob | supabase.com |
 | **Vercel Blob (privat)** | Dateien: Produktbilder, optimierte 3D-Modelle (web/ultra), Originale | über Vercel | Vercel → Storage |
 | **AgentHub + Obsidian** (lokal auf Jakobs Mac) | Abstimmung der KI-Agenten, Projektnotiz, automatische private Code-Sicherung auf GitHub | Jakob | lokal |
 
@@ -62,7 +64,7 @@ Bewusst **nicht** genutzt: externe Skript-CDNs (alles liegt im Projekt), Analyse
 3. Seiten, Skripte, Schriften und 3D-Baukästen kommen direkt vom **CDN**.
 4. `/api/...` und `/media/...` gehen an die **Funktion** `api/index.js` → `server/app.js`:
    Zugangs-Cookie (zweite Prüfung) → Herkunftsprüfung (CSRF) → Anmeldung aus dem Sitzungs-Cookie → Rechte → Fachlogik.
-5. Die Fachlogik liest/schreibt **Postgres** und **Blob**. Preise und Stücklisten berechnet die **Regel-Engine** (`shared/engine.js`) – dieselbe Datei läuft im Browser für die sofortige Anzeige.
+5. Die Fachlogik (Service-Layer `server/lib/data/`) liest/schreibt **Postgres** und **Blob**. Stücklisten und Preise berechnet die **Regel-Engine** (`shared/engine.js`) – dieselbe Datei läuft im Browser für die sofortige Anzeige; beim Speichern rechnet die Datenbank die Beträge (`save_quote_atomic`).
 6. Große Uploads (GLB bis 150 MB) gehen vom Browser **direkt** in den privaten Blob-Speicher; danach optimiert die Funktion das Modell (glTF-Transform, meshoptimizer, sharp) und legt `web` und `ultra` ab.
 
 ## 4. Vom Code zur Veröffentlichung
@@ -75,7 +77,7 @@ sequenceDiagram
   participant V as Vercel
   E->>G: git push (Branch oder main)
   G->>A: Workflow „Konfigurator Live“
-  A->>A: npm ci · Formatprüfung · 24 Tests · npm audit
+  A->>A: npm ci · Format · Typen · 50 Tests · npm audit
   E->>A: Actions → Run workflow → Ziel: vorschau | produktion
   A->>A: Prüfung erneut
   A->>V: vercel pull · vercel build · vercel deploy --prebuilt
@@ -120,8 +122,11 @@ schaefer-konfigurator-live/
 │  ├─ app.js                 Anfrageverarbeitung (gemeinsam für lokal und Vercel)
 │  ├─ local.js               lokaler Server (npm start)
 │  ├─ api/                   Schnittstellen: auth.js, public.js (Katalog, Kundenportal), staff.js (Mitarbeiter)
-│  └─ lib/                   config, db (Postgres/PGlite + Migrationen), auth, products, configs,
-│                            assets, storage (lokal/Blob), glb-optimize, glb-inspect, exporters, tables, seed, http
+│  └─ lib/                   config, db (Postgres/PGlite-Treiber + Migrationen), auth, permissions,
+│     │                      assets, storage (lokal/Blob), glb-optimize, glb-inspect, exporters, tables, http
+│     └─ data/               Service-Layer (einziger Ort für SQL): catalog-, quote-, customer-, profile-,
+│                            ruleEngine-, security-, assetService, system, codes, legacyUpgrade + Typen (*.d.ts)
+├─ supabase/                 migrations/0001_initial_schema.sql + 0002_security_hardening.sql, seed.sql (erzeugt), legacy/ (Upgrade v1)
 ├─ shared/                   läuft in Browser UND Server: engine.js, product-check.js, gate-token.js, builders-meta.js
 ├─ konfigurator/             Quelltexte des Konfigurators (werden zu public/konfigurator.html gebaut)
 ├─ public/                   alles, was das CDN ausliefert
@@ -131,8 +136,9 @@ schaefer-konfigurator-live/
 │  ├─ zugang.html            Zugangsseite der Entwicklungsphase
 │  ├─ assets/                CSS, Oberflächen-Skripte, 3D-Baukästen, Bilder
 │  └─ vendor/                three.js, Schriften, (erzeugt) blob-client.js
-├─ data/seed/products/       Startprodukt (spind.json)
-├─ tools/                    build, check-format, admin, migrate, optimize-glb, build-konfigurator
+├─ data/seed/products/       Produktdefinitionen (Quelle der Erstbefüllung und von seed.sql)
+├─ tools/                    build, check-format, admin, migrate, optimize-glb, build-konfigurator,
+│                            catalog/import-plattform, db/build-seed-sql
 ├─ tests/                    Tests (node --test)
 └─ docs/                     diese Dokumentation
 ```
@@ -143,8 +149,8 @@ schaefer-konfigurator-live/
 |---|---|---|---|---|
 | **lokal** | PGlite in `data/pglite` | `data/uploads` | nur wenn `ZUGANG_PASSWORT` in `.env.local` | `npm start` → http://localhost:5190 |
 | **Test** (automatisch) | PGlite im Arbeitsspeicher | Temp-Ordner | an (Testpasswort) | `npm test` |
-| **Vorschau** (Vercel) | Neon (Vorschau-Zweig empfohlen) | Blob | immer an | Workflow mit Ziel „vorschau“ |
-| **Produktion** (Vercel) | Neon | Blob | an, bis bewusst `ZUGANG_AKTIV=0` | Workflow mit Ziel „produktion“ |
+| **Vorschau** (Vercel) | eigenes Supabase-Projekt oder -Branch empfohlen (darf `seed.sql`-Testdaten enthalten) | Blob | immer an | Workflow mit Ziel „vorschau“ |
+| **Produktion** (Vercel) | Supabase (ohne Testdaten) | Blob | an, bis bewusst `ZUGANG_AKTIV=0` | Workflow mit Ziel „produktion“ |
 
 Die bisherige große Plattform (`SCHAEFER Konfigurator-Plattform`, SQLite, Port 5180) und der Rack-Konfigurator bleiben unverändert daneben bestehen.
 
@@ -152,10 +158,10 @@ Die bisherige große Plattform (`SCHAEFER Konfigurator-Plattform`, SQLite, Port 
 
 | Daten | Ort | Sicherung |
 |---|---|---|
-| Konten (Mitarbeiter/Kunden), Sitzungen, Einmal-Links | Postgres | Neon PITR |
-| Kunden, Konfigurationen, Verlauf/Nachrichten | Postgres | Neon PITR |
-| Produkte, Entwürfe, Versionen, Endproduktnummern | Postgres | Neon PITR |
-| Protokoll | Postgres | Neon PITR |
+| Konten (Mitarbeiter `profiles`, Kunden `customers`), Sitzungen, Einmal-Links | Postgres | Supabase-Backups/PITR + `pg_dump` |
+| Angebote: Kopf `quotes`, Positionen `quote_items`, Merkmalsbewertung, Verlauf | Postgres | Supabase-Backups/PITR + `pg_dump` |
+| Produkte, Entwürfe, Versionen, Katalog-Projektion, Endproduktnummern | Postgres | Supabase-Backups/PITR + `pg_dump` |
+| Protokoll | Postgres | Supabase-Backups/PITR |
 | Bilder, GLB (Original, web, ultra) | Vercel Blob (privat) | Originale bleiben erhalten (Neu-Optimierung möglich) |
 | Geheimnisse | Vercel Environment Variables | – (bei Verlust neu erzeugen) |
 | Code | GitHub (+ AgentHub-Sicherungszweige) | Git-Verlauf |
@@ -163,6 +169,6 @@ Die bisherige große Plattform (`SCHAEFER Konfigurator-Plattform`, SQLite, Port 
 ## 9. Kosten und Pläne
 
 - **Vercel Hobby** (aktuell): kostenlos, laut Vercel nur für **nicht-kommerzielle** Nutzung. Für den Betrieb im Auftrag von SCHÄFER ist **Vercel Pro** (pro Mitglied und Monat) vorgesehen; dort sind auch längere Funktionslaufzeiten und Team-Funktionen enthalten.
-- **Neon**: kostenloser Einstieg; Speicher, Rechenzeit und Sicherungsdauer wachsen mit dem Tarif.
+- **Supabase**: kostenloser Einstieg (pausiert bei Inaktivität, tägliche Sicherung nur in bezahlten Tarifen); für den Betrieb **Pro** mit täglichen Backups, optional PITR.
 - **Vercel Blob**: nach Speicher und Datenübertragung; 3D-Modelle sind nach der Optimierung typischerweise 0,5–5 MB.
 - **GitHub**: privates Repository, Actions-Minuten im kostenlosen Kontingent ausreichend (ein Lauf ≈ 2–4 Minuten).

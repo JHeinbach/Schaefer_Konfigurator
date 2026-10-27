@@ -43,7 +43,8 @@ const Stage = (() => {
   Object.assign(controls, { enableDamping: true, dampingFactor: 0.075, minDistance: 0.25, maxDistance: 40, zoomToCursor: false, enablePan: true, minPolarAngle: 0, maxPolarAngle: Math.PI, rotateSpeed: 0.55, zoomSpeed: 0.9, panSpeed: 0.8, screenSpacePanning: true });
   controls.target.set(0, 1, 0);
   /* Freies Drehen wie in Blender: linke (oder mittlere) Maustaste ziehen → stufenlos rundherum, auch über und unter
-     das Objekt; rechte Maustaste bzw. Shift + Ziehen → verschieben; Mausrad/Pinch → zoomen. Nachlauf mit Dämpfung. */
+     das Objekt; rechte Maustaste bzw. Shift + Ziehen → verschieben; Strg/⌘ + Mausrad, Trackpad-Pinch, zwei Finger oder Vollbild → zoomen
+     (sonst scrollt das Mausrad die Seite; auf Touch-Geräten scrollt senkrechtes Wischen die Seite). Nachlauf mit Dämpfung. */
   controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
@@ -449,10 +450,20 @@ const Stage = (() => {
   // Mausrad mit Rastung: jeden Zoomschritt über einige Bilder verteilen (gleitet wie ein Trackpad).
   // Trackpad und Pinch liefern bereits feine Schritte und gehen unverändert durch.
   let wheelQ = null;
+  // Seite statt Modell: Mausrad und Trackpad-Wischen scrollen die Seite. Zoomen mit Strg/⌘ + Mausrad, Trackpad-Pinch
+  // (meldet sich als Strg + Rad) oder im Vollbild. So bleibt die große, mitlaufende 3D-Ansicht keine Scroll-Falle.
+  let hintT = 0;
+  function zoomHint() {
+    const wrap = renderer.domElement.closest('.stage-wrap'); if (!wrap) return;
+    let h = wrap.querySelector('.zoom-hint');
+    if (!h) { h = document.createElement('div'); h.className = 'zoom-hint'; h.innerHTML = `<span>Zum Zoomen ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Strg'} + Mausrad oder zwei Finger</span>`; wrap.append(h); }
+    h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), 1400);
+  }
   renderer.domElement.addEventListener('wheel', e => {
     if (e.__smooth || !controls.enabled) return;
+    if (!e.ctrlKey && !e.metaKey && !document.fullscreenElement && !document.webkitFullscreenElement) { e.stopImmediatePropagation(); zoomHint(); return; }
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY;
-    if (e.ctrlKey || Math.abs(px) < 50) return;
+    if (Math.abs(px) < 50) return;
     e.preventDefault(); e.stopImmediatePropagation();
     wheelQ = { dy: (wheelQ && Math.sign(wheelQ.dy) === Math.sign(px) ? wheelQ.dy : 0) + px, x: e.clientX, y: e.clientY };
     lastInput = performance.now(); invalidate();

@@ -71,10 +71,11 @@ const ACTIONS = {
   pwChange: () => { closeOverlays(); openPwChange(false); },
   saveNow: async () => { const it = await saveNow(); if (it) toast(`Gespeichert in „Meine Konfigurationen“ (${it.id})`, { action: { act: 'goProjects', t: 'Anzeigen' } }); },
   goProjects: () => showView('projects'),
+  sumQty: d => setQty((App.ui.qty || 1) + Number(d)),
   openIntern: id => { location.href = `/intern/konfigurationen/${encodeURIComponent(id)}`; },
   openCfg: async id => {
     const it = await openSavedConfig(id); if (!it) return;
-    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
+    startWith(it.values || {}, { name: it.title || '', saved: { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(it.values || {})) } });
     App.ui.qty = it.quantity || 1;
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(it.id)}`);
     showView('config'); toast(`„${it.title || it.id}“ geöffnet`);
@@ -145,6 +146,8 @@ document.addEventListener('toggle', e => { const d = e.target; if (d.matches && 
 
 /* ---------- Tastatur ---------- */
 ['pointerdown', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { App.lastInput = performance.now(); }, { passive: true, capture: true }));
+// Mausrad über einem fokussierten Zahlenfeld (z. B. Stückzahl) ändert nie versehentlich den Wert – die Seite scrollt weiter
+window.addEventListener('wheel', e => { const t = e.target; if (t && t.matches && t.matches('input[type="number"]') && t === document.activeElement) t.blur(); }, { passive: true, capture: true });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
   const mod = e.metaKey || e.ctrlKey;
@@ -213,7 +216,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     try {
       const it = storedItem || await openSavedConfig(vg); if (!it) return;
       start = it.values || {}; name = it.title || ''; App.ui.qty = it.quantity || 1;
-      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), dirtyFrom: JSON.stringify(normalize(start)) };
+      saved = { id: it.id, status: it.status, revision: it.revision, staff: isStaff(), qty: it.quantity || 1, dirtyFrom: JSON.stringify(normalize(start)) };
       if (!isStaff() && it.source === 'vertrieb' && it.betreuung) topBar(`<svg class="i s" data-ic="user"></svg> ${esc(it.betreuung.name)} (SCHÄFER) hat Ihnen diese Konfiguration freigegeben. Ihre Änderungen sieht ${esc(it.betreuung.name.split(' ')[0])} sofort.`);
       if (it.productVersion) topBar(`Gespeicherter Produktstand: Version ${esc(it.productVersion)}. Änderungen werden mit den aktuellen Preisen neu berechnet.`);
       if (isStaff()) topBar(`<svg class="i s" data-ic="shield"></svg> Sie bearbeiten Konfiguration <b>${esc(it.id)}</b>${it.kunde ? ` für ${esc(it.kunde.firma)}` : ''}${it.shared ? ' – <b>für den Kunden freigegeben</b>, er sieht Ihre Änderungen' : ''}. <a href="/intern/konfigurationen/${esc(it.id)}">Zurück zur Konfiguration</a>`);

@@ -2,12 +2,15 @@
    SCHÄFER Konfigurator Live – Anmeldung, Rollen, Sitzungen
    ---------------------------------------------------------------------
    Inhalt
-     1. Rollen und Rechte (wer darf was)
+     1. Rollen und Rechte (server/lib/permissions.js, hier weitergereicht)
      2. Passwörter: scrypt-Hash, Passwortregel
      3. Sitzungen: zufälliges Token im HttpOnly-Cookie, in der DB nur als Hash
      4. Aktuelle Person ermitteln, Rechte prüfen (requireStaff / requireCustomer)
      5. Einmal-Links (Einladung, Passwort neu setzen)
      6. Schutz vor Durchprobieren (Drossel in der Datenbank)
+
+   Eigene Anmeldung des Servers (kein Supabase Auth): Konten stehen in profiles (Mitarbeiter) und
+   customers (Kundenportal). Gespeichert wird über server/lib/data/securityService.js.
 
    Sicherheitsentscheidungen (siehe docs/SICHERHEIT.md):
    • scrypt (N=2^15, r=8, p=1) mit 16 Byte Salz je Passwort – speicherhart, schwer zu knacken.
@@ -18,9 +21,14 @@
    ===================================================================== */
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
-import { q, now, audit } from './db.js';
 import { HttpError, parseCookies } from './http.js';
 import { config, ON_VERCEL } from './config.js';
+import { ROLES, can } from './permissions.js';
+import * as security from './data/securityService.js';
+import * as profiles from './data/profileService.js';
+import * as customers from './data/customerService.js';
+import { ROLE } from './data/codes.js';
+import { audit } from './data/system.js';
 
 const scrypt = promisify(crypto.scrypt);
 const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
@@ -28,12 +36,7 @@ const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 /* ---------------------------------------------------------------------
    1. Rollen und Rechte
    --------------------------------------------------------------------- */
-export const ROLES = {
-  admin:    { name: 'Verwaltung', hint: 'Alle Rechte: Team freischalten, alle Kunden und Konfigurationen, Produkte, Protokoll.', can: ['team', 'kunden_alle', 'kunden', 'konfigurationen', 'produkte', 'freigabe', 'medien', 'protokoll'] },
-  produkt:  { name: 'Produktmanagement', hint: 'Produkte anlegen, pflegen und veröffentlichen. Keine Kundendaten.', can: ['produkte', 'freigabe', 'medien'] },
-  vertrieb: { name: 'Vertrieb', hint: 'Eigene Kunden und deren Konfigurationen; neue Anfragen übernehmen.', can: ['kunden', 'konfigurationen'] },
-};
-export const can = (user, perm) => !!(user && user.kind === 'staff' && ROLES[user.role] && ROLES[user.role].can.includes(perm));
+export { ROLES, can };
 
 /* ---------------------------------------------------------------------
    2. Passwörter
@@ -79,24 +82,23 @@ export function clientIp(req) {
   const fwd = ON_VERCEL ? (req.headers['x-real-ip'] || req.headers['x-forwarded-for']) : '';
   return String(fwd || req.socket?.remoteAddress || '').split(',')[0].trim().slice(0, 64);
 }
+/** @param {'staff' | 'kunde'} kind @param {string} subjectId UUID */
 export async function createSession(req, res, kind, subjectId) {
   const token = crypto.randomBytes(32).toString('base64url');
   const hours = SESSION_HOURS[kind];
-  await q.run('INSERT INTO sessions(id_hash, kind, subject_id, expires_at, ip, ua) VALUES($1,$2,$3,$4,$5,$6)',
-    sha256(token), kind, subjectId, new Date(Date.now() + hours * 3600e3).toISOString(), clientIp(req), String(req.headers['user-agent'] || '').slice(0, 200));
+  await security.createSession({ idHash: sha256(token), subject: { kind, id: subjectId }, expiresAt: new Date(Date.now() + hours * 3600e3),
+    ip: clientIp(req), userAgent: String(req.headers['user-agent'] || '').slice(0, 200) });
   res.setHeader('Set-Cookie', `${cookieName()}=${token}; ${cookieAttrs(hours * 3600)}`);
-  // Abgelaufene Sitzungen gelegentlich aufräumen
-  if (Math.random() < 0.05) await q.run('DELETE FROM sessions WHERE expires_at < now()');
 }
 export async function destroySession(req, res) {
   const t = parseCookies(req)[cookieName()];
-  if (t) await q.run('DELETE FROM sessions WHERE id_hash = $1', sha256(t));
+  if (t) await security.deleteSession(sha256(t));
   res.setHeader('Set-Cookie', `${cookieName()}=; ${cookieAttrs(0)}`);
 }
-/** Alle Sitzungen einer Person beenden (z. B. nach Passwortänderung oder Sperre) */
+/** Alle Sitzungen einer Person beenden (z. B. nach Passwortänderung oder Sperre) @param {'staff' | 'kunde'} kind @param {string} id */
 export async function endSessionsOf(kind, id, exceptReq = null) {
   const keep = exceptReq ? sha256(parseCookies(exceptReq)[cookieName()] || '') : '';
-  await q.run('DELETE FROM sessions WHERE kind = $1 AND subject_id = $2 AND id_hash <> $3', kind, id, keep);
+  await security.deleteSessionsOf({ kind, id }, keep);
 }
 
 /* ---------------------------------------------------------------------
@@ -105,17 +107,18 @@ export async function endSessionsOf(kind, id, exceptReq = null) {
 export async function currentUser(req) {
   const t = parseCookies(req)[cookieName()];
   if (!t || t.length > 100) return null;
-  const s = await q.one('SELECT * FROM sessions WHERE id_hash = $1 AND expires_at > now()', sha256(t));
+  const s = await security.readSession(sha256(t));
   if (!s) return null;
   if (s.kind === 'kunde') {
-    const c = await q.one("SELECT * FROM customers WHERE id = $1 AND login_status = 'aktiv'", s.subject_id);
+    const c = await customers.findActiveById(s.id);
     if (!c) return null;
-    return { kind: 'kunde', id: c.id, name: c.ansprechpartner || c.firma, firma: c.firma, email: c.email, kundennummer: c.kundennummer || '', rabatt: Number(c.rabatt) || 0, ownerId: c.owner_id };
+    return { kind: 'kunde', id: c.id, name: customers.contactName(c) || c.company_name, firma: c.company_name, email: c.email, kundennummer: c.sap_debitor_id || '',
+      rabatt: Number(c.discount_percent) || 0, ownerId: c.assigned_sales_user_id };
   }
-  const u = await q.one("SELECT * FROM staff WHERE id = $1 AND status = 'aktiv'", s.subject_id);
+  const u = await profiles.findActiveById(s.id);
   if (!u) return null;
-  const role = ROLES[u.role] || { name: u.role, can: [] };
-  return { kind: 'staff', id: u.id, name: u.name, email: u.email, role: u.role, roleName: role.name, perms: role.can };
+  const role = ROLE.api(u.role), r = ROLES[role] || { name: role, can: [] };
+  return { kind: 'staff', id: u.id, name: u.full_name, email: u.email, role, roleName: r.name, perms: r.can };
 }
 export function requireStaff(user, perm) {
   if (!user || user.kind !== 'staff') throw new HttpError(401, 'Sie sind nicht im Mitarbeiterbereich angemeldet.', { hinweis: 'Bitte unter /intern anmelden. Nach 12 Stunden ist eine neue Anmeldung nötig.', code: 'nicht_angemeldet' });
@@ -131,42 +134,32 @@ export function requireCustomer(user) {
    5. Einmal-Links
    --------------------------------------------------------------------- */
 const TOKEN_DAYS = { einladung: 14, passwort: 2 };
-/** Neuen Link erzeugen; ältere offene Links derselben Art werden ungültig */
-export async function createLinkToken({ purpose, kind, subjectId, configId = null, createdBy = null }) {
+/**
+ * Neuen Link erzeugen; ältere offene Links derselben Art werden ungültig
+ * @param {{ purpose: 'einladung' | 'passwort', kind: 'staff' | 'kunde', subjectId: string, quoteId?: string | null, createdBy?: string | null }} p
+ */
+export async function createLinkToken({ purpose, kind, subjectId, quoteId = null, createdBy = null }) {
   const token = crypto.randomBytes(24).toString('base64url');
-  await q.run('UPDATE tokens SET used_at = now() WHERE purpose = $1 AND kind = $2 AND subject_id = $3 AND used_at IS NULL', purpose, kind, subjectId);
-  await q.run('INSERT INTO tokens(hash, purpose, kind, subject_id, config_id, expires_at, created_by) VALUES($1,$2,$3,$4,$5,$6,$7)',
-    sha256(token), purpose, kind, subjectId, configId, new Date(Date.now() + TOKEN_DAYS[purpose] * 86400e3).toISOString(), createdBy);
+  await security.storeLinkToken({ hash: sha256(token), purpose, subject: { kind, id: subjectId }, quoteId, createdBy, expiresAt: new Date(Date.now() + TOKEN_DAYS[purpose] * 86400e3) });
   return token;
 }
 export async function readLinkToken(token) {
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(token)) return null;
-  return q.one('SELECT * FROM tokens WHERE hash = $1 AND used_at IS NULL AND expires_at > now()', sha256(token));
+  return security.readLinkToken(sha256(token));
 }
-export async function useLinkToken(row) { await q.run('UPDATE tokens SET used_at = now() WHERE hash = $1', row.hash); }
+export async function useLinkToken(row) { await security.markLinkTokenUsed(row.hash); }
 
 /* ---------------------------------------------------------------------
    6. Drossel: höchstens 6 Fehlversuche in 15 Minuten je Schlüssel, danach 15 Minuten Pause
    Schlüssel z. B. „staff:<email>“ und „ip:<adresse>“ – so helfen weder wechselnde Konten noch wechselnde Adressen.
    --------------------------------------------------------------------- */
-const MAX_FAILS = 6, WINDOW_MIN = 15;
 export async function checkThrottle(...keys) {
-  for (const key of keys) {
-    const r = await q.one('SELECT locked_until FROM throttle WHERE key = $1 AND locked_until > now()', key);
-    if (r) {
-      const min = Math.max(1, Math.ceil((new Date(r.locked_until) - Date.now()) / 60000));
-      throw new HttpError(429, 'Zu viele Fehlversuche.', { hinweis: `Aus Sicherheitsgründen ist die Anmeldung für ${min} Minute(n) gesperrt. Passwort vergessen? Ihre Ansprechperson kann einen neuen Link erstellen.`, code: 'gedrosselt' });
-    }
+  const until = await security.lockedUntil(keys);
+  if (until) {
+    const min = Math.max(1, Math.ceil((until.getTime() - Date.now()) / 60000));
+    throw new HttpError(429, 'Zu viele Fehlversuche.', { hinweis: `Aus Sicherheitsgründen ist die Anmeldung für ${min} Minute(n) gesperrt. Passwort vergessen? Ihre Ansprechperson kann einen neuen Link erstellen.`, code: 'gedrosselt' });
   }
 }
-export async function noteFailure(...keys) {
-  for (const key of keys) {
-    await q.run(`INSERT INTO throttle(key, fails, first_at) VALUES($1, 1, now())
-      ON CONFLICT (key) DO UPDATE SET
-        fails = CASE WHEN throttle.first_at < now() - interval '${WINDOW_MIN} minutes' THEN 1 ELSE throttle.fails + 1 END,
-        first_at = CASE WHEN throttle.first_at < now() - interval '${WINDOW_MIN} minutes' THEN now() ELSE throttle.first_at END`, key);
-    await q.run(`UPDATE throttle SET locked_until = now() + interval '${WINDOW_MIN} minutes', fails = 0, first_at = now() WHERE key = $1 AND fails >= ${MAX_FAILS}`, key);
-  }
-}
-export async function noteSuccess(key) { await q.run('DELETE FROM throttle WHERE key = $1', key); }
-export { sha256, audit, now };
+export async function noteFailure(...keys) { await security.noteFailure(keys); }
+export async function noteSuccess(key) { await security.clearFailures(key); }
+export { sha256, audit };

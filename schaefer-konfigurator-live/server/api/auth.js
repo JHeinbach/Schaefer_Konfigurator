@@ -10,10 +10,13 @@
      6. Einmal-Links (Einladung, Passwort vergessen)  GET/POST /api/link/:token
 
    Alle Anmeldungen sind gedrosselt (Konto UND Adresse) und protokolliert.
+   Datenzugriff ausschließlich über server/lib/data/ (profileService, customerService).
    ===================================================================== */
 import crypto from 'node:crypto';
-import { q, audit } from '../lib/db.js';
 import { readJson, sendJson, fail } from '../lib/http.js';
+import { audit } from '../lib/data/system.js';
+import * as profiles from '../lib/data/profileService.js';
+import * as customers from '../lib/data/customerService.js';
 import { config } from '../lib/config.js';
 import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, createSession, destroySession, endSessionsOf, clientIp,
   checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken } from '../lib/auth.js';
@@ -70,12 +73,10 @@ export function registerAuth(r) {
     const pwErr = passwordProblem(b.passwort, email); if (pwErr) fail(400, pwErr, { hinweis: 'Tipp: ein Satz aus mehreren Wörtern ist sicher und gut zu merken.', code: 'passwort_regel' });
     const ipKey = 'registrieren:' + clientIp(req);
     await checkThrottle(ipKey); await noteFailure(ipKey);   // jede Registrierung zählt – höchstens 6 je 15 Minuten und Adresse
-    const exists = await q.one('SELECT id FROM staff WHERE email = $1', email);
-    const hasAdmin = await q.one("SELECT id FROM staff WHERE role = 'admin' AND status = 'aktiv' LIMIT 1");
-    const first = !hasAdmin && config.firstAdminEmail && email === config.firstAdminEmail;
+    const exists = !!(await profiles.findByEmail(email));
+    const first = !(await profiles.hasActiveAdmin()) && !!config.firstAdminEmail && email === config.firstAdminEmail;
     if (!exists) {
-      await q.run('INSERT INTO staff(email, name, phone, role, status, pw, approved_at) VALUES($1,$2,$3,$4,$5,$6,$7)',
-        email, name, phone, first ? 'admin' : 'vertrieb', first ? 'aktiv' : 'wartet', await hashPassword(b.passwort), first ? new Date().toISOString() : null);
+      await profiles.register({ email, name, phone, passwordHash: await hashPassword(b.passwort), firstAdmin: first });
       await audit(email, first ? 'erster-admin' : 'mitarbeiter-registriert', email, null, clientIp(req));
     }
     // Gleiche Antwort, ob es das Konto schon gibt oder nicht (verrät keine Adressen)
@@ -88,17 +89,17 @@ export function registerAuth(r) {
     const email = normEmail(b.email);
     const keys = ['staff:' + email, 'ip:' + clientIp(req)];
     await checkThrottle(...keys);
-    const u = email ? await q.one('SELECT * FROM staff WHERE email = $1', email) : null;
-    const ok = await verifyPassword(b.passwort || '', u ? u.pw : null);
+    const u = email ? await profiles.findByEmail(email) : null;
+    const ok = await verifyPassword(b.passwort || '', u ? u.password_hash : null);
     if (!u || !ok) { await noteFailure(...keys); await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Die Verwaltung kann Ihnen einen Link zum Neusetzen erstellen.', code: 'anmeldung' }); }
     // Status erst nach korrektem Passwort verraten
-    if (u.status === 'wartet') fail(403, 'Ihr Konto ist noch nicht freigeschaltet.', { hinweis: 'Die Verwaltung muss Ihr Konto einmalig bestätigen. Bitte kurz Bescheid geben.', code: 'wartet' });
-    if (u.status === 'gesperrt') fail(403, 'Ihr Konto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
+    if (u.account_status === 'PENDING') fail(403, 'Ihr Konto ist noch nicht freigeschaltet.', { hinweis: 'Die Verwaltung muss Ihr Konto einmalig bestätigen. Bitte kurz Bescheid geben.', code: 'wartet' });
+    if (u.account_status === 'LOCKED') fail(403, 'Ihr Konto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an die Verwaltung.', code: 'gesperrt' });
     await noteSuccess(keys[0]);
     await createSession(req, res, 'staff', u.id);
-    await q.run('UPDATE staff SET last_login = now() WHERE id = $1', u.id);
+    await profiles.touchLogin(u.id);
     await audit(email, 'anmeldung', 'mitarbeiter', null, clientIp(req));
-    sendJson(res, 200, { ok: true, name: u.name });
+    sendJson(res, 200, { ok: true, name: u.full_name });
   });
 
   /* ---------------------------------------------------------------
@@ -115,12 +116,11 @@ export function registerAuth(r) {
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { hinweis: 'Ohne Zustimmung können wir kein Konto anlegen. Unverbindliche Anfragen sind auch ohne Konto möglich.', code: 'einwilligung' });
     const ipKey = 'registrieren:' + clientIp(req);
     await checkThrottle(ipKey); await noteFailure(ipKey);
-    const ex = await q.one('SELECT login_status FROM customers WHERE email = $1', email);
-    if (ex) fail(409, 'Für diese E-Mail-Adresse gibt es bereits ein Kundenkonto.', { hinweis: ex.login_status === 'eingeladen' ? 'Sie wurden bereits eingeladen: Bitte den Link aus der Einladung verwenden oder um einen neuen Link bitten.' : 'Bitte melden Sie sich an. Passwort vergessen? Ihre Ansprechperson bei SCHÄFER erstellt Ihnen einen neuen Link.', code: 'email_vorhanden' });
-    const row = await q.one("INSERT INTO customers(firma, ansprechpartner, email, telefon, pw, login_status, source) VALUES($1,$2,$3,$4,$5,'aktiv','selbst') RETURNING id",
-      firma, name, email, clip(b.telefon, 40), await hashPassword(b.passwort));
-    await audit(email, 'kunde-registriert', String(row.id), null, clientIp(req));
-    await createSession(req, res, 'kunde', row.id);
+    const ex = await customers.findByEmail(email);
+    if (ex) fail(409, 'Für diese E-Mail-Adresse gibt es bereits ein Kundenkonto.', { hinweis: ex.portal_status === 'INVITED' ? 'Sie wurden bereits eingeladen: Bitte den Link aus der Einladung verwenden oder um einen neuen Link bitten.' : 'Bitte melden Sie sich an. Passwort vergessen? Ihre Ansprechperson bei SCHÄFER erstellt Ihnen einen neuen Link.', code: 'email_vorhanden' });
+    const id = await customers.registerSelf({ company: firma, name, email, phone: clip(b.telefon, 40), passwordHash: await hashPassword(b.passwort) });
+    await audit(email, 'kunde-registriert', id, null, clientIp(req));
+    await createSession(req, res, 'kunde', id);
     sendJson(res, 200, { ok: true, name });
   });
   r.post('/api/auth/kunde', async (req, res) => {
@@ -128,14 +128,14 @@ export function registerAuth(r) {
     const email = normEmail(b.email);
     const keys = ['kunde:' + email, 'ip:' + clientIp(req)];
     await checkThrottle(...keys);
-    const c = email ? await q.one('SELECT * FROM customers WHERE email = $1', email) : null;
-    const ok = await verifyPassword(b.passwort || '', c ? c.pw : null);
+    const c = email ? await customers.findByEmail(email) : null;
+    const ok = await verifyPassword(b.passwort || '', c ? c.portal_password_hash : null);
     if (!c || !ok) { await noteFailure(...keys); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Ihre Ansprechperson bei SCHÄFER erstellt Ihnen einen Link zum Neusetzen.', code: 'anmeldung' }); }
-    if (c.login_status === 'gesperrt') fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
+    if (c.portal_status === 'LOCKED') fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
     await noteSuccess(keys[0]);
     await createSession(req, res, 'kunde', c.id);
-    await q.run('UPDATE customers SET last_login = now() WHERE id = $1', c.id);
-    sendJson(res, 200, { ok: true, name: c.ansprechpartner || c.firma });
+    await customers.touchLogin(c.id);
+    sendJson(res, 200, { ok: true, name: customers.contactName(c) || c.company_name });
   });
 
   /* ---------------------------------------------------------------
@@ -145,13 +145,14 @@ export function registerAuth(r) {
   r.post('/api/auth/passwort', async (req, res, { user }) => {
     if (!user) fail(401, 'Bitte zuerst anmelden.', { code: 'nicht_angemeldet' });
     const b = await readJson(req, 8192);
-    const tbl = user.kind === 'kunde' ? 'customers' : 'staff';
-    const row = await q.one(`SELECT pw, email FROM ${tbl} WHERE id = $1`, user.id);
-    if (!(await verifyPassword(b.alt || '', row.pw))) fail(400, 'Das bisherige Passwort stimmt nicht.', { code: 'passwort_alt' });
+    const kunde = user.kind === 'kunde';
+    const row = kunde ? await customers.findById(user.id) : await profiles.findById(user.id);
+    if (!row || !(await verifyPassword(b.alt || '', kunde ? row.portal_password_hash : row.password_hash))) fail(400, 'Das bisherige Passwort stimmt nicht.', { code: 'passwort_alt' });
     const msg = passwordProblem(b.neu, row.email); if (msg) fail(400, msg, { code: 'passwort_regel' });
-    await q.run(`UPDATE ${tbl} SET pw = $1${tbl === 'staff' ? ', pw_changed_at = now()' : ''} WHERE id = $2`, await hashPassword(b.neu), user.id);
+    const hash = await hashPassword(b.neu);
+    if (kunde) await customers.changePortalPassword(user.id, hash); else await profiles.setPassword(user.id, hash);
     await endSessionsOf(user.kind, user.id, req);   // andere Geräte abmelden
-    await audit(user.email, 'passwort-geaendert', tbl);
+    await audit(user.email, 'passwort-geaendert', kunde ? 'kunde' : 'mitarbeiter');
     sendJson(res, 200, { ok: true });
   });
 
@@ -161,24 +162,34 @@ export function registerAuth(r) {
   r.get('/api/link/:token', async (req, res, { params }) => {
     const t = await readLinkToken(params.token);
     if (!t) fail(410, 'Dieser Link ist abgelaufen oder wurde bereits verwendet.', { hinweis: 'Bitte Ihre Ansprechperson um einen neuen Link. Einladungen gelten 14 Tage, Links zum Passwort-Neusetzen 2 Tage.', code: 'link_ungueltig' });
-    const who = t.kind === 'kunde' ? await q.one('SELECT firma, ansprechpartner AS name, email FROM customers WHERE id = $1', t.subject_id) : await q.one('SELECT name, email FROM staff WHERE id = $1', t.subject_id);
+    const who = await linkSubject(t.subject);
     if (!who) fail(410, 'Das Konto zu diesem Link gibt es nicht mehr.', { code: 'link_ungueltig' });
-    sendJson(res, 200, { zweck: t.purpose, art: t.kind, name: who.name, firma: who.firma || '', email: who.email, konfiguration: t.config_id });
+    sendJson(res, 200, { zweck: t.purpose, art: t.subject.kind, name: who.name, firma: who.firma, email: who.email, konfiguration: t.quoteNumber });
   });
   r.post('/api/link/:token', async (req, res, { params }) => {
     const t = await readLinkToken(params.token);
     if (!t) fail(410, 'Dieser Link ist abgelaufen oder wurde bereits verwendet.', { hinweis: 'Bitte Ihre Ansprechperson um einen neuen Link.', code: 'link_ungueltig' });
     const b = await readJson(req, 8192);
-    const tbl = t.kind === 'kunde' ? 'customers' : 'staff';
-    const row = await q.one(`SELECT email FROM ${tbl} WHERE id = $1`, t.subject_id);
-    const msg = passwordProblem(b.passwort, row && row.email); if (msg) fail(400, msg, { code: 'passwort_regel' });
+    const who = await linkSubject(t.subject);
+    if (!who) fail(410, 'Das Konto zu diesem Link gibt es nicht mehr.', { code: 'link_ungueltig' });
+    const msg = passwordProblem(b.passwort, who.email); if (msg) fail(400, msg, { code: 'passwort_regel' });
     await useLinkToken(t);
-    if (tbl === 'customers') await q.run("UPDATE customers SET pw = $1, login_status = 'aktiv' WHERE id = $2", await hashPassword(b.passwort), t.subject_id);
-    else await q.run('UPDATE staff SET pw = $1, pw_changed_at = now() WHERE id = $2', await hashPassword(b.passwort), t.subject_id);
-    await endSessionsOf(t.kind, t.subject_id);
-    await audit(row.email, t.purpose === 'einladung' ? 'einladung-angenommen' : 'passwort-neu-gesetzt', tbl, null, clientIp(req));
+    const hash = await hashPassword(b.passwort);
+    if (t.subject.kind === 'kunde') await customers.setPortalPassword(t.subject.id, hash); else await profiles.setPassword(t.subject.id, hash);
+    await endSessionsOf(t.subject.kind, t.subject.id);
+    await audit(who.email, t.purpose === 'einladung' ? 'einladung-angenommen' : 'passwort-neu-gesetzt', t.subject.kind === 'kunde' ? 'kunde' : 'mitarbeiter', null, clientIp(req));
     // Kunden direkt anmelden; Mitarbeiter melden sich bewusst neu an (Kontostatus wird dabei geprüft)
-    if (t.kind === 'kunde') await createSession(req, res, 'kunde', t.subject_id);
-    sendJson(res, 200, { ok: true, art: t.kind, konfiguration: t.config_id });
+    if (t.subject.kind === 'kunde') await createSession(req, res, 'kunde', t.subject.id);
+    sendJson(res, 200, { ok: true, art: t.subject.kind, konfiguration: t.quoteNumber });
   });
+}
+
+/** Person zu einem Einmal-Link (Name, Firma, E-Mail) @param {{ kind: 'staff' | 'kunde', id: string }} subject */
+async function linkSubject(subject) {
+  if (subject.kind === 'kunde') {
+    const k = await customers.findById(subject.id);
+    return k ? { name: customers.contactName(k), firma: k.company_name, email: k.email || '' } : null;
+  }
+  const u = await profiles.findById(subject.id);
+  return u ? { name: u.full_name, firma: '', email: u.email } : null;
 }

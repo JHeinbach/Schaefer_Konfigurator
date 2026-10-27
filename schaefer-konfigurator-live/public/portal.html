@@ -114,7 +114,7 @@ function renderLogin(tab) {
 }
 
 /* ---------- 4. Meine Konfigurationen ---------- */
-const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
+const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
 const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
 async function reload() { try { data = await api('/api/meine/konfigurationen'); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); } render(); }
 function render() {
@@ -135,7 +135,7 @@ function render() {
 }
 function item(c) {
   const s = c.summary || {};
-  const net = s.bom && s.bom.complete ? fmtEUR(s.bom.net * c.quantity) : 'auf Anfrage';
+  const net = c.summen && c.summen.vollstaendig ? fmtEUR(c.summen.netto) : 'auf Anfrage';
   const fromRep = c.source === 'vertrieb' && c.betreuung;
   return `<div class="card item">
     <div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube', 'xl')}</div>
