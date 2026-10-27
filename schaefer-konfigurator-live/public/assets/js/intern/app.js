@@ -12,7 +12,8 @@
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
      6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Code-Dialog für Einladungen, Link-Dialog)
-     7. Bereiche: /intern = Betriebseinrichtung, /rack/intern = IT-Racks (data-bereich="rack"). Gleiche Anwendung und
+     7. Bereiche: /intern = Betriebseinrichtung, /rack/intern = IT-Racks (data-bereich="rack"). Wer nur einen Bereich
+        hat (Team & Freischaltung), wird in diesen umgeleitet; die Verwaltung sieht beide. Gleiche Anwendung und
         Konten; Listen zeigen nur Produkte und Konfigurationen des Bereichs (Kopfzeile X-Bereich, request.js)
    ===================================================================== */
 import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone, logoImg } from '../ui.js';
@@ -75,6 +76,8 @@ const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH ===
 /* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
 const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
+/** Darf die Person diesen Bereich (betrieb = Betriebseinrichtungen, rack = IT Systems)? Verwaltung immer beide. */
+export const hasArea = b => !!(app.user && (app.user.bereiche || ['betrieb', 'rack']).includes(b));
 /** Ziel nach der Anmeldung: /intern oder – nur dieser eine versteckte Bereich – zurück zum Rack-Konfigurator (?weiter=/rack) */
 const afterLogin = () => (new URLSearchParams(location.search).get('weiter') === '/rack' ? '/rack' : BASE);
 
@@ -94,6 +97,8 @@ async function start() {
     else if (qs.get('code') !== null) { history.replaceState(null, '', '/intern'); enterCode({ bereich: 'mitarbeiter', email: qs.get('email') || '' }); }
     return;
   }
+  // Bereich der Person: wer nur den anderen Konfigurator betreut, landet direkt in dessen Mitarbeiterbereich
+  if (!hasArea(BEREICH)) { location.replace(BEREICH === 'rack' ? '/intern' : '/rack/intern'); return; }
   // Nach Anmeldung mit Wiederherstellungscode: auf verbleibende Codes hinweisen
   const rest = sessionStorage.getItem('skl_2fa_rest');
   if (rest !== null) { sessionStorage.removeItem('skl_2fa_rest'); toast(`Mit Wiederherstellungscode angemeldet – noch ${rest} übrig. Unter „Zwei-Faktor“ neue Codes erzeugen oder das Handy neu einrichten.`, { kind: Number(rest) <= 3 ? 'err' : '', ms: 12000 }); }
@@ -225,8 +230,8 @@ function toggleMeMenu() {
   m.className = 'me-menu'; m.setAttribute('role', 'menu');
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
     <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button>${BEREICH === 'rack'
-      ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a><a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>`
-      : `<a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a><a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>`}<hr>
+      ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a>${hasArea('betrieb') ? `<a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>` : ''}`
+      : `<a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
   const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => leaveAndLogout() };

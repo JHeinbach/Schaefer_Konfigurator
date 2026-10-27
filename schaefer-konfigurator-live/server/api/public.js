@@ -14,7 +14,7 @@
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { config } from '../lib/config.js';
-import { requireCustomer, requireStaff, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
+import { requireCustomer, requireStaff, canArea, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
 import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
@@ -24,7 +24,8 @@ import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/export
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
-const rackVisible = user => config.rackPublic || !!(user && (user.kind === 'staff' || user.kind === 'kunde'));
+// Mitarbeiter nur mit Bereich IT Systems (oder beiden); Kunden mit Konto immer
+const rackVisible = user => config.rackPublic || !!(user && ((user.kind === 'staff' && canArea(user, 'rack')) || user.kind === 'kunde'));
 
 export function registerPublic(r) {
   r.get('/api/oberflaechen', async (req, res) => sendJson(res, 200, await surfaceLibrary()));

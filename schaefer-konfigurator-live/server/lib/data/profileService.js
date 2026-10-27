@@ -5,25 +5,28 @@
    Inhalt
      1. Lesen: per E-Mail, per ID (nur aktive Konten für Sitzungen), Teamliste, Kontaktdaten
      2. Registrieren (wartet auf Freischaltung; erstes Verwaltungskonto sofort aktiv)
-     3. Verwaltung: Rolle, Status, SAP-Vertriebsbeauftragter ändern
+     3. Verwaltung: Rolle, Bereich (Betriebseinrichtungen / IT Systems / beide), Status, SAP-Vertriebsbeauftragter ändern
      4. Passwort und Anmeldezeitpunkt
      5. Kommandozeile: Verwaltungskonto anlegen oder zurücksetzen (tools/admin.mjs)
 
    Ausgabe an die Schnittstelle (TeamMemberDto) mit den bisherigen deutschen Codes
-   (role: admin|vertrieb|produkt|technik, status: wartet|aktiv|gesperrt).
+   (role: admin|vertrieb|produkt|technik, bereich: betrieb|rack|beide, status: wartet|aktiv|gesperrt).
    ===================================================================== */
 import { q } from '../db.js';
 import { ROLE, ACCOUNT_STATUS } from './codes.js';
 
+/** Gültige Bereiche einer Person (profiles.staff_area) */
+export const STAFF_AREAS = /** @type {const} */ (['betrieb', 'rack', 'beide']);
+
 /** @typedef {import('./database.types.js').Row<'profiles'>} ProfileRow */
 /**
- * @typedef {{ id: string, email: string, name: string, phone: string, role: string, status: string,
+ * @typedef {{ id: string, email: string, name: string, phone: string, role: string, bereich: string, status: string,
  *   sapCode: string, createdAt: import('./database.types.js').Timestamp, approvedAt: import('./database.types.js').Timestamp | null,
  *   lastLogin: import('./database.types.js').Timestamp | null, zugangscode: number | null, zweiFaktor?: boolean }} TeamMemberDto
  */
 
 /** @param {ProfileRow} r @returns {TeamMemberDto} */
-export const toDto = r => ({ id: r.id, email: r.email, name: r.full_name, phone: r.phone, role: ROLE.api(r.role), status: ACCOUNT_STATUS.api(r.account_status),
+export const toDto = r => ({ id: r.id, email: r.email, name: r.full_name, phone: r.phone, role: ROLE.api(r.role), bereich: r.staff_area || 'beide', status: ACCOUNT_STATUS.api(r.account_status),
   sapCode: r.sap_sales_person_code || '', createdAt: r.created_at, approvedAt: r.approved_at, lastLogin: r.last_login_at, zugangscode: r.access_code_id ?? null });
 
 /* 1. Lesen */
@@ -70,16 +73,17 @@ export async function register({ email, name, phone, passwordHash, firstAdmin, a
 /* 3. Verwaltung */
 /**
  * @param {string} id
- * @param {{ role: string, status: string, sapCode?: string | null }} changes API-Codes
+ * @param {{ role: string, status: string, area?: string, sapCode?: string | null }} changes API-Codes (area: betrieb|rack|beide)
  * @param {string} approverId
  */
-export async function updateMember(id, { role, status, sapCode }, approverId) {
+export async function updateMember(id, { role, status, area, sapCode }, approverId) {
   const dbRole = ROLE.db(role), dbStatus = ACCOUNT_STATUS.db(status);
   await q.run(`UPDATE profiles SET role = $1, account_status = $2,
       sap_sales_person_code = CASE WHEN $5::boolean THEN nullif($6, '') ELSE sap_sales_person_code END,
+      staff_area = coalesce($7, staff_area),
       approved_at = CASE WHEN $2 = 'ACTIVE' AND approved_at IS NULL THEN now() ELSE approved_at END,
       approved_by = CASE WHEN $2 = 'ACTIVE' AND approved_by IS NULL THEN $3::uuid ELSE approved_by END
-    WHERE id = $4`, dbRole, dbStatus, approverId, id, sapCode !== undefined, sapCode ?? '');
+    WHERE id = $4`, dbRole, dbStatus, approverId, id, sapCode !== undefined, sapCode ?? '', area ?? null);
 }
 /** @param {string} code @param {string} exceptId */
 export async function sapCodeTaken(code, exceptId) { return !!(await q.one('SELECT 1 FROM profiles WHERE sap_sales_person_code = $1 AND id <> $2', code, exceptId)); }

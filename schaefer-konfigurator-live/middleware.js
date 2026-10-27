@@ -7,6 +7,7 @@
         • Schutz abgeschaltet (ZUGANG_AKTIV=0)          → normal weiter
         • Schutz nicht eingerichtet (Variablen fehlen)  → 503 mit Erklärung („fail closed“)
         • gültiges Zugangs-Cookie                       → weiter (+ noindex)
+          (Passwort-Zugang höchstens ZUGANG_TAGE, Standard 3 Tage – danach Passwort erneut eingeben)
         • sonst Seitenaufruf                            → Zugangsseite anzeigen (Adresse bleibt)
         • sonst Datei/Schnittstelle                     → 401
 
@@ -14,7 +15,7 @@
    server/app.js das Cookie bei jeder Schnittstelle (zweite Verteidigungslinie).
    ===================================================================== */
 import { next, rewrite } from '@vercel/functions';
-import { verifyGateToken, gateTokenFromCookieHeader } from './shared/gate-token.js';
+import { verifyGateToken, gateTokenFromCookieHeader, gateDays } from './shared/gate-token.js';
 
 /* 1. Alles außer Zugangsseite, Anmelde-Schnittstelle, Status und der signierten Upload-Bestätigung von Vercel Blob */
 export const config = { matcher: ['/((?!zugang|api/zugang|api/status|api/intern/medien/blob-token|favicon\\.ico).*)'] };
@@ -30,7 +31,7 @@ export default async function middleware(request) {
   if (!env.ZUGANG_PASSWORT || secret.length < 32) {
     return new Response('Zugangsschutz nicht eingerichtet: Bitte in Vercel ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL (mind. 32 Zeichen) setzen und neu veröffentlichen.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX } });
   }
-  if (await verifyGateToken(secret, gateTokenFromCookieHeader(request.headers.get('cookie')))) return next({ headers: NOINDEX });
+  if (await verifyGateToken(secret, gateTokenFromCookieHeader(request.headers.get('cookie')), gateDays(env.ZUGANG_TAGE))) return next({ headers: NOINDEX });
   const url = new URL(request.url);
   // Seitenaufruf = HTML erwartet, keine Schnittstelle/Datei. Ziel „/zugang“ (mit cleanUrls liefert Vercel zugang.html unter dieser Adresse)
   const isPage = (request.headers.get('accept') || '').includes('text/html') && !/^\/(api|media)\//.test(url.pathname) && !/\.[a-z0-9]+$/i.test(url.pathname.replace(/\.html$/, ''));

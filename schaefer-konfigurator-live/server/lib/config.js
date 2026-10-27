@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gateDays } from '../../shared/gate-token.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -79,7 +80,8 @@ export const config = {
     active: /^(0|nein|false|aus)$/i.test(String(env.ZUGANG_AKTIV || '').trim()) ? false : (env.ZUGANG_AKTIV ? true : ON_VERCEL || !!env.ZUGANG_PASSWORT),
     password: env.ZUGANG_PASSWORT || '',
     secret: env.ZUGANG_SCHLUESSEL || '',
-    days: Math.max(1, Math.min(30, Number(env.ZUGANG_TAGE || 7))),
+    // Wie lange ein Browser nach Eingabe des Entwicklerpassworts drin bleibt (Standard 3 Tage, höchstens 7) – danach erneut eingeben
+    days: gateDays(env.ZUGANG_TAGE),
   },
 
   /* Konten */

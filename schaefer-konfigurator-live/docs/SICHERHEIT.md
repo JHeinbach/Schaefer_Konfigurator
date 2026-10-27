@@ -70,7 +70,8 @@ Grundsätze:
 Solange die Umgebung nicht für Kunden freigegeben ist, ist **die ganze Seite** hinter einem Entwicklerpasswort:
 
 - Ohne gültiges Cookie zeigt jede Seite nur die Zugangsseite; Dateien und Schnittstellen antworten mit 401.
-- Das Cookie enthält **nicht** das Passwort, sondern eine HMAC-SHA-256-Signatur über das Ablaufdatum (Standard 7 Tage). Ohne `ZUGANG_SCHLUESSEL` lässt es sich nicht fälschen; nur die eindeutige Schreibweise der Signatur wird angenommen.
+- Das Cookie enthält **nicht** das Passwort, sondern eine HMAC-SHA-256-Signatur über das Ablaufdatum. **Ein Browser bleibt 3 Tage drin** (`ZUGANG_TAGE`, erlaubt 1–7), danach muss das Entwicklerpasswort erneut eingegeben werden; Zugänge laufen nicht von selbst weiter. Ältere Cookies, die noch länger gelten würden (z. B. mit 7 Tagen ausgegeben), lehnen Middleware und Server sofort ab.
+- **Wer ist reingekommen?** Jede Eingabe (Zugang erteilt, falsches Passwort, Sperre) wird mit Zeit, Netzadresse und Gerät protokolliert; die Verwaltung sieht die letzten 30 Tage unter „Zugangscodes“ → „Zugänge mit Entwicklerpasswort“. Ohne `ZUGANG_SCHLUESSEL` lässt es sich nicht fälschen; nur die eindeutige Schreibweise der Signatur wird angenommen.
 - Das Passwort wird in konstanter Zeit verglichen; Versuche werden gedrosselt (6 je 15 Minuten und Adresse, atomar gezählt) und protokolliert.
 - **Globale Obergrenze** gegen verteiltes Durchprobieren aus vielen Netzen: Nach 60 falschen Passwörtern in 15 Minuten (über alle Adressen) nimmt die Seite 15 Minuten lang **keine Passworteingabe** an. Bereits ausgegebene Zugänge und Einmal-Codes funktionieren weiter. Protokolleintrag `zugang-gesperrt`.
 - `ZUGANG_AKTIV` wird in Middleware und Server gleich ausgelegt: Nur ein ausdrückliches `0`, `nein`, `false` oder `aus` schaltet den Schutz ab; Tippfehler lassen ihn an.
@@ -130,6 +131,8 @@ Warum nicht Vercels eigener Passwortschutz? Der ist an den kostenpflichtigen Pro
 | Unveröffentlichte Modelle/Bilder | ✔ | ✔ | ✔ | – |
 | Eigene und freigegebene Konfigurationen | – | – | – | ✔ |
 | Protokoll | ✔ | – | – | – |
+
+**Bereiche (seit 27.10.2026, Migration 0011):** Zusätzlich zur Rolle legt die Verwaltung unter „Team & Freischaltung“ fest, für welchen Konfigurator eine Person arbeitet: **Betriebseinrichtungen** (`/intern`), **IT Systems** (`/rack/intern`) oder **beide**. Die Verwaltung sieht immer beide. Wer nur einen Bereich hat, sieht nur dessen Produkte und Konfigurationen (Listen, Kennzahlen, Suche, Aufgaben, SAP-Export, Abruf per Nummer); der andere Mitarbeiterbereich leitet um, Schnittstellen antworten mit 403 `bereich`, Datensätze des anderen Bereichs wie „nicht gefunden“. Ohne IT Systems zeigt `/rack` einen Hinweis statt des Konfigurators. Kunden und Team bleiben gemeinsam. Bestehende Konten haben zunächst „beide“. Prüfung: `server/lib/permissions.js` (`areasOf`, `canArea`), `server/lib/auth.js` (`requireArea`), `quoteService.staffScope`.
 
 Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich nicht einmal erkennen, dass es sie gibt. Interne Notizen und Kontaktdaten aus Gast-Anfragen sieht der Kunde nie.
 

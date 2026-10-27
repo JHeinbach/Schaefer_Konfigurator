@@ -51,7 +51,7 @@
     <div class="err" id="e" role="alert"></div>
   </form>
   <button class="switch" id="sw" type="button">Ich habe einen Einmal-Code</button>
-  <small id="foot">Der Zugang mit Passwort gilt auf diesem Gerät für einige Tage. Kein Passwort? Bitte beim Entwicklungsteam melden.</small>
+  <small id="foot">Der Zugang mit Passwort gilt auf diesem Gerät 3 Tage, danach wird das Passwort erneut abgefragt. Kein Passwort? Bitte beim Entwicklungsteam melden.</small>
 </main>
 <script>
   // 3. Anmeldung: Bei Erfolg wird die ursprünglich aufgerufene Adresse neu geladen (ohne ?code=)
@@ -72,7 +72,7 @@
     pw.classList.toggle('code', code);
     b.textContent = code ? 'Vorschau starten' : 'Weiter';
     $('sw').textContent = code ? 'Ich habe ein Entwicklerpasswort' : 'Ich habe einen Einmal-Code';
-    $('foot').textContent = code ? 'Jeder Code lässt sich nur einmal verwenden. Danach gilt der Zugang auf diesem Gerät für die vereinbarte Zeit (meist 1 Stunde).' : 'Der Zugang mit Passwort gilt auf diesem Gerät für einige Tage. Kein Passwort? Bitte beim Entwicklungsteam melden.';
+    $('foot').textContent = code ? 'Jeder Code lässt sich nur einmal verwenden. Danach gilt der Zugang auf diesem Gerät für die vereinbarte Zeit (meist 1 Stunde).' : 'Der Zugang mit Passwort gilt auf diesem Gerät 3 Tage, danach wird das Passwort erneut abgefragt. Kein Passwort? Bitte beim Entwicklungsteam melden.';
   }
   $('sw').onclick = () => { setMode(!codeMode); pw.value = ''; e.style.display = 'none'; pw.focus(); };
   if (params.get('code')) { setMode(true); pw.value = params.get('code'); b.focus(); }
