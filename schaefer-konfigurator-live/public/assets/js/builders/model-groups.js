@@ -4,6 +4,7 @@
      1. CAD-Bauteile ohne Verschiebung oder Verlust ihrer lokalen Achsen gruppieren
      2. Verschachtelte Gruppen erlauben unabhängige Unterbewegungen
      3. Animationsbuttons lokal am beweglichen Ziel verankern
+     4. anchorPart(): Einzelteile mit denselben Achsen/Millimetern wie Baugruppen bewegen
    ===================================================================== */
 import { modelNodeMatches } from '../../../../shared/model-node-refs.js';
 import { groupForTarget, rootGroup } from '../../../../shared/model-groups.js';
@@ -48,6 +49,24 @@ export function buildGroups(THREE, root, specs = []) {
     }
   }
   return groups;
+}
+/* Einzelteil-Bewegung wie eine Baugruppe mit dem Teil selbst als Bezugspunkt: Lage und Achsen des Teils,
+   aber physische Millimeter (ohne CAD-Skalierung des Knotens). So verhalten sich Einzelteile und Baugruppen gleich. */
+export function anchorPart(THREE, root, node) {
+  const parent = node.parent; if (!parent) return node;
+  root.updateWorldMatrix(true, true);
+  const position = new THREE.Vector3(), rotation = new THREE.Quaternion(), scale = new THREE.Vector3();
+  node.matrixWorld.decompose(position, rotation, new THREE.Vector3());
+  root.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), scale);
+  const frame = new THREE.Group(); frame.matrixAutoUpdate = false;
+  frame.matrix.copy(parent.matrixWorld).invert().multiply(new THREE.Matrix4().compose(position, rotation, scale));
+  const group = new THREE.Group(); group.name = node.name || 'Bauteil';
+  group.userData.sourcePartRef = node.userData.sourceNodeRef;
+  parent.add(frame); frame.add(group); group.updateWorldMatrix(true, false);
+  const keep = new THREE.Group(); keep.matrixAutoUpdate = false; keep.visible = node.visible;
+  keep.matrix.copy(group.matrixWorld).invert().multiply(parent.matrixWorld);
+  group.add(keep); keep.add(node);
+  return group;
 }
 export function movementPresentation(model, motion, catalog) {
   const group = rootGroup(model, groupForTarget(model, motion, catalog));

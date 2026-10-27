@@ -30,7 +30,7 @@ import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
 import { transformGlbNodes } from './model-transforms.js';
 import { attachJoint, markMovableParts } from './model-bindings.js';
-import { buildGroups, movementPresentation, buildModelButtons } from './model-groups.js';
+import { buildGroups, movementPresentation, buildModelButtons, anchorPart } from './model-groups.js';
 import { groupIssues } from '/shared/model-groups.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
 import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
@@ -115,6 +115,10 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     g.traverse(o => { if (o.isMesh && inScope(o)) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
   const groups = buildGroups(THREE, g, m.assemblies);
+  // Einzelteil-Bewegungen jetzt (vor Ausrichtung/Maßanpassung) wie Baugruppen verankern – gleiches Verhalten für beide
+  const partTargets = new Map();
+  for (const motion of m.movements || []) if (!motion.assembly) partTargets.set(motion, findNodes(motion));
+  for (const [motion, nodes] of partTargets) partTargets.set(motion, nodes.filter(n => n.parent).map(n => anchorPart(THREE, g, n)));
   // auf den Boden stellen und mittig ausrichten
   const { wrap } = orientGlb(THREE, g, m, { preserveOrigin });
   const size = sizeGlb(THREE, wrap, m.dimensions, resolve);
@@ -127,7 +131,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     anims[config.id] = { label: config.label || a.name, menu: config.menu !== false, door: ['door', 'slide'].includes(config.kind), opens: config.kind !== 'height', openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
   for (const motion of m.movements || []) {
-    const targets = motion.assembly ? [groups.get(motion.assembly)].filter(Boolean) : findNodes(motion);
+    const targets = motion.assembly ? [groups.get(motion.assembly)].filter(Boolean) : partTargets.get(motion) || [];
     const joints = targets.filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], ...movementPresentation(m, motion, catalog), set: progress => joints.forEach(joint => joint.set(progress)) };
   }
