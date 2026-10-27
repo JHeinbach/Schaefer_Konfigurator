@@ -1,3 +1,12 @@
+<!-- claude:direktstart-20261027:start -->
+## Direkt in den Konfigurator, ruhige Produktübersicht – 27.10.2026, 15:55 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Beim Aufruf nicht erst „Konfiguration wird geladen“ und dann Sprung in die Produktübersicht, sondern immer direkt in den Konfigurator (meist von einer Produktseite verlinkt); Produkt bleibt nachträglich wechselbar. Produktübersicht ohne Beschreibungen („Baukasten aus 2 Höhen …“), zu unruhig.
+- **Umsetzung:** Ohne `?p=` öffnet der Konfigurator das zuletzt geöffnete veröffentlichte Produkt, sonst das erste der Übersicht (gleiche Reihenfolge, ohne Entwürfe und externe Kacheln); die Adresse erhält `?p=…`. Übersicht nur noch, wenn kein Produkt veröffentlicht ist oder das Produkt nicht geladen werden kann. Kacheln: Bild, Kategorie, Name, Preis, „Konfigurieren“. `docs/BEDIENUNG.md` angepasst.
+- **Prüfungen (lokal):** 270/270 Tests, Format, Build. Browser: `/` → direkt Kleiderspind (`/?p=spind`); mit Test-Katalog (Entwurf + externe Kachel vorn, weiteres Produkt hinten) wird das erste veröffentlichte gewählt; zuletzt geöffnetes Produkt hat Vorrang; Kacheln ohne Beschreibung. Nicht mit echter Online-Datenbank (lokal nur ein Produkt veröffentlicht).
+- **GitHub:** Branch `fix/direkt-in-konfigurator`, PR offen, nicht gemergt.
+<!-- claude:direktstart-20261027:end -->
+
 <!-- claude:branding-20261027:start -->
 ## Offizielles SCHÄFER-Logo überall – 27.10.2026, 15:25 (Europe/Berlin), Claude Code
 
