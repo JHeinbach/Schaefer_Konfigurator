@@ -63,11 +63,13 @@ function renderCatalog() {
   };
   page.innerHTML = `<div class="page-in pw">
     <button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(productName(s))}</button>
-    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Rack. Höheneinheiten, Breite, Tiefe und Ausstattung stellen Sie im nächsten Schritt im Konfigurator ein.</p></header>
+    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Rack. Höheneinheiten, Breite, Tiefe und Ausstattung stellen Sie im nächsten Schritt im Konfigurator ein.</p>${JOURNEY}</header>
     <div class="pw-grid">${products.map(card).join('')}</div>
-    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>.</p>
+    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>. Betriebs- und Büroeinrichtung finden Sie im <a href="/">SCHÄFER Konfigurator</a>.</p>
   </div>`;
 }
+// Der Weg des Kunden – überall gleich benannt: Produkt wählen → ausstatten → prüfen → anfragen
+const JOURNEY = `<ol class="pw-steps" aria-label="So funktioniert es"><li class="on"><b>1</b>Produkt wählen</li><li><b>2</b>Ausstattung zusammenstellen</li><li><b>3</b>Zusammenfassung prüfen</li><li><b>4</b>Unverbindlich anfragen</li></ol>`;
 function fitsText(p) {
   const f = p.fits; if (!f) return 'Universell';
   const parts = [];
@@ -172,7 +174,8 @@ async function doExport(k) {
     else if (k === 'png' || k === 'png8' || k === 'pngT') {
       // Große Renderings entstehen gekachelt im Hintergrund – die Seite bleibt bedienbar, der Fortschritt steht in der Meldung
       if (Stage.exporting) { toast('Es wird bereits ein Rendering berechnet – bitte einen Moment warten.'); return; }
-      const [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], png8: [7680, 4320, false, 'Rendering 8K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      let [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], png8: [7680, 4320, false, 'Rendering 8K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      if (w * h > 16.7e6 && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { [w, h, label] = [3840, 2160, 'Rendering 4K']; toast('8K ist auf diesem Gerät nicht möglich – es wird in 4K gerendert.'); }
       let pct = -1; const prog = f => { const p = Math.min(99, Math.floor(f * 100)); if (p !== pct) { pct = p; toast(`${label} wird berechnet … ${p} %`, { ms: 120000 }); } };
       prog(0); await new Promise(r => setTimeout(r, 30));
       await Exporter.png(s, w, h, tr, 64, prog);

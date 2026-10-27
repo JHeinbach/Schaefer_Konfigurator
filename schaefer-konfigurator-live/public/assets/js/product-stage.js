@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createInteractionIndex } from './interaction-index.js';
+import { createInteractionIndex, visibleObject } from './interaction-index.js';
 import { createProductControls } from './product-controls.js';
 import { createModelButtonLayer } from './model-buttons.js';
 import { createRoomScenery } from './room-scenes.js';
@@ -292,6 +292,18 @@ export function createProductStage({ host = document.getElementById('stage'), la
     }
     return null;
   }
+  const exact = new THREE.Raycaster();
+  function frontMost(h, ev) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    exact.setFromCamera(ptr, camera); exact.far = camera.position.distanceTo(h.point) + .01;
+    for (const x of exact.intersectObject(root, true)) {
+      if (!x.object.isMesh || x.object.material?.visible === false || !visibleObject(x.object)) continue;
+      for (let o = x.object; o; o = o.parent) if (o === h.obj) return true;
+      return false;
+    }
+    return true;
+  }
   renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; });
   /* Zeigerverlust beendet die Geste zuverlässig, ohne alte Bewegungsimpulse. */
   function releaseControls() { controls.cancelInteraction(); }
@@ -410,7 +422,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
   renderer.domElement.addEventListener('pointerup', e => {
     const d = down; down = null;
     if (!d || controls.dragged || e.button !== 0 || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 5) return;
-    const h = pick(e);
+    let h = pick(e);
+    // GLB-Bauteile: nur auslösen, wenn das Teil wirklich vorne liegt (kein Klick durch den Korpus hindurch)
+    if (h?.info.kind === 'motion' && !frontMost(h, e)) h = null;
+    // Bewegliche Teile reagieren direkt auf Klick – genau wie ihr Drückpunkt (Racktüren, Gangtüren)
+    const door = h?.obj.userData.door;
+    if (door && typeof door === 'object' && Doors.list.includes(door)) { Doors.toggle(door); invalidate(true); }
+    else if (h?.info.kind === 'aisleDoor' && h.obj.userData.aisle && typeof h.obj.userData.aisle === 'object') { const a = h.obj.userData.aisle; a.target = a.target > 0.5 ? 0 : 1; invalidate(true); }
     onPick(h);
   });
 
@@ -684,6 +702,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function anchorPoint() { return null; }
   const mirrored = () => false;
   function shotDoors(id) { return adapter.shotDoors ? adapter.shotDoors(id) : SHOTS[id] && SHOTS[id].doors; }
+  // Anteil der Bühnenhöhe, den die schwebende Werkzeugleiste unten verdeckt (0, wenn nicht sichtbar)
+  function toolbarCover() {
+    const wrap = host.closest('.stage-wrap, #stageWrap') || host.parentElement, bar = wrap?.querySelector('.pill-tools');
+    if (!wrap || !bar || !bar.offsetParent) return 0;
+    const w = wrap.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    return w.height > 0 ? Math.min(0.3, Math.max(0, (w.bottom - b.top) / w.height)) : 0;
+  }
   function shotPose(id, aspect = camera.aspect) {
     if (adapter.shotPose) return adapter.shotPose(id, { aspect, baseBox, r0Box, r0, root, poseForBox });
     const sh = SHOTS[id]; if (!sh || !baseBox || baseBox.isEmpty()) return null;
@@ -693,7 +718,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
       const dist = sh.span / (2 * Math.tan(Math.min(vf, hf) / 2));
       return { target, position: target.clone().addScaledVector(dir, dist) };
     }
-    const box = baseBox.clone(), hh = box.max.y - box.min.y; box.max.y += hh * 0.02; box.min.y -= hh * 0.08;   // unten Platz für die Werkzeugleiste
+    // Unten Platz für die schwebende Werkzeugleiste: so viel, wie sie die Bühne tatsächlich verdeckt (mind. 8 %)
+    const cover = toolbarCover(), box = baseBox.clone(), hh = box.max.y - box.min.y;
+    box.max.y += hh * 0.02; box.min.y -= hh * Math.max(0.08, cover / Math.max(0.5, 1 - cover) * 1.1);
     const p = poseForBox(box, sh.dir, sh.pad || 1.06, Math.min(SHOT_ASPECT, aspect));
     if (!sh.zoom && !sh.dy) return p;
     const dir = p.position.clone().sub(p.target), dist = dir.length(), target = p.target.clone(); target.y += sh.dy || 0;
@@ -712,7 +739,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     renderer.shadowMap.needsUpdate = true; CS.mark(); if (!silent) invalidate();
   }
   // dur 'auto': Flugdauer nach Schwenkwinkel und Abstandsänderung (kurzer Schwenk zügig, Seitenwechsel ruhiger)
-  function applyShot(id, { dur = 900 } = {}) {
+  // keepDoors: Türstellung des Nutzers behalten (z. B. beim Wechsel in die Großansicht)
+  function applyShot(id, { dur = 900, keepDoors = false } = {}) {
     const sh = SHOTS[id]; if (!sh) return 0;
     wheelMotion.reset(); zoomReturn = null; wheelFocus = null; controls.stopMotion();
     const p = shotPose(id); if (!p) return 0;
@@ -723,7 +751,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       dur = Math.round(Math.min(1050, 480 + 360 * ang / Math.PI + 180 * Math.min(1, zoom)));
     }
     if (reduceMotion()) dur = 0;
-    if (sh.doors) setDoors(shotDoors(id), !dur);
+    if (sh.doors && !keepDoors) setDoors(shotDoors(id), !dur);
     const destination = tween || { p1: camera.position, t1: controls.target };
     if (dur && p.position.distanceToSquared(destination.p1) < 1e-8 && p.target.distanceToSquared(destination.t1) < 1e-8) return 0;
     if (!dur) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; }
@@ -953,11 +981,11 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Eigener Offscreen-Composer ohne MSAA (die Akkumulation glättet), Auflösung bis 8K,
      64 Subpixel-Durchläufe mit Umgebungsverdeckung, Rücklesen in Streifen, Kodierung
      asynchron im Browser (mehrere Kerne).                                             */
-  function makeComposer(w, h) {
+  function makeComposer(w, h, { ao = false } = {}) {
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 0 });
     const c = new EffectComposer(renderer, rt); c.setPixelRatio(1); c.setSize(w, h);
     c.addPass(new RenderPass(scene, camera));
-    if (GFX.quality.level !== 'standard') { const g = new GTAOPass(scene, camera, w, h); g.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 24 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); g.blendIntensity = 0.55; c.addPass(g); }
+    if (ao || GFX.quality.level !== 'standard') { const g = new GTAOPass(scene, camera, w, h); g.updateGtaoMaterial({ radius: 0.12, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 24 }); g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); g.blendIntensity = 0.55; c.addPass(g); }
     c.addPass(new OutputPass());
     return c;
   }
@@ -1039,7 +1067,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
      Jede Kachel bleibt klein genug für jede Grafikkarte, nach wenigen Durchläufen wird synchronisiert und der
      Browser bedient – kein Einfrieren, kein Abbruch durch den GPU-Watchdog, Speicherbedarf unabhängig von der
      Zielgröße. Die Überlappung folgt dem Radius der Umgebungsverdeckung, damit an Kachelgrenzen keine Nähte entstehen. */
-  async function renderLarge(w, h, { transparent = false, samples = 64, view = null, pose = null, onProgress = null } = {}) {
+  /* Großes Rendering (4K/8K, Titelbild): unabhängig von der Darstellungsqualität immer mit voller Detailstufe,
+     4096er-Schatten und Umgebungsverdeckung – sonst hätte ein 8K-Bild nur die Details der Live-Ansicht.
+     framing: 'current' = Blickrichtung der Live-Ansicht, aber passend auf das Bildformat eingerahmt (nichts abgeschnitten). */
+  async function renderLarge(w, h, { transparent = false, samples = 64, view = null, pose = null, framing = null, onProgress = null } = {}) {
     if (exporting) throw new Error('Es wird bereits ein Rendering berechnet');
     if (glLost()) throw new Error('3D-Darstellung ist gerade nicht verfügbar');
     exporting = true;
@@ -1049,6 +1080,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const hideForAlpha = transparent ? [floorShadow, scenery, CS.group].filter(o => o.visible) : [];
     if (transparent) root.traverse(o => { if (o.userData.noFit && o.visible) hideForAlpha.push(o); });
     let comp = null, out = null, mask = null, maskTmp = null, maskMat = null;
+    const lods = [], shadowSize = key.shadow.mapSize.clone();
+    if (framing === 'current' && !pose && baseBox && !baseBox.isEmpty()) pose = poseForBox(baseBox, camera.position.clone().sub(controls.target).normalize().toArray(), 1.06, w / h);
+    root.traverse(o => { if (o.isLOD) { o.userData.buildNear?.(); lods.push([o, o.autoUpdate]); o.autoUpdate = false; o.levels.forEach((v, i) => { v.object.visible = i === 0; }); } });
+    if (shadowSize.x < 4096) { key.shadow.mapSize.set(4096, 4096); key.shadow.map?.dispose(); key.shadow.map = null; }
     try {
       camera.aspect = w / h; camera.zoom = 1; camera.updateProjectionMatrix();
       if (view) { tween = null; fit(view, 0, true); }
@@ -1062,7 +1097,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       const aoR = THREE.MathUtils.clamp(dist * 0.045, 0.012, 0.12), pxPerM = h / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
       const pad = cols * rows > 1 ? Math.min(320, Math.max(48, Math.ceil(aoR * pxPerM * 1.4))) : 0;
       const tw = cw + 2 * pad, th = ch + 2 * pad;
-      comp = makeComposer(tw, th); aoFor(comp, dist);
+      comp = makeComposer(tw, th, { ao: true }); aoFor(comp, dist);
       out = new THREE.WebGLRenderTarget(tw, th, { type: THREE.FloatType, depthBuffer: false });
       if (transparent) {
         mask = new THREE.WebGLRenderTarget(tw, th, { type: THREE.FloatType, depthBuffer: false });
@@ -1118,6 +1153,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
       scene.background = prev.bg; scene.fog = fog; helpers.visible = hid; controls.enabled = prev.ctl;
       camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
       tween = prev.tween; current = prev.current;
+      for (const [l, auto] of lods) l.autoUpdate = auto;
+      if (!key.shadow.mapSize.equals(shadowSize)) { key.shadow.mapSize.copy(shadowSize); key.shadow.map?.dispose(); key.shadow.map = null; }
       fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark();
       exporting = false; dirty = true; acc = 0;
     }

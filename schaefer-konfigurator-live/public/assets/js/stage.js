@@ -240,11 +240,14 @@ export class Stage {
   animate(id, to, ms = 900) {
     const a = this.anims[id]; if (!a) return;
     if (reduceMotion()) { a.value = to; a.set(to); this.cs.dirty = true; this.invalidate(); return; }
+    // Gleiche Feder wie in der Kundenansicht (product-stage): Einzelteile, Baugruppen und Baukästen bewegen sich identisch
+    const old = this.tweens.find(t => t.id === id);
     this.tweens = this.tweens.filter(t => t.id !== id);
-    this.tweens.push({ id, from: a.value || 0, to, start: performance.now(), ms: ms * Math.max(0.3, Math.abs(to - (a.value || 0))) });
+    this.tweens.push({ id, to, vel: old?.vel || 0, last: performance.now() });
+    a.target = to;
     this.invalidate();
   }
-  toggle(id) { const a = this.anims[id]; if (a) this.animate(id, (a.value || 0) > 0.5 ? 0 : 1); }
+  toggle(id) { const a = this.anims[id]; if (a) this.animate(id, (a.target ?? a.value ?? 0) > 0.5 ? 0 : 1); }
 
   /* ---------- Bemaßung ---------- */
   setDims(on) { this.showDims = on; this.updateDims(); this.invalidate(); }
@@ -293,8 +296,12 @@ export class Stage {
     }
     if (this.tweens.length) {
       for (const tw of this.tweens) {
-        const k = tw.ms ? Math.min(1, (t - tw.start) / tw.ms) : 1; const a = this.anims[tw.id]; if (!a) { tw.done = true; continue; }
-        a.value = tw.from + (tw.to - tw.from) * ease(k); a.set(a.value); if (k >= 1) tw.done = true;
+        const a = this.anims[tw.id]; if (!a) { tw.done = true; continue; }
+        const dt = Math.min(.05, Math.max(0, (t - tw.last) / 1000)); tw.last = t;
+        const k = 34, c = 2 * Math.sqrt(k) * 0.9, acc = k * (tw.to - (a.value || 0)) - c * tw.vel;
+        tw.vel += acc * dt; a.value = Math.max(0, Math.min(1, (a.value || 0) + tw.vel * dt));
+        if (Math.abs(tw.to - a.value) < 1e-3 && Math.abs(tw.vel) < 1e-3) { a.value = tw.to; tw.done = true; }
+        a.set(a.value);
       }
       this.tweens = this.tweens.filter(x => !x.done); this.cs.dirty = true; busy = true;
     }

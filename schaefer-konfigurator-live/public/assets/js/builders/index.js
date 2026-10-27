@@ -29,8 +29,8 @@ import { activeComponents } from '/shared/model-assembly.js';
 import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
 import { transformGlbNodes } from './model-transforms.js';
-import { attachJoint } from './model-bindings.js';
-import { buildGroups, movementPresentation, buildModelButtons } from './model-groups.js';
+import { attachJoint, markMovableParts } from './model-bindings.js';
+import { buildGroups, movementPresentation, buildModelButtons, anchorPart } from './model-groups.js';
 import { groupIssues } from '/shared/model-groups.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
 import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
@@ -39,12 +39,23 @@ import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
 export const BUILD = { cabinet: buildCabinet, workbench: buildWorkbench, locker: buildLocker, container: buildContainer, sheet: buildSheet, drawers: buildDrawers, bench: buildBench };
 
 /* 2. Modell zur aktuellen Auswahl erzeugen. Rückgabe: THREE.Group oder null (dann Bildergalerie) */
-export async function buildModel(def, values) {
+// Beispielinhalte der Baukästen (nicht im Lieferumfang): lassen sich in der Anzeige ausblenden – wie die Beispielbestückung der Racks
+export const EXAMPLE_PARAMS = { workbench: { bins: false, tools: false }, container: { exampleContents: false }, drawers: { exampleContents: false }, bench: { exampleContents: false }, cabinet: { contents: 'none' } };
+/** Zeigt das Modell mit diesen Werten Beispielinhalt? @param {any} def @param {Record<string, any>} values */
+export function hasExampleContent(def, values) {
+  const m = def?.model; if (m?.type !== 'builder' || !EXAMPLE_PARAMS[m.builder]) return false;
+  const params = resolveModelParams(def, values, renderTemplate);
+  // Ist der Beispielinhalt schon ein Merkmal ({…}), wählt der Kunde ihn dort – kein zweiter Schalter
+  return Object.entries(EXAMPLE_PARAMS[m.builder]).some(([k, off]) => !String(m.params?.[k] ?? '').includes('{') && params[k] !== undefined && params[k] !== off && params[k] !== '' && params[k] !== 'false');
+}
+export async function buildModel(def, values, { example = true } = {}) {
   await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
   if (m.type === 'rack') { const { buildRackModel } = await import('/rack/model-runtime.js'); return buildRackModel(def, values); }
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
+    // Ausblenden betrifft nur fest eingestellten Beispielinhalt; als Merkmal gewählter bleibt, wie der Kunde ihn will
+    if (!example) for (const [k, off] of Object.entries(EXAMPLE_PARAMS[m.builder] || {})) if (!String(m.params?.[k] ?? '').includes('{')) params[k] = off;
     const detail = m.builder === 'workbench' && params.frame === 'elektrisch' ? await loadDetailedWorkbench(params) : null;
     const g = BUILD[m.builder](params, detail);
     g.userData.params = params;
@@ -115,6 +126,10 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     g.traverse(o => { if (o.isMesh && inScope(o)) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
   const groups = buildGroups(THREE, g, m.assemblies);
+  // Einzelteil-Bewegungen jetzt (vor Ausrichtung/Maßanpassung) wie Baugruppen verankern – gleiches Verhalten für beide
+  const partTargets = new Map();
+  for (const motion of m.movements || []) if (!motion.assembly) partTargets.set(motion, findNodes(motion));
+  for (const [motion, nodes] of partTargets) partTargets.set(motion, nodes.filter(n => n.parent).map(n => anchorPart(THREE, g, n)));
   // auf den Boden stellen und mittig ausrichten
   const { wrap } = orientGlb(THREE, g, m, { preserveOrigin });
   const size = sizeGlb(THREE, wrap, m.dimensions, resolve);
@@ -127,10 +142,11 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     anims[config.id] = { label: config.label || a.name, menu: config.menu !== false, door: ['door', 'slide'].includes(config.kind), opens: config.kind !== 'height', openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
   for (const motion of m.movements || []) {
-    const targets = motion.assembly ? [groups.get(motion.assembly)].filter(Boolean) : findNodes(motion);
+    const targets = motion.assembly ? [groups.get(motion.assembly)].filter(Boolean) : partTargets.get(motion) || [];
     const joints = targets.filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
     if (joints.length) anims[motion.id] = { ...joints[0], ...movementPresentation(m, motion, catalog), set: progress => joints.forEach(joint => joint.set(progress)) };
   }
+  markMovableParts(THREE, wrap, anims);
   wrap.userData.hotspots = buildModelButtons(THREE, g, m, groups, 1 / s);
   wrap.userData.nodeCatalog = catalog;
   wrap.userData.modelPath = modelPath;

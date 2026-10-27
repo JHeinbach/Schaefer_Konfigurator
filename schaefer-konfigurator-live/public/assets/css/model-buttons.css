@@ -17,3 +17,11 @@
 
 @keyframes ringPulse { 0% { transform: scale(1); opacity: .65; } 70%, 100% { transform: scale(1.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hp::before { animation: none; } .hp, .hp * { transition: none; } }
+
+/* Kleine Bühne (Handy, schwebendes Fenster): Punkte kleiner, damit nebeneinanderliegende Türen nicht verschwimmen */
+@container (max-width: 520px) {
+  .hp { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+  .hp i, .hp::before { width: 20px; height: 20px; }
+  .hp::before { margin: -10px 0 0 -10px; }
+  .hp i::after { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
+}

@@ -13,10 +13,11 @@
 11. [Papierkorb – nichts geht verloren](#11-papierkorb--nichts-geht-verloren)
 12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
 13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
+14. [Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI](#14-überarbeitung-27102026-kundenweg-3d-bedienung-produktpflege-ki)
 
 ## 1. Für Kunden
 
-- `konfig.hnbdev.de` öffnen – der Spind-Konfigurator startet sofort.
+- `konfig.hnbdev.de` öffnen – Kunden landen in der **Produktübersicht** (gibt es nur ein Produkt, startet es direkt). Der Weg steht oben: 1 Produkt wählen → 2 Ausstattung zusammenstellen → 3 Zusammenfassung prüfen → 4 Unverbindlich anfragen. IT-Racks erscheinen dort als eigene Kachel, sobald der Rack-Bereich für den Besucher freigegeben ist.
 - **3D-Ansicht:** Ziehen dreht zunächst um das Produkt. Mausrad oder Trackpad zoomen direkt zum Produktpunkt unter dem Zeiger; dieser Punkt bleibt an seiner Bildschirmposition und wird anschließend zum Drehpunkt. Rechte Maustaste oder Shift + Ziehen verschieben die Ansicht. Herauszoomen führt den Ausschnitt schrittweise und weich zum Produktzentrum zurück. Ein kleiner Zoomimpuls löst keine zusätzliche Kamerafahrt aus. Bewegungen werden einmal je Bildschirmbild verarbeitet und klingen kurz aus. Eigene Eingaben stoppen automatische Ansichtswechsel. Das Szenenmenü öffnet sich bei gleichbleibender Breite. Auf Touch-Geräten dreht waagrechtes Ziehen; senkrechtes Wischen lässt die Seite scrollen.
 - Jede Option zeigt vorher, ob sie passt. Passt sie nicht, erklärt ein Dialog **warum** (z. B. „„4 Abteile“ gibt es laut Lieferprogramm nicht zusammen mit Abteilbreite „400 mm““) und welche Anpassung nötig wäre.
 - **Ohne Konto**: „Unverbindlich anfragen“ – Name und E-Mail genügen.
@@ -241,3 +242,36 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
 - **Großansicht:** Symbol oben links im Fenster (oder Vollbild-Symbol in der Werkzeugleiste). „Zur Auswahl“ oder die Zurück-Geste führt genau an die Stelle der Ausstattung zurück.
 - **In der Seite:** Steht die 3D-Ansicht oben in der Seite, dreht waagrechtes Ziehen das Modell und senkrechtes Wischen scrollt die Seite.
 - Bühne, Fenster, Karten und Dialogblätter haben denselben Eckenradius; Dialoge erscheinen als Blatt von unten, Eingabefelder vergrößern die Seite beim Antippen nicht mehr. Ränder an Notch und Home-Leiste werden freigehalten.
+
+## 14. Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI
+
+**3D-Ansicht (Kunden und Vorschau)**
+- Türen, Klappen und Schubladen lassen sich **direkt anklicken** – genauso wie ihr Drückpunkt. Das gilt für Racks, Baukästen und eigene GLB-Modelle, für Einzelteile wie für Baugruppen.
+- Drückpunkte zeigen nur an, dass sich etwas bewegen lässt. Türen haben einen Punkt außen und – sobald sie offen sind – einen auf der Innenseite. Punkte hinter dem Korpus werden verdeckt und scheinen nicht mehr durch das Modell.
+- Einzelteile und Baugruppen bewegen sich gleich (gleiche Achsen, echte Millimeter, gleiche Federbewegung in Editor und Kundenansicht).
+- **Racks:** „Szene anpassen“ → **Beispielbestückung** anzeigen/ausblenden (Server, Switches, USV als Platzhalter samt Verkabelung). SCHÄFER-Zubehör mit Artikelnummer und Systemteile bleiben sichtbar; Stückliste und Angebot ändern sich nicht. Taste **B** schaltet um.
+- **Renderings 4K/8K** (Download-Menü): aktueller Blickwinkel, auf das Bildformat eingerahmt, immer mit höchster Detailstufe, 4096er-Schatten und Umgebungsverdeckung. 8K gibt es jetzt auch im Betriebs-Konfigurator; auf iPhone/iPad wird automatisch in 4K gerendert (Speichergrenze der Geräte).
+
+**Produktübersicht (Bilder)**
+- Kachelbilder werden nicht mehr abgeschnitten. Automatische Titelbilder warten auf das fertig aufgebaute Modell, sind passend eingerahmt und bis 1.600 px groß. Ältere automatische Bilder werden beim Öffnen der Produktliste automatisch neu erstellt; selbst gewählte Ansichten bleiben.
+
+**Produktpflege im Mitarbeiterbereich**
+- **Produktliste:** Suche (Taste `/`), Filter nach Stand und „Mit Fehlern“, Gruppen je Kategorie, Sortierung, Kachel- oder Listenansicht. Jede Kachel zeigt offene Fehler; ein Klick darauf öffnet direkt die Prüfung.
+- **Offene Punkte** stehen immer sichtbar in der Schrittleiste. Ein Klick öffnet die Liste; **„Zur Stelle“** springt in den richtigen Schritt, öffnet Reiter und Eintrag (z. B. die Bewegung „Tür links“), hebt ihn hervor und setzt den Cursor ins betroffene Feld. Fehlerhafte Einträge sind im Schritt rot markiert.
+- **Regeln** sind eingeklappt mit Nummer und Klartext; Suche und Filter nach Merkmal, alle auf-/zuklappen. **Merkmale** lassen sich nach Name oder Wert durchsuchen. Lange Bauteillisten haben ein eigenes Suchfeld.
+
+**KI-Prompts**
+- Der Prompt sagt der KI nur, *was* in *welcher Form* zu liefern ist (rund 8.000 Zeichen statt bis zu 2 MB). Das GLB geben Sie der KI separat.
+- Die Bauteilliste ist kompakt (eine Zeile je Bauteil). Bei großen Modellen steht sie als eigene Datei `bauteile-<modell>.txt` zum Herunterladen bereit.
+- Funktioniert im Chat (Antwort = ein JSON-Codeblock) und mit Agenten wie Codex, Claude Code oder Antigravity (die KI schreibt `produkt.json`). „Gezielt mit KI ändern“ hat ein Feld für den Änderungswunsch.
+
+**Nachbesserung (27.10.2026, Nachmittag)**
+- Werkzeugleiste und „Szene anpassen“ mit einheitlichen, ineinander passenden Ecken; beschriftete Knöpfe ohne zusätzlichen Browser-Tooltip.
+- Racks: **Bestückung** und **Zubehör** starten eingeklappt (eigene Auswahl bleibt gespeichert). Zubehör-Untergruppen sind eingeklappt, die Höheneinheiten-Spalte scrollt in sich, die Gerätepalette ist zweispaltig. In der Betriebseinrichtung starten Abschnitte wie „Zubehör“ oder „Extras“ eingeklappt.
+- Vorlagenbilder der Racks sind auf das Produkt beschnitten und füllen die Karte.
+- Handy: Die **Großansicht** funktioniert wieder. Ein geparktes 3D-Fenster kommt an dieselbe Stelle zurück (oben oder unten). Die Türstellung bleibt beim Wechsel in die Großansicht erhalten.
+- Betriebseinrichtung: Fest eingestellter Beispielinhalt lässt sich unter „Szene anpassen“ ausblenden, sofern er nicht schon als Merkmal wählbar ist.
+- **Drehpunkt setzen** (Produkt-Assistent → Darstellung → Animationen, bei Drehbewegungen):
+  - Schnellwahl „Mitte“ oder „Kante links/rechts/oben/unten“; bei Kanten wird die passende Achse gleich mitgesetzt.
+  - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
+  - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.

@@ -34,7 +34,11 @@ test('Sechs Rack-Produkte im Bereich rack; Katalog Betriebseinrichtung ohne Rack
   for (const i of rack.j.items) { assert.equal(i.area, 'rack'); assert.equal(i.definition.engine, 'rack'); assert.ok(i.definition.rack.presets.length >= 3, i.id); }
   const betrieb = await staff.get('/api/katalog');
   assert.ok(betrieb.j.items.length > 0);
-  assert.ok(betrieb.j.items.every(i => i.area === 'betrieb'));
+  assert.ok(betrieb.j.items.filter(i => !i.external).every(i => i.area === 'betrieb'));
+  // Einstieg für Kunden: Rack-Bereich nur als Verweis-Kachel (kein Rack-Produkt im Betriebskatalog), nur wenn freigegeben
+  assert.deepEqual(betrieb.j.items.filter(i => i.external).map(i => [i.id, i.external]), [['it-racks', '/rack']]);
+  const guest = await unlocked(B);
+  assert.ok(!(await guest.get('/api/katalog')).j.items.some(i => i.external), 'Gäste sehen den Rack-Verweis nicht, solange der Bereich nicht öffentlich ist');
   const prod = await rackGet(staff, '/api/intern/produkte');
   assert.equal(prod.j.items.length, 6); assert.equal(prod.j.bereich, 'rack'); assert.equal(prod.j.grundmodelle.length, 6);
   assert.ok((await staff.get('/api/intern/produkte')).j.items.every(p => p.area === 'betrieb'));

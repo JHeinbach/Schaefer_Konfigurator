@@ -112,7 +112,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* ---------- Anwendungszustand ---------- */
 const App = {
   state: null, ev: null, project: null, step: 0, hist: [], fut: [], report: null, bom: null, view: 'config', camView: 'iso',
-  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, sel: null, gross: false, qty: 1 },
+  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, example: true, sel: null, gross: false, qty: 1 },
   saved: null,      // gespeicherte Konfiguration (Kundenkonto) bzw. Vorgang (Mitarbeiter)
   heroCache: new Map(), lastThumb: 0,
 };
@@ -173,7 +173,7 @@ async function build3D(fit, token = ++buildToken) {
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
   try {
-    root = await buildModel(DEF, App.state);
+    root = await buildModel(DEF, App.state, { example: App.ui.example !== false });
     if (token !== buildToken) return;
     if (!root) { $('#modelError').hidden = true; App.building = false; Stage.ready(); Shell.views.noModel(); return; }
     await Stage.prepare(root);
@@ -209,7 +209,7 @@ function applyToggles(fresh = false) {
   // Tür-Knopf auch für Produkte, deren Bewegungen nur als eigene GLB-Animation angelegt sind (opens)
   const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door || d.opens); td.setAttribute('aria-pressed', u.doors);
   // mehrere einzeln klickbare Türen (Gruppe) → „Türen“ öffnet alle; sonst Bezeichnung der einen Bewegung
-  const tl = td.querySelector('.lbl'); if (tl) { const dd = Stage.Doors.list.filter(d => d.door), ds = dd.length ? dd : Stage.Doors.list.filter(d => d.opens && d.anim && d.anim.menu !== false), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? f.label : 'Türen'; }
+  const tl = td.querySelector('.lbl'); if (tl) { const dd = Stage.Doors.list.filter(d => d.door), ds = dd.length ? dd : Stage.Doors.list.filter(d => d.opens && d.anim && d.anim.menu !== false), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? String(f.label).replace(/\s+(öffnen|schließen|auf|zu)$/i, '') || 'Türen' : 'Türen'; td.title = `${tl.textContent} öffnen/schließen (T)`; }
 }
 // Technische Bemaßung: Außenmaße aus dem Modell (Breite, Höhe, Tiefe)
 function drawDims(fresh = false) {
@@ -256,7 +256,10 @@ function secCount(id) { return 0; }
 /* Kategorien wie bei Porsche: jede Kategorie eine Karte, alle geöffnet, einzeln einklappbar.
    Inhalte werden nur neu geschrieben, wenn sich ihr Markup tatsächlich ändert (Scrollposition bleibt ruhig). */
 let catHtml = {};
-function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
+// Nebensächliches (Zubehör, Extras, Beispielinhalte) startet eingeklappt; eigene Wahl des Nutzers hat Vorrang
+const secTitleOf = id => String(SEC_TITLE[id] || '');
+const catDefaultClosed = id => ACC.length > 2 && /zubehör|extras|beispiel|weitere|sonstig/i.test(secTitleOf(id));
+function catClosed(id) { return App.ui.catClosed && id in App.ui.catClosed ? !!App.ui.catClosed[id] : catDefaultClosed(id); }
 function renderAcc(only = null) {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {
@@ -299,7 +302,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   const id = ACC[i].id;
   if (toggle) { toggleCat(id); return; }
   App.step = i;
-  if (catClosed(id)) { App.ui.catClosed[id] = false; renderAcc(); }
+  if (catClosed(id)) { (App.ui.catClosed ||= {})[id] = false; renderAcc(); }   // auch für standardmäßig eingeklappte Abschnitte
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
   if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });

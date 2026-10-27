@@ -77,7 +77,7 @@ export function productListItem(p, def) {
     id: p.id, name: d.name || p.name, area: normArea(p.area), status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
     hasDraft: !!p.draft, revision: p.draft_revision, draftUpdatedAt: p.draft_updated_at, draftUpdatedBy: p.draft_updated_by,
     // Titelbild der Übersicht (Migration 0010) vor dem ersten Produktbild
-    image: p.cover_image || (d.images || [])[0] || null, cover: p.cover_image ? { url: p.cover_image, auto: !!(p.cover_meta || {}).auto } : null,
+    image: p.cover_image || (d.images || [])[0] || null, cover: p.cover_image ? { url: p.cover_image, auto: !!(p.cover_meta || {}).auto, v: Number((p.cover_meta || {}).v) || 1 } : null,
     tagline: d.tagline || '', category: d.category || '',
     modelType: d.model ? d.model.type : 'none', characteristics: (d.characteristics || []).length,
     articles: areaOf(d) === 'rack' ? Object.keys((/** @type {any} */ (d).rack || {}).prices || {}).length : (d.positions || []).reduce((s, x) => s + (x.rows || []).length, 0),
@@ -113,7 +113,13 @@ function priceFrom(def) {
 /** Produktliste im Mitarbeiterbereich eines Bereichs (mit Anzahl Vorgänge) @param {ProductArea} [area] */
 export async function listForStaff(area = 'betrieb') {
   const rows = await q.all("SELECT p.*, v.definition AS published_definition, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p LEFT JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version WHERE p.area = $1 ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name", normArea(area));
-  return rows.map(p => ({ ...productListItem(p, p.draft || p.published_definition), konfigurationen: p.n }));
+  return rows.map(p => {
+    const def = p.draft || p.published_definition;
+    // Offene Punkte je Produkt (gleiche Prüfung wie im Assistenten) – für Filter „Mit Fehlern“ und Hinweis in der Liste
+    let issues = { fehler: 0, warnungen: 0 };
+    try { const all = def ? checkDefinition(def) : []; issues = { fehler: all.filter(i => i.level === 'fehler').length, warnungen: all.filter(i => i.level === 'warnung').length }; } catch { /* Prüfung ist ein Zusatz */ }
+    return { ...productListItem(p, def), konfigurationen: p.n, offen: issues };
+  });
 }
 /** @param {string} id */
 export const versions = id => q.all('SELECT version, published_at AS "publishedAt", published_by AS "publishedBy", note FROM product_versions WHERE product_id = $1 ORDER BY version DESC', id);
@@ -254,17 +260,19 @@ export async function setProductStatus(id, status, actor, expectedRevision) {
 }
 /** Titelbild der Produktübersicht setzen oder entfernen – unabhängig von Versionen, sofort sichtbar.
     auto = vom Mitarbeiterbereich selbst aus der Kundenansicht gerendert (darf später automatisch erneuert werden).
-    @param {string} id @param {string | null} url @param {Editor} actor @param {{ auto?: boolean }} [opts] */
-export async function setCover(id, url, actor, { auto = false } = {}) {
+    v = Fassung des automatischen Bildaufbaus (ältere automatische Bilder werden neu erstellt).
+    @param {string} id @param {string | null} url @param {Editor} actor @param {{ auto?: boolean, v?: number }} [opts] */
+export async function setCover(id, url, actor, { auto = false, v = 1 } = {}) {
   if (url !== null && !(typeof url === 'string' && /^\/media\/[A-Za-z0-9_-]{1,64}\/bild$/.test(url))) {
     throw new HttpError(400, 'Das Titelbild muss ein hochgeladenes Bild sein.', { hinweis: 'Bitte ein Bild aus der Medienverwaltung wählen oder die Ansicht neu aufnehmen.', code: 'titelbild_ungueltig' });
   }
   return tx(async () => {
     await lockProduct(id);
-    const meta = url ? { auto: !!auto, by: actor.name, at: new Date().toISOString() } : {};
+    const version = Number.isInteger(v) && v > 0 && v < 1000 ? v : 1;
+    const meta = url ? { auto: !!auto, v: version, by: actor.name, at: new Date().toISOString() } : {};
     await q.run('UPDATE products SET cover_image = $1, cover_meta = $2 WHERE id = $3', url, JSON.stringify(meta), id);
     await audit(actor.email, 'produkt-titelbild', id, { url, auto: !!auto });
-    return { cover: url ? { url, auto: !!auto } : null };
+    return { cover: url ? { url, auto: !!auto, v: version } : null };
   });
 }
 /** @param {string} id @param {Editor} actor @param {number | undefined} expectedRevision */

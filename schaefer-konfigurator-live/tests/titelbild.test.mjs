@@ -33,14 +33,14 @@ test('Titelbild gilt sofort im Katalog, ohne neue Version; Herkunft wird gemelde
   const before = (await staff.get('/api/intern/produkte/spind')).j;
   const url = await uploadImage('titel-spind.png');
   assert.match(url, /^\/media\/[A-Za-z0-9_-]+\/bild$/);
-  const r = await staff.put('/api/intern/produkte/spind/titelbild', { url, auto: true });
+  const r = await staff.put('/api/intern/produkte/spind/titelbild', { url, auto: true, v: 2 });
   assert.equal(r.status, 200, r.text);
-  assert.deepEqual(r.j.cover, { url, auto: true });
+  assert.deepEqual(r.j.cover, { url, auto: true, v: 2 });
   const kunde = await unlocked(B);
   const item = (await kunde.get('/api/katalog')).j.items.find(i => i.id === 'spind');
   assert.equal(item.image, url);
   const after = (await staff.get('/api/intern/produkte/spind')).j;
-  assert.deepEqual(after.product.cover, { url, auto: true });
+  assert.deepEqual(after.product.cover, { url, auto: true, v: 2 }, 'Fassung des automatischen Bildes bleibt erhalten (ältere werden neu erstellt)');
   assert.equal(after.product.publishedVersion, before.product.publishedVersion);
   assert.equal(after.revision, before.revision);
   // Gewählte Ansicht ersetzt das automatische Bild

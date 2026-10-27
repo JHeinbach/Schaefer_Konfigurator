@@ -133,7 +133,8 @@ const Exporter = (() => {
   function json(project) { download(new Blob([JSON.stringify(Projects.exportable(project), null, 2)], { type: 'application/json' }), Projects.fileName(project)); }
   // Rendering mit 64 Subpixel-Durchläufen (Kantenglättung + rauschfreie Umgebungsverdeckung), bis 8K
   async function png(s, w = 3840, h = 2160, transparent = false, samples = 64, onProgress = null) {
-    const blob = await Stage.renderBlob(w, h, { transparent, samples, onProgress });
+    // Aktueller Blickwinkel, aufs Bildformat eingerahmt (nichts abgeschnitten), volle Detailstufe
+    const blob = await Stage.renderBlob(w, h, { transparent, samples, framing: 'current', onProgress });
     download(blob, base(s) + (w >= 7680 ? '_8K' : w >= 3840 ? '_4K' : '') + (transparent ? '_freigestellt' : '') + '.png');
   }
 

@@ -4,7 +4,7 @@
    Inhalt
      1. Headless-Chrome starten und über das DevTools-Protokoll steuern (keine zusätzliche Abhängigkeit)
      2. Je Vorlage: alle festen Ansichten (2.160 × 900 + Vorschaubild 276 × 156) und das freigestellte
-        Kartenbild (560 × 432) mit der echten Bühne des Rack-Konfigurators rendern
+        Kartenbild (auf den Inhalt beschnitten, bis 640 px) mit der echten Bühne des Rack-Konfigurators rendern
      3. Schreiben nach rack/assets/views/<Vorlage>/, rack/assets/thumbs/cut-preset-<Vorlage>.webp und
         rack/assets/views/manifest.json (Version = SHOT_VERSION aus rack/src/73-ui-shell.js)
      4. Optionsbilder (800 × 600) je Baureihe und Farbe: rack/assets/options/<Baureihe>/<Farbe>/<Merkmal>-<Wert>.webp
@@ -142,6 +142,13 @@ window.__rkGen = {
   },
 };
 true`;
+// Kartenbild: transparenten Rand abschneiden, knapper gleichmäßiger Rand – das Produkt füllt die Vorlagenkarte
+export async function kachelbild(/** @type {Buffer} */ png, /** @type {string} */ ziel, { max = 640, rand = .06 } = {}) {
+  const { data, info } = await sharp(png).trim({ threshold: 4 }).toBuffer({ resolveWithObject: true });
+  const p = Math.round(Math.max(info.width, info.height) * rand);
+  await sharp(data).extend({ top: p, bottom: p, left: p, right: p, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 90, alphaQuality: 95 }).toFile(ziel);
+}
 const schreiben = (/** @type {string} */ datei, /** @type {string} */ dataUrl) => { fs.mkdirSync(path.dirname(datei), { recursive: true }); fs.writeFileSync(datei, Buffer.from(dataUrl.split(',')[1], 'base64')); };
 
 /* 3. Ablauf */
@@ -168,7 +175,7 @@ for (const k of TEIL === 'optionen' ? [] : vorlagen) {
     schreiben(path.join(ASSETS, 'views', k, `${v}-t.webp`), r.thumb);
   }
   const png = Buffer.from((await js('window.__rkGen.cut()')).split(',')[1], 'base64');
-  await sharp(png).resize(560, 432, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 88, alphaQuality: 95 }).toFile(path.join(ASSETS, 'thumbs', `cut-preset-${k}.webp`));
+  await kachelbild(png, path.join(ASSETS, 'thumbs', `cut-preset-${k}.webp`));
   for (const [key, e] of Object.entries(manifest.entries)) if (/** @type {any} */ (e).dir === k) delete manifest.entries[key];
   manifest.entries[await js('window.RK.Shell.views.keyFor(1.5)')] = { dir: k, name: await js(`window.RK.PRESETS[${JSON.stringify(k)}].name`) };
   fs.writeFileSync(manPfad, JSON.stringify(manifest, null, 1) + '\n');

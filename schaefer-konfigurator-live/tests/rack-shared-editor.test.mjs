@@ -68,6 +68,21 @@ test('Editor baut alle Rack-Modelle aus denselben Quellen; Punkte folgen den bew
     assert.equal(evaluateRack(customized,{}).ev.bom.netCents,evaluateRack(def,{}).ev.bom.netCents);
   }
 });
+test('Türpunkte: außen immer, innen nur bei offener Tür; Korpus verdeckt Punkte dahinter',async()=>{
+  const r=await modelRuntime();
+  for(const def of defs){
+    const g=r.buildRackModel(def,{}), points=g.userData.hotspots;
+    const inner=points.filter(h=>h.whenOpen), outer=points.filter(h=>!h.whenOpen);
+    assert.equal(inner.length,outer.length,def.id+' je Tür ein Innen- und ein Außenpunkt');
+    assert.ok(outer.every(h=>!h.twoSided&&h.n.z===1)&&inner.every(h=>h.n.z===-1),def.id);
+  }
+});
+test('Beispielbestückung: Kundengeräte lassen sich ausblenden, Zubehör mit Artikelnummer und Systemteile bleiben',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'rack/src/10-catalog.js'),'utf8'), shell=fs.readFileSync(path.join(ROOT,'rack/src/73-ui-shell.js'),'utf8');
+  assert.match(src,/const isExampleDevice = type => !!DEVICES\[type\] && !DEVICES\[type\]\.art && !DEVICES\[type\]\.system;/);
+  assert.match(fs.readFileSync(path.join(ROOT,'rack/src/32-rack.js'),'utf8'),/if \(!example\) s = \{ \.\.\.s, devices:/);
+  assert.match(shell,/spExample/);assert.match(shell,/ex: App\.ui\.example/,'Galeriebilder unterscheiden mit/ohne Beispielbestückung');
+});
 test('Beide Bereiche verwenden dieselbe Produktliste und denselben Assistenten',()=>{
   const app=fs.readFileSync(path.join(ROOT,'public/assets/js/intern/app.js'),'utf8');
   assert.doesNotMatch(app,/mod: '\.\/rack-produkt\.js'/);

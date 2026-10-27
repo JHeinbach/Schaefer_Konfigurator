@@ -41,7 +41,7 @@ Im bestehenden Produkt: **3D-Darstellung → Gezielt mit KI ändern**. Verfügba
 | Farben & Texturen | `materials` |
 | Maße & Anordnung | `dimensions`, `transforms`, `repetitions` |
 
-1. Den passenden Abschnitt öffnen und den Prompt mit aktuellem Stand und CAD-Referenzen kopieren.
+1. Den passenden Abschnitt öffnen, den Änderungswunsch eintragen und den Prompt kopieren (aktueller Abschnitt, Merkmale, kompakte Bauteilliste).
 2. Der KI die gewünschte Änderung nennen; die JSON-Antwort im Dialog einfügen.
 3. **Abschnitt prüfen** kontrolliert auch serverseitig die tatsächliche GLB-Zuordnung, ohne zu speichern.
 4. **Geprüften Abschnitt übernehmen**, Vorschau kontrollieren und **Als Entwurf speichern**.
@@ -62,12 +62,16 @@ die klaren Erweiterungsstellen; Menü und geprüfter Import bleiben davon getren
 
 1. **Produkte → Mit KI importieren** öffnen. Ablauf **Eigenes GLB + Regeldatei der KI** wählen (voreingestellt).
 2. Ein oder mehrere GLBs hochladen oder aus der Medienbibliothek hinzufügen (höchstens 40).
-3. **Prompt kopieren** bzw. speichern. Der Prompt enthält Dateibezeichnung/Prüfsumme, eindeutige Bauteilreferenzen,
-   Hierarchie, lokale Transformationen, Geometriegrenzen, Materialzuordnungen und vorhandene Animationsclips.
-   Diese Daten werden aus der tatsächlichen Web-Datei gelesen, auch bei älteren Uploads.
-4. Der externen KI diesen Prompt, dasselbe GLB oder ergänzende CAD-Unterlagen und die fachlichen Vorgaben geben.
-   Die KI muss keinen Export durchführen und keinen Code ausführen. Sie liefert einen einzigen vollständigen
-   JSON-Block mit Produktdaten, zulässigen Kombinationen, Bauteilveränderungen und Prüffällen.
+3. **Prompt kopieren** bzw. **Als Datei speichern**. Der Prompt ist kurz (rund 8.000 Zeichen) und sagt der KI nur,
+   *was* in *welcher Form* zu liefern ist. Er enthält Dateibezeichnung/Prüfsumme und eine **kompakte Bauteilliste**
+   (eine Zeile je Bauteil: Referenz, Name, Gruppe; gleichnamige Geschwister wie 24 Schrauben als eine Zeile).
+   Bei großen Modellen (über 250 Zeilen) steht die Bauteilliste nicht im Prompt, sondern wird als eigene Datei
+   `bauteile-<modell>.txt` zum Herunterladen angeboten. Transformationen und Geometriegrenzen stehen nicht mehr
+   im Prompt – die KI bekommt das GLB selbst.
+4. Der externen KI den Prompt, das GLB (bzw. CAD-Unterlagen), ggf. die Bauteilliste und die fachlichen Vorgaben geben.
+   - **Chat** (ChatGPT, Claude, Gemini): Prompt einfügen, Dateien anhängen. Antwort ist genau ein JSON-Codeblock.
+   - **Agent mit Dateizugriff** (Codex, Claude Code, Antigravity): alles in einen Ordner legen; die KI schreibt `produkt.json`.
+   Die KI muss keinen Export durchführen und keinen Code ausführen.
 5. Den Text einfügen oder die `.json`/`.txt`/`.md` auswählen. **Prüfen** verbindet ihn mit den ausgewählten GLBs.
    Die KI übernimmt Dateipfade und Prüfsummen aus dem Prompt unverändert; sie muss diese nicht selbst berechnen.
 6. **Als Entwurf anlegen**, danach in der 3D-Vorschau Maße, Farben, Sichtbarkeit, Raster und Bewegungen kontrollieren.

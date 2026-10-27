@@ -17,14 +17,21 @@ const StageFloat = createStageFloat({
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
       // Großansicht noch unsichtbar: neue Größe übernehmen und die Ansicht sofort fürs Hochformat einpassen
-      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0 });
+      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0, keepDoors: true });   // Türen bleiben, wie der Kunde sie gestellt hat
     }
   },
 });
 /* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
    Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
    übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */
-const captureCover = () => Stage.renderBlob(1600, 1200, { transparent: true, samples: 32 });
+// Erst aufnehmen, wenn das Modell fertig aufgebaut ist; automatisch = Standardansicht, gewählt = aktueller
+// Blickwinkel – beide passend eingerahmt, damit in der Übersicht nichts abgeschnitten oder winzig ist.
+const captureCover = async ({ view = 'hero' } = {}) => {
+  for (let i = 0; i < 300 && (App.building || !Stage.contentBox || Stage.contentBox.isEmpty()); i++) await new Promise(r => setTimeout(r, 100));
+  await new Promise(r => setTimeout(r, 250));
+  const opts = view === 'current' ? { framing: 'current' } : { pose: Stage.shotPose('hero', 4 / 3) || undefined, framing: 'current' };
+  return Stage.renderBlob(2000, 1500, { transparent: true, samples: 32, ...opts });
+};
 function showView(v) {
   App.view = v;
   $$('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
@@ -196,6 +203,7 @@ document.addEventListener('keydown', e => {
   if (k === 't') { ensure3D(); $('#tDoors').click(); }
   else if (k === 's') { App.ui.sides = !App.ui.sides; applyToggles(); Shell.views.refreshKey(); }
   else if (k === 'm') { ensure3D(); App.ui.dims = !App.ui.dims; applyToggles(); }
+  else if (k === 'b') Shell.setExample(!App.ui.example);   // Beispielbestückung ein/aus
   else if (/^[1-9]$/.test(k) && Shell.views.list[+k - 1]) Shell.views.show(Shell.views.list[+k - 1].id);
   else if (App.ui.sel && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveDeviceBy(e.key === 'ArrowUp' ? 1 : -1); }
   else if (App.ui.sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); removeDevice(App.ui.sel); }
@@ -221,7 +229,7 @@ Stage.onPick(h => {
   const i = h.info;
   if (i.kind === 'device' && !DEVICES[i.type].system) { App.ui.sel = i.id; if (curStep() !== 'fit') goStep('fit', { view: false, scroll: false }); else renderBody(); highlightSelection(); setTimeout(() => { const el = $(`.dev[data-dev="${i.id}"]`); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80); }
   else if (i.kind === 'cooler') goStep('climate', { view: false });
-  else if (i.kind === 'door') { setTimeout(() => { const any = Stage.Doors.list.some(d => d.target > 0.01); App.ui.doors = any; $('#tDoors').setAttribute('aria-pressed', any); Shell.scenePanel.refresh(); }, 0); }
+  else if (i.kind === 'door') syncDoorUi();   // geöffnet/geschlossen hat die Bühne bereits (Klick auf die Tür)
 });
 
 

@@ -5,99 +5,99 @@
  "h": 900,
  "hq": false,
  "entries": {
-  "1ium2je": {
+  "1582eiv": {
    "dir": "srvRoom",
    "name": "Serverraum"
   },
-  "ky49po": {
+  "1gnnxf5": {
    "dir": "srvRow",
    "name": "Rechenzentrum mit Kaltgang"
   },
-  "sx8ssa": {
+  "1ojc1d3": {
    "dir": "srvBack",
    "name": "Kaltraum mit BackCooler"
   },
-  "gve4p4": {
+  "650nj9": {
    "dir": "srvHpc",
    "name": "KI / GPU mit SideCooler"
   },
-  "umy7fc": {
+  "ds1gut": {
    "dir": "srvLab",
    "name": "Labor und Test (fahrbar)"
   },
-  "61cy2g": {
+  "1y9mwad": {
    "dir": "netFloor",
    "name": "Etagenverteiler"
   },
-  "10qdrvr": {
+  "13qoham": {
    "dir": "netVent",
    "name": "Netzwerk belüftet"
   },
-  "1zk1vx": {
+  "1yl4058": {
    "dir": "netCompact",
    "name": "Kompaktverteiler"
   },
-  "1gvm9by": {
+  "2op5nn": {
    "dir": "netDouble",
    "name": "Zweiflügelig für schmale Gänge"
   },
-  "1izx3h0": {
+  "1hmfsqx": {
    "dir": "colo2",
    "name": "Colocation 2 Abteile"
   },
-  "x95t73": {
+  "15hucli": {
    "dir": "colo3",
    "name": "Colocation 3 Abteile"
   },
-  "fa3lpg": {
+  "918qpl": {
    "dir": "coloRow",
    "name": "Colocation-Reihe mit Kaltgang"
   },
-  "1vyfcry": {
+  "uj31yr": {
    "dir": "ipProd",
    "name": "Produktionshalle"
   },
-  "1v9op1k": {
+  "2w48f9": {
    "dir": "ipCompact",
    "name": "Maschinennah, 25 HE"
   },
-  "15um238": {
+  "17c2v0p": {
    "dir": "ipNet",
    "name": "Netzwerkverteiler Halle"
   },
-  "k98ic5": {
+  "yy3m44": {
    "dir": "pxNet",
    "name": "Netzwerkschrank 43 HE"
   },
-  "1380izx": {
+  "koj4d8": {
    "dir": "pxServer",
    "name": "Serverschrank 43 HE"
   },
-  "1e8wtmm": {
+  "2p5hr7": {
    "dir": "pxWall",
    "name": "An der Wand mit Rückwand"
   },
-  "1kuq42p": {
+  "bs1oqg": {
    "dir": "pxSmall",
    "name": "Kompakt 25 HE mit Sockel"
   },
-  "txatga": {
+  "duf9zb": {
    "dir": "ntOffice",
    "name": "Büro-Unterverteiler"
   },
-  "1ju5yxx": {
+  "h6uusk": {
    "dir": "ntFlat",
    "name": "Flat-Pack zur Selbstmontage"
   },
-  "18h90js": {
+  "1tdqlh": {
    "dir": "ntMini",
    "name": "Mini Rack 18 HE"
   },
-  "evhg74": {
+  "11tfpm5": {
    "dir": "ntSlim",
    "name": "Slimline 6 HE"
   },
-  "1vx3lk1": {
+  "169d9h4": {
    "dir": "nt3",
    "name": "3-teilig schwenkbar"
   }

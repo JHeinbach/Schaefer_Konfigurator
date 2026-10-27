@@ -14,7 +14,10 @@ export function rackPresentation(THREE, root, doors, settings = {}) {
     if (config.enabled === false) continue;
     const at = new THREE.Vector3(d.leafDir * d.w * .82, 0, .04);
     if (Array.isArray(config.offset)) at.add(new THREE.Vector3(...config.offset.map(v => Number(v) || 0)));
-    hotspots.push({ anim: d.id, label, obj: d.pivot, at, n: new THREE.Vector3(0, 0, 1), twoSided: true });
+    // Außenseite immer, Innenseite nur bei geöffneter Tür – so ist der Punkt von beiden Seiten erkennbar,
+    // ohne durch den Schrank zu scheinen (Sichtschutz-Korpus in der Rack-Szene)
+    hotspots.push({ anim: d.id, label, obj: d.pivot, at, n: new THREE.Vector3(0, 0, 1) });
+    hotspots.push({ anim: d.id, label, obj: d.pivot, at: new THREE.Vector3(at.x, at.y, -(d.t || .02) - .04), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
   }
   root.userData.anims = anims; root.userData.hotspots = hotspots;
   return { anims, hotspots };

@@ -189,11 +189,13 @@ test('Hochgeladenes GLB + reine KI-Regeldatei: realer Modellkontext, Referenzen 
   const file = prompt.j.dateien[0];
   assert.equal(file.assetId, model.id);
   assert.equal(file.sha256, crypto.createHash('sha256').update(glb).digest('hex'));
-  const context = JSON.parse(prompt.j.prompt.split('BEGIN_MODELLKONTEXT\n')[1].split('\nEND_MODELLKONTEXT')[0]);
-  const nodes = context.modelle[0].nodes;
-  assert.ok(nodes.some(n => n.primitives.some(p => p.bounds?.min.length === 3)));
-  assert.ok(nodes.every(n => n.transform.matrix || n.transform.translation.length === 3));
-  assert.equal(context.modelle[0].masse.breiteMm, 800);
+  // Kompakte Bauteilliste: je Zeile „ref  Name“; die Referenzen sind dieselben wie im Editor
+  assert.ok(prompt.j.prompt.length < 15000, 'Modell-Prompt bleibt kurz');
+  assert.match(prompt.j.prompt, /Außenmaße laut Website: 800 ×/);
+  const nodes = [...prompt.j.prompt.matchAll(/^\s*(node:[\d/]+)  ([^\[\n(]+?)(?:\s+\[|\s+\(|$)/gm)].map(m => ({ ref: m[1], name: m[2].trim() }));
+  assert.ok(nodes.length > 2, prompt.j.prompt.slice(-800));
+  const context = { dateien: [{ pfad: file.pfad, sha256: file.sha256 }] };
+  assert.ok(prompt.j.prompt.includes(JSON.stringify(context.dateien)));
   pack.produkt.id = 'demo-ki-regeln'; pack.produkt.model.file = file.pfad;
   pack.dateien = context.dateien;
   for (const rules of [pack.produkt.model.transforms, pack.produkt.model.repetitions, pack.produkt.model.movements]) for (const r of rules || []) { r.ref = nodes.find(n => n.name === r.name).ref; delete r.name; }

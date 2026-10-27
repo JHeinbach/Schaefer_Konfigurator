@@ -39,8 +39,8 @@ import { createDraftSession } from '../draft-session.js';
 import { groupCards, buttonCards, sectionCard } from './model-workflow.js';
 import { GROUP_LIMIT } from '/shared/model-groups.js';
 import { animationSections } from '/shared/animation-menu.js';
-import { exportModelSection, replaceModelSection, MODEL_SECTIONS } from '/shared/model-rule-sections.js';
-import { extractJson } from '/shared/ai-import.js';
+import { exportModelSection, replaceModelSection, MODEL_SECTIONS, sectionPrompt } from '/shared/model-rule-sections.js';
+import { extractJson, modelOutline } from '/shared/ai-import.js';
 import { createRackEditor } from './rack-produkt.js';
 import { checkRackProductData, rackIssueStep } from '/shared/rack-product-check.js';
 import { connectEditorPreview } from '../editor-preview.js';
@@ -179,7 +179,58 @@ async function leaveGuard() {
 function check() { const issues = isRack() ? checkRackProductData(E.def, E.rackCatalog).map(i => ({ ...i, step: rackIssueStep(i.step) })) : checkProduct(E.def); E.issues = [...issues, ...E.serverIssues.filter(s => !issues.some(i => i.message === s.message))]; }
 const issuesOf = step => E.issues.filter(i => i.step === step);
 const LEVEL = { fehler: ['err', 'Muss behoben werden'], warnung: ['warn', 'Sollte geklärt werden'], hinweis: ['info', 'Empfehlung'] };
-const issueHtml = (i, jump = false) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'err' ? 'warn' : LEVEL[i.level][0] === 'warn' ? 'warn' : 'info', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ghost sm" data-act="goStep" data-arg="${i.step}">Beheben</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
+const issueHtml = (i, jump = true) => `<div class="issue ${i.level}"><span class="ic">${icon(LEVEL[i.level][0] === 'info' ? 'info' : 'warn', 's')}</span><div><b>${esc(i.message)}</b>${i.hint ? `<div class="small muted" style="margin-top:3px">${esc(i.hint)}</div>` : ''}</div>${jump ? `<button class="btn ${i.level === 'fehler' ? 'primary' : 'ghost'} sm" data-act="goIssue" data-arg="${E.issues.indexOf(i)}">Zur Stelle ${icon('arrowR', 's')}</button>` : `<span class="small muted">${LEVEL[i.level][1]}</span>`}</div>`;
+
+/* Befund → genaue Stelle im Assistenten: Schritt, Modell-Reiter, aufzuklappende Bereiche und Element zum Hervorheben.
+   Modellbefunde tragen path (z. B. model.movements.2), Produktbefunde ref (merkmal:…, regel:…, artikel). */
+const MODEL_TAB = { nodes: 'sichtbarkeit', materials: 'oberflaechen', movements: 'animationen', animations: 'animationen', buttons: 'animationen', assemblies: 'baugruppen', repetitions: 'geometrie', transforms: 'geometrie', dimensions: 'geometrie', components: 'dateien' };
+function issueTarget(i) {
+  const m = /^(model(?:\.components\.\d+\.model)?)\.([a-zA-Z]+)(?:\.(\d+))?/.exec(i.path || '');
+  if (m) {
+    const [, modelPath, key, idx] = m, tab = MODEL_TAB[key] || 'dateien';
+    const folds = idx !== undefined ? [`${modelPath}.${key}.${idx}`] : key === 'components' ? ['model.montage'] : tab === 'dateien' ? [modelPath + '.report'] : [];
+    // Feld innerhalb des Eintrags nach dem Inhalt der Meldung wählen (Bauteil, Achse, Grenzen, Drehpunkt …)
+    const item = `${modelPath}.${key}.${idx}`, field = idx === undefined ? '' : /Bauteil|Baugruppe|Ziel/.test(i.message) ? `[data-model-target="${item}"], [data-node-rule="${item}"]` : /Achse/.test(i.message) ? `[data-path="${item}.axis"]` : /Grenzen/.test(i.message) ? `[data-path="${item}.to"]` : /Drehpunkt/.test(i.message) ? `[data-path="${item}.pivot.0"]` : /Clip/.test(i.message) ? `[data-path="${item}.clip"]` : /Anzahl/.test(i.message) ? `[data-path="${item}.count"]` : /Abstand/.test(i.message) ? `[data-path="${item}.step"]` : /benennen|Bezeichnung/.test(i.message) ? `[data-path="${item}.label"]` : '';
+    return { step: 'darstellung', modelPath, tab, folds, field, selector: folds.length ? `[data-fold="${folds[0]}"]` : `[data-path^="${modelPath}.${key}"]` };
+  }
+  const ref = String(i.ref || '');
+  if (ref.startsWith('regel:')) return { step: 'regeln', folds: [`rules.${ref.slice(6)}`], selector: `[data-rule="${ref.slice(6)}"]`, field: /Begründung/.test(i.message) ? `[data-path="rules.${ref.slice(6)}.message"]` : '' };
+  const charId = ref.startsWith('merkmal:') ? ref.slice(8) : ref && charById(E.def, ref) ? ref : '';
+  if (charId) return { step: 'auswahl', char: charId, selector: `[data-char="${CSS.escape(charId)}"]` };
+  if (ref === 'artikel') return { step: 'artikel', selector: '#stepBody .editor-table, #stepBody .ed-card' };
+  if (i.step === 'grunddaten') return { step: 'grunddaten', selector: /name/i.test(i.message) ? '[data-path="name"]' : /kategorie/i.test(i.message) ? '[data-path="category"]' : /bild|3d/i.test(i.message) ? '.cover-tool, [data-path="images"]' : '#stepBody .ed-card' };
+  return { step: i.step, selector: '#stepIssues' };
+}
+function focusIssue(i) {
+  if (!i) return;
+  if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; }
+  if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
+  const t = issueTarget(i);
+  E.step = t.step || i.step;
+  if (t.modelPath) showModelTab(t.modelPath, t.tab);
+  for (const f of t.folds || []) E.openFolds.add(f);
+  if (t.char) E.openChars.add(t.char);
+  paint();
+  setTimeout(() => {
+    const el = (t.selector && $(t.selector, E.el)) || $('#stepIssues', E.el); if (!el) return;
+    if (el.tagName === 'DETAILS' && !el.open) el.open = true;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    const input = el.matches('input, select, textarea') ? el : (t.field && el.querySelector(t.field)) || el.querySelector('input:not([type=radio]):not([type=checkbox]):not([type=file]), select, textarea');
+    input?.focus({ preventScroll: true });
+  }, 80);
+}
+/* Felder mit offenen Fehlern im aktuellen Schritt rot markieren – Fehler sind ohne Suchen sichtbar */
+function markIssues() {
+  for (const x of $$('.has-issue', E.el)) { x.classList.remove('has-issue'); x.removeAttribute('data-issue'); }
+  for (const i of issuesOf(E.step)) {
+    if (i.level === 'hinweis') continue;
+    const t = issueTarget(i), el = t.step === E.step && t.selector !== '#stepIssues' && $(t.selector, E.el);
+    if (!el) continue;
+    el.classList.add('has-issue'); el.dataset.issue = i.level;
+    if (!el.title) el.title = i.message;
+  }
+}
 
 /* ---------------------------------------------------------------------
    4. Rahmen
@@ -190,7 +241,7 @@ function paint() {
     lead: `${p.live ? `<span class="badge gruen">veröffentlicht · Version ${p.publishedVersion}</span>` : p.status === 'archiviert' ? '<span class="badge grau">archiviert</span>' : '<span class="badge gelb">nicht öffentlich</span>'} · Produkt bearbeiten`,
     acts: `<a id="savedPreview" class="btn ghost" href="${savedPreviewUrl()}" target="_blank" rel="noopener">${icon('eye', 's')} Gespeicherten Stand ansehen</a>` })
     + (!E.canEdit ? noteBox('eye', 'Nur ansehen', E.product.status === 'archiviert' ? 'Das Produkt ist archiviert. Zum Bearbeiten im Schritt „Prüfen & Veröffentlichen“ wieder auf „offline“ setzen.' : 'Ihre Rolle darf dieses Produkt nicht ändern.') : '')
-    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
+    + `<div class="editor"><aside><nav class="steps" id="steps"></nav><div class="savestate" id="sv"></div><section id="todo" class="todo" aria-live="polite" aria-label="Offene Punkte"></section><div id="draftButtons" style="display:grid;gap:8px;margin-top:12px"></div></aside><div id="stepBody"></div></div>`;
   paintChrome(); paintStep();
 }
 function paintChrome() {
@@ -201,6 +252,19 @@ function paintChrome() {
   $('#draftButtons', E.el).innerHTML = E.canEdit ? `<button class="btn primary" data-act="saveDraft" ${!E.pending || E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>Als Entwurf speichern</button>${E.product.hasDraft ? `<button class="btn ghost sm" data-act="deleteDraft" ${E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>${icon('trash', 's')} Entwurf löschen</button>` : ''}` : '';
   paintPublishState();
   const box = $('#stepIssues', E.el); if (box) box.innerHTML = issuesBox(E.step);
+  paintTodo(); markIssues();
+}
+/* „Offene Punkte“ in der klebenden Schrittleiste: immer sichtbar, Klick öffnet die Liste, jeder Eintrag springt zur Stelle */
+function paintTodo() {
+  const el = $('#todo', E.el); if (!el) return;
+  const open = E.issues.filter(i => i.level !== 'hinweis'), errors = open.filter(i => i.level === 'fehler');
+  const wasOpen = !!el.querySelector('details[open]');
+  el.className = 'todo ' + (errors.length ? 'bad' : open.length ? 'warn' : 'good');
+  el.innerHTML = !open.length ? `<span class="todo-pill">${icon('check', 's')} Keine offenen Fehler</span>`
+    : `<details ${wasOpen ? 'open' : ''}><summary class="todo-pill">${icon('warn', 's')} ${errors.length ? `${errors.length} Fehler offen` : `${open.length} Punkt${open.length === 1 ? '' : 'e'} klären`}<span class="chev">▾</span></summary>
+      <div class="todo-list"><p class="small muted">Klicken Sie auf einen Punkt – der Assistent öffnet genau die betroffene Stelle.</p>
+      <ol>${open.slice(0, 12).map(i => `<li><button type="button" data-act="goIssue" data-arg="${E.issues.indexOf(i)}" class="${i.level}"><span class="st">${esc(STEPS.find(s => s.id === i.step)?.title.split(' ')[0] || '')}</span><span class="tx">${esc(i.message)}</span>${icon('arrowR', 's')}</button></li>`).join('')}</ol>
+      ${open.length > 12 ? `<button type="button" class="btn quiet sm" data-act="goStep" data-arg="pruefen">Alle ${open.length} ansehen</button>` : ''}</div></details>`;
 }
 function paintPublishState() {
   const button = $('[data-act="publish"]', E.el);
@@ -210,7 +274,8 @@ function paintPublishState() {
 }
 const issuesBox = step => {
   const iss = issuesOf(step), errors = iss.filter(i => i.level === 'fehler').length;
-  return iss.length ? `<details class="step-issues"><summary>${icon(errors ? 'warn' : 'info', 's')}<span>${errors ? `${errors} Punkt${errors === 1 ? '' : 'e'} noch zu erledigen` : `${iss.length} Hinweise zu diesem Schritt`}</span><span class="small muted">Ansehen</span></summary><div>${iss.map(i => issueHtml(i)).join('')}</div></details>` : '';
+  // Fehler sind sofort sichtbar (aufgeklappt); reine Hinweise bleiben eingeklappt
+  return iss.length ? `<details class="step-issues ${errors ? 'bad' : ''}" ${errors || iss.some(i => i.level === 'warnung') ? 'open' : ''}><summary>${icon(errors ? 'warn' : 'info', 's')}<span>${errors ? `${errors} Fehler in diesem Schritt – bitte beheben` : `${iss.length} Hinweis${iss.length === 1 ? '' : 'e'} zu diesem Schritt`}</span><span class="small muted">ein-/ausklappen</span></summary><div>${iss.map(i => issueHtml(i)).join('')}</div></details>` : '';
 };
 function paintStep() {
   const focused = document.activeElement, focusPath = focused?.dataset?.path;
@@ -230,11 +295,12 @@ function paintStep() {
   if (focusPath) { const next = $$('[data-path]', E.el).find(input => input.dataset.path === focusPath); if (next) { next.focus({ preventScroll: true }); if (selection) next.setSelectionRange?.(...selection); } }
   if (rackFields) E.rackEditor.mount($('#rackFields', E.el), E.step);
   if (isRack() && E.step === 'pruefen') E.rackEditor.mount($('#rackPresets', E.el), 'pruefen');
-  wrapEditorTables($('#stepBody', E.el));
+  wrapEditorTables($('#stepBody', E.el)); enhanceLongSelects($('#stepBody', E.el));
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
   paintPublishState();
   if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
   if (E.step === 'darstellung') initPreview();
+  markIssues();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
 
@@ -248,6 +314,19 @@ const fld = (label, path, { help = '', type = 'text', area = false, ph = '', val
 const sel = (path, options, cur, { t = '', rerender = true, empty } = {}) => `<select data-path="${path}" ${t ? `data-t="${t}"` : ''} ${rerender ? 'data-rr="1"' : ''}>${empty !== undefined ? `<option value="">${esc(empty)}</option>` : ''}${options.map(([v, n]) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
 const card = (title, sub, inner, acts = '') => `<section class="card ed-card"><h3>${title}${acts ? `<span style="display:flex;gap:8px;flex-wrap:wrap">${acts}</span>` : ''}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}</section>`;
 const itemFold = (key, label, sub, body) => { E.foldBodies.set(key, body); return `<details class="editor-item" data-fold="${esc(key)}"><summary><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</summary>${E.openFolds.has(key) ? `<div class="item-body">${body()}</div>` : ''}</details>`; };
+/* Lange Bauteil-/Materiallisten (CAD-Modelle mit Hunderten Teilen): Suchfeld direkt darüber, filtert die Einträge */
+function enhanceLongSelects(root) {
+  for (const select of $$('select', root)) {
+    if (select.options.length <= 25 || select.previousElementSibling?.classList.contains('select-filter')) continue;
+    const input = document.createElement('input');
+    input.type = 'search'; input.className = 'select-filter'; input.placeholder = `In ${select.options.length} Einträgen suchen …`; input.setAttribute('aria-label', 'Liste durchsuchen');
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      for (const o of select.options) o.hidden = !!q && !o.selected && !o.textContent.toLowerCase().includes(q) && o.value !== '';
+    });
+    select.before(input);
+  }
+}
 function wrapEditorTables(root) {
   for (const table of $$('table.vtable', root)) if (!table.parentElement.classList.contains('editor-table')) { const wrap = document.createElement('div'); wrap.className = 'editor-table'; table.before(wrap); wrap.append(table); }
 }
@@ -260,7 +339,7 @@ function onFold(event) {
   E.openFolds.add(key);
   if (!fold.querySelector('.item-body') && E.foldBodies.has(key) && !E.upload && !E.uploadBatch && !E.operation) {
     const body = document.createElement('div'); body.className = 'item-body'; body.innerHTML = E.foldBodies.get(key)(); fold.append(body);
-    wrapEditorTables(body);
+    wrapEditorTables(body); enhanceLongSelects(body);
     if (!E.canEdit) $$('input, select, textarea, [data-edit]', body).forEach(input => { input.disabled = true; });
   }
 }
@@ -362,6 +441,7 @@ function glbCards(m = E.def.model, path = 'model') {
       <div class="field"><label>Bewegung</label>${sel(`${path}.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`${path}.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
       <div class="field"><label>Startwert</label><input data-path="${path}.movements.${i}.from" data-t="num" value="${esc(x.from ?? 0)}"></div><div class="field"><label>Weg bis offen</label><input data-path="${path}.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
       <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="${path}.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
+      ${x.type === 'rotate' ? `<div class="pivot-tools"><span class="small muted">Drehpunkt setzen</span>${PIVOT_PRESETS.map(([k, t]) => btn('pivotPreset', `${path}|${i}|${k}`, t, 'ghost sm')).join('')}${btn('pickPivot', `${path}|${i}`, 'Im 3D wählen …', 'primary sm', 'cube')}</div>` : ''}
       <div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.movements.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>${btn('delItem', `${path}.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}`)).join('')}${btn('addMovement', path, 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
   const animations = () => card('Animationen aus der GLB-Datei', 'Vorhandene Clips als Modellfunktionen anbieten. Für vervielfältigte Teile die oben definierten Bewegungen verwenden; importierte Clips steuern die ursprünglichen Bauteile.',
     (m.animations || []).map((x, i) => itemFold(`${path}.animations.${i}`, x.label || x.id, 'GLB-Clip', () => `<div class="grid3"><div class="field"><label>Bezeichnung</label><input data-path="${path}.animations.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Clip</label>${sel(`${path}.animations.${i}.clip`, rep.animationen.map(name => [name, name]), x.clip, { empty: '– Animation –', rerender: false })}</div><div class="field"><label>Art</label>${sel(`${path}.animations.${i}.kind`, [['door', 'Tür'], ['slide', 'Schublade'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind || 'custom', { rerender: false })}</div></div><div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.animations.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>${btn('delItem', `${path}.animations|${i}`, 'Animation entfernen', 'danger sm', 'trash')}`)).join('') + btn('addAnimation', path, 'Animation hinzufügen', 'ghost sm', 'plus'));
@@ -409,6 +489,7 @@ function refreshNodeChoices() {
     const path = select.dataset.path.replace(/\.assemblies\.\d+\.originRef$/, ''), model = getPath(E.def, path), ref = getPath(E.def, select.dataset.path);
     if (model) select.innerHTML = '<option value="">– GLB-Dateiursprung –</option>' + materialScopeOptions(model, path, ref).replace('<option value="">Alle Bauteile mit diesem Material</option>', '');
   }
+  enhanceLongSelects($('#stepBody', E.el));
 }
 
 function textureMappingFields(material, path) {
@@ -492,14 +573,15 @@ const DISPLAY = [['buttons', 'Knöpfe nebeneinander'], ['cards', 'Kacheln mit Be
 function stepChars() {
   const d = E.def;
   const groups = card('Kategorien', 'Abschnitte im Konfigurator, z. B. „Maße“, „Ausstattung“, „Farben“.', `<div style="display:grid;gap:8px">${d.groups.map((g, i) => `<div style="display:flex;gap:8px"><input class="input" data-path="groups.${i}.name" value="${esc(g.name)}">${btn('delGroup', i, icon('trash', 's'), 'icn del')}</div>`).join('')}</div><div style="margin-top:10px">${btn('addGroup', '', 'Kategorie hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const list = chars().map((c, i) => `<details class="charbox" ${E.openChar === c.id || E.openChars.has(c.id) ? 'open' : ''} data-char="${esc(c.id)}"><summary>${icon(c.type === 'quantity' ? 'plus' : 'layers')}<span><span class="t">${esc(c.name || '(ohne Namen)')}</span><br><span class="s">${c.type === 'quantity' ? `Anzahl ${c.min ?? 0}–${c.max ?? 10}` : `${(c.values || []).length} Werte`} · ${esc((d.groups.find(g => g.id === c.group) || {}).name || 'ohne Kategorie')}</span></span><span>${btn('moveChar', `${i}|-1`, '↑', 'icn')}${btn('moveChar', `${i}|1`, '↓', 'icn')}</span></summary><div class="inner">
+  const list = chars().map((c, i) => `<details class="charbox" ${E.openChar === c.id || E.openChars.has(c.id) ? 'open' : ''} data-char="${esc(c.id)}" data-text="${esc([c.name, c.id, ...(c.values || []).map(v => v.name)].join(' ').toLowerCase())}"><summary>${icon(c.type === 'quantity' ? 'plus' : 'layers')}<span><span class="t">${esc(c.name || '(ohne Namen)')}</span><br><span class="s">${c.type === 'quantity' ? `Anzahl ${c.min ?? 0}–${c.max ?? 10}` : `${(c.values || []).length} Werte`} · ${esc((d.groups.find(g => g.id === c.group) || {}).name || 'ohne Kategorie')}</span></span><span>${btn('moveChar', `${i}|-1`, '↑', 'icn')}${btn('moveChar', `${i}|1`, '↓', 'icn')}</span></summary><div class="inner">
       <div class="grid3">${fld('Name', `characteristics.${i}.name`)}<div class="field"><label>Kategorie</label>${sel(`characteristics.${i}.group`, d.groups.map(g => [g.id, g.name]), c.group, { empty: '– keine –' })}</div>${c.type === 'quantity' ? fld('Einheit', `characteristics.${i}.unit`, { ph: 'Stück' }) : `<div class="field"><label>Darstellung</label>${sel(`characteristics.${i}.display`, DISPLAY, c.display || 'buttons')}</div>`}</div>
       ${fld('SAP-Merkmal (optional)', `characteristics.${i}.sapName`, { ph: 'z. B. SCHLOSS' })}
       ${isRack() ? E.rackEditor.featureFields(c, i) : ''}
       ${fld('Hilfetext für Kunden (optional)', `characteristics.${i}.help`, { ph: 'z. B. Gesamtbreite = Abteile × Abteilbreite + 30 mm' })}
       ${c.type === 'quantity' ? `<div class="grid3">${fld('Minimum', `characteristics.${i}.min`, { type: 'num' })}${fld('Maximum', `characteristics.${i}.max`, { type: 'num' })}${fld('Voreinstellung', `characteristics.${i}.default`, { type: 'num' })}</div>` : valuesTable(c, i)}
       <div style="margin-top:12px">${btn('delChar', i, 'Merkmal löschen', 'danger sm', 'trash')}</div></div></details>`).join('');
-  return card('Merkmale und Werte', 'Öffnen Sie das Merkmal, das Sie bearbeiten möchten. Die Reihenfolge entspricht der Kundenauswahl.', (list || '<p class="muted">Noch keine Merkmale.</p>') + `<div style="display:flex;gap:8px;margin-top:12px">${btn('addChar', 'choice', 'Auswahl-Merkmal hinzufügen', 'primary sm', 'plus')}${btn('addChar', 'quantity', 'Anzahl-Merkmal hinzufügen', 'ghost sm', 'plus')}</div>`) + itemFold('kategorien', 'Kategorien verwalten', `${d.groups.length} Abschnitte in der Kundenauswahl`, () => groups);
+  const tools = chars().length > 4 ? `<div class="list-tools"><label class="prod-search">${icon('search', 's')}<input type="search" data-filter="chars" placeholder="Merkmal oder Wert suchen" aria-label="Merkmale durchsuchen"></label><span class="small muted" data-filter-info="chars"></span><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="chars|1">Alle aufklappen</button><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="chars|0">Alle zuklappen</button></div>` : '';
+  return card('Merkmale und Werte', 'Öffnen Sie das Merkmal, das Sie bearbeiten möchten. Die Reihenfolge entspricht der Kundenauswahl.', tools + (list || '<p class="muted">Noch keine Merkmale.</p>') + `<div style="display:flex;gap:8px;margin-top:12px">${btn('addChar', 'choice', 'Auswahl-Merkmal hinzufügen', 'primary sm', 'plus')}${btn('addChar', 'quantity', 'Anzahl-Merkmal hinzufügen', 'ghost sm', 'plus')}</div>`) + itemFold('kategorien', 'Kategorien verwalten', `${d.groups.length} Abschnitte in der Kundenauswahl`, () => groups);
 }
 function valuesTable(c, i) {
   const extra = attrsOf(c);
@@ -523,14 +605,16 @@ function stepRules() {
     const conds = (r.when || []).map((c, k) => `<div class="line"><span class="w">${k ? 'und' : 'Wenn'}</span>${sel(`rules.${i}.when.${k}.c`, charOpts(), c.c, { empty: '– Merkmal –' })}${sel(`rules.${i}.when.${k}.__op`, [['in', 'ist'], ['notIn', 'ist nicht']], c.notIn ? 'notIn' : 'in')}<span>${c.c ? chips(`rules.${i}.when.${k}.${c.notIn ? 'notIn' : 'in'}`, c.c, c.notIn || c.in) : ''}</span>${btn('delItem', `rules.${i}.when|${k}`, icon('x', 's'), 'icn del')}</div>`).join('');
     const ok = String(r.message || '').trim();
     const complete = (r.when || []).length && (r.when || []).every(c => c.c && ((c.in || c.notIn || []).length)) && eff.c && (effKind === 'hide' || (effKind === 'set' ? eff.set !== undefined && eff.set !== '' : (eff[effKind] || []).length));
-    return `<div class="rulecard ${r.enabled === false ? 'off' : ''}"><div class="plain">${complete ? esc(describeRule(E.def, r)) : '<span class="muted">Regel noch unvollständig – bitte Merkmale wählen und Werte anklicken.</span>'}</div>
+    // Eingeklappt: Nummer + Klartext der Regel; aufgeklappt: Bearbeitung. So bleiben auch 100 Regeln überschaubar.
+    const chars0 = [...new Set([...(r.when || []).map(c => c.c), eff.c].filter(Boolean))].join(' ');
+    return `<details class="rulecard ${r.enabled === false ? 'off' : ''}" data-fold="rules.${i}" data-rule="${i}" data-chars="${esc(chars0)}" data-text="${esc((complete ? describeRule(E.def, r) : '') + ' ' + (r.message || '')).toLowerCase()}" ${E.openFolds.has('rules.' + i) ? 'open' : ''}><summary><span class="rule-no">Regel ${i + 1}${r.enabled === false ? ' · inaktiv' : ''}</span><span class="plain">${complete ? esc(describeRule(E.def, r)) : '<span class="muted">Regel noch unvollständig – bitte Merkmale wählen und Werte anklicken.</span>'}</span>${ok ? '' : '<span class="badge rot">Begründung fehlt</span>'}</summary><div class="rule-body">
       ${conds}<div style="margin:6px 0 0 78px">${btn('addCond', i, 'weitere Bedingung', 'quiet sm', 'plus')}</div>
       <div class="line"><span class="w">dann</span>${sel(`rules.${i}.then.c`, charOpts(), eff.c, { empty: '– Merkmal –' })}${sel(`rules.${i}.then.__kind`, EFFECTS, effKind)}<span>${eff.c && effKind !== 'hide' ? (effKind === 'set' ? sel(`rules.${i}.then.set`, valueOpts(eff.c), eff.set, { empty: '– Wert –' }) : chips(`rules.${i}.then.${effKind}`, eff.c, eff[effKind])) : ''}</span><span></span></div>
       <div class="field" style="margin-top:12px"><label>Begründung für Kunden *</label><textarea data-path="rules.${i}.message" placeholder="Warum geht das nicht? z. B. „Vier Abteile gibt es nur mit 300 mm Abteilbreite, sonst wird der Spind breiter als 1,2 m.“" style="${ok ? '' : 'border-color:var(--err)'}">${esc(r.message || '')}</textarea><div class="help">Erscheint im Konfigurator, wenn eine Auswahl dadurch nicht möglich ist oder angepasst wird. Pflichtfeld.</div></div>
-      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><label class="check small"><input type="checkbox" data-act="toggleRule" data-arg="${i}" ${r.enabled === false ? '' : 'checked'} data-edit> Regel aktiv</label>${btn('delItem', `rules|${i}`, 'Regel löschen', 'danger sm', 'trash')}</div></div>`;
+      <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap"><label class="check small"><input type="checkbox" data-act="toggleRule" data-arg="${i}" ${r.enabled === false ? '' : 'checked'} data-edit> Regel aktiv</label>${btn('delItem', `rules|${i}`, 'Regel löschen', 'danger sm', 'trash')}</div></div></details>`;
   }).join('');
   return helpBox('Wozu Regeln?', 'Regeln beschreiben, was technisch nicht zusammenpasst. Fehlt eine Kombination in der Artikeltabelle (Schritt 5), erklärt der Konfigurator das automatisch („… gibt es laut Lieferprogramm nicht zusammen mit …“). Regeln brauchen Sie, wenn Sie den Grund genauer erklären oder eine Auswahl automatisch festlegen möchten.')
-    + card('Regeln', `${rules.length} Regel${rules.length === 1 ? '' : 'n'}`, (list || '<p class="muted">Noch keine Regeln.</p>') + `<div style="margin-top:10px">${btn('addRule', '', 'Regel hinzufügen', 'primary sm', 'plus')}</div>`);
+    + card('Regeln', `${rules.length} Regel${rules.length === 1 ? '' : 'n'} · zum Bearbeiten aufklappen`, (rules.length > 3 ? `<div class="list-tools"><label class="prod-search">${icon('search', 's')}<input type="search" data-filter="rules" placeholder="Regeln durchsuchen – Text oder Begründung" aria-label="Regeln durchsuchen"></label><select data-filter-char="rules" aria-label="Nach Merkmal filtern"><option value="">Alle Merkmale</option>${charOpts().map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select><span class="small muted" data-filter-info="rules"></span><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="rules|1">Alle aufklappen</button><button type="button" class="btn quiet sm" data-act="foldAll" data-arg="rules|0">Alle zuklappen</button></div>` : '') + (list || '<p class="muted">Noch keine Regeln.</p>') + `<div style="margin-top:10px">${btn('addRule', '', 'Regel hinzufügen', 'primary sm', 'plus')}</div>`);
 }
 
 /* ---------------------------------------------------------------------
@@ -571,7 +655,7 @@ function stepArticles() {
 function stepPublish() {
   const errs = E.issues.filter(i => i.level === 'fehler'), rest = E.issues.filter(i => i.level !== 'fehler');
   const p = E.product;
-  const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Beheben“ führt direkt zur richtigen Stelle.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
+  const issues = card(errs.length ? `${errs.length} Punkt${errs.length === 1 ? '' : 'e'} verhindern die Veröffentlichung` : 'Bereit zur Veröffentlichung', errs.length ? '„Zur Stelle“ öffnet genau das betroffene Feld und markiert es.' : 'Es gibt keine Fehler. Hinweise und Warnungen sind Empfehlungen.', (errs.map(i => issueHtml(i, true)).join('') || `<div class="note ok">${icon('ok')}<span>Alle Pflichtangaben sind vollständig.</span></div>`) + (rest.length ? `<details style="margin-top:12px"><summary class="small">Weitere ${rest.length} Hinweise/Warnungen</summary>${rest.map(i => issueHtml(i, true)).join('')}</details>` : ''));
   const test = card('Stichprobe', 'Wertet 500 zufällige Auswahlen aus und zeigt, ob jede zu einem Artikel führt.', `<div id="testOut"></div>${btn('runTest', '', 'Stichprobe starten', 'ghost sm', 'play')}`);
   const presets = card('Vorlagen (Startpunkte für Kunden)', 'Fertige Zusammenstellungen, die Kunden mit einem Klick laden – z. B. „Umkleide mit Sitzbank“.', `${E.def.presets.map((pr, i) => `<div class="charbox" style="padding:12px 14px"><div class="grid2">${fld('Name', `presets.${i}.name`)}${fld('Beschreibung', `presets.${i}.description`)}</div><div class="grid3">${chars().filter(c => (c.type || 'choice') === 'choice').map(c => `<div class="field"><label>${esc(c.name)}</label>${sel(`presets.${i}.values.${c.id}`, valueOpts(c.id), (pr.values || {})[c.id], { empty: '– Voreinstellung –', rerender: false })}</div>`).join('')}</div>${btn('delItem', `presets|${i}`, 'Vorlage löschen', 'danger sm', 'trash')}</div>`).join('')}${btn('addPreset', '', 'Vorlage hinzufügen', 'ghost sm', 'plus')}`);
   const publish = p.status === 'archiviert' ? card('Archiviertes Produkt', 'Zum Bearbeiten aus dem Archiv holen. Das Produkt bleibt anschließend offline, bis Sie es ausdrücklich veröffentlichen.', E.canPublish ? '<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>' : 'Nur Produktmanagement und Verwaltung können Produkte aus dem Archiv holen.') : card('Veröffentlichen', E.canPublish ? 'Kunden sehen danach diesen Stand. Bereits gespeicherte Konfigurationen behalten ihre Version und Preise.' : 'Veröffentlichen darf das Produktmanagement bzw. die Verwaltung.', E.canPublish ? `<div class="field"><label for="pubNote">Was hat sich geändert? (für die Versionsliste)</label><input id="pubNote" placeholder="z. B. neue Türfarbe Rubinrot"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="publish" ${errs.length || !p.hasDraft && p.publishedVersion ? 'disabled' : ''}>${icon('flag', 's')} Jetzt veröffentlichen</button>${p.publishedVersion ? (p.live ? btn('setStatus', 'entwurf', 'Offline nehmen', 'ghost sm', 'eyeOff') : btn('setStatus', 'live', 'Wieder online stellen', 'ghost sm', 'eye')) : ''}${p.status !== 'archiviert' ? btn('setStatus', 'archiviert', 'Archivieren', 'danger sm', 'trash') : `<button class="btn ghost sm" data-act="setStatus" data-arg="entwurf">Aus dem Archiv holen</button>`}</div><p id="publishHint" class="small muted" style="margin-top:8px"></p>` : '');
@@ -588,8 +672,20 @@ const num = v => { const s = String(v).trim().replace(/\s/g, ''); if (!s) return
 const slugify = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
 const uniqueId = (base, list) => { let id = slugify(base) || 'neu', k = 2; while (list.some(x => String(x.id) === id)) id = `${slugify(base) || 'neu'}-${k++}`; return id; };
 
+/* Listen filtern (nur Anzeige, ändert keine Daten): Regeln nach Text/Merkmal, Merkmale nach Name/Wert */
+function applyListFilter(kind) {
+  const q = ($(`[data-filter="${kind}"]`, E.el)?.value || '').trim().toLowerCase(), c = $(`[data-filter-char="${kind}"]`, E.el)?.value || '';
+  let shown = 0, total = 0;
+  for (const el of $$(kind === 'rules' ? '[data-rule]' : '[data-char]', E.el)) {
+    total++;
+    const hit = (!q || (el.dataset.text || el.textContent).toLowerCase().includes(q)) && (!c || (el.dataset.chars || '').split(' ').includes(c));
+    el.hidden = !hit; if (hit) shown++;
+  }
+  const info = $(`[data-filter-info="${kind}"]`, E.el); if (info) info.textContent = q || c ? `${shown} von ${total}` : '';
+}
 function onInput(e) {
   const t = e.target;
+  if (t.dataset.filter || t.dataset.filterChar) { applyListFilter(t.dataset.filter || t.dataset.filterChar); return; }
   if (t.dataset.modelTarget && e.type === 'change') {
     if (!E.canEdit) return;
     const rule = getPath(E.def, t.dataset.modelTarget), split = t.value.indexOf(':');
@@ -674,11 +770,12 @@ function editModelSection(path, section) {
   if (E.invalid.size) { toast('Bitte zuerst ungültige Zahlen korrigieren.', { kind: 'err' }); return; }
   const epoch = editorEpoch, before = JSON.stringify(E.def), model = getPath(E.def, path), component = E.def.model.components?.find(p => p.model === model);
   const original = exportModelSection(E.def, component?.id || 'base', section);
-  const context = { abschnitt: original, baugruppen: model.assemblies || [], bewegungen: model.movements || [], animationen: model.animations || [], bauteile: nodeCatalogFor(model, path), merkmale: E.def.characteristics };
-  const prompt = `Ändere ausschließlich den Modellabschnitt „${MODEL_SECTIONS[section].label}“ nach meinen Vorgaben. Antworte mit genau einem vollständigen JSON-Block im Format konfigurator-modellabschnitt (version 1). Übernimm format, version, produktId, modelId, modelSource und section unverändert aus abschnitt. data darf ausschließlich ${MODEL_SECTIONS[section].keys.join(', ')} enthalten. Nur gelieferte Felder werden vollständig ersetzt; nicht gelieferte bleiben erhalten. Kein JavaScript, keine Skripte. Bestehende IDs und Querverweise erhalten. Bewegungen können assembly statt ref/name wählen, menu:false blendet Unterbewegungen im Menü aus. Buttons: id,label,animation,assembly oder ref, optional position [X,Y,Z] in lokalen mm; ohne position automatisch. Baugruppen: id,label,refs, optional parent und originRef als CAD-Scharnierbezug. Doppelbelegungen/Kreise vermeiden. Gruppen-Drehpunkte beziehen sich auf originRef (falls gewählt, z. B. Scharnier mit Pivot [0,0,0]), sonst auf den GLB-Dateiursprung in mm. Fehlende Fachmaße ausdrücklich nennen.\n\nBEGIN_KONTEXT\n${JSON.stringify(context, null, 2)}\nEND_KONTEXT`;
-  const d = openDialog({ title: MODEL_SECTIONS[section].label + ' mit KI ändern', body: `<p>Den Prompt an die externe KI geben und darunter ihre vollständige JSON-Antwort einfügen. Die Prüfung ändert noch keine Produktdaten.</p><div class="field"><label>Prompt und aktueller Abschnitt</label><textarea id="sectionPrompt" class="section-code" readonly>${esc(prompt)}</textarea></div><button type="button" class="btn ghost sm" id="copySection">Prompt kopieren</button><div class="field"><label for="sectionAnswer">KI-Antwort / geänderter Abschnitt</label><textarea id="sectionAnswer" class="section-code" spellcheck="false">${esc(JSON.stringify(original, null, 2))}</textarea></div><div id="sectionResult" role="status"></div>`, foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn ghost" id="checkSection">Abschnitt prüfen</button><button class="btn primary" id="applySection" disabled>Geprüften Abschnitt übernehmen</button>' });
+  const rep0 = assetReportFor(model)?.report;
+  const prompt = sectionPrompt({ section, original, nodes: nodeCatalogFor(model, path), materials: rep0?.materialien || [], clips: rep0?.animationen || [], characteristics: E.def.characteristics || [], outline: modelOutline });
+  const d = openDialog({ title: MODEL_SECTIONS[section].label + ' mit KI ändern', body: `<p>Prompt kopieren, unten Ihre Änderungswünsche anhängen und zusammen mit dem GLB an die KI geben. Deren JSON-Antwort darunter einfügen. Die Prüfung ändert noch keine Produktdaten.</p><div class="field"><label for="sectionWish">Was soll die KI ändern?</label><textarea id="sectionWish" rows="3" placeholder="z. B. Beide Türen als eigene Baugruppen mit Scharnier links bzw. rechts, Öffnungswinkel 110°"></textarea></div><details class="section-peek"><summary>Prompt ansehen (${prompt.length.toLocaleString('de-DE')} Zeichen)</summary><textarea id="sectionPrompt" class="section-code" readonly>${esc(prompt)}</textarea></details><button type="button" class="btn ghost sm" id="copySection">Prompt kopieren</button><div class="field"><label for="sectionAnswer">KI-Antwort / geänderter Abschnitt</label><textarea id="sectionAnswer" class="section-code" spellcheck="false">${esc(JSON.stringify(original, null, 2))}</textarea></div><div id="sectionResult" role="status"></div>`, foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn ghost" id="checkSection">Abschnitt prüfen</button><button class="btn primary" id="applySection" disabled>Geprüften Abschnitt übernehmen</button>' });
   let candidate = null, answer = '';
-  d.$('#copySection').onclick = async () => { try { await navigator.clipboard.writeText(prompt); toast('Prompt kopiert.', { kind: 'ok' }); } catch { d.$('#sectionPrompt').select(); toast('Prompt markieren und mit Strg/⌘ + C kopieren.'); } };
+  const fullPrompt = () => prompt + (d.$('#sectionWish').value.trim() || '(Bitte hier die gewünschten Änderungen ergänzen.)') + '\n';
+  d.$('#copySection').onclick = async () => { const text = fullPrompt(); d.$('#sectionPrompt').value = text; try { await navigator.clipboard.writeText(text); toast('Prompt kopiert – zusammen mit dem GLB an die KI geben.', { kind: 'ok' }); } catch { d.$('.section-peek').open = true; d.$('#sectionPrompt').select(); toast('Prompt markieren und mit Strg/⌘ + C kopieren.'); } };
   d.$('#sectionAnswer').oninput = () => { candidate = null; d.$('#applySection').disabled = true; d.$('#sectionResult').textContent = 'Geändert – bitte erneut prüfen.'; };
   d.$('#checkSection').onclick = async () => {
     candidate = null; d.$('#applySection').disabled = true; d.$('#checkSection').disabled = true;
@@ -726,6 +823,16 @@ const ACT = {
     if (!motion) { toast('Bitte zuerst eine Bewegung oder GLB-Animation hinzufügen.'); return; }
     addButton(model, path, motion, motion.assembly ? { assembly: motion.assembly } : motion.ref ? { ref: motion.ref } : motion.name ? { name: motion.name } : model.assemblies?.[0] ? { assembly: model.assemblies[0].id } : {});
     changed({ rerender: true });
+  },
+  pickPivot: arg => { const [path, index] = arg.split('|'); E.pickState = { mode: 'pivot', target: { path, index: +index }, items: [] }; paintPickState(); $('#pv', E.el)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
+  pivotPreset: arg => {
+    const [path, index, kind] = arg.split('|');
+    if (applyPivotPreset(path, +index, kind)) return;
+    // Vorschau steht schon, aber die Bewegung hat kein Ziel: sofort sagen, was fehlt (nicht später unbemerkt anwenden)
+    if (E.preview?.model) { toast('Bitte der Bewegung zuerst ein Bauteil oder eine Baugruppe zuordnen.', { kind: 'err' }); return; }
+    // Vorschau zum Rechnen nötig: Bearbeitungsansicht öffnen, nach dem Aufbau anwenden
+    E.pendingPivot = { path, index: +index, kind };
+    if (E.previewWorkspace !== 'edit') { E.previewWorkspace = 'edit'; paintStep(); }
   },
   placeButton: arg => { const [path, index] = arg.split('|'); E.pickState = { mode: 'button', target: { path, index: +index }, items: [] }; paintPickState(); $('#pv', E.el)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
   modelSection: arg => { const [path, section] = arg.split('|'); return editModelSection(path, section); },
@@ -778,6 +885,7 @@ const ACT = {
     } catch (e) { fail(e); } finally { if (epoch === editorEpoch) setOperation(false); }
   },
   retryAssetReport: id => { delete E.assets[id || E.def.model.assetId]; paintStep(); },
+  goIssue: n => { $('#todo details', E.el)?.removeAttribute('open'); focusIssue(E.issues[Number(n)]); },
   goStep: async id => { if (E.upload) { toast('Bitte den Upload zuerst abschließen lassen oder über Abbrechen beenden.', { kind: 'err' }); return; } if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; } E.step = id; paint(); window.scrollTo({ top: 0 }); },
   addFact: () => { E.def.facts.push({ label: '', value: '' }); changed({ rerender: true }); },
   delFact: i => { E.def.facts.splice(+i, 1); changed({ rerender: true }); },
@@ -823,7 +931,8 @@ const ACT = {
   },
   setDefault: arg => { const [i, v] = arg.split('|'); chars()[+i].default = v; changed(); },
   toggleChip: (arg, b) => { const [path, v] = arg.split('|'); const list = (getPath(E.def, path) || []).map(String); const on = list.includes(v); setPath(E.def, path, on ? list.filter(x => x !== v) : [...list, v]); b.setAttribute('aria-pressed', String(!on)); changed({ rerender: E.step === 'regeln' }); },
-  addRule: () => { const c = chars(); E.def.rules.push({ when: [{ c: c[0]?.id || '', in: [] }], then: { c: c[1]?.id || '', only: [] }, message: '' }); changed({ rerender: true }); },
+  addRule: () => { const c = chars(); E.def.rules.push({ when: [{ c: c[0]?.id || '', in: [] }], then: { c: c[1]?.id || '', only: [] }, message: '' }); E.openFolds.add(`rules.${E.def.rules.length - 1}`); changed({ rerender: true }); },
+  foldAll: arg => { const [kind, on] = arg.split('|'); for (const d of $$(kind === 'rules' ? '[data-rule]' : '[data-char]', E.el)) if (!d.hidden) d.open = on === '1'; },
   addCond: i => { E.def.rules[+i].when.push({ c: '', in: [] }); changed({ rerender: true }); },
   toggleRule: (i, b) => { E.def.rules[+i].enabled = b.checked ? undefined : false; changed({ rerender: true }); },
   toggleKey: k => {
@@ -1062,6 +1171,8 @@ async function updatePreview(first) {
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
     clearPickHighlights();
     if (g) stage.setModel(g, { keepView: !first });
+    if (E.isolated && E.isolated.model !== stage.model) E.isolated = null;   // altes Modell ist ersetzt
+    if (E.pendingPivot) { const p = E.pendingPivot; E.pendingPivot = null; if (!applyPivotPreset(p.path, p.index, p.kind)) toast('Drehpunkt konnte nicht berechnet werden: Der Bewegung ist noch kein Bauteil zugeordnet.', { kind: 'err' }); }
     refreshNodeChoices();
     paintPickState();
     const tools = $('#pvTools', E.el), expanded = new Set(tools ? [...tools.querySelectorAll('details[data-assembly][open]')].map(el => el.dataset.assembly) : []);
@@ -1082,17 +1193,116 @@ function paintPickState() {
   const label = $('#pvSelection',E.el);
   if (label) label.textContent = state.mode === 'material' ? 'Material am Modell anklicken.' : state.items.length ? `${state.items.length} Bauteil(e): ${state.items.map(i=>i.label || i.name || i.ref).join(', ')}${state.target ? ' – Auswahl ersetzt die Bauteilauswahl der gewählten Regel.' : ''}` : state.mode === 'groups' ? 'Eine Fläche anklicken, anschließend die gewünschte Baugruppe im Modellbaum wählen.' : state.mode === 'nodes' ? 'Bauteile anklicken. Ein weiterer Klick entfernt sie aus der Auswahl.' : 'Ziehen zum Drehen, Mausrad zum Zoomen.';
   if (label && state.mode === 'button') label.textContent = 'Auf eine Fläche des gewählten Button-Ziels klicken. Die Position bleibt lokal an diesem Ziel verankert.';
+  if (label && state.mode === 'pivot') label.textContent = 'Nur dieses Bauteil wird gezeigt. Auf den Drehpunkt klicken – Kanten und Mitte rasten ein. Abbrechen: „Ansehen“ oder anderen Modus wählen.';
   if (label && E.selectedAssembly && state.mode === 'none') label.textContent = 'Gewählte Baugruppe: ' + (getPath(E.def, E.selectedAssembly.path)?.assemblies?.find(g => g.id === E.selectedAssembly.id)?.label || E.selectedAssembly.id);
   const groupChoices = $('#pvGroups',E.el); if (groupChoices) groupChoices.innerHTML = state.mode === 'groups' && E.groupHit ? E.groupHit.assemblies.map(g => btn('selectAssembly', `${E.groupHit.path}|${g.id}`, 'Baugruppe: ' + esc(g.label), 'ghost sm')).join('') + E.groupHit.ancestors.filter(n=>n.kind === 'group').map(n=>btn('pickGroup',n.ref,esc(n.label || n.name),'ghost sm')).join('') || '<span class="small">Diese Fläche gehört zu keiner CAD-Baugruppe.</span>' : '';
   const actions = $('#pvSelectionActions', E.el); if (actions) { actions.hidden = !state.items.length && !E.selectedAssembly; for (const button of actions.querySelectorAll('[data-act]')) button.hidden = button.dataset.act === 'selectedAssemblyButton' ? !E.selectedAssembly : button.dataset.act !== 'clearPicked' && !state.items.length; }
   clearPickHighlights();
   const stage = E.preview; if (!stage?.model || !E.THREE) return;
+  if (state.mode === 'pivot') { const joint = motionJoint(state.target.path, state.target.index); if (joint) { isolatePart(joint); if (joint.userData.rest) pivotMarker(joint, state.target.index, state.target.path); } }
+  else if (E.isolated) restoreIsolation();
   stage.model.traverseVisible(o=>{if (!o.isMesh) return; const id = selectionIdentity(o); if (state.items.some(i=>i.path===id.path && id.ancestors.some(a=>refContains(i.ref,a.ref))) || E.selectedAssembly?.path === id.path && id.assemblies.some(g => g.id === E.selectedAssembly.id)) {const helper = new E.THREE.BoxHelper(o,0x00a5df); helper.material.depthTest = false; helper.renderOrder = 1000; stage.scene.add(helper); E.pickHighlights.push(helper);}});
   stage.invalidate();
 }
+/* ---------- Drehpunkt am Modell setzen (Schnellwahl oder Klick im 3D) ----------
+   Rechnet im selben Bezugsrahmen wie die Bewegung (Bauteil bzw. Baugruppe in Ruhelage), Ergebnis in Millimetern. */
+const PIVOT_PRESETS = [['mitte', 'Mitte'], ['links', 'Kante links'], ['rechts', 'Kante rechts'], ['oben', 'Kante oben'], ['unten', 'Kante unten']];
+function motionJoint(path, index) {
+  const m = getPath(E.def, path)?.movements?.[index], root = E.preview?.model; if (!m || !root) return null;
+  let wrap = null; root.traverse(o => { if (!wrap && o.userData.modelPath === path) wrap = o; });
+  // Nur im eigenen Modell suchen (darin montierte Komponenten haben eigene Bewegungen gleicher Kennung)
+  let joint = null;
+  const visit = o => { if (joint || (o !== wrap && o.userData.componentRoot)) return; const a = o.userData.pick?.kind === 'motion' && o.userData.pick.anim; if (a && (a === m.id || a.endsWith(':' + m.id))) { joint = o; return; } o.children.forEach(visit); };
+  if (wrap) visit(wrap);
+  return joint;
+}
+function frameLocal(joint, world) {
+  const r = joint.userData.rest, p = joint.worldToLocal(world.clone()).multiply(joint.scale);
+  return p.applyQuaternion(r.quaternion).add(r.position);
+}
+function partBox(joint) {
+  const T = E.THREE, box = new T.Box3(), v = new T.Vector3();
+  joint.updateWorldMatrix(true, true);
+  joint.traverseVisible(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) box.expandByPoint(frameLocal(joint, v.set(x, y, z).applyMatrix4(o.matrixWorld))); });
+  return box;
+}
+// Klickpunkt an Kanten, Flächen und Mitte einrasten (6 % der Bauteilgröße je Achse)
+function snapPivot(L, box) {
+  const out = L.clone(), size = box.getSize(new E.THREE.Vector3()), c = box.getCenter(new E.THREE.Vector3());
+  for (const k of ['x', 'y', 'z']) { const tol = Math.max(size[k] * .06, 1e-4); if (Math.abs(L[k] - box.min[k]) < tol) out[k] = box.min[k]; else if (Math.abs(L[k] - box.max[k]) < tol) out[k] = box.max[k]; else if (Math.abs(L[k] - c[k]) < tol) out[k] = c[k]; }
+  return out;
+}
+function setPivot(path, index, L, label) {
+  const model = getPath(E.def, path), m = model.movements[index], s = Number(model.scale) || 1;
+  m.pivot = L.toArray().map(v => Math.round(v * 1000 * s * 10) / 10);
+  E.openFolds.add(`${path}.movements.${index}`);
+  changed({ rerender: true });
+  toast(`Drehpunkt ${label}: ${m.pivot.map(v => v.toLocaleString('de-DE')).join(' / ')} mm${m.axis ? ` · Achse ${m.axis.toUpperCase()}` : ''}. Mit „testen“ in der Vorschau prüfen.`, { kind: 'ok' });
+}
+function applyPivotPreset(path, index, kind) {
+  const joint = motionJoint(path, index); if (!joint?.userData.rest) return false;
+  const b = partBox(joint); if (b.isEmpty()) return false;
+  const T = E.THREE, c = b.getCenter(new T.Vector3()), m = getPath(E.def, path).movements[index];
+  // „links/oben/vorne“ wie der Kunde es sieht: lokale Achsen des Bewegungsrahmens den Weltachsen des fertig
+  // ausgerichteten Modells zuordnen (CAD-Knoten können gedreht sein, Modelle mit Z oben exportiert)
+  joint.parent.updateWorldMatrix(true, false);
+  const q = joint.parent.getWorldQuaternion(new T.Quaternion()), used = new Set();
+  const local = { x: new T.Vector3(1, 0, 0), y: new T.Vector3(0, 1, 0), z: new T.Vector3(0, 0, 1) };
+  const along = world => { let best = null; for (const k of ['x', 'y', 'z']) { if (used.has(k)) continue; const d = local[k].clone().applyQuaternion(q).dot(world); if (!best || Math.abs(d) > Math.abs(best.d)) best = { k, d }; } used.add(best.k); return { k: best.k, sign: Math.sign(best.d) || 1 }; };
+  const up = along(new T.Vector3(0, 1, 0)), right = along(new T.Vector3(1, 0, 0)), front = along(new T.Vector3(0, 0, 1));
+  const end = (a, positive) => (positive === a.sign > 0 ? b.max[a.k] : b.min[a.k]);
+  const L = c.clone(); if (kind !== 'mitte') L[front.k] = end(front, true);   // Kanten an der Vorderseite (Scharnierseite)
+  if (kind === 'links') L[right.k] = end(right, false); else if (kind === 'rechts') L[right.k] = end(right, true);
+  else if (kind === 'oben') L[up.k] = end(up, true); else if (kind === 'unten') L[up.k] = end(up, false);
+  else if (kind !== 'mitte') return false;
+  // Türen drehen um die senkrechte Kante, Klappen um die waagrechte – Achse im Bewegungsrahmen
+  if (kind === 'links' || kind === 'rechts') m.axis = up.k; else if (kind === 'oben' || kind === 'unten') m.axis = right.k;
+  setPivot(path, index, L, (PIVOT_PRESETS.find(p => p[0] === kind) || [])[1] || '');
+  return true;
+}
+// Einzelansicht: nur das bewegte Teil zeigen und heranholen, bis der Drehpunkt gesetzt oder abgebrochen ist
+function isolatePart(joint) {
+  const stage = E.preview; if (!stage?.model) return;
+  if (E.isolated?.joint === joint && E.isolated.model === stage.model) return;
+  restoreIsolation();
+  const hidden = []; stage.model.traverse(o => { if (!o.isMesh || !o.visible) return; let inside = false; for (let p = o; p; p = p.parent) if (p === joint) { inside = true; break; } if (!inside) { o.visible = false; hidden.push(o); } });
+  const box = new E.THREE.Box3().setFromObject(joint), c = box.getCenter(new E.THREE.Vector3()), r = Math.max(box.getSize(new E.THREE.Vector3()).length(), .05);
+  const dir = stage.camera.position.clone().sub(stage.controls.target).normalize();
+  E.isolated = { joint, model: stage.model, hidden, view: { position: stage.camera.position.clone(), target: stage.controls.target.clone() } };
+  // ganz im Bild: Abstand aus Bauteil-Diagonale und Bildwinkel (mit etwas Rand)
+  const fov = E.THREE.MathUtils.degToRad(stage.camera.fov), dist = r / (2 * Math.tan(fov / 2)) * 1.15 / Math.min(1, stage.camera.aspect);
+  stage.flyTo(c.clone().addScaledVector(dir, dist), c, 500);
+}
+function restoreIsolation({ instant = false } = {}) {
+  const iso = E.isolated; if (!iso) return; E.isolated = null;
+  for (const o of iso.hidden) o.visible = true;
+  if (E.preview && iso.model === E.preview.model) {
+    // sofort, wenn gleich neu gezeichnet wird – sonst würde der nahe Ausschnitt als Ansicht übernommen
+    if (instant) { E.preview.flight = null; E.preview.camera.position.copy(iso.view.position); E.preview.controls.target.copy(iso.view.target); E.preview.controls.update(); }
+    else E.preview.flyTo(iso.view.position, iso.view.target, 500);
+  }
+  E.preview?.invalidate();
+}
+function pivotMarker(joint, index, path) {
+  const m = getPath(E.def, path).movements[index], s = Number(getPath(E.def, path).scale) || 1;
+  const local = new E.THREE.Vector3(...(m.pivot || [0, 0, 0])).multiplyScalar(.001 / s);
+  // Ruhelage-Rahmen → Welt: Elternrahmen der Bewegung
+  const world = joint.parent.localToWorld(local.clone());
+  const size = new E.THREE.Box3().setFromObject(joint).getSize(new E.THREE.Vector3()).length();
+  const dot = new E.THREE.Mesh(new E.THREE.SphereGeometry(Math.max(size * .012, .004), 16, 12), new E.THREE.MeshBasicMaterial({ color: 0xe5484d, depthTest: false }));
+  dot.renderOrder = 10; dot.position.copy(E.preview.model.worldToLocal(world)); E.preview.model.add(dot); E.pickHighlights.push(dot);
+}
+
 function onPreviewPick(e) {
   const state = E.pickState, stage = E.preview; if (!E.canEdit || !stage || state.mode === 'none') return;
   const hit = pickPreview(E.THREE,stage.model,stage.camera,stage.renderer.domElement.getBoundingClientRect(),e.clientX,e.clientY); if (!hit) return;
+  if (state.mode === 'pivot') {
+    const joint = motionJoint(state.target.path, state.target.index); if (!joint?.userData.rest) { toast('Die Bewegung ist in der Vorschau noch nicht aufgebaut. Bitte Bauteil oder Baugruppe zuerst wählen.'); return; }
+    const L = snapPivot(frameLocal(joint, new E.THREE.Vector3(...hit.point)), partBox(joint));
+    const { path, index } = state.target; E.pickState = { mode: 'none', items: [], target: null };
+    restoreIsolation({ instant: true }); setPivot(path, index, L, 'gesetzt'); return;
+  }
   if (state.target && state.target.path !== hit.path) { toast('Bitte ein Bauteil aus der zugehörigen GLB-Datei auswählen.'); return; }
   if (state.mode === 'button') {
     const model = getPath(E.def, hit.path), b = model.buttons[state.target.index];
@@ -1126,5 +1336,5 @@ function togglePickedNode(hit) {
   if (i < 0) state.items.push(hit); else state.items.splice(i,1);
   paintPickState();
 }
-function disposePreview() { E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+function disposePreview() { E.isolated = null; E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
 export { fmtEUR, relTime, combinationCount, valueOf };

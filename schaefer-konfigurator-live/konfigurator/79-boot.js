@@ -30,14 +30,21 @@ const StageFloat = createStageFloat({
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
       // Großansicht noch unsichtbar: neue Größe übernehmen und die Ansicht sofort fürs Hochformat einpassen
-      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0 });
+      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0, keepDoors: true });   // Türen bleiben, wie der Kunde sie gestellt hat
     }
   },
 });
 /* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
    Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
    übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */
-const captureCover = () => Stage.renderBlob(1600, 1200, { transparent: true, samples: 32 });
+// Erst aufnehmen, wenn das Modell fertig aufgebaut ist; automatisch = Standardansicht, gewählt = aktueller
+// Blickwinkel – beide passend eingerahmt, damit in der Übersicht nichts abgeschnitten oder winzig ist.
+const captureCover = async ({ view = 'hero' } = {}) => {
+  for (let i = 0; i < 300 && (App.building || !Stage.contentBox || Stage.contentBox.isEmpty()); i++) await new Promise(r => setTimeout(r, 100));
+  await new Promise(r => setTimeout(r, 250));
+  const opts = view === 'current' ? { framing: 'current' } : { pose: Stage.shotPose('hero', 4 / 3) || undefined, framing: 'current' };
+  return Stage.renderBlob(2000, 1500, { transparent: true, samples: 32, ...opts });
+};
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;
@@ -263,6 +270,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   { const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q; Stage.applyQuality(); }
   { const sc = LS.get('skp-scene'); if (sc && sc !== 'studio') Shell.setScene(sc); }
   App.ui.gross = LS.get('skp-gross') === '1';
+  App.ui.example = LS.get('skp-beispiel') !== '0';   // Beispielinhalt (Werkzeug, Ordner …) wie zuletzt gewählt
   document.documentElement.classList.toggle('embed', !!CONFIG.embed);
   $$('[data-legal]').forEach(a => { a.href = CONFIG.url(a.dataset.legal); });
   await Promise.all([loadSessionUser(), loadCatalog()]);
@@ -270,7 +278,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   // Nur ein Produkt: kein Pfad „Produkte › …“ (es gibt nichts zu wählen)
   document.body.classList.toggle('single-product', (P.catalog || []).filter(x => !x.external).length < 2);
   // Live-Umgebung: Gibt es genau ein veröffentlichtes Produkt, startet der Konfigurator direkt damit
-  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live).length === 1 ? P.catalog.find(x => x.live).id : '');
+  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live && !x.external).length === 1 ? P.catalog.find(x => x.live && !x.external).id : '');
   // Ohne Produkt: Produktübersicht
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
   let storedItem = null;

@@ -28,7 +28,7 @@ import path from 'node:path';
 import { readJson, readBody, sendJson, sendFile, fail } from '../lib/http.js';
 import { config, ROOT } from '../lib/config.js';
 import { isProductPackage, packageIssues, packageReferences, linkPackage, packageCaseIssues, appendImportIssues } from '../../shared/product-package.js';
-import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
+import { buildPromptParts, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT, IMPORT_VERSION } from '../../shared/ai-import.js';
 import { requireStaff, can, ROLES, normEmail, validEmail, createLinkCode, endSessionsOf, TOKEN_DAYS } from '../lib/auth.js';
 import * as surfaces from '../lib/data/surfaceService.js';
 import { audit, auditList } from '../lib/data/system.js';
@@ -399,7 +399,7 @@ export function registerStaff(r) {
   r.put('/api/intern/produkte/:id/titelbild', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
     const b = await readJson(req, 4096);
-    sendJson(res, 200, { ok: true, ...(await catalog.setCover(params.id, b.url ?? null, user, { auto: b.auto === true })) });
+    sendJson(res, 200, { ok: true, ...(await catalog.setCover(params.id, b.url ?? null, user, { auto: b.auto === true, v: Number(b.v) || 1 })) });
   });
   r.post('/api/intern/produkte/:id/status', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
@@ -425,7 +425,8 @@ export function registerStaff(r) {
   r.get('/api/intern/ki-import/vorlage', async (req, res, { user, query }) => {
     requireStaff(user, 'produkte');
     const models = query.has('modelle') ? await aiModelContext(query.get('modelle').split(',')) : null;
-    sendJson(res, 200, { format: IMPORT_FORMAT, version: IMPORT_VERSION, dateien: models?.dateien || [], prompt: buildPrompt({ produktname: clip(query.get('produktname'), 120), hinweise: clip(query.get('hinweise'), 4000), beispiel: aiExample(), modelContext: models?.context || null }) });
+    const parts = buildPromptParts({ produktname: clip(query.get('produktname'), 120), hinweise: clip(query.get('hinweise'), 4000), beispiel: aiExample(), modelContext: models?.context || null });
+    sendJson(res, 200, { format: IMPORT_FORMAT, version: IMPORT_VERSION, dateien: models?.dateien || [], prompt: parts.prompt, anlagen: parts.anlagen });
   });
   r.post('/api/intern/ki-import/pruefen', async (req, res, { user }) => {
     requireStaff(user, 'produkte');

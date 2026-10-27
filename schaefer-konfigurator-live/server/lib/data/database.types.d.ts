@@ -24,7 +24,7 @@ export type Numeric = string;
 /** BIGINT: pg liefert Text, PGlite Zahl – im Service-Layer immer mit Number() lesen */
 export type BigIntValue = string | number;
 /** Herkunft des Titelbilds (Migration 0010): automatisch gerendert oder gewählt, von wem, wann */
-export type CoverMeta = { auto?: boolean; by?: string; at?: string };
+export type CoverMeta = { auto?: boolean; v?: number; by?: string; at?: string };
 
 /* 2. Aufzählungen */
 export type RoleCode = 'ADMIN' | 'SALES' | 'PRODUCT' | 'TECHNICIAN';

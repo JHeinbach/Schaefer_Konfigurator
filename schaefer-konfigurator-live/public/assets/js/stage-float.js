@@ -312,12 +312,13 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     if (!startFree()) return;
     parked = cur.x + cur.w / 2 < innerWidth / 2 ? 'left' : 'right'; fly('rest');
   });
-  // Lasche: Fenster gleitet aus dem Rand herein und haftet danach wieder unter der Leiste
+  // Lasche: Fenster gleitet aus dem Rand herein – an dieselbe Stelle (oben oder unten), von der es geparkt wurde
   tab.addEventListener('click', () => {
     if (!parked || mode !== 'sticky') return;
-    const side = parked; parked = null; edge = 'top';
+    const side = parked; parked = null;
     setParkedFlow(false); showTab(false);
-    toFree(bandState(side === 'left' ? -dockW - 24 : innerWidth + 24));
+    const from = bandState(side === 'left' ? -dockW - 24 : innerWidth + 24);
+    toFree(edge === 'bottom' ? { ...from, y: geo.stops.bottom } : from);
     fly('rest');
   });
   ctl.querySelector('[data-float="full"]')?.addEventListener('click', e => { e.stopPropagation(); openFull(); });

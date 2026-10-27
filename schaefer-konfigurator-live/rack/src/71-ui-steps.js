@@ -109,7 +109,8 @@ STEP_RENDER.acc = () => {
     const open = u.accOpen[k] || q || list.length <= 8 || u.accCat === 'in';
     const chosen = list.filter(p => s.accessories[p.id]).length;
     // Untergruppen wie „Fahrzeugzubehör“ bei Porsche: aufklappbar, die ersten beiden offen
-    if (!(App.ui.grpClosed && (('acc:' + k) in App.ui.grpClosed))) { App.ui.grpClosed = App.ui.grpClosed || {}; App.ui.grpClosed['acc:' + k] = gi > 1 && !q && u.accCat !== 'in'; }
+    // Untergruppen starten eingeklappt (Überblick statt Endlosliste) – außer mit gewählten Artikeln, beim Suchen oder bei nur einer Gruppe
+    if (!(App.ui.grpClosed && (('acc:' + k) in App.ui.grpClosed))) { App.ui.grpClosed = App.ui.grpClosed || {}; App.ui.grpClosed['acc:' + k] = groups.size > 1 && !chosen && !q && u.accCat !== 'in'; }
     html += grp(`${esc(k)}${chosen ? ` <span class="gcount">${chosen}</span>` : ''}`, `${list.length} Artikel`, `${(open ? list : list.slice(0, 6)).map(p => productLine(p, s.accessories[p.id] || 0)).join('')}${!open ? `<button class="btn link" style="margin-top:10px" data-act="accMore" data-arg="${esc(k)}">Alle ${list.length} anzeigen</button>` : ''}`, 'acc:' + k);
     gi++;
   }

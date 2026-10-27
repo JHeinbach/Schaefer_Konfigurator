@@ -101,7 +101,7 @@ const plural = (n, a, b) => `${fmtNum(n)} ${n === 1 ? a : b}`;
 /* ---------- Anwendungszustand ---------- */
 const App = {
   state: null, project: null, step: 0, hist: [], fut: [], report: null, bom: null, view: 'config', camView: 'iso',
-  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, sel: null, accCat: 'fit', accQ: '', accOpen: {} },
+  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, example: true, sel: null, accCat: 'fit', accQ: '', accOpen: {} },
   heroCache: new Map(), lastThumb: 0,
 };
 const STEPS = [
@@ -168,7 +168,7 @@ async function build3D(fit) {
   const doorsBefore = Stage.Doors.snapshot();
   // Ein Aufbaufehler darf die Bühne nie blockieren: das bisherige Modell bleibt stehen, die Oberfläche bleibt bedienbar
   try {
-    root = RackModel.build(App.state, { detailLevel: GFX.quality.level === 'standard' ? 'low' : 'auto', batch: true });
+    root = RackModel.build(App.state, { detailLevel: GFX.quality.level === 'standard' ? 'low' : 'auto', batch: true, example: App.ui.example });
     const preparedDoors = Stage.Doors.snapshot();
     Stage.Doors.restore(doorsBefore);
     await Stage.prepare(root);
@@ -278,7 +278,9 @@ function secCount(id) {
 /* Kategorien wie bei Porsche: jede Kategorie eine Karte, alle geöffnet, einzeln einklappbar.
    Inhalte werden nur neu geschrieben, wenn sich ihr Markup tatsächlich ändert (Scrollposition bleibt ruhig). */
 const catHtml = {};
-function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
+// Nebensächliches startet eingeklappt (Bestückung = Beispielgeräte, Zubehör); eigene Wahl des Nutzers hat Vorrang
+const CAT_DEFAULT_CLOSED = new Set(['fit', 'acc']);
+function catClosed(id) { return App.ui.catClosed && id in App.ui.catClosed ? !!App.ui.catClosed[id] : CAT_DEFAULT_CLOSED.has(id); }
 function renderAcc() {
   const box = $('#pbody');
   syncProductSections();
@@ -320,7 +322,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   const id = ACC[i].id;
   if (toggle) { toggleCat(id); return; }
   App.step = i;
-  if (catClosed(id)) { App.ui.catClosed[id] = false; renderAcc(); }
+  if (catClosed(id)) { (App.ui.catClosed ||= {})[id] = false; renderAcc(); }   // auch für standardmäßig eingeklappte Abschnitte
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
   if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });   // nur bei festen Positionen – die freie 3D-Ansicht bleibt, wo sie ist
@@ -369,7 +371,7 @@ function renderInlineSummary() { clearTimeout(inlineSumT); inlineSumT = setTimeo
    gerechnet, sobald die Zusammenfassung sichtbar wird – keine Dauerlast. */
 const sumCut = { key: null, url: null, busy: false };
 function summaryCutout() {
-  const pk = Shell.views.presetDir; if (pk) return `/rack/assets/thumbs/cut-preset-${pk}.webp`;
+  const pk = Shell.views.presetDir; if (pk) return `/rack/assets/thumbs/cut-preset-${pk}.webp?v=${THUMB_V}`;
   return sumCut.key === Shell.views.keyFor(1.5) ? sumCut.url : null;
 }
 async function renderSummaryCutout() {
@@ -442,7 +444,9 @@ function whyNot(patch) {
 }
 
 /* ---------- Schritt 1: Grundmodell ---------- */
-const modelImg = id => `/rack/assets/thumbs/cut-model-${id}.webp`;
+// Bildfassung der Kartenbilder: bei neu erzeugten Bildern erhöhen (Browser-Zwischenspeicher hält sie einen Tag)
+const THUMB_V = 'tb2';
+const modelImg = id => `/rack/assets/thumbs/cut-model-${id}.webp?v=${THUMB_V}`;
 // Kennwerte je Grundmodell aus den Bestelltabellen
 function modelValues(id) {
   if (id === 'nt') return { hes: '6 bis 21 HE (Slimline 4 oder 6 HE)', widths: '570 mm (Slimline 600 mm)', depths: '400 / 500 / 600 mm · 3-teilig 650 mm · Slimline 245 / 350 mm Wandaufbau' };

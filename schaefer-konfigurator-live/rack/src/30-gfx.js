@@ -355,10 +355,22 @@ const GFX = (() => {
     const near = new THREE.Mesh(EMPTY_GEO, material);
     near.castShadow = true;
     lod.addLevel(near, 0); lod.addLevel(far, lodDist);
-    const update = lod.update.bind(lod);
-    lod.update = camera => { update(camera); if (near.geometry === EMPTY_GEO && lod.autoUpdate && lod.getCurrentLevel() === 0) near.geometry = perfSheet(w, h, pitch, flat, thick); };
-    lod.userData.nearLazy = true;
+    // Maße als Daten am LOD: gilt auch für geklonte Türen (Vorlagen werden je Schrank geklont)
+    lod.userData.nearLazy = true; lod.userData.perfNear = { w, h, pitch, flat, thick };
+    attachLazyNear(lod);
     return lod;
+  }
+  // Nahansicht bauen (echte Löcher) – beim Heranzoomen oder sofort für große Renderings (4K/8K, Titelbild)
+  function buildPerfNear(lod) {
+    const n = lod.levels[0]?.object, p = lod.userData.perfNear;
+    if (n && p && n.geometry === EMPTY_GEO) n.geometry = perfSheet(p.w, p.h, p.pitch, p.flat, p.thick);
+  }
+  // Klone verlieren eigene Methoden: nach dem Klonen erneut anhängen (RackModel.build ruft das für die ganze Szene)
+  function attachLazyNear(lod) {
+    if (lod.userData.lazyAttached === lod.uuid) return;
+    const update = THREE.LOD.prototype.update.bind(lod);
+    lod.update = camera => { update(camera); if (lod.autoUpdate && lod.getCurrentLevel() === 0) buildPerfNear(lod); };
+    lod.userData.lazyAttached = lod.uuid; lod.userData.buildNear = () => buildPerfNear(lod);
   }
 
   /* ---------------- 19"-Profil mit Vierkantlochung ---------------- */
@@ -690,7 +702,7 @@ const GFX = (() => {
     init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials,
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,
-    perfSheet, perfPanel, rail19, holeStrip, slotPanel,
+    perfSheet, perfPanel, attachLazyNear, buildPerfNear, rail19, holeStrip, slotPanel,
     screwM6, screwBlack, thumbScrew, hinge, FAST, rackMountSet, rackMountSetFar, driveHead, swingHandle, levelFoot, castor, fanUnit, ecModule, finTex, filterMatTex, gridCoilTex, brushStrip, earthStrap, InstanceBin,
     clearCache: prefix => { for (const k of [...cache.keys()]) if (!prefix || k.startsWith(prefix)) { const v = cache.get(k); if (v && v.dispose) v.dispose(); cache.delete(k); } },
   };
