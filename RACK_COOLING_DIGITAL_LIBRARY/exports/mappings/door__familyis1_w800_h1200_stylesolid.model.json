@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/door__familyis1_w800_h1200_stylesolid.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "DOOR_LEFT__DOOR_E00D45A8",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

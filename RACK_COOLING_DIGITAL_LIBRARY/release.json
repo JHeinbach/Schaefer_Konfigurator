@@ -1,0 +1,34 @@
+{
+  "created": "2026-10-27T11:56:33+01:00",
+  "version": "0.1.0",
+  "status": "local_reconstructed_not_manufacturer_approved",
+  "zip": "deliverables/SCHAEFER_Rack_Cooling_Library_v0.1.zip",
+  "zip_sha256": "ba8849524e83b4d7ee590e4f13ed6e013421b56bfae32c6f193b7384e876c4ef",
+  "zip_bytes": 266816831,
+  "module_count": 517,
+  "gltf_count": 525,
+  "native_checks_passed": 666,
+  "archive_crc": "pass",
+  "large_files_not_automatically_backed_up": [
+    {
+      "file": "blender/SCHAEFER_Rack_Cooling_Library.blend",
+      "bytes": 68229923,
+      "automatic_backup": "excluded_by_20MiB_limit"
+    },
+    {
+      "file": "exports/modules/door__familypx_w800_h1200_styleround.glb",
+      "bytes": 27902928,
+      "automatic_backup": "excluded_by_20MiB_limit"
+    },
+    {
+      "file": "exports/modules/door__familypx_w800_h2000_styleround.glb",
+      "bytes": 25587604,
+      "automatic_backup": "excluded_by_20MiB_limit"
+    },
+    {
+      "file": "sources/originals/IT_Rack_D.pdf",
+      "bytes": 24518281,
+      "automatic_backup": "excluded_by_20MiB_limit"
+    }
+  ]
+}

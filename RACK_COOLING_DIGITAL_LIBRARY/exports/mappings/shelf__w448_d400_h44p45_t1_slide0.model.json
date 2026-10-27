@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/shelf__w448_d400_h44p45_t1_slide0.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

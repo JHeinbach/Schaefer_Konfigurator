@@ -1,0 +1,234 @@
+{
+  "platform_palette_srgb": {
+    "RAL9005": "#0E0E10",
+    "RAL7035": "#CDCFCC",
+    "source": "SCHAEFER Konfigurator-Plattform/shared/builders-meta.js; digital color references, not physical color calibration"
+  },
+  "external_interface_checks": [
+    {
+      "url": "https://www.rittal.com/imf/none/3_9074/5302053_Technika_r_eacute_szletesen_DE",
+      "scope": "465.1 /44.45 interfaces",
+      "checked": "2026-10-27"
+    },
+    {
+      "url": "https://sumitomoelectric.com/jp/sites/japan/files/2024-07/download_documents/0_optigate_2024.pdf",
+      "scope": "EIA310-D universal hole pitch and465.1",
+      "checked": "2026-10-27"
+    }
+  ],
+  "units": "mm",
+  "axes_blender": {
+    "up": "+Z",
+    "front": "-Y"
+  },
+  "axes_gltf": {
+    "up": "+Y",
+    "front": "+Z"
+  },
+  "origin": "Module assembly coordinate system; whole rack floor at0; mounting offsets in recipes",
+  "grades": {
+    "A": "Explizites Herstellermaß/Normschnittstelle",
+    "B": "Form in Herstellerabbildung sichtbar; exakte Kontur nicht vermaßt",
+    "C": "Nachvollziehbare Ableitung/Messung",
+    "D": "Annahme; Hersteller-CAD oder Messung nötig"
+  },
+  "documented_dimensions": [
+    {
+      "name": "IS1 width/depth frame",
+      "formula": "nominal-3",
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 21,
+        "detail": ""
+      }
+    },
+    {
+      "name": "IS1 foot centres",
+      "formula": "nominal-65.5",
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 21,
+        "detail": ""
+      }
+    },
+    {
+      "name": "IS1 internal width/depth",
+      "formula": "nominal-90",
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 15,
+        "detail": ""
+      }
+    },
+    {
+      "name": "IS1 side sheet",
+      "value": 0.75,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 16,
+        "detail": ""
+      }
+    },
+    {
+      "name": "IS1 frame/door/roof sheet",
+      "value": 1.5,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 16,
+        "detail": ""
+      }
+    },
+    {
+      "name": "IS1 glass",
+      "value": 3,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 16,
+        "detail": ""
+      }
+    },
+    {
+      "name": "19 rail square holes",
+      "value": 9.5,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 29,
+        "detail": ""
+      }
+    },
+    {
+      "name": "19 rail sheet",
+      "value": 2,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 29,
+        "detail": ""
+      }
+    },
+    {
+      "name": "19 vertical U pitch",
+      "value": 44.45,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 17,
+        "detail": "EIA310-D Schnittstelle"
+      }
+    },
+    {
+      "name": "19 hole centres horizontally",
+      "value": 465.1,
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 17,
+        "detail": "EIA310-D; separat von482.6 Frontplattenbreite"
+      }
+    },
+    {
+      "name": "19 U hole offsets",
+      "values": [
+        6.35,
+        22.225,
+        38.1
+      ],
+      "grade": "A",
+      "source": {
+        "file": "IT_Rack_D.pdf",
+        "pdf_page": 17,
+        "detail": "EIA310-D Schnittstelle"
+      }
+    },
+    {
+      "name": "CW2022 roof width",
+      "value": 298,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    },
+    {
+      "name": "CW2022 top pipe location1200",
+      "value": 761,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    },
+    {
+      "name": "CW2022 top connector separation vertical",
+      "value": 150,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    },
+    {
+      "name": "CW2022 pipe hole centre from front",
+      "value": 656.1,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    },
+    {
+      "name": "CW2022 pipe aperture diameter",
+      "value": 35,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    },
+    {
+      "name": "CW2022 condensate OD",
+      "value": 16.5,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    },
+    {
+      "name": "CW2022 condensate position from front",
+      "value": 237.5,
+      "grade": "A",
+      "source": {
+        "file": "manual-sidecooler_cw-20220909.pdf",
+        "pdf_page": 20,
+        "detail": ""
+      }
+    }
+  ],
+  "unmeasured_parameters": {
+    "frame_height": "Nominal height used; R15-height unresolved",
+    "frame_profile": "Cross-section envelope derived nominal/internal; individual folds/bend radii D",
+    "rail_zero": "Centered usable U field D; rail cross section D",
+    "door_margins": "40/50mm profiles and clearances D",
+    "cooler_fan": "260x300x190 module envelope photo-based D, HPC350 high D",
+    "coil": "V layout B; core thickness, fins/pitch/pipe routing D",
+    "screw_locations": "Visual reconstruction D, not fastening design",
+    "anchor_positions": "Interface axes follow nominal dimensions; provisional unless explicitly dimensioned",
+    "protectacool": "No geometric dimensions supplied; omitted geometry, data preserved",
+    "wallcooler": "No dimensioned product drawing in supplied five PDFs; omitted geometry",
+    "cable_trunking_overhead": "Photos/text only; fitting bend radii/precise cross sections missing; data preserved"
+  }
+}

@@ -1,0 +1,152 @@
+=== PDF PAGE 1 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Vielen Dank, dass Sie sich für den iQdata Sidecooler entschieden haben.
+Diese Schnellstartanleitung beinhaltet die Aufstellung des Sidecoolers, ersetzt aber nicht die
+Bedienungsanleitung, welche vor der Inbetriebnahme sorgfältig durchgelesen werden muss.
+Es ist absolut erforderlich, die in dem Kapitel mit Sicherheitshinweisen aufgeführten Maßnahmen der
+Bedienungsanleitung zu befolgen.
+Sie können die Bedienungsanleitung online unter folgendem Link herunter laden:
+http://www.schaefer-it-systems.de/de/infocenter/download/Montageanleitung Sidecooler cw
+V-förmig angeordnete
+Hochleistungswärmeübertrager mit Spritzschutz
+Ventilatoren
+Innenliegende Rohrbaugruppe
+mit Regelventil
+Rohrbaugruppe
+Die Rohrbaugruppe befindet sich während des Transportes im Sidecooler und muss nach Aufstellung
+abgelassen werden (Anschluss von unten). Beim Kaltwasseranschluss von oben kann die
+Rohrbaugruppe nach oben geschoben werden.
+Die Rohrbaugruppe ist nach Demontage der Ventilatoren erreichbar.
+Es ist unbedingt darauf zu achten, dass die Flexschläuche nicht geknickt werden!
+1 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)
+
+=== PDF PAGE 2 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Rohrbaugruppe absenken, bzw. nach oben schieben.
+Rohrbaugruppe absenken
+Vor dem Absenken ist die
+Schnellkupplung an der Rohrbaugruppe
+zu lösen!
+Mit der Hand hineingreifen und Bügel
+zusammendrücken.
+Beim Zusammendrücken etwas
+anheben und dann Rohrbaugruppe
+ablassen.
+Rohrbaugruppe nur so weit absenken,
+Rohrbaugruppe nach oben
+wie für den Anschluss der
+Mit der Hand hineingreifen und
+Gebäudeinstallation notwendig ist.
+Bügel zusammendrücken.
+Nach dem Absenken, Flexschläuche
+über die Schnellkupplung wieder mit Rohrbaugruppe auf die gewünschte
+der Rohrbaugruppe verbinden. Höhe anheben.
+Kugelhahn zum Umstellen von
+2-Wegeventil auf 3-Wegeventil
+Bevor die Rohrbaugruppe abgelassen, bzw. nach oben geschoben werden kann, ist es erforderlich die
+Ventilatoren, welche sich davor befinden, zu demontieren.
+Dazu sind die 4 Stück Schrauben, Der jeweilige Ventilator kann einfach
+welche sich jeweils an den Ecken heraus gedreht werden.
+befinden, zu lösen.
+2 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)
+
+=== PDF PAGE 3 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Anschließend sind die beiden Stecker
+zu trennen.
+Die Montage erfolgt in umgekehrter Reihenfolge
+3 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)
+
+=== PDF PAGE 4 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Anschlüsse Kaltwasser
+Anschluss Kaltwasser: ¼“-Außengewinde konisch dichtend
+Kondensatleitung: ½“ Schlauch an Schlauchtülle
+Optionaler Wärmemengenzähler
+Wird die Option „Wärmemengenzähler“ bestellt, wird dieser lose mitgeliefert und ist bauseitig durch den
+Rohrleitungsinstallateur t zu montieren.
+Der Einbau ist wahlweise im Kaltwasservorlauf bzw. Kaltwasserrücklauf möglich. Dabei ist auf
+die auf dem Ventil angegebene Fließrichtung zu achten.
+Funktionsdaten:
+Rohranschlüsse: Innengewinde nach ISO 7-1
+Einbauanlage: Stehend bis liegend (bezogen auf die Spindel)
+Handverstellung: Getriebeausrastung (mit Drucktaste, arretierbar)
+Messprinzip: Ultraschall Volumenstrommessung
+4 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)
+
+=== PDF PAGE 5 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Spannungsversorgung herstellen
+(cid:1)
+alle Hauptschalter (Q1 – Q2) und Leitungsschutzschalter (F1 – F5) am Gerät ausschalten
+(cid:1)
+Anschluss der Netzversorgungsleitungen gemäß Stromlaufplan (A- oder A/B-Netz)
+(cid:1)
+Erdungsverbindungen prüfen und messen
+(cid:1)
+Abdeckungen ordnungsgemäß anbringen
+(cid:1)
+Prüfen aller drehenden Teile, dass keine Fremdkörper vorhanden sind.
+Nach erfolgtem Anschluss an die Netzversorgung nehmen Sie das Gerät in Betrieb.
+Die Regelung beginnt mit Ihrem Startvorgang und die Lüfter des Gerätes fahren im Notlauf auf 100% der
+Maximalgeschwindigkeit hoch.
+Modbus RTU
+Ethernetswitch
+Trafo Aktoren etc.
+Trafo Steuerung + PAC
+Sicherung Lüfter 5 + 6
+Sicherung Lüfter 3 + 4
+Sicherung Lüfter 1 + 2
+5 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)
+
+=== PDF PAGE 6 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Achtung!
+Gefahr durch elektrische Spannung
+Jegliche Arbeit im und am Gerät darf nur durch Fachpersonal erfolgen.
+Das Personal muss sicherstellen, dass für den Zeitpunkt der Arbeiten das Gerät spannungsfrei und
+gegen Wiedereinschalten gesichert ist.
+Herstellen der Netzeinspeisung mit A-Netz
+Die A-Einspeisung ist im Standard enthalten. Diese kann optional gegen eine A/B-Einspeisung ersetzt
+werden. Dies ist bei der Bestellung anzugeben.
+Um das Gerät bei Kurzschluss zu schützen und innerhalb der vorgeschriebenen Zeiten im TN-Netz sicher
+abzuschalten, empfehlen wir den Einsatz von Leitungsschutzschaltern C16A.
+Der empfohlene minimale Leitungsquerschnitt ist 2,5 mm².
+Das bauseitige Netzanschlusskabel wird an der Klemme X1 angeschlossen.
+Hierzu muss das hintere Abdeckblech entfernt werden und das Anschlusskabel durch die
+Kabelverschraubungen in die Box eingeführt und zugentlastet werden.
+Anschluss Netz A
+X1:1 -> L1
+X1:2 -> N
+X1:PE -> Schutzleiter
+6 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)
+
+=== PDF PAGE 7 ===
+Schnellstartanleitung
+iQdata Sidecooler CW
+Herstellen der Netzeinspeisung mit A/B-Netz
+Anschluss Netz A Anschluss Netz B
+X1:1 -> L1 X2:1 -> L1
+X1:2 -> N X2:2 -> N
+X1:PE -> Schutzleiter X2:PE -> Schutzleiter
+7 von 7 SCHÄFER IT-Systems (cid:1) Industriestraße 41 (cid:1) D-57518 Betzdorf
+Telefon: +49 (0) 2741/283-770 (cid:1) sales@schaefer-it-systems.de (cid:1) www.schaefer-it-systems.de
+Stand: 24.04.2017 (technische Änderungen vorbehalten)

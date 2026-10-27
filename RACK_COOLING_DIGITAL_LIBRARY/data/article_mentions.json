@@ -1,0 +1,6833 @@
+[
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 15,
+      "detail": ""
+    },
+    "original_line": " IS-1 Serverschrank B800",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 1.300 600 25 547 • B55612061220 B55612061225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 2.100 600 43 547 • B55620061220 B55620061225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 2.100 800 43 547 • B55620081220 B55620081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 2.300 800 47 547 • B55622081220 B55622081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 1.300 600 25 547 – B55612061200 B55612061205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 2.100 600 43 547 – B55620061200 B55620061205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 2.100 800 43 547 – B55620081200 B55620081205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 2.300 800 47 547 – B55622081200 B55622081205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 1.300 800 25 547 • B55812081220 B55812081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 • B55820081220 B55820081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.300 800 47 547 • B55822081220 B55822081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 1.300 800 25 547 – B55812081200 B55812081205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 – B55820081200 B55820081205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.300 800 47 547 – B55822081200 B55822081205",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 • B55820084520 B55820084525",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.300 800 47 547 • B55822084520 B55822084525",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 – B55820084500 B55820084505",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.300 800 47 547 – B55822084500 B55822084505",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "600 1.300 600 25 347 • B56612061220 B56612061225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 • B56820081220 B56820081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 900 43 647 • B56820091220 B56820091225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 1.000 43 747 • B56820101220 B56820101225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 1.200 43 747 • B56820121220 B56820121225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 • B56820084520 B56820084525",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.300 1.000 43 747 • B56820104520 B56820104525",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 17,
+      "detail": ""
+    },
+    "original_line": "800 2.100 1.200 43 747 • B56820124520 B56820124525",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 1.200 900 25 647 • B50612093320 B50612093325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.000 900 43 647 • B50621093320 B50621093325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 1.200 1.000 25 747 • B50612103320 B50612103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 43 747 • B50620103320 B50620103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.000 47 747 • B50622103320 B50622103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.200 43 747 • B50620123320 B50620123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.200 47 747 • B50622123320 B50622123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 1.200 900 25 647 – B50612093300 B50612093305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.000 900 43 647 – B50621093300 B50621093305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 1.200 1.000 25 747 – B50612103300 B50612103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 43 747 – B50620103300 B50620103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.000 47 747 – B50622103300 B50622103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.200 43 747 – B50620123300 B50620123305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.200 47 747 – B50622123300 B50622123305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.000 1.000 43 747 • B50720103320 B50720103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.000 1.200 43 747 • B50720123320 B50720123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.200 1.000 47 747 • B50722103320 B50722103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.200 1.200 47 747 • B50722123320 B50722123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.000 1.000 43 747 – B50720103300 B50720103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.000 1.200 43 747 – B50720123300 B50720123305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.200 1.000 47 747 – B50722103300 B50722103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "700 2.200 1.200 47 747 – B50722123300 B50722123305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 1.200 900 25 647 • B50812093320 B50812093325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 900 43 647 • B50821093320 B50821093325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 900 47 647 • B50822093320 B50822093325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 1.200 1.000 25 747 • B50812103320 B50812103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • B50820103320 B50820103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.000 47 747 • B50822103320 B50822103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 • B50820123320 B50820123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.200 47 747 • B50822123320 B50822123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 1.200 900 25 647 – B50812093300 B50812093305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 900 43 647 – B50821093300 B50821093305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 900 47 647 – B50822093300 B50822093305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 1.200 1.000 25 747 – B50812103300 B50812103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 – B50820103300 B50820103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.000 47 747 – B50822103300 B50822103305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 – B50820123300 B50820123305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.200 47 747 – B50822123300 B50822123305",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • B50820106620 B50820106625",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.000 47 747 • B50822106620 B50822106625",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 • B50820126620 B50820126625",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.200 47 747 • B50822126620 B50822126625",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 – B50820106600 B50820106605",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.000 47 747 – B50822106600 B50822106605",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 – B50820126600 B50820126605",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 19,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.200 47 747 – B50822126600 B50822126605",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 2 20 112 747 B52620103320 B52620103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.000 2 22 112 747 B52622103320 B52622103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.200 2 20 162 747 B52620123320 B52620123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.200 2 22 162 747 B52622123320 B52622123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 2 21 112 747 B52820103320 B52820103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.000 2 23 112 747 B52822103320 B52822103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 2 21 112 747 B52820123320 B52820123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.200 2 23 112 747 B52822123320 B52822123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 3 13 112 747 B53620103320 B53620103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.000 3 14 112 747 B53622103320 B53622103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.200 3 13 162 747 B53620123320 B53620123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1.200 3 14 162 747 B53622123320 B53622123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 3 13 112 747 B53820103320 B53820103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.000 3 15 112 747 B53822103320 B53822103325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 3 13 112 747 B53820123320 B53820123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 21,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1.200 3 15 112 747 B53822123320 B53822123325",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "600 1.300 1.000 25 747 • B51612101220 B51612101225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "600 2.100 1.000 43 747 • B51620101220 B51620101225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "800 1.300 800 25 547 • B51812081220 B51812081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "800 2.100 800 43 547 • B51820081220 B51820081225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "800 2.100 900 43 647 • B51820091220 B51820091225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "800 2.100 1.000 43 747 • B51820101220 B51820101225",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "den Ausbau mit Schutzart IP54 nach DIN EN 60529 geeignet. 600 600 506705010 506705060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Zur passiven Belüftung kann das Dachblech mit Distanz- 600 800 506706010 506706060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "bolzen angehoben werden. 600 900 506720010 506720060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Bei der Verwendung von Distanzbolzen wird die 600 1.000 506730010 506730060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Schutzart auf IP10 reduziert. 600 1.200 506740010 506740090",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "700 1.000 506520120 506520150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech 1,50 mm 700 1.200 506521120 506521150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 600 506905010 506905050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 800 506915010 506951050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 900 506920010 506920060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 1.000 506930010 506930050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 1.200 506940010 506940050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "VE = 4 Stück 506715000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "ist eine nachträgliche Montage oder Demontage möglich, 600 600 506705020 506705080",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "auch mit bereits in den Schrank eingeführten Kabeln. 600 800 506715020 506715060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Vorbereitet für seitliche Kabeleinführungen sowie max. 600 900 506720020 506720080",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "6 Lüfter. Zur Montage können die präzise vorgelaserten 600 1.000 506720120 506721120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Ausschnitte einfach ausgebrochen werden. Durch Laser- 600 1.200 506720250 506720260",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "verfahren extrem kleine Spaltmaße (ca. 0,2 mm). Dadurch 700 1.000 506522120 506522150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "trotz Vorlaserungen guter Partikelschutz. 700 1.200 506523120 506523150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 600 506905030 506905060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 800 506915030 506915060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 900 506920030 506920080",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 1.000 506920120 557006102",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 1.200 506920220 506920250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "(lose beigelegt), Montagematerial 600 800 507713100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "700 – 507713300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "800 900–1.200 507713200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "EK333. Alle Türen besitzen eine 4-Punkt-Verriegelung. 600 1.200 1teilig 506985000 506985050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Die Wabenlochung der perforierten Ausführung bietet 600 2.000 1teilig 506988000 506988050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "eine freie Fläche von 81 %. Der Glaseinsatz der Sichttüren 600 2.200 1teilig 506936500 506936550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "besteht aus 3 mm Einscheibensicherheitsglas. 700 2.000 1teilig 506588000 506588050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Hinweis: 700 2.200 1teilig 506537000 506537050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Für alle zweiteiligen Türen ist eine optionale Innen- 800 1.200 1teilig 506985500 506985550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "verriegelung erhältlich. 800 2.000 1teilig 506988500 506988550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1teilig 506937000 506937050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 1.200 2teilig 506955000 506955050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.000 2teilig 506958000 506958050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.200 2teilig 506959000 506959050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "600 1.200 1teilig 506980500 506980550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1teilig 506983500 506983550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1teilig 506935500 506935550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "700 2.000 1teilig 506583500 506583550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "700 2.200 1teilig 506535500 506535550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 1.200 1teilig 506981000 506981050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1teilig 506984000 506984050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Sichttür 800 2.200 1teilig 506936000 506936050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.000 2teilig 506958500 506958550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.200 2teilig 506956000 506956070",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "600 1.200 1teilig 506989000 506989050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1teilig 506989500 506989550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "600 2.200 1teilig 506940000 506940500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "700 2.000 1teilig 506594500 506594550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "700 2.200 1teilig 506595500 506595550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 1.200 1teilig 506993000 506993050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1teilig 506994500 506994550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.200 1teilig 506938000 506938050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.000 2teilig 506956500 506956550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "800 2.200 2teilig 506958060 506958070",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "1.200 506000120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "1.800 506000180",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "2.000 506000200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "2.200 506000220",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "angereiht sind. Oben und unten je 6 Knock-outs 2.000 600 506739500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Ø 26 mm zur Kabeldurchführung sowie 2 Knock-outs 2.000 800 506739090",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Ø 7 mm für die Montage einer Erdungsleitung. 2.000 900 506739110",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Bei nachträglicher Montage müssen die 2.000 1.000 506739100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Anreihverbinder gelöst werden. 2.000 1.200 506739200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 600 506739600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech 1,00 mm 2.200 800 557005540",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 900 506739120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 1.000 506739300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 1.200 506739400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "einteilig 506790800",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "vertikal geteilt 506790900",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.200 600 510120600 510120650 1.200 600 511120600 511120650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.200 800 510120800 510120850 1.200 800 511120800 511120850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.200 900 510120900 510120950 1.200 900 511120900 511120950",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.200 1.000 510121000 510121050 1.200 1.000 511121000 511121050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.600 600 510160600 510160650 1.600 600 511160600 511160650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.600 800 510160800 510160850 1.600 800 511160800 511160850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Seitenwand, vertikal geteilt 1.800 600 510180600 510180650 1.800 600 511180600 511180650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.800 800 510180800 510180850 1.800 800 511180800 511180850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.800 900 510180900 510180950 1.800 900 511180900 511180950",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.800 1.000 510181000 510181050 1.800 1.000 511181000 511181050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "1.800 1.200 510181200 510181250 1.800 1.200 511181200 511181250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.000 600 510200600 510200650 2.000 600 511200600 511200650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.000 800 510200800 510200850 2.000 800 511200800 511200850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.000 900 510200900 510200950 2.000 900 511200900 511200950",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.000 1.000 510201000 510201050 2.000 1.000 511201000 511201050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.000 1.200 510201200 510201250 2.000 1.200 511201200 511201250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.000 1.400 510201400 510201450 2.000 1.400 511201400 511201450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 800 510220800 510220850 2.200 800 511220800 511220850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 900 510220900 510220950 2.200 900 511220900 511220950",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 1.000 510221000 510221050 2.200 1.000 511221000 511221050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "2.200 1.200 510221200 510221250 2.200 1.200 511221200 511221250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 600 100 506721000 506721050 600 600 100 506723000 506723050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 800 100 506722000 506722050 600 800 100 506724000 506724050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 900 100 506726000 506726050 600 900 100 506725000 506725050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 1.000 100 506722500 506722550 600 1.000 100 506723500 506723550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 1.200 100 506728500 506728550 600 1.200 100 506727500 506727550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "700 1.000 100 506522500 506522550 700 1.000 100 506523500 506523550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "700 1.200 100 506521500 506521550 700 1.200 100 506524500 506524550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 800 100 506922000 506922050 800 800 100 506924000 506924050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 900 100 506926000 506926050 800 900 100 506925000 506925050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 1.000 100 506922500 506922550 800 1.000 100 506923500 506923550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Sockel H100, geschlossen 800 1.200 100 506921500 506921550 800 1.200 100 506924500 506924550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 600 200 506966200 506966250 600 600 200 506966300 506966350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 800 200 506968200 506968250 600 800 200 506968300 506968350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 900 200 506969200 506969250 600 900 200 506969300 506969350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 1.000 200 506961200 506961250 600 1.000 200 506961300 506961350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 1.200 200 506962200 506962250 600 1.200 200 506962300 506962350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "700 1.000 200 506971200 506971250 700 1.000 200 506971300 506971350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "700 1.200 200 506972200 506972250 700 1.200 200 506972300 506972350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 800 200 506922200 506922250 800 800 200 506924200 506924250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 900 200 506926200 506926250 800 900 200 506925200 506925250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 1.000 200 506928200 506928260 800 1.000 200 506923200 506923250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 1.200 200 506921200 506921250 800 1.200 200 506927200 506927260",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "600 600 507006060 509606000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Hinweise: 600 800 507006080 509608000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": " Nicht in Kombination mit Schwerlastrollen 506790400 600 900 507006090 509609000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "verwendbar 600 1.000 507006100 509601000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": " In Kombination mit einem Universalschottset bitte 600 1.200 507006120 509601200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "700 1.000 507007100 507601000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "700 1.200 507007120 507601200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 600 507008060 508806000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 800 507008080 508808000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 900 507008090 508809000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 1.000 507008100 508801000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "800 1.200 507008120 508801200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "Inklusive Kunststoffschutzkappen zum Schutz von 504000150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "werden einfach anstelle der Stellfüße direkt am Bodenrah- 506790300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "Bestell-Nr. 7680000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "Bestell-Nr. 7681000 7681500 Bestell-Nr. 7680500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "hinten möglich. Die gedruckte, gegenläufige HE-Be- 1.200 25 506783500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "maßung (beginnend von unten) hilft beim Einbau von 2.000 43 506785000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Equipment, die jeweiligen Höheneinheiten leichter zu iden- 2.200 47 506780500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Lochwinkel mit Einbauwinkeln direkt an das Schrank- 600 506254300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "rahmen-Profil montiert. 700 507254300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Bei den Schrankbreiten 700 mm und 800 mm erfolgt die 800 508254300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "507790000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "der Grundgestellrahmen und beeinflussen somit nicht die IS-1 an IS-1 mit Abdichtmaterial 506790200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "innere Montageebene. Eine Anreihung mit montierten IS-1 an IS-1 ohne Abdichtmaterial 506790100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "Seitenteilen ist möglich. Varianten für verschiedene Einsatz- Abdichtmaterial (Länge 6,6 m) 506790150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "(nur bei 506790200)",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "leistet, die in Verbindung mit Einhausungen oder SideCoolern 600 2.000 geschl. 506602000 506602050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "notwendig ist. Die Montage erfolgt direkt an Grundgestell 600 2.200 geschl. 506602200 506602250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "2.000 2 x 2 HE 507702000 507702050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "Ausbrüche, die zur Kabeldurchführung oder zur Montage von 700 2.200 2 x 2 HE 507702200 507702250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "800 2.000 4 x 2 HE 506802000 506802050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "800 2.200 4 x 2 HE 506802200 506802250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "alle vertikalen Blenden oben und unten über je eine Durch- 2.000 2 x 4 HE 507802000 507802050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "Hinweise: 2.200 2 x 4 HE 507802200 507802250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "sowohl in der Tiefe als auch in der Breite. 600 506106000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Montage am 25-mm-Raster des Rackrahmens. 700 506107000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Systemstreben über die gesamte Racktiefe nicht in 800 506108000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Verbindung mit Universalschottblenden verwendbar. 900 506109000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "1.000 506110000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech, 1,50 mm, verzinkt 1.200 506112000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "an den Vertikalprofilen des Schrankrahmens. 600 504000010",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Verwendbar für Schrankbreite und -tiefe. 700 504000130",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Systemstreben über die gesamte Racktiefe nicht in 800 504000020",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Verbindung mit Universalschottblenden verwendbar. 900 506742500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "1.000 504000030",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech 1,50 mm, verzinkt 1.200 504000040",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Schottung vorne sowie zur Montage von Zubehör. 2.000 504000180",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Für abweichende Rackhöhen auf Anfrage. 2.200 504000190",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": " Rackhöhe 2.000 mm, Systemprofil, Art.-Nr. 504000180",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "Systemstrebe 900, Art.-Nr. 506742500,",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 31,
+      "detail": ""
+    },
+    "original_line": "und/oder C-Profilschiene, Art.-Nr. 900 506109000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "finger für Klett- oder Standardkabelbinder. Befestigung 2.000 100 506102000 506102050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "ohne Durchfädeln möglich. Durch den Abstand der Finger 2.000 150 506152000 506152050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "von 9,5 mm können auch Käfigmuttern eingeschoben 2.000 200 506202000 506202050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "werden, ohne an die Rückseite der Kabelrinne greifen zu 2.200 100 506102200 506102250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "müssen. Rundlochungen 4,8 mm und 6,5 mm zur Montage 2.200 150 506152200 506152250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "von Standard Kabelführungszubehör. Quadratlochungen 2.200 200 506202200 506202250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 1 Kabelrinne, 1 Erdungsset, 44 75 Chrom 10 507075350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "2 Montagewinkel, Montagematerial 44 110 Chrom 10 507110350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "44 56 Kunststoff 10 507056350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "schrauben mit den vorhandenen Dachschrauben der 1.000 506780400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 32,
+      "detail": ""
+    },
+    "original_line": "Racks. Auch in Verbindung mit der iQdata Cold Section 1.200 506780450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "original_line": "Abgerundete Kunststoff L-Finger bieten einen hohen 2.000 41 HE 506001000 506001050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "original_line": "Biege- und Knickschutz und verhindern auch bei 2.200 45 HE 506002000 506002050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "original_line": "Einhängen in die Durchführungsöffnungen des vertikalen Tiefentraverse 506003000 506003050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 33,
+      "detail": ""
+    },
+    "original_line": "Kabelmanagers oder über Montageadapter direkt seitlich am Quertraverse 506004000 506004050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "original_line": "Kabelmanagern von SCHÄFER IT-Systems. Die Montage ist 1 HE 506005000 506005050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "original_line": "herstellerneutral in alle Schränke mit 19\"-Lochrasterprofilen 2 HE 506006000 506006050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "original_line": "platten. Die Ausführung in 2 HE bietet zusätzlich eine hintere 1 HE 506007000 506007050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 34,
+      "detail": ""
+    },
+    "original_line": "ausbrechbare Kabeldurchführung. Innen abgerundete Ecken 2 HE 506008000 506008050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "managern in Kombination mit Kalt- oder Warmgangein- 800 2.000 506009000 506009050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "hausungen möglich. Die Montage erfolgt direkt am IS-1 800 2.200 506010000 506010050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "Maße: Stahlblech 1,50 mm 700 2.000 506009200 506009250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "Oberfläche: pulverbeschichtet; verzinkt 700 2.200 506010200 506010250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "Farbe: RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz 800 2.000 506009100 506009150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 2 Schottblenden vertikal, 1 Schottung 800 2.200 506010100 506010150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "führungen in den Kabelmanagern zusätzlich verschlossen Traverse 2 Stück 506011000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "werden, um die erforderliche Trennung von Kalt- und Kabelmanager 10 Stück 506012000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "Kabelmanagern sowie in der Überlängenablage des 506013000 506013050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 36,
+      "detail": ""
+    },
+    "original_line": "einen hohen Biege- und Knickschutz. Durch die offene Aus- 5 HE 4 Stück 506015000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 36,
+      "detail": ""
+    },
+    "original_line": "führung ist kein Durchfädeln von Kabeln nötig. 41 HE 1 Stück 506016000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 36,
+      "detail": ""
+    },
+    "original_line": "Die Montage erfolgt seitlich an den 19\"-Lochwinkeln in 45 HE 1 Stück 506017000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 44,
+      "detail": ""
+    },
+    "original_line": "losen und damit kostensparenden Montage ist er Schwenkgriff e-lock Wireless 13,56 MHz 7809010",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 44,
+      "detail": ""
+    },
+    "original_line": "bestens zum Nachrüsten in Rechenzentren und ebenfalls Transponderkarte RFID-Karte 13,56 MHz 7809300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 44,
+      "detail": ""
+    },
+    "original_line": "507809320",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "ständige Protokollierung von Ereignissen – zur optimalen Schwenkgriff e-lock Wired 13,56 MHz 7809000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "Verwendung am SCHÄFER IS-1 Schranksystem. Transponderkarte RFID-Karte 13,56 MHz 7809300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "507809320",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "Spannungssignals. Nachdem der Griff kurz in die Mulde Schwenkgriff e-lock 1150 mit RJ45 1) 7809030",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "7809040",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "7809070",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "Griffes Türkontakt e-lock 2) 7809390",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": " Anschlussmöglichkeit an Access Unit 7809100 oder",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "Locking Unit 1150 7809140",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "Transponderkarten. Durch Vorhalten einer autorisierten Schwenkgriff e-lock Stand-Alone 7809020",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 46,
+      "detail": ""
+    },
+    "original_line": "507809320",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 47,
+      "detail": ""
+    },
+    "original_line": "Griffe e-lock Wireless unter einer IP-Adresse Access Unit Wireless EU 7809120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 47,
+      "detail": ""
+    },
+    "original_line": "7809350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 47,
+      "detail": ""
+    },
+    "original_line": "Klemmenblock auf der Rückseite Access Unit Wired EU 7809100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 47,
+      "detail": ""
+    },
+    "original_line": "7809350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 48,
+      "detail": ""
+    },
+    "original_line": "Anstelle eines Griffes lässt sich auch ein Türkontakt Locking Unit 1150 7809140",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 48,
+      "detail": ""
+    },
+    "original_line": "7809350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 48,
+      "detail": ""
+    },
+    "original_line": "kabellose Systeme Control Unit 7809130",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 48,
+      "detail": ""
+    },
+    "original_line": "7809350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 49,
+      "detail": ""
+    },
+    "original_line": "alle Zugriffe auf Serverschränke. Messwerte von Sensoren e-lock Software 7809200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "original_line": "und Access Unit zur lokalen Öffnung von ausgewählten CAN-Tastatur / Bedienmodul (inkl. 3 m Kabel) 7809340",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "original_line": "Verschlüssen durch Eingabe eines PIN-Codes Tastaturkabel 3 m 7809420",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "original_line": "zuständen von Türen oder Seitenwänden Türkontakt e-lock inkl. 2 m Kabel 1) 507809320",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "original_line": " Für den direkten Anschluss an e-lock Wired, Wireless Türkontakt e-lock 2) 7809390",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "original_line": "(nur bei Artikel 507809320)",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 50,
+      "detail": ""
+    },
+    "original_line": "13,56 MHz Transponderkarte RFID-Karte 13,56 MHz 7809300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 1.200 600 25 347 – 4 • – B75 61206 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 1.200 800 25 547 – 6 • B75 61208 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 1.200 1.000 25 747 – 6 • B75 61210 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 1.200 600 25 347 • 4 • – B75 81206 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 1.200 800 25 547 • 6 • B75 81208 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 1.200 1.000 25 747 • 6 • – B75 81210 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 1.600 800 34 547 – 4 • – B75 61608 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 1.600 800 34 547 • 6 • – B75 81608 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 2.000 600 43 347 – 4 • – B75 62006 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 2.000 800 43 547 – 6 • – B75 62008 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 43 747 – 6 • – B75 62010 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 600 43 347 • 4 • – B75 82006 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 547 • 6 • B75 82008 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 547 • 6 – – B75 82008 120 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • 6 • B75 82010 122 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • 6 – – B75 82010 120 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 547 • 6 • – B75 82008 142 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 547 • 6 – – B75 82008 140 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 547 • 6 • – B75 82010 142 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 547 • 6 – – B75 82010 140 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 1.200 600 25 4 347 – 4 – B75 61206 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 1.200 800 25 4 547 – 6 – B75 61208 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 1.200 600 25 4 347 • 4 – B75 81206 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 1.200 800 25 4 547 • 6 – B75 81208 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 2.000 600 43 4 347 – 4 – B75 62006 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 2.000 800 43 4 547 – 6 B75 62008 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 2.000 600 43 4 347 • 4 – B75 82006 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 4 547 • 6 B75 82008 172 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 1.200 600 25 2 – – 4 B75 61206 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 1.200 800 25 2 – – 6 – B75 61208 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 1.200 600 25 2 – • 4 – B75 81206 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 1.200 800 25 2 – • 6 B75 81208 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 2.000 600 43 2 – – 4 – B75 82006 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "600 2.000 800 43 2 – – 6 – B75 82008 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 2.000 600 43 2 – • 4 – B75 82006 172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 2 – • 6 B75 82008172 1",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "600 1.200 1.000 25 747 – • B70 61210 332 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 43 747 – • B70 62010 332 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "600 2.000 1.000 43 747 – – – B70 62010 330 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 1.200 1.000 25 747 • • – B70 81210 332 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 800 43 747 • • – B70 82008 332 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • • B70 82010 332 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • – – B70 82010 330 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 • • – B70 82012 332 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 • – – B70 82012 330 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • • – B70 82010 362 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.000 43 747 • – – B70 82010 360 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 • • – B70 82012 362 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 59,
+      "detail": ""
+    },
+    "original_line": "800 2.000 1.200 43 747 • – – B70 82012 360 2",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "7290000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "400 6 350 570 7306400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "400 9 475 570 7309400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "400 12 625 570 7312400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "400 15 750 570 7315400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "400 18 875 570 7318400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "400 21 1.025 570 7321400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 6 350 570 7306500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 9 475 570 7309500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 12 625 570 7312500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 15 750 570 7315500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 18 875 570 7318500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 21 1.025 570 7321500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "600 6 350 570 7306600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "600 9 475 570 7309600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "600 12 625 570 7312600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "600 15 750 570 7315600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "600 18 875 570 7318600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "600 21 1.025 570 7321600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 6 350 570 7406500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 9 475 570 7409500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 12 625 570 7412500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 15 750 570 7415500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 18 875 570 7418500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "original_line": "500 21 1.025 570 7421500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "original_line": "500 + 150 6 350 570 7306650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "original_line": "500 + 150 9 475 570 7309650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "original_line": "500 + 150 12 625 570 7312650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "original_line": "500 + 150 15 750 570 7315650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "original_line": "500 + 150 18 875 570 7318650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 70,
+      "detail": ""
+    },
+    "original_line": "Glas 600 910 570 7318680",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 70,
+      "detail": ""
+    },
+    "original_line": "perforiert 600 910 570 7318690",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 72,
+      "detail": ""
+    },
+    "original_line": "4 600 600 245 7317000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 72,
+      "detail": ""
+    },
+    "original_line": "6 600 600 350 7318000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0046037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0049037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0042137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0045137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0048137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0041237 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0056037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0059037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0052137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0055137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0058137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0051237 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0066037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0069037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0062137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0065137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0068137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "0061237 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "445 400 6750000            ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "445 400 6750050            ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "420 400 6750500            ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "420 400 6750550            ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "445 250 7750250                  ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "445 250 7750260                  ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "448 400 6550400*      ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "448 500 6550500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "448 600 6550600*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "448 400 6550450*      ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "448 500 6550550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "448 600 6550650*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "422 400 6757500*      ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "422 500 6758500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "422 600 6760500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "422 400 6757550*      ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "422 500 6758550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "422 600 6760550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "410 500 6796000*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "410 500 6796050*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "440 485 7963500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "440 485 7963550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "440 395 7540500*            ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 74,
+      "detail": ""
+    },
+    "original_line": "440 395 7800015*            ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0056047 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0059047 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0052147 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0055147 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0058147 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0051247 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0566037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0569037 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0562137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0565137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0568137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0007137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "0008137 EH",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "445 400 6750000           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "445 400 6750050           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "420 400 6750500           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "420 400 6750550           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "445 250 7750250           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "445 250 7750260           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "448 400 6550400*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "448 500 6550500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "448 600 6550600*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "448 400 6550450*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "448 500 6550550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "448 600 6550650*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "422 400 6757500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "422 500 6758500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "422 600 6760500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "422 400 6757550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "422 500 6758550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "422 600 6760550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "410 500 6796000*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "410 500 6796050*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "440 485 7963500*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "440 485 7963550*",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "440 395 7540500*           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "440 395 7800015*           ",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 76,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Der Schließdaumen des eingesetzten Profilhalb- 7100010",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 76,
+      "detail": ""
+    },
+    "original_line": "fall vorab prüfen. 7100900",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 76,
+      "detail": ""
+    },
+    "original_line": "4 Gummifüße (Höhe 11 mm) 7110500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 76,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech 1,25 mm 7100800",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 1 Flanschplatte mit 2 Aktivlüftern, 1 Flanschplatte, 2 Aktivlüfter 7100700",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Befestigungsmaterial Netzkabel Schuko-C13 6763200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Technische Daten: Thermostat 6763000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Kabelschellen und/oder Kabelbindern in der Breite. 570 7110150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Rastermarkierungen. 6 7100060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech 1,50 mm 9 7100090",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Oberfläche: galvanisch verzinkt 12 7100120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 2 x 482,6 mm (19\")-Lochwinkel, 15 7100150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "Befestigungsmaterial 18 7100180",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": "21 7100210",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 77,
+      "detail": ""
+    },
+    "original_line": " Luftleistung: 165 m3/Std. 7719400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 78,
+      "detail": ""
+    },
+    "original_line": "Die Rangierbügel werden werkzeuglos in die Aufnahme- 1 HE 56 7970000 7970050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 78,
+      "detail": ""
+    },
+    "original_line": "Rangierbügeln. 1 HE 70 7979100 7979250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 78,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Bei Bügeltiefe 110 ist ein minimaler Rangierraum 2 HE 110 7979120 7979130",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 78,
+      "detail": ""
+    },
+    "original_line": "führungsbügel werden von vorne in die Aufnahme- 1 HE 75 7979000 7979050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 78,
+      "detail": ""
+    },
+    "original_line": "stanzungen eingerastet. Kabelbügel bei Tiefe 75 einfach, 1 HE 110 7979600 7979650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "3 verchromten Rangierbügeln und 2 Bürstendurch- 1 HE 75 7979200 7979350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "Kein Durchfädeln der Kabel durch seitliche Öffnung. 330 x 90 5 7968400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "220 x 82 10 7968100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "Material: Rundstahl 5 mm, verzinkt 170 x 82 10 7968200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: Kabelführungsbügel (VE siehe Tabelle), 112 x 82 10 7968300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "am 25-mm-Raster des Grundgestells. 120 60 7969050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "80 60 7969550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "in die C-Schiene. Große Spannbereichsabdeckung von 8 – 12 7908120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "8–46 mm. 12 – 16 7912160",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "Hinweis: Weitere Spannbereiche auf Anfrage. 16 – 22 7916220",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "22 – 28 7922280",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "Material: Stahl verzinkt/Kunststoff 28 – 34 7928340",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 10 Bügelschellen, 10 Gegenwannen 34 – 40 7934400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "40 – 46 7940460",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 79,
+      "detail": ""
+    },
+    "original_line": "werkzeugloses Einclipsen in die C-Profilschiene. 4 Stück 7760000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 80,
+      "detail": ""
+    },
+    "original_line": "Material: Klettverschluss-Kabelbinder, Polyethylen/Polyamid 13 x 250 mm 10 7998000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 80,
+      "detail": ""
+    },
+    "original_line": "Ein Modul enthält zwei Lüfter. Die Lüftermodule sind Lüftermodul 2-fach 7719300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 80,
+      "detail": ""
+    },
+    "original_line": "kaskadierbar. Durch das verschraubte Gehäuse können Ersatzlüfter 7719100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 80,
+      "detail": ""
+    },
+    "original_line": "einzelne Lüfter einfach ausgetauscht werden. Netzanschlussleitung 2,0 m 6763200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 80,
+      "detail": ""
+    },
+    "original_line": "Verdrahtungsarbeiten nötig (Plug & Play). 6763000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "original_line": "Bestell-Nr. 7680000 Bestell-Nr. 7680500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "original_line": "Bestell-Nr. 7681000 7681500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "original_line": "rahmen, in der 19\"-Ebene oder an Verkleidungsteilen durch Leuchte LED, 7,2 W, 945 lm 7764200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 81,
+      "detail": ""
+    },
+    "original_line": "Magnete, Schrauben oder geclipst. Türkontaktschalter 7763700",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "klemmen können ohne Auffädeln direkt von vorne auf die 440 507760200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "Potentialausgleichsschiene aufgesteckt werden. 597 507760100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "1.880 507760300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "3 Schienenträger (Länge 1.880 mm); VE = 10 Stück 7765000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "schen Schrank und Gebäudepotentialausgleich geschaffen 6760100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "und robuste Ausführung aus Stahlblech wird die Brandlast 1 HE 10 507976000 507976050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "im RZ im Vergleich zu Kunststoffblenden erheblich gesenkt. 2 HE 5 507976500 507976550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "Werkzeuglos zu montieren, für den Einbau reicht ein ein- 3 HE 5 507977000 507977050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "1 HE facher Druck auf die Schnellverschlüsse aus („push to 5 HE 2 507976800 507976850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 82,
+      "detail": ""
+    },
+    "original_line": "führung ist eine kostengünstige Vollbestückung von nicht 1 HE 7978400 7978450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "direkt anschließende, um 180° gedrehte Montage einer 1 HE 507977600 507977650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "M6x16 TX30 7963000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 50 Käfigmuttern; 50 Linsenschrauben; M6x12 TX25 7963300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "50 Kunststoffrenosetten M5x16 TX25 507963200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "Blechschraube 5,5 x 13 507963100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "Lieferumfang: 20 Linsenschrauben Gefu M6x12 507963150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "Gefu M6x16 507963155",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "kann herstellerneutral in alle Racks mit einer 482,6 mm 1 HE 7750250 7750260",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 83,
+      "detail": ""
+    },
+    "original_line": "(19\")-Ebene mit Lochrasterprofilen montiert werden. 2 HE 6750000 6750050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "schlüssig). Der Fachboden kann in alle Racks mit einer 2 HE 6750500 6750550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "Der Fachboden kann in alle Racks mit zwei 482,6 mm 400 447 647 6550400 6550450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "(19\")-Ebenen mit Lochrasterprofilen montiert werden. Das 500 522 747 6550500 6550550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "Tableau ist in mehreren Tiefen für unterschiedliche Anwen- 600 622 847 6550600 6550650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "und kann werkzeuglos nach oben oder unten (als Wanne) 400 422 672 6757500 6757550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "zeigend in die Teleskopschienen eingehängt werden. Der 500 522 772 6758500 6758550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 84,
+      "detail": ""
+    },
+    "original_line": "Fachboden kann in alle Racks mit zwei 482,6 mm (19\")-Ebe- 600 522 772 6760500 6760550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "original_line": "(19\")-Ebenen mit Lochrasterprofilen montiert werden. 500 522 772 6796000 6796050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "original_line": "auszug (ca. 75 %) gewährleistet den einfachen Zugriff auf 7963500 7963550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 85,
+      "detail": ""
+    },
+    "original_line": "Vollauszug gewährleistet den einfachen Zugriff auf den 7540500 7800015",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "Rack (selbstklebend). 7964500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "variabel und können für Einschubtiefen von 547–747 mm verschraubt 7777200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "verwendet werden. einhängbar 7777210",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "19\"-Lochwinkeln. 1 HE 7782700",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "2 HE 7782800",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "werden. Diesen gibt es in zwei Ausführungen: IS-1 Montageset Smart PDU 1 7782740",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 86,
+      "detail": ""
+    },
+    "original_line": "Zur Montage einer PDU und zur Montage von zwei parallel IS-1 Montageset Smart PDU 2 7782840",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "Vertriebsleiter Deutschland M +49 151 46743756 M +49 170 3890803 M +49 151 7022 7038",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "M +49 175 5845251 drichter@schaefer-it-systems.de mhaaser@schaefer-it-systems.de pnoack@schaefer-it-systems.de",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "M +49 171 9771017 M +49 160 2243964",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "Consulting M +49 160 97207994 M +49 171 6481954 M +49 171 3580263",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "M +49 171 3183882 lhuesch@schaefer-it-systems.de mseger@schaefer-it-systems.de jluellendahl@schaefer-it-systems.de",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "M +49 151 53055319",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 89,
+      "detail": ""
+    },
+    "original_line": "M +49 151 20084762 M +49 151 65077297 M +49 151 14903788 M +49 160 4118113",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "griffen für komfortables Öffnen und Schließen 2.000 1.000/1.200 B506340000 B506340050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "2.000 1.800 B506340700 B506340750",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "2.200 1.000 B506340600 B506340650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "2.200 1.200 B506340300 B506340350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "arretiert werden. Nach manuellem Überwinden der 2.200 1.800 B506340900 B506340950",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "Muschelgriffen für komfortables Öffnen und Schließen 2.000 1.000/1.200 B509122000 B509122050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "2.000 1.800 B509182000 B509182050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "2.200 1.000 B509102200 B509102250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "2.200 1.200 B509122200 B509122250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 22,
+      "detail": ""
+    },
+    "original_line": "Öffnen durch „push to open“, Schließung durch „push to 2.200 1.800 B509182200 B509182250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "Passend für alle zweiflügeligen Schiebetüren. 100 B506345000 B506345050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "200 B506346000 B506346050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "300 B506346300 B506346350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "Passend für alle zweiflügeligen Schiebetüren. 1.000 B506344000 B506344050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "1.200 B506344100 B506344150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "Material: Stahlblech 1,5 mm 1.800 B506344200 B506344250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "griffen für komfortables Öffnen und Schließen der Tür 2.000 1.000 B506344650 B506344670",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "2.000 1.200 B506344660 B506344680",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "2.200 1.000 B506344690 B506344720",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 23,
+      "detail": ""
+    },
+    "original_line": "2.200 1.200 B506344710 B506344730",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Passend für alle einflügeligen Schiebetüren. 100 1.000 B506347000 B506348000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "100 1.200 B506347010 B506348010",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "200 1.000 B506347050 B506348050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "200 1.200 B506347060 B506348060",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Styrodurfüllung 30 mm 300 1.000 B506347350 B506348350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Oberfläche: pulverbeschichtet 300 1.200 B506347360 B506348360",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Haltefunktion. Der Festhaltewinkel der Schließer beträgt 2.000 1.000 B6349000 B6349050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "2.000 1.200 B6349100 B6349150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "2.000 1.800 B6349300 B6349350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "2.200 1.000 B6349400 B6349450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "Fabrikaten anderer Hersteller. 2.200 1.200 B6349500 B6349550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "2.200 1.800 B6349700 B6349750",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "1.000 B506341300 B506341600B506341000 B506341920",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "1.200 B506341700 B506341100 B506341900 B506341400",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 24,
+      "detail": ""
+    },
+    "original_line": "1.800 B506341800 B506341200 B506341910 B506341500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Einhausung. Bessere Ausleuchtung innerhalb der 1.200 B506342100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Einhausung bei zu geringer Beleuchtungsstärke im Raum. 1.800 B506342180",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Erhöhung und als Auflage des Gangdaches. Durch die 100 B506345100 B506345150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Sandwichbauweise leichte Montage von Zubehör, 200 B506345200 B506345250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 25,
+      "detail": ""
+    },
+    "original_line": "Gebäudewand bei einreihigen Einhausungen zur Wand. 2.400 B506356250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "z. B. im Raum ohne Anschluss an eine Gebäudewand bis 1.200 B506349000 B506349050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "montiert werden, oder zum Ausgleich von schiefen bis 1.800 B506350100 B506350150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "oder zum Ausgleich von tragenden Säulen im Raum. bis 800 B506344300 B506344350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Universell verwendbar zur Einführung von Kabeln, 100 B506349100 B506349150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 26,
+      "detail": ""
+    },
+    "original_line": "Löschdüsen oder Verwendung als Überströmöffnung 200 B506349200 B506349250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Integration in Gangdächer. Universell verwendbar zur 1.000 B506349300 B506349350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Einführung von Kabeln oder Löschdüsen, Montage von 1.200 B506349400 B506349450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Zubehör (z. B. Leuchten, Rauchmelder), oder Verwen- 1.800 B506349600 B506349650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Kalt- und Warmgang-Einhausungen. Passend zur Strömungssensor B506347100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Racks oder Einhausungen. Passend zur Reglereinheit. 2 m B506347200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "Durch den PT1000-Standard ist eine hersteller- 3 m B506347300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 27,
+      "detail": ""
+    },
+    "original_line": "unabhängige Verwendung möglich. 5 m B506347500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "oder Räumen. Passend zur AREA Controller Reglerein- Rauchschalter B506347600",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "(Art.-Nr. 11084413) angeschlossen, um z. B. bei einem",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "schen Bestückungen im 19\"-Bereich. Durch die Kunst- 1 B7978400 B7978450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "Bestückung im 19\"-Bereich. Durch die hochwertige und 1 10 B507976000 B507976050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "robuste Ausführung aus Stahlblech wird die Brandlast im 2 5 B507976500 B507976550",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "RZ im Vergleich zu Kunststoffblenden erheblich gesenkt. 3 5 B507977000 B507977050",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 28,
+      "detail": ""
+    },
+    "original_line": "Alle SnapIn Blenden sind werkzeuglos zu montieren. 5 2 B507976800 B507976850",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "1 B507977600 B507977650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Ein Modul enthält zwei Lüfter. Die Lüftermodule sind Lüftermodul 2-fach B7719300",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Ersatzlüfter B7719100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Netzanschlussleitung 2,0 m B6763200",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Verdrahtungsarbeiten nötig (Plug & Play). B6763000",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "Anschluss der Lüfter sowie der Netzanschluss erfolgt über B6670500",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 30,
+      "detail": ""
+    },
+    "original_line": "gerätekontakte. Die Parametrierung erfolgt über das 6 B6670520",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt B503201011",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt B503201211",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt B503221011",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt B503221211",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt B503201021",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt B503201221",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt B503221021",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt B503221221",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.000 mm, links verpackt B503201010",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.200 mm, links verpackt B503201210",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.000 mm, links verpackt B503221010",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.200 mm, links verpackt B503221210",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.000 mm, rechts verpackt B503201020",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.000 x 1.200 mm, rechts verpackt B503201220",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.000 mm, rechts verpackt B503221020",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "IS-1 Slot-InCooler 2.200 x 1.200 mm, rechts verpackt B503221220",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 35,
+      "detail": ""
+    },
+    "original_line": "Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 11/4\" B526000449",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 41,
+      "detail": ""
+    },
+    "original_line": "Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 1½\" B526000448",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 41,
+      "detail": ""
+    },
+    "original_line": "Wärmemengenzähler 1 Belimo Wärmemengenzähler B526000455",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 41,
+      "detail": ""
+    },
+    "original_line": "B526000448",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 41,
+      "detail": ""
+    },
+    "original_line": "B526000455",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "Standardanschlussset mit Strangregulierventil 2 sauerstoffdichte Flexschläuche 1½\" B526000448",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "Wärmemengenzähler 1 Belimo Wärmemengenzähler B526000475",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "B526000448",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "original_line": "B526000475",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.000 mm B512620100 B512620150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.200 mm B512622100 B512622150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.000 mm B512720100 B512720150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.200 mm B512722100 B512722150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.000 mm B512820100 B512820150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.200 mm B512822100 B512822150",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.000 mm B512620300 B512620350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.200 mm B512622300 B512622350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.000 mm B512720300 B512720350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.200 mm B512722300 B512722350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.000 mm B512820300 B512820350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.200 mm B512822300 B512822350",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.000 mm B512620200 B512620250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.200 mm B512622200 B512622250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.000 mm B512720200 B512720250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.200 mm B512722200 B512722250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.000 mm B512820200 B512820250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.200 mm B512822200 B512822250",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.000 mm B512620400 B512620450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 600 x 2.200 mm B512622400 B512622450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.000 mm B512720400 B512720450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 700 x 2.200 mm B512722400 B512722450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.000 mm B512820400 B512820450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "IS-1 BackCooler 23 3R 800 x 2.200 mm B512822400 B512822450",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 54,
+      "detail": ""
+    },
+    "original_line": "BackCooler Schottblende B506783950 B506783960",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "Temperaturdifferenzregelung 1 Belimo Energy Valve mit Notstellfunktion B506789100",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "Temperaturdifferenzregelung mit Anschlussschlauch 1 Belimo Energy Valve mit Notstellfunktion B506789110",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 55,
+      "detail": ""
+    },
+    "original_line": "Standardanschlussset und Strangregulierventil 1 Strangregulierventil B506789120",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506020600 2.000 x 600 mm 1.702 x 403 x 153 mm",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506020700 2.000 x 700 mm 1.702 x 503 x 153 mm",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506020800 2.000 x 800 mm 1.702 x 603 x 153 mm",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506022600 2.200 x 600 mm 1.902 x 403 x 153 mm",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506022700 2.200 x 700 mm 1.902 x 503 x 153 mm",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506022800 2.200 x 800 mm 1.902 x 603 x 153 mm",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 57,
+      "detail": ""
+    },
+    "original_line": "Art. Nr. B506347600 Maße / Gewicht: 160 x 145 x 77 mm / 450 g",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "Montiert B508061305 B508061315 B508061325 B508061335",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "Verpackt (Paket) B508061300 B508061310 B508061320 B508061330",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "Montiert B508061345 B508061355 B508061365 B508061375",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "Verpackt (Paket) B508061340 B508061350 B508061360 B508061370",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "original_line": "Slave-Version* Bestell-Nr. B7802700 B7802710 B7802720 B7802730",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 69,
+      "detail": ""
+    },
+    "original_line": "Master-Version* Bestell-Nr. B7802740 B7802750 B7802760 B7802770",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    },
+    "original_line": "Bestell-Nr. B7802600 B7802610 B7802620 B7802630 B7802640 B7802650",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    },
+    "original_line": "VK-KWS Schwingungsdämpferset SD2 B7802660",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    },
+    "original_line": "VK-KWS Externer Netztrennschalter RVS B7802670",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 71,
+      "detail": ""
+    },
+    "original_line": "VK-KWS Kabel-FB RVS 50-260 Pro B7802680",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "M +49 151 46743756 M +49 160 2243964 Vertriebsleiter Deutschland Vertriebsleiter international",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "drichter@schaefer-it-systems.de rbernz@schaefer-it-systems.de M +49 175 5845251 M +49 151 70227038",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "M +49 170 3890803 M +49 171 9771017 Junior Sales IT",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "mhaaser@schaefer-it-systems.de sbachmann@schaefer-it-systems.de M +49 160 97527313",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "M +49 171 3183882 M +49 171 6481954 M +49 171 3580263 M +49 151 53055319",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "M +49 151 53760496 M +49 160 97207994",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "M +49 151 20084762 M +49 151 65077297 M +49 151 14903788 T +49 2741 283-8362",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 75,
+      "detail": ""
+    },
+    "original_line": "M +49 160 4118113",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 29,
+      "detail": ""
+    },
+    "original_line": "Art.-Nr.: 30006220",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "swVersion .1.3.6.1.4.1.46984.17.1.3 Software Version Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "operationhoures .1.3.6.1.4.1.46984.17.1.5 Aktuelle Betriebsstunden Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "serviceIndicator .1.3.6.1.4.1.46984.17.1.6 Serviceintervall Ueberschritten Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "setpointColdAirTemp .1.3.6.1.4.1.46984.17.2.1 Soll-Temperatur Kaltluft (°C x 10) Rw INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": ".1.3.6.1.4.1.46984.17.2.2 Maximale Wasser Zulauf Temperatur (°C x 10) Rw INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "setpointDoorOpenTemp .1.3.6.1.4.1.46984.17.2.3 Soll-Temperatur Grenze Tür öffnen (°C x 10) Rw INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "setpointAirFlow .1.3.6.1.4.1.46984.17.2.4 Soll-Volumenstrom Einhausung (m/s x 10) Rw INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 61,
+      "detail": ""
+    },
+    "original_line": "setpointWarmAirTemp .1.3.6.1.4.1.46984.17.2.5 Soll-Temperatur Lüfterregler Warmseite (°C x 10) Rw INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": ".1.3.6.1.4.1.46984.17.2.6 Bypassregler Offset Temperatur-->Kaltluft (°Cx10) Rw INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempWarmMean .1.3.6.1.4.1.46984.17.3.1 Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempWarmTop .1.3.6.1.4.1.46984.17.3.2 Tempsensor Warmseite Oben Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempWarmCenter .1.3.6.1.4.1.46984.17.3.3 Tempsensor Warmseite Mitte Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempWarmBottom .1.3.6.1.4.1.46984.17.3.4 Tempsensor Warmseite Unten Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempColdMean .1.3.6.1.4.1.46984.17.3.5 Tempsensor Kaltseite Mittelwert Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempColdTop .1.3.6.1.4.1.46984.17.3.6 Tempsensor Kaltseite Oben Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempColdCenter .1.3.6.1.4.1.46984.17.3.7 Tempsensor Kaltseite Mitte Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempColdBottom .1.3.6.1.4.1.46984.17.3.8 Tempsensor Kaltseite Unten Temperatur (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempColdwaterSupply .1.3.6.1.4.1.46984.17.3.10 Kühlwasser Temperatur Zulauf (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "tempColdwaterReturn .1.3.6.1.4.1.46984.17.3.11 Kühlwasser Temperatur Ablauf (°C x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "relHumidity .1.3.6.1.4.1.46984.17.3.15 Luftfeuchte (% r.H.) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent1PowerSetpoint .1.3.6.1.4.1.46984.17.3.20 Lüfterdrehzahl 1 Sollwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent1PowerCur .1.3.6.1.4.1.46984.17.3.21 Lüfterdrehzahl 1 Istwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent1OperatingHours .1.3.6.1.4.1.46984.17.3.24 Lüfter 1 Betriebsstunden(h) Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent2PowerSetpoint .1.3.6.1.4.1.46984.17.3.30 Lüfterdrehzahl 2 Sollwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent2PowerCur .1.3.6.1.4.1.46984.17.3.31 Lüfterdrehzahl 2 Istwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent2OperatingHours .1.3.6.1.4.1.46984.17.3.34 Lüfter 2 Betriebsstunden(h) Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent3PowerSetpoint .1.3.6.1.4.1.46984.17.3.40 Lüfterdrehzahl 3 Sollwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent3PowerCur .1.3.6.1.4.1.46984.17.3.41 Lüfterdrehzahl 3 Istwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent3OperatingHours .1.3.6.1.4.1.46984.17.3.44 Lüfter 3 Betriebsstunden(h) Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 62,
+      "detail": ""
+    },
+    "original_line": "vent4PowerSetpoint .1.3.6.1.4.1.46984.17.3.50 Lüfterdrehzahl 4 Sollwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent4PowerCur .1.3.6.1.4.1.46984.17.3.51 Lüfterdrehzahl 4 Istwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent4OperatingHours .1.3.6.1.4.1.46984.17.3.54 Lüfter 4 Betriebsstunden(h) Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent5PowerSetpoint .1.3.6.1.4.1.46984.17.3.60 Lüfterdrehzahl 5 Sollwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent5PowerCur .1.3.6.1.4.1.46984.17.3.61 Lüfterdrehzahl 5 Istwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent5OperatingHours .1.3.6.1.4.1.46984.17.3.64 Lüfter 5 Betriebsstunden(h) Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent6PowerSetpoint .1.3.6.1.4.1.46984.17.3.70 Lüfterdrehzahl 6 Sollwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent6PowerCur .1.3.6.1.4.1.46984.17.3.71 Lüfterdrehzahl 6 Istwert (%) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "vent6OperatingHours .1.3.6.1.4.1.46984.17.3.74 Lüfter 6 Betriebsstunden(h) Ro INTEGER ( 0 .. 4294967295 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "airFlowCur .1.3.6.1.4.1.46984.17.3.80 Strömungssensor (m/s x 10) Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  },
+  {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 63,
+      "detail": ""
+    },
+    "original_line": "smokeAlarmStatus .1.3.6.1.4.1.46984.17.3.85 Rauchmelder Status Ro INTEGER ( -2147483648 .. 2147483647 )",
+    "review_status": "raw_extraction"
+  }
+]

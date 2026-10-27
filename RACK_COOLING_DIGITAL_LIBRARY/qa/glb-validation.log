@@ -1,0 +1,12 @@
+PASS 1 / 525 exports/modules/foot_m12.glb
+PASS 51 / 525 exports/modules/frame__familyis1_w600_h1200_d900.glb
+PASS 101 / 525 exports/modules/door__familyis1_w600_h700p0_stylehex.glb
+PASS 151 / 525 exports/modules/frame__familypx_w800_h2000_d600.glb
+PASS 201 / 525 exports/modules/door__familyis1_w700_h2200_stylesolid.glb
+PASS 251 / 525 exports/modules/plinth__w700_d1200_h200_vent0.glb
+PASS 301 / 525 exports/modules/c_channel__length800.glb
+PASS 351 / 525 exports/modules/cable_panel__he1.glb
+PASS 401 / 525 exports/modules/sidecooler_core__w300_h2000_d1000_generationdx2026.glb
+PASS 451 / 525 exports/modules/slotin__w105_h1710_d934_sideleft_top0.glb
+PASS 501 / 525 exports/modules/aisle_door__aisle1200_h2000_styleslide_single.glb
+{"count":525,"passed":525,"failed":0,"maxMiB":26.610305786132812}

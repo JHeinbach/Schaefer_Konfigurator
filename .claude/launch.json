@@ -38,6 +38,54 @@
       ],
       "port": 5190,
       "autoPort": true
+    },
+    {
+      "name": "live-iphone",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/.claude/worktrees/iphone/schaefer-konfigurator-live/server/local.js"
+      ],
+      "port": 5198,
+      "autoPort": true,
+      "env": {
+        "PORT": "5198"
+      }
+    },
+    {
+      "name": "live-uebersicht",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/.claude/worktrees/uebersicht/schaefer-konfigurator-live/server/local.js"
+      ],
+      "port": 5200,
+      "autoPort": true,
+      "env": {
+        "PORT": "5200"
+      }
+    },
+    {
+      "name": "live-rack-realismus",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/.claude/worktrees/rack-realismus/schaefer-konfigurator-live/server/local.js"
+      ],
+      "port": 5202,
+      "env": {
+        "PORT": "5202",
+        "RACK_OEFFENTLICH": "1"
+      }
+    },
+    {
+      "name": "live-perfekt",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/.claude/worktrees/perfekt/schaefer-konfigurator-live/server/local.js"
+      ],
+      "port": 5205,
+      "env": {
+        "PORT": "5205",
+        "RACK_OEFFENTLICH": "1"
+      }
     }
   ]
 }

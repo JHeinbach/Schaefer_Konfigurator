@@ -1,0 +1,33 @@
+{
+  "type": "glb",
+  "url": "../modules/nt__w570_h750_d400_he15_variantnt_box_styleglass.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_SIDE_PANEL",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "DOOR_LEFT__NT_6D9D1CE4",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -110,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/ivu__w503_h1702_d153.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

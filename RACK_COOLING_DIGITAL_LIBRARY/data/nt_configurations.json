@@ -1,0 +1,448 @@
+[
+  {
+    "id": "7306400",
+    "article": "7306400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h350_d400_he6_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 350,
+    "nominal_depth_mm": 400,
+    "he": 6
+  },
+  {
+    "id": "7309400",
+    "article": "7309400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h475_d400_he9_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 475,
+    "nominal_depth_mm": 400,
+    "he": 9
+  },
+  {
+    "id": "7312400",
+    "article": "7312400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h625_d400_he12_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 625,
+    "nominal_depth_mm": 400,
+    "he": 12
+  },
+  {
+    "id": "7315400",
+    "article": "7315400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h750_d400_he15_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 750,
+    "nominal_depth_mm": 400,
+    "he": 15
+  },
+  {
+    "id": "7318400",
+    "article": "7318400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h875_d400_he18_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 875,
+    "nominal_depth_mm": 400,
+    "he": 18
+  },
+  {
+    "id": "7321400",
+    "article": "7321400",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h1025_d400_he21_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 1025,
+    "nominal_depth_mm": 400,
+    "he": 21
+  },
+  {
+    "id": "7306500",
+    "article": "7306500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h350_d500_he6_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 350,
+    "nominal_depth_mm": 500,
+    "he": 6
+  },
+  {
+    "id": "7309500",
+    "article": "7309500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h475_d500_he9_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 475,
+    "nominal_depth_mm": 500,
+    "he": 9
+  },
+  {
+    "id": "7312500",
+    "article": "7312500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h625_d500_he12_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 625,
+    "nominal_depth_mm": 500,
+    "he": 12
+  },
+  {
+    "id": "7315500",
+    "article": "7315500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h750_d500_he15_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 750,
+    "nominal_depth_mm": 500,
+    "he": 15
+  },
+  {
+    "id": "7318500",
+    "article": "7318500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h875_d500_he18_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 875,
+    "nominal_depth_mm": 500,
+    "he": 18
+  },
+  {
+    "id": "7321500",
+    "article": "7321500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h1025_d500_he21_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 1025,
+    "nominal_depth_mm": 500,
+    "he": 21
+  },
+  {
+    "id": "7306600",
+    "article": "7306600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h350_d600_he6_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 350,
+    "nominal_depth_mm": 600,
+    "he": 6
+  },
+  {
+    "id": "7309600",
+    "article": "7309600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h475_d600_he9_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 475,
+    "nominal_depth_mm": 600,
+    "he": 9
+  },
+  {
+    "id": "7312600",
+    "article": "7312600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h625_d600_he12_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 625,
+    "nominal_depth_mm": 600,
+    "he": 12
+  },
+  {
+    "id": "7315600",
+    "article": "7315600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h750_d600_he15_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 750,
+    "nominal_depth_mm": 600,
+    "he": 15
+  },
+  {
+    "id": "7318600",
+    "article": "7318600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h875_d600_he18_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 875,
+    "nominal_depth_mm": 600,
+    "he": 18
+  },
+  {
+    "id": "7321600",
+    "article": "7321600",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h1025_d600_he21_variantnt_box_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 1025,
+    "nominal_depth_mm": 600,
+    "he": 21
+  },
+  {
+    "id": "7406500",
+    "article": "7406500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h350_d500_he6_variantnt_flatpack_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 350,
+    "nominal_depth_mm": 500,
+    "he": 6
+  },
+  {
+    "id": "7409500",
+    "article": "7409500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h475_d500_he9_variantnt_flatpack_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 475,
+    "nominal_depth_mm": 500,
+    "he": 9
+  },
+  {
+    "id": "7412500",
+    "article": "7412500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h625_d500_he12_variantnt_flatpack_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 625,
+    "nominal_depth_mm": 500,
+    "he": 12
+  },
+  {
+    "id": "7415500",
+    "article": "7415500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h750_d500_he15_variantnt_flatpack_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 750,
+    "nominal_depth_mm": 500,
+    "he": 15
+  },
+  {
+    "id": "7418500",
+    "article": "7418500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h875_d500_he18_variantnt_flatpack_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 875,
+    "nominal_depth_mm": 500,
+    "he": 18
+  },
+  {
+    "id": "7421500",
+    "article": "7421500",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 66,
+      "detail": ""
+    },
+    "module": "nt__w570_h1025_d500_he21_variantnt_flatpack_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 1025,
+    "nominal_depth_mm": 500,
+    "he": 21
+  },
+  {
+    "id": "7306650",
+    "article": "7306650",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "module": "nt__w570_h350_d650_he6_variantnt_threepart_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 350,
+    "nominal_depth_mm": 650,
+    "he": 6
+  },
+  {
+    "id": "7309650",
+    "article": "7309650",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "module": "nt__w570_h475_d650_he9_variantnt_threepart_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 475,
+    "nominal_depth_mm": 650,
+    "he": 9
+  },
+  {
+    "id": "7312650",
+    "article": "7312650",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "module": "nt__w570_h625_d650_he12_variantnt_threepart_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 625,
+    "nominal_depth_mm": 650,
+    "he": 12
+  },
+  {
+    "id": "7315650",
+    "article": "7315650",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "module": "nt__w570_h750_d650_he15_variantnt_threepart_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 750,
+    "nominal_depth_mm": 650,
+    "he": 15
+  },
+  {
+    "id": "7318650",
+    "article": "7318650",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 68,
+      "detail": ""
+    },
+    "module": "nt__w570_h875_d650_he18_variantnt_threepart_styleglass",
+    "nominal_width_mm": 570,
+    "nominal_height_mm": 875,
+    "nominal_depth_mm": 650,
+    "he": 18
+  },
+  {
+    "id": "7318680",
+    "article": "7318680",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 70,
+      "detail": ""
+    },
+    "module": "nt__w570_h910_d600_he18_variantnt_mini_styleglass"
+  },
+  {
+    "id": "7318690",
+    "article": "7318690",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 70,
+      "detail": ""
+    },
+    "module": "nt__w570_h910_d600_he18_variantnt_mini_styleround"
+  },
+  {
+    "id": "7317000",
+    "article": "7317000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 72,
+      "detail": ""
+    },
+    "module": "nt__w245_h600_d600_he4_variantnt_slimline_styleglass"
+  },
+  {
+    "id": "7318000",
+    "article": "7318000",
+    "source": {
+      "file": "IT_Rack_D.pdf",
+      "pdf_page": 72,
+      "detail": ""
+    },
+    "module": "nt__w350_h600_d600_he6_variantnt_slimline_styleglass"
+  }
+]

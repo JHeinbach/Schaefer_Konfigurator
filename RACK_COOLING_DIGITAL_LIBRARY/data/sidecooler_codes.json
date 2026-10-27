@@ -1,0 +1,380 @@
+{
+  "cw2017": {
+    "source": {
+      "file": "sidecooler-cw-vergroesserter-wue_pdb201906.pdf",
+      "pdf_page": 2,
+      "detail": ""
+    },
+    "fields": [
+      "form",
+      "medium",
+      "height",
+      "depth",
+      "color",
+      "base",
+      "filter",
+      "fans",
+      "connection",
+      "coil",
+      "pump",
+      "meter",
+      "emergency",
+      "smoke",
+      "protocol",
+      "temperature",
+      "doorcontact",
+      "io",
+      "supply"
+    ],
+    "allowed": {
+      "form": [
+        "O",
+        "C",
+        "H"
+      ],
+      "medium": [
+        "W",
+        "D"
+      ],
+      "height": [
+        "N",
+        "H"
+      ],
+      "depth": [
+        "1",
+        "2",
+        "3"
+      ],
+      "color": [
+        "1",
+        "2"
+      ],
+      "base": [
+        "0",
+        "1",
+        "2"
+      ],
+      "filter": [
+        "0"
+      ],
+      "fans": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "connection": [
+        "U",
+        "O",
+        "S"
+      ],
+      "coil": [
+        "S",
+        "V"
+      ],
+      "pump": [
+        "0",
+        "1"
+      ],
+      "meter": [
+        "0",
+        "1"
+      ],
+      "emergency": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "smoke": [
+        "0",
+        "1"
+      ],
+      "protocol": [
+        "S",
+        "B"
+      ],
+      "temperature": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "doorcontact": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "io": [
+        "0",
+        "1"
+      ],
+      "supply": [
+        "0",
+        "1"
+      ]
+    },
+    "base_mm": {
+      "0": 0,
+      "1": 100,
+      "2": 200
+    }
+  },
+  "cw2022": {
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 13,
+      "detail": ""
+    },
+    "fields": [
+      "form",
+      "medium",
+      "height",
+      "depth",
+      "color",
+      "base",
+      "filter",
+      "fans",
+      "connection",
+      "coil",
+      "pump",
+      "meter",
+      "emergency",
+      "smoke",
+      "protocol",
+      "temperature",
+      "doorcontact",
+      "io",
+      "supply"
+    ],
+    "allowed": {
+      "form": [
+        "O",
+        "C",
+        "H"
+      ],
+      "medium": [
+        "W",
+        "D"
+      ],
+      "height": [
+        "N",
+        "H"
+      ],
+      "depth": [
+        "1",
+        "2",
+        "3"
+      ],
+      "color": [
+        "1",
+        "2"
+      ],
+      "base": [
+        "0",
+        "2",
+        "3"
+      ],
+      "filter": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "fans": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "connection": [
+        "U",
+        "O",
+        "S"
+      ],
+      "coil": [
+        "S",
+        "V"
+      ],
+      "pump": [
+        "0",
+        "1"
+      ],
+      "meter": [
+        "0",
+        "1"
+      ],
+      "emergency": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "smoke": [
+        "0",
+        "1"
+      ],
+      "protocol": [
+        "S",
+        "B"
+      ],
+      "temperature": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "doorcontact": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "io": [
+        "0",
+        "1"
+      ],
+      "supply": [
+        "0",
+        "1"
+      ]
+    },
+    "base_mm": {
+      "0": 0,
+      "2": 100,
+      "3": 200
+    }
+  },
+  "enterprise2026": {
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "fields": [
+      "form",
+      "medium",
+      "height",
+      "depth",
+      "color",
+      "base",
+      "fans",
+      "connection",
+      "connection_set",
+      "pump",
+      "meter",
+      "smoke",
+      "protocol",
+      "temperature",
+      "doorcontact",
+      "io",
+      "supply"
+    ],
+    "allowed": {
+      "form": [
+        "O",
+        "C",
+        "H",
+        "Y"
+      ],
+      "medium": [
+        "W"
+      ],
+      "height": [
+        "N",
+        "H",
+        "M"
+      ],
+      "depth": [
+        "1",
+        "2",
+        "3"
+      ],
+      "color": [
+        "1",
+        "2"
+      ],
+      "base": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "fans": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "connection": [
+        "U",
+        "O",
+        "S"
+      ],
+      "connection_set": [
+        "U"
+      ],
+      "pump": [
+        "0",
+        "1"
+      ],
+      "meter": [
+        "0",
+        "1"
+      ],
+      "smoke": [
+        "0",
+        "1"
+      ],
+      "protocol": [
+        "S",
+        "B"
+      ],
+      "temperature": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "doorcontact": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "io": [
+        "0",
+        "1"
+      ],
+      "supply": [
+        "0",
+        "1"
+      ]
+    },
+    "base_mm": {
+      "0": 0,
+      "1": 200,
+      "2": 100,
+      "3": null
+    }
+  }
+}

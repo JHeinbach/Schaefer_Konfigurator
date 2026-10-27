@@ -1,0 +1,47 @@
+{
+  "type": "glb",
+  "url": "../modules/aisle_door__aisle1000_h2000_styleslide_double.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "SLIDE_LEFT__AISLE_DOOR_A7FE2601",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "x",
+      "from": 0,
+      "to": -425,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_1",
+      "name": "SLIDE_RIGHT__AISLE_DOOR_A7FE2601",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "x",
+      "from": 0,
+      "to": 425,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

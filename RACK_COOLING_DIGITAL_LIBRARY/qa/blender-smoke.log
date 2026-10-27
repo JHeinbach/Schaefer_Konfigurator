@@ -1,0 +1,492 @@
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+INFO Draco mesh compression is available, use library at /Applications/Blender.app/Contents/Resources/4.5/scripts/addons_core/io_scene_gltf2/libextern_draco.dylib
+11:22:13 | INFO: Starting glTF 2.0 export
+11:22:13 | INFO: Extracting primitive: GEO_('cyl', 28, 6, 48, 'MAT_ZINC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('cyl', 10.4, 5, 6, 'MAT_ZINC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('cyl', 5.4, 25, 32, 'MAT_ZINC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_092ef21c27655ec89ae7c3aa28d709e1ab7b07e8
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('cyl', 30, 3, 48, 'MAT_RUBBER')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Finished glTF 2.0 export in 0.00888514518737793 s
+
+MODULE 1/512 foot_m12 0.23MB
+11:22:13 | INFO: Starting glTF 2.0 export
+11:22:13 | INFO: Extracting primitive: GEO_('box', (43.5, 510.0, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (43.5, 510.0, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (43.5, 510.0, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (43.5, 510.0, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 510.0, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 510.0, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 510.0, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 510.0, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (12, 1.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (12, 1.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (12, 1.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (12, 1.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 43.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 43.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 43.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.5, 43.5, 1200), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('slots', 43.5, 1200, 1.5, ((0, 25, 9.5), (0, 50, 9.5), (0,
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 43.5, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 43.5, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 43.5, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 43.5, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 1.5, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 1.5, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 1.5, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (510.0, 1.5, 43.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Finished glTF 2.0 export in 0.02134394645690918 s
+
+MODULE 2/512 frame__familyis1_w600_h1200_d600 0.31MB
+11:22:13 | INFO: Starting glTF 2.0 export
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (1.2, 50, 3), 'MAT_PLASTIC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (597, 25, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (26, 50, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (26, 50, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('cyl', 4, 6, 12, 'MAT_ZINC')
+11:22:13 | INFO: Primitives created: 1
+11:22:13 | INFO: Extracting primitive: GEO_('box', (597, 522, 1.5), 'ZONE_FRAME')
+11:22:13 | INFO: Primitives created: 1
+11:22:14 | INFO: Finished glTF 2.0 export in 0.14058423042297363 s
+
+MODULE 3/512 roof__familyis1_w600_d600_closed0 1.90MB
+11:22:14 | INFO: Starting glTF 2.0 export
+11:22:14 | INFO: Extracting primitive: GEO_('box', (40, 40, 100), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (40, 40, 100), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (40, 40, 100), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (40, 40, 100), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (1.5, 520, 100), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (1.5, 520, 100), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 12), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 12), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 12), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 12), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Extracting primitive: GEO_('box', (520, 1.5, 6), 'ZONE_PLINTH')
+11:22:14 | INFO: Primitives created: 1
+11:22:14 | INFO: Finished glTF 2.0 export in 0.016335010528564453 s
+
+MODULE 4/512 plinth__w600_d600_h100_vent1 0.21MB
+Blender 4.5.4 LTS (hash b3efe983cc58 built 2025-10-28 01:31:05)

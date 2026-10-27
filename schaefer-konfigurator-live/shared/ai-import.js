@@ -16,6 +16,7 @@
    (verbindliche Prüfung beim Übernehmen) und im Werkzeug tools/catalog/ki-import.mjs.
    Übernommen wird immer nur als ENTWURF – veröffentlicht wird über den normalen Freigabeweg.
    ===================================================================== */
+import { readAiJson } from './ai-json.js';
 import { evaluate, combinationCount, renderTemplate, charById, valueOf, calc } from './engine.js';
 import { BUILDERS, builderById, RAL_COLORS } from './builders-meta.js';
 import { checkProduct } from './product-check.js';
@@ -209,6 +210,47 @@ Verwende "model.transforms" für lokale Bauteile, bevor Raster und Gelenke einge
 - "model.animations": [{ "id": "oeffnen", "clip": "Open", "kind": "door", "label": "Türen" }]
   für tatsächlich exportierte Clips. Nicht denselben Knoten zugleich über Clip und movement animieren.
 - Jede Farbe über eindeutig benanntes Material + "colorFrom" binden (RAL oder #RRGGBB).
+
+### Bewegliche Baugruppen, Untergruppen und Buttons
+Fasse gemeinsam bewegte Teile explizit unter "model.assemblies" zusammen. Die ursprünglichen CAD-Referenzen bleiben erhalten.
+Beispiel (Referenzen zwingend an den echten Modellkontext anpassen):
+"assemblies": [
+  { "id": "tuer", "label": "Tür links", "refs": ["node:0/0", "node:0/1"], "originRef": "node:0/0" },
+  { "id": "klinke", "label": "Klinke", "parent": "tuer", "refs": ["node:0/2"] }
+]
+Türblatt und Schloss liegen in tuer, die Klinke in deren Untergruppe. Eine Bewegung mit "assembly": "tuer"
+bewegt alle drei Teile gemeinsam. Eine weitere mit "assembly": "klinke" bewegt nur die Klinke relativ zur Tür.
+- Pro movement genau EIN Ziel: assembly ODER ref ODER name. Alle anderen Bewegungsfelder bleiben wie oben.
+- "originRef" ist optional: ein vorhandener eindeutiger CAD-Knoten als Bezugspunkt mit dessen Ausrichtung.
+  Bevorzugt den Scharnierknoten verwenden; der Bezug folgt dessen parametrischen Versätzen, movement.pivot meist [0,0,0].
+  Ohne originRef liegen die Achsen am GLB-Dateiursprung; movement.pivot ist dann der Scharnierpunkt in physischen mm
+  in diesem Dateikoordinatensystem, vor Ausrichtung und Maßanpassung. Bei CAD-Knotenzielen bleibt der Pivot lokal am Knoten.
+  Der Bezugspunkt darf nicht vervielfältigt sein. Bauteile behalten beim Gruppieren ihre Ruhelage.
+- refs enthalten nur vorhandene Bauteile derselben GLB-Datei; jedes Teil einmal zuordnen. Keine Kreise.
+  Ein CAD-Elternteil und sein Kind gehören nur dann in verschiedene Gruppen, wenn diese über parent verschachtelt sind.
+- "menu": false an einer Bewegung/Clip blendet die Unterfunktion im Animationsmenü aus; Buttons bleiben bedienbar.
+  Normale Türbewegungen sichtbar lassen. Das Menü fasst die sichtbaren Funktionen nach oberster Baugruppe zusammen.
+- Maximal 100 Baugruppen und 100 Buttons je GLB. Zusätzliche GLB-Dateien weiter über components/mount montieren;
+  am Türbauteil montiertes Zubehör folgt dessen Bewegung. Die Montagefunktion nicht durch logische Gruppen ersetzen.
+Buttons über "model.buttons" anlegen:
+[{ "id": "tuerbutton", "label": "Tür links", "animation": "tuer-oeffnen", "assembly": "tuer" },
+ { "id": "klinkenbutton", "label": "Klinke", "animation": "klinke-druecken", "assembly": "klinke",
+   "position": [700, 900, 20] }]
+- animation muss die ID einer vorhandenen movement- oder Clip-Zuordnung derselben GLB-Datei sein.
+- Buttonziel: assembly ODER ref ODER name. Ohne position automatisch an der Vorderseite seiner lokalen Grenzen.
+  Optional position [X,Y,Z] in physischen lokalen mm am Ziel; der Anker folgt allen Elternbewegungen und der Montage.
+  Optional normal [X,Y,Z] als Richtungsvektor begrenzt die Anzeige auf die zugewandte Seite; ohne normal beidseitig.
+- IDs bei späteren Änderungen beibehalten. Buttons dürfen nie auf entfernte Bewegungen oder Gruppen zeigen.
+
+### Nur einen bestehenden Modellabschnitt ändern
+Im Produkteditor "Gezielt mit KI ändern" öffnen. Der dortige Prompt enthält den aktuellen Abschnitt und Modellkontext.
+Für Folgeaufträge genügen geänderte Abschnittsfelder/Einträge mit bestehenden IDs. Fehlendes bleibt erhalten.
+Animationen & Buttons: movements, animations, buttons; Baugruppen: assemblies; Oberflächen: materials;
+Geometrie: dimensions, transforms, repetitions. Löschen ausdrücklich über remove:{feld:["id/ref"]} angeben.
+Die bisherige Hülle konfigurator-modellabschnitt bleibt möglich; ihre Identitätsfelder unverändert lassen.
+Keine fremden Produktbereiche oder Skripte. Korrekturen und Modellbezüge werden vor der Übernahme geprüft.
+
+### Mehrere GLB-Dateien und Varianten
 - Varianten entweder über "nodes"/"showIf" oder als "components" mit eigenen GLBs:
   [{ "id": "tuer-glatt", "label": "Glatte Tür", "slot": "tuer", "when": [{ "c": "tuer", "in": ["glatt"] }],
      "model": { "type": "glb", "file": "modelle/tuer-glatt.glb" },
@@ -246,20 +288,20 @@ export class ImportError extends Error {
   constructor(message, hint = '') { super(message); this.hint = hint; }
 }
 /** @param {string} text Antwort der KI (oder reine JSON-Datei) */
-export function extractJson(text) {
-  const s = String(text || '').replace(/^﻿/, '').trim();
-  if (!s) throw new ImportError('Es wurde nichts eingefügt.', 'Die vollständige Antwort der KI (oder die .json-Datei) einfügen.');
-  const blocks = [...s.matchAll(/```(?:json|JSON)?\s*\n([\s\S]*?)```/g)].map(m => m[1].trim()).filter(b => b.startsWith('{'));
-  const candidates = blocks.length ? blocks.sort((a, b) => b.length - a.length) : [s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)];
-  let lastErr = null;
-  for (const c of candidates) {
-    if (!c) continue;
-    try { return JSON.parse(c); } catch (e) { lastErr = e; }
+export function extractJson(text, repairs = []) {
+  const s = String(text || '').replace(/^\uFEFF/, '').trim();
+  if (!s) throw new ImportError('Es wurde nichts eingefügt.', 'Die vollständige KI-Antwort oder JSON-Datei einfügen.');
+  const blocks = [...s.matchAll(/```(?:jsonc?|javascript|js)?\s*\n([\s\S]*?)```/gi)].map(m => m[1].trim()).filter(b => b.startsWith('{'));
+  const candidates = blocks.length ? blocks : [s], valid = [];
+  let lastError;
+  for (const candidate of candidates) {
+    try { const result = readAiJson(candidate); if (result.data && typeof result.data === 'object' && !Array.isArray(result.data)) valid.push(result); }
+    catch (error) { lastError = error; }
   }
-  const pos = lastErr && /position (\d+)/.exec(lastErr.message);
-  const near = pos ? candidates[0].slice(Math.max(0, +pos[1] - 60), +pos[1] + 40).replace(/\s+/g, ' ') : '';
-  throw new ImportError(`Die Antwort enthält kein gültiges JSON${lastErr ? ` (${lastErr.message})` : ''}.`,
-    `${near ? `Fehlerstelle: „…${near}…“. ` : ''}Häufige Ursachen: Antwort abgeschnitten (KI bitten, „das vollständige JSON ohne Kürzungen“ erneut auszugeben), Kommentare oder „…“ im JSON, Komma nach dem letzten Eintrag.`);
+  if (valid.length > 1) throw new ImportError('Mehrere gültige JSON-Fassungen gefunden.', 'Bitte nur die gewünschte Fassung einfügen.');
+  if (valid.length === 1) { repairs.push(...valid[0].repairs); return valid[0].data; }
+  throw new ImportError(`Die Antwort enthält kein gültiges JSON${lastError ? ` (${lastError.message})` : ''}.`,
+    'Häufige Ursachen: Antwort abgeschnitten, fehlende Klammern, doppelte Feldnamen oder Platzhalter „…“. Vollständiges JSON ohne Kürzungen anfordern. Kommentare und letzte Kommas werden automatisch berichtigt.');
 }
 
 /* ---------------------------------------------------------------------

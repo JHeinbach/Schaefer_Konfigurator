@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/roof__familyis1_w800_d1200_closed0.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

@@ -1,0 +1,3104 @@
+[
+  {
+    "id": "foot_m12",
+    "objects": 7,
+    "unique_meshes": 5,
+    "file_bytes": 229680
+  },
+  {
+    "id": "frame__familyis1_w600_h1200_d600",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 105560
+  },
+  {
+    "id": "roof__familyis1_w600_d600_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 102728
+  },
+  {
+    "id": "plinth__w600_d600_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30824
+  },
+  {
+    "id": "door__familyis1_w600_h1200_styleglass",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 74048
+  },
+  {
+    "id": "door__familyis1_w600_h1200_stylesolid",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73724
+  },
+  {
+    "id": "side__familyis1_h1200_d600",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20004
+  },
+  {
+    "id": "rail__familyis1_he25_t2",
+    "objects": 11,
+    "unique_meshes": 3,
+    "file_bytes": 102076
+  },
+  {
+    "id": "frame__familyis1_w600_h2000_d600",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143644
+  },
+  {
+    "id": "door__familyis1_w600_h2000_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74800
+  },
+  {
+    "id": "door__familyis1_w600_h2000_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74472
+  },
+  {
+    "id": "side__familyis1_h2000_d600",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20636
+  },
+  {
+    "id": "rail__familyis1_he43_t2",
+    "objects": 15,
+    "unique_meshes": 3,
+    "file_bytes": 167228
+  },
+  {
+    "id": "frame__familyis1_w600_h2000_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142284
+  },
+  {
+    "id": "roof__familyis1_w600_d800_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 102904
+  },
+  {
+    "id": "plinth__w600_d800_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30824
+  },
+  {
+    "id": "side__familyis1_h2000_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20636
+  },
+  {
+    "id": "frame__familyis1_w600_h2200_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151232
+  },
+  {
+    "id": "door__familyis1_w600_h2200_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74788
+  },
+  {
+    "id": "door__familyis1_w600_h2200_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74464
+  },
+  {
+    "id": "side__familyis1_h2200_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20684
+  },
+  {
+    "id": "rail__familyis1_he47_t2",
+    "objects": 16,
+    "unique_meshes": 3,
+    "file_bytes": 181736
+  },
+  {
+    "id": "frame__familyis1_w800_h1200_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 104216
+  },
+  {
+    "id": "roof__familyis1_w800_d800_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 130764
+  },
+  {
+    "id": "plinth__w800_d800_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 31508
+  },
+  {
+    "id": "door__familyis1_w800_h1200_styleglass",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 74052
+  },
+  {
+    "id": "door__familyis1_w800_h1200_stylesolid",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73728
+  },
+  {
+    "id": "side__familyis1_h1200_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20688
+  },
+  {
+    "id": "frame__familyis1_w800_h2000_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142296
+  },
+  {
+    "id": "door__familyis1_w800_h2000_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74120
+  },
+  {
+    "id": "door__familyis1_w800_h2000_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74476
+  },
+  {
+    "id": "frame__familyis1_w800_h2200_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151244
+  },
+  {
+    "id": "door__familyis1_w800_h2200_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74792
+  },
+  {
+    "id": "door__familyis1_w800_h2200_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74468
+  },
+  {
+    "id": "door__familyis1_w800_h2000_styleglass_split",
+    "objects": 52,
+    "unique_meshes": 13,
+    "file_bytes": 87836
+  },
+  {
+    "id": "door__familyis1_w800_h2000_stylesolid_split",
+    "objects": 52,
+    "unique_meshes": 13,
+    "file_bytes": 87500
+  },
+  {
+    "id": "door__familyis1_w800_h2200_styleglass_split",
+    "objects": 52,
+    "unique_meshes": 13,
+    "file_bytes": 87816
+  },
+  {
+    "id": "door__familyis1_w800_h2200_stylesolid_split",
+    "objects": 52,
+    "unique_meshes": 13,
+    "file_bytes": 87480
+  },
+  {
+    "id": "frame__familyis1_w800_h2000_d900",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143644
+  },
+  {
+    "id": "roof__familyis1_w800_d900_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 131204
+  },
+  {
+    "id": "plinth__w800_d900_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 31508
+  },
+  {
+    "id": "side__familyis1_h2000_d900",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20632
+  },
+  {
+    "id": "frame__familyis1_w800_h2000_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143008
+  },
+  {
+    "id": "roof__familyis1_w800_d1000_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 131704
+  },
+  {
+    "id": "plinth__w800_d1000_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 31528
+  },
+  {
+    "id": "side__familyis1_h2000_d1000",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22660
+  },
+  {
+    "id": "frame__familyis1_w800_h2000_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142312
+  },
+  {
+    "id": "roof__familyis1_w800_d1200_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 131456
+  },
+  {
+    "id": "plinth__w800_d1200_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30824
+  },
+  {
+    "id": "side__familyis1_h2000_d1200",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 21960
+  },
+  {
+    "id": "frame__familyis1_w600_h1200_d900",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 105552
+  },
+  {
+    "id": "roof__familyis1_w600_d900_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 103408
+  },
+  {
+    "id": "door__familyis1_w600_h1200_stylehex",
+    "objects": 34,
+    "unique_meshes": 13,
+    "file_bytes": 2214232
+  },
+  {
+    "id": "side__familyis1_h1200_d900",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20000
+  },
+  {
+    "id": "frame__familyis1_w600_h2000_d900",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143632
+  },
+  {
+    "id": "door__familyis1_w600_h2000_stylehex",
+    "objects": 43,
+    "unique_meshes": 13,
+    "file_bytes": 1790892
+  },
+  {
+    "id": "frame__familyis1_w600_h1200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 104912
+  },
+  {
+    "id": "roof__familyis1_w600_d1000_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 103092
+  },
+  {
+    "id": "side__familyis1_h1200_d1000",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20684
+  },
+  {
+    "id": "frame__familyis1_w600_h2000_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142996
+  },
+  {
+    "id": "frame__familyis1_w600_h2200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151940
+  },
+  {
+    "id": "door__familyis1_w600_h2200_stylehex",
+    "objects": 44,
+    "unique_meshes": 13,
+    "file_bytes": 2836068
+  },
+  {
+    "id": "side__familyis1_h2200_d1000",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22756
+  },
+  {
+    "id": "frame__familyis1_w600_h2000_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142300
+  },
+  {
+    "id": "roof__familyis1_w600_d1200_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 102912
+  },
+  {
+    "id": "frame__familyis1_w600_h2200_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151244
+  },
+  {
+    "id": "side__familyis1_h2200_d1200",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22056
+  },
+  {
+    "id": "frame__familyis1_w700_h2000_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142984
+  },
+  {
+    "id": "roof__familyis1_w700_d1000_closed0",
+    "objects": 225,
+    "unique_meshes": 5,
+    "file_bytes": 118308
+  },
+  {
+    "id": "door__familyis1_w700_h2000_stylehex",
+    "objects": 43,
+    "unique_meshes": 13,
+    "file_bytes": 2127104
+  },
+  {
+    "id": "frame__familyis1_w700_h2000_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142292
+  },
+  {
+    "id": "roof__familyis1_w700_d1200_closed0",
+    "objects": 225,
+    "unique_meshes": 5,
+    "file_bytes": 117412
+  },
+  {
+    "id": "frame__familyis1_w700_h2200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151928
+  },
+  {
+    "id": "door__familyis1_w700_h2200_stylehex",
+    "objects": 44,
+    "unique_meshes": 13,
+    "file_bytes": 3377144
+  },
+  {
+    "id": "frame__familyis1_w700_h2200_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151236
+  },
+  {
+    "id": "frame__familyis1_w800_h1200_d900",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 105564
+  },
+  {
+    "id": "door__familyis1_w800_h1200_stylehex",
+    "objects": 34,
+    "unique_meshes": 13,
+    "file_bytes": 3447312
+  },
+  {
+    "id": "door__familyis1_w800_h2000_stylehex",
+    "objects": 43,
+    "unique_meshes": 13,
+    "file_bytes": 2856404
+  },
+  {
+    "id": "frame__familyis1_w800_h2200_d900",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 152592
+  },
+  {
+    "id": "door__familyis1_w800_h2200_stylehex",
+    "objects": 44,
+    "unique_meshes": 13,
+    "file_bytes": 4312696
+  },
+  {
+    "id": "side__familyis1_h2200_d900",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20680
+  },
+  {
+    "id": "frame__familyis1_w800_h1200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 104924
+  },
+  {
+    "id": "frame__familyis1_w800_h2200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151952
+  },
+  {
+    "id": "frame__familyis1_w800_h2200_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 151256
+  },
+  {
+    "id": "door__familyis1_w800_h2000_stylehex_split",
+    "objects": 84,
+    "unique_meshes": 14,
+    "file_bytes": 1177324
+  },
+  {
+    "id": "door__familyis1_w800_h2200_stylehex_split",
+    "objects": 86,
+    "unique_meshes": 14,
+    "file_bytes": 1834956
+  },
+  {
+    "id": "door__familyis1_w600_h950p0_stylehex",
+    "objects": 32,
+    "unique_meshes": 13,
+    "file_bytes": 2070284
+  },
+  {
+    "id": "partition__w510_d910_t1p5",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7468
+  },
+  {
+    "id": "rail__familyis1_he20_t2",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 84032
+  },
+  {
+    "id": "door__familyis1_w600_h1050p0_stylehex",
+    "objects": 33,
+    "unique_meshes": 13,
+    "file_bytes": 1834520
+  },
+  {
+    "id": "rail__familyis1_he22_t2",
+    "objects": 11,
+    "unique_meshes": 3,
+    "file_bytes": 91504
+  },
+  {
+    "id": "partition__w510_d1110_t1p5",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7468
+  },
+  {
+    "id": "door__familyis1_w800_h950p0_stylehex",
+    "objects": 32,
+    "unique_meshes": 13,
+    "file_bytes": 3247824
+  },
+  {
+    "id": "partition__w710_d910_t1p5",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7472
+  },
+  {
+    "id": "rail__familyis1_he21_t2",
+    "objects": 11,
+    "unique_meshes": 3,
+    "file_bytes": 87964
+  },
+  {
+    "id": "door__familyis1_w800_h1050p0_stylehex",
+    "objects": 33,
+    "unique_meshes": 13,
+    "file_bytes": 2917744
+  },
+  {
+    "id": "rail__familyis1_he23_t2",
+    "objects": 11,
+    "unique_meshes": 3,
+    "file_bytes": 95020
+  },
+  {
+    "id": "partition__w710_d1110_t1p5",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7472
+  },
+  {
+    "id": "door__familyis1_w600_h633p3333333333334_stylehex",
+    "objects": 29,
+    "unique_meshes": 13,
+    "file_bytes": 2591484
+  },
+  {
+    "id": "rail__familyis1_he13_t2",
+    "objects": 9,
+    "unique_meshes": 3,
+    "file_bytes": 58924
+  },
+  {
+    "id": "door__familyis1_w600_h700p0_stylehex",
+    "objects": 30,
+    "unique_meshes": 13,
+    "file_bytes": 1927216
+  },
+  {
+    "id": "rail__familyis1_he14_t2",
+    "objects": 9,
+    "unique_meshes": 3,
+    "file_bytes": 62464
+  },
+  {
+    "id": "door__familyis1_w800_h633p3333333333334_stylehex",
+    "objects": 29,
+    "unique_meshes": 13,
+    "file_bytes": 3973460
+  },
+  {
+    "id": "door__familyis1_w800_h700p0_stylehex",
+    "objects": 30,
+    "unique_meshes": 13,
+    "file_bytes": 3047780
+  },
+  {
+    "id": "rail__familyis1_he15_t2",
+    "objects": 9,
+    "unique_meshes": 3,
+    "file_bytes": 65980
+  },
+  {
+    "id": "roof__familyis1_w600_d1000_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11876
+  },
+  {
+    "id": "plinth__w600_d1000_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21148
+  },
+  {
+    "id": "roof__familyis1_w800_d800_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11860
+  },
+  {
+    "id": "plinth__w800_d800_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21140
+  },
+  {
+    "id": "roof__familyis1_w800_d900_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11868
+  },
+  {
+    "id": "plinth__w800_d900_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21140
+  },
+  {
+    "id": "roof__familyis1_w800_d1000_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11872
+  },
+  {
+    "id": "plinth__w800_d1000_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21148
+  },
+  {
+    "id": "frame__familypx_w600_h1200_d600",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 105548
+  },
+  {
+    "id": "roof__familypx_w600_d600_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 102536
+  },
+  {
+    "id": "door__familypx_w600_h1200_styleglass",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 74020
+  },
+  {
+    "id": "door__familypx_w600_h1200_stylesolid",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73696
+  },
+  {
+    "id": "side__familypx_h1200_d600",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20004
+  },
+  {
+    "id": "rail__familypx_he25_t2",
+    "objects": 11,
+    "unique_meshes": 3,
+    "file_bytes": 102076
+  },
+  {
+    "id": "frame__familypx_w600_h1200_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 105544
+  },
+  {
+    "id": "roof__familypx_w600_d800_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 102712
+  },
+  {
+    "id": "side__familypx_h1200_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20688
+  },
+  {
+    "id": "frame__familypx_w600_h1200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 105540
+  },
+  {
+    "id": "roof__familypx_w600_d1000_closed0",
+    "objects": 191,
+    "unique_meshes": 5,
+    "file_bytes": 102900
+  },
+  {
+    "id": "side__familypx_h1200_d1000",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20684
+  },
+  {
+    "id": "frame__familypx_w800_h1200_d600",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 106224
+  },
+  {
+    "id": "roof__familypx_w800_d600_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 130260
+  },
+  {
+    "id": "door__familypx_w800_h1200_styleglass",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 74024
+  },
+  {
+    "id": "door__familypx_w800_h1200_stylesolid",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73700
+  },
+  {
+    "id": "frame__familypx_w800_h1200_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 106220
+  },
+  {
+    "id": "roof__familypx_w800_d800_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 130504
+  },
+  {
+    "id": "frame__familypx_w800_h1200_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 106216
+  },
+  {
+    "id": "roof__familypx_w800_d1000_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 131448
+  },
+  {
+    "id": "frame__familypx_w600_h1600_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 124348
+  },
+  {
+    "id": "door__familypx_w600_h1600_styleglass",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 74012
+  },
+  {
+    "id": "door__familypx_w600_h1600_stylesolid",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73688
+  },
+  {
+    "id": "side__familypx_h1600_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20684
+  },
+  {
+    "id": "rail__familypx_he34_t2",
+    "objects": 13,
+    "unique_meshes": 3,
+    "file_bytes": 134656
+  },
+  {
+    "id": "frame__familypx_w800_h1600_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 125028
+  },
+  {
+    "id": "door__familypx_w800_h1600_styleglass",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73332
+  },
+  {
+    "id": "door__familypx_w800_h1600_stylesolid",
+    "objects": 25,
+    "unique_meshes": 12,
+    "file_bytes": 73692
+  },
+  {
+    "id": "frame__familypx_w600_h2000_d600",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142944
+  },
+  {
+    "id": "door__familypx_w600_h2000_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74772
+  },
+  {
+    "id": "door__familypx_w600_h2000_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74444
+  },
+  {
+    "id": "side__familypx_h2000_d600",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20636
+  },
+  {
+    "id": "rail__familypx_he43_t2",
+    "objects": 15,
+    "unique_meshes": 3,
+    "file_bytes": 167224
+  },
+  {
+    "id": "frame__familypx_w600_h2000_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142940
+  },
+  {
+    "id": "side__familypx_h2000_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20636
+  },
+  {
+    "id": "frame__familypx_w600_h2000_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 142936
+  },
+  {
+    "id": "side__familypx_h2000_d1000",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22656
+  },
+  {
+    "id": "frame__familypx_w800_h2000_d600",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143620
+  },
+  {
+    "id": "door__familypx_w800_h2000_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74092
+  },
+  {
+    "id": "door__familypx_w800_h2000_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74448
+  },
+  {
+    "id": "frame__familypx_w800_h2000_d800",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143620
+  },
+  {
+    "id": "frame__familypx_w800_h2000_d1000",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143612
+  },
+  {
+    "id": "door__familypx_w800_h2000_stylesolid_split",
+    "objects": 52,
+    "unique_meshes": 13,
+    "file_bytes": 87448
+  },
+  {
+    "id": "door__familypx_w600_h1200_styleround",
+    "objects": 42,
+    "unique_meshes": 13,
+    "file_bytes": 20129032
+  },
+  {
+    "id": "door__familypx_w600_h2000_styleround",
+    "objects": 57,
+    "unique_meshes": 13,
+    "file_bytes": 18465068
+  },
+  {
+    "id": "door__familypx_w800_h1200_styleround",
+    "objects": 42,
+    "unique_meshes": 13,
+    "file_bytes": 27902928
+  },
+  {
+    "id": "door__familypx_w800_h2000_styleround",
+    "objects": 57,
+    "unique_meshes": 13,
+    "file_bytes": 25587604
+  },
+  {
+    "id": "frame__familypx_w800_h2000_d1200",
+    "objects": 36,
+    "unique_meshes": 7,
+    "file_bytes": 143640
+  },
+  {
+    "id": "roof__familypx_w800_d1200_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 131200
+  },
+  {
+    "id": "side__familypx_h2000_d1200",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 21960
+  },
+  {
+    "id": "door__familypx_w800_h2000_styleround_split",
+    "objects": 112,
+    "unique_meshes": 14,
+    "file_bytes": 11509476
+  },
+  {
+    "id": "nt__w570_h350_d400_he6_variantnt_box_styleglass",
+    "objects": 47,
+    "unique_meshes": 7,
+    "file_bytes": 76528
+  },
+  {
+    "id": "nt__w570_h475_d400_he9_variantnt_box_styleglass",
+    "objects": 61,
+    "unique_meshes": 7,
+    "file_bytes": 91712
+  },
+  {
+    "id": "nt__w570_h625_d400_he12_variantnt_box_styleglass",
+    "objects": 77,
+    "unique_meshes": 7,
+    "file_bytes": 108196
+  },
+  {
+    "id": "nt__w570_h750_d400_he15_variantnt_box_styleglass",
+    "objects": 91,
+    "unique_meshes": 7,
+    "file_bytes": 124084
+  },
+  {
+    "id": "nt__w570_h875_d400_he18_variantnt_box_styleglass",
+    "objects": 105,
+    "unique_meshes": 7,
+    "file_bytes": 140632
+  },
+  {
+    "id": "nt__w570_h1025_d400_he21_variantnt_box_styleglass",
+    "objects": 121,
+    "unique_meshes": 7,
+    "file_bytes": 155932
+  },
+  {
+    "id": "nt__w570_h350_d500_he6_variantnt_box_styleglass",
+    "objects": 47,
+    "unique_meshes": 7,
+    "file_bytes": 76500
+  },
+  {
+    "id": "nt__w570_h475_d500_he9_variantnt_box_styleglass",
+    "objects": 61,
+    "unique_meshes": 7,
+    "file_bytes": 91684
+  },
+  {
+    "id": "nt__w570_h625_d500_he12_variantnt_box_styleglass",
+    "objects": 77,
+    "unique_meshes": 7,
+    "file_bytes": 107484
+  },
+  {
+    "id": "nt__w570_h750_d500_he15_variantnt_box_styleglass",
+    "objects": 91,
+    "unique_meshes": 7,
+    "file_bytes": 123372
+  },
+  {
+    "id": "nt__w570_h875_d500_he18_variantnt_box_styleglass",
+    "objects": 105,
+    "unique_meshes": 7,
+    "file_bytes": 139920
+  },
+  {
+    "id": "nt__w570_h1025_d500_he21_variantnt_box_styleglass",
+    "objects": 121,
+    "unique_meshes": 7,
+    "file_bytes": 155900
+  },
+  {
+    "id": "nt__w570_h350_d600_he6_variantnt_box_styleglass",
+    "objects": 47,
+    "unique_meshes": 7,
+    "file_bytes": 76528
+  },
+  {
+    "id": "nt__w570_h475_d600_he9_variantnt_box_styleglass",
+    "objects": 61,
+    "unique_meshes": 7,
+    "file_bytes": 91712
+  },
+  {
+    "id": "nt__w570_h625_d600_he12_variantnt_box_styleglass",
+    "objects": 77,
+    "unique_meshes": 7,
+    "file_bytes": 108196
+  },
+  {
+    "id": "nt__w570_h750_d600_he15_variantnt_box_styleglass",
+    "objects": 91,
+    "unique_meshes": 7,
+    "file_bytes": 124084
+  },
+  {
+    "id": "nt__w570_h875_d600_he18_variantnt_box_styleglass",
+    "objects": 105,
+    "unique_meshes": 7,
+    "file_bytes": 140632
+  },
+  {
+    "id": "nt__w570_h1025_d600_he21_variantnt_box_styleglass",
+    "objects": 121,
+    "unique_meshes": 7,
+    "file_bytes": 155932
+  },
+  {
+    "id": "nt__w570_h350_d500_he6_variantnt_flatpack_styleglass",
+    "objects": 47,
+    "unique_meshes": 7,
+    "file_bytes": 76740
+  },
+  {
+    "id": "nt__w570_h475_d500_he9_variantnt_flatpack_styleglass",
+    "objects": 61,
+    "unique_meshes": 7,
+    "file_bytes": 91992
+  },
+  {
+    "id": "nt__w570_h625_d500_he12_variantnt_flatpack_styleglass",
+    "objects": 77,
+    "unique_meshes": 7,
+    "file_bytes": 107876
+  },
+  {
+    "id": "nt__w570_h750_d500_he15_variantnt_flatpack_styleglass",
+    "objects": 91,
+    "unique_meshes": 7,
+    "file_bytes": 123832
+  },
+  {
+    "id": "nt__w570_h875_d500_he18_variantnt_flatpack_styleglass",
+    "objects": 105,
+    "unique_meshes": 7,
+    "file_bytes": 140448
+  },
+  {
+    "id": "nt__w570_h1025_d500_he21_variantnt_flatpack_styleglass",
+    "objects": 121,
+    "unique_meshes": 7,
+    "file_bytes": 156512
+  },
+  {
+    "id": "nt__w570_h350_d650_he6_variantnt_threepart_styleglass",
+    "objects": 51,
+    "unique_meshes": 9,
+    "file_bytes": 88956
+  },
+  {
+    "id": "nt__w570_h475_d650_he9_variantnt_threepart_styleglass",
+    "objects": 65,
+    "unique_meshes": 9,
+    "file_bytes": 104264
+  },
+  {
+    "id": "nt__w570_h625_d650_he12_variantnt_threepart_styleglass",
+    "objects": 81,
+    "unique_meshes": 9,
+    "file_bytes": 120156
+  },
+  {
+    "id": "nt__w570_h750_d650_he15_variantnt_threepart_styleglass",
+    "objects": 95,
+    "unique_meshes": 9,
+    "file_bytes": 136192
+  },
+  {
+    "id": "nt__w570_h875_d650_he18_variantnt_threepart_styleglass",
+    "objects": 109,
+    "unique_meshes": 9,
+    "file_bytes": 152872
+  },
+  {
+    "id": "nt__w570_h910_d600_he18_variantnt_mini_styleglass",
+    "objects": 109,
+    "unique_meshes": 7,
+    "file_bytes": 143284
+  },
+  {
+    "id": "nt__w570_h910_d600_he18_variantnt_mini_styleround",
+    "objects": 134,
+    "unique_meshes": 12,
+    "file_bytes": 16855244
+  },
+  {
+    "id": "nt__w245_h600_d600_he4_variantnt_slimline_styleglass",
+    "objects": 75,
+    "unique_meshes": 7,
+    "file_bytes": 68856
+  },
+  {
+    "id": "nt__w350_h600_d600_he6_variantnt_slimline_styleglass",
+    "objects": 75,
+    "unique_meshes": 7,
+    "file_bytes": 68172
+  },
+  {
+    "id": "door__familyis1_w700_h2000_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74200
+  },
+  {
+    "id": "door__familyis1_w700_h2000_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74588
+  },
+  {
+    "id": "door__familyis1_w700_h2200_styleglass",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74876
+  },
+  {
+    "id": "door__familyis1_w700_h2200_stylesolid",
+    "objects": 27,
+    "unique_meshes": 12,
+    "file_bytes": 74576
+  },
+  {
+    "id": "side__familyis1_h1800_d600",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20104
+  },
+  {
+    "id": "side__familyis1_h1800_d800",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20788
+  },
+  {
+    "id": "side__familyis1_h1800_d900",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 20780
+  },
+  {
+    "id": "side__familyis1_h1800_d1000",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22932
+  },
+  {
+    "id": "side__familyis1_h1800_d1200",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22232
+  },
+  {
+    "id": "side__familyis1_h2000_d1400",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22824
+  },
+  {
+    "id": "side__familyis1_h2200_d600",
+    "objects": 7,
+    "unique_meshes": 3,
+    "file_bytes": 19416
+  },
+  {
+    "id": "side__familyis1_h2200_d1400",
+    "objects": 12,
+    "unique_meshes": 3,
+    "file_bytes": 22920
+  },
+  {
+    "id": "roof__familyis1_w600_d600_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11816
+  },
+  {
+    "id": "plinth__w600_d600_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w600_d600_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w600_d600_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37032
+  },
+  {
+    "id": "floor__w600_d600_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w600_d600_brush1",
+    "objects": 187,
+    "unique_meshes": 4,
+    "file_bytes": 97860
+  },
+  {
+    "id": "roof__familyis1_w600_d800_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11812
+  },
+  {
+    "id": "plinth__w600_d800_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w600_d800_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w600_d800_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37032
+  },
+  {
+    "id": "floor__w600_d800_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7400
+  },
+  {
+    "id": "floor__w600_d800_brush1",
+    "objects": 187,
+    "unique_meshes": 4,
+    "file_bytes": 98044
+  },
+  {
+    "id": "roof__familyis1_w600_d900_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11820
+  },
+  {
+    "id": "plinth__w600_d900_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w600_d900_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30912
+  },
+  {
+    "id": "plinth__w600_d900_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w600_d900_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37032
+  },
+  {
+    "id": "floor__w600_d900_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w600_d900_brush1",
+    "objects": 187,
+    "unique_meshes": 4,
+    "file_bytes": 98544
+  },
+  {
+    "id": "plinth__w600_d1000_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30932
+  },
+  {
+    "id": "plinth__w600_d1000_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21188
+  },
+  {
+    "id": "plinth__w600_d1000_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37068
+  },
+  {
+    "id": "floor__w600_d1000_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w600_d1000_brush1",
+    "objects": 187,
+    "unique_meshes": 4,
+    "file_bytes": 98040
+  },
+  {
+    "id": "roof__familyis1_w600_d1200_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11816
+  },
+  {
+    "id": "plinth__w600_d1200_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 20500
+  },
+  {
+    "id": "plinth__w600_d1200_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30232
+  },
+  {
+    "id": "plinth__w600_d1200_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 20500
+  },
+  {
+    "id": "plinth__w600_d1200_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 36352
+  },
+  {
+    "id": "floor__w600_d1200_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w600_d1200_brush1",
+    "objects": 187,
+    "unique_meshes": 4,
+    "file_bytes": 97860
+  },
+  {
+    "id": "roof__familyis1_w700_d1000_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11816
+  },
+  {
+    "id": "plinth__w700_d1000_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21192
+  },
+  {
+    "id": "plinth__w700_d1000_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30932
+  },
+  {
+    "id": "plinth__w700_d1000_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21192
+  },
+  {
+    "id": "plinth__w700_d1000_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37068
+  },
+  {
+    "id": "floor__w700_d1000_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7408
+  },
+  {
+    "id": "floor__w700_d1000_brush1",
+    "objects": 221,
+    "unique_meshes": 4,
+    "file_bytes": 113156
+  },
+  {
+    "id": "roof__familyis1_w700_d1200_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11816
+  },
+  {
+    "id": "plinth__w700_d1200_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 20504
+  },
+  {
+    "id": "plinth__w700_d1200_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 30232
+  },
+  {
+    "id": "plinth__w700_d1200_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 20504
+  },
+  {
+    "id": "plinth__w700_d1200_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 36352
+  },
+  {
+    "id": "floor__w700_d1200_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7408
+  },
+  {
+    "id": "floor__w700_d1200_brush1",
+    "objects": 221,
+    "unique_meshes": 4,
+    "file_bytes": 112256
+  },
+  {
+    "id": "roof__familyis1_w800_d600_closed0",
+    "objects": 258,
+    "unique_meshes": 5,
+    "file_bytes": 128456
+  },
+  {
+    "id": "roof__familyis1_w800_d600_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11812
+  },
+  {
+    "id": "plinth__w800_d600_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w800_d600_h100_vent1",
+    "objects": 22,
+    "unique_meshes": 4,
+    "file_bytes": 31596
+  },
+  {
+    "id": "plinth__w800_d600_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w800_d600_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37716
+  },
+  {
+    "id": "floor__w800_d600_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7400
+  },
+  {
+    "id": "floor__w800_d600_brush1",
+    "objects": 254,
+    "unique_meshes": 4,
+    "file_bytes": 125524
+  },
+  {
+    "id": "plinth__w800_d800_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w800_d800_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37716
+  },
+  {
+    "id": "floor__w800_d800_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7400
+  },
+  {
+    "id": "floor__w800_d800_brush1",
+    "objects": 254,
+    "unique_meshes": 4,
+    "file_bytes": 125772
+  },
+  {
+    "id": "plinth__w800_d900_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21180
+  },
+  {
+    "id": "plinth__w800_d900_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37716
+  },
+  {
+    "id": "floor__w800_d900_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w800_d900_brush1",
+    "objects": 254,
+    "unique_meshes": 4,
+    "file_bytes": 126208
+  },
+  {
+    "id": "plinth__w800_d1000_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 21188
+  },
+  {
+    "id": "plinth__w800_d1000_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37752
+  },
+  {
+    "id": "floor__w800_d1000_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w800_d1000_brush1",
+    "objects": 254,
+    "unique_meshes": 4,
+    "file_bytes": 126456
+  },
+  {
+    "id": "roof__familyis1_w800_d1200_closed1",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 11808
+  },
+  {
+    "id": "plinth__w800_d1200_h100_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 20500
+  },
+  {
+    "id": "plinth__w800_d1200_h200_vent0",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 20500
+  },
+  {
+    "id": "plinth__w800_d1200_h200_vent1",
+    "objects": 38,
+    "unique_meshes": 4,
+    "file_bytes": 37032
+  },
+  {
+    "id": "floor__w800_d1200_brush0",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7404
+  },
+  {
+    "id": "floor__w800_d1200_brush1",
+    "objects": 254,
+    "unique_meshes": 4,
+    "file_bytes": 126208
+  },
+  {
+    "id": "rail__familyis1_he6_t1p5",
+    "objects": 8,
+    "unique_meshes": 3,
+    "file_bytes": 33836
+  },
+  {
+    "id": "rail__familyis1_he9_t1p5",
+    "objects": 8,
+    "unique_meshes": 3,
+    "file_bytes": 44412
+  },
+  {
+    "id": "rail__familyis1_he12_t1p5",
+    "objects": 9,
+    "unique_meshes": 3,
+    "file_bytes": 55412
+  },
+  {
+    "id": "rail__familyis1_he15_t1p5",
+    "objects": 9,
+    "unique_meshes": 3,
+    "file_bytes": 65984
+  },
+  {
+    "id": "rail__familyis1_he18_t1p5",
+    "objects": 10,
+    "unique_meshes": 3,
+    "file_bytes": 76976
+  },
+  {
+    "id": "rail__familyis1_he21_t1p5",
+    "objects": 11,
+    "unique_meshes": 3,
+    "file_bytes": 87968
+  },
+  {
+    "id": "rail__familyis1_he34_t2",
+    "objects": 13,
+    "unique_meshes": 3,
+    "file_bytes": 134660
+  },
+  {
+    "id": "rail__familyis1_he38_t2",
+    "objects": 14,
+    "unique_meshes": 3,
+    "file_bytes": 149180
+  },
+  {
+    "id": "rail__familyis1_he52_t2",
+    "objects": 17,
+    "unique_meshes": 3,
+    "file_bytes": 199780
+  },
+  {
+    "id": "rail__familyis1_he56_t2",
+    "objects": 18,
+    "unique_meshes": 3,
+    "file_bytes": 214312
+  },
+  {
+    "id": "baffle__w600_h2000",
+    "objects": 6,
+    "unique_meshes": 2,
+    "file_bytes": 14512
+  },
+  {
+    "id": "baffle__w600_h2200",
+    "objects": 6,
+    "unique_meshes": 2,
+    "file_bytes": 14544
+  },
+  {
+    "id": "baffle__w700_h2000",
+    "objects": 6,
+    "unique_meshes": 2,
+    "file_bytes": 14516
+  },
+  {
+    "id": "baffle__w700_h2200",
+    "objects": 6,
+    "unique_meshes": 2,
+    "file_bytes": 14548
+  },
+  {
+    "id": "baffle__w800_h2000",
+    "objects": 6,
+    "unique_meshes": 2,
+    "file_bytes": 14512
+  },
+  {
+    "id": "baffle__w800_h2200",
+    "objects": 6,
+    "unique_meshes": 2,
+    "file_bytes": 14540
+  },
+  {
+    "id": "c_channel__length600",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 32360
+  },
+  {
+    "id": "strut__length600",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 32324
+  },
+  {
+    "id": "c_channel__length700",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 37064
+  },
+  {
+    "id": "strut__length700",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 37032
+  },
+  {
+    "id": "c_channel__length800",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 41776
+  },
+  {
+    "id": "strut__length800",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 41740
+  },
+  {
+    "id": "c_channel__length900",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 46476
+  },
+  {
+    "id": "strut__length900",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 46440
+  },
+  {
+    "id": "c_channel__length1000",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 51184
+  },
+  {
+    "id": "strut__length1000",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 51152
+  },
+  {
+    "id": "c_channel__length1200",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 60588
+  },
+  {
+    "id": "strut__length1200",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 60556
+  },
+  {
+    "id": "cable_tray__w100_h2000",
+    "objects": 177,
+    "unique_meshes": 4,
+    "file_bytes": 182180
+  },
+  {
+    "id": "cable_tray__w150_h2000",
+    "objects": 177,
+    "unique_meshes": 4,
+    "file_bytes": 182180
+  },
+  {
+    "id": "cable_tray__w200_h2000",
+    "objects": 177,
+    "unique_meshes": 4,
+    "file_bytes": 182180
+  },
+  {
+    "id": "cable_manager__w90_h1822p45_d112",
+    "objects": 171,
+    "unique_meshes": 5,
+    "file_bytes": 185020
+  },
+  {
+    "id": "cable_tray__w100_h2200",
+    "objects": 197,
+    "unique_meshes": 4,
+    "file_bytes": 200008
+  },
+  {
+    "id": "cable_tray__w150_h2200",
+    "objects": 197,
+    "unique_meshes": 4,
+    "file_bytes": 200008
+  },
+  {
+    "id": "cable_tray__w200_h2200",
+    "objects": 197,
+    "unique_meshes": 4,
+    "file_bytes": 200008
+  },
+  {
+    "id": "cable_manager__w90_h2000p2500000000002_d112",
+    "objects": 187,
+    "unique_meshes": 5,
+    "file_bytes": 200320
+  },
+  {
+    "id": "earth_bus__length440",
+    "objects": 17,
+    "unique_meshes": 5,
+    "file_bytes": 29868
+  },
+  {
+    "id": "earth_bus__length597",
+    "objects": 17,
+    "unique_meshes": 5,
+    "file_bytes": 29172
+  },
+  {
+    "id": "earth_bus__length1880",
+    "objects": 19,
+    "unique_meshes": 5,
+    "file_bytes": 30036
+  },
+  {
+    "id": "blank__he1_brush0",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 13296
+  },
+  {
+    "id": "blank__he2_brush0",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 13288
+  },
+  {
+    "id": "blank__he3_brush0",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 13284
+  },
+  {
+    "id": "blank__he5_brush0",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 13284
+  },
+  {
+    "id": "blank__he1_brush1",
+    "objects": 233,
+    "unique_meshes": 4,
+    "file_bytes": 114516
+  },
+  {
+    "id": "shelf__w445_d250_h44p45_t1p5_slide0",
+    "objects": 8,
+    "unique_meshes": 3,
+    "file_bytes": 20240
+  },
+  {
+    "id": "shelf__w445_d400_h88p9_t1p5_slide0",
+    "objects": 8,
+    "unique_meshes": 3,
+    "file_bytes": 21020
+  },
+  {
+    "id": "shelf__w420_d400_h88p9_t1p5_slide1",
+    "objects": 19,
+    "unique_meshes": 6,
+    "file_bytes": 12353588
+  },
+  {
+    "id": "shelf__w448_d400_h44p45_t1_slide0",
+    "objects": 15,
+    "unique_meshes": 4,
+    "file_bytes": 13153392
+  },
+  {
+    "id": "shelf__w448_d500_h44p45_t1_slide0",
+    "objects": 17,
+    "unique_meshes": 4,
+    "file_bytes": 9376864
+  },
+  {
+    "id": "shelf__w448_d600_h44p45_t1_slide0",
+    "objects": 18,
+    "unique_meshes": 4,
+    "file_bytes": 14939764
+  },
+  {
+    "id": "shelf__w422_d400_h44p45_t1_slide1",
+    "objects": 19,
+    "unique_meshes": 6,
+    "file_bytes": 12412812
+  },
+  {
+    "id": "shelf__w422_d500_h44p45_t1_slide1",
+    "objects": 21,
+    "unique_meshes": 6,
+    "file_bytes": 8853076
+  },
+  {
+    "id": "shelf__w422_d600_h44p45_t1_slide1",
+    "objects": 22,
+    "unique_meshes": 6,
+    "file_bytes": 14097728
+  },
+  {
+    "id": "shelf__w410_d500_h59_t2_slide1",
+    "objects": 21,
+    "unique_meshes": 6,
+    "file_bytes": 8599428
+  },
+  {
+    "id": "drawer__he1_d485_iw415_id420_ih35",
+    "objects": 14,
+    "unique_meshes": 10,
+    "file_bytes": 60536
+  },
+  {
+    "id": "drawer__he2_d395_iw408_id387_ih78",
+    "objects": 14,
+    "unique_meshes": 10,
+    "file_bytes": 61196
+  },
+  {
+    "id": "filter_fan__w148_d64p5",
+    "objects": 44,
+    "unique_meshes": 14,
+    "file_bytes": 143056
+  },
+  {
+    "id": "filter_fan__w250_d126",
+    "objects": 54,
+    "unique_meshes": 14,
+    "file_bytes": 147388
+  },
+  {
+    "id": "led_rack__w448_d54p5_h26",
+    "objects": 4,
+    "unique_meshes": 2,
+    "file_bytes": 12940
+  },
+  {
+    "id": "pocket__w264_h236_d32p5",
+    "objects": 7,
+    "unique_meshes": 4,
+    "file_bytes": 25180
+  },
+  {
+    "id": "handle__w40_h240_d26_variantwired",
+    "objects": 8,
+    "unique_meshes": 6,
+    "file_bytes": 34964
+  },
+  {
+    "id": "handle__w40_h240_d26_variantwireless",
+    "objects": 8,
+    "unique_meshes": 6,
+    "file_bytes": 34988
+  },
+  {
+    "id": "handle__w40_h240_d26_variantstandalone",
+    "objects": 8,
+    "unique_meshes": 6,
+    "file_bytes": 35008
+  },
+  {
+    "id": "handle__w36_h170_d18_variant1150",
+    "objects": 6,
+    "unique_meshes": 4,
+    "file_bytes": 25440
+  },
+  {
+    "id": "electronics__w135_h33_d126_variantaccess",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 14492
+  },
+  {
+    "id": "electronics__w135_h33_d235_variantlocking",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 14500
+  },
+  {
+    "id": "electronics__w140_h33_d123_variantcontrol",
+    "objects": 7,
+    "unique_meshes": 2,
+    "file_bytes": 14508
+  },
+  {
+    "id": "electronics__w64_h113_d12_variantkeypad",
+    "objects": 15,
+    "unique_meshes": 2,
+    "file_bytes": 17776
+  },
+  {
+    "id": "electronics__w9p5_h7_d50_variantdoorcontact",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7524
+  },
+  {
+    "id": "electronics__w85p6_h53p98_d0p76_variantrfid",
+    "objects": 3,
+    "unique_meshes": 1,
+    "file_bytes": 7520
+  },
+  {
+    "id": "cable_panel__he1",
+    "objects": 43,
+    "unique_meshes": 3,
+    "file_bytes": 35120
+  },
+  {
+    "id": "cable_panel__he2",
+    "objects": 43,
+    "unique_meshes": 3,
+    "file_bytes": 35120
+  },
+  {
+    "id": "slide_rail__length547",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 34744
+  },
+  {
+    "id": "slide_rail__length647",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 39460
+  },
+  {
+    "id": "slide_rail__length747",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 44156
+  },
+  {
+    "id": "roof_fans__w280_d140_h45",
+    "objects": 35,
+    "unique_meshes": 9,
+    "file_bytes": 113756
+  },
+  {
+    "id": "caster__h100",
+    "objects": 9,
+    "unique_meshes": 5,
+    "file_bytes": 35212
+  },
+  {
+    "id": "sensor__diameter9_length110",
+    "objects": 4,
+    "unique_meshes": 2,
+    "file_bytes": 12160
+  },
+  {
+    "id": "sensor__diameter5_length50",
+    "objects": 4,
+    "unique_meshes": 2,
+    "file_bytes": 12096
+  },
+  {
+    "id": "leak_sensor__w44_h16_d29",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 14504
+  },
+  {
+    "id": "rack_controller__w437_d210_he1_fans0",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19172
+  },
+  {
+    "id": "rack_controller__w437_d375_he1_fans6",
+    "objects": 101,
+    "unique_meshes": 11,
+    "file_bytes": 157512
+  },
+  {
+    "id": "sidecooler_core__w300_h2000_d1000_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 168480
+  },
+  {
+    "id": "cooler_door__w300_h2000_closed0_generationenterprise2026",
+    "objects": 36,
+    "unique_meshes": 10,
+    "file_bytes": 1069920
+  },
+  {
+    "id": "cooler_door__w300_h2000_closed1_generationenterprise2026",
+    "objects": 22,
+    "unique_meshes": 11,
+    "file_bytes": 71200
+  },
+  {
+    "id": "coil_v__h2000_d1000_generationenterprise2026",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 817272
+  },
+  {
+    "id": "sidecooler_core__w300_h2000_d1200_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 167104
+  },
+  {
+    "id": "coil_v__h2000_d1200_generationenterprise2026",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 833804
+  },
+  {
+    "id": "sidecooler_core__w300_h2000_d1400_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 167792
+  },
+  {
+    "id": "coil_v__h2000_d1400_generationenterprise2026",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 829124
+  },
+  {
+    "id": "sidecooler_core__w300_h2200_d1000_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 177996
+  },
+  {
+    "id": "cooler_door__w300_h2200_closed0_generationenterprise2026",
+    "objects": 37,
+    "unique_meshes": 9,
+    "file_bytes": 807116
+  },
+  {
+    "id": "cooler_door__w300_h2200_closed1_generationenterprise2026",
+    "objects": 22,
+    "unique_meshes": 11,
+    "file_bytes": 71876
+  },
+  {
+    "id": "coil_v__h2200_d1000_generationenterprise2026",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 906888
+  },
+  {
+    "id": "sidecooler_core__w300_h2200_d1200_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 176620
+  },
+  {
+    "id": "coil_v__h2200_d1200_generationenterprise2026",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 927380
+  },
+  {
+    "id": "sidecooler_core__w300_h2200_d1400_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 177308
+  },
+  {
+    "id": "coil_v__h2200_d1400_generationenterprise2026",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 922700
+  },
+  {
+    "id": "sidecooler_core__w300_h2400_d1000_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 187416
+  },
+  {
+    "id": "cooler_door__w300_h2400_closed0_generationenterprise2026",
+    "objects": 39,
+    "unique_meshes": 10,
+    "file_bytes": 1321864
+  },
+  {
+    "id": "cooler_door__w300_h2400_closed1_generationenterprise2026",
+    "objects": 22,
+    "unique_meshes": 11,
+    "file_bytes": 71196
+  },
+  {
+    "id": "coil_v__h2400_d1000_generationenterprise2026",
+    "objects": 1150,
+    "unique_meshes": 37,
+    "file_bytes": 1015608
+  },
+  {
+    "id": "sidecooler_core__w300_h2400_d1200_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 186040
+  },
+  {
+    "id": "coil_v__h2400_d1200_generationenterprise2026",
+    "objects": 1150,
+    "unique_meshes": 37,
+    "file_bytes": 1038784
+  },
+  {
+    "id": "sidecooler_core__w300_h2400_d1400_generationenterprise2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 186728
+  },
+  {
+    "id": "coil_v__h2400_d1400_generationenterprise2026",
+    "objects": 1150,
+    "unique_meshes": 37,
+    "file_bytes": 1033408
+  },
+  {
+    "id": "sidecooler_core__w297_h2000_d1000_generationcw2022",
+    "objects": 44,
+    "unique_meshes": 12,
+    "file_bytes": 176528
+  },
+  {
+    "id": "coil_v__h2000_d1000_generationcw2022",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 835048
+  },
+  {
+    "id": "cooler_door__w297_h2000_closed0_generationcw2022",
+    "objects": 36,
+    "unique_meshes": 10,
+    "file_bytes": 1061756
+  },
+  {
+    "id": "cooler_door__w297_h2000_closed1_generationcw2022",
+    "objects": 22,
+    "unique_meshes": 11,
+    "file_bytes": 72144
+  },
+  {
+    "id": "sidecooler_core__w297_h2000_d1200_generationcw2022",
+    "objects": 44,
+    "unique_meshes": 12,
+    "file_bytes": 175156
+  },
+  {
+    "id": "coil_v__h2000_d1200_generationcw2022",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 851580
+  },
+  {
+    "id": "sidecooler_core__w297_h2200_d1000_generationcw2022",
+    "objects": 44,
+    "unique_meshes": 12,
+    "file_bytes": 186044
+  },
+  {
+    "id": "coil_v__h2200_d1000_generationcw2022",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 926676
+  },
+  {
+    "id": "cooler_door__w297_h2200_closed0_generationcw2022",
+    "objects": 37,
+    "unique_meshes": 9,
+    "file_bytes": 801892
+  },
+  {
+    "id": "cooler_door__w297_h2200_closed1_generationcw2022",
+    "objects": 22,
+    "unique_meshes": 11,
+    "file_bytes": 71452
+  },
+  {
+    "id": "sidecooler_core__w297_h2200_d1200_generationcw2022",
+    "objects": 44,
+    "unique_meshes": 12,
+    "file_bytes": 184672
+  },
+  {
+    "id": "coil_v__h2200_d1200_generationcw2022",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 947172
+  },
+  {
+    "id": "sidecooler_core__w300_h2200_d1200_generationhpc2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 175860
+  },
+  {
+    "id": "coil_v__h2200_d1200_generationhpc2026",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 917996
+  },
+  {
+    "id": "sidecooler_core__w300_h2000_d1000_generationdx2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 168136
+  },
+  {
+    "id": "coil_v__h2000_d1000_generationdx2026",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 814456
+  },
+  {
+    "id": "sidecooler_core__w300_h2000_d1200_generationdx2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 166760
+  },
+  {
+    "id": "coil_v__h2000_d1200_generationdx2026",
+    "objects": 936,
+    "unique_meshes": 30,
+    "file_bytes": 830988
+  },
+  {
+    "id": "sidecooler_core__w300_h2200_d1000_generationdx2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 177652
+  },
+  {
+    "id": "coil_v__h2200_d1000_generationdx2026",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 903752
+  },
+  {
+    "id": "sidecooler_core__w300_h2200_d1200_generationdx2026",
+    "objects": 42,
+    "unique_meshes": 11,
+    "file_bytes": 176276
+  },
+  {
+    "id": "coil_v__h2200_d1200_generationdx2026",
+    "objects": 1042,
+    "unique_meshes": 33,
+    "file_bytes": 924248
+  },
+  {
+    "id": "ec_fan__w260_h300_d190_generationenterprise2026",
+    "objects": 23,
+    "unique_meshes": 8,
+    "file_bytes": 223848
+  },
+  {
+    "id": "pipe_set__generationenterprise2026_top0",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 76860
+  },
+  {
+    "id": "pipe_set__generationenterprise2026_top1",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 76988
+  },
+  {
+    "id": "ec_fan__w260_h300_d190_generationcw2022",
+    "objects": 23,
+    "unique_meshes": 8,
+    "file_bytes": 224208
+  },
+  {
+    "id": "pipe_set__generationcw2022_top0",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 77124
+  },
+  {
+    "id": "pipe_set__generationcw2022_top1",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 77252
+  },
+  {
+    "id": "ec_fan__w260_h350_d190_generationhpc2026",
+    "objects": 23,
+    "unique_meshes": 8,
+    "file_bytes": 224528
+  },
+  {
+    "id": "pipe_set__generationhpc2026_top0",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 76884
+  },
+  {
+    "id": "pipe_set__generationhpc2026_top1",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 77012
+  },
+  {
+    "id": "ec_fan__w260_h300_d190_generationdx2026",
+    "objects": 23,
+    "unique_meshes": 8,
+    "file_bytes": 223840
+  },
+  {
+    "id": "pipe_set__generationdx2026_top0",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 76864
+  },
+  {
+    "id": "pipe_set__generationdx2026_top1",
+    "objects": 17,
+    "unique_meshes": 9,
+    "file_bytes": 76992
+  },
+  {
+    "id": "backcooler__w600_h2000_d120_sideleft_top0",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 95980
+  },
+  {
+    "id": "backcooler__w600_h2000_d120_sideleft_top1",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 95980
+  },
+  {
+    "id": "backcooler__w600_h2000_d120_sideright_top0",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 96080
+  },
+  {
+    "id": "backcooler__w600_h2000_d120_sideright_top1",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 96080
+  },
+  {
+    "id": "ivu__w403_h1702_d153",
+    "objects": 82,
+    "unique_meshes": 16,
+    "file_bytes": 171320
+  },
+  {
+    "id": "backcooler__w700_h2000_d120_sideleft_top0",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103644
+  },
+  {
+    "id": "backcooler__w700_h2000_d120_sideleft_top1",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103644
+  },
+  {
+    "id": "backcooler__w700_h2000_d120_sideright_top0",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103732
+  },
+  {
+    "id": "backcooler__w700_h2000_d120_sideright_top1",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103728
+  },
+  {
+    "id": "ivu__w503_h1702_d153",
+    "objects": 82,
+    "unique_meshes": 16,
+    "file_bytes": 171312
+  },
+  {
+    "id": "backcooler__w800_h2000_d120_sideleft_top0",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110476
+  },
+  {
+    "id": "backcooler__w800_h2000_d120_sideleft_top1",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110476
+  },
+  {
+    "id": "backcooler__w800_h2000_d120_sideright_top0",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110604
+  },
+  {
+    "id": "backcooler__w800_h2000_d120_sideright_top1",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110600
+  },
+  {
+    "id": "ivu__w603_h1702_d153",
+    "objects": 82,
+    "unique_meshes": 16,
+    "file_bytes": 171312
+  },
+  {
+    "id": "backcooler__w600_h2200_d120_sideleft_top0",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 95392
+  },
+  {
+    "id": "backcooler__w600_h2200_d120_sideleft_top1",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 95388
+  },
+  {
+    "id": "backcooler__w600_h2200_d120_sideright_top0",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 95492
+  },
+  {
+    "id": "backcooler__w600_h2200_d120_sideright_top1",
+    "objects": 105,
+    "unique_meshes": 9,
+    "file_bytes": 95488
+  },
+  {
+    "id": "ivu__w403_h1902_d153",
+    "objects": 82,
+    "unique_meshes": 16,
+    "file_bytes": 171320
+  },
+  {
+    "id": "backcooler__w700_h2200_d120_sideleft_top0",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103180
+  },
+  {
+    "id": "backcooler__w700_h2200_d120_sideleft_top1",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103176
+  },
+  {
+    "id": "backcooler__w700_h2200_d120_sideright_top0",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103268
+  },
+  {
+    "id": "backcooler__w700_h2200_d120_sideright_top1",
+    "objects": 123,
+    "unique_meshes": 9,
+    "file_bytes": 103264
+  },
+  {
+    "id": "ivu__w503_h1902_d153",
+    "objects": 82,
+    "unique_meshes": 16,
+    "file_bytes": 171312
+  },
+  {
+    "id": "backcooler__w800_h2200_d120_sideleft_top0",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110124
+  },
+  {
+    "id": "backcooler__w800_h2200_d120_sideleft_top1",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110120
+  },
+  {
+    "id": "backcooler__w800_h2200_d120_sideright_top0",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110252
+  },
+  {
+    "id": "backcooler__w800_h2200_d120_sideright_top1",
+    "objects": 139,
+    "unique_meshes": 9,
+    "file_bytes": 110248
+  },
+  {
+    "id": "ivu__w603_h1902_d153",
+    "objects": 82,
+    "unique_meshes": 16,
+    "file_bytes": 171312
+  },
+  {
+    "id": "slotin__w105_h1710_d934_sideleft_top0",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 189604
+  },
+  {
+    "id": "slotin__w105_h1710_d934_sideleft_top1",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 189672
+  },
+  {
+    "id": "slotin__w105_h1710_d934_sideright_top0",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 189604
+  },
+  {
+    "id": "slotin__w105_h1710_d934_sideright_top1",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 189672
+  },
+  {
+    "id": "slotin__w105_h1710_d1134_sideleft_top0",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 190136
+  },
+  {
+    "id": "slotin__w105_h1710_d1134_sideleft_top1",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 189664
+  },
+  {
+    "id": "slotin__w105_h1710_d1134_sideright_top0",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 190136
+  },
+  {
+    "id": "slotin__w105_h1710_d1134_sideright_top1",
+    "objects": 78,
+    "unique_meshes": 17,
+    "file_bytes": 189664
+  },
+  {
+    "id": "dlc__w482p6_h266p70000000000005_d1000_extreme0",
+    "objects": 14,
+    "unique_meshes": 9,
+    "file_bytes": 44456
+  },
+  {
+    "id": "dlc__w482p6_h266p70000000000005_d1000_extreme1",
+    "objects": 14,
+    "unique_meshes": 9,
+    "file_bytes": 44456
+  },
+  {
+    "id": "manifold__w50_d50_h1601_ports31_couplinguqd02",
+    "objects": 69,
+    "unique_meshes": 5,
+    "file_bytes": 72644
+  },
+  {
+    "id": "manifold__w50_d50_h1601_ports31_couplinguqd04",
+    "objects": 69,
+    "unique_meshes": 5,
+    "file_bytes": 72644
+  },
+  {
+    "id": "manifold__w50_d50_h1601_ports31_couplinguqd06",
+    "objects": 69,
+    "unique_meshes": 5,
+    "file_bytes": 72644
+  },
+  {
+    "id": "manifold__w50_d50_h1601_ports31_couplinguqd08",
+    "objects": 69,
+    "unique_meshes": 5,
+    "file_bytes": 72644
+  },
+  {
+    "id": "manifold__w50_d50_h1906_ports38_couplinguqd02",
+    "objects": 83,
+    "unique_meshes": 5,
+    "file_bytes": 78844
+  },
+  {
+    "id": "manifold__w50_d50_h1906_ports38_couplinguqd04",
+    "objects": 83,
+    "unique_meshes": 5,
+    "file_bytes": 78844
+  },
+  {
+    "id": "manifold__w50_d50_h1906_ports38_couplinguqd06",
+    "objects": 83,
+    "unique_meshes": 5,
+    "file_bytes": 78844
+  },
+  {
+    "id": "manifold__w50_d50_h1906_ports38_couplinguqd08",
+    "objects": 83,
+    "unique_meshes": 5,
+    "file_bytes": 78844
+  },
+  {
+    "id": "outdoor__w809_h630_d300_fans1_kw4p5",
+    "objects": 47,
+    "unique_meshes": 16,
+    "file_bytes": 189732
+  },
+  {
+    "id": "outdoor__w950_h943_d330_fans1_kw8",
+    "objects": 60,
+    "unique_meshes": 16,
+    "file_bytes": 195204
+  },
+  {
+    "id": "outdoor__w1050_h1338_d370_fans2_kw10",
+    "objects": 92,
+    "unique_meshes": 16,
+    "file_bytes": 209288
+  },
+  {
+    "id": "outdoor__w1050_h1338_d370_fans2_kw15",
+    "objects": 92,
+    "unique_meshes": 16,
+    "file_bytes": 209288
+  },
+  {
+    "id": "outdoor__w1050_h1338_d370_fans2_kw20",
+    "objects": 92,
+    "unique_meshes": 16,
+    "file_bytes": 209288
+  },
+  {
+    "id": "outdoor__w1050_h1338_d370_fans2_kw25",
+    "objects": 92,
+    "unique_meshes": 16,
+    "file_bytes": 209288
+  },
+  {
+    "id": "chiller__w1025_d1700_h2121_kw11p3",
+    "objects": 127,
+    "unique_meshes": 15,
+    "file_bytes": 218056
+  },
+  {
+    "id": "chiller__w1025_d1700_h2121_kw14p9",
+    "objects": 127,
+    "unique_meshes": 15,
+    "file_bytes": 218056
+  },
+  {
+    "id": "chiller__w1025_d2330_h2121_kw26p9",
+    "objects": 127,
+    "unique_meshes": 15,
+    "file_bytes": 218632
+  },
+  {
+    "id": "chiller__w1025_d2330_h2221_kw47",
+    "objects": 132,
+    "unique_meshes": 15,
+    "file_bytes": 220720
+  },
+  {
+    "id": "outdoor__w1126_h873_d486_fans1_kw5",
+    "objects": 57,
+    "unique_meshes": 16,
+    "file_bytes": 194900
+  },
+  {
+    "id": "outdoor__w1126_h873_d486_fans1_kw8",
+    "objects": 57,
+    "unique_meshes": 16,
+    "file_bytes": 194900
+  },
+  {
+    "id": "outdoor__w1276_h973_d522_fans1_kw13",
+    "objects": 61,
+    "unique_meshes": 16,
+    "file_bytes": 195228
+  },
+  {
+    "id": "outdoor__w1126_h1378_d509_fans2_kw18",
+    "objects": 94,
+    "unique_meshes": 16,
+    "file_bytes": 209884
+  },
+  {
+    "id": "outdoor__w1276_h1580_d540_fans2_kw22",
+    "objects": 102,
+    "unique_meshes": 16,
+    "file_bytes": 213284
+  },
+  {
+    "id": "outdoor__w1276_h1580_d540_fans2_kw26",
+    "objects": 102,
+    "unique_meshes": 16,
+    "file_bytes": 213284
+  },
+  {
+    "id": "aisle_roof__aisle1000_length300",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 18876
+  },
+  {
+    "id": "aisle_roof__aisle1000_length600",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19556
+  },
+  {
+    "id": "aisle_roof__aisle1000_length700",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19552
+  },
+  {
+    "id": "aisle_roof__aisle1000_length800",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19552
+  },
+  {
+    "id": "aisle_door__aisle1000_h2000_styleslide_double",
+    "objects": 35,
+    "unique_meshes": 7,
+    "file_bytes": 55544
+  },
+  {
+    "id": "aisle_door__aisle1000_h2000_stylehinged_double",
+    "objects": 46,
+    "unique_meshes": 10,
+    "file_bytes": 74716
+  },
+  {
+    "id": "aisle_door__aisle1000_h2000_styleslide_single",
+    "objects": 19,
+    "unique_meshes": 7,
+    "file_bytes": 48308
+  },
+  {
+    "id": "aisle_door__aisle1000_h2200_styleslide_double",
+    "objects": 35,
+    "unique_meshes": 7,
+    "file_bytes": 55544
+  },
+  {
+    "id": "aisle_door__aisle1000_h2200_stylehinged_double",
+    "objects": 46,
+    "unique_meshes": 10,
+    "file_bytes": 75560
+  },
+  {
+    "id": "aisle_door__aisle1000_h2200_styleslide_single",
+    "objects": 19,
+    "unique_meshes": 7,
+    "file_bytes": 48308
+  },
+  {
+    "id": "aisle_roof__aisle1200_length300",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 18908
+  },
+  {
+    "id": "aisle_roof__aisle1200_length600",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19588
+  },
+  {
+    "id": "aisle_roof__aisle1200_length700",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19580
+  },
+  {
+    "id": "aisle_roof__aisle1200_length800",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19580
+  },
+  {
+    "id": "aisle_door__aisle1200_h2000_styleslide_double",
+    "objects": 35,
+    "unique_meshes": 7,
+    "file_bytes": 55524
+  },
+  {
+    "id": "aisle_door__aisle1200_h2000_stylehinged_double",
+    "objects": 46,
+    "unique_meshes": 10,
+    "file_bytes": 74716
+  },
+  {
+    "id": "aisle_door__aisle1200_h2000_styleslide_single",
+    "objects": 19,
+    "unique_meshes": 7,
+    "file_bytes": 48280
+  },
+  {
+    "id": "aisle_door__aisle1200_h2200_styleslide_double",
+    "objects": 35,
+    "unique_meshes": 7,
+    "file_bytes": 55524
+  },
+  {
+    "id": "aisle_door__aisle1200_h2200_stylehinged_double",
+    "objects": 46,
+    "unique_meshes": 10,
+    "file_bytes": 75560
+  },
+  {
+    "id": "aisle_door__aisle1200_h2200_styleslide_single",
+    "objects": 19,
+    "unique_meshes": 7,
+    "file_bytes": 48280
+  },
+  {
+    "id": "aisle_roof__aisle1800_length300",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19588
+  },
+  {
+    "id": "aisle_roof__aisle1800_length600",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 20268
+  },
+  {
+    "id": "aisle_roof__aisle1800_length700",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19580
+  },
+  {
+    "id": "aisle_roof__aisle1800_length800",
+    "objects": 5,
+    "unique_meshes": 3,
+    "file_bytes": 19580
+  },
+  {
+    "id": "aisle_door__aisle1800_h2000_styleslide_double",
+    "objects": 35,
+    "unique_meshes": 7,
+    "file_bytes": 55524
+  },
+  {
+    "id": "aisle_door__aisle1800_h2000_stylehinged_double",
+    "objects": 46,
+    "unique_meshes": 10,
+    "file_bytes": 75376
+  },
+  {
+    "id": "aisle_door__aisle1800_h2200_styleslide_double",
+    "objects": 35,
+    "unique_meshes": 7,
+    "file_bytes": 55524
+  },
+  {
+    "id": "aisle_door__aisle1800_h2200_stylehinged_double",
+    "objects": 46,
+    "unique_meshes": 10,
+    "file_bytes": 75536
+  },
+  {
+    "id": "aisle_led__w1197_d297_h50",
+    "objects": 4,
+    "unique_meshes": 2,
+    "file_bytes": 13620
+  },
+  {
+    "id": "aisle_riser__w2400_h100_d22",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 13692
+  },
+  {
+    "id": "aisle_riser__w2400_h200_d22",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 14376
+  },
+  {
+    "id": "aisle_end__w1200_h800_d22",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 13692
+  },
+  {
+    "id": "aisle_end__w1800_h800_d22",
+    "objects": 5,
+    "unique_meshes": 2,
+    "file_bytes": 14372
+  }
+]

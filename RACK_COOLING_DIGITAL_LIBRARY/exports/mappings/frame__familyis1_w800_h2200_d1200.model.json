@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/frame__familyis1_w800_h2200_d1200.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

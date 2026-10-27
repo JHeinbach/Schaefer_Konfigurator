@@ -212,7 +212,7 @@ function setSaveState(st) {
 }
 // Lokale Sicherung jeder Änderung (Gäste und Angemeldete) – nach dem Neuladen geht nichts verloren
 function persistDraft() {
-  if (!P.id || !App.state) return true;
+  if (CONFIG.editorPreview || !P.id || !App.state) return true;
   // Bei einem Konflikt bleibt die alte lokale Fassung zusätzlich erhalten.
   if (App.localDraftConflict && !LS.set(draftKey() + ':konflikt', JSON.stringify(App.localDraftConflict))) return false;
   const ok = LS.set(draftKey(), JSON.stringify({ v: App.state, quantity: App.ui.qty || 1, t: Date.now(), name: cfgTitle(), savedId: App.saved?.id || null, savedRevision: App.saved?.revision || null }));
@@ -221,7 +221,7 @@ function persistDraft() {
   return ok;
 }
 function saveSoon() {
-  if (!P.id || !App.state) return;
+  if (CONFIG.editorPreview || !P.id || !App.state) return;
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     persistDraft();

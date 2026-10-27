@@ -1,0 +1,14 @@
+{
+  "type": "glb",
+  "url": "../modules/cable_manager__w90_h1822p45_d112.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [],
+  "animations": []
+}

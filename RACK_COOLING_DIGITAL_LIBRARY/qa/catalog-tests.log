@@ -1,0 +1,22 @@
+test_accessory_heading_context (__main__.CatalogTests.test_accessory_heading_context) ... ok
+test_all_recipe_modules_exist (__main__.CatalogTests.test_all_recipe_modules_exist) ... ok
+test_ambiguous_article_blocked (__main__.CatalogTests.test_ambiguous_article_blocked) ... ok
+test_base_codes_do_not_silently_translate (__main__.CatalogTests.test_base_codes_do_not_silently_translate) ... ok
+test_colocation_u_counts (__main__.CatalogTests.test_colocation_u_counts) ... ok
+test_complete_pages (__main__.CatalogTests.test_complete_pages) ... ok
+test_cooling_article_coverage (__main__.CatalogTests.test_cooling_article_coverage) ... ok
+test_current_code_roundtrip (__main__.CatalogTests.test_current_code_roundtrip) ... ok
+test_foot_centres_family_specific (__main__.CatalogTests.test_foot_centres_family_specific) ... ok
+test_hpc_specific (__main__.CatalogTests.test_hpc_specific) ... ok
+test_independent_article_inventory (__main__.CatalogTests.test_independent_article_inventory) ... ok
+test_legacy_depth_1400_rejected (__main__.CatalogTests.test_legacy_depth_1400_rejected) ... ok
+test_no_invented_articles (__main__.CatalogTests.test_no_invented_articles) ... ok
+test_nt_count (__main__.CatalogTests.test_nt_count) ... ok
+test_open_fanless_rejected (__main__.CatalogTests.test_open_fanless_rejected) ... ok
+test_six_fans_at_2000_rejected (__main__.CatalogTests.test_six_fans_at_2000_rejected) ... ok
+test_unmeasured_special_geometry_rejected (__main__.CatalogTests.test_unmeasured_special_geometry_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.043s
+
+OK

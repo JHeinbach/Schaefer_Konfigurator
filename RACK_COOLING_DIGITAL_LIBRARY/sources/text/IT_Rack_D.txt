@@ -1,0 +1,3238 @@
+=== PDF PAGE 1 ===
+Intelligente Server- und
+Netzwerklösungen
+für Ihre IT-Umgebung
+Vielfältige Rack-Konzepte für Ihre Anwendungen in
+Rechenzentren sowie kompakte und standardisierte
+Lösungen für Netzwerkumgebungen
+www.schaefer-it-systems.de
+1
+
+=== PDF PAGE 2 ===
+SCHÄFER IT-Systems –
+der Spezialist
+für IT-Infrastrukturen
+SCHÄFER IT-Systems ist Teil der international erfolgreichen Das Rechenzentrum der Zukunft ist das, was uns antreibt. Mit
+SCHÄFER WERKE Gruppe und innovativer Hersteller von maß- Produkten, die Kosten und Energie sparen, sind wir Ihr kom-
+geschneiderten Netzwerk- und Serverschranklösungen sowie petenter Ansprechpartner. Mit unseren IT-Racks und Konzepten
+Rechenzentrumslösungen für konventionelle und komplexe leisten wir einen aktiven Beitrag zur Energieeffizienz und
+Anwendungen. An unserem Standort in Betzdorf/Sieg ent- beeinflussen alle wichtigen Komponenten der Infrastruktur des
+wickeln und produzieren wir für unsere Kunden neben inno- gesamten Rechenzentrums positiv.
+vativen Server- und Netzwerkschränken auch kundenspezifi-
+sche Rechenzentrumslösungen. Als Teil der inhabergeführten SCHÄFER WERKE Gruppe mit
+Hauptsitz in Neunkirchen im Siegerland sind wir mit diversifizier-
+Neben Rechenzentren werden unsere Schrankserien auch in ten Geschäftsbereichen weltweit tätig. An unseren hoch-
+Büroumgebungen und dem industriellen Umfeld eingesetzt. modernen Standorten in Deutschland, der Tschechischen Repu-
+Hier bieten wir mit der Schrankserie PX sowie den NT Box blik und in den USA tragen täglich über 1.100 Mitarbeitende
+Gehäusen wirtschaftliche und hoch verfügbare Produkte an. zum Erfolg der SCHÄFER WERKE Gruppe bei.
+2
+
+=== PDF PAGE 3 ===
+I. Unternehmen
+I. Unternehmen 2 SCHÄFER IT-Sicherheitskonzept – Schutz für Ihr
+SCHÄFER IT-Systems – der Spezialist für IT-Infrastrukturen 2 Rechenzentrum 42
+iQdata – die ganzheitliche Systemlösung 4 Schwenkgriff-Komponenten für IT-Rack-Schließsysteme 44
+Kommunikationsmodule für IT-Rack-Schließsysteme 47
+II. Einführung 6 Zubehör für IT Rack-Schließsystem 49
+Das umfassende IT-Schränkeportfolio von SCHÄFER:
+SCHÄFER PX Rack – der standardisierte Netzwerkschrank 52
+für jede Anwendung die perfekte Lösung 6
+SCHÄFER PX Rack – die praktische und effiziente Lösung 54
+SCHÄFER PX Rack – Netzwerkracks mit Rückwand 56
+III. Anwendungen 8 SCHÄFER PX Rack – Serverracks mit optimaler 58
+Anwendungen von IT-Racksystemen in modernen Wärmeableitung
+Rechenzentren 8 PX Rack Systemzubehör 60
+Anwendungen von IT-Racksystemen in dezentralen SCHÄFER NT Box – montagefreundliche Kleingehäuse 62
+Edge-Anwendungen 10 SCHÄFER NT Box – für Wandmontage oder
+Bodenaufstellung 64
+Anwendungen von IT-Racksystemen in
+SCHÄFER NT Box – kompakt und wirtschaftlich 66
+Netzwerkumgebungen 12
+SCHÄFER NT Box 3-teilig – der ideale Wandverteiler 68
+SCHÄFER NT Mini Rack 18 HE – die kompakte Lösung 70
+IV. Lösungen 14
+SCHÄFER NT Box Slimline – schlank und
+IT-Rack IS-1 Schranksystem 14 montagefreundlich 72
+IT-Rack IS-1 für Netzwerkanwendungen 16 SCHÄFER NT Boxen – Fachböden-Kompatibilität 74
+IT-Rack IS-1 für Rechenzentrumsanwendungen 18 Zubehör NT Box 76
+IT-Rack IS-1 Colocationrack für
+Rechenzentrumsbetreiber 20
+V. Zubehör allgemein (19") 78
+IT-Rack IS-1 Komplettschränke für anspruchsvolle
+VI. Service und Support 88
+Umgebungen 22
+IT-Rack IS-1 Systemzubehör 24 VII. Individuelle Beratung 89
+Kabelmanagement im Rechenzentrum 38 VIII. Unternehmensgruppe SCHÄFER WERKE 90
+3
+
+=== PDF PAGE 4 ===
+iQdata –
+die ganzheitliche
+Systemlösung
+Rack Cooling Power
+ Netzwerk- und Serverracks  Lüfter  Basic Rack PDUs
+ Colocationracks  WallCooler  Smart Rack PDUs
+ Kabelmanagement  Slot-InCooler  USV-Systeme
+ Zubehör  Einhausung  Stromschienensysteme
+ SideCooler
+ BackCooler/IVU
+ Kaltwassersätze
+ Freikühler
+ In-RackCooler
+4
+
+=== PDF PAGE 5 ===
+I. Unternehmen
+Monitoring Security Service
+ Rack Monitoring Systeme  Brandfrüherkennung  Planungsunterstützungen
+ Room Monitoring Systeme  Rack-Löschsysteme  Energieeffizienzanalysen
+ DCIM  Türschließsysteme  Wartung/Ersatzteile
+ Inbetrieb- und Werkabnahmen
+ Montagen
+ Reinigung
+5
+
+=== PDF PAGE 6 ===
+Das umfassende IT-Schränke-
+portfolio von SCHÄFER: für jede
+Anwendung die perfekte Lösung
+Das modulare Rack- und Gehäusekonzept der SCHÄFER IT-Systems  Dezentrale Rechenzentren, sogenannte Edge-Standorte
+lässt keine Wünsche offen. Eine breite Basis an unterschiedlichen Geschlossene, vorgefertigte und modulare Racksysteme für die
+Racks in verschiedenen Anwendungen sowie ein breites Zubehör- Aufnahme von relevanten Komponenten aus den Bereichen
+programm erfüllen alle Anforderungen an leistungsstarke Rechen- Power, Cooling, Monitoring und Security sind eine gute Gesamt-
+zentren, dezentrale Edge-Anwendungen, Netzwerk- und lösung.
+Industrieanwendungen.  Büroumgebungen
+In Büroräumen steht häufig nur wenig Platz zur Verfügung,
+Das passende Rack für Ihre Anwendung sodass hier kompakte Lösungen flexibel und modular im Rack
+oder Gehäuse untergebracht werden müssen.
+ Rechenzentren  Industrielle Umgebungen
+Hier werden häufig individuelle Racks verwendet, die für optimale Hier ist ein starkes und widerstandsfähiges IT-Rack oder -Gehäuse
+Kühlung, Skalierbarkeit und adaptierbares Kabelmanagement erforderlich, das Vibrationen, Staub oder erhöhter Feuchtigkeit
+entwickelt wurden. standhält.
+IS-1 Colocationrack
+IS-1 Serverrack
+IS-1 Netzwerkrack
+PX Rack
+NT Box
+Netzwerk Server Data Center Colocation
+6
+ecnamrofreP
+Leistungsmatrix
+
+=== PDF PAGE 7 ===
+II. Einführung
+Das spricht für SCHÄFER IT-Systems Der Anspruch an uns selbst zeigt sich im Projektgeschäft. Kunden-
+individuelle Schranksysteme sind in 6 Wochen verfügbar. Bei Be-
+ Individuelle Rack- und Gehäuselösungen darf bevorraten wir für besonders kritische Projekte und Anforderun-
+SCHÄFER IT-Systems steht für modulare und individuelle Rack- gen auch kundenindividuelle Schränke. Dabei belassen wir es nicht
+und Gehäuselösungen. Bereits ab einem mittleren Schrankbedarf nur beim Schrank, sondern verstehen uns hier als Lösungsanbieter.
+bauen wir den Schrank nach Kundenanforderungen. Die Idee
+entsteht im gemeinsamen Gespräch mit dem Kunden. Nach einem  Rack-Lösungen mit Qualität
+ersten Designvorschlag durch die eigene Konstruktionsabteilung SCHÄFER IT-Systems steht als deutsches Familienunternehmen
+entsteht der kundenindividuelle Schrank zum ersten Mal. Gerne für Qualität „Made in Germany“. Selbstverständlich sind wir seit
+bemustern wir die Schranklösungen in unserem Musterbau, wel- vielen Jahren nach verschiedenen Normen, wie z. B. der DIN EN
+cher mit einem eigenen Maschinenpark und qualifiziertem Personal ISO 9001, zertifiziert. Im gesamten Prozess der Entstehung von
+ausgestattet ist; im heutigen globalen Produktionsumfeld eine Schrank- und Gehäusesystemen wird auf die Einhaltung der qua-
+Stärke von SCHÄFER IT-Systems. litativen Ziele geachtet. Dies zeichnet uns aus und führt zu einer
+geringen Reklamationsquote. Im Übergang zum Projektma-
+Nach der Freigabe durch den Kunden sorgen wir für die reibungs- nagement erfolgt im Werk eine Qualitätssicherung. Dabei werden
+lose Übergabe in die Produktion. Hier werden die Schranksys- die Vorgaben der kundenindividuellen Lösungen durch den
+teme, welche eindeutige Artikelnummern erhalten, produziert Projektleiter genauestens kontrolliert. Dadurch werden Probleme
+und versendet. Somit sichert SCHÄFER die durchgängige Produkt- und unnötige Verzögerungen auf den Baustellen vermieden.
+lieferung des kundenindividuellen Schrankes über einen langen
+Zeitraum.  Ganzheitliche Racksysteme
+SCHÄFER IT-Systems steht für durchgängige Konzepte und
+ Hohe Verfügbarkeit ganzheitliche Systeme. Dabei ist das Racksystem ein elementarer
+SCHÄFER IT-Systems steht für Hochverfügbarkeit im Bereich der Bestandteil der Gesamtlösung. SCHÄFER stellt sicher, dass Racksys-
+Rack- und Gehäuselösungen. Dazu gehören auch das Zubehör- teme kompatibel mit den eigenen rackbasierten Cooling-Kom-
+programm , wie z. B. Verkleidungsteile , Kabelmanagement oder ponenten sind. Dadurch ist beispielswiese die Implementierung
+Abdeckungen und die Produkte aus den anderen Segmenten. von Einhausungen in einem einheitlichen Erscheinungsbild schnell
+In den Bereichen der PX Netzwerkschränke, Gehäuselösun- und wirtschaftlich möglich. Auch der Einsatz der Racksysteme in
+gen und im Zubehörportfolio garantieren wir eine Verfüg- Edge-Anwendungen mit höheren Anforderungen an Schutzklas-
+barkeit von 48 Stunden ab Werk ( ). Konfigurierte Schrank- sen und Schallschutz lässt sich schnell umsetzen. Hinzu kommt,
+systeme sowie Komplettschränke liefern wir individuell nach dass alle Zubehörkomponenten, wie z. B. iFlex PDU oder Verka-
+spätestens 2–3 Wochen. Das können wir durch einen hohen belungskomponenten, schnell und weitestgehend werkzeugfrei
+Grad der Bevorratung auf Basis von Rohteilen gewährleisten. eingebaut werden können.
+7
+
+=== PDF PAGE 8 ===
+Anwendungen von
+IT-Racksystemen in modernen
+Rechenzentren
+Die Anforderungen im Rechenzentrumsumfeld, z. B. bei Coloca- Auf der anderen Seite ist Fläche für viele Colocationanbieter auch
+tern oder Cloud-Anbietern, unterscheiden sich von dezentralen wertvoll. In der Vergangenheit wurden hier viele 600 mm breite
+IT-Standorten. Schranksysteme eingesetzt. In der Zwischenzeit haben sich
+Schranksysteme mit einer minimalen Breite von 700 mm auf-
+Angepasste Einhausungslösungen grund der Anforderungen an das Kabelmanagement durchgesetzt.
+Oftmals stehen größere Flächen zum Aufstellen von IT-Racksys- SCHÄFER IT-Systems bietet durch die IS-1 Schrankprofile indivi-
+temen zur Verfügung. Die Wärmelast pro Rack bewegt sich in der duelle Dimensionen in Höhe, Breite und Tiefe an.
+Regel bei 5 kW pro Schrank, sodass Einhausungslösungen zum
+Einsatz kommen. Die saubere Lufttrennung zwischen kalter und
+warmer Seite ist durchgängig sicherzustellen, um von Energie-
+Fragen Sie uns an, wenn Sie individuelle
+einspareffekten zu profitieren. Hier bietet SCHÄFER IT-Systems
+Anforderungen haben, die nicht im Katalog zu
+optimal auf das IT-Rack angepasste Einhausungslösungen für
+finden sind.
+Kalt- oder Warmgangaufbauten.
+sales@schaefer-it-systems.de
+Wassergekühlte Racksysteme +49 2741 283-770
+Immer häufiger kommt es zu Anforderungen an die Entwärmungs-
+leistung jenseits der 5 kW pro Schrank bis zu Leistungen von
+30 kW. Hier handelt es sich in der Regel um HPC (High Perfor- SCHÄFER IT-Systems bietet neben einer Vielzahl von Produkt-
+mance Computing) oder Cloud-Anwendungen. Adaptierbare lösungen im Bereich der IT-Racksysteme auch ein vollständiges
+rackbasierte Klimatisierungslösungen werden benötigt, um Montage-, Service- und Wartungskonzept an. Die daraus re-
+die gestiegenen Entwärmungsleistungen effizient und sicher sultierenden kurzen Reaktionszeiten führen zu einer deutlichen
+abzuführen. Die Entscheidung für den Rackhersteller ist also Erhöhung der Verfügbarkeit Ihrer IT.
+elementar wichtig. SCHÄFER IT-Systems bietet mit dem Segment
+IT-Cooling ein vollständiges Portfolio im Bereich der wasser-
+gekühlten Racksysteme.
+Individuelle Schrank-Dimensionen
+Sehr häufig werden auch Anforderungen an flexible Schranksys-
+teme mit unterschiedlichen Dimensionen gestellt. Die räumli-
+chen Gegebenheiten können Abweichungen in der Schrankhöhe
+erfordern. So gibt es bereits am Markt Projekte mit dem Einsatz
+von Schränken mit 60 Höheneinheiten. Gleiches gilt auch für die
+Schranktiefe, wo Racktiefen bis zu 1.400 mm gefordert werden.
+Tiefer werdende Serversysteme, aber auch gestiegene Anforde-
+rung an die Unterbringung von direktwassergekühlten Lösungen
+mit beispielsweise 3 x 63 A Stromversorgung können mit tieferen
+Schranksystemen gelöst werden.
+8
+
+=== PDF PAGE 9 ===
+III. Anwendungen
+9
+
+=== PDF PAGE 10 ===
+Anwendungen von
+IT-Racksystemen in dezentralen
+Edge-Anwendungen
+In der hybriden IT entstehen zunehmend kleinere dezentrale Edge- kommen hier zusätzliche Farben zum Einsatz. Damit gewährleistet
+Rechenzentren; in der Regel mit Leistungen unter 50 kW und SCHÄFER IT-Systems auch hier Individualität.
+maximal mit 4 bis 6 Schranksystemen. Diese Edge-Rechenzentren
+werden in geschlossenen IT-Racksystemen untergebracht. Die Produktion vor Ort
+Klimatisierung sowie die gesamte Infrastruktur werden stecker- Die Fertigungslinie Edge am Standort in Betzdorf ermöglicht einen
+fertig geliefert. Dadurch ist der schnelle Aufbau auch in Räumen hohen Grad der Vorfertigung. Die IT-Racksysteme sowie ein Groß-
+ohne besondere Rechenzentrumsvoraussetzungen möglich. teil der Infrastrukturkomponenten werden vormontiert geliefert.
+Ein übergeordnetes Monitoring und Managementsystem sowie Ein Projektleiter der SCHÄFER IT-Systems komplettiert das Edge-
+flexible Türschließsysteme runden die Edge-Lösung ab. System dann vor Ort zu einer ganzheitlichen Lösung.
+Individualität und Modularität Durch den Systemgedanken und dem Anspruch der Gesamt-
+Bei Mehrschranklösungen sind auch die elektrotechnische Anbin- lösung im Bereich Edge Computing bietet SCHÄFER IT-Systems
+dung über Stromschienen und ein durchgängiges Kabelmanage- auch Lösungen im Bereich der Kaltwassersätze und Freikühler
+mentsystem im Schrank und auf dem Schrank wichtig. Hier muss das an. So entsteht ein Gesamtsystem, das komplett geliefert, mon-
+IT-Rack alle diese Anforderungen erfüllen können. Ein umfangreiches tiert, in Betrieb genommen und gewartet wird.
+Zubehörprogramm bildet die Basis für Individualität und Modularität.
+Dazu gehören auch individuelle, höhenverstellbare Sockelrahmen- Eine Edge-Lösung, bestehend aus verschiedenen IT-Racksystemen,
+gestelle zur Führung der Rohrleitungen unterhalb des Racks. kann vielfältig eingesetzt werden. Von Einzelschränken für Filial-
+anwendungen bis zu hochrobusten Schranksystemen in der In-
+Der Anspruch an Individualität zeigt sich hier auch an den An- dustrieumgebung gibt es auch ganzheitliche Lösung für Anwen-
+forderungen der RAL-Farben. Neben RAL 7035 und RAL 9005 dungen in Krankenhäusern oder anderen Branchen.
+10
+
+=== PDF PAGE 11 ===
+III. Anwendungen
+Bild EMW Weidenau
+11
+
+=== PDF PAGE 12 ===
+Anwendungen von
+IT-Racksystemen in
+Netzwerkumgebungen
+Oftmals werden hier Schranksysteme für Etagenverteilerräume An- und Unterbringungsmöglichkeiten
+benötigt. Hier stehen häufig nur kleinere Räume ohne Raum- Bei kleineren Installationen reichen oftmals auch IT-Gehäuse aus,
+klimatisierung zur Verfügung. Eingebaut werden passive 19"- welche geringere Dimensionen benötigen und auch an der
+Verkabelungssysteme mit einem zentralen Switch im Rack, ent- Wand befestigt werden können. Hier ist besonders darauf zu achten,
+sprechend den normativen Vorgaben der EN 50173. Die An- dass die Gesamtbelastung der Einbauten berücksichtigt wird.
+forderungen an die Entwärmungsleistung pro Schrank liegen Dies ist auch bei der Auswahl der Wand zu beachten, an welcher
+meistens unter 1,5 kW. Somit kommen hier häufig Sockel mit ein Gehäuse befestigt wird.
+Lüftungsschlitzen und Dachlüfter zum Einsatz. Diese sorgen
+für eine vertikale Durchströmung der Racksysteme. Ob bei der Unterbringung in einem Schrank oder in einem Gehäuse:
+Es ist in jedem Fall auch auf eine geordnete Kabelführung zu achten.
+Auch die Elektrifizierung des Schrankes über EasyNet PDUs sowie
+der normgerechte Potentialausgleich sind wichtige Bausteine für
+den sicheren Betrieb von IT-Geräten.
+SCHÄFER IT-Systems bietet im Bereich der Netzwerktechnik zwei
+Schrankserien an. Neben dem hochwertigen IS-1 Schranksystem
+kommt auch das wirtschaftlich optimierte PX Schranksystem zum
+Einsatz. Beide Schranksysteme erfüllen die Anforderungen an
+Netzwerkanwendungen. Ergänzt wird das Portfolio durch Gehäuse-
+lösungen und ein umfangreiches Zubehörprogramm.
+12
+
+=== PDF PAGE 13 ===
+III. Anwendungen
+IT Rack IS-1 Systemzubehör ab Seite 24 PX Rack Systemzubehör ab Seite 60
+13
+
+=== PDF PAGE 14 ===
+IT-Rack IS-1
+Schranksystem
+Unser IT-Rack IS-1 zeichnet sich durch eine hohe Flexibilität dank Unsere Produktlösungen
+des innovativen Konzepts „Standard in Standard“ aus. Diese einzig-  IS-1 Serverschränke verfügen über beidseitig perforierte Türen
+artige Kombination von Standardabmessungen und Zubehör-  IS-1 Netzwerkschränke haben eine Glastür vorne, geschlossene
+komponenten schafft neue Möglichkeiten bereits ab der Stück- Türen hinten und einen Sockel mit perforierten Blenden
+zahl eins.  IS-1 Colocationracks sind in zwei oder drei Abteile mit gegen-
+Eine klare Definition wird durch „selbstsprechende Artikel- seitigem Zugriffschutz unterteilt und verfügen über beidseitig
+nummern“ gewährleistet, die eine einfache Identifizierung und perforierte Türen
+Bestellung ermöglichen. Das umfangreiche und schnell verfüg-  IS-1 Schutzschränke verfügen über IP54, eine Glastür vorne,
+bare Basis Komplettschrankportfolio ist in vier Ausprägungen geschlossene Türen hinten sowie einen geschlossenen Sockel
+verfügbar.
+Je nach Projekt fertigen wir gerne Sonderlösungen für Sie an – mit Systemfeatures für das IT-Rack IS-1
+Sonder-Abmaßen, -Zubehör, -Verkleidungsteilen, und -Farben.  Ausbauhöhe max. 47 HE (im Projektfall bis 56 HE möglich)
+Zusätzlich steht ein umfangreiches Zubehörprogramm für Sie  Tiefen bis 1.400 mm
+zur Verfügung.  Türöffnungswinkel, freistehend 240°, angereiht 180°
+ Zerlegbar durch die Kombination aus Schweißen und Schrauben
+ Statische Belastbarkeit bis 1.800 kg
+Maße IS-1 Schranksystem
+C
+D
+14
+A B
+F
+G
+C E
+F
+G
+Vorderansicht Seitenansicht Draufsicht
+H
+A Höhe, Außenmaß
+B Höhe, Innenmaß
+C Breite, Außenmaß
+D Breite, Innenmaß
+E Breite, Abstand Stellfuß
+F Tiefe, Außenmaß
+G Tiefe, Innenmaß
+H Tiefe, Abstand Stellfuß
+
+=== PDF PAGE 15 ===
+IV. Lösungen IT-Rack IS-1
+Nomenklatur mit „selbstsprechenden Artikelnummern“
+Pos. Ziffer Bedeutung Merkmal Pos. Ziffer Bedeutung Merkmal
+1 B festes Präfix 9 0 ohne Fronttür
+2 5 IS-1 Schrankserie 1 Sichttür
+3 0 Serverschrank Schrankart 2 geschlossen
+1 Schutzschrank IP54 3 passiv belüftet
+2 Colo 2-fach 4 Sichttür, 2-teilig*
+3 Colo 3-fach 5 geschlossen, 2-teilig
+5 Netzwerk 6 passiv belüftet, 2-teilig*
+6 Netzwerk belüftet 7 Rückwand
+4 6 600 Breite (mm) 10 0 ohne Rücktür
+7 700 1 Sichttür
+8 800 2 geschlossen
+5 + 6 12 1.200 Höhe (mm) 3 passiv belüftet
+18 1.800 4 Sichttür, 2-teilig*
+20 2.000 5 geschlossen, 2-teilig
+22 2.200 6 passiv belüftet, 2-teilig*
+7 + 8 06 600 Tiefe (mm) 7 Rückwand
+08 800 11 0 ohne Seitenwände
+09 900 2 beidseitig
+10 1.000 12 0 Lichtgrau RAL 7035 Farbe
+12 1.200 5 Tiefschwarz RAL 9005
+* ab Rackhöhe 2.000 mm
+Beispiel
+1 2 3 4 5 + 6 7 + 8 9 10 11 12
+B 5 0 8 22 12 3 3 0 5
+Bedeutung
+ IS-1 Serverschrank B800
+ Höhe 2.200 mm
+ Tiefe 1.200 mm
+ Einflüglige perforierte Türen vorne und hinten
+ Ohne Seitenwände
+ RAL 9005 Tiefschwarz
+Gestellhöhe (mm) Gestellbreite (mm) Gestelltiefe (mm)
+HE Nennmaß A B Nennmaß C D E Nennmaß F G H
+25 1.300 600 25 300 297 210 234,5 600 597 510 534,5
+34* 2.100 800 43 600 597 510 534,5 800 797 710 734,5
+38 2.100 900 43 700 697 610 634,5 900 897 810 834,5
+43 2.100 1.000 43 800 797 710 734,5 1.000 997 910 934,5
+47 2.100 1.200 43 1.000* 997 910 934,5 1.200 1.197 1.110 1.134,5
+52* 2.100 800 43 1.200* 1.197 1.110 1.134,5 1.400* 1.397 1.310 1.334,5
+56* 2.300 1.000 43
+zzgl. Dach (ohne Schrauben): 4,5 mm zzgl. je Seitenwand: 4,5 mm zzgl. je Tür: 6 mm
+zzgl. Dach (mit Schrauben): 10,5 mm
+zzgl. Stellfüße: min. 16 mm
+* nur auf Anfrage erhältlich
+15
+
+=== PDF PAGE 16 ===
+IT-Rack IS-1
+für Netzwerk-
+anwendungen
+Das Netzwerkrack IS-1 ist mit einer Sichttür vorne, einer geschlos- Material
+senen Rücktür und einem passiv belüfteten Sockel ausgestattet.  Grundgestell: Stahlblech 1,50 mm
+Die IS-1 Netzwerkschränke sind mit ein- und zweiflügligen Türen  Türen, Dach, Sockelblenden: Stahlblech 1,50 mm
+erhältlich. Sie verfügen über eine leichte Verkabelung durch den  Seitenteile: Stahlblech 0,75 mm
+offenen Bodenrahmen sowie ein Dach mit Kabeleinführungen.  19"-Lochwinkel: Stahlblech 2,00 mm
+Der Grundrahmen sowie sämtliche Verkleidungsteile besitzen  Sichtglas: Einscheibensicherheitsglas 3,00 mm
+eine hochwertige und robuste Pulverbeschichtung.
+Oberfläche/Farbe
+Schutzart: IP20  Grundrahmen und Verkleidungsteile: pulverbeschichtet,
+Rahmenabstand vorne: 112 mm RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+Statische Belastbarkeit: bis zu 1.800 kg  Innenausbau: verzinkt
+16
+
+=== PDF PAGE 17 ===
+IV. Lösungen IT-Rack IS-1
+Ausstattung  1 Dach, zweiteilig mit Stanzungen für Kabeleinführungen
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender seitlich (nicht bei B 600) und hinten sowie für bis zu 6 Lüfter,
+25-mm-Rasterlochung hinterer Ausbruch für Kabeleinführung durch Bürstenleiste
+ 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front- verschlossen
+seitiger und seitlicher Vierkantlochung für die Aufnahme von  2 Aktivlüfter mit Anschlusskabel (nur bei belüfteten Netzwerk-
+Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster- schränken, siehe Tabelle)
+stanzungen und gegenläufiger HE-Beschriftung  Offener Bodenrahmen
+ 1 Fronttür, mit Einscheibensicherheitsglas 3 mm, Schwenk-  1 Sockel H 100 mm, passiv belüftet (bei 47 HE Racks lose
+hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und beigelegt)
+4-Punkt-Verriegelung (bei Höhe 1.200 mm 2-Punkt)  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 1 Rücktür, geschlossen, mit Schwenkhebelgriff und Profilhalb-
+zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung Prüfungen/Normen
+(bei Höhe 1.200 mm 2-Punkt)  Erdung nach DIN VDE 0100-540
+ 2 Seitenwände, verschraubt (nur bei Schränken mit Seiten-  Einbauten nach IEC 60297, EIA 310-D
+wänden, siehe Tabelle)
+Schutzart: IP20
+Netzwerkschränke ohne Belüftung
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+Ausführung mit einflügligen Türen
+600 1.300 600 25 547 • B55612061220 B55612061225
+600 2.100 600 43 547 • B55620061220 B55620061225
+600 2.100 800 43 547 • B55620081220 B55620081225
+600 2.300 800 47 547 • B55622081220 B55622081225
+600 1.300 600 25 547 – B55612061200 B55612061205
+600 2.100 600 43 547 – B55620061200 B55620061205
+600 2.100 800 43 547 – B55620081200 B55620081205
+600 2.300 800 47 547 – B55622081200 B55622081205
+800 1.300 800 25 547 • B55812081220 B55812081225
+800 2.100 800 43 547 • B55820081220 B55820081225
+800 2.300 800 47 547 • B55822081220 B55822081225
+800 1.300 800 25 547 – B55812081200 B55812081205
+800 2.100 800 43 547 – B55820081200 B55820081205
+800 2.300 800 47 547 – B55822081200 B55822081205
+Ausführung mit geteilten Türen
+800 2.100 800 43 547 • B55820084520 B55820084525
+800 2.300 800 47 547 • B55822084520 B55822084525
+800 2.100 800 43 547 – B55820084500 B55820084505
+800 2.300 800 47 547 – B55822084500 B55822084505
+Netzwerkschränke mit Aktivlüfter im Dachblech
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+Ausführung mit einflügligen Türen
+600 1.300 600 25 347 • B56612061220 B56612061225
+800 2.100 800 43 547 • B56820081220 B56820081225
+800 2.100 900 43 647 • B56820091220 B56820091225
+800 2.100 1.000 43 747 • B56820101220 B56820101225
+800 2.100 1.200 43 747 • B56820121220 B56820121225
+Ausführung mit geteilten Türen
+800 2.100 800 43 547 • B56820084520 B56820084525
+800 2.300 1.000 43 747 • B56820104520 B56820104525
+800 2.100 1.200 43 747 • B56820124520 B56820124525
+17
+
+=== PDF PAGE 18 ===
+IT-Rack IS-1
+für Rechenzentrums-
+anwendungen
+Unser Serverrack IS-1 ist vielseitig verwendbar, vom kleinen Rechner- Oberfläche/Farbe
+raum bis zum Großrechenzentrum. Es ist für Anwendungen in  Grundrahmen und Verkleidungsteile: pulverbeschichtet,
+Kalt- oder Warmgangeinhausungen flexibel erweiterbar und mit RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+passiv belüfteten Türen (ein- oder zweiflüglig) und einem Dach  Innenausbau: verzinkt
+zur Kabeleinführung von oben ausgestattet. Der Grundrahmen
+sowie sämtliche Verkleidungsteile besitzen eine hochwertige Ausstattung
+und robuste Pulverbeschichtung.  1 Grundrahmen, zerlegbar, mit integrierter umlaufender
+25-mm-Rasterlochung
+Schutzart: IP20  4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front-
+Rahmenabstand vorne: 112 mm seitiger und seitlicher Vierkantlochung für die Aufnahme von
+Statische Belastbarkeit: bis zu 1.800 kg Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster-
+stanzungen und gegenläufiger HE-Beschriftung
+Material (bei Racks B 700 asymmetrisch rechts angeordnet)
+ Grundgestell: Stahlblech 1,50 mm  1 Fronttür, passiv belüftet (Hexagonallochung SW 6-6.7,
+ Türen/Dach: Stahlblech 1,50 mm freier Querschnitt 81 %), mit Schwenkhebelgriff und Profilhalb-
+ Seitenteile: Stahlblech 0,75 mm zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung
+ 19"-Lochwinkel: Stahlblech 2,00 mm (bei Höhe 1.200 mm 2-Punkt)
+18
+
+=== PDF PAGE 19 ===
+IV. Lösungen IT-Rack IS-1
+ 1 Rücktür, passiv belüftet (Hexagonallochung SW 6-6.7,  Offener Bodenrahmen
+freier Querschnitt 81 %), mit Schwenkhebelgriff und Profilhalb-  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung  1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+(bei Höhe 1.200 mm 2-Punkt) Erdungspunkt)
+ 2 Seitenwände, verschraubt (nur bei Schränken mit Seiten-
+wänden, siehe Tabelle unten) Prüfungen/Normen
+ 1 Dach, zweiteilig mit Stanzungen für Kabeleinführungen seitlich  Erdung nach DIN VDE 0100-540
+(nicht bei B 600) und hinten sowie für bis zu 6 Lüfter, hinterer  Einbauten nach IEC 60297, EIA 310-D
+Ausbruch für Kabeleinführung durch Bürstenleiste verschlossen
+Schutzart: IP20
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+Ausführung mit einflügligen Türen
+600 1.200 900 25 647 • B50612093320 B50612093325
+600 2.000 900 43 647 • B50621093320 B50621093325
+600 1.200 1.000 25 747 • B50612103320 B50612103325
+600 2.000 1.000 43 747 • B50620103320 B50620103325
+600 2.200 1.000 47 747 • B50622103320 B50622103325
+600 2.000 1.200 43 747 • B50620123320 B50620123325
+600 2.200 1.200 47 747 • B50622123320 B50622123325
+600 1.200 900 25 647 – B50612093300 B50612093305
+600 2.000 900 43 647 – B50621093300 B50621093305
+600 1.200 1.000 25 747 – B50612103300 B50612103305
+600 2.000 1.000 43 747 – B50620103300 B50620103305
+600 2.200 1.000 47 747 – B50622103300 B50622103305
+600 2.000 1.200 43 747 – B50620123300 B50620123305
+600 2.200 1.200 47 747 – B50622123300 B50622123305
+700 2.000 1.000 43 747 • B50720103320 B50720103325
+700 2.000 1.200 43 747 • B50720123320 B50720123325
+700 2.200 1.000 47 747 • B50722103320 B50722103325
+700 2.200 1.200 47 747 • B50722123320 B50722123325
+700 2.000 1.000 43 747 – B50720103300 B50720103305
+700 2.000 1.200 43 747 – B50720123300 B50720123305
+700 2.200 1.000 47 747 – B50722103300 B50722103305
+700 2.200 1.200 47 747 – B50722123300 B50722123305
+800 1.200 900 25 647 • B50812093320 B50812093325
+800 2.000 900 43 647 • B50821093320 B50821093325
+800 2.200 900 47 647 • B50822093320 B50822093325
+800 1.200 1.000 25 747 • B50812103320 B50812103325
+800 2.000 1.000 43 747 • B50820103320 B50820103325
+800 2.200 1.000 47 747 • B50822103320 B50822103325
+800 2.000 1.200 43 747 • B50820123320 B50820123325
+800 2.200 1.200 47 747 • B50822123320 B50822123325
+800 1.200 900 25 647 – B50812093300 B50812093305
+800 2.000 900 43 647 – B50821093300 B50821093305
+800 2.200 900 47 647 – B50822093300 B50822093305
+800 1.200 1.000 25 747 – B50812103300 B50812103305
+800 2.000 1.000 43 747 – B50820103300 B50820103305
+800 2.200 1.000 47 747 – B50822103300 B50822103305
+800 2.000 1.200 43 747 – B50820123300 B50820123305
+800 2.200 1.200 47 747 – B50822123300 B50822123305
+Ausführung mit geteilten Türen
+800 2.000 1.000 43 747 • B50820106620 B50820106625
+800 2.200 1.000 47 747 • B50822106620 B50822106625
+800 2.000 1.200 43 747 • B50820126620 B50820126625
+800 2.200 1.200 47 747 • B50822126620 B50822126625
+800 2.000 1.000 43 747 – B50820106600 B50820106605
+800 2.200 1.000 47 747 – B50822106600 B50822106605
+800 2.000 1.200 43 747 – B50820126600 B50820126605
+800 2.200 1.200 47 747 – B50822126600 B50822126605
+19
+
+=== PDF PAGE 20 ===
+IT-Rack IS-1
+Colocationrack für
+Rechenzentrumsbetreiber
+Die Einteilung unserer Komplettschränke in bis zu drei Abteile Schutzart: IP20
+lässt sich durch ganzflächig geschlossene Trennböden reali- Statische Belastbarkeit: bis zu 25 kg pro HE
+sieren. Die Kabeleinführung in die einzelnen Abteile erfolgt über
+voneinander getrennte Kabelkanäle. Jeder Kabelkanal verfügt Material
+zusätzlich über einen Trennsteg zur Aufteilung von Spannungs-  Grundgestell: Stahlblech 1,50 mm
+versorgung und Datenleitungen. Fremdzugriffe werden wirk-  Türen: Stahlblech 1,00–1,25 mm
+sam verhindert und ein Schrank kann bedenkenlos an mehrere  Seitenteile: Stahlblech 0,75 mm
+Anwender vermietet werden. Hierdurch lassen sich vorhandene  19"-Lochwinkel: Stahlblech 2,00 mm
+Rechenzentrumsflächen optimal nutzen. Die IS-1 Colocation-
+racks sind im Standard mit seitlicher Luftschottung zur Verwen-
+dung in Einhausungen ausgestattet.
+20
+
+=== PDF PAGE 21 ===
+IV. Lösungen IT-Rack IS-1
+Oberfläche/Farbe  Pro Abteil 1 Rücktür, einflüglig, passiv belüftet (freier Quer-
+ Grundrahmen, Verkleidungsteile und Trennböden: schnitt 81 %), mit Schwenkhebelgriff, vorbereitet für DIN-Profil-
+pulverbeschichtet, RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz halbzylinder 30/10, 2-Punkt-Verriegelung
+ Innenausbau: verzinkt  2 Seitenwände, zweiteilig, verschraubt
+ 1 Dach, einteilig geschlossen (nur bei B 600) bzw. mit Kabel-
+Ausstattung einführung (bei B 800)
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender  Je nach Ausführung 1 bzw. 2 geschlossene Trennböden
+25-mm-Rasterlochung  1 Bodenblech mit Kabeleinführungen
+ Pro Abteil 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel für  Je nach Ausführung 1 bis 4 Kabelkanäle
+die Aufnahme von Käfigmuttern gemäß IEC 60297, EIA 310-D,  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+inkl. HE-Beschriftung  1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+ Je Abteil seitliche Luftschottung vorne Erdungspunkt)
+ Pro Abteil 1 Fronttür, einflüglig, passiv belüftet (freier Quer-
+schnitt 81 %), mit Schwenkhebelgriff, vorbereitet für DIN-Profil- Prüfungen/Normen
+halbzylinder 30/10, 2-Punkt-Verriegelung  Erdung nach DIN VDE 0100-540
+ Einbauten nach IEC 60297, EIA 310-D
+Hinweis:
+ Bei Racks B 600 erfolgt die Kabeleinführung im Standard aus-
+schließlich von unten. Kabeleinführung von oben auf Anfrage
+ Bei Racks B 800 kann die Kabeleinführung sowohl von
+unten als auch von oben erfolgen
+ Schließungen und Schließanlagen auf Anfrage erhältlich, z. B.:
+- paarweise verschieden schließend
+- Zahlenschlösser
+- elektromechanische Schließung
+Schutzart: IP20
+Colocationracks mit Schutzart IP20
+HE Rahmenabstand Ebenenabstand Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) Abteile
+je Abteil vorne (mm) (mm) RAL 7035 RAL 9005
+600 2.000 1.000 2 20 112 747 B52620103320 B52620103325
+600 2.200 1.000 2 22 112 747 B52622103320 B52622103325
+600 2.000 1.200 2 20 162 747 B52620123320 B52620123325
+600 2.200 1.200 2 22 162 747 B52622123320 B52622123325
+800 2.000 1.000 2 21 112 747 B52820103320 B52820103325
+800 2.200 1.000 2 23 112 747 B52822103320 B52822103325
+800 2.000 1.200 2 21 112 747 B52820123320 B52820123325
+800 2.200 1.200 2 23 112 747 B52822123320 B52822123325
+600 2.000 1.000 3 13 112 747 B53620103320 B53620103325
+600 2.200 1.000 3 14 112 747 B53622103320 B53622103325
+600 2.000 1.200 3 13 162 747 B53620123320 B53620123325
+600 2.200 1.200 3 14 162 747 B53622123320 B53622123325
+800 2.000 1.000 3 13 112 747 B53820103320 B53820103325
+800 2.200 1.000 3 15 112 747 B53822103320 B53822103325
+800 2.000 1.200 3 13 112 747 B53820123320 B53820123325
+800 2.200 1.200 3 15 112 747 B53822123320 B53822123325
+21
+
+=== PDF PAGE 22 ===
+IT-Rack IS-1
+Komplettschränke für
+anspruchsvolle Umgebungen
+Ausgestattet mit Schutzart IP54, speziell für Industrieanwendungen Schutzart: IP20
+und anspruchsvolle Umgebungen. Bietet Schutz vor Fremdkörpern Rahmenabstand vorne: 112 mm
+und Spritzwasser aus allen Richtungen. Auch für Klimatisierungs- Statische Belastbarkeit: 1.800 kg
+und Office-Lösungen (optionale Schallisolierung auf Anfrage) Material
+hervorragend geeignet.  Grundgestell: Stahlblech 1,50 mm
+ Türen/Dach/Sockelblenden: Stahlblech 1,50 mm
+Hinweis: Spezielle Kabeleinführungen, z. B. Kabelflanschplatten  Seitenteile: Stahlblech 0,75 mm
+oder Kabelverschraubungen, sind auf Anfrage erhältlich.  19"-Lochwinkel: Stahlblech 2,00 mm
+ Sichtglas: Einscheibensicherheitsglas 3,00 mm
+22
+
+=== PDF PAGE 23 ===
+IV. Lösungen IT-Rack IS-1
+Oberfläche/Farbe  1 Rücktür, geschlossen, mit Schwenkhebelgriff und Profilhalb-
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet, zylinder (30/10), Schließung EK333 und 4-Punkt-Verriegelung
+RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz (bei Höhe 1.200 mm 2-Punkt)
+ Innenausbau: verzinkt  2 Seitenwände, verschraubt
+ 1 Dach, einteilig, geschlossen
+Ausstattung  1 Bodenblech
+ 1 Grundrahmen, zerlegbar, mit integrierter umlaufender  1 Sockel H 100 mm, geschlossen
+25-mm-Rasterlochung  4 Nivellierfüße inkl. Schutzkappen (lose beigelegt)
+ 4 galvanisch verzinkte 482,6 mm (19")-Lochwinkel mit front-  1 Erdungsset montiert (Erdung aller Flachteile, zentraler
+seitiger und seitlicher Vierkantlochung für die Aufnahme von Erdungspunkt)
+Käfigmuttern gemäß IEC 60297, EIA 310-D, inkl. HE-Raster-
+stanzungen und gegenläufiger HE-Beschriftung Prüfungen/Normen
+ 1 Fronttür, Stahlblech, mit Einscheibensicherheitsglas 3 mm,  Erdung nach DIN VDE 0100-540
+mit Schwenkhebelgriff und Profilhalbzylinder (30/10),  Einbauten nach IEC 60297, EIA 310-D
+Schließung EK333 und 4-Punkt-Verriegelung
+(bei Höhe 1.200 mm 2-Punkt)
+Schutzart: IP54
+Schutzschränke mit Schutzart IP54
+Bestell-Nr. Bestell-Nr.
+Breite (mm) Höhe (mm) Tiefe (mm) HE Ebenenabstand Seitenwände
+RAL 7035 RAL 9005
+600 1.300 1.000 25 747 • B51612101220 B51612101225
+600 2.100 1.000 43 747 • B51620101220 B51620101225
+800 1.300 800 25 547 • B51812081220 B51812081225
+800 2.100 800 43 547 • B51820081220 B51820081225
+800 2.100 900 43 647 • B51820091220 B51820091225
+800 2.100 1.000 43 747 • B51820101220 B51820101225
+Die IP-Schutzarten
+Kennziffer 1 (Berührungsschutz) Kennziffer 2 (Wasserschutz)
+0 Ungeschützt 0 Kein Wasserschutz
+1 Geschützt gegen feste Fremdkörper größer als 50 mm (Hand) 1 Geschützt gegen Tropfwasser
+2 Geschützt gegen feste Fremdkörper größer als 12 mm (Finger) 2 Geschützt gegen Tropfwasser bis zu einer Neigung von 15 Grad
+3 Geschützt gegen feste Fremdkörper größer als 2,5 mm (Werkzeug) 3 Geschützt gegen Sprühwasser bis zu einer Neigung von 60 Grad
+4 Geschützt gegen feste Fremdkörper größer als 1 mm (Draht) 4 Geschützt gegen Spritzwasser aus allen Richtungen
+5 Staubgeschützt 5 Geschützt gegen Strahlwasser aus allen Richtungen
+6 Staubdicht 6 Geschützt bei vorübergehender Überflutung
+7 Geschützt beim Eintauchen in Wasser
+8 Geschützt beim dauernden Eintauchen nach Herstellerangaben
+23
+
+=== PDF PAGE 24 ===
+Zubehör
+IT-Rack IS-1
+Systemzubehör
+Dach geschlossen IP54
+Einteiliges, geschlossenes Dachblech zum kompletten
+Schrankbreite Schranktiefe
+RAL 7035 RAL 9005
+mechanischen Verschließen der Racks. Das Dachblech ist für (mm) (mm)
+den Ausbau mit Schutzart IP54 nach DIN EN 60529 geeignet. 600 600 506705010 506705060
+Zur passiven Belüftung kann das Dachblech mit Distanz- 600 800 506706010 506706060
+bolzen angehoben werden. 600 900 506720010 506720060
+Hinweis: Bei der Verwendung von Distanzbolzen wird die 600 1.000 506730010 506730060
+Schutzart auf IP10 reduziert. 600 1.200 506740010 506740090
+700 1.000 506520120 506520150
+Material: Stahlblech 1,50 mm 700 1.200 506521120 506521150
+800 600 506905010 506905050
+Oberfläche: pulverbeschichtet
+800 800 506915010 506951050
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+800 900 506920010 506920060
+Lieferumfang: 1 Dachblech, Montagematerial
+800 1.000 506930010 506930050
+800 1.200 506940010 506940050
+Distanzbolzen Bestell-Nr.
+VE = 4 Stück 506715000
+Dach, 2-teilig mit Kabeleinführung und Lüftervorbereitung IP20
+Zweiteiliges Dachblech mit Kabeleinführung hinten, abge-
+Schrankbreite Schranktiefe
+RAL 7035 RAL 9005
+deckt mit Bürstenleisten. Durch die zweiteilige Bauweise (mm) (mm)
+ist eine nachträgliche Montage oder Demontage möglich, 600 600 506705020 506705080
+auch mit bereits in den Schrank eingeführten Kabeln. 600 800 506715020 506715060
+Vorbereitet für seitliche Kabeleinführungen sowie max. 600 900 506720020 506720080
+6 Lüfter. Zur Montage können die präzise vorgelaserten 600 1.000 506720120 506721120
+Ausschnitte einfach ausgebrochen werden. Durch Laser- 600 1.200 506720250 506720260
+verfahren extrem kleine Spaltmaße (ca. 0,2 mm). Dadurch 700 1.000 506522120 506522150
+trotz Vorlaserungen guter Partikelschutz. 700 1.200 506523120 506523150
+800 600 506905030 506905060
+Hinweise: Seitliche Kabeleinführung ab 700 mm Breite,
+800 800 506915030 506915060
+bei einer Tiefe von 600 mm nur 4 Lüfter möglich.
+800 900 506920030 506920080
+800 1.000 506920120 557006102
+Material: Stahlblech 1,50 mm;
+800 1.200 506920220 506920250
+Bürstenleiste TPE-V (UL94 HB) / PP (UL94 HB)
+Oberfläche: pulverbeschichtet Bürstenleisten für Dach (VE = 2)
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Schrankbreite Schranktiefe
+Bestell-Nr.
+Lieferumfang: 1 Dachblech, 1 Paar Bürstenleisten (mm) (mm)
+(lose beigelegt), Montagematerial 600 800 507713100
+700 – 507713300
+800 900–1.200 507713200
+24
+
+=== PDF PAGE 25 ===
+IV. Lösungen IT-Rack IS-1
+Türen
+Türen für die Schrankfront und -rückseite. Alle Türen Türen geschlossen
+standardmäßig mit Schwenkhebelgriff, inkl. Profilhalb- Breite Höhe
+Ausführung RAL 7035 RAL 9005
+zylinder (30/10) nach DIN 18252 / EN1303, Schließung (mm) (mm)
+EK333. Alle Türen besitzen eine 4-Punkt-Verriegelung. 600 1.200 1teilig 506985000 506985050
+Die Wabenlochung der perforierten Ausführung bietet 600 2.000 1teilig 506988000 506988050
+eine freie Fläche von 81 %. Der Glaseinsatz der Sichttüren 600 2.200 1teilig 506936500 506936550
+besteht aus 3 mm Einscheibensicherheitsglas. 700 2.000 1teilig 506588000 506588050
+Hinweis: 700 2.200 1teilig 506537000 506537050
+Für alle zweiteiligen Türen ist eine optionale Innen- 800 1.200 1teilig 506985500 506985550
+verriegelung erhältlich. 800 2.000 1teilig 506988500 506988550
+800 2.200 1teilig 506937000 506937050
+800 1.200 2teilig 506955000 506955050
+Tür geschlossen Material: Türblätter, Stahlblech 1,50 mm;
+800 2.000 2teilig 506958000 506958050
+Sichteinsatz (nur bei Sichttüren), Einscheibensicherheitsglas
+800 2.200 2teilig 506959000 506959050
+3 mm
+Oberfläche: pulverbeschichtet Sichttüren
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Breite Höhe
+Lieferumfang: 1 Tür, Befestigungsmaterial (mm) (mm) Ausführung RAL 7035 RAL 9005
+600 1.200 1teilig 506980500 506980550
+600 2.000 1teilig 506983500 506983550
+600 2.200 1teilig 506935500 506935550
+700 2.000 1teilig 506583500 506583550
+700 2.200 1teilig 506535500 506535550
+800 1.200 1teilig 506981000 506981050
+800 2.000 1teilig 506984000 506984050
+Sichttür 800 2.200 1teilig 506936000 506936050
+800 2.000 2teilig 506958500 506958550
+800 2.200 2teilig 506956000 506956070
+Passiv belüftete Türen
+Breite Höhe
+Ausführung RAL 7035 RAL 9005
+(mm) (mm)
+600 1.200 1teilig 506989000 506989050
+600 2.000 1teilig 506989500 506989550
+600 2.200 1teilig 506940000 506940500
+700 2.000 1teilig 506594500 506594550
+700 2.200 1teilig 506595500 506595550
+800 1.200 1teilig 506993000 506993050
+800 2.000 1teilig 506994500 506994550
+Passiv belüftete Tür
+800 2.200 1teilig 506938000 506938050
+800 2.000 2teilig 506956500 506956550
+800 2.200 2teilig 506958060 506958070
+Innenverriegelung
+Schrankhöhe
+Bestell-Nr.
+(mm)
+1.200 506000120
+1.800 506000180
+2.000 506000200
+2.200 506000220
+Innenverriegelung
+25
+
+=== PDF PAGE 26 ===
+Zubehör
+Trennwände
+Nachträglich einschiebbare Trennwände zur mechanischen
+Schrankhöhe Schranktiefe
+Bestell-Nr.
+Trennung von zwei Schränken, auch wenn diese bereits (mm) (mm)
+angereiht sind. Oben und unten je 6 Knock-outs 2.000 600 506739500
+Ø 26 mm zur Kabeldurchführung sowie 2 Knock-outs 2.000 800 506739090
+Ø 7 mm für die Montage einer Erdungsleitung. 2.000 900 506739110
+Hinweis: Bei nachträglicher Montage müssen die 2.000 1.000 506739100
+Anreihverbinder gelöst werden. 2.000 1.200 506739200
+2.200 600 506739600
+Material: Stahlblech 1,00 mm 2.200 800 557005540
+2.200 900 506739120
+Oberfläche: verzinkt
+2.200 1.000 506739300
+Lieferumfang: 1 Trennwand, Erdungsset
+2.200 1.200 506739400
+Seitenwände
+Seitenwände für den mechanischen Abschluss von Schrank- Innenverriegelung
+reihen oder Einzelschränken.
+Anreihung von Schränken auch mit montierten Seitenwän- Seitenwand Bestell-Nr.
+den möglich. Ausführung wahlweise mit Schutzarten IP20
+einteilig 506790800
+oder IP54. Ab einer Höhe von 1.800 mm und einer Tiefe von
+vertikal geteilt 506790900
+1.000 mm sind die Seitenwände für ein leichteres Handling
+vertikal geteilt ausgeführt. Optional sind alle Seitenwände
+mit einer Innenverriegelung nachrüstbar.
+Material: Stahlblech 0,75 mm
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Seitenwand, einteilig
+Lieferumfang: 2 Seitenwände, Befestigungsmaterial
+Seitenwand IP20 Seitenwand IP54
+Schrankhöhe Schranktiefe Schrankhöhe Schranktiefe
+RAL 7035 RAL 9005 RAL 7035 RAL 9005
+(mm) (mm) (mm) (mm)
+1.200 600 510120600 510120650 1.200 600 511120600 511120650
+1.200 800 510120800 510120850 1.200 800 511120800 511120850
+1.200 900 510120900 510120950 1.200 900 511120900 511120950
+1.200 1.000 510121000 510121050 1.200 1.000 511121000 511121050
+1.600 600 510160600 510160650 1.600 600 511160600 511160650
+1.600 800 510160800 510160850 1.600 800 511160800 511160850
+Seitenwand, vertikal geteilt 1.800 600 510180600 510180650 1.800 600 511180600 511180650
+1.800 800 510180800 510180850 1.800 800 511180800 511180850
+1.800 900 510180900 510180950 1.800 900 511180900 511180950
+1.800 1.000 510181000 510181050 1.800 1.000 511181000 511181050
+1.800 1.200 510181200 510181250 1.800 1.200 511181200 511181250
+2.000 600 510200600 510200650 2.000 600 511200600 511200650
+2.000 800 510200800 510200850 2.000 800 511200800 511200850
+2.000 900 510200900 510200950 2.000 900 511200900 511200950
+2.000 1.000 510201000 510201050 2.000 1.000 511201000 511201050
+2.000 1.200 510201200 510201250 2.000 1.200 511201200 511201250
+2.000 1.400 510201400 510201450 2.000 1.400 511201400 511201450
+2.200 800 510220800 510220850 2.200 800 511220800 511220850
+2.200 900 510220900 510220950 2.200 900 511220900 511220950
+2.200 1.000 510221000 510221050 2.200 1.000 511221000 511221050
+2.200 1.200 510221200 510221250 2.200 1.200 511221200 511221250
+26
+
+=== PDF PAGE 27 ===
+IV. Lösungen IT-Rack IS-1
+Sockel
+Stationärer Sockel, durch abnehmbare Sockelblenden Material: Stahlblech 1,50 mm
+geeignet zur Kabelführung oder Verrohrung, unterhalb der Oberfläche: pulverbeschichtet
+Schränke. Sockel nivellierbar durch Standard Stellfüße. Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Sockelblenden im Standard geschlossen oder passiv Lieferumfang: 4 Sockelecken (nur H 100) / 2 Tiefenprofile
+belüftet verfügbar. (nur H 200), 4 Sockelblenden, 4 Stellfüße, Montagematerial
+Sockel H100, passiv belüftet Passiv belüftet Geschlossen
+Breite Tiefe Höhe Breite Tiefe Höhe
+RAL 7035 RAL 9005 RAL 7035 RAL 9005
+(mm) (mm) (mm) (mm) (mm) (mm)
+600 600 100 506721000 506721050 600 600 100 506723000 506723050
+600 800 100 506722000 506722050 600 800 100 506724000 506724050
+600 900 100 506726000 506726050 600 900 100 506725000 506725050
+600 1.000 100 506722500 506722550 600 1.000 100 506723500 506723550
+600 1.200 100 506728500 506728550 600 1.200 100 506727500 506727550
+700 1.000 100 506522500 506522550 700 1.000 100 506523500 506523550
+700 1.200 100 506521500 506521550 700 1.200 100 506524500 506524550
+800 800 100 506922000 506922050 800 800 100 506924000 506924050
+800 900 100 506926000 506926050 800 900 100 506925000 506925050
+800 1.000 100 506922500 506922550 800 1.000 100 506923500 506923550
+Sockel H100, geschlossen 800 1.200 100 506921500 506921550 800 1.200 100 506924500 506924550
+600 600 200 506966200 506966250 600 600 200 506966300 506966350
+600 800 200 506968200 506968250 600 800 200 506968300 506968350
+600 900 200 506969200 506969250 600 900 200 506969300 506969350
+600 1.000 200 506961200 506961250 600 1.000 200 506961300 506961350
+600 1.200 200 506962200 506962250 600 1.200 200 506962300 506962350
+700 1.000 200 506971200 506971250 700 1.000 200 506971300 506971350
+700 1.200 200 506972200 506972250 700 1.200 200 506972300 506972350
+800 800 200 506922200 506922250 800 800 200 506924200 506924250
+800 900 200 506926200 506926250 800 900 200 506925200 506925250
+800 1.000 200 506928200 506928260 800 1.000 200 506923200 506923250
+800 1.200 200 506921200 506921250 800 1.200 200 506927200 506927260
+Sockel H200, passiv belüftet
+Bodenmodule
+Mehrteilige Bodenmodule zum Verschließen des Breite Tiefe mit Kabel-
+geschlossen
+Rack-Bodenrahmens., wahlweise mit und ohne Kabel- (mm) (mm) einführung
+einführung mit Bürstenleisten.
+600 600 507006060 509606000
+Hinweise: 600 800 507006080 509608000
+ Nicht in Kombination mit Schwerlastrollen 506790400 600 900 507006090 509609000
+verwendbar 600 1.000 507006100 509601000
+ In Kombination mit einem Universalschottset bitte 600 1.200 507006120 509601200
+700 1.000 507007100 507601000
+wie folgt bestellen:
+700 1.200 507007120 507601200
+Tiefe Bodenmodul = Schranktiefe abzgl. 400 mm
+800 600 507008060 508806000
+800 800 507008080 508808000
+Material: Bodenauflageleiste, Stahlblech 2,00 mm;
+800 900 507008090 508809000
+Bodenbleche, Stahlblech 1,50 mm;
+800 1.000 507008100 508801000
+Bürstenleiste, TPE-V (UL94 HB) / PP (UL94 HB)
+800 1.200 507008120 508801200
+Oberfläche: verzinkt
+Lieferumfang: 2 Bodenauflageleisten,
+3–6 Bodenbleche (je nach Racktiefe),
+Befestigungsmaterial
+27
+
+=== PDF PAGE 28 ===
+Zubehör
+Stellfüße
+Stellfüße zur Nivellierung der Schränke bei unebenen Böden.
+Stellfüße Bestell-Nr.
+Auch nachträglich am Bodenrahmen montierbar.
+Inklusive Kunststoffschutzkappen zum Schutz von 504000150
+empfindlichen Bodenbelägen.
+Maße: Durchmesser 60 mm; Gewinde M12 x 25 mm
+Material: Stellfüße, Stahl; Schutzkappen, PA
+Oberfläche: verzinkt
+Lieferumfang: 4 Stellfüße, 4 Schutzkappen
+Lenkrollen
+Rollen für den mobilen Einsatz des IS-1 Racks. Nachträg-
+Lenkrollen Bestell-Nr.
+liche Montage möglich. Die kugelgelagerten Lenkrollen
+werden einfach anstelle der Stellfüße direkt am Bodenrah- 506790300
+men montiert. Zwei Rollen besitzen einen Totalfeststeller.
+Hinweis: Die Rollen können nicht in Verbindung mit einem
+Sockel verwendet werden.
+Bodenfreiheit: 100 mm
+Belastbarkeit: 300 kg je Rack
+Material: Gehäuse, Stahl, verzinkt;
+Bereifung, Polypropylen/thermoplastischer Gummi
+Lieferumfang: 2 Lenkrollen, 2 Lenkrollen mit
+Totalfeststeller, Montagematerial
+Filterlüfter und Austrittsfilter
+Filterlüfter zur vertikalen Belüftung von geschlossenen
+Bestell-Nr. 7680000
+Schalt-, Server- und Netzwerkschränken. Durch die Schutzart
+IP54 auch geeignet für Umgebungen, in denen ein besonde- Abmessungen H x B x T in mm 148 x 148 x 64,5
+rer Schutz vor Schmutz gefordert ist. Durch das mechanische Betriebsspannung 230 V 50/60 Hz
+Drehen des Lüfters kann dieser sowohl saugend als auch Stromaufnahme in A 0,11
+blasend verwendet werden. Leistungsaufnahme in W 19/18
+Material: Kunststoff, UL94 V0 Drehzahl in UPM 2650/3100
+Farbe: RAL 7035 Lichtgrau Temperaturbereich in °C -10 bis +50
+Lieferumfang: 1 Filterlüfter, 1 Adapterkabel auf C13, Lebensdauer in h 27500
+Schallpegel in dB(A) 42
+Montagematerial
+Luftfördermenge freiblasend in m³/h 63
+Staubabsorption (10 µm) 85 %
+Zulassungen CE / UL / CSA
+Austrittsfilter
+Bestell-Nr. 7681000 7681500 Bestell-Nr. 7680500
+Abmessungen H x B in mm 148 x 148 250 x 250 Abmessungen H x B x T in mm 250 x 250 x 126
+Betriebsspannung 230 V 50/60 Hz
+Stromaufnahme in A 0,3
+Leistungsaufnahme in W 45/39
+Drehzahl in UPM 2760/3030
+Temperaturbereich in °C -10 bis +50
+Lebensdauer in h 40000
+Schallpegel in dB(A) 52
+Luftfördermenge freiblasend in m³/h 250
+Staubabsorption (10 µm) 85 %
+Zulassungen CE / UL / CSA
+28
+
+=== PDF PAGE 29 ===
+IV. Lösungen IT-Rack IS-1
+482,6 mm (19")-Lochwinkel
+Lochwinkel zum Einbau von 19"-Komponenten über die
+Schrankhöhe (mm) Höhe (HE) Bestell-Nr.
+ganze Höhe im IS-1 Schrank. Die Montage ist vorne und
+hinten möglich. Die gedruckte, gegenläufige HE-Be- 1.200 25 506783500
+maßung (beginnend von unten) hilft beim Einbau von 2.000 43 506785000
+Equipment, die jeweiligen Höheneinheiten leichter zu iden- 2.200 47 506780500
+tifizieren. Die vordere 9,5-mm-Quadratlochung bietet einen
+Materialoffset zum Ausgleich von eingeclipsten Käfigmut-
+tern. Extrem hohe Belastbarkeit durch die Verwendung von
+hochzugfestem Stahl FVZS350GD+Z275MAC nach DIN EN
+10346 und DIN EN 10143.
+Hinweis: Bitte passenden Einbausatz separat bestellen.
+Material: Stahlblech 2,00 mm
+Oberfläche: verzinkt
+Lieferumfang: 2 Lochwinkel
+19"-Einbausätze
+Einbausatz für die tiefenvariable Montage von 19"-Loch-
+Schrankbreite (mm) Bestell-Nr.
+winkeln im IS-1 Rack. In 600 mm breiten Racks werden die
+Lochwinkel mit Einbauwinkeln direkt an das Schrank- 600 506254300
+rahmen-Profil montiert. 700 507254300
+Bei den Schrankbreiten 700 mm und 800 mm erfolgt die 800 508254300
+Montage an Querträgern. Die 19"-Ebenen können im
+25-mm-Raster des Schrankrahmens verschoben werden.
+Mit dem Einbausatz für Schrankbreite 700 mm und 800 mm
+ist ein symmetrischer wie asymmetrischer Einbau der
+19"-Ebenen möglich.
+Hinweis: Pro 19"-Ebene wird 1 VE des entsprechenden
+Einbausatzes benötigt
+Material: Einbauwinkel, Stahlblech 2,00 mm;
+Querträger, Stahlblech 2,00 mm
+Oberfläche: verzinkt
+Lieferumfang: B 600: 4 Einbauwinkel, Montagematerial;
+B 700/800: 2 Querträger, 4 Befestigungswinkel,
+Montagematerial
+Erdungsset
+Für die systemgerechte Erdung aller Einzelkomponenten,
+Erdungsset Bestell-Nr.
+wie z. B. Seitenwände, Türen, Module usw., am Grundgestell.
+507790000
+Lieferumfang: 4 x H07V-K, 6 mm², gnge, 300 mm
+(Flachsteckhülse 6,3 auf Ringkabelschuh M6);
+4 x H07V-K, 6 mm², gnge, 150 mm
+(zweimal Ringkabelschuh M6); Montagematerial
+29
+
+=== PDF PAGE 30 ===
+Zubehör
+Anreihsatz
+Zur schnellen, einfachen und mechanisch stabilen Ver-
+Anreihsatz Bestell-Nr.
+bindung von IS-1 Schränken. Die Verbinder liegen innerhalb
+der Grundgestellrahmen und beeinflussen somit nicht die IS-1 an IS-1 mit Abdichtmaterial 506790200
+innere Montageebene. Eine Anreihung mit montierten IS-1 an IS-1 ohne Abdichtmaterial 506790100
+Seitenteilen ist möglich. Varianten für verschiedene Einsatz- Abdichtmaterial (Länge 6,6 m) 506790150
+zwecke sind verfügbar. Für Verbindungen mit einer ent-
+sprechenden Dichtigkeit (z. B. IP54) oder in Verbindung mit
+Einhausungen oder SideCoolern, ist die Variante mit Abdicht-
+material zu verwenden. Bei der einfachen Anreihung, z. B.
+von zwei nebeneinanderstehenden IP20-Etagenverteilern
+oder -Schränken, die mit Seitenteilen ausgestattet sind, ist der
+Anreihsatz ohne Dichtmaterial ausreichend. Das Dichtmate-
+rial kann zur Nachrüstung auch separat bestellt werden.
+Material: Anreihverbinder aus Stahl, verzinkt;
+U-Profil-Dichtung, EPDM
+Lieferumfang: 6 Distanzhülsen, 6 Gewindebuchsen,
+6 Schrauben DIN 912, 6,6 m U-Profil-Dichtung
+(nur bei 506790200)
+Schottsets
+Zur vertikalen und horizontalen Schottung der 19"-Ebenen Schrank- Schrank- Aus-
+in IS-1 Schränken. Durch die Schottung wird die konse- breite höhe führung RAL 7035 RAL 9005
+quente Trennung von Warm- und Kaltbereichen gewähr- (mm) (mm)
+leistet, die in Verbindung mit Einhausungen oder SideCoolern 600 2.000 geschl. 506602000 506602050
+notwendig ist. Die Montage erfolgt direkt an Grundgestell 600 2.200 geschl. 506602200 506602250
+und 19"-Lochwinkeln. Die Schottblenden für Racks mit 700
+2.000 2 x 2 HE 507702000 507702050
+einer Breite von 700 mm und 800 mm bieten seitliche HE- asym.
+Ausbrüche, die zur Kabeldurchführung oder zur Montage von 700 2.200 2 x 2 HE 507702200 507702250
+asym.
+19"-Komponenten verwendet werden können. Im Standard
+800 2.000 4 x 2 HE 506802000 506802050
+sind die Ausbrüche mit 1 HE Stahlblech SnapIn Blindblenden
+800 2.200 4 x 2 HE 506802200 506802250
+verdeckt. Zur Durchführung von z. B. Sensorkabeln verfügen
+800
+alle vertikalen Blenden oben und unten über je eine Durch- 2.000 2 x 4 HE 507802000 507802050
+asym.
+führungsmembran.
+800
+Hinweise: 2.200 2 x 4 HE 507802200 507802250
+asym.
+ Ein nachträglicher Einbau in bereits bestückte und
+verkabelte Schränke ist nur bedingt möglich
+ Zusätzliche Bodenmodule bitte wie folgt bestellen:
+Tiefe Bodenblech = Schranktiefe abzgl. 400 mm
+(siehe Beispiel)
+Material: Stahlblech 1,50 mm
+Oberfläche: pulverbeschichtet; verzinkt
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 2 Schottblenden vertikal, 1 Schottung
+horizontal oben, 1 Schottboden, 8 (nur bei B 800)
+bzw. 4 (nur bei B 700) SnapIn Blindblenden 1 HE,
+Montagematerial
+Beispiel:
+Benötigte Bodenmodul-Tiefe bei gleichzeitiger
+Verwendung eines Universalschottsets:
+Schranktiefe = 1.200 mm benötigtes Bodenmodul =
+1.200 mm - 400 mm = 800 mm
+30
+
+=== PDF PAGE 31 ===
+IV. Lösungen IT-Rack IS-1
+C-Profilschienen
+Zum strukturierten Abfangen und Zugentlasten von Kabeln
+Schrankbreite/-tiefe (mm) Bestell-Nr.
+mittels Kabelschellen und/oder Kabelbindern
+sowohl in der Tiefe als auch in der Breite. 600 506106000
+Montage am 25-mm-Raster des Rackrahmens. 700 506107000
+Hinweis: Systemstreben über die gesamte Racktiefe nicht in 800 506108000
+Verbindung mit Universalschottblenden verwendbar. 900 506109000
+1.000 506110000
+Material: Stahlblech, 1,50 mm, verzinkt 1.200 506112000
+Lieferumfang: 2 C-Profilschienen, Befestigungsmaterial
+Systemstreben 75 mm
+Zur Kabelabfangung sowie Montage von Zubehör, wie Steck-
+Schrankbreite/-tiefe (mm) Bestell-Nr.
+dosenleisten, Kabelführungsbügel usw. Die Montage erfolgt
+an den Vertikalprofilen des Schrankrahmens. 600 504000010
+Verwendbar für Schrankbreite und -tiefe. 700 504000130
+Hinweis: Systemstreben über die gesamte Racktiefe nicht in 800 504000020
+Verbindung mit Universalschottblenden verwendbar. 900 506742500
+1.000 504000030
+Material: Stahlblech 1,50 mm, verzinkt 1.200 504000040
+Lieferumfang: 2 Systemstreben, Montagematerial
+Systemprofil
+Vertikales Montageprofil zur Montage von C-Profilschienen Bestell-Nr.
+Schrankhöhe (mm)
+und Systemstreben in IS-1 Schränken mit vertikaler
+Schottung vorne sowie zur Montage von Zubehör. 2.000 504000180
+Hinweis: Für abweichende Rackhöhen auf Anfrage. 2.200 504000190
+Material: Stahlblech 2,00 mm, verzinkt
+Lieferumfang: 2 Systemprofile, Montagematerial
+So finden Sie die passenden C-Profilschienen und System-
+streben zur Kabelführung im hinteren Schrankbereich:
+Benötigtes Maß C-Profilschienen + Systemstreben
+Rangierraum Racktiefe 1.000 Racktiefe 1.200
+(mm) mm mm
+bis 112 800 1.000
+bis 212 700 900
+bis 312 600 800
+Beispiel:
+ Rackhöhe 2.000 mm, Systemprofil, Art.-Nr. 504000180
+ Racktiefe 1.200 mm, Rangierraum 212 mm
+Systemstrebe 900, Art.-Nr. 506742500,
+und/oder C-Profilschiene, Art.-Nr. 900 506109000
+31
+
+=== PDF PAGE 32 ===
+Zubehör
+Kabelrinne
+Zur geordneten vertikalen Kabelführung im IS-1 Rack.
+Schrankhöhe Breite
+RAL 7035 RAL 9005
+Vielseitige Möglichkeiten zur Kabelbefestigung. Kabel- (mm) (mm)
+finger für Klett- oder Standardkabelbinder. Befestigung 2.000 100 506102000 506102050
+ohne Durchfädeln möglich. Durch den Abstand der Finger 2.000 150 506152000 506152050
+von 9,5 mm können auch Käfigmuttern eingeschoben 2.000 200 506202000 506202050
+werden, ohne an die Rückseite der Kabelrinne greifen zu 2.200 100 506102200 506102250
+müssen. Rundlochungen 4,8 mm und 6,5 mm zur Montage 2.200 150 506152200 506152250
+von Standard Kabelführungszubehör. Quadratlochungen 2.200 200 506202200 506202250
+9,5 x 9,5 mm und 12 x 12 mm zur Aufnahme von SnapIn
+Kabelführungsbügeln oder Käfigmuttern.
+Material: Stahlblech 1,50 mm Kabelführungsbügel SnapIn für Kabelrinne
+Oberfläche: pulverbeschichtet
+Breite Tiefe Aus- VE
+Bestell-Nr.
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz (mm) (mm) führung (Stck.)
+Lieferumfang: 1 Kabelrinne, 1 Erdungsset, 44 75 Chrom 10 507075350
+2 Montagewinkel, Montagematerial 44 110 Chrom 10 507110350
+44 56 Kunststoff 10 507056350
+Systemträger für Kabeltrassen
+Kabeltrassenhalterung zur horizontalen Führung von
+Schranktiefe (mm) Bestell-Nr.
+Kabeltrassen über den Racks. Einfache Montage durch Ver-
+schrauben mit den vorhandenen Dachschrauben der 1.000 506780400
+Racks. Auch in Verbindung mit der iQdata Cold Section 1.200 506780450
+Einhausung verwendbar.
+Material: Stahlblech 1,50 mm, verzinkt
+Höhe: 100 mm
+Lieferumfang: 1 Systemträger, Montagematerial
+32
+
+=== PDF PAGE 33 ===
+IV. Lösungen IT-Rack IS-1
+Kabelmanager vertikal
+Vertikaler Kabelmanager zum fachgerechten Führen von Kabelmanager vertikal
+großen Kabelmengen bei sehr hohen Packungsdichten.
+Schrankhöhe Höhe
+Optimal abgestimmt auf das SCHÄFER IS-1 Schranksystem. (mm) (HE) RAL 7035 RAL 9005
+Abgerundete Kunststoff L-Finger bieten einen hohen 2.000 41 HE 506001000 506001050
+Biege- und Knickschutz und verhindern auch bei 2.200 45 HE 506002000 506002050
+geöffnetem Kabelmanager das Herausfallen von Kabeln.
+Überlängen können direkt im rückseitigen Kanal unterge-
+bracht werden. Der Kabelkanal bietet seitlich und hinten Maße: Kanal: 90 x 112 mm (B x T),
+ausbrechbare Kabeldurchführungen über die gesamte Kabelfinger: 1 HE x 78 mm (innen)
+Höhe. Der Kabelmanager kann mit dem im Lieferumfang Material: Kanal: Stahlblech 1,25 mm,
+enthaltenen, geteilten Deckel verschlossen werden. Kabelfinger: PC+ABS FR40
+(halogenfrei, UL94 V-0)
+Hinweise: Oberfläche: pulverbeschichtet
+ Nicht mit durchgängigen Systemstreben oder Farben:
+C-Profilschienen verwendbar  Kanal: RAL 7035 Lichtgrau; RAL 9005 Tiefschwarz
+ Nur bei Racks mit den Breiten 700 mm (asymmetrisch)  Kabelfinger: RAL 9005 Tiefschwarz
+und 800 mm verwendbar Lieferumfang: 1 Kabelmanager vertikal,
+ Minimal erforderlicher Rangierraum* 162 mm 18 Kabelfinger 5-fach, 2 Deckel, Montagematerial
+* Rangierraum: Abstand von vorderer 19"-Ebene bis zur Tür
+bzw. zur Schrank-Vorderkante
+Traverse
+Traverse zur Kabelführung in der Racktiefe (tiefenvariabel) und
+Ausführung RAL 7035 RAL 9005
+zur Querverkabelung zwischen zwei Racks. Montage durch
+Einhängen in die Durchführungsöffnungen des vertikalen Tiefentraverse 506003000 506003050
+Kabelmanagers oder über Montageadapter direkt seitlich am Quertraverse 506004000 506004050
+19"-Lochwinkel (nur Tiefentraverse).
+Maße: Einschubtiefe Rack: 547–747 mm
+(nur Tiefentraverse);
+Innenmaß Traverse: 60 x 67 mm (B x H)
+Tiefentraverse
+Material: Stahlblech 1,00 mm
+Oberfläche: pulverbeschichtet
+Farbe Kanal: RAL 7035 Lichtgrau; RAL 9005 Tiefschwarz
+Lieferumfang: 1 Traverse, 1 19"-Montageadapter
+(nur Tiefentraverse), Montagematerial
+Quertraverse
+33
+
+=== PDF PAGE 34 ===
+Zubehör
+19"-Kabelmanager
+Horizontaler Kabelmanager zur strukturierten Verkabelung
+Ausführung RAL 7035 RAL 9005
+in der 19"-Ebene. Optimale Ergänzung zu den vertikalen
+Kabelmanagern von SCHÄFER IT-Systems. Die Montage ist 1 HE 506005000 506005050
+herstellerneutral in alle Schränke mit 19"-Lochrasterprofilen 2 HE 506006000 506006050
+möglich. Abgerundete Kunststoff L-Finger bieten einen hohen
+Biege- und Knickschutz und verhindern auch bei geöffnetem
+Kabelmanager das Herausfallen von Kabeln. Der Kabelmanager
+bietet eine Kabeldurchführung, die im Standard mit Abdeck-
+blechen verschlossen ist. Optional ist eine rückseitige Überlän-
+genablage montierbar. Im Lieferumfang ist ein werkzeuglos
+montierbarer Deckel enthalten.
+Hinweise:
+ Minimal erforderlicher Rangierraum* 162 mm
+ Minimal erforderlicher Rangierraum* bei zweiteiligen
+Türen mit Innenverriegelung 187 mm
+Maße: Kabelfinger: 1 HE x 78 mm (innen)
+Material: 19"-Grundplatte: Stahlblech 1,25 mm,
+Finger: PC+ABS FR40 (halogenfrei, UL94 V-0)
+Oberfläche: pulverbeschichtet
+Farbe: 19"-Grundplatte: RAL 7035 Lichtgrau oder
+RAL 9005 Tiefschwarz, Kabelfinger: RAL 9005 Tiefschwarz
+Lieferumfang: 1 19"-Kabelmanager, 4 Kabelfinger 5-fach,
+* Rangierraum: Abstand von vorderer 19"-Ebene bis zur Tür
+1 Deckel, Montagematerial bzw. zur Schrank-Vorderkante
+19"-Überlängenablage
+Optionale Überlängenablage für die 19"-Kabelmanager.
+Ausführung RAL 7035 RAL 9005
+Einfache Montage anstatt der vorhandenen Abdeck-
+platten. Die Ausführung in 2 HE bietet zusätzlich eine hintere 1 HE 506007000 506007050
+ausbrechbare Kabeldurchführung. Innen abgerundete Ecken 2 HE 506008000 506008050
+verhindern zu kleine Biegeradien bei in Schlaufen gelegten
+Kabeln.
+Maße: 1 HE = 400 x 30 x 100 mm (B x H x T)
+2 HE = 400 x 73 x 100 mm (B x H x T)
+Material: Stahlblech 1,25 mm
+Oberfläche: pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+Lieferumfang: 1 Überlängenablage,
+Montagematerial
+34
+
+=== PDF PAGE 35 ===
+IV. Lösungen IT-Rack IS-1
+Schottset
+Schottset zur vertikalen und horizontalen Schottung der
+Schrankbreite Schranktiefe
+19"-Ebenen in IS-1 Schränken mit montierten vertikalen (mm) (mm) RAL 7035 RAL 9005
+Kabelmanagern. Dadurch wird der Einsatz von Kabel- für beidseitig bestückte Schränke
+managern in Kombination mit Kalt- oder Warmgangein- 800 2.000 506009000 506009050
+hausungen möglich. Die Montage erfolgt direkt am IS-1 800 2.200 506010000 506010050
+Grundgestell und seitlich an den vertikalen Kabelmanagern.
+für einseitig bestückte Schränke
+Maße: Stahlblech 1,50 mm 700 2.000 506009200 506009250
+Oberfläche: pulverbeschichtet; verzinkt 700 2.200 506010200 506010250
+Farbe: RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz 800 2.000 506009100 506009150
+Lieferumfang: 2 Schottblenden vertikal, 1 Schottung 800 2.200 506010100 506010150
+horizontal oben, 1 Schottboden T 400, Montagematerial
+Bürsten
+Bürstenleisten als Ergänzung zur Trennung von Kalt- und
+Ausführung VE Bestell-Nr.
+Warmbereichen. Mit den Bürsten können die Kabeldurch-
+führungen in den Kabelmanagern zusätzlich verschlossen Traverse 2 Stück 506011000
+werden, um die erforderliche Trennung von Kalt- und Kabelmanager 10 Stück 506012000
+Warmluft z. B. in Einhausungen zu gewährleisten.
+Bei der Ausführung „Traverse“ wird eine VE pro Traverse be-
+nötigt. Bei der Ausführung „Kabelmanager“ können pro VE
+bis zu fünf Kabeldurchführungen in den vertikalen Kabel-
+managern und 2 HE Überlängenablagen abgedeckt werden.
+Maße: TPE/PP
+Farbe: schwarz
+Lieferumfang: 1 VE Bürstenleisten
+Abdeckplatten
+Abdeckplatten zum Wiederverschließen von bereits
+ausgebrochenen Kabeldurchführungen in den vertikalen Abdeckplatten RAL 7035 RAL 9005
+Kabelmanagern sowie in der Überlängenablage des 506013000 506013050
+2-HE-Kabelmanagers.
+Maße: Stahlblech, pulverbeschichtet
+Farbe: RAL 7035 Lichtgrau oder RAL 9005 Tiefschwarz
+Lieferumfang: 5 Abdeckplatten, Montagematerial
+35
+
+=== PDF PAGE 36 ===
+Zubehör
+Kabelführungssprossen
+Kabelsprossen zur vertikalen Kabelführung in Server- und
+Netzwerkschränken. Abgerundete Kunststoff L-Finger bieten Ausführung VE Bestell-Nr.
+einen hohen Biege- und Knickschutz. Durch die offene Aus- 5 HE 4 Stück 506015000
+führung ist kein Durchfädeln von Kabeln nötig. 41 HE 1 Stück 506016000
+Die Montage erfolgt seitlich an den 19"-Lochwinkeln in 45 HE 1 Stück 506017000
+SCHÄFER IS-1 oder PX Schränken. Bei den Ausführungen
+41 HE und 45 HE ist die zusätzliche Montage von Standard
+Schottsets weiterhin möglich.
+Hinweis:
+Minimal erforderlicher Rangierraum 162 mm (Abstand von
+vorderer 19"-Ebene bis zur Tür bzw. Schrank-Vorderkante).
+Kabelführungssprosse 5 HE
+Material/Oberfläche:
+Montagewinkel: Stahlblech 1,25 mm, verzinkt
+Finger: PC+ABS FR40 (halogenfrei, UL94 V-0),
+RAL 9005 Tiefschwarz
+Lieferumfang:
+5 HE: 4 Montagewinkel, 4 Kabelfinger 5-fach,
+41 HE und 45 HE: 1 Montagewinkel, 9 Kabelfinger 5-fach,
+Montagematerial
+Kabelführungssprosse 41 HE
+36
+
+=== PDF PAGE 37 ===
+IV. Lösungen IT-Rack IS-1
+37
+
+=== PDF PAGE 38 ===
+Zubehör
+Kabelmanagement im
+Rechenzentrum
+Das umfassende Kabelmanagementsystem aus dem iQdata Rack Durch bereits vorgestanzte Verbindungsschlitze an allen Teilen
+Portfolio ermöglicht eine strukturierte und fachgerechte Verkabe- und Steckverbindern kann die Montage fast ausschließlich werk-
+lung im Rechenzentrum unter Berücksichtigung von Überlängen- zeuglos erfolgen. Lediglich beim Ablängen der standardmäßig
+bevorratung, Biegeradien, Zugbeanspruchung und anderen 2 m langen Kanäle sind kleine Anpassungsarbeiten erforderlich.
+mechanischen Belastungen. Um verschiedene Arten von Kabeln (LWL Multimode/Monomode;
+Netzwerk/Stromversorgung) und die dafür vorgesehenen Kabel-
+Neben den einzelnen, voneinander unabhängigen Standard Ver- trassen optisch zu unterscheiden und Fehler vermeiden zu können,
+kabelungskomponenten, die in die Racks eingebaut werden, z. B. ist das System standardmäßig in den Farben Gelb, Orange und
+Kabelführungsbügel und Rangierpanel, gibt es inzwischen auch Schwarz erhältlich. Weitere Farben können auf Anfrage realisiert
+durchgängige Lösungen für die komplette Raumverkabelung. werden. Durch die extreme Flexibilität kann das Kabelmanage-
+Die Komponenten sind speziell aufeinander abgestimmt, um eine mentsystem auch an die meisten am Markt verfügbaren Kabel-
+durchgängige, einheitliche und strukturierte Verkabelung im trassensysteme schnell und einfach adaptiert werden.
+gesamten Rechenzentrum zu ermöglichen.
+Das System
+Durch die Konstruktion und die verwendeten Materialien ist das  Kabelführung im Rechenzentrum speziell für LWL-Kabel
+System speziell für die Verlegung von Lichtwellenleitern ausgelegt.  Biegeradiusbegrenzung an allen Punkten des Systems
+Natürlich kann es auch für herkömmliche Kupferleitungen ver-  Werkstoff Noryl® (modifizierter PPE)
+wendet werden. Um allen Anforderungen im Rechenzentrum  Halogenfrei
+gerecht zu werden, erfüllt das System die relevanten Standards  Flammhemmend und selbstverlöschend
+und Normen (halogenfrei, UL94 V-0, UL2024 A, RoHS-konform,  UL-zertifiziert (UL94 V-0; UL2024 A)
+GR-63 Core, EN 50600, EN 50173). Die Vielfalt an verschiedenen  Werkzeugloses Stecksystem
+Komponenten schafft dabei extrem viele Kombinationsmöglich-  Hochflexibel
+keiten zur Verkabelung auf den Racks, aber auch z. B. direkt an  Adaptierbar an Fremdsysteme
+Raumdecken und -wänden. SCHÄFER IT-Systems unterstützen Sie
+natürlich gerne bei der projektspezifischen Planung, Auslegung Komponenten
+und Montage Ihres RZ-Kabelmanagementsystems.  Maße von 30 x 30 mm (B x H) bis zu 600 x 100 mm (B x H)
+ Bögen in 30°, 45° und 90° (vertikal und horizontal)
+ T-Stücke vertikal und horizontal
+ Kreuzungen in verschiedenen Breiten
+ Reduzierstücke
+Gerne unterbreiten wir Ihnen ein maßgeschneidertes  Seitenauslässe (nachträglich und fest montiert)
+Angebot inklusive einer Projektzeichnung.
+Kontaktieren Sie unsere Ansprechpartner.
+38
+
+=== PDF PAGE 39 ===
+IV. Lösungen IT-Rack IS-1
+Ihre Vorteile
+ Alle Komponenten für eine strukturierte und
+fachgerechte Raumverkabelung
+ Sowohl für LWL- als auch für Kupferleitungen
+geeignet
+ Für alle relevanten Normen und Standards
+zertifiziert
+ Support bei der projektspezifischen Planung,
+Auslegung und Montage
+ Wir bauen Ihre Individualität – fordern Sie uns
+heraus
+39
+
+=== PDF PAGE 40 ===
+Zubehör
+Trassenelemente
+ Trassenelemente mit einer Länge von 2 m
+ Vorgestanzte Schlitze für die werkzeuglose Verbindung
+ Einfach abzulängen
+ Geschlossene Ausführung oder mit integrierten
+Kabeldurchführungsöffnungen möglich
+ Auch mit Deckel erhältlich
+Bögen
+ Horizontale und vertikale Bögen in verschiedenen Winkeln
+zwischen 30° und 90°
+ Je nach Maß mit integrierten Radiusbegrenzungen
+ Verbindungsschlitze vorgestanzt für werkzeuglose Montage
+Kreuzungen
+ Kreuzungen mit vorgestanzten Verbindungsschlitzen
+für werkzeuglose Montage
+ Mit gleichen Maßen oder Kombinationen, z. B. 100 x 220 mm
+T-Element
+ T-Stücke mit vorgestanzten Verbindungsschlitzen
+für werkzeuglose Montage
+ Mit gleichen Maßen oder Kombinationen, z. B. 300 mm Durchgang
+mit 100 mm Abgang
+40
+
+=== PDF PAGE 41 ===
+IV. Lösungen IT-Rack IS-1
+Seitenauslässe
+ Seitenauslässe in verschiedenen Breiten und Ausführungen
+ Flexibel nachträglich montierbar („Wasserfälle“)
+oder fest in die Kabeltrasse integriert
+Abschlusselement
+ Werkzeuglos montierbare Endkappen zum Abschließen
+einer Kabeltrasse
+ In allen Breiten und Farben verfügbar
+Reduzierelement
+ Werkzeuglos montierbare Reduzierstücke zum Vergrößern oder
+Reduzieren der Kabeltrassenbreite
+ Werkzeuglos montierbar
+Farbvarianten
+ Alle Elemente des Kabeltrassensystems sind in unterschiedlichen Farben
+erhältlich, somit kann z. B. eine optische Trennung zwischen
+LWL Singlemode, Multimode und Kupferverkabelung ermöglicht werden
+ Standardfarben sind Gelb, Orange und Schwarz
+41
+
+=== PDF PAGE 42 ===
+SCHÄFER IT-Sicherheitskonzept –
+Schutz für Ihr
+Rechenzentrum
+Intelligente Zutrittskontrolle mit System Normen, Vorschriften und Gesetze
+Das intelligente elektronische Türschließsystem e-lock von  ANSI/TIA/EIA-942
+SCHÄFER IT-Systems gewährleistet durch personifizierte Zutritts- Die Norm enthält Informationen zum Schutz der Einrichtungen
+kontrolle bis auf Schrankebene eine eindeutige Protokollierung im Rechenzentrum durch physikalische Sicherung. Sie weist auf
+sowie Rückverfolgung und erhöht damit die Betriebssicherheit die Bedeutung einer Zutrittskontrolle zu Einrichtungen im RZ und
+der gesamten Anlage. Es setzt sich aus einer datenbankbasierten auf die personenbezogene Überwachung der Zutritte selbst hin
+Steuersoftware, leistungsfähigen Modulen und elektromechani- (WER, WANN, WO).
+schen Griffen zusammen.
+Der modulare Aufbau und die standardisierte Anschlusstechnik  EN 50600-2-5
+ermöglichen eine einfache Installation und schnelle Inbetrieb- Spezifiziert Anforderungen und Empfehlungen für RZ-Einrichtungen
+nahme. Drahtlose Funkgriffe reduzieren den Montageaufwand. und die darin einzusetzenden Sicherheitssysteme bezüglich
+Die Funktionalität des Systems lässt sich durch Hinzufügen weiterer unbefugtem Zutritt hinsichtlich konstruktiver, organisatorischer
+Module jederzeit erweitern und ergänzen. und technologischer Lösungen.
+Zutritt zuverlässig kontrollieren  ISO/IEC 27002
+Mit der Software von e-lock haben Sie alle Griffe im Blick. Die An- - Nur autorisierte Personen erhalten Zutritt
+sichten von Zutrittskontrolle oder Betriebszuständen sind nach - Alle Besucher sollen begleitet werden, sofern ihr Besuch nicht
+Ihren Anforderungen konfigurierbar. Alle Zugriffe auf Server- vorher genehmigt wurde
+schränke werden erfasst und vollständig dokumentiert. Alle Be- - Zutritt soll nur für spezifische, autorisierte Zwecke erlaubt
+triebszustände werden dargestellt und Störungen direkt an den werden
+Bediener gemeldet. Die offene Datenbankstruktur mit SNMP- - Zutrittskontrollen, wie beispielsweise Magnetkarten plus
+sowie SQL-Schnittstelle ermöglicht eine einfache Integration in PIN-Code, sollen eingesetzt werden
+übergeordnete Systeme. - Zeitraum und Datum des Zutritts sollen festgehalten werden
+ DSGVO (Datenschutzgrundverordnung) Verwehrung des
+Zugangs zu Anlagen, mit denen die Verarbeitung durchgeführt
+wird, für Unbefugte. Der Betreiber eines Rechenzentrums muss
+in der Lage sein, alle Vorgänge gegenüber Kunden und den
+Auditoren nachvollziehbar belegen zu können.
+Ihre Vorteile
+ Optimaler Zutrittsschutz für hochsensible Daten
+ Webbasiertes System ermöglicht Zugriffsberechtigung und -kontrolle von nahezu überall
+ Höchste Energieeffizienz durch automatischen Tiefschlafmodus
+ Erhöhung der Betriebssicherheit der gesamten Anlage
+ Erhebliche Reduzierung des Montageaufwands durch drahtlose Funkgriffe
+ Einfache Installation und schnelle Inbetriebnahme durch modularen Aufbau und die standardisierte
+Anschlusstechnik
+42
+
+=== PDF PAGE 43 ===
+IV. Lösungen IT-Rack-Schließsysteme
+Control Unit
+Access Unit Wireless Access Unit Wired Locking Unit 1150
+RFID e-lock Wireless RFID e-lock Wired e-lock 1150 Basic Stand-Alone
+ vorhanden − nicht lieferbar
+Merkmale Rechenzentrum- und Edge-Anwendungen Netzwerktechnik
+e-lock Wireless e-lock Wired e-lock 1150 Stand-Alone Stand-Alone
+Remotebetrieb / Verwaltung mit e-lock Software    − −
+Kabellose Funkkommunikation zum Datenaustausch
+ − − − −
+zwischen Griffen und Access Units
+Anzahl Access Units pro Control Unit max. 32 max. 32 max. 32 − −
+Anzahl Griffe pro Access/Locking Unit bis zu 1.200 bis zu 2 bis zu 8 − −
+bis zu 2.000 bis zu 2.000
+Interner Datenspeicher – − −
+Ereignisse Ereignisse
+RFID-Kartenleser mit Status-LEDs   −  
+Notspannungsversorgung bei leerer Batterie über USB-Port  − −  
+Notöffnung mit Schlüssel – −  − −
+Notöffnung bei Kommunikationsausfall mit Softwaretool –  − − −
+Anschlussoption für Türkontakt am Griff   −  
+Batteriebetrieb  − −  
+4-Augen-Prinzip mit 2 RFID-Karten   − − −
+Fernöffnung    − −
+Zur Nachrüstung geeignet  − −  
+43
+
+=== PDF PAGE 44 ===
+Schwenkgriff-Komponenten für
+IT-Rack-Schließsysteme
+e-lock Wireless 13,56 MHz
+Der e-lock ist der bisher einzige Schwenkgriff mit funk-
+Artikelname Bestell-Nr.
+netzbasierter Kommunikation. Aufgrund seiner kabel-
+losen und damit kostensparenden Montage ist er Schwenkgriff e-lock Wireless 13,56 MHz 7809010
+bestens zum Nachrüsten in Rechenzentren und ebenfalls Transponderkarte RFID-Karte 13,56 MHz 7809300
+in Mischsystemen mit e-lock Wired Griffen geeignet. Die Anschlussoption Türkontakt e-lock
+507809320
+Authentifizierung erfolgt über RFID. Ein hocheffizientes inkl. 2 m Kabel
+Energiemanagement garantiert eine lange Batterielebens-
+dauer. Maße: 240 x 40 x 26 mm (H x B x T)
+Auf Anfrage verschiedene Frequenzen und Identifikations- Material: Polyamid / Zinkdruckguss
+standards nach ISO 7816 sowie Adaptierung an viele Farbe: Griffkorpus, schwarz
+Schränke unterschiedlicher Hersteller möglich. Schwenkhebel: weißaluminium
+Lieferumfang:
+Leistungsmerkmale 1 x Schwenkgriff, 1 x Stangenschlossschraube,
+ Kabellose Kommunikation zum Datenaustausch über 2 x Befestigungsschraube, 1 x Befestigungsbrücke
+Funknetz mit Access Units Wireless
+(Industriestandard je nach Landesvorschrift)
+ Eine Control Unit Wireless kann über Access Units
+Wireless bis zu 1.200 Griffe e-lock Wireless in einem
+Funknetz ansteuern
+ Extrem energieeffizienter Batteriebetrieb
+(Standzeit Batterie min. 3 Jahre)
+ Authentifizierung über 13,56 MHz RFID-Karten oder
+über Fernöffnung möglich
+ 4-Augen-Prinzip zur Authentifizierung mit
+2 berechtigten Karten
+ Der Griff verfügt über eine Anschlussoption für
+einen Türkontakt
+ In Verbindung mit der Access Unit lässt sich die mittlere
+LED im Sensorfeld ansteuern, um mögliche Störungen im
+Schrank, wie z. B. erhöhte Temperatur, zu signalisieren
+ An eine Access Unit können 2 Griffe e-lock angeschlossen
+werden
+ Max. 32 Access Units können von einer Control Unit
+Wireless verwaltet werden
+ Bei Spannungsausfall ist eine Notöffnung über den
+integrierten USB-Port möglich
+ e-lock Wireless ist aufgrund seiner kabellosen Montage
+bestens zur Nachrüstung geeignet
+44
+
+=== PDF PAGE 45 ===
+IV. Lösungen IT-Rack-Schließsysteme
+e-lock Wired 13,56 MHz
+Die kabelgebundene Version des elektromechanischen
+Artikelname Bestell-Nr.
+Schwenkgriffsystems ermöglicht eine zentrale und voll-
+ständige Protokollierung von Ereignissen – zur optimalen Schwenkgriff e-lock Wired 13,56 MHz 7809000
+Verwendung am SCHÄFER IS-1 Schranksystem. Transponderkarte RFID-Karte 13,56 MHz 7809300
+Der personifizierte Zutritt erfolgt sicher und komfortabel Anschlussoption Türkontakt e-lock
+507809320
+über RFID-Kartenleser. inkl. 2 m Kabel
+Auf Anfrage verschiedene Frequenzen und Identifikati-
+onsstandards nach ISO 7816 sowie Adaptierung an viele Maße: 240 x 40 x 26 mm (H x B x T)
+Schränke unterschiedlicher Hersteller möglich. Material: Polyamid / Zinkdruckguss
+Farbe: Griffkorpus, schwarz
+Leistungsmerkmale Schwenkhebel: weißaluminium
+ Authentifizierung über 13,56 MHz RFID-Karten oder Lieferumfang:
+über Fernöffnung möglich 1 x Schwenkgriff, 1 x Stangenschlossschraube,
+ 4-Augen-Prinzip zur Authentifizierung mit 2 x Befestigungsschraube, 1 x Befestigungsbrücke
+2 berechtigten Karten
+ Der Griff verfügt über eine Anschlussoption für einen
+Türkontakt
+ In Verbindung mit der Access Unit lässt sich die
+mittlere LED im Sensorfeld ansteuern, um mögliche
+Störungen im Schrank, wie z. B. erhöhte Temperatur,
+zu signalisieren
+ An eine Access Unit können 2 Griffe e-lock
+angeschlossen werden
+ Max. 32 Access Units können von einer Control Unit
+Wireless verwaltet werden
+ Bei Spannungsausfall ist eine Notöffnung über den
+integrierten USB-Port möglich
+45
+
+=== PDF PAGE 46 ===
+e-lock 1150
+Dieser Griff eignet sich zum Verschließen von Schränken
+Artikelname Bestell-Nr.
+im Innenbereich. Die Freigabe erfolgt durch Anlegen eines
+Spannungssignals. Nachdem der Griff kurz in die Mulde Schwenkgriff e-lock 1150 mit RJ45 1) 7809030
+gedrückt wurde, kann er geöffnet werden. Schwenkgriff e-lock 1150 12 V mit
+7809040
+Aderendhülsen
+Leistungsmerkmale Schwenkgriff e-lock 1150 24 V mit
+7809070
+ Integrierte LED zur Signalisierung eines freigeschalteten Aderendhülsen
+Griffes Türkontakt e-lock 2) 7809390
+ Potentialfreier Reed-Kontakt zur Fernüberwachung des
+1) zum direkten Anschluss an eine Locking Unit 1150
+Griffstatus
+2) optional zum Anschluss an eine Locking Unit 1150, individuelles
+ Notöffnung mit Schlüssel bei Stromausfall möglich RJ45 Kabel separat erhältlich
+ Zylinderabdeckung wird bei der Notöffnung zerstört
+und muss ersetzt werden
+ Anschlussmöglichkeit an Access Unit 7809100 oder
+Locking Unit 1150 7809140
+Maße: 170 x 36 x 18 mm (H x B x T)
+Material: Polyamid / Zinkdruckguss
+Farbe: Griffkorpus: schwarz
+Lieferumfang:
+1 x Schwenkgriff, 1 x Stangenschlossschraube,
+2 x Befestigungsschraube
+e-lock Stand-Alone 13,56 MHz
+Diese Version besteht aus einem batteriebetriebenen
+Artikelname Bestell-Nr.
+e-lock Griff mit integriertem Kartenleser für 13,56 MHz
+Transponderkarten. Durch Vorhalten einer autorisierten Schwenkgriff e-lock Stand-Alone 7809020
+Karte springt der Griff auf. Einfach per Software konfigu- Anschlussoption Türkontakt e-lock
+507809320
+rierbar. Dieser Griff benötigt zur Funktion keinerlei externe inkl. 2 m Kabel
+Verkabelung.
+Auf Anfrage verschiedene Frequenzen und Identifikations-
+standards nach ISO 7816 sowie Adaptierung an viele Maße: 240 x 40 x 26 mm (H x B x T)
+Schränke unterschiedlicher Hersteller möglich. Material: Polyamid / Zinkdruckguss
+Farbe: Griffkorpus, schwarz
+Leistungsmerkmale Schwenkhebel: weißaluminium
+ Batteriebetriebener Griff mit integriertem RFID-Kartenleser Lieferumfang:
+ Konfiguration über USB-Port mit e-lock Konfigurations- 1 x Schwenkgriff, 1 x Stangenschlossschraube,
+software (Kartenverwaltung, Zeitprofile, Auslesen der 2 x Befestigungsschraube, 1 x Befestigungsbrücke
+Ereignisprotokolle)
+ Extrem energieeffizienter Batteriebetrieb
+(Standzeit Batterie min. 3 Jahre)
+ Authentifizierung über 13,56 MHz RFID-Karten möglich
+ Der Griff verfügt über eine Anschlussoption für einen
+Türkontakt
+ Datenspeicher für 2.000 Ereignisse
+ Bei Spannungsausfall ist eine Notöffnung über den
+integrierten USB-Port möglich
+ e-lock Stand-Alone ist aufgrund seiner kabellosen
+Montage bestens zur Nachrüstung geeignet
+46
+
+=== PDF PAGE 47 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Kommunikationsmodule für
+IT-Rack-Schließsysteme
+Access Unit Wireless EU
+ In Verbindung mit einer Control Unit Wireless
+Artikelname Bestell-Nr.
+können mit einer Access Unit Wireless bis zu 1.200
+Griffe e-lock Wireless unter einer IP-Adresse Access Unit Wireless EU 7809120
+verwaltet werden Spannungsanschluss Steckernetzteil
+7809350
+ Zur Verbesserung der Reichweite des Funksignals 12 V (Box)
+können an der Access Unit Wireless max. 15 weitere
+Access Units Wireless angeschlossen werden
+Frontseite  Funkfrequenz 868 MHz (Europa) oder 922 MHz
+(USA, Singapur)
+ Spannungsversorgung mit einem Steckernetzteil für
+bis zu 3 Access oder Control Units über CAN-Bus
+Energieversorgung: 12 bis 24 VDC, 200 mA
+RS 485 Anschlüsse: 2 zum Anschluss weiterer
+Rückseite
+Access Units Wireless
+CAN-Bus Anschlüsse: 2
+Betriebstemperatur: +5 bis +45 °C
+Maße: 33 x 135 x 126 mm (H x B x T)
+Farbe: lichtgrau
+Lieferumfang: Montagewinkel
+Access Unit Wired EU
+ Direkter Anschluss von 2 Schwenkgriffen e-lock
+Artikelname Bestell-Nr.
+ Ansteuerung der zentralen LED im Griff über
+Klemmenblock auf der Rückseite Access Unit Wired EU 7809100
+ Max. 32 Access Units pro Control Unit Spannungsanschluss Steckernetzteil
+7809350
+ Verwaltung von bis zu 64 Griffen unter einer IP-Adresse 12 V (Box)
+ Spannungsversorgung mit einem Steckernetzteil für
+Frontseite bis zu 3 Access oder Control Units über CAN-Bus
+Energieversorgung: 12 bis 24 VDC, 200 mA
+RS 485 Anschlüsse: 2 zum Anschluss weiterer
+Access Units Wireless
+CAN-Bus Anschlüsse: 2
+Rückseite Betriebstemperatur: +5 bis +45 °C
+Maße: 33 x 135 x 126 mm (H x B x T)
+Farbe: lichtgrau
+Lieferumfang: Montagewinkel
+47
+
+=== PDF PAGE 48 ===
+Locking Unit 1150
+ Diese Unit kann bis zu 8 e-lock 1150 Griffe ansteuern
+Artikelname Bestell-Nr.
+und die 8 Griffkontakte zur Statusinformation einlesen.
+Anstelle eines Griffes lässt sich auch ein Türkontakt Locking Unit 1150 7809140
+1150 anschließen. Der Öffnungsimpuls für den ent- Spannungsanschluss Steckernetzteil
+7809350
+sprechenden Griff wird durch Managementsoftware, 12 V (Box)
+Tastatur oder auf Anfrage durch Kartenleser ausgelöst
+Frontseite  Über die vorhandenen Eingänge können die Zustände
+(auf/zu) von Verschlusssystemen, Türen und Seiten-
+wänden ausgewertet werden
+Energieversorgung: 12 VDC, 50 mA, kurzfristig 300 mA
+nach einem Öffnungsvorgang
+Rückseite Griffausgänge: 8, min. 2,8 Ω. Ein Impuls von 40 V,
+max. 15 A, für max. 30 ms öffnet den Griff
+CAN-Bus Anschlüsse: 2
+Betriebstemperatur: +5 bis +45 °C
+Maße: 33 x 135 x 235 mm (H x B x T)
+Farbe: lichtgrau
+Lieferumfang: Montagewinkel
+Control Unit
+Leistungsmerkmale
+Artikelname Bestell-Nr.
+ Zentrale Steuereinheit für kabelgebundene und
+kabellose Systeme Control Unit 7809130
+ Konfiguration und Bedienung aller angeschlossenen Spannungsanschluss Steckernetzteil
+7809350
+Units erfolgt über die Netzwerkschnittstelle mit einem 12 V (Box)
+Standard-Web-Browser oder über die e-lock
+Frontseite Software
+ Ausfall- und manipulationssichere Protokollierung
+aller Ereignisse im System mit Echtzeituhr und zusätz-
+lichem Speicher
+ Zeitsynchronisation über NTP-Server
+ 2 Anschlussbuchsen für unterschiedliche Alarmzustände
+Rückseite auf der Rückseite des Gehäuses
+ Einfache Einbindung des Systems in übergeordnete
+Managementsysteme durch das Übertragungsprotokoll
+SNMP
+ Redundante Stromversorgung möglich
+ Spannungsversorgung mit einem Steckernetzteil für
+bis zu 3 Access oder Control Units über CAN-Bus
+Energieversorgung: 12 bis 24 VDC, 325 mA
+Relaisausgänge: 2 (30 VDC / max. 1 A, oder
+48 VAC / max. 0,5 A)
+Schnittstellen: serielle RS 232C Schnittstelle (Frontseite)
+Netzwerkschnittstellen: Ethernet 100 Mbit, RJ45
+(Rückseite)
+Kommunikationsprotokolle: SNMP 1.0 und V2.0
+CAN-Bus Anschlüsse: 2
+Betriebstemperatur: +5 bis +45 °C
+Maße: 33 x 140 x 123 mm (H x B x T)
+Farbe: lichtgrau
+Lieferumfang: Montagewinkel, 2 Anschlusswiderstände
+48
+
+=== PDF PAGE 49 ===
+Zubehör IV. Lösungen IT-Rack-Schließsysteme
+Zubehör für
+IT-Rack-Schließsystem
+e-lock Software
+Die datenbankgestützte e-lock Software verwaltet die Zu-
+Artikelname Bestell-Nr.
+trittsberechtigungen. Sie protokolliert und dokumentiert
+alle Zugriffe auf Serverschränke. Messwerte von Sensoren e-lock Software 7809200
+werden lückenlos erfasst und auf Grenzwertverletzung
+überwacht. Die Integration in übergeordnete Systeme
+erfolgt über eine SQL-Schnittstelle.
+Größere IT-Anlagen werden häufig über mehrere verschie-
+dene Rack-Managementsysteme gesteuert. Das kann
+durch die große Anzahl von Racks oder die Verteilung auf
+mehrere Räume oder Standorte erforderlich sein.
+Solche Systeme sind oft an übergeordnete Leit- oder
+Managementsysteme angebunden. Hier ist die zentrale
+Bedienung, Kontrolle und Konfiguration von entscheiden-
+der Bedeutung.
+Leistungsmerkmale  Messwertspeicherung
+ Benutzerverwaltung - Überwachung und Registrierung der Temperaturwerte
+- Einfaches Hinzufügen von Benutzern und zur Ermittlung der thermischen Belastung
+Zuweisen von Nutzergruppen - Grafische Diagramm-Darstellung der Messwertverläufe
+- Individuelle Vergabe von Berechtigungen und von historischen oder aktuellen Daten in frei definier-
+persönlichen PIN-Codes baren Zeitfenstern
+ Systemverwaltung - Einfache Speicherung oder Ausdruck der Diagramme
+- Verwaltung von 2 Control Units mit daran über Exportfunktion
+angeschlossenen Griffen und Kartenlesern  Protokollierung und Auswertung
+- Erwerb von Lizenzen zur Erweiterung - Archivierung der Ereignisse aller angeschlossenen
+(+1, +10, +25...Control Units) Systeme in einer gemeinsamen Datenbank
+ Grundfunktionen - Erstellung von kundenspezifischen Reports mit
+- Einlesen von Transponderkarten umfangreichen Filter- und Exportfunktionen
+- Vergabe von Rechten für Transponderkarten mit  Fernzugriff
+beliebiger Zuordnung - Installation der Software an beliebig vielen Orten
+- Vergabe von Zugriffsrechten für Verschlüsse - Zugriff auf zentrale Datenbank als Client
+- Zuordnung zu Schrankgruppen - Verschlüsselte Datenübertragung innerhalb des
+- Einstellen von Grenzwerten für Sensoren und Netzwerks
+Aktivieren von Alarmen  Einbindung in Fremdsysteme
+ Echtzeit-Überwachung - Offene Datenbankstruktur ermöglicht die einfache
+- Komfortable Öffnung der Griffe nach Eingabe Integration in übergeordnete Systeme über
+eines PIN-Codes SQL-Schnittstelle
+- Umfangreiche Steuer- und Überwachungsfunktionen
+- Darstellung der Alarmzustände von Griffen oder
+Sensoren durch Farbumschlag
+- Umfangreiche Filterfunktionen für Anzeige der
+wichtigsten Informationen
+ Konfigurierbare Bildschirmansichten
+- Individuelle Gestaltung der Bildschirmansichten in
+verschiedenen Fenstern
+49
+
+=== PDF PAGE 50 ===
+Zubehör
+CAN-Tastatur
+Leistungsmerkmale
+Artikelname Bestell-Nr.
+ Die Tastatur dient in Verbindung mit einer Control
+und Access Unit zur lokalen Öffnung von ausgewählten CAN-Tastatur / Bedienmodul (inkl. 3 m Kabel) 7809340
+Verschlüssen durch Eingabe eines PIN-Codes Tastaturkabel 3 m 7809420
+ In Verbindung mit der Access Unit wird über die
+Energieversorgung: 12 VDC, 50 mA
+Tastatur nur die Verschlussnummer eingegeben,
+CAN-Bus Anschlüsse: 2
+während die Transponderkarte die Berechtigung
+Betriebstemperatur: +5 °C bis +45 °C
+enthält
+Maße: 113 x 64 x 12 mm (H x B x T)
+ Alternativ ist in dieser Konstellation eine 2-Faktor-
+Farbe: Tastaturkorpus schwarz, Tastenfeld weiß
+Authentifizierung zum Öffnen eines Verschlusses
+Lieferumfang: CAN-Tastatur, Anschlusskabel 3 m RJ45
+möglich (persönlicher PIN-Code + Karte)
+ Bei der 2-Faktor-Authentifizierung gibt es immer
+eine feste Zuordnung zwischen einem Kartenleser
+(meist im Griff) und einer Tastatur
+ Mit der Tastatur sind Mischungen aus e-lock Wireless/
+Wired Griffen (z. B. um einen Leser für die 2-FA zu
+erhalten) und e-lock 1150 (ohne Leser) möglich
+Zur Realisierung Ihrer Lösung sprechen Sie uns gerne an.
+Türkontakt
+Leistungsmerkmale
+Artikelname Bestell-Nr.
+ Flachreed-Sensor zur Überwachung von Öffnungs-
+zuständen von Türen oder Seitenwänden Türkontakt e-lock inkl. 2 m Kabel 1) 507809320
+ Für den direkten Anschluss an e-lock Wired, Wireless Türkontakt e-lock 2) 7809390
+und Stand-Alone Schwenkgriffe
+1) zum Anschluss an einen e-lock Wireless, Wired oder Stand-Alone
+ Anschluss an eine Locking Unit 1150 mit individuellem
+2) zum Anschluss an eine Locking Unit 1150, individuelles
+Kabel möglich RJ45 Kabel separat erhältlich
+ Kunststoffgehäuse mit zwei Befestigungsbohrungen
+(selbstklebend)
+Anschluss: max. 30 V DC, max. 500 mA
+Schraubanschluss: max. 1,5 mm²
+Schaltabstand: 10 mm
+Schaltform: Schließer (NO)
+Maße: 7 x 9,5 x 50 mm (H x B x L)
+Farbe: weiß
+Lieferumfang: 1 x Türkontakt, 1 x Permanentmagnet,
+Befestigungsmaterial, Anschlusskabel 2 m
+(nur bei Artikel 507809320)
+Transponderkarte RFID
+Leistungsmerkmale
+Artikelname Bestell-Nr.
+ RFID-Transponderkarte mit Kommunikationsfrequenz
+13,56 MHz Transponderkarte RFID-Karte 13,56 MHz 7809300
+ Zur Nutzung an e-lock Wired, Wireless und Stand-Alone
+Schwenkgriffen
+ ISO-7810-konform
+Maße: 85,6 x 53,98 x 0,76 mm (B x H x T)
+Material: Kunststoff
+50
+
+=== PDF PAGE 51 ===
+IV. Lösungen IT-Rack-Schließsysteme
+51
+
+=== PDF PAGE 52 ===
+SCHÄFER PX Rack –
+der standardisierte
+Netzwerkschrank
+Das PX Rack bietet sämtliche SCHÄFER typischen Montagevorteile  Umfangreiches und schnell verfügbares Basis Komplettschrank-
+wie, z. B. leicht abnehmbare Verkleidungsteile und großzügige portfolio in drei Ausprägungen
+Kabeleinführungen in Dach und Boden, einen komfortablen Zu- - PX Netzwerkracks mit Sichttür vorne und geschlossener
+gang von allen Seiten sowie die Montierbarkeit durch eine Person. Tür hinten
+- PX Netzwerkracks mit Sichttür vorne und geschlossener
+Schutzart: IP20 Rückwand
+Rahmenabstand vorne: 115 mm - PX Serverschränke
+Statische Belastbarkeit: 750 kg  Umfangreiches Zubehörprogramm
+ Systemfeatures PX Rack:
+ Kompaktes und standardisiertes Portfolio für alle Anwendungen - Ausbauhöhe max. 43 HE
+im Netzwerkbereich - Innenliegende Verkleidungsteile
+ Klare Definition durch „selbstsprechende Artikelnummern“ - Komplett zerlegbar
+- Türen mit 1-Punkt-Verriegelung
+52
+
+=== PDF PAGE 53 ===
+1
+400
+2
+LB
+1. Bürstenfeld zum Ausbrechen
+(nur bei 800 mm Breite)
+2. Lüfterfeld zum Ausbrechen
+Gesamtbreite (Breite)
+53
+)ehöH(
+ehöhtmaseG
+)HN(
+ehöhuabniE
+erabztuN
+IV. Lösungen Netzwerktechnik PX Rack
+MADE IN
+GERMANY
+Nutzbare Einbaubreite (NB)
+404
+BF TF
+Gesamttiefe (Tiefe) Schutzart: IP20
+HE Höhe Breite Tiefe NB NH BF TF LB
+25 1.210 600 600 491 1.112,5 562,5 562,5 –
+25 1.210 600 800 491 1.112,5 562,5 762,5 –
+25 1.210 600 1.000 491 1.112,5 562,5 962,5 –
+25 1.210 800 600 691 1.112,5 762,5 562,5 400
+25 1.210 800 800 691 1.112,5 762,5 762,5 600
+25 1.210 800 1.000 691 1.112,5 762,5 962,5 600
+34 1.610 600 800 491 1.512,5 562,5 762,5 –
+34 1.610 800 800 691 1.512,5 762,5 762,5 600
+43 2.010 600 600 491 1.912,5 562,5 562,5 –
+43 2.010 600 800 491 1.912,5 562,5 762,5 –
+43 2.010 600 1.000 491 1.912,5 562,5 962,5 –
+43 2.010 800 600 691 1.912,5 762,5 562,5 400
+43 2.010 800 800 691 1.912,5 762,5 762,5 600
+43 2.010 800 1.000 691 1.912,5 762,5 962,5 600
+43 2.010 800 1.200 691 1.912,5 762,5 1.162,5 600
+
+=== PDF PAGE 54 ===
+SCHÄFER PX Rack –
+die praktische und
+effiziente Lösung
+Mit einer maximalen Zuladung von 750 kg bietet das Netzwerk- Material
+rack eine extrem hohe Belastbarkeit. Versteifungen sind durch die  Grundgestell: Stahlblech 1,50 mm
+robuste Bauart und verschraubbare Seitenwände nicht notwen-  Türen: Stahlblech 0,75 mm
+dig. Außerdem gewährleisten Schwenkhebelgriffe die Aufnahme  Seitenteile: Stahlblech 0,75 mm
+von Profilhalbzylindern nach DIN 18252 / EN 1303.  19"-Lochwinkel: Stahlblech 2,00 mm
+ Sichtglas: Einscheibensicherheitsglas 3,00 mm
+Oberfläche
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet
+ Innenausbau: verzinkt
+Farbe
+ RAL 7035 Lichtgrau glatt
+54
+
+=== PDF PAGE 55 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher  1 Rücktür, zweiflüglig, innenliegend, geschlossen, mit Schwenk-
+25-mm-Rasterlochung hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und
+ 4 galvanisch verz. 482,6 mm (19")-Lochwinkel mit frontseitiger 2-Punkt-Verriegelung (nur bei Schränken mit zweiflügliger
+und seitlicher Vierkantlochung für die Aufnahme von Käfigmuttern Rücktür, siehe Tabelle unten)
+gemäß IEC 60297, EIA 310-D, inkl. HE-Rasterstanzungen und  2 Seitenwände innenliegend, verschraubt
+gegenläufiger HE-Beschriftung (nur bei Schränken mit Seitenwänden, siehe Tabelle unten)
+ 1 Fronttür innenliegend, mit Einscheibensicherheitsglas 3 mm,  1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+Schwenkhebelgriff und Profilhalbzylinder (30/10), seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+Schließung EK333 und 1-Punkt-Verriegelung (nur bei Schränken zu sechs Lüfter
+mit einteiliger Rücktür, siehe Tabelle unten)  1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+ 1 Rücktür, einflüglig, innenliegend, geschlossen, mit Schwenk- seitlich vorgelasert (nur bei Breite 800 mm)
+hebelgriff und Profilhalbzylinder (30/10), Schließung EK333 und  4 Nivellierfüße
+1-Punkt-Verriegelung (nur bei Schränken mit einteiliger Rücktür,  1 zentraler Erdungspunkt
+siehe Tabelle unten)
+Schutzart: IP20
+Breite Höhe Tiefe Ebenenabstand Kabeleinführung Lüfteranzahl
+HE Seitenwände Express Bestell-Nr.
+(mm) (mm) (mm) (mm) seitlich max.
+Rücktür einflüglig
+600 1.200 600 25 347 – 4 • – B75 61206 122 2
+600 1.200 800 25 547 – 6 • B75 61208 122 2
+600 1.200 1.000 25 747 – 6 • B75 61210 122 2
+800 1.200 600 25 347 • 4 • – B75 81206 122 2
+800 1.200 800 25 547 • 6 • B75 81208 122 2
+800 1.200 1.000 25 747 • 6 • – B75 81210 122 2
+600 1.600 800 34 547 – 4 • – B75 61608 122 2
+800 1.600 800 34 547 • 6 • – B75 81608 122 2
+600 2.000 600 43 347 – 4 • – B75 62006 122 2
+600 2.000 800 43 547 – 6 • – B75 62008 122 2
+600 2.000 1.000 43 747 – 6 • – B75 62010 122 2
+800 2.000 600 43 347 • 4 • – B75 82006 122 2
+800 2.000 800 43 547 • 6 • B75 82008 122 2
+800 2.000 800 43 547 • 6 – – B75 82008 120 2
+800 2.000 1.000 43 747 • 6 • B75 82010 122 2
+800 2.000 1.000 43 747 • 6 – – B75 82010 120 2
+Rücktür zweiflüglig
+800 2.000 800 43 547 • 6 • – B75 82008 142 2
+800 2.000 800 43 547 • 6 – – B75 82008 140 2
+800 2.000 1.000 43 547 • 6 • – B75 82010 142 2
+800 2.000 1.000 43 547 • 6 – – B75 82010 140 2
+55
+
+=== PDF PAGE 56 ===
+SCHÄFER PX Rack –
+Netzwerkracks mit
+Rückwand
+Die Lösung bei reduzierten Raumverhältnissen Material
+SCHÄFER PX Rack Komplettschränke für Netzwerkanwendungen.  Grundgestell: Stahlblech 1,50 mm
+Ausgestattet mit Front-Sichttür und geschlossener Rückwand  Türen: Stahlblech 0,75 mm
+sowie wahlweise einer oder zwei 19"-Ebenen. Speziell für die Auf-  Seitenteile: Stahlblech 0,75 mm
+stellung direkt an einer Gebäudewand bei engen Platzverhält-  19"-Lochwinkel: Stahlblech 2,00 mm
+nissen. Hervorragende Zugänglichkeit durch leicht abnehmbare  Sichtglas: Einscheibensicherheitsglas 3,00 mm
+Verkleidungsteile und großzügige Kabeleinführungen in Dach
+und Boden. Oberfläche
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet
+Schutzart: IP20  Innenausbau: verzinkt
+Rahmenabstand vorne: 115 mm
+Statische Belastbarkeit: 750 kg Farbe
+ RAL 7035 Lichtgrau glatt
+56
+
+=== PDF PAGE 57 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher  2 Seitenwände innenliegend, verschraubt
+25-mm-Rasterlochung  1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+ 2/4 (siehe Tabelle) galvanisch verz. 482,6 mm (19")-Lochwinkel mit seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+frontseitiger und seitlicher Vierkantlochung für die Aufnahme von zu sechs Lüfter
+Käfigmuttern gemäß EC 60297, EIA 310-D, inkl. HE-Raster-  1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+stanzungen und gegenläufiger HE-Beschriftung seitlich vorgelasert (nur bei Breite 800 mm)
+ 1 Fronttür innenliegend, mit Einscheibensicherheitsglas 3 mm,  4 Nivellierfüße
+Schwenkhebelgriff und Profilhalbzylinder (30/10),  1 zentraler Erdungspunkt
+Schließung EK333 und 1-Punkt-Verriegelung
+ 1 Rückwand verschraubt, innenliegend, geschlossen
+Schutzart: IP20
+Breite Höhe Tiefe 19"-Lochwinkel Ebenenabstand Kabeleinführung Lüfteranzahl
+HE Express Bestell-Nr.
+(mm) (mm) (mm) Anzahl (mm) seitlich max.
+600 1.200 600 25 4 347 – 4 – B75 61206 172 2
+600 1.200 800 25 4 547 – 6 – B75 61208 172 2
+800 1.200 600 25 4 347 • 4 – B75 81206 172 2
+800 1.200 800 25 4 547 • 6 – B75 81208 172 2
+600 2.000 600 43 4 347 – 4 – B75 62006 172 2
+600 2.000 800 43 4 547 – 6 B75 62008 172 2
+800 2.000 600 43 4 347 • 4 – B75 82006 172 2
+800 2.000 800 43 4 547 • 6 B75 82008 172 2
+600 1.200 600 25 2 – – 4 B75 61206 172 1
+600 1.200 800 25 2 – – 6 – B75 61208 172 1
+800 1.200 600 25 2 – • 4 – B75 81206 172 1
+800 1.200 800 25 2 – • 6 B75 81208 172 1
+600 2.000 600 43 2 – – 4 – B75 82006 172 1
+600 2.000 800 43 2 – – 6 – B75 82008 172 1
+800 2.000 600 43 2 – • 4 – B75 82006 172 1
+800 2.000 800 43 2 – • 6 B75 82008172 1
+57
+
+=== PDF PAGE 58 ===
+SCHÄFER PX Rack –
+Serverracks mit optimaler
+Wärmeableitung
+Die SCHÄFER PX Rack Server-Komplettschränke sind speziell für Material
+die Anwendungen mit erhöhter Wärmelast ausgelegt. Sie sind  Grundgestell: Stahlblech 1,50 mm
+mit einer passiv belüfteten Fronttür und einer passiv belüfteten  Türen: Stahlblech 0,75 mm
+Rücktür ausgestattet und wurden für eine horizontale Wärme-  Seitenteile: Stahlblech 0,75 mm
+abfuhr optimiert. Eine hervorragende Zugänglichkeit wird durch  19"-Lochwinkel: Stahlblech 2,00 mm
+leicht abnehmbare Verkleidungsteile und großzügige Kabel-
+einführungen in Dach und Boden gewährleistet. Oberfläche
+ Grundrahmen und Verkleidungsteile: pulverbeschichtet
+Schutzart: IP20  Innenausbau: verzinkt
+Rahmenabstand vorne: 115 mm
+Statische Belastbarkeit: 750 kg Farbe
+ RAL 7035 Lichtgrau glatt
+58
+
+=== PDF PAGE 59 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Ausstattung
+ 1 Grundrahmen, zerlegbar, mit integrierter seitlicher  1 Rücktür, zweiteilig, passiv belüftet (Rv 3,8-4,5; freier Querschnitt
+25-mm-Rasterlochung 64,7 %), innenliegend, mit 2-Punkt-Verriegelung, Schwenkhebel
+ 4 galvanisch verz. 19"-Lochwinkel mit frontseitiger und seitlicher und Schließung EK333 (austauschbar gegen DIN-Profilhalb-
+Vierkantlochung für die Aufnahme von Käfigmuttern gemäß zylinder 30/10) (nur bei Schränken mit zweiflügliger Rücktür,
+IEC 60297, EIA 310-D, inkl. HE-Rasterstanzungen und gegen- siehe Tabelle unten)
+läufiger HE-Beschriftung  2 Seitenwände innenliegend, verschraubt
+ 1 Fronttür, passiv belüftet (Rv 3,8-4,5; freier Querschnitt 64,7 %), (nur bei Schränken mit Seitenwänden, siehe Tabelle unten)
+innenliegend, mit 1-Punkt-Verriegelung (Vorreiber), Schwenk-  1 Dach mit Kabeleinführungen hinten (mit Bürstenleiste) und
+hebel und Schließung EK333 (austauschbar gegen DIN-Profilhalb- seitlich (vorgelasert, nur bei Breite 800 mm), Vorlaserungen für bis
+zylinder 30/10) zu sechs Lüfter
+ 1 Rücktür, passiv belüftet (Rv 3,8-4,5; freier Querschnitt 64,7 %),  1 Boden mit Kabeleinführungen, 19"-Ebene komplett offen,
+innenliegend, mit 1-Punkt-Verriegelung (Vorreiber), Schwenk- seitlich vorgelasert (nur bei Breite 800 mm)
+hebel und Schließung EK333 (austauschbar gegen DIN-Profilhalb-  4 Nivellierfüße
+zylinder 30/10) (nur bei Schränken mit Seitenwänden, siehe  1 zentraler Erdungspunkt
+Tabelle unten)
+Schutzart: IP20
+Breite Höhe Tiefe Ebenenabstand Kabeleinführung
+HE Seitenwände Express Bestell-Nr.
+(mm) (mm) (mm) (mm) seitlich
+Rücktür einflüglig
+600 1.200 1.000 25 747 – • B70 61210 332 2
+600 2.000 1.000 43 747 – • B70 62010 332 2
+600 2.000 1.000 43 747 – – – B70 62010 330 2
+800 1.200 1.000 25 747 • • – B70 81210 332 2
+800 2.000 800 43 747 • • – B70 82008 332 2
+800 2.000 1.000 43 747 • • B70 82010 332 2
+800 2.000 1.000 43 747 • – – B70 82010 330 2
+800 2.000 1.200 43 747 • • – B70 82012 332 2
+800 2.000 1.200 43 747 • – – B70 82012 330 2
+Rücktür zweiflüglig
+800 2.000 1.000 43 747 • • – B70 82010 362 2
+800 2.000 1.000 43 747 • – – B70 82010 360 2
+800 2.000 1.200 43 747 • • – B70 82012 362 2
+800 2.000 1.200 43 747 • – – B70 82012 360 2
+59
+
+=== PDF PAGE 60 ===
+PX Rack
+Systemzubehör
+C-Profilschienen
+Zum strukturierten Abfangen und Zugentlasten von Kabeln
+Breite Tiefe Bestell-Nr.
+mittels Bügelschellen sowohl in der Tiefe als auch in der (mm) (mm)
+Breite. Montage am 25-mm-Raster des Grundrahmens. 600 600 705 3506 00
+800 800 705 3508 00
+Material: Stahlblech 1,50 mm, verzinkt – 1.000 705 3510 00
+Lieferumfang: 2 C-Profilschienen; Befestigungsmaterial – 1.200 705 3512 00
+Systemstreben 75 mm
+Tiefenstreben mit der Möglichkeit zur Kabelabfangung sowie Tiefe Bestell-Nr.
+Montage von Zubehör, wie z. B. Steckdosenleisten, Kabel- (mm)
+führungsbügel usw. Die Montage erfolgt an den vorderen 600 705 7506 00
+und hinteren Vertikalprofilen des Schrankrahmens. 800 705 7508 00
+Material: Stahlblech 1,50 mm, verzinkt 1.000 705 7510 00
+Lieferumfang: 2 Systemstreben; Befestigungsmaterial 1.200 705 7512 00
+Türen
+Türen für die Schrankfront und -rückseite. Montage anstelle Türen geschlossen
+einer Seitenwand möglich (nur bei Schranktiefe von 600 mm
+Breite Höhe Ausführung Bestell-Nr.
+und 800 mm). Alle Türen standardmäßig mit Schwenkhebel-
+(mm) (mm)
+griff, inkl. Profilhalbzylinder (30/10) nach DIN 18252 / EN1303,
+600 1.200 einteilig 701 1612 00
+Schließung EK333.
+600 2.000 einteilig 701 1620 00
+Alle Türen besitzen eine 1-Punkt-Verriegelung mit Vorreiber.
+800 1.200 einteilig 701 1812 00
+Die Wabenlochung der perforierten Ausführung bietet
+800 2.000 einteilig 701 1820 00
+eine freie Fläche von 64,7 %. Der Glaseinsatz der Sichttüren
+besteht aus 3 mm Einscheibensicherheitsglas. Sichttüren
+Breite Höhe Ausführung Bestell-Nr.
+Material: Stahlblech 0,75 mm; Sichteinsatz
+(mm) (mm)
+(nur bei Sichttüren), Einscheibensicherheitsglas 3 mm
+600 1.200 einteilig 701 0612 00
+Oberfläche: pulverbeschichtet
+600 2.000 einteilig 701 0620 00
+Farbe: RAL 7035 Lichtgrau
+800 1.200 einteilig 701 0812 00
+Lieferumfang: 1 Tür; Befestigungsmaterial
+800 2.000 einteilig 701 0820 00
+Passiv belüftete Türen
+Breite Höhe Ausführung Bestell-Nr.
+(mm) (mm)
+600 1.200 einteilig 701 2612 00
+600 2.000 einteilig 701 2620 00
+800 1.200 einteilig 701 2812 00
+800 2.000 einteilig 701 2820 00
+60
+
+=== PDF PAGE 61 ===
+IV. Lösungen Netzwerktechnik PX Rack
+Seiten- und Rückwände
+Verschraubte Seitenwände zum seitlichen Verschließen Breite Höhe Tiefe Bestell-Nr.
+von Schränken. Auch als Rückwand verwendbar. (mm) (mm) (mm)
+600 1.200 600 702 1206 00
+Schutzart: IP20 800 1.200 800 702 1208 00
+Material: Stahlblech 0,75 mm – 1.200 1.000 701 1210 00
+Oberfläche: pulverbeschichtet 600 2.000 – 702 2006 00
+Farbe: RAL 7035 Lichtgrau 800 2.000 – 702 2008 00
+Lieferumfang: 1 Seitenwand; Befestigungsmaterial – 2.000 1.000 702 2010 00
+– 2.000 1.200 702 2012 00
+Sockel
+Stationärer Sockel, durch abnehmbare Sockelblenden Breite Tiefe Bestell-Nr.
+geeignet zur Kabelführung unterhalb der Schränke. (mm) (mm)
+Sockel nivellierbar durch Standard Stellfüße. Zur weiteren 600 600 703 0606 00
+Erhöhung des Schrankes können zwei Sockel übereinander- 600 800 703 0608 00
+gestapelt montiert werden. 600 1.000 703 0610 00
+Material/Oberfläche: Stahlblech 2,00 mm, verzinkt; 800 600 703 0806 00
+Sockelblenden Stahlblech 1,50 mm, pulverbeschichtet 800 800 703 0808 00
+Farbe: RAL 7035 Lichtgrau 800 1.000 703 0810 00
+Lieferumfang: 4 Sockelecken; 2 Sockelblenden geschlossen; 800 1.200 703 0812 00
+2 Sockelblenden perforiert; 4 Stellfüße; Montagematerial
+Bodenmodule
+Mehrteilige Bodenmodule zum Verschließen des Rack- Tiefe Anzahl Bestell-Nr.
+Bodens, mit Bürstenleisten zur Kabeleinführung. (mm) Bodenbleche
+Material: Auflageleisten/Boden Stahlblech 1,50 mm; 600 3 704 0606 00
+Bürstenleiste TPE-V/PP (UL94 HB) 800 4 704 0608 00
+Oberfläche: verzinkt 1.000 5 704 0610 00
+Lieferumfang: 2 Bodenauflageleisten; 1 Bodenblech T30; 1.200 9 704 0612 00
+2 Bürstenleisten; 3–6 Bodenbleche T200 (siehe Tabelle);
+Befestigungsmaterial
+482,6 mm (19")-Lochwinkel
+Lochwinkel zum Einbau von 19"-Komponenten über die
+Schrankhöhe
+Höhe (HE) Bestell-Nr.
+ganze Höhe im PX Rack. Die Montage ist über die komplette (mm)
+Tiefe im 25-mm-Raster möglich. Die gedruckte, gegen- 1.200 25 705 1225 00
+läufige HE-Bemaßung hilft beim Einbau von Equipment, die 2.000 43 705 2043 00
+jeweiligen Höheneinheiten leichter zu identifizieren. Die
+vordere 9,5-mm-Quadratlochung bietet einen Materialoffset
+zum Ausgleich von eingeclipsten Käfigmuttern. Extrem hohe
+Belastbarkeit durch die Verwendung von hochzugfestem
+Stahl FVZS350GD+Z275MAC nach DIN EN 10346 und
+DIN EN 10143.
+Material: Stahlblech 2,00 mm
+Oberfläche: verzinkt
+Lieferumfang: 2 Lochwinkel; 4 Befestigungswinkel;
+Montagematerial
+Erdungsset
+Für die systemgerechte Erdung der Verkleidungsteile am
+Erdungsset Bestell-Nr.
+Grundgestell.
+7290000
+Lieferumfang: 4 x H07V-K, 6 mm², gnge, 240 mm;
+Montagematerial
+61
+
+=== PDF PAGE 62 ===
+SCHÄFER NT Box –
+montagefreundliche
+Kleingehäuse
+Ergänzend zum PX Racksystem wurde speziell für kleinere Netz-  Für kleine Netzwerkanwendungen, Unterverteiler, Etagen-
+werke, Unterverteilungen und Etagenverteiler das SCHÄFER verteiler oder SoHo Anwendungen (SoHo = Small office /
+NT Box System entwickelt. Das Programm umfasst sowohl vor- Home office)
+montierte als auch zerlegt verpackte (Flat-Pack) Wandgehäuse  Drei Ausprägungen
+mit 6 bis 21 HE. Dieser kleine Netzwerkschrank ermöglicht mehr - NT Box vormontiert: einfache und schnelle Montage vor Ort
+Flexibilität, einfache Montage und effizientes Management der - NT Box Flat Pack: platzsparende Lagerhaltung und Transport
+Kabel. Alle Varianten unserer kleinen NT Boxen sind einfach - NT Box 3-teilig: schwenkbare Box mit festem Wandteil für
+montierbar und sofort einsatzbereit. optimale Zugänglichkeit
+- Ausbauhöhe max. 21 HE
+- Vollglastür mit Vorreiber
+- Komplett zerlegbar
+- Belastbarkeit bis 3 kg/HE
+- Schutzart IP20
+- Auch als Standracks verwendbar
+NT Box montiert
+62
+
+=== PDF PAGE 63 ===
+IV. Lösungen NT Box/Flat-Pack/Mini Rack
+NT Box 3-teilig
+NT Box Flat-Pack
+63
+
+=== PDF PAGE 64 ===
+SCHÄFER NT Box –
+für Wandmontage oder
+Bodenaufstellung
+Unsere NT Box für die Wandmontage wurde speziell für kleinere  Hochwertige Stahlgehäuse (RAL 7035 Lichtgrau) mit
+Netzwerke, Unterverteilungen und Etagenverteiler entwickelt. kompletter Grundausstattung
+Das in der Praxis hinlänglich bekannte Problem der Zugänglich-  Optimale Zugänglichkeit für schnelle Installation:
+keit wird dadurch gelöst, dass die Tür nach dem Öffnen in Nach Aufschließen der Tür können Seitenwände einfach
+kürzester Zeit einfach und werkzeuglos abgenommen werden vorgezogen werden
+kann und die Seitenwände nur noch nach vorne herausgezogen  Glas-Fronttür inkl. Schloss, mit 19"-Lochwinkeln vorne,
+werden müssen. Damit ist das Gehäuse problemlos von drei Kabeleinführung durch Dach- und Bodenbereich
+Seiten zugänglich und kann optimal bestückt werden.  Einzelversandfähige Verpackung
+ Tiefen 400, 500 und 600 mm
+Der Türanschlagwechsel erfolgt über Scharnierstifte in dafür  Höhen 6bis 21 HE
+vorgesehenen Halterungen. Die Kabelzuführung verläuft durch  Türöffnungswinkel 110°
+Dach und Boden mittels Bürstenleisten, die optional gegen
+Flanschplatten ausgetauscht werden können. Die Seitenwände
+sind passiv belüftet. Jede NT Box kann mit oder ohne Standfüße
+direkt auf den Boden gestellt werden.
+64
+
+=== PDF PAGE 65 ===
+IV. Lösungen NT Box/Flat-Pack/Mini Rack
+Material Lieferumfang
+ Korpus: 1,25 mm Stahlblech  1 Korpus mit 2 Bürstenleisten
+ Tür: 4,00 mm Ein scheibensicherheitsglas  1 Tür mit Schloss und Scharnierbefestigung
+ Seitenwände: 0,75 mm Stahlblech  2 Seitenwände, passiv belüftet
+ 482,6 mm (19")-Lochwinkel: 1,50 mm Stahlblech  2 x 19"-Lochwinkel, vorne
+ Erdungssatz, montiert
+Oberfläche
+ Korpus, Seitenwände: P ulverlackierung RAL 7035 Lichtgrau Belastbarkeit
+ 19"-Lochwinkel, Vertikalprofile: galvanisch verzinkt  Die NT Boxen sind mit 3 kg pro Höheneinheit belastbar
+Kabeleinführung Nutzbares Innenmaß
+ Tiefe: 35 mm, Länge: 400 mm  Boxtiefe abzüglich 55 mm
+65
+
+=== PDF PAGE 66 ===
+SCHÄFER NT Box –
+kompakt und wirtschaftlich
+NT Boxen vormontiert
+Tiefe (mm) (HE) Höhe (mm) Breite (mm) Express Bestell-Nr.
+400 6 350 570 7306400
+400 9 475 570 7309400
+400 12 625 570 7312400
+400 15 750 570 7315400
+400 18 875 570 7318400
+400 21 1.025 570 7321400
+500 6 350 570 7306500
+500 9 475 570 7309500
+500 12 625 570 7312500
+500 15 750 570 7315500
+500 18 875 570 7318500
+500 21 1.025 570 7321500
+600 6 350 570 7306600
+600 9 475 570 7309600
+600 12 625 570 7312600
+600 15 750 570 7315600
+600 18 875 570 7318600
+600 21 1.025 570 7321600
+NT Boxen Flat-Pack
+Tiefe (mm) (HE) Höhe (mm) Breite (mm) Express Bestell-Nr.
+500 6 350 570 7406500
+500 9 475 570 7409500
+500 12 625 570 7412500
+500 15 750 570 7415500
+500 18 875 570 7418500
+500 21 1.025 570 7421500
+66
+
+=== PDF PAGE 67 ===
+IV. Lösungen NT Box/Flat-Pack/Mini Rack
+Nach dem Öffnen kann die Tür nach Entfernung des Jede NT Box hat für die Kabeleinführung oben und
+roten Sicherungsringes angehoben und problemlos unten standardmäßig Bürstenleisten, die optional
+abgenommen werden. Anschließend lassen sich gegen Flanschplatten auch mit Lüftern ausgetauscht
+die Seitenwände ohne Werkzeug nach vorne heraus- werden können.
+ziehen. Bei geschlossener Tür können die Seitenwände
+nicht entfernt werden.
+In der Rückwand ist standardmäßig eine Kabel- Jede NT Box wird in einer hochwertigen,
+abfangschiene für Kabelbinder integriert. Optional einzelversandfähigen Verpackung geliefert.
+können Bürstenleisten nachgerüstet werden.
+Montage-Vorbereitung: Einzelteile entnehmen und auf Vollständigkeit überprüfen.
+Die Rückwand kann als Bohrschablone verwendet werden. Bohrungen anzeichnen,
+Löcher bohren und anschließend die Rückwand an der Montagewand befestigen.
+Alternativ Montage der Box liegend.
+67
+
+=== PDF PAGE 68 ===
+SCHÄFER NT Box 3-teilig –
+der ideale
+Wandverteiler
+Die NT Box 3-teilig verfügt über ein hochwertiges Stahlgehäuse Oberfläche
+(RAL 7035 Lichtgrau) und eine komplette Grundausstattung.  Korpus, Wandteil: P ulverlackierung RAL 7035 Lichtgrau
+Mit einem schwenkbaren Mittelteil von 500 mm und Doppel-  19"-Lochwinkel: galvanisch verzinkt
+bartschloss wird optimale Zugänglichkeit für eine schnelle
+Installation gewährleistet. Nach Aufschließen der Glastür können Verschluss
+die Seitenwände einfach vorgezogen werden.  Glastür: Verriegelung mit Vorreiber und Schließung EK333
+ Wandteil: Verriegelung mit Vorreiber und Doppelbart-
+Die NT Box wird installationsfertig geliefert, inklusive Glas- verschluss
+Fronttür mit Schloss, schwenkbarem Mittelteil, 19"-Lochwinkeln
+vorne und Kabeleinführung durch Dach- und Bodenbereich. Lieferumfang
+Die Verpackung ist einzelnversandfähig und das Gehäuse ist  1 Wandteil mit Bürstenleiste, perforiert, inkl. Doppelbart-
+in verschiedenen Höhen von 6 bis 18 HE erhältlich, bei einer schloss und Schlüssel
+Gesamttiefe von 650 mm.  1 Korpus mit 2 Bürstenleisten
+ 1 Tür mit Schloss und Scharnierbefestigung
+Material  2 Seitenwände, passiv belüftet
+ Korpus, Wandteil: 1,25 mm Stahlblech  2 x 19"-Lochwinkel, vorne
+ Tür: 4,00 mm Ein scheibensicherheitsglas  Erdungssatz, montiert
+ Seitenwände: 0,75 mm Stahlblech
+ 19"-Lochwinkel: 1,50 mm Stahlblech Belastbarkeit
+ Die NT Boxen sind mit 3 kg pro Höheneinheit belastbar
+Nutzbares Innenmaß
+ Mittelteil: Einbautiefe 445 mm
+NT Boxen 3-teilig
+Tiefe (mm) (HE) Höhe (mm) Breite (mm) Express Bestell-Nr.
+500 + 150 6 350 570 7306650
+500 + 150 9 475 570 7309650
+500 + 150 12 625 570 7312650
+500 + 150 15 750 570 7315650
+500 + 150 18 875 570 7318650
+68
+
+=== PDF PAGE 69 ===
+IV. Lösungen NT Box/Flat-Pack/Mini Rack
+69
+
+=== PDF PAGE 70 ===
+SCHÄFER NT Mini Rack 18 HE –
+die kompakte Lösung
+Speziell für kleinere Netzwerke, Unterverteilungen und Etagen- Oberfläche
+verteiler wurde das NT Mini Rack für die Standmontage entwickelt.  Korpus, Seitenwände: P ulverlackierung RAL 7035 Lichtgrau
+Gleichzeit ist das Rack auch als Wandbox nutzbar.  19"-Lochwinkel: galvanisch verzinkt
+Es verfügt über ein hochwertiges Stahlgehäuse (RAL 7035 Licht-
+grau) und eine komplette Grundausstattung und gewährleistet eine Verschluss
+optimale Zugänglichkeit für die schnelle Installation.  Verriegelung mit Vorreiber und Schließung EK333
+Nach dem Aufschließen der Tür können die Seitenwände einfach (Schwenkgriff für Profilhalbzylinder optional verfügbar,
+nach vorne herausgezogen werden. So ist das Gehäuse von drei siehe Seite 76)
+Seiten problemlos zugänglich.
+Das NT Mini Rack wird installationsfertig montiert und ist mit einer Lieferumfang
+Glas- oder perforierten Stahl-Fronttür inkl. Schloss ausgestattet.  1 Korpus mit 2 Bürstenleisten
+Außerdem verfügt es über eine 19"-Ebene vorne und eine Kabel-  1 Tür mit Schloss und S charnierbefestigung
+einführung durch Dach und Boden.  2 Seitenwände, passiv belüftet
+ 2 x 19"-Lochwinkel, vorne
+Material  Stellfüße
+ Korpus: 1,25 mm Stahlblech  Erdungssatz, beigelegt
+ Tür: 4,00 mm Ein scheibensicherheitsglas
+ Seitenwände: 0,75 mm Stahlblech Belastbarkeit
+ 19"-Lochwinkel: 1,50 mm Stahlblech  Die NT Mini Racks sind mit 3 kg pro Höheneinheit belastbar
+Nutzbares Innenmaß
+ 545 mm
+NT Mini Rack
+Fronttür Tiefe (mm) Höhe (mm) Breite (mm) Express Bestell-Nr.
+Glas 600 910 570 7318680
+perforiert 600 910 570 7318690
+70
+
+=== PDF PAGE 71 ===
+IV. Lösungen NT Box/Flat-Pack/Mini Rack
+71
+
+=== PDF PAGE 72 ===
+SCHÄFER NT Box Slimline –
+schlank und
+montagefreundlich
+Speziell für kleinere Netzwerke, Unterverteilungen und Etagen- Verschluss
+verteiler wurde die NT Box Slimline für die Wandmontage mit  Verriegelung mit Vorreiber und Schließung EK333
+geringem Wandaufbau entwickelt. Die Box verfügt über ein hoch-
+wertiges Stahlgehäuse (RAL 7035 Lichtgrau) und eine komplette Lieferumfang
+Grundausstattung.  1 Korpus mit 2 Bürstenleisten
+Sie wird installationsfertig montiert und ist mit einer Glas-Fronttür  1 Tür mit Schloss und S charnierbefestigung
+inkl. Schloss ausgestattet, verfügt über 19"-Lochwinkel vorne,  Winkeltür mit Schloss, passiv belüftet
+eine Kabeleinführung durch Dach und Boden sowie eine einzel-  2 x 19"-Lochwinkel, vorne
+versandfähige Verpackung.  Erdungssatz, beigelegt
+Material Belastbarkeit
+ Korpus: 1,25 mm Stahlblech  Die NT Box Slimline ist mit 5 kg pro Höheneinheit belastbar
+ Tür: 4,00 mm Ein scheibensicherheitsglas
+ 19"-Lochwinkel: 1,50 mm Stahlblech Nutzbare Tiefe
+ Winkeltür, hinten, abnehmbar: 1,25 mm Stahlblech  480 mm
+Oberfläche Abmessung Kabeleinführung (B x T)
+ Korpus, Seitenwände: P ulverlackierung RAL 7035 Lichtgrau  90 x 45 mm (standard)
+ 19"-Lochwinkel: galvanisch verzinkt  90 x 90 mm (optional)
+NT Boxen Slimline
+HE Tiefe (mm) Höhe (mm) Breite (mm) Express Bestell-Nr.
+4 600 600 245 7317000
+6 600 600 350 7318000
+72
+
+=== PDF PAGE 73 ===
+IV. Lösungen NT Box Slimline
+73
+
+=== PDF PAGE 74 ===
+SCHÄFER NT Boxen –
+Fachböden-Kompatibilität
+NT Boxen vormontiert
+Fachböden Tiefe 400 mm Tiefe 500 mm Tiefe 600 mm
+74
+0046037 EH
+6
+0049037 EH
+9
+0042137 EH
+21
+0045137 EH
+51
+0048137 EH
+81
+0041237 EH
+12
+0056037 EH
+6
+0059037 EH
+9
+0052137 EH
+21
+0055137 EH
+51
+0058137 EH
+81
+0051237 EH
+12
+0066037 EH
+6
+0069037 EH
+9
+0062137 EH
+21
+0065137 EH
+51
+0068137 EH
+81
+0061237 EH
+12
+Breite Tiefe
+Bestell-Nr.
+(mm) (mm)
+445 400 6750000            
+445 400 6750050            
+420 400 6750500            
+420 400 6750550            
+445 250 7750250                  
+445 250 7750260                  
+448 400 6550400*      
+448 500 6550500*
+448 600 6550600*
+448 400 6550450*      
+448 500 6550550*
+448 600 6550650*
+422 400 6757500*      
+422 500 6758500*
+422 600 6760500*
+422 400 6757550*      
+422 500 6758550*
+422 600 6760550*
+410 500 6796000*
+410 500 6796050*
+Dokumentenschubladen
+440 485 7963500*
+440 485 7963550*
+440 395 7540500*            
+440 395 7800015*            
+* Zum Einbau eines Fachbodens/einer Dokumentenschublade wird eine weitere 19"-Ebene benötigt.
+
+=== PDF PAGE 75 ===
+IV. Lösungen NT Box Slimline
+SCHÄFER NT Boxen –
+Fachböden-Kompatibilität
+NT Box Flat-Pack NT Box 3-teilig NT Box Slimline
+Fachböden Tiefe 500 mm Tiefe 500 mm Tiefe 600 mm
+75
+0056047 EH
+6
+0059047 EH
+9
+0052147 EH
+21
+0055147 EH
+51
+0058147 EH
+81
+0051247 EH
+12
+0566037 EH
+6
+0569037 EH
+9
+0562137 EH
+21
+0565137 EH
+51
+0568137 EH
+81
+0007137 EH
+4
+0008137 EH
+6
+Breite Tiefe
+Bestell-Nr.
+(mm) (mm)
+445 400 6750000           
+445 400 6750050           
+420 400 6750500           
+420 400 6750550           
+445 250 7750250           
+445 250 7750260           
+448 400 6550400*
+448 500 6550500*
+448 600 6550600*
+448 400 6550450*
+448 500 6550550*
+448 600 6550650*
+422 400 6757500*
+422 500 6758500*
+422 600 6760500*
+422 400 6757550*
+422 500 6758550*
+422 600 6760550*
+410 500 6796000*
+410 500 6796050*
+Dokumentenschubladen
+440 485 7963500*
+440 485 7963550*
+440 395 7540500*           
+440 395 7800015*           
+* Zum Einbau eines Fachbodens/einer Dokumentenschublade wird eine weitere 19"-Ebene benötigt.
+
+=== PDF PAGE 76 ===
+Zubehör
+NT Box
+Griff für Profilhalbzylinder
+Griff für Profilhalbzylinder nach DIN 18252 / EN1303. Bestell-Nr.
+Griff für Profilhalbzylinder
+Nachrüstung bei allen NT Box Varianten möglich.
+Hinweis: Der Schließdaumen des eingesetzten Profilhalb- 7100010
+zylinders muss sich zwischen 3 und 5 Uhr Schließstellung
+befinden.
+Lochdurchmesser: 22 mm
+Lieferumfang: 1 Griff (RAL 9005 Tiefschwarz)
+Befestigungsmaterial ohne Zylinder
+Montageset für Wandbefestigung
+Geeignet für die meisten Baustoffe, wie z. B. Beton oder Ziegel.
+Bestell-Nr.
+Hinweis: Bitte die Eignung für den konkreten Anwendungs- Montageset
+fall vorab prüfen. 7100900
+Lieferumfang:
+4 Schrauben DIN 571, 5 x 60 mm
+4 Unterlegscheiben
+4 Dübel, 6 mm
+4 Wandabstandshalter (Distanzmaß 13 mm)
+Standfüße
+Zur Montage unter die NT Boxen. Bestell-Nr.
+Standfüße
+Lieferumfang:
+4 Gummifüße (Höhe 11 mm) 7110500
+4 Bohrschrauben
+Flanschplatte, geschlossen
+Mit der geschlossenen Flanschplatte kann optional die Bestell-Nr.
+Flanschplatte, geschlossen
+Bürsteneinführung verschlossen werden.
+Material: Stahlblech 1,25 mm 7100800
+Oberfläche: Pulverlackierung RAL 7035 Lichtgrau
+Lieferumfang: 1 Flanschplatte, Befestigungsmaterial
+Hinweis: Nicht für NT Box Slimline geeignet.
+76
+
+=== PDF PAGE 77 ===
+IV. Lösungen NT Box Slimline
+Flanschplatte mit Aktivlüftern
+Die Flanschplatte mit Aktivlüftern kann optional anstelle der
+Flanschplatte mit Aktivlüftern Bestell-Nr.
+Bürstenleiste montiert werden.
+Lieferumfang: 1 Flanschplatte mit 2 Aktivlüftern, 1 Flanschplatte, 2 Aktivlüfter 7100700
+Befestigungsmaterial Netzkabel Schuko-C13 6763200
+Technische Daten: Thermostat 6763000
+ Volumenstrom pro Lüfter (freiblasend): 50/60 m3/h
+ Betriebsspannung: 230 V, 50/60 Hz
+ Leistungsaufnahme: 14,5/14 W
+ Geräuschpegel: 35 dB(A)
+Hinweis: Nicht für NT Box Slimline geeignet.
+Kabelabfangschienen
+Die Kabelabfangschienen ermöglichen das strukturierte
+Gehäusebreite (mm) Bestell-Nr.
+Abfangen und die Zugentlastung von Kabeln mittels
+Kabelschellen und/oder Kabelbindern in der Breite. 570 7110150
+Material: Stahlblech 1,25 mm
+Oberfläche: verzinkt
+Lieferumfang: 1 Kabelabfangschiene, Befestigungsm aterial
+Hinweis: Nicht für NT Box Slimline geeignet.
+482,6 mm (19“)-Lochwinkel
+Zur Erweiterung von NT Boxen mit einer zweiten 19"-Ebene.
+Höheneinheiten (HE) Bestell-Nr.
+Einfache Montage von Einbauten durch integrierte HE-
+Rastermarkierungen. 6 7100060
+Material: Stahlblech 1,50 mm 9 7100090
+Oberfläche: galvanisch verzinkt 12 7100120
+Lieferumfang: 2 x 482,6 mm (19")-Lochwinkel, 15 7100150
+Befestigungsmaterial 18 7100180
+21 7100210
+Hinweis: Nicht für NT Box Slimline geeignet.
+Slimline Lüfter
+Technische Daten:
+Bestell-Nr.
+ Betriebsspannung: 230 V Slimline Lüfter
+ Luftleistung: 165 m3/Std. 7719400
+ Nennleistung: 25 W
+ Maximale Geräuschemission (freiblasend): 1 Lüfter 45 dB(A)
+ Maße (B x H x T): 120 x 20 x 120 mm
+ 2 Schutzgitter
+ 100 mm Anschlusskabel mit C13 Kaltgerätestecker
+Hinweis: Montage in alle NT Boxen möglich.
+77
+
+=== PDF PAGE 78 ===
+Zubehör
+allgemein (19")
+19"-Rangierpanel mit Kunststoffrangierbügeln
+Zur horizontalen Rangierung von Patchkabeln in der 19"-
+Bügeltiefe
+Ausführung RAL 7035 RAL 9005
+Ebene. Rangierpanel mit 5 Kunststoffrangierbügeln. (mm)
+Die Rangierbügel werden werkzeuglos in die Aufnahme- 1 HE 56 7970000 7970050
+stanzungen des 19"-Panels eingerastet.
+Abmessungen Rangierbügel (T x H): 56 x 44 mm
+Material: Panel, Stahlblech 1,50 mm;
+Rangierbügel, PA schwarz
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Rangierpanel, 5 Rangierbügel,
+Befestigungsmaterial
+19"-Rangierpanel mit pulverbeschichteten Rangierbügeln
+Zum horizontalen Rangieren von Patchkabeln in der Bügeltiefe
+Ausführung RAL 7035 RAL 9005
+19"-Ebene. Rangierpanel einteilig mit 5 gekanteten (mm)
+Rangierbügeln. 1 HE 70 7979100 7979250
+Hinweis: Bei Bügeltiefe 110 ist ein minimaler Rangierraum 2 HE 110 7979120 7979130
+von 137 mm erforderlich.
+Abmessungen Rangierbügel (T x H): 1 HE: 70 x 40 mm;
+2 HE: 110 x 80 mm
+Material: Stahlblech 2,00 mm
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Rangierpanel, Befestigungsmaterial
+19"-Rangierpanel mit Stahlrangierbügeln verchromt
+Zum horizontalen Rangieren von Patchkabeln in der
+Bügeltiefe
+Ausführung RAL 7035 RAL 9005
+19"-Ebene. Pro Panel 5 Kabelführungsbügel. Die Kabel- (mm)
+führungsbügel werden von vorne in die Aufnahme- 1 HE 75 7979000 7979050
+stanzungen eingerastet. Kabelbügel bei Tiefe 75 einfach, 1 HE 110 7979600 7979650
+bei Tiefe 110 doppelt ausgeführt.
+Hinweis: Bei Bügeltiefe 110 ist ein minimaler Rangierraum
+von 137 mm erforderlich.
+Material: Panel, Stahlblech 1,50 mm;
+Rangierbügel, Rundstahl 5 mm
+Oberfläche: pulverbeschichtet, Rangierbügel verchromt
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Rangierpanel, 5 Kabelführungsbügel,
+Befestigungsmaterial
+78
+
+=== PDF PAGE 79 ===
+V. Zubehör
+19"-Rangier-Durchführpanel
+Zur horizontalen Kabelrangierung im 19"-Feld sowie zur Bügeltiefe
+Ausführung RAL 7035 RAL 9005
+Kabeldurchführung nach hinten. Ausführung mit (mm)
+3 verchromten Rangierbügeln und 2 Bürstendurch- 1 HE 75 7979200 7979350
+führungen.
+Material: Panel, Stahlblech 1,50 mm;
+Rangierbügel, Rundstahl 5 mm, verchromt;
+Bürstenleiste, PVC/PA6
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Rangier-Durchführpanel,
+3 Stahlrangierbügel, 1 Bürstenleiste, Befestigungsmaterial
+Kabelführungsbügel, Stahl
+Für systemgerechte vertikale Kabelführung innerhalb
+T x B VE
+Bestell-Nr.
+des Racks. Montage seitlich an den 19"-Lochwinkeln. (mm) Stck.
+Kein Durchfädeln der Kabel durch seitliche Öffnung. 330 x 90 5 7968400
+220 x 82 10 7968100
+Material: Rundstahl 5 mm, verzinkt 170 x 82 10 7968200
+Lieferumfang: Kabelführungsbügel (VE siehe Tabelle), 112 x 82 10 7968300
+Befestigungsmaterial
+Kabelführungsbügel, Kunststoff
+Für systemgerechte vertikale Kabelführung innerhalb
+Tiefe Höhe
+Bestell-Nr.
+des Racks. Montage seitlich an den 19"-Lochwinkeln oder (mm) (mm)
+am 25-mm-Raster des Grundgestells. 120 60 7969050
+80 60 7969550
+Material: Polypropylen
+Farbe: RAL 7035 Lichtgrau
+Lieferumfang: 10 Kabelführungsbügel,
+Befestigungsmaterial
+Bügelschellen
+Zum geordneten Führen und Zugentlasten von Kabeln
+Spannbereich
+Bestell-Nr.
+an C-Profilschienen. Einfache Montage durch Einhängen (mm)
+in die C-Schiene. Große Spannbereichsabdeckung von 8 – 12 7908120
+8–46 mm. 12 – 16 7912160
+Hinweis: Weitere Spannbereiche auf Anfrage. 16 – 22 7916220
+22 – 28 7922280
+Material: Stahl verzinkt/Kunststoff 28 – 34 7928340
+Lieferumfang: 10 Bügelschellen, 10 Gegenwannen 34 – 40 7934400
+40 – 46 7940460
+Kabelclips
+Zum Abfangen und Führen von Kabeln mittels Kabel-
+Kabelclips Bestell-Nr.
+bindern an C-Profilschienen. Einfache Montage durch
+werkzeugloses Einclipsen in die C-Profilschiene. 4 Stück 7760000
+Material: Polyamid
+Lieferumfang: 4 Kabelclips
+79
+
+=== PDF PAGE 80 ===
+Klettverschluss-Kabelbinder
+Zur einfachen Bündelung von Kupfer- und LWL-Kabeln.
+VE
+Klettverschluss-Kabelbinder RAL 9005
+(Stck.)
+Material: Klettverschluss-Kabelbinder, Polyethylen/Polyamid 13 x 250 mm 10 7998000
+Lieferumfang: 10 Klett-Kabelbinder
+Aktivlüfter
+Aktivlüfter zur vertikalen Belüftung von Schränken.
+Aktivlüfter Bestell-Nr.
+Einfache Montage in dafür vorbereitetem Dachblech.
+Ein Modul enthält zwei Lüfter. Die Lüftermodule sind Lüftermodul 2-fach 7719300
+kaskadierbar. Durch das verschraubte Gehäuse können Ersatzlüfter 7719100
+einzelne Lüfter einfach ausgetauscht werden. Netzanschlussleitung 2,0 m 6763200
+Hinweis: Netzkabel mitbestellen.
+Material: Gehäuse, Stahlblech 0,75 mm, verzinkt;
+Schutzgitter, ABS
+Technische Daten Lüfter:
+- Betriebsspannung: 230 VAC, 50/60 Hz
+- Nennleistung: 22/21 W
+- Luftdurchsatz pro Lüfter (freiblasend): 162/195 m³/h
+- Temperaturbereich: -20 bis +70 °C
+- Geräuschemission pro Lüfter: max. 45/50 dB(A)
+Lieferumfang: 1 Lüftermodul 2-fach, Befestigungsmaterial
+Thermostat für Lüfteransteuerung
+Komplett vorverdrahtetes Thermostat zur Temperatur-
+Thermostat Bestell-Nr.
+regelung mit Aktivlüftern im Schrankdach. Es sind keine
+Verdrahtungsarbeiten nötig (Plug & Play). 6763000
+Hinweis: Wenn noch nicht vorhanden, bitte Netz-
+anschlussleitung mitbestellen.
+Technische Daten:
+- Einstellbereich: 0–60 °C
+- Schaltleistung: max. 6 A / 230 VAC
+- Funkentstörgrad: N
+- Schutzart: IP30
+Lieferumfang: 1 Thermostat, 1 Anschlussbox,
+Befestigungsmaterial
+80
+
+=== PDF PAGE 81 ===
+V. Zubehör
+Filterlüfter und Austrittsfilter
+Filterlüfter zur vertikalen Belüftung von geschlossenen Material: Kunststoff, UL94 V0
+Schalt-, Server- und Netzwerkschränken. Durch die Farbe: RAL 7035 Lichtgrau
+Schutzart IP54 auch geeignet für Umgebungen, in denen Lieferumfang: 1 Filterlüfter, 1 Adapterkabel auf C13,
+ein besonderer Schutz vor Schmutz gefordert ist. Durch Montagematerial
+das mechanische Drehen des Lüfters kann dieser sowohl
+saugend als auch blasend verwendet werden.
+Bestell-Nr. 7680000 Bestell-Nr. 7680500
+Abmessungen H x B x T in mm 148 x 148 x 64,5 Abmessungen H x B x T in mm 250 x 250 x 126
+Betriebsspannung 230 V 50/60 Hz Betriebsspannung 230 V 50/60 Hz
+Stromaufnahme in A 0,11 Stromaufnahme in A 0,3
+Leistungsaufnahme in W 19/18 Leistungsaufnahme in W 45/39
+Drehzahl in UPM 2650/3100 Drehzahl in UPM 2760/3030
+Temperaturbereich in °C -10 bis +50 Temperaturbereich in °C -10 bis +50
+Lebensdauer in h 27500 Lebensdauer in h 40000
+Schallpegel in dB(A) 42 Schallpegel in dB(A) 52
+Luftfördermenge freiblasend in m³/h 63 Luftfördermenge freiblasend in m³/h 250
+Staubabsorption (10 µm) 85 % Staubabsorption (10 µm) 85 %
+Zulassungen CE / UL / CSA Zulassungen CE / UL / CSA
+Austrittsfilter
+Bestell-Nr. 7681000 7681500
+Abmessungen H x B in mm 148 x 148 250 x 250
+Innenleuchte, 0,5 HE
+Kompakte Innenleuchte mit Schalter, für alle Server- und
+Innenleuchte Bestell-Nr.
+Netzwerkschränke. Universelle Befestigung an Schrank-
+rahmen, in der 19"-Ebene oder an Verkleidungsteilen durch Leuchte LED, 7,2 W, 945 lm 7764200
+Magnete, Schrauben oder geclipst. Türkontaktschalter 7763700
+Für die Schaltung über einen optionalen Türkontaktschalter
+besitzt die Leuchte einen seitlichen Steckanschluss.
+Zur Ausrichtung des Lichtkegels kann die Leuchteinheit
+gedreht werden.
+Material: Kunststoff
+Lieferumfang: 1 Innenleuchte inkl. Anschlussleitung
+und Montagematerial
+Technische Daten:
+- Schutzart: IP20
+- Schutzklasse: II, schutzisoliert
+- Leuchtmittel: LED
+- Maße: 448 x 54,5 x 26 mm (L x B x H)
+- Anschlussleitung: 2 x 0,75 mm², L 3.000 mm, Ende offen
+mit Aderendhülsen
+- Betriebsspannung: 230 VAC ± 10 % / 50–60 Hz
+- Leistungsaufnahme: 7,2 W
+- Lichtstrom: 945 lm
+- Lichtfarbe: 5.600 K (kaltweiß)
+- Betriebstemperatur: -20 bis +50 °C
+- Kennzeichnung: CE
+- Prüfnormen: EN 60598, EN 55015, EN 61000
+- Richtlinien: 2014/35/EU, 2014/30/EU
+81
+
+=== PDF PAGE 82 ===
+Potentialausgleichsschiene
+Zur nachträglichen horizontalen oder vertikalen Montage
+Länge
+Bestell-Nr.
+am 25-mm-Raster des Grundgestells. Die Leiteranschluss- (mm)
+klemmen können ohne Auffädeln direkt von vorne auf die 440 507760200
+Potentialausgleichsschiene aufgesteckt werden. 597 507760100
+1.880 507760300
+Material: Kupferschiene 10 x 5 mm
+Lieferumfang: 1 Potentialausgleichsschiene;
+Leiteranschlussklemmen Bestell-Nr.
+2 Schienenträger (Länge 440 + 597mm) /
+3 Schienenträger (Länge 1.880 mm); VE = 10 Stück 7765000
+5 Leiteranschlussklemmen 1,5–16 mm²;
+1 Erdungsset; Montagematerial
+Zentraler Erdungsbolzen
+Zentraler Erdungspunkt zur Montage am Schrankrahmen.
+Zentraler Erdungsbolzen Bestell-Nr.
+Durch den Bolzen kann eine definierte Schnittstelle zwi-
+schen Schrank und Gebäudepotentialausgleich geschaffen 6760100
+werden. Die Montage erfolgt direkt am 25-mm-Raster des
+Grundgestells. Auf der Befestigungslasche befindet sich ein
+Gewindebolzen M8 x 25 mm.
+Material: Befestigungslasche, Stahlblech 2,00 mm
+Oberfläche: verzinkt
+Lieferumfang: 1 Erdungsbolzen, Montagematerial
+19"-Blindblenden SnapIn, Metall
+Zur Abdeckung von Leerfeldern oder zur objektspezifi-
+VE
+Ausführung RAL 7035 RAL 9005
+schen Bestückung im 19"-Bereich. Durch die hochwertige (Stck.)
+und robuste Ausführung aus Stahlblech wird die Brandlast 1 HE 10 507976000 507976050
+im RZ im Vergleich zu Kunststoffblenden erheblich gesenkt. 2 HE 5 507976500 507976550
+Werkzeuglos zu montieren, für den Einbau reicht ein ein- 3 HE 5 507977000 507977050
+1 HE facher Druck auf die Schnellverschlüsse aus („push to 5 HE 2 507976800 507976850
+close“). Öffnen der Verschlüsse durch eine Vierteldrehung
+(„turn to open“). Durch den Entfall der Montage von Käfig-
+muttern und Schrauben wird bis zu 85 % der Montagezeit
+eingespart.
+Material: Blindblenden, Stahlblech 1,25 mm,
+Schnellverschlüsse, POM (Polyacetal), UL94-HB
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 VE Blindblenden
+Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm
+5 HE Quadratlochung.
+19"-Blindblenden SnapIn, Kunststoff
+Zur Abdeckung von Leerfeldern oder objektspezifischen
+Ausführung RAL 7035 RAL 9005
+Bestückungen im 19"-Bereich. Durch die Kunststoffaus-
+führung ist eine kostengünstige Vollbestückung von nicht 1 HE 7978400 7978450
+genutzten Schränken möglich. Die SnapIn Blindblenden
+sind werkzeuglos montierbar.
+Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm
+Quadratlochung.
+Material: ABS, UL94 V-0
+Lieferumfang: 10 Blindblenden
+82
+
+=== PDF PAGE 83 ===
+V. Zubehör
+19"-Kabeleinführblende SnapIn mit Bürstenleiste
+Für die Durchführung von Kabeln durch die 19"-Ebene.
+Ausführung RAL 7035 RAL 9005
+Die Kabeldurchführung ist einseitig offen. Durch die
+direkt anschließende, um 180° gedrehte Montage einer 1 HE 507977600 507977650
+zweiten Blende kann der Kabeldurchführungsbereich
+verdoppelt werden. Werkzeuglose SnapIn Montage,
+ein einfacher Druck auf die Schnellverschlüsse („push
+to close“) reicht aus. Öffnen der Verschlüsse durch eine Material: Blende, Stahlblech 1,50 mm;
+Vierteldrehung („turn to open“). Durch den Entfall der Bürstenleiste, TPE-V/PP, UL94-HB,
+Montage von Käfigmuttern und Schrauben wird bis zu Schnellverschlüsse, POM (Polyacetal), UL94-HB
+85 % der Montagezeit eingespart. Oberfläche: pulverbeschichtet
+Hinweis: Nur geeignet für 19"-Lochwinkel mit 9,5 mm Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Quadratlochung. Lieferumfang: 2 Kabeleinführblenden
+Befestigungsset 19"-Lochraster
+Zur Befestigung von 482,6 mm (19")-Komponenten an
+Befestigungsset Bestell-Nr.
+19"-Lochwinkeln mit 9,5 mm Quadratlochung.
+M6x16 TX30 7963000
+Lieferumfang: 50 Käfigmuttern; 50 Linsenschrauben; M6x12 TX25 7963300
+50 Kunststoffrenosetten M5x16 TX25 507963200
+Schraubenset
+Zur Montage von Einbauten am IS-1 Grundrahmen
+Ausführung Bestell-Nr.
+oder den 19"-Lochwinkeln.
+Blechschraube 5,5 x 13 507963100
+Lieferumfang: 20 Linsenschrauben Gefu M6x12 507963150
+Gefu M6x16 507963155
+19"-Fachboden fest mit Frontbefestigung
+Fester, geschlossener Fachboden für die Ablage von Geräten,
+Ausführung
+RAL 7035 RAL 9005
+die nicht dem 19"-Standard entsprechen. Der Fachboden
+kann herstellerneutral in alle Racks mit einer 482,6 mm 1 HE 7750250 7750260
+(19")-Ebene mit Lochrasterprofilen montiert werden. 2 HE 6750000 6750050
+Abmessungen Tableau (B x T): 1 HE: 445 x 250 mm;
+2 HE: 445 x 400 mm
+Statische Belastbarkeit (bei gleichmäßiger Last-
+verteilung): 1 HE: 15 kg; 2 HE: 40 kg
+Material: Stahlblech 1,50 mm
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Fachboden, Befestigungsmaterial
+83
+
+=== PDF PAGE 84 ===
+19"-Fachboden Vollauszug mit Frontbefestigung
+Perforierter Fachboden mit Vollauszug. Das Tableau wird
+Ausführung RAL 7035 RAL 9005
+im ausgezogenen Zustand automatisch arretiert (kraft-
+schlüssig). Der Fachboden kann in alle Racks mit einer 2 HE 6750500 6750550
+482,6 mm (19")-Ebene mit Lochrasterprofilen montiert
+werden. Das ausziehbare Tableau wird werkzeuglos nach
+oben oder unten (als Wanne) zeigend in die Teleskop-
+schienen eingehängt.
+Abmessungen Tableau (B x T): 420 x 400 mm
+Statische Belastbarkeit (bei gleichmäßiger Last-
+verteilung): 40 kg
+Material: Stahlblech 1,50 mm
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Fachboden, 1 Auszugstableau,
+1 Paar Teleskopschienen, Befestigungsmaterial
+19"-Fachboden fest 1 HE
+Perforierter, fest montierter Fachboden. Die Montage er-
+Tiefe ET1) ET1)
+RAL 7035 RAL 9005
+folgt im Lochraster der vorderen und hinteren 19"-Ebene. (mm) min. max.
+Der Fachboden kann in alle Racks mit zwei 482,6 mm 400 447 647 6550400 6550450
+(19")-Ebenen mit Lochrasterprofilen montiert werden. Das 500 522 747 6550500 6550550
+Tableau ist in mehreren Tiefen für unterschiedliche Anwen- 600 622 847 6550600 6550650
+dungen und Racktiefen verfügbar. Flexibler Einbau für
+Ebenenabstände von 447 mm bis 847 mm. 1) ET (Einschubtiefe) = 19"-Ebenenabstand
+Abmessungen Tableau (B x T):
+448 x 400/500/600 mm
+Statische Belastbarkeit: 120 kg
+Material: Stahlblech 1,00 mm
+Oberfläche: Tableau pulverbeschichtet,
+Montageschienen verzinkt
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Fachboden, 1 Paar Montageschienen,
+Befestigungsmaterial
+19"-Fachboden Vollauszug
+Perforierter Fachboden mit Vollauszug. Das Tableau wird im
+Tiefe ET1) ET1)
+RAL 7035 RAL 9005
+ausgezogenen Zustand automatisch kraftschlüssig arretiert (mm) min. max.
+und kann werkzeuglos nach oben oder unten (als Wanne) 400 422 672 6757500 6757550
+zeigend in die Teleskopschienen eingehängt werden. Der 500 522 772 6758500 6758550
+Fachboden kann in alle Racks mit zwei 482,6 mm (19")-Ebe- 600 522 772 6760500 6760550
+nen mit Lochrasterprofilen montiert werden. Das Tableau ist 1) ET (Einschubtiefe) = 19"-Ebenenabstand
+in mehreren Tiefen für unterschiedliche Anwendungen und
+Racktiefen verfügbar. Flexibler Einbau für Ebenenabstände
+von 422 mm bis 772 mm.
+Abmessungen Tableau (B x T): Hinweis: Die HE oberhalb des Fachbodens kann nur
+422 x 400/500/600 mm eingeschränkt genutzt werden.
+Statische Belastbarkeit: 50 kg
+Material: Stahlblech 1,00 mm
+Oberfläche: Tableau pulverbeschichtet,
+Montageschienen verzinkt
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Fachboden, 1 Paar Teleskopschienen,
+Befestigungsmaterial
+84
+
+=== PDF PAGE 85 ===
+V. Zubehör
+19"-Schwerlastfachboden Vollauszug
+Perforierter Schwerlastfachboden mit Vollauszug.
+Tiefe ET1) ET1)
+RAL 7035 RAL 9005
+Der Fachboden kann in alle Racks mit zwei 482,6 mm (mm) min. max.
+(19")-Ebenen mit Lochrasterprofilen montiert werden. 500 522 772 6796000 6796050
+Einbauhöhe: 59 mm (1 1/3 HE) 1) ET (Einschubtiefe) = 19"-Ebenenabstand
+Abmessungen Tableau (B x T): 410 x 500 mm
+Statische Belastbarkeit: 100 kg
+Material: Stahlblech 2,00 mm
+Oberfläche: Tableau pulverbeschichtet,
+Montageschienen verzinkt
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Fachboden, 1 Paar Teleskopschienen,
+Befestigungsmaterial
+19"-Dokumentenschublade 1 HE
+Zur sicheren Aufbewahrung z. B. von Anlagendokumen-
+tationen, Manuals oder Werkzeugen. Der Teleskop-Teil- Dokumentenschublade RAL 7035 RAL 9005
+auszug (ca. 75 %) gewährleistet den einfachen Zugriff auf 7963500 7963550
+den Schubladeninhalt. Durch den rundum geschlossenen
+Aufbau sowie die Abschließbarkeit ist eine sichere Auf-
+bewahrung wichtiger Dokumente möglich. Die Doku-
+mentenschublade kann in alle Racks mit zwei 482,6 mm
+(19")-Ebenen mit Lochrasterprofilen montiert werden.
+Hinweis: Maximale Einschubtiefe 640 mm
+Abmessungen (B x T x H):
+Außen: 482,6 mm (19") x 485 mm x 1 HE
+Innen: 415 mm x 420 mm x 35 mm
+Belastbarkeit: 20 kg
+Material: Stahlblech 1,25 mm
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Dokumentenschublade,
+Befestigungsmaterial
+19"-Dokumentenschublade 2 HE
+Zur sicheren Aufbewahrung z. B. von Anlagendoku-
+Dokumentenschublade RAL 7035 RAL 9005
+mentationen, Manuals oder Werkzeugen. Der Teleskop-
+Vollauszug gewährleistet den einfachen Zugriff auf den 7540500 7800015
+Schubladeninhalt. Durch den rundum geschlossenen
+Aufbau sowie die Abschließbarkeit ist eine sichere
+Aufbewahrung wichtiger Dokumente möglich.
+Die Dokumentenschublade kann in alle Racks mit einer
+19"-Ebene mit Lochrasterprofilen montiert werden.
+Abmessungen (B x T x H):
+Außen: 482,6 mm (19") x 395 mm x 2 HE
+Innen: 408 mm x 387 mm x 78 mm
+Belastbarkeit: 20 kg (bei gleichmäßiger Lastverteilung)
+Material: Stahlblech 1,50 mm
+Oberfläche: pulverbeschichtet
+Farben: RAL 7035 Lichtgrau, RAL 9005 Tiefschwarz
+Lieferumfang: 1 Dokumentenschublade,
+Befestigungsmaterial
+85
+
+=== PDF PAGE 86 ===
+Schaltplantasche
+Schaltplantasche im DIN-A4-Hochformat zur nachträg-
+Schaltplantasche Bestell-Nr.
+lichen Montage. Einfache, werkzeuglose Befestigung im
+Rack (selbstklebend). 7964500
+Maße (B x H x T): 264 x 236 x 32,5 mm
+Material: Polystyrol, UL94-HB
+Farbe: RAL 7035 Lichtgrau
+Lieferumfang: 1 Schaltplantasche inkl. Klebestreifen
+Gleitschienen
+Zur Erleichterung der Montage und dauerhaften Stützung
+Ausführung Bestell-Nr.
+von schweren 19"-Geräten. Alle Gleitschienen sind tiefen-
+variabel und können für Einschubtiefen von 547–747 mm verschraubt 7777200
+verwendet werden. einhängbar 7777210
+Die vorne und hinten an den 19"-Ebenen verschraubten
+Gleitschienen sind herstellerneutral bei allen Racks mit
+Standard 19"-Lochrasterprofilen verwendbar.
+Die werkzeuglos montierbare Variante ist nur geeignet für
+SCHÄFER IS-1 Racks ab Juli 2016.
+Maße: Einschubtiefen: 547–747 mm;
+Auflagebreite: 28 mm je Seite
+Belastbarkeit: verschraubt: 100 kg; einhängbar: 30 kg
+Material: verschraubt: 1,50 mm; einhängbar: 1,00 mm
+Oberfläche: verzinkt
+Lieferumfang: 2 Gleitschienen, Befestigungsmaterial
+Hinweis: Die HE unter den Gleitschienen kann evtl. nur
+eingeschränkt genutzt werden (-2 mm).
+Universal-Montagewinkel 1 + 2 HE
+Universeller Montagewinkel zum Befestigen von PDUs oder
+Tiefe
+Ausführung Bestell-Nr.
+oder 19"-Geräten am Schrankrahmen oder seitlich an den (mm)
+19"-Lochwinkeln. 1 HE 7782700
+2 HE 7782800
+Material: Stahlblech 1,50 mm
+Oberfläche: verzinkt
+Lieferumfang: 2 Universal-Montagewinkel,
+Befestigungsmaterial
+Montagewinkel für iFlex PDU
+Die iFlex PDUs von SCHÄFER IT-Systems können mit einem
+Bezeichnung Bestell-Nr.
+Montagewinkel neben der 19"-Ebene im Rack befestigt
+werden. Diesen gibt es in zwei Ausführungen: IS-1 Montageset Smart PDU 1 7782740
+Zur Montage einer PDU und zur Montage von zwei parallel IS-1 Montageset Smart PDU 2 7782840
+angeordneten PDUs. Es werden immer zwei Winkel (oben
+und unten an der PDU) benötigt.
+Material: Stahlblech 1,50 mm
+Oberfläche: verzinkt
+Lieferumfang: 2 Montagewinkel,
+Befestigungsmaterial
+86
+
+=== PDF PAGE 87 ===
+V. Zubehör
+87
+
+=== PDF PAGE 88 ===
+VI. Service und Support
+Abgestimmte
+Serviceleistungen für
+Ihre Rack
+Unsere umfassenden IT-Rack-Services bieten Ihnen eine sorgen-
+freie Lösung für die Stromverteilung in Ihren Rechenzentren,
+Büroumgebungen und industriellen Umgebungen. Dabei legen
+wir bei SCHÄFER IT-Systems großen Wert auf eine kundenspe-
+zifische Betreuung, um Ihren Betrieb aktiv zu unterstützen und
+reibungslos zu gestalten.
+Unsere Serviceleistung umfasst die Integration des Racks direkt
+am Einsatzort, je nach Ihren Anforderungen. Sie erhalten eine
+abgestimmte, komplett einsatzbereite Lösung, die zeitsparend
+und effektiv ist. Bei der Konfiguration und Integration des Racks
+in Ihr bestehendes System unterstützen wir sie von A bis Z.
+Wir gewährleisten damit eine reibungslose Inbetriebnahme für
+einen störungsfreien Betrieb. Für einen maximalen Investitions-
+schutz bietet wir Ihnen außerdem die Option einer Gewährleis-
+tungsverlängerung auf 3, 4 oder 5 Jahre. Mit maßgeschneiderten
+Wartungsverträgen können Sie die Leistungsfähigkeit Ihres Racks
+zusätzlich langfristig sichern. Das Support-Team von SCHÄFER
+IT-Systems steht Ihnen rund um die Uhr 24/7 zur Verfügung, mit
+einer Reaktionszeit von nur 8 Stunden.
+Benefits
+Installation von Zubehör, wie z. B. PDUs,
+Kabelmanagement, Schließsysteme, USV usw.,
+im Werk oder vor Ort
+Einbringung und Aufbau der Racks vor Ort
+Konfiguration der elektronischen Schließsysteme
+und Integration in Ihr Netzwerk
+Gewährleistungsverlängerung
+24/7 Support mit kurzen Reaktionszeiten
+88
+
+=== PDF PAGE 89 ===
+VII. Kontakt
+Individuelle Beratung
+Bereichsleitung sales@schaefer-it-systems.de
+Herr Thomas Wermke (ppa.) Herr Mirco Kenk
+Bereichsleiter Vertrieb IT Vertriebsassistent +49 2741 283-770
+T +49 2741 283-781 T +49 2741 283-870
+F +49 2741 283-798 F +49 2741 283-798
+twermke@schaefer-it-systems.de mkenk@schaefer-it-systems.de +49 2741 283-798
+Vertrieb national Vertrieb international
+DE West: 33, 4, 5 DE Nord: PLZ 1, 2 DE Süd-West: PLZ 66-69, 7 Herr Paul Noack
+Herr Philipp Maibom Herr Dirk Richter Herr Markus Haaser Vertriebsleiter international
+Vertriebsleiter Deutschland M +49 151 46743756 M +49 170 3890803 M +49 151 7022 7038
+M +49 175 5845251 drichter@schaefer-it-systems.de mhaaser@schaefer-it-systems.de pnoack@schaefer-it-systems.de
+pmaibom@schaefer-it-systems.de Vertriebsbüro Todenbüttel: Vertriebsbüro Sinzheim:
+Vertriebsbüro Hamminkeln: Lütjenwestedter Str. 1 Begonienweg 3A
+Schwanenschlatt 7 D-24819 Todenbüttel D-76547 Sinzheim
+D-46499 Hamminkeln
+DE Süd-Ost: PLZ 0, 8, 9 DE Mitte: PLZ 30-32, 34-39, 60-65
+Herr Siegfried Bachmann Herr Roman Bernz
+M +49 171 9771017 M +49 160 2243964
+sbachmann@schaefer-it-systems.de F +49 2741 283-798
+Vertriebsbüro Ammerndorf: rbernz@schaefer-it-systems.de
+Am Weinberg 5 A
+D-90614 Ammerndorf
+Produktmanagement
+Herr Thomas Hofbauer Herr Ludger Hüsch Herr Matthias Seger Herr Jan Uellendahl
+Leiter Produktmanagement Vertriebscontroller Produktmanager Racks und Gehäuse Produktmanager Rack Cooling
+Consulting M +49 160 97207994 M +49 171 6481954 M +49 171 3580263
+M +49 171 3183882 lhuesch@schaefer-it-systems.de mseger@schaefer-it-systems.de jluellendahl@schaefer-it-systems.de
+thofbauer@schaefer-it-systems.de
+Herr Mario Eisel
+Produktmanager Monitoring und Security
+M +49 151 53055319
+meisel@schaefer-it-systems.de
+Kundenservice-Center
+Frau Karina Wagner Frau Jessica Theis Herr Noah Jung Frau Verena Neuser
+Teamleiterin Vertriebsinnendienst Vertriebsinnendienst IT-Lösungen Vertriebsinnendienst IT Rack-Lösungen Vertriebsinnendienst IT Rack-Lösungen
+T +49 2741 283-240 T +49 2741 283-735 T +49 2741 283-871 T +49 2741 283-730
+F +49 2741 283-798 F +49 2741 283-798 F +49 2741 283-798 F +49 2741 283-798
+kwagner@schaefer-it-systems.de jtheis@schaefer-it-systems.de njung@schaefer-it-systems.de vneuser@schaefer-it-systems.de
+Herr Jürgen Schmidt
+Vertriebsinnendienst IT Rack-Lösungen
+T +49 2741 283-776
+F +49 2741 283-798
+jschmidt@schaefer-it-systems.de
+Herr Marcelo Flügge Herr Bernhard Johannes Germann Herr Dennis Müller Herr Sergej Warkentin
+Teamleiter IT-Service Projektleiter Projektleiter und Bauleiter Elektrotechnik IT-Service
+M +49 151 20084762 M +49 151 65077297 M +49 151 14903788 M +49 160 4118113
+mfluegge@schaefer-it-systems.de bjgermann@schaefer-it-systems.de F +49 2741 283-798 swarkentin@schaefer-it-systems.de
+dmueller@schaefer-it-systems.de
+89
+
+=== PDF PAGE 90 ===
+SCHÄFER WERKE –
+Kompetenz in
+Stahlverarbeitung
+Die SCHÄFER WERKE sind innerhalb der SCHÄFER GRUPPE der SCHÄFER Container Systems ist einer der weltweit führenden An-
+Spezialist für die Entwicklung, Herstellung und den Vertrieb von bieter von Mehrweg-Getränkebehältern aus Edelstahl für Bier, Wein
+Produkten aus Feinblech und Edelstahl. Stetiges Wachstum und die und Softdrinks sowie von IBCs und Sonderbehältern für Flüssigkeiten,
+konsequente Erweiterung des Produktprogramms sind Indikatoren Feststoffe und Granulate.
+für die erfolgreiche Ausrichtung des Unternehmens. SCHÄFER IT-Systems bietet sowohl standardisierte als auch maß-
+Der besondere Erfolg der Geschäftsbereiche liegt in der schnellen geschneiderte Netzwerk- und Serverschränke sowie Rechenzentrums-
+Umsetzungsfähigkeit, bei gleichzeitig hoher Individualität in der und wassergekühlte Serverschranklösungen an, die, basierend auf
+Gestaltung der Produkte. dem umfassenden und zukunftsweisenden Know-how, im eigenen
+Unternehmen geplant, projektiert und hergestellt werden.
+Die außergewöhnliche Realisierungsgeschwindigkeit bei der Her- SCHÄFER Büro- und Betriebseinrichtungen entwickelt und reali-
+stellung von Produkten aus Stahlblech ergibt sich aus der engen siert praxisgerechte und funktionelle Produkte für flexible Betriebs-
+Zusammenarbeit aller Produktionsbetriebe mit dem eigenen einrichtungssysteme – vom Material- bis zum Kleinteileschrank, vom
+EMW Stahl-Service-Center, das mit einer Lagerkapazität von über Schubladen- bis zum Werkstattschrank, vom Umkleideschrank bis zur
+300.000 t Feinblech die zur Weiterverarbeitung notwendigen Werkbank, vom Büroschrank bis zum Schreibtisch.
+Coils, Spaltbänder, Zuschnitte und Ronden in hoher Qualität kurz-
+fristig zur Verfügung stellt. Das große Fertigungs-Know-how, die Vielzahl der technischen An-
+SCHÄFER Lochbleche bietet ein breites und kurzfristig verfügbares lagen und die hervorragende Qualifikation der Mitarbeitenden
+Sortiment qualitativ hochwertiger Lochblech-Lösungen für alle machen SCHÄFER auch zum idealen Partner in der Auftragsfertigung.
+Branchen und Einsatzbereiche. Unsere Kunden verzeichnen in der Zusammenarbeit mit SCHÄFER
+messbare Zeit- und Kosten vorteile.
+90
+
+=== PDF PAGE 91 ===
+VIII. Unternehmensgruppe SCHÄFER WERKE
+EMW Stahl-Service-Center SCHÄFER Lochbleche
+SCHÄFER Container Systems SCHÄFER Container Systems
+SCHÄFER IT-Systems SCHÄFER Büro- und Betriebseinrichtungen
+91
+
+=== PDF PAGE 92 ===
+92
+netlahebrov
+negnurednÄ
+ehcsinhceT
+· 42.50/9010
+.rN-.rD
+Unsere Standorte
+Hauptverwaltung und Werk Neunkirchen, Deutschland
+Werk Betzdorf
+Werk Betzdorf, Deutschland Werk Treuen, Deutschland Werk OKS Iserlohn, Deutschland Werk Ledeč nad Sázavou, Tschechien
+Mit diversifizierten Geschäftsbereichen weltweit tätig
+An unseren hochmodernen Standorten in Deutschland, der Tschechischen Republik und in den USA tragen täglich über
+1.100 Mitarbeitende zum Erfolg der SCHÄFER WERKE Gruppe bei. Als Unternehmensgruppe mit über 85 Jahren Erfahrung in
+der Stahlverarbeitung und Hauptsitz in Neunkirchen im Siegerland sind wir mit den diversifizierten Geschäftsbereichen
+EMW Stahl-Service-Center, SCHÄFER Büro- und Betriebseinrichtungen, SCHÄFER Container Systems IBC, SCHÄFER Container
+Systems KEG, SCHÄFER IT-Systems und SCHÄFER Lochbleche weltweit tätig. Unternehmergeist, Marktorientierung und
+Diversifikation sind seit Gründung die Antriebskräfte unseres Familienunternehmens. Herausragende Produktqualität unter
+Einbindung modernster Technologien und die enge Zusammenarbeit mit unseren Geschäftspartnern sind die Basis
+unseres Erfolgs.
+SCHÄFER Ausstattungssysteme GmbH
+Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+Vertrieb und Produktion:
+Industriestr. 41 · 57518 Betzdorf · Germany
+T +49 2741 283-770 · F +49 2741 283-798
+sales@schaefer-it-systems.de
+www.schaefer-it-systems.de

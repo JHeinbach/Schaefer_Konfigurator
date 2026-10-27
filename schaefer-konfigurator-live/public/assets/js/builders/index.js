@@ -30,6 +30,8 @@ import { glbColor, repeatGlbNodes, sizeGlb } from './glb-options.js';
 import { orientGlb } from './model-orientation.js';
 import { transformGlbNodes } from './model-transforms.js';
 import { attachJoint } from './model-bindings.js';
+import { buildGroups, movementPresentation, buildModelButtons } from './model-groups.js';
+import { groupIssues } from '/shared/model-groups.js';
 import { resolveModelParams, RAL_COLORS } from '/shared/builders-meta.js';
 import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
 
@@ -76,6 +78,8 @@ function gltfLoader() {
 }
 async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model') {
   const m = def.model;
+  const invalidGroups = groupIssues(m);
+  if (invalidGroups.length) throw new Error(invalidGroups[0].message);
   const url = glbOptions.quality === 'ultra' && m.urlUltra ? m.urlUltra : m.url;
   if (!glbCache.has(url)) {
     glbCache.set(url, gltfLoader().then(loader => new Promise((res, rej) => loader.load(url, res, undefined, rej))).then(gltf => {
@@ -109,6 +113,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
     if (!hex) continue;
     g.traverse(o => { if (o.isMesh && inScope(o)) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) if (mat && mat.name === mm.name) mat.color.set(hex); });
   }
+  const groups = buildGroups(THREE, g, m.assemblies);
   // auf den Boden stellen und mittig ausrichten
   const { wrap } = orientGlb(THREE, g, m, { preserveOrigin });
   const size = sizeGlb(THREE, wrap, m.dimensions, resolve);
@@ -118,12 +123,14 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
   for (const config of clips || []) {
     const a = (gltf.animations || []).find(a => a.name === config.clip); if (!a) continue;
     const act = mixer.clipAction(a); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play(); act.paused = true;
-    anims[config.id] = { label: config.label || a.name, door: ['door', 'slide'].includes(config.kind), openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
+    anims[config.id] = { label: config.label || a.name, menu: config.menu !== false, door: ['door', 'slide'].includes(config.kind), openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
   for (const motion of m.movements || []) {
-    const joints = findNodes(motion).filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
-    if (joints.length) anims[motion.id] = { ...joints[0], set: progress => joints.forEach(joint => joint.set(progress)) };
+    const targets = motion.assembly ? [groups.get(motion.assembly)].filter(Boolean) : findNodes(motion);
+    const joints = targets.filter(node => node.parent).map(node => attachJoint(node, motion, THREE, 1 / s));
+    if (joints.length) anims[motion.id] = { ...joints[0], ...movementPresentation(m, motion, catalog), set: progress => joints.forEach(joint => joint.set(progress)) };
   }
+  wrap.userData.hotspots = buildModelButtons(THREE, g, m, groups, 1 / s);
   wrap.userData.nodeCatalog = catalog;
   wrap.userData.modelPath = modelPath;
   wrap.userData.anims = anims;

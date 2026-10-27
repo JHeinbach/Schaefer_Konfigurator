@@ -1,0 +1,399 @@
+{
+  "type": "glb",
+  "url": "../assemblies/IS1_Colocation3_800_2200_1200.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_SIDE_PANEL",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_FRAME_RAL7035",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_SIDE_PANEL_RAL7035",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "IS1_SERVER_800_2200_1200__DOOR_LEFT__DOOR_825DE845",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_1",
+      "name": "IS1_SERVER_800_2200_1200__DOOR_LEFT__DOOR_825DE845.001",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_2",
+      "name": "SIDECOOLER_enterprise2026_C__DOOR_LEFT__COOLER_DOOR_9E548458",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_3",
+      "name": "SIDECOOLER_enterprise2026_C__DOOR_LEFT__COOLER_DOOR_9E54845",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_4",
+      "name": "RACK_LEFT__DOOR_LEFT__DOOR_13C042E2",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_5",
+      "name": "RACK_LEFT__DOOR_LEFT__DOOR_AE4F074C",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_6",
+      "name": "SIDECOOLER_enterprise2026_C.001__DOOR_LEFT__COOLER_DOOR_9E54845",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_7",
+      "name": "SIDECOOLER_enterprise2026_C.001__DOOR_LEFT__COOLER_DOOR_9E5484",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_8",
+      "name": "RACK_RIGHT__DOOR_LEFT__DOOR_13C042E2",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_9",
+      "name": "RACK_RIGHT__DOOR_LEFT__DOOR_AE4F074C",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_10",
+      "name": "BACKCOOLER_AND_IVU__BACKCOOLER_DOOR__BACKCOOLER_453E0A5E",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": 180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_11",
+      "name": "NT_FAMILY__DOOR_LEFT__NT_081B8EE0",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -110,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_12",
+      "name": "NT_FAMILY__BODY_HINGE__NT_081B8EE0",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": 90,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_13",
+      "name": "NT_FAMILY__DOOR_LEFT__NT_23DB34A5",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -110,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_14",
+      "name": "NT_FAMILY__DOOR_LEFT__NT_3883E820",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -110,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_15",
+      "name": "NT_FAMILY__DOOR_LEFT__NT_A2BAE03A",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -110,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_16",
+      "name": "NT_FAMILY__DOOR_LEFT__NT_D418A6FB",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -110,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_17",
+      "name": "COLD_AISLE__SLIDE_LEFT__AISLE_DOOR_0476B79F",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "x",
+      "from": 0,
+      "to": -525,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_18",
+      "name": "COLD_AISLE__SLIDE_RIGHT__AISLE_DOOR_0476B79F",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "x",
+      "from": 0,
+      "to": 525,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_19",
+      "name": "ACCESSORY_INSPECTION__DRAWER_1__DRAWER_91A71AB1",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "z",
+      "from": 0,
+      "to": 387,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_20",
+      "name": "IS1_COLOCATION3__DOOR_LEFT__DOOR_11EC710C",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_21",
+      "name": "IS1_COLOCATION3__DOOR_LEFT__DOOR_11EC710C.001",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_22",
+      "name": "IS1_COLOCATION3__DOOR_LEFT__DOOR_11EC710C.002",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_23",
+      "name": "IS1_COLOCATION3__DOOR_LEFT__DOOR_11EC710C.003",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_24",
+      "name": "IS1_COLOCATION3__DOOR_LEFT__DOOR_11EC710C.004",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "motion_25",
+      "name": "IS1_COLOCATION3__DOOR_LEFT__DOOR_11EC710C.005",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": -180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

@@ -16,7 +16,7 @@ export function switchModel(def, type) {
   return !saved;
 }
 export function editorActionAllowed(action, { canEdit, canPublish, archived }, argument) {
-  if (['goStep', 'runTest', 'testMove', 'retryAssetReport', 'editComponent'].includes(action)) return true;
+  if (['goStep', 'runTest', 'testMove', 'retryAssetReport', 'editComponent', 'modelTab', 'selectAssembly', 'previewWorkspace', 'valueDetails'].includes(action)) return true;
   if (action === 'setStatus') return canPublish && (!archived || argument === 'entwurf');
   if (action === 'publish') return canPublish && !archived;
   return canEdit;

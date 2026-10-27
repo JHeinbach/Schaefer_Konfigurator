@@ -1,0 +1,225 @@
+[
+  {
+    "id": "enterprise-2000-1000",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2000,
+    "nominal_depth_mm": 1000,
+    "core": "sidecooler_core__w300_h2000_d1000_generationenterprise2026",
+    "max_fans": 5,
+    "nominal_rating_kw": 30,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2000-1200",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2000,
+    "nominal_depth_mm": 1200,
+    "core": "sidecooler_core__w300_h2000_d1200_generationenterprise2026",
+    "max_fans": 5,
+    "nominal_rating_kw": 30,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2000-1400",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2000,
+    "nominal_depth_mm": 1400,
+    "core": "sidecooler_core__w300_h2000_d1400_generationenterprise2026",
+    "max_fans": 5,
+    "nominal_rating_kw": 30,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2200-1000",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2200,
+    "nominal_depth_mm": 1000,
+    "core": "sidecooler_core__w300_h2200_d1000_generationenterprise2026",
+    "max_fans": 6,
+    "nominal_rating_kw": 40,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2200-1200",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2200,
+    "nominal_depth_mm": 1200,
+    "core": "sidecooler_core__w300_h2200_d1200_generationenterprise2026",
+    "max_fans": 6,
+    "nominal_rating_kw": 40,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2200-1400",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2200,
+    "nominal_depth_mm": 1400,
+    "core": "sidecooler_core__w300_h2200_d1400_generationenterprise2026",
+    "max_fans": 6,
+    "nominal_rating_kw": 40,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2400-1000",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2400,
+    "nominal_depth_mm": 1000,
+    "core": "sidecooler_core__w300_h2400_d1000_generationenterprise2026",
+    "max_fans": 6,
+    "nominal_rating_kw": null,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2400-1200",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2400,
+    "nominal_depth_mm": 1200,
+    "core": "sidecooler_core__w300_h2400_d1200_generationenterprise2026",
+    "max_fans": 6,
+    "nominal_rating_kw": null,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "enterprise-2400-1400",
+    "family": "enterprise2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 43,
+      "detail": ""
+    },
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2400,
+    "nominal_depth_mm": 1400,
+    "core": "sidecooler_core__w300_h2400_d1400_generationenterprise2026",
+    "max_fans": 6,
+    "nominal_rating_kw": null,
+    "release": "dimensional_reconstruction"
+  },
+  {
+    "id": "cw2022-2000-1000",
+    "family": "cw2022",
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 37,
+      "detail": ""
+    },
+    "core": "sidecooler_core__w297_h2000_d1000_generationcw2022",
+    "nominal_width_mm": 300,
+    "frame_width_mm": 297,
+    "cover_width_mm": 298,
+    "nominal_height_mm": 2000,
+    "nominal_depth_mm": 1000,
+    "max_fans": 5
+  },
+  {
+    "id": "cw2022-2000-1200",
+    "family": "cw2022",
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 37,
+      "detail": ""
+    },
+    "core": "sidecooler_core__w297_h2000_d1200_generationcw2022",
+    "nominal_width_mm": 300,
+    "frame_width_mm": 297,
+    "cover_width_mm": 298,
+    "nominal_height_mm": 2000,
+    "nominal_depth_mm": 1200,
+    "max_fans": 5
+  },
+  {
+    "id": "cw2022-2200-1000",
+    "family": "cw2022",
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 37,
+      "detail": ""
+    },
+    "core": "sidecooler_core__w297_h2200_d1000_generationcw2022",
+    "nominal_width_mm": 300,
+    "frame_width_mm": 297,
+    "cover_width_mm": 298,
+    "nominal_height_mm": 2200,
+    "nominal_depth_mm": 1000,
+    "max_fans": 6
+  },
+  {
+    "id": "cw2022-2200-1200",
+    "family": "cw2022",
+    "source": {
+      "file": "manual-sidecooler_cw-20220909.pdf",
+      "pdf_page": 37,
+      "detail": ""
+    },
+    "core": "sidecooler_core__w297_h2200_d1200_generationcw2022",
+    "nominal_width_mm": 300,
+    "frame_width_mm": 297,
+    "cover_width_mm": 298,
+    "nominal_height_mm": 2200,
+    "nominal_depth_mm": 1200,
+    "max_fans": 6
+  },
+  {
+    "id": "hpc-2200-1200",
+    "family": "hpc2026",
+    "source": {
+      "file": "IT_Cooling_DE.pdf",
+      "pdf_page": 45,
+      "detail": ""
+    },
+    "core": "sidecooler_core__w300_h2200_d1200_generationhpc2026",
+    "nominal_width_mm": 300,
+    "nominal_height_mm": 2200,
+    "nominal_depth_mm": 1200,
+    "max_fans": 5,
+    "nominal_rating_kw": 60
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "type": "glb",
+  "url": "../modules/aisle_door__aisle1000_h2200_styleslide_single.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    },
+    {
+      "name": "ZONE_FRAME",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "SLIDE_LEFT__AISLE_DOOR_7DA99664",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "x",
+      "from": 0,
+      "to": -850,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

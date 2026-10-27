@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/backcooler__w600_h2200_d120_sideleft_top0.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_DOOR",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "BACKCOOLER_DOOR__BACKCOOLER_A14B684B",
+      "kind": "door",
+      "type": "rotate",
+      "axis": "y",
+      "from": 0,
+      "to": 180,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}

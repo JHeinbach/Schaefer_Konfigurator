@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schaefer-3d-kit/kit.schema.json",
+ "title": "SCHÄFER 3D-Baukasten – Kit-Manifest",
+ "description": "Describes how an Oberprodukt is assembled from module GLBs depending on the product characteristics of the configurator platform (data/seed/products/*.json). See CONTRACT.md.",
+ "type": "object",
+ "required": ["product", "kit_version", "modules"],
+ "additionalProperties": false,
+ "properties": {
+  "product": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+  "kit_version": {"type": "string"},
+  "characteristics_ref": {"type": "string"},
+  "units": {"const": "m", "default": "m"},
+  "sources": {"type": "array", "items": {"type": "object", "properties": {"title": {"type": "string"}, "url": {"type": "string"}, "file": {"type": "string"}, "date": {"type": "string"}}}},
+  "modules": {
+   "type": "array", "minItems": 1,
+   "items": {
+    "type": "object", "required": ["id", "glb"], "additionalProperties": false,
+    "properties": {
+     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,50}$"},
+     "label": {"type": "string"},
+     "when": {"type": "array", "description": "conditions in the platform's rule syntax [{c, in|not}]", "items": {"type": "object"}},
+     "glb": {"type": "string", "description": "file name template; {characteristic} placeholders are resolved from the configuration"},
+     "repeat": {"type": "string", "description": "optional characteristic giving a count (e.g. number of perforated panels)"},
+     "attach": {"type": ["array", "null"], "items": {"type": "object", "required": ["anchor"], "properties": {
+        "anchor": {"type": "string", "pattern": "^ANCHOR_[A-Z0-9_]+$"},
+        "module_anchor": {"type": "string"},
+        "when": {"type": "array"}}}},
+     "colorZones": {"type": "object", "description": "material name (ZONE_*) -> RAL code or {characteristic}", "additionalProperties": {"type": "string"}},
+     "nodes": {"type": "array", "description": "visibility of OPT_* nodes inside the module", "items": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "showIf": {"type": "array"}}}},
+     "movements": {"type": "array", "items": {"type": "object", "required": ["id", "name", "type", "axis", "to"], "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,50}$"},
+        "name": {"type": "string"},
+        "kind": {"enum": ["height", "slide", "door", "custom"]},
+        "type": {"enum": ["translate", "rotate"]},
+        "axis": {"enum": ["x", "y", "z"]},
+        "from": {"type": "number"}, "to": {"type": "number"},
+        "pivot": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "valueFrom": {"type": "string"},
+        "map": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}}},
+     "verification": {"type": "string", "description": "overall class of the module geometry: A/B/C/D"}
+    }
+   }
+  }
+ }
+}

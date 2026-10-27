@@ -13,6 +13,8 @@ import { loadSurfaceLibrary } from '/assets/js/surface-library.js';
 import { draftRecovery } from '/assets/js/draft-recovery.js';
 import { requestJson } from '/assets/js/request.js';
 import { modelDimensions } from '/shared/model-dimensions.js';
+import { animationSections } from '/shared/animation-menu.js';
+import { createModelButtonLayer } from '/assets/js/model-buttons.js';
 import { packSelection, unpackSelection } from '/assets/js/share-state.js';
 import * as THREE from 'three';
 import { createPriceCounter } from '/assets/js/price-counter.js';
@@ -30,3 +32,5 @@ import { featureView, focusSection, createViewFollower } from '/assets/js/view-g
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
 import { buildModel, setGlbOptions } from '/assets/js/builders/index.js';
 import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.js';
+
+import { serveEditorPreview } from '/assets/js/editor-preview.js';

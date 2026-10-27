@@ -1,0 +1,29 @@
+{
+  "type": "glb",
+  "url": "../modules/shelf__w420_d400_h88p9_t1p5_slide1.glb",
+  "scale": 1,
+  "nodes": [],
+  "materials": [
+    {
+      "name": "ZONE_ACCESSORY",
+      "colorFrom": "farbe"
+    }
+  ],
+  "movements": [
+    {
+      "id": "motion_0",
+      "name": "SLIDE_TRAY__SHELF_FBC3C41C",
+      "kind": "slide",
+      "type": "translate",
+      "axis": "z",
+      "from": 0,
+      "to": 400,
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "animations": []
+}
