@@ -9,7 +9,7 @@
 - **GitHub:** Branch `feat/rack-realismus`, [PR #42](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/42) offen, nicht gemergt, kein Deployment. Worktree `.claude/worktrees/rack-realismus`.
 - **Offen:** Optionsbilder (`rack/assets/options/`) noch alter Stand. SideCooler, BackCooler und Slot-InCooler nicht gegen hochaufgelöste Herstellerfotos geprüft. Langlochmaße am Sockel aus Fotos geschätzt.
 
-- **Nachtrag 27.10.2026, 10:40 (Prompt „Optionsbilder neu, Cooler nachschärfen“):**
+- **Nachtrag 27.10.2026, 10:36 (Prompt „Optionsbilder neu, Cooler nachschärfen“):**
   - SideCooler mit EC-Radialmodulen und V-Wärmeübertragern im Gehäuse (ragten vorher seitlich heraus), Kupferbögen, Steuerungsbox, größeres Sichtfenster.
   - BackCooler mit Filtermatten G3, Drehgelenken Vor-/Rücklauf (50,5 mm) und Flexschläuchen; IVU mit Display.
   - Slot-InCooler aus zwei anthrazitfarbenen Modulen mit Lüftern vorne, Elektrobox mit Display und Kupferanschlüssen.
