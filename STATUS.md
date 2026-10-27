@@ -1,3 +1,13 @@
+<!-- claude:branding-20261027:start -->
+## Offizielles SCHÄFER-Logo überall – 27.10.2026, 15:25 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #489878):** Statt der Text-Schriftzüge überall das SCHÄFER-Logo, auch bei der Anmeldung – offiziell gebrandet.
+- **Umsetzung:** Wortmarke mit Schleife aus dem offiziellen `schaefer-it-systems-logo.png` (Unterzeile entfernt) als `public/assets/img/schaefer-logo.png`; Bereich darunter als Text. Eingesetzt in Konfigurator und Rack (Kopf, Ladeanzeige, Fußzeile, Fehlerseite, Druck, Anmeldung), Kundenportal, Mitarbeiterbereich (Seitenleiste, Anmeldung), Zugangsseite (eingebettet), E-Mails (eingebettetes Bild per `cid:`), Favicon/Apple-Touch-Icon aus der Schleife.
+- **Prüfungen (lokal, Worktree `.claude/worktrees/branding`):** 270/270 Tests, Typen, Format, Build ohne Befunde; Browser: Konfigurator 1440/375 px, Anmeldedialog, Portal, Mitarbeiter-Anmeldung, Rack-Anmeldung, Zugangsseite. Nicht geprüft: Seitenleiste angemeldet, echter SMTP-Versand.
+- **GitHub:** Branch `feat/schaefer-branding`, [PR #46](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/46). Nicht gemergt, kein Deployment.
+- **Offen:** Ein offizielles Logo-File „SCHÄFER Betriebseinrichtungen“ liegt nicht vor – Unterzeile ist Text. Bei Bedarf Datei nachreichen und austauschen.
+<!-- claude:branding-20261027:end -->
+
 <!-- claude:perfekt-20261027:start -->
 ## Konfigurator-Überarbeitung: Kundenweg, 3D-Bedienung, Bilder, Produktpflege, KI-Prompts – 27.10.2026, 13:35 (Europe/Berlin), Claude Code
 
