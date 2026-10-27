@@ -211,7 +211,7 @@ svg.i.l { width: 24px; height: 24px; }
 /* ---------- 5. Arbeitsfläche und 3D-Bühne ---------- */
 .cfg { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: 0 36px; padding: 20px var(--gut) 0; align-items: start; }
 .stage-col { position: sticky; top: calc(var(--cbar-h) + 8px); height: calc(100dvh - var(--cbar-h) - 24px); max-height: 1040px; min-height: 460px; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0 0 8px; min-width: 0; }
-.stage-wrap { --s-ink: #15191E; position: relative; min-height: 0; overflow: hidden; isolation: isolate; container-type: inline-size; border-radius: var(--r-lg); background: var(--bg-stage); box-shadow: 0 1px 2px rgba(15,23,32,.05), 0 24px 56px -32px rgba(15,23,32,.40); }
+.stage-wrap { --stage-r: 28px; --s-ink: #15191E; position: relative; min-height: 0; overflow: hidden; isolation: isolate; container-type: inline-size; border-radius: var(--r-lg); background: var(--bg-stage); box-shadow: 0 1px 2px rgba(15,23,32,.05), 0 24px 56px -32px rgba(15,23,32,.40); }
 .stage-wrap::after { content: ''; position: absolute; inset: 0; z-index: 9; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(21,33,46,.07), inset 0 1px 0 rgba(255,255,255,.5); }
 .stage-wrap.dc { background: #0A0F16; --s-ink: #F2F4F6; }
 .stage-wrap.room { background: #D9DCDF; }
@@ -224,7 +224,7 @@ svg.i.l { width: 24px; height: 24px; }
 .stage-wrap:not(.mode-3d) .only3d { display: none; }
 @media (pointer: coarse) { #stage canvas { touch-action: pan-y !important; } }
 :fullscreen #stage canvas, .stage-wrap:fullscreen canvas { touch-action: none !important; }
-.stage-wrap:fullscreen { border-radius: 0; }
+.stage-wrap:fullscreen { --stage-r: 0px; border-radius: 0; } .stage-wrap:fullscreen .pill-tools { --pt-r: 18px; }
 
 /* Klickpunkte an beweglichen Teilen: transparenter Ring mit weißem Kern, exakt auf dem Punkt zentriert */
 .hp-layer { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--t2) var(--ease), visibility 0s linear var(--t2); }
@@ -1136,7 +1136,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .cb-price small { font-size: 10px; }
   .cbar .btn { height: 38px; padding-inline: 14px; font-size: var(--fs-md); }
   #sumBtn { display: none; }
-  .stage-wrap { aspect-ratio: 1 / 1; border-radius: var(--r-md); }
+  .stage-wrap { aspect-ratio: 1 / 1; --stage-r: var(--r-md); }
   .pill-tools, .pill-tools.open { --pt-h: 40px; --pt-pad: 4px; left: 10px; bottom: 10px; width: calc(100% - 20px); max-width: calc(100% - 20px); }
   .pill-tools .pt-row { grid-template-columns: repeat(3, minmax(0, 1fr)) 1px var(--pt-h) var(--pt-h); }
   .pill-tools .pt .lbl { display: none; }
@@ -1183,11 +1183,27 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
 }
 
-/* Werkzeugleiste und Szenenmenü: konzentrische Radien – Knöpfe = Außenradius − Innenabstand, überall gleich */
-.pill-tools, .pill-tools.open { --pt-r: 18px; border-radius: var(--pt-r); }
+/* Werkzeugleiste und Szenenmenü: durchgehend konzentrische Ecken von außen nach innen –
+   Bühne 28 px → 10 px Abstand → Menükasten 18 px (wie die Umschalter) → 6 px Innenabstand → Knöpfe 12 px */
+.stage-wrap { border-radius: var(--stage-r); }
+.pill-tools, .pill-tools.open { --pt-inset: 10px; --pt-pad: 6px; --pt-r: calc(var(--stage-r) - var(--pt-inset)); left: var(--pt-inset); bottom: var(--pt-inset); width: min(480px, calc(100% - 2 * var(--pt-inset))); max-width: calc(100% - 2 * var(--pt-inset)); padding: var(--pt-pad); border-radius: var(--pt-r); }
 .pill-tools .pt { border-radius: calc(var(--pt-r) - var(--pt-pad)); }
-.sp-seg { border-radius: 12px; } .sp-seg .sp-thumb, .sp-seg button { border-radius: 9px; }
-.sp-bg { border-radius: 12px; } .sp-bg i { border-radius: 8px; }
+.sp-seg { border-radius: var(--pt-r); } .sp-seg .sp-thumb, .sp-seg button { border-radius: calc(var(--pt-r) - 3px); }
+/* Szenen: Auswahlrahmen sitzt direkt am Feld (gleicher Radius, kein Spalt), Name darunter in Akzentfarbe */
+.sp-bg, .sp-bg:hover, .sp-bg[aria-pressed="true"] { padding: 0; background: none; border-radius: 0; }
+.sp-bg::after { display: none; }
+.sp-bg i { border-radius: 12px; transition: box-shadow var(--t2) var(--ease), transform var(--t3) var(--ease); }
+.sp-bg:hover i { box-shadow: inset 0 0 0 1px rgba(21,33,46,.1), 0 0 0 2px rgba(0,114,168,.25); }
+.sp-bg[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(21,33,46,.1), 0 0 0 2px #fff, 0 0 0 4px var(--brand); }
+.sp-bg:focus-visible { outline: none; } .sp-bg:focus-visible i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--brand-ring); }
+.sp-bgs { gap: 10px; padding: 5px; margin: -5px; }
+
+/* Schmale Bühne: Szenenmenü einspaltig, Höhe passt in die (quadratische) Bühne, Beschriftungen nie überlappend */
+.sp-seg button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 460px) {
+  .sp-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 6px 14px; }
+  .sp-in { max-height: calc(100cqw - 2 * var(--pt-inset, 10px) - var(--pt-h, 44px) - 2 * var(--pt-pad, 6px)); }   /* oben derselbe Abstand wie unten und seitlich */
+}
 </style>
 <link rel="stylesheet" href="/assets/css/mobile.css">
 </head>

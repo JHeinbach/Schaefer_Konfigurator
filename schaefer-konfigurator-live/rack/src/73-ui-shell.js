@@ -512,16 +512,17 @@ const Shell = (() => {
   /* ---------- Szene anpassen: die Pille klappt nach oben auf (wie Porsche „Hintergrund · Verdeck“) ---------- */
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
-    const seg = (act, items, cur) => `<div class="sp-seg" role="group">${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    // gleicher Umschalter wie im Betriebs-Konfigurator: weiße Auswahlfläche gleitet zur gewählten Option
+    const seg = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
       const u = App.ui;
       inner.innerHTML = `<div class="sp-grid">
-        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i></button>`).join('')}</div></div>
-        <div><div class="sp-l">Türen</div>${seg('spDoors', [[0, 'Geschlossen'], [1, 'Offen']], u.doors ? 1 : 0)}</div>
-        <div><div class="sp-l">Seitenwände</div>${seg('spSides', [[0, 'Sichtbar'], [1, 'Ausgeblendet']], u.sides ? 1 : 0)}</div>
+        <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
+        <div><div class="sp-l">Türen</div>${seg('spDoors', [[0, 'Zu'], [1, 'Offen']], u.doors ? 1 : 0)}</div>
+        <div><div class="sp-l">Seitenwände</div>${seg('spSides', [[0, 'An'], [1, 'Aus']], u.sides ? 1 : 0)}</div>
         <div><div class="sp-l">Maße</div>${seg('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
-        <div><div class="sp-l">Beispielbestückung</div>${seg('spExample', [[1, 'Anzeigen'], [0, 'Ausblenden']], u.example ? 1 : 0)}</div></div>`;
+        <div><div class="sp-l">Beispielbestückung</div>${seg('spExample', [[0, 'Aus'], [1, 'An']], u.example ? 1 : 0)}</div></div>`;
     }
     function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());

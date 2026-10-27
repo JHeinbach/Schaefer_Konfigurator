@@ -264,3 +264,15 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
 - Der Prompt sagt der KI nur, *was* in *welcher Form* zu liefern ist (rund 8.000 Zeichen statt bis zu 2 MB). Das GLB geben Sie der KI separat.
 - Die Bauteilliste ist kompakt (eine Zeile je Bauteil). Bei großen Modellen steht sie als eigene Datei `bauteile-<modell>.txt` zum Herunterladen bereit.
 - Funktioniert im Chat (Antwort = ein JSON-Codeblock) und mit Agenten wie Codex, Claude Code oder Antigravity (die KI schreibt `produkt.json`). „Gezielt mit KI ändern“ hat ein Feld für den Änderungswunsch.
+
+**Nachbesserung (27.10.2026, Nachmittag)**
+- Werkzeugleiste und „Szene anpassen“ mit einheitlichen, ineinander passenden Ecken; beschriftete Knöpfe ohne zusätzlichen Browser-Tooltip.
+- Racks: **Bestückung** und **Zubehör** starten eingeklappt (eigene Auswahl bleibt gespeichert). Zubehör-Untergruppen sind eingeklappt, die Höheneinheiten-Spalte scrollt in sich, die Gerätepalette ist zweispaltig. In der Betriebseinrichtung starten Abschnitte wie „Zubehör“ oder „Extras“ eingeklappt.
+- Vorlagenbilder der Racks sind auf das Produkt beschnitten und füllen die Karte.
+- Handy: Die **Großansicht** funktioniert wieder. Ein geparktes 3D-Fenster kommt an dieselbe Stelle zurück (oben oder unten). Die Türstellung bleibt beim Wechsel in die Großansicht erhalten.
+- Betriebseinrichtung: Fest eingestellter Beispielinhalt lässt sich unter „Szene anpassen“ ausblenden, sofern er nicht schon als Merkmal wählbar ist.
+- **Drehpunkt setzen** (Produkt-Assistent → Darstellung → Animationen, bei Drehbewegungen):
+  - Schnellwahl „Mitte“ oder „Kante links/rechts/oben/unten“; bei Kanten wird die passende Achse gleich mitgesetzt.
+  - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
+  - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.
+

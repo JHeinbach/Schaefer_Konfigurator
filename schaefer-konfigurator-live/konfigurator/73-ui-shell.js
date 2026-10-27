@@ -477,7 +477,7 @@ const Shell = (() => {
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${sections.map(s => s.id ? `<details class="sp-assembly" data-assembly="${esc(s.id)}" ${expanded.has(s.id) ? 'open' : ''}><summary>${esc(s.label)} <small>${s.items.length} Funktion(en)</small></summary><div>${s.items.map(animationRow).join('')}</div></details>` : s.items.map(animationRow).join('')).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
-        ${hasExampleContent(DEF, App.state) ? `<div><div class="sp-l">Beispielinhalt</div>${seg2('spExample', [[1, 'Anzeigen'], [0, 'Ausblenden']], u.example !== false ? 1 : 0)}</div>` : ''}</div>`);
+        ${hasExampleContent(DEF, App.state) ? `<div><div class="sp-l">Beispielinhalt</div>${seg2('spExample', [[0, 'Aus'], [1, 'An']], u.example !== false ? 1 : 0)}</div>` : ''}</div>`);
     }
     function toggle(on = !isOpen()) {
       const wasOpen = desiredOpen, previousClip = panelAnimation ? getComputedStyle(pill).clipPath : null;
