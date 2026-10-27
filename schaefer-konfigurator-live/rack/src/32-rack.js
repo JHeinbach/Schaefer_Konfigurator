@@ -10,6 +10,7 @@ const RackModel = (() => {
   const { M, box, rbox, cyl, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath, plane, memo, powder } = GFX;
   const PROFILE = 43.5, DOOR_T = 22;
   const ral9006 = () => memo('ral9006', () => new THREE.MeshStandardMaterial({ name: 'RAL 9006 Weißaluminium', color: '#A5A8A6', metalness: 0.8, roughness: 0.35 }));
+  const k5 = v => v.toFixed(5);
   const screenMat = (key, text, o) => memo(key, () => { const t = GFX.textTex(text, o); return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.12 }); });
 
   /* ================= Griffe / Schließsysteme ================= */
@@ -44,14 +45,23 @@ const RackModel = (() => {
     // Serien-Schwenkhebelgriff (schwarz, SCHÄFER-Logo) mit EK333 bzw. Profilhalbzylinder
     g.name = lock === 'cyl' ? 'Schwenkhebelgriff mit Profilhalbzylinder 30/10' : 'Schwenkhebelgriff EK333';
     const H = mm(series === 'px' ? 170 : 186), W = mm(38);
-    g.add(mesh(rbox(W, H, mm(11), mm(9), 4), M.plasticBlack, { cast: true }).translateZ(mm(5.5)));
-    const well = mesh(rbox(W - mm(8), H - mm(24), mm(2), mm(6), 3), M.plasticMatte); well.position.set(0, -mm(6), mm(10.4)); g.add(well);
-    const lever = mesh(rbox(W - mm(12), H - mm(52), mm(9), mm(7), 4), M.plasticBlack, { cast: true }); lever.position.set(0, -mm(14), mm(14)); lever.name = 'Hebel'; g.add(lever);
-    const logo = mesh(plane(mm(104), mm(12)), memo('logoHandleMat', () => new THREE.MeshStandardMaterial({ map: GFX.textTex('SCHÄFER', { w: 512, h: 64, font: '800 50px "Inter", Arial', color: '#8C9096' }), transparent: true, roughness: 0.5 })));
-    logo.rotation.z = Math.PI / 2; logo.position.set(0, -mm(14), mm(18.6)); g.add(logo);
-    const cylM = mesh(cyl(mm(8.5), mm(8.5), mm(4), 28), lock === 'cyl' ? M.brass : M.chrome); cylM.rotation.x = Math.PI / 2; cylM.position.set(0, H / 2 - mm(20), mm(12)); g.add(cylM);
-    const kw = mesh(box(mm(1.6), mm(9), mm(1)), M.portInner); kw.position.set(0, H / 2 - mm(20), mm(14.2)); g.add(kw);
-    if (lock !== 'cyl') { const tri = mesh(box(mm(4.5), mm(4.5), mm(1)), M.portInner); tri.rotation.z = Math.PI / 4; tri.position.set(0, H / 2 - mm(20), mm(14.25)); g.add(tri); }
+    // Griffschale und Hebel als Langrund (Katalogbild: vollständig gerundete Enden)
+    const pill = (w, h, d, bev) => memo(`pill${k5(w)}${k5(h)}${k5(d)}`, () => {
+      const r = w / 2, hh = h / 2 - r, sh = new THREE.Shape();
+      sh.absarc(0, hh, r, 0, Math.PI, false); sh.lineTo(-r, -hh); sh.absarc(0, -hh, r, Math.PI, Math.PI * 2, false); sh.lineTo(r, hh);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: d - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 24 });
+      geo.translate(0, 0, bev); return geo;
+    });
+    g.add(mesh(pill(W, H, mm(11), mm(1.5)), M.plasticMatte, { cast: true }));
+    const lever = mesh(pill(W - mm(9), H - mm(14), mm(8), mm(1.6)), M.plasticBlack, { cast: true }); lever.position.set(0, 0, mm(10.5)); lever.name = 'Hebel'; g.add(lever);
+    // Katalogbild S. 13/20: Emblem und Schriftzug hellgrau im oberen Hebelteil, Schließzylinder unten
+    const logoMat = memo('logoHandleMat2', () => new THREE.MeshStandardMaterial({ map: GFX.textTex('SCHÄFER', { w: 512, h: 64, font: '700 46px "Inter", Arial', color: '#C4C8CC' }), transparent: true, roughness: 0.45 }));
+    const logo = mesh(plane(mm(78), mm(10)), logoMat); logo.rotation.z = Math.PI / 2; logo.position.set(0, mm(6), mm(18.6)); logo.name = 'Logo'; g.add(logo);
+    const emb = mesh(GFX.torus(mm(4.2), mm(1.1), 8, 28), memo('logoEmb', () => new THREE.MeshStandardMaterial({ color: '#C4C8CC', roughness: 0.4 }))); emb.position.set(0, mm(54), mm(18.7)); emb.scale.z = 0.3; g.add(emb);
+    const cy = -H / 2 + mm(30);
+    const cylM = mesh(cyl(mm(7.5), mm(7.5), mm(4), 28), lock === 'cyl' ? M.brass : M.chrome); cylM.rotation.x = Math.PI / 2; cylM.position.set(0, cy, mm(17)); cylM.name = lock === 'cyl' ? 'Profilhalbzylinder 30/10' : 'Schließung EK333'; g.add(cylM);
+    const kw = mesh(box(mm(1.6), mm(8), mm(1)), M.portInner); kw.position.set(0, cy, mm(19.2)); g.add(kw);
+    if (lock !== 'cyl') { const tri = mesh(box(mm(4), mm(4), mm(1)), M.portInner); tri.rotation.z = Math.PI / 4; tri.position.set(0, cy, mm(19.25)); g.add(tri); }
     return g;
   }
 
@@ -484,7 +494,8 @@ const RackModel = (() => {
     const hw = mm(easy ? 44 : 65), hd = mm(easy ? 47 : 52.6);
     const body = memo('pduBody' + easy, () => easy ? new THREE.MeshStandardMaterial({ name: 'Alu natur', color: '#C3C7CB', metalness: 0.85, roughness: 0.35 }) : new THREE.MeshStandardMaterial({ name: 'Alu eloxiert schwarz', color: '#16171A', metalness: 0.55, roughness: 0.38 }));
     g.add(mesh(rbox(hw, len, hd, mm(3), 2), body));
-    for (const sy of [-1, 1]) g.add(mesh(box(hw + mm(2), mm(8), hd + mm(2)), M.plasticBlack).translateY(sy * (len / 2 - mm(4))));
+    // Endkappen Alu natur (iFlex-Produktbild), Gravurlinien der Sicherungsgruppen hell auf schwarzem Eloxal
+    for (const sy of [-1, 1]) g.add(mesh(rbox(hw + mm(1), mm(10), hd + mm(1), mm(2), 2), memo('pduCap', () => new THREE.MeshStandardMaterial({ name: 'Endkappe Alu natur', color: '#C6CACE', metalness: 0.85, roughness: 0.32 }))).translateY(sy * (len / 2 - mm(5))));
     const out = [], P2 = [];
     const face = hd / 2 + mm(1);
     const smart = p.pdu.cls !== 'B';
@@ -493,7 +504,7 @@ const RackModel = (() => {
     const groups = Math.max(1, (p.pdu.ph === 3 ? 3 : 1) * (p.pdu.amp === 32 ? 2 : 1));
     const per = { c13: Math.ceil((p.pdu.c13 || 0) / groups), c19: Math.ceil((p.pdu.c19 || 0) / groups), sch: Math.ceil((p.pdu.sch || 0) / groups) };
     let l13 = p.pdu.c13 || 0, l19 = p.pdu.c19 || 0, lsch = p.pdu.sch || 0;
-    const frameLine = (ya, yb) => { for (const yy of [ya, yb]) P2.push([new THREE.BoxGeometry(hw - mm(8), mm(0.8), mm(0.3)), '#6C7178', mat4(0, yy, face)]); for (const sx of [-1, 1]) P2.push([new THREE.BoxGeometry(mm(0.8), ya - yb, mm(0.3)), '#6C7178', mat4(sx * (hw / 2 - mm(4)), (ya + yb) / 2, face)]); };
+    const frameLine = (ya, yb) => { for (const yy of [ya, yb]) P2.push([new THREE.BoxGeometry(hw - mm(8), mm(0.8), mm(0.3)), '#AEB3B8', mat4(0, yy, face)]); for (const sx of [-1, 1]) P2.push([new THREE.BoxGeometry(mm(0.8), ya - yb, mm(0.3)), '#AEB3B8', mat4(sx * (hw / 2 - mm(4)), (ya + yb) / 2, face)]); };
     for (let gi = 0; gi < groups && y > -len / 2 + mm(60); gi++) {
       const gStart = y + mm(16);
       for (let k = 0; k < per.sch && lsch > 0; k++, lsch--) { P2.push([new THREE.CylinderGeometry(mm(19), mm(19), mm(2), 32).rotateX(Math.PI / 2), '#1C1D20', mat4(0, y, face)], [new THREE.CylinderGeometry(mm(16.5), mm(16.5), mm(3), 32).rotateX(Math.PI / 2), '#050506', mat4(0, y, face + mm(0.4))]); for (const sx of [-1, 1]) P2.push([new THREE.BoxGeometry(mm(2), mm(8), mm(3.2)), '#A9AEB3', mat4(sx * mm(15.5), y, face + mm(0.5))]); out.push({ y, type: 'Schuko' }); y -= mm(46); }
@@ -952,8 +963,8 @@ const RackModel = (() => {
   function containment(s, rowLen, aisle, top, target) {
     const g = new THREE.Group(); g.name = s.containment === 'cold' ? 'Kaltgangeinhausung iQdata Cold Section' : 'Warmgangeinhausung iQdata Cold Section';
     const W = mm(s.width), base = mm(BASES[s.base].h);
-    const pc = memo('pcRoofOpal', () => new THREE.MeshPhysicalMaterial({ name: 'Polycarbonat 6 mm (B1)', color: '#F1F4F6', roughness: 0.32, metalness: 0,
-      transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.1 }));
+    const pc = memo('pcRoofOpal', () => new THREE.MeshPhysicalMaterial({ name: 'Polycarbonat 6 mm (B1)', color: '#E3ECF2', roughness: 0.28, metalness: 0,
+      transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.1 }));
     const ledMatC = memo('csLed', () => new THREE.MeshStandardMaterial({ name: 'LED-Abdeckung Acrylglas', color: '#ffffff', emissive: '#F7F9FF', emissiveIntensity: 2.4, roughness: 0.4 }));
     const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
     const pm = powder(s.color);
