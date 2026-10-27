@@ -275,4 +275,3 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
   - Schnellwahl „Mitte“ oder „Kante links/rechts/oben/unten“; bei Kanten wird die passende Achse gleich mitgesetzt.
   - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
   - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.
-
