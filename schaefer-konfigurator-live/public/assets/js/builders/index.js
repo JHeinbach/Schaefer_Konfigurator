@@ -124,7 +124,7 @@ async function loadGlb(def, values, preserveOrigin = false, modelPath = 'model')
   for (const config of clips || []) {
     const a = (gltf.animations || []).find(a => a.name === config.clip); if (!a) continue;
     const act = mixer.clipAction(a); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play(); act.paused = true;
-    anims[config.id] = { label: config.label || a.name, menu: config.menu !== false, door: ['door', 'slide'].includes(config.kind), openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
+    anims[config.id] = { label: config.label || a.name, menu: config.menu !== false, door: ['door', 'slide'].includes(config.kind), opens: config.kind !== 'height', openWithView: ['door', 'slide'].includes(config.kind), value: 0, set: v => { act.time = a.duration * Math.max(0,Math.min(1,v)); mixer.update(0); } };
   }
   for (const motion of m.movements || []) {
     const targets = motion.assembly ? [groups.get(motion.assembly)].filter(Boolean) : findNodes(motion);

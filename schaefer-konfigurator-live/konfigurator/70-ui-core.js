@@ -206,9 +206,10 @@ function applyToggles(fresh = false) {
   Stage.invalidate(true);
   if (fresh && u.doors) Stage.Doors.setAll('all', true);
   drawDims(fresh);
-  const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door); td.setAttribute('aria-pressed', u.doors);
+  // Tür-Knopf auch für Produkte, deren Bewegungen nur als eigene GLB-Animation angelegt sind (opens)
+  const td = $('#tDoors'); td.hidden = !Stage.Doors.list.some(d => d.door || d.opens); td.setAttribute('aria-pressed', u.doors);
   // mehrere einzeln klickbare Türen (Gruppe) → „Türen“ öffnet alle; sonst Bezeichnung der einen Bewegung
-  const tl = td.querySelector('.lbl'); if (tl) { const ds = Stage.Doors.list.filter(d => d.door), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? f.label : 'Türen'; }
+  const tl = td.querySelector('.lbl'); if (tl) { const dd = Stage.Doors.list.filter(d => d.door), ds = dd.length ? dd : Stage.Doors.list.filter(d => d.opens && d.anim && d.anim.menu !== false), f = ds.find(d => d.openWithView) || ds[0]; const gl = [...new Set(ds.filter(d => d.anim.group).map(d => d.anim.groupLabel || 'Türen'))]; tl.textContent = ds.length > 1 && gl.length ? (gl.length === 1 ? gl[0] : 'Türen') : f ? f.label : 'Türen'; }
 }
 // Technische Bemaßung: Außenmaße aus dem Modell (Breite, Höhe, Tiefe)
 function drawDims(fresh = false) {

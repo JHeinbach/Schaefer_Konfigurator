@@ -354,7 +354,8 @@ const RackModel = (() => {
     let manifolds = null;
     if (s.cooling === 'dlc') manifolds = manifold(g, s, { W: 2 * innerHalf, zB: rearDoorInner, yR, railH });
     if (s.cooling === 'slotIn') g.add(slotInCooler(s, { innerHalf, P, y0, Hf, zf, zB: rearDoorInner }));
-    if (s.cooling === 'wallCooler') g.add(wallCooler(s, { W, y0, Hf, D }));
+    const wcUnit = s.cooling === 'wallCooler' ? wallCooler(s, { W, y0, Hf, D }) : null;
+    if (wcUnit) g.add(wcUnit);
 
     // ---------- Verkabelung, Sensorik, Zubehör ----------
     if (opt.cables) { const cab = cabling(s, { placed, pdus, zf, yU, manifolds, detail: opt.detail, xOff }); if (cab) g.add(cab); }
@@ -363,6 +364,7 @@ const RackModel = (() => {
 
     // ---------- Türen ----------
     const doors = [];
+    if (wcUnit) doors.push({ ...wcUnit.userData.door, info: { ...wcUnit.userData.door.info, wallCooler: true } });   // Tür WallCooler mit der Racktür öffnen
     const doorH = px ? Hf - 2 * P + mm(2) : Hf - mm(4);
     const doorW = px ? 2 * (W / 2 - P) - mm(4) : W - mm(3);
     const doorY0 = px ? y0 + P - mm(1) : y0 + mm(2);
@@ -631,7 +633,10 @@ const RackModel = (() => {
     const pm = powder(s.color);
     const add = (m, px, py, pz) => { m.position.set(px, py, pz); g.add(m); return m; };
     add(mesh(rbox(w, h, d - mm(22), mm(2), 2), pm, { cast: true, receive: true }), x, top - h / 2, zc - mm(11)).name = 'Gehäuse WallCooler';
-    const door = new THREE.Group(); door.name = 'Tür WallCooler'; door.position.set(x, top - h / 2, D / 2); g.add(door);
+    // Schwenktür, Scharniere außen links (Herstellerbild), Griff neben dem Rackgriff
+    const wcPivot = new THREE.Group(); wcPivot.name = 'Tür WallCooler – Scharnierachse'; wcPivot.position.set(x - w / 2 + mm(2), top - h / 2, D / 2); g.add(wcPivot);
+    wcPivot.userData.pick = { kind: 'door', side: 'front', label: 'Tür WallCooler' };
+    const door = new THREE.Group(); door.name = 'Tür WallCooler'; door.position.x = w / 2 - mm(2); wcPivot.add(door);
     door.add(mesh(rbox(w - mm(4), h - mm(6), mm(22), mm(2), 2), pm, { cast: true }).translateZ(-mm(11)));
     const win = mesh(rbox(mm(80), mm(96), mm(2), mm(2), 2), M.plasticBlack); win.position.set(-mm(60), h / 2 - mm(150), mm(0.6)); win.name = 'Anzeigefeld'; door.add(win);
     const disp = mesh(plane(mm(60), mm(30)), screenMat('wcDisp2', '22 °C', { w: 256, h: 128, font: '700 64px "JetBrains Mono", monospace', color: '#E6F6FF', bg: '#0B2330' })); disp.position.set(-mm(60), h / 2 - mm(140), mm(1.8)); door.add(disp);
@@ -648,6 +653,7 @@ const RackModel = (() => {
     add(mesh(box(w - mm(100), mm(60), d - mm(100)), M.zincDark), x, mm(140), zc).name = 'Bodentraverse';
     for (const dz of [-mm(40), mm(40)]) { const pipe = mesh(cyl(mm(9), mm(9), legH - mm(60), 12), M.copper); pipe.position.set(x - w / 2 + mm(70), (legH - mm(60)) / 2 + mm(30), zc - d / 2 + mm(120) + dz); g.add(pipe); }
     g.userData.extra = { x0: x - w / 2, x1: x + w / 2, z0: zc - d / 2, z1: zc + d / 2 };
+    g.userData.door = { pivot: wcPivot, info: { side: 'front', w: w - mm(4), t: mm(22), leafDir: 1, specMax: 180, name: wcPivot.name } };
     return g;
   }
   /* ================= BackCooler (ersetzt Rücktür, 120 mm) + Inside Ventilation-Unit ================= */
@@ -789,7 +795,9 @@ const RackModel = (() => {
     add(mesh(box(w - mm(84), mm(30), d - mm(300)), chassis), 0, base + mm(55), -mm(80)).name = 'Kondensatwanne';
     add(mesh(cyl(mm(8.25), mm(8.25), mm(80), 12), M.plasticGrey), mm(60), base + mm(20), d / 2 - mm(300)).name = 'Kondensatanschluss Ø 16,5';
     // Geschlossene Stahltür mit Innenblech, Touch-Display außen oben
-    const door = new THREE.Group(); door.name = 'Tür SideCooler'; door.position.set(0, base + h / 2, d / 2 + mm(6));
+    // Schwenktür: Scharnierachse links (Herstellerbild), Flügel von x = 0 bis +w; öffnet über die Türkinematik der Bühne
+    const scPivot = new THREE.Group(); scPivot.name = 'Tür SideCooler – Scharnierachse'; scPivot.position.set(-w / 2 + mm(2), base + h / 2, d / 2 + mm(6));
+    const door = new THREE.Group(); door.name = 'Tür SideCooler'; door.position.x = w / 2 - mm(2); scPivot.add(door);
     door.add(mesh(rbox(w - mm(4), h - mm(8), mm(22), mm(2), 2), pm, { cast: true, receive: true }).translateZ(-mm(11)));
     const inner = mesh(rbox(w - mm(64), h - mm(120), mm(4), mm(8), 2), pm); inner.position.z = -mm(24); inner.name = 'Türinnenblech'; door.add(inner);
     for (const sy of [-1, 1]) { const sl2 = mesh(box(w - mm(70), mm(6), mm(4)), M.seal); sl2.position.set(0, sy * (h / 2 - mm(30)), -mm(23)); door.add(sl2); }
@@ -797,9 +805,10 @@ const RackModel = (() => {
     const bezel = mesh(rbox(mm(126), mm(86), mm(4), mm(3), 2), M.plasticBlack); bezel.position.set(0, h / 2 - mm(130), -mm(1.4)); door.add(bezel);
     const hd = handleFor(s.lock, 'is1'); hd.position.set(w / 2 - mm(36), 0, 0); door.add(hd);
     for (const f of [-0.4, 0, 0.4]) { const hg = mesh(GFX.hinge(), M.vc, { cast: true }); hg.position.set(-w / 2 + mm(2), f * h, mm(1)); hg.name = 'Scharnier'; door.add(hg); }
-    g.add(door);
+    scPivot.userData.pick = { kind: 'door', side: 'front', label: 'Tür SideCooler' };
+    g.add(scPivot);
     baseParts(g, { ...s, base: s.base === 'wall' ? 'feet' : s.base, width: 300, depth: Math.round(d * 1000) }, { W: w, D: d, pm, px: false });
-    g.userData = { W: mm(300), D: d + mm(3), H: h, top: base + h, doors: [], cooler: true, pick: { kind: 'cooler', label: SC.name } };
+    g.userData = { W: mm(300), D: d + mm(3), H: h, top: base + h, doors: [{ pivot: scPivot, info: { side: 'front', w: w - mm(4), t: mm(22), leafDir: 1, specMax: 180, name: scPivot.name } }], cooler: true, pick: { kind: 'cooler', label: SC.name } };
     return g;
   }
 
@@ -1335,7 +1344,8 @@ const RackModel = (() => {
         if (it.kind === 'cooler') {
           const sc = sideCoolerUnit(s, s.sideCooler);
           sc.position.set(x + scW / 2, 0, zc + (D - sc.userData.D) / 2 * (rotate ? -1 : 1)); if (rotate) sc.rotation.y = Math.PI;
-          sc.name = `${sc.name} (Reihe ${r + 1})`; root.add(sc); units.push(sc); x += scW; return;
+          sc.name = `${sc.name} (Reihe ${r + 1})`; for (const d of sc.userData.doors) d.info.rackId = sc.name;   // Tür kollidiert nicht mit dem eigenen Gehäuse
+          root.add(sc); units.push(sc); x += scW; return;
         }
         const i = it.i;
         const bayed = s.sides === 'bay';
@@ -1351,7 +1361,7 @@ const RackModel = (() => {
           if (!nt) templates.set(tkey, rack);
           rack.userData.baseName = rack.name;
         }
-        for (const d of rack.userData.doors || []) d.info.rackId = rackId;
+        for (const d of rack.userData.doors || []) d.info.rackId = d.info.wallCooler ? 'wallCooler' : rackId;   // WallCooler-Tür: eigenes Gehäuse ist kein Hindernis
         rack.name = `Schrank ${rackId} – ${rack.userData.baseName || rack.name}`;
         rack.position.set(x + W / 2, nt && s.base === 'wall' ? 1.1 : 0, zc);
         if (rotate) rack.rotation.y = Math.PI;
