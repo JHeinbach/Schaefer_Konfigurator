@@ -539,28 +539,37 @@ const GFX = (() => {
     }
     return g;
   }
-  // Nivellierfuß M12 (Sechskant, Gewindestange, Teller mit Gummiauflage)
+  // Stellfuß nach Katalog S. 28 (504000150): Teller Ø 60 mm verzinkt mit PA-Schutzkappe, Gewinde M12 × 25 mm, Sechskant SW 19
   const levelFoot = () => memo('levelFoot', () => {
-    const pad = new THREE.CylinderGeometry(mm(22), mm(24), mm(6), 28); pad.translate(0, mm(3), 0);
-    const rub = new THREE.CylinderGeometry(mm(23), mm(23), mm(2), 28); rub.translate(0, mm(1), 0);
-    const nut = new THREE.CylinderGeometry(mm(10), mm(10), mm(8), 6); nut.translate(0, mm(12), 0);
-    const rod = new THREE.CylinderGeometry(mm(6), mm(6), mm(24), 14); rod.translate(0, mm(26), 0);
-    const nut2 = new THREE.CylinderGeometry(mm(10), mm(10), mm(6), 6); nut2.translate(0, mm(34), 0);
-    return mergeColored([[rub, '#141516'], [pad, '#B9BEC3'], [nut, '#C4C9CE'], [rod, '#AEB3B8'], [nut2, '#C4C9CE']]);
+    const cap = new THREE.CylinderGeometry(mm(30), mm(30), mm(3), 32); cap.translate(0, mm(1.5), 0);
+    const pad = new THREE.CylinderGeometry(mm(28), mm(30), mm(5), 32); pad.translate(0, mm(5.5), 0);
+    const dome = new THREE.CylinderGeometry(mm(12), mm(20), mm(4), 24); dome.translate(0, mm(10), 0);
+    const nut = new THREE.CylinderGeometry(mm(11), mm(11), mm(8), 6); nut.translate(0, mm(16), 0);
+    const rod = new THREE.CylinderGeometry(mm(6), mm(6), mm(25), 16); rod.translate(0, mm(27), 0);
+    const nut2 = new THREE.CylinderGeometry(mm(11), mm(11), mm(6), 6); nut2.translate(0, mm(37), 0);
+    return mergeColored([[cap, '#1A1B1D'], [pad, '#C3C8CD'], [dome, '#BCC1C6'], [nut, '#C9CED3'], [rod, '#B3B8BD'], [nut2, '#C9CED3']]);
   });
-  // Lenkrolle Ø 100 mm mit Feststeller
+  // Lenkrolle nach Katalog S. 28 (506790300): Doppelrolle Ø 100 mm (PP, Lauffläche thermoplastischer Gummi),
+  // Gehäuse und Feststellhebel Stahl verzinkt, Anschraubplatte am Bodenrahmen
   function castor(brake = false) {
-    return memo('castor' + brake, () => {
+    return memo('castor2' + brake, () => {
+      const zn = '#BFC4C9', znD = '#A3A8AD';
       const plateG = new THREE.BoxGeometry(mm(75), mm(5), mm(75)); plateG.translate(0, mm(125), 0);
-      const swivel = new THREE.CylinderGeometry(mm(22), mm(26), mm(10), 24); swivel.translate(0, mm(117), 0);
-      const forkL = new THREE.BoxGeometry(mm(4), mm(70), mm(36)); forkL.translate(-mm(20), mm(78), -mm(8));
-      const forkR = forkL.clone(); forkR.translate(mm(40), 0, 0);
-      const forkT = new THREE.BoxGeometry(mm(44), mm(6), mm(40)); forkT.translate(0, mm(110), -mm(8));
-      const wheel = new THREE.CylinderGeometry(mm(50), mm(50), mm(32), 36); wheel.rotateZ(Math.PI / 2); wheel.translate(0, mm(50), -mm(18));
-      const rim = new THREE.CylinderGeometry(mm(34), mm(34), mm(33), 24); rim.rotateZ(Math.PI / 2); rim.translate(0, mm(50), -mm(18));
-      const axle = new THREE.CylinderGeometry(mm(6), mm(6), mm(48), 12); axle.rotateZ(Math.PI / 2); axle.translate(0, mm(50), -mm(18));
-      const parts = [[plateG, '#A7ACB1'], [swivel, '#9CA1A6'], [forkL, '#A7ACB1'], [forkR, '#A7ACB1'], [forkT, '#A7ACB1'], [wheel, '#1A1B1D'], [rim, '#6E7379'], [axle, '#D0D4D8']];
-      if (brake) { const pedal = new THREE.BoxGeometry(mm(26), mm(5), mm(44)); pedal.rotateX(-0.35); pedal.translate(0, mm(98), mm(30)); parts.push([pedal, '#C0262D']); }
+      const swivel = new THREE.CylinderGeometry(mm(24), mm(28), mm(10), 28); swivel.translate(0, mm(117), 0);
+      const head = new THREE.BoxGeometry(mm(30), mm(46), mm(26)); head.translate(0, mm(88), -mm(10));
+      const axle = new THREE.CylinderGeometry(mm(5), mm(5), mm(66), 12); axle.rotateZ(Math.PI / 2); axle.translate(0, mm(50), -mm(22));
+      const parts = [[plateG, zn], [swivel, znD], [head, zn], [axle, '#D6DADE']];
+      for (const sx of [-1, 1]) {
+        const tyre = new THREE.CylinderGeometry(mm(50), mm(50), mm(22), 40); tyre.rotateZ(Math.PI / 2); tyre.translate(sx * mm(22), mm(50), -mm(22));
+        const hub = new THREE.CylinderGeometry(mm(30), mm(30), mm(23), 28); hub.rotateZ(Math.PI / 2); hub.translate(sx * mm(22), mm(50), -mm(22));
+        const cap = new THREE.CylinderGeometry(mm(13), mm(13), mm(24), 20); cap.rotateZ(Math.PI / 2); cap.translate(sx * mm(22), mm(50), -mm(22));
+        parts.push([tyre, '#151618'], [hub, '#5D6268'], [cap, '#8A8F95']);
+      }
+      if (brake) {
+        const lever = new THREE.BoxGeometry(mm(34), mm(4), mm(42)); lever.rotateX(-0.3); lever.translate(0, mm(96), mm(24));
+        const tab = new THREE.BoxGeometry(mm(30), mm(14), mm(4)); tab.translate(0, mm(90), mm(44));
+        parts.push([lever, zn], [tab, zn]);
+      }
       return mergeColored(parts);
     });
   }
