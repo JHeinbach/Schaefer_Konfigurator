@@ -1,3 +1,15 @@
+<!-- claude:gesamtanimation-20261027:start -->
+## Gesamtanimationen im Produkt-Assistenten: ein Button, mehrere Bewegungen – 27.10.2026, Claude Code
+
+- **Auftrag (Prompt #481380):** Animationen im Produkt-Anleger einfach, schnell und übersichtlich bearbeiten; ein Button führt mehrere Bewegungen gleichzeitig aus (Tür schwenkt mit Schloss, Schloss dreht sich zusätzlich); bestehende Bewegungen zu einer Gesamtanimation zusammenfassen; klar sichtbar, was wozu gehört; zuverlässig in der Kundenansicht inkl. Rückweg.
+- **Datenformat (abwärtskompatibel):** neu `model.combos: [{ id, label, kind, menu, steps: [{ animation, start, end }] }]` (`shared/model-combos.js`), start/end in % der Gesamtdauer (Standard 0–100 = gleichzeitig). Buttons dürfen auf eine Gesamtanimation zeigen. Laufzeit (`builders/index.js` → `combineAnimations`): Teilbewegungen werden gemeinsam gesteuert, nicht mehr einzeln im Menü/„Alle Türen“; Schließen läuft rückwärts. Prüfung in `modelIssues` (fehlende/doppelte Bewegungen, Kennungen, Zeiträume, jede Bewegung nur in einer Gesamtanimation). Produkte ohne `combos` unverändert.
+- **Assistent („Animationen & Buttons“):** Karte „So hängt alles zusammen“ (4 Schritte mit ✓, Baum Baugruppe → Untergruppe → Bewegung → Gesamtanimation → Button, „Testen“ je Zeile); Dialog „Gesamtanimation anlegen“ (auch „Gesamtanimation mit Untergruppen“ an der Baugruppe: Tür + Schloss vorausgewählt, fehlende Bewegungen angelegt, gleichzeitig/nacheinander, Button); Gesamtanimations-Karte mit Ablauf, Reihenfolge ↑/↓, von/bis %, Dazunehmen/Entfernen, Testen, Auflösen; Bewegungen: „Testen“ und Drehpunkt automatisch (Mitte/linke/rechte Kante aus der Vorschau, Tür öffnet dabei nach vorne). „Testen“ schaltet in der Kundenansicht die echte Konfigurator-Bühne (`editor-preview.js` Nachricht `animate`).
+- **KI:** Prompt (`shared/ai-import.js`, `docs/KI-PRODUKT-PROMPT.md`), `docs/KI-IMPORT.md` und Abschnitt „Animationen & Buttons“ (`combos`) nachgezogen; Bedienung in `docs/BEDIENUNG.md`.
+- **Prüfungen (lokal):** 267/267 Tests (neu `tests/model-combos.test.mjs`: Tür+Schloss gleichzeitig, exakte Ruhelage nach Schließen, Button-Anker folgt, Nacheinander/Rückwärts, Prüfungen, KI-Abschnitt, Testen-Nachricht), Typen, Format, Build. Browser (lokaler Server des Worktrees, Testprodukt mit Test-GLB Korpus/Türblatt/Schloss): Baugruppen angelegt, Gesamtanimation in einem Dialog erzeugt, Drehpunkte automatisch, in der echten Kundenansicht Button „Tür öffnen“ → Tür schwenkt nach vorne, „Tür schließen“ → exakt zurück; Menü zeigt nur „Tür“; `/` und `/rack` ohne Fehler. Das Mitdrehen des Schlosses ist im Test exakt geprüft, im Browser nur im Bewegungsbild sichtbar. Rack-Produkte nutzen keine GLB-Bewegungen (unverändert).
+- **GitHub:** Branch `feat/gesamtanimation` (Basis `origin/main` `c1bead6`). Kein Deployment ausgelöst.
+
+<!-- claude:gesamtanimation-20261027:end -->
+
 <!-- claude:uebersicht-20261027:start -->
 ## Handy-Popup stabil, aufgeräumte Produktübersicht mit automatischen Renders, Ordnerstruktur – 27.10.2026, Claude Code
 

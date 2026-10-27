@@ -30,14 +30,15 @@ import { evaluate, describeRule, renderTemplate, charById, valueOf, nameOf, comb
 import { BUILDERS, builderById } from '/shared/builders-meta.js';
 import { COMPONENT_LIMIT } from '/shared/model-assembly.js';
 import { switchModel, editorActionAllowed } from '/shared/model-editor.js';
-import { ruleNodeRefs, withRuleNodeRefs, refContains } from '/shared/model-node-refs.js';
+import { ruleNodeRefs, withRuleNodeRefs, refContains, modelNodeMatches } from '/shared/model-node-refs.js';
 import { pickPreview, bindPreviewPicking, selectionIdentity } from '../preview-selection.js';
 import { surfaceOptions } from '/shared/surface-library.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { uploadFile } from './upload.js';
 import { createDraftSession } from '../draft-session.js';
-import { groupCards, buttonCards, sectionCard } from './model-workflow.js';
-import { GROUP_LIMIT } from '/shared/model-groups.js';
+import { groupCards, buttonCards, sectionCard, overviewCard, comboCards, describeMotion, targetLabel } from './model-workflow.js';
+import { arrangeSteps, comboFunctionIds, COMBO_LIMIT, STEP_LIMIT } from '/shared/model-combos.js';
+import { GROUP_LIMIT, rootGroup } from '/shared/model-groups.js';
 import { animationSections } from '/shared/animation-menu.js';
 import { exportModelSection, replaceModelSection, MODEL_SECTIONS } from '/shared/model-rule-sections.js';
 import { extractJson } from '/shared/ai-import.js';
@@ -356,19 +357,20 @@ function glbCards(m = E.def.model, path = 'model') {
   const nodeOpts = rep.bauteile.map(n => [n, n]), matOpts = rep.materialien.map(n => [n, n]);
   const vis = () => card('Bauteile ein- und ausblenden', 'Bauteile und Baugruppen werden über ihre Position im Modellbaum unterschieden, auch bei gleichen CAD-Namen. Mehrfachauswahl mit Strg/⌘ oder direkt in der Vorschau.', `${m.nodes.map((n, i) => { const c = (n.showIf || [])[0] || {}; return itemFold(`${path}.nodes.${i}`, `Sichtbarkeitsregel ${i + 1}`, `${(n.refs || n.names || (n.name ? [n.name] : [])).length} Bauteile`, () => `<div class="field"><label>Bauteile (Mehrfachauswahl)</label><select multiple size="5" data-node-rule="${path}.nodes.${i}" data-edit aria-label="Bauteile der Sichtbarkeitsregel">${nodeChoiceOptions(m,path,n)}</select></div>${btn('pickRule', `${path}|${i}`, 'Bauteile in Vorschau auswählen', 'ghost sm', 'target')}<div class="maprow"><span>${sel(`${path}.nodes.${i}.showIf.0.c`, charOpts(), c.c, { empty: '– wenn Merkmal –' })}</span><span>${c.c ? chips(`${path}.nodes.${i}.showIf.0.in`, c.c, c.in) : ''}</span>${btn('delItem', `${path}.nodes|${i}`, icon('trash', 's'), 'icn del')}</div>`); }).join('')}<div style="margin-top:10px">${btn('addItem', path + '.nodes', 'Bauteil-Regel hinzufügen', 'ghost sm', 'plus')}</div>`);
   const colors = () => card('Farben und Texturen auf Materialien', 'Oberfläche aus der Bibliothek oder aus einem Merkmal zuordnen. Fehlende Texturkoordinaten werden automatisch erzeugt.', `${m.materials.map((x, i) => itemFold(`${path}.materials.${i}`, x.name || 'Neue Oberfläche', '', () => `<div class="field"><label>Material</label>${sel(`${path}.materials.${i}.name`, matOpts, x.name, { empty: '– Material –', rerender: false })}</div>${btn('pickMaterial', `${path}|${i}`, 'Material in Vorschau auswählen', 'ghost sm', 'target')}<div class="field"><label>Gilt für</label><select data-surface-scope="${path}.materials.${i}" data-edit>${materialScopeOptions(m,path,x.nodeRef)}</select></div>${glbBinding('Farbe / Textur', `${path}.materials.${i}.colorFrom`, { color: true })}${textureMappingFields(x,`${path}.materials.${i}`)}${btn('delItem', `${path}.materials|${i}`, 'Farbzuordnung entfernen', 'danger sm', 'trash')}`)).join('')}<div style="margin-top:10px">${btn('addItem', path + '.materials', 'Farbzuordnung hinzufügen', 'ghost sm', 'plus')}</div>`);
-  const moves = () => card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => itemFold(`${path}.movements.${i}`, x.label || x.id, x.assembly ? 'Baugruppe' : 'Bauteil', () => `<div class="grid3">
+  const catalog = nodeCatalogFor(m, path), partOf = id => (m.combos || []).find(c => (c.steps || []).some(s => s.animation === id));
+  const moves = () => card('Bewegungen (Türen, Schubladen)', 'Kunden können Türen öffnen und Schubladen ausziehen. Drehpunkt in Millimetern im Bauteil-Koordinatensystem, Weg in Grad bzw. Millimetern.', `${m.movements.map((x, i) => itemFold(`${path}.movements.${i}`, x.label || x.id, `${targetLabel(m, x, catalog) || 'Ziel wählen'} · ${describeMotion(x)}${partOf(x.id) ? ` · Teil von „${partOf(x.id).label}“` : ''}`, () => `<div class="toolbar">${btn('testMove', animKey(path, x.id), 'Testen', 'primary sm', 'play')}<span class="help">Drehpunkt automatisch setzen:</span>${btn('pivotAuto', `${path}|${i}|center`, 'Mitte', 'ghost sm')}${btn('pivotAuto', `${path}|${i}|left`, 'Linke Kante', 'ghost sm')}${btn('pivotAuto', `${path}|${i}|right`, 'Rechte Kante', 'ghost sm')}</div><div class="grid3">
       <div class="field"><label>Bezeichnung</label><input data-path="${path}.movements.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Bauteil</label>${glbTargetSelect(x, `${path}.movements.${i}`, nodeOpts, refOpts)}</div>
       <div class="field"><label>Art</label>${sel(`${path}.movements.${i}.kind`, [['door', 'Tür (drehen)'], ['slide', 'Schublade (schieben)'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind, { rerender: false })}</div>
       <div class="field"><label>Bewegung</label>${sel(`${path}.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`${path}.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
       <div class="field"><label>Startwert</label><input data-path="${path}.movements.${i}.from" data-t="num" value="${esc(x.from ?? 0)}"></div><div class="field"><label>Weg bis offen</label><input data-path="${path}.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
       <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="${path}.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
-      <div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.movements.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>${btn('delItem', `${path}.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}`)).join('')}${btn('addMovement', path, 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
+      ${partOf(x.id) ? `<p class="help">Läuft als Teil der Gesamtanimation „${esc(partOf(x.id).label)}“ und erscheint deshalb nicht einzeln im Menü.</p>` : `<div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.movements.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>`}${btn('delItem', `${path}.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}`)).join('')}${btn('addMovement', path, 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
   const animations = () => card('Animationen aus der GLB-Datei', 'Vorhandene Clips als Modellfunktionen anbieten. Für vervielfältigte Teile die oben definierten Bewegungen verwenden; importierte Clips steuern die ursprünglichen Bauteile.',
     (m.animations || []).map((x, i) => itemFold(`${path}.animations.${i}`, x.label || x.id, 'GLB-Clip', () => `<div class="grid3"><div class="field"><label>Bezeichnung</label><input data-path="${path}.animations.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Clip</label>${sel(`${path}.animations.${i}.clip`, rep.animationen.map(name => [name, name]), x.clip, { empty: '– Animation –', rerender: false })}</div><div class="field"><label>Art</label>${sel(`${path}.animations.${i}.kind`, [['door', 'Tür'], ['slide', 'Schublade'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind || 'custom', { rerender: false })}</div></div><div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.animations.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>${btn('delItem', `${path}.animations|${i}`, 'Animation entfernen', 'danger sm', 'trash')}`)).join('') + btn('addAnimation', path, 'Animation hinzufügen', 'ghost sm', 'plus'));
   const ui = { card, fld, sel, btn, esc, fold: itemFold }, tab = E.modelTabs[path] || 'dateien';
-  const tabs = [['dateien', 'Dateien & Montage'], ['baugruppen', `Baugruppen (${m.assemblies?.length || 0})`], ['animationen', `Animationen & Buttons (${m.movements.length + (m.buttons?.length || 0)})`], ['oberflaechen', 'Farben & Texturen'], ['geometrie', 'Maße & Anordnung'], ['sichtbarkeit', 'Sichtbarkeit']];
+  const tabs = [['dateien', 'Dateien & Montage'], ['baugruppen', `Baugruppen (${m.assemblies?.length || 0})`], ['animationen', `Animationen & Buttons (${m.movements.length + (m.combos?.length || 0) + (m.buttons?.length || 0)})`], ['oberflaechen', 'Farben & Texturen'], ['geometrie', 'Maße & Anordnung'], ['sichtbarkeit', 'Sichtbarkeit']];
   const navigation = `<nav class="model-tabs" aria-label="Modelleinstellungen">${tabs.slice(0, 3).map(([id, label]) => `<button type="button" class="btn ghost sm" data-act="modelTab" data-arg="${path}|${id}" aria-pressed="${tab === id}">${esc(label)}</button>`).join('')}<details class="model-more" ${tabs.slice(3).some(([id]) => id === tab) ? 'open' : ''}><summary>Weitere Einstellungen</summary><div>${tabs.slice(3).map(([id, label]) => `<button type="button" class="btn ghost sm" data-act="modelTab" data-arg="${path}|${id}" aria-pressed="${tab === id}">${esc(label)}</button>`).join('')}</div></details></nav>`;
-  const content = { dateien: () => (m.url ? itemFold(path + '.datei', a?.name || 'GLB-Datei zugeordnet', 'Datei ändern', () => upload) : upload) + itemFold(path + '.report', 'Modellinformationen & Ausrichtung', 'Maße, Qualität, Maßstab und Achsen', report) + assembly(), baugruppen: () => groupCards(m, path, () => nodeCatalogFor(m, path), ui), animationen: () => moves() + (rep.animationen.length ? animations() : '') + buttonCards(m, path, (b, bp) => glbTargetSelect(b, bp, nodeOpts, refOpts), ui), oberflaechen: colors, geometrie: () => glbDimensionsCard(path) + glbRepetitionsCard(nodeOpts, m, path, refOpts), sichtbarkeit: vis };
+  const content = { dateien: () => (m.url ? itemFold(path + '.datei', a?.name || 'GLB-Datei zugeordnet', 'Datei ändern', () => upload) : upload) + itemFold(path + '.report', 'Modellinformationen & Ausrichtung', 'Maße, Qualität, Maßstab und Achsen', report) + assembly(), baugruppen: () => groupCards(m, path, () => nodeCatalogFor(m, path), ui), animationen: () => overviewCard(m, path, catalog, id => animKey(path, id), ui) + moves() + (rep.animationen.length ? animations() : '') + comboCards(m, path, catalog, id => animKey(path, id), ui) + buttonCards(m, path, (b, bp) => glbTargetSelect(b, bp, nodeOpts, refOpts), ui), oberflaechen: colors, geometrie: () => glbDimensionsCard(path) + glbRepetitionsCard(nodeOpts, m, path, refOpts), sichtbarkeit: vis };
   return navigation + (content[tab] || content.dateien)() + itemFold(path + '.ki', 'Gezielt mit KI ändern', 'Einzelne Modellabschnitte austauschen', () => sectionCard(path, ui));
 }
 /* GLB-Zahlen und Farben: feste Einstellung oder Wert/Attribut aus einem Merkmal */
@@ -670,12 +672,87 @@ function addAssemblyButton(path, id) {
   const model = getPath(E.def, path);
   addButton(model, path, addAssemblyMotion(path, id), { assembly: id }); changed({ rerender: true });
 }
+/* Gesamtanimationen: Schlüssel in der Vorschau, geführtes Anlegen, Button-Ziel und automatischer Drehpunkt */
+function animKey(path, id) {
+  const part = /^model\.components\.(\d+)\.model$/.exec(path);
+  return part ? `${E.def.model.components[+part[1]]?.id}:${id}` : id;
+}
+function comboTarget(model, combo) {
+  const first = [...(model.movements || []), ...(model.animations || [])].find(f => f.id === combo.steps?.[0]?.animation);
+  if (first?.assembly) { const root = rootGroup(model, (model.assemblies || []).find(g => g.id === first.assembly)); return { assembly: root?.id || first.assembly }; }
+  return first?.ref ? { ref: first.ref } : first?.name ? { name: first.name } : model.assemblies?.[0] ? { assembly: model.assemblies[0].id } : {};
+}
+async function newCombo(path, groupId) {
+  const epoch = editorEpoch, model = getPath(E.def, path); model.movements ||= []; model.combos ||= [];
+  if (model.combos.length >= COMBO_LIMIT) { toast(`Höchstens ${COMBO_LIMIT} Gesamtanimationen pro GLB.`, { kind: 'err' }); return; }
+  const groups = model.assemblies || [], taken = comboFunctionIds(model), catalog = nodeCatalogFor(model, path);
+  const below = id => [id, ...groups.filter(g => g.parent === id).flatMap(g => below(g.id))];
+  const start = groupId || (E.selectedAssembly?.path === path ? E.selectedAssembly.id : '');
+  const pre = new Set(start ? below(start) : []);
+  // Reihenfolge wie im Modellbaum: zuerst die Tür, darunter ihre Untergruppen (z. B. Schloss).
+  const options = [], visit = g => {
+    const own = model.movements.filter(m => m.assembly === g.id && !taken.has(m.id));
+    if (own.length) for (const m of own) options.push({ key: 'f:' + m.id, label: m.label || m.id, sub: `${targetLabel(model, m, catalog)} · ${describeMotion(m)}`, on: pre.has(g.id) });
+    else if (!model.movements.some(m => m.assembly === g.id)) options.push({ key: 'g:' + g.id, label: `${g.label} – neue Bewegung anlegen`, sub: g.parent ? `Untergruppe von „${groups.find(p => p.id === g.parent)?.label || g.parent}“ · dreht sich zusätzlich selbst (vorbelegt: 90° um Z)` : 'Baugruppe · schwenkt (vorbelegt: 90° um Y)', on: pre.has(g.id) });
+    groups.filter(c => c.parent === g.id).forEach(visit);
+  };
+  groups.filter(g => !g.parent || !groups.some(p => p.id === g.parent)).forEach(visit);
+  for (const f of [...model.movements.filter(m => !m.assembly), ...(model.animations || [])]) if (!taken.has(f.id)) options.push({ key: 'f:' + f.id, label: f.label || f.id, sub: `${targetLabel(model, f, catalog) || 'GLB-Clip'} · ${describeMotion(f)}`, on: false });
+  if (!options.length) { toast('Keine freie Bewegung vorhanden. Zuerst unter „Baugruppen“ Teile zusammenfassen oder eine Bewegung anlegen.'); return; }
+  if (!options.some(o => o.on) && options.length <= 3) options.forEach(o => { o.on = true; });
+  const root = groups.find(g => g.id === start);
+  const d = openDialog({ title: 'Gesamtanimation anlegen', sub: 'Ein Button führt mehrere Bewegungen aus. Schließen läuft automatisch rückwärts.', body: `
+    <div class="grid2"><div class="field"><label for="comboName">Bezeichnung</label><input id="comboName" value="${esc(root?.label || 'Tür')}"><div class="help">Der Button zeigt „${esc(root?.label || 'Tür')} öffnen“ bzw. „… schließen“.</div></div>
+    <div class="field"><label for="comboKind">Art</label><select id="comboKind"><option value="door">Tür/Klappe (öffnen/schließen)</option><option value="slide">Schublade/Auszug</option><option value="custom">Weitere Funktion</option></select></div></div>
+    <fieldset class="combo-pick"><legend>Was soll sich bewegen?</legend>${options.map((o, i) => `<label><input type="checkbox" value="${esc(o.key)}" ${o.on ? 'checked' : ''} ${i === 0 ? 'autofocus' : ''}><span><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></span></label>`).join('')}</fieldset>
+    <fieldset class="combo-pick"><legend>Ablauf</legend><label><input type="radio" name="comboMode-${epoch}-${model.combos.length}" value="together" checked><span><b>Alle gleichzeitig</b><small>z. B. Tür schwenkt, Schloss dreht sich dabei mit</small></span></label><label><input type="radio" name="comboMode-${epoch}-${model.combos.length}" value="sequence"><span><b>Nacheinander</b><small>in der Reihenfolge oben, beim Schließen umgekehrt</small></span></label></fieldset>
+    <label class="combo-check"><input type="checkbox" id="comboButton" checked> Button am Modell anlegen</label><p id="comboError" class="note err" hidden></p>`,
+    foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn primary" id="comboCreate">Anlegen</button>' });
+  d.$('#comboCreate').onclick = () => {
+    const keys = [...d.el.querySelectorAll('.combo-pick input[type=checkbox]:checked')].map(x => x.value), label = d.$('#comboName').value.trim();
+    const error = !label ? 'Bitte eine Bezeichnung eingeben.' : !keys.length ? 'Bitte mindestens eine Bewegung auswählen.' : keys.length > STEP_LIMIT ? `Höchstens ${STEP_LIMIT} Bewegungen.` : '';
+    if (error) { d.$('#comboError').textContent = error; d.$('#comboError').hidden = false; return; }
+    if (epoch !== editorEpoch || model !== getPath(E.def, path)) { d.close(); return; }
+    const steps = keys.map(key => {
+      if (key.startsWith('f:')) return { animation: key.slice(2) };
+      const group = groups.find(g => g.id === key.slice(2)), motion = addAssemblyMotion(path, group.id);
+      Object.assign(motion, { label: `${group.label} ${group.parent ? 'drehen' : 'schwenken'}` }, group.parent ? { axis: 'z', to: 90 } : {});
+      return { animation: motion.id };
+    });
+    const combo = { id: uniqueId(label, [...model.movements, ...(model.animations || []), ...model.combos]), label, kind: d.$('#comboKind').value, steps: arrangeSteps(steps, d.el.querySelector('input[type=radio]:checked')?.value || 'together') };
+    model.combos.push(combo); E.openFolds.add(`${path}.combos.${model.combos.length - 1}`);
+    if (d.$('#comboButton').checked) addButton(model, path, combo, comboTarget(model, combo));
+    showModelTab(path, 'animationen'); d.close(); changed({ rerender: true });
+    toast(steps.length > 1 ? 'Gesamtanimation angelegt. Neue Bewegungen: Achse, Winkel und Drehpunkt prüfen, dann „Testen“.' : 'Gesamtanimation angelegt.', { kind: 'ok' });
+  };
+}
+function autoPivot(arg) {
+  const [path, index, where] = arg.split('|'), model = getPath(E.def, path), motion = model?.movements?.[+index], stage = E.preview;
+  if (!motion) return;
+  if (!stage?.model || !E.THREE) { E.pendingPivot = arg; E.previewWorkspace = 'edit'; paintStep(); toast('Die Bearbeitungsvorschau wird geöffnet, danach wird der Drehpunkt gesetzt.'); return; }
+  const THREE = E.THREE; let wrap = null, node = null;
+  stage.model.traverse(o => { if (!wrap && o.userData.modelPath === path) wrap = o; });
+  wrap?.traverse(o => { if (!node && (motion.assembly ? o.userData.sourceAssemblyId === motion.assembly : modelNodeMatches(motion, o))) node = o; });
+  if (!node) { toast('Das Ziel der Bewegung ist in der Vorschau nicht zu finden. Bitte zuerst Bauteil oder Baugruppe wählen.', { kind: 'err' }); return; }
+  // Grenzen im eigenen Koordinatensystem des Ziels – dieselben Achsen, in denen der Drehpunkt gilt.
+  node.updateWorldMatrix(true, true);
+  const inverse = node.matrixWorld.clone().invert(), box = new THREE.Box3();
+  node.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld))); } });
+  if (box.isEmpty()) { toast('Das Ziel enthält keine sichtbaren Flächen.', { kind: 'err' }); return; }
+  const c = box.getCenter(new THREE.Vector3()), x = where === 'left' ? box.min.x : where === 'right' ? box.max.x : c.x, mm = 1000 * (Number(model.scale) || 1);
+  motion.pivot = [x, c.y, c.z].map(v => Math.round(v * mm * 10) / 10);
+  // Scharnier links/rechts mit Drehung um die Hochachse: Tür öffnet nach vorne, nicht in den Korpus.
+  const outward = where !== 'center' && motion.type === 'rotate' && motion.axis === 'y';
+  if (outward) motion.to = (where === 'left' ? -1 : 1) * Math.abs(Number(motion.to) || 90);
+  changed({ rerender: true });
+  toast(`Drehpunkt gesetzt (${motion.pivot.map(v => v.toLocaleString('de-DE')).join(' / ')} mm)${outward ? ', Tür öffnet nach vorne' : ''}. Jetzt mit „Testen“ prüfen.`, { kind: 'ok' });
+}
 function editModelSection(path, section) {
   if (E.invalid.size) { toast('Bitte zuerst ungültige Zahlen korrigieren.', { kind: 'err' }); return; }
   const epoch = editorEpoch, before = JSON.stringify(E.def), model = getPath(E.def, path), component = E.def.model.components?.find(p => p.model === model);
   const original = exportModelSection(E.def, component?.id || 'base', section);
   const context = { abschnitt: original, baugruppen: model.assemblies || [], bewegungen: model.movements || [], animationen: model.animations || [], bauteile: nodeCatalogFor(model, path), merkmale: E.def.characteristics };
-  const prompt = `Ändere ausschließlich den Modellabschnitt „${MODEL_SECTIONS[section].label}“ nach meinen Vorgaben. Antworte mit genau einem vollständigen JSON-Block im Format konfigurator-modellabschnitt (version 1). Übernimm format, version, produktId, modelId, modelSource und section unverändert aus abschnitt. data darf ausschließlich ${MODEL_SECTIONS[section].keys.join(', ')} enthalten. Nur gelieferte Felder werden vollständig ersetzt; nicht gelieferte bleiben erhalten. Kein JavaScript, keine Skripte. Bestehende IDs und Querverweise erhalten. Bewegungen können assembly statt ref/name wählen, menu:false blendet Unterbewegungen im Menü aus. Buttons: id,label,animation,assembly oder ref, optional position [X,Y,Z] in lokalen mm; ohne position automatisch. Baugruppen: id,label,refs, optional parent und originRef als CAD-Scharnierbezug. Doppelbelegungen/Kreise vermeiden. Gruppen-Drehpunkte beziehen sich auf originRef (falls gewählt, z. B. Scharnier mit Pivot [0,0,0]), sonst auf den GLB-Dateiursprung in mm. Fehlende Fachmaße ausdrücklich nennen.\n\nBEGIN_KONTEXT\n${JSON.stringify(context, null, 2)}\nEND_KONTEXT`;
+  const prompt = `Ändere ausschließlich den Modellabschnitt „${MODEL_SECTIONS[section].label}“ nach meinen Vorgaben. Antworte mit genau einem vollständigen JSON-Block im Format konfigurator-modellabschnitt (version 1). Übernimm format, version, produktId, modelId, modelSource und section unverändert aus abschnitt. data darf ausschließlich ${MODEL_SECTIONS[section].keys.join(', ')} enthalten. Nur gelieferte Felder werden vollständig ersetzt; nicht gelieferte bleiben erhalten. Kein JavaScript, keine Skripte. Bestehende IDs und Querverweise erhalten. Bewegungen können assembly statt ref/name wählen, menu:false blendet Unterbewegungen im Menü aus. Gesamtanimationen (combos): id,label,kind,steps [{animation,start,end}] mit vorhandenen Bewegungs-IDs, start/end in % (Standard 0–100 = gleichzeitig); jede Bewegung nur in einer Gesamtanimation; Buttons dürfen auf die Gesamtanimation zeigen. Buttons: id,label,animation,assembly oder ref, optional position [X,Y,Z] in lokalen mm; ohne position automatisch. Baugruppen: id,label,refs, optional parent und originRef als CAD-Scharnierbezug. Doppelbelegungen/Kreise vermeiden. Gruppen-Drehpunkte beziehen sich auf originRef (falls gewählt, z. B. Scharnier mit Pivot [0,0,0]), sonst auf den GLB-Dateiursprung in mm. Fehlende Fachmaße ausdrücklich nennen.\n\nBEGIN_KONTEXT\n${JSON.stringify(context, null, 2)}\nEND_KONTEXT`;
   const d = openDialog({ title: MODEL_SECTIONS[section].label + ' mit KI ändern', body: `<p>Den Prompt an die externe KI geben und darunter ihre vollständige JSON-Antwort einfügen. Die Prüfung ändert noch keine Produktdaten.</p><div class="field"><label>Prompt und aktueller Abschnitt</label><textarea id="sectionPrompt" class="section-code" readonly>${esc(prompt)}</textarea></div><button type="button" class="btn ghost sm" id="copySection">Prompt kopieren</button><div class="field"><label for="sectionAnswer">KI-Antwort / geänderter Abschnitt</label><textarea id="sectionAnswer" class="section-code" spellcheck="false">${esc(JSON.stringify(original, null, 2))}</textarea></div><div id="sectionResult" role="status"></div>`, foot: '<button class="btn ghost" data-close>Abbrechen</button><button class="btn ghost" id="checkSection">Abschnitt prüfen</button><button class="btn primary" id="applySection" disabled>Geprüften Abschnitt übernehmen</button>' });
   let candidate = null, answer = '';
   d.$('#copySection').onclick = async () => { try { await navigator.clipboard.writeText(prompt); toast('Prompt kopiert.', { kind: 'ok' }); } catch { d.$('#sectionPrompt').select(); toast('Prompt markieren und mit Strg/⌘ + C kopieren.'); } };
@@ -710,6 +787,28 @@ const ACT = {
   valueDetails: id => { if (E.valueDetails.has(id)) E.valueDetails.delete(id); else E.valueDetails.add(id); paintStep(); },
   modelTab: arg => { const [path, tab] = arg.split('|'); if (E.invalid.size) { toast('Bitte zuerst ungültige Zahlen korrigieren.', { kind: 'err' }); return; } E.modelTabs[path] = tab; paintStep(); },
   newAssembly: path => addAssembly(path),
+  newCombo: arg => { const [path, group] = arg.split('|'); return newCombo(path, group); },
+  comboArrange: arg => { const [path, i, mode] = arg.split('|'), combo = getPath(E.def, path).combos[+i]; combo.steps = arrangeSteps(combo.steps, mode); changed({ rerender: true }); },
+  comboStep: arg => {
+    const [path, i, step, how] = arg.split('|'), combo = getPath(E.def, path).combos[+i], steps = combo.steps, k = +step;
+    if (how === 'add') { if (steps.length >= STEP_LIMIT) { toast(`Höchstens ${STEP_LIMIT} Bewegungen je Gesamtanimation.`, { kind: 'err' }); return; } steps.push({ animation: step }); }
+    else if (how === 'remove') { if (steps.length === 1) { toast('Die letzte Bewegung bitte über „Gesamtanimation auflösen“ entfernen.'); return; } steps.splice(k, 1); }
+    else {
+      const to = how === 'up' ? k - 1 : k + 1; if (to < 0 || to >= steps.length) return;
+      // „Nacheinander“ bleibt nacheinander: die Zeiträume folgen der neuen Reihenfolge.
+      const sequence = steps.length > 1 && JSON.stringify(steps) === JSON.stringify(arrangeSteps(steps, 'sequence'));
+      [steps[k], steps[to]] = [steps[to], steps[k]]; if (sequence) combo.steps = arrangeSteps(steps, 'sequence');
+    }
+    changed({ rerender: true });
+  },
+  comboButton: arg => { const [path, id] = arg.split('|'), model = getPath(E.def, path), combo = model.combos.find(c => c.id === id); addButton(model, path, combo, comboTarget(model, combo)); changed({ rerender: true }); },
+  deleteCombo: async arg => {
+    const [path, i] = arg.split('|'), model = getPath(E.def, path), combo = model.combos[+i];
+    if ((model.buttons || []).some(b => b.animation === combo.id)) { toast('Bitte zuerst den Button dieser Gesamtanimation entfernen oder einer Bewegung zuordnen.', { kind: 'err' }); return; }
+    if (!await confirmDialog({ title: 'Gesamtanimation auflösen?', text: 'Die enthaltenen Bewegungen bleiben erhalten und sind wieder einzeln bedienbar.', ok: 'Auflösen' })) return;
+    model.combos.splice(model.combos.indexOf(combo), 1); changed({ rerender: true });
+  },
+  pivotAuto: arg => autoPivot(arg),
   groupPicked: () => { const items = E.pickState.items; if (!items.length) { toast('Bitte zuerst Bauteile in der Vorschau auswählen.'); return; } return addAssembly(items[0].path, items.map(i => i.ref)); },
   selectAssembly: arg => { const [path, id] = arg.split('|'); E.selectedAssembly = { path, id }; E.pickState = { mode: 'none', items: [], target: null }; paintPickState(); $('#pv', E.el)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
   selectedAssemblyButton: () => { if (!E.selectedAssembly) { toast('Bitte eine Baugruppe auswählen: in der Vorschau anklicken oder bei der Baugruppe „In Vorschau auswählen“ wählen.'); return; } return addAssemblyButton(E.selectedAssembly.path, E.selectedAssembly.id); },
@@ -790,7 +889,7 @@ const ACT = {
   },
   suggestParams: () => { const n = suggest(); toast(n ? `${n} Einstellgrößen zugeordnet.` : 'Keine passenden Merkmalsnamen gefunden – bitte von Hand zuordnen.'); changed({ rerender: true }); },
   addItem: path => { const list = getPath(E.def, path) || []; list.push(path.endsWith('.nodes') ? { name: '', showIf: [{ c: '', in: [] }] } : path.endsWith('.materials') ? { name: '', colorFrom: '' } : {}); setPath(E.def, path, list); E.openFolds.add(`${path}.${list.length - 1}`); changed({ rerender: true }); },
-  delItem: arg => { const [path, i] = arg.split('|'), list = getPath(E.def, path), item = list[+i]; if (/\.(movements|animations)$/.test(path) && getPath(E.def, path.replace(/\.[^.]+$/, '')).buttons?.some(b => b.animation === item.id)) { toast('Bitte zuerst die verknüpften Buttons entfernen oder einer anderen Animation zuordnen.', { kind: 'err' }); return; } list.splice(+i, 1); changed({ rerender: true }); },
+  delItem: arg => { const [path, i] = arg.split('|'), list = getPath(E.def, path), item = list[+i]; if (/\.(movements|animations)$/.test(path) && comboFunctionIds(getPath(E.def, path.replace(/\.[^.]+$/, ''))).has(item.id)) { toast('Diese Bewegung gehört zu einer Gesamtanimation. Bitte sie dort zuerst entfernen.', { kind: 'err' }); return; } if (/\.(movements|animations)$/.test(path) && getPath(E.def, path.replace(/\.[^.]+$/, '')).buttons?.some(b => b.animation === item.id)) { toast('Bitte zuerst die verknüpften Buttons entfernen oder einer anderen Animation zuordnen.', { kind: 'err' }); return; } list.splice(+i, 1); changed({ rerender: true }); },
   addAnimation: path => { const m = getPath(E.def, path || 'model'); m.animations ||= []; m.animations.push({ id: uniqueId('animation', [...m.movements, ...m.animations]), label: 'Animation', clip: '', kind: 'custom' }); E.openFolds.add(`${path}.animations.${m.animations.length - 1}`); changed({ rerender: true }); },
   addRepetition: path => { const m = getPath(E.def, path || 'model'); m.repetitions.push({ name: '', count: 1, axis: 'y', step: 300 }); E.openFolds.add(`${path}.repetitions.${m.repetitions.length - 1}`); changed({ rerender: true }); },
   addMovement: path => { const m = getPath(E.def, path || 'model'); m.movements ||= []; m.movements.push({ id: uniqueId('bewegung', [...m.movements, ...(m.animations || [])]), label: 'Tür', name: '', kind: 'door', type: 'rotate', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }); E.openFolds.add(`${path}.movements.${m.movements.length - 1}`); changed({ rerender: true }); },
@@ -911,7 +1010,8 @@ const ACT = {
     setOperation(true);
     try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/version/${encodeURIComponent(v)}`); E.def = strip(r.definition); ensureShape(E.def); E.invalid.clear(); E.serverIssues = []; changed(); paint(); toast('Version geladen. Änderungen sind noch nicht gespeichert.', { kind: 'ok' }); } catch (e) { fail(e); } finally { setOperation(false); }
   },
-  testMove: id => { if (E.preview) E.preview.toggle(id); },
+  // In der Kundenansicht wie ein Klick auf den echten Button, sonst in der Bearbeitungsvorschau.
+  testMove: id => { if (E.customerPreview) { if (!E.customerPreview.play(id)) toast('Die Kundenansicht lädt noch. Bitte gleich erneut testen.'); } else if (E.preview) E.preview.toggle(id); },
 };
 function onClick(e) {
   if (e.target.closest('#savedPreview') && E.pending) { e.preventDefault(); toast('Bitte zuerst als Entwurf speichern, um den bearbeiteten Stand im Konfigurator zu sehen.', { kind: 'err' }); return; }
@@ -1062,6 +1162,7 @@ async function updatePreview(first) {
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
     clearPickHighlights();
     if (g) stage.setModel(g, { keepView: !first });
+    if (E.pendingPivot) { const pending = E.pendingPivot; E.pendingPivot = null; autoPivot(pending); }
     refreshNodeChoices();
     paintPickState();
     const tools = $('#pvTools', E.el), expanded = new Set(tools ? [...tools.querySelectorAll('details[data-assembly][open]')].map(el => el.dataset.assembly) : []);

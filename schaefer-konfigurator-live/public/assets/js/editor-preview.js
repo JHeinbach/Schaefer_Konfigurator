@@ -6,6 +6,7 @@
         Elternfenster annehmen; niemals speichern oder Code ausführen
      3. Titelbild: aktuelle Ansicht der Vorschau (Blickwinkel und Auswahl) freigestellt
         rendern, auf das Produkt zuschneiden und als Bild an die Elternseite geben
+     4. Testen: eine Bewegung/Gesamtanimation in der echten Kundenansicht öffnen oder schließen
    ===================================================================== */
 const PREFIX = 'schaefer:editor-preview:';
 const trusted = (event, source, win) => event.source === source && event.origin === win.location.origin;
@@ -42,7 +43,9 @@ export function connectEditorPreview({ frame, read, onStatus = () => {}, win = w
     });
   }
   win.addEventListener('message', receive); frame.addEventListener('load', connect); connect();
-  return { update, capture, get ready() { return ready; }, dispose() { win.removeEventListener('message', receive); win.removeEventListener('message', receiveShot); frame.removeEventListener('load', connect); } };
+  /** Bewegung in der Kundenansicht umschalten (wie ein Klick auf ihren Button) @returns {boolean} gesendet */
+  const play = id => { if (!ready || typeof id !== 'string' || !id || id.length > 120) return false; send({ type: PREFIX + 'animate', id }); return true; };
+  return { update, capture, play, get ready() { return ready; }, dispose() { win.removeEventListener('message', receive); win.removeEventListener('message', receiveShot); frame.removeEventListener('load', connect); } };
 }
 
 /* ---------- 3. Titelbild ---------- */
@@ -65,7 +68,7 @@ export async function trimToCard(blob, { ratio = 4 / 3, pad = .08, maxW = 1200 }
   return new Promise((res, rej) => out.toBlob(b => (b ? res(b) : rej(new Error('Bild konnte nicht erstellt werden.'))), 'image/webp', .92));
 }
 
-export function serveEditorPreview({ productId, apply, capture = null, win = window }) {
+export function serveEditorPreview({ productId, apply, capture = null, animate = null, win = window }) {
   let lastRevision = -1;
   const send = data => win.parent.postMessage(data, win.location.origin);
   const ready = () => send({ type: PREFIX + 'ready' });
@@ -73,6 +76,7 @@ export function serveEditorPreview({ productId, apply, capture = null, win = win
     if (win.parent === win || !trusted(event, win.parent, win)) return;
     const data = event.data;
     if (data?.type === PREFIX + 'connect') { ready(); return; }
+    if (data?.type === PREFIX + 'animate') { if (animate && typeof data.id === 'string' && data.id.length <= 120) animate(data.id); return; }
     if (data?.type === PREFIX + 'capture' && Number.isSafeInteger(data.id)) {
       if (!capture) { send({ type: PREFIX + 'capture-error', id: data.id, message: 'Diese Vorschau kann keine Aufnahmen erstellen.' }); return; }
       Promise.resolve().then(capture).then(raw => trimToCard(raw))

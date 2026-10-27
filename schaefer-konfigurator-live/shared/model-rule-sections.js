@@ -7,7 +7,7 @@
    ===================================================================== */
 import { modelIssues } from './model-contract.js';
 export const MODEL_SECTIONS = {
-  animationen: { label: 'Animationen & Buttons', keys: ['movements', 'animations', 'buttons'] },
+  animationen: { label: 'Animationen & Buttons', keys: ['movements', 'animations', 'combos', 'buttons'] },
   baugruppen: { label: 'Bewegliche Baugruppen', keys: ['assemblies'] },
   oberflaechen: { label: 'Farben & Texturen', keys: ['materials'] },
   geometrie: { label: 'Maße & Anordnung', keys: ['dimensions', 'transforms', 'repetitions'] },

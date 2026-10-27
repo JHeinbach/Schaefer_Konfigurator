@@ -249,7 +249,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q;
       Stage.applyQuality();
       startWith({}); showView('config'); Shell.views.setMode('3d');
-      serveEditorPreview({ productId: pid, capture: captureCover, apply: definition => {
+      serveEditorPreview({ productId: pid, capture: captureCover, animate: toggleAnim, apply: definition => {
         DEF = P.def = definition; evMemo.clear(); buildSections();
         Shell.views.invalidateKey(); applyState(normalize(App.state || {}), { fit: false });
       } });

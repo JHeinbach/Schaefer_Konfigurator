@@ -22,6 +22,13 @@ Untergruppe dreht nur die Klinke relativ zur Tür. Die ursprünglichen CAD-Refer
   (`assembly`, `ref` oder `name`). Ohne `position` automatisch an der lokalen Vorderseite.
   Optional `position: [X,Y,Z]` in physischen lokalen Millimetern; der Button folgt dem bewegten Ziel.
   Optional `normal: [X,Y,Z]` begrenzt die Sichtbarkeit auf die zugewandte Seite.
+- **Gesamtanimationen** unter `model.combos`: ein Button führt mehrere Bewegungen gemeinsam aus.
+  `{ "id": "tuer-komplett", "label": "Tür", "kind": "door", "steps": [{ "animation": "tuer-oeffnen" },
+  { "animation": "schloss-drehen", "start": 0, "end": 40 }] }` – die Tür schwenkt mit dem Schloss
+  (Untergruppe), das Schloss dreht sich in den ersten 40 % zusätzlich selbst. `start`/`end` in Prozent der
+  Gesamtdauer, Standard 0–100 (gleichzeitig). Schließen läuft rückwärts. Jede Bewegung höchstens in einer
+  Gesamtanimation; ihre Teilbewegungen erscheinen nicht mehr einzeln im Menü. Buttons zeigen mit
+  `animation` auf die ID der Gesamtanimation.
 - Je GLB maximal 100 Gruppen und 100 Buttons. Referenzen, Kreisfreiheit und Querverweise werden
   beim Import, bei der Abschnittsprüfung und vor Veröffentlichung geprüft.
 
@@ -36,7 +43,7 @@ Im bestehenden Produkt: **3D-Darstellung → Gezielt mit KI ändern**. Verfügba
 
 | Abschnitt | Austauschbare Felder |
 |---|---|
-| Animationen & Buttons | `movements`, `animations`, `buttons` |
+| Animationen & Buttons | `movements`, `animations`, `combos`, `buttons` |
 | Bewegliche Baugruppen | `assemblies` |
 | Farben & Texturen | `materials` |
 | Maße & Anordnung | `dimensions`, `transforms`, `repetitions` |
