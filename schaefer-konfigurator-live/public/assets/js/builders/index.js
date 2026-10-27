@@ -39,12 +39,23 @@ import { renderTemplate, condsHold, evaluate } from '/shared/engine.js';
 export const BUILD = { cabinet: buildCabinet, workbench: buildWorkbench, locker: buildLocker, container: buildContainer, sheet: buildSheet, drawers: buildDrawers, bench: buildBench };
 
 /* 2. Modell zur aktuellen Auswahl erzeugen. Rückgabe: THREE.Group oder null (dann Bildergalerie) */
-export async function buildModel(def, values) {
+// Beispielinhalte der Baukästen (nicht im Lieferumfang): lassen sich in der Anzeige ausblenden – wie die Beispielbestückung der Racks
+export const EXAMPLE_PARAMS = { workbench: { bins: false, tools: false }, container: { exampleContents: false }, drawers: { exampleContents: false }, bench: { exampleContents: false }, cabinet: { contents: 'none' } };
+/** Zeigt das Modell mit diesen Werten Beispielinhalt? @param {any} def @param {Record<string, any>} values */
+export function hasExampleContent(def, values) {
+  const m = def?.model; if (m?.type !== 'builder' || !EXAMPLE_PARAMS[m.builder]) return false;
+  const params = resolveModelParams(def, values, renderTemplate);
+  // Ist der Beispielinhalt schon ein Merkmal ({…}), wählt der Kunde ihn dort – kein zweiter Schalter
+  return Object.entries(EXAMPLE_PARAMS[m.builder]).some(([k, off]) => !String(m.params?.[k] ?? '').includes('{') && params[k] !== undefined && params[k] !== off && params[k] !== '' && params[k] !== 'false');
+}
+export async function buildModel(def, values, { example = true } = {}) {
   await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
   if (m.type === 'rack') { const { buildRackModel } = await import('/rack/model-runtime.js'); return buildRackModel(def, values); }
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
+    // Ausblenden betrifft nur fest eingestellten Beispielinhalt; als Merkmal gewählter bleibt, wie der Kunde ihn will
+    if (!example) for (const [k, off] of Object.entries(EXAMPLE_PARAMS[m.builder] || {})) if (!String(m.params?.[k] ?? '').includes('{')) params[k] = off;
     const detail = m.builder === 'workbench' && params.frame === 'elektrisch' ? await loadDetailedWorkbench(params) : null;
     const g = BUILD[m.builder](params, detail);
     g.userData.params = params;

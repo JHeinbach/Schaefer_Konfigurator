@@ -112,7 +112,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* ---------- Anwendungszustand ---------- */
 const App = {
   state: null, ev: null, project: null, step: 0, hist: [], fut: [], report: null, bom: null, view: 'config', camView: 'iso',
-  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, sel: null, gross: false, qty: 1 },
+  ui: { doors: false, sides: false, dims: false, env: 'studio', hotspots: false, example: true, sel: null, gross: false, qty: 1 },
   saved: null,      // gespeicherte Konfiguration (Kundenkonto) bzw. Vorgang (Mitarbeiter)
   heroCache: new Map(), lastThumb: 0,
 };
@@ -173,7 +173,7 @@ async function build3D(fit, token = ++buildToken) {
   let root = null;
   const doorsBefore = Stage.Doors.snapshot();
   try {
-    root = await buildModel(DEF, App.state);
+    root = await buildModel(DEF, App.state, { example: App.ui.example !== false });
     if (token !== buildToken) return;
     if (!root) { $('#modelError').hidden = true; App.building = false; Stage.ready(); Shell.views.noModel(); return; }
     await Stage.prepare(root);

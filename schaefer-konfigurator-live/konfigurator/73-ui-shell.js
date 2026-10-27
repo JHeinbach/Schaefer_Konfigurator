@@ -476,7 +476,8 @@ const Shell = (() => {
       patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${sections.map(s => s.id ? `<details class="sp-assembly" data-assembly="${esc(s.id)}" ${expanded.has(s.id) ? 'open' : ''}><summary>${esc(s.label)} <small>${s.items.length} Funktion(en)</small></summary><div>${s.items.map(animationRow).join('')}</div></details>` : s.items.map(animationRow).join('')).join('')}
-        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
+        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
+        ${hasExampleContent(DEF, App.state) ? `<div><div class="sp-l">Beispielinhalt</div>${seg2('spExample', [[1, 'Anzeigen'], [0, 'Ausblenden']], u.example !== false ? 1 : 0)}</div>` : ''}</div>`);
     }
     function toggle(on = !isOpen()) {
       const wasOpen = desiredOpen, previousClip = panelAnimation ? getComputedStyle(pill).clipPath : null;
@@ -620,6 +621,8 @@ const Shell = (() => {
        if (views.mode !== '3d') views.setMode('3d');
        if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
        Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
+    // Beispielinhalt (Werkzeug, Ordner, Kästen) nur in der Anzeige – Auswahl, Stückliste und Preis bleiben gleich
+    spExample: v => { App.ui.example = v === '1'; LS.set('skp-beispiel', v); scheduleBuild(false); scenePanel.refresh(); },
     spDims: v => { App.motionUntil = performance.now() + 340; App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 

@@ -17,7 +17,7 @@ const StageFloat = createStageFloat({
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
       // Großansicht noch unsichtbar: neue Größe übernehmen und die Ansicht sofort fürs Hochformat einpassen
-      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0 });
+      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0, keepDoors: true });   // Türen bleiben, wie der Kunde sie gestellt hat
     }
   },
 });

@@ -739,7 +739,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     renderer.shadowMap.needsUpdate = true; CS.mark(); if (!silent) invalidate();
   }
   // dur 'auto': Flugdauer nach Schwenkwinkel und Abstandsänderung (kurzer Schwenk zügig, Seitenwechsel ruhiger)
-  function applyShot(id, { dur = 900 } = {}) {
+  // keepDoors: Türstellung des Nutzers behalten (z. B. beim Wechsel in die Großansicht)
+  function applyShot(id, { dur = 900, keepDoors = false } = {}) {
     const sh = SHOTS[id]; if (!sh) return 0;
     wheelMotion.reset(); zoomReturn = null; wheelFocus = null; controls.stopMotion();
     const p = shotPose(id); if (!p) return 0;
@@ -750,7 +751,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
       dur = Math.round(Math.min(1050, 480 + 360 * ang / Math.PI + 180 * Math.min(1, zoom)));
     }
     if (reduceMotion()) dur = 0;
-    if (sh.doors) setDoors(shotDoors(id), !dur);
+    if (sh.doors && !keepDoors) setDoors(shotDoors(id), !dur);
     const destination = tween || { p1: camera.position, t1: controls.target };
     if (dur && p.position.distanceToSquared(destination.p1) < 1e-8 && p.target.distanceToSquared(destination.t1) < 1e-8) return 0;
     if (!dur) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; }

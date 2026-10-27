@@ -30,7 +30,7 @@ const StageFloat = createStageFloat({
     if (st === 'full') {
       if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
       // Großansicht noch unsichtbar: neue Größe übernehmen und die Ansicht sofort fürs Hochformat einpassen
-      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0 });
+      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0, keepDoors: true });   // Türen bleiben, wie der Kunde sie gestellt hat
     }
   },
 });
@@ -270,6 +270,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   { const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q; Stage.applyQuality(); }
   { const sc = LS.get('skp-scene'); if (sc && sc !== 'studio') Shell.setScene(sc); }
   App.ui.gross = LS.get('skp-gross') === '1';
+  App.ui.example = LS.get('skp-beispiel') !== '0';   // Beispielinhalt (Werkzeug, Ordner …) wie zuletzt gewählt
   document.documentElement.classList.toggle('embed', !!CONFIG.embed);
   $$('[data-legal]').forEach(a => { a.href = CONFIG.url(a.dataset.legal); });
   await Promise.all([loadSessionUser(), loadCatalog()]);
