@@ -1,5 +1,5 @@
 <!-- claude:rack-realismus-20261027:start -->
-## Rack-Konfigurator: Katalogabgleich IT-Rack und Darstellung nach Katalogfotos – 27.10.2026, 11:15 (Europe/Berlin), Claude Code
+## Rack-Konfigurator: Katalogabgleich IT-Rack und Darstellung nach Katalogfotos – 27.10.2026, 10:20 (Europe/Berlin), Claude Code
 
 - **Auftrag (Prompt #482358):** Broschüre IT_Rack_D.pdf und Referenzbilder auswerten, Produkte deutlich realistischer darstellen (komplette Serverlösungen, Kaltgänge, Schränke, PDU-Leisten, Schlösser, Füße, Lüfter, Cooling) und Daten sauber auf den Katalog stützen.
 - **Daten:** Alle 235 Komplettschrank-Bestellnummern des Katalogs (mit Seite) liegen in `docs/rack-katalog/schrank-bestellnummern.json`. Der neue Test `tests/rack-katalog.test.mjs` prüft in beide Richtungen: Der Konfigurator erfindet keine Nummer und erreicht jede Katalognummer. **Druckfehler Katalog S. 57** (PX mit Rückwand 600 × 2.000, 2 Lochwinkel: gedruckt sind die Nummern der 800-mm-Ausführung) ist dokumentiert und muss mit SCHÄFER geklärt werden.
