@@ -4,7 +4,7 @@
    Inhalt
      1. Aufruf: node tools/catalog/import-plattform.mjs [--pruefen]
      2. Auswahl: alle Produktdefinitionen aus
-        ../SCHAEFER Konfigurator-Plattform/data/seed/products/ außer AST31 (bewusst
+        ../archiv/SCHAEFER Konfigurator-Plattform/data/seed/products/ außer AST31 (bewusst
         ausgenommen) und dem IT-Rack-Verweis (externer Konfigurator, in Live nicht vorhanden)
      3. Normalisierung (verlustfrei, gleiche Wirkung in der Regel-Engine):
         • Regeln mit mehreren Wirkungen („dann“ als Liste) werden in Einzelregeln mit
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { checkProduct, blocking } from '../../shared/product-check.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SRC = path.resolve(ROOT, '..', 'SCHAEFER Konfigurator-Plattform');
+const SRC = path.resolve(ROOT, '..', 'archiv', 'SCHAEFER Konfigurator-Plattform');
 const OUT = path.join(ROOT, 'data', 'seed', 'products');
 const EXCLUDE = new Set(['ast31', 'it-rack']);
 const LIVE_AT_START = new Set(['spind']);   // bereits vor der Übernahme für Kunden veröffentlicht

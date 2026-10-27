@@ -413,14 +413,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
   });
 
   /* ---------- Größe & Loop ---------- */
-  let sized = false;
   function resize() {
-    const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
-    // Die schwebende Ansicht behält ihre Leinwand. Beobachter und explizite
-    // Größenprüfung können dasselbe Maß melden: dafür keine GPU-Puffer neu anlegen.
-    if (sized && w === W && h === H) return;
-    sized = true;
-    W = w; H = h;   // Layoutgröße – unabhängig von Einblend-Animationen (transform)
+    W = Math.max(1, host.clientWidth); H = Math.max(1, host.clientHeight);   // Layoutgröße – unabhängig von Einblend-Animationen (transform)
     renderer.setSize(W, H, false); labels.setSize(W, H);
     camera.aspect = W / H;
     camera.clearViewOffset(); camera.updateProjectionMatrix();
@@ -556,7 +550,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
      • 3D-Modus: ein Live-Bild nur, wenn sich etwas bewegt oder geändert hat, im Takt des Bildschirms.
        Ruht die Ansicht, wird sie in wenigen Durchläufen
        zum Standbild verfeinert; danach steht die GPU still. Verdeckter Tab: kein Rendern. */
-  let live = false, presentationVisible = true, lastRenderT = 0, lastChange = 0, liveSince = 0;
+  let live = false, lastRenderT = 0, lastChange = 0, liveSince = 0;
   // Ausschnitt-Zoom (Telefon: schwebendes Fenster zeigt nur das mittlere Band der Leinwand)
   // zoomKick: Ausschnitt hat sich durch Scrollen geändert – dieses Bild sofort zeichnen, auch während UI-Einblendungen
   let zoomAnim = null, zoomKick = false;
@@ -567,7 +561,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   let ctxLost = false, ctxEpoch = 0, exporting = false, errN = 0, errUntil = 0;
   function loop(now) {
     requestAnimationFrame(loop);
-    if (paused || !presentationVisible || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
+    if (paused || !live || document.hidden || ctxLost || exporting || now < errUntil) return;
     // UI-Einblendungen haben Vorrang vor freiwilliger Standbildverfeinerung.
     // Eine echte Kamera- oder Türbewegung läuft weiterhin im Bildschirmtakt.
     if (now < (getApp().motionUntil || 0) && !tween && !zoomAnim && !zoomKick && !wheelMotion.active && !controls.interacting && !Doors.anyMoving()) return;
@@ -588,9 +582,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const inputDt = Math.min(.25, (now - (lastRenderT || now - 16.7)) / 1000);
     const dt = Math.min(inputDt, 1 / 20);
     lastRenderT = now;
-    // Scrollgekoppelter Ausschnitt ist ebenfalls Kamerabewegung: Schatten
-    // währenddessen nicht wiederholt auf vermeintlichen Ruhezustand verdichten.
-    let moving = zoomKick;
+    let moving = false;
     // Bildausschnitt des schwebenden Fensters: weicher Zoom um die Bildmitte, ohne Leinwand neu anzulegen
     zoomKick = false;
     if (zoomAnim) { const k = elapsedProgress(zoomAnim.t0, now, zoomAnim.dur), e = 1 - Math.pow(1 - k, 3); camera.zoom = zoomAnim.from + (zoomAnim.to - zoomAnim.from) * e; camera.updateProjectionMatrix(); if (k >= 1) zoomAnim = null; moving = true; }
@@ -1174,7 +1166,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     get contentBox() { return baseBox; },
     // einzelne Bewegung (z. B. Arbeitshöhe) auf einen Wert fahren, ohne das Modell neu aufzubauen
     setAnim(id, v) { const d = Doors.set(id, v); if (d) { renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); } return !!d; },
-    onCamera(fn) { camFns.push(fn); }, get cameraMoving() { return live && !paused && presentationVisible && (camMoving || !!tween); }, get visible() { return !paused && presentationVisible; },
+    onCamera(fn) { camFns.push(fn); }, get cameraMoving() { return live && !paused && (camMoving || !!tween); }, get visible() { return !paused; },
     get env() { return envName; }, get size() { return [W, H]; }, get pixelRatio() { return renderer.getPixelRatio(); },
     // Freie 3D-Ansicht nach einem Umbau (z. B. andere Aufstellung): neu einpassen, die gewählte Blickrichtung bleibt
     // Der vom Nutzer gewählte Zoom und die Verschiebung bleiben im Verhältnis zum Inhalt erhalten –
@@ -1199,9 +1191,6 @@ export function createProductStage({ host = document.getElementById('stage'), la
     onPick(fn) { onPick = fn; }, onHover(fn) { onHover = fn; }, onHotspot(fn) { HS.onHit(fn); }, hoverHotspot: a => HS.hover(a),
     set autoRotate(v) { controls.autoRotate = v; controls.autoRotateSpeed = 0.5; },
     pause(v) { paused = v; },
-    // Unabhängig vom Seiten-/Galeriezustand: geparkte Handyansicht braucht
-    // weder Live-Bilder noch Standbildverfeinerung. Beim Einblenden frisch zeichnen.
-    setPresentationVisible(v) { if (presentationVisible === v) return; presentationVisible = v; if (v) { lastRenderT = 0; invalidate(); } },
     // Ein einzelnes aktuelles Bild auf die Bühne (z. B. solange das geglättete Standbild noch entsteht) – ein Durchlauf, keine Dauerlast
     renderOnce() { if (paused || !W || exporting || glLost()) return; const hid = helpers.visible; helpers.visible = false; try { fitShadow(); renderer.shadowMap.needsUpdate = true; CS.mark(); CS.render(); renderLive(); } catch (e) { recoverFrame(e); } finally { helpers.visible = hid; } },
     flyTo, doors(side, open) { Doors.setAll(side, open); renderer.shadowMap.needsUpdate = true; CS.mark(); invalidate(); },

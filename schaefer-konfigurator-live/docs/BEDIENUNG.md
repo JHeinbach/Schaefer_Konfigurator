@@ -237,7 +237,7 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
 - **Schwebende 3D-Ansicht:** Sobald Sie in die Ausstattung scrollen, bleibt die 3D-Ansicht als schwebendes Fenster oben sichtbar – so breit wie die Karten darunter, nur flacher. Jede Änderung sehen Sie sofort; die Kamera fährt wie gewohnt zum gewählten Merkmal.
 - **Im Fenster bedienen:** Wie in der großen Ansicht – mit einem Finger drehen, mit zwei Fingern zoomen und verschieben, Punkte am Modell öffnen Türen.
 - **Verschieben:** Am grauen Griff oben ziehen. Das Fenster rastet oben unter der Leiste oder unten am Bildschirmrand ein; die Lage bleibt auf dem Gerät gespeichert.
-- **An den Rand legen:** Am Griff zur Seite schnippen oder den Pfeil oben rechts antippen. Am Rand bleibt eine Lasche mit Pfeil; Antippen holt das Fenster zurück.
+- **An den Rand legen:** Am Griff zur Seite schnippen oder den Pfeil oben rechts antippen. Am Rand bleibt eine Lasche mit Pfeil; Antippen holt das Fenster zurück. Geparkt bleibt geparkt: Beim Hochscrollen erscheint die 3D-Ansicht erst wieder ganz oben als normaler Teil der Seite.
 - **Großansicht:** Symbol oben links im Fenster (oder Vollbild-Symbol in der Werkzeugleiste). „Zur Auswahl“ oder die Zurück-Geste führt genau an die Stelle der Ausstattung zurück.
 - **In der Seite:** Steht die 3D-Ansicht oben in der Seite, dreht waagrechtes Ziehen das Modell und senkrechtes Wischen scrollt die Seite.
 - Bühne, Fenster, Karten und Dialogblätter haben denselben Eckenradius; Dialoge erscheinen als Blatt von unten, Eingabefelder vergrößern die Seite beim Antippen nicht mehr. Ränder an Notch und Home-Leiste werden freigehalten.

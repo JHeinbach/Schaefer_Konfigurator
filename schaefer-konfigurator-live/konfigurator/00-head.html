@@ -925,7 +925,7 @@ svg.i.l { width: 24px; height: 24px; }
 .sum-grid h2 { margin: 0 0 14px; font-size: var(--fs-xl); letter-spacing: -.02em; }
 .sum-grid .kv { font-size: var(--fs-base); }
 
-/* ---------- 12. Seiten: Produktwelt, Meine Konfigurationen ---------- */
+/* ---------- 12. Seiten: Produktübersicht, Meine Konfigurationen ---------- */
 .page { display: none; min-height: calc(100vh - var(--cbar-h)); }
 .page.on { display: block; animation: fadein var(--t3) var(--ease); }
 body.paged .cfg, body.paged .sumsec { display: none; }
@@ -936,27 +936,45 @@ body.no-product #cbar { display: none; }
 .page-h h1 { margin: 0; font-size: var(--fs-display); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; overflow-wrap: break-word; }
 .page-h p { margin: 8px 0 0; max-width: 680px; color: var(--ink-2); line-height: 1.6; }
 .page-back { margin: 0 0 18px; text-decoration: none; }
-.pw-nav { position: sticky; top: var(--cbar-h); z-index: 3; display: flex; gap: 8px; margin: -8px 0 8px; padding: 12px 0; overflow-x: auto; scrollbar-width: none; background: linear-gradient(var(--bg) 70%, rgba(245,247,249,0)); }
-.pw-nav::-webkit-scrollbar { display: none; }
-.pw-nav .chip { flex: none; height: 36px; padding: 0 16px; font-size: var(--fs-base); }
-.pw-model { padding: 36px 0 44px; border-top: 1px solid var(--hair); scroll-margin-top: calc(var(--cbar-h) + 64px); }
-.pw-head { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: 40px; align-items: center; }
-.pw-img { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: var(--r-lg); background: radial-gradient(ellipse 90% 80% at 50% 35%, #FFFFFF, #E9EDF0); box-shadow: inset 0 0 0 1px var(--hair), var(--sh-sm); }
-.pw-img img { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(0,0,0,.16)); }
-.pw-image-note { display: block; padding: 8px 4px; font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-3); }
-.pw-fam { font: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-.pw-fam b { color: var(--brand-ink); font-weight: 600; }
-.pw-info { min-width: 0; }
-.pw-info h2 { margin: 6px 0; font-size: 28px; letter-spacing: -.03em; line-height: 1.2; }
-.pw-line { margin: 0 0 14px; color: var(--ink-2); line-height: 1.6; }
-.pw-info .kv { max-width: 640px; }
-.pw-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
-.pw-pr { margin-left: 6px; font-size: var(--fs-base); color: var(--ink-2); }
-.pw-pr b { color: var(--ink); }
-.pw-src { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--ink-3); }
-.pw-sub { display: flex; align-items: center; gap: 8px; margin: 30px 0 14px; font-size: var(--fs-lg); }
-.pw-sub span { padding: 2px 9px; border-radius: var(--r-pill); background: var(--fill-2); font-size: var(--fs-sm); color: var(--ink-2); }
-.pw-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+/* Produktübersicht: ruhiges Raster, je Produkt eine Kachel – Bild, Name, eine Zeile, Preis ab, Konfigurieren */
+.pw-h { margin: 4px 0 24px; }
+.pw-h h1 { margin: 0; font-size: var(--fs-display); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+.pw-h p { margin: 8px 0 0; max-width: 560px; color: var(--ink-2); line-height: 1.6; }
+.pw-filter { position: sticky; top: var(--cbar-h); z-index: 3; display: flex; gap: 8px; margin: -6px 0 14px; padding: 10px 0; overflow-x: auto; scrollbar-width: none; background: linear-gradient(var(--bg) 75%, rgba(245,247,249,0)); }
+.pw-filter::-webkit-scrollbar { display: none; }
+.pw-filter .chip { flex: none; height: 36px; padding: 0 16px; font-size: var(--fs-base); }
+.pw-filter .chip span { margin-left: 4px; color: var(--ink-3); font-weight: 500; }
+.pw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.pk { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); animation: riseSm .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); transition: box-shadow var(--t3) var(--ease), transform var(--t3) var(--ease); }
+.pk.cur { box-shadow: 0 0 0 2px var(--brand), var(--sh-sm); }
+.pk-img { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; color: var(--ink-3); background: radial-gradient(ellipse 90% 80% at 50% 35%, #FFFFFF, #E9EDF0); cursor: pointer; }
+.pk-img img, .pk-pv img { width: 100%; height: 100%; object-fit: contain; padding: 6%; filter: drop-shadow(0 12px 16px rgba(0,0,0,.14)); transition: transform .6s var(--ease); }
+.pk-pv { display: grid; width: 100%; height: 100%; }
+.pk-ph { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: rgba(255,255,255,.7); box-shadow: 0 0 0 1px var(--hair); }
+.pk-badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600; color: var(--brand-ink); background: rgba(255,255,255,.88); box-shadow: 0 0 0 1px var(--hair); }
+.pk-badge.draft { color: var(--ink-2); }
+.pk-b { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; padding: 16px 18px 18px; border-top: 1px solid var(--hair); }
+.pk-cat { font: var(--label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.pk-t { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.pk-d { display: -webkit-box; margin: 0; overflow: hidden; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pk-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; }
+.pk-pr { color: var(--ink-2); font-size: var(--fs-sm); }
+.pk-pr b { color: var(--ink); font-size: var(--fs-md); }
+.pk-f .btn { text-decoration: none; }
+.pw-help { margin: 32px 0 0; color: var(--ink-3); font-size: var(--fs-sm); }
+@media (hover: hover) { .pk:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--hair-2), var(--sh-md); } .pk.cur:hover { box-shadow: 0 0 0 2px var(--brand), var(--sh-md); } .pk:hover .pk-img img { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .pk { animation: none; } }
+/* Übersicht und Meine Konfigurationen: Konfigurationsleiste (Preis, Anfragen) gehört nur in den Konfigurator */
+body.paged { --cbar-h: 0px; }
+body.paged #cbar { display: none; }
+.gh-r [data-go][aria-current] { color: var(--brand-ink); background: var(--brand-soft, rgba(34,120,200,.1)); }
+/* Pfad im Konfigurator: Produkte › Produktname */
+.p-crumbs { display: flex; align-items: center; gap: 4px; margin: 0 0 10px; font-size: var(--fs-sm); color: var(--ink-3); }
+.p-crumbs button { padding: 2px 0; border: 0; color: var(--brand-ink); background: none; font: inherit; font-weight: 500; cursor: pointer; }
+.p-crumbs button:hover { text-decoration: underline; }
+.p-crumbs svg { width: 12px; height: 12px; opacity: .6; }
+.p-crumbs span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+body.single-product .p-crumbs { display: none; }
 .plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .pj { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px var(--hair), var(--sh-sm); transition: box-shadow var(--t3) var(--ease), transform var(--t3) var(--ease); animation: riseSm .5s var(--ease) both; }
 .pj:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--hair-2), var(--sh-md); }
@@ -1093,8 +1111,6 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .is-txt { overflow: visible; }
   .is-cta { padding-bottom: 24px; }
   .fly-b { padding: 36px 24px 20px; } .fly-f { margin: 0 16px 16px; flex-wrap: wrap; }
-  .pw-head { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .pw-img { aspect-ratio: 16 / 10; max-height: 320px; }
   .recos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
@@ -1149,8 +1165,6 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .cmpv { padding: 8px 16px 20px; } .cmpv th { width: 30%; padding-right: 8px; } .cmpv td { padding-right: 8px; } .cmpv .ci { height: 100px; } .cmpv .ci img { max-height: 88px; }
   .exports, .grid2 { grid-template-columns: minmax(0, 1fr); }
   .page-in { padding: 22px 16px 60px; }
-  .pw-info h2 { font-size: 22px; } .pw-model { padding: 24px 0 30px; } .pw-pr { flex-basis: 100%; margin: 2px 0 0; }
-  .pw-presets { grid-template-columns: minmax(0, 1fr); }
   .toast { bottom: 16px; padding: 11px 12px 11px 14px; font-size: var(--fs-sm); }
   .sheet .sum-side h1 { font-size: 26px; }
   .sum-price .big b { font-size: 24px; }
@@ -1184,10 +1198,10 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
   <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span><span>Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Produktwelt" aria-label="Produktwelt"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
+  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Alle Produkte" aria-label="Alle Produkte"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
-  <button class="cb icon" data-act="changeModel" title="Produkt wechseln" aria-label="Produkt wechseln"><svg class="i" data-ic="back"></svg><span class="lbl">Produkt</span></button>
+  <button class="cb icon" data-act="changeModel" title="Zur Produktübersicht" aria-label="Zur Produktübersicht"><svg class="i" data-ic="back"></svg><span class="lbl">Produkte</span></button>
   <button class="cb hide-s" data-act="saveNow" title="In „Meine Konfigurationen“ speichern"><span class="save" id="saveState" data-s="saved" aria-live="polite"><svg class="i" data-ic="bookmark"></svg><span class="lbl">Speichern</span><i class="dot"></i></span></button>
   <button class="cb hide-s" data-act="code" title="Konfigurationscode erstellen"><svg class="i" data-ic="share"></svg><span class="lbl">Teilen</span></button>
   <span class="sep"></span>
@@ -1236,6 +1250,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 
   <aside class="panel" id="panel" aria-label="Konfiguration">
     <div class="p-eyebrow"><span id="cfgSeries">SCHÄFER</span><span aria-hidden="true">·</span><label class="sr" for="projName">Name der Konfiguration</label><input id="projName" value="" autocomplete="off" spellcheck="false" title="Namen der Konfiguration ändern" placeholder="Meine Konfiguration"></div>
+    <nav class="p-crumbs" id="cfgCrumbs" aria-label="Sie sind hier"><button type="button" data-go="catalog">Produkte</button><svg class="i s" data-ic="right" aria-hidden="true"></svg><span id="cfgCrumb" aria-current="page"></span></nav>
     <h1 class="p-title" id="cfgTitle">Konfigurator</h1>
     <div class="draft-notice" id="draftRecoveryNotice" role="status" hidden></div>
     <div class="p-sub" id="cfgSub"></div>
@@ -1251,9 +1266,9 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 </main>
 <section class="sumsec" id="pSum" aria-label="Zusammenfassung"></section>
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
-<section class="page" id="catalogPage" aria-label="Produktwelt"></section>
+<section class="page" id="catalogPage" aria-label="Produkte"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktwelt"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>

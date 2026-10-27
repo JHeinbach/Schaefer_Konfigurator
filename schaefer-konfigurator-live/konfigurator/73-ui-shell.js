@@ -378,15 +378,6 @@ const Shell = (() => {
   }
 
   /* ---------- Produkt wechseln ---------- */
-  function openModels() {
-    const list = (P.catalog || []).filter(p => !p.external);
-    const fam = list.filter(p => p.category === DEF.category && p.id !== P.id), rest = list.filter(p => p.category !== DEF.category);
-    const card = p => `<a class="rc" href="/konfigurator?p=${encodeURIComponent(p.id)}" aria-pressed="${p.id === P.id}"><span class="ri">${p.image ? `<img src="${esc(p.image)}" alt="" onerror="this.style.visibility='hidden'">` : ''}</span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.tagline || '')}</span><span class="rp">${p.priceFrom != null ? `<span style="color:var(--ink);font-weight:700">ab ${fmtPrice(p.priceFrom)}</span>` : '<span class="rq">Preis auf Anfrage</span>'}<span>${p.id === P.id ? 'Aktuelles Produkt' : 'Wählen'} ›</span></span></span></a>`;
-    $('#modal').innerHTML = `<div class="dh"><div><h2>Produkt wechseln</h2><p>Öffnet den Konfigurator des gewählten Produkts mit seiner Standardausführung. Ihre aktuelle Auswahl bleibt in diesem Browser gespeichert.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-      <div class="db">${fam.length ? `<h3 class="rgrp">${esc(DEF.category || 'Ähnliche Produkte')}</h3><div class="recos">${fam.map(card).join('')}</div>` : ''}<h3 class="rgrp">Alle Produkte</h3><div class="recos">${rest.map(card).join('')}</div></div>`;
-    openModal(true);
-  }
-
   /* ---------- Technische Daten und Serienausstattung ---------- */
   function openSpecs() {
     const s = App.state, st = articleStatus(s);
@@ -601,7 +592,7 @@ const Shell = (() => {
     m.innerHTML = `<div class="lbl">Konfigurator</div>${P.def ? `${it('changeModel', 'cube', 'Produkt wechseln', DEF.category || '')}${(DEF.presets || []).length ? it('recos', 'star', 'Konfigurationsempfehlungen', 'Geprüfte Vorlagen') : ''}${it('checks', 'check', 'Prüfbericht', 'Artikel, Preis, Regeln')}${it('summary', 'file', 'Stückliste und Zeichnung', 'Vollständige Übersicht mit Export')}<hr>` : ''}
       <div class="lbl">Konto</div>${P.user ? it('go:projects', 'folder', isStaff() ? 'Vorgänge' : 'Meine Konfigurationen', isCustomer() ? 'Gespeichert und übermittelt' : '') + it('logout', 'logout', 'Abmelden', P.user.name || '') : it('login', 'user', 'Anmelden', 'mit Ihrer Kundennummer')}<hr>
       <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
-      <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Produktwelt', 'Alle Schränke und Tische')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
+      <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Alle Produkte', 'Übersicht')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
       <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
     m.style.minWidth = 'min(320px, calc(100vw - 24px))';
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
@@ -611,7 +602,8 @@ const Shell = (() => {
 
   /* ---------- Aktionen ---------- */
   const registerActions = () => Object.assign(ACTIONS, {
-    changeModel: () => openModels(),
+    // Produkt wechseln = zurück in die Produktübersicht (ein Ort für alle Produkte)
+    changeModel: () => showView('catalog'),
     recos: () => openRecos(),
     presetClose: id => { closeOverlays(); ACTIONS.preset(id); },
     specs: () => openSpecs(),

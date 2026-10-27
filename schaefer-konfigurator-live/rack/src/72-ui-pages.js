@@ -1,5 +1,5 @@
 /* =====================================================================
-   UI – Überlagerungen, Prüfbericht, Produktwelt, Projekte, Export, Anfrage
+   UI – Überlagerungen, Prüfbericht, Produktübersicht, Projekte, Export, Anfrage
    ===================================================================== */
 
 /* ---------- Meldungen ---------- */
@@ -44,58 +44,30 @@ function applyFix(fix) {
   if ($('#checkDrawer').classList.contains('on')) renderChecks();
 }
 
-/* ---------- Produktwelt: sechs Grundmodelle, je 3–5 geprüfte Vorlagen ----------
-   Keine Liste aller Maßvarianten: Breite, Höhe, Tiefe und Ausstattung wählt man im Konfigurator. */
-function modelFacts(id) {
-  const M = MODELS[id], S = SERIES[M.series], v = modelValues(id);
-  const load = id === 'nt' ? '3 kg je HE (Slimline 5 kg je HE)' : `${fmtNum(S.loadKg)} kg statisch`;
-  return [['Höheneinheiten', v.hes], ['Breite', v.widths], ['Tiefe', v.depths], ['Belastbarkeit', load], ['Schutzart', S.ip], ['Farbe', S.colors.map(c => `${COLORS[c].ral} ${COLORS[c].name}`).join(' oder ')], ['Lieferung', S.delivery]];
-}
-function presetPriceOf(k) { try { const b = bom(normalize(presetState(k))); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
+/* ---------- Produktübersicht: nur die Produkte, je Kachel Bild, Name, eine Zeile, Preis ab, „Konfigurieren“ ----------
+   Vorlagen, Kennwerte und Maßvarianten gehören in den Konfigurator. Bild = Titelbild aus dem Mitarbeiterbereich
+   (automatisch gerendert oder gewählte Ansicht), sonst der Freisteller des Grundmodells. */
 function renderCatalog() {
-  const s = App.state, page = $('#catalogPage');
-  const products = productList(), total = products.reduce((n, P) => n + presetsFor(P.id).length, 0);
-  const card = (k, p) => { const pr = presetPriceOf(k), cur = s.preset === k; return `<button class="rc" data-act="pwPreset" data-arg="${k}" aria-pressed="${cur}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? `<b class="num">${fmtPrice(pr * priceFactor())}</b>` : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur ? 'Geladen' : 'Übernehmen'} ›</span></span></span></button>`; };
-  page.innerHTML = `<div class="page-in"><button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>
-    <div class="page-h"><div><h1>Produktwelt</h1><p>${products.length} Produkte von SCHÄFER IT-Systems – jedes im Konfigurator frei einstellbar. Dazu ${total} geprüfte Vorlagen für typische Einsatzzwecke. Alle Maße entsprechen den Komplettschränken im Katalog IT-Rack; Datenstand ${esc(BRAND.dataDate)}.</p></div>
-      <button class="btn ghost" data-go="config">${icon('cube', 's')} Zum Konfigurator</button></div>
-    <nav class="pw-nav" aria-label="Grundmodelle">${products.map((P, i) => `<button class="chip" data-act="pwJump" data-arg="${esc(P.id)}" aria-pressed="${i === 0}">${esc(P.name)}</button>`).join('')}</nav>
-    ${products.map(P => { const id = P.id, M = { ...MODELS[P.model], name: P.name, line: P.line }, pr = modelFromPrice(id), cur = s.product === id, list = presetsFor(id); return `<section class="pw-model" id="pw-${id}" aria-labelledby="pwh-${id}">
-      <div class="pw-head">
-        <div class="pw-img"><img src="${modelImg(P.model)}" alt="${esc(M.name)}" loading="lazy" onerror="this.style.visibility='hidden'"></div>
-        <div class="pw-info">
-          <span class="pw-fam">${esc(SERIES[M.series].family)}${cur ? ' · <b>aktuelles Grundmodell</b>' : ''}</span>
-          <h2 id="pwh-${id}">${esc(M.name)}</h2>
-          <p class="pw-line">${esc(M.line)}</p>
-          <dl class="kv">${modelFacts(P.model).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-          <div class="pw-acts"><button class="btn primary" data-act="pwModel" data-arg="${id}">${icon('cube', 's')} ${cur ? 'Weiter konfigurieren' : 'Konfigurieren'}</button><a class="btn ghost" href="${esc(M.url)}" target="_blank" rel="noopener">${icon('link', 's')} Produktseite</a><span class="pw-pr">${pr != null ? `ab <b class="num">${fmtPrice(pr * priceFactor())}</b> netto` : 'Preis auf Anfrage'}</span></div>
-          <p class="pw-src">Quelle: ${esc(M.src)}</p>
-        </div>
+  const s = App.state, page = $('#catalogPage'), products = productList();
+  const card = (P, i) => {
+    const pr = modelFromPrice(P.id), cur = s.product === P.id, img = P.image || modelImg(P.model);
+    return `<article class="pk${cur ? ' cur' : ''}" style="--i:${Math.min(i, 8)}">
+      <button type="button" class="pk-img" data-act="pwModel" data-arg="${esc(P.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">${cur ? '<span class="pk-badge">Geöffnet</span>' : P.draft ? '<span class="pk-badge draft">Entwurf</span>' : ''}</button>
+      <div class="pk-b">
+        <span class="pk-cat">${esc(SERIES[MODELS[P.model].series].family)}</span>
+        <h2 class="pk-t">${esc(P.name)}</h2>
+        <p class="pk-d">${esc(P.line)}</p>
+        <div class="pk-f"><span class="pk-pr">${pr != null ? `ab <b class="num">${fmtPrice(pr * priceFactor())}</b> netto` : 'Preis auf Anfrage'}</span><button type="button" class="btn ${cur ? 'grey' : 'primary'} sm" data-act="pwModel" data-arg="${esc(P.id)}">${cur ? 'Weiter konfigurieren' : 'Konfigurieren'} ${icon('right', 's')}</button></div>
       </div>
-      <h3 class="pw-sub">Vorlagen <span>${list.length}</span></h3>
-      <div class="pw-presets">${list.map(([k, p]) => card(k, p)).join('')}</div>
-    </section>`; }).join('')}
+    </article>`;
+  };
+  page.innerHTML = `<div class="page-in pw">
+    <button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(productName(s))}</button>
+    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Rack. Höheneinheiten, Breite, Tiefe und Ausstattung stellen Sie im nächsten Schritt im Konfigurator ein.</p></header>
+    <div class="pw-grid">${products.map(card).join('')}</div>
+    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>.</p>
   </div>`;
 }
-// Produktwelt: die Leiste markiert den Abschnitt, der gerade im Blick ist (am Seitenende den letzten).
-// Nach einem Klick auf die Leiste gilt sofort das Ziel; während der Scrollfahrt wird nicht umgeschaltet.
-const pwSpy = (() => {
-  let raf = 0, lockUntil = 0, moved = false;
-  const mark = id => $$('.pw-nav .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.arg === id));
-  function update() {
-    if (App.view !== 'catalog' || performance.now() < lockUntil) return;
-    const secs = $$('.pw-model'); if (!secs.length) return;
-    const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 90;
-    let cur = secs[0].id.slice(3);
-    for (const sec of secs) if (sec.getBoundingClientRect().top - off <= 0) cur = sec.id.slice(3);
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id.slice(3);
-    mark(cur);
-  }
-  addEventListener('scroll', () => { moved = true; if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
-  // Ende der eigenen Scrollfahrt (nicht ein älteres scrollend vor deren Beginn) gibt die Markierung wieder frei
-  addEventListener('scrollend', () => { if (performance.now() < lockUntil && !moved) return; lockUntil = 0; update(); });
-  return { lock(id) { mark(id); moved = false; lockUntil = performance.now() + 2000; }, update };
-})();
 function fitsText(p) {
   const f = p.fits; if (!f) return 'Universell';
   const parts = [];

@@ -10,7 +10,6 @@ const StageFloat = createStageFloat({
   topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
   setZoom: (z, ms) => Stage.setViewZoom(z, ms),
-  onVisibility: visible => Stage.setPresentationVisible(visible),
   onChange(st) {
     // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
     Stage.controls.touchScroll = st === 'docked';
@@ -22,10 +21,16 @@ const StageFloat = createStageFloat({
     }
   },
 });
+/* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
+   Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
+   übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */
+const captureCover = () => Stage.renderBlob(1600, 1200, { transparent: true, samples: 32 });
 function showView(v) {
   App.view = v;
   $$('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
   document.body.classList.toggle('paged', v !== 'config');
+  // Wo bin ich? Kopfzeile markiert den aktuellen Bereich
+  $$('.gh-r [data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === v));
   $('#catalogPage').classList.toggle('on', v === 'catalog');
   $('#projectsPage').classList.toggle('on', v === 'projects');
   if (v !== 'config' && Shell.summary.isOpen) Shell.summary.close();
@@ -35,7 +40,7 @@ function showView(v) {
   if (v === 'config') { Stage.resize(); }
   window.scrollTo({ top: 0, behavior: 'instant' });
   StageFloat.check();
-  document.title = { config: 'Rack-Konfigurator', catalog: 'Produktwelt', projects: 'Projekte' }[v] + ' – SCHÄFER IT-Systems';
+  document.title = { config: 'Rack-Konfigurator', catalog: 'Produkte', projects: 'Projekte' }[v] + ' – SCHÄFER IT-Systems';
 }
 const CAM_VIEW = { iso: 'hero', front: 'front', side: 'side', rear: 'rear', top: 'top' };
 function setCam(v) { Shell.views.show(CAM_VIEW[v] || v); }
@@ -87,10 +92,7 @@ const ACTIONS = {
   export: k => doExport(k),
   request: () => openRequest(),
   undo: () => undo(),
-  pwModel: id => { if (!productRef(id)) return; showView('config'); ACTIONS.model(id); goStep(0); },
-  pwPreset: k => { if (!PRESETS[k]) return; showView('config'); ACTIONS.preset(k); },
-  // Abschnitt der Produktwelt anfahren: Ziel direkt berechnen (unter Kopfleiste und Modellleiste), sanft scrollen
-  pwJump: id => { const el = $('#pw-' + id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+  pwModel: id => { if (!productRef(id)) return; showView('config'); if (App.state.product !== id) { ACTIONS.model(id); goStep(0); } },
   usePdu: id => { const p = productById(id); closeOverlays(); if (set({ pdu: { cls: p.pdu.cls, count: App.state.pdu.count, id } })) toast(`${p.name} als PDU gewählt`, { undo: true }); },
   newProj: () => newProject(),
   openProj: async id => { await Projects.flush(); const p = await Projects.get(id); if (p) { loadProject(p); showView('config'); toast(`Projekt „${p.name}“ geöffnet`); } },
@@ -246,18 +248,18 @@ Stage.onPick(h => {
     };
     const def = (await API.call(`/api/produkt/${encodeURIComponent(pid)}?entwurf=1`)).definition;
     apply(def);
-    serveEditorPreview({ productId: pid, apply });
+    serveEditorPreview({ productId: pid, apply, capture: captureCover });
     window.__rkOk && window.__rkOk();
     window.RK = { App, set, Stage, Shell, THREE };
     return;
   }
-  let project = null;
+  let project = null, firstVisit = false;
   try {
     await Projects.open();
     await Projects.restoreFolder(false).catch(() => {});
     const last = await Projects.meta('last');
     project = (last && await Projects.get(last)) || (await Projects.list())[0] || null;
-    if (!project) { project = Projects.newProject(normalize(DEFAULT_STATE), 'Mein erstes Rack'); await Projects.put(project); }
+    if (!project) { firstVisit = true; project = Projects.newProject(normalize(DEFAULT_STATE), 'Mein erstes Rack'); await Projects.put(project); }
   } catch (e) {
     console.warn('Projektspeicher nicht verfügbar', e);
     project = Projects.newProject(normalize(DEFAULT_STATE), 'Projekt (nicht gespeichert)');
@@ -274,8 +276,11 @@ Stage.onPick(h => {
     toast('Das zuletzt geöffnete Projekt war beschädigt – ein neues Projekt wurde angelegt.', { kind: 'err', ms: 7000 });
   }
   Shell.spy.observe();
-  if (!(await openSavedFromUrl())) await Shell.openFromHash();
+  const hash = location.hash, fromUrl = await openSavedFromUrl();
+  if (!fromUrl) await Shell.openFromHash();
   applyPreviewProduct();
+  // Erster Besuch ohne Link: Einstieg über die aufgeräumte Produktübersicht (wiederkehrend: zuletzt geöffnetes Projekt)
+  if (firstVisit && !fromUrl && !hash && !K.preview) showView('catalog');
   setSaveState('saved');
   window.addEventListener('beforeunload', () => { Projects.flush(); });
   // Im Leerlauf vorbereiten: alle Vorlagen und Baureihen einmal bauen, Shader kompilieren, gemeinsame Geometrie hochladen

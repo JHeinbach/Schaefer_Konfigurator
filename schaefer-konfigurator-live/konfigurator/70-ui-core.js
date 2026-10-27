@@ -238,6 +238,7 @@ function renderHead() {
   const s = App.state, st = articleStatus(s), dl = delivery(s), dims = nominalDims(s);
   $('#cfgSeries').textContent = [FAMILIES[DEF.family] || 'SCHÄFER', DEF.category].filter(Boolean).join(' · ');
   $('#cfgTitle').innerHTML = `<span>${esc(DEF.name)}</span>${P.preview ? '<span class="p-tag">Entwurf</span>' : ''}`;
+  $('#cfgCrumb').textContent = DEF.name;
   // Kennwerte unter dem Titel (wie Rack: Maße · HE · Farbe): ausdrücklich markierte Merkmale, sonst die sichtbaren Farben
   const vis = visibleChars(s), marked = vis.filter(c => c.headline);
   const key = (marked.length ? marked : vis.filter(c => c.display === 'swatches').slice(0, 2)).map(c => nameOfV(c, s[c.id]));

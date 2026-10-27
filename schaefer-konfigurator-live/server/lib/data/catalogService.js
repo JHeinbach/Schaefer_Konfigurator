@@ -6,7 +6,7 @@
      1. Lesen: Produktzeile, veröffentlichte Definition, Entwurf, Katalog für Kunden/Mitarbeiter
      2. Anlegen aus Vorlage (Spind-Baukasten, eigenes GLB, Bilder, leer)
      3. Entwurf speichern – mit Konfliktschutz (Revision)
-     4. Prüfen und veröffentlichen (Versionen unveränderlich); Status, verwerfen, zurückholen
+     4. Prüfen und veröffentlichen (Versionen unveränderlich); Status, Titelbild (Migration 0010), verwerfen, zurückholen
      5. Katalog-Projektion (components, Merkmale, Regeln, Artikeltabellen) über catalog_sync_projection()
      6. Erstbefüllung aus data/seed/products/*.json (fehlende Produkte, nie überschreiben)
      7. Endproduktnummern registrieren und nachschlagen
@@ -76,7 +76,9 @@ export function productListItem(p, def) {
   return {
     id: p.id, name: d.name || p.name, area: normArea(p.area), status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
     hasDraft: !!p.draft, revision: p.draft_revision, draftUpdatedAt: p.draft_updated_at, draftUpdatedBy: p.draft_updated_by,
-    image: (d.images || [])[0] || null, tagline: d.tagline || '', category: d.category || '',
+    // Titelbild der Übersicht (Migration 0010) vor dem ersten Produktbild
+    image: p.cover_image || (d.images || [])[0] || null, cover: p.cover_image ? { url: p.cover_image, auto: !!(p.cover_meta || {}).auto } : null,
+    tagline: d.tagline || '', category: d.category || '',
     modelType: d.model ? d.model.type : 'none', characteristics: (d.characteristics || []).length,
     articles: areaOf(d) === 'rack' ? Object.keys((/** @type {any} */ (d).rack || {}).prices || {}).length : (d.positions || []).reduce((s, x) => s + (x.rows || []).length, 0),
     rackModel: areaOf(d) === 'rack' ? ((/** @type {any} */ (d).rack || {}).model || '') : '',
@@ -248,6 +250,21 @@ export async function setProductStatus(id, status, actor, expectedRevision) {
     await q.run('UPDATE products SET status = $1, draft_revision = draft_revision + 1 WHERE id = $2', PRODUCT_STATUS.db(status), id);
     await syncProjection(id);
     await audit(actor.email, 'produkt-status', id, { status });
+  });
+}
+/** Titelbild der Produktübersicht setzen oder entfernen – unabhängig von Versionen, sofort sichtbar.
+    auto = vom Mitarbeiterbereich selbst aus der Kundenansicht gerendert (darf später automatisch erneuert werden).
+    @param {string} id @param {string | null} url @param {Editor} actor @param {{ auto?: boolean }} [opts] */
+export async function setCover(id, url, actor, { auto = false } = {}) {
+  if (url !== null && !(typeof url === 'string' && /^\/media\/[A-Za-z0-9_-]{1,64}\/bild$/.test(url))) {
+    throw new HttpError(400, 'Das Titelbild muss ein hochgeladenes Bild sein.', { hinweis: 'Bitte ein Bild aus der Medienverwaltung wählen oder die Ansicht neu aufnehmen.', code: 'titelbild_ungueltig' });
+  }
+  return tx(async () => {
+    await lockProduct(id);
+    const meta = url ? { auto: !!auto, by: actor.name, at: new Date().toISOString() } : {};
+    await q.run('UPDATE products SET cover_image = $1, cover_meta = $2 WHERE id = $3', url, JSON.stringify(meta), id);
+    await audit(actor.email, 'produkt-titelbild', id, { url, auto: !!auto });
+    return { cover: url ? { url, auto: !!auto } : null };
   });
 }
 /** @param {string} id @param {Editor} actor @param {number | undefined} expectedRevision */

@@ -1,12 +1,12 @@
 /* =====================================================================
-   UI – Überlagerungen, Prüfbericht, Produktwelt, Meine Konfigurationen,
+   UI – Überlagerungen, Prüfbericht, Produktübersicht, Meine Konfigurationen,
    Export, Anfrage (Aufbau wie Rack-Konfigurator; Speichern, Anmelden und
    Übermitteln laufen über die Plattform: Kundenportal und Mitarbeiterbereich)
    ---------------------------------------------------------------------
    Inhalt
      1. Meldungen (toast)
      2. Prüfbericht
-     3. Produktwelt (nur bei mehreren Produkten)
+     3. Produktübersicht (Start bei mehreren Produkten)
      4. Meine Konfigurationen (Kundenkonto, auch vom Vertrieb freigegebene)
      5. Export (Bilder, GLB, USDZ, CSV, JSON; nach dem Speichern Excel/SAP-CSV vom Server)
      6. Angebotsunterlage (Druck/PDF)
@@ -79,59 +79,46 @@ function renderChecks() {
     <div class="df"><button class="btn ghost" data-act="close">Schließen</button><button class="btn primary" data-act="summary">Zusammenfassung</button></div>`;
 }
 
-/* ---------- Produktwelt (Aufbau wie Rack-Konfigurator: je Produkt Bild, Kennwerte, Konfigurieren, Vorlagen) ----------
-   Alle bestellbaren Schränke und Tische von SCHÄFER; Klick öffnet den Konfigurator bzw. lädt eine Vorlage. */
+/* ---------- Produktübersicht: nur die Produkte, je Kachel Bild, Name, eine Zeile, Preis ab, „Konfigurieren“ ----------
+   Ruhiger Einstieg: Vorlagen, Kennwerte und Quellen gehören in den Konfigurator, nicht in die Übersicht.
+   Bild = Titelbild aus dem Mitarbeiterbereich (automatisch gerendert oder gewählte Ansicht), sonst erstes Produktbild,
+   beim geöffneten Produkt ersatzweise ein frisch gerendertes Vorschaubild. */
 const CAT_ORDER = ['Arbeitsplätze', 'Arbeitstische & Werkbänke', 'Werkstatt- & Materialschränke', 'Schubladenschränke', 'Umwelt- & Gefahrstoffschränke', 'Spinde & Garderobe', 'Kleiderspinde', 'Büroschränke & Regale', 'Registraturen & Container', 'IT-Infrastruktur', 'Lochbleche'];
 const catRank = c => (CAT_ORDER.indexOf(c) + 1) || 99;
+let pwFilter = '';
 function renderCatalog() {
   const page = $('#catalogPage');
   const list = (P.catalog || []).slice().sort((a, b) => catRank(a.category) - catRank(b.category) || (a.sort || 0) - (b.sort || 0));
-  const own = list.filter(p => !p.external), total = own.reduce((n, p) => n + (p.presets || []).length, 0);
-  const href = (p, extra = '') => p.external ? esc(p.external) : `/konfigurator?p=${encodeURIComponent(p.id)}${extra}`;
-  const card = (p, pr) => {
-    const cur = p.id === P.id, loaded = cur && App.preset === pr.id;
-    const img = cur ? `<span class="ri" data-pv="${esc(Previews.keyFor(Shell.presetState(pr)))}"></span>` : `<span class="ri">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</span>`;
-    const price = cur ? (() => { try { const b = bom(Shell.presetState(pr)); return b.complete ? `<b class="num">${fmtPrice(b.netAfter * priceFactor())}</b>` : '<span class="rq">Preis auf Anfrage</span>'; } catch (e) { return ''; } })() : `<span class="rq">${esc(p.name)}</span>`;
-    const body = `${img}<span class="rb"><span class="rt">${esc(pr.name)}</span><span class="rd">${esc(pr.description || '')}</span><span class="rp">${price}<span>${loaded ? 'Geladen' : 'Übernehmen'} ›</span></span></span>`;
-    return cur ? `<button class="rc" data-act="pwPreset" data-arg="${esc(pr.id)}" aria-pressed="${loaded}">${body}</button>` : `<a class="rc" href="${href(p, `&vorlage=${encodeURIComponent(pr.id)}`)}">${body}</a>`;
-  };
-  page.innerHTML = `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}
-    <div class="page-h"><div><h1>Produktwelt</h1><p>${plural(own.length, 'Produktfamilie', 'Produktfamilien')} von SCHÄFER – Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und Registraturen, mit Auswahlmöglichkeiten im Konfigurator. Dazu ${plural(total, 'Konfigurationsvorlage', 'Konfigurationsvorlagen')} für typische Einsatzzwecke. Auswahlregeln, Artikelnummern und Preise nach den hinterlegten Produktdaten; Datenstand ${esc(BRAND.dataDate)}.</p></div>
-      ${P.def ? `<button class="btn ghost" data-go="config">${icon('cube', 's')} Zum Konfigurator</button>` : ''}</div>
-    <nav class="pw-nav" aria-label="Produkte">${list.map((p, i) => `<button class="chip" data-act="pwJump" data-arg="pw-${esc(p.id)}" aria-pressed="${i === 0}">${esc(p.name)}</button>`).join('')}</nav>
-    ${list.map(p => { const cur = p.id === P.id, presets = p.presets || [], src = (p.sources || [])[0]; return `<section class="pw-model" id="pw-${esc(p.id)}" aria-labelledby="pwh-${esc(p.id)}">
-      <div class="pw-head">
-        <div><div class="pw-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div><small class="pw-image-note">Produktabbildung kann Beispielausstattung enthalten. Maßgeblich ist Ihre gewählte Konfiguration.</small></div>
-        <div class="pw-info">
-          <span class="pw-fam">${esc([FAMILIES[p.family], p.category].filter(Boolean).join(' · '))}${cur ? ' · <b>aktuelles Produkt</b>' : ''}${!p.live ? ' · <b>Entwurf</b>' : ''}</span>
-          <h2 id="pwh-${esc(p.id)}">${esc(p.name)}</h2>
-          <p class="pw-line">${esc(p.tagline || p.description || '')}</p>
-          ${(p.facts || []).length ? `<dl class="kv">${p.facts.map(f => `<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('')}</dl>` : ''}
-          <div class="pw-acts">${cur ? `<button class="btn primary" data-go="config">${icon('cube', 's')} Weiter konfigurieren</button>` : `<a class="btn primary" href="${href(p)}">${icon('cube', 's')} ${p.external ? 'Zum Konfigurator' : 'Konfigurieren'}</a>`}${src && src.url ? `<a class="btn ghost" href="${esc(src.url)}" target="_blank" rel="noopener">${icon('link', 's')} Produktinformationen</a>` : ''}<span class="pw-pr">${p.priceFrom != null ? `ab <b class="num">${fmtPrice(p.priceFrom * priceFactor())}</b> netto` : p.external ? 'eigener Konfigurator' : 'Preis auf Anfrage'}</span></div>
-          ${src ? `<p class="pw-src">Quelle: ${esc(src.title)}${src.date ? `, Stand ${esc(new Date(src.date).toLocaleDateString('de-DE'))}` : ''}</p>` : ''}
-        </div>
+  const cats = [...new Set(list.map(p => p.category || 'Weitere Produkte'))];
+  if (pwFilter && !cats.includes(pwFilter)) pwFilter = '';
+  const shown = list.filter(p => !pwFilter || (p.category || 'Weitere Produkte') === pwFilter);
+  const href = p => p.external ? esc(p.external) : `/konfigurator?p=${encodeURIComponent(p.id)}`;
+  const img = p => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+    : p.id === P.id && DEF ? `<span class="pk-pv" data-pv="${esc(Previews.keyFor(normalize({}), '@preset'))}" data-pv-trim></span>`
+    : `<span class="pk-ph" aria-hidden="true">${icon('cube', 'l')}</span>`;
+  const price = p => p.priceFrom != null ? `<span class="pk-pr">ab <b class="num">${fmtPrice(p.priceFrom * priceFactor())}</b> netto</span>` : `<span class="pk-pr">${p.external ? 'Eigener Konfigurator' : 'Preis auf Anfrage'}</span>`;
+  const card = (p, i) => {
+    const cur = p.id === P.id && !!DEF;
+    const go = cur ? 'data-go="config"' : `href="${href(p)}"${p.external ? ' rel="noopener"' : ''}`, tag = cur ? 'button type="button"' : 'a';
+    return `<article class="pk${cur ? ' cur' : ''}" style="--i:${Math.min(i, 8)}">
+      <${tag} class="pk-img" ${go} tabindex="-1" aria-hidden="true">${img(p)}${cur ? '<span class="pk-badge">Geöffnet</span>' : !p.live ? '<span class="pk-badge draft">Entwurf</span>' : ''}</${tag.split(' ')[0]}>
+      <div class="pk-b">
+        ${cats.length > 1 ? `<span class="pk-cat">${esc(p.category || 'Weitere Produkte')}</span>` : ''}
+        <h2 class="pk-t">${esc(p.name)}</h2>
+        ${p.tagline || p.description ? `<p class="pk-d">${esc(p.tagline || p.description)}</p>` : ''}
+        <div class="pk-f">${price(p)}<${tag} class="btn ${cur ? 'grey' : 'primary'} sm" ${go}>${cur ? 'Weiter konfigurieren' : 'Konfigurieren'} ${icon('right', 's')}</${tag.split(' ')[0]}></div>
       </div>
-      ${presets.length ? `<h3 class="pw-sub">Vorlagen <span>${presets.length}</span></h3><div class="pw-presets">${presets.map(pr => card(p, pr)).join('')}</div>` : ''}
-    </section>`; }).join('')}
+    </article>`;
+  };
+  page.innerHTML = `<div class="page-in pw">
+    ${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(DEF.name)}</button>` : ''}
+    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Produkt. Ausstattung, Maße und Farben stellen Sie im nächsten Schritt im Konfigurator ein.</p></header>
+    ${cats.length > 1 ? `<nav class="pw-filter" aria-label="Kategorien"><button class="chip" data-act="pwFilter" data-arg="" aria-pressed="${!pwFilter}">Alle <span>${list.length}</span></button>${cats.map(c => `<button class="chip" data-act="pwFilter" data-arg="${esc(c)}" aria-pressed="${pwFilter === c}">${esc(c)}</button>`).join('')}</nav>` : ''}
+    <div class="pw-grid">${shown.map(card).join('') || '<p class="hint">Derzeit sind keine Produkte verfügbar.</p>'}</div>
+    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a>${P.def ? ' oder <button class="lnk" data-act="request">unverbindlich anfragen</button>' : ''}.</p>
   </div>`;
   Previews.observe(page);
 }
-const pwSpy = (() => {
-  let raf = 0, lockUntil = 0;
-  const mark = id => $$('.pw-nav .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.arg === id));
-  function update() {
-    if (App.view !== 'catalog' || performance.now() < lockUntil) return;
-    const secs = $$('.pw-model'); if (!secs.length) return;
-    const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 90;
-    let cur = secs[0].id;
-    for (const sec of secs) if (sec.getBoundingClientRect().top - off <= 0) cur = sec.id;
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id;
-    mark(cur);
-  }
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
-  addEventListener('scrollend', () => { lockUntil = 0; update(); });
-  return { lock(id) { mark(id); lockUntil = performance.now() + 2000; }, update };
-})();
 
 /* ---------- Meine Konfigurationen (Kundenkonto) ---------- */
 const STATUS_COL = { entwurf: '', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', geprueft: 'blau', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: '' };
