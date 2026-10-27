@@ -79,18 +79,28 @@ function renderChecks() {
     <div class="df"><button class="btn ghost" data-act="close">Schließen</button><button class="btn primary" data-act="summary">Zusammenfassung</button></div>`;
 }
 
-/* ---------- Produktübersicht: nur die Produkte, je Kachel Bild, Name, eine Zeile, Preis ab, „Konfigurieren“ ----------
-   Ruhiger Einstieg: Vorlagen, Kennwerte und Quellen gehören in den Konfigurator, nicht in die Übersicht.
+/* ---------- Produktübersicht: nur die Produkte, je Kachel Bild, Name, Preis ab, „Konfigurieren“ ----------
+   Ruhig: keine Beschreibung in der Kachel; Vorlagen, Kennwerte und Quellen gehören in den Konfigurator.
    Bild = Titelbild aus dem Mitarbeiterbereich (automatisch gerendert oder gewählte Ansicht), sonst erstes Produktbild,
    beim geöffneten Produkt ersatzweise ein frisch gerendertes Vorschaubild. */
 const CAT_ORDER = ['Arbeitsplätze', 'Arbeitstische & Werkbänke', 'Werkstatt- & Materialschränke', 'Schubladenschränke', 'Umwelt- & Gefahrstoffschränke', 'Spinde & Garderobe', 'Kleiderspinde', 'Büroschränke & Regale', 'Registraturen & Container', 'IT-Infrastruktur', 'Lochbleche'];
 const catRank = c => (CAT_ORDER.indexOf(c) + 1) || 99;
+const catalogSorted = () => (P.catalog || []).slice().sort((a, b) => catRank(a.category) - catRank(b.category) || (a.sort || 0) - (b.sort || 0));
+/* Startprodukt ohne ?p= im Link: Der Konfigurator öffnet immer direkt ein Produkt (meist wird er von einer
+   Produktseite aus verlinkt) – das zuletzt geöffnete, sonst das erste der Übersicht. Wechseln über „Produkte“. */
+const LAST_PRODUCT = 'skp-produkt';
+function startProductId() {
+  const open = (P.catalog || []).filter(x => x.live && !x.external);
+  const last = LS.get(LAST_PRODUCT);
+  if (last && open.some(x => x.id === last)) return last;
+  return (catalogSorted().find(x => x.live && !x.external) || {}).id || '';
+}
 // Der Weg des Kunden – überall gleich benannt: Produkt wählen → ausstatten → prüfen → anfragen
 const JOURNEY = `<ol class="pw-steps" aria-label="So funktioniert es"><li class="on"><b>1</b>Produkt wählen</li><li><b>2</b>Ausstattung zusammenstellen</li><li><b>3</b>Zusammenfassung prüfen</li><li><b>4</b>Unverbindlich anfragen</li></ol>`;
 let pwFilter = '';
 function renderCatalog() {
   const page = $('#catalogPage');
-  const list = (P.catalog || []).slice().sort((a, b) => catRank(a.category) - catRank(b.category) || (a.sort || 0) - (b.sort || 0));
+  const list = catalogSorted();
   const cats = [...new Set(list.map(p => p.category || 'Weitere Produkte'))];
   if (pwFilter && !cats.includes(pwFilter)) pwFilter = '';
   const shown = list.filter(p => !pwFilter || (p.category || 'Weitere Produkte') === pwFilter);
@@ -107,7 +117,6 @@ function renderCatalog() {
       <div class="pk-b">
         ${cats.length > 1 ? `<span class="pk-cat">${esc(p.category || 'Weitere Produkte')}</span>` : ''}
         <h2 class="pk-t">${esc(p.name)}</h2>
-        ${p.tagline || p.description ? `<p class="pk-d">${esc(p.tagline || p.description)}</p>` : ''}
         <div class="pk-f">${price(p)}<${tag} class="btn ${cur ? 'grey' : 'primary'} sm" ${go}>${cur ? 'Weiter konfigurieren' : 'Konfigurieren'} ${icon('right', 's')}</${tag.split(' ')[0]}></div>
       </div>
     </article>`;

@@ -11,7 +11,8 @@
      4. Klick-Aktionen (ACTIONS + ACTIONS_EXTRA) mit Sicherheitsnetz für Fehler
      5. Tastatur und 3D-Klicks
      6. Hinweisleisten (Entwurf, geteilte Konfiguration, Bearbeitung im Auftrag)
-     7. Start: Sitzung, Katalog (ein Produkt → direkt öffnen), gespeicherte Konfiguration, Link, Nummer, Vorlage
+     7. Start: Sitzung, Katalog, Produkt (aus dem Link, sonst zuletzt geöffnet bzw. erstes der Übersicht – immer
+        direkt in den Konfigurator), gespeicherte Konfiguration, Link, Nummer, Vorlage
    ===================================================================== */
 const QS = new URLSearchParams(location.search);
 /* ---------- Telefon: schwebende 3D-Ansicht und Großansicht ----------
@@ -277,9 +278,12 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   renderAccount();
   // Nur ein Produkt: kein Pfad „Produkte › …“ (es gibt nichts zu wählen)
   document.body.classList.toggle('single-product', (P.catalog || []).filter(x => !x.external).length < 2);
-  // Live-Umgebung: Gibt es genau ein veröffentlichtes Produkt, startet der Konfigurator direkt damit
-  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live && !x.external).length === 1 ? P.catalog.find(x => x.live && !x.external).id : '');
-  // Ohne Produkt: Produktübersicht
+  // Immer direkt in den Konfigurator: Produkt aus dem Link, sonst das zuletzt geöffnete bzw. erste der Übersicht.
+  // Die Adresse nennt danach das Produkt (Neuladen und Teilen öffnen dasselbe).
+  const linked = QS.get('p') || QS.get('produkt');
+  const pid = linked || startProductId();
+  if (!linked && pid) { const u = new URL(location.href); u.searchParams.set('p', pid); history.replaceState(history.state, '', u); }
+  // Nur ohne veröffentlichtes Produkt: Produktübersicht
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
   let storedItem = null;
   if (QS.get('vorgang')) {
@@ -296,6 +300,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     exposeDebug(); return;
   }
   if (DEF.externalUrl) { location.replace(DEF.externalUrl); return; }
+  if (!P.preview) LS.set(LAST_PRODUCT, P.id);
   if (P.preview) topBar(`<svg class="i s" data-ic="eye"></svg> Vorschau des Entwurfs – nicht öffentlich sichtbar. <a href="/intern/produkte/${esc(P.id)}">Zurück zum Produkt-Assistenten</a>`);
   // Startwerte: gespeicherter Vorgang > geteilter Link > Endproduktnummer > alter Link > Vorlage > zuletzt im Browser > Voreinstellung
   let start = null, name = '', saved = null;
