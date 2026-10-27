@@ -17,6 +17,8 @@ export function attachJoint(node, spec, THREE, unitScale = 1) {
   node.parent.add(joint); joint.add(node);
   node.position.copy(pivot).negate(); node.quaternion.identity(); node.scale.set(1,1,1);
   const restPosition = joint.position.clone(), restRotation = joint.quaternion.clone();
+  // Ruhelage merken: Der Assistent rechnet damit Punkte am Modell in Drehpunkt-Millimeter um
+  joint.userData.rest = { position: restPosition.clone(), quaternion: restRotation.clone() };
   const axis = new THREE.Vector3(spec.axis === 'x' ? 1 : 0, spec.axis === 'y' ? 1 : 0, spec.axis === 'z' ? 1 : 0);
   return { label: spec.label || spec.id, door: spec.kind !== 'height' && spec.kind !== 'custom', opens: spec.kind !== 'height', openWithView: spec.kind === undefined || spec.kind === 'door' || spec.kind === 'slide', value: 0, set(progress) {
     const p = Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0));

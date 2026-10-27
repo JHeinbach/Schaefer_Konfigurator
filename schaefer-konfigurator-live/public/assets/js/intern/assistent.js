@@ -441,6 +441,7 @@ function glbCards(m = E.def.model, path = 'model') {
       <div class="field"><label>Bewegung</label>${sel(`${path}.movements.${i}.type`, [['rotate', 'Drehen (Grad)'], ['translate', 'Schieben (mm)']], x.type, { rerender: false })}</div><div class="field"><label>Achse</label>${sel(`${path}.movements.${i}.axis`, [['y', 'Y (hoch)'], ['x', 'X (quer)'], ['z', 'Z (Tiefe)']], x.axis, { rerender: false })}</div>
       <div class="field"><label>Startwert</label><input data-path="${path}.movements.${i}.from" data-t="num" value="${esc(x.from ?? 0)}"></div><div class="field"><label>Weg bis offen</label><input data-path="${path}.movements.${i}.to" data-t="num" value="${esc(x.to ?? '')}"></div>
       <div class="field"><label>Drehpunkt X / Y / Z (mm)</label><div style="display:flex;gap:6px">${[0, 1, 2].map(k => `<input data-path="${path}.movements.${i}.pivot.${k}" data-t="num" value="${esc((x.pivot || [0, 0, 0])[k])}" style="min-width:0">`).join('')}</div></div></div>
+      ${x.type === 'rotate' ? `<div class="pivot-tools"><span class="small muted">Drehpunkt setzen</span>${PIVOT_PRESETS.map(([k, t]) => btn('pivotPreset', `${path}|${i}|${k}`, t, 'ghost sm')).join('')}${btn('pickPivot', `${path}|${i}`, 'Im 3D wählen …', 'primary sm', 'cube')}</div>` : ''}
       <div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.movements.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>${btn('delItem', `${path}.movements|${i}`, 'Bewegung entfernen', 'danger sm', 'trash')}`)).join('')}${btn('addMovement', path, 'Bewegung hinzufügen', 'ghost sm', 'plus')}`);
   const animations = () => card('Animationen aus der GLB-Datei', 'Vorhandene Clips als Modellfunktionen anbieten. Für vervielfältigte Teile die oben definierten Bewegungen verwenden; importierte Clips steuern die ursprünglichen Bauteile.',
     (m.animations || []).map((x, i) => itemFold(`${path}.animations.${i}`, x.label || x.id, 'GLB-Clip', () => `<div class="grid3"><div class="field"><label>Bezeichnung</label><input data-path="${path}.animations.${i}.label" value="${esc(x.label || '')}"></div><div class="field"><label>Clip</label>${sel(`${path}.animations.${i}.clip`, rep.animationen.map(name => [name, name]), x.clip, { empty: '– Animation –', rerender: false })}</div><div class="field"><label>Art</label>${sel(`${path}.animations.${i}.kind`, [['door', 'Tür'], ['slide', 'Schublade'], ['height', 'Höhenverstellung'], ['custom', 'Weitere Funktion']], x.kind || 'custom', { rerender: false })}</div></div><div class="field"><label>Im Animationsmenü anzeigen</label>${sel(`${path}.animations.${i}.menu`, [['true', 'Ja'], ['false', 'Nein – über Button bedienbar']], x.menu !== false, { t: 'bool', rerender: false })}</div>${btn('delItem', `${path}.animations|${i}`, 'Animation entfernen', 'danger sm', 'trash')}`)).join('') + btn('addAnimation', path, 'Animation hinzufügen', 'ghost sm', 'plus'));
@@ -823,6 +824,14 @@ const ACT = {
     addButton(model, path, motion, motion.assembly ? { assembly: motion.assembly } : motion.ref ? { ref: motion.ref } : motion.name ? { name: motion.name } : model.assemblies?.[0] ? { assembly: model.assemblies[0].id } : {});
     changed({ rerender: true });
   },
+  pickPivot: arg => { const [path, index] = arg.split('|'); E.pickState = { mode: 'pivot', target: { path, index: +index }, items: [] }; paintPickState(); $('#pv', E.el)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
+  pivotPreset: arg => {
+    const [path, index, kind] = arg.split('|');
+    if (applyPivotPreset(path, +index, kind)) return;
+    // Vorschau zum Rechnen nötig: Bearbeitungsansicht öffnen, nach dem Aufbau anwenden
+    E.pendingPivot = { path, index: +index, kind };
+    if (E.previewWorkspace !== 'edit') { E.previewWorkspace = 'edit'; paintStep(); }
+  },
   placeButton: arg => { const [path, index] = arg.split('|'); E.pickState = { mode: 'button', target: { path, index: +index }, items: [] }; paintPickState(); $('#pv', E.el)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
   modelSection: arg => { const [path, section] = arg.split('|'); return editModelSection(path, section); },
   previewMode: mode => { const old = E.pickState; E.pickState = { mode, items: ['nodes','groups'].includes(mode) && ['nodes','groups'].includes(old.mode) ? old.items : [], target: ['nodes','groups'].includes(mode) && ['nodes','groups'].includes(old.mode) ? old.target : null }; E.groupHit = null; paintPickState(); },
@@ -1160,6 +1169,8 @@ async function updatePreview(first) {
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
     clearPickHighlights();
     if (g) stage.setModel(g, { keepView: !first });
+    if (E.isolated && E.isolated.model !== stage.model) E.isolated = null;   // altes Modell ist ersetzt
+    if (E.pendingPivot) { const p = E.pendingPivot; E.pendingPivot = null; if (!applyPivotPreset(p.path, p.index, p.kind)) toast('Drehpunkt konnte nicht berechnet werden: Der Bewegung ist noch kein Bauteil zugeordnet.', { kind: 'err' }); }
     refreshNodeChoices();
     paintPickState();
     const tools = $('#pvTools', E.el), expanded = new Set(tools ? [...tools.querySelectorAll('details[data-assembly][open]')].map(el => el.dataset.assembly) : []);
@@ -1180,17 +1191,99 @@ function paintPickState() {
   const label = $('#pvSelection',E.el);
   if (label) label.textContent = state.mode === 'material' ? 'Material am Modell anklicken.' : state.items.length ? `${state.items.length} Bauteil(e): ${state.items.map(i=>i.label || i.name || i.ref).join(', ')}${state.target ? ' – Auswahl ersetzt die Bauteilauswahl der gewählten Regel.' : ''}` : state.mode === 'groups' ? 'Eine Fläche anklicken, anschließend die gewünschte Baugruppe im Modellbaum wählen.' : state.mode === 'nodes' ? 'Bauteile anklicken. Ein weiterer Klick entfernt sie aus der Auswahl.' : 'Ziehen zum Drehen, Mausrad zum Zoomen.';
   if (label && state.mode === 'button') label.textContent = 'Auf eine Fläche des gewählten Button-Ziels klicken. Die Position bleibt lokal an diesem Ziel verankert.';
+  if (label && state.mode === 'pivot') label.textContent = 'Nur dieses Bauteil wird gezeigt. Auf den Drehpunkt klicken – Kanten und Mitte rasten ein. Abbrechen: „Ansehen“ oder anderen Modus wählen.';
   if (label && E.selectedAssembly && state.mode === 'none') label.textContent = 'Gewählte Baugruppe: ' + (getPath(E.def, E.selectedAssembly.path)?.assemblies?.find(g => g.id === E.selectedAssembly.id)?.label || E.selectedAssembly.id);
   const groupChoices = $('#pvGroups',E.el); if (groupChoices) groupChoices.innerHTML = state.mode === 'groups' && E.groupHit ? E.groupHit.assemblies.map(g => btn('selectAssembly', `${E.groupHit.path}|${g.id}`, 'Baugruppe: ' + esc(g.label), 'ghost sm')).join('') + E.groupHit.ancestors.filter(n=>n.kind === 'group').map(n=>btn('pickGroup',n.ref,esc(n.label || n.name),'ghost sm')).join('') || '<span class="small">Diese Fläche gehört zu keiner CAD-Baugruppe.</span>' : '';
   const actions = $('#pvSelectionActions', E.el); if (actions) { actions.hidden = !state.items.length && !E.selectedAssembly; for (const button of actions.querySelectorAll('[data-act]')) button.hidden = button.dataset.act === 'selectedAssemblyButton' ? !E.selectedAssembly : button.dataset.act !== 'clearPicked' && !state.items.length; }
   clearPickHighlights();
   const stage = E.preview; if (!stage?.model || !E.THREE) return;
+  if (state.mode === 'pivot') { const joint = motionJoint(state.target.path, state.target.index); if (joint) { isolatePart(joint); if (joint.userData.rest) pivotMarker(joint, state.target.index, state.target.path); } }
+  else if (E.isolated) restoreIsolation();
   stage.model.traverseVisible(o=>{if (!o.isMesh) return; const id = selectionIdentity(o); if (state.items.some(i=>i.path===id.path && id.ancestors.some(a=>refContains(i.ref,a.ref))) || E.selectedAssembly?.path === id.path && id.assemblies.some(g => g.id === E.selectedAssembly.id)) {const helper = new E.THREE.BoxHelper(o,0x00a5df); helper.material.depthTest = false; helper.renderOrder = 1000; stage.scene.add(helper); E.pickHighlights.push(helper);}});
   stage.invalidate();
 }
+/* ---------- Drehpunkt am Modell setzen (Schnellwahl oder Klick im 3D) ----------
+   Rechnet im selben Bezugsrahmen wie die Bewegung (Bauteil bzw. Baugruppe in Ruhelage), Ergebnis in Millimetern. */
+const PIVOT_PRESETS = [['mitte', 'Mitte'], ['links', 'Kante links'], ['rechts', 'Kante rechts'], ['oben', 'Kante oben'], ['unten', 'Kante unten']];
+function motionJoint(path, index) {
+  const m = getPath(E.def, path)?.movements?.[index], root = E.preview?.model; if (!m || !root) return null;
+  let wrap = null; root.traverse(o => { if (!wrap && o.userData.modelPath === path) wrap = o; });
+  let joint = null; (wrap || root).traverse(o => { const a = o.userData.pick?.kind === 'motion' && o.userData.pick.anim; if (!joint && a && (a === m.id || a.endsWith(':' + m.id))) joint = o; });
+  return joint;
+}
+function frameLocal(joint, world) {
+  const r = joint.userData.rest, p = joint.worldToLocal(world.clone()).multiply(joint.scale);
+  return p.applyQuaternion(r.quaternion).add(r.position);
+}
+function partBox(joint) {
+  const T = E.THREE, box = new T.Box3(), v = new T.Vector3();
+  joint.updateWorldMatrix(true, true);
+  joint.traverseVisible(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox;
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) box.expandByPoint(frameLocal(joint, v.set(x, y, z).applyMatrix4(o.matrixWorld))); });
+  return box;
+}
+// Klickpunkt an Kanten, Flächen und Mitte einrasten (6 % der Bauteilgröße je Achse)
+function snapPivot(L, box) {
+  const out = L.clone(), size = box.getSize(new E.THREE.Vector3()), c = box.getCenter(new E.THREE.Vector3());
+  for (const k of ['x', 'y', 'z']) { const tol = Math.max(size[k] * .06, 1e-4); if (Math.abs(L[k] - box.min[k]) < tol) out[k] = box.min[k]; else if (Math.abs(L[k] - box.max[k]) < tol) out[k] = box.max[k]; else if (Math.abs(L[k] - c[k]) < tol) out[k] = c[k]; }
+  return out;
+}
+function setPivot(path, index, L, label) {
+  const model = getPath(E.def, path), m = model.movements[index], s = Number(model.scale) || 1;
+  m.pivot = L.toArray().map(v => Math.round(v * 1000 * s * 10) / 10);
+  E.openFolds.add(`${path}.movements.${index}`);
+  changed({ rerender: true });
+  toast(`Drehpunkt ${label}: ${m.pivot.map(v => v.toLocaleString('de-DE')).join(' / ')} mm${m.axis ? ` · Achse ${m.axis.toUpperCase()}` : ''}. Mit „testen“ in der Vorschau prüfen.`, { kind: 'ok' });
+}
+function applyPivotPreset(path, index, kind) {
+  const joint = motionJoint(path, index); if (!joint?.userData.rest) return false;
+  const b = partBox(joint); if (b.isEmpty()) return false;
+  const c = b.getCenter(new E.THREE.Vector3()), m = getPath(E.def, path).movements[index];
+  const L = { mitte: c, links: c.clone().setX(b.min.x).setZ(b.max.z), rechts: c.clone().setX(b.max.x).setZ(b.max.z), oben: c.clone().setY(b.max.y).setZ(b.max.z), unten: c.clone().setY(b.min.y).setZ(b.max.z) }[kind];
+  if (!L) return false;
+  // Türen drehen um die senkrechte Kante, Klappen um die waagrechte
+  if (kind === 'links' || kind === 'rechts') m.axis = 'y'; else if (kind === 'oben' || kind === 'unten') m.axis = 'x';
+  setPivot(path, index, L, (PIVOT_PRESETS.find(p => p[0] === kind) || [])[1] || '');
+  return true;
+}
+// Einzelansicht: nur das bewegte Teil zeigen und heranholen, bis der Drehpunkt gesetzt oder abgebrochen ist
+function isolatePart(joint) {
+  const stage = E.preview; if (!stage?.model) return;
+  if (E.isolated?.joint === joint && E.isolated.model === stage.model) return;
+  restoreIsolation();
+  const hidden = []; stage.model.traverse(o => { if (!o.isMesh || !o.visible) return; let inside = false; for (let p = o; p; p = p.parent) if (p === joint) { inside = true; break; } if (!inside) { o.visible = false; hidden.push(o); } });
+  const box = new E.THREE.Box3().setFromObject(joint), c = box.getCenter(new E.THREE.Vector3()), r = Math.max(box.getSize(new E.THREE.Vector3()).length(), .05);
+  const dir = stage.camera.position.clone().sub(stage.controls.target).normalize();
+  E.isolated = { joint, model: stage.model, hidden, view: { position: stage.camera.position.clone(), target: stage.controls.target.clone() } };
+  // ganz im Bild: Abstand aus Bauteil-Diagonale und Bildwinkel (mit etwas Rand)
+  const fov = E.THREE.MathUtils.degToRad(stage.camera.fov), dist = r / (2 * Math.tan(fov / 2)) * 1.15 / Math.min(1, stage.camera.aspect);
+  stage.flyTo(c.clone().addScaledVector(dir, dist), c, 500);
+}
+function restoreIsolation() {
+  const iso = E.isolated; if (!iso) return; E.isolated = null;
+  for (const o of iso.hidden) o.visible = true;
+  if (E.preview && iso.model === E.preview.model) E.preview.flyTo(iso.view.position, iso.view.target, 500);
+  E.preview?.invalidate();
+}
+function pivotMarker(joint, index, path) {
+  const m = getPath(E.def, path).movements[index], s = Number(getPath(E.def, path).scale) || 1;
+  const local = new E.THREE.Vector3(...(m.pivot || [0, 0, 0])).multiplyScalar(.001 / s);
+  // Ruhelage-Rahmen → Welt: Elternrahmen der Bewegung
+  const world = joint.parent.localToWorld(local.clone());
+  const size = new E.THREE.Box3().setFromObject(joint).getSize(new E.THREE.Vector3()).length();
+  const dot = new E.THREE.Mesh(new E.THREE.SphereGeometry(Math.max(size * .012, .004), 16, 12), new E.THREE.MeshBasicMaterial({ color: 0xe5484d, depthTest: false }));
+  dot.renderOrder = 10; dot.position.copy(E.preview.model.worldToLocal(world)); E.preview.model.add(dot); E.pickHighlights.push(dot);
+}
+
 function onPreviewPick(e) {
   const state = E.pickState, stage = E.preview; if (!E.canEdit || !stage || state.mode === 'none') return;
   const hit = pickPreview(E.THREE,stage.model,stage.camera,stage.renderer.domElement.getBoundingClientRect(),e.clientX,e.clientY); if (!hit) return;
+  if (state.mode === 'pivot') {
+    const joint = motionJoint(state.target.path, state.target.index); if (!joint?.userData.rest) { toast('Die Bewegung ist in der Vorschau noch nicht aufgebaut. Bitte Bauteil oder Baugruppe zuerst wählen.'); return; }
+    const L = snapPivot(frameLocal(joint, new E.THREE.Vector3(...hit.point)), partBox(joint));
+    const { path, index } = state.target; E.pickState = { mode: 'none', items: [], target: null };
+    restoreIsolation(); setPivot(path, index, L, 'gesetzt'); return;
+  }
   if (state.target && state.target.path !== hit.path) { toast('Bitte ein Bauteil aus der zugehörigen GLB-Datei auswählen.'); return; }
   if (state.mode === 'button') {
     const model = getPath(E.def, hit.path), b = model.buttons[state.target.index];
@@ -1224,5 +1317,5 @@ function togglePickedNode(hit) {
   if (i < 0) state.items.push(hit); else state.items.splice(i,1);
   paintPickState();
 }
-function disposePreview() { E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+function disposePreview() { E.isolated = null; E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
 export { fmtEUR, relTime, combinationCount, valueOf };

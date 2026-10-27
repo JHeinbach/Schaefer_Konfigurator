@@ -256,7 +256,10 @@ function secCount(id) { return 0; }
 /* Kategorien wie bei Porsche: jede Kategorie eine Karte, alle geöffnet, einzeln einklappbar.
    Inhalte werden nur neu geschrieben, wenn sich ihr Markup tatsächlich ändert (Scrollposition bleibt ruhig). */
 let catHtml = {};
-function catClosed(id) { return !!(App.ui.catClosed && App.ui.catClosed[id]); }
+// Nebensächliches (Zubehör, Extras, Beispielinhalte) startet eingeklappt; eigene Wahl des Nutzers hat Vorrang
+const secTitleOf = id => String(SEC_TITLE[id] || '');
+const catDefaultClosed = id => ACC.length > 2 && /zubehör|extras|beispiel|weitere|sonstig/i.test(secTitleOf(id));
+function catClosed(id) { return App.ui.catClosed && id in App.ui.catClosed ? !!App.ui.catClosed[id] : catDefaultClosed(id); }
 function renderAcc(only = null) {
   const box = $('#pbody');
   if (!box.children.length || box.dataset.p !== P.id) {

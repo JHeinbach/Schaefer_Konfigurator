@@ -378,7 +378,7 @@ const Shell = (() => {
 
   /* ---------- Empfehlungen: je Grundmodell 3–5 geprüfte Vorlagen ---------- */
   function presetPrice(k) { try { const b = bom(normalize(presetState(k))); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
   function openRecos() {
     const s = App.state, cur = productOf(s), order = [cur, ...productList().filter(p => p !== cur)].filter(Boolean).map(p => p.id);
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationsempfehlungen</h2><p>Geprüfte Vorlagen je Grundmodell – als Ausgangspunkt übernehmen und anpassen. Alle Schränke sind Katalogausführungen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
@@ -391,7 +391,7 @@ const Shell = (() => {
     // Vorlagen-Karten wie im Kundenkonfigurator (Bild, Name, Preis, Pfeil); „Alle ansehen“ öffnet alle Grundmodelle
     $('#recoImgs').innerHTML = list.slice(0, 3).map(([k, p]) => { const pr = presetPrice(k); return `<button class="reco-card" data-act="presetClose" data-arg="${k}" aria-pressed="${!!s && s.preset === k}" aria-label="Vorlage ${esc(p.name)} übernehmen" title="${esc(p.text)}">
         <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
-        <span class="reco-product"><img src="/rack/assets/thumbs/cut-preset-${k}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+        <span class="reco-product"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
         <span class="reco-copy"><span class="reco-name">${esc(p.name)}</span><span class="reco-foot"><b class="reco-price num">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span></span>
       </button>`; }).join('');
   }
@@ -422,7 +422,7 @@ const Shell = (() => {
     const opts = [...Object.entries(PRESETS).map(([k, p]) => ({ v: 'preset:' + k, t: `Vorlage: ${p.name}` })), ...(App.hist.length ? [{ v: 'prev', t: 'Vorherige Version dieser Konfiguration' }] : []), ...list.filter(p => !App.project || p.id !== App.project.id).map(p => ({ v: 'proj:' + p.id, t: `Projekt: ${p.name}` }))];
     if (!cmp.b || !opts.some(o => o.v === cmp.b)) cmp.b = App.hist.length ? 'prev' : opts[0].v;
     const resolve = async v => {
-      if (v.startsWith('preset:')) { const k = v.slice(7); return { s: normalize({ ...clone(DEFAULT_STATE), ...clone(PRESETS[k].state) }), img: `/rack/assets/thumbs/cut-preset-${k}.webp`, name: PRESETS[k].name }; }
+      if (v.startsWith('preset:')) { const k = v.slice(7); return { s: normalize({ ...clone(DEFAULT_STATE), ...clone(PRESETS[k].state) }), img: `/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}`, name: PRESETS[k].name }; }
       if (v === 'prev') return { s: App.hist[App.hist.length - 1], img: null, name: 'Vorherige Version' };
       const p = await Projects.get(v.slice(5)); return { s: normalize(p.state), img: p.thumb, cover: !!p.thumb, name: p.name };
     };

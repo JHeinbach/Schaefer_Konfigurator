@@ -39,7 +39,7 @@ export function createRackEditor(E, cat, changed) {
     const list = R().presets || (R().presets = []);
     box.innerHTML = `<div class="card box">${helpBox('Vorlagen anlegen', 'Am einfachsten im Rack-Konfigurator: Ausführung zusammenstellen, dann im Konto-Menü „Als Vorlage für dieses Produkt speichern“. Alternativ einen gespeicherten Vorgang (z. B. K26-00012) übernehmen. Vorlagen erscheinen im Konfigurator unter „Vorlagen“.')}
       ${list.length ? `<div class="tscroll"><table class="vtable"><thead><tr><th style="width:40px"></th><th>Name</th><th>Beschreibung</th><th>Ausführung</th><th></th></tr></thead><tbody>${list.map((x, i) => `<tr>
-        <td><img src="/rack/assets/thumbs/cut-preset-${encodeURIComponent(x.id)}.webp" alt="" style="width:40px;height:40px;object-fit:contain" onerror="this.style.visibility='hidden'"></td>
+        <td><img src="/rack/assets/thumbs/cut-preset-${encodeURIComponent(x.id)}.webp?v=tb2" alt="" style="width:40px;height:40px;object-fit:contain" onerror="this.style.visibility='hidden'"></td>
         <td><input class="input" data-i="${i}" data-f="name" value="${esc(x.name)}" style="min-width:160px"><div class="small muted mono">${esc(x.id)}</div></td>
         <td><textarea class="input" data-i="${i}" data-f="text" rows="2" style="min-width:220px">${esc(x.text || '')}</textarea></td>
         <td class="small">${esc(stateText(x.state))}</td>

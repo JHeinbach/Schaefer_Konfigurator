@@ -38,7 +38,7 @@ export function registerPublic(r) {
     if (area === 'rack' && !rackVisible(user)) fail(401, 'Der Rack-Katalog ist nur mit Anmeldung sichtbar.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
     const items = await catalog.catalog(user, area, { withDefinition: area === 'rack' });
     // Ein Einstieg für Kunden: der Rack-Bereich erscheint als eigene Kachel, sobald er für diesen Besucher freigegeben ist
-    if (area === 'betrieb' && rackVisible(user)) items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp', external: '/rack', live: true, priceFrom: null, sort: 9999 });
+    if (area === 'betrieb' && rackVisible(user)) items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
     sendJson(res, 200, { items });
   });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {

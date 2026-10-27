@@ -1376,6 +1376,19 @@ body.paged .site-foot { display: none; }
 /* Serienausstattung in der Ausstattungsspalte: lange Katalogtexte linksbündig lesbar */
 .gb .kv { grid-template-columns: minmax(96px, .55fr) minmax(0, 1.45fr); }
 .gb .kv dd { text-align: left; font-weight: 400; color: var(--ink-2); line-height: 1.45; }
+
+/* Werkzeugleiste und Szenenmenü: konzentrische Radien – Knöpfe = Außenradius − Innenabstand, überall gleich */
+.pill-tools, .pill-tools.open { --pt-r: 18px; border-radius: var(--pt-r); }
+.pill-tools .pt { border-radius: calc(var(--pt-r) - var(--pt-pad)); }
+.sp-seg { border-radius: 12px; } .sp-seg .sp-thumb, .sp-seg button { border-radius: 9px; }
+.sp-bg { border-radius: 12px; } .sp-bg i { border-radius: 8px; }
+
+/* Bestückung und Zubehör kompakt: Höheneinheiten-Spalte scrollt in sich, Gerätepalette zweispaltig */
+.rackcol { max-height: min(620px, 72vh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.pal-items { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.pal { padding: 6px 8px; }
+.pal .pvs { width: 48px; height: 36px; }
+@media (max-width: 640px) { .pal-items { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
 </style>
 <link rel="stylesheet" href="/assets/css/model-buttons.css">
 <link rel="stylesheet" href="/assets/css/mobile.css">
@@ -1426,8 +1439,8 @@ body.paged .site-foot { display: none; }
       <div class="pill-tools" id="pillTools" role="toolbar" aria-label="Ansicht">
         <div class="scene-panel" id="scenePanel"><div class="sp-in" id="scenePanelIn"></div></div>
         <div class="pt-row">
-        <button class="pt" id="tScene" aria-expanded="false" aria-controls="scenePanel" title="Szene anpassen" aria-label="Szene anpassen"><svg class="i" data-ic="up"></svg><span class="lbl">Szene anpassen</span></button>
-        <button class="pt" id="tCompare" title="Vergleichen" aria-label="Vergleichen"><svg class="i" data-ic="compare"></svg><span class="lbl">Vergleichen</span></button>
+        <button class="pt" id="tScene" aria-expanded="false" aria-controls="scenePanel" aria-label="Szene anpassen"><svg class="i" data-ic="up"></svg><span class="lbl">Szene anpassen</span></button>
+        <button class="pt" id="tCompare" aria-label="Vergleichen"><svg class="i" data-ic="compare"></svg><span class="lbl">Vergleichen</span></button>
         <button class="pt only3d" id="tDoors" aria-pressed="false" title="Türen öffnen (T)" hidden><svg class="i" data-ic="door"></svg><span class="lbl">Türen</span></button>
         <span class="sep"></span>
         <button class="pt icon" id="tDownload" aria-haspopup="menu" title="Bilder und Export" aria-label="Bilder und Export"><svg class="i" data-ic="download"></svg></button>
