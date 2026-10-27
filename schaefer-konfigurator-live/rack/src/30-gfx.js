@@ -595,21 +595,31 @@ const GFX = (() => {
     }
     return g;
   }
-  // EC-Radialventilatormodul (SideCooler Enterprise/HPC, Herstellerbild): quadratische Trägerplatte silbergrau,
-  // Einlaufdüse, rückwärts gekrümmtes Laufrad zwischen Deck- und Tragscheibe, Außenläufermotor. Blasrichtung +z.
+  // EC-Ventilatormodul SideCooler Enterprise (Herstellerbild IT-Cooling-Enterprise): hellgraue Trägerplatte mit
+  // vier nierenförmigen Durchbrüchen um den Radiallüfter, silberne Motornabe mit Anschlusskabel, Laufrad dahinter,
+  // Ober- und Unterkante als gekantete Auflage. Blasrichtung +z, Plattenvorderseite z = 0.
   function ecModule(size = 260) {
-    return memo('ecModule' + size, () => {
-      const S = mm(size), R = S * 0.4, parts = [];
-      const plate = holedPlate('ecPlate' + size, S, S, mm(2), [circlePath(0, 0, R * 0.86)]);
-      parts.push([plate, '#AEB3B8']);
-      for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) parts.push([new THREE.CylinderGeometry(mm(4), mm(4), mm(3), 12).rotateX(Math.PI / 2), '#7E848A', mat4(sx * (S / 2 - mm(14)), sy * (S / 2 - mm(14)), mm(2))]);
-      const nozzle = new THREE.TorusGeometry(R * 0.88, mm(7), 10, 48); parts.push([nozzle, '#9EA4AA', mat4(0, 0, mm(4))]);
-      const back = new THREE.CylinderGeometry(R, R, mm(2.5), 48).rotateX(Math.PI / 2); parts.push([back, '#3A3E43', mat4(0, 0, -mm(46))]);
-      const shroud = new THREE.TorusGeometry(R * 0.93, mm(2.2), 6, 48); parts.push([shroud, '#4A4F55', mat4(0, 0, -mm(10))]);
-      const nB = 9, bl = new THREE.BoxGeometry(R * 0.5, mm(1.8), mm(34));
-      for (let i = 0; i < nB; i++) { const a = i * Math.PI * 2 / nB; const r = R * 0.62; parts.push([bl, '#2F3337', mat4(Math.cos(a) * r, Math.sin(a) * r, -mm(28), 0, 0, a + 0.75)]); }
-      const motor = new THREE.CylinderGeometry(R * 0.36, R * 0.36, mm(40), 32).rotateX(Math.PI / 2); parts.push([motor, '#1D1F22', mat4(0, 0, -mm(26))]);
-      const cap = new THREE.CylinderGeometry(R * 0.2, R * 0.22, mm(4), 24).rotateX(Math.PI / 2); parts.push([cap, '#8C9298', mat4(0, 0, -mm(4))]);
+    return memo('ecModule2' + size, () => {
+      const S = mm(size), parts = [];
+      const r1 = S * 0.26, r2 = S * 0.45, span = 1.2;   // Niere: Ringsegment ±34°
+      const kidney = c => { const p = new THREE.Path(); const a0 = c - span / 2, a1 = c + span / 2, rm = (r1 + r2) / 2, rr = (r2 - r1) / 2;
+        p.absarc(0, 0, r2, a0, a1, false); p.absarc(Math.cos(a1) * rm, Math.sin(a1) * rm, rr, a1, a1 + Math.PI, false);
+        p.absarc(0, 0, r1, a1, a0, true); p.absarc(Math.cos(a0) * rm, Math.sin(a0) * rm, rr, a0 + Math.PI, a0 + Math.PI * 2, false); return p; };
+      const sh = new THREE.Shape(); const R = mm(10), h = S / 2;
+      sh.moveTo(-h + R, -h); sh.lineTo(h - R, -h); sh.quadraticCurveTo(h, -h, h, -h + R); sh.lineTo(h, h - R); sh.quadraticCurveTo(h, h, h - R, h); sh.lineTo(-h + R, h); sh.quadraticCurveTo(-h, h, -h, h - R); sh.lineTo(-h, -h + R); sh.quadraticCurveTo(-h, -h, -h + R, -h);
+      for (const c of [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4]) sh.holes.push(kidney(c));
+      const plate = new THREE.ExtrudeGeometry(sh, { depth: mm(2), bevelEnabled: false, curveSegments: 20 }); plate.translate(0, 0, -mm(2));
+      parts.push([plate, '#C3C7CB']);
+      for (const sy of [-1, 1]) parts.push([new THREE.BoxGeometry(S, mm(2), mm(70)), '#B5BABF', mat4(0, sy * (h - mm(1)), -mm(36))]);
+      parts.push([new THREE.CylinderGeometry(r2 * 1.02, r2 * 1.02, mm(3), 48).rotateX(Math.PI / 2), '#1E2023', mat4(0, 0, -mm(40))]);
+      const nB = 11, bl = new THREE.BoxGeometry(r2 * 0.55, mm(1.6), mm(30));
+      for (let i = 0; i < nB; i++) { const a = i * Math.PI * 2 / nB, r = r2 * 0.7; parts.push([bl, '#2A2D31', mat4(Math.cos(a) * r, Math.sin(a) * r, -mm(24), 0, 0, a + 0.8)]); }
+      parts.push([new THREE.CylinderGeometry(r1 * 0.95, r1 * 0.95, mm(30), 40).rotateX(Math.PI / 2), '#A9AEB3', mat4(0, 0, -mm(14))]);
+      parts.push([new THREE.CylinderGeometry(r1 * 0.98, r1 * 0.98, mm(2), 40).rotateX(Math.PI / 2), '#D2D6DA', mat4(0, 0, mm(1.5))]);
+      for (const a of [0, Math.PI / 2]) parts.push([new THREE.BoxGeometry(r1 * 1.4, mm(3), mm(2)), '#8E9398', mat4(0, 0, mm(3), 0, 0, a)]);
+      for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; parts.push([new THREE.CylinderGeometry(mm(2.5), mm(2.5), mm(2), 10).rotateX(Math.PI / 2), '#6E7379', mat4(Math.cos(a) * r1 * 0.72, Math.sin(a) * r1 * 0.72, mm(3))]); }
+      const cable = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-r1 * 0.6, r1 * 0.5, mm(3)), new THREE.Vector3(-r1 * 1.1, r1 * 1.0, mm(6)), new THREE.Vector3(-r2 * 0.95, r2 * 0.92, mm(2))]), 12, mm(2.5), 6, false);
+      parts.push([cable, '#121315']);
       return mergeColored(parts);
     });
   }
@@ -620,13 +630,21 @@ const GFX = (() => {
       for (let i = 0; i < w; i += 4) { x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(i, 0, 1, h); x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(i + 2, 0, 1, h); }
     }, { repeat: true });
   }
-  // Filtermatte G3 (BackCooler-Gleichrichter): sandfarbenes Faservlies
+  // Filtermatte G3 (BackCooler-Gleichrichter, Herstellerbild Back-Cooler): sandfarben, fein fleckig gesprenkelt
   function filterMatTex() {
-    return canvasTex('filterMatG3', 512, 512, (x, w, h) => {
-      x.fillStyle = '#CDBB97'; x.fillRect(0, 0, w, h);
+    return canvasTex('filterMatG3b', 512, 512, (x, w, h) => {
+      x.fillStyle = '#D6CBA6'; x.fillRect(0, 0, w, h);
       let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-      x.lineWidth = 0.8;
-      for (let i = 0; i < 2600; i++) { const px = rnd() * w, py = rnd() * h, a = rnd() * Math.PI, l = 6 + rnd() * 16; x.strokeStyle = rnd() < 0.5 ? 'rgba(120,98,60,.22)' : 'rgba(255,246,222,.28)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+      for (let i = 0; i < 9000; i++) { const px = rnd() * w, py = rnd() * h, r = 0.6 + rnd() * 2.6; x.fillStyle = rnd() < 0.55 ? `rgba(150,128,82,${0.12 + rnd() * 0.25})` : `rgba(250,244,220,${0.15 + rnd() * 0.3})`; x.beginPath(); x.ellipse(px, py, r, r * (0.5 + rnd() * 0.6), rnd() * Math.PI, 0, Math.PI * 2); x.fill(); }
+    }, { repeat: true });
+  }
+  // Wärmeübertrager-Gitter SideCooler (Herstellerbild): hellblaue Lamellen mit feinem Raster
+  function gridCoilTex() {
+    return canvasTex('gridCoil', 256, 256, (x, w, h) => {
+      x.fillStyle = '#A9CDEA'; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(40,80,120,.35)'; for (let i = 0; i < h; i += 8) x.fillRect(0, i, w, 1.5);
+      x.fillStyle = 'rgba(255,255,255,.45)'; for (let i = 0; i < w; i += 32) x.fillRect(i, 0, 2, h);
+      x.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 4; i < h; i += 8) x.fillRect(0, i, w, 1);
     }, { repeat: true });
   }
   // Bürstenleiste (Kabeldurchführung): Rahmen + Borstenkämme
@@ -673,7 +691,7 @@ const GFX = (() => {
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,
     perfSheet, perfPanel, rail19, holeStrip, slotPanel,
-    screwM6, screwBlack, thumbScrew, hinge, FAST, rackMountSet, rackMountSetFar, driveHead, swingHandle, levelFoot, castor, fanUnit, ecModule, finTex, filterMatTex, brushStrip, earthStrap, InstanceBin,
+    screwM6, screwBlack, thumbScrew, hinge, FAST, rackMountSet, rackMountSetFar, driveHead, swingHandle, levelFoot, castor, fanUnit, ecModule, finTex, filterMatTex, gridCoilTex, brushStrip, earthStrap, InstanceBin,
     clearCache: prefix => { for (const k of [...cache.keys()]) if (!prefix || k.startsWith(prefix)) { const v = cache.get(k); if (v && v.dispose) v.dispose(); cache.delete(k); } },
   };
 })();
