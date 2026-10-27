@@ -1,0 +1,5 @@
+{
+  "hinweis": "Umgebungslicht (HDRI) als RGBE-PNG, 1024 × 512, aus den lokalen Poly-Haven-Dateien in 3D Modelle/_SCHAEFER_3D_KIT verkleinert. Lizenz CC0 1.0.",
+  "studio_small_09.rgbe.png": { "name": "Studio Small 09", "author": "Sergej Majboroda", "licence": "CC0 1.0", "source": "https://polyhaven.com/a/studio_small_09" },
+  "photo_studio_01.rgbe.png": { "name": "Photo Studio 01", "author": "Sergej Majboroda", "licence": "CC0 1.0", "source": "https://polyhaven.com/a/photo_studio_01" }
+}

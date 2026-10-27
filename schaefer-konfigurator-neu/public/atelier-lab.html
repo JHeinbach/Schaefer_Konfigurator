@@ -1,0 +1,30 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Atelier Labor</title>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#ddd}canvas{position:fixed;inset:0;width:100%;height:100%}#hs,#lb{position:fixed;inset:0;pointer-events:none}</style></head>
+<body><canvas id="c"></canvas><div id="hs"></div><div id="lb"></div>
+<script type="module">
+import { createStage } from '/atelier/js/stage.js';
+import { buildModel } from '/assets/js/builders/index.js';
+import { initKit, defineMaterials } from '/assets/js/kit.js';
+const q = new URLSearchParams(location.search);
+const st = createStage({ canvas: document.getElementById('c'), hotspotLayer: document.getElementById('hs'), labelLayer: document.getElementById('lb') });
+initKit(st.renderer); defineMaterials();
+await st.init(q.get('mood') || 'studio');
+const def = (await (await fetch('/api/produkt/spind')).json()).definition;
+const vals = JSON.parse(q.get('v') || '{}');
+const g = await buildModel(def, Object.assign({ abteile: '3', abteilbreite: '300', unterbau: 'sockel', verschluss: 'zylinder', korpus: '7035', tuer: '5010' }, vals));
+st.setInsets({ right: +(q.get('right') || 460), top: 70 }, { instant: true });
+st.setModel(g, { mode: q.get('mode') || 'instant' });
+if (q.get('intro')) st.playIntro(); else st.frame(q.get('view') || 'hero', { instant: true });
+window.st = st; window.done = true;
+window.tune = o => { if (o.rot != null) st.scene.environmentRotation.y = o.rot; if (o.exp != null) st.renderer.toneMappingExposure = o.exp; if (o.key != null) st.key.intensity = o.key; if (o.env != null) st.scene.environmentIntensity = o.env; st.invalidate(); };
+import * as T from 'three'; import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+window.probe = (variant) => {
+  const g = st.composer.passes[1], r = st.renderer;
+  if (variant === 'noprod') st.scene.getObjectByName('Produkt').visible = false;
+  if (variant === 'nofloor') st.scene.getObjectByName('Boden').visible = false;
+  g.overrideVisibility(); g.renderOverride(r, g.normalMaterial, g.normalRenderTarget, 0x7777ff, 1.0); g.restoreVisibility();
+  const q = new FullScreenQuad(new T.MeshBasicMaterial({ map: variant === 'depth' ? g.depthTexture : g.normalRenderTarget.texture }));
+  r.setRenderTarget(null); r.toneMapping = T.NoToneMapping; q.render(r); return 'ok';
+};
+</script></body></html>
