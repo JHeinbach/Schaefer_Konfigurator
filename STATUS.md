@@ -1,3 +1,16 @@
+<!-- claude:rack-realismus-20261027:start -->
+## Rack-Konfigurator: Katalogabgleich IT-Rack und Darstellung nach Katalogfotos – 27.10.2026, 11:15 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #482358):** Broschüre IT_Rack_D.pdf und Referenzbilder auswerten, Produkte deutlich realistischer darstellen (komplette Serverlösungen, Kaltgänge, Schränke, PDU-Leisten, Schlösser, Füße, Lüfter, Cooling) und Daten sauber auf den Katalog stützen.
+- **Daten:** Alle 235 Komplettschrank-Bestellnummern des Katalogs (mit Seite) liegen in `docs/rack-katalog/schrank-bestellnummern.json`. Der neue Test `tests/rack-katalog.test.mjs` prüft in beide Richtungen: Der Konfigurator erfindet keine Nummer und erreicht jede Katalognummer. **Druckfehler Katalog S. 57** (PX mit Rückwand 600 × 2.000, 2 Lochwinkel: gedruckt sind die Nummern der 800-mm-Ausführung) ist dokumentiert und muss mit SCHÄFER geklärt werden.
+- **3D:** Kaltgang nach iQdata Cold Section: Rahmen-Schiebetür mit ESG-Fenster (vorher war das Glas durch ein massives Türblatt verdeckt), Muschelgriffe, Schienenträger-Blende, Alu-T/L 50 × 50 × 2, PC-Dach bläulich-transparent, LED-Leuchte im Datenblattmaß 1.197 × 297 mm, Schild „KALTGANG“ entfernt. Sockelecken in Schrankfarbe mit 5 versetzten Langlochreihen und Stellfüßen, Stellfuß Ø 60 mm, Doppel-Lenkrolle, Filterlüfter mit durchgehenden Lamellen, Schwenkhebelgriff langrund mit Zylinder unten, iFlex-Endkappen Alu natur, Wabenlochung in der Fernansicht dichter, RAL 9005 mit sichtbaren Kanten.
+- **Bilder:** `SHOT_VERSION` sv8. Alle 24 Vorlagen (11 Ansichten + Kartenbild) sind neu erzeugt, mit dem neuen Werkzeug `tools/rack/vorlagenbilder.mjs` (Headless-Chrome). Referenzatlas: `docs/rack-katalog/REFERENZATLAS.md`.
+- **Prüfungen (lokal):** 264/264 Tests, Typen, Format und Build ohne Befunde. Im Browser (lokaler Server im Worktree, `/rack`) geprüft: Kaltgangtüren öffnen und schließen, Vorlagen laden die sv8-Bilder, keine neuen Konsolenfehler.
+- **GitHub:** Branch `feat/rack-realismus`, [PR #42](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/42) offen, nicht gemergt, kein Deployment. Worktree `.claude/worktrees/rack-realismus`.
+- **Offen:** Optionsbilder (`rack/assets/options/`) noch alter Stand. SideCooler, BackCooler und Slot-InCooler nicht gegen hochaufgelöste Herstellerfotos geprüft. Langlochmaße am Sockel aus Fotos geschätzt.
+
+<!-- claude:rack-realismus-20261027:end -->
+
 <!-- claude:uebersicht-20261027:start -->
 ## Handy-Popup stabil, aufgeräumte Produktübersicht mit automatischen Renders, Ordnerstruktur – 27.10.2026, Claude Code
 
