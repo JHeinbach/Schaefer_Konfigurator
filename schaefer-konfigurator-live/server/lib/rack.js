@@ -82,12 +82,12 @@ function loginHtml() {
 :root{--brand:#009FE3;--ink:#15191E;--ink3:#69727C;--bg:#F5F7F9;--line:#E6E9EC;--err:#C23A30}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(1200px 520px at 78% -120px,#fff 0%,rgba(255,255,255,0) 70%),var(--bg);color:var(--ink);font:400 14px/1.5 Inter,system-ui,sans-serif}
 .card{width:min(440px,100%);background:#fff;border-radius:20px;padding:32px;box-shadow:0 2px 6px rgba(15,23,32,.06),0 22px 52px -14px rgba(15,23,32,.24)}
-.word{display:inline-grid;line-height:1;color:var(--brand)}.word img{display:block;height:30px;width:auto}.word small{margin-top:4px;font-size:7.2px;font-weight:600;letter-spacing:.21em;text-transform:uppercase;color:#434B54}
+.word{display:inline-grid;line-height:1;color:var(--brand)}.word img{display:block;height:46px;width:auto}
 h1{font-size:24px;margin:22px 0 6px;letter-spacing:-.02em}p{color:var(--ink3);margin:0 0 18px}label{display:block;font-weight:500;margin:12px 0 6px}
 input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font:inherit}input:focus{outline:2px solid var(--brand);outline-offset:1px}
 button,a.btn{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-top:16px;border:0;border-radius:10px;background:#0072A8;color:#fff;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 a.btn.ghost{background:#F0F2F5;color:var(--ink)}.err{color:var(--err);margin-top:10px}.small{font-size:12px;margin-top:16px}.or{display:flex;align-items:center;gap:10px;color:var(--ink3);margin:22px 0 4px;font-size:12px}.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
-</style></head><body><main class="card"><span class="word" aria-label="SCHÄFER IT-Systems"><img src="/assets/img/schaefer-logo.png" alt="" width="983" height="195"><small>IT-Systems</small></span>
+</style></head><body><main class="card"><span class="word"><img src="/assets/img/schaefer-it-systems-logo.png" alt="SCHÄFER IT-Systems" width="983" height="195"></span>
 <h1>Rack-Konfigurator</h1><p>Bitte melden Sie sich mit Ihrem Kundenkonto oder als Mitarbeiter an. Es gelten dieselben Konten wie im SCHÄFER Konfigurator.</p>
 <form id="f" novalidate><label for="m">E-Mail-Adresse (Kundenkonto)</label><input id="m" type="email" autocomplete="username" required><label for="p">Passwort</label><input id="p" type="password" autocomplete="current-password" required>
 <div class="err" id="e" role="alert" hidden></div><button>Anmelden</button></form>
