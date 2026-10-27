@@ -4,11 +4,13 @@
    Inhalt
      1. Liste aller Produkte mit Stand: veröffentlicht, Entwurf offen, offline, archiviert
      1b Datenqualität des Materialstamms (doppelte SAP-/Shop-Nummern, uneinheitliche Preise) – aufklappbar
+     1c Fehlende Bilder für die Produktübersicht automatisch aus der Kundenansicht erstellen (titelbild.js)
      2. Neues Produkt: Name + Startpunkt wählen (Spind-Baukasten, eigenes GLB, Bilder, leer, Kopie)
         → öffnet den Produkt-Assistenten; „Mit KI importieren“ → ki-import.js
    ===================================================================== */
 import { BEREICH, can, go, pageHead, helpBox, noteBox, fail, esc, icon, api, $, $$ } from './app.js';
 import { openDialog, relTime, errHtml } from '../ui.js';
+import { autoCoversFor } from './titelbild.js';
 
 const STATE = p => p.status === 'archiviert' ? ['grau', 'archiviert'] : p.live ? ['gruen', `veröffentlicht · Version ${p.publishedVersion}`] : p.publishedVersion ? ['gelb', 'offline'] : ['grau', 'noch nie veröffentlicht'];
 
@@ -18,11 +20,16 @@ export async function render(el, params = {}) {
   el.innerHTML = pageHead({ title: 'Produkte', lead: 'Was Kunden im Konfigurator sehen.', acts: r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button>${BEREICH !== 'rack' ? `<a class="btn ghost" href="/intern/produkte/ki-import">${icon('wand', 's')} Mit KI importieren</a>` : ''}` : '' })
     + helpBox('Wie Änderungen sichtbar werden', 'Bearbeitungen werden erst mit „Als Entwurf speichern“ gesichert. Erst „Veröffentlichen“ macht den gespeicherten Entwurf für Kunden sichtbar.')
     + (r.darfBearbeiten ? '' : noteBox('eye', 'Nur ansehen', 'Ihre Rolle darf Produkte ansehen und im Konfigurator testen, aber nicht ändern. Änderungswünsche bitte an das Produktmanagement.'))
-    + `<div class="prod-grid">${r.items.map(p => { const [c, t] = STATE(p); return `<a class="card prod-card" href="/intern/produkte/${encodeURIComponent(p.id)}">
+    + `<div class="prod-grid">${r.items.map(p => { const [c, t] = STATE(p); return `<a class="card prod-card" data-pid="${esc(p.id)}" href="/intern/produkte/${encodeURIComponent(p.id)}">
         <span class="im">${p.image || p.rackModel ? `<img src="${esc(p.image || '/rack/assets/thumbs/cut-model-' + p.rackModel + '.webp')}" alt="">` : icon('cube', 'xl')}<span class="badges"><span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf offen</span>' : ''}</span></span>
         <span class="bd"><b>${esc(p.name)}</b><span class="small muted">${esc(p.tagline || p.category || '')}</span><span class="m"><span>${p.characteristics} Merkmale</span><span>${p.articles} Artikel</span><span>${p.konfigurationen} Konfigurationen</span>${p.draftUpdatedAt ? `<span>geändert ${relTime(p.draftUpdatedAt)}${p.draftUpdatedBy ? ' von ' + esc(p.draftUpdatedBy) : ''}</span>` : ''}</span></span></a>`; }).join('')}</div>`;
   $('#neu') && ($('#neu').onclick = () => newProduct(r.items, r.grundmodelle));
   if (BEREICH !== 'rack') quality(el).catch(() => { /* Datenqualität ist ein Zusatz – die Liste bleibt nutzbar */ });
+  // 1c. Jedes Produkt braucht ein Bild für die Übersicht: fehlende im Hintergrund rendern und sofort einsetzen
+  if (r.darfBearbeiten) autoCoversFor(r.items, { alive: () => el.isConnected, onDone: p => {
+    const im = $(`[data-pid="${CSS.escape(p.id)}"] .im`, el); if (!im || !p.image) return;
+    const img = im.querySelector('img'); if (img) img.src = p.image; else im.insertAdjacentHTML('afterbegin', `<img src="${esc(p.image)}" alt="">`);
+  } });
   // Aus der Befehlsleiste: „Neues Produkt“ öffnet den Dialog direkt
   if ($('#neu') && params.query && params.query.get('neu') === '1') { history.replaceState(null, '', location.pathname); newProduct(r.items, r.grundmodelle); }
 }

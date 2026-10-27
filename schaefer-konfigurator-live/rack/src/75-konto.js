@@ -35,7 +35,8 @@ async function loadRackProducts() {
   try {
     const r = await API.call('/api/katalog');
     K.catalog = r.items || [];
-    const defs = K.catalog.map(i => i.definition).filter(Boolean);
+    // Titelbild der Übersicht (Mitarbeiterbereich: automatisch gerendert oder gewählte Ansicht) reist mit der Definition
+    const defs = K.catalog.filter(i => i.definition).map(i => ({ ...i.definition, _cover: i.image || null }));
     // Mitarbeiter: Entwurfsstand eines Produkts testen (/rack?entwurf=<Produkt>, aus der Produktpflege)
     const pid = new URLSearchParams(location.search).get('entwurf');
     if (pid && isStaff()) {

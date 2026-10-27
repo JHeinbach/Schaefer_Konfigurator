@@ -23,6 +23,8 @@ export type Timestamp = Date | string;
 export type Numeric = string;
 /** BIGINT: pg liefert Text, PGlite Zahl – im Service-Layer immer mit Number() lesen */
 export type BigIntValue = string | number;
+/** Herkunft des Titelbilds (Migration 0010): automatisch gerendert oder gewählt, von wem, wann */
+export type CoverMeta = { auto?: boolean; by?: string; at?: string };
 
 /* 2. Aufzählungen */
 export type RoleCode = 'ADMIN' | 'SALES' | 'PRODUCT' | 'TECHNICIAN';
@@ -78,6 +80,9 @@ export interface Tables {
     created_by: string; created_at: Timestamp; updated_at: Timestamp;
     /** Bereich aus Migration 0009 – betrieb = Betriebseinrichtung, rack = IT-Racks */
     area: ProductArea;
+    /** Titelbild der Produktübersicht aus Migration 0010 (/media/<id>/bild) */
+    cover_image: string | null;
+    cover_meta: CoverMeta;
   };
   product_versions: { product_id: string; version: number; definition: ProductDefinition; published_at: Timestamp; published_by: string; note: string };
   components: {

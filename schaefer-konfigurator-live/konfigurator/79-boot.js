@@ -5,7 +5,7 @@
    Aufruf: /konfigurator?p=<produkt>[&vorlage=<id>][&vorgang=<K26-…>][&nr=<Endproduktnummer>][&entwurf=1][#cfg=<Code>]
    ---------------------------------------------------------------------
    Inhalt
-     1. Ansichten (Konfigurator, Produktwelt, Meine Konfigurationen)
+     1. Ansichten (Konfigurator, Produktübersicht, Meine Konfigurationen)
      2. Qualitätsstufe setzen
      3. Konfiguration starten
      4. Klick-Aktionen (ACTIONS + ACTIONS_EXTRA) mit Sicherheitsnetz für Fehler
@@ -34,11 +34,17 @@ const StageFloat = createStageFloat({
     }
   },
 });
+/* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
+   Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
+   übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */
+const captureCover = () => Stage.renderBlob(1600, 1200, { transparent: true, samples: 32 });
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;
   document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');
+  // Wo bin ich? Kopfzeile markiert den aktuellen Bereich
+  $$('.gh-r [data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === v));
   $('#catalogPage').classList.toggle('on', v === 'catalog');
   $('#projectsPage').classList.toggle('on', v === 'projects');
   if (v !== 'config' && Shell.summary.isOpen) Shell.summary.close();
@@ -49,7 +55,7 @@ function showView(v) {
   window.scrollTo({ top: 0, behavior: 'instant' });
   StageFloat.check();
   Motion.enter(v);
-  document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produktwelt', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
+  document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produkte', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
 }
 const QUAL = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 function setQuality(q) {
@@ -77,9 +83,8 @@ const ACTIONS = {
   export: k => doExport(k),
   request: () => openRequest(),
   undo: () => undo(),
-  pwJump: id => { const el = document.getElementById(id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: Motion.reduce ? 'auto' : 'smooth' }); },
   qual: q => { closeOverlays(); setQuality(q); },
-  pwPreset: id => { showView('config'); ACTIONS.preset(id); },
+  pwFilter: c => { pwFilter = c || ''; renderCatalog(); },
   feasApply: () => { const n = App.feasNext; closeOverlays(); if (n) { set(() => clone(n), { quiet: true }); toast('Konfiguration angepasst', { undo: true }); } },
   gross: () => { App.ui.gross = !App.ui.gross; LS.set('skp-gross', App.ui.gross ? '1' : '0'); renderAll(); },
   toSummary: () => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }),
@@ -244,7 +249,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q;
       Stage.applyQuality();
       startWith({}); showView('config'); Shell.views.setMode('3d');
-      serveEditorPreview({ productId: pid, apply: definition => {
+      serveEditorPreview({ productId: pid, capture: captureCover, apply: definition => {
         DEF = P.def = definition; evMemo.clear(); buildSections();
         Shell.views.invalidateKey(); applyState(normalize(App.state || {}), { fit: false });
       } });
@@ -262,9 +267,11 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   $$('[data-legal]').forEach(a => { a.href = CONFIG.url(a.dataset.legal); });
   await Promise.all([loadSessionUser(), loadCatalog()]);
   renderAccount();
+  // Nur ein Produkt: kein Pfad „Produkte › …“ (es gibt nichts zu wählen)
+  document.body.classList.toggle('single-product', (P.catalog || []).filter(x => !x.external).length < 2);
   // Live-Umgebung: Gibt es genau ein veröffentlichtes Produkt, startet der Konfigurator direkt damit
   const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live).length === 1 ? P.catalog.find(x => x.live).id : '');
-  // Ohne Produkt: Produktwelt des Konfigurators
+  // Ohne Produkt: Produktübersicht
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
   let storedItem = null;
   if (QS.get('vorgang')) {

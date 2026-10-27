@@ -1,3 +1,16 @@
+<!-- claude:uebersicht-20261027:start -->
+## Handy-Popup stabil, aufgeräumte Produktübersicht mit automatischen Renders, Ordnerstruktur – 27.10.2026, Claude Code
+
+- **Auftrag (Prompt #480155):** Popup-Animation auf dem Handy (Spind und Rack) ohne Ruckeln und ohne falsches Ein-/Ausblenden; Einstiegsübersicht aufräumen (nur Produkte + „Konfigurieren“, Nutzer weiß immer, wo er ist); jedes neue Produkt automatisch mit Render in der Übersicht, Bild (Ansicht und Konfiguration) wählbar; Ordnerstruktur klären.
+- **Popup:** sticky-Ansatz aus PR #39 übernommen (kein JavaScript je Scrollbild) und nachgebessert: Höhenänderungen durch die Adressleiste vermessen nicht mehr neu und holen kein verschobenes Fenster zurück; 28 px Toleranz beim Lösen (kein Hin- und Herschalten); verschobenes Fenster tritt unterhalb der Ausstattung weich zurück; Parken bleibt bis zum Antippen der Lasche erhalten (auch nach Rückkehr nach oben und durch die Großansicht).
+- **Übersicht:** „Produktwelt“ ersetzt durch „Produkte“: Raster mit Bild, Name, einer Zeile, Preis ab, „Konfigurieren“; Kategoriefilter; Konfigurationsleiste dort ausgeblendet; Kopfzeile markiert den Bereich; im Konfigurator Pfad „Produkte › Name“; „Produkt wechseln“ führt in die Übersicht. Rack gleich aufgebaut, erster Besuch startet in der Übersicht.
+- **Titelbild:** Migration `0010_titelbild` (`products.cover_image`, `cover_meta`) – unabhängig von Versionen, sofort sichtbar. Route `PUT /api/intern/produkte/:id/titelbild`. Kundenansicht rendert auf Anfrage (`editor-preview.js`: capture) freigestellt und zugeschnitten; Produktliste und Assistent erstellen fehlende Bilder automatisch, nach Veröffentlichung wird ein automatisches Bild erneuert; „Diese Ansicht verwenden“ übernimmt Blickwinkel und Ausstattung der Kundenansicht.
+- **Ordner:** `SCHAEFER Konfigurator-Plattform` und `SCHAEFER Rack-Konfigurator` nach `archiv/` (Pfade in Import, Test, launch.json, Doku nachgezogen); `ORDNER.md` erklärt alle Ordner; Root-`.gitignore` für lokale Reste.
+- **Prüfungen (lokal):** 261/261 Tests (neu `tests/titelbild.test.mjs`), Typen, Format, Build. Browser 375×812 und Desktop: Scrollen/Haften/Toleranz, Verschieben nach unten + Zurücktreten, Parken über Hochscrollen hinweg, Lasche; Rack ebenso; automatische Renders für 9 Spind- und 6 Rack-Produkte, gewählte Ansicht übernommen. Nicht auf echtem iPhone geprüft.
+- **GitHub:** Branch `feat/uebersicht-und-mobil` (Basis `origin/main` + PR #39). Kein Deployment ausgelöst.
+
+<!-- claude:uebersicht-20261027:end -->
+
 <!-- claude:iphone-sticky-20261026:start -->
 ## iPhone-Fenster auf sticky-Basis, PR #38 zurückgenommen – 26.10.2026, Claude Code
 

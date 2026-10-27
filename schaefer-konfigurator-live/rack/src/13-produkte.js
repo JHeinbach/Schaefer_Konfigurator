@@ -32,7 +32,7 @@ function rackProduct(def) {
   const a = r.allowed || {};
   return {
     id: String(def.id), model: r.model, name: String(def.name || MODELS[r.model].name), line: String(def.tagline || MODELS[r.model].line),
-    description: String(def.description || ''), image: (def.images || [])[0] || null, version: def._version || null, draft: !!def._draft,
+    description: String(def.description || ''), image: def._cover || (def.images || [])[0] || null, version: def._version || null, draft: !!def._draft,
     allowed: { widths: numList(a.widths), hes: numList(a.hes), depths: numList(a.depths), colors: strList(a.colors), ntVariants: strList(a.ntVariants) },
     presets: (Array.isArray(r.presets) ? r.presets : []).filter(p => p && p.id && p.state && typeof p.state === 'object')
       .map(p => ({ id: String(p.id), name: String(p.name || p.id), text: String(p.text || ''), state: p.state })),
@@ -58,7 +58,7 @@ function productOf(s) {
   return RACK_PRODUCTS.find(x => x.model === s.model) || null;
 }
 const productName = s => { const p = productOf(s); return p ? p.name : (MODELS[s.model] || {}).name || ''; };
-/** Produkt nach ID (Auswahlkarten, Produktwelt); productById ist die Zubehör-Suche aus 11-products.js */
+/** Produkt nach ID (Auswahlkarten, Produktübersicht); productById ist die Zubehör-Suche aus 11-products.js */
 const rackProductById = id => PRODUCT_MAP.get(id) || null;
 
 /* ---------- 2. Startdefinitionen ---------- */

@@ -6,7 +6,7 @@ Verbindliche Arbeitsgrundlage für KI-Agenten (Claude, Codex, Cursor, Copilot �
 
 3D-Produktkonfigurator für SCHÄFER-Betriebseinrichtung (Spinde, Werkstatt-/Material-/Büroschränke, Umweltschränke, Registratur) mit Kundenportal, Mitarbeiterbereich (Vertrieb, Verwaltung, Produktmanagement, Technik) und Produkt-Assistent. Veröffentlicht über Vercel (`konfig.hnbdev.de`), Datenbank PostgreSQL bei Supabase.
 
-Andere Ordner im Repository (`SCHAEFER Konfigurator-Plattform`, `SCHAEFER Rack-Konfigurator`) sind **eigenständige** ältere Projekte – nicht anfassen, außer der Auftrag verlangt es ausdrücklich. Der Rack-Konfigurator läuft seit 26.10.2026 als eigener Bereich **IT-Racks** in Live: Konfigurator `/rack`, Mitarbeiterbereich `/rack/intern`, Rack-Produkte in derselben Datenbank (`products.area = 'rack'`, `definition.engine = 'rack'`, Berechnung `server/lib/rack-engine.js`). Konten, Kunden und Team sind gemeinsam. Details: `rack/README.md`; weiterentwickelt wird er dort. Das Produkt **AST31 ist bewusst nicht** in Live übernommen.
+Andere Ordner im Repository (`archiv/SCHAEFER Konfigurator-Plattform`, `archiv/SCHAEFER Rack-Konfigurator`) sind **eigenständige** ältere Projekte – nicht anfassen, außer der Auftrag verlangt es ausdrücklich. Der Rack-Konfigurator läuft seit 26.10.2026 als eigener Bereich **IT-Racks** in Live: Konfigurator `/rack`, Mitarbeiterbereich `/rack/intern`, Rack-Produkte in derselben Datenbank (`products.area = 'rack'`, `definition.engine = 'rack'`, Berechnung `server/lib/rack-engine.js`). Konten, Kunden und Team sind gemeinsam. Details: `rack/README.md`; weiterentwickelt wird er dort. Das Produkt **AST31 ist bewusst nicht** in Live übernommen.
 
 ## 2. Tech-Stack
 

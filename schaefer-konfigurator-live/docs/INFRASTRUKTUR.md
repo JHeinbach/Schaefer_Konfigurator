@@ -152,7 +152,7 @@ schaefer-konfigurator-live/
 | **Vorschau** (Vercel) | eigenes Supabase-Projekt oder -Branch empfohlen (darf `seed.sql`-Testdaten enthalten) | Blob | immer an | Workflow mit Ziel „vorschau“ |
 | **Produktion** (Vercel) | Supabase (ohne Testdaten) | Blob | an, bis bewusst `ZUGANG_AKTIV=0` | Workflow mit Ziel „produktion“ |
 
-Die bisherige große Plattform (`SCHAEFER Konfigurator-Plattform`, SQLite, Port 5180) und der Rack-Konfigurator bleiben unverändert daneben bestehen.
+Die bisherige große Plattform (`archiv/SCHAEFER Konfigurator-Plattform`, SQLite, Port 5180) und der Rack-Konfigurator bleiben unverändert daneben bestehen.
 
 ## 8. Daten: was liegt wo
 

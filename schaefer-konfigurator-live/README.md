@@ -187,7 +187,7 @@ npm run glb -- modell.glb
 
 ## Entwicklung und Prüfung
 
-Vor Änderungen [AGENTS.md](AGENTS.md) lesen. Die benachbarten Ordner `SCHAEFER Konfigurator-Plattform` und `SCHAEFER Rack-Konfigurator` sind eigenständige Projekte.
+Vor Änderungen [AGENTS.md](AGENTS.md) lesen. Die Ordner `archiv/SCHAEFER Konfigurator-Plattform` und `archiv/SCHAEFER Rack-Konfigurator` sind eigenständige Projekte.
 
 Für die tägliche Entwicklung:
 

@@ -5,7 +5,7 @@
       "name": "rack",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "SCHAEFER Rack-Konfigurator/tools/devserver.py"
+        "archiv/SCHAEFER Rack-Konfigurator/tools/devserver.py"
       ],
       "port": 5178,
       "autoPort": true
@@ -15,7 +15,7 @@
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "--disable-warning=ExperimentalWarning",
-        "SCHAEFER Konfigurator-Plattform/server/index.js"
+        "archiv/SCHAEFER Konfigurator-Plattform/server/index.js"
       ],
       "port": 5180,
       "autoPort": true
@@ -25,7 +25,7 @@
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "--disable-warning=ExperimentalWarning",
-        "SCHAEFER Konfigurator-Plattform/tools/dev-server.mjs"
+        "archiv/SCHAEFER Konfigurator-Plattform/tools/dev-server.mjs"
       ],
       "port": 5181,
       "autoPort": true

@@ -466,3 +466,14 @@ ul.issues { list-style: none; margin: 8px 0 18px; padding: 0; display: grid; gap
 ul.issues li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); }
 ul.issues li.err { box-shadow: inset 3px 0 0 var(--err, #e5484d); }
 ul.issues li.hint { box-shadow: inset 3px 0 0 var(--line-2); }
+
+/* ---------- Titelbild der Produktübersicht (Produkt-Assistent) ---------- */
+.cover-tool { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 18px 18px; }
+.preview-status + [data-cover-slot] .cover-tool { border-top: 1px solid var(--hair); }
+.cover-img { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 12px; color: var(--ink-3); background: radial-gradient(ellipse 90% 80% at 50% 35%, #FFFFFF, #E9EDF0); box-shadow: inset 0 0 0 1px var(--hair); }
+.cover-img img { width: 100%; height: 100%; object-fit: contain; }
+.cover-img .spinner { position: absolute; }
+.cover-tool.busy .cover-img img { opacity: .45; }
+.cover-txt { display: grid; gap: 4px; min-width: 0; }
+.cover-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 560px) { .cover-tool { grid-template-columns: 1fr; } .cover-img { max-width: 220px; } }

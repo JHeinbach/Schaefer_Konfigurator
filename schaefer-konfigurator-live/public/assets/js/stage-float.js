@@ -24,6 +24,10 @@ export const FLOAT_GAP = 8;
 export const FLOAT_RATIO = .58;
 // Eigenfrequenz der kritisch gedämpften Feder (1/s): weicher Start, ~0,45 s bis zur Ruhe, ohne Nachwippen
 export const SPRING_W = 13;
+// Haftende Bühne löst sich erst, wenn sie so weit (px) wieder nach unten gescrollt ist
+export const UNSTICK_TOLERANCE = 28;
+// Höhenänderungen darunter (Adressleiste von Safari/Chrome) vermessen nicht neu
+export const RELAYOUT_HEIGHT = 160;
 const EASE = 'cubic-bezier(.32, .72, 0, 1)';
 
 // Kamera-Zoom, damit das Bild der Bühne in den flacheren Streifen passt
@@ -131,6 +135,8 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     report(on ? 'float' : 'docked');
   }
   const panelVisible = () => { const p = panel.getBoundingClientRect(); return p.bottom > geo.y0 + 120 && p.top < innerHeight; };
+  // Freies Fenster unterhalb der Ausstattung (Zusammenfassung, Fußzeile): tritt weich zurück statt darüber zu schweben
+  function setAway(on) { if (wrap.classList.contains('away') !== on) { wrap.classList.toggle('away', on); shadow.classList.toggle('away', on); } }
   // Läuft im Scroll-Ereignis: liest eine Position und schaltet höchstens Klassen um
   function sync() {
     if (mode === 'full' || mode === 'closing') return;
@@ -144,22 +150,30 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     if (!geo) layout();
     if (mode === 'sticky') {
       if (parked) {
-        // Geparkt: Bühne scrollt als normaler Inhalt; erst vollständig zurück unter der Leiste ist sie wieder „normal“
-        const top = flowTop();
-        if (top >= geo.y0 - 1) { parked = null; setParkedFlow(false); showTab(false); return; }
-        showTab(top + slotH < geo.y0 + 24 && panelVisible());
+        // Geparkt ist eine Nutzerentscheidung: Die Bühne scrollt als normaler Inhalt – auch nach der Rückkehr
+        // nach oben und erneutem Hinunterscrollen. Nur die Lasche (oder ein neues Laden der Seite) holt sie zurück.
+        showTab(flowTop() + slotH < geo.y0 + 24 && panelVisible());
         return;
       }
-      setStuck(sticking());
+      // Toleranz beim Lösen: kleines Zurückwippen (Gummiband, Adressleiste, zitternder Finger) schaltet nicht hin und her
+      setStuck(stuck ? flowTop() <= geo.stickTop + UNSTICK_TOLERANCE : sticking());
     } else if (!drag) {
+      setAway(!panelVisible());
       // Freies Fenster (unten): kehrt erst zurück, wenn die Bühne im Seitenfluss wieder unter der Leiste auftaucht
       if (!flyTo && !parked && !sticking()) fly('page');
       else if (flyTo === 'page' && sticking()) fly('rest');   // Richtungswechsel während des Rückwegs
     }
   }
   addEventListener('scroll', sync, { passive: true });
+  // Safari blendet beim Scrollen die Adressleiste aus und ein: Das ändert nur die Höhe und darf weder
+  // neu vermessen (Haftlinie springt) noch ein verschobenes Fenster zurückholen. Neu vermessen wird nur
+  // bei anderer Breite (Drehen, Fenstergröße) oder deutlich anderer Höhe (z. B. geteilter Bildschirm).
+  let seenW = innerWidth, seenH = innerHeight;
   addEventListener('resize', () => {
     if (mode === 'full' || mode === 'closing') return;
+    const heightOnly = innerWidth === seenW && Math.abs(innerHeight - seenH) < RELAYOUT_HEIGHT;
+    if (heightOnly && geo) { sync(); return; }
+    seenW = innerWidth; seenH = innerHeight;
     if (mode === 'free') toSticky();
     geo = null;
     if (enabled()) { layout(); setStuck(!parked && sticking(), true, true); }
@@ -206,7 +220,7 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     stopFly();
     mode = 'sticky';
     instantFor2();
-    col.classList.remove('is-floating'); wrap.classList.remove('floating', 'dragging'); shadow.classList.remove('fixed', 'lift');
+    col.classList.remove('is-floating'); wrap.classList.remove('floating', 'dragging', 'away'); shadow.classList.remove('fixed', 'lift', 'away');
     wrap.style.transform = ''; stage.style.transform = ''; shadow.style.transform = ''; shadow.style.width = ''; shadow.style.height = '';
     setStuck(!parked && sticking(), true, true);
   }
@@ -324,7 +338,8 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     if (!reduced()) { anim?.cancel(); anim = play(wrap, [{ opacity: 1, scale: '1' }, { opacity: 0, scale: '1.015' }], { duration: 130, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }); await anim.finished.catch(() => {}); if (tok !== fullTok) return; }
     wrap.style.opacity = '0'; anim?.cancel(); anim = null;
     if (mode === 'free') toSticky();
-    if (parked) { parked = null; setParkedFlow(false); }
+    // Großansicht liegt über allem; die Parkentscheidung bleibt für danach erhalten
+    if (parked) setParkedFlow(false);
     showTab(false); if (geo) setStuck(false, true); zoom(1);
     root.classList.add('float-instant');
     mode = 'full'; scrollY0 = scrollY;
@@ -352,7 +367,8 @@ export function createStageFloat({ wrap, col, stage, panel, tab, ctl, shadow, cl
     mode = 'sticky'; reported = 'docked'; onChange('docked');
     root.classList.add('float-instant');
     geo = null;
-    if (enabled()) { layout(); setStuck(sticking(), true, true); }
+    if (parked) setParkedFlow(true);
+    if (enabled()) { layout(); setStuck(!parked && sticking(), true, true); sync(); }
     await nextPaint(); if (tok !== fullTok) return;
     root.classList.remove('float-instant');
     wrap.style.opacity = '';

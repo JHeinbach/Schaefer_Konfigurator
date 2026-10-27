@@ -44,11 +44,18 @@ import { extractJson } from '/shared/ai-import.js';
 import { createRackEditor } from './rack-produkt.js';
 import { checkRackProductData, rackIssueStep } from '/shared/rack-product-check.js';
 import { connectEditorPreview } from '../editor-preview.js';
+import { createCoverTool } from './titelbild.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
    --------------------------------------------------------------------- */
 let editorEpoch = 0, draftSession = null;
+// Titelbild der Produktübersicht (automatisch aus der Kundenansicht oder gewählte Ansicht)
+const cover = createCoverTool({
+  productId: () => E.id, previewUrl: () => previewUrl(), read: () => structuredClone(E.def),
+  visiblePreview: () => E.customerPreview, product: () => E.product,
+  onChange: () => { for (const el of $$('[data-cover-slot]', E.el)) el.innerHTML = cover.html({ withTake: el.dataset.coverSlot === 'take' }); },
+});
 const E = { el: null, id: '', def: null, revision: 0, product: null, versions: [], step: 'grunddaten', issues: [], serverIssues: [], canEdit: false, canPublish: false,
   save: { state: 'ok', at: null, msg: '' }, preview: null, buildModel: null, assets: {}, tableFilter: '', pending: false };
 
@@ -69,6 +76,8 @@ export async function render(el, { id, query }) {
   for (const type of ['input', 'change', 'click', 'dragover', 'dragleave', 'drop']) el.addEventListener(type, type === 'input' || type === 'change' ? onInput : type === 'click' ? onClick : onDrop);
   el.addEventListener('toggle', onFold, true);
   setupSave(epoch); paint();
+  // Neues Produkt ohne Bild für die Übersicht: im Hintergrund automatisch aus der Kundenansicht rendern
+  if (E.canEdit) cover.refreshAuto();
 }
 async function load() {
   const epoch = editorEpoch, id = E.id;
@@ -271,6 +280,7 @@ function stepBasics() {
      ${fld('Beschreibung', 'description', { area: true, help: 'Material, Einsatzzweck, Serienausstattung – zwei bis drei Sätze.' })}
 `)
     + itemFold('produktdetails', 'Weitere Produktdetails', 'Marke, Nummerierung und Kennwerte', () => card('Produktdetails', '', `<div class="grid2">${fld('Marke', 'brand')}${fld('Kürzel für Endproduktnummern', 'numbering.prefix', { help: 'Bis 6 Buchstaben/Ziffern, z. B. KS → KS-1A2B3C4D-X' })}</div>`) + card('Kennwerte', 'Kurze Fakten in der Produktübersicht, z. B. „Höhe: 1.800 mm“.', `<table class="vtable"><thead><tr><th>Bezeichnung</th><th>Wert</th><th></th></tr></thead><tbody>${d.facts.map((f, i) => `<tr><td><input data-path="facts.${i}.label" value="${esc(f.label)}"></td><td><input data-path="facts.${i}.value" value="${esc(f.value)}"></td><td>${btn('delFact', i, icon('trash', 's'), 'icn del')}</td></tr>`).join('')}</tbody></table><div style="margin-top:10px">${btn('addFact', '', 'Kennwert hinzufügen', 'ghost sm', 'plus')}</div>`))
+    + card('Bild in der Produktübersicht', 'Damit Kunden das Produkt in der Übersicht sofort erkennen. Eine bestimmte Ansicht wählen Sie im Schritt „Darstellung“ in der Kundenansicht.', `<div data-cover-slot="info">${cover.html({ withTake: false })}</div>`)
     + card('Produktbilder', 'Fotos für Produktübersicht und Galerie. Bilder werden beim Hochladen verkleinert und ohne Metadaten (z. B. GPS) gespeichert.', `<div class="imgs">${d.images.map((u, i) => `<div class="im"><img src="${esc(u)}" alt=""><div class="a"><span class="small muted">Bild ${i + 1}${i === 0 ? ' (Titel)' : ''}</span>${btn('delImage', i, icon('trash', 's'), 'icn del')}</div></div>`).join('')}</div>
       <label class="dropzone" style="display:block;margin-top:12px" data-edit>${icon('upload')}<br>Bild hierher ziehen oder klicken (JPG, PNG, WebP bis 25 MB)<input type="file" accept=".jpg,.jpeg,.png,.webp" data-upload="bild" hidden></label><div id="upProg"></div>`);
 }
@@ -285,7 +295,7 @@ function stepModel() {
   const choose = isRack() ? '' : itemFold('darstellungsart', 'Darstellung: ' + (current?.[2] || m.type), 'Art ändern', () => `<p class="small muted">Bisherige Modelle und Einstellungen bleiben beim Wechsel erhalten.</p><div class="big-choice">${MODEL_TYPES.map(([k, i, t, sub]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${sub}</span></button>`).join('')}</div>`);
   const editing = E.previewWorkspace === 'edit';
   const preview = `<section class="pv-col card"><header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
-    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p>`}
+    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p><div data-cover-slot="take">${cover.html()}</div>`}
     ${editing && !isRack() ? previewPickControls() : ''}</section>`;
   if (m.type === 'rack') return `<div class="map-layout"><div>${E.rackEditor.modelCard()}</div>${preview}</div>`;
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
@@ -694,6 +704,8 @@ function editModelSection(path, section) {
 }
 
 const ACT = {
+  coverTake: () => cover.takeVisible().then(() => toast('Ansicht übernommen. Sie ist sofort in der Produktübersicht zu sehen.', { kind: 'ok' })).catch(fail),
+  coverAuto: () => cover.refreshAuto({ force: true }).then(() => E.product.cover && toast('Bild automatisch erstellt.', { kind: 'ok' })),
   previewWorkspace: mode => { if (!['customer', 'edit'].includes(mode)) return; E.previewWorkspace = mode; E.pickState = { mode: 'none', items: [], target: null }; E.selectedAssembly = null; paintStep(); },
   valueDetails: id => { if (E.valueDetails.has(id)) E.valueDetails.delete(id); else E.valueDetails.add(id); paintStep(); },
   modelTab: arg => { const [path, tab] = arg.split('|'); if (E.invalid.size) { toast('Bitte zuerst ungültige Zahlen korrigieren.', { kind: 'err' }); return; } E.modelTabs[path] = tab; paintStep(); },
@@ -882,7 +894,9 @@ const ACT = {
   publish: async () => {
     if (!(await savedStandRequired()) || E.publishing) return;
     E.publishing = true; setOperation(true);
-    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); setupSave(); paint(); }
+    try { const r = await api(`/api/intern/produkte/${encodeURIComponent(E.id)}/veroeffentlichen`, { method: 'POST', body: { notiz: $('#pubNote', E.el)?.value || '', expectedRevision: E.revision } }); toast(`Version ${r.version} ist veröffentlicht.`, { kind: 'ok', ms: 6000 }); await load(); setupSave(); paint();
+      // Automatisch erstelltes Titelbild zeigt danach den veröffentlichten Stand (gewählte Ansichten bleiben)
+      if (!E.product.cover || E.product.cover.auto) cover.refreshAuto({ force: true }); }
     catch (e) { if (e.details && e.details.issues) { E.serverIssues = e.details.issues.filter(i => i.step === 'darstellung'); check(); paint(); } fail(e); }
     finally { E.publishing = false; setOperation(false); }
   },

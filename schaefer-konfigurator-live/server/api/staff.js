@@ -395,6 +395,12 @@ export function registerStaff(r) {
     const def = await catalog.draftDefinition(params.id);
     sendJson(res, 200, { ok: true, ...(await catalog.publishProduct(params.id, user, b.notiz, b.expectedRevision, def ? await modelCheck(def.model, def) : [])) });
   });
+  // Titelbild der Produktübersicht (automatisch gerendert oder gewählte Ansicht) – ohne neue Version sofort sichtbar
+  r.put('/api/intern/produkte/:id/titelbild', async (req, res, { user, params }) => {
+    requireStaff(user, 'produkte');
+    const b = await readJson(req, 4096);
+    sendJson(res, 200, { ok: true, ...(await catalog.setCover(params.id, b.url ?? null, user, { auto: b.auto === true })) });
+  });
   r.post('/api/intern/produkte/:id/status', async (req, res, { user, params }) => {
     requireStaff(user, 'freigabe');
     const b = await readJson(req, 4096);
