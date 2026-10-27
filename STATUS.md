@@ -23,6 +23,12 @@
   - Alle Bilder neu erzeugt. 264/264 Tests, Typen, Format und Build ohne Befunde. Commit `796d5df`.
   - Hinweis: Hochgeladen wurde nur IT_Rack_D.pdf; der Katalog IT-Cooling fehlt.
 
+- **Nachtrag 27.10.2026, 11:10 (Prompt: IT-Cooling-Katalog, Manual, Quickstart, Datenblatt hochgeladen):**
+  - SideCooler nach Manual S. 18–21: V-Wärmeübertrager mit Spritzschutz, Rohrbaugruppe mit Regelventil, Anschluss unten bei 656,1 mm, Kondensat Ø 16,5.
+  - IVU mit 4 Lüftern in einer Reihe (Katalog S. 56).
+  - Slot-InCooler mit Ausblassäule, Display und Tastenfeld (S. 33/34).
+  - Bilder neu. 264/264 Tests, Typen, Format und Build ohne Befunde. Commit `2b338c8`.
+
 <!-- claude:rack-realismus-20261027:end -->
 
 <!-- claude:uebersicht-20261027:start -->
