@@ -29,6 +29,6 @@ Am 27.10.2026 aufgeräumt (Freigabe Jakob):
 | `Gemini-Projektuebersicht-2026-10-14/` | `~/Documents/Documents/Backups/Schaefer-Archiv/` |
 | Gemergte Worktrees (`Schaefer_Konfigurator_main`, `_security`, `_supabase`, `.claude/worktrees/rack-bereich`, `pruefung-codex`, Codex `live-vercel`) | entfernt; offene Änderungen vorher gesichert: Branches `backup/worktree-konfigurator-neu-2026-10-27` und `backup/worktree-live-supabase-2026-10-27`, dazu Archive mit lokalen Datenbanken in `~/Documents/Documents/Backups/Schaefer-Archiv/` |
 
-Weiter lokal: `.claude/worktrees/` (laufende Arbeitskopien einzelner Sitzungen, nach dem Merge ihres Branches entfernen) und `.mcp.json` (lokale MCP-Einstellung).
+Weiter lokal: `.mcp.json` (lokale MCP-Einstellung). Am 28.10.2026 wurden die alten Worktrees unter `.claude/worktrees/` entfernt; ihre Branches sind gepusht und bleiben erhalten.
 
 Hinweis: Im Hauptordner liegen `SCHAEFER Konfigurator-Plattform/` und `SCHAEFER Rack-Konfigurator/` noch an der alten Stelle, bis der dortige Branch den Stand von `main` mit `archiv/` übernimmt.
