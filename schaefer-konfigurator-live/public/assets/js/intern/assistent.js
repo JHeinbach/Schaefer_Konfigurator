@@ -392,9 +392,12 @@ function stepModel() {
 }
 /* Vorschauspalte rechts (Kundenansicht oder Bauteile bearbeiten) – gleich in „Grundprodukt“ und „Einbauten“ */
 function previewColumn() {
-  const editing = E.previewWorkspace === 'edit';
-  return `<section class="pv-col card">${testBar()}<header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
-    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p><div data-cover-slot="take">${cover.html()}</div>`}
+  const canDrag = E.def.model.type === 'glb' && ['darstellung', 'einbauten'].includes(E.step);
+  if (E.previewWorkspace === 'ziehen' && !canDrag) E.previewWorkspace = 'customer';
+  const mode = E.previewWorkspace, editing = mode === 'edit', dragging = mode === 'ziehen';
+  const head = dragging ? ['Ziehen', E.step === 'darstellung' ? 'Gelbe Griffe am blauen Band ziehen = Dehnbereich' : 'Einbau anklicken und ziehen · Griffe = Größe · Pfeil = Breite testen'] : editing ? ['Bauteile bearbeiten', 'Teile auswählen und zuordnen'] : ['Kundenansicht', 'Aktueller Entwurf · Original-Konfigurator'];
+  return `<section class="pv-col card">${testBar()}<header class="preview-head"><div><b>${head[0]}</b><span>${head[1]}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${mode === 'customer'}">Ansehen</button>${canDrag ? `<button type="button" data-act="previewWorkspace" data-arg="ziehen" aria-pressed="${dragging}">Ziehen</button>` : ''}<button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
+    ${dragging ? `<div class="preview3d drag-stage" id="pv"></div><p class="preview-status">${E.step === 'darstellung' ? 'Zeigt das CAD im Ausgangsmaß. Griffe rasten an Bauteilflächen ein.' : 'Fachboden hoch/runter ziehen rastet im Lochraster ein; in ein anderes Fach ziehen ändert das Fach.'} Speichern mit „Als Entwurf speichern“.</p>` : editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p><div data-cover-slot="take">${cover.html()}</div>`}
     ${editing && !isRack() ? previewPickControls() : ''}</section>`;
 }
 /* „Konfiguration testen“ über der Vorschau: Merkmale, die das 3D-Modell verändern, direkt umschalten (nur Vorschau, wird nicht gespeichert) */
@@ -857,7 +860,7 @@ const ACT = {
   charTab: tab => { E.charTab = tab === 'regeln' ? 'regeln' : 'merkmale'; paintStep(); },
   coverTake: () => cover.takeVisible().then(() => toast('Ansicht übernommen. Sie ist sofort in der Produktübersicht zu sehen.', { kind: 'ok' })).catch(fail),
   coverAuto: () => cover.refreshAuto({ force: true }).then(() => E.product.cover && toast('Bild automatisch erstellt.', { kind: 'ok' })),
-  previewWorkspace: mode => { if (!['customer', 'edit'].includes(mode)) return; E.previewWorkspace = mode; E.pickState = { mode: 'none', items: [], target: null }; E.selectedAssembly = null; paintStep(); },
+  previewWorkspace: mode => { if (!['customer', 'edit', 'ziehen'].includes(mode)) return; E.previewWorkspace = mode; E.pickState = { mode: 'none', items: [], target: null }; E.selectedAssembly = null; paintStep(); },
   valueDetails: id => { if (E.valueDetails.has(id)) E.valueDetails.delete(id); else E.valueDetails.add(id); paintStep(); },
   modelTab: arg => { const [path, tab] = arg.split('|'); if (E.invalid.size) { toast('Bitte zuerst ungültige Zahlen korrigieren.', { kind: 'err' }); return; } E.modelTabs[path] = tab; paintStep(); },
   newAssembly: path => addAssembly(path),
@@ -1208,7 +1211,17 @@ async function initPreview() {
     const [{ Stage, disposeOwned }, mod, THREE] = await Promise.all([import('../stage.js'), import('../builders/index.js'),import('three')]);
     if (gen !== pvGen || !host.isConnected) return;
     E.buildModel = mod.buildModel; E.disposeModel = disposeOwned; E.preview = new Stage(host, { quality: 'standard' }); E.preview.controls.enableZoom = true; E.THREE = THREE;
-    E.unbindPicking = bindPreviewPicking(E.preview.renderer.domElement,e=>onPreviewPick(e));
+    if (E.previewWorkspace === 'ziehen') {
+      // Ziehen: eigenes Werkzeug statt Bauteil-Auswahl (editor-ziehen.js)
+      const { createDragEditor } = await import('./editor-ziehen.js');
+      if (gen !== pvGen) return;
+      E.drag = createDragEditor({ THREE, stage: E.preview, host, E, step: E.step,
+        setZone: (i, a, b) => steps.setZone(i, a, b),
+        commit: () => changed({ rerender: true }),
+        testValue: (cid, value) => { E.testValues = { ...(E.testValues || {}), [cid]: value }; const f = $(`[data-test-char="${CSS.escape(cid)}"]`, E.el); if (f) f.value = String(value); schedulePreview(); },
+        // Eintrag im Formular aufklappen, ohne die Seite zu verschieben (sonst springt das 3D-Fenster beim Ziehen weg)
+        openInsert: i => { const d = $(`[data-fold="model.inserts.${i}"]`, E.el); if (d && !d.open) d.open = true; } });
+    } else E.unbindPicking = bindPreviewPicking(E.preview.renderer.domElement,e=>onPreviewPick(e));
     await updatePreview(true);
     if (E.previewView && E.preview) { E.preview.camera.position.fromArray(E.previewView.position); E.preview.controls.target.fromArray(E.previewView.target); E.preview.userMoved = true; E.preview.controls.update(); E.preview.invalidate(); }
     paintPickState();
@@ -1219,12 +1232,13 @@ async function updatePreview(first) {
   if (!E.preview || !E.buildModel) return;
   const stage = E.preview, dispose = E.disposeModel, gen = ++pvGen;
   try {
-    const def = previewDefinition(false), ev = isRack() ? { values: {} } : evaluate(def, E.testValues || {});
+    const def = E.previewWorkspace === 'ziehen' ? (E.step === 'darstellung' ? steps.baseDefinition() : previewDefinition(true)) : previewDefinition(false), ev = isRack() ? { values: {} } : evaluate(def, E.testValues || {});
     if (def.model.type === 'glb' && !def.model.url && !def.model.components?.length) return;
     const g = await E.buildModel(def, ev.values);
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
     clearPickHighlights();
     if (g) stage.setModel(g, { keepView: !first });
+    if (g) E.drag?.refresh(g);
     if (E.isolated && E.isolated.model !== stage.model) E.isolated = null;   // altes Modell ist ersetzt
     if (E.pendingPivot) { const p = E.pendingPivot; E.pendingPivot = null; if (!applyPivotPreset(p.path, p.index, p.kind)) toast('Drehpunkt konnte nicht berechnet werden: Der Bewegung ist noch kein Bauteil zugeordnet.', { kind: 'err' }); }
     refreshNodeChoices();
@@ -1390,7 +1404,7 @@ function togglePickedNode(hit) {
   if (i < 0) state.items.push(hit); else state.items.splice(i,1);
   paintPickState();
 }
-function disposePreview() { E.isolated = null; E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+function disposePreview() { E.drag?.dispose(); E.drag = null; E.isolated = null; E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
 /* Schritte „Grundprodukt“ und „Einbauten“ (eigenes Modul) mit den Helfern dieses Assistenten */
 const steps = createProductSteps({ E, card, fld, sel, btn, esc, icon, itemFold, chips, changed, paintStep, toast, glbCards: () => glbCards(), assetReport: assetReportFor, attrsOf, uniqueId, getPath, setPath });
 Object.assign(ACT, steps.actions);
