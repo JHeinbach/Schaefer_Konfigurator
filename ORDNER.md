@@ -11,7 +11,7 @@ Stand 27.10.2026. Kurz: **Live ist nur `schaefer-konfigurator-live/`.** Alles an
 | `archiv/SCHAEFER Rack-Konfigurator/` | Alter eigenständiger Rack-Konfigurator (Stand 08.10.2026). Seit 26.10. läuft der Rack-Konfigurator in `schaefer-konfigurator-live/rack/` und wird nur dort weiterentwickelt. | Nein |
 | `tools/geraete-sync/` | Richtet auf jedem Gerät den automatischen Git-Abgleich für Claude ein. | Nein |
 | `.github/workflows/konfig-live.yml` | Prüft jeden Push (Tests, Typen, Format, Build); veröffentlicht nur bei manuellem Start. | Prüfung |
-| `CLAUDE.md`, `STATUS.md`, `ORDNER.md` | Arbeitsregeln, Verlauf, diese Übersicht | – |
+| `CLAUDE.md`, `STATUS.md`, `ORDNER.md` | Arbeitsregeln, kurzer aktueller Stand, diese Übersicht. Alter Verlauf: `archiv/STATUS-verlauf-bis-2026-10-28.md` | – |
 
 ## Wie etwas live geht
 
@@ -29,6 +29,6 @@ Am 27.10.2026 aufgeräumt (Freigabe Jakob):
 | `Gemini-Projektuebersicht-2026-10-14/` | `~/Documents/Documents/Backups/Schaefer-Archiv/` |
 | Gemergte Worktrees (`Schaefer_Konfigurator_main`, `_security`, `_supabase`, `.claude/worktrees/rack-bereich`, `pruefung-codex`, Codex `live-vercel`) | entfernt; offene Änderungen vorher gesichert: Branches `backup/worktree-konfigurator-neu-2026-10-27` und `backup/worktree-live-supabase-2026-10-27`, dazu Archive mit lokalen Datenbanken in `~/Documents/Documents/Backups/Schaefer-Archiv/` |
 
-Weiter lokal: `.claude/worktrees/` (laufende Arbeitskopien einzelner Sitzungen, nach dem Merge ihres Branches entfernen) und `.mcp.json` (lokale MCP-Einstellung).
+Weiter lokal: `.mcp.json` (lokale MCP-Einstellung). Am 28.10.2026 wurden die alten Worktrees unter `.claude/worktrees/` entfernt; ihre Branches sind gepusht und bleiben erhalten.
 
 Hinweis: Im Hauptordner liegen `SCHAEFER Konfigurator-Plattform/` und `SCHAEFER Rack-Konfigurator/` noch an der alten Stelle, bis der dortige Branch den Stand von `main` mit `archiv/` übernimmt.
