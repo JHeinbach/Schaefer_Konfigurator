@@ -34,7 +34,7 @@ async function refreshProjCount() {
 function openAccountMenu(anchor) {
   const u = P.user;
   if (!u) { openLogin(); return; }
-  const m = $('#menu'), it = (act, ic, t, d, href) => href ? `<a role="menuitem" href="${href}" style="display:grid;grid-template-columns:20px 1fr;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>` : `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
+  const m = $('#menu'), it = (act, ic, t, d, href) => href ? `<a role="menuitem" href="${href}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>` : `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
   m.innerHTML = u.kind === 'kunde'
     ? `<div class="lbl">${esc(u.firma || u.name)} · ${esc(u.email)}</div>${it('', 'folder', 'Meine Konfigurationen', 'Gespeichert, geteilt und gesendet', '#')}${it('', 'user', 'Kundenportal', 'Status, Nachrichten, Exporte', '/portal')}${it('pwChange', 'lock', 'Passwort ändern', '')}<hr>${it('logout', 'logout', 'Abmelden', '')}`
     : `<div class="lbl">${esc(u.name)} · ${esc(u.roleName || 'Mitarbeiter')}</div>${it('', 'folder', 'Konfigurationen', 'Meine Kunden und der Eingang', '/intern/konfigurationen')}${it('', 'shield', 'Mitarbeiterbereich', 'Kunden, Produkte, Team', '/intern')}<hr>${it('logout', 'logout', 'Abmelden', '')}`;

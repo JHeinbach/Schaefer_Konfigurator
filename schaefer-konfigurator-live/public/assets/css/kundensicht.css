@@ -1,0 +1,120 @@
+/* =====================================================================
+   KUNDENSICHT – gemeinsame Feinarbeit für Konfigurator (/) und Rack-Konfigurator (/rack)
+   ---------------------------------------------------------------------
+   Inhalt
+     K1. Auswahlpunkte: Kreis und Punkt pixelgenau zentriert (Punkt als eigenes Element statt Schattenring)
+     K2. Menüs: jeder Eintrag (Knopf oder Link) mit derselben Hover-Fläche
+     K3. Produktwelt: Seiteneinblendung „Unsere Produkte“ von links (product-drawer.js) und Kopfzeilen-Knopf
+     K4. Szene anpassen: Darstellungsqualität als Dreifach-Umschalter; sanfter Übergang beim Produktwechsel
+   Wird nach dem Seitenstil und mobile.css eingebunden und nutzt dieselben Grundwerte (--brand, --ease …).
+   ===================================================================== */
+
+/* ---------- K1. Auswahlpunkte ----------
+   Bisher zeichnete ein 7-px-Innenschatten den Ring um den weißen Punkt. Auf halben Pixeln (Karten mit
+   ungerader Höhe) rundet der Browser Schatten und Fläche unterschiedlich – der Punkt saß sichtbar schief.
+   Jetzt: gefüllter Kreis + Punkt als Pseudo-Element, per Raster exakt mittig, mit kleinem Federeffekt. */
+.tl-ck, .rw-c { display: grid; place-items: center; transform: translateZ(0); }
+.tl-ck > *, .tl-ck::after, .rw-c::after { grid-area: 1 / 1; }
+.tl[role="radio"] .tl-ck svg { display: none; }
+.tl[role="radio"] .tl-ck::after, .rw:not(.multi) .rw-c::after, .frow .rw-c::after {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff;
+  transform: scale(0); transition: transform var(--t2) var(--ease-spring);
+}
+.tl[role="radio"].on .tl-ck, .rw.on:not(.multi) .rw-c, .frow.on .rw-c { background: var(--brand-ink); box-shadow: none; }
+.tl[role="radio"].on .tl-ck::after, .rw.on:not(.multi) .rw-c::after, .frow.on .rw-c::after { transform: scale(1); }
+/* Karten mit Bild links: Auswahlpunkt sitzt mittig in einer eigenen Spalte statt über halbe Pixel verschoben */
+.tl.model2 .tl-ck { top: 0; bottom: 0; margin: auto 0; }
+
+/* ---------- K2. Menüs ---------- */
+.menu a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 48px; padding: 10px 12px; border-radius: var(--r-sm); color: inherit; text-decoration: none; transition: background-color var(--t1); }
+.menu a:hover, .menu a:focus-visible { background: rgba(0,159,227,.08); outline: none; }
+.menu a > svg { color: var(--brand-ink); }
+.menu .mlegal a { display: inline; min-height: 0; padding: 0; background: none; }
+
+/* ---------- K3. Produktwelt ----------
+   Panel gleitet von links herein, Karten folgen gestaffelt. Beim Überfahren wechselt das Foto die Perspektive
+   (geschlossen → offen bzw. Foto → 3D-Ansicht) mit kleiner Kamerabewegung statt bloßem Vergrößern. */
+html.pdw-lock { overflow: hidden; }
+.pdw { position: fixed; inset: 0; z-index: 90; }
+.pdw-scrim { position: absolute; inset: 0; background: rgba(15,22,30,.34); -webkit-backdrop-filter: blur(6px) saturate(1.1); backdrop-filter: blur(6px) saturate(1.1); opacity: 0; transition: opacity .45s var(--ease); }
+.pdw-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(780px, 100vw); display: flex; flex-direction: column; background: var(--bg); box-shadow: 0 0 0 1px var(--hair), 30px 0 80px -30px rgba(15,23,32,.45); transform: translate3d(-102%, 0, 0); transition: transform .62s cubic-bezier(.22,1,.36,1); will-change: transform; }
+.pdw.on .pdw-scrim { opacity: 1; }
+.pdw.on .pdw-panel { transform: none; }
+.pdw.off .pdw-panel { transition-duration: .42s; transition-timing-function: cubic-bezier(.55,0,.75,.2); }
+.pdw-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px clamp(20px, 3vw, 36px) 14px; }
+.pdw-eye { display: block; margin-bottom: 4px; font: var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--brand-ink); }
+.pdw-h h2 { margin: 0; font-size: clamp(26px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.pdw-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px clamp(20px, 3vw, 36px) 32px; scrollbar-gutter: stable; }
+.pdw-hero { position: relative; margin: 6px 0 22px; overflow: hidden; aspect-ratio: 1720 / 640; border-radius: var(--r-lg); background: #EEF1F4; box-shadow: inset 0 0 0 1px var(--hair); }
+.pdw-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.6s cubic-bezier(.22,1,.36,1); }
+.pdw.on .pdw-hero img { transform: none; }
+.pdw-hero figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 3px; padding: 64px 24px 20px; color: #fff; background: linear-gradient(180deg, rgba(8,16,24,0) 0%, rgba(8,16,24,.5) 45%, rgba(8,16,24,.78) 100%); text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+.pdw-hero b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.pdw-hero span { font-size: var(--fs-md); opacity: .9; }
+.pdw-lead { margin: -8px 0 18px; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.55; }
+.pdw-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.pdw-cats button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); transition: background-color var(--t2), color var(--t2), box-shadow var(--t2); }
+.pdw-cats button span { font-size: var(--fs-xs); color: var(--ink-4); }
+.pdw-cats button:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-3); }
+.pdw-cats button[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-ink); box-shadow: inset 0 0 0 2px var(--brand); }
+.pdw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pdw-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair), var(--sh-xs); color: inherit; text-align: left; text-decoration: none; cursor: pointer; outline: none; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.pdw.on .pdw-card { animation: pdwIn .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms + 160ms); }
+.pdw.refilter .pdw-card { animation: pdwIn .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes pdwIn { from { opacity: 0; transform: translate3d(-34px, 0, 0); } to { opacity: 1; transform: none; } }
+.pdw-card.cur { box-shadow: inset 0 0 0 2px var(--brand), var(--sh-select); }
+.pdw-card:focus-visible { box-shadow: inset 0 0 0 2px var(--brand), 0 0 0 4px var(--brand-ring); }
+.pdw-img { position: relative; display: block; aspect-ratio: 4 / 3.2; overflow: hidden; background: radial-gradient(70% 60% at 50% 42%, #FFFFFF 0%, #F1F4F6 58%, #E4E9ED 100%); }
+.pdw-img::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 7%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(15,23,32,.22), rgba(15,23,32,0)); filter: blur(2px); pointer-events: none; transition: transform .7s var(--ease), opacity .7s var(--ease); }
+.pdw-img img { position: absolute; inset: 7% 8% 9%; width: 84%; height: 84%; object-fit: contain; transition: opacity .55s var(--ease), transform .85s cubic-bezier(.22,1,.36,1), filter .55s var(--ease); }
+.pdw-img img.render { inset: 4%; width: 92%; height: 92%; }
+.pdw-img .pb { opacity: 0; transform: translate3d(9%, 0, 0) scale(.94) rotate(.6deg); }
+.pdw-ph { position: absolute; inset: 22%; border-radius: var(--r-md); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent) #EAEEF1; background-size: 240px 100%; animation: shimmer 1.3s linear infinite; }
+.pdw-badge { position: absolute; left: 12px; top: 12px; z-index: 2; padding: 4px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px var(--hair), var(--sh-xs); color: var(--brand-ink); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .02em; }
+.pdw-badge.draft { color: var(--warn); }
+.pdw-b { display: grid; gap: 3px; padding: 14px 16px 16px; }
+.pdw-cat { font: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.pdw-t { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.pdw-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.pdw-pr { font-size: var(--fs-md); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pdw-go { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); transition: transform .45s var(--ease-spring), background-color .3s, color .3s; }
+.pdw-go svg { width: 16px; height: 16px; }
+@media (hover: hover) {
+  .pdw-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--hair-2), var(--sh-md); }
+  .pdw-card.cur:hover { box-shadow: inset 0 0 0 2px var(--brand), var(--sh-md); }
+  .pdw-card:hover .pdw-go { transform: translateX(3px); background: var(--brand-ink); color: #fff; }
+  .pdw-card.has-b:hover .pa { opacity: 0; transform: translate3d(-9%, 0, 0) scale(.94) rotate(-.6deg); }
+  .pdw-card.has-b:hover .pb { opacity: 1; transform: none; }
+  .pdw-card:not(.has-b):hover .pa { transform: scale(1.05); }
+  .pdw-card:hover .pdw-img::after { transform: scaleX(1.12); opacity: .8; }
+}
+.pdw-note { margin: 16px 2px 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+.pdw-empty { color: var(--ink-3); }
+.pdw-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 22px; padding: 18px 20px; border-radius: var(--r-lg); background: linear-gradient(135deg, var(--brand-soft) 0%, #F4F9FD 100%); box-shadow: inset 0 0 0 1px rgba(0,114,168,.12); }
+.pdw-help b { display: block; font-size: var(--fs-base); }
+.pdw-help span { color: var(--ink-2); font-size: var(--fs-md); }
+.pdw-help-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pdw-help-acts .btn svg { width: 16px; height: 16px; }
+.pdw-legal { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; padding: 14px 2px 0; border-top: 1px solid var(--hair); font-size: var(--fs-sm); }
+.pdw-legal a { color: var(--ink-3); text-decoration: none; }
+.pdw-legal a:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 640px) {
+  .pdw-grid { grid-template-columns: minmax(0, 1fr); }
+  .pdw-h { padding-top: calc(18px + env(safe-area-inset-top)); }
+  .pdw-hero { aspect-ratio: 16 / 8; }
+}
+/* Kopfzeile: „Produkte“ links öffnet die Produktwelt (früher „Menü“) */
+.gh-menu .gm-ic { display: grid; grid-template-columns: repeat(2, 6px); gap: 3px; width: 20px; place-content: center; }
+.gh-menu .gm-ic i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; transition: transform .45s var(--ease-spring), border-radius .3s; }
+.gh-menu:hover .gm-ic i:nth-child(1) { transform: translate(-1px, -1px); } .gh-menu:hover .gm-ic i:nth-child(2) { transform: translate(1px, -1px); }
+.gh-menu:hover .gm-ic i:nth-child(3) { transform: translate(-1px, 1px); } .gh-menu:hover .gm-ic i:nth-child(4) { transform: translate(1px, 1px); border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .pdw-panel, .pdw-scrim, .pdw-hero img, .pdw-img img { transition: none; }
+  .pdw.on .pdw-card, .pdw.refilter .pdw-card { animation: none; }
+}
+
+/* ---------- K4. Szene anpassen, Produktwechsel ---------- */
+.sp-grid > .sp-wide { grid-column: 1 / -1; }
+.sp-seg.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sp-seg.n3 .sp-thumb { width: calc((100% - 6px) / 3); }
+html.leaving .cfg, html.leaving .cbar { opacity: .35; filter: blur(3px); transition: opacity .35s var(--ease), filter .35s var(--ease); }

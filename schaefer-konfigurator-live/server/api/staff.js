@@ -16,6 +16,8 @@
         Zugänge mit dem Entwicklerpasswort der letzten 30 Tage (Zeit, Netzadresse, Gerät)
      5. Produkte (Produkt-Assistent)        /api/intern/produkte …
         5b. KI-Import                       /api/intern/ki-import/vorlage | pruefen | uebernehmen
+        5c. Kundensicht                     GET/PUT /api/intern/kundensicht – Preise anzeigen (global, je Produkt),
+                                            Postfach für neue Anfragen (ändern: Freigabe-Recht)
      6. Katalog (Materialstamm, Regeln, Datenqualität)  /api/intern/katalog …
      7. Medien (Bilder, GLB)                /api/intern/medien …
      8. Protokoll (nur Verwaltung)          GET /api/intern/protokoll
@@ -36,6 +38,7 @@ import { requireStaff, requireArea, can, canArea, ROLES, AREAS, normEmail, valid
 import * as surfaces from '../lib/data/surfaceService.js';
 import { audit, auditList, gateEntries } from '../lib/data/system.js';
 import * as catalog from '../lib/data/catalogService.js';
+import * as kundensicht from '../lib/data/kundensicht.js';
 import * as quotes from '../lib/data/quoteService.js';
 import * as customers from '../lib/data/customerService.js';
 import * as profiles from '../lib/data/profileService.js';
@@ -365,6 +368,17 @@ export function registerStaff(r) {
     requireStaff(user);
     sendJson(res, 200, { items: await catalog.listForStaff(areaOf(req, user)), bereich: areaOf(req, user), darfBearbeiten: can(user, 'produkte'), darfFreigeben: can(user, 'freigabe'),
       ...(areaOf(req, user) === 'rack' ? { grundmodelle: rackCatalogInfo().models.map(m => ({ id: m.id, name: m.name, line: m.line })) } : {}) });
+  });
+  /* 5c. Kundensicht: Preisanzeige im Konfigurator (Standard „Auf Anfrage“) und Postfach für Anfragen */
+  r.get('/api/intern/kundensicht', async (req, res, { user }) => {
+    requireStaff(user);
+    sendJson(res, 200, { ...(await kundensicht.read()), darfAendern: can(user, 'freigabe') });
+  });
+  r.put('/api/intern/kundensicht', async (req, res, { user }) => {
+    requireStaff(user, 'freigabe');
+    const b = await readJson(req, 64 * 1024);
+    if (b.vertriebEmail && !validEmail(normEmail(b.vertriebEmail))) fail(400, 'Diese E-Mail-Adresse ist ungültig.', { hinweis: 'Bitte eine Adresse wie vertrieb@firma.de eintragen oder das Feld leer lassen.', code: 'email_ungueltig' });
+    sendJson(res, 200, { ...(await kundensicht.save(b, user.email)), darfAendern: true });
   });
   /* Rack-Produktpflege: Grundmodelle mit Ausführungen, alle Artikel, öffentliche Shop-Preise */
   r.get('/api/intern/rack/katalog', async (req, res, { user }) => {

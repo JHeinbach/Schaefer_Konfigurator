@@ -18,6 +18,7 @@ import { requireCustomer, requireStaff, canArea, clientIp, takeAttempt, validEma
 import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
+import * as kundensicht from '../lib/data/kundensicht.js';
 import { withActor } from '../lib/data/trashService.js';
 import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
@@ -37,7 +38,10 @@ export function registerPublic(r) {
     const area = catalog.normArea(query.get('bereich') || req.headers['x-bereich']);
     // Der Rack-Konfigurator ist nur mit Konto erreichbar (server/lib/rack.js) – sein Katalog ebenso
     if (area === 'rack' && !rackVisible(user)) fail(401, 'Der Rack-Katalog ist nur mit Anmeldung sichtbar.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
-    const items = await catalog.catalog(user, area, { withDefinition: area === 'rack' });
+    // Preise nur, wo die Verwaltung sie freigegeben hat (Standard: überall „Auf Anfrage“) – ohne Freigabe verlassen sie den Server nicht
+    const sicht = await kundensicht.read();
+    const items = (await catalog.catalog(user, area, { withDefinition: area === 'rack' })).map(i => kundensicht.preiseSichtbar(sicht, i.id) ? { ...i, preiseSichtbar: true }
+      : { ...i, preiseSichtbar: false, priceFrom: null, ...(i.definition ? { definition: kundensicht.ohnePreise(i.definition) } : {}) });
     // Ein Einstieg für Kunden: der Rack-Bereich erscheint als eigene Kachel, sobald er für diesen Besucher freigegeben ist
     if (area === 'betrieb' && rackVisible(user)) items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
     sendJson(res, 200, { items });
@@ -53,7 +57,8 @@ export function registerPublic(r) {
     else if (user && user.kind === 'staff') def = await catalog.draftDefinition(p.id);
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { hinweis: 'Es wird gerade überarbeitet. Bitte später erneut versuchen.', code: 'nicht_veroeffentlicht' });
     const discount = user && user.kind === 'kunde' ? (user.rabatt || 0) / 100 : 0;
-    sendJson(res, 200, { definition: def, priceList: {}, discount, preview: !!def._draft, texte: {} });
+    const preiseSichtbar = kundensicht.preiseSichtbar(await kundensicht.read(), p.id);
+    sendJson(res, 200, { definition: preiseSichtbar ? def : kundensicht.ohnePreise(def), priceList: {}, discount, preview: !!def._draft, texte: {}, preiseSichtbar });
   });
 
   /* ---------------------------------------------------------------

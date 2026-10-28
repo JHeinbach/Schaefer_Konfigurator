@@ -85,7 +85,7 @@
   --t1: .16s; --t2: .26s; --t3: .42s; --t4: .66s;
   --e-out: var(--ease); --ease-out: var(--ease); --motion-precise: var(--ease);
 
-  --page-max: 1760px; --gut: clamp(16px, 2vw, 40px); --panel-w: clamp(400px, 31vw, 560px);
+  --page-max: none; --gut: clamp(16px, 2vw, 40px); --panel-w: clamp(400px, 31vw, 560px);
   --gh-h: 64px; --cbar-h: 68px;
   color-scheme: light;
 }
@@ -1206,6 +1206,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 }
 </style>
 <link rel="stylesheet" href="/assets/css/mobile.css">
+<link rel="stylesheet" href="/assets/css/kundensicht.css">
 </head>
 <body>
 <!-- Hinweis, falls die 3D-Anwendung nicht starten kann (siehe Startprüfung im Kopf) -->
@@ -1223,9 +1224,9 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 </div>
 <noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770. <a href="/index.html">Produktkatalog ohne 3D öffnen</a></p></div></div></noscript>
 <header class="gh" role="banner">
-  <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
+  <button class="gh-menu" id="mainMenu" aria-haspopup="dialog" aria-controls="productDrawer"><span class="gm-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Produkte</button>
   <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span><span>Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Alle Produkte" aria-label="Alle Produkte"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
+  <nav class="gh-r" aria-label="Bereiche"><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
   <button class="cb icon" data-act="changeModel" title="Zur Produktübersicht" aria-label="Zur Produktübersicht"><svg class="i" data-ic="back"></svg><span class="lbl">Produkte</span></button>

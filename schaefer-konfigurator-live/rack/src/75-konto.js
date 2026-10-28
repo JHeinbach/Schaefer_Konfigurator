@@ -64,7 +64,7 @@ function renderAccount() {
 }
 function openAccountMenu(anchor) {
   const u = K.user, m = $('#menu');
-  const link = (ic, t, d, href) => `<a role="menuitem" href="${href}" style="display:grid;grid-template-columns:20px 1fr;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>`;
+  const link = (ic, t, d, href) => `<a role="menuitem" href="${href}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>`;
   const btn = (act, ic, t, d) => `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
   if (!u) m.innerHTML = `<div class="lbl">Anmelden</div>${link('user', 'Mit Kundenkonto anmelden', 'Dieselben Konten wie im SCHÄFER Konfigurator', '/rack')}${link('shield', 'Als Mitarbeiter anmelden', '', '/rack/intern?weiter=%2Frack')}`;
   else if (u.kind === 'kunde') m.innerHTML = `<div class="lbl">${esc(u.firma || u.name)} · ${esc(u.email)}</div>${btn('myConfigs', 'folder', 'Meine Konfigurationen', 'Im Konto gespeichert und auf diesem Gerät')}${link('user', 'Kundenportal', 'Status, Nachrichten, Exporte', '/portal')}<hr>${btn('logout', 'logout', 'Abmelden', '')}`;

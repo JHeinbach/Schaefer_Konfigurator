@@ -48,6 +48,8 @@ const captureCover = async ({ view = 'hero' } = {}) => {
 };
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
+  // Produkte wählen: mit geladenem Produkt als Einblendung über dem Konfigurator, sonst als Seite (kein Produkt veröffentlicht)
+  if (v === 'catalog' && P.def) { Shell.drawer.open(); return; }
   App.view = v;
   document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');

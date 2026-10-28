@@ -11,7 +11,7 @@
      5. Produkt wechseln, technische Daten, Vergleich
      6. Konfigurationscode (Endproduktnummer + Link)
      7. Szene anpassen, Zusammenfassung
-     8. Scroll-Spy, Konfigurationsleiste, Hauptmenü
+     8. Scroll-Spy, Konfigurationsleiste, Produktwelt (Seiteneinblendung „Unsere Produkte“)
      9. Aktionen registrieren
    ===================================================================== */
 function placeMenu(m, r) {
@@ -458,7 +458,7 @@ const Shell = (() => {
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
     inner.inert = true;
-    const seg2 = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    const seg2 = (act, items, cur) => `<div class="sp-seg${items.length === 3 ? ' n3' : ''}" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     let desiredOpen = false, panelAnimation = null;
     const isOpen = () => desiredOpen;
     function render() {
@@ -477,6 +477,7 @@ const Shell = (() => {
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${sections.map(s => s.id ? `<details class="sp-assembly" data-assembly="${esc(s.id)}" ${expanded.has(s.id) ? 'open' : ''}><summary>${esc(s.label)} <small>${s.items.length} Funktion(en)</small></summary><div>${s.items.map(animationRow).join('')}</div></details>` : s.items.map(animationRow).join('')).join('')}
         <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
+        <div class="sp-wide"><div class="sp-l">Darstellungsqualität</div>${seg2('spQual', Object.entries(QUAL), GFX.quality.level)}</div>
         ${hasExampleContent(DEF, App.state) ? `<div><div class="sp-l">Beispielinhalt</div>${seg2('spExample', [[0, 'Aus'], [1, 'An']], u.example !== false ? 1 : 0)}</div>` : ''}</div>`);
     }
     function toggle(on = !isOpen()) {
@@ -587,24 +588,26 @@ const Shell = (() => {
     $('#cbSearch').addEventListener('click', () => { spy.hold(900); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#optQ').focus({ preventScroll: true }), 450); });
     upd();
   })();
-  /* ---------- Hauptmenü ---------- */
-  function openMainMenu(anchor) {
-    const m = $('#menu'), it = (act, ic, t, d, arg = '') => `<button role="menuitem" ${act.startsWith('go:') ? `data-go="${act.slice(3)}"` : `data-act="${act}" data-arg="${esc(arg)}"`}>${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
-    m.innerHTML = `<div class="lbl">Konfigurator</div>${P.def ? `${it('changeModel', 'cube', 'Produkt wechseln', DEF.category || '')}${(DEF.presets || []).length ? it('recos', 'star', 'Konfigurationsempfehlungen', 'Geprüfte Vorlagen') : ''}${it('checks', 'check', 'Prüfbericht', 'Artikel, Preis, Regeln')}${it('summary', 'file', 'Stückliste und Zeichnung', 'Vollständige Übersicht mit Export')}<hr>` : ''}
-      <div class="lbl">Konto</div>${P.user ? it('go:projects', 'folder', isStaff() ? 'Vorgänge' : 'Meine Konfigurationen', isCustomer() ? 'Gespeichert und übermittelt' : '') + it('logout', 'logout', 'Abmelden', P.user.name || '') : it('login', 'user', 'Anmelden', 'mit Ihrer Kundennummer')}<hr>
-      <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
-      <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Alle Produkte', 'Übersicht')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
-      <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
-    m.style.minWidth = 'min(320px, calc(100vw - 24px))';
-    const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
-    m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
-  }
-  $('#mainMenu').addEventListener('click', e => openMainMenu(e.currentTarget));
+  /* ---------- Produktwelt (früher Hauptmenü und Produktübersicht) ----------
+     „Produkte“ oben links blendet alle Produkte von links ein – mit echten SCHÄFER-Fotos, beim Überfahren
+     zweite Perspektive. Konto steht nur im Kontomenü rechts, Rechtliches unten in der Einblendung. */
+  const drawer = createProductDrawer({
+    eyebrow: 'SCHÄFER Betriebseinrichtungen', title: 'Unsere Produkte',
+    hero: { src: '/assets/img/fotos/welt-betrieb.webp', title: 'Ihre Einrichtung in 3D planen', text: 'Produkt wählen – Ausstattung, Maße und Farben stellen Sie im Konfigurator ein.' },
+    items: () => { const seen = {}; return catalogSorted().map(p => {
+      const photos = productPhotos(p, seen);
+      return { id: p.id, name: p.name, category: p.category || '', photos, image: p.image || '', external: !!p.external, href: p.external || `/konfigurator?p=${encodeURIComponent(p.id)}`, current: p.id === P.id && !!DEF, draft: !p.live,
+        price: p.priceFrom != null ? `ab ${fmtPrice(p.priceFrom * priceFactor())} netto` : p.external ? 'Eigener Konfigurator' : 'Preis auf Anfrage' }; }); },
+    phone: BRAND.phone, onRequest: () => ACTIONS.request(),
+    onPick: p => { document.documentElement.classList.add('leaving'); location.href = p.href; },
+    legal: [{ label: 'Impressum', href: CONFIG.url('imprint') }, { label: 'Datenschutz', href: CONFIG.url('privacy') }, { label: 'Kontakt', href: CONFIG.url('contact') }],
+  });
+  $('#mainMenu').addEventListener('click', () => { closeOverlays(); drawer.open(); });
 
   /* ---------- Aktionen ---------- */
   const registerActions = () => Object.assign(ACTIONS, {
-    // Produkt wechseln = zurück in die Produktübersicht (ein Ort für alle Produkte)
-    changeModel: () => showView('catalog'),
+    // Produkt wechseln = Produktwelt von links (ein Ort für alle Produkte)
+    changeModel: () => (P.def ? drawer.open() : showView('catalog')),
     recos: () => openRecos(),
     presetClose: id => { closeOverlays(); ACTIONS.preset(id); },
     specs: () => openSpecs(),
@@ -622,6 +625,7 @@ const Shell = (() => {
        if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
        Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
     // Beispielinhalt (Werkzeug, Ordner, Kästen) nur in der Anzeige – Auswahl, Stückliste und Preis bleiben gleich
+    spQual: q => { setQuality(q); scenePanel.refresh(); },
     spExample: v => { App.ui.example = v === '1'; LS.set('skp-beispiel', v); scheduleBuild(false); scenePanel.refresh(); },
     spDims: v => { App.motionUntil = performance.now() + 340; App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
@@ -641,5 +645,5 @@ const Shell = (() => {
     if (first && views.mode !== '3d') views.setMode('3d');
   }
   Stage.setMode('gallery');
-  return { views, hotspots, search, summary, spy, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, refreshRecoSelection, presetState };
+  return { views, hotspots, search, summary, spy, drawer, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, refreshRecoSelection, presetState };
 })();

@@ -33,6 +33,8 @@ const captureCover = async ({ view = 'hero' } = {}) => {
   return Stage.renderBlob(2000, 1500, { transparent: true, samples: 32, ...opts });
 };
 function showView(v) {
+  // Modell wählen: als Einblendung über dem Konfigurator (die ganzseitige Übersicht bleibt nur als Rückfall)
+  if (v === 'catalog' && productList().length) { if (App.view !== 'config') showView('config'); Shell.drawer.open(); return; }
   App.view = v;
   $$('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
   document.body.classList.toggle('paged', v !== 'config');
@@ -287,8 +289,8 @@ Stage.onPick(h => {
   const hash = location.hash, fromUrl = await openSavedFromUrl();
   if (!fromUrl) await Shell.openFromHash();
   applyPreviewProduct();
-  // Erster Besuch ohne Link: Einstieg über die aufgeräumte Produktübersicht (wiederkehrend: zuletzt geöffnetes Projekt)
-  if (firstVisit && !fromUrl && !hash && !K.preview) showView('catalog');
+  // Erster Besuch ohne Link: Konfigurator mit Standardmodell, darüber die Produktwelt zur Modellwahl (wiederkehrend: zuletzt geöffnetes Projekt)
+  if (firstVisit && !fromUrl && !hash && !K.preview) setTimeout(() => Shell.drawer.open(), 700);
   setSaveState('saved');
   window.addEventListener('beforeunload', () => { Projects.flush(); });
   // Im Leerlauf vorbereiten: alle Vorlagen und Baureihen einmal bauen, Shader kompilieren, gemeinsame Geometrie hochladen
