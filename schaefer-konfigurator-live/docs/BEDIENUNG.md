@@ -290,6 +290,12 @@ Ein Produkt besteht aus einem **Grundprodukt** (Korpus, z. B. Schrank, Spind, We
 5. **Einbauten:** „+ Fachboden“, „+ Schublade“ … oder „Eigenes CAD-Teil“. Je Einbau: Fach, Anzahl (fest oder „Kunde wählt die Anzahl“ – legt das Merkmal an), Höhenlage (gleichmäßig verteilt, im Lochraster an Lochnummer, von unten gestapelt, unten, oben/hängend), Breite und Tiefe (füllt das Fach oder ausgerichtet), Farbe, unter „Bedingung und Grenzen“ z. B. „nur mit Schublade“ oder „Fachbreite höchstens 1000 mm“. Verteilte Fachböden lassen den Platz gestapelter Schubladen frei.
 6. **Varianten:** Alle Konfigurationen erscheinen als Bilder mit Ampel. Passt etwas nicht, steht genau da, was – ein Einbau wird nie unbemerkt weggelassen. Bei Einbauten mit Bedingung legt „Regel vorschlagen“ die passende Regel an (Begründung prüfen).
 
+**Ziehen im 3D-Fenster:** Über dem 3D-Fenster zwischen „Ansehen“ und „Bearbeiten“ auf **„Ziehen“** schalten.
+- *Grundprodukt:* Das CAD erscheint im Ausgangsmaß mit dem Dehnbereich als blauem Band. Die gelben Griffe an den Rändern ziehen; sie rasten an Bauteilflächen ein (z. B. Innenseite der Seitenwand). Die Werte landen in „Dehnbereich von/bis“.
+- *Einbauten:* Einbau anklicken – der Eintrag im Formular klappt auf, der Einbau bekommt einen gelben Rahmen. Hoch/runter ziehen rastet im Lochraster ein („Fach 1 · Loch 12 · 300 mm über dem Fachboden“) und stellt die Höhenlage auf „im Lochraster“; in ein anderes Fach ziehen ändert das Fach. Griff oben = Höhe, Griff rechts = Breite (ganz nach rechts = füllt das Fach). Alles bleibt im Fach.
+- *Breite testen:* Den gelben Pfeil rechts am Produkt ziehen – springt auf die Werte des Merkmals „Breite“ (nur Vorschau, wie „Konfiguration testen“).
+- Gezogene Änderungen stehen sofort im Formular und gelten erst nach „Als Entwurf speichern“.
+
 **Immer auf dem Boden:** Jedes Produkt wird nach dem Aufbau auf den Boden gestellt; ausgeblendete Teile zählen dabei nicht. Ein niedrigerer Sockel oder ein ausgeblendetes Unterteil lässt also nichts schweben.
 
 Die bisherigen Einstellungen (Datei, Ausrichtung, Baugruppen, Bewegungen und Buttons, Farben und Texturen, Sichtbarkeit) sind unverändert unter **„Datei und weitere 3D-Einstellungen“** im Schritt „Grundprodukt“ erreichbar.

@@ -1,3 +1,12 @@
+<!-- claude:produktanlage-ziehen-20261028:start -->
+## Produktanlage: Ziehen im 3D-Fenster, Testleiste, Spickzettel – 28.10.2026, 17:23 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Anleitung („wo ist das 3D-Fenster, wo verschiebe ich Sachen, wo ändere ich Breiten“) und Ziehen mit der Maus einbauen.
+- **Umsetzung:** Über der Vorschau „Konfiguration testen“ (Breite, Anzahl … umschalten, nur Vorschau) und „Türen und Fronten ausblenden“. Neuer Modus **„Ziehen“** im 3D-Fenster (`intern/editor-ziehen.js`): Grundprodukt – Dehnbereich als blaues Band, gelbe Griffe ziehen, rasten an Bauteilflächen ein; Einbauten – anklicken (Formular klappt auf), hoch/runter ziehen rastet im Lochraster ein (Höhenlage → „im Lochraster“), in anderes Fach ziehen, Griffe oben/rechts = Höhe/Breite, immer innerhalb des Fachs; gelber Pfeil am Produkt = Breite der Vorschau auf Merkmalswerte ziehen. Spickzettel mit Bildschirmfotos: https://claude.ai/artifact/WpMoE3G64GBrbtQjfqqmXr (privat).
+- **Prüfungen (lokal):** 299/299 Tests, Typen, Format, Build. Browser: Dehnbereich-Griff 20 → 209 mm übernommen; Fachboden auf Loch 42 (1.050 mm) gezogen, nicht über die Fachdecke; Schubladenhöhe auf Fachhöhe begrenzt mit klarer Meldung; Breite-Pfeil → 1.200 mm. Für das Ziehen gibt es keine automatischen Tests (nur Browser).
+- **GitHub:** Branch `feat/produktanlage-ziehen` (baut auf Etappe 3 auf), PR offen.
+<!-- claude:produktanlage-ziehen-20261028:end -->
+
 <!-- claude:produktanlage-ablauf-20261028:start -->
 ## Produktanlage neu, Etappe 3: Varianten, „Auswahl & Regeln“, Lesbarkeit, Doku – 28.10.2026, 16:56 (Europe/Berlin), Claude Code
 
