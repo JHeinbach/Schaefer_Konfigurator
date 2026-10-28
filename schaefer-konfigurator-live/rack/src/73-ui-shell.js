@@ -574,7 +574,7 @@ const Shell = (() => {
               <div class="row2"><span>zzgl. MwSt. ${Math.round(BRAND.vat * 100)} %</span><span class="num">${fmtPrice(b.vat)}</span></div>
               <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(b.gross)}</b></div>` : `
               <div class="big"><span>Gesamtpreis</span><b class="num">Auf Anfrage</b></div>
-              <p class="p-legal" style="margin:6px 0 0">Für diese Konfiguration gibt es keinen öffentlichen Listenpreis.</p>`}
+              <p class="p-legal" style="margin:6px 0 0">Ihr persönliches Angebot mit Preis und Lieferzeit erstellt unser Vertrieb.</p>`}
             </div>
             <button class="chipbtn ${r.errs ? 'err' : r.warns ? 'warn' : ''}" data-act="checks"><span class="ic">${icon(r.errs ? 'alert' : r.warns ? 'warn' : 'check', 's')}</span>${r.errs || r.warns ? `${r.errs ? plural(r.errs, 'Fehler', 'Fehler') : ''}${r.errs && r.warns ? ' · ' : ''}${r.warns ? plural(r.warns, 'Hinweis', 'Hinweise') : ''} im Prüfbericht` : 'Geprüft: Statik, Einbau, Strom, Klima, Zutritt'}</button>
             <button class="btn primary" data-act="request">Unverbindlich anfragen</button>

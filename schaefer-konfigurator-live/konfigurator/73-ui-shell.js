@@ -543,7 +543,7 @@ const Shell = (() => {
               <div class="row2"><span>zzgl. MwSt. ${Math.round(o.mwstSatz * 100)} %</span><span class="num">${fmtPrice(o.summen.mwst)}</span></div>
               <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(o.summen.brutto)}</b></div>` : `
               <div class="big"><span>Gesamtpreis</span><b class="num">Auf Anfrage</b></div>
-              <p class="p-legal" style="margin:6px 0 0">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis.</p>`}
+              <p class="p-legal" style="margin:6px 0 0">Ihr persönliches Angebot mit Preis und Lieferzeit erstellt unser Vertrieb.</p>`}
             </div>
             <button class="chipbtn ${r.errs ? 'err' : ''}" data-act="checks"><span class="ic">${icon(r.errs ? 'alert' : 'check', 's')}</span>${r.errs ? `${plural(r.errs, 'Fehler', 'Fehler')} im Prüfbericht` : 'Geprüft: lieferbare Kombination'}</button>
             <button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button>

@@ -98,7 +98,9 @@ export function createProductDrawer(opts) {
     lastFocus = document.activeElement;
     render(); root.hidden = false; isOpen = true;
     document.documentElement.classList.add('pdw-lock');
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('on')));
+    // Startzustand erst berechnen lassen, dann einblenden – ohne auf Animations-Frames zu warten (die bleiben in
+    // verdeckten Fenstern aus, die Einblendung wäre sonst unsichtbar)
+    void root.offsetWidth; root.classList.add('on');
     setTimeout(() => { const c = root.querySelector('.pdw-card.cur') || root.querySelector('.pdw-x'); c && c.focus({ preventScroll: true }); }, 60);
   }
   function close() {
