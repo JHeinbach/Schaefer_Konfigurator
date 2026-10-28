@@ -103,7 +103,8 @@ export function placeInsert(zone, insert, { count, natural, raster = null, raste
   // Überlappung zweier Exemplare (z. B. zu viele Schubladen) ebenfalls melden
   const sorted = [...boxes].sort((a, b) => a.min[1] - b.min[1]);
   const overlap = sorted.some((b, i) => i > 0 && b.min[1] < sorted[i - 1].max[1] - 0.01);
-  if (dropped) issues.push({ level: 'warnung', message: `${label}: In ${where} passen nur ${boxes.length} von ${ys.length} (Fachhöhe ${Math.round(H)} mm).` });
+  const reduced = Number.isFinite(rasterFloor) && Math.abs(Number(rasterFloor) - zone.min[1]) > 0.5;   // Platz schon von Schubladen o. Ä. belegt
+  if (dropped) issues.push({ level: 'warnung', message: `${label}: In ${where} passen nur ${boxes.length} von ${ys.length} (${reduced ? 'freie Höhe neben anderen Einbauten' : 'Fachhöhe'} ${Math.round(Math.max(0, H))} mm).` });
   if (overlap) issues.push({ level: 'warnung', message: `${label}: Exemplare überschneiden sich in ${where}.` });
   return { boxes, issues };
 }

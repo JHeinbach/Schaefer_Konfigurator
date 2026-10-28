@@ -250,5 +250,9 @@ export function createProductSteps(ctx) {
       x.count = `{${id}}`; ctx.toast(`Merkmal „${name}“ (0–6) angelegt. Grenzen und Preise im Schritt „Auswahl“ bzw. „Artikel & Preise“ anpassen.`, { kind: 'ok', ms: 7000 }); ctx.changed({ rerender: true });
     }
   };
-  return { grundprodukt, einbauten, input, actions, measure, checkInserts };
+  /** Grundprodukt im Ausgangszustand (ohne erzeugte Dehnung, ohne Einbauten) – Rahmen wie die Vermessung */
+  function baseDefinition() { const def = structuredClone(E.def); def.model = { ...def.model, inserts: [], stretch: [], transforms: ownTransforms(def.model) }; delete def.model.stretchRefs; return def; }
+  /** Dehnbereich aus dem 3D-Ziehen übernehmen */
+  function setZone(i, a, b) { const z = model().stretch?.[i]; if (!z) return; z.zone = [Math.round(a * 10) / 10, Math.round(b * 10) / 10]; recompile(); }
+  return { grundprodukt, einbauten, input, actions, measure, checkInserts, baseDefinition, setZone };
 }

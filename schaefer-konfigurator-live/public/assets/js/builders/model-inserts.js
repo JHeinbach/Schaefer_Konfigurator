@@ -62,7 +62,7 @@ export async function placeInserts(THREE, root, def, values, env) {
         used.set(zone.id, free);
       }
       root.userData.insertIssues.push(...issues.map(i => ({ ...i, insert: insert.id, zone: zone.id })));
-      for (const b of boxes) holder.add(instance(THREE, insert, form, part, natural, b, env));
+      boxes.forEach((b, k) => { const o = instance(THREE, insert, form, part, natural, b, env); o.userData.insert = { id: insert.id, zone: zone.id, k }; holder.add(o); });
     }
   }
 }
