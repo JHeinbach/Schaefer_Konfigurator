@@ -367,7 +367,7 @@ function stepBasics() {
 /* ---------------------------------------------------------------------
    6. Schritt 2 – 3D-Darstellung
    --------------------------------------------------------------------- */
-const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht aus den Auswahlmöglichkeiten (z. B. Spind mit Abteilen, Farben).'], ['glb', 'upload', 'Eigenes GLB-Modell', 'Modell aus CAD/Blender. Wird geprüft und in zwei Qualitäten optimiert (Web und Ultra).'], ['images', 'image', 'Nur Bilder', 'Zeigt die Produktbilder aus Schritt 1.'], ['none', 'eyeOff', 'Ohne Darstellung', 'Nur Auswahl und Preise.']];
+const MODEL_TYPES = [['builder', 'cube', 'Baukasten', 'Das 3D-Modell entsteht aus den Auswahlmöglichkeiten (z. B. Spind mit Abteilen, Farben).'], ['glb', 'upload', 'Eigenes GLB-Modell', 'Modell aus CAD/Blender. Wird geprüft und in zwei Qualitäten optimiert (Web und Ultra).'], ['images', 'image', 'Nur Bilder', 'Zeigt die Produktbilder aus Schritt 1.'], ['none', 'eyeOff', 'Ohne Darstellung', 'Nur Auswahl und Preise.'], ['studio', 'layers', 'Studio-Modell', 'Bauteile mit Beziehungen – gepflegt im Konfigurations-Studio (Einrasten, Ziehen, Verlauf).']];
 function stepModel() {
   const m = E.def.model;
   const current = MODEL_TYPES.find(([id]) => id === m.type);
@@ -380,7 +380,15 @@ function stepModel() {
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
   if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
   if (m.type === 'images') return choose + helpBox('Bilder', `Es werden die ${E.def.images.length} Produktbilder aus Schritt 1 gezeigt.`);
+  if (m.type === 'studio') return choose + `<div class="map-layout"><div>${studioCard()}</div>${preview}</div>`;
   return choose;
+}
+/* Studio-Modell: gepflegt im Konfigurations-Studio (eigener Bereich) – hier nur Überblick und Sprung dorthin */
+function studioCard() {
+  const m = E.def.model, parts = (m.parts || []).length, params = (m.params || []).length;
+  return `<div class="card pad"><h3 style="margin:0 0 6px">${icon('layers', 's')} Studio-Modell</h3>
+    <p class="small muted" style="margin:0 0 12px">${parts} Bauteile · ${params} Größen. Maße, Beziehungen, Raster und Regeln werden im Konfigurations-Studio bearbeitet – dort mit Einrasten, Ziehen und vollständigem Entwurfsverlauf.</p>
+    <a class="btn primary" href="/intern/studio?produkt=${encodeURIComponent(E.def.id)}">${icon('wand', 's')} Im Studio bearbeiten</a></div>`;
 }
 /* Baukasten: jede Einstellgröße ist fest oder kommt aus einem Merkmal */
 function builderCard() {
@@ -1148,7 +1156,7 @@ async function initPreview() {
     } });
     return;
   }
-  const host = $('#pv', E.el); if (!host || !['builder', 'glb', 'rack'].includes(E.def.model.type)) return;
+  const host = $('#pv', E.el); if (!host || !['builder', 'glb', 'rack', 'studio'].includes(E.def.model.type)) return;
   const gen = ++pvGen;
   try {
     const [{ Stage, disposeOwned }, mod, THREE] = await Promise.all([import('../stage.js'), import('../builders/index.js'),import('three')]);
