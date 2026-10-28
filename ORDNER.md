@@ -11,7 +11,7 @@ Stand 27.10.2026. Kurz: **Live ist nur `schaefer-konfigurator-live/`.** Alles an
 | `archiv/SCHAEFER Rack-Konfigurator/` | Alter eigenständiger Rack-Konfigurator (Stand 08.10.2026). Seit 26.10. läuft der Rack-Konfigurator in `schaefer-konfigurator-live/rack/` und wird nur dort weiterentwickelt. | Nein |
 | `tools/geraete-sync/` | Richtet auf jedem Gerät den automatischen Git-Abgleich für Claude ein. | Nein |
 | `.github/workflows/konfig-live.yml` | Prüft jeden Push (Tests, Typen, Format, Build); veröffentlicht nur bei manuellem Start. | Prüfung |
-| `CLAUDE.md`, `STATUS.md`, `ORDNER.md` | Arbeitsregeln, Verlauf, diese Übersicht | – |
+| `CLAUDE.md`, `STATUS.md`, `ORDNER.md` | Arbeitsregeln, kurzer aktueller Stand, diese Übersicht. Alter Verlauf: `archiv/STATUS-verlauf-bis-2026-10-28.md` | – |
 
 ## Wie etwas live geht
 
