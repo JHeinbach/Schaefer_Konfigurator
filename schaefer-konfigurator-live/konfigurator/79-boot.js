@@ -48,6 +48,8 @@ const captureCover = async ({ view = 'hero' } = {}) => {
 };
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
+  // Produkte wählen: mit geladenem Produkt als Einblendung über dem Konfigurator, sonst als Seite (kein Produkt veröffentlicht)
+  if (v === 'catalog' && P.def) { Shell.drawer.open(); return; }
   App.view = v;
   document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');
@@ -257,10 +259,9 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q;
       Stage.applyQuality();
       startWith({}); showView('config'); Shell.views.setMode('3d');
-      serveEditorPreview({ productId: pid, capture: captureCover, apply: (definition, values) => {
+      serveEditorPreview({ productId: pid, capture: captureCover, apply: definition => {
         DEF = P.def = definition; evMemo.clear(); buildSections();
-        // Testauswahl aus dem Assistenten („Konfiguration testen“) gewinnt vor der bisherigen Auswahl
-        Shell.views.invalidateKey(); applyState(normalize({ ...(App.state || {}), ...(values || {}) }), { fit: false });
+        Shell.views.invalidateKey(); applyState(normalize(App.state || {}), { fit: false });
       } });
     } catch (error) {
       window.parent.postMessage({ type: 'schaefer:editor-preview:error', message: errText(error) }, location.origin);

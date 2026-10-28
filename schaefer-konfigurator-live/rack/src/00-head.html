@@ -97,7 +97,7 @@ window.RK_CONFIG = { internal: true, local: false };
   --t1: .16s; --t2: .26s; --t3: .42s; --t4: .66s;
   --e-out: var(--ease); --ease-out: var(--ease); --motion-precise: var(--ease);
 
-  --page-max: 1760px; --gut: clamp(16px, 2vw, 40px); --panel-w: clamp(400px, 31vw, 560px);
+  --page-max: none; --gut: clamp(16px, 2vw, 40px); --panel-w: clamp(400px, 31vw, 560px);
   --gh-h: 64px; --cbar-h: 68px;
   color-scheme: light;
 }
@@ -1409,6 +1409,7 @@ body.paged .site-foot { display: none; }
 </style>
 <link rel="stylesheet" href="/assets/css/model-buttons.css">
 <link rel="stylesheet" href="/assets/css/mobile.css">
+<link rel="stylesheet" href="/assets/css/kundensicht.css">
 </head>
 <body>
 <!-- Hinweis, falls die 3D-Anwendung nicht starten kann (siehe Startprüfung im Kopf) -->
@@ -1425,9 +1426,9 @@ body.paged .site-foot { display: none; }
 </div>
 <noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der Rack-Konfigurator von SCHÄFER IT-Systems benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770 · beratung@schaefer-it-systems.de</p></div></div></noscript>
 <header class="gh" role="banner">
-  <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
+  <button class="gh-menu" id="mainMenu" aria-haspopup="dialog" aria-controls="productDrawer"><span class="gm-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Produkte</button>
   <a class="gh-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-it-systems-logo.png" alt="" width="983" height="195"></span><span>Rack-Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Alle Produkte" aria-label="Alle Produkte"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Konto" aria-label="Konto"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Konto</span></button></nav>
+  <nav class="gh-r" aria-label="Bereiche"><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Konto" aria-label="Konto"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Konto</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
   <button class="cb icon" data-act="changeModel" title="Modell wechseln" aria-label="Modell wechseln"><svg class="i" data-ic="back"></svg><span class="lbl">Modell</span></button>

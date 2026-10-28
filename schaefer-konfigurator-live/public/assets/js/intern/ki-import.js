@@ -18,7 +18,7 @@ import { isProductPackage, packageIssues, packageReferences, packageCaseIssues, 
 import { uploadFile, checkUploadFile } from './upload.js';
 
 const LEVEL = { fehler: ['rot', 'Fehler'], warnung: ['gelb', 'Warnung'], hinweis: ['grau', 'Hinweis'] };
-const AREAS_STEP = { 'Grunddaten': 'grunddaten', 'Darstellung': 'darstellung', 'Auswahlmöglichkeiten': 'auswahl', 'Regeln': 'auswahl', 'Artikelnummern & Preise': 'artikel' };
+const AREAS_STEP = { 'Grunddaten': 'grunddaten', 'Darstellung': 'darstellung', 'Auswahlmöglichkeiten': 'auswahl', 'Regeln': 'regeln', 'Artikelnummern & Preise': 'artikel' };
 
 async function copyText(text, what) {
   try { await navigator.clipboard.writeText(text); toast(`${what} kopiert – jetzt im KI-Werkzeug einfügen.`, { kind: 'ok' }); }

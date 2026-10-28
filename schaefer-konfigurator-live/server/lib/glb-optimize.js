@@ -49,8 +49,6 @@ function tools() {
   });
   return toolsP;
 }
-/** Dieselben Werkzeuge für weitere Auswertungen (z. B. Lochraster-Erkennung in glb-raster.js) */
-export const glbTools = () => tools();
 
 /* ---------------------------------------------------------------------
    2. Optimierung

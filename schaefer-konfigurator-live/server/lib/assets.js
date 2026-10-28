@@ -2,7 +2,7 @@
    SCHÄFER Konfigurator Live – Medien (Produktbilder, 3D-Modelle)
    ---------------------------------------------------------------------
    Inhalt
-     1. Datei annehmen: Typ prüfen, Bilder neu kodieren, GLB optimieren, Lochraster erkennen (glb-raster.js)
+     1. Datei annehmen: Typ prüfen, Bilder neu kodieren, GLB optimieren
      2. Varianten speichern (web, ultra, bild) und in der Datenbank vermerken
      3. Ausliefern über /media/<id>/<variante> mit Rechteprüfung
      4. Liste und Ausgabeformat (Verzeichnis in der Datenbank: server/lib/data/assetService.js)
@@ -22,8 +22,7 @@ import { isSurfaceImage } from './data/surfaceService.js';
 import * as assetsDb from './data/assetService.js';
 import { assetIsPublished } from './data/catalogService.js';
 import { putObject, getObjectStream, UPLOAD_TYPES } from './storage.js';
-import { optimizeGlb, glbTools } from './glb-optimize.js';
-import { detectRaster } from './glb-raster.js';
+import { optimizeGlb } from './glb-optimize.js';
 
 const rid = (n = 16) => crypto.randomBytes(n).toString('base64url').replace(/[-_]/g, '').slice(0, n).toLowerCase();
 export const newUploadName = ext => `eingang/${rid(20)}${ext}`;
@@ -65,9 +64,6 @@ export async function ingestAsset(buf, originalName, actor, { productId = null }
       variants[k] = { key, size: v.size, mime: 'model/gltf-binary', sha256: v.sha256 };
     }
     report = r.report;
-    // Lochraster aus der Geometrie erkennen (Fehler hier verhindern den Upload nie)
-    try { report.raster = detectRaster(await (await glbTools()).io.readBinary(new Uint8Array(r.variants.web.bytes))); }
-    catch (e) { console.warn('Lochraster-Erkennung übersprungen', e instanceof Error ? e.message : e); report.raster = []; }
   }
   // Original nur für Modelle aufbewahren (für spätere Neu-Optimierung); Bilder liegen bereits neu kodiert vor
   const originalKey = type.kind === 'modell' ? `assets/${id}/original${ext}` : variants.bild.key;

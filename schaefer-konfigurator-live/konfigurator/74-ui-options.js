@@ -175,6 +175,16 @@ function rows(items, { multi = false } = {}) {
 function chips(items) {
   return `<div class="chs">${items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return `<div class="chp ${it.on ? 'on' : ''} ${r.st}" role="radio" ${attrs} title="${r.st === 'conflict' ? 'Erfordert Änderungen – anklicken für Details' : r.st === 'adjust' ? 'Passt mit automatischer Anpassung' : ''}">${it.t}${it.s ? `<small>${it.s}</small>` : ''}</div>`; }).join('')}</div>`;
 }
+// Maßwahl als einrastender Schieberegler (viele Werte in gleichen Schritten, z. B. 19"-Ebene) – wählt über [data-set] wie die Chips
+function snap(items, unit = 'mm', label = '') {
+  return snapSliderHtml({ unit, label, items: items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return { t: it.t, on: it.on, st: r.st, attrs }; }) });
+}
+// „Weitere Optionen“: Fortgeschrittenes und Kennwerte erst auf Wunsch – der erste Blick zeigt nur, was jeder versteht
+function more(key, inner, count = 0) {
+  if (!inner) return '';
+  const k = 'more:' + key, open = !!App.ui.grpClosed && App.ui.grpClosed[k] === false;
+  return `<details class="grp grp-more" ${open ? 'open' : ''} data-grp="${esc(k)}"><summary><span class="gt">Weitere Optionen</span>${count ? `<span class="gv">${count}</span>` : ''}<span class="gchev">${icon('down', 's')}</span></summary><div class="gb">${inner}</div></details>`;
+}
 // Untergruppe (aufklappbar wie bei Porsche)
 function grp(title, val, inner, id) {
   // Kennwerte (Nummern, Typenschlüssel, Quelle) zunächst eingeklappt: erst wenig zeigen, Details auf Wunsch
@@ -193,15 +203,15 @@ function swatchBg(ch, id) {
   return a || b || '#C8CBC8';
 }
 const renderChar = createCharacteristicRenderer({ getState: () => App.state, getEvaluation: () => App.ev,
-  nameOfV, esc, grp, stepper, rows, tiles, chips, feasAttr, swatchBg, RAL_COLORS });
-// Kategorie: alle sichtbaren Auswahlmöglichkeiten, in der ersten zusätzlich die Kennwerte
+  nameOfV, esc, grp, stepper, rows, tiles, chips, snap, feasAttr, swatchBg, RAL_COLORS });
+/* Kategorie: nur die sichtbaren Auswahlmöglichkeiten. Kennwerte (Endproduktnummer, SAP, Typenschlüssel …) stehen in
+   Zusammenfassung, PDF und „Technische Daten“ – nicht zwischen den Auswahlen. Ab vier Merkmalen bleiben die ersten
+   drei offen, der Rest steht unter „Weitere Optionen“ (eigene Reihenfolge: Merkmal mit „advanced: true“ immer dort). */
 function renderSection(id) {
-  let html = charsOfSec(id).map(renderChar).join('');
-  if (ACC[0] && id === ACC[0].id) {
-    const a = articleStatus(), ml = mainLine(), dims = nominalDims();
-    html += grp('Nummern und Kennwerte', '', `<dl class="kv"><dt>Endproduktnummer</dt><dd class="num">${esc(a.art)}</dd>${ml && ml.sap ? `<dt>SAP-Material</dt><dd class="num">${esc(ml.sap)}</dd>` : ''}${ml && ml.shop ? `<dt>Shop-Artikelnummer</dt><dd class="num">${esc(ml.shop)}</dd>` : ''}<dt>Typenschlüssel</dt><dd class="num">${esc(a.typeKey)}</dd>${dims ? `<dt>Maße B × H × T</dt><dd class="num">${esc(fmtDims(dims))}</dd>` : ''}${(DEF.facts || []).slice(0, 4).map(f => `<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('')}<dt>Quelle</dt><dd>${esc(a.src)}</dd></dl>`, 'kennwerte');
-  }
-  return html;
+  const parts = charsOfSec(id).map(ch => ({ ch, html: renderChar(ch) })).filter(x => x.html);
+  const main = parts.filter(x => !x.ch.advanced), extra = parts.filter(x => x.ch.advanced);
+  if (main.length > 4) extra.unshift(...main.splice(3));
+  return main.map(x => x.html).join('') + more(id, extra.map(x => x.html).join(''), extra.length);
 }
 
 /* ---------- Info-Panel ---------- */

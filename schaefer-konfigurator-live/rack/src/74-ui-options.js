@@ -65,19 +65,27 @@ function stateDiff(a, b) {
   return out;
 }
 
-/* ---------- Machbarkeit ---------- */
+/* ---------- Machbarkeit ----------
+   Eine Auswahl gilt nur als passend, wenn sie keinen NEUEN Fehler im Prüfbericht erzeugt (Einbautiefe, Strom,
+   Traglast, Steckplätze …). Überfüllte oder überlastete Schränke entstehen so gar nicht erst: Der Dialog zeigt
+   stattdessen die nötige Alternative (z. B. größere Tiefe, stärkere PDU) oder „so nicht lieferbar“. */
+function newErrors(cur, next) {
+  const before = new Set((cur === App.state && App.report ? App.report : checkReport(cur)).items.filter(i => i.level === 'err').map(i => i.title));
+  return checkReport(next).items.filter(i => i.level === 'err' && !before.has(i.title));
+}
 const Feas = (() => {
   let memo = new Map(), memoFor = '';
   // Bleibt die gewünschte Auswahl nach dem Regelwerk erhalten? (PDU: Klasse/Anzahl, Artikel nur falls vorgegeben; Sensoren frei)
   const keeps = (n, patch) => Object.keys(patch).every(k => k === 'pdu' ? (n.pdu.cls === patch.pdu.cls && n.pdu.count === patch.pdu.count && (!patch.pdu.id || n.pdu.id === patch.pdu.id)) : k === 'sensors' ? true : eq(n[k], patch[k]));
   const cost = changes => changes.reduce((a, c) => a + (c.w || 1), 0);
+  const fine = (n, patch) => keeps(n, patch) && !newErrors(App.state, n).length;
   function evalPatch(patch) {
     const cur = App.state, sk = JSON.stringify(cur);
     if (sk !== memoFor) { memo = new Map(); memoFor = sk; }
     const pk = JSON.stringify(patch); if (memo.has(pk)) return memo.get(pk);
     const n = normalize(Object.assign(clone(cur), clone(patch)));
     let res;
-    if (!keeps(n, patch)) res = { st: 'conflict' };
+    if (!fine(n, patch)) res = { st: 'conflict' };
     else {
       const ch = stateDiff(cur, n).filter(c => !(c.k in patch) && !(c.k === 'pdu' && 'pdu' in patch));
       const nb = bom(n);   // Preisdifferenz nur, wenn beide Konfigurationen vollständig öffentlich bepreist sind
@@ -116,7 +124,7 @@ const Feas = (() => {
   // Suche der günstigsten kompatiblen Konfiguration: eine, zwei, drei zusätzliche Änderungen (mit Zeitbudget)
   async function solve(patch, onStep) {
     const cur = App.state, base = Object.assign(clone(cur), clone(patch)), deadline = performance.now() + 1600;
-    const tryOps = ops => { const st = clone(base); for (const o of ops) o.apply(st); const n = normalize(st); return keeps(n, patch) ? n : null; };
+    const tryOps = ops => { const st = clone(base); for (const o of ops) o.apply(st); const n = normalize(st); return fine(n, patch) ? n : null; };
     let best = null;
     const consider = n => { const c = cost(stateDiff(cur, n).filter(x => !(x.k in patch))); if (!best || c < best.c) best = { n, c }; };
     const direct = tryOps([]); if (direct) return direct;
@@ -143,11 +151,12 @@ const Feas = (() => {
       if (++ops % 1200 === 0) { onStep && onStep(); await yieldTask(); if (performance.now() > deadline + 1400) break; }
     }
     if (best) return best.n;
-    // Letzte Stufe: Wechsel des Grundmodells (z. B. e-lock Wired nur IS-1) – mit der Standardausführung des Zielmodells
-    if (!('model' in patch)) for (const id of productList().map(p => p.id)) {
+    // Letzte Stufe: Wechsel des Grundmodells (z. B. e-lock Wired nur IS-1) – nur bei echten Regelkonflikten; scheitert die
+    // Auswahl nur an der Prüfung (z. B. zu geringe Tiefe für die Geräte), wäre ein anderer Schranktyp keine sinnvolle Antwort
+    if (!('model' in patch) && !keeps(normalize(clone(base)), patch)) for (const id of productList().map(p => p.id)) {
       if (id === cur.product) continue;
       const n = normalize(Object.assign(modelFrom(clone(cur), id), clone(patch)));
-      if (keeps(n, patch)) consider(n);
+      if (fine(n, patch)) consider(n);
     }
     return best ? best.n : null;
   }
@@ -157,7 +166,7 @@ const Feas = (() => {
     for (const c of stateDiff(cur, next)) {
       if (c.k in patch || !C[c.k] || c.kind !== 'change') continue;
       const opts = [];
-      for (const v of C[c.k]) { const n = eq(next[c.k], v) ? next : normalize(Object.assign(clone(next), { [c.k]: v })); if (keeps(n, patch) && eq(n[c.k], v) && !eq(cur[c.k], v)) opts.push({ v, n }); }
+      for (const v of C[c.k]) { const n = eq(next[c.k], v) ? next : normalize(Object.assign(clone(next), { [c.k]: v })); if (fine(n, patch) && eq(n[c.k], v) && !eq(cur[c.k], v)) opts.push({ v, n }); }
       if (opts.length > 1) out.push({ k: c.k, label: c.label, fmt: (FIELDS.find(f => f[0] === c.k) || [])[2] || String, opts });
     }
     return out;
@@ -166,6 +175,33 @@ const Feas = (() => {
 })();
 
 /* ---------- Auswahl anwenden (mit Machbarkeitsdialog) ---------- */
+/* Änderungen außerhalb der Optionslisten (Gerät einbauen, Modell wechseln): erzeugt die Änderung neue Fehler,
+   werden die Lösungen aus dem Prüfbericht angeboten („Tiefe 1.200 mm wählen“, stärkere PDU …). Gibt es keine,
+   bleibt alles, wie es ist – nie ein überlasteter Schrank ohne Rückfrage. */
+function guardedSet(fn, label, { done = null, fit } = {}) {
+  const cur = App.state, next = normalize(fn(clone(cur))), errs = newErrors(cur, next);
+  if (!errs.length) { set(fn, fit === undefined ? {} : { fit }); done && done(); return true; }
+  let fixed = next; const steps = [];
+  for (let i = 0; i < 3; i++) {
+    const open = newErrors(cur, fixed), fx = open.map(e => e.fix).filter(f => f && f.patch);
+    if (!open.length || !fx.length) break;
+    fixed = normalize(Object.assign(clone(fixed), ...fx.map(f => clone(f.patch))));
+    for (const f of fx) if (!steps.includes(f.label)) steps.push(f.label);
+  }
+  const solved = !newErrors(cur, fixed).length;
+  App.guardApply = solved ? () => { set(() => clone(fixed), { fit: true }); done && done(); } : null;
+  const card = (t, sub, body) => `<section class="fcard"><div class="fcard-h"><div><b>${t}</b><span>${sub}</span></div></div>${body}</section>`;
+  const val = e => (e.value != null && e.limit != null ? `${fmtNum(e.value, e.unit === 'kW' ? 2 : 0)} / ${fmtNum(e.limit, e.unit === 'kW' ? 2 : 0)} ${e.unit}` : '');
+  openFly(`<button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button>
+    <div class="fly-b">
+      <h2>${solved ? 'Dafür wird Ihr Schrank angepasst.' : 'So passt es nicht.'}</h2>
+      <p class="sub">${esc(label)} ${solved ? 'ist möglich, wenn Sie folgende Anpassung übernehmen.' : 'lässt sich mit dieser Konfiguration nicht umsetzen.'}</p>
+      ${card('Was nicht passt', 'Ergebnis der automatischen Prüfung', errs.map(e => `<div class="frow"><span><span class="lab">${esc(e.title)}</span>${esc(e.detail)}</span><span class="pr num">${esc(val(e))}</span></div>`).join(''))}
+      ${solved ? card('Unser Vorschlag', 'Damit bleibt die Konfiguration lieferbar und geprüft.', steps.map(l => `<div class="frow"><span>${icon('check', 's')} ${esc(l)}</span><span></span></div>`).join('')) : '<p class="sub">Für Sonderlösungen (z. B. tiefere Schränke, Leistungen über 22 kW) berät Sie unser Team gern.</p>'}
+    </div>
+    <div class="fly-f">${solved ? '<button class="btn primary" data-act="guardApply">Anpassen und übernehmen</button>' : '<button class="btn primary" data-act="request">Beratung anfragen</button>'}<button class="btn grey" data-act="close">Abbrechen</button><span class="grow"></span></div>`);
+  return false;
+}
 function openFly(html) { closeOverlays(true); const f = $('#feasFly'); f.innerHTML = html; $('#scrim').classList.add('on'); lockScroll(true); f.classList.add('on'); const b = f.querySelector('.btn.primary, .xbtn'); b && b.focus({ preventScroll: true }); }
 async function trySet(patch, label) {
   const r = Feas.eval(patch);
@@ -189,7 +225,9 @@ function openFeas(patch, next, label) {
   const cur = App.state, reason = optionReason(cur, patch) || '', f = priceFactor();
   App.feasCtx = { patch, label };
   if (!next) {
-    openFly(`<button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button><div class="fly-b"><h2>In dieser Form nicht lieferbar.</h2><p class="sub">${esc(label || 'Diese Auswahl')} lässt sich mit keiner Standardkombination erreichen.</p>${reason ? `<div class="fly-rule">${icon('info', 's')}<div><b>Regel</b><br>${esc(reason)}</div></div>` : ''}<p class="sub">Als Projektschrank ist vieles möglich – das SCHÄFER-Beratungsteam prüft Sonderwünsche individuell.</p></div>
+    // Warum nicht? Regeltext oder – bei Überlastung, zu geringer Tiefe … – das Ergebnis der Prüfung
+    const why = reason ? '' : newErrors(cur, normalize(Object.assign(clone(cur), clone(patch)))).map(e => `<div class="fly-rule">${icon('warn', 's')}<div><b>${esc(e.title)}</b><br>${esc(e.detail)}</div></div>`).join('');
+    openFly(`<button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button><div class="fly-b"><h2>In dieser Form nicht lieferbar.</h2><p class="sub">${esc(label || 'Diese Auswahl')} passt nicht zu Ihrer übrigen Konfiguration.</p>${reason ? `<div class="fly-rule">${icon('info', 's')}<div><b>Regel</b><br>${esc(reason)}</div></div>` : why}<p class="sub">Als Projektschrank ist vieles möglich – das SCHÄFER-Beratungsteam prüft Sonderwünsche individuell.</p></div>
       <div class="fly-f"><button class="btn primary" data-act="request">Beratung anfragen</button><button class="btn grey" data-act="close">Auswahl verwerfen</button><span class="grow"></span></div>`);
     return;
   }
@@ -260,6 +298,16 @@ function rows(items, { multi = false } = {}) {
 // Maßwahl als Chips (ausgegraut = erfordert Änderungen, trotzdem wählbar)
 function chips(items) {
   return `<div class="chs">${items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return `<div class="chp ${it.on ? 'on' : ''} ${r.st}" role="radio" ${attrs} title="${r.st === 'conflict' ? 'Erfordert Änderungen – anklicken für Details' : r.st === 'adjust' ? 'Passt mit automatischer Anpassung' : ''}">${it.t}${it.s ? `<small>${it.s}</small>` : ''}</div>`; }).join('')}</div>`;
+}
+// Maßwahl als einrastender Schieberegler (viele Werte in gleichen Schritten, z. B. 19"-Ebene) – wählt über [data-set] wie die Chips
+function snap(items, unit = 'mm', label = '') {
+  return snapSliderHtml({ unit, label, items: items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return { t: it.t, on: it.on, st: r.st, attrs }; }) });
+}
+// „Weitere Optionen“: Fortgeschrittenes und Kennwerte erst auf Wunsch – der erste Blick zeigt nur, was jeder versteht
+function more(key, inner, count = 0) {
+  if (!inner) return '';
+  const k = 'more:' + key, open = !!App.ui.grpClosed && App.ui.grpClosed[k] === false;
+  return `<details class="grp grp-more" ${open ? 'open' : ''} data-grp="${esc(k)}"><summary><span class="gt">Weitere Optionen</span>${count ? `<span class="gv">${count}</span>` : ''}<span class="gchev">${icon('down', 's')}</span></summary><div class="gb">${inner}</div></details>`;
 }
 // Untergruppe (aufklappbar wie bei Porsche)
 function grp(title, val, inner, id) {
@@ -373,7 +421,7 @@ function openInfo(spec) {
 /* Eigene Merkmale: dieselbe Darstellung und Engine wie Betriebseinrichtungen. */
 const renderRackCharacteristic = createCharacteristicRenderer({ getState: () => App.state,
   getEvaluation: () => App.optionEvaluation || { state: {} }, nameOfV: ProductEngine.nameOf,
-  esc, grp, stepper, rows, tiles, chips, feasAttr, RAL_COLORS,
+  esc, grp, stepper, rows, tiles, chips, snap, feasAttr, RAL_COLORS,
   swatchBg(ch, id) { const v = ProductEngine.valueOf(ch, id) || {}; return RAL_COLORS[String(v.ral || id)]?.hex || (/^#[0-9a-f]{6}$/i.test(v.hex || '') ? v.hex : '#C8CBC8'); },
 });
 function customFeatureView(key, fallback = 'hero') {

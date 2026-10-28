@@ -6,12 +6,14 @@
         Kachel- oder Listenansicht
      1b Datenqualität des Materialstamms (doppelte SAP-/Shop-Nummern, uneinheitliche Preise) – aufklappbar
      1c Fehlende Bilder für die Produktübersicht automatisch aus der Kundenansicht erstellen (titelbild.js)
+     1d Leiste „Preise im Konfigurator anzeigen“ (global, je Produkt) und Postfach für Anfragen (kundensicht.js)
      2. Neues Produkt: Name + Startpunkt wählen (Spind-Baukasten, eigenes GLB, Bilder, leer, Kopie)
         → öffnet den Produkt-Assistenten; „Mit KI importieren“ → ki-import.js
    ===================================================================== */
 import { BEREICH, can, go, pageHead, helpBox, noteBox, fail, esc, icon, api, $, $$ } from './app.js';
 import { openDialog, relTime, errHtml } from '../ui.js';
 import { autoCoversFor } from './titelbild.js';
+import { kundensichtBar } from './kundensicht.js';
 
 const STATE = p => p.status === 'archiviert' ? ['grau', 'archiviert'] : p.live ? ['gruen', `veröffentlicht · Version ${p.publishedVersion}`] : p.publishedVersion ? ['gelb', 'offline'] : ['grau', 'noch nie veröffentlicht'];
 
@@ -42,6 +44,7 @@ export async function render(el, params = {}) {
   const items = r.items, cats = [...new Set(items.map(p => p.category || 'Ohne Kategorie'))];
   el.innerHTML = pageHead({ title: 'Produkte', lead: `${items.filter(p => p.live).length} von ${items.length} Produkten sind für Kunden sichtbar.`, acts: r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button>${BEREICH !== 'rack' ? `<a class="btn ghost" href="/intern/produkte/ki-import">${icon('wand', 's')} Mit KI importieren</a>` : ''}` : '' })
     + (r.darfBearbeiten ? '' : noteBox('eye', 'Nur ansehen', 'Ihre Rolle darf Produkte ansehen und im Konfigurator testen, aber nicht ändern. Änderungswünsche bitte an das Produktmanagement.'))
+    + '<div id="ksHost"></div>'
     + `<div class="prod-tools" role="search">
         <label class="prod-search">${icon('search', 's')}<input id="pq" type="search" placeholder="Produkt suchen – Name, Kategorie oder Kurzbezeichnung" value="${esc(listState.q)}" aria-label="Produkte durchsuchen"><kbd>/</kbd></label>
         <div class="chipsel" id="pf" role="group" aria-label="Filter">${FILTERS.map(([k, t]) => { const n = items.filter(p => matchFilter(p, k)).length; return `<button type="button" data-f="${k}" aria-pressed="${listState.f === k}">${t}<span class="cnt">${n}</span></button>`; }).join('')}</div>
@@ -62,6 +65,7 @@ export async function render(el, params = {}) {
     $('[data-reset]', el)?.addEventListener('click', () => { listState.q = ''; listState.f = 'alle'; keepState(); $('#pq', el).value = ''; $$('#pf button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.f === 'alle')); paintList(); });
   };
   paintList();
+  kundensichtBar($('#ksHost', el), items.filter(p => p.status !== 'archiviert'));
   $('#pq', el).addEventListener('input', e => { listState.q = e.target.value; keepState(); paintList(); });
   $$('#pf button', el).forEach(b => b.onclick = () => { listState.f = b.dataset.f; keepState(); $$('#pf button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); paintList(); });
   $('#ps', el).onchange = e => { listState.sort = e.target.value; keepState(); paintList(); };

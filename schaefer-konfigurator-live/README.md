@@ -165,14 +165,11 @@ Gespeicherte Vorgänge besitzen einen Versionsstand. Wenn mehrere Personen daran
 Das Produktmanagement arbeitet unter `/intern` im Produkt-Assistenten:
 
 1. **Grunddaten:** Name, Kurzbeschreibung, Beschreibung, Kennwerte und Bilder pflegen.
-2. **Grundprodukt:** Baukasten oder CAD (GLB): Bauteile prüfen, Maße mit Merkmalen verknüpfen (das Modell wächst mit), Lochraster.
-3. **Einbauten:** Fachböden, Schubladen, Kleiderstangen oder eigene CAD-Teile in die erkannten Fächer setzen.
-4. **Auswahl & Regeln:** Merkmale, Werte und Voreinstellungen; Abhängigkeiten mit verständlicher Begründung.
-5. **Varianten:** alle Konfigurationen als Bilder mit Prüfung (Boden, Einbauten, Überschneidungen).
-6. **Artikel & Preise:** lieferbare Kombinationen, Artikelnummern und Preise zuordnen.
-7. **Prüfen & Veröffentlichen:** Befunde bearbeiten, testen und die Produktversion freigeben.
-
-Details zum CAD-Ablauf: [`docs/BEDIENUNG.md`](docs/BEDIENUNG.md) Abschnitt 15.
+2. **3D-Darstellung:** einen Baukasten oder ein eigenes GLB-Modell verwenden.
+3. **Auswahlmöglichkeiten:** Merkmale, Werte und Voreinstellungen festlegen.
+4. **Regeln & Begründungen:** Abhängigkeiten und verständliche Erklärungen hinterlegen.
+5. **Artikel & Preise:** lieferbare Kombinationen, Artikelnummern und Preise zuordnen.
+6. **Prüfen & Veröffentlichen:** Befunde bearbeiten, testen und die Produktversion freigeben.
 
 Änderungen werden erst mit **„Als Entwurf speichern“** gesichert. Beim Verlassen des Editors fragt **„Entwurf speichern?“** mit **Ja/Nein** nach; Schrittwechsel und Stichprobe speichern nichts. **„Entwurf löschen“** entfernt bei veröffentlichten Produkten nur den Entwurf. Noch nie veröffentlichte Produkte können samt Entwurf entfernt werden, sofern keine gespeicherten Vorgänge oder Endproduktnummern darauf verweisen; die Sicherung landet im Papierkorb.
 

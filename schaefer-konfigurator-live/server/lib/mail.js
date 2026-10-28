@@ -4,7 +4,8 @@
    Inhalt
      1. Betriebsart: SMTP (Einstellungen in server/lib/config.js), Postausgang (lokal/Test ohne SMTP), aus
      2. Öffentliche Adresse der Seite (nie aus der Host-Kopfzeile, außer lokal); in E-Mails nur als Text (pageText)
-     3. sendMail(): senden und auf das Ergebnis warten – Fehler verständlich als HttpError; SCHÄFER-Logo als eingebettetes Bild
+     3. sendMail(): senden und auf das Ergebnis warten – Fehler verständlich als HttpError; SCHÄFER-Logo als eingebettetes Bild;
+        Anhänge (Angebotsunterlagen) optional
      4. notify(): Benachrichtigung, deren Fehler die eigentliche Aktion nicht scheitern lässt
      5. Postausgang (lokal/Test): letzte E-Mails im Arbeitsspeicher, Links in der Konsole
 
@@ -66,14 +67,14 @@ export const pageText = (origin, kind) => `${origin.replace(/^https?:\/\//, '').
    3. Senden
    --------------------------------------------------------------------- */
 /**
- * @param {{ to: string, subject: string, html: string, text: string, art: string }} mail art = Zweck fürs Protokoll
+ * @param {{ to: string, subject: string, html: string, text: string, art: string, attachments?: Array<{ filename: string, content: Buffer, contentType: string }> }} mail art = Zweck fürs Protokoll
  * @returns {Promise<void>}
  */
-export async function sendMail({ to, subject, html, text, art }) {
+export async function sendMail({ to, subject, html, text, art, attachments: files = [] }) {
   subject = String(subject).replace(/[\r\n\t]+/g, ' ').slice(0, 200);   // Namen landen im Betreff: nie Kopfzeilen einschleusen
   const mode = mailMode();
   if (mode === 'aus') throw new HttpError(503, 'Der E-Mail-Versand ist auf dieser Seite noch nicht eingerichtet.', { hinweis: 'Bitte später erneut versuchen oder Ihre Ansprechperson bei SCHÄFER kontaktieren.', code: 'mail_aus' });
-  if (mode === 'postausgang') { keep({ to, subject, html, text, art }); return; }
+  if (mode === 'postausgang') { keep({ to, subject, html, text, art, files }); return; }
   const problems = mailProblems();
   if (problems.length) {
     console.error('E-Mail-Versand falsch eingerichtet:', problems.join(' '));
@@ -82,7 +83,7 @@ export async function sendMail({ to, subject, html, text, art }) {
   try {
     const t = await smtp();
     // Offizielles Logo als eingebettetes Bild (cid:) – erscheint ohne Nachladen aus dem Internet
-    const attachments = html.includes(`cid:${MAIL_LOGO_CID}`) ? [mailLogoAttachment()] : [];
+    const attachments = [...(html.includes(`cid:${MAIL_LOGO_CID}`) ? [mailLogoAttachment()] : []), ...files];
     await t.sendMail({ from: config.mail.from, to, subject, html, text, attachments, replyTo: config.mail.replyTo || undefined,
       headers: { 'Auto-Submitted': 'auto-generated', 'X-Auto-Response-Suppress': 'All' } });
   } catch (e) {
@@ -107,10 +108,10 @@ export async function notify(mail) {
 /* ---------------------------------------------------------------------
    5. Postausgang (nur lokal/Test, nie online)
    --------------------------------------------------------------------- */
-/** @type {Array<{ id: number, at: string, to: string, subject: string, html: string, text: string, art: string }>} */
+/** @type {Array<{ id: number, at: string, to: string, subject: string, html: string, text: string, art: string, files?: Array<{ filename: string, content: Buffer, contentType: string }> }>} */
 export const outbox = [];
 let nextId = 1;
-/** @param {{ to: string, subject: string, html: string, text: string, art: string }} m */
+/** @param {{ to: string, subject: string, html: string, text: string, art: string, files?: Array<{ filename: string, content: Buffer, contentType: string }> }} m */
 function keep(m) {
   outbox.push({ id: nextId++, at: new Date().toISOString(), ...m });
   if (outbox.length > 100) outbox.shift();

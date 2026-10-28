@@ -1,7 +1,7 @@
 /* =====================================================================
    Vorschau des ungespeicherten Produktentwurfs im echten Konfigurator
    Inhalt
-     1. Elternseite: Bereitschaft abwarten, aktuellen Entwurf senden (optional mit Testauswahl, z. B. Breite)
+     1. Elternseite: Bereitschaft abwarten, aktuellen Entwurf senden
      2. Konfigurator: ausschließlich gleichartige Nachrichten vom eigenen
         Elternfenster annehmen; niemals speichern oder Code ausführen
      3. Titelbild: aktuelle Ansicht der Vorschau (Blickwinkel und Auswahl) freigestellt
@@ -10,10 +10,10 @@
 const PREFIX = 'schaefer:editor-preview:';
 const trusted = (event, source, win) => event.source === source && event.origin === win.location.origin;
 
-export function connectEditorPreview({ frame, read, readValues = () => null, onStatus = () => {}, win = window }) {
+export function connectEditorPreview({ frame, read, onStatus = () => {}, win = window }) {
   let ready = false, revision = 0;
   const send = data => frame.contentWindow?.postMessage(data, win.location.origin);
-  const update = () => { if (ready) { onStatus('updating'); send({ type: PREFIX + 'definition', revision: ++revision, definition: read(), values: readValues() || undefined }); } };
+  const update = () => { if (ready) { onStatus('updating'); send({ type: PREFIX + 'definition', revision: ++revision, definition: read() }); } };
   const connect = () => { ready = false; onStatus('loading'); send({ type: PREFIX + 'connect' }); };
   const receive = event => {
     if (!trusted(event, frame.contentWindow, win)) return;
@@ -84,8 +84,7 @@ export function serveEditorPreview({ productId, apply, capture = null, win = win
     const def = data.definition;
     if (!def || def.id !== productId || !def.model || !Array.isArray(def.characteristics)) return;
     try {
-      const values = data.values && typeof data.values === 'object' && !Array.isArray(data.values) ? structuredClone(data.values) : null;
-      apply(structuredClone(def), values); lastRevision = data.revision;
+      apply(structuredClone(def)); lastRevision = data.revision;
       send({ type: PREFIX + 'applied', revision: lastRevision });
     } catch (error) { send({ type: PREFIX + 'error', message: error.message || 'Die Vorschau konnte nicht aktualisiert werden.' }); }
   };

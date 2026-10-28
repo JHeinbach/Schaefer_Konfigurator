@@ -29,7 +29,7 @@
    Datenzugriff ausschließlich über server/lib/data/ (profileService, customerService, signupService).
    ===================================================================== */
 import crypto from 'node:crypto';
-import { readJson, sendJson, fail, securityHeaders } from '../lib/http.js';
+import { readJson, sendJson, sendFile, fail, securityHeaders } from '../lib/http.js';
 import { audit } from '../lib/data/system.js';
 import * as profiles from '../lib/data/profileService.js';
 import * as customers from '../lib/data/customerService.js';
@@ -491,7 +491,7 @@ export function registerAuth(r) {
      --------------------------------------------------------------- */
   if (STAGE === 'lokal' && !config.mail.host) {
     r.get('/api/dev/postausgang', async (req, res) => {
-      const rows = outbox.slice().reverse().map(m => `<tr><td>${mails.esc(new Date(m.at).toLocaleString('de-DE'))}</td><td>${mails.esc(m.to)}</td><td><a href="/api/dev/postausgang/${m.id}">${mails.esc(m.subject)}</a></td></tr>`).join('');
+      const rows = outbox.slice().reverse().map(m => `<tr><td>${mails.esc(new Date(m.at).toLocaleString('de-DE'))}</td><td>${mails.esc(m.to)}</td><td><a href="/api/dev/postausgang/${m.id}">${mails.esc(m.subject)}</a>${(m.files || []).map((f, i) => `<br><a href="/api/dev/postausgang/${m.id}/anhang/${i}">📎 ${mails.esc(f.filename)}</a>`).join('')}</td></tr>`).join('');
       sendHtml(res, `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><title>Postausgang (lokal)</title><style>body{font:14px/1.5 system-ui,sans-serif;margin:0 auto;max-width:900px;padding:24px 16px;background:#fff;color:#1d1d1b}
         table{border-collapse:collapse;width:100%}td{padding:8px;border-bottom:1px solid #e6e7ea;vertical-align:top}a{color:#0079ad}</style></head>
         <body><h1 style="font-size:20px">Postausgang (lokal, nicht gesendet)</h1><p>Neueste oben. Ohne SMTP_HOST landen E-Mails hier statt im Postfach. Klick auf den Betreff zeigt die E-Mail; die Links darin funktionieren.</p><table>${rows || '<tr><td>Noch keine E-Mails.</td></tr>'}</table></body></html>`);
@@ -500,6 +500,11 @@ export function registerAuth(r) {
       const m = outbox.find(x => String(x.id) === params.id);
       if (!m) fail(404, 'Diese E-Mail ist nicht (mehr) im Postausgang.', { code: 'nicht_gefunden' });
       sendHtml(res, mailLogoInline(m.html));
+    });
+    r.get('/api/dev/postausgang/:id/anhang/:i', async (req, res, { params }) => {
+      const f = (outbox.find(x => String(x.id) === params.id)?.files || [])[Number(params.i)];
+      if (!f) fail(404, 'Diesen Anhang gibt es nicht.', { code: 'nicht_gefunden' });
+      sendFile(res, f.content, { type: f.contentType, name: f.filename, inline: true });
     });
   }
 }

@@ -1,38 +1,12 @@
-<!-- claude:produktanlage-ziehen-20261028:start -->
-## Produktanlage: Ziehen im 3D-Fenster, Testleiste, Spickzettel – 28.10.2026, 17:23 (Europe/Berlin), Claude Code
+<!-- claude:kundensicht-20261029:start -->
+## Kundensicht für den Vorstand – 29.10.2026, 00:40 (Europe/Berlin), Claude Code
 
-- **Auftrag (Jakob):** Anleitung („wo ist das 3D-Fenster, wo verschiebe ich Sachen, wo ändere ich Breiten“) und Ziehen mit der Maus einbauen.
-- **Umsetzung:** Über der Vorschau „Konfiguration testen“ (Breite, Anzahl … umschalten, nur Vorschau) und „Türen und Fronten ausblenden“. Neuer Modus **„Ziehen“** im 3D-Fenster (`intern/editor-ziehen.js`): Grundprodukt – Dehnbereich als blaues Band, gelbe Griffe ziehen, rasten an Bauteilflächen ein; Einbauten – anklicken (Formular klappt auf), hoch/runter ziehen rastet im Lochraster ein (Höhenlage → „im Lochraster“), in anderes Fach ziehen, Griffe oben/rechts = Höhe/Breite, immer innerhalb des Fachs; gelber Pfeil am Produkt = Breite der Vorschau auf Merkmalswerte ziehen. Spickzettel mit Bildschirmfotos: https://claude.ai/artifact/WpMoE3G64GBrbtQjfqqmXr (privat).
-- **Prüfungen (lokal):** 299/299 Tests, Typen, Format, Build. Browser: Dehnbereich-Griff 20 → 209 mm übernommen; Fachboden auf Loch 42 (1.050 mm) gezogen, nicht über die Fachdecke; Schubladenhöhe auf Fachhöhe begrenzt mit klarer Meldung; Breite-Pfeil → 1.200 mm. Für das Ziehen gibt es keine automatischen Tests (nur Browser).
-- **GitHub:** Branch `feat/produktanlage-ziehen` (baut auf Etappe 3 auf), PR offen.
-<!-- claude:produktanlage-ziehen-20261028:end -->
-
-<!-- claude:produktanlage-ablauf-20261028:start -->
-## Produktanlage neu, Etappe 3: Varianten, „Auswahl & Regeln“, Lesbarkeit, Doku – 28.10.2026, 16:56 (Europe/Berlin), Claude Code
-
-- **Umsetzung:** Schritte jetzt Grunddaten → Grundprodukt → Einbauten → Auswahl & Regeln (zwei Reiter) → **Varianten** → Artikel & Preise → Prüfen. Varianten (`shared/model-variants.js`, `intern/schritt-varianten.js`): alle Kombinationen der Merkmale, die das Modell verändern (bis 48, sonst jede Ausprägung mindestens einmal), Regeln angewendet; jede Variante gebaut, geprüft (Boden, Einbauten passen, Überschneidungen, geschrumpfte Teile, Aufbaufehler) und als Bild gezeigt; Klick → groß mit Befunden, „Regel vorschlagen“ bei Einbauten mit Bedingung. Verteilte Fachböden lassen den Platz gestapelter Schubladen bzw. hängender Teile frei. Alte Links `?schritt=regeln` führen zum Reiter „Regeln“. Erklärtexte im Assistenten größer. Doku: `docs/BEDIENUNG.md` (Tabelle + neuer Abschnitt 15), README, AGENTS.md.
-- **Gefunden und behoben:** Vorschaubilder ohne offene 3D-Bühne brachen bei Baukästen mit Beispielinhalt ab („M.plastic is not a function“) – Materialien werden jetzt vorher angelegt.
-- **Prüfungen (lokal):** 299/299 Tests, Typen, Format, Build. Browser: Test-CAD-Schrank 9 Varianten (800/950 grün, 1200 meldet zu breite Schublade); Büroschrank MS 45 Varianten alle in Ordnung mit Bild; alle 7 Schritte für Baukasten-Produkt ohne Fehler. Nicht geprüft: „Regel vorschlagen“ im Browser (nur Logik), Screenshots (App-Fenster minimiert).
-- **GitHub:** Branch `feat/produktanlage-ablauf` (baut auf Etappe 2 auf), PR offen.
-<!-- claude:produktanlage-ablauf-20261028:end -->
-
-<!-- claude:produktanlage-einbauten-20261028:start -->
-## Produktanlage neu, Etappe 2: Schritte „Grundprodukt“ und „Einbauten“ – 28.10.2026, 16:45 (Europe/Berlin), Claude Code
-
-- **Umsetzung:** Assistent hat jetzt 7 Schritte (neu „Einbauten“; „3D-Darstellung“ heißt „Grundprodukt“). Für CAD-Grundprodukte: Leitfaden mit Häkchen (Datei → Bauteile → Maße → Lochraster → Einbauten), Vermessung des Modells, erkannte Bauteile mit änderbarer Art, erkannte Fächer, „Wie wächst das Produkt?“ (Breite/Höhe/Tiefe/Sockel mit Merkmal verknüpfen, Dehnbereich vorgeschlagen, erzeugt `model.transforms`), Lochraster aus dem CAD übernehmen oder Schnellwahl. Philipps Einstellungen unverändert unter „Datei und weitere 3D-Einstellungen“. Einbauten (`model.inserts`, `shared/model-inserts.js`, `builders/model-inserts.js`): Fachboden, Zwischenboden, Schublade, Kleiderstange, Trennwand, Auffangwanne oder eigenes CAD-Teil; Fach, Anzahl (fest oder Merkmal, „Kunde wählt die Anzahl“ legt Merkmal an), Höhenlage (verteilt, Lochraster-Position, gestapelt, unten, oben), Breite/Tiefe, Farbe, Bedingung, Grenzen. Passt ein Einbau nicht, erscheint ein Befund statt stillem Weglassen.
-- **Prüfungen (lokal):** 295/295 Tests, Typen, Format, Build. Browser mit Test-CAD (Flügeltürschrank 950 mm, Seitenwände gelocht 25 mm): Raster erkannt (25 mm, beide Seitenwände), Bauteile alle richtig erkannt, Breite automatisch mit „Breite → mm“ verknüpft (Zone 20–930 mm). Gebaut bei 800/950/1200: Gesamtbreite exakt, Seitenwände 20 mm, Boden 760/910/1160, Türen 379/454/579, Unterkante 0. Fachböden 758/908/1158 mm breit, alle Höhen auf Lochpositionen; Schublade bei 1200 mm (Grenze 1000) als Befund gemeldet. Nicht geprüft: Screenshots (App-Fenster minimiert), echte Kunden-CADs.
-- **GitHub:** Branch `feat/produktanlage-einbauten` (baut auf Etappe 1 auf), PR offen.
-<!-- claude:produktanlage-einbauten-20261028:end -->
-
-<!-- claude:produktanlage-fundament-20261028:start -->
-## Produktanlage neu, Etappe 1: Fundament (Bodenlinie, Dehnzonen, Fächer, Lochraster) – 28.10.2026, 16:31 (Europe/Berlin), Claude Code
-
-- **Auftrag (Jakob, 28.10.2026):** Produktanlage strukturieren: aus einem Grundprodukt (CAD) plus Einbauten (einzelne CADs) alle Konfigurationen erzeugen, 3D passt sich an (z. B. Breite), Produkte stehen immer auf dem Boden, Fachböden im Lochraster (aus dem Modell erkennen), ohne KI. Philipps Funktionen bleiben unverändert. Konfigurations-Studio (PR #50) wird nicht gemergt. Plan in 3 Etappen; dies ist Etappe 1 (noch keine neue Oberfläche).
-- **Umsetzung:** `builders/model-ground.js` – letzter Schritt von `buildModel` für alle Modellarten: nur sichtbare Teile zählen, Unterkante genau auf y = 0 (ausgeblendeter Sockel/Unterteil lässt nichts mehr schweben). `cabinet.js`: Fachböden rasten ab Innenboden statt ab Fußboden. Neu `shared/model-roles.js` (Bauteilarten am Namen/an der Form), `shared/model-zones.js` (Fächer zwischen Seiten-/Trennwänden, Ebenen an festen Fachböden), `shared/model-stretch.js` (Dehnzonen → Regeln für das bestehende `model.transforms`, starre Baugruppen als eine Regel, eigene Regeln bleiben), `builders/model-stretch-scene.js` (Bauteile im Produktrahmen vermessen), `server/lib/glb-raster.js` (Lochraster beim GLB-Upload erkennen: Durchgangslöcher und Lochränder, Presets 25/26,5/32/37,5/38/50, 19"-Teilung 44,45 je HE; Ergebnis im Asset-Bericht `raster`).
-- **Prüfungen (lokal):** 289/289 Tests; Typen, Format, Build ohne Befunde. Neue Tests: Bodenlinie, Dehnung 950→1200/800 (Wandstärke bleibt, Boden +Δ, Türen ≈ Δ/2, Punkte/Schrauben folgen, auch Z-Hochachse und gedrehte Baugruppe), Sockel-Zone, Fächer, Lochraster (auch nach Meshopt-Optimierung). Browser (lokale Kopie, 9 Produkte × 14 Varianten): Unterkante überall 0,000 mm. Nicht geprüft: Racks (eigener Bereich), echte Kunden-CADs (folgt mit Etappe 2).
-- **Offen:** Echtes Lochraster der SCHÄFER-Schränke (Vorgabe 25 mm, Baukasten nutzt 26,5 mm) – Jakob klärt. Etappe 2: Einbauten + Schritte „Grundprodukt“/„Einbauten“; Etappe 3: Varianten-Übersicht, Ablauf, Layout, Doku.
-- **GitHub:** Branch `feat/produktanlage-fundament`, PR offen, nicht gemergt.
-<!-- claude:produktanlage-fundament-20261028:end -->
+- **Auftrag (Jakob, 16 Punkte):** Auswahlpunkte, volle Breite, Überbelegung, Regler, Details ausblenden, Tauschen in der Bestückung, Formatfehler, Preisschalter, Anfrage-E-Mails, Hover, Produktübersicht als Einblendung mit echten Fotos, Renderings, Menü.
+- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 15. Neu: `public/assets/js/product-drawer.js`, `snap-slider.js`, `public/assets/css/kundensicht.css`, Fotos `public/assets/img/fotos/`, `server/lib/data/kundensicht.js`, `server/lib/pdf-angebot.js`, `server/lib/anfrage-mails.js`, `intern/kundensicht.js`.
+- **Wichtig nach dem Merge:** Preise sind standardmäßig **aus** (überall „Auf Anfrage“) – im Mitarbeiterbereich → Produkte umschaltbar. E-Mails an Kunde/Vertrieb nur mit eingerichtetem SMTP; Postfach für Anfragen dort eintragen.
+- **Prüfungen (lokal):** Tests, Typen, Format, Build; Browser 1600 px und 375 px: Einblendung beide Bereiche, Regler ziehen, Geräte tauschen, Einbau mit Tiefenanpassung, Zusammenfassung mit allen Renderings, Preisschalter, Postausgang mit PDF/Excel.
+- **GitHub:** Branch `feat/kundensicht-vorstand`, PR offen.
+<!-- claude:kundensicht-20261029:end -->
 
 <!-- claude:zugang-bereiche-20261027:start -->
 ## Entwicklerpasswort alle 3 Tage, Mitarbeiter nach Bereichen – 27.10.2026, 18:55 (Europe/Berlin), Claude Code

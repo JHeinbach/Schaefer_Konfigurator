@@ -64,7 +64,7 @@ function renderAccount() {
 }
 function openAccountMenu(anchor) {
   const u = K.user, m = $('#menu');
-  const link = (ic, t, d, href) => `<a role="menuitem" href="${href}" style="display:grid;grid-template-columns:20px 1fr;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>`;
+  const link = (ic, t, d, href) => `<a role="menuitem" href="${href}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>`;
   const btn = (act, ic, t, d) => `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
   if (!u) m.innerHTML = `<div class="lbl">Anmelden</div>${link('user', 'Mit Kundenkonto anmelden', 'Dieselben Konten wie im SCHÄFER Konfigurator', '/rack')}${link('shield', 'Als Mitarbeiter anmelden', '', '/rack/intern?weiter=%2Frack')}`;
   else if (u.kind === 'kunde') m.innerHTML = `<div class="lbl">${esc(u.firma || u.name)} · ${esc(u.email)}</div>${btn('myConfigs', 'folder', 'Meine Konfigurationen', 'Im Konto gespeichert und auf diesem Gerät')}${link('user', 'Kundenportal', 'Status, Nachrichten, Exporte', '/portal')}<hr>${btn('logout', 'logout', 'Abmelden', '')}`;
@@ -99,7 +99,7 @@ function heroThumb() {
   return new Promise(res => {
     const hero = Shell.views.thumbFull('hero'); if (!hero) { res(null); return; }
     const im = new Image();
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = 480; c.height = 300; const sc = Math.max(480 / im.width, 300 / im.height); c.getContext('2d').drawImage(im, (480 - im.width * sc) / 2, (300 - im.height * sc) / 2, im.width * sc, im.height * sc); res(c.toDataURL('image/jpeg', 0.82)); } catch (e) { res(null); } };
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = 960; c.height = 600; const sc = Math.max(960 / im.width, 600 / im.height); c.getContext('2d').drawImage(im, (960 - im.width * sc) / 2, (600 - im.height * sc) / 2, im.width * sc, im.height * sc); res(c.toDataURL('image/jpeg', 0.84)); } catch (e) { res(null); } };
     im.onerror = () => res(null); im.src = hero;
   });
 }
@@ -191,7 +191,7 @@ function openRequest() {
       e.preventDefault(); $('#rqSend').disabled = true;
       $('#projName').value = $('#rqTitle').value; App.ui.qty = Math.max(1, Number($('#rqQty').value) || 1);
       const it = await saveToAccount({ submit: true, kommentar: $('#rqNote').value.trim() });
-      if (it) doneDialog(it, 'Gesendet – vielen Dank!', 'Ihre Konfiguration ist bei SCHÄFER IT-Systems eingegangen. Bearbeitungsstand und Nachrichten sehen Sie im Kundenportal.');
+      if (it) doneDialog(it, 'Vielen Dank – Ihre Anfrage ist bei uns.', 'Ihre Konfiguration liegt dem Vertrieb von SCHÄFER IT-Systems vor. Bearbeitungsstand und Nachrichten sehen Sie jederzeit im Kundenportal.');
       else if ($('#rqSend')) $('#rqSend').disabled = false;
     });
     return;
@@ -213,13 +213,14 @@ function openRequest() {
     try {
       const values = cleanState(App.state);
       const r = await API.call('/api/anfrage', { method: 'POST', body: { productId: values.product, values, title: cfgTitle(), quantity: App.ui.qty || 1, kommentar: v('rqNote'), thumb: await heroThumb(), einwilligung: true, website: v('rqWeb'), kontakt: { name: v('rqName'), unternehmen: v('rqCompany'), email: v('rqMail'), telefon: v('rqPhone') } } });
-      doneDialog({ id: r.vorgang, nummer: r.nummer }, 'Vielen Dank für Ihre Anfrage!', 'Bitte geben Sie die Vorgangsnummer bei Rückfragen an.');
+      doneDialog({ id: r.vorgang, nummer: r.nummer }, 'Vielen Dank – Ihre Anfrage ist bei uns.', 'Ihre Konfiguration liegt unserem Vertrieb vor. Bitte geben Sie bei Rückfragen die Vorgangsnummer an.');
     } catch (x) { $('#rqSend').disabled = false; err.hidden = false; err.textContent = errText(x); }
   });
 }
+// Abschluss nach dem Senden: was jetzt passiert (Bestätigung mit PDF per E-Mail, Prüfung, Angebot) statt nur Nummern
 function doneDialog(item, title, text) {
-  $('#modal').innerHTML = `<div class="dh"><div><h2>${esc(title)}</h2><p>${esc(text)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-    <div class="db"><dl class="kv" style="margin-top:6px"><dt>Vorgangsnummer</dt><dd class="num">${esc(item.id)}</dd><dt>Endproduktnummer</dt><dd class="num">${esc(item.nummer || '')}</dd></dl></div>
+  $('#modal').innerHTML = `<div class="dh"><div><span class="done-ok" aria-hidden="true">${icon('check')}</span><h2>${esc(title)}</h2><p>${esc(text)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    <div class="db"><div class="done-nr"><span>Ihre Vorgangsnummer</span><b class="num">${esc(item.id)}</b>${item.nummer ? `<small>Endproduktnummer ${esc(item.nummer)}</small>` : ''}</div><ol class="done-steps"><li><b>Bestätigung per E-Mail</b><span>mit Ihren Angebotsunterlagen als PDF – in wenigen Minuten in Ihrem Postfach</span></li><li><b>Technische Prüfung</b><span>unser Team prüft Ihre Konfiguration und klärt offene Punkte</span></li><li><b>Persönliches Angebot</b><span>Ihr Ansprechpartner meldet sich innerhalb von zwei Werktagen</span></li></ol></div>
     <div class="df">${isCustomer() ? `<a class="btn ghost" href="/portal">${icon('user', 's')} Kundenportal</a>` : ''}<button class="btn primary" data-act="close">Fertig</button></div>`;
   openModal();
 }
