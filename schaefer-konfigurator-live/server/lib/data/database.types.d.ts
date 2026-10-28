@@ -25,8 +25,6 @@ export type Numeric = string;
 export type BigIntValue = string | number;
 /** Herkunft des Titelbilds (Migration 0010): automatisch gerendert oder gewählt, von wem, wann */
 export type CoverMeta = { auto?: boolean; v?: number; by?: string; at?: string };
-/** Kurzfassung eines Studio-Stands für die Verlaufsliste (Migration 0012) */
-export type StudioSummary = { parts?: number; params?: number; dims?: { w: number; h: number; d: number }; changed?: string[] };
 
 /* 2. Aufzählungen */
 export type RoleCode = 'ADMIN' | 'SALES' | 'PRODUCT' | 'TECHNICIAN';
@@ -50,9 +48,6 @@ export type TokenPurpose = 'INVITE' | 'PASSWORD_RESET';
 export type AssetKind = 'IMAGE' | 'MODEL';
 export type MfaChallengePurpose = 'LOGIN' | 'SETUP';
 export type SignupKind = 'STAFF' | 'CUSTOMER';
-/** Konfigurations-Studio (Migration 0012) */
-export type StudioStatus = 'AKTIV' | 'ARCHIVIERT';
-export type StudioVersionKind = 'angelegt' | 'geklont' | 'manuell' | 'automatisch' | 'ki' | 'code' | 'wiederhergestellt' | 'uebernommen';
 
 /* 3. Tabellen */
 export interface Tables {
@@ -169,11 +164,6 @@ export interface Tables {
     id: BigIntValue; table_name: string; record_id: string; label: string; data: Record<string, unknown>; related: Record<string, unknown>;
     deleted_at: Timestamp; deleted_by: string; restored_at: Timestamp | null; restored_by: string | null;
   };
-  studio_projects: {
-    id: string; name: string; area: ProductArea; definition: ProductDefinition; revision: number; source_product_id: string | null; target_product_id: string | null;
-    status: StudioStatus; created_at: Timestamp; created_by: string; updated_at: Timestamp; updated_by: string;
-  };
-  studio_versions: { project_id: string; version: number; kind: StudioVersionKind; note: string; definition: ProductDefinition; summary: StudioSummary; created_at: Timestamp; created_by: string };
 }
 export type Row<T extends keyof Tables> = Tables[T];
 

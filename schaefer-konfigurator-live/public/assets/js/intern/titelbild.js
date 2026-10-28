@@ -61,7 +61,7 @@ async function store(productId, blob, auto) {
  */
 export function createCoverTool({ productId, previewUrl, read, visiblePreview, product, onChange }) {
   let busy = '', error = '', autoTried = '';
-  const canRender = () => ['builder', 'glb', 'rack', 'studio'].includes(read()?.model?.type);
+  const canRender = () => ['builder', 'glb', 'rack'].includes(read()?.model?.type);
   async function run(kind, task) {
     if (busy) return;
     busy = kind; error = ''; onChange(product().cover);
@@ -107,7 +107,7 @@ let listRun = null;
 const previewFor = p => p.area === 'rack' ? `/rack?entwurf=${encodeURIComponent(p.id)}&editorVorschau=1` : `/konfigurator?p=${encodeURIComponent(p.id)}&editorVorschau=1`;
 export function autoCoversFor(items, { onDone = () => {}, alive = () => true } = {}) {
   if (listRun) return listRun;
-  const todo = items.filter(p => (!p.cover || outdated(p.cover)) && p.status !== 'archiviert' && ['builder', 'glb', 'rack', 'studio'].includes(p.modelType));
+  const todo = items.filter(p => (!p.cover || outdated(p.cover)) && p.status !== 'archiviert' && ['builder', 'glb', 'rack'].includes(p.modelType));
   listRun = (async () => {
     for (const p of todo) {
       if (!alive()) break;

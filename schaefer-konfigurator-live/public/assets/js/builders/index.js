@@ -3,13 +3,16 @@
    ---------------------------------------------------------------------
    Inhalt
      1. BUILD: Liste der Baukästen (Schrank, Arbeitstisch, Spind, …)
-     2. buildModel(def, auswahl): Modell zur aktuellen Auswahl erzeugen (auch Studio-Modelle aus dem Konfigurations-Studio)
+     2. buildModel(def, auswahl): Modell zur aktuellen Auswahl erzeugen, Einbauten in die Fächer setzen
+        (model-inserts.js), zuletzt auf den Boden stellen (model-ground.js)
      3. setGlbOptions({ quality, maxAnisotropy }): Qualitätsstufe des Konfigurators übernehmen
      4. loadGlb: hochgeladene Modelle (vom Server optimiert, Meshopt-komprimiert)
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
         • Bauteile ein-/ausblenden, Farben auf Materialien, Bewegungen, Animationen
    ===================================================================== */
 import { applySurfaceMapping } from './model-surfaces.js';
+import { groundModel } from './model-ground.js';
+import { placeInserts } from './model-inserts.js';
 import { glbNodeCatalog, bindGlbNodeRefs, refContains, modelNodeMatches } from '/shared/model-node-refs.js';
 import { nodeRuleNames } from '/shared/model-selection.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
@@ -48,12 +51,16 @@ export function hasExampleContent(def, values) {
   // Ist der Beispielinhalt schon ein Merkmal ({…}), wählt der Kunde ihn dort – kein zweiter Schalter
   return Object.entries(EXAMPLE_PARAMS[m.builder]).some(([k, off]) => !String(m.params?.[k] ?? '').includes('{') && params[k] !== undefined && params[k] !== off && params[k] !== '' && params[k] !== 'false');
 }
-export async function buildModel(def, values, { example = true } = {}) {
+export async function buildModel(def, values, options = {}) {
+  const g = await buildModelRaw(def, values, options);
+  // Zuletzt: auf den Boden stellen – nur sichtbare Teile zählen (z. B. niedrigerer Sockel, ausgeblendetes Unterteil)
+  if (g) groundModel(THREE, g, { dims: def.model?.type === 'glb' && !def.model?.components?.length });
+  return g;
+}
+async function buildModelRaw(def, values, { example = true } = {}) {
   await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
   if (m.type === 'rack') { const { buildRackModel } = await import('/rack/model-runtime.js'); return buildRackModel(def, values); }
-  // Konfigurations-Studio: Bauteile mit Beziehungen (shared/studio-model.js)
-  if (m.type === 'studio') { const { buildStudio } = await import('./studio.js'); const g = buildStudio(def, values); await waitForSurfaceTextures(); return g; }
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
     // Ausblenden betrifft nur fest eingestellten Beispielinhalt; als Merkmal gewählter bleibt, wie der Kunde ihn will
@@ -65,8 +72,13 @@ export async function buildModel(def, values, { example = true } = {}) {
     return g;
   }
   if (m.type === 'glb') {
-    if (m.components?.length) return loadAssembly(def, values);
-    if (m.url) return loadGlb(def, values);
+    const root = m.components?.length ? await loadAssembly(def, values) : m.url ? await loadGlb(def, values) : null;
+    // Einbauten (Fachböden, Schubladen, CAD-Teile) in die Fächer des Grundprodukts setzen
+    if (root && m.inserts?.length) await placeInserts(THREE, root, def, values, {
+      loadPart: (insert, i) => loadGlb({ ...def, model: { type: 'glb', ...insert.model } }, values, false, `model.inserts.${i}.model`),
+      color: template => glbColor(renderTemplate(template, def, values), RAL_COLORS), resolve: v => renderTemplate(v, def, values), condsHold
+    });
+    return root;
   }
   return null;
 }

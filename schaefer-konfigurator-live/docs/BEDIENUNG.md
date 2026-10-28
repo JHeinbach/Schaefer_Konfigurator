@@ -14,7 +14,7 @@
 12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
 13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
 14. [Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI](#14-überarbeitung-27102026-kundenweg-3d-bedienung-produktpflege-ki)
-15. [Konfigurations-Studio (28.10.2026)](#15-konfigurations-studio-28102026)
+15. [Produkt aus CAD anlegen: Grundprodukt und Einbauten (28.10.2026)](#15-produkt-aus-cad-anlegen-grundprodukt-und-einbauten-28102026)
 
 ## 1. Für Kunden
 
@@ -43,7 +43,7 @@
 
 **Produkte** → „Neues Produkt“ → Name eingeben → Startpunkt wählen (empfohlen: *Spind (Baukasten)* oder *Eigenes 3D-Modell (GLB)*) → „Als Entwurf speichern“. Erst dieser Klick legt das Produkt an und öffnet den Assistenten.
 
-Der Assistent hat sechs Schritte. Links steht an jedem Schritt, wie viele Punkte noch offen sind (rot = muss behoben werden). Änderungen bleiben zunächst ungespeichert, auch beim Wechsel zwischen Schritten und bei der Stichprobe. Mit **„Als Entwurf speichern“** sichern Sie den aktuellen Stand. Bearbeitet jemand anderes gleichzeitig, wird nichts überschrieben, sondern ein Hinweis angezeigt.
+Der Assistent hat sieben Schritte (seit 28.10.2026, Ablauf siehe Abschnitt 15). Links steht an jedem Schritt, wie viele Punkte noch offen sind (rot = muss behoben werden). Änderungen bleiben zunächst ungespeichert, auch beim Wechsel zwischen Schritten und bei der Stichprobe. Mit **„Als Entwurf speichern“** sichern Sie den aktuellen Stand. Bearbeitet jemand anderes gleichzeitig, wird nichts überschrieben, sondern ein Hinweis angezeigt.
 
 **Bearbeitung verlassen:** Bei ungespeicherten Änderungen erscheint innerhalb des Mitarbeiterbereichs **„Entwurf speichern?“**. **Ja** speichert und verlässt die Bearbeitung nach erfolgreicher Bestätigung; **Nein** verwirft die ungespeicherten Änderungen. Ein bereits gespeicherter Entwurf bleibt bei Nein erhalten. Schließen Sie die Rückfrage über das Kreuz oder Escape, bleiben Sie im Editor. Beim direkten Schließen oder Neuladen des Browser-Tabs erscheint die eigene Warnung des Browsers; dabei wird nicht automatisch gespeichert.
 
@@ -54,11 +54,12 @@ Der Assistent hat sechs Schritte. Links steht an jedem Schritt, wie viele Punkte
 | Schritt | Was tun | Typische Hinweise |
 |---|---|---|
 | 1 Grunddaten | Name, Kurzbeschreibung, Beschreibung, Kennwerte, Produktbilder | „Eine kurze Beschreibung hilft …“ |
-| 2 3D-Darstellung | *Baukasten*: Einstellgrößen fest oder „aus Auswahl“ (Knopf „Aus Merkmalsnamen vorschlagen“). *GLB*: Datei hochladen → wird geprüft und optimiert (Bericht mit Größe, Maßen, Texturen) → Bauteile ein-/ausblenden, Farben auf Materialien, Türen/Schubladen als Bewegungen. Live-Vorschau rechts. | „Bauteil … fehlt im Modell“ nach Austausch der Datei |
-| 3 Auswahlmöglichkeiten | Kategorien, Merkmale (z. B. Abteilbreite) mit Werten. Die Kurzbezeichnung entsteht automatisch und bleibt fest. Farbfelder: Name mit „RAL 7035“ → ID 7035. | „… hat nur einen Wert“ |
-| 4 Regeln & Begründungen | „Wenn Abteile ist 4, dann Abteilbreite nur 300 mm“ + **Begründung für Kunden (Pflicht)**. | „Regel 1 hat keine Begründung“, „… ist unvollständig“ |
-| 5 Artikel & Preise | Merkmale wählen, die die Artikelnummer bestimmen → **„Zeilen für alle Kombinationen erzeugen“** (mit Muster wie `KS-{abteile.code}{abteilbreite.code}` und Startpreis) → nicht lieferbare Zeilen löschen. Alternativ „Aus Excel einfügen“, „Preise gesammelt setzen“. Aufpreise für Zubehör. | „Es ist noch keine Artikelnummer hinterlegt“ |
-| 6 Prüfen & Veröffentlichen | Befundliste mit „Beheben“, Stichprobe (500 zufällige Auswahlen), Vorlagen, Vorschau im Konfigurator, **Jetzt veröffentlichen**, Versionen, offline/archivieren | – |
+| 2 Grundprodukt | *Baukasten*: Einstellgrößen fest oder „aus Auswahl“ (Knopf „Aus Merkmalsnamen vorschlagen“). *CAD (GLB)*: Leitfaden mit Häkchen – Datei hochladen (wird geprüft und optimiert) → erkannte Bauteile prüfen → Maße mit Merkmalen verknüpfen („Wie wächst das Produkt?“) → Lochraster bestätigen. Bauteile ein-/ausblenden, Farben, Bewegungen usw. unter „Datei und weitere 3D-Einstellungen“. Live-Vorschau rechts. | „Bauteil … fehlt im Modell“ nach Austausch der Datei; „Dehnzone …“ |
+| 3 Einbauten | Fachböden, Schubladen, Kleiderstangen, Trennwände oder eigene CAD-Teile in die erkannten Fächer setzen; Anzahl fest oder vom Kunden wählbar, Höhenlage, Bedingung, Grenzen. | „… passt nicht in Fach 1“ |
+| 4 Auswahl & Regeln | Reiter **Merkmale**: Kategorien, Merkmale (z. B. Abteilbreite) mit Werten. Die Kurzbezeichnung entsteht automatisch und bleibt fest. Farbfelder: Name mit „RAL 7035“ → ID 7035. Reiter **Regeln**: „Wenn Abteile ist 4, dann Abteilbreite nur 300 mm“ + **Begründung für Kunden (Pflicht)**. | „… hat nur einen Wert“, „Regel 1 hat keine Begründung“ |
+| 5 Varianten | Alle Konfigurationen als Bilder mit Ampel: steht auf dem Boden, Einbauten passen, nichts überschneidet sich, nichts schrumpft. Klick zeigt die Variante groß; „Regel vorschlagen“ bei Einbauten mit Bedingung. | „Einbauten überschneiden sich …“ |
+| 6 Artikel & Preise | Merkmale wählen, die die Artikelnummer bestimmen → **„Zeilen für alle Kombinationen erzeugen“** (mit Muster wie `KS-{abteile.code}{abteilbreite.code}` und Startpreis) → nicht lieferbare Zeilen löschen. Alternativ „Aus Excel einfügen“, „Preise gesammelt setzen“. Aufpreise für Zubehör. | „Es ist noch keine Artikelnummer hinterlegt“ |
+| 7 Prüfen & Veröffentlichen | Befundliste mit „Beheben“, Stichprobe (500 zufällige Auswahlen), Vorlagen, Vorschau im Konfigurator, **Jetzt veröffentlichen**, Versionen, offline/archivieren | – |
 
 **GLB ausrichten:** Nach dem Upload unter **„Modellinformationen & Ausrichtung“** → „Welche Modellachse zeigt nach oben?“ die Hochachse der Quelldatei wählen, z. B. **+Z** für ein Modell mit Z als Hochachse. Auch negative Achsen sind möglich. Anschließend bei Bedarf zusätzliche Drehungen um X, Y und Z in Grad eingeben; sie werden in dieser Reihenfolge nach der Hochachsenausrichtung angewendet. Die Vorschau aktualisiert sich automatisch. Die Maße im Optimierungsbericht beschreiben weiterhin die Quelldatei.
 
@@ -278,13 +279,17 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
   - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
   - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.
 
-## 15. Konfigurations-Studio (28.10.2026)
+## 15. Produkt aus CAD anlegen: Grundprodukt und Einbauten (28.10.2026)
 
-Eigener Bereich im Mitarbeiterbereich (Navigation „Konfigurations-Studio“, Befehlsleiste „g s“) zum Bauen von Konfigurationen und 3D-Regeln – ausführlich in [`STUDIO.md`](STUDIO.md).
+Ein Produkt besteht aus einem **Grundprodukt** (Korpus, z. B. Schrank, Spind, Werkbank, Rack) und **Einbauten** (Fachböden, Schubladen, Kleiderstangen, Trennwände, eigene Teile). Das Programm braucht dafür keine KI: Es reicht ein CAD des Grundprodukts als GLB und – wenn vorhanden – je ein CAD der Teilprodukte.
 
-- **Starten:** Vorlage (Kleiderschrank, Regal, Spind, leer) oder bestehendes Produkt **klonen** – das Produkt bleibt unberührt. Schränke und Spinde werden automatisch in Bauteile zerlegt, andere 3D-Modelle per „Bauteile aus dem 3D-Modell erkennen“.
-- **Bauen:** Bauteil anklicken, am Bauteil ziehen = verschieben, an den weißen Griffen = Größe ändern. Es rastet an Flächen anderer Teile ein und bleibt verbunden: Rücken die Seitenwände auseinander, wird die Kleiderstange länger. Bauteile aus der **Bibliothek** in die Ansicht ziehen – sie rasten zwischen den Nachbarn ein.
-- **Testen:** Unten „Konfiguration testen“ schaltet Breite, Höhe, Anzahl … um. „Prüfen“ rechnet alle Ausführungen durch (negative Maße, Kreise, Überschneidungen).
-- **Verlauf:** Alles wird automatisch gespeichert; „Stand sichern“ (⌘S) legt einen benannten Stand an. Jeder Stand bleibt dauerhaft – ansehen, vergleichen, wiederherstellen, auch Wochen später.
-- **KI & Code:** vorgefertigter Prompt für jede KI, Antwort einfügen, prüfen, Unterschiede sehen, übernehmen. Oder das Modell direkt als JSON bearbeiten.
-- **Übernehmen:** als Entwurf in ein neues oder bestehendes Produkt (nur 3D-Modell oder alles). Veröffentlicht wird wie immer im Produkt-Assistenten; dort führt „Im Studio bearbeiten“ zurück.
+1. **Grundprodukt** → CAD-Datei hochladen. Der Leitfaden oben zeigt mit Häkchen, was erledigt ist.
+2. **Bauteile prüfen:** Seitenwände, Boden, Deckel, Rückwand, Sockel, Türen werden am CAD-Namen oder an Form und Lage erkannt („erkannt“ = an der Form). Falsch erkannt? In der Liste die Art ändern. Daraus berechnet das Programm die **Fächer** (Referenzobjekte): zwischen den Seiten- und Trennwänden, über dem Boden, unter dem Deckel, vor der Rückwand. Feste Fachböden im CAD (z. B. Hutboden) teilen ein Fach in Ebenen.
+3. **Wie wächst das Produkt?** „Breite verknüpfen“ (ebenso Höhe, Tiefe, Sockelhöhe): Merkmal wählen (z. B. Breite mit der Zahl „mm“ je Wert), Maß der CAD-Datei steht schon drin. Der **Dehnbereich** wird zwischen den Innenflächen der Seitenwände vorgeschlagen: Teile links davon bleiben, Teile rechts davon rücken mit, alles dazwischen wird gedehnt – Wandstärken bleiben, zweiflügelige Türen werden je zur Hälfte breiter, Scharniere und Griffe wandern mit. In der Kundenansicht rechts die Breite umschalten und zusehen.
+4. **Lochraster:** Modellierte Löcher in Seitenwänden, Rasterleisten oder 19"-Schienen erkennt das Programm beim Upload (z. B. „25 mm, sicher erkannt“) → „Übernehmen“. Sind die Löcher nur als Textur gemalt, das Raster per Schnellwahl setzen (Vorgabe 25 mm, Racks 44,45 mm = 1 HE).
+5. **Einbauten:** „+ Fachboden“, „+ Schublade“ … oder „Eigenes CAD-Teil“. Je Einbau: Fach, Anzahl (fest oder „Kunde wählt die Anzahl“ – legt das Merkmal an), Höhenlage (gleichmäßig verteilt, im Lochraster an Lochnummer, von unten gestapelt, unten, oben/hängend), Breite und Tiefe (füllt das Fach oder ausgerichtet), Farbe, unter „Bedingung und Grenzen“ z. B. „nur mit Schublade“ oder „Fachbreite höchstens 1000 mm“. Verteilte Fachböden lassen den Platz gestapelter Schubladen frei.
+6. **Varianten:** Alle Konfigurationen erscheinen als Bilder mit Ampel. Passt etwas nicht, steht genau da, was – ein Einbau wird nie unbemerkt weggelassen. Bei Einbauten mit Bedingung legt „Regel vorschlagen“ die passende Regel an (Begründung prüfen).
+
+**Immer auf dem Boden:** Jedes Produkt wird nach dem Aufbau auf den Boden gestellt; ausgeblendete Teile zählen dabei nicht. Ein niedrigerer Sockel oder ein ausgeblendetes Unterteil lässt also nichts schweben.
+
+Die bisherigen Einstellungen (Datei, Ausrichtung, Baugruppen, Bewegungen und Buttons, Farben und Texturen, Sichtbarkeit) sind unverändert unter **„Datei und weitere 3D-Einstellungen“** im Schritt „Grundprodukt“ erreichbar.

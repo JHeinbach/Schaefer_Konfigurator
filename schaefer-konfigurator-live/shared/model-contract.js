@@ -3,8 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. modelIssues(model, metadata): Zuordnungen prüfen (Bauteile, Materialien,
-        Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code;
-        Studio-Modelle prüft shared/studio-model.js
+        Bewegungen, Animationen) – Zuordnungen sind Daten, niemals ausführbarer Code
      2. motionValue: Bewegungsweg aus Fortschritt 0…1 (mm bzw. Grad)
    ===================================================================== */
 import { validNodeRef, modelNodeMatches, modelNodeTarget, validModelNodeTarget } from './model-node-refs.js';
@@ -12,10 +11,7 @@ import { nodeRuleNames } from './model-selection.js';
 import { assemblyIssues } from './model-assembly.js';
 import { expressionRange, transformIssues, integerExpression } from './model-expressions.js';
 import { groupIssues } from './model-groups.js';
-import { studioIssues } from './studio-model.js';
 export function modelIssues(model, metadata, definition, leaf = false, base = 'model') {
-  // Studio-Modelle (Konfigurations-Studio) prüft ihr eigenes Rechenwerk
-  if (model?.type === 'studio') return studioIssues(model, definition || null);
   if (!model || model.type !== 'glb') return [];
   // path: genaue Stelle im Produkt (z. B. model.movements.2) – der Assistent springt mit „Zur Stelle“ direkt dorthin
   const issues = [], add = (message, at = '') => issues.push({ level: 'fehler', area: 'Darstellung', message, ...(at ? { path: `${base}.${at}` } : {}) });
