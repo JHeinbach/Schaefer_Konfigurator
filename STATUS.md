@@ -1,3 +1,13 @@
+<!-- claude:produktanlage-fundament-20261028:start -->
+## Produktanlage neu, Etappe 1: Fundament (Bodenlinie, Dehnzonen, Fächer, Lochraster) – 28.10.2026, 16:31 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob, 28.10.2026):** Produktanlage strukturieren: aus einem Grundprodukt (CAD) plus Einbauten (einzelne CADs) alle Konfigurationen erzeugen, 3D passt sich an (z. B. Breite), Produkte stehen immer auf dem Boden, Fachböden im Lochraster (aus dem Modell erkennen), ohne KI. Philipps Funktionen bleiben unverändert. Konfigurations-Studio (PR #50) wird nicht gemergt. Plan in 3 Etappen; dies ist Etappe 1 (noch keine neue Oberfläche).
+- **Umsetzung:** `builders/model-ground.js` – letzter Schritt von `buildModel` für alle Modellarten: nur sichtbare Teile zählen, Unterkante genau auf y = 0 (ausgeblendeter Sockel/Unterteil lässt nichts mehr schweben). `cabinet.js`: Fachböden rasten ab Innenboden statt ab Fußboden. Neu `shared/model-roles.js` (Bauteilarten am Namen/an der Form), `shared/model-zones.js` (Fächer zwischen Seiten-/Trennwänden, Ebenen an festen Fachböden), `shared/model-stretch.js` (Dehnzonen → Regeln für das bestehende `model.transforms`, starre Baugruppen als eine Regel, eigene Regeln bleiben), `builders/model-stretch-scene.js` (Bauteile im Produktrahmen vermessen), `server/lib/glb-raster.js` (Lochraster beim GLB-Upload erkennen: Durchgangslöcher und Lochränder, Presets 25/26,5/32/37,5/38/50, 19"-Teilung 44,45 je HE; Ergebnis im Asset-Bericht `raster`).
+- **Prüfungen (lokal):** 289/289 Tests; Typen, Format, Build ohne Befunde. Neue Tests: Bodenlinie, Dehnung 950→1200/800 (Wandstärke bleibt, Boden +Δ, Türen ≈ Δ/2, Punkte/Schrauben folgen, auch Z-Hochachse und gedrehte Baugruppe), Sockel-Zone, Fächer, Lochraster (auch nach Meshopt-Optimierung). Browser (lokale Kopie, 9 Produkte × 14 Varianten): Unterkante überall 0,000 mm. Nicht geprüft: Racks (eigener Bereich), echte Kunden-CADs (folgt mit Etappe 2).
+- **Offen:** Echtes Lochraster der SCHÄFER-Schränke (Vorgabe 25 mm, Baukasten nutzt 26,5 mm) – Jakob klärt. Etappe 2: Einbauten + Schritte „Grundprodukt“/„Einbauten“; Etappe 3: Varianten-Übersicht, Ablauf, Layout, Doku.
+- **GitHub:** Branch `feat/produktanlage-fundament`, PR offen, nicht gemergt.
+<!-- claude:produktanlage-fundament-20261028:end -->
+
 <!-- claude:zugang-bereiche-20261027:start -->
 ## Entwicklerpasswort alle 3 Tage, Mitarbeiter nach Bereichen – 27.10.2026, 18:55 (Europe/Berlin), Claude Code
 
