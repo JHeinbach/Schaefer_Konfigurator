@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. BUILD: Liste der Baukästen (Schrank, Arbeitstisch, Spind, …)
-     2. buildModel(def, auswahl): Modell zur aktuellen Auswahl erzeugen, zuletzt auf den Boden stellen (model-ground.js)
+     2. buildModel(def, auswahl): Modell zur aktuellen Auswahl erzeugen, Einbauten in die Fächer setzen
+        (model-inserts.js), zuletzt auf den Boden stellen (model-ground.js)
      3. setGlbOptions({ quality, maxAnisotropy }): Qualitätsstufe des Konfigurators übernehmen
      4. loadGlb: hochgeladene Modelle (vom Server optimiert, Meshopt-komprimiert)
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
@@ -11,6 +12,7 @@
    ===================================================================== */
 import { applySurfaceMapping } from './model-surfaces.js';
 import { groundModel } from './model-ground.js';
+import { placeInserts } from './model-inserts.js';
 import { glbNodeCatalog, bindGlbNodeRefs, refContains, modelNodeMatches } from '/shared/model-node-refs.js';
 import { nodeRuleNames } from '/shared/model-selection.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
@@ -70,8 +72,13 @@ async function buildModelRaw(def, values, { example = true } = {}) {
     return g;
   }
   if (m.type === 'glb') {
-    if (m.components?.length) return loadAssembly(def, values);
-    if (m.url) return loadGlb(def, values);
+    const root = m.components?.length ? await loadAssembly(def, values) : m.url ? await loadGlb(def, values) : null;
+    // Einbauten (Fachböden, Schubladen, CAD-Teile) in die Fächer des Grundprodukts setzen
+    if (root && m.inserts?.length) await placeInserts(THREE, root, def, values, {
+      loadPart: (insert, i) => loadGlb({ ...def, model: { type: 'glb', ...insert.model } }, values, false, `model.inserts.${i}.model`),
+      color: template => glbColor(renderTemplate(template, def, values), RAL_COLORS), resolve: v => renderTemplate(v, def, values), condsHold
+    });
+    return root;
   }
   return null;
 }

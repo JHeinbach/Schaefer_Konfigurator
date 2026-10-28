@@ -1,3 +1,11 @@
+<!-- claude:produktanlage-einbauten-20261028:start -->
+## Produktanlage neu, Etappe 2: Schritte „Grundprodukt“ und „Einbauten“ – 28.10.2026, 16:45 (Europe/Berlin), Claude Code
+
+- **Umsetzung:** Assistent hat jetzt 7 Schritte (neu „Einbauten“; „3D-Darstellung“ heißt „Grundprodukt“). Für CAD-Grundprodukte: Leitfaden mit Häkchen (Datei → Bauteile → Maße → Lochraster → Einbauten), Vermessung des Modells, erkannte Bauteile mit änderbarer Art, erkannte Fächer, „Wie wächst das Produkt?“ (Breite/Höhe/Tiefe/Sockel mit Merkmal verknüpfen, Dehnbereich vorgeschlagen, erzeugt `model.transforms`), Lochraster aus dem CAD übernehmen oder Schnellwahl. Philipps Einstellungen unverändert unter „Datei und weitere 3D-Einstellungen“. Einbauten (`model.inserts`, `shared/model-inserts.js`, `builders/model-inserts.js`): Fachboden, Zwischenboden, Schublade, Kleiderstange, Trennwand, Auffangwanne oder eigenes CAD-Teil; Fach, Anzahl (fest oder Merkmal, „Kunde wählt die Anzahl“ legt Merkmal an), Höhenlage (verteilt, Lochraster-Position, gestapelt, unten, oben), Breite/Tiefe, Farbe, Bedingung, Grenzen. Passt ein Einbau nicht, erscheint ein Befund statt stillem Weglassen.
+- **Prüfungen (lokal):** 295/295 Tests, Typen, Format, Build. Browser mit Test-CAD (Flügeltürschrank 950 mm, Seitenwände gelocht 25 mm): Raster erkannt (25 mm, beide Seitenwände), Bauteile alle richtig erkannt, Breite automatisch mit „Breite → mm“ verknüpft (Zone 20–930 mm). Gebaut bei 800/950/1200: Gesamtbreite exakt, Seitenwände 20 mm, Boden 760/910/1160, Türen 379/454/579, Unterkante 0. Fachböden 758/908/1158 mm breit, alle Höhen auf Lochpositionen; Schublade bei 1200 mm (Grenze 1000) als Befund gemeldet. Nicht geprüft: Screenshots (App-Fenster minimiert), echte Kunden-CADs.
+- **GitHub:** Branch `feat/produktanlage-einbauten` (baut auf Etappe 1 auf), PR offen.
+<!-- claude:produktanlage-einbauten-20261028:end -->
+
 <!-- claude:produktanlage-fundament-20261028:start -->
 ## Produktanlage neu, Etappe 1: Fundament (Bodenlinie, Dehnzonen, Fächer, Lochraster) – 28.10.2026, 16:31 (Europe/Berlin), Claude Code
 

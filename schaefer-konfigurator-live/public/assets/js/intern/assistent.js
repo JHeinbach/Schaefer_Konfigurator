@@ -7,13 +7,15 @@
      3. Prüfung: sofort im Browser (shared/product-check.js) + Modellprüfung vom Server
      4. Rahmen: Schrittleiste mit Fehlerzählern, Speicherstand, Befunde des Schritts
      5. Schritt 1 Grunddaten       – Name, Texte, Kennwerte, Produktbilder
-     6. Schritt 2 3D-Darstellung   – Baukasten (Einstellgrößen ↔ Merkmale) oder GLB
-                                     (Upload → Optimierung → Bericht → Zuordnungen) oder Bilder
-     7. Schritt 3 Auswahl          – Kategorien, Merkmale, Werte (IDs entstehen automatisch)
-     8. Schritt 4 Regeln           – „Wenn … dann …“ mit Pflicht-Begründung für Kunden
-     9. Schritt 5 Artikel & Preise – Grundartikel-Tabelle (alle Kombinationen erzeugen,
+     6. Schritt 2 Grundprodukt     – Baukasten (Einstellgrößen ↔ Merkmale) oder CAD/GLB: Leitfaden, Bauteile,
+                                     Dehnzonen, Lochraster (schritt-grundprodukt.js); Upload → Optimierung →
+                                     Bericht → Zuordnungen unter „Datei und weitere 3D-Einstellungen“; oder Bilder
+        Schritt 3 Einbauten        – Fachböden, Schubladen, CAD-Teile in Fächer (schritt-grundprodukt.js)
+     7. Schritt 4 Auswahl          – Kategorien, Merkmale, Werte (IDs entstehen automatisch)
+     8. Schritt 5 Regeln           – „Wenn … dann …“ mit Pflicht-Begründung für Kunden
+     9. Schritt 6 Artikel & Preise – Grundartikel-Tabelle (alle Kombinationen erzeugen,
                                      aus Excel einfügen, Preise gesammelt setzen), Aufpreise
-    10. Schritt 6 Prüfen & Veröffentlichen – Befundliste mit „Beheben“, Stichprobe,
+    10. Schritt 7 Prüfen & Veröffentlichen – Befundliste mit „Beheben“, Stichprobe,
                                      Vorlagen, Vorschau, Veröffentlichen, Versionen, Status
     11. Aktionen (Klicks) und Datenbindung (Eingaben)
     12. 3D-Vorschau
@@ -45,6 +47,7 @@ import { createRackEditor } from './rack-produkt.js';
 import { checkRackProductData, rackIssueStep } from '/shared/rack-product-check.js';
 import { connectEditorPreview } from '../editor-preview.js';
 import { createCoverTool } from './titelbild.js';
+import { createProductSteps } from './schritt-grundprodukt.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
@@ -138,7 +141,8 @@ function setupSave(epoch = editorEpoch) {
 function changed({ rerender = false } = {}) {
   if (!E.canEdit) return;
   check(); draftSession.mark();
-  if (rerender) paintStep(); else if (E.step === 'darstellung') schedulePreview();
+  if (rerender) paintStep(); else if (E.step === 'darstellung' || E.step === 'einbauten') schedulePreview();
+  if (E.step === 'einbauten') steps.checkInserts();
 }
 async function save() {
   if (E.upload || E.uploadBatch) { toast('Bitte den Upload zuerst abschließen oder abbrechen.', { kind: 'err' }); return false; }
@@ -186,6 +190,7 @@ const issueHtml = (i, jump = true) => `<div class="issue ${i.level}"><span class
 const MODEL_TAB = { nodes: 'sichtbarkeit', materials: 'oberflaechen', movements: 'animationen', animations: 'animationen', buttons: 'animationen', assemblies: 'baugruppen', repetitions: 'geometrie', transforms: 'geometrie', dimensions: 'geometrie', components: 'dateien' };
 function issueTarget(i) {
   const m = /^(model(?:\.components\.\d+\.model)?)\.([a-zA-Z]+)(?:\.(\d+))?/.exec(i.path || '');
+  if (m && m[2] === 'inserts') return { step: 'einbauten', folds: m[3] !== undefined ? [`model.inserts.${m[3]}`] : [], selector: m[3] !== undefined ? `[data-fold="model.inserts.${m[3]}"]` : '#stepIssues' };
   if (m) {
     const [, modelPath, key, idx] = m, tab = MODEL_TAB[key] || 'dateien';
     const folds = idx !== undefined ? [`${modelPath}.${key}.${idx}`] : key === 'components' ? ['model.montage'] : tab === 'dateien' ? [modelPath + '.report'] : [];
@@ -246,7 +251,7 @@ function paint() {
 }
 function paintChrome() {
   $('#steps', E.el).innerHTML = STEPS.map((s, i) => { const iss = issuesOf(s.id), e = iss.filter(x => x.level === 'fehler').length, w = iss.filter(x => x.level === 'warnung').length;
-    return `<button data-act="goStep" data-arg="${s.id}" aria-label="${i + 1} ${s.title}" title="${s.title}" ${s.id === E.step ? 'aria-current="step"' : ''}><span class="no">${i + 1}</span><span>${['Grunddaten', 'Darstellung', 'Auswahl', 'Regeln', 'Artikel & Preise', 'Prüfen'][i]}<span class="step-sub">${s.sub}</span></span>${e ? `<span class="err" title="${e} Fehler">${e}</span>` : w ? `<span class="warn" title="${w} Warnungen">${w}</span>` : ''}</button>`; }).join('');
+    return `<button data-act="goStep" data-arg="${s.id}" aria-label="${i + 1} ${s.title}" title="${s.title}" ${s.id === E.step ? 'aria-current="step"' : ''}><span class="no">${i + 1}</span><span>${s.short || s.title}<span class="step-sub">${s.sub}</span></span>${e ? `<span class="err" title="${e} Fehler">${e}</span>` : w ? `<span class="warn" title="${w} Warnungen">${w}</span>` : ''}</button>`; }).join('');
   const s = E.save;
   $('#sv', E.el).innerHTML = !E.canEdit ? '<span class="muted">schreibgeschützt</span>' : s.state === 'busy' ? '<span class="dot busy"></span> Speichert …' : s.state === 'dirty' ? '<span class="dot" style="background:var(--warn)"></span> Ungespeicherte Änderungen' : s.state === 'err' ? `<span class="dot" style="background:var(--err)"></span><span><b>Nicht gespeichert</b><br>${esc(s.msg)}${s.hint ? `<br>${esc(s.hint)}` : ''}<br><button type="button" class="btn ghost sm" data-act="saveDraft">Erneut als Entwurf speichern</button></span>` : `<span class="dot"></span> ${s.at ? `Gespeichert ${s.at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : 'Gespeicherter Stand'}`;
   $('#draftButtons', E.el).innerHTML = E.canEdit ? `<button class="btn primary" data-act="saveDraft" ${!E.pending || E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>Als Entwurf speichern</button>${E.product.hasDraft ? `<button class="btn ghost sm" data-act="deleteDraft" ${E.save.state === 'busy' || E.upload || E.uploadBatch || E.operation ? 'disabled' : ''}>${icon('trash', 's')} Entwurf löschen</button>` : ''}` : '';
@@ -287,7 +292,7 @@ function paintStep() {
   disposePreview();
   const i = STEPS.findIndex(s => s.id === E.step), s = STEPS[i];
   const rackFields = isRack() && ['auswahl', 'artikel'].includes(E.step);
-  const body = (rackFields ? '<section class="card ed-card"><h3>Katalogausführung</h3><div id="rackFields"></div></section>' : '') + { grunddaten: stepBasics, darstellung: stepModel, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
+  const body = (rackFields ? '<section class="card ed-card"><h3>Katalogausführung</h3><div id="rackFields"></div></section>' : '') + { grunddaten: stepBasics, darstellung: stepModel, einbauten: stepInserts, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
   $('#stepBody', E.el).innerHTML = `<header class="step-intro"><span class="eyebrow">Schritt ${i + 1} von ${STEPS.length}</span><h2>${s.title}</h2><p>${s.sub}</p></header><div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   for (const fold of $$('[data-fold]', E.el)) fold.open = E.openFolds.has(fold.dataset.fold);
@@ -299,7 +304,7 @@ function paintStep() {
   if (!E.canEdit) $$('#stepBody input, #stepBody select, #stepBody textarea, #stepBody [data-edit]', E.el).forEach(x => { x.disabled = true; });
   paintPublishState();
   if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
-  if (E.step === 'darstellung') initPreview();
+  if (E.step === 'darstellung' || E.step === 'einbauten') initPreview();
   markIssues();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
@@ -372,15 +377,24 @@ function stepModel() {
   const m = E.def.model;
   const current = MODEL_TYPES.find(([id]) => id === m.type);
   const choose = isRack() ? '' : itemFold('darstellungsart', 'Darstellung: ' + (current?.[2] || m.type), 'Art ändern', () => `<p class="small muted">Bisherige Modelle und Einstellungen bleiben beim Wechsel erhalten.</p><div class="big-choice">${MODEL_TYPES.map(([k, i, t, sub]) => `<button type="button" data-act="modelType" data-arg="${k}" aria-pressed="${m.type === k}" data-edit>${icon(i)}<b>${t}</b><span>${sub}</span></button>`).join('')}</div>`);
-  const editing = E.previewWorkspace === 'edit';
-  const preview = `<section class="pv-col card"><header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
-    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p><div data-cover-slot="take">${cover.html()}</div>`}
-    ${editing && !isRack() ? previewPickControls() : ''}</section>`;
+  const preview = previewColumn();
   if (m.type === 'rack') return `<div class="map-layout"><div>${E.rackEditor.modelCard()}</div>${preview}</div>`;
   if (m.type === 'builder') return choose + `<div class="map-layout"><div>${builderCard()}</div>${preview}</div>`;
-  if (m.type === 'glb') return choose + `<div class="map-layout"><div>${glbCards()}</div>${preview}</div>`;
+  if (m.type === 'glb') return choose + `<div class="map-layout"><div>${steps.grundprodukt()}</div>${preview}</div>`;
   if (m.type === 'images') return choose + helpBox('Bilder', `Es werden die ${E.def.images.length} Produktbilder aus Schritt 1 gezeigt.`);
   return choose;
+}
+/* Vorschauspalte rechts (Kundenansicht oder Bauteile bearbeiten) – gleich in „Grundprodukt“ und „Einbauten“ */
+function previewColumn() {
+  const editing = E.previewWorkspace === 'edit';
+  return `<section class="pv-col card"><header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
+    ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p><div data-cover-slot="take">${cover.html()}</div>`}
+    ${editing && !isRack() ? previewPickControls() : ''}</section>`;
+}
+/* Schritt „Einbauten“: Teile in die Fächer des Grundprodukts setzen (schritt-grundprodukt.js) */
+function stepInserts() {
+  if (isRack()) return helpBox('Einbauten', 'Racks werden im Rack-Katalog ausgestattet (Geräte, Kühlung, Zubehör); hier ist nichts zu tun.');
+  return `<div class="map-layout"><div>${steps.einbauten()}</div>${E.def.model.type === 'glb' ? previewColumn() : ''}</div>`;
 }
 /* Baukasten: jede Einstellgröße ist fest oder kommt aus einem Merkmal */
 function builderCard() {
@@ -709,6 +723,8 @@ function onInput(e) {
   }
   if (t.dataset.actMode && e.type === 'change') { modeChange(t.dataset.actMode, t.value); return; }
   if (t.dataset.upload && e.type === 'change') { handleUploadFiles([...t.files], t).catch(fail); t.value = ''; return; }
+  // Felder der Schritte „Grundprodukt“/„Einbauten“ (Rollen, Dehnzonen, Raster, Einbauten)
+  if (t.dataset.hook) { if (e.type === 'change' && E.canEdit) steps.input(t); return; }
   const path = t.dataset.path; if (!path || !E.canEdit) return;
   if (e.type === 'input' && t.tagName === 'SELECT') return;
   if (e.type === 'change' && t.tagName !== 'SELECT') return;   // Änderung wurde bereits über „input“ gemerkt
@@ -1337,4 +1353,7 @@ function togglePickedNode(hit) {
   paintPickState();
 }
 function disposePreview() { E.isolated = null; E.customerPreview?.dispose(); E.customerPreview = null; E.unbindPicking?.(); E.unbindPicking = null; clearPickHighlights(); if (E.preview) E.previewView = {position:E.preview.camera.position.toArray(),target:E.preview.controls.target.toArray()}; ++pvGen; clearTimeout(pvTimer); if (E.preview) { try { E.preview.dispose(); } catch { /* egal */ } E.preview = null; } }
+/* Schritte „Grundprodukt“ und „Einbauten“ (eigenes Modul) mit den Helfern dieses Assistenten */
+const steps = createProductSteps({ E, card, fld, sel, btn, esc, icon, itemFold, chips, changed, paintStep, toast, glbCards: () => glbCards(), assetReport: assetReportFor, attrsOf, uniqueId, getPath, setPath });
+Object.assign(ACT, steps.actions);
 export { fmtEUR, relTime, combinationCount, valueOf };
