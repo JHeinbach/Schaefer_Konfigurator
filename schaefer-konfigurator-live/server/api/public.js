@@ -59,7 +59,8 @@ export function registerPublic(r) {
     else if (user && user.kind === 'staff') def = await catalog.draftDefinition(p.id);
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { hinweis: 'Es wird gerade überarbeitet. Bitte später erneut versuchen.', code: 'nicht_veroeffentlicht' });
     const discount = user && user.kind === 'kunde' ? (user.rabatt || 0) / 100 : 0;
-    const preiseSichtbar = kundensicht.preiseSichtbar(await kundensicht.read(), p.id);
+    // Entwurfsvorschau (nur Mitarbeiter, Produkt-Assistent) zeigt immer die Preise – dort werden Preistabellen geprüft
+    const preiseSichtbar = query.get('entwurf') === '1' || kundensicht.preiseSichtbar(await kundensicht.read(), p.id);
     sendJson(res, 200, { definition: preiseSichtbar ? def : kundensicht.ohnePreise(def), priceList: {}, discount, preview: !!def._draft, texte: {}, preiseSichtbar });
   });
 
