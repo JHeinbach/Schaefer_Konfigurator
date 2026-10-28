@@ -24,6 +24,43 @@
 
 # SCHÄFER Konfigurator – Übergabestatus
 
+<!-- codex:rack-offline-library-20261027:start -->
+## Offline-Modellbibliothek Rack/Cooling - 27.10.2026, 11:16 (Europe/Berlin), Codex
+
+### Lieferung v0.1.0 - 27.10.2026, 11:59 (Europe/Berlin), Codex
+
+- **Lokal bereit:** `RACK_COOLING_DIGITAL_LIBRARY/blender/SCHAEFER_Rack_Cooling_Library.blend` (13 Szenen, 517 Asset-Collections), 517 Einzelmodule und acht vollständige Beispiel-/CONFIG-GLBs, drei kleine eigenständige CONFIG-Blenderdateien und zehn Renderansichten. Ganze Bibliothek als `deliverables/SCHAEFER_Rack_Cooling_Library_v0.1.zip`, 266.816.831 Byte (ca. 267 MB), CRC geprüft. SHA-256: `ba8849524e83b4d7ee590e4f13ed6e013421b56bfae32c6f193b7384e876c4ef`.
+- **Digitalisierung/Zuordnung:** 263 Seiten, 1.062 Roh-Tabellenzeilen, fünf per SHA-256 identische Original-PDFs, 399 eindeutige eingebettete Originalbilder/418 Seitenverwendungen. 235 eindeutige Rack-Bestellnummern in 237 Rezeptzeilen, 33 NT-Varianten, 100 Cooling- und 351 Zubehörzuordnungen. Alle neu zugeordneten Nummern gegen ihre angegebene Originalseite geprüft.
+- **Umsetzung:** Parametrische Blech-/Lochgeometrie, gemeinsame Meshdaten für wiederkehrende Lochblechbänder, Montageanker, benannte Tür-/Auszugsgelenke, Farbzonen nach bestehender Plattformpalette (RAL 9005/7035). Versionsgetrennte CW2017/CW2022/Enterprise2026-Codes; unbekannte/spezielle Montagegeometrie wird nicht still ersetzt. `exports/kit.json`, Assetindex, tatsächliche Modellzuordnungen und lokale JSON-Montage vorbereitet.
+- **Prüfungen (final):** **525/525 GLBs**: vollständiger Khronos-Lauf ohne Meldungslimit, **0 Fehler/0 Warnungen**; vorhandene Plattformprüfung für Container, Namen und Modellzuordnungen ohne Befunde. **666/666** native Geometrie-/Quellen-/Topologie-/Farbprüfungen nach erneutem Öffnen erfolgreich. **17/17** Katalogtests erfolgreich. Kit-Schema und alle 517 Modulpfade gültig. **13/13** OpenCascade-STEP-Schnittstellenreferenzen gültig, HE-Höhen und Loch-Abzugsvolumen stimmen. Drei CLI-Montagen (Rack, Hybrid mit vier Lüftern/Anschluss oben, dreiteilige NT Box) erfolgreich. Zehn finale Ansichten gerendert, alle visuell gesichtet. Größte GLB 26,61 MiB; alle unter 80 MiB, fünf Komplettdateien über 15 MiB.
+- **Grenze des Ergebnisses:** Dies ist eine geprüfte **Rekonstruktions-/Arbeitsbibliothek**, noch keine lückenlos fertigungsgenaue Herstellerbibliothek für alle denkbaren Konfigurationen. Proprietäre Profile, Falze, Scharnier-/Montagepunkte, Impeller, Kupplungen und Innenbauteile bleiben teilweise B/D. ProtectaCool-Innenaufbau, WallCooler und einige Halter/Kabeltrassen-/Sensoroptionen sind nicht vollständig als belastbare Geometrie erstellt. Fehlende Herstellermaße, elf Quellenkonflikte und offene Web-LOD stehen in `OFFENE_MASSE.md`, `data/conflicts.json` und `qa/QUALITY_REPORT.md`. Keine allgemeine Kollisions-/Hersteller-/Thermikfreigabe behauptet.
+- **Repository/Sicherung:** Hauptcheckout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `codex/ki-produktpaket`, Commit `7f8fc0f84a7710784861316d66ff38203a94ed0b`; Bibliothek untracked/lokal, eigener Statusnachtrag lokal, fremde Änderungen erhalten. Kein Branchwechsel, regulärer Commit/Push oder Deployment durch diese Arbeit. AgentHub-Privatsicherung getrennt; vier große Basisartefakte plus ZIP überschreiten 20 MiB und werden davon ausgelassen. Vollständige GitHub-Sicherung nicht bestätigt.
+- **Blender-UI:** Bei der rein lesenden App-Prüfung war bereits eine ungespeicherte `Untitled`-Szene offen. Diese wurde nicht überschrieben; zum Ansehen die neue `.blend` separat öffnen.
+- **Nächste Schritte:** v0.1 in Blender fachlich sichten; fehlende generationseindeutige Hersteller-CAD/Detailzeichnungen oder Messungen ergänzen, B/D-Konturen und Montagepunkte ersetzen und erneut prüfen. Danach Web-LOD, Rezeptlader und Integration gesondert umsetzen.
+
+### Verlauf der Zwischenstände
+
+### Zwischenstand M2 - 27.10.2026, 11:48 (Europe/Berlin)
+
+- **Lokal erstellt:** 517 Blender-Asset-Collections und Einzel-GLBs, 13 Inspektionsszenen; 235 Rack-Artikel, 33 NT-, 100 Cooling- und 238 Zubehörzuordnungen. Kleine separate CONFIG-Dateien per JSON-Montage.
+- **Quellen:** Fünf Original-PDFs mit SHA-256 lokal gebündelt, 399 eindeutige Originalbilder/418 Seitenverwendungen, alle 263 Seiten als Text/Tabellen.
+- **Geprüft:** 17 Katalogtests, 664 native Geometrie-/Quellen-/Topologieprüfungen und 13 OpenCascade-Schnittstellenprüfungen bestanden. Drei echte CLI-Montagen erfolgreich. Vorheriger GLB-Lauf 522/522 ohne Fehler/Warnungen; abschließender Lauf nach RAL-Palettenabgleich und inklusive CONFIG-Dateien noch ausstehend.
+- **Qualitätsgrenze:** Vollständige Herstellergeometrie noch nicht erreicht; genaue Profile/Scharnierlagen/Innenbauteile fehlen. Teilweise B/D-Rekonstruktionen; ProtectaCool/WallCooler/einige Kleinteile als offene Geometrie dokumentiert. `README_DE.md` und `OFFENE_MASSE.md` erklären den Stand.
+- **Nächster Schritt:** letzte Farb-/QA-/Render-Runde, ZIP/Qualitätsbericht, Abschlussdokumentation. Weiterhin nur lokal, keine Website-Integration. Große Dateien >20 MiB werden von der automatischen Sicherung ausgelassen.
+
+### Verlauf M1
+
+- **Auftrag #484216:** Fünf gelieferte PDFs komplett digitalisieren; maximale Genauigkeit, austauschbare Einzelteile für Konfigurationen; zuerst Blender, Website-Integration später.
+- **Pfad:** `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/RACK_COOLING_DIGITAL_LIBRARY`. Repository JHeinbach/Schaefer_Konfigurator; realer Hauptcheckout Branch `codex/ki-produktpaket`, Commit `7f8fc0f84a7710784861316d66ff38203a94ed0b`; bestehende fremde lokale Änderungen erhalten.
+- **M1 lokal abgeschlossen:** 263 Seiten (92+76+82+7+6), Text/Tabellen JSON, Vorschaubilder, 29 Zeichnungs-/Datenseiten PNG+SVG. 1.062 Roh-Tabellenzeilen, 759 Artikel-Erwähnungszeilen, 237 Rack-Rezeptzeilen/235 eindeutige Nummern, 33 NT-Varianten und 512 Moduldefinitionen.
+- **Qualität:** Quellen und A/B/C/D; elf Konflikte. Gedruckte IS1-Höhentabelle unplausibel (Bild bestätigt), zwei PX-Zeilen mit doppelten Nummern gesperrt. Drei getrennte SideCooler-Codeschemata (2017/2022/2026) wegen abweichender Positions-/Sockelkodierung. Keine Hersteller-Fertigungsgenauigkeit für fehlende Profil-/Scharnier-/Innenmaße behauptet.
+- **Prüfungen:** Alle fünf PDFs vollständig extrahiert, kritische Manual-Zeichnungen20/21 sowie Rack15 und Cooling71 visuell geprüft.
+- **In Arbeit:** Parametrische Blender-Geometrie, Einzel-GLBs, Montageanker/Bewegungen, Ansichten und unabhängige Exportprüfungen.
+- **Veröffentlichung:** Nur lokal/uncommitted; keine Website-Integration, kein Deployment. AgentHub-Backups separat.
+- **Gemeinsamer Status:** Diese bestehende Obsidian-Notiz ist der redaktionelle Einstieg; Bibliotheks-README/QA ergänzen technische Einzelheiten.
+<!-- codex:rack-offline-library-20261027:end -->
+
+
 <!-- codex:ki-baugruppen-online-20261022:start -->
 ## Baugruppen-Workflow online – 22.10.2026, 14:11 (Europe/Berlin), Codex
 
@@ -389,3 +426,11 @@ Noch offen: Fertigungsgenauigkeit aller Modelle, Kollisions-/Kabelphysik, echte 
 ## Prüfungen wiederholen
 
 Im Plattformordner `npm test` und `npm run build`. Mutierende Smoke-Prüfungen nur gegen eigenes Testsystem: `BASE=http://localhost:5181 npm run smoke`, zuvor Server mit getrenntem `DATA_DIR` starten. Hauptvorschau verwendet `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/schaefer-preview-data`; Testvorschau `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/cms-test-data`. Keine Demo-Zugänge in Statusnotizen kopieren.
+
+## Rack/Cooling: Exaktheitsprüfung – 27.10.2026, 12:40 (Europe/Berlin), Codex
+
+- Nutzer verlangt exakte, schraubengenaue Modelle ohne Ausnahmen und stellt klar, dass keine vorhandenen CAD-Modelle bereitstehen; CAD soll neu erstellt werden.
+- Alle 517 vorhandenen Module sind laut Metadaten Rekonstruktionen für Visualisierung, keines ist als schraubengenau belegt. Beispiel: generischer Schraubenkopf ohne vollständiges Gewinde; Ventilatorschaufeln vereinfacht. Die fünf PDFs enthalten keine durchgängigen Fertigungszeichnungen und Montagekoordinaten. Lokale Suche und öffentlich geprüfte Herstellerseite lieferten keine passenden Original-CAD-Baugruppen.
+- Lokal neu: `RACK_COOLING_DIGITAL_LIBRARY/EXAKTHEIT_PRUEFUNG.md` mit konkreten Quellenbelegen, Grenzen und benötigten Fertigungsunterlagen bzw. Messmöglichkeiten. Keine Modellgeometrie geändert; keine Fertigungsfreigabe.
+- Nächster Schritt: Verfügbarkeit vollständiger Fertigungszeichnungen/Stücklisten oder physischer Teile zur Vermessung klären und dann Bauteil für Bauteil ohne unbelegte Annahmen neu modellieren. Die Website bleibt unverändert.
+- Checkout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `codex/ki-produktpaket`, HEAD `7f8fc0f`; lokale Änderungen/ungesicherte Bibliothek bleiben uncommittet. Kein eigener Commit, Push oder Deployment. Bestehende Fremdänderungen erhalten. Projektnotiz: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.
