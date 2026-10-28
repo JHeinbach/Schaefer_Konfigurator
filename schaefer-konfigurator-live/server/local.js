@@ -6,7 +6,7 @@
         Die lokale Datenbank wird beim Start NICHT mehr ersetzt (kein Reset): Online-Daten holt nur
         ein ausdrückliches „npm run daten:holen“ – die bisherige lokale Datenbank bleibt dabei als
         datierte Sicherung erhalten (tools/daten-holen.mjs). Alter Ablauf auf Wunsch: KOPIE_BEIM_START=1.
-     2. Seitenadressen wie auf Vercel (/, /konfigurator, /portal, /intern/…, /zugang)
+     2. Seitenadressen wie auf Vercel (/, /konfigurator, /portal, /intern/…, /zugang, /rack)
      3. Zugangsschutz für Seiten (wie die Vercel-Middleware), Schnittstellen über server/app.js;
         Hinweisleiste oben auf jeder Seite: welche Daten lokal zu sehen sind
 
@@ -22,6 +22,7 @@ import { openDb } from './lib/db.js';
 import { ensureSeed } from './lib/data/catalogService.js';
 import { serveStatic, securityHeaders } from './lib/http.js';
 import { handleApi, gateOk } from './app.js';
+import { isRackPath } from './lib/rack.js';
 import { buildKonfigurator, needsBuild } from '../tools/build-konfigurator.mjs';
 import { holeDaten, readStand } from '../tools/daten-holen.mjs';
 
@@ -64,7 +65,9 @@ function hinweis() {
 function serveHtmlWithHinweis(req, res, page, opts) {
   const file = path.join(PUBLIC, page);
   if (!fs.existsSync(file)) return false;
-  const html = fs.readFileSync(file, 'utf8').replace(/<body[^>]*>/i, m => m + hinweis());
+  // Eingebettete Vorschau im Mitarbeiterbereich ohne zweite Hinweisleiste (die Seite darum zeigt sie schon)
+  const embedded = /[?&]editorVorschau=1/.test(req.url || '');
+  const html = fs.readFileSync(file, 'utf8').replace(/<body[^>]*>/i, m => embedded ? m : m + hinweis());
   securityHeaders(res, { ...opts, html: true });
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(req.method === 'HEAD' ? undefined : html);
@@ -85,6 +88,8 @@ const server = http.createServer(async (req, res) => {
       if (pathname.endsWith('.html') || !path.extname(pathname)) { serveStatic(req, res, PUBLIC, '/zugang.html', opts); return; }
       securityHeaders(res, opts); res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Zugang erforderlich.'); return;
     }
+    // Rack-Bereich: eigene Anmeldeprüfung in server/app.js → server/lib/rack.js
+    if (isRackPath(pathname)) { await handleApi(req, res); return; }
     if (pageFor(pathname) === '/konfigurator.html' && needsBuild()) buildKonfigurator({ quiet: true });
     if (pageFor(pathname) && serveHtmlWithHinweis(req, res, pageFor(pathname), opts)) return;
     if (pathname.startsWith('/shared/') && serveStatic(req, res, SHARED, pathname.slice(7), opts)) return;

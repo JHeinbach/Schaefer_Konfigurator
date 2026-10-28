@@ -1,12 +1,12 @@
 /* =====================================================================
-   UI – Überlagerungen, Prüfbericht, Produktwelt, Meine Konfigurationen,
+   UI – Überlagerungen, Prüfbericht, Produktübersicht, Meine Konfigurationen,
    Export, Anfrage (Aufbau wie Rack-Konfigurator; Speichern, Anmelden und
    Übermitteln laufen über die Plattform: Kundenportal und Mitarbeiterbereich)
    ---------------------------------------------------------------------
    Inhalt
      1. Meldungen (toast)
      2. Prüfbericht
-     3. Produktwelt (nur bei mehreren Produkten)
+     3. Produktübersicht (Start bei mehreren Produkten)
      4. Meine Konfigurationen (Kundenkonto, auch vom Vertrieb freigegebene)
      5. Export (Bilder, GLB, USDZ, CSV, JSON; nach dem Speichern Excel/SAP-CSV vom Server)
      6. Angebotsunterlage (Druck/PDF)
@@ -79,59 +79,57 @@ function renderChecks() {
     <div class="df"><button class="btn ghost" data-act="close">Schließen</button><button class="btn primary" data-act="summary">Zusammenfassung</button></div>`;
 }
 
-/* ---------- Produktwelt (Aufbau wie Rack-Konfigurator: je Produkt Bild, Kennwerte, Konfigurieren, Vorlagen) ----------
-   Alle bestellbaren Schränke und Tische von SCHÄFER; Klick öffnet den Konfigurator bzw. lädt eine Vorlage. */
+/* ---------- Produktübersicht: nur die Produkte, je Kachel Bild, Name, Preis ab, „Konfigurieren“ ----------
+   Ruhig: keine Beschreibung in der Kachel; Vorlagen, Kennwerte und Quellen gehören in den Konfigurator.
+   Bild = Titelbild aus dem Mitarbeiterbereich (automatisch gerendert oder gewählte Ansicht), sonst erstes Produktbild,
+   beim geöffneten Produkt ersatzweise ein frisch gerendertes Vorschaubild. */
 const CAT_ORDER = ['Arbeitsplätze', 'Arbeitstische & Werkbänke', 'Werkstatt- & Materialschränke', 'Schubladenschränke', 'Umwelt- & Gefahrstoffschränke', 'Spinde & Garderobe', 'Kleiderspinde', 'Büroschränke & Regale', 'Registraturen & Container', 'IT-Infrastruktur', 'Lochbleche'];
 const catRank = c => (CAT_ORDER.indexOf(c) + 1) || 99;
+const catalogSorted = () => (P.catalog || []).slice().sort((a, b) => catRank(a.category) - catRank(b.category) || (a.sort || 0) - (b.sort || 0));
+/* Startprodukt ohne ?p= im Link: Der Konfigurator öffnet immer direkt ein Produkt (meist wird er von einer
+   Produktseite aus verlinkt) – das zuletzt geöffnete, sonst das erste der Übersicht. Wechseln über „Produkte“. */
+const LAST_PRODUCT = 'skp-produkt';
+function startProductId() {
+  const open = (P.catalog || []).filter(x => x.live && !x.external);
+  const last = LS.get(LAST_PRODUCT);
+  if (last && open.some(x => x.id === last)) return last;
+  return (catalogSorted().find(x => x.live && !x.external) || {}).id || '';
+}
+// Der Weg des Kunden – überall gleich benannt: Produkt wählen → ausstatten → prüfen → anfragen
+const JOURNEY = `<ol class="pw-steps" aria-label="So funktioniert es"><li class="on"><b>1</b>Produkt wählen</li><li><b>2</b>Ausstattung zusammenstellen</li><li><b>3</b>Zusammenfassung prüfen</li><li><b>4</b>Unverbindlich anfragen</li></ol>`;
+let pwFilter = '';
 function renderCatalog() {
   const page = $('#catalogPage');
-  const list = (P.catalog || []).slice().sort((a, b) => catRank(a.category) - catRank(b.category) || (a.sort || 0) - (b.sort || 0));
-  const own = list.filter(p => !p.external), total = own.reduce((n, p) => n + (p.presets || []).length, 0);
-  const href = (p, extra = '') => p.external ? esc(p.external) : `/konfigurator?p=${encodeURIComponent(p.id)}${extra}`;
-  const card = (p, pr) => {
-    const cur = p.id === P.id, loaded = cur && App.preset === pr.id;
-    const img = cur ? `<span class="ri" data-pv="${esc(Previews.keyFor(Shell.presetState(pr)))}"></span>` : `<span class="ri">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</span>`;
-    const price = cur ? (() => { try { const b = bom(Shell.presetState(pr)); return b.complete ? `<b class="num">${fmtPrice(b.netAfter * priceFactor())}</b>` : '<span class="rq">Preis auf Anfrage</span>'; } catch (e) { return ''; } })() : `<span class="rq">${esc(p.name)}</span>`;
-    const body = `${img}<span class="rb"><span class="rt">${esc(pr.name)}</span><span class="rd">${esc(pr.description || '')}</span><span class="rp">${price}<span>${loaded ? 'Geladen' : 'Übernehmen'} ›</span></span></span>`;
-    return cur ? `<button class="rc" data-act="pwPreset" data-arg="${esc(pr.id)}" aria-pressed="${loaded}">${body}</button>` : `<a class="rc" href="${href(p, `&vorlage=${encodeURIComponent(pr.id)}`)}">${body}</a>`;
-  };
-  page.innerHTML = `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}
-    <div class="page-h"><div><h1>Produktwelt</h1><p>${plural(own.length, 'Produktfamilie', 'Produktfamilien')} von SCHÄFER – Arbeitsplätze, Werkstatt-, Material-, Umwelt- und Büroschränke, Spinde und Registraturen, mit Auswahlmöglichkeiten im Konfigurator. Dazu ${plural(total, 'Konfigurationsvorlage', 'Konfigurationsvorlagen')} für typische Einsatzzwecke. Auswahlregeln, Artikelnummern und Preise nach den hinterlegten Produktdaten; Datenstand ${esc(BRAND.dataDate)}.</p></div>
-      ${P.def ? `<button class="btn ghost" data-go="config">${icon('cube', 's')} Zum Konfigurator</button>` : ''}</div>
-    <nav class="pw-nav" aria-label="Produkte">${list.map((p, i) => `<button class="chip" data-act="pwJump" data-arg="pw-${esc(p.id)}" aria-pressed="${i === 0}">${esc(p.name)}</button>`).join('')}</nav>
-    ${list.map(p => { const cur = p.id === P.id, presets = p.presets || [], src = (p.sources || [])[0]; return `<section class="pw-model" id="pw-${esc(p.id)}" aria-labelledby="pwh-${esc(p.id)}">
-      <div class="pw-head">
-        <div><div class="pw-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div><small class="pw-image-note">Produktabbildung kann Beispielausstattung enthalten. Maßgeblich ist Ihre gewählte Konfiguration.</small></div>
-        <div class="pw-info">
-          <span class="pw-fam">${esc([FAMILIES[p.family], p.category].filter(Boolean).join(' · '))}${cur ? ' · <b>aktuelles Produkt</b>' : ''}${!p.live ? ' · <b>Entwurf</b>' : ''}</span>
-          <h2 id="pwh-${esc(p.id)}">${esc(p.name)}</h2>
-          <p class="pw-line">${esc(p.tagline || p.description || '')}</p>
-          ${(p.facts || []).length ? `<dl class="kv">${p.facts.map(f => `<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('')}</dl>` : ''}
-          <div class="pw-acts">${cur ? `<button class="btn primary" data-go="config">${icon('cube', 's')} Weiter konfigurieren</button>` : `<a class="btn primary" href="${href(p)}">${icon('cube', 's')} ${p.external ? 'Zum Konfigurator' : 'Konfigurieren'}</a>`}${src && src.url ? `<a class="btn ghost" href="${esc(src.url)}" target="_blank" rel="noopener">${icon('link', 's')} Produktinformationen</a>` : ''}<span class="pw-pr">${p.priceFrom != null ? `ab <b class="num">${fmtPrice(p.priceFrom * priceFactor())}</b> netto` : p.external ? 'eigener Konfigurator' : 'Preis auf Anfrage'}</span></div>
-          ${src ? `<p class="pw-src">Quelle: ${esc(src.title)}${src.date ? `, Stand ${esc(new Date(src.date).toLocaleDateString('de-DE'))}` : ''}</p>` : ''}
-        </div>
+  const list = catalogSorted();
+  const cats = [...new Set(list.map(p => p.category || 'Weitere Produkte'))];
+  if (pwFilter && !cats.includes(pwFilter)) pwFilter = '';
+  const shown = list.filter(p => !pwFilter || (p.category || 'Weitere Produkte') === pwFilter);
+  const href = p => p.external ? esc(p.external) : `/konfigurator?p=${encodeURIComponent(p.id)}`;
+  const img = p => p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`
+    : p.id === P.id && DEF ? `<span class="pk-pv" data-pv="${esc(Previews.keyFor(normalize({}), '@preset'))}" data-pv-trim></span>`
+    : `<span class="pk-ph" aria-hidden="true">${icon('cube', 'l')}</span>`;
+  const price = p => p.priceFrom != null ? `<span class="pk-pr">ab <b class="num">${fmtPrice(p.priceFrom * priceFactor())}</b> netto</span>` : `<span class="pk-pr">${p.external ? 'Eigener Konfigurator' : 'Preis auf Anfrage'}</span>`;
+  const card = (p, i) => {
+    const cur = p.id === P.id && !!DEF;
+    const go = cur ? 'data-go="config"' : `href="${href(p)}"${p.external ? ' rel="noopener"' : ''}`, tag = cur ? 'button type="button"' : 'a';
+    return `<article class="pk${cur ? ' cur' : ''}" style="--i:${Math.min(i, 8)}">
+      <${tag} class="pk-img" ${go} tabindex="-1" aria-hidden="true">${img(p)}${cur ? '<span class="pk-badge">Geöffnet</span>' : !p.live ? '<span class="pk-badge draft">Entwurf</span>' : ''}</${tag.split(' ')[0]}>
+      <div class="pk-b">
+        ${cats.length > 1 ? `<span class="pk-cat">${esc(p.category || 'Weitere Produkte')}</span>` : ''}
+        <h2 class="pk-t">${esc(p.name)}</h2>
+        <div class="pk-f">${price(p)}<${tag} class="btn ${cur ? 'grey' : 'primary'} sm" ${go}>${cur ? 'Weiter konfigurieren' : 'Konfigurieren'} ${icon('right', 's')}</${tag.split(' ')[0]}></div>
       </div>
-      ${presets.length ? `<h3 class="pw-sub">Vorlagen <span>${presets.length}</span></h3><div class="pw-presets">${presets.map(pr => card(p, pr)).join('')}</div>` : ''}
-    </section>`; }).join('')}
+    </article>`;
+  };
+  page.innerHTML = `<div class="page-in pw">
+    ${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(DEF.name)}</button>` : ''}
+    <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Produkt. Ausstattung, Maße und Farben stellen Sie im nächsten Schritt im Konfigurator ein.</p>${JOURNEY}</header>
+    ${cats.length > 1 ? `<nav class="pw-filter" aria-label="Kategorien"><button class="chip" data-act="pwFilter" data-arg="" aria-pressed="${!pwFilter}">Alle <span>${list.length}</span></button>${cats.map(c => `<button class="chip" data-act="pwFilter" data-arg="${esc(c)}" aria-pressed="${pwFilter === c}">${esc(c)}</button>`).join('')}</nav>` : ''}
+    <div class="pw-grid">${shown.map(card).join('') || '<p class="hint">Derzeit sind keine Produkte verfügbar.</p>'}</div>
+    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a>${P.def ? ' oder <button class="lnk" data-act="request">unverbindlich anfragen</button>' : ''}.</p>
   </div>`;
   Previews.observe(page);
 }
-const pwSpy = (() => {
-  let raf = 0, lockUntil = 0;
-  const mark = id => $$('.pw-nav .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.arg === id));
-  function update() {
-    if (App.view !== 'catalog' || performance.now() < lockUntil) return;
-    const secs = $$('.pw-model'); if (!secs.length) return;
-    const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 90;
-    let cur = secs[0].id;
-    for (const sec of secs) if (sec.getBoundingClientRect().top - off <= 0) cur = sec.id;
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1].id;
-    mark(cur);
-  }
-  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); }, { passive: true });
-  addEventListener('scrollend', () => { lockUntil = 0; update(); });
-  return { lock(id) { mark(id); lockUntil = performance.now() + 2000; }, update };
-})();
 
 /* ---------- Meine Konfigurationen (Kundenkonto) ---------- */
 const STATUS_COL = { entwurf: '', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', geprueft: 'blau', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: '' };
@@ -159,7 +157,8 @@ async function renderProjects() {
 /* ---------- Export ---------- */
 const EXPORTS = [
   { k: 'pdf', ext: 'PDF', t: 'Angebotsunterlage', d: 'Bild, Daten und Stückliste zum Drucken oder als PDF' },
-  { k: 'png', ext: 'PNG', t: 'Rendering 4K', d: '3.840 × 2.160 Pixel, geglättet' },
+  { k: 'png', ext: 'PNG', t: 'Rendering 4K', d: '3.840 × 2.160 Pixel, volle Detailstufe' },
+  { k: 'png8', ext: 'PNG', t: 'Rendering 8K', d: '7.680 × 4.320 Pixel für Druck und Messe' },
   { k: 'pngT', ext: 'PNG', t: 'Freigestelltes Rendering', d: 'transparenter Hintergrund, 3.000 × 3.000' },
   { k: 'glb', ext: 'GLB', t: '3D-Modell', d: 'Blender, CAD-Viewer, Unreal (glTF 2.0)' },
   { k: 'usdz', ext: 'USDZ', t: 'AR-Modell', d: 'Augmented Reality auf iPhone und iPad' },
@@ -204,7 +203,8 @@ const Exporter = {
       preise: { waehrung: o.waehrung, vollstaendig: o.vollstaendig, mwstSatz: o.mwstSatz, ...o.summen } };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), fileBase() + '.json');
   },
-  async png(w, h, transparent, onProgress) { const blob = await Stage.renderBlob(w, h, { transparent, samples: 48, pose: Stage.shotPose('hero', w / h), onProgress }); saveBlob(blob, `${fileBase()}${transparent ? '_freigestellt' : ''}.png`); },
+  // Aktueller Blickwinkel, passend auf das Bildformat eingerahmt (nichts abgeschnitten), volle Detailstufe
+  async png(w, h, transparent, onProgress) { const blob = await Stage.renderBlob(w, h, { transparent, samples: 48, framing: 'current', onProgress }); saveBlob(blob, `${fileBase()}${w >= 7680 ? '_8K' : w >= 3840 ? '_4K' : ''}${transparent ? '_freigestellt' : ''}.png`); },
 };
 async function doExport(k) {
   closeOverlays();
@@ -218,9 +218,11 @@ async function doExport(k) {
     else if (k === 'usdz') { toast('AR-Modell wird erstellt …', { ms: 8000 }); await Exporter.usdz(); toast('USDZ exportiert'); }
     else if (k === 'csv') { Exporter.csv(); toast('Stückliste exportiert'); }
     else if (k === 'json') { Exporter.json(); toast('Konfiguration exportiert'); }
-    else if (k === 'png' || k === 'pngT') {
+    else if (k === 'png' || k === 'png8' || k === 'pngT') {
       if (Stage.exporting) { toast('Es wird bereits ein Rendering berechnet – bitte einen Moment warten.'); return; }
-      const [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      let [w, h, tr, label] = { png: [3840, 2160, false, 'Rendering 4K'], png8: [7680, 4320, false, 'Rendering 8K'], pngT: [3000, 3000, true, 'Freigestelltes Rendering'] }[k];
+      // iPhone/iPad begrenzen Bildflächen auf ~16,7 Mio. Pixel – dort 8K nicht versuchen
+      if (w * h > 16.7e6 && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) { [w, h, label] = [3840, 2160, 'Rendering 4K']; toast('8K ist auf diesem Gerät nicht möglich – es wird in 4K gerendert.'); }
       let pct = -1; const prog = f => { const p = Math.min(99, Math.floor(f * 100)); if (p !== pct) { pct = p; toast(`${label} wird berechnet … ${p} %`, { ms: 120000 }); } };
       prog(0); await new Promise(r => setTimeout(r, 30));
       await Exporter.png(w, h, tr, prog);
@@ -249,7 +251,7 @@ function printDoc() {
   const disc = o.rabattProzent > 0, eur = v => (v === null || v === undefined ? 'auf Anfrage' : fmtPrice(v));
   const kunde = P.user && P.user.kind === 'kunde' ? `${P.user.firma || ''}${P.user.kundennummer ? ` · Kundennummer ${P.user.kundennummer}` : ''}` : '';
   const stand = o.vorgang ? `Vorgang ${o.vorgang.nummer}${o.vorgang.ungespeichert ? ' – Stand mit ungespeicherten Änderungen' : ''}` : 'Nicht gespeicherte Konfiguration';
-  $('#printDoc').innerHTML = `<div class="ph"><span class="gh-word"><b>SCHÄFER</b><small>Betriebseinrichtungen</small></span><div style="text-align:right;font-size:9pt">Angebotsunterlage vom ${esc(o.datum.toLocaleDateString('de-DE'))}, ${esc(o.datum.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))} Uhr<br>${esc(stand)}${kunde ? `<br>${esc(kunde)}` : ''}</div></div>
+  $('#printDoc').innerHTML = `<div class="ph"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195"><div style="text-align:right;font-size:9pt">Angebotsunterlage vom ${esc(o.datum.toLocaleDateString('de-DE'))}, ${esc(o.datum.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))} Uhr<br>${esc(stand)}${kunde ? `<br>${esc(kunde)}` : ''}</div></div>
     <h1>${esc(o.titel)}</h1><div style="font-size:10pt;margin-bottom:4mm">${esc(o.produkt.name)}${o.produkt.version ? ` (Produktversion ${o.produkt.version})` : ''}${o.produkt.entwurf ? ' – <b>Entwurfsstand, nicht freigegeben</b>' : ''} · Stückzahl <b>${fmtNum(o.menge)}</b><br>Endproduktnummer <b class="num">${esc(o.nummern.endproduktnummer)}</b> · Typenschlüssel <span class="num">${esc(o.nummern.typenschluessel)}</span>${o.nummern.basisartikel && o.nummern.basisartikel !== o.nummern.endproduktnummer ? ` · Grundartikel <span class="num">${esc(o.nummern.basisartikel)}</span>` : ''}</div>
     ${img ? `<img class="hero2" src="${img}" alt="">` : ''}
     <h2>Technische Daten</h2><table><tbody>${o.technischeDaten.map(([k, v]) => `<tr><td style="width:40%">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</tbody></table>

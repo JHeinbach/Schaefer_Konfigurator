@@ -142,8 +142,17 @@ export function openSheet({ title, sub = '', body = '', foot = '', onClose } = {
 export const session = { user: null, loaded: false };
 export async function loadSession() { try { const r = await api('/api/auth/ich'); session.user = r.user; } catch { session.user = null; } session.loaded = true; return session.user; }
 
+/** Offizielle SCHÄFER-Logos (Wortmarke, Bereich darunter, Schleife über beide Zeilen) – je eine Fassung für helle
+    und dunkle Flächen; base.css blendet passend zum Farbschema eine davon aus.
+    @param {'betrieb' | 'it'} bereich Betriebseinrichtungen bzw. IT-Systems (Racks) */
+const LOGOS = { betrieb: ['schaefer-betriebseinrichtungen-logo', 'SCHÄFER Betriebseinrichtungen'], it: ['schaefer-it-systems-logo', 'SCHÄFER IT-Systems'] };
+export const logoImg = (bereich = 'betrieb', cls = 'logo-img') => {
+  const [file, alt] = LOGOS[bereich] || LOGOS.betrieb;
+  return `<img class="${cls} logo-hell" src="/assets/img/${file}.png" alt="${alt}" width="983" height="195" decoding="async">`
+    + `<img class="${cls} logo-dunkel" src="/assets/img/${file}-dunkel.png" alt="" aria-hidden="true" width="983" height="195" decoding="async">`;
+};
 export function logoHtml(sub = 'Konfigurator') {
-  return `<a class="logo" href="/" aria-label="SCHÄFER Konfigurator – Startseite"><span class="logo-mark">SCHÄFER<small>WERKE GRUPPE</small></span><span class="logo-sub">${esc(sub)}</span></a>`;
+  return `<a class="logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – ${esc(sub)}"><span class="logo-mark">${logoImg()}</span><span class="logo-sub">${esc(sub)}</span></a>`;
 }
 export function headerHtml({ sub = 'Konfigurator', left = '' } = {}) {
   const u = session.user;

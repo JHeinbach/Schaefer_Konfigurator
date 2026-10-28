@@ -1,0 +1,491 @@
+{
+  "schema": 1,
+  "id": "rack-is1server",
+  "engine": "rack",
+  "family": "rack",
+  "name": "Serverrack IS-1",
+  "brand": "SCHÄFER IT-Systems",
+  "category": "IT-Racks",
+  "tagline": "Für Serverraum und Rechenzentrum, Front- und Rücktür perforiert",
+  "description": "Serverrack IS-1 aus dem Katalog IT-Rack (Dr.-Nr. 0109/05.24). Server-, Netzwerk- und Colocation-Racks für Serverraum und Rechenzentrum.",
+  "images": [],
+  "facts": [
+    {
+      "label": "Schutzart",
+      "value": "IP20"
+    },
+    {
+      "label": "Farben",
+      "value": "RAL 7035 / RAL 9005"
+    },
+    {
+      "label": "Lieferung",
+      "value": "komplett montiert, stehend auf Palette"
+    }
+  ],
+  "sources": [
+    "Katalog IT-Rack 05/2024, S. 18–19"
+  ],
+  "characteristics": [],
+  "rules": [],
+  "positions": [],
+  "presets": [],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop, Stand 01.10.2026 · netto zzgl. USt. und Verpackungspauschale"
+  },
+  "numbering": {
+    "prefix": "RSV"
+  },
+  "model": {
+    "type": "rack"
+  },
+  "rack": {
+    "model": "is1server",
+    "allowed": {
+      "widths": [],
+      "hes": [],
+      "depths": [],
+      "colors": [],
+      "ntVariants": []
+    },
+    "presets": [
+      {
+        "id": "srvRoom",
+        "name": "Serverraum",
+        "text": "Einzelner Serverschrank mit 47 HE, Switched-PDUs für A/B-Einspeisung und Rack-Monitoring.",
+        "state": {
+          "model": "is1server",
+          "width": 600,
+          "he": 47,
+          "depth": 1200,
+          "color": "9005",
+          "doorStyle": "single",
+          "base": "feet",
+          "roof": "entry",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "containment": "none",
+          "pdu": {
+            "cls": "S",
+            "count": 2,
+            "id": "7860216"
+          },
+          "rms": "rms842",
+          "sensors": {
+            "temp": 2,
+            "door": 2
+          },
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 46
+            },
+            {
+              "type": "hcm1",
+              "u": 45
+            },
+            {
+              "type": "switch48",
+              "u": 44
+            },
+            {
+              "type": "switch48",
+              "u": 43
+            },
+            {
+              "type": "server1",
+              "u": 40
+            },
+            {
+              "type": "server1",
+              "u": 39
+            },
+            {
+              "type": "server1",
+              "u": 38
+            },
+            {
+              "type": "server2",
+              "u": 35
+            },
+            {
+              "type": "server2",
+              "u": 33
+            },
+            {
+              "type": "storage2",
+              "u": 29
+            },
+            {
+              "type": "ups3",
+              "u": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "srvRow",
+        "name": "Rechenzentrum mit Kaltgang",
+        "text": "Zwei Reihen mit je vier Serverracks, Kaltgangeinhausung mit Schiebetüren und e-lock Wired.",
+        "state": {
+          "model": "is1server",
+          "width": 600,
+          "he": 47,
+          "depth": 1200,
+          "color": "9005",
+          "doorStyle": "single",
+          "base": "feet",
+          "roof": "entry",
+          "cooling": "passive",
+          "racksPerRow": 4,
+          "rows": 2,
+          "containment": "cold",
+          "sides": "bay",
+          "aisleDoor": "slideMech",
+          "aisleWidth": 1200,
+          "pdu": {
+            "cls": "S",
+            "count": 2,
+            "id": "7860216"
+          },
+          "rms": "rms842",
+          "sensors": {
+            "temp": 2,
+            "hum": 1,
+            "door": 2,
+            "leak": 1
+          },
+          "lock": "eWired",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 46
+            },
+            {
+              "type": "switch48",
+              "u": 45
+            },
+            {
+              "type": "switch48",
+              "u": 44
+            },
+            {
+              "type": "hcm1",
+              "u": 43
+            },
+            {
+              "type": "server1",
+              "u": 40
+            },
+            {
+              "type": "server1",
+              "u": 39
+            },
+            {
+              "type": "server1",
+              "u": 38
+            },
+            {
+              "type": "server1",
+              "u": 37
+            },
+            {
+              "type": "server1",
+              "u": 36
+            },
+            {
+              "type": "server1",
+              "u": 35
+            },
+            {
+              "type": "server2",
+              "u": 32
+            },
+            {
+              "type": "server2",
+              "u": 30
+            },
+            {
+              "type": "server2",
+              "u": 28
+            },
+            {
+              "type": "storage2",
+              "u": 24
+            },
+            {
+              "type": "storage2",
+              "u": 22
+            }
+          ]
+        }
+      },
+      {
+        "id": "srvBack",
+        "name": "Kaltraum mit BackCooler",
+        "text": "BackCooler 30 kW ersetzt die Rücktür – die Abwärme gelangt nicht in den Raum. Mit Inside Ventilation-Unit.",
+        "state": {
+          "model": "is1server",
+          "width": 800,
+          "he": 43,
+          "depth": 1200,
+          "color": "7035",
+          "doorStyle": "single",
+          "base": "feet",
+          "roof": "entry",
+          "cooling": "backCooler",
+          "backCoolerIVU": true,
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "containment": "none",
+          "pdu": {
+            "cls": "M",
+            "count": 2,
+            "id": "7860228"
+          },
+          "rms": "rms842",
+          "sensors": {
+            "temp": 2,
+            "hum": 1,
+            "leak": 1,
+            "door": 2
+          },
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 42
+            },
+            {
+              "type": "switch48",
+              "u": 41
+            },
+            {
+              "type": "switch48",
+              "u": 40
+            },
+            {
+              "type": "server2",
+              "u": 36
+            },
+            {
+              "type": "server2",
+              "u": 34
+            },
+            {
+              "type": "server2",
+              "u": 32
+            },
+            {
+              "type": "server2",
+              "u": 30
+            },
+            {
+              "type": "server2",
+              "u": 28
+            },
+            {
+              "type": "server2",
+              "u": 26
+            },
+            {
+              "type": "storage2",
+              "u": 22
+            },
+            {
+              "type": "storage2",
+              "u": 20
+            }
+          ]
+        }
+      },
+      {
+        "id": "srvHpc",
+        "name": "KI / GPU mit SideCooler",
+        "text": "GPU-Server mit hoher Wärmelast, SideCooler Enterprise 30 kW direkt neben dem Rack, zweiflügelige Türen und Brandfrüherkennung mit Löschung.",
+        "state": {
+          "model": "is1server",
+          "width": 800,
+          "he": 47,
+          "depth": 1200,
+          "color": "9005",
+          "doorStyle": "double",
+          "base": "feet",
+          "roof": "entry",
+          "cooling": "sideCooler",
+          "sideCooler": "ent30",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "containment": "none",
+          "pdu": {
+            "cls": "M",
+            "count": 2,
+            "id": "7860228"
+          },
+          "rms": "rms842",
+          "sensors": {
+            "temp": 2,
+            "hum": 1,
+            "leakCable": 1,
+            "door": 2
+          },
+          "lock": "eWireless",
+          "fire": "fire",
+          "devices": [
+            {
+              "type": "switch48",
+              "u": 44
+            },
+            {
+              "type": "core",
+              "u": 42
+            },
+            {
+              "type": "patch24",
+              "u": 41
+            },
+            {
+              "type": "gpu4",
+              "u": 32
+            },
+            {
+              "type": "gpu4",
+              "u": 28
+            },
+            {
+              "type": "gpu4",
+              "u": 24
+            },
+            {
+              "type": "gpu4",
+              "u": 20
+            },
+            {
+              "type": "gpu4",
+              "u": 16
+            },
+            {
+              "type": "storage2",
+              "u": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "srvLab",
+        "name": "Labor und Test (fahrbar)",
+        "text": "Kompaktes Serverrack mit 25 HE auf Lenkrollen – für Labor, Werkstatt und wechselnde Standorte.",
+        "state": {
+          "model": "is1server",
+          "width": 600,
+          "he": 25,
+          "depth": 1000,
+          "color": "7035",
+          "doorStyle": "single",
+          "base": "castors",
+          "roof": "entry",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "sides": "closed",
+          "containment": "none",
+          "pdu": {
+            "cls": "I",
+            "count": 1,
+            "id": "7860202"
+          },
+          "rms": "none",
+          "sensors": {},
+          "lock": "std",
+          "fire": "none",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 24
+            },
+            {
+              "type": "switch48",
+              "u": 23
+            },
+            {
+              "type": "kvm",
+              "u": 20
+            },
+            {
+              "type": "server1",
+              "u": 17
+            },
+            {
+              "type": "server1",
+              "u": 16
+            },
+            {
+              "type": "server2",
+              "u": 13
+            },
+            {
+              "type": "ups2",
+              "u": 1
+            }
+          ]
+        }
+      }
+    ],
+    "prices": {
+      "7100900": 26.99,
+      "7306400": 309,
+      "7306500": 289,
+      "7306600": 319,
+      "7309400": 359,
+      "7309500": 339,
+      "7309600": 349,
+      "7312400": 409,
+      "7312500": 379,
+      "7312600": 499,
+      "7315400": 429,
+      "7315500": 389,
+      "7315600": 499,
+      "7317000": 259,
+      "7318000": 279,
+      "7318400": 469,
+      "7318500": 429,
+      "7318600": 549,
+      "7318680": 529,
+      "7318690": 629,
+      "7321500": 469,
+      "7321600": 549,
+      "7406500": 229,
+      "7409500": 249,
+      "7412500": 279,
+      "7415500": 309,
+      "7418500": 329,
+      "7421500": 369,
+      "703060800": 77.99,
+      "703061000": 82.99,
+      "703080800": 87.99,
+      "703081000": 87.99,
+      "B75612081222": 829,
+      "B75612101222": 929,
+      "B75812081222": 949,
+      "B75820101222": 1099,
+      "B75820081222": 1049,
+      "B75620081722": 879,
+      "B75820081722": 879,
+      "B70620103322": 1049,
+      "B70820103322": 1049
+    },
+    "priceNote": ""
+  },
+  "_seedStatus": "live",
+  "_sort": 600
+}

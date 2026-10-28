@@ -29,7 +29,9 @@ test.after(() => closeDb());
 await profiles.register({ email: TEST_ADMIN, name: 'Ada Admin', phone: '', passwordHash: 'x', firstAdmin: true });
 const adminRow = await profiles.findByEmail(TEST_ADMIN);
 const admin = { kind: 'staff', id: adminRow.id, name: adminRow.full_name, email: adminRow.email, role: 'admin', roleName: ROLES.admin.name, perms: ROLES.admin.can };
-const seeds = catalog.seedProducts();
+const allSeeds = catalog.seedProducts();
+// Betriebseinrichtung (Merkmale, Artikeltabellen, allgemeine Engine); Rack-Produkte prüft tests/rack-db.test.mjs
+const seeds = allSeeds.filter(x => catalog.areaOf(x.def) === 'betrieb');
 
 /* 1. Schema */
 test('Alle Migrationen sind eingetragen, RLS auf jeder Tabelle, feste search_path, keine PostgreSQL-18-Funktionen', async () => {
@@ -52,7 +54,7 @@ test('Alle Migrationen sind eingetragen, RLS auf jeder Tabelle, feste search_pat
 /* 2. Erstbefüllung und Projektion */
 test('Erstbefüllung: alle Startprodukte mit Startzustand; Katalog-Projektion entspricht exakt den JSON-Daten', async () => {
   const rows = await q.all('SELECT id, status, published_version, draft IS NOT NULL AS has_draft FROM products ORDER BY id');
-  assert.equal(rows.length, seeds.length);
+  assert.equal(rows.length, allSeeds.length);
   for (const s of seeds) {
     const p = rows.find(r => r.id === s.def.id);
     assert.ok(p, `${s.def.id} fehlt`);

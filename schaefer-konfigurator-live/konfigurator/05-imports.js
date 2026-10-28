@@ -28,9 +28,14 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createRoomScenery } from '/assets/js/room-scenes.js';
 import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from '/assets/js/camera-framing.js';
 import * as Engine from '/shared/engine.js';
-import { featureView, focusSection, createViewFollower } from '/assets/js/view-guidance.js';
+import { featureView, focusSection, createViewFollower, observeViewSections } from '/assets/js/view-guidance.js';
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
-import { buildModel, setGlbOptions } from '/assets/js/builders/index.js';
+import { buildModel, setGlbOptions, hasExampleContent } from '/assets/js/builders/index.js';
 import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.js';
 
 import { serveEditorPreview } from '/assets/js/editor-preview.js';
+
+import { createProductStage } from '/assets/js/product-stage.js';
+import { createStageFloat } from '/assets/js/stage-float.js';
+
+import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';

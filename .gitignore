@@ -1,0 +1,13 @@
+# Repository-Wurzel – nur lokal, nie ins Repository (Erklärung: ORDNER.md)
+.DS_Store
+.mcp.json
+.claude-shots/
+.claude/worktrees/
+# Reste der Umbenennung (nur node_modules, alte lokale Datenbank, Build-Ausgaben)
+/SCHAEFER Konfigurator-Live/
+# Arbeitsmaterial einzelner Sitzungen
+/Umwandlung 3D modell/
+/Gemini-Projektuebersicht-*/
+# Abhängigkeiten und lokale Daten der archivierten Projekte
+node_modules
+archiv/**/data/*.sqlite*

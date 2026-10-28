@@ -49,7 +49,7 @@ export function openPalette(initial = '') {
   const input = ov.querySelector('#palQ'), res = ov.querySelector('#palR');
   let items = [], sel = 0, seq = 0;
   const close = () => { ov.remove(); openEl = null; document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
-  const choose = it => { close(); if (!it) return; if (it.run) it.run(); else if (it.href) { if (/^https?:|^\/(?!intern)/.test(it.href)) window.open(it.href, '_blank', 'noopener'); else ctx.go(it.href); } };
+  const choose = it => { close(); if (!it) return; if (it.run) it.run(); else if (it.href) { if (/^https?:|^\/(?!intern|rack\/intern)/.test(it.href)) window.open(it.href, '_blank', 'noopener'); else ctx.go(it.href); } };
   const paint = () => {
     if (!items.length) { res.innerHTML = '<div class="none">Nichts gefunden. Tipp: Firmenname, Konfigurationsnummer (z. B. K26-…) oder Produktname eingeben.</div>'; return; }
     let last = '';

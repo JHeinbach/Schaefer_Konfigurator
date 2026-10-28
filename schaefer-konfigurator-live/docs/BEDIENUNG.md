@@ -11,10 +11,14 @@
 9. [Zwei-Faktor-Anmeldung für Mitarbeiter](#9-zwei-faktor-anmeldung-für-mitarbeiter)
 10. [Schneller arbeiten im Mitarbeiterbereich](#10-schneller-arbeiten-im-mitarbeiterbereich)
 11. [Papierkorb – nichts geht verloren](#11-papierkorb--nichts-geht-verloren)
+12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
+13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
+14. [Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI](#14-überarbeitung-27102026-kundenweg-3d-bedienung-produktpflege-ki)
+15. [Konfigurations-Studio (28.10.2026)](#15-konfigurations-studio-28102026)
 
 ## 1. Für Kunden
 
-- `konfig.hnbdev.de` öffnen – der Spind-Konfigurator startet sofort.
+- `konfig.hnbdev.de` öffnen – Kunden landen **direkt im Konfigurator**: mit dem Produkt aus dem Link (`?p=…`), sonst mit dem zuletzt geöffneten bzw. dem ersten Produkt der Übersicht. Ein anderes Produkt wählen sie über „Produkte“; die Übersicht zeigt je Kachel nur Bild, Name und Preis. Der Weg steht oben: 1 Produkt wählen → 2 Ausstattung zusammenstellen → 3 Zusammenfassung prüfen → 4 Unverbindlich anfragen. IT-Racks erscheinen dort als eigene Kachel, sobald der Rack-Bereich für den Besucher freigegeben ist.
 - **3D-Ansicht:** Ziehen dreht zunächst um das Produkt. Mausrad oder Trackpad zoomen direkt zum Produktpunkt unter dem Zeiger; dieser Punkt bleibt an seiner Bildschirmposition und wird anschließend zum Drehpunkt. Rechte Maustaste oder Shift + Ziehen verschieben die Ansicht. Herauszoomen führt den Ausschnitt schrittweise und weich zum Produktzentrum zurück. Ein kleiner Zoomimpuls löst keine zusätzliche Kamerafahrt aus. Bewegungen werden einmal je Bildschirmbild verarbeitet und klingen kurz aus. Eigene Eingaben stoppen automatische Ansichtswechsel. Das Szenenmenü öffnet sich bei gleichbleibender Breite. Auf Touch-Geräten dreht waagrechtes Ziehen; senkrechtes Wischen lässt die Seite scrollen.
 - Jede Option zeigt vorher, ob sie passt. Passt sie nicht, erklärt ein Dialog **warum** (z. B. „„4 Abteile“ gibt es laut Lieferprogramm nicht zusammen mit Abteilbreite „400 mm““) und welche Anpassung nötig wäre.
 - **Ohne Konto**: „Unverbindlich anfragen“ – Name und E-Mail genügen.
@@ -71,8 +75,6 @@ Mehrere Körper oder Baugruppen auswählen und **„Auswahl als Regel übernehme
 
 **Aufgeräumte Modellpflege:** Zuerst zwischen „Dateien & Montage“, „Baugruppen“ und „Animationen & Buttons“ wählen. Unter **„Weitere Einstellungen“** liegen Farben/Texturen, Maße/Anordnung und Sichtbarkeit. Dateiaustausch, Optimierungsbericht/Ausrichtung, zusätzliche GLB-Dateien/Montage sowie „Gezielt mit KI ändern“ werden erst auf Wunsch aufgeklappt. Einzelne Gruppen, Bewegungen, Clips und Oberflächen sind ebenfalls einzeln aufklappbar; ihre Eingabefelder entstehen erst dabei. Lange Tabellen scrollen in ihrer eigenen Fläche.
 
-**Kurze KI-Nacharbeiten:** Unter „Gezielt mit KI ändern“ den Bereich wählen und den Änderungswunsch eingeben. Der Prompt enthält den aktuellen Abschnitt genau einmal sowie nur seine nötigen Verknüpfungen und verwendeten Merkmale. Das GLB kann separat an die KI gehen. Der komplette Bauteilbaum, Export-/Geometriedetails und unbeteiligte Produktdaten werden nicht mitkopiert. Bei neuen Bauteilzuordnungen lässt sich unter „Bauteilzuordnung zusätzlich beilegen“ eine kurze Liste aus Namen und Referenzen ergänzen. Die KI muss nur geänderte Felder oder Einträge mit ihrer Kennung zurückgeben. Fehlendes bleibt erhalten. Eindeutige Schreib- und Einheitenvarianten werden berichtigt; die Korrekturen und die geprüfte Fassung sind vor der Übernahme einsehbar. Löschen erfolgt ausdrücklich über `remove`. Prüfung und ausdrückliches Speichern bleiben unverändert.
-
 **Geführte Produktpflege:** Die sechs Schritte und „Als Entwurf speichern“ bleiben gut erreichbar. Prüfpunkte lassen sich pro Schritt öffnen. Marke, Nummerierung und Kennwerte stehen unter „Weitere Produktdetails“. Bei Auswahlmerkmalen erscheinen zunächst Namen und Voreinstellung; **„Codes & weitere Eigenschaften“** blendet die technischen Spalten ein. Kategorien werden separat verwaltet. Beim Ein-/Ausblenden bleiben Eingaben und geöffnete Merkmale erhalten. Der Mitarbeiterbereich ist bewusst dunkel, die echte Produktvorschau und der Kundenkonfigurator bleiben hell.
 
 **Bewegliche Baugruppe erstellen:** In der Vorschau „Bauteile auswählen“ wählen, z. B. Türblatt und Schloss anklicken und **„Als Baugruppe zusammenfassen“** wählen. Namen vergeben. Unter „Baugruppen“ lassen sich weitere Teile zuordnen und Untergruppen anlegen. Für eine unabhängig bewegliche Klinke eine zweite Gruppe anlegen und als deren übergeordnete Gruppe die Tür wählen. Jedes Teil nur einmal zuordnen. Bereits vorhandene CAD-Baugruppen und die Montage mehrerer Dateien bleiben verfügbar.
@@ -112,8 +114,9 @@ Nicht lieferbare Kombinationen müssen nicht als Regel angelegt werden: Fehlt ei
 - **Löschen:** Entfernt den Eintrag aus der Auswahl. Bestehende Produkte behalten ihre Darstellung. Mit „Gelöschte zeigen“ und „Wieder aktivieren“ rückgängig machen. Änderungen an aktiven Oberflächen gelten nach erneutem Laden auch für bestehende Produkte und werden protokolliert. Gleichzeitige Änderungen werden nicht überschrieben.
 
 
-- **Team & Freischaltung**: Hier erscheinen nur Anfragen mit bestätigter E-Mail-Adresse; die Verwaltung bekommt zu jeder eine E-Mail. Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle wählen, freischalten – die Person erhält dann automatisch eine E-Mail. Sperren beendet alle Sitzungen sofort. Vergessene Passwörter setzt jede Person selbst über „Passwort vergessen?“ zurück; das Schlüssel-Symbol schickt zusätzlich einen Code zum Passwort-Neusetzen per E-Mail (2 Tage gültig; Eingabe unter „Code aus E-Mail eingeben“). Spalte **2FA** zeigt, wer die Zwei-Faktor-Anmeldung eingerichtet hat; **„2FA zurücksetzen“** hilft bei verlorenem Handy (vorher per Rückruf sicherstellen, dass die Anfrage echt ist – die Person wird abgemeldet, der Vorgang protokolliert).
+- **Team & Freischaltung**: Hier erscheinen nur Anfragen mit bestätigter E-Mail-Adresse; die Verwaltung bekommt zu jeder eine E-Mail. Anfragen prüfen (ist die Person bei SCHÄFER? dienstliche E-Mail?), Rolle und **Bereich** wählen, freischalten – die Person erhält dann automatisch eine E-Mail. Sperren beendet alle Sitzungen sofort. Vergessene Passwörter setzt jede Person selbst über „Passwort vergessen?“ zurück; das Schlüssel-Symbol schickt zusätzlich einen Code zum Passwort-Neusetzen per E-Mail (2 Tage gültig; Eingabe unter „Code aus E-Mail eingeben“). Spalte **Bereich** legt fest, für welchen Konfigurator die Person arbeitet: **Betriebseinrichtungen**, **IT Systems** oder **beide Konfiguratoren**. Wer nur einen Bereich hat, sieht nur dessen Produkte und Konfigurationen und wird beim Aufruf des anderen Mitarbeiterbereichs automatisch umgeleitet; die Änderung wirkt sofort. Die Verwaltung hat immer beide. Spalte **2FA** zeigt, wer die Zwei-Faktor-Anmeldung eingerichtet hat; **„2FA zurücksetzen“** hilft bei verlorenem Handy (vorher per Rückruf sicherstellen, dass die Anfrage echt ist – die Person wird abgemeldet, der Vorgang protokolliert).
 - **Zugangscodes**: „Code erstellen“ → für wen, Zugangsdauer (Standard 1 Stunde), einlösbar innerhalb von, Anzahl. Code oder Link sofort kopieren bzw. per E-Mail öffnen – er wird nur dieses eine Mal angezeigt. Die Person öffnet den Link und klickt „Vorschau starten“; unten links sieht sie die Restzeit. In der Liste sehen Sie, wann, von welcher Adresse und mit welchem Gerät eingelöst wurde. „Zugang beenden“/„Widerrufen“ sperrt sofort. „Neuer Code“ erstellt einen weiteren Code für dieselbe Person.
+- **Zugänge mit Entwicklerpasswort** (auf derselben Seite): Wer in den letzten 30 Tagen das Entwicklerpasswort eingegeben hat – Zeitpunkt, Netzadresse, Gerät, gültig bis – sowie Fehlversuche. Ein Browser bleibt nach der Eingabe **3 Tage** drin, dann wird das Passwort erneut abgefragt. Bei unbekannten Einträgen das Passwort in Vercel ändern und `ZUGANG_SCHLUESSEL` neu setzen (beendet alle Zugänge sofort).
 - **Konten aus Zugangscodes** (auf derselben Seite): Wer sich während der Vorschau als Kunde registriert oder ein Mitarbeiterkonto beantragt, erscheint hier – öffnen, sperren/entsperren, Code zum Passwort-Neusetzen senden oder endgültig löschen. In Kunden- und Teamlisten sind diese Konten mit „über Zugangscode“ markiert.
 - **Kunden** → Betreuung neu zuordnen; Kunde endgültig löschen (Konfigurationen bleiben ohne Kundenbezug erhalten).
 - **Team** → Konten auch endgültig löschen (betreute Kunden landen im Eingang); zum vorübergehenden Ausschließen besser sperren.
@@ -198,3 +201,90 @@ Für die Einrichtung auf dem Server (Vercel): `TOTP_SCHLUESSEL` (mindestens 32 Z
 - Ist eine E-Mail-Adresse oder Kundennummer inzwischen anders vergeben, erklärt eine Meldung, was zu tun ist.
 - Der Papierkorb wird nie geleert; Wiederherstellungen stehen im Protokoll.
 - **Lokale Arbeit** (`npm start`): Die lokale Datenbank wird beim Start nicht mehr ersetzt. Den Online-Stand holt nur `npm run daten:holen` – der bisherige lokale Stand bleibt als Sicherung unter `data/pglite-sicherungen/` liegen.
+
+## 12. Rack-Konfigurator (interner Bereich)
+
+Zwei Bereiche, eine Infrastruktur: **Betriebseinrichtung** (Spinde usw., `/` und `/intern`) und **IT-Racks** (`/rack` und `/rack/intern`). Ihre Anmeldung gilt für beide Bereiche – als Mitarbeiter wie als Kunde.
+
+**Rack-Konfigurator (`/rack`)**
+
+- Erreichbar über das Konto-Menü im Mitarbeiterbereich („Rack-Konfigurator (intern)“) oder die Adresse. Ohne Anmeldung erscheint eine Anmeldeseite (Kundenkonto oder Mitarbeiter).
+- Die 3D-Ansicht ist immer frei drehbar. Die Bilder unten fahren die Kamera zu festen Ansichten (Front, Innenraum, Griff …).
+- **Speichern** oben links: Kunden speichern in „Meine Konfigurationen“ (auch im Kundenportal), Mitarbeiter speichern einen Vorgang für einen Kunden. Preise, Stückliste und Endproduktnummer berechnet der Server.
+- **Unverbindlich anfragen**: Kunden senden die Konfiguration an SCHÄFER (Status „Angefragt“).
+- Mitarbeiter: Konto-Menü → „Als Vorlage für dieses Produkt speichern“ legt die aktuelle Ausführung als Vorlage in den Entwurf des Produkts.
+
+**Mitarbeiterbereich IT-Racks (`/rack/intern`)**
+
+- Gleicher Aufbau wie `/intern`, aber nur mit Rack-Produkten und Rack-Konfigurationen. Kunden, Team, Zugangscodes, Protokoll und Papierkorb sind gemeinsam. Wechsel über das Konto-Menü unten links („Zum Bereich …“) – nur sichtbar, wenn Ihr Konto für beide Bereiche freigeschaltet ist (Team & Freischaltung → Bereich).
+- **Rack-Produkte**: „Neues Produkt“ → Grundmodell wählen (Serverrack, Netzwerkrack, Colocation-Rack, Schutzschrank IP54, PX Rack, NT Box) oder ein Produkt kopieren. Danach in fünf Schritten:
+  1. Grunddaten (Name, Kurzbeschreibung, Beschreibung, Preishinweis)
+  2. Ausführungen (erlaubte Breiten, Höhen, Tiefen, Farben; NT Box: Varianten)
+  3. Vorlagen (umbenennen, sortieren, löschen; neu aus dem Konfigurator oder aus einem gespeicherten Vorgang)
+  4. Artikel & Preise (Komplettschränke und Zubehör mit Bestellnummer; leer = „auf Anfrage“; Shop-Preis mit einem Klick übernehmen)
+  5. Prüfen & Veröffentlichen (offene Punkte mit „Beheben“, Versionen, online/offline)
+- „Als Entwurf speichern“ sichert, „Veröffentlichen“ macht die neue Version für Kunden sichtbar. „Im Konfigurator testen“ zeigt den Entwurf, bevor Kunden ihn sehen.
+
+## Rack-Produkte und gemeinsame 3D-Bedienung
+
+Unter `/rack/intern/produkte` öffnet sich derselbe Produkt-Assistent wie bei Betriebseinrichtung. Beim Anlegen wählen Sie ein Rack-Grundmodell oder eine Kopie. Grunddaten, Bilder, Speicherung, Versionen und Freigabe funktionieren in beiden Bereichen gleich. Rack-Ausführungen und Bestellnummern erscheinen in den entsprechenden Schritten; Vorlagen stehen unter „Prüfen & Veröffentlichen“.
+
+Unter „3D-Darstellung“ zeigt „Ansehen“ die Kundenansicht Ihres aktuellen, auch ungespeicherten Entwurfs. „Bearbeiten“ öffnet die 3D-Bühne. Mit den Punkten am Modell öffnen Sie einzelne Türen. Für Front- und Rücktür lassen sich Beschriftung, Sichtbarkeit und Versatz des Punkts einstellen.
+
+Die Kameraführung gilt für Racks und Spinde: Scrollen zu einem anderen Merkmal führt die Kamera dorthin. Wenn Sie selbst zoomen, drehen oder verschieben, bleibt dieser Ausschnitt bei Änderungen desselben Merkmals erhalten. Erst beim Wechsel zu einem anderen Merkmal übernimmt die automatische Führung wieder. Die Ansichtsleiste bleibt jederzeit manuell bedienbar.
+
+## 13. Auf dem iPhone und anderen Telefonen
+
+Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px Breite (Telefon, kleines Tablet, schmales Fenster).
+
+- **Schwebende 3D-Ansicht:** Sobald Sie in die Ausstattung scrollen, bleibt die 3D-Ansicht als schwebendes Fenster oben sichtbar – so breit wie die Karten darunter, nur flacher. Jede Änderung sehen Sie sofort; die Kamera fährt wie gewohnt zum gewählten Merkmal.
+- **Im Fenster bedienen:** Wie in der großen Ansicht – mit einem Finger drehen, mit zwei Fingern zoomen und verschieben, Punkte am Modell öffnen Türen.
+- **Verschieben:** Am grauen Griff oben ziehen. Das Fenster rastet oben unter der Leiste oder unten am Bildschirmrand ein; die Lage bleibt auf dem Gerät gespeichert.
+- **An den Rand legen:** Am Griff zur Seite schnippen oder den Pfeil oben rechts antippen. Am Rand bleibt eine Lasche mit Pfeil; Antippen holt das Fenster zurück. Geparkt bleibt geparkt: Beim Hochscrollen erscheint die 3D-Ansicht erst wieder ganz oben als normaler Teil der Seite.
+- **Großansicht:** Symbol oben links im Fenster (oder Vollbild-Symbol in der Werkzeugleiste). „Zur Auswahl“ oder die Zurück-Geste führt genau an die Stelle der Ausstattung zurück.
+- **In der Seite:** Steht die 3D-Ansicht oben in der Seite, dreht waagrechtes Ziehen das Modell und senkrechtes Wischen scrollt die Seite.
+- Bühne, Fenster, Karten und Dialogblätter haben denselben Eckenradius; Dialoge erscheinen als Blatt von unten, Eingabefelder vergrößern die Seite beim Antippen nicht mehr. Ränder an Notch und Home-Leiste werden freigehalten.
+
+## 14. Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI
+
+**3D-Ansicht (Kunden und Vorschau)**
+- Türen, Klappen und Schubladen lassen sich **direkt anklicken** – genauso wie ihr Drückpunkt. Das gilt für Racks, Baukästen und eigene GLB-Modelle, für Einzelteile wie für Baugruppen.
+- Drückpunkte zeigen nur an, dass sich etwas bewegen lässt. Türen haben einen Punkt außen und – sobald sie offen sind – einen auf der Innenseite. Punkte hinter dem Korpus werden verdeckt und scheinen nicht mehr durch das Modell.
+- Einzelteile und Baugruppen bewegen sich gleich (gleiche Achsen, echte Millimeter, gleiche Federbewegung in Editor und Kundenansicht).
+- **Racks:** „Szene anpassen“ → **Beispielbestückung** anzeigen/ausblenden (Server, Switches, USV als Platzhalter samt Verkabelung). SCHÄFER-Zubehör mit Artikelnummer und Systemteile bleiben sichtbar; Stückliste und Angebot ändern sich nicht. Taste **B** schaltet um.
+- **Renderings 4K/8K** (Download-Menü): aktueller Blickwinkel, auf das Bildformat eingerahmt, immer mit höchster Detailstufe, 4096er-Schatten und Umgebungsverdeckung. 8K gibt es jetzt auch im Betriebs-Konfigurator; auf iPhone/iPad wird automatisch in 4K gerendert (Speichergrenze der Geräte).
+
+**Produktübersicht (Bilder)**
+- Kachelbilder werden nicht mehr abgeschnitten. Automatische Titelbilder warten auf das fertig aufgebaute Modell, sind passend eingerahmt und bis 1.600 px groß. Ältere automatische Bilder werden beim Öffnen der Produktliste automatisch neu erstellt; selbst gewählte Ansichten bleiben.
+
+**Produktpflege im Mitarbeiterbereich**
+- **Produktliste:** Suche (Taste `/`), Filter nach Stand und „Mit Fehlern“, Gruppen je Kategorie, Sortierung, Kachel- oder Listenansicht. Jede Kachel zeigt offene Fehler; ein Klick darauf öffnet direkt die Prüfung.
+- **Offene Punkte** stehen immer sichtbar in der Schrittleiste. Ein Klick öffnet die Liste; **„Zur Stelle“** springt in den richtigen Schritt, öffnet Reiter und Eintrag (z. B. die Bewegung „Tür links“), hebt ihn hervor und setzt den Cursor ins betroffene Feld. Fehlerhafte Einträge sind im Schritt rot markiert.
+- **Regeln** sind eingeklappt mit Nummer und Klartext; Suche und Filter nach Merkmal, alle auf-/zuklappen. **Merkmale** lassen sich nach Name oder Wert durchsuchen. Lange Bauteillisten haben ein eigenes Suchfeld.
+
+**KI-Prompts**
+- Der Prompt sagt der KI nur, *was* in *welcher Form* zu liefern ist (rund 8.000 Zeichen statt bis zu 2 MB). Das GLB geben Sie der KI separat.
+- Die Bauteilliste ist kompakt (eine Zeile je Bauteil). Bei großen Modellen steht sie als eigene Datei `bauteile-<modell>.txt` zum Herunterladen bereit.
+- Funktioniert im Chat (Antwort = ein JSON-Codeblock) und mit Agenten wie Codex, Claude Code oder Antigravity (die KI schreibt `produkt.json`). „Gezielt mit KI ändern“ hat ein Feld für den Änderungswunsch.
+
+**Nachbesserung (27.10.2026, Nachmittag)**
+- Werkzeugleiste und „Szene anpassen“ mit einheitlichen, ineinander passenden Ecken; beschriftete Knöpfe ohne zusätzlichen Browser-Tooltip.
+- Racks: **Bestückung** und **Zubehör** starten eingeklappt (eigene Auswahl bleibt gespeichert). Zubehör-Untergruppen sind eingeklappt, die Höheneinheiten-Spalte scrollt in sich, die Gerätepalette ist zweispaltig. In der Betriebseinrichtung starten Abschnitte wie „Zubehör“ oder „Extras“ eingeklappt.
+- Vorlagenbilder der Racks sind auf das Produkt beschnitten und füllen die Karte.
+- Handy: Die **Großansicht** funktioniert wieder. Ein geparktes 3D-Fenster kommt an dieselbe Stelle zurück (oben oder unten). Die Türstellung bleibt beim Wechsel in die Großansicht erhalten.
+- Betriebseinrichtung: Fest eingestellter Beispielinhalt lässt sich unter „Szene anpassen“ ausblenden, sofern er nicht schon als Merkmal wählbar ist.
+- **Drehpunkt setzen** (Produkt-Assistent → Darstellung → Animationen, bei Drehbewegungen):
+  - Schnellwahl „Mitte“ oder „Kante links/rechts/oben/unten“; bei Kanten wird die passende Achse gleich mitgesetzt.
+  - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
+  - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.
+
+## 15. Konfigurations-Studio (28.10.2026)
+
+Eigener Bereich im Mitarbeiterbereich (Navigation „Konfigurations-Studio“, Befehlsleiste „g s“) zum Bauen von Konfigurationen und 3D-Regeln – ausführlich in [`STUDIO.md`](STUDIO.md).
+
+- **Starten:** Vorlage (Kleiderschrank, Regal, Spind, leer) oder bestehendes Produkt **klonen** – das Produkt bleibt unberührt. Schränke und Spinde werden automatisch in Bauteile zerlegt, andere 3D-Modelle per „Bauteile aus dem 3D-Modell erkennen“.
+- **Bauen:** Bauteil anklicken, am Bauteil ziehen = verschieben, an den weißen Griffen = Größe ändern. Es rastet an Flächen anderer Teile ein und bleibt verbunden: Rücken die Seitenwände auseinander, wird die Kleiderstange länger. Bauteile aus der **Bibliothek** in die Ansicht ziehen – sie rasten zwischen den Nachbarn ein.
+- **Testen:** Unten „Konfiguration testen“ schaltet Breite, Höhe, Anzahl … um. „Prüfen“ rechnet alle Ausführungen durch (negative Maße, Kreise, Überschneidungen).
+- **Verlauf:** Alles wird automatisch gespeichert; „Stand sichern“ (⌘S) legt einen benannten Stand an. Jeder Stand bleibt dauerhaft – ansehen, vergleichen, wiederherstellen, auch Wochen später.
+- **KI & Code:** vorgefertigter Prompt für jede KI, Antwort einfügen, prüfen, Unterschiede sehen, übernehmen. Oder das Modell direkt als JSON bearbeiten.
+- **Übernehmen:** als Entwurf in ein neues oder bestehendes Produkt (nur 3D-Modell oder alles). Veröffentlicht wird wie immer im Produkt-Assistenten; dort führt „Im Studio bearbeiten“ zurück.

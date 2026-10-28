@@ -4,8 +4,8 @@
    Inhalt
      1. Aufruf: npm run db:seed-sql            (Datei neu schreiben)
                 npm run db:seed-sql -- --pruefen  (nur vergleichen; Exit-Code 1 bei Abweichung)
-     2. Teil A – Katalog: alle Produkte aus data/seed/products/*.json mit Startzustand, Version 1
-        und Katalog-Projektion (catalog_sync_projection) – identisch mit der Erstbefüllung der App
+     2. Teil A – Katalog: alle Produkte aus data/seed/products/*.json mit Startzustand, Version 1, Bereich
+        (betrieb/rack, Migration 0009) und Katalog-Projektion (catalog_sync_projection) – identisch mit der Erstbefüllung der App
      3. Teil B – Testdaten (fiktiv, DSGVO-konform: erfundene Namen, Domains *.example nach RFC 2606):
         Mitarbeiter je Rolle, fünf B2B-Kunden mit SAP-Debitor und fester Betreuung, neun Vorgänge
         in allen wichtigen Status. Preise/Positionen berechnet die echte Regel-Engine; gespeichert
@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { seedProducts } from '../../server/lib/data/catalogService.js';
+import { seedProducts, areaOf } from '../../server/lib/data/catalogService.js';
 import { evaluateConfiguration, buildSnapshot, toQuoteItems, toCharacteristicValues } from '../../server/lib/data/ruleEngineService.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -35,11 +35,11 @@ const seeds = seedProducts();
 const partA = [];
 for (const { def, status, sort } of seeds) {
   if (status === 'entwurf') {
-    partA.push(`INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by)
-  VALUES (${lit(def.id)}, ${lit(def.name)}, 'DRAFT', ${sort}, ${json(def)}, 1, now(), 'Erstbefüllung', 'Erstbefüllung') ON CONFLICT (id) DO NOTHING;`);
+    partA.push(`INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area)
+  VALUES (${lit(def.id)}, ${lit(def.name)}, 'DRAFT', ${sort}, ${json(def)}, 1, now(), 'Erstbefüllung', 'Erstbefüllung', ${lit(areaOf(def))}) ON CONFLICT (id) DO NOTHING;`);
   } else {
-    partA.push(`INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by)
-  VALUES (${lit(def.id)}, ${lit(def.name)}, ${lit(status === 'live' ? 'LIVE' : 'DRAFT')}, ${sort}, 1, 1, 'Erstbefüllung') ON CONFLICT (id) DO NOTHING;
+    partA.push(`INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by, area)
+  VALUES (${lit(def.id)}, ${lit(def.name)}, ${lit(status === 'live' ? 'LIVE' : 'DRAFT')}, ${sort}, 1, 1, 'Erstbefüllung', ${lit(areaOf(def))}) ON CONFLICT (id) DO NOTHING;
 INSERT INTO product_versions(product_id, version, definition, published_by, note)
   VALUES (${lit(def.id)}, 1, ${json(def)}, 'Erstbefüllung', 'Startprodukt der Live-Umgebung') ON CONFLICT (product_id, version) DO NOTHING;`);
   }

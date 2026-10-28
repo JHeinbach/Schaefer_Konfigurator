@@ -1,0 +1,105 @@
+{
+ "version": "sv8",
+ "ext": "webp",
+ "w": 2160,
+ "h": 900,
+ "hq": false,
+ "entries": {
+  "1582eiv": {
+   "dir": "srvRoom",
+   "name": "Serverraum"
+  },
+  "1gnnxf5": {
+   "dir": "srvRow",
+   "name": "Rechenzentrum mit Kaltgang"
+  },
+  "1ojc1d3": {
+   "dir": "srvBack",
+   "name": "Kaltraum mit BackCooler"
+  },
+  "650nj9": {
+   "dir": "srvHpc",
+   "name": "KI / GPU mit SideCooler"
+  },
+  "ds1gut": {
+   "dir": "srvLab",
+   "name": "Labor und Test (fahrbar)"
+  },
+  "1y9mwad": {
+   "dir": "netFloor",
+   "name": "Etagenverteiler"
+  },
+  "13qoham": {
+   "dir": "netVent",
+   "name": "Netzwerk belüftet"
+  },
+  "1yl4058": {
+   "dir": "netCompact",
+   "name": "Kompaktverteiler"
+  },
+  "2op5nn": {
+   "dir": "netDouble",
+   "name": "Zweiflügelig für schmale Gänge"
+  },
+  "1hmfsqx": {
+   "dir": "colo2",
+   "name": "Colocation 2 Abteile"
+  },
+  "15hucli": {
+   "dir": "colo3",
+   "name": "Colocation 3 Abteile"
+  },
+  "918qpl": {
+   "dir": "coloRow",
+   "name": "Colocation-Reihe mit Kaltgang"
+  },
+  "uj31yr": {
+   "dir": "ipProd",
+   "name": "Produktionshalle"
+  },
+  "2w48f9": {
+   "dir": "ipCompact",
+   "name": "Maschinennah, 25 HE"
+  },
+  "17c2v0p": {
+   "dir": "ipNet",
+   "name": "Netzwerkverteiler Halle"
+  },
+  "yy3m44": {
+   "dir": "pxNet",
+   "name": "Netzwerkschrank 43 HE"
+  },
+  "koj4d8": {
+   "dir": "pxServer",
+   "name": "Serverschrank 43 HE"
+  },
+  "2p5hr7": {
+   "dir": "pxWall",
+   "name": "An der Wand mit Rückwand"
+  },
+  "bs1oqg": {
+   "dir": "pxSmall",
+   "name": "Kompakt 25 HE mit Sockel"
+  },
+  "duf9zb": {
+   "dir": "ntOffice",
+   "name": "Büro-Unterverteiler"
+  },
+  "h6uusk": {
+   "dir": "ntFlat",
+   "name": "Flat-Pack zur Selbstmontage"
+  },
+  "1tdqlh": {
+   "dir": "ntMini",
+   "name": "Mini Rack 18 HE"
+  },
+  "11tfpm5": {
+   "dir": "ntSlim",
+   "name": "Slimline 6 HE"
+  },
+  "169d9h4": {
+   "dir": "nt3",
+   "name": "3-teilig schwenkbar"
+  }
+ }
+}

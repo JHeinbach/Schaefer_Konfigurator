@@ -18,7 +18,7 @@ export function createProductControls(THREE, camera, element) {
   const clearMotion = () => { for (const a of axes) a.value = a.velocity = a.goal = 0; };
   const api = {
     target, pivot, enabled: true, enableZoom: true, enablePan: true, autoRotate: false, autoRotateSpeed: .5,
-    rotateSpeed: .55, panSpeed: .8, zoomSpeed: .9, minDistance: .06, maxDistance: 40,
+    rotateSpeed: .55, panSpeed: .8, touchScroll: true, zoomSpeed: .9, minDistance: .06, maxDistance: 40,
     minPolarAngle: .025, maxPolarAngle: Math.PI - .025,
     get _pointers() { return [...pointers.keys()]; },
     get dragged() { return moved; },
@@ -114,7 +114,8 @@ export function createProductControls(THREE, camera, element) {
     } else {
       if (prev.type === 'touch' && !touchMode) {
         if (Math.hypot(prev.x - prev.startX, prev.y - prev.startY) < 5) return;
-        touchMode = Math.abs(prev.x - prev.startX) > Math.abs(prev.y - prev.startY) ? 'rotate' : 'scroll';
+        // Senkrechtes Wischen scrollt die Seite nur, solange die Bühne in der Seite liegt (touchScroll)
+        touchMode = api.touchScroll && Math.abs(prev.y - prev.startY) >= Math.abs(prev.x - prev.startX) ? 'scroll' : 'rotate';
       }
       if (touchMode === 'scroll') return;
       const sensitivity = 2 * Math.PI / Math.max(1, element.clientHeight) * api.rotateSpeed;

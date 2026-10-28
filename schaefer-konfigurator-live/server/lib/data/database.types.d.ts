@@ -23,12 +23,19 @@ export type Timestamp = Date | string;
 export type Numeric = string;
 /** BIGINT: pg liefert Text, PGlite Zahl – im Service-Layer immer mit Number() lesen */
 export type BigIntValue = string | number;
+/** Herkunft des Titelbilds (Migration 0010): automatisch gerendert oder gewählt, von wem, wann */
+export type CoverMeta = { auto?: boolean; v?: number; by?: string; at?: string };
+/** Kurzfassung eines Studio-Stands für die Verlaufsliste (Migration 0012) */
+export type StudioSummary = { parts?: number; params?: number; dims?: { w: number; h: number; d: number }; changed?: string[] };
 
 /* 2. Aufzählungen */
 export type RoleCode = 'ADMIN' | 'SALES' | 'PRODUCT' | 'TECHNICIAN';
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'LOCKED';
 export type PortalStatus = 'NONE' | 'INVITED' | 'ACTIVE' | 'LOCKED';
 export type CustomerSource = 'SALES' | 'SELF_SERVICE';
+export type ProductArea = 'betrieb' | 'rack';
+/** Bereich einer Person aus Migration 0011 (beide = beide Konfiguratoren) */
+export type StaffArea = ProductArea | 'beide';
 export type ProductStatus = 'DRAFT' | 'LIVE' | 'ARCHIVED';
 export type ValueType = 'CHOICE' | 'QUANTITY' | 'TEXT';
 export type RuleType = 'REQUIRES' | 'EXCLUDES' | 'MIN_MAX_QUANTITY' | 'CONDITIONAL_SPEC';
@@ -43,6 +50,9 @@ export type TokenPurpose = 'INVITE' | 'PASSWORD_RESET';
 export type AssetKind = 'IMAGE' | 'MODEL';
 export type MfaChallengePurpose = 'LOGIN' | 'SETUP';
 export type SignupKind = 'STAFF' | 'CUSTOMER';
+/** Konfigurations-Studio (Migration 0012) */
+export type StudioStatus = 'AKTIV' | 'ARCHIVIERT';
+export type StudioVersionKind = 'angelegt' | 'geklont' | 'manuell' | 'automatisch' | 'ki' | 'code' | 'wiederhergestellt' | 'uebernommen';
 
 /* 3. Tabellen */
 export interface Tables {
@@ -52,6 +62,8 @@ export interface Tables {
     sap_sales_person_code: string | null; password_hash: string; approved_at: Timestamp | null; approved_by: Uuid | null;
     last_login_at: Timestamp | null; password_changed_at: Timestamp | null; created_at: Timestamp; updated_at: Timestamp;
     access_code_id: number | null;
+    /** Bereich aus Migration 0011 – Verwaltung sieht unabhängig davon beide */
+    staff_area: StaffArea;
   };
   customers: {
     id: Uuid; sap_debitor_id: string | null; company_name: string; contact_first_name: string; contact_last_name: string;
@@ -75,6 +87,11 @@ export interface Tables {
     id: string; name: string; category_id: Uuid | null; sort_order: number; status: ProductStatus; draft: ProductDefinition | null;
     draft_revision: number; draft_updated_at: Timestamp | null; draft_updated_by: string | null; published_version: number | null;
     created_by: string; created_at: Timestamp; updated_at: Timestamp;
+    /** Bereich aus Migration 0009 – betrieb = Betriebseinrichtung, rack = IT-Racks */
+    area: ProductArea;
+    /** Titelbild der Produktübersicht aus Migration 0010 (/media/<id>/bild) */
+    cover_image: string | null;
+    cover_meta: CoverMeta;
   };
   product_versions: { product_id: string; version: number; definition: ProductDefinition; published_at: Timestamp; published_by: string; note: string };
   components: {
@@ -152,6 +169,11 @@ export interface Tables {
     id: BigIntValue; table_name: string; record_id: string; label: string; data: Record<string, unknown>; related: Record<string, unknown>;
     deleted_at: Timestamp; deleted_by: string; restored_at: Timestamp | null; restored_by: string | null;
   };
+  studio_projects: {
+    id: string; name: string; area: ProductArea; definition: ProductDefinition; revision: number; source_product_id: string | null; target_product_id: string | null;
+    status: StudioStatus; created_at: Timestamp; created_by: string; updated_at: Timestamp; updated_by: string;
+  };
+  studio_versions: { project_id: string; version: number; kind: StudioVersionKind; note: string; definition: ProductDefinition; summary: StudioSummary; created_at: Timestamp; created_by: string };
 }
 export type Row<T extends keyof Tables> = Tables[T];
 

@@ -32,8 +32,8 @@ if (cmd === 'prompt') {
 } else if (cmd === 'pruefen') {
   const file = positional[0];
   if (!file) { console.error('Bitte Datei angeben: npm run ki -- pruefen antwort.json'); process.exit(2); }
-  let n, parsed; const repairs = [];
-  try { parsed = extractJson(fs.readFileSync(file, 'utf8'), repairs); n = normalizeImport(parsed); n.notes.unshift(...repairs); }
+  let n, parsed;
+  try { parsed = extractJson(fs.readFileSync(file, 'utf8')); n = normalizeImport(parsed); }
   catch (e) { console.error(e instanceof ImportError ? `${e.message}\n${e.hint}` : e.message); process.exit(2); }
   const r = analyzeImport(n.definition);
   if (isProductPackage(parsed)) appendImportIssues(r, [...await inspectPackageFiles(parsed, file), ...packageCaseIssues(parsed, n.definition)]);

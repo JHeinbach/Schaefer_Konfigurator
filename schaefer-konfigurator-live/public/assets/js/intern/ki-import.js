@@ -50,6 +50,11 @@ export async function render(el) {
         <div class="grid2"><div class="field"><label for="kn">Produktname (optional)</label><input id="kn" placeholder="z. B. Werkstattschrank FS Serie 2"></div>
           <div class="field"><label for="kh">Hinweise an die KI (optional)</label><input id="kh" placeholder="z. B. nur Breiten 545 und 1.055 mm, Preise aus Liste 2027"></div></div>
         <div class="ki-acts"><button class="btn primary" id="cp">${icon('copy', 's')} Prompt kopieren</button><button class="btn ghost" id="dl">${icon('download', 's')} Als Datei speichern</button><span class="small muted" id="pinfo"></span></div>
+        <div id="anlagen" class="ki-anlagen" hidden></div>
+        <details class="ki-how"><summary>So geben Sie den Auftrag an die KI</summary><ul>
+          <li><b>Chat (ChatGPT, Claude, Gemini):</b> Prompt einfügen, das GLB bzw. Ihre Unterlagen anhängen – und, falls angeboten, die Bauteilliste. Die KI antwortet mit einem JSON-Codeblock.</li>
+          <li><b>Agent mit Dateizugriff (Codex, Claude Code, Antigravity):</b> Prompt als Datei speichern und zusammen mit GLB, Unterlagen und Bauteilliste in einen Ordner legen. Die KI schreibt <code>produkt.json</code>.</li>
+          <li>Die Antwort (Text oder Datei) unten bei Schritt 2 einfügen bzw. ablegen.</li></ul></details>
       </section>
       <section class="card box"><h2><span class="ki-n">2</span> Antwort der KI einfügen</h2>
         <div class="field"><label for="ans">Regeldatei (produkt.json) oder vollständige KI-Antwort</label><textarea id="ans" class="mono ki-ans" spellcheck="false" placeholder="Hier die vollständige Antwort der KI einfügen – oder die Dateien des entpackten Produktpakets hierher ziehen."></textarea>
@@ -74,16 +79,24 @@ export async function render(el) {
     $('#models-info').textContent = modelBusy ? 'Modell wird hochgeladen und geprüft …' : models.size ? `${models.size} Modell(e) ausgewählt. Jetzt Prompt kopieren und zusammen mit dem GLB/CAD und den fachlichen Vorgaben an die KI geben.` : 'Noch kein GLB ausgewählt. Zuerst hochladen oder aus der Medienbibliothek hinzufügen.';
   };
   const promptUrl = () => `/api/intern/ki-import/vorlage?produktname=${encodeURIComponent($('#kn').value.trim())}&hinweise=${encodeURIComponent($('#kh').value.trim())}${rulesMode() ? '&modelle=' + encodeURIComponent([...models.keys()].join(',')) : ''}`;
+  let anlagen = [];
+  const showAnlagen = () => {
+    const box = $('#anlagen'); box.hidden = !anlagen.length;
+    box.innerHTML = anlagen.length ? `<p class="small"><b>Großes Modell:</b> Die Bauteilliste steht nicht im Prompt, sondern als eigene Datei. Geben Sie sie der KI zusammen mit dem Prompt.</p><div class="ki-acts">${anlagen.map((a, i) => `<button class="btn ghost sm" data-anlage="${i}">${icon('download', 's')} ${esc(a.name)} <span class="muted">(${fmtNum(a.text.split('\n').length)} Zeilen)</span></button>`).join('')}</div>` : '';
+    $$('[data-anlage]', box).forEach(b => { b.onclick = () => { const a = anlagen[+b.dataset.anlage]; if (a) saveFile(a.text, a.name, 'text/plain'); }; });
+  };
   const getPrompt = async () => {
     if (rulesMode() && !models.size) throw new Error('Bitte zuerst ein GLB hochladen oder aus der Medienbibliothek auswählen.');
     const key = promptUrl(), result = await api(key);
     if (key !== promptUrl()) throw new Error('Die Modellauswahl wurde geändert. Bitte erneut versuchen.');
     boundFiles = new Map((result.dateien || []).map(f => [f.pfad, f]));
+    anlagen = result.anlagen || []; showAnlagen();
+    $('#pinfo').textContent = `${fmtNum(result.prompt.length)} Zeichen${anlagen.length ? ` + ${anlagen.length} Bauteilliste${anlagen.length === 1 ? '' : 'n'} als Datei` : ''}`;
     return result.prompt;
   };
-  $('#cp').onclick = async () => { try { const p = await getPrompt(); await copyText(p, 'Prompt'); $('#pinfo').textContent = `${fmtNum(p.length)} Zeichen · ${rulesMode() ? 'mit tatsächlicher GLB-Struktur' : 'mit allen 3D-Baukästen'}`; } catch (e) { fail(e); } };
-  $('#dl').onclick = async () => { try { saveFile(await getPrompt(), `Produkt-Prompt_${new Date().toISOString().slice(0, 10)}.md`); } catch (e) { fail(e); } };
-  $('#workflow').onchange = () => { boundFiles.clear(); invalidate(); refreshModels(); $('#pinfo').textContent = ''; };
+  $('#cp').onclick = async () => { try { await copyText(await getPrompt(), 'Prompt'); } catch (e) { fail(e); } };
+  $('#dl').onclick = async () => { try { saveFile(await getPrompt(), `KI-Auftrag_${new Date().toISOString().slice(0, 10)}.md`); } catch (e) { fail(e); } };
+  $('#workflow').onchange = () => { boundFiles.clear(); anlagen = []; showAnlagen(); invalidate(); refreshModels(); $('#pinfo').textContent = ''; };
   $('#model-add').onclick = () => {
     const asset = library.find(a => a.id === $('#model-library').value); if (!asset) return;
     if (models.size >= 40) { toast('Bitte höchstens 40 Modelle auswählen.', { kind: 'err' }); return; }
@@ -139,10 +152,10 @@ export async function render(el) {
       if (modelBusy) throw new Error('Bitte warten, bis die Modelle vollständig hochgeladen wurden.');
       if (rulesMode()) await getPrompt();
       if (attempt !== checkId) return;
-      const repairs = []; parsed = extractJson(text, repairs);
+      parsed = extractJson(text);
       if (rulesMode() && !isProductPackage(parsed)) throw new Error('Die Regeldatei muss das Format „konfigurator-produktpaket“ aus dem Prompt verwenden. Für bisherige Baukasten-Antworten den anderen Ablauf wählen.');
       const n = normalizeImport(parsed);
-      local = { definition: n.definition, notes: [...repairs, ...n.notes], offeneFragen: n.openQuestions, bericht: analyzeImport(n.definition), paket: isProductPackage(parsed) };
+      local = { definition: n.definition, notes: n.notes, offeneFragen: n.openQuestions, bericht: analyzeImport(n.definition), paket: isProductPackage(parsed) };
       if (local.paket) {
         for (const ref of packageReferences(parsed)) {
           const exact = selectedFiles.filter(f => f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') === ref.path : f.name === ref.path);

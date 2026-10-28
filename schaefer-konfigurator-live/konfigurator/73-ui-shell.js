@@ -44,7 +44,7 @@ const Shell = (() => {
     let cur = 'hero', key = null, entry = {}, token = 0, rasterBusy = false, photoOn = false, flip = 0, mode = 'gallery';
     const strip = $('#views'), photo = $('#photo'), imgs = [...photo.querySelectorAll('img')], wrap = $('#stageWrap');
     const aspectBucket = () => { const [w, h] = Stage.size; return Math.round(Math.min(1.5, w / Math.max(1, h)) * 10) / 10; };
-    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, materials: Stage.materialRevision, shots: Stage.shotOrder.map(id => [id, Stage.shots[id]]), s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
+    const viewKey = (a = aspectBucket()) => fnv(JSON.stringify({ v: SHOT_VERSION, materials: Stage.materialRevision, shots: Stage.shotOrder.map(id => [id, Stage.shots[id]]), s: canonicalState(App.state), e: App.ui.env, sd: App.ui.sides, ex: App.ui.example !== false, a, q: GFX.quality.level === 'standard' ? 's' : 'h' }));
     const rasterSamples = () => ({ standard: 8, high: 16, ultra: 32 }[GFX.quality.level] || 16);
     const VL = () => Stage.shotOrder.map(id => ({ id, label: Stage.shots[id].label }));
     const idx = () => Math.max(0, VL().findIndex(v => v.id === cur));
@@ -91,7 +91,7 @@ const Shell = (() => {
       pump();
     }
     function show(id, { animate = true, dir = 0, automatic = false } = {}) {
-      follower.cancel(); if (!automatic) spy.manual(950);
+      follower.cancel(); if (!automatic) { follower.manual(); spy.manual(950); }
       if (!Stage.shots[id]) id = 'hero';
       if (!Stage.shots[id]) return;
       if (!dir) { const a = idx(), b = VL().findIndex(v => v.id === id); dir = b > a ? 1 : b < a ? -1 : 0; }
@@ -136,7 +136,7 @@ const Shell = (() => {
       show: (id, opts) => show(Stage.shots[id] ? id : 'hero', { ...opts, automatic: true }),
     });
     const suggest = (id, opts) => follower.suggest(id, opts);
-    const takeControl = () => { follower.cancel(); spy.manual(1200); hint(false); };
+    const takeControl = () => { const at = spy.current(); follower.manual(at && (at.feature || at.sec)); spy.manual(1200); hint(false); };
     Stage.controls.addEventListener('start', takeControl);
     Stage.controls.addEventListener('input', takeControl);
     $('#stage').addEventListener('wheel', takeControl, { capture: true, passive: true });
@@ -265,6 +265,7 @@ const Shell = (() => {
     });
     return {
       show, suggest, step, setMode, refreshKey,
+      resetGuidance() { follower.reset(); }, get userControlled() { return follower.userControlled; },
       dismissHint() { hint(false); },
       enter3D() { if (mode === '3d') hint(true); else setMode('3d'); }, hidePhoto: hideImage, note, get list() { return VL(); }, keyFor: viewKey, version: SHOT_VERSION, presetDir: null,
       get current() { return cur; }, get photoOn() { return photoOn; }, get mode() { return mode; },
@@ -377,15 +378,6 @@ const Shell = (() => {
   }
 
   /* ---------- Produkt wechseln ---------- */
-  function openModels() {
-    const list = (P.catalog || []).filter(p => !p.external);
-    const fam = list.filter(p => p.category === DEF.category && p.id !== P.id), rest = list.filter(p => p.category !== DEF.category);
-    const card = p => `<a class="rc" href="/konfigurator?p=${encodeURIComponent(p.id)}" aria-pressed="${p.id === P.id}"><span class="ri">${p.image ? `<img src="${esc(p.image)}" alt="" onerror="this.style.visibility='hidden'">` : ''}</span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.tagline || '')}</span><span class="rp">${p.priceFrom != null ? `<span style="color:var(--ink);font-weight:700">ab ${fmtPrice(p.priceFrom)}</span>` : '<span class="rq">Preis auf Anfrage</span>'}<span>${p.id === P.id ? 'Aktuelles Produkt' : 'Wählen'} ›</span></span></span></a>`;
-    $('#modal').innerHTML = `<div class="dh"><div><h2>Produkt wechseln</h2><p>Öffnet den Konfigurator des gewählten Produkts mit seiner Standardausführung. Ihre aktuelle Auswahl bleibt in diesem Browser gespeichert.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-      <div class="db">${fam.length ? `<h3 class="rgrp">${esc(DEF.category || 'Ähnliche Produkte')}</h3><div class="recos">${fam.map(card).join('')}</div>` : ''}<h3 class="rgrp">Alle Produkte</h3><div class="recos">${rest.map(card).join('')}</div></div>`;
-    openModal(true);
-  }
-
   /* ---------- Technische Daten und Serienausstattung ---------- */
   function openSpecs() {
     const s = App.state, st = articleStatus(s);
@@ -484,7 +476,8 @@ const Shell = (() => {
       patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" title="${sc.t}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         ${sections.map(s => s.id ? `<details class="sp-assembly" data-assembly="${esc(s.id)}" ${expanded.has(s.id) ? 'open' : ''}><summary>${esc(s.label)} <small>${s.items.length} Funktion(en)</small></summary><div>${s.items.map(animationRow).join('')}</div></details>` : s.items.map(animationRow).join('')).join('')}
-        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div></div>`);
+        <div><div class="sp-l">Maße</div>${seg2('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
+        ${hasExampleContent(DEF, App.state) ? `<div><div class="sp-l">Beispielinhalt</div>${seg2('spExample', [[0, 'Aus'], [1, 'An']], u.example !== false ? 1 : 0)}</div>` : ''}</div>`);
     }
     function toggle(on = !isOpen()) {
       const wasOpen = desiredOpen, previousClip = panelAnimation ? getComputedStyle(pill).clipPath : null;
@@ -573,32 +566,18 @@ const Shell = (() => {
   })();
 
   /* ---------- Scroll-Spy: feste Positionen folgen der Kategorie im Blick ---------- */
-  const spy = (() => {
-    let holdUntil = 0, timer = null, last = null, raf = 0;
-    function update() {
-      raf = 0;
-      if (performance.now() < holdUntil || Stage.controls.interacting || Stage.idleMs < 700 || App.view !== 'config' || $('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open')) return;
-      const panel = $('#pbody').getBoundingClientRect();
-      if (panel.top > innerHeight || panel.bottom < 90) return;
-      const focus = Math.max($('#cbar').getBoundingClientRect().bottom + 32, innerHeight * 0.3);
-      const cats = [...document.querySelectorAll('#pbody .cat')].filter(e => !e.hidden);
-      const hit = focusSection(cats.map(el => ({ el, ...rect(el) })), focus);
-      if (!hit) return;
-      const groups = [...hit.el.querySelectorAll('.grp')].filter(e => e.getBoundingClientRect().height > 0);
-      const group = focusSection(groups.map(el => ({ el, ...rect(el) })), focus);
-      const sec = hit.el.dataset.sec, feature = group?.el.dataset.grp;
-      const ch = feature ? charById(feature) : null, view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
-      const key = `${sec}:${feature || ''}:${view}`;
-      if (key === last) return;
-      last = key; App.step = ACC.findIndex(a => a.id === sec); views.suggest(view);
-    }
-    const rect = el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; };
-    function schedule() { if (!raf) raf = requestAnimationFrame(update); }
-    // Laufende Positionsprüfung erfasst lange Abschnitte, Rückwärtsscrollen und schnelle Sprünge.
-    addEventListener('scroll', e => { if (e.target instanceof Element && e.target.closest('#stageWrap, #views, .modal, .flyout, .isheet')) return; schedule(); }, { passive: true, capture: true });
-    addEventListener('resize', () => { last = null; schedule(); }, { passive: true });
-    return { observe() { last = null; }, manual(ms) { holdUntil = performance.now() + ms; last = null; clearTimeout(timer); }, hold(ms) { holdUntil = performance.now() + ms; clearTimeout(timer); timer = setTimeout(() => { last = null; schedule(); }, ms + 20); } };
-  })();
+  const spy = observeViewSections({
+    root: () => $('#pbody'),
+    // Schwebt die 3D-Ansicht oben, liegt der Lesefokus unter ihr
+    focus: () => Math.max($('#cbar').getBoundingClientRect().bottom + 32 + (parseFloat(document.documentElement.style.getPropertyValue('--float-top')) || 0), innerHeight * .3),
+    active: () => App.view === 'config',
+    blocked: () => !!$('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open'),
+    select(sec, feature) {
+      const ch = charById(feature); const view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
+      App.step = ACC.findIndex(a => a.id === sec);
+      views.suggest(view, { section: feature || sec });
+    },
+  });
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
     const bar = $('#cbar'), q = $('#qsearch');
@@ -614,7 +593,7 @@ const Shell = (() => {
     m.innerHTML = `<div class="lbl">Konfigurator</div>${P.def ? `${it('changeModel', 'cube', 'Produkt wechseln', DEF.category || '')}${(DEF.presets || []).length ? it('recos', 'star', 'Konfigurationsempfehlungen', 'Geprüfte Vorlagen') : ''}${it('checks', 'check', 'Prüfbericht', 'Artikel, Preis, Regeln')}${it('summary', 'file', 'Stückliste und Zeichnung', 'Vollständige Übersicht mit Export')}<hr>` : ''}
       <div class="lbl">Konto</div>${P.user ? it('go:projects', 'folder', isStaff() ? 'Vorgänge' : 'Meine Konfigurationen', isCustomer() ? 'Gespeichert und übermittelt' : '') + it('logout', 'logout', 'Abmelden', P.user.name || '') : it('login', 'user', 'Anmelden', 'mit Ihrer Kundennummer')}<hr>
       <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
-      <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Produktwelt', 'Alle Schränke und Tische')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
+      <div class="lbl">SCHÄFER</div>${it('go:catalog', 'grid', 'Alle Produkte', 'Übersicht')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
       <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
     m.style.minWidth = 'min(320px, calc(100vw - 24px))';
     const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
@@ -624,7 +603,8 @@ const Shell = (() => {
 
   /* ---------- Aktionen ---------- */
   const registerActions = () => Object.assign(ACTIONS, {
-    changeModel: () => openModels(),
+    // Produkt wechseln = zurück in die Produktübersicht (ein Ort für alle Produkte)
+    changeModel: () => showView('catalog'),
     recos: () => openRecos(),
     presetClose: id => { closeOverlays(); ACTIONS.preset(id); },
     specs: () => openSpecs(),
@@ -641,6 +621,8 @@ const Shell = (() => {
        if (views.mode !== '3d') views.setMode('3d');
        if (id[0] === '@') Stage.Doors.list.filter(d => d.anim.group === id.slice(1)).forEach(d => Stage.Doors.set(d.id, Number(v))); else Stage.Doors.set(id, Number(v));
        Stage.invalidate(true); App.ui.doors = Stage.Doors.list.some(d => d.door && d.target > 0.5); $('#tDoors').setAttribute('aria-pressed', App.ui.doors); scenePanel.refresh(); },
+    // Beispielinhalt (Werkzeug, Ordner, Kästen) nur in der Anzeige – Auswahl, Stückliste und Preis bleiben gleich
+    spExample: v => { App.ui.example = v === '1'; LS.set('skp-beispiel', v); scheduleBuild(false); scenePanel.refresh(); },
     spDims: v => { App.motionUntil = performance.now() + 340; App.ui.dims = v === '1'; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); },
   });
 
@@ -649,9 +631,9 @@ const Shell = (() => {
   function onBuild(fit) {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
-    else if (fit && !App.focusFeature && !App.focusView) Stage.reframe(700);
+    else if (fit && !views.userControlled && !App.focusFeature && !App.focusView) Stage.reframe(700);
     if (App.focusView) { const nextView = App.focusView; App.focusView = null; views.suggest(nextView); }
-    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group])); }
+    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group]), { section: ch?.id }); }
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);

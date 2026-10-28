@@ -11,7 +11,8 @@
              Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben (?code=1, für Einladungen)
           4. Meine Konfigurationen (eigene + von SCHÄFER freigegebene)  5. Aktionen (senden, Verlauf, Export, Kopie, löschen)
 -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='4' width='22' height='24' rx='3' fill='%231D1D1B'/%3E%3Crect x='9' y='8' width='14' height='3' rx='1' fill='%23009FE3'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/schaefer-zeichen-32.png">
+<link rel="apple-touch-icon" href="/assets/img/schaefer-zeichen-180.png">
 <link rel="stylesheet" href="/assets/css/base.css">
 <style>
   /* 1. Gestaltung */
@@ -55,6 +56,9 @@ import { $, $$, esc, icon, api, toast, openDialog, openSheet, confirmDialog, ses
 
 const QS = new URLSearchParams(location.search);
 let filter = 'alle', data = { items: [], statuses: {} };
+// Vor dem ersten await definieren: render() läuft schon beim Start (vorher „Cannot access 'inGroup' before initialization“ → leere Seite)
+const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
+const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
 await loadSession();
 if (QS.get('bestaetigen')) await renderConfirm(QS.get('bestaetigen'));
 else if (QS.get('link')) await renderLink(QS.get('link'));
@@ -179,8 +183,7 @@ function renderSignupSent(r, body) {
 }
 
 /* ---------- 4. Meine Konfigurationen ---------- */
-const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
-const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
+
 async function reload() { try { data = await api('/api/meine/konfigurationen'); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); } render(); }
 function render() {
   const u = session.user, items = data.items.filter(i => inGroup(filter, i));
@@ -210,7 +213,7 @@ function item(c) {
       <div class="meta"><span>${c.quantity} Stück</span><span>${esc(net)} netto</span><span>geändert ${esc(relTime(c.updatedAt))}${c.updatedBy ? ` von ${esc(c.updatedBy)}` : ''}</span>${c.submittedAt ? `<span>gesendet ${esc(fmtDateTime(c.submittedAt))}</span>` : ''}</div>
       <p class="small muted" style="margin-top:6px">${esc(c.statusHint)}</p></div>
     <div class="acts">
-      <a class="btn ${c.customerEdit ? 'dark' : 'ghost'} sm" href="/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}">${icon(c.customerEdit ? 'edit' : 'eye', 's')} ${c.customerEdit ? 'Bearbeiten' : 'Ansehen'}</a>
+      <a class="btn ${c.customerEdit ? 'dark' : 'ghost'} sm" href="${c.bereich === 'rack' ? `/rack?vorgang=${encodeURIComponent(c.id)}` : `/konfigurator?p=${encodeURIComponent(c.productId)}&vorgang=${encodeURIComponent(c.id)}`}">${icon(c.customerEdit ? 'edit' : 'eye', 's')} ${c.customerEdit ? 'Bearbeiten' : 'Ansehen'}</a>
       ${c.customerEdit ? `<button class="btn primary sm" data-act="submit" data-id="${esc(c.id)}">${icon('send', 's')} An SCHÄFER senden</button>` : ''}
       <button class="btn ghost sm" data-act="msgs" data-id="${esc(c.id)}">${icon('chat', 's')} Verlauf</button>
       <button class="btn ghost sm" data-act="export" data-id="${esc(c.id)}">${icon('download', 's')} Export</button>

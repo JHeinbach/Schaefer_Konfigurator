@@ -41,25 +41,37 @@ Im bestehenden Produkt: **3D-Darstellung → Gezielt mit KI ändern**. Verfügba
 | Farben & Texturen | `materials` |
 | Maße & Anordnung | `dimensions`, `transforms`, `repetitions` |
 
-1. Abschnitt öffnen, Änderungswunsch eingeben und den kurzen Prompt kopieren. Er enthält den aktuellen Abschnitt und nur benötigte Verknüpfungen. Das GLB separat beilegen; eine kompakte Bauteilreferenzliste ist optional.
-2. KI-Antwort einfügen. Einzelne geänderte Einträge mit ihrer `id` reichen, z. B. `{"movements":[{"id":"tuer-links","to":"90°"}]}`. Ausgelassene Einträge und Felder bleiben erhalten.
-3. **Abschnitt prüfen** vereinheitlicht eindeutige Schreibweisen, Zahlen/Einheiten, XYZ-Objekte und Referenzen. Auch Codeblöcke, Kommentare, einfache Anführungszeichen und letzte Kommas sind erlaubt. Unter **Korrekturen und geprüfte Fassung anzeigen** steht das genaue Ergebnis. Die tatsächliche GLB-Zuordnung wird zusätzlich serverseitig geprüft.
+1. Den passenden Abschnitt öffnen, den Änderungswunsch eintragen und den Prompt kopieren (aktueller Abschnitt, Merkmale, kompakte Bauteilliste).
+2. Der KI die gewünschte Änderung nennen; die JSON-Antwort im Dialog einfügen.
+3. **Abschnitt prüfen** kontrolliert auch serverseitig die tatsächliche GLB-Zuordnung, ohne zu speichern.
 4. **Geprüften Abschnitt übernehmen**, Vorschau kontrollieren und **Als Entwurf speichern**.
 
-Direkte Abschnittsfelder, `{data: …}` und die bisherige Hülle `konfigurator-modellabschnitt` bleiben nutzbar. Bei einer Hülle müssen Produkt, Modell, Quelldatei und Abschnitt weiterhin übereinstimmen. Unbekannte Felder, mehrdeutige CAD-Namen, fehlende mechanische Angaben oder ungültige Grenzen werden nicht geraten; die Antwort bleibt dann zur Korrektur im Dialog.
+Das Format `konfigurator-modellabschnitt`, Version 1, enthält `produktId`, `modelId` (`base` oder
+Komponenten-ID), `modelSource` (unveränderte Dateiidentität), `section` und `data`. Gelieferte Felder
+ersetzen ihre jeweilige Liste vollständig; ausgelassene Felder bleiben erhalten. Eine leere Liste
+entfernt ihre Einträge. Fremde Produktfelder, veraltete Dateien und kaputte Verweise verhindern die
+Übernahme. Entfernt die KI eine Bewegung, muss sie auch deren Buttons im selben Abschnitt anpassen.
+Gruppen mit abhängigen Bewegungen/Buttons erst umhängen, dann entfernen.
 
-**Löschen bewusst angeben:** `{"remove":{"movements":["tuer-links"],"buttons":["tuer-button"]}}`. Buttons müssen bei entfernten Bewegungen mit entfernt oder neu verknüpft werden. Leere Listen im normalen Teilimport löschen nichts. Für einen bewusst vollständigen Listenaustausch ist `"mode":"replace"` möglich; die Prüfung zeigt dies vor der Übernahme an. Die Prüfung verändert weder den Editor noch gespeicherte Produkte. Andere Produktbereiche bleiben erhalten.
+Die austauschbaren Regeln sind deklarative JSON-Daten. Ausführbares JavaScript aus KI-Antworten wird
+nicht im Browser ausgeführt. Für neue Bewegungsalgorithmen sind die Quellmodule
+`public/assets/js/builders/model-bindings.js` (Gelenke) und `model-groups.js` (Gruppierung/Anker)
+die klaren Erweiterungsstellen; Menü und geprüfter Import bleiben davon getrennt.
 
 ## Standardablauf: GLB hochladen, KI liefert ausschließlich JSON
 
 1. **Produkte → Mit KI importieren** öffnen. Ablauf **Eigenes GLB + Regeldatei der KI** wählen (voreingestellt).
 2. Ein oder mehrere GLBs hochladen oder aus der Medienbibliothek hinzufügen (höchstens 40).
-3. **Prompt kopieren** bzw. speichern. Der Prompt enthält Dateibezeichnung/Prüfsumme, eindeutige Bauteilreferenzen,
-   Hierarchie, lokale Transformationen, Geometriegrenzen, Materialzuordnungen und vorhandene Animationsclips.
-   Diese Daten werden aus der tatsächlichen Web-Datei gelesen, auch bei älteren Uploads.
-4. Der externen KI diesen Prompt, dasselbe GLB oder ergänzende CAD-Unterlagen und die fachlichen Vorgaben geben.
-   Die KI muss keinen Export durchführen und keinen Code ausführen. Sie liefert einen einzigen vollständigen
-   JSON-Block mit Produktdaten, zulässigen Kombinationen, Bauteilveränderungen und Prüffällen.
+3. **Prompt kopieren** bzw. **Als Datei speichern**. Der Prompt ist kurz (rund 8.000 Zeichen) und sagt der KI nur,
+   *was* in *welcher Form* zu liefern ist. Er enthält Dateibezeichnung/Prüfsumme und eine **kompakte Bauteilliste**
+   (eine Zeile je Bauteil: Referenz, Name, Gruppe; gleichnamige Geschwister wie 24 Schrauben als eine Zeile).
+   Bei großen Modellen (über 250 Zeilen) steht die Bauteilliste nicht im Prompt, sondern wird als eigene Datei
+   `bauteile-<modell>.txt` zum Herunterladen angeboten. Transformationen und Geometriegrenzen stehen nicht mehr
+   im Prompt – die KI bekommt das GLB selbst.
+4. Der externen KI den Prompt, das GLB (bzw. CAD-Unterlagen), ggf. die Bauteilliste und die fachlichen Vorgaben geben.
+   - **Chat** (ChatGPT, Claude, Gemini): Prompt einfügen, Dateien anhängen. Antwort ist genau ein JSON-Codeblock.
+   - **Agent mit Dateizugriff** (Codex, Claude Code, Antigravity): alles in einen Ordner legen; die KI schreibt `produkt.json`.
+   Die KI muss keinen Export durchführen und keinen Code ausführen.
 5. Den Text einfügen oder die `.json`/`.txt`/`.md` auswählen. **Prüfen** verbindet ihn mit den ausgewählten GLBs.
    Die KI übernimmt Dateipfade und Prüfsummen aus dem Prompt unverändert; sie muss diese nicht selbst berechnen.
 6. **Als Entwurf anlegen**, danach in der 3D-Vorschau Maße, Farben, Sichtbarkeit, Raster und Bewegungen kontrollieren.

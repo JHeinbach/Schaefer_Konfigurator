@@ -4,7 +4,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. evaluateConfiguration(): Regeln (REQUIRES/EXCLUDES/Mengen/Sichtbarkeit) und Artikeltabellen
-        durchsetzen, Stückliste und Preise in Cent berechnen – identisch im Browser und auf dem Server
+        durchsetzen, Stückliste und Preise in Cent berechnen – identisch im Browser und auf dem Server;
+        Rack-Produkte (engine: 'rack') über server/lib/rack-engine.js
      2. validateSelection(): nur prüfen (gültig? welche Anpassungen? welche Probleme?)
      3. buildSnapshot(): calculation_snapshot für quotes
      4. toQuoteItems() / toCharacteristicValues(): Eingaben für save_quote_atomic (Belegpositionen,
@@ -17,6 +18,7 @@
    ===================================================================== */
 import { HttpError } from '../http.js';
 import { evaluate, summarize, charById, nameOf } from '../../../shared/engine.js';
+import { evaluateRack } from '../rack-engine.js';
 
 /** @typedef {import('./domain.types.js').ProductDefinition} ProductDefinition */
 /** @typedef {import('./domain.types.js').Evaluation} Evaluation */
@@ -31,6 +33,8 @@ import { evaluate, summarize, charById, nameOf } from '../../../shared/engine.js
  */
 export function evaluateConfiguration(def, values, discountPercent = 0) {
   const pct = Number(discountPercent) || 0;
+  // IT-Racks: eigene Katalog- und Stücklistenlogik (rack/src, identisch im Rack-Konfigurator)
+  if (/** @type {any} */ (def).engine === 'rack') return evaluateRack(def, values, pct);
   const ev = /** @type {Evaluation} */ (evaluate(def, values && typeof values === 'object' ? values : {}, { discount: pct / 100 }));
   return { ev, rows: /** @type {SummaryRow[]} */ (summarize(def, ev)) };
 }

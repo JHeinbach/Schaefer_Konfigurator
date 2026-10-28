@@ -1,14 +1,183 @@
-<!-- codex:ki-kurz-tolerant-20261022:start -->
-## Kurze KI-Nacharbeiten und toleranter Import – 22.10.2026, Codex
+<!-- claude:studio-20261028:start -->
+## Konfigurations-Studio – eigener Bereich für 3D-Regeln und Konfigurationen – 28.10.2026, 14:20 (Europe/Berlin), Claude Code
 
-- **Auftrag:** Prompts weiter kürzen; eindeutige Abweichungen der KI sinnvoll berichtigen. Vorhandene Funktionen und Philipps Beiträge erhalten. Veröffentlichung ist durch „schieb sie online“ autorisiert.
-- **Umsetzung:** Nacharbeits-Beispielprompt 921 Zeichen statt rund 1554; aktueller Abschnitt genau einmal, nur benötigte Verknüpfungen/Merkmale, Bauteilreferenzen optional. Einzelne Regeländerungen reichen; fehlende Felder/Listeneinträge bleiben erhalten. Explizites Entfernen/Ersetzen statt versehentlichem Datenverlust.
-- **Import:** Sicherer Datenparser ohne eval; Kommentare, einfache Anführungszeichen, letzte Kommas, Aliasfelder, eindeutige Bezeichnungen, Zahlen/Einheiten und XYZ-Objekte berichtigen. Korrekturen und geprüfte Daten vor Übernahme aufklappbar. Allgemeiner Produktimport nutzt denselben JSON-Leser und meldet seine Reparaturen. Doppelte Fassungen/Schlüssel, falsche Identität, unklare Ziele und ungültige Mechanik bleiben gesperrt. Strenge Modell- und serverseitige Zuordnungsprüfung erhalten; ausdrücklich mit Revision speichern.
-- **Prüfung:** 33 gezielte und 151 serverfreie Tests erfolgreich; Typprüfung, Formatprüfung, Build und Diff-Prüfung erfolgreich. Vollständiger lokaler Lauf: 151 erfolgreich, zehn HTTP-Testdateien durch `listen EPERM 127.0.0.1` blockiert. GitHub-CI auf Codecommit `07c11394c5af43e36682f2eb80d9edd151da23d8` vollständig grün (Lauf `39811768395`), einschließlich API-Prüfung für Reparaturhinweise/doppelte Schlüssel. Ergänzend einzelne Objekte statt Listen und deutsche Feldnamen ohne Anführungszeichen geprüft. Browser mit fiktiven Daten: kurzer Prompt, Teilantwort/Schreibvarianten, Reparaturliste, ungültige Achse blockiert, Übernahme ändert nur Öffnungsgrenze und erhält Button; kein Testprodukt gespeichert.
-- **GitHub:** Basis `821453099158eef6f642a61e1c3f622ce9fde911` (bereits gemergte PR #31). Code auf Branch `codex/ki-kurz-toleranter-import`, [PR #32](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/32). Erste vollständige CI und Vercel-Vorschau erfolgreich; abschließender Prüflauf für zwei weitere Schreibvarianten, anschließend Merge/Produktion über die vorhandene Vercel-Git-Integration. Der endgültige Veröffentlichungsstand wird in der strukturierten AgentHub-Übergabe und im PR ergänzt. Lokale Git-Metadaten sind schreibgeschützt; keine History-Umschreibung. Fremde Dateien/Ordner bleiben erhalten.
-- **Grenzen/Übergabe:** Keine automatische Erfindung von Drehpunkten, Geometrie oder Grenzen. Keine Datenbankänderung. Browserfixture entfernt. Gemeinsame Obsidian-Notiz außerhalb der Schreibwurzeln; strukturierte AgentHub-Übergabe und dieser Status dokumentieren den Stand.
+- **Auftrag (Jakob, 28.10.2026):** Eigener, darauf spezialisierter Bereich in der Produkterstellung, um Konfigurationen und ihre 3D-Regeln sehr einfach zu bauen: Bauteile anklicken, verschieben, in Breite/Höhe/Tiefe/Position ändern, direkt ineinander einrasten; Beziehungen (Kleiderstange wird länger, wenn die Seiten auseinandergehen); bestehende Produkte klonen zum Testen; Entwurfsverlauf, auch Wochen später zurück; Bauteilerkennung mit Liste und Drag & Drop; Code einfügen und KI-Integration mit vorgefertigtem Prompt. Konfigurator selbst möglichst wenig ändern.
+- **Umsetzung:** `/intern/studio` (Navigation „Konfigurations-Studio“). Neues Modellformat `model.type = 'studio'`: Größen (fest, aus Merkmal, Formel) und Bauteile mit je zwei Angaben pro Achse als sichere Rechnungen mit Bauteilseiten (`seite_l.max`) – Kreise erkannt; Raster (verteilen, Felder, Abstand), „wiederholt mit“, Bewegungen (Tür, Klappe, Schublade, „bewegt sich mit“), Sichtbarkeit über Merkmale, Oberflächen. Editor mit 3D-Bühne: Klicken, Ziehen, Größen-Griffe, Einrasten mit Hilfslinie, Beziehung bleibt beim Ziehen erhalten, Ziehen an Größen-Seiten ändert die Größe (bei festen Merkmalswerten: neuer Wert mit einem Klick), Bibliothek mit smartem Einsetzen, erkannte Bauteilarten, „Beziehungen erkennen“, Konfiguration testen, alle Ausführungen durchrechnen, Rückgängig/Wiederholen, Tastenkürzel. Klonen zerlegt Schrank-/Spind-Baukästen automatisch in Bauteile; andere Modelle per „Bauteile aus dem 3D-Modell erkennen“, Original einblendbar. KI & Code: vorgefertigter Prompt, Antwort prüfen, Unterschiede, Übernahme als Stand. Übernahme nur als Produktentwurf (neu, nur 3D-Modell oder alles); im Konfigurator eine Zeile in `builders/index.js` (`builders/studio.js`), Assistent zeigt „Im Studio bearbeiten“. Migration 0012 `studio_projects` + unveränderliche `studio_versions` (Zwischenstand höchstens alle 15 min, Sicherung vor Wiederherstellen und bei Personenwechsel). Doku `schaefer-konfigurator-live/docs/STUDIO.md`, BEDIENUNG Abschnitt 15.
+- **Prüfungen (lokal):** `npm test` 289/289 (neu `tests/studio-model.test.mjs`, `tests/studio-api.test.mjs`), Typprüfung, Formatprüfung, Build ohne Befunde. Browser mit isolierter Testdatenbank (`live-studio-test`, `data/test-studio`): Projekt aus Vorlage, Türen öffnen, Breite 1000→1200 (Stange wächst mit), Hutboden ziehen (Bezug zum Deckel bleibt, Stange folgt), Seitenwand-Griff ziehen, Fachboden per Drag & Drop (rastet ein), Stand sichern, Verlauf ansehen/vergleichen, KI-Antwort prüfen/übernehmen/rückgängig, alle Ausführungen (12/12), Übernahme als neues Produkt und Darstellung im echten Konfigurator (Breite 1200, Türen auf), Klon Werkstattschrank FS mit Original-Einblendung, Erkennung Büro-Container (11 Bauteile, 5 Beziehungen). Nicht geprüft: Online-Datenbank/Supabase (Migration 0012 dort noch nicht eingespielt), Vercel-Vorschau, echte KI-Antworten (nur nachgestellte Antwort), Touch-Bedienung am Tablet.
+- **Lokaler Checkout:** Vorher `codex/ki-produktpaket` mit nicht committeten, bereits über PR #30–#32 veröffentlichten Änderungen; Code war identisch mit `backup/lokal-2026-10-26`, Rest (STATUS-Rack-Nachträge, launch.json) auf `backup/lokal-2026-10-28` gesichert und gepusht, zusätzlich lokal als `git stash` („lokal 28.10. vor Studio“). Arbeit auf `feat/konfigurations-studio` ab `origin/main` (61b38ea). Untracked `RACK_COOLING_DIGITAL_LIBRARY/` unberührt.
+- **GitHub:** Branch `feat/konfigurations-studio`, PR nach `main` – nicht gemergt, kein Deployment.
+<!-- claude:studio-20261028:end -->
 
-<!-- codex:ki-kurz-tolerant-20261022:end -->
+<!-- claude:zugang-bereiche-20261027:start -->
+## Entwicklerpasswort alle 3 Tage, Mitarbeiter nach Bereichen – 27.10.2026, 18:55 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob, Prompt #492117):** Entwicklerpasswort im Browser etwa alle 3 Tage neu eingeben, damit nicht dauerhaft jeder ohne reinkommt und kontrolliert wird, wer reinkommt. Mitarbeiter auf die Konfiguratoren Betriebseinrichtungen und IT Systems aufteilen; Verwaltung greift auf beide zu.
+- **Umsetzung:** Zugang mit Entwicklerpasswort gilt 3 Tage (`ZUGANG_TAGE`, 1–7); länger gültige Alt-Cookies lehnen Middleware und Server sofort ab. Eingaben (erteilt, Fehlversuch, Sperre) mit Netzadresse und Gerät protokolliert, Liste der letzten 30 Tage unter „Zugangscodes“ (nur Verwaltung). Migration 0011 `profiles.staff_area` (betrieb | rack | beide, Bestand = beide); Auswahl „Bereich“ in Team & Freischaltung; Verwaltung immer beide. Server prüft Bereich bei Listen, Kennzahlen, Suche, Aufgaben, Vorgängen (`staffScope`), Produkten und `/rack`; Mitarbeiterbereich leitet in den eigenen Bereich um.
+- **Prüfungen (lokal, Worktree `.claude/worktrees/zugang-bereiche`):** 275/275 Tests (neu `tests/bereiche.test.mjs`), Typen, Format, Build ohne Befunde. Browser mit lokaler Testdatenbank: Zugangsseite „3 Tage“, IT-Konto wird von `/intern` nach `/rack/intern` umgeleitet, Team-Seite mit Bereichsauswahl (Speichern geprüft), Zugangscodes-Seite mit Passwort-Zugängen. Nicht geprüft: Online-Datenbank, Vercel-Variable `ZUGANG_TAGE` (Projekt über die Vercel-Verbindung nicht erreichbar).
+- **GitHub:** Branch `feat/zugang-bereiche`, PR offen. Nicht gemergt, kein Deployment.
+<!-- claude:zugang-bereiche-20261027:end -->
+
+<!-- claude:direktstart-20261027:start -->
+## Direkt in den Konfigurator, ruhige Produktübersicht – 27.10.2026, 15:55 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Beim Aufruf nicht erst „Konfiguration wird geladen“ und dann Sprung in die Produktübersicht, sondern immer direkt in den Konfigurator (meist von einer Produktseite verlinkt); Produkt bleibt nachträglich wechselbar. Produktübersicht ohne Beschreibungen („Baukasten aus 2 Höhen …“), zu unruhig.
+- **Umsetzung:** Ohne `?p=` öffnet der Konfigurator das zuletzt geöffnete veröffentlichte Produkt, sonst das erste der Übersicht (gleiche Reihenfolge, ohne Entwürfe und externe Kacheln); die Adresse erhält `?p=…`. Übersicht nur noch, wenn kein Produkt veröffentlicht ist oder das Produkt nicht geladen werden kann. Kacheln: Bild, Kategorie, Name, Preis, „Konfigurieren“. `docs/BEDIENUNG.md` angepasst.
+- **Prüfungen (lokal):** 270/270 Tests, Format, Build. Browser: `/` → direkt Kleiderspind (`/?p=spind`); mit Test-Katalog (Entwurf + externe Kachel vorn, weiteres Produkt hinten) wird das erste veröffentlichte gewählt; zuletzt geöffnetes Produkt hat Vorrang; Kacheln ohne Beschreibung. Nicht mit echter Online-Datenbank (lokal nur ein Produkt veröffentlicht).
+- **GitHub:** Branch `fix/direkt-in-konfigurator`, PR offen, nicht gemergt.
+<!-- claude:direktstart-20261027:end -->
+
+<!-- claude:branding-20261027:start -->
+## Offizielles SCHÄFER-Logo überall – 27.10.2026, 15:25 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #489878):** Statt der Text-Schriftzüge überall das SCHÄFER-Logo, auch bei der Anmeldung – offiziell gebrandet.
+- **Umsetzung:** Wortmarke mit Schleife aus dem offiziellen `schaefer-it-systems-logo.png` (Unterzeile entfernt) als `public/assets/img/schaefer-logo.png`; Bereich darunter als Text. Eingesetzt in Konfigurator und Rack (Kopf, Ladeanzeige, Fußzeile, Fehlerseite, Druck, Anmeldung), Kundenportal, Mitarbeiterbereich (Seitenleiste, Anmeldung), Zugangsseite (eingebettet), E-Mails (eingebettetes Bild per `cid:`), Favicon/Apple-Touch-Icon aus der Schleife.
+- **Prüfungen (lokal, Worktree `.claude/worktrees/branding`):** 270/270 Tests, Typen, Format, Build ohne Befunde; Browser: Konfigurator 1440/375 px, Anmeldedialog, Portal, Mitarbeiter-Anmeldung, Rack-Anmeldung, Zugangsseite. Nicht geprüft: Seitenleiste angemeldet, echter SMTP-Versand.
+- **GitHub:** [PR #46](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/46) gemergt (9a1e34e) und auf Vercel Production veröffentlicht.
+- **Nachbesserung 27.10.2026, 15:40:** Jakob: Logo muss wie das Original aussehen (Schleife über beide Zeilen, Bereich darunter). Jetzt überall die vollständigen Logos: `schaefer-it-systems-logo.png` (Original) für Racks und `schaefer-betriebseinrichtungen-logo.png` (gleicher Aufbau; Unterzeile in Open Sans Bold, an Original-Unterzeilen kalibriert: gleiche Versalhöhe 41 px, gleiche Ober-/Unterkante, bündig von S bis R, Laufweite enger, damit das längere Wort passt), je mit `-dunkel`-Fassung (helle Unterzeile) für dunkles Design. Wortmarke ohne Unterzeile entfernt. 270/270 Tests; Prüfung mit Chrome (hell/dunkel, 1440 px) und Handy-Ansicht. Branch `fix/schaefer-logo-lockup`.
+- **Offen:** Eine echte Logo-Datei „SCHÄFER Betriebseinrichtungen“ aus dem Marketing wäre die sicherste Quelle; die Seite der Firma war von hier nicht erreichbar.
+<!-- claude:branding-20261027:end -->
+
+<!-- claude:perfekt-20261027:start -->
+## Konfigurator-Überarbeitung: Kundenweg, 3D-Bedienung, Bilder, Produktpflege, KI-Prompts – 27.10.2026, 13:35 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #485356):** Beispielbestückung bei Racks schaltbar; Drückpunkte beidseitig, Türen auch direkt anklickbar; abgeschnittene/unscharfe Produktbilder; kurze KI-Prompts (GLB separat, Chat und Agenten); Produktanlage übersichtlich mit automatisch sichtbaren Fehlern und Führung zur Stelle; gleiche Animationen für Bauteilgruppen und Einzelteile; echte 4K/8K-Renderings; klarer Kundenweg; Darstellungsfehler.
+- **Ursachen (Auswahl):** Kachelbild war nicht an den 4:3-Rahmen gebunden und wurde beschnitten. Titelbilder entstanden mit nicht eingepasster Kamera und vor fertigem Modellaufbau. Seit Commit 361b9ca öffnete ein Klick auf die Racktür nichts mehr. GLB-Punkte schienen durch das Modell. Einzelteil-Bewegungen nutzten die CAD-Knotenskalierung, Gruppen nicht. Exportbilder nutzten die LOD-Stufe und Schatten der Live-Ansicht. Der Regel-Prompt bettete den kompletten Bauteilbaum samt Transformationen ein (bis 2 MB).
+- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 14. Kurz: Beispielbestückung (Taste B), Türklick überall, Innen-/Außenpunkte mit Korpus-Sichtschutz, Einzelteil = Baugruppe mit sich selbst als Bezug, Editor mit gleicher Feder, Titelbild-Fassung v2 (alte automatische Bilder werden erneuert), 4K/8K mit voller Detailstufe, Produktliste mit Suche/Filter/Gruppen, „Offene Punkte“ + „Zur Stelle“, Modellbefunde mit Pfad, Regeln eingeklappt mit Filter, Suchfelder für lange Listen, KI-Prompt ~8k mit kompakter Bauteilliste (große Modelle als Datei), Rack-Kachel in der Übersicht, Wegleiste für Kunden, mehrere Darstellungsfehler (Werkzeugleiste verdeckte Sockel, „Tür öffn…“, Schrittnamen, Handy-Überläufe).
+- **Prüfungen (lokal, Worktree `.claude/worktrees/perfekt`):** 269/269 Tests, Typen, Format, Build ohne Befunde. Browser (lokaler Server, lokale Testdatenbank ohne Online-Kopie): Rack-Türklick auf/zu, Punkte von hinten verdeckt, Beispielbestückung aus/an, GLB-Tür per Klick, Titelbilder 1600×1200 mittig, Rack-Kacheln vollständig, Fehlersprung über Schritte hinweg mit Fokus aufs Feld, Layoutprüfung per Skript bei 375 px und 1440 px (keine Überläufe). 1920×1080-Testrendering erzeugt. Nicht geprüft: echte Online-Produkte aus Supabase (keine `.env.quelle` auf diesem Gerät), echte 8K-Ausgabe auf schwacher Hardware.
+- **GitHub:** Branch `feat/konfigurator-perfekt` gepusht, PR folgt. Nicht gemergt, kein Deployment.
+- **Hinweis Hauptordner:** Der Hauptcheckout steht noch auf `codex/ki-produktpaket` (54 Commits hinter `main`) mit nicht committeten Codex-Änderungen; unverändert gelassen.
+
+- **Nachtrag 27.10.2026, 15:10 (Prompts: Menüecken, eingeklappte Abschnitte, Vorlagenbilder, Schwebefenster, Großansicht, Drehpunkt im 3D):**
+  - Großansicht auf dem Handy war leer (CSS-Spezifität) – behoben.
+  - Geparktes Fenster kehrt an seine Stelle zurück; Türstellung bleibt beim Wechsel in die Großansicht.
+  - Menükasten konzentrisch zur Bühne (gleicher Abstand an Seiten und Ecken, Desktop 28/10/18, Handy 24/10/14); Szenenfelder ohne Spalt; Rack-Menü wie Konfigurator.
+  - Rack: Bestückung/Zubehör eingeklappt, kompakter; Vorlagenbilder beschnitten und neu erzeugt (Bildfassung `tb2`).
+  - Drehpunkt im Assistenten per Schnellwahl (nach Weltachsen) oder Klick im 3D mit Einzelansicht.
+  - Code-Prüfung (Subagent) umgesetzt: Absturz bei eingeklappten Abschnitten, Lochblech-Nahansicht bei geklonten Türen und im Export, Galerie-Schlüssel, verschachtelte Komponenten, Verdeckung durch ausgeblendete Teile, Rack-Kachel und Auto-Öffnen.
+  - Prüfungen: 269/269 Tests, Format; Browser (Handy/Desktop) beider Konfiguratoren. **Offen:** Einzelteil-Bewegungen an CAD-skalierten Knoten verwenden jetzt physische Millimeter wie Baugruppen – bestehende Online-Produkte mit solchen Knoten nicht geprüft (Lesezugriff auf die Produktionsdatenbank wurde nicht freigegeben).
+
+<!-- claude:perfekt-20261027:end -->
+
+<!-- claude:tuerbutton-20261027:start -->
+## Tür-Knopf bei Racks und eigenen Produkten, Cooler-Türen öffnen – 27.10.2026, 11:32 (Europe/Berlin), Claude Code
+
+- **Auftrag:** Tür-Knopf in der Bildleiste fehlt bei Serverschränken und einem selbst angelegten Spind; Cooler-Türen sollen sich öffnen lassen.
+- **Ursachen:** Im Rack war `#tDoors` im HTML fest ausgeblendet, kein Code blendete ihn ein. Bei eigenen Produkten legt der Assistent GLB-Animationen und Unterbaugruppen als „Eigene“ (`custom`) an, und die zählten nicht als Öffnen.
+- **Umsetzung:**
+  - Rack zeigt den Knopf, sobald Türen vorhanden sind.
+  - Neues Merkmal `opens` (alles außer Höhenverstellung) für Sichtbarkeit und Schalten des Knopfs; Beschriftungen und Ansichtsautomatik bleiben gleich.
+  - SideCooler- und WallCooler-Tür als Schwenktür über die Türkinematik (Scharnier links, Kollision mit Nachbarflügel).
+- **Prüfungen (lokal):** 265/265 Tests, Typen, Format, Build. Browser: Knopf bei Serverrack, SideCooler, WallCooler, NT Box sichtbar; Rack- und Cooler-Türen öffnen; Standard-Spind unverändert. Nicht geprüft mit einem echten selbst angelegten Spind aus der Live-Datenbank.
+- **GitHub:** Branch `fix/tuerbutton-cooler`, [PR #44](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/44) offen, nicht gemergt.
+
+<!-- claude:tuerbutton-20261027:end -->
+
+<!-- claude:rack-realismus-20261027:start -->
+## Rack-Konfigurator: Katalogabgleich IT-Rack und Darstellung nach Katalogfotos – 27.10.2026, 10:20 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #482358):** Broschüre IT_Rack_D.pdf und Referenzbilder auswerten, Produkte deutlich realistischer darstellen (komplette Serverlösungen, Kaltgänge, Schränke, PDU-Leisten, Schlösser, Füße, Lüfter, Cooling) und Daten sauber auf den Katalog stützen.
+- **Daten:** Alle 235 Komplettschrank-Bestellnummern des Katalogs (mit Seite) liegen in `docs/rack-katalog/schrank-bestellnummern.json`. Der neue Test `tests/rack-katalog.test.mjs` prüft in beide Richtungen: Der Konfigurator erfindet keine Nummer und erreicht jede Katalognummer. **Druckfehler Katalog S. 57** (PX mit Rückwand 600 × 2.000, 2 Lochwinkel: gedruckt sind die Nummern der 800-mm-Ausführung) ist dokumentiert und muss mit SCHÄFER geklärt werden.
+- **3D:** Kaltgang nach iQdata Cold Section: Rahmen-Schiebetür mit ESG-Fenster (vorher war das Glas durch ein massives Türblatt verdeckt), Muschelgriffe, Schienenträger-Blende, Alu-T/L 50 × 50 × 2, PC-Dach bläulich-transparent, LED-Leuchte im Datenblattmaß 1.197 × 297 mm, Schild „KALTGANG“ entfernt. Sockelecken in Schrankfarbe mit 5 versetzten Langlochreihen und Stellfüßen, Stellfuß Ø 60 mm, Doppel-Lenkrolle, Filterlüfter mit durchgehenden Lamellen, Schwenkhebelgriff langrund mit Zylinder unten, iFlex-Endkappen Alu natur, Wabenlochung in der Fernansicht dichter, RAL 9005 mit sichtbaren Kanten.
+- **Bilder:** `SHOT_VERSION` sv8. Alle 24 Vorlagen (11 Ansichten + Kartenbild) sind neu erzeugt, mit dem neuen Werkzeug `tools/rack/vorlagenbilder.mjs` (Headless-Chrome). Referenzatlas: `docs/rack-katalog/REFERENZATLAS.md`.
+- **Prüfungen (lokal):** 264/264 Tests, Typen, Format und Build ohne Befunde. Im Browser (lokaler Server im Worktree, `/rack`) geprüft: Kaltgangtüren öffnen und schließen, Vorlagen laden die sv8-Bilder, keine neuen Konsolenfehler.
+- **GitHub:** Branch `feat/rack-realismus`, [PR #42](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/42) offen, nicht gemergt, kein Deployment. Worktree `.claude/worktrees/rack-realismus`.
+- **Offen:** Optionsbilder (`rack/assets/options/`) noch alter Stand. SideCooler, BackCooler und Slot-InCooler nicht gegen hochaufgelöste Herstellerfotos geprüft. Langlochmaße am Sockel aus Fotos geschätzt.
+
+- **Nachtrag 27.10.2026, 10:36 (Prompt „Optionsbilder neu, Cooler nachschärfen“):**
+  - SideCooler mit EC-Radialmodulen und V-Wärmeübertragern im Gehäuse (ragten vorher seitlich heraus), Kupferbögen, Steuerungsbox, größeres Sichtfenster.
+  - BackCooler mit Filtermatten G3, Drehgelenken Vor-/Rücklauf (50,5 mm) und Flexschläuchen; IVU mit Display.
+  - Slot-InCooler aus zwei anthrazitfarbenen Modulen mit Lüftern vorne, Elektrobox mit Display und Kupferanschlüssen.
+  - `vorlagenbilder.mjs --teil optionen` erzeugt alle 95 Optionsbilder. IS-1 „Fronttür Stahl“/„Rücktür Glas“ bleiben alt, weil es dafür keinen Komplettschrank gibt.
+  - Vorlagen neu gerendert. 264/264 Tests, Typen, Format und Build ohne Befunde; Kühlgeräte im Browser gesichtet. Commit `1569723`, PR #42 aktualisiert.
+
+- **Nachtrag 27.10.2026, 10:56 (Prompt „jedes Einzelteil, Herstellerbilder, millimetergenau“):**
+  - Cooler nach Herstellerfotos der Website neu gebaut. SideCooler mit geschlossener Stahltür, EC-Modulen mit Nieren-Durchbrüchen und Gitter-Wärmetauscher. Slot-InCooler verzinkt mit schwarzen Säulen. WallCooler auf verzinktem Gestell ohne Gitter. BackCooler mit silberner Mittelleiste.
+  - Zubehör aus Katalog S. 26–36 und 82 als Geometrie.
+  - Stellfußabstand laut Maßtabelle S. 15 korrigiert (534,5 statt 531,5 mm).
+  - Alle Bilder neu erzeugt. 264/264 Tests, Typen, Format und Build ohne Befunde. Commit `796d5df`.
+  - Hinweis: Hochgeladen wurde nur IT_Rack_D.pdf; der Katalog IT-Cooling fehlt.
+
+- **Nachtrag 27.10.2026, 11:10 (Prompt: IT-Cooling-Katalog, Manual, Quickstart, Datenblatt hochgeladen):**
+  - SideCooler nach Manual S. 18–21: V-Wärmeübertrager mit Spritzschutz, Rohrbaugruppe mit Regelventil, Anschluss unten bei 656,1 mm, Kondensat Ø 16,5.
+  - IVU mit 4 Lüftern in einer Reihe (Katalog S. 56).
+  - Slot-InCooler mit Ausblassäule, Display und Tastenfeld (S. 33/34).
+  - Bilder neu. 264/264 Tests, Typen, Format und Build ohne Befunde. Commit `2b338c8`.
+
+<!-- claude:rack-realismus-20261027:end -->
+
+<!-- claude:uebersicht-20261027:start -->
+## Handy-Popup stabil, aufgeräumte Produktübersicht mit automatischen Renders, Ordnerstruktur – 27.10.2026, Claude Code
+
+- **Auftrag (Prompt #480155):** Popup-Animation auf dem Handy (Spind und Rack) ohne Ruckeln und ohne falsches Ein-/Ausblenden; Einstiegsübersicht aufräumen (nur Produkte + „Konfigurieren“, Nutzer weiß immer, wo er ist); jedes neue Produkt automatisch mit Render in der Übersicht, Bild (Ansicht und Konfiguration) wählbar; Ordnerstruktur klären.
+- **Popup:** sticky-Ansatz aus PR #39 übernommen (kein JavaScript je Scrollbild) und nachgebessert: Höhenänderungen durch die Adressleiste vermessen nicht mehr neu und holen kein verschobenes Fenster zurück; 28 px Toleranz beim Lösen (kein Hin- und Herschalten); verschobenes Fenster tritt unterhalb der Ausstattung weich zurück; Parken bleibt bis zum Antippen der Lasche erhalten (auch nach Rückkehr nach oben und durch die Großansicht).
+- **Übersicht:** „Produktwelt“ ersetzt durch „Produkte“: Raster mit Bild, Name, einer Zeile, Preis ab, „Konfigurieren“; Kategoriefilter; Konfigurationsleiste dort ausgeblendet; Kopfzeile markiert den Bereich; im Konfigurator Pfad „Produkte › Name“; „Produkt wechseln“ führt in die Übersicht. Rack gleich aufgebaut, erster Besuch startet in der Übersicht.
+- **Titelbild:** Migration `0010_titelbild` (`products.cover_image`, `cover_meta`) – unabhängig von Versionen, sofort sichtbar. Route `PUT /api/intern/produkte/:id/titelbild`. Kundenansicht rendert auf Anfrage (`editor-preview.js`: capture) freigestellt und zugeschnitten; Produktliste und Assistent erstellen fehlende Bilder automatisch, nach Veröffentlichung wird ein automatisches Bild erneuert; „Diese Ansicht verwenden“ übernimmt Blickwinkel und Ausstattung der Kundenansicht.
+- **Ordner:** `SCHAEFER Konfigurator-Plattform` und `SCHAEFER Rack-Konfigurator` nach `archiv/` (Pfade in Import, Test, launch.json, Doku nachgezogen); `ORDNER.md` erklärt alle Ordner; Root-`.gitignore` für lokale Reste.
+- **Prüfungen (lokal):** 261/261 Tests (neu `tests/titelbild.test.mjs`), Typen, Format, Build. Browser 375×812 und Desktop: Scrollen/Haften/Toleranz, Verschieben nach unten + Zurücktreten, Parken über Hochscrollen hinweg, Lasche; Rack ebenso; automatische Renders für 9 Spind- und 6 Rack-Produkte, gewählte Ansicht übernommen. Nicht auf echtem iPhone geprüft.
+- **GitHub:** Branch `feat/uebersicht-und-mobil` (Basis `origin/main` + PR #39). Kein Deployment ausgelöst.
+
+<!-- claude:uebersicht-20261027:end -->
+
+<!-- claude:iphone-sticky-20261026:start -->
+## iPhone-Fenster auf sticky-Basis, PR #38 zurückgenommen – 26.10.2026, Claude Code
+
+- **Auftrag:** ChatGPT-Stand (PR #38) zurücknehmen; auf dem Handy liefen die Animationen schlechter als am Laptop: geparktes Fenster tauchte beim Hochscrollen vorzeitig wieder auf, Übergang ins Fenster nicht flüssig.
+- **Umsetzung:** Revert von PR #38 (`ffa9958`, kein Force-Push). Bühne haftet jetzt per `position: sticky` (Spalte `display: contents`, Raster bis zum Ende der Ausstattung) – iOS führt sie selbst synchron zum Finger nach; JavaScript schaltet nur an Schwellen (Haften beginnt/endet) und startet kurze CSS-Übergänge (Inhalt mittig, Kamera-Zoom 450 ms, Tasten/Werkzeugleiste/Schatten). Runde Ecken an der Leiste per konkaver Masken, deckender Streifen. Geparkt: Bühne scrollt als normaler Inhalt, haftet nicht, Lasche nur außerhalb des Bildes; erst ganz oben wieder normal. Unten/geparkt/Lasche über Feder; Großansicht wie zuvor.
+- **Prüfungen:** 258/258 Tests, Typen, Format, Build. Browser 390×844: Haften ab Scroll 300 (Streifen 66–274 px), Leinwand bleibt 716×716; Parken→Hochscrollen haftet nicht, Lasche korrekt; Lasche→Fenster haftet; unten→hoch gleitet erst bei auftauchender Bühne zurück; Großansicht hin/zurück; Rack haftet; Desktop unverändert. Nicht auf echtem iPhone geprüft.
+
+<!-- claude:iphone-sticky-20261026:end -->
+
+<!-- claude:iphone-20261026:start -->
+## iPhone-Optimierung: schwebende 3D-Ansicht, Großansicht, Touch – 26.10.2026, Claude Code
+
+- **Auftrag (Prompt #453835):** Konfigurator perfekt fürs iPhone: beim Konfigurieren eine frei platzierbare „Medienwiedergabe“ (Bild-in-Bild), an den Rand schiebbar und per Pfeil zurückholbar; hohe Usability, kein Text läuft aus Buttons, Zoomen/Drehen einfach und zuverlässig, aufgeräumt wie eine App.
+- **Umsetzung:** neues Modul `public/assets/js/stage-float.js` (Konfigurator und `/rack`): bis 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als Fenster (Platzhalter hält die Höhe, kein Seitensprung), ziehen + Einrasten an der näheren Seite, Schnippen/Pfeil parkt am Rand mit Lasche, zwei Finger skalieren, Lage gespeichert. Antippen → Großansicht (ersetzt das auf dem iPhone fehlende Element-Vollbild; auch das Vollbild-Symbol), ein Finger dreht frei, zwei zoomen, „Zur Auswahl“/Zurück-Geste kehrt an die Scrollstelle zurück. `public/assets/css/mobile.css`: Dialoge als Blatt von unten, Eingabefelder 16 px (kein iOS-Zoom), sichere Ränder (Notch/Home-Leiste), Tippflächen ≥ 40 px, kein Doppeltipp-Zoom. `product-controls.js`: `touchScroll` (senkrechtes Wischen scrollt nur angedockt). Fehler `yieldTask is not defined` in `product-stage.js` behoben (Standbilder bei verdecktem Tab).
+- **Prüfungen (lokal):** 256/256 Tests (neu `tests/stage-float.test.mjs`), Format, Typen, Build ohne Befunde. Browser (375×812, 320×640, 844×390, 1440×900): Fenster erscheint/dockt, Ziehen/Parken/Lasche, Großansicht hin/zurück inkl. Verlauf und Scrollposition, Drehen des Geräts, Rack identisch, Desktop unverändert, kein Überlauf in Buttons. Nicht auf echtem iPhone geprüft.
+- **GitHub:** Branch `feat/iphone-optimierung` (Worktree `.claude/worktrees/iphone`).
+
+- **Nachbesserung (Prompt „wie bei Apple“):** Fenster jetzt in voller Kartenbreite und flacher (58 % der Breite), rastet oben/unten ein; volle Bedienung im Fenster (drehen in alle Richtungen, zoomen, Türpunkte); Verschieben über Griff oben, Pfeil/Schnippen parkt am Rand; Großansicht über Symbol im Fenster. Einheitlicher Eckenradius (20 px) für Bühne, Fenster, Karten, Platzhalter, Dialogblätter; Werkzeugleiste konzentrisch. Lesefokus und Sprungziele berücksichtigen das Fenster. Kamera passt sich beim Wechsel ins Fenster an. 258/258 Tests.
+
+- **Nachbesserung „wie bei Apple“:** Fenster in voller Kartenbreite und flacher (58 % der Breite), rastet oben/unten ein; volle Bedienung im Fenster (drehen, zoomen, Türpunkte); Verschieben über Griff oben, Pfeil/Schnippen parkt am Rand; Großansicht über Symbol im Fenster. Einheitlicher Eckenradius (20 px) für Bühne, Fenster, Karten, Platzhalter und Dialogblätter, Werkzeugleiste konzentrisch. Lesefokus und Sprungziele berücksichtigen das Fenster; Kamera passt sich beim Wechsel ins Fenster an.
+
+- **Ruckelfreie Übergänge (Apple-Animationen):** Die 3D-Leinwand behält beim Wechsel ins Fenster ihre Größe (kein Neuanlegen der Puffer); das Fenster zeigt nur einen skalierten Ausschnitt, das Modell gleitet per Kamera-Zoom im Bildschirmtakt ins Band (iOS-Federkurve, 520 ms). Andocken umgekehrt. Großansicht wechselt die Größe unsichtbar und blendet erst danach weich auf/ab. Entfernt: Render-Sperre (`motionUntil`) und Kamera-Neueinpassung beim Übergang – beides verursachte das Stocken. 259/259 Tests.
+
+- **Scrollgekoppelter Übergang (beide Richtungen):** Keine Zeitanimation mehr beim Schweben/Andocken. Die Bühne scrollt nativ, wird oberhalb der Leiste mit runden Ecken ausgeschnitten, das Modell bleibt mittig und zoomt mit; beim Erreichen der Fensterhöhe Wechsel in die feste Lage mit identischem Bild (Messung: ≤ 0,6 px Versatz am Wechselpunkt, sonst nur der Scrollschritt). Liegt das Fenster nicht an der Grundposition (unten, geparkt, Querformat), gleitet es per Feder, die dem bewegten Ziel jedes Bild folgt. Unterhalb der Ausstattung blendet es weich aus. Geprüft 320×568, 375×667, 390×844, 430×932, 768×1024, 844×390, 1024×768; Rack identisch. 260/260 Tests.
+
+- **Keine harten Wechsel mehr (Rückweg vom Rand/unten):** Feder 2. Ordnung (`dampedStep`, startet aus der Ruhe bzw. mit dem Fingerschwung, rollt ohne Nachwippen aus). Ein gemeinsamer Fortschritt `--mp` blendet Werkzeugleiste, Fenster-Tasten und Schatten auf jedem Weg stufenlos über; Schatten als eigene Ebene auch im Fenster; Lasche gleitet aus dem Rand. Großansicht wächst als Karte aus der aktuellen Stelle und schrumpft dorthin zurück. Messung bei 120 Hz: Deckkraft ≤ 0,13 je Bild, kein Umschalten am Landepunkt. 260/260 Tests.
+
+<!-- claude:iphone-20261026:end -->
+
+## Gemeinsame Rack-/Spind-Produktpflege und Kameraführung – 26.10.2026, Codex
+
+- Grundlage: GitHub `main` nach Merge von PR #34 (`2bfff0a`); per GitHub-Compare bestätigt identischer Quellbaum zum lokal vorhandenen `eff38a5`. Originalcheckout samt offenen KI-/UX-Änderungen unverändert erhalten. Separater Checkout `/tmp/schaefer-konfigurator-gemeinsam`, Branch `codex/rack-spind-gemeinsam`.
+- Gemeinsame Produktliste, Erstellungsdialog und sechs Schritte des Produktassistenten für beide Bereiche. Rack-Fachfelder als Adapter statt eigenem Editor-/Speicher-/Freigabeablauf; auch Bilder, Kennwerte, Konfliktschutz, Versionswiederherstellung und Archivstatus verfügbar.
+- Rack-Modellquellen werden direkt für die gemeinsame Editorbühne bereitgestellt; echte Kundenansicht als unspeichernde Live-Entwurfsvorschau. Dieselben Animationspunkte wie beim Spind; Beschriftung, Sichtbarkeit und Position je Türseite editierbar. Anschläge und Kollisionen aus der bestehenden Rack-Kinematik bleiben erhalten.
+- Gemeinsame Scroll-/Kameraführung: manuellen Ausschnitt bei Änderungen im selben Merkmal erhalten; beim Wechsel des sichtbaren Merkmals erneut automatisch führen. Geöffnete Türen beim Modellwechsel übernehmen.
+- Prüfungen: Typprüfung, Formatprüfung und Build bestanden. 253/253 Tests beim finalen vollständigen Lauf mit temporärem In-Memory-HTTP-Transport (Anfragen an echte Handler/PGlite, keine TCP-Sockets). Enthält neue Tests zu Kamerakontext, Rack-Modulauslieferung, allen sechs Modellgeometrien, Speichern/Veröffentlichen der Punkte und Türzustand.
+- Grenze der Prüfung: reguläres `npm test` kann hier keine lokalen Ports öffnen (EPERM). Browserprüfung der lokalen Datei wurde von der URL-Sicherheitsrichtlinie abgewiesen; daher kein visueller End-to-End-Nachweis. Keine Produktionsdaten geändert, kein Merge/Produktionsdeployment ausgelöst.
+
+<!-- claude:rack-ausbau-20261026:start -->
+## Rack-Bereich: Datenbank, eigener Mitarbeiterbereich, Produktpflege – 26.10.2026, 10:59 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #448701):** Rack-Konfigurationen in die Datenbank; 3D-Knopf weg und Bedienung wie beim Spind; Mitarbeiterbereich wie beim Spind, aber nur mit Rack-Produkten (zwei Bereiche, eine Infrastruktur, Konten für beide); Produktpflege inkl. Anlegen; präsentationsreif, Modelle optimiert.
+- **Umsetzung:** Migration 0009 (`products.area`); Rack-Produkte als Produktversionen (`engine: 'rack'`, 6 Startprodukte mit Vorlagen und Shop-Preisen); Server-Rack-Engine (`server/lib/rack-engine.js`, node:vm mit rack/src) rechnet beim Speichern neu; Rack-Konfigurator mit Produkten aus der DB, Konto-Funktionen (Speichern, Senden, Mitarbeiter für Kunden, Vorgang öffnen, Als Vorlage speichern, Entwurf testen), 3D-Knopf entfernt (Kamerafahrten); `/rack` für Mitarbeiter- und Kundenkonten (sonst Anmeldeseite, `RACK_OEFFENTLICH=1` für Gäste); `/rack/intern` = Mitarbeiterbereich IT-Racks (Listen, Kennzahlen, Aufgaben, Suche nach Bereich); Rack-Produktpflege `rack-produkt.js` (5 Schritte, Preise je Bestellnummer inkl. aller Komplettschränke). Leistung: Nahansicht der Wabenlochung erst bei Bedarf (Grafikspeicher ~halbiert). Fehler im Kundenportal behoben (leere Seite für angemeldete Kunden, auch auf main).
+- **Prüfungen (lokal, belegt):** 242/242 Tests (neu `tests/rack-db.test.mjs`), Format, Typen, Build ohne Befunde. Browser: Mitarbeiter speichern/öffnen/Vorlage, Produktpflege Preis → Veröffentlichen v2 → Preis im Konfigurator, Kunde senden → Portal. Lokale Testkonten nur in lokaler PGlite.
+- **GitHub:** Branch `feat/rack-ausbau` (Commits `14b2437`, `3975b12`), [PR #34](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/34) offen. Kein Deployment ausgelöst.
+- **Offen:** IS-1-Schrankpreise fehlen (nur öffentliche Shop-Preise vorhanden) → in Produktpflege eintragen; Anfragen per E-Mail-Benachrichtigung wie im Spind-Bereich ungeprüft; nach Merge legt die Erstbefüllung die 6 Rack-Produkte in Produktion an.
+
+<!-- claude:rack-ausbau-20261026:end -->
+
+<!-- claude:rack-bereich-20261026:start -->
+## Rack-Konfigurator als versteckter Bereich /rack in Live – 26.10.2026, 09:31 (Europe/Berlin), Claude Code
+
+- **Auftrag (Prompt #448022):** Rack-Konfigurator auf das Niveau des Live-Konfigurators bringen; vorher Backup des lokalen Stands; in Live als komplett eigener Bereich, nur über Umweg erreichbar, alles hinter Passwort.
+- **Backup:** Branch `backup/lokal-2026-10-26` (Commit `4b4ef68`, gepusht) mit allen lokalen Änderungen und nicht versionierten Dateien des Checkouts (`codex/ki-produktpaket`, ohne node_modules/PGlite). Zusätzlich Archiv `~/Documents/Documents/Backups/Schaefer-IT-Systeme-lokal-2026-10-26.tar.gz` (305 MB). Arbeitsbaum und Index des Hauptcheckouts unverändert.
+- **Umsetzung:** `schaefer-konfigurator-live/rack/` (Quellen aus `SCHAEFER Rack-Konfigurator/src2`, Laufzeitbilder 23 MB). Design auf Live-Designsystem „Werkstattlicht“ umgestellt (Kopfzeile mit Wortmarke „SCHÄFER IT-Systems“, Konfigurationsleiste, Vorlagen-Karten, nummerierte Kategorien, Werkzeugleiste, Zusammenfassung, Fußzeile); Katalog, Regeln, 3D, Prüfbericht, Exporte unverändert. Auslieferung nur über `server/lib/rack.js`: Entwicklerpasswort UND Mitarbeiteranmeldung (bleibt auch bei `ZUGANG_AKTIV=0`), ohne Anmeldung → `/intern?weiter=/rack` → nach Login zurück; Bilder `private`, Seite `no-store`, `noindex`; nichts unter `public/` (Vercel-Umleitung auf Funktion, `includeFiles rack/**`). Einstieg: Konto-Menü im Mitarbeiterbereich „Rack-Konfigurator (intern)“ oder direkte Adresse. Keine Migration.
+- **Prüfungen (lokal, belegt):** `npm test` 234/234 (neu `tests/rack.test.mjs`, 7 Tests), Typprüfung, Formatprüfung, Build ohne Befunde. Browser (lokaler Worktree-Server Port 5194, lokales Testkonto `rack-test@firma.example` nur in lokaler PGlite): Weiterleitung/Login/Rücksprung, 3D, Vorlagen, Optionen, Zusammenfassung, Menü, Produktwelt, Projekte, Handy 375 px ohne Querscrollen, keine Konsolenfehler.
+- **GitHub:** Branch `feat/rack-bereich`, Commit `7b1d59f`, [PR #33](https://github.com/JHeinbach/Schaefer_Konfigurator/pull/33) offen (nicht gemergt). Kein Vercel-Deployment ausgelöst. Arbeit im Worktree `.claude/worktrees/rack-bereich` (Basis `origin/main` `8214530`), damit die uncommitteten Codex-Änderungen im Hauptcheckout unberührt bleiben.
+- **Offen/nächste Schritte:** PR prüfen/mergen, Vorschau-Deployment (Funktionspaket +~25 MB) testen; Rack-Projekte serverseitig speichern/teilen (Migration nötig); Anfrageweg an Live-Vorgänge anbinden; `SCHAEFER Rack-Konfigurator/` als Altstand belassen, Weiterentwicklung in `schaefer-konfigurator-live/rack/`.
+
+<!-- claude:rack-bereich-20261026:end -->
 
 <!-- codex:mitarbeiter-ux-20261022:start -->
 ## Mitarbeiter-UX und originale Kundenvorschau – 22.10.2026, Codex
@@ -23,43 +192,6 @@
 <!-- codex:mitarbeiter-ux-20261022:end -->
 
 # SCHÄFER Konfigurator – Übergabestatus
-
-<!-- codex:rack-offline-library-20261027:start -->
-## Offline-Modellbibliothek Rack/Cooling - 27.10.2026, 11:16 (Europe/Berlin), Codex
-
-### Lieferung v0.1.0 - 27.10.2026, 11:59 (Europe/Berlin), Codex
-
-- **Lokal bereit:** `RACK_COOLING_DIGITAL_LIBRARY/blender/SCHAEFER_Rack_Cooling_Library.blend` (13 Szenen, 517 Asset-Collections), 517 Einzelmodule und acht vollständige Beispiel-/CONFIG-GLBs, drei kleine eigenständige CONFIG-Blenderdateien und zehn Renderansichten. Ganze Bibliothek als `deliverables/SCHAEFER_Rack_Cooling_Library_v0.1.zip`, 266.816.831 Byte (ca. 267 MB), CRC geprüft. SHA-256: `ba8849524e83b4d7ee590e4f13ed6e013421b56bfae32c6f193b7384e876c4ef`.
-- **Digitalisierung/Zuordnung:** 263 Seiten, 1.062 Roh-Tabellenzeilen, fünf per SHA-256 identische Original-PDFs, 399 eindeutige eingebettete Originalbilder/418 Seitenverwendungen. 235 eindeutige Rack-Bestellnummern in 237 Rezeptzeilen, 33 NT-Varianten, 100 Cooling- und 351 Zubehörzuordnungen. Alle neu zugeordneten Nummern gegen ihre angegebene Originalseite geprüft.
-- **Umsetzung:** Parametrische Blech-/Lochgeometrie, gemeinsame Meshdaten für wiederkehrende Lochblechbänder, Montageanker, benannte Tür-/Auszugsgelenke, Farbzonen nach bestehender Plattformpalette (RAL 9005/7035). Versionsgetrennte CW2017/CW2022/Enterprise2026-Codes; unbekannte/spezielle Montagegeometrie wird nicht still ersetzt. `exports/kit.json`, Assetindex, tatsächliche Modellzuordnungen und lokale JSON-Montage vorbereitet.
-- **Prüfungen (final):** **525/525 GLBs**: vollständiger Khronos-Lauf ohne Meldungslimit, **0 Fehler/0 Warnungen**; vorhandene Plattformprüfung für Container, Namen und Modellzuordnungen ohne Befunde. **666/666** native Geometrie-/Quellen-/Topologie-/Farbprüfungen nach erneutem Öffnen erfolgreich. **17/17** Katalogtests erfolgreich. Kit-Schema und alle 517 Modulpfade gültig. **13/13** OpenCascade-STEP-Schnittstellenreferenzen gültig, HE-Höhen und Loch-Abzugsvolumen stimmen. Drei CLI-Montagen (Rack, Hybrid mit vier Lüftern/Anschluss oben, dreiteilige NT Box) erfolgreich. Zehn finale Ansichten gerendert, alle visuell gesichtet. Größte GLB 26,61 MiB; alle unter 80 MiB, fünf Komplettdateien über 15 MiB.
-- **Grenze des Ergebnisses:** Dies ist eine geprüfte **Rekonstruktions-/Arbeitsbibliothek**, noch keine lückenlos fertigungsgenaue Herstellerbibliothek für alle denkbaren Konfigurationen. Proprietäre Profile, Falze, Scharnier-/Montagepunkte, Impeller, Kupplungen und Innenbauteile bleiben teilweise B/D. ProtectaCool-Innenaufbau, WallCooler und einige Halter/Kabeltrassen-/Sensoroptionen sind nicht vollständig als belastbare Geometrie erstellt. Fehlende Herstellermaße, elf Quellenkonflikte und offene Web-LOD stehen in `OFFENE_MASSE.md`, `data/conflicts.json` und `qa/QUALITY_REPORT.md`. Keine allgemeine Kollisions-/Hersteller-/Thermikfreigabe behauptet.
-- **Repository/Sicherung:** Hauptcheckout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `codex/ki-produktpaket`, Commit `7f8fc0f84a7710784861316d66ff38203a94ed0b`; Bibliothek untracked/lokal, eigener Statusnachtrag lokal, fremde Änderungen erhalten. Kein Branchwechsel, regulärer Commit/Push oder Deployment durch diese Arbeit. AgentHub-Privatsicherung getrennt; vier große Basisartefakte plus ZIP überschreiten 20 MiB und werden davon ausgelassen. Vollständige GitHub-Sicherung nicht bestätigt.
-- **Blender-UI:** Bei der rein lesenden App-Prüfung war bereits eine ungespeicherte `Untitled`-Szene offen. Diese wurde nicht überschrieben; zum Ansehen die neue `.blend` separat öffnen.
-- **Nächste Schritte:** v0.1 in Blender fachlich sichten; fehlende generationseindeutige Hersteller-CAD/Detailzeichnungen oder Messungen ergänzen, B/D-Konturen und Montagepunkte ersetzen und erneut prüfen. Danach Web-LOD, Rezeptlader und Integration gesondert umsetzen.
-
-### Verlauf der Zwischenstände
-
-### Zwischenstand M2 - 27.10.2026, 11:48 (Europe/Berlin)
-
-- **Lokal erstellt:** 517 Blender-Asset-Collections und Einzel-GLBs, 13 Inspektionsszenen; 235 Rack-Artikel, 33 NT-, 100 Cooling- und 238 Zubehörzuordnungen. Kleine separate CONFIG-Dateien per JSON-Montage.
-- **Quellen:** Fünf Original-PDFs mit SHA-256 lokal gebündelt, 399 eindeutige Originalbilder/418 Seitenverwendungen, alle 263 Seiten als Text/Tabellen.
-- **Geprüft:** 17 Katalogtests, 664 native Geometrie-/Quellen-/Topologieprüfungen und 13 OpenCascade-Schnittstellenprüfungen bestanden. Drei echte CLI-Montagen erfolgreich. Vorheriger GLB-Lauf 522/522 ohne Fehler/Warnungen; abschließender Lauf nach RAL-Palettenabgleich und inklusive CONFIG-Dateien noch ausstehend.
-- **Qualitätsgrenze:** Vollständige Herstellergeometrie noch nicht erreicht; genaue Profile/Scharnierlagen/Innenbauteile fehlen. Teilweise B/D-Rekonstruktionen; ProtectaCool/WallCooler/einige Kleinteile als offene Geometrie dokumentiert. `README_DE.md` und `OFFENE_MASSE.md` erklären den Stand.
-- **Nächster Schritt:** letzte Farb-/QA-/Render-Runde, ZIP/Qualitätsbericht, Abschlussdokumentation. Weiterhin nur lokal, keine Website-Integration. Große Dateien >20 MiB werden von der automatischen Sicherung ausgelassen.
-
-### Verlauf M1
-
-- **Auftrag #484216:** Fünf gelieferte PDFs komplett digitalisieren; maximale Genauigkeit, austauschbare Einzelteile für Konfigurationen; zuerst Blender, Website-Integration später.
-- **Pfad:** `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/RACK_COOLING_DIGITAL_LIBRARY`. Repository JHeinbach/Schaefer_Konfigurator; realer Hauptcheckout Branch `codex/ki-produktpaket`, Commit `7f8fc0f84a7710784861316d66ff38203a94ed0b`; bestehende fremde lokale Änderungen erhalten.
-- **M1 lokal abgeschlossen:** 263 Seiten (92+76+82+7+6), Text/Tabellen JSON, Vorschaubilder, 29 Zeichnungs-/Datenseiten PNG+SVG. 1.062 Roh-Tabellenzeilen, 759 Artikel-Erwähnungszeilen, 237 Rack-Rezeptzeilen/235 eindeutige Nummern, 33 NT-Varianten und 512 Moduldefinitionen.
-- **Qualität:** Quellen und A/B/C/D; elf Konflikte. Gedruckte IS1-Höhentabelle unplausibel (Bild bestätigt), zwei PX-Zeilen mit doppelten Nummern gesperrt. Drei getrennte SideCooler-Codeschemata (2017/2022/2026) wegen abweichender Positions-/Sockelkodierung. Keine Hersteller-Fertigungsgenauigkeit für fehlende Profil-/Scharnier-/Innenmaße behauptet.
-- **Prüfungen:** Alle fünf PDFs vollständig extrahiert, kritische Manual-Zeichnungen20/21 sowie Rack15 und Cooling71 visuell geprüft.
-- **In Arbeit:** Parametrische Blender-Geometrie, Einzel-GLBs, Montageanker/Bewegungen, Ansichten und unabhängige Exportprüfungen.
-- **Veröffentlichung:** Nur lokal/uncommitted; keine Website-Integration, kein Deployment. AgentHub-Backups separat.
-- **Gemeinsamer Status:** Diese bestehende Obsidian-Notiz ist der redaktionelle Einstieg; Bibliotheks-README/QA ergänzen technische Einzelheiten.
-<!-- codex:rack-offline-library-20261027:end -->
-
 
 <!-- codex:ki-baugruppen-online-20261022:start -->
 ## Baugruppen-Workflow online – 22.10.2026, 14:11 (Europe/Berlin), Codex
@@ -426,11 +558,3 @@ Noch offen: Fertigungsgenauigkeit aller Modelle, Kollisions-/Kabelphysik, echte 
 ## Prüfungen wiederholen
 
 Im Plattformordner `npm test` und `npm run build`. Mutierende Smoke-Prüfungen nur gegen eigenes Testsystem: `BASE=http://localhost:5181 npm run smoke`, zuvor Server mit getrenntem `DATA_DIR` starten. Hauptvorschau verwendet `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/schaefer-preview-data`; Testvorschau `/Users/jakobheinbach/Documents/Codex/2026-10-09/k/work/cms-test-data`. Keine Demo-Zugänge in Statusnotizen kopieren.
-
-## Rack/Cooling: Exaktheitsprüfung – 27.10.2026, 12:40 (Europe/Berlin), Codex
-
-- Nutzer verlangt exakte, schraubengenaue Modelle ohne Ausnahmen und stellt klar, dass keine vorhandenen CAD-Modelle bereitstehen; CAD soll neu erstellt werden.
-- Alle 517 vorhandenen Module sind laut Metadaten Rekonstruktionen für Visualisierung, keines ist als schraubengenau belegt. Beispiel: generischer Schraubenkopf ohne vollständiges Gewinde; Ventilatorschaufeln vereinfacht. Die fünf PDFs enthalten keine durchgängigen Fertigungszeichnungen und Montagekoordinaten. Lokale Suche und öffentlich geprüfte Herstellerseite lieferten keine passenden Original-CAD-Baugruppen.
-- Lokal neu: `RACK_COOLING_DIGITAL_LIBRARY/EXAKTHEIT_PRUEFUNG.md` mit konkreten Quellenbelegen, Grenzen und benötigten Fertigungsunterlagen bzw. Messmöglichkeiten. Keine Modellgeometrie geändert; keine Fertigungsfreigabe.
-- Nächster Schritt: Verfügbarkeit vollständiger Fertigungszeichnungen/Stücklisten oder physischer Teile zur Vermessung klären und dann Bauteil für Bauteil ohne unbelegte Annahmen neu modellieren. Die Website bleibt unverändert.
-- Checkout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `codex/ki-produktpaket`, HEAD `7f8fc0f`; lokale Änderungen/ungesicherte Bibliothek bleiben uncommittet. Kein eigener Commit, Push oder Deployment. Bestehende Fremdänderungen erhalten. Projektnotiz: `/Users/jakobheinbach/Documents/Documents/Obsidian Vault/01 Projekte/SCHÄFER Konfigurator.md`.

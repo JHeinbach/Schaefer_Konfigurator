@@ -156,13 +156,13 @@ export class Stage {
 
   /** Neues Modell zeigen. keepView: Blickrichtung und Abstand relativ beibehalten */
   setModel(group, { keepView = true } = {}) {
-    const old = this.model;
+    const old = this.model, previous = new Map(Object.entries(this.anims || {}).map(([id, a]) => [id, a.value || 0]));
     if (old) { this.scene.remove(old); disposeOwned(old); }
     this.tweens = []; this.model = group; this.scene.add(group);
-    group.traverse(o => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
+    group.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
     this.anims = group.userData.anims || {};
     this.modelButtons.set(group.userData.hotspots);
-    for (const a of Object.values(this.anims)) a.set(a.value || 0);
+    for (const [id, a] of Object.entries(this.anims)) { a.value = previous.get(id) ?? a.value ?? 0; a.set(a.value); }
     const assemblyBounds = group.userData.assemblyBounds;
     const box = assemblyBounds ? new THREE.Box3(new THREE.Vector3(...assemblyBounds.min), new THREE.Vector3(...assemblyBounds.max)) : new THREE.Box3().setFromObject(group, true);
     const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
@@ -175,7 +175,7 @@ export class Stage {
     this.cs.cam.far = Math.max(0.6, size.y * 0.35); this.cs.cam.updateProjectionMatrix();
     this.cs.dirty = true;
     if (!old || !keepView || !this.userMoved) this.setView(group.userData.defaultView || 'perspektive', { animate: !!old && !reduceMotion() });
-    else this.refit();
+    // keepView erhält Position und Ziel auch beim Austausch der Geometrie.
     this.updateDims();
     this.invalidate();
   }
@@ -240,11 +240,14 @@ export class Stage {
   animate(id, to, ms = 900) {
     const a = this.anims[id]; if (!a) return;
     if (reduceMotion()) { a.value = to; a.set(to); this.cs.dirty = true; this.invalidate(); return; }
+    // Gleiche Feder wie in der Kundenansicht (product-stage): Einzelteile, Baugruppen und Baukästen bewegen sich identisch
+    const old = this.tweens.find(t => t.id === id);
     this.tweens = this.tweens.filter(t => t.id !== id);
-    this.tweens.push({ id, from: a.value || 0, to, start: performance.now(), ms: ms * Math.max(0.3, Math.abs(to - (a.value || 0))) });
+    this.tweens.push({ id, to, vel: old?.vel || 0, last: performance.now() });
+    a.target = to;
     this.invalidate();
   }
-  toggle(id) { const a = this.anims[id]; if (a) this.animate(id, (a.value || 0) > 0.5 ? 0 : 1); }
+  toggle(id) { const a = this.anims[id]; if (a) this.animate(id, (a.target ?? a.value ?? 0) > 0.5 ? 0 : 1); }
 
   /* ---------- Bemaßung ---------- */
   setDims(on) { this.showDims = on; this.updateDims(); this.invalidate(); }
@@ -293,8 +296,12 @@ export class Stage {
     }
     if (this.tweens.length) {
       for (const tw of this.tweens) {
-        const k = tw.ms ? Math.min(1, (t - tw.start) / tw.ms) : 1; const a = this.anims[tw.id]; if (!a) { tw.done = true; continue; }
-        a.value = tw.from + (tw.to - tw.from) * ease(k); a.set(a.value); if (k >= 1) tw.done = true;
+        const a = this.anims[tw.id]; if (!a) { tw.done = true; continue; }
+        const dt = Math.min(.05, Math.max(0, (t - tw.last) / 1000)); tw.last = t;
+        const k = 34, c = 2 * Math.sqrt(k) * 0.9, acc = k * (tw.to - (a.value || 0)) - c * tw.vel;
+        tw.vel += acc * dt; a.value = Math.max(0, Math.min(1, (a.value || 0) + tw.vel * dt));
+        if (Math.abs(tw.to - a.value) < 1e-3 && Math.abs(tw.vel) < 1e-3) { a.value = tw.to; tw.done = true; }
+        a.set(a.value);
       }
       this.tweens = this.tweens.filter(x => !x.done); this.cs.dirty = true; busy = true;
     }
@@ -353,6 +360,7 @@ export class Stage {
 
 export function disposeOwned(root) {
   root.traverse(o => {
+    if (o.isInstancedMesh) o.dispose();
     if (o.isMesh && o.name && o.name.startsWith('zusammengefasst:')) o.geometry.dispose();
     if (o.userData && o.userData.ownGeometry && o.geometry) o.geometry.dispose();
     if (o.userData?.ownMaterial) for (const mat of (Array.isArray(o.material) ? o.material : [o.material])) { for (const t of mat?.userData?.surfaceTextures || []) t.dispose(); mat?.dispose(); }

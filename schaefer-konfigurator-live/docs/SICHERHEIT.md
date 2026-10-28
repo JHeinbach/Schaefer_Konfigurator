@@ -20,6 +20,7 @@ Stand: 19.10.2026 · gilt für den Ordner `schaefer-konfigurator-live`
 14. [Was tun bei einem Sicherheitsvorfall?](#14-was-tun-bei-einem-sicherheitsvorfall)
 15. [Nachweise (Tests)](#15-nachweise-tests)
 16. [Verfügbarkeit und Angriffsfestigkeit (seit 19.10.2026)](#16-verfügbarkeit-und-angriffsfestigkeit-seit-19102026)
+17. [Bereich IT-Racks: /rack und /rack/intern (seit 26.10.2026)](#17-bereich-it-racks-rack-und-rackintern-seit-26102026)
 
 ---
 
@@ -69,7 +70,8 @@ Grundsätze:
 Solange die Umgebung nicht für Kunden freigegeben ist, ist **die ganze Seite** hinter einem Entwicklerpasswort:
 
 - Ohne gültiges Cookie zeigt jede Seite nur die Zugangsseite; Dateien und Schnittstellen antworten mit 401.
-- Das Cookie enthält **nicht** das Passwort, sondern eine HMAC-SHA-256-Signatur über das Ablaufdatum (Standard 7 Tage). Ohne `ZUGANG_SCHLUESSEL` lässt es sich nicht fälschen; nur die eindeutige Schreibweise der Signatur wird angenommen.
+- Das Cookie enthält **nicht** das Passwort, sondern eine HMAC-SHA-256-Signatur über das Ablaufdatum. **Ein Browser bleibt 3 Tage drin** (`ZUGANG_TAGE`, erlaubt 1–7), danach muss das Entwicklerpasswort erneut eingegeben werden; Zugänge laufen nicht von selbst weiter. Ältere Cookies, die noch länger gelten würden (z. B. mit 7 Tagen ausgegeben), lehnen Middleware und Server sofort ab.
+- **Wer ist reingekommen?** Jede Eingabe (Zugang erteilt, falsches Passwort, Sperre) wird mit Zeit, Netzadresse und Gerät protokolliert; die Verwaltung sieht die letzten 30 Tage unter „Zugangscodes“ → „Zugänge mit Entwicklerpasswort“. Ohne `ZUGANG_SCHLUESSEL` lässt es sich nicht fälschen; nur die eindeutige Schreibweise der Signatur wird angenommen.
 - Das Passwort wird in konstanter Zeit verglichen; Versuche werden gedrosselt (6 je 15 Minuten und Adresse, atomar gezählt) und protokolliert.
 - **Globale Obergrenze** gegen verteiltes Durchprobieren aus vielen Netzen: Nach 60 falschen Passwörtern in 15 Minuten (über alle Adressen) nimmt die Seite 15 Minuten lang **keine Passworteingabe** an. Bereits ausgegebene Zugänge und Einmal-Codes funktionieren weiter. Protokolleintrag `zugang-gesperrt`.
 - `ZUGANG_AKTIV` wird in Middleware und Server gleich ausgelegt: Nur ein ausdrückliches `0`, `nein`, `false` oder `aus` schaltet den Schutz ab; Tippfehler lassen ihn an.
@@ -129,6 +131,8 @@ Warum nicht Vercels eigener Passwortschutz? Der ist an den kostenpflichtigen Pro
 | Unveröffentlichte Modelle/Bilder | ✔ | ✔ | ✔ | – |
 | Eigene und freigegebene Konfigurationen | – | – | – | ✔ |
 | Protokoll | ✔ | – | – | – |
+
+**Bereiche (seit 27.10.2026, Migration 0011):** Zusätzlich zur Rolle legt die Verwaltung unter „Team & Freischaltung“ fest, für welchen Konfigurator eine Person arbeitet: **Betriebseinrichtungen** (`/intern`), **IT Systems** (`/rack/intern`) oder **beide**. Die Verwaltung sieht immer beide. Wer nur einen Bereich hat, sieht nur dessen Produkte und Konfigurationen (Listen, Kennzahlen, Suche, Aufgaben, SAP-Export, Abruf per Nummer); der andere Mitarbeiterbereich leitet um, Schnittstellen antworten mit 403 `bereich`, Datensätze des anderen Bereichs wie „nicht gefunden“. Ohne IT Systems zeigt `/rack` einen Hinweis statt des Konfigurators. Kunden und Team bleiben gemeinsam. Bestehende Konten haben zunächst „beide“. Prüfung: `server/lib/permissions.js` (`areasOf`, `canArea`), `server/lib/auth.js` (`requireArea`), `quoteService.staffScope`.
 
 Fremde Datensätze werden wie „nicht gefunden“ behandelt – es lässt sich nicht einmal erkennen, dass es sie gibt. Interne Notizen und Kontaktdaten aus Gast-Anfragen sieht der Kunde nie.
 
@@ -260,3 +264,11 @@ Was die Tests **nicht** abdecken: Last-/Penetrationstests, Verhalten unter echte
 
 - Die globale Obergrenze der Passworteingabe kann ein Angreifer bewusst auslösen, um neue Passwort-Anmeldungen für 15 Minuten zu verhindern (bestehende Zugänge und Codes laufen weiter). Abwägung zugunsten der Vertraulichkeit; bei Bedarf über die Firewall-Regel oben abfangen.
 - Zwei-Faktor-Anmeldung für Mitarbeiter fehlt weiterhin (siehe Abschnitt 12) – wichtigster nächster Schritt vor dem öffentlichen Start.
+
+## 17. Bereich IT-Racks: /rack und /rack/intern (seit 26.10.2026)
+
+- **Zwei Schranken für den Konfigurator:** Entwicklerpasswort (Middleware bzw. `server/app.js`) und ein Konto – Mitarbeiter **oder** Kunde (`server/lib/rack.js`). Ohne Konto erscheint nur eine Anmeldeseite ohne Konfigurator-Code; Bilder und der Rack-Katalog (`/api/katalog?bereich=rack`) antworten 401. Gastanfragen zu Rack-Produkten lehnt `/api/anfrage` ab. Nur `RACK_OEFFENTLICH=1` öffnet den Konfigurator für Gäste.
+- **Mitarbeiterbereich `/rack/intern`:** dieselbe Anwendung wie `/intern` (Anmeldung mit Zwei-Faktor, Rechte je Rolle). Die Kopfzeile `X-Bereich` filtert nur Listen; jede Schnittstelle prüft Anmeldung und Rechte unverändert. Produkte werden nur im eigenen Bereich angelegt.
+- **Nichts im CDN:** Seite und Bilder liegen unter `rack/`, nicht unter `public/`; Bilder `Cache-Control: private`, Seite `no-store`, alles `noindex`. Nur Dateien innerhalb `rack/assets` mit bekanntem Typ; `..`-Ausbrüche liefern 404.
+- **Preise kommen nie aus dem Browser:** `server/lib/rack-engine.js` rechnet beim Speichern mit dem Katalogcode in einem abgeschotteten `node:vm`-Kontext (ohne Netz-, Datei- und Prozesszugriff, Zeitlimit beim Laden) neu und übernimmt nur bekannte Merkmale.
+- **Nachweis:** `tests/rack.test.mjs`, `tests/rack-db.test.mjs`.

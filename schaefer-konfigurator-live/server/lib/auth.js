@@ -5,7 +5,7 @@
      1. Rollen und Rechte (server/lib/permissions.js, hier weitergereicht)
      2. Passwörter: scrypt-Hash, Passwortregel
      3. Sitzungen: zufälliges Token im HttpOnly-Cookie, in der DB nur als Hash
-     4. Aktuelle Person ermitteln, Rechte prüfen (requireStaff / requireCustomer)
+     4. Aktuelle Person ermitteln (mit Bereichen), Rechte prüfen (requireStaff / requireArea / requireCustomer)
      5. Codes aus der E-Mail (6 Ziffern): Registrierung bestätigen, Einladung, Passwort neu setzen –
         Versuche je Code gezählt; früher versendete Links (Einmal-Links, Registrierungs-Links) gelten weiter
      6. Schutz vor Durchprobieren (Drossel in der Datenbank)
@@ -24,7 +24,7 @@ import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import { HttpError, parseCookies } from './http.js';
 import { config, ON_VERCEL } from './config.js';
-import { ROLES, can } from './permissions.js';
+import { ROLES, AREAS, can, canArea, areasOf } from './permissions.js';
 import * as security from './data/securityService.js';
 import * as profiles from './data/profileService.js';
 import * as customers from './data/customerService.js';
@@ -38,7 +38,7 @@ const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 /* ---------------------------------------------------------------------
    1. Rollen und Rechte
    --------------------------------------------------------------------- */
-export { ROLES, can };
+export { ROLES, AREAS, can, canArea };
 
 /* ---------------------------------------------------------------------
    2. Passwörter
@@ -120,11 +120,18 @@ export async function currentUser(req) {
   const u = await profiles.findActiveById(s.id);
   if (!u) return null;
   const role = ROLE.api(u.role), r = ROLES[role] || { name: role, can: [] };
-  return { kind: 'staff', id: u.id, name: u.full_name, email: u.email, role, roleName: r.name, perms: r.can };
+  const bereiche = areasOf(role, u.staff_area);
+  return { kind: 'staff', id: u.id, name: u.full_name, email: u.email, role, roleName: r.name, perms: r.can, bereiche, bereich: bereiche.length > 1 ? 'beide' : bereiche[0] };
 }
 export function requireStaff(user, perm) {
   if (!user || user.kind !== 'staff') throw new HttpError(401, 'Sie sind nicht im Mitarbeiterbereich angemeldet.', { hinweis: 'Bitte unter /intern anmelden. Nach 12 Stunden ist eine neue Anmeldung nötig.', code: 'nicht_angemeldet' });
   if (perm && !can(user, perm)) throw new HttpError(403, `Ihre Rolle „${user.roleName}“ darf diese Aktion nicht ausführen.`, { hinweis: 'Wenn Sie das Recht brauchen, bitten Sie die Verwaltung, Ihre Rolle anzupassen.', code: 'keine_berechtigung' });
+  return user;
+}
+/** Bereich (Konfigurator) prüfen: Betriebseinrichtungen oder IT Systems @param {any} user @param {string} area */
+export function requireArea(user, area) {
+  const a = area === 'rack' ? 'rack' : 'betrieb';
+  if (!canArea(user, a)) throw new HttpError(403, `Ihr Konto ist nicht für den Bereich „${AREAS[a].name}“ freigeschaltet.`, { hinweis: `Sie arbeiten im Bereich „${AREAS[/** @type {'betrieb' | 'rack' | 'beide'} */ (user.bereich)]?.name || '–'}“. Wenn Sie auch diesen Bereich brauchen, bitten Sie die Verwaltung, Ihren Bereich anzupassen.`, code: 'bereich', details: { bereich: user.bereich, ziel: user.bereich === 'rack' ? '/rack/intern' : '/intern' } });
   return user;
 }
 export function requireCustomer(user) {

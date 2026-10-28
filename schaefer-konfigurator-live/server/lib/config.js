@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gateDays } from '../../shared/gate-token.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -79,13 +80,16 @@ export const config = {
     active: /^(0|nein|false|aus)$/i.test(String(env.ZUGANG_AKTIV || '').trim()) ? false : (env.ZUGANG_AKTIV ? true : ON_VERCEL || !!env.ZUGANG_PASSWORT),
     password: env.ZUGANG_PASSWORT || '',
     secret: env.ZUGANG_SCHLUESSEL || '',
-    days: Math.max(1, Math.min(30, Number(env.ZUGANG_TAGE || 7))),
+    // Wie lange ein Browser nach Eingabe des Entwicklerpassworts drin bleibt (Standard 3 Tage, höchstens 7) – danach erneut eingeben
+    days: gateDays(env.ZUGANG_TAGE),
   },
 
   /* Konten */
   staffDomains: list(env.MITARBEITER_DOMAINS),        // leer = jede Domain, aber immer Freischaltung durch die Verwaltung
   firstAdminEmail: String(env.ERSTER_ADMIN_EMAIL || '').trim().toLowerCase(),
   customerSignup: bool(env.KUNDEN_REGISTRIERUNG, true),
+  /* Rack-Konfigurator /rack: ohne Anmeldung nur, wenn ausdrücklich freigegeben (RACK_OEFFENTLICH=1); sonst Mitarbeiter- oder Kundenkonto nötig */
+  rackPublic: bool(env.RACK_OEFFENTLICH, false),
 
   /* Zwei-Faktor-Anmeldung (TOTP) für Mitarbeiter: Schlüssel für das verschlüsselte Geheimnis (mind. 32 Zeichen)
      und Rollen, für die sie Pflicht ist (API-Codes admin, produkt, vertrieb, technik oder „alle“; leer = freiwillig) */

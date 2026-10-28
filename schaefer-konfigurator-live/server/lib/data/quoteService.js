@@ -5,12 +5,12 @@
    Inhalt
      1. Status: Bedeutung und wer in welchem Status ändern darf
      2. Sichtbarkeit: Vertrieb eigene + Kunden + gemeinsamer Eingang; Verwaltung/Technik alles;
-        Kunde nur eigene, ausdrücklich geteilte
+        Kunde nur eigene, ausdrücklich geteilte; Mitarbeiter nur im eigenen Bereich (Betriebseinrichtungen / IT Systems)
      3. Speichern: Engine neu rechnen → Endproduktnummer → save_quote_atomic (Kopf + Positionen +
         Merkmalsbewertung in EINER Transaktion); Verlauf
      4. Kopfänderungen: Titel/Menge, Kunde, Status, teilen, Betreuung übernehmen, kopieren, löschen
      5. Verlauf (Nachrichten, Notizen, Statuswechsel)
-     6. Listen und Kennzahlen
+     6. Listen und Kennzahlen – je Bereich (betrieb/rack, über das Produkt, Migration 0009)
      7. Ausgabe (QuoteDto, bisherige Feldnamen) und Exportdaten (aus den gespeicherten Positionen)
 
    Architekturregeln (AGENTS.md): Speichern NUR über save_quote_atomic – so bleiben
@@ -62,12 +62,22 @@ const qtyOf = v => Math.max(1, Math.min(9999, Math.round(Number(v) || 1)));
    --------------------------------------------------------------------- */
 /** SQL-Bedingung für Mitarbeiterlisten (Alias c = quotes, k = customers) @param {StaffActor} user @param {number} [i] */
 export function staffScope(user, i = 1) {
-  if (can(user, 'kunden_alle')) return { sql: 'TRUE', params: [] };
+  const only = singleArea(user);
+  // Bereich der Person (Betriebseinrichtungen oder IT Systems): fester Wert aus areasOf(), deshalb direkt im SQL
+  const inArea = only ? ` AND c.product_id IN (SELECT id FROM products WHERE area = '${only}')` : '';
+  if (can(user, 'kunden_alle')) return { sql: only ? `(TRUE${inArea})` : 'TRUE', params: [] };
   if (!can(user, 'konfigurationen')) return { sql: 'FALSE', params: [] };
-  return { sql: `(c.sales_user_id = $${i} OR k.assigned_sales_user_id = $${i} OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL))`, params: [user.id] };
+  return { sql: `((c.sales_user_id = $${i} OR k.assigned_sales_user_id = $${i} OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL))${inArea})`, params: [user.id] };
+}
+/** Einziger Bereich einer Person – null, wenn sie beide sehen darf @param {StaffActor} user @returns {'betrieb' | 'rack' | null} */
+function singleArea(user) {
+  const b = user.bereiche || ['betrieb', 'rack'];
+  return b.includes('betrieb') && b.includes('rack') ? null : b.includes('rack') ? 'rack' : 'betrieb';
 }
 /** @param {StaffActor} user @param {QuoteRow} c */
 async function staffCanSee(user, c) {
+  const only = singleArea(user);
+  if (only && (await areaOfProduct(c.product_id)) !== only) return false;
   if (can(user, 'kunden_alle')) return true;
   if (!can(user, 'konfigurationen')) return false;
   if (c.sales_user_id === user.id) return true;
@@ -239,23 +249,26 @@ export async function eventsFor(quoteId, includeIntern) {
 /* ---------------------------------------------------------------------
    6. Listen und Kennzahlen
    --------------------------------------------------------------------- */
-const LIST_SQL = `SELECT c.*, k.company_name AS firma, k.sap_debitor_id AS kundennummer, s.full_name AS owner_name
-  FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id LEFT JOIN profiles s ON s.id = c.sales_user_id`;
-/** @param {QuoteRow & { firma?: string | null, kundennummer?: string | null, owner_name?: string | null }} c */
+const LIST_SQL = `SELECT c.*, k.company_name AS firma, k.sap_debitor_id AS kundennummer, s.full_name AS owner_name, pr.area AS bereich
+  FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id LEFT JOIN profiles s ON s.id = c.sales_user_id JOIN products pr ON pr.id = c.product_id`;
+/** Bereich eines Vorgangs (über sein Produkt) @param {string} productId @returns {Promise<'betrieb' | 'rack'>} */
+async function areaOfProduct(productId) { const r = await q.one('SELECT area FROM products WHERE id = $1', productId); return r && r.area === 'rack' ? 'rack' : 'betrieb'; }
+/** @param {QuoteRow & { firma?: string | null, kundennummer?: string | null, owner_name?: string | null, bereich?: string | null }} c */
 function listItem(c) {
   const s = c.calculation_snapshot || {};
-  return { id: c.quote_number, nummer: c.product_number, status: apiStatus(c), statusName: statusName(apiStatus(c)), title: c.title, productId: c.product_id, productName: s.productName || c.product_id,
+  return { id: c.quote_number, nummer: c.product_number, bereich: c.bereich === 'rack' ? 'rack' : 'betrieb', status: apiStatus(c), statusName: statusName(apiStatus(c)), title: c.title, productId: c.product_id, productName: s.productName || c.product_id,
     quantity: c.quantity, net: c.total_net === null ? null : Number(c.total_net), shared: c.is_shared_with_customer, source: QUOTE_SOURCE.api(c.source), revision: c.version,
     firma: c.firma || (c.contact ? `${c.contact.unternehmen || c.contact.name} (ohne Konto)` : ''), kundennummer: c.kundennummer || '', customerId: c.customer_id,
     ownerId: c.sales_user_id, owner: c.owner_name || '', thumb: c.thumbnail, updatedAt: c.updated_at, updatedBy: c.updated_by_name, submittedAt: c.submitted_at, createdAt: c.created_at,
     sapStatus: c.sap_sync_status };
 }
-/** @param {StaffActor} user @param {{ filter?: string, status?: string, customerId?: string, search?: string, limit?: number, includeArchived?: boolean }} f */
-export async function listForStaff(user, { filter = 'meine', status = '', customerId = '', search = '', limit = 500, includeArchived = false } = {}) {
+/** @param {StaffActor} user @param {{ filter?: string, status?: string, customerId?: string, search?: string, limit?: number, includeArchived?: boolean, area?: string | null }} f */
+export async function listForStaff(user, { filter = 'meine', status = '', customerId = '', search = '', limit = 500, includeArchived = false, area = 'betrieb' } = {}) {
   const sc = staffScope(user);
   /** @type {unknown[]} */
   const p = [...sc.params];
   const where = [sc.sql];
+  if (area) where.push(`pr.area = $${p.push(area === 'rack' ? 'rack' : 'betrieb')}`);
   if (filter === 'meine') where.push(`(c.sales_user_id = $${p.push(user.id)} OR k.assigned_sales_user_id = $${p.length})`);
   if (filter === 'eingang') where.push('(c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL)');
   if (status === 'offen') where.push(`c.status = ANY($${p.push([...OPEN_QUOTE_STATUSES])})`);
@@ -274,13 +287,13 @@ export async function listForPortal(user) {
   const rows = await q.all("SELECT * FROM quotes WHERE customer_id = $1 AND is_shared_with_customer = true AND status <> 'ARCHIVED' ORDER BY updated_at DESC LIMIT 300", user.id);
   return Promise.all(rows.map(c => toDto(c)));
 }
-/** @param {StaffActor} user */
-export async function stats(user) {
-  const sc = staffScope(user);
-  const base = `FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id WHERE ${sc.sql}`;
-  const open = (await q.one(`SELECT count(*)::int AS n ${base} AND c.status = ANY($${sc.params.length + 1})`, ...sc.params, [...OPEN_QUOTE_STATUSES])).n;
-  const inbox = (await q.one("SELECT count(*)::int AS n FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id WHERE c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL AND c.status <> 'ARCHIVED'")).n;
-  return { offen: open, eingang: inbox, zuletzt: await listForStaff(user, { filter: 'alle', limit: 8, includeArchived: true }) };
+/** Kennzahlen der Übersicht eines Bereichs @param {StaffActor} user @param {string} [area] */
+export async function stats(user, area = 'betrieb') {
+  const sc = staffScope(user), ar = area === 'rack' ? 'rack' : 'betrieb';
+  const base = `FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id JOIN products pr ON pr.id = c.product_id WHERE ${sc.sql} AND pr.area = $${sc.params.length + 2}`;
+  const open = (await q.one(`SELECT count(*)::int AS n ${base} AND c.status = ANY($${sc.params.length + 1})`, ...sc.params, [...OPEN_QUOTE_STATUSES], ar)).n;
+  const inbox = (await q.one("SELECT count(*)::int AS n FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id JOIN products pr ON pr.id = c.product_id WHERE c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL AND c.status <> 'ARCHIVED' AND pr.area = $1", ar)).n;
+  return { offen: open, eingang: inbox, zuletzt: await listForStaff(user, { filter: 'alle', limit: 8, includeArchived: true, area: ar }) };
 }
 
 /* ---------------------------------------------------------------------
@@ -297,7 +310,7 @@ export async function toDto(c, { staff = false, withDefinition = false } = {}) {
   const code = apiStatus(c), st = STATUS[code];
   /** @type {Record<string, unknown>} */
   const out = {
-    id: c.quote_number, nummer: c.product_number, productId: c.product_id, productVersion: c.product_version, title: c.title, values: c.ui_config_state.values, quantity: c.quantity,
+    id: c.quote_number, nummer: c.product_number, bereich: await areaOfProduct(c.product_id), productId: c.product_id, productVersion: c.product_version, title: c.title, values: c.ui_config_state.values, quantity: c.quantity,
     status: code, statusName: st.name, statusHint: st.hint, customerEdit: st.customerEdit, staffEdit: st.staffEdit,
     revision: c.version, shared: c.is_shared_with_customer, kommentar: c.notes, thumb: c.thumbnail, source: QUOTE_SOURCE.api(c.source),
     createdAt: c.created_at, updatedAt: c.updated_at, updatedBy: c.updated_by_name, submittedAt: c.submitted_at, summary: s,

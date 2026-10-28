@@ -4,7 +4,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. audit(): Protokolleintrag (wer hat wann was getan) → audit_log
-     2. auditList(): Protokoll durchsuchen (Mitarbeiterbereich, nur Verwaltung)
+     2. auditList(): Protokoll durchsuchen (Mitarbeiterbereich, nur Verwaltung); gateEntries(): Zugänge mit Entwicklerpasswort
      3. getSetting/setSetting: einfache Schlüssel-Wert-Einstellungen
      4. databaseStatus(): Schema-Version und Produktanzahl (npm run migrate, Statusseite)
    ===================================================================== */
@@ -29,6 +29,16 @@ export async function auditList(search) {
   const s = '%' + String(search || '').slice(0, 80).replace(/[%_\\]/g, '\\$&') + '%';
   const rows = await q.all('SELECT id, at, actor, action, object, details, ip FROM audit_log WHERE actor ILIKE $1 OR action ILIKE $1 OR object ILIKE $1 ORDER BY id DESC LIMIT 500', s);
   return rows.map(r => ({ ...r, id: Number(r.id) }));
+}
+
+/** Zugänge mit dem Entwicklerpasswort (erteilt, Fehlversuche, gesperrt) der letzten Tage – für die Verwaltung
+    @param {number} [days] @param {number} [limit] */
+export async function gateEntries(days = 30, limit = 200) {
+  const rows = await q.all(`SELECT id, at, action, details, ip FROM audit_log
+    WHERE action IN ('zugang-erteilt', 'zugang-fehlversuch', 'zugang-gesperrt') AND at > now() - make_interval(days => $1::int)
+    ORDER BY id DESC LIMIT $2`, Math.max(1, Math.min(90, Math.trunc(days))), Math.max(1, Math.min(500, Math.trunc(limit))));
+  return rows.map(r => ({ id: Number(r.id), am: r.at, art: r.action === 'zugang-erteilt' ? 'erteilt' : r.action === 'zugang-gesperrt' ? 'gesperrt' : 'fehlversuch',
+    ip: r.ip || '', geraet: String((r.details && /** @type {any} */ (r.details).geraet) || ''), bis: (r.details && /** @type {any} */ (r.details).bis) || null }));
 }
 
 /* 3. Einstellungen */

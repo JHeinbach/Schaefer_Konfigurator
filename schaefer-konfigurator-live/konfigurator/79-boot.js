@@ -5,20 +5,54 @@
    Aufruf: /konfigurator?p=<produkt>[&vorlage=<id>][&vorgang=<K26-…>][&nr=<Endproduktnummer>][&entwurf=1][#cfg=<Code>]
    ---------------------------------------------------------------------
    Inhalt
-     1. Ansichten (Konfigurator, Produktwelt, Meine Konfigurationen)
+     1. Ansichten (Konfigurator, Produktübersicht, Meine Konfigurationen)
      2. Qualitätsstufe setzen
      3. Konfiguration starten
      4. Klick-Aktionen (ACTIONS + ACTIONS_EXTRA) mit Sicherheitsnetz für Fehler
      5. Tastatur und 3D-Klicks
      6. Hinweisleisten (Entwurf, geteilte Konfiguration, Bearbeitung im Auftrag)
-     7. Start: Sitzung, Katalog (ein Produkt → direkt öffnen), gespeicherte Konfiguration, Link, Nummer, Vorlage
+     7. Start: Sitzung, Katalog, Produkt (aus dem Link, sonst zuletzt geöffnet bzw. erstes der Übersicht – immer
+        direkt in den Konfigurator), gespeicherte Konfiguration, Link, Nummer, Vorlage
    ===================================================================== */
 const QS = new URLSearchParams(location.search);
+/* ---------- Telefon: schwebende 3D-Ansicht und Großansicht ----------
+   Unter 920 px Breite löst sich die Bühne beim Scrollen in die Ausstattung als kleines Fenster.
+   Großansicht ersetzt auf dem iPhone den dort fehlenden Vollbildmodus für Elemente. */
+const StageFloat = createStageFloat({
+  wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
+  allowed: () => App.view === 'config' && !!P.def && !(Shell.summary && Shell.summary.isOpen),
+  topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
+  setZoom: (z, ms) => Stage.setViewZoom(z, ms),
+  onChange(st) {
+    // Im Fenster und in der Großansicht dreht ein Finger in alle Richtungen; angedockt scrollt senkrechtes Wischen die Seite
+    Stage.controls.touchScroll = st === 'docked';
+    Shell.views.dismissHint?.();
+    if (st === 'full') {
+      if (Shell.views.mode !== '3d') Shell.views.setMode('3d');
+      // Großansicht noch unsichtbar: neue Größe übernehmen und die Ansicht sofort fürs Hochformat einpassen
+      Stage.resize(); Stage.applyShot(Shell.views.current, { dur: 0, keepDoors: true });   // Türen bleiben, wie der Kunde sie gestellt hat
+    }
+  },
+});
+/* ---------- Titelbild für die Produktübersicht (nur Mitarbeiter-Vorschau) ----------
+   Aktuelle Ansicht – Blickwinkel, Auswahl und Türstellung – freigestellt gerendert. Zuschnitt und Format
+   übernimmt editor-preview.js, damit alle Kacheln der Übersicht gleich wirken. */
+// Erst aufnehmen, wenn das Modell fertig aufgebaut ist; automatisch = Standardansicht, gewählt = aktueller
+// Blickwinkel – beide passend eingerahmt, damit in der Übersicht nichts abgeschnitten oder winzig ist.
+const captureCover = async ({ view = 'hero' } = {}) => {
+  for (let i = 0; i < 300 && (App.building || !Stage.contentBox || Stage.contentBox.isEmpty()); i++) await new Promise(r => setTimeout(r, 100));
+  await new Promise(r => setTimeout(r, 250));
+  const opts = view === 'current' ? { framing: 'current' } : { pose: Stage.shotPose('hero', 4 / 3) || undefined, framing: 'current' };
+  return Stage.renderBlob(2000, 1500, { transparent: true, samples: 32, ...opts });
+};
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
   App.view = v;
   document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');
+  // Wo bin ich? Kopfzeile markiert den aktuellen Bereich
+  $$('.gh-r [data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === v));
   $('#catalogPage').classList.toggle('on', v === 'catalog');
   $('#projectsPage').classList.toggle('on', v === 'projects');
   if (v !== 'config' && Shell.summary.isOpen) Shell.summary.close();
@@ -27,8 +61,9 @@ function showView(v) {
   if (v === 'projects') renderProjects();
   if (v === 'config') Stage.resize();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  StageFloat.check();
   Motion.enter(v);
-  document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produktwelt', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
+  document.title = (v === 'config' && DEF ? `${DEF.name} konfigurieren` : { config: 'Konfigurator', catalog: 'Produkte', projects: 'Meine Konfigurationen' }[v]) + ' – SCHÄFER';
 }
 const QUAL = { standard: 'Standard', high: 'Hoch', ultra: 'Ultra' };
 function setQuality(q) {
@@ -39,6 +74,7 @@ function setQuality(q) {
 
 /* ---------- Konfiguration starten (Produkt geladen) ---------- */
 function startWith(values, { name = '', saved = null } = {}) {
+  Shell.views.resetGuidance(); Shell.spy.reset();
   App.hist = []; App.fut = []; App.saved = saved; App.preset = null;
   $('#projName').value = name;
   applyState(normalize(values || {}), { fit: true });
@@ -55,9 +91,8 @@ const ACTIONS = {
   export: k => doExport(k),
   request: () => openRequest(),
   undo: () => undo(),
-  pwJump: id => { const el = document.getElementById(id); if (!el) return; pwSpy.lock(id); const off = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cbar-h')) || 72) + 64; window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off), behavior: Motion.reduce ? 'auto' : 'smooth' }); },
   qual: q => { closeOverlays(); setQuality(q); },
-  pwPreset: id => { showView('config'); ACTIONS.preset(id); },
+  pwFilter: c => { pwFilter = c || ''; renderCatalog(); },
   feasApply: () => { const n = App.feasNext; closeOverlays(); if (n) { set(() => clone(n), { quiet: true }); toast('Konfiguration angepasst', { undo: true }); } },
   gross: () => { App.ui.gross = !App.ui.gross; LS.set('skp-gross', App.ui.gross ? '1' : '0'); renderAll(); },
   toSummary: () => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }),
@@ -128,10 +163,12 @@ $('#tDownload').addEventListener('click', e => openExportMenu(e.currentTarget));
 $('#tCompare').addEventListener('click', () => runSafe(Shell.openCompare));
 // Türen, Maße und Freiansicht sind Funktionen der 3D-Ansicht – aus der Galerie heraus wird dorthin gewechselt
 function ensure3D() { if (Shell.views.mode !== '3d') Shell.views.setMode('3d'); }
-$('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); Stage.invalidate(true); applyToggles(); });
+$('#tDoors').addEventListener('click', () => { ensure3D(); App.ui.doors = !App.ui.doors; Stage.Doors.setAll('all', App.ui.doors); for (const d of Stage.Doors.list) if (d.opens && !d.door) d.target = App.ui.doors ? d.max : 0; Stage.invalidate(true); applyToggles(); });
 // „3D-Ansicht“ schaltet immer in die freie Ansicht; feste Positionen wählt man unten in der Bildleiste
 // keine eigene 3D-Taste mehr: die Bühne ist immer frei drehbar
 $('#tFull').addEventListener('click', () => {
+  // Telefon: eigene Großansicht (iPhone kennt kein Vollbild für Elemente); sonst echtes Vollbild
+  if (StageFloat.enabled || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { StageFloat.toggleFull(); return; }
   const el = $('#stageWrap');
   try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 });
@@ -220,9 +257,9 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q;
       Stage.applyQuality();
       startWith({}); showView('config'); Shell.views.setMode('3d');
-      serveEditorPreview({ productId: pid, apply: definition => {
+      serveEditorPreview({ productId: pid, capture: captureCover, apply: definition => {
         DEF = P.def = definition; evMemo.clear(); buildSections();
-        Shell.views.invalidateKey(); startWith({});
+        Shell.views.invalidateKey(); applyState(normalize(App.state || {}), { fit: false });
       } });
     } catch (error) {
       window.parent.postMessage({ type: 'schaefer:editor-preview:error', message: errText(error) }, location.origin);
@@ -234,13 +271,19 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   { const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q; Stage.applyQuality(); }
   { const sc = LS.get('skp-scene'); if (sc && sc !== 'studio') Shell.setScene(sc); }
   App.ui.gross = LS.get('skp-gross') === '1';
+  App.ui.example = LS.get('skp-beispiel') !== '0';   // Beispielinhalt (Werkzeug, Ordner …) wie zuletzt gewählt
   document.documentElement.classList.toggle('embed', !!CONFIG.embed);
   $$('[data-legal]').forEach(a => { a.href = CONFIG.url(a.dataset.legal); });
   await Promise.all([loadSessionUser(), loadCatalog()]);
   renderAccount();
-  // Live-Umgebung: Gibt es genau ein veröffentlichtes Produkt, startet der Konfigurator direkt damit
-  const pid = QS.get('p') || QS.get('produkt') || (P.catalog.filter(x => x.live).length === 1 ? P.catalog.find(x => x.live).id : '');
-  // Ohne Produkt: Produktwelt des Konfigurators
+  // Nur ein Produkt: kein Pfad „Produkte › …“ (es gibt nichts zu wählen)
+  document.body.classList.toggle('single-product', (P.catalog || []).filter(x => !x.external).length < 2);
+  // Immer direkt in den Konfigurator: Produkt aus dem Link, sonst das zuletzt geöffnete bzw. erste der Übersicht.
+  // Die Adresse nennt danach das Produkt (Neuladen und Teilen öffnen dasselbe).
+  const linked = QS.get('p') || QS.get('produkt');
+  const pid = linked || startProductId();
+  if (!linked && pid) { const u = new URL(location.href); u.searchParams.set('p', pid); history.replaceState(history.state, '', u); }
+  // Nur ohne veröffentlichtes Produkt: Produktübersicht
   if (!pid) { showView('catalog'); $('#stageLoader').classList.add('hide'); window.__rkOk && window.__rkOk(); exposeDebug(); return; }
   let storedItem = null;
   if (QS.get('vorgang')) {
@@ -257,6 +300,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     exposeDebug(); return;
   }
   if (DEF.externalUrl) { location.replace(DEF.externalUrl); return; }
+  if (!P.preview) LS.set(LAST_PRODUCT, P.id);
   if (P.preview) topBar(`<svg class="i s" data-ic="eye"></svg> Vorschau des Entwurfs – nicht öffentlich sichtbar. <a href="/intern/produkte/${esc(P.id)}">Zurück zum Produkt-Assistenten</a>`);
   // Startwerte: gespeicherter Vorgang > geteilter Link > Endproduktnummer > alter Link > Vorlage > zuletzt im Browser > Voreinstellung
   let start = null, name = '', saved = null;

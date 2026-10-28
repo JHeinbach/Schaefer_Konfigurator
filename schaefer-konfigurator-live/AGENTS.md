@@ -6,7 +6,7 @@ Verbindliche Arbeitsgrundlage für KI-Agenten (Claude, Codex, Cursor, Copilot �
 
 3D-Produktkonfigurator für SCHÄFER-Betriebseinrichtung (Spinde, Werkstatt-/Material-/Büroschränke, Umweltschränke, Registratur) mit Kundenportal, Mitarbeiterbereich (Vertrieb, Verwaltung, Produktmanagement, Technik) und Produkt-Assistent. Veröffentlicht über Vercel (`konfig.hnbdev.de`), Datenbank PostgreSQL bei Supabase.
 
-Andere Ordner im Repository (`SCHAEFER Konfigurator-Plattform`, `SCHAEFER Rack-Konfigurator`) sind **eigenständige** ältere Projekte. Nicht anfassen, außer der Auftrag verlangt es ausdrücklich. Das Produkt **AST31 ist bewusst nicht** in Live übernommen.
+Andere Ordner im Repository (`archiv/SCHAEFER Konfigurator-Plattform`, `archiv/SCHAEFER Rack-Konfigurator`) sind **eigenständige** ältere Projekte – nicht anfassen, außer der Auftrag verlangt es ausdrücklich. Der Rack-Konfigurator läuft seit 26.10.2026 als eigener Bereich **IT-Racks** in Live: Konfigurator `/rack`, Mitarbeiterbereich `/rack/intern`, Rack-Produkte in derselben Datenbank (`products.area = 'rack'`, `definition.engine = 'rack'`, Berechnung `server/lib/rack-engine.js`). Konten, Kunden und Team sind gemeinsam. Details: `rack/README.md`; weiterentwickelt wird er dort. Das Produkt **AST31 ist bewusst nicht** in Live übernommen.
 
 ## 2. Tech-Stack
 
@@ -26,7 +26,7 @@ Andere Ordner im Repository (`SCHAEFER Konfigurator-Plattform`, `SCHAEFER Rack-K
 - **Browser** sendet nur Auswahl (`values`), Menge, Texte – nie Preise. Er ruft ausschließlich `/api/*` auf.
 - **Routen** (`server/api/*.js`) prüfen Anmeldung/Rechte, lesen den Anfragekörper und rufen Dienste auf. Kein SQL.
 - **Dienste** (`server/lib/data/`) enthalten die Fachlogik und **alles SQL**:
-  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `signupService` (Registrierungen bis zur E-Mail-Bestätigung), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
+  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `signupService` (Registrierungen bis zur E-Mail-Bestätigung), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `studioService` (Konfigurations-Studio: Projekte, unveränderlicher Entwurfsverlauf, Übernahme als Produktentwurf), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
 - **Datenbank** sichert Integrität selbst: Constraints, Trigger (Unveränderlichkeit, Sperren), Funktionen `save_quote_atomic` und `catalog_sync_projection`, RLS.
 
 ## 4. Guardrails – nicht verhandelbar
@@ -54,10 +54,12 @@ schaefer-konfigurator-live/
 ├─ api/index.js                  Vercel-Funktion → server/app.js
 ├─ middleware.js                 Vercel: Entwickler-Zugangsschutz für alle Seiten
 ├─ konfigurator/                 Bausteine der Konfigurator-Seite (werden zu public/konfigurator.html gebaut)
+├─ rack/                         Rack-Konfigurator (Bereich IT-Racks): src/NN-*.js + Bilder, NUR über server/lib/rack.js; Engine server/lib/rack-engine.js
 ├─ public/                       statische Seiten: konfigurator.html (erzeugt), portal.html, intern/, zugang.html
-│  └─ assets/js/                 ui.js, stage.js, builders/ (3D-Baukästen), intern/ (Mitarbeiterbereich)
+│  └─ assets/js/                 ui.js, stage.js, builders/ (3D-Baukästen, studio.js), intern/ (Mitarbeiterbereich, studio*.js)
 ├─ shared/                       läuft in Browser UND Server: engine.js (Regel-Engine), product-check.js,
-│                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import)
+│                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import),
+│                                studio-model.js / studio-library.js / studio-prompt.js (Konfigurations-Studio)
 ├─ server/
 │  ├─ app.js, local.js           Anfrageverarbeitung (Vercel + lokal), lokaler Server
 │  ├─ api/                       Routen: auth.js, public.js (Katalog, Portal, Export), staff.js (Mitarbeiterbereich)
@@ -79,7 +81,7 @@ schaefer-konfigurator-live/
 ├─ server/certs/                 öffentliches Supabase-Stammzertifikat (TLS-Prüfung ohne DATABASE_CA_CERT)
 ├─ tools/                        build, check-format, migrate, admin, optimize-glb, catalog/import-plattform, catalog/ki-import, db/build-seed-sql
 ├─ tests/                        api, database, legacy-upgrade, schema-files, engine, assets, ki-import
-└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, KI-IMPORT, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG
+└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, KI-IMPORT, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG, STUDIO
 ```
 
 ## 6. Wichtige Befehle
@@ -109,6 +111,7 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 | Neuer Vorgangsstatus | Migration (CHECK `quotes.status`) → `codes.js` (`QUOTE_STATUS`) → `quoteService.STATUS` → ggf. `quote_is_locked`/`LOCKED_QUOTE_STATUSES` → Farben in `ui.js`, `konfigurator/72-ui-pages.js`, `portal.html` |
 | Neues Produkt | Produkt-Assistent im Mitarbeiterbereich (bevorzugt), KI-Import (`docs/KI-IMPORT.md`) oder JSON in `data/seed/products/` (+ `_seedStatus`) → `npm run db:seed-sql` |
 | Neuer 3D-Parameter | nur `shared/builders-meta.js` + Baukasten – KI-Prompt und Prüfung ziehen automatisch nach |
+| 3D-Regeln / Bauteile mit Beziehungen | Konfigurations-Studio (`/intern/studio`, `docs/STUDIO.md`): Modellart `studio`, Rechenwerk `shared/studio-model.js`, Daten `studioService` (Migration 0012), Übernahme nur als Produktentwurf |
 | Angebotsunterlagen | Immer aus `offerData()` (`konfigurator/10-product.js`) bzw. gespeicherten Positionen (`quote_items`) – nie eigene Summen rechnen |
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |

@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../public/vendor/three/build/three.module.js';
-import { buildGroups, buildModelButtons, movementPresentation } from '../public/assets/js/builders/model-groups.js';
+import { buildGroups, buildModelButtons, movementPresentation, anchorPart } from '../public/assets/js/builders/model-groups.js';
 import { attachJoint } from '../public/assets/js/builders/model-bindings.js';
 import { finishAssembly, assemblyNode } from '../public/assets/js/builders/model-assembly.js';
 import { selectionIdentity } from '../public/assets/js/preview-selection.js';
@@ -55,6 +55,13 @@ test('Tür nimmt Schloss und Klinke mit; Klinke und ihr Button behalten ihre eig
   door.set(0); root.updateMatrixWorld(true); vecNear(parts[0].getWorldPosition(new THREE.Vector3()), before[0]);
   const identity = selectionIdentity(parts[2]); assert.equal(identity.ref, 'node:0/2'); assert.deepEqual(identity.assemblies.map(g => g.id), ['klinke', 'tuer']);
   groups.get('tuer').visible = false; assert.equal(visibleAnchor(button.obj), false);
+});
+test('Tür-Knopf: eigene Bewegungen öffnen mit, Höhenverstellung nicht', () => {
+  const { root } = scene(), groups = buildGroups(THREE, root, base().assemblies);
+  const custom = attachJoint(groups.get('klinke'), { id: 'eigen', kind: 'custom', type: 'rotate', axis: 'z', from: 0, to: 30, pivot: [0, 0, 0] }, THREE);
+  const height = attachJoint(groups.get('tuer'), { id: 'hoehe', kind: 'height', type: 'move', axis: 'y', from: 0, to: 100, pivot: [0, 0, 0] }, THREE);
+  assert.equal(custom.door, false); assert.equal(custom.opens, true);
+  assert.equal(height.opens, false);
 });
 test('Gruppierung erhält geerbte Sichtbarkeit; Baugruppennamen stören CAD-Montagepunkte nicht', () => {
   const { root, parts } = scene(), hidden = new THREE.Group(); hidden.visible = false; root.add(hidden); hidden.add(parts[0]);
@@ -111,4 +118,20 @@ test('KI ersetzt nur den freigegebenen Abschnitt atomar und erkennt veraltete GL
   for (const change of [p => p.produktId = 'fremd', p => p.modelSource = 'anderes-glb', p => p.data.url = '/boese.glb', p => p.data.buttons[0].animation = 'fehlt', p => p.data.movements = [null], p => p.data = { __proto__: null, constructor: [] }]) { const bad = structuredClone(patch); change(bad); assert.throws(() => replaceModelSection(def, bad, metadata)); assert.deepEqual(def, before); }
   const multi = structuredClone(def); multi.model.components = [{ id: 'teil', model: base() }]; const component = exportModelSection(multi, 'teil', 'animationen'); component.data.movements[0].to = 45;
   assert.equal(replaceModelSection(multi, component, metadata).model.components[0].model.movements[0].to, 45); assert.equal(multi.model.movements[0].to, 90);
+});
+
+test('Einzelteil und Baugruppe bewegen sich gleich, auch bei CAD-skaliertem Knoten', () => {
+  const make = () => {
+    const root = new THREE.Group(), part = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
+    part.userData.sourceNodeRef = 'node:0'; part.position.set(.2, .3, 0); part.scale.setScalar(.5); root.add(part); root.updateMatrixWorld(true);
+    return { root, part };
+  };
+  const motion = { id: 'schub', kind: 'slide', type: 'translate', axis: 'z', from: 0, to: 400, pivot: [0, 0, 0] };
+  const a = make(), b = make();
+  const asPart = attachJoint(anchorPart(THREE, a.root, a.part), motion, THREE);
+  const asGroup = attachJoint(buildGroups(THREE, b.root, [{ id: 'g', label: 'G', refs: ['node:0'], originRef: 'node:0' }]).get('g'), motion, THREE);
+  const at = (x, joint) => { joint.set(1); x.root.updateMatrixWorld(true); return x.part.getWorldPosition(new THREE.Vector3()); };
+  const p = at(a, asPart), g = at(b, asGroup);
+  assert.ok(p.distanceTo(g) < 1e-9, `gleiche Endlage: ${p.toArray()} / ${g.toArray()}`);
+  assert.ok(Math.abs(p.z - .4) < 1e-9, '400 mm physisch, unabhängig von der Knotenskalierung');
 });

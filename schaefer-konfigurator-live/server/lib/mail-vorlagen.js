@@ -15,8 +15,9 @@
 
    Jede Vorlage liefert { subject, html, text, art }. Alle Angaben von Personen (Namen, Firma) werden
    maskiert – eine Firma „<script>…“ erscheint als Text, nie als HTML.
-   Farben aus public/assets/css/base.css.
+   Farben aus public/assets/css/base.css. Das offizielle SCHÄFER-Logo steckt eingebettet in der E-Mail (mail-logo.js).
    ===================================================================== */
+import { MAIL_LOGO_CID } from './mail-logo.js';
 
 /* ---------------------------------------------------------------------
    1. Grundgerüst
@@ -59,8 +60,8 @@ function layout(o) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="background:${C.bg}"><tr><td align="center" style="padding:32px 16px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
     <tr><td style="padding:0 4px 18px">
-      <span style="font:800 22px/1 ${FONT};letter-spacing:.06em;color:${C.brand}">SCHÄFER</span>
-      <span style="font:500 13px/1 ${FONT};letter-spacing:.04em;color:${C.ink3};padding-left:8px">Konfigurator</span>
+      <img src="cid:${MAIL_LOGO_CID}" width="222" height="44" alt="SCHÄFER Betriebseinrichtungen" style="display:inline-block;vertical-align:middle;border:0;outline:none;text-decoration:none;height:44px;width:222px;font:800 22px/1 ${FONT};letter-spacing:.06em;color:${C.brand}">
+      <span style="font:500 13px/1 ${FONT};letter-spacing:.04em;color:${C.ink3};margin-left:14px;padding-left:14px;border-left:1px solid ${C.line};vertical-align:middle">Konfigurator</span>
     </td></tr>
     <tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${C.line};border-radius:14px;border-top:4px solid ${C.brand};padding:32px 32px 12px">
       <h1 style="margin:0 0 18px;font:700 22px/1.3 ${FONT};color:${C.ink}">${esc(o.title)}</h1>

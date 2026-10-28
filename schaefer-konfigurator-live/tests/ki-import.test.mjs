@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildPrompt, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT } from '../shared/ai-import.js';
+import { buildPrompt, buildPromptParts, modelOutline, extractJson, normalizeImport, analyzeImport, correctionPrompt, ImportError, IMPORT_FORMAT } from '../shared/ai-import.js';
 import { packageIssues, packageCaseIssues } from '../shared/product-package.js';
 import { BUILDERS } from '../shared/builders-meta.js';
 
@@ -22,21 +22,33 @@ const example = JSON.parse(fs.readFileSync(exampleFile, 'utf8'));
 const clone = () => JSON.parse(JSON.stringify(example));
 const errors = r => r.issues.filter(i => i.level === 'fehler');
 
-test('Modellbezogener Prompt verlangt ausschließlich Regeltext und übernimmt belegte Datei-/Bauteilidentität', () => {
-  const context = { dateien: [{ pfad: 'modelle/vorhanden.glb', sha256: 'a'.repeat(64) }], modelle: [{ file: 'modelle/vorhanden.glb', nodes: [{ name: 'CAD Körper', ref: 'node:0/1' }] }] };
+test('Modellbezogener Prompt ist kurz, verlangt nur produkt.json und enthält eine kompakte Bauteilliste', () => {
+  const context = { dateien: [{ pfad: 'modelle/vorhanden.glb', sha256: 'a'.repeat(64) }], modelle: [{ file: 'modelle/vorhanden.glb', nodes: [{ name: 'Schrank', ref: 'node:0', kind: 'group', parentRef: null }, { name: 'CAD Körper', ref: 'node:0/1', kind: 'part', parentRef: 'node:0' }, ...[2, 3, 4, 5].map(i => ({ name: 'Schraube', ref: `node:0/${i}`, kind: 'part', parentRef: 'node:0' }))] }] };
   const p = buildPrompt({ modelContext: context, beispiel: example });
-  assert.ok(p.includes(JSON.stringify(context, null, 2)));
-  assert.match(p, /Deine einzige Ausgabe ist Text/);
-  assert.match(p, /transforms, repetitions und movements/);
-  assert.match(p, /untrennbaren Geometrie/);
-  assert.match(p, /Neue anders geformte Teile benötigen ein zusätzliches GLB/);
-  assert.doesNotMatch(p, /Liefere echte Dateien|Du brauchst eine Umgebung mit Datei-|Liefere einen herunterladbaren Ordner|Parametrischer Baukasten \(bevorzugt\)/);
+  assert.ok(p.length < 12000, `Prompt zu lang: ${p.length}`);
+  assert.ok(p.includes(JSON.stringify(context.dateien)), 'dateien müssen unverändert im Prompt stehen');
+  assert.match(p, /node:0\/1  CAD Körper/);
+  assert.match(p, /node:0\/2 … node:0\/5  Schraube ×4/, 'gleichnamige Geschwister zusammenfassen');
+  assert.match(p, /Nur Chat: genau EINEN/); assert.match(p, /Mit Dateizugriff/);
+  assert.match(p, /Neue, anders geformte Teile/);
+  assert.doesNotMatch(p, /"transform"|primitives|Liefere einen herunterladbaren Ordner/);
   assert.ok(!p.includes('beispiel-kleiderspind'));
+});
+
+test('Große Modelle: Bauteilliste als eigene Datei statt im Prompt', () => {
+  const nodes = [{ name: 'Root', ref: 'node:0', kind: 'group', parentRef: null }, ...Array.from({ length: 600 }, (_, i) => ({ name: `Teil_${i}`, ref: `node:0/${i}`, kind: 'part', parentRef: 'node:0' }))];
+  const parts = buildPromptParts({ modelContext: { dateien: [{ pfad: 'modelle/gross.glb', sha256: 'b'.repeat(64) }], modelle: [{ file: 'modelle/gross.glb', nodes }] } });
+  assert.ok(parts.prompt.length < 12000, `Prompt zu lang: ${parts.prompt.length}`);
+  assert.equal(parts.anlagen.length, 1); assert.equal(parts.anlagen[0].name, 'bauteile-gross.txt');
+  assert.match(parts.prompt, /bauteile-gross\.txt/);
+  assert.match(parts.anlagen[0].text, /node:0\/599  Teil_599/);
+  assert.equal(modelOutline({ nodes }).lines, 601);
 });
 
 /* 1. */
 test('Prompt beschreibt Format, Baukästen, Farben und enthält das Beispiel', () => {
   const p = buildPrompt({ produktname: 'Werkbank X', hinweise: 'Nur Serie 2', beispiel: example });
+  assert.ok(p.length < 25000, `Paket-Prompt zu lang: ${p.length}`);
   assert.match(p, /Werkbank X/); assert.match(p, /Nur Serie 2/);
   assert.ok(p.includes('"format": "konfigurator-produktpaket"'));
   for (const b of BUILDERS) {
@@ -45,7 +57,7 @@ test('Prompt beschreibt Format, Baukästen, Farben und enthält das Beispiel', (
   }
   assert.match(p, /RAL 7035/);
   assert.ok(p.includes('beispiel-kleiderspind'), 'Beispiel fehlt');
-  assert.match(p, /Erfinde KEINE Artikelnummern/);
+  assert.match(p, /KEINE erfundenen Artikelnummern/);
   const generated=extractJson(p);
   assert.deepEqual(packageIssues(generated),[]);
   assert.deepEqual(packageCaseIssues(generated,normalizeImport(generated).definition),[]);
@@ -145,13 +157,4 @@ test('Fehlerhafte KI-Listen ergeben einen Prüfbericht statt eines Serverfehlers
     const d=clone(); change(d);
     assert.equal(analyzeImport(normalizeImport(d).definition).ok,false);
   }
-});
-
-// Schreibvarianten im allgemeinen Produktimport ändern keine fachlichen Inhalte.
-test('Produktimport repariert JSON-Schreibfehler und meldet sie; mehrere gültige Fassungen bleiben mehrdeutig', () => {
-  const repairs = [];
-  const parsed = extractJson("```json\n{produkt:{id:'test', name:'Test',},}\n```", repairs);
-  assert.deepEqual(parsed, { produkt: { id: 'test', name: 'Test' } }); assert.ok(repairs.length >= 2);
-  assert.throws(() => extractJson('```json\n{"a":1}\n```\n```json\n{"a":2}\n```'), /Mehrere/);
-  assert.throws(() => extractJson('{"a":1,"a":2}'), ImportError);
 });

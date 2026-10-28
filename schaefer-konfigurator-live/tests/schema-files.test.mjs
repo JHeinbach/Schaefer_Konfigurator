@@ -95,5 +95,5 @@ test('Jede Migration trägt sich selbst ein; Produktdaten entsprechen der Plattf
     const v = f.slice(0, 4), name = f.slice(5, -4);
     assert.match(read(`supabase/migrations/${f}`).trim().split('\n').at(-1), new RegExp(`^INSERT INTO schema_migrations\\(version, name\\) VALUES \\('${v}', '${name}'\\);$`), f);
   }
-  if (fs.existsSync(path.resolve(ROOT, '..', 'SCHAEFER Konfigurator-Plattform'))) execFileSync(process.execPath, [path.join(ROOT, 'tools/catalog/import-plattform.mjs'), '--pruefen'], { stdio: 'pipe' });
+  if (fs.existsSync(path.resolve(ROOT, '..', 'archiv', 'SCHAEFER Konfigurator-Plattform'))) execFileSync(process.execPath, [path.join(ROOT, 'tools/catalog/import-plattform.mjs'), '--pruefen'], { stdio: 'pipe' });
 });

@@ -98,6 +98,8 @@ Zugangsschutz lokal ausprobieren: `.env.example` nach `.env.local` kopieren und 
 | `/portal` | Kundenportal |
 | `/intern` | Mitarbeiterbereich (Vertrieb, Produktmanagement, Verwaltung) |
 | `/zugang` | Zugangsseite der Entwicklungsphase |
+| `/rack` | Rack-Konfigurator (Bereich IT-Racks) – versteckt, mit Mitarbeiter- oder Kundenkonto ([rack/README.md](rack/README.md)) |
+| `/rack/intern` | Mitarbeiterbereich IT-Racks: nur Rack-Produkte und Rack-Konfigurationen, gleiche Konten |
 
 ## Dokumentation
 
@@ -185,7 +187,7 @@ npm run glb -- modell.glb
 
 ## Entwicklung und Prüfung
 
-Vor Änderungen [AGENTS.md](AGENTS.md) lesen. Die benachbarten Ordner `SCHAEFER Konfigurator-Plattform` und `SCHAEFER Rack-Konfigurator` sind eigenständige Projekte.
+Vor Änderungen [AGENTS.md](AGENTS.md) lesen. Die Ordner `archiv/SCHAEFER Konfigurator-Plattform` und `archiv/SCHAEFER Rack-Konfigurator` sind eigenständige Projekte.
 
 Für die tägliche Entwicklung:
 
@@ -226,6 +228,7 @@ Die vollständige Vorlage ist [.env.example](.env.example). Lokale Einstellungen
 | `DATABASE_CA_CERT` | Optionales Datenbank-CA-Zertifikat; für Supabase ist ein Stammzertifikat enthalten. |
 | `BLOB_READ_WRITE_TOKEN` | Privater Vercel-Blob-Speicher. Ohne Token werden Dateien lokal abgelegt. |
 | `ZUGANG_PASSWORT`, `ZUGANG_SCHLUESSEL` | Zugangsschutz vor der eigentlichen Kontoanmeldung. Lokal zum gezielten Testen aktivieren. |
+| `ZUGANG_TAGE` | Wie lange ein Browser nach Eingabe des Entwicklerpassworts drin bleibt (1–7 Tage, Standard 3). |
 | `ERSTER_ADMIN_EMAIL` | E-Mail für die erste Registrierung als Verwaltung, solange noch keine Verwaltung existiert. |
 | `MITARBEITER_DOMAINS` | Erlaubte E-Mail-Domains für Mitarbeiteranträge; eine Freischaltung bleibt erforderlich. |
 | `KUNDEN_REGISTRIERUNG` | Selbstregistrierung von Kunden aktivieren oder deaktivieren. |

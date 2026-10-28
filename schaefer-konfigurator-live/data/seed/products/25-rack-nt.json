@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "id": "rack-nt",
+  "engine": "rack",
+  "family": "rack",
+  "name": "NT Box",
+  "brand": "SCHÄFER IT-Systems",
+  "category": "IT-Racks",
+  "tagline": "Wand- und Kleingehäuse für Unter- und Etagenverteiler",
+  "description": "NT Box aus dem Katalog IT-Rack (Dr.-Nr. 0109/05.24). Wandgehäuse und Kleingehäuse für Etagen- und Unterverteiler, 6–21 HE.",
+  "images": [],
+  "facts": [
+    {
+      "label": "Schutzart",
+      "value": "IP20"
+    },
+    {
+      "label": "Farben",
+      "value": "RAL 7035"
+    },
+    {
+      "label": "Lieferung",
+      "value": "vormontiert, Flat-Pack oder 3-teilig"
+    }
+  ],
+  "sources": [
+    "Katalog IT-Rack 05/2024, S. 62–77"
+  ],
+  "characteristics": [],
+  "rules": [],
+  "positions": [],
+  "presets": [],
+  "pricing": {
+    "currency": "EUR",
+    "vat": 0.19,
+    "source": "SCHÄFER Shop, Stand 01.10.2026 · netto zzgl. USt. und Verpackungspauschale"
+  },
+  "numbering": {
+    "prefix": "RNT"
+  },
+  "model": {
+    "type": "rack"
+  },
+  "rack": {
+    "model": "nt",
+    "allowed": {
+      "widths": [],
+      "hes": [],
+      "depths": [],
+      "colors": [],
+      "ntVariants": []
+    },
+    "presets": [
+      {
+        "id": "ntOffice",
+        "name": "Büro-Unterverteiler",
+        "text": "NT Box vormontiert, 12 HE, 500 mm tief, an der Wand.",
+        "state": {
+          "model": "nt",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "ntVariant": "std",
+          "he": 12,
+          "depth": 500,
+          "doorFront": "glass",
+          "base": "wall",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 12
+            },
+            {
+              "type": "switch48",
+              "u": 11
+            },
+            {
+              "type": "patch24",
+              "u": 9
+            },
+            {
+              "type": "switch48",
+              "u": 8
+            },
+            {
+              "type": "fiber",
+              "u": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "ntFlat",
+        "name": "Flat-Pack zur Selbstmontage",
+        "text": "NT Box Flat-Pack, 9 HE – zerlegt geliefert, platzsparend gelagert.",
+        "state": {
+          "model": "nt",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "ntVariant": "flat",
+          "he": 9,
+          "depth": 500,
+          "doorFront": "glass",
+          "base": "wall",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 9
+            },
+            {
+              "type": "switch48",
+              "u": 8
+            },
+            {
+              "type": "patch24",
+              "u": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "ntMini",
+        "name": "Mini Rack 18 HE",
+        "text": "NT Mini Rack als Standgehäuse mit Glastür für Patchfelder und Switches.",
+        "state": {
+          "model": "nt",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "ntVariant": "mini",
+          "he": 18,
+          "depth": 600,
+          "doorFront": "glass",
+          "base": "feet",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 18
+            },
+            {
+              "type": "switch48",
+              "u": 17
+            },
+            {
+              "type": "patch24",
+              "u": 15
+            },
+            {
+              "type": "switch48",
+              "u": 14
+            },
+            {
+              "type": "fiber",
+              "u": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "ntSlim",
+        "name": "Slimline 6 HE",
+        "text": "NT Box Slimline mit nur 350 mm Wandaufbau – für Flure und enge Räume.",
+        "state": {
+          "model": "nt",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "ntVariant": "slim",
+          "he": 6,
+          "depth": 600,
+          "doorFront": "glass",
+          "base": "wall",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 6
+            },
+            {
+              "type": "switch48",
+              "u": 5
+            },
+            {
+              "type": "patch24",
+              "u": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "nt3",
+        "name": "3-teilig schwenkbar",
+        "text": "NT Box 3-teilig mit 15 HE – der Mittelteil schwenkt nach vorne, ideal für die Rückseitenverkabelung.",
+        "state": {
+          "model": "nt",
+          "pdu": {
+            "cls": "none",
+            "count": 1,
+            "id": null
+          },
+          "rms": "none",
+          "sensors": {},
+          "fire": "none",
+          "lock": "std",
+          "cooling": "passive",
+          "racksPerRow": 1,
+          "rows": 1,
+          "containment": "none",
+          "sides": "closed",
+          "ntVariant": "3part",
+          "he": 15,
+          "depth": 500,
+          "doorFront": "glass",
+          "base": "wall",
+          "devices": [
+            {
+              "type": "patch24",
+              "u": 15
+            },
+            {
+              "type": "switch48",
+              "u": 14
+            },
+            {
+              "type": "patch24",
+              "u": 12
+            },
+            {
+              "type": "switch48",
+              "u": 11
+            },
+            {
+              "type": "fiber",
+              "u": 9
+            }
+          ]
+        }
+      }
+    ],
+    "prices": {
+      "7100900": 26.99,
+      "7306400": 309,
+      "7306500": 289,
+      "7306600": 319,
+      "7309400": 359,
+      "7309500": 339,
+      "7309600": 349,
+      "7312400": 409,
+      "7312500": 379,
+      "7312600": 499,
+      "7315400": 429,
+      "7315500": 389,
+      "7315600": 499,
+      "7317000": 259,
+      "7318000": 279,
+      "7318400": 469,
+      "7318500": 429,
+      "7318600": 549,
+      "7318680": 529,
+      "7318690": 629,
+      "7321500": 469,
+      "7321600": 549,
+      "7406500": 229,
+      "7409500": 249,
+      "7412500": 279,
+      "7415500": 309,
+      "7418500": 329,
+      "7421500": 369,
+      "703060800": 77.99,
+      "703061000": 82.99,
+      "703080800": 87.99,
+      "703081000": 87.99,
+      "B75612081222": 829,
+      "B75612101222": 929,
+      "B75812081222": 949,
+      "B75820101222": 1099,
+      "B75820081222": 1049,
+      "B75620081722": 879,
+      "B75820081722": 879,
+      "B70620103322": 1049,
+      "B70820103322": 1049
+    },
+    "priceNote": ""
+  },
+  "_seedStatus": "live",
+  "_sort": 650
+}

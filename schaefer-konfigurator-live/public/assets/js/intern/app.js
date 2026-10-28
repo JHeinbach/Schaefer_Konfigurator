@@ -7,17 +7,35 @@
         smarte Helfer: Befehlsleiste (⌘K), Tastenkürzel, zuletzt geöffnete Seiten (palette.js)
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
      4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
-        Tastenkürzel, Abmelden, Version des laufenden Stands)
+        Tastenkürzel, Rack-Konfigurator, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
      6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Code-Dialog für Einladungen, Link-Dialog)
+     7. Bereiche: /intern = Betriebseinrichtung, /rack/intern = IT-Racks (data-bereich="rack"). Wer nur einen Bereich
+        hat (Team & Freischaltung), wird in diesen umgeleitet; die Verwaltung sieht beide. Gleiche Anwendung und
+        Konten; Listen zeigen nur Produkte und Konfigurationen des Bereichs (Kopfzeile X-Bereich, request.js)
    ===================================================================== */
-import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone } from '../ui.js';
+import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone, logoImg } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
 import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
 
 export const app = { user: null, path: '', params: {}, leaveGuard: null, cleanup: null };
+
+/* 7. Bereiche – intern rechnet die Anwendung immer mit /intern/…, im Rack-Bereich steht davor /rack */
+export const BEREICH = document.documentElement.dataset.bereich === 'rack' ? 'rack' : 'betrieb';
+export const BASE = BEREICH === 'rack' ? '/rack/intern' : '/intern';
+export const KONFIGURATOR = BEREICH === 'rack' ? '/rack' : '/';
+/** Adresse für die Adresszeile (/intern/kunden → /rack/intern/kunden im Rack-Bereich) */
+export const outer = href => (BEREICH === 'rack' && /^\/intern(\/|\?|$)/.test(href) ? '/rack' + href : href);
+const inner = href => (BEREICH === 'rack' && /^\/rack\/intern(\/|\?|$)/.test(href) ? href.slice(5) : href);
+/** Konfigurator eines Vorgangs: Rack-Vorgänge im Rack-Konfigurator, alle übrigen im Konfigurator Betriebseinrichtung */
+export const configuratorUrl = (item, extra = '') => (item.bereich === 'rack' ? `/rack?vorgang=${encodeURIComponent(item.id)}${extra}` : `/konfigurator?p=${encodeURIComponent(item.productId)}&vorgang=${encodeURIComponent(item.id)}${extra}`);
+if (BEREICH === 'rack') {
+  // Links der Seiten zeigen auf /intern/… – im Rack-Bereich auf /rack/intern/… umschreiben (auch für „in neuem Tab öffnen“)
+  new MutationObserver(() => { for (const a of document.querySelectorAll('a[href^="/intern"]:not([data-bereich-fest])')) a.setAttribute('href', outer(a.getAttribute('href'))); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+}
 
 /* ---------------------------------------------------------------------
    1. Seiten und Navigation
@@ -32,6 +50,8 @@ const ROUTES = [
   { re: /^\/intern\/produkte$/, mod: './produkte.js', nav: 'produkte' },
   { re: /^\/intern\/produkte\/ki-import$/, mod: './ki-import.js', nav: 'produkte', perm: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './assistent.js', nav: 'produkte' },
+  { re: /^\/intern\/studio$/, mod: './studio.js', nav: 'studio' },
+  { re: /^\/intern\/studio\/([^/]+)$/, mod: './studio-editor.js', nav: 'studio' },
   { re: /^\/intern\/oberflaechen$/, mod: './oberflaechen.js', nav: 'oberflaechen', perm: 'team' },
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },
   { re: /^\/intern\/zugangscodes$/, mod: './zugang.js', nav: 'zugang', perm: 'zugang' },
@@ -45,6 +65,7 @@ const NAV = [
   { id: 'kunden', href: '/intern/kunden', icon: 'users', name: 'Kunden', perm: 'kunden' },
   { sec: 'Produkte' },
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte' },
+  { id: 'studio', href: '/intern/studio', icon: 'ruler', name: 'Konfigurations-Studio' },
   { sec: 'Verwaltung', perm: 'team' },
   { id: 'oberflaechen', href: '/intern/oberflaechen', icon: 'layers', name: 'Farben & Texturen', perm: 'team' },
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },
@@ -52,9 +73,16 @@ const NAV = [
   { id: 'protokoll', href: '/intern/protokoll', icon: 'log', name: 'Protokoll', perm: 'protokoll' },
   { id: 'papierkorb', href: '/intern/papierkorb', icon: 'trash', name: 'Papierkorb', perm: 'protokoll' },
 ];
+/* Rack-Bereich: eigene Produktpflege (rack-produkt.js), keine Oberflächen-Bibliothek, kein KI-Import und kein Konfigurations-Studio (Betriebseinrichtung) */
+const routes = () => ROUTES.filter(r => BEREICH !== 'rack' || !/ki-import|oberflaechen|studio/.test(r.mod));
+const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && ['oberflaechen', 'studio'].includes(n.id)));
 /* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
-const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
+const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', s: 'studio', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
+/** Darf die Person diesen Bereich (betrieb = Betriebseinrichtungen, rack = IT Systems)? Verwaltung immer beide. */
+export const hasArea = b => !!(app.user && (app.user.bereiche || ['betrieb', 'rack']).includes(b));
+/** Ziel nach der Anmeldung: /intern oder – nur dieser eine versteckte Bereich – zurück zum Rack-Konfigurator (?weiter=/rack) */
+const afterLogin = () => (new URLSearchParams(location.search).get('weiter') === '/rack' ? '/rack' : BASE);
 
 /* ---------------------------------------------------------------------
    2. Start
@@ -72,14 +100,16 @@ async function start() {
     else if (qs.get('code') !== null) { history.replaceState(null, '', '/intern'); enterCode({ bereich: 'mitarbeiter', email: qs.get('email') || '' }); }
     return;
   }
+  // Bereich der Person: wer nur den anderen Konfigurator betreut, landet direkt in dessen Mitarbeiterbereich
+  if (!hasArea(BEREICH)) { location.replace(BEREICH === 'rack' ? '/intern' : '/rack/intern'); return; }
   // Nach Anmeldung mit Wiederherstellungscode: auf verbleibende Codes hinweisen
   const rest = sessionStorage.getItem('skl_2fa_rest');
   if (rest !== null) { sessionStorage.removeItem('skl_2fa_rest'); toast(`Mit Wiederherstellungscode angemeldet – noch ${rest} übrig. Unter „Zwei-Faktor“ neue Codes erzeugen oder das Handy neu einrichten.`, { kind: Number(rest) <= 3 ? 'err' : '', ms: 12000 }); }
   document.addEventListener('click', e => {
     if (e.target.closest('a[href="#zwei-faktor"]')) { e.preventDefault(); openTwoFactorDialog(); return; }
-    const a = e.target.closest('a[href^="/intern"]');
+    const a = e.target.closest('a[href^="/intern"]:not([data-bereich-fest]), a[href^="/rack/intern"]:not([data-bereich-fest])');
     if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault(); go(a.getAttribute('href'));
+    e.preventDefault(); go(inner(a.getAttribute('href')));
   });
   window.addEventListener('popstate', async () => { if (app.leaveGuard && !(await app.leaveGuard())) { history.pushState(null, '', app.currentHref); return; } app.leaveGuard = null; route(); });
   window.addEventListener('beforeunload', e => { if (app.leaveGuard) { e.preventDefault(); e.returnValue = ''; } });
@@ -90,10 +120,11 @@ async function start() {
 /** Einträge der Befehlsleiste ohne Suche: Aktionen und Seiten – nur, was die Rolle darf */
 function paletteItems() {
   const acts = [
-    can('konfigurationen') && { icon: 'plus', title: 'Neue Konfiguration', sub: 'Konfigurator in neuem Tab', href: '/', words: 'neu anlegen erstellen angebot' },
+    can('konfigurationen') && { icon: 'plus', title: 'Neue Konfiguration', sub: BEREICH === 'rack' ? 'Rack-Konfigurator in neuem Tab' : 'Konfigurator in neuem Tab', href: KONFIGURATOR, words: 'neu anlegen erstellen angebot' },
     can('kunden') && { icon: 'users', title: 'Neuer Kunde', sub: 'Firma und Ansprechperson anlegen', href: '/intern/kunden/neu', keys: 'n', words: 'neu anlegen erstellen' },
     can('produkte') && { icon: 'box', title: 'Neues Produkt', sub: 'Produkt-Assistent starten', href: '/intern/produkte?neu=1', words: 'neu anlegen erstellen' },
-    can('produkte') && { icon: 'wand', title: 'Produkt mit KI importieren', href: '/intern/produkte/ki-import', words: 'ki import' },
+    can('produkte') && BEREICH !== 'rack' && { icon: 'wand', title: 'Produkt mit KI importieren', href: '/intern/produkte/ki-import', words: 'ki import' },
+    BEREICH !== 'rack' && { icon: 'ruler', title: 'Konfigurations-Studio', sub: 'Bauteile einrasten, Maße ziehen, Beziehungen, Verlauf', href: '/intern/studio', words: 'studio 3d regeln bauteile konfiguration klonen' },
     can('zugang') && { icon: 'key', title: 'Zugangscode erstellen', sub: 'Einmal-Zugang zur Vorschau', href: '/intern/zugangscodes?neu=1', words: 'neu code einladung' },
     can('konfigurationen') && { icon: 'inbox', title: 'Eingang öffnen', sub: 'Neue Anfragen ohne Betreuung', href: '/intern/konfigurationen?filter=eingang', words: 'anfragen neu' },
     can('konfigurationen') && { icon: 'sap', title: 'SAP-Export herunterladen', sub: 'Bestellte, noch nicht übertragene Vorgänge (.csv)', run: () => import('../ui.js').then(u => u.download('/api/intern/sap-export')).catch(fail), words: 'sap csv export' },
@@ -103,7 +134,7 @@ function paletteItems() {
     { icon: 'logout', title: 'Abmelden', run: () => leaveAndLogout(), words: 'logout' },
   ].filter(Boolean).map(x => ({ group: 'Aktionen', ...x }));
   const inv = Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [id, k]));
-  const pages = NAV.filter(n => !n.sec && (!n.perm || can(n.perm))).map(n => ({ group: 'Seiten', icon: n.icon, title: n.name, href: n.href, keys: inv[n.id] ? 'g ' + inv[n.id] : '', words: 'seite gehe' }));
+  const pages = navItems().filter(n => !n.sec).map(n => ({ group: 'Seiten', icon: n.icon, title: n.name, href: n.href, keys: inv[n.id] ? 'g ' + inv[n.id] : '', words: 'seite gehe' }));
   return [...acts, ...pages];
 }
 
@@ -113,13 +144,14 @@ function paletteItems() {
 export async function go(href, { replace = false } = {}) {
   if (app.leaveGuard && !(await app.leaveGuard())) return;
   app.leaveGuard = null;
+  href = outer(inner(href));
   if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
   route();
 }
 async function leaveAndLogout() {
   if (app.leaveGuard && !(await app.leaveGuard())) return;
   app.leaveGuard = null;
-  await logout('/intern');
+  await logout(BASE);
 }
 let generation = 0;
 /* Breite Tabellen scrollen auf schmalen Bildschirmen in sich selbst – die Seite läuft nie seitlich über */
@@ -138,8 +170,8 @@ function watchTables() {
 async function route() {
   const gen = ++generation;
   if (app.cleanup) { try { app.cleanup(); } catch { /* egal */ } app.cleanup = null; }
-  const path = location.pathname.replace(/\/$/, '') || '/intern';
-  const r = ROUTES.find(x => x.re.test(path)) || ROUTES[0];
+  const path = inner(location.pathname.replace(/\/$/, '')) || '/intern';
+  const r = routes().find(x => x.re.test(path)) || ROUTES[0];
   const m = path.match(r.re);
   app.currentHref = location.pathname + location.search;
   app.params = { id: m && m[1] ? decodeURIComponent(m[1]) : null, query: new URLSearchParams(location.search) };
@@ -175,7 +207,7 @@ function renderShell(active) {
   if (!$('.shell')) {
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const initials = String(app.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-    $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><span class="logo-mark">SCHÄFER</span><small>Mitarbeiterbereich</small></div>
+    $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><a href="${BASE}" aria-label="Mitarbeiterbereich – Start">${logoImg(BEREICH === 'rack' ? 'it' : 'betrieb')}</a><small>${BEREICH === 'rack' ? 'IT-Racks · Mitarbeiterbereich' : 'Mitarbeiterbereich'}</small></div>
       <button class="btn quiet sm cms-nav-toggle" id="navToggle" aria-expanded="false">${icon('menu', 's')} Menü</button>
       <button class="side-search" id="bSearch" type="button" title="Suchen, springen, Aktionen">${icon('search', 's')}<span>Suchen …</span><kbd>${mac ? '⌘' : 'Strg'} K</kbd></button>
       <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
@@ -187,13 +219,13 @@ function renderShell(active) {
   }
   $('.side').classList.remove('menu-open');
   closeMeMenu();
-  const items = NAV.filter(n => !n.perm || can(n.perm));
+  const items = navItems();
   $('#nav').innerHTML = items.map(n => n.sec ? `<div class="sec">${esc(n.sec)}</div>` : `<a href="${n.href}" ${n.id === active ? 'aria-current="page"' : ''}>${icon(n.icon)}<span>${esc(n.name)}</span>${n.count ? `<span class="cnt" data-count="${n.count}" hidden></span>` : ''}</a>`).join('');
   $('#content').innerHTML = '<div style="padding:60px;display:grid;place-items:center"><span class="spinner"></span></div>';
   window.scrollTo(0, 0);
 }
 
-/* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Abmelden, laufender Stand */
+/* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Rack-Konfigurator (versteckter Bereich /rack), Abmelden, laufender Stand */
 let versionText = '';
 function closeMeMenu() { const m = $('.me-menu'); if (m) m.remove(); const b = $('#bMe'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function toggleMeMenu() {
@@ -201,7 +233,9 @@ function toggleMeMenu() {
   const m = document.createElement('div');
   m.className = 'me-menu'; m.setAttribute('role', 'menu');
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
-    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a><hr>
+    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button>${BEREICH === 'rack'
+      ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a>${hasArea('betrieb') ? `<a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>` : ''}`
+      : `<a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
   const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => leaveAndLogout() };
@@ -216,11 +250,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.me-men
    5. Anmelden, Konto beantragen, Code aus E-Mail, früher versendete Links
    --------------------------------------------------------------------- */
 function loginFrame(inner) {
-  $('#app').innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg-2)"><div class="card" style="width:min(480px,100%);padding:36px"><span class="logo-mark" style="font-size:24px">SCHÄFER</span>${inner}</div></main>`;
+  $('#app').innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg-2)"><div class="card" style="width:min(480px,100%);padding:36px"><span class="logo-mark" style="margin-bottom:6px">${logoImg(BEREICH === 'rack' ? 'it' : 'betrieb', 'logo-img logo-lg')}</span>${inner}</div></main>`;
 }
 function renderLogin(tab = 'login') {
   const reg = tab === 'neu';
-  loginFrame(`<h1 style="font-size:1.6rem;margin:18px 0 6px">Mitarbeiterbereich</h1>
+  loginFrame(`<h1 style="font-size:1.6rem;margin:18px 0 6px">Mitarbeiterbereich${BEREICH === 'rack' ? ' IT-Racks' : ''}</h1>
     <p class="muted" style="margin-bottom:18px">${reg ? 'Konto beantragen: Sie bestätigen zuerst Ihre E-Mail-Adresse, danach schaltet die Verwaltung Ihr Konto frei.' : 'Kunden betreuen, Konfigurationen teilen und Produkte pflegen.'}</p>
     <div class="chipsel" style="margin-bottom:18px"><button type="button" data-tab="login" aria-pressed="${!reg}">Anmelden</button><button type="button" data-tab="neu" aria-pressed="${reg}">Konto beantragen</button></div>
     <form id="lf" novalidate>
@@ -260,7 +294,7 @@ function renderLogin(tab = 'login') {
         const r = await api('/api/auth/mitarbeiter', { method: 'POST', body: { email: $('#u').value, passwort: $('#p').value } });
         if (r.zweiterSchritt === 'code') renderCodeStep();
         else if (r.zweiterSchritt === 'einrichten') renderSetupStep();
-        else location.href = '/intern';
+        else location.href = afterLogin();
       }
     } catch (x) { btn.disabled = false; err.hidden = false; $('span', err).innerHTML = errHtml(x); }
   };
@@ -298,7 +332,7 @@ function renderCodeStep(recovery = false) {
     try {
       const r = await api('/api/auth/mitarbeiter/code', { method: 'POST', body: { code: $('#c').value } });
       if (r.art === 'wiederherstellung') sessionStorage.setItem('skl_2fa_rest', String(r.restCodes));
-      location.href = '/intern';
+      location.href = afterLogin();
     } catch (x) { err.hidden = false; $('span', err).innerHTML = errHtml(x); if (x.code === 'zwei_faktor_abgelaufen') setTimeout(() => renderLogin(), 2500); }
   };
 }
@@ -309,7 +343,7 @@ function renderSetupStep() {
   $('.card').style.width = 'min(640px,100%)';
   runSetup($('#su'), { start: '/api/auth/mitarbeiter/einrichten', confirm: '/api/auth/mitarbeiter/einrichten/bestaetigen', onCodes: codes => {
     $('#su').innerHTML = `${codesBlock(codes)}<button class="btn primary lg block" style="margin-top:16px" id="go">Weiter zum Mitarbeiterbereich</button>`;
-    wireCodes($('#su'), codes, $('#go')); $('#go').onclick = () => { location.href = '/intern'; };
+    wireCodes($('#su'), codes, $('#go')); $('#go').onclick = () => { location.href = afterLogin(); };
   } });
 }
 async function renderPasswordLink(token) {

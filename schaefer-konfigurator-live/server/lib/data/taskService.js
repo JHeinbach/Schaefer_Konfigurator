@@ -25,14 +25,17 @@ const n = async (sql, ...p) => Number((await q.one(sql, ...p))?.n || 0);
 /* 1. Aufgaben-Zahlen */
 /**
  * @param {StaffActor} user
- * @param {{ mfaRoles: string[], mfaReady: boolean }} opts API-Rollen mit Zwei-Faktor-Pflicht
+ * @param {{ mfaRoles: string[], mfaReady: boolean, area?: string }} opts API-Rollen mit Zwei-Faktor-Pflicht; Bereich (betrieb/rack)
  */
-export async function counts(user, { mfaRoles, mfaReady }) {
+export async function counts(user, { mfaRoles, mfaReady, area = 'betrieb' }) {
   /** @type {Record<string, number>} */ const out = {};
+  // Bereich (Migration 0009): Vorgänge und Produkte nur des aufrufenden Mitarbeiterbereichs; Kunden, Team, Protokoll gemeinsam
+  const ar = area === 'rack' ? 'rack' : 'betrieb';
+  const inArea = `c.product_id IN (SELECT id FROM products WHERE area = '${ar}')`;
   if (can(user, 'konfigurationen')) {
     const o = own(user, 1);
-    const base = `FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id WHERE ${o.sql}`;
-    out.eingang = await n("SELECT count(*)::int AS n FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id WHERE c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL AND c.status <> 'ARCHIVED'");
+    const base = `FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id WHERE ${o.sql} AND ${inArea}`;
+    out.eingang = await n(`SELECT count(*)::int AS n FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id WHERE c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL AND c.status <> 'ARCHIVED' AND ${inArea}`);
     out.angefragtAlt = await n(`SELECT count(*)::int AS n ${base} AND c.status = 'SUBMITTED' AND coalesce(c.submitted_at, c.updated_at) < now() - interval '2 days'`, ...o.params);
     out.inPruefung = await n(`SELECT count(*)::int AS n ${base} AND c.status = 'IN_REVIEW'`, ...o.params);
     out.rueckfrageAlt = await n(`SELECT count(*)::int AS n ${base} AND c.status = 'CLARIFICATION' AND c.updated_at < now() - interval '5 days'`, ...o.params);
@@ -54,8 +57,9 @@ export async function counts(user, { mfaRoles, mfaReady }) {
       ? await n("SELECT count(*)::int AS n FROM profiles p LEFT JOIN staff_mfa m ON m.profile_id = p.id AND m.confirmed_at IS NOT NULL WHERE p.account_status = 'ACTIVE' AND p.role = 'ADMIN' AND m.profile_id IS NULL") : 0;
   }
   if (can(user, 'produkte')) {
-    out.produktEntwuerfe = await n("SELECT count(*)::int AS n FROM products WHERE status <> 'ARCHIVED' AND draft IS NOT NULL AND published_version IS NOT NULL");
-    out.datenqualitaet = await n('SELECT count(*)::int AS n FROM v_catalog_data_issues');
+    out.produktEntwuerfe = await n("SELECT count(*)::int AS n FROM products WHERE status <> 'ARCHIVED' AND draft IS NOT NULL AND published_version IS NOT NULL AND area = $1", ar);
+    // Materialstamm (Artikeltabellen) gibt es nur für Betriebseinrichtung; Rack-Preise stehen je Produkt
+    out.datenqualitaet = ar === 'rack' ? 0 : await n('SELECT count(*)::int AS n FROM v_catalog_data_issues');
   }
   if (can(user, 'protokoll')) {
     out.fehlanmeldungen24h = await n("SELECT count(*)::int AS n FROM audit_log WHERE at > now() - interval '24 hours' AND action IN ('anmeldung-fehlgeschlagen', 'zwei-faktor-fehlversuch', 'zugang-fehlversuch', 'zugangscode-fehlversuch')");
@@ -72,7 +76,8 @@ export async function counts(user, { mfaRoles, mfaReady }) {
  * @param {StaffActor} user @param {string} text @param {number} [limit]
  * @returns {Promise<{ kunden: any[], konfigurationen: any[], produkte: any[], team: any[] }>}
  */
-export async function search(user, text, limit = 6) {
+export async function search(user, text, limit = 6, area = 'betrieb') {
+  const ar = area === 'rack' ? 'rack' : 'betrieb';
   const s = '%' + String(text).trim().slice(0, 80).replace(/[%_\\]/g, '\\$&') + '%';
   const out = { kunden: /** @type {any[]} */ ([]), konfigurationen: /** @type {any[]} */ ([]), produkte: /** @type {any[]} */ ([]), team: /** @type {any[]} */ ([]) };
   if (can(user, 'kunden')) {
@@ -84,11 +89,11 @@ export async function search(user, text, limit = 6) {
   if (can(user, 'konfigurationen')) {
     const all = can(user, 'kunden_alle');
     out.konfigurationen = await q.all(`SELECT c.quote_number AS id, c.title, c.status, k.company_name AS firma FROM quotes c LEFT JOIN customers k ON k.id = c.customer_id
-      WHERE (c.quote_number ILIKE $1 OR c.title ILIKE $1 OR k.company_name ILIKE $1)
+      WHERE (c.quote_number ILIKE $1 OR c.title ILIKE $1 OR k.company_name ILIKE $1) AND c.product_id IN (SELECT id FROM products WHERE area = '${ar}')
       ${all ? '' : 'AND (c.sales_user_id = $3 OR k.assigned_sales_user_id = $3 OR (c.sales_user_id IS NULL AND k.assigned_sales_user_id IS NULL))'}
       ORDER BY c.updated_at DESC LIMIT $2`, s, limit, ...(all ? [] : [user.id]));
   }
-  out.produkte = await q.all("SELECT id, name, status FROM products WHERE (name ILIKE $1 OR id ILIKE $1) ORDER BY status = 'ARCHIVED', name LIMIT $2", s, limit);
+  out.produkte = await q.all("SELECT id, name, status FROM products WHERE (name ILIKE $1 OR id ILIKE $1) AND area = $3 ORDER BY status = 'ARCHIVED', name LIMIT $2", s, limit, ar);
   if (can(user, 'team')) out.team = await q.all('SELECT id, full_name AS name, email, role FROM profiles WHERE full_name ILIKE $1 OR email ILIKE $1 ORDER BY full_name LIMIT $2', s, limit);
   return out;
 }

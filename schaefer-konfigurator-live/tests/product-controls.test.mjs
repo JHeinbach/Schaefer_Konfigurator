@@ -102,3 +102,16 @@ test('Herauszoomen läuft vor der Höchstweite weich aus, ohne Anschlag und ohne
   camera.position.set(0, 1, 30); controls.sync();
   controls.dolly(.95); near(camera.position.distanceTo(controls.target), 30 * .95, 1e-6);
 });
+test('Touch: senkrechtes Wischen scrollt angedockt die Seite, im schwebenden Fenster dreht es das Modell', () => {
+  const touch = { pointerType: 'touch' };
+  const docked = fixture(), y0 = docked.camera.position.y;
+  pointer(docked.surface, 'pointerdown', 300, 300, touch);
+  for (let i = 1; i <= 6; i++) pointer(docked.surface, 'pointermove', 300, 300 + i * 12, touch);
+  pointer(docked.surface, 'pointerup', 300, 372, touch); settle(docked.controls);
+  near(docked.camera.position.y, y0);
+  const floating = fixture(); floating.controls.touchScroll = false;
+  pointer(floating.surface, 'pointerdown', 300, 300, touch);
+  for (let i = 1; i <= 6; i++) pointer(floating.surface, 'pointermove', 300, 300 + i * 12, touch);
+  pointer(floating.surface, 'pointerup', 300, 372, touch); settle(floating.controls);
+  assert.ok(Math.abs(floating.camera.position.y - y0) > .05, 'Kamera hat sich nicht geneigt');
+});

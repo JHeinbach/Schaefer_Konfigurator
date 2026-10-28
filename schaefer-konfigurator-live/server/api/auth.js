@@ -43,6 +43,7 @@ import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCooki
 import { normalizeCode, redeemCode, codeStillValid } from '../lib/access-codes.js';
 import * as twoFactor from '../lib/two-factor.js';
 import { sendMail, notify, publicOrigin, pageText, outbox } from '../lib/mail.js';
+import { mailLogoInline } from '../lib/mail-logo.js';
 import * as mails from '../lib/mail-vorlagen.js';
 
 // Text aus Formularen: ohne Steuerzeichen (Zeilenumbrüche in Namen landen sonst in E-Mail-Betreffs)
@@ -66,7 +67,7 @@ const gateCookie = (token, seconds) => [`${config.secure ? GATE_COOKIE_SECURE : 
 /** Nummer des Einmal-Codes, mit dem diese Anfrage gerade Zugang hat (sonst null) – für die Herkunft neuer Konten */
 async function gateCodeId(req) {
   if (!config.gate.active) return null;
-  const t = await readGateToken(config.gate.secret, gateTokenFromCookieHeader(req.headers.cookie));
+  const t = await readGateToken(config.gate.secret, gateTokenFromCookieHeader(req.headers.cookie), config.gate.days);
   return t && !t.abgelaufen && t.codeId ? t.codeId : null;
 }
 /* Obergrenze für falsche Entwicklerpasswörter über ALLE Adressen (gegen verteiltes Durchprobieren aus vielen Netzen).
@@ -113,18 +114,19 @@ export function registerAuth(r) {
     if (pwLocked) { await audit('', 'zugang-gesperrt', 'globale Obergrenze', null, clientIp(req)); throw pwLocked; }
     if (!pwOk) {
       await noteFailure(GATE_ALL);
-      await audit('', 'zugang-fehlversuch', '', null, clientIp(req));
+      await audit('', 'zugang-fehlversuch', '', { geraet: String(req.headers['user-agent'] || '').slice(0, 200) }, clientIp(req));
       fail(401, b.code ? 'Das ist kein gültiger Zugangscode.' : 'Das Entwicklerpasswort oder der Zugangscode stimmt nicht.', { hinweis: b.code ? 'Ein Code hat 12 Zeichen, z. B. ABCD-EFGH-JK23.' : 'Diese Umgebung ist noch nicht öffentlich. Passwort oder Einmal-Code erhalten Sie vom Entwicklungsteam.', code: 'zugang_falsch' });
     }
     await noteSuccess(ipKey);
     res.setHeader('Set-Cookie', gateCookie(await createGateToken(config.gate.secret, config.gate.days), config.gate.days * 86400));
-    await audit('', 'zugang-erteilt', '', null, clientIp(req));
-    sendJson(res, 200, { ok: true, art: 'passwort' });
+    // Wer ist reingekommen? Netzadresse und Gerät (Browser) für die Liste unter „Zugangscodes“ (nur Verwaltung)
+    await audit('', 'zugang-erteilt', '', { geraet: String(req.headers['user-agent'] || '').slice(0, 200), tage: config.gate.days, bis: new Date(Date.now() + config.gate.days * 86400000).toISOString() }, clientIp(req));
+    sendJson(res, 200, { ok: true, art: 'passwort', tage: config.gate.days });
   });
   // Zustand des eigenen Zugangs (für die Zugangsseite: „abgelaufen um …“ und die Restzeit-Anzeige)
   r.get('/api/zugang/status', async (req, res) => {
     if (!config.gate.active) { sendJson(res, 200, { schutz: false, aktiv: true }); return; }
-    const t = await readGateToken(config.gate.secret, gateTokenFromCookieHeader(req.headers.cookie));
+    const t = await readGateToken(config.gate.secret, gateTokenFromCookieHeader(req.headers.cookie), config.gate.days);
     if (!t) { sendJson(res, 200, { schutz: true, aktiv: false, art: null }); return; }
     const widerrufen = t.codeId ? !(await codeStillValid(t.codeId)) : false;
     sendJson(res, 200, { schutz: true, aktiv: !t.abgelaufen && !widerrufen, art: t.codeId ? 'code' : 'passwort', bis: new Date(t.exp * 1000).toISOString(), abgelaufen: t.abgelaufen, widerrufen });
@@ -497,7 +499,7 @@ export function registerAuth(r) {
     r.get('/api/dev/postausgang/:id', async (req, res, { params }) => {
       const m = outbox.find(x => String(x.id) === params.id);
       if (!m) fail(404, 'Diese E-Mail ist nicht (mehr) im Postausgang.', { code: 'nicht_gefunden' });
-      sendHtml(res, m.html);
+      sendHtml(res, mailLogoInline(m.html));
     });
   }
 }

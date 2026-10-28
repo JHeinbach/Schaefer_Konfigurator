@@ -219,13 +219,6 @@ test('KI-Import: Prompt, Prüfung, Fehler blockieren, Übernahme als Entwurf, nu
   const antwort = 'Gern, hier die Daten:\n```json\n' + JSON.stringify({ format: 'schaefer-produkt', version: 1, produkt: { ...beispiel, id: 'ki-spind' } }) + '\n```';
   r = await admin.post('/api/intern/ki-import/pruefen', { text: antwort });
   assert.equal(r.status, 200); assert.equal(r.j.bericht.ok, true); assert.equal(r.j.definition.id, 'ki-spind');
-  // Eindeutige JSON-Schreibfehler werden auch auf dem Server berichtigt und offengelegt.
-  const variante = '{produkt:' + JSON.stringify({ ...beispiel, id: 'ki-spind' }) + ',}';
-  r = await admin.post('/api/intern/ki-import/pruefen', { text: variante });
-  assert.equal(r.status, 200); assert.equal(r.j.bericht.ok, true); assert.equal(r.j.definition.id, 'ki-spind');
-  assert.ok(r.j.notes.some(n => n.includes('Feldnamen'))); assert.ok(r.j.notes.some(n => n.includes('Komma')));
-  r = await admin.post('/api/intern/ki-import/pruefen', { text: '{"produkt":{},"produkt":{}}' });
-  assert.equal(r.status, 422); assert.equal(r.j.code, 'ki_json');
   r = await admin.post('/api/intern/ki-import/pruefen', { text: 'kein json' });
   assert.equal(r.status, 422); assert.equal(r.j.code, 'ki_json'); assert.ok(r.j.hinweis);
   // Fehler blockieren ohne ausdrückliche Bestätigung
