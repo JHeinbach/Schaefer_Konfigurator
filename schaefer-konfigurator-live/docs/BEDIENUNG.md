@@ -14,6 +14,7 @@
 12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
 13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
 14. [Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI](#14-überarbeitung-27102026-kundenweg-3d-bedienung-produktpflege-ki)
+15. [Kundensicht 29.10.2026: Produktwelt, Preise, Anfrage-E-Mails](#15-kundensicht-29102026-produktwelt-preise-anfrage-e-mails)
 
 ## 1. Für Kunden
 
@@ -276,3 +277,28 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
   - Schnellwahl „Mitte“ oder „Kante links/rechts/oben/unten“; bei Kanten wird die passende Achse gleich mitgesetzt.
   - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
   - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.
+
+## 15. Kundensicht 29.10.2026: Produktwelt, Preise, Anfrage-E-Mails
+
+**Produkte wählen (beide Konfiguratoren)**
+- **„Produkte“ oben links** blendet alle Produkte von links ein: echte SCHÄFER-Fotos, beim Überfahren eine zweite Perspektive (geschlossen → offen bzw. Foto → 3D-Ansicht), Kategorien zum Filtern, Beratung und Rechtliches unten. Ersetzt das frühere „Menü“, die ganzseitige Produktübersicht und den Dialog „Grundmodell wechseln“. Die Übersichtsseite erscheint nur noch, wenn kein Produkt veröffentlicht ist.
+- Konto-Funktionen stehen nur noch im Kontomenü rechts (jeder Eintrag mit Hover), die **Darstellungsqualität** unter „Szene anpassen“.
+- Fotos: `public/assets/img/fotos/` (von schaefer-betriebseinrichtungen.com und schaefer-it-systems.de, freigestellt). Zuordnung über Grundmodell (Racks) bzw. Name/Kategorie in `public/assets/js/product-drawer.js`; ohne passendes Foto bleibt das 3D-Titelbild.
+
+**Ausstattung ruhiger**
+- Kennwert-Tabellen (Endproduktnummer, Außenmaß, Traglast, Türdetails …) stehen nicht mehr zwischen den Auswahlen, sondern in Zusammenfassung, PDF und „Technische Daten“.
+- Fortgeschrittenes (19"-Ebene, Anreihung, Wärmelast, PDU-Modell, Sensoren, Gangeinhausung) liegt unter **„Weitere Optionen“**. Betriebseinrichtung: ab vier Merkmalen je Abschnitt bleiben die ersten drei offen; ein Merkmal mit `"advanced": true` steht immer dort.
+- Lange Maßreihen (ab fünf Werten mit gleicher Einheit, z. B. 19"-Ebene) sind ein **einrastender Schieberegler**: ziehen, Pfeiltasten oder Klick auf einen Rastpunkt.
+
+**Racks: nichts Überfülltes mehr**
+- Eine Auswahl, die einen **neuen Fehler im Prüfbericht** erzeugen würde (zu tief, Strom überlastet, Traglast), ist ausgegraut. Ein Klick zeigt die nötige Anpassung oder erklärt, warum es nicht geht.
+- **Gerät einbauen** nimmt nur freien Platz (verdrängt keine vorhandenen Geräte). Passt es nur mit Anpassung (z. B. „Tiefe 1.200 mm wählen“), fragt ein Dialog nach; ohne Lösung wird nichts eingebaut. Gleiches beim **Modellwechsel**.
+- **Bestückung:** Gerät greifen und auf ein anderes Gerät ziehen = Plätze tauschen; auf eine freie HE = verschieben (Maus und Touch).
+
+**Preise (Mitarbeiterbereich → Produkte)**
+- Schalter **„Preise im Konfigurator anzeigen“**: Standard **aus** – überall „Auf Anfrage“. **„Je Produkt festlegen“**: je Produkt „Wie global“, „Preise zeigen“ oder „Auf Anfrage“. Wirkt sofort, ohne neue Version; ändern darf, wer Produkte freigeben darf. Ohne Freigabe verlassen Preise den Server nicht (auch nicht im Quelltext). Gespeicherte Vorgänge rechnet der Server weiter mit echten Preisen.
+
+**Anfrage absenden**
+- Der Kunde erhält sofort eine **Eingangsbestätigung** mit „So geht es weiter“ und den **Angebotsunterlagen als PDF** (Rendering, Auswahl, Positionen, Summe oder „auf Anfrage“).
+- Der Vertrieb erhält die Anfrage mit PDF und Excel-Stückliste – an das **Postfach für Anfragen** (Mitarbeiterbereich → Produkte → Postfach) und an die zuständige Person des Kunden.
+- Voraussetzung online: E-Mail-Versand eingerichtet (`SMTP_*`, siehe `docs/VEROEFFENTLICHEN.md`). Lokal landen die E-Mails samt Anhängen im Postausgang (`/api/dev/postausgang`).

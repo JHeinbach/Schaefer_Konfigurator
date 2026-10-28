@@ -1,3 +1,13 @@
+<!-- claude:kundensicht-20261029:start -->
+## Kundensicht für den Vorstand – 29.10.2026, 00:40 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob, 16 Punkte):** Auswahlpunkte, volle Breite, Überbelegung, Regler, Details ausblenden, Tauschen in der Bestückung, Formatfehler, Preisschalter, Anfrage-E-Mails, Hover, Produktübersicht als Einblendung mit echten Fotos, Renderings, Menü.
+- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 15. Neu: `public/assets/js/product-drawer.js`, `snap-slider.js`, `public/assets/css/kundensicht.css`, Fotos `public/assets/img/fotos/`, `server/lib/data/kundensicht.js`, `server/lib/pdf-angebot.js`, `server/lib/anfrage-mails.js`, `intern/kundensicht.js`.
+- **Wichtig nach dem Merge:** Preise sind standardmäßig **aus** (überall „Auf Anfrage“) – im Mitarbeiterbereich → Produkte umschaltbar. E-Mails an Kunde/Vertrieb nur mit eingerichtetem SMTP; Postfach für Anfragen dort eintragen.
+- **Prüfungen (lokal):** Tests, Typen, Format, Build; Browser 1600 px und 375 px: Einblendung beide Bereiche, Regler ziehen, Geräte tauschen, Einbau mit Tiefenanpassung, Zusammenfassung mit allen Renderings, Preisschalter, Postausgang mit PDF/Excel.
+- **GitHub:** Branch `feat/kundensicht-vorstand`, PR offen.
+<!-- claude:kundensicht-20261029:end -->
+
 <!-- claude:zugang-bereiche-20261027:start -->
 ## Entwicklerpasswort alle 3 Tage, Mitarbeiter nach Bereichen – 27.10.2026, 18:55 (Europe/Berlin), Claude Code
 
