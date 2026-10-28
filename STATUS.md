@@ -1,3 +1,12 @@
+<!-- claude:produktanlage-ablauf-20261028:start -->
+## Produktanlage neu, Etappe 3: Varianten, „Auswahl & Regeln“, Lesbarkeit, Doku – 28.10.2026, 16:56 (Europe/Berlin), Claude Code
+
+- **Umsetzung:** Schritte jetzt Grunddaten → Grundprodukt → Einbauten → Auswahl & Regeln (zwei Reiter) → **Varianten** → Artikel & Preise → Prüfen. Varianten (`shared/model-variants.js`, `intern/schritt-varianten.js`): alle Kombinationen der Merkmale, die das Modell verändern (bis 48, sonst jede Ausprägung mindestens einmal), Regeln angewendet; jede Variante gebaut, geprüft (Boden, Einbauten passen, Überschneidungen, geschrumpfte Teile, Aufbaufehler) und als Bild gezeigt; Klick → groß mit Befunden, „Regel vorschlagen“ bei Einbauten mit Bedingung. Verteilte Fachböden lassen den Platz gestapelter Schubladen bzw. hängender Teile frei. Alte Links `?schritt=regeln` führen zum Reiter „Regeln“. Erklärtexte im Assistenten größer. Doku: `docs/BEDIENUNG.md` (Tabelle + neuer Abschnitt 15), README, AGENTS.md.
+- **Gefunden und behoben:** Vorschaubilder ohne offene 3D-Bühne brachen bei Baukästen mit Beispielinhalt ab („M.plastic is not a function“) – Materialien werden jetzt vorher angelegt.
+- **Prüfungen (lokal):** 299/299 Tests, Typen, Format, Build. Browser: Test-CAD-Schrank 9 Varianten (800/950 grün, 1200 meldet zu breite Schublade); Büroschrank MS 45 Varianten alle in Ordnung mit Bild; alle 7 Schritte für Baukasten-Produkt ohne Fehler. Nicht geprüft: „Regel vorschlagen“ im Browser (nur Logik), Screenshots (App-Fenster minimiert).
+- **GitHub:** Branch `feat/produktanlage-ablauf` (baut auf Etappe 2 auf), PR offen.
+<!-- claude:produktanlage-ablauf-20261028:end -->
+
 <!-- claude:produktanlage-einbauten-20261028:start -->
 ## Produktanlage neu, Etappe 2: Schritte „Grundprodukt“ und „Einbauten“ – 28.10.2026, 16:45 (Europe/Berlin), Claude Code
 

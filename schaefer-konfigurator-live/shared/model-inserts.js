@@ -50,10 +50,11 @@ export function zonesOf(insert, zones) {
  * Lage aller Exemplare eines Einbaus in einem Fach.
  * @param {Zone} zone
  * @param {Insert} insert
- * @param {{ count: number, natural?: number[], raster?: { pitch: number, offset?: number } | null }} opts natural = Eigenmaß eines CAD-Teils
+ * @param {{ count: number, natural?: number[], raster?: { pitch: number, offset?: number } | null, rasterFloor?: number }} opts natural = Eigenmaß eines CAD-Teils;
+ *   rasterFloor = Fachboden, ab dem das Lochraster zählt (wenn zone schon um belegten Platz verkleinert ist)
  * @returns {{ boxes: Array<{ min: number[], max: number[] }>, issues: Array<{ level: string, message: string }> }}
  */
-export function placeInsert(zone, insert, { count, natural, raster = null }) {
+export function placeInsert(zone, insert, { count, natural, raster = null, rasterFloor }) {
   const form = FORMS[insert.form || ''] || null;
   const label = insert.label || form?.name || 'Einbau', where = zone.name || zone.id;
   const issues = [], boxes = [];
@@ -77,13 +78,15 @@ export function placeInsert(zone, insert, { count, natural, raster = null }) {
   const h = mode === 'fuellen' ? H - 2 * inset : size[1] ?? 20;
   const gap = Number.isFinite(Number(insert.height?.gap)) ? Number(insert.height?.gap) : 2;
   const pitch = Number(raster?.pitch) > 0 ? Number(raster?.pitch) : 0, offset = Number(raster?.offset ?? pitch);
-  const snap = (/** @type {number} */ y) => pitch ? zone.min[1] + offset + Math.round((y - zone.min[1] - offset) / pitch) * pitch : y;
+  const floor = Number.isFinite(rasterFloor) ? Number(rasterFloor) : zone.min[1];
+  // Auf das nächste Loch einrasten, ohne aus dem (ggf. verkleinerten) Fach zu rutschen
+  const snap = (/** @type {number} */ y) => { if (!pitch) return y; const k = Math.round((y - floor - offset) / pitch), at = (/** @type {number} */ n) => floor + offset + n * pitch; return at(k) < zone.min[1] ? at(Math.ceil((zone.min[1] - floor - offset) / pitch)) : at(k) + h > zone.max[1] ? at(Math.floor((zone.max[1] - h - floor - offset) / pitch)) : at(k); };
   /** @type {number[]} Unterkanten */
   let ys = [];
   if (mode === 'raster') {
     const pos = (insert.height?.positions || []).map(Number).filter(n => Number.isInteger(n) && n > 0);
     const step = pitch || 25;
-    for (let i = 0; i < count; i++) ys.push(pos[i] !== undefined ? zone.min[1] + offset + (pos[i] - 1) * step : NaN);
+    for (let i = 0; i < count; i++) ys.push(pos[i] !== undefined ? floor + offset + (pos[i] - 1) * step : NaN);
     // Ohne Positionsangabe: übrige gleichmäßig verteilen und einrasten
     const free = ys.map((y, i) => Number.isNaN(y) ? i : -1).filter(i => i >= 0);
     free.forEach((i, k) => { ys[i] = snap(zone.min[1] + (k + 1) * H / (free.length + 1) - h / 2); });

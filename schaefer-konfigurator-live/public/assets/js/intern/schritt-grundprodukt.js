@@ -37,7 +37,8 @@ export function createProductSteps(ctx) {
     const key = baseKey(m); if (E.base?.key === key || E.measuring === key) return;
     E.measuring = key;
     try {
-      const [{ buildModel }, { stretchNodes, partBoxes }, THREE, { disposeOwned }] = await Promise.all([import('../builders/index.js'), import('../builders/model-stretch-scene.js'), import('three'), import('../stage.js')]);
+      const [{ buildModel }, { stretchNodes, partBoxes }, THREE, { disposeOwned }, kit] = await Promise.all([import('../builders/index.js'), import('../builders/model-stretch-scene.js'), import('three'), import('../stage.js'), import('../kit.js')]);
+      if (!kit.M.plastic) kit.defineMaterials();   // Baukasten-Materialien, falls noch keine 3D-Bühne offen war
       const def = structuredClone(E.def); def.model = { ...def.model, inserts: [], stretch: [], transforms: ownTransforms(def.model) }; delete def.model.stretchRefs;
       const root = await buildModel(def, evaluate(def, {}).values);
       if (!root || E.measuring !== key) return;
@@ -143,7 +144,8 @@ export function createProductSteps(ctx) {
       const key = JSON.stringify([baseKey(m), m.inserts, m.stretch, m.raster, chars()]);
       if (E.insertCheck?.key === key) return;
       try {
-        const [{ buildModel }, { disposeOwned }] = await Promise.all([import('../builders/index.js'), import('../stage.js')]);
+        const [{ buildModel }, { disposeOwned }, kit] = await Promise.all([import('../builders/index.js'), import('../stage.js'), import('../kit.js')]);
+        if (!kit.M.plastic) kit.defineMaterials();
         const def = structuredClone(E.def), root = await buildModel(def, evaluate(def, {}).values);
         E.insertCheck = { key, issues: root?.userData.insertIssues || [] }; if (root) disposeOwned?.(root);
       } catch (e) { E.insertCheck = { key, issues: [{ message: 'Probeaufbau nicht möglich: ' + (e instanceof Error ? e.message : String(e)) }] }; }

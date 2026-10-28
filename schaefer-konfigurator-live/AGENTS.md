@@ -108,6 +108,7 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 |---|---|
 | Neues Feld am Kunden | Migration (Spalte) → `database.types.d.ts` → `customerService` (`toDto`, `create`, `update`) → `public/assets/js/intern/kunden.js` (FIELDS) → Test |
 | Neuer Vorgangsstatus | Migration (CHECK `quotes.status`) → `codes.js` (`QUOTE_STATUS`) → `quoteService.STATUS` → ggf. `quote_is_locked`/`LOCKED_QUOTE_STATUSES` → Farben in `ui.js`, `konfigurator/72-ui-pages.js`, `portal.html` |
+| Produkt aus CAD (Grundprodukt + Einbauten) | Assistent → „Grundprodukt“/„Einbauten“; Technik: `shared/model-roles.js` (Bauteilarten), `shared/model-zones.js` (Fächer), `shared/model-stretch.js` (Dehnzonen → `model.transforms`), `shared/model-inserts.js` + `builders/model-inserts.js` (Einbauten), `shared/model-variants.js` (Varianten), `server/lib/glb-raster.js` (Lochraster beim Upload), `builders/model-ground.js` (Bodenlinie für alle Modelle) |
 | Neues Produkt | Produkt-Assistent im Mitarbeiterbereich (bevorzugt), KI-Import (`docs/KI-IMPORT.md`) oder JSON in `data/seed/products/` (+ `_seedStatus`) → `npm run db:seed-sql` |
 | Neuer 3D-Parameter | nur `shared/builders-meta.js` + Baukasten – KI-Prompt und Prüfung ziehen automatisch nach |
 | Angebotsunterlagen | Immer aus `offerData()` (`konfigurator/10-product.js`) bzw. gespeicherten Positionen (`quote_items`) – nie eigene Summen rechnen |

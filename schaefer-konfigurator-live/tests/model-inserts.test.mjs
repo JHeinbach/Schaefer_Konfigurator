@@ -74,3 +74,19 @@ test('Laufzeit: Fachböden sitzen im Fach und wachsen mit der Breite', async () 
     assert.equal(root.userData.zones.length, 1);
   }
 });
+
+test('Verteilte Fachböden lassen den Platz gestapelter Schubladen frei und bleiben im Raster', async () => {
+  const values = { breite: 'b950', sockel: '100', fachboeden: 6 };
+  const root = build([], values, { shelf: false });
+  const def = { characteristics: definition.characteristics, model: { type: 'glb', raster: { pitch: 25, offset: 25 }, inserts: [{ id: 'fb', form: 'fachboden', count: '{fachboeden}' }, { id: 's', form: 'schublade', count: 2 }] } };
+  await placeInserts(THREE, root, def, values, { loadPart: async () => null, color: () => '#cccccc', resolve: v => String(v).replace('{fachboeden}', '6'), condsHold: () => true });
+  assert.deepEqual(root.userData.insertIssues, []);
+  const boxes = root.getObjectByName('Einbauten').children.map(o => ({ name: o.name, box: new THREE.Box3().setFromObject(o) }));
+  const drawers = boxes.filter(b => b.name === 'Schublade'), shelves = boxes.filter(b => b.name === 'Fachboden');
+  assert.equal(drawers.length, 2); assert.equal(shelves.length, 6);
+  const drawerTop = Math.max(...drawers.map(d => d.box.max.y));
+  for (const s of shelves) {
+    assert.ok(s.box.min.y > drawerTop, 'Fachboden über den Schubladen');
+    const k = (s.box.min.y * 1000 - 120 - 25) / 25; near(k, Math.round(k), 0.001);   // auf einem Loch ab Fachboden
+  }
+});

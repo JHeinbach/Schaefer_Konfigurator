@@ -11,8 +11,9 @@
                                      Dehnzonen, Lochraster (schritt-grundprodukt.js); Upload → Optimierung →
                                      Bericht → Zuordnungen unter „Datei und weitere 3D-Einstellungen“; oder Bilder
         Schritt 3 Einbauten        – Fachböden, Schubladen, CAD-Teile in Fächer (schritt-grundprodukt.js)
-     7. Schritt 4 Auswahl          – Kategorien, Merkmale, Werte (IDs entstehen automatisch)
-     8. Schritt 5 Regeln           – „Wenn … dann …“ mit Pflicht-Begründung für Kunden
+     7. Schritt 4 Auswahl & Regeln – Reiter „Merkmale“: Kategorien, Merkmale, Werte (IDs entstehen automatisch)
+     8.                              Reiter „Regeln“: „Wenn … dann …“ mit Pflicht-Begründung für Kunden
+        Schritt 5 Varianten        – alle Konfigurationen als Bilder mit Prüfung (schritt-varianten.js)
      9. Schritt 6 Artikel & Preise – Grundartikel-Tabelle (alle Kombinationen erzeugen,
                                      aus Excel einfügen, Preise gesammelt setzen), Aufpreise
     10. Schritt 7 Prüfen & Veröffentlichen – Befundliste mit „Beheben“, Stichprobe,
@@ -48,6 +49,7 @@ import { checkRackProductData, rackIssueStep } from '/shared/rack-product-check.
 import { connectEditorPreview } from '../editor-preview.js';
 import { createCoverTool } from './titelbild.js';
 import { createProductSteps } from './schritt-grundprodukt.js';
+import { createVariantsStep } from './schritt-varianten.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
@@ -67,7 +69,8 @@ export async function render(el, { id, query }) {
   E.pickState = { mode: 'none', items: [], target: null }; E.previewView = null; E.nodeCatalogs = {}; E.groupHit = null;
   E.openChars = new Set(); E.openChar = null; E.previewWorkspace = 'customer'; E.valueDetails = new Set(); E.modelTabs = {}; E.openFolds = new Set(); E.foldBodies = new Map(); E.selectedAssembly = null;
   draftSession?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.publishing = false; E.operation = false; E.leaveQuestion = null; E.uploadBatch = false; E.activeComponent = ''; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
-  E.el = el; E.id = id; E.step = query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
+  E.el = el; E.id = id; E.charTab = query.get('schritt') === 'regeln' ? 'regeln' : 'merkmale'; E.variantOpen = null; E.variants = null;
+  E.step = query.get('schritt') === 'regeln' ? 'auswahl' : query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
   app.cleanup = () => {
     if (epoch !== editorEpoch) return;
     editorEpoch++; draftSession?.dispose(); E.upload?.abort(); disposePreview();
@@ -199,9 +202,9 @@ function issueTarget(i) {
     return { step: 'darstellung', modelPath, tab, folds, field, selector: folds.length ? `[data-fold="${folds[0]}"]` : `[data-path^="${modelPath}.${key}"]` };
   }
   const ref = String(i.ref || '');
-  if (ref.startsWith('regel:')) return { step: 'regeln', folds: [`rules.${ref.slice(6)}`], selector: `[data-rule="${ref.slice(6)}"]`, field: /Begründung/.test(i.message) ? `[data-path="rules.${ref.slice(6)}.message"]` : '' };
+  if (ref.startsWith('regel:')) return { step: 'auswahl', charTab: 'regeln', folds: [`rules.${ref.slice(6)}`], selector: `[data-rule="${ref.slice(6)}"]`, field: /Begründung/.test(i.message) ? `[data-path="rules.${ref.slice(6)}.message"]` : '' };
   const charId = ref.startsWith('merkmal:') ? ref.slice(8) : ref && charById(E.def, ref) ? ref : '';
-  if (charId) return { step: 'auswahl', char: charId, selector: `[data-char="${CSS.escape(charId)}"]` };
+  if (charId) return { step: 'auswahl', charTab: 'merkmale', char: charId, selector: `[data-char="${CSS.escape(charId)}"]` };
   if (ref === 'artikel') return { step: 'artikel', selector: '#stepBody .editor-table, #stepBody .ed-card' };
   if (i.step === 'grunddaten') return { step: 'grunddaten', selector: /name/i.test(i.message) ? '[data-path="name"]' : /kategorie/i.test(i.message) ? '[data-path="category"]' : /bild|3d/i.test(i.message) ? '.cover-tool, [data-path="images"]' : '#stepBody .ed-card' };
   return { step: i.step, selector: '#stepIssues' };
@@ -212,6 +215,7 @@ function focusIssue(i) {
   if (E.invalid.size) { toast('Bitte zuerst die ungültigen Zahlenfelder korrigieren.', { kind: 'err' }); return; }
   const t = issueTarget(i);
   E.step = t.step || i.step;
+  if (t.charTab) E.charTab = t.charTab;
   if (t.modelPath) showModelTab(t.modelPath, t.tab);
   for (const f of t.folds || []) E.openFolds.add(f);
   if (t.char) E.openChars.add(t.char);
@@ -292,7 +296,7 @@ function paintStep() {
   disposePreview();
   const i = STEPS.findIndex(s => s.id === E.step), s = STEPS[i];
   const rackFields = isRack() && ['auswahl', 'artikel'].includes(E.step);
-  const body = (rackFields ? '<section class="card ed-card"><h3>Katalogausführung</h3><div id="rackFields"></div></section>' : '') + { grunddaten: stepBasics, darstellung: stepModel, einbauten: stepInserts, auswahl: stepChars, regeln: stepRules, artikel: stepArticles, pruefen: stepPublish }[E.step]();
+  const body = (rackFields ? '<section class="card ed-card"><h3>Katalogausführung</h3><div id="rackFields"></div></section>' : '') + { grunddaten: stepBasics, darstellung: stepModel, einbauten: stepInserts, auswahl: stepChoices, varianten: variants.html, artikel: stepArticles, pruefen: stepPublish }[E.step]();
   $('#stepBody', E.el).innerHTML = `<header class="step-intro"><span class="eyebrow">Schritt ${i + 1} von ${STEPS.length}</span><h2>${s.title}</h2><p>${s.sub}</p></header><div id="stepIssues">${E.step === 'pruefen' ? '' : issuesBox(E.step)}</div>${body}
     <div class="ed-foot">${i > 0 ? `<button class="btn ghost" data-act="goStep" data-arg="${STEPS[i - 1].id}">${icon('arrowL', 's')} ${STEPS[i - 1].title}</button>` : '<span></span>'}${i < STEPS.length - 1 ? `<button class="btn primary" data-act="goStep" data-arg="${STEPS[i + 1].id}">Weiter: ${STEPS[i + 1].title} ${icon('arrowR', 's')}</button>` : ''}</div>`;
   for (const fold of $$('[data-fold]', E.el)) fold.open = E.openFolds.has(fold.dataset.fold);
@@ -305,6 +309,7 @@ function paintStep() {
   paintPublishState();
   if (E.upload || E.uploadBatch || E.operation) lockUploadControls(true);
   if (E.step === 'darstellung' || E.step === 'einbauten') initPreview();
+  if (E.step === 'varianten') variants.after().catch(fail);
   markIssues();
   history.replaceState(null, '', `?schritt=${E.step}`);
 }
@@ -608,6 +613,13 @@ function valuesTable(c, i) {
     ${c.display === 'swatches' ? '<p class="help small muted" style="margin-top:6px">Farbfelder: Als Wert-ID wird die RAL-Nummer erwartet (z. B. 7035). Neue Werte mit dem Namen „Lichtgrau RAL 7035“ erhalten automatisch die ID 7035.</p>' : ''}</div>`;
 }
 
+/* Schritt „Auswahl & Regeln“: zwei Reiter in einem Schritt – erst Merkmale, dann was nicht zusammenpasst */
+function stepChoices() {
+  const tab = E.charTab === 'regeln' ? 'regeln' : 'merkmale', rules = (E.def.rules || []).length;
+  const ruleIssues = issuesOf('auswahl').filter(i => String(i.ref || '').startsWith('regel:') && i.level === 'fehler').length;
+  const nav = `<nav class="model-tabs choice-tabs" aria-label="Auswahl und Regeln"><button type="button" class="btn ghost" data-act="charTab" data-arg="merkmale" aria-pressed="${tab === 'merkmale'}">${icon('grid', 's')} Merkmale (${chars().length})</button><button type="button" class="btn ghost" data-act="charTab" data-arg="regeln" aria-pressed="${tab === 'regeln'}">${icon('flag', 's')} Regeln (${rules})${ruleIssues ? ` <span class="err">${ruleIssues}</span>` : ''}</button></nav>`;
+  return nav + (tab === 'regeln' ? stepRules() : stepChars());
+}
 /* ---------------------------------------------------------------------
    8. Schritt 4 – Regeln & Begründungen
    --------------------------------------------------------------------- */
@@ -817,6 +829,7 @@ function editModelSection(path, section) {
 }
 
 const ACT = {
+  charTab: tab => { E.charTab = tab === 'regeln' ? 'regeln' : 'merkmale'; paintStep(); },
   coverTake: () => cover.takeVisible().then(() => toast('Ansicht übernommen. Sie ist sofort in der Produktübersicht zu sehen.', { kind: 'ok' })).catch(fail),
   coverAuto: () => cover.refreshAuto({ force: true }).then(() => E.product.cover && toast('Bild automatisch erstellt.', { kind: 'ok' })),
   previewWorkspace: mode => { if (!['customer', 'edit'].includes(mode)) return; E.previewWorkspace = mode; E.pickState = { mode: 'none', items: [], target: null }; E.selectedAssembly = null; paintStep(); },
@@ -946,7 +959,7 @@ const ACT = {
     removeValue(c.id, v.id); c.values.splice(k, 1); if (String(c.default) === String(v.id)) delete c.default; E.openChar = c.id; changed({ rerender: true });
   },
   setDefault: arg => { const [i, v] = arg.split('|'); chars()[+i].default = v; changed(); },
-  toggleChip: (arg, b) => { const [path, v] = arg.split('|'); const list = (getPath(E.def, path) || []).map(String); const on = list.includes(v); setPath(E.def, path, on ? list.filter(x => x !== v) : [...list, v]); b.setAttribute('aria-pressed', String(!on)); changed({ rerender: E.step === 'regeln' }); },
+  toggleChip: (arg, b) => { const [path, v] = arg.split('|'); const list = (getPath(E.def, path) || []).map(String); const on = list.includes(v); setPath(E.def, path, on ? list.filter(x => x !== v) : [...list, v]); b.setAttribute('aria-pressed', String(!on)); changed({ rerender: E.step === 'auswahl' && E.charTab === 'regeln' }); },
   addRule: () => { const c = chars(); E.def.rules.push({ when: [{ c: c[0]?.id || '', in: [] }], then: { c: c[1]?.id || '', only: [] }, message: '' }); E.openFolds.add(`rules.${E.def.rules.length - 1}`); changed({ rerender: true }); },
   foldAll: arg => { const [kind, on] = arg.split('|'); for (const d of $$(kind === 'rules' ? '[data-rule]' : '[data-char]', E.el)) if (!d.hidden) d.open = on === '1'; },
   addCond: i => { E.def.rules[+i].when.push({ c: '', in: [] }); changed({ rerender: true }); },
@@ -1356,4 +1369,6 @@ function disposePreview() { E.isolated = null; E.customerPreview?.dispose(); E.c
 /* Schritte „Grundprodukt“ und „Einbauten“ (eigenes Modul) mit den Helfern dieses Assistenten */
 const steps = createProductSteps({ E, card, fld, sel, btn, esc, icon, itemFold, chips, changed, paintStep, toast, glbCards: () => glbCards(), assetReport: assetReportFor, attrsOf, uniqueId, getPath, setPath });
 Object.assign(ACT, steps.actions);
+const variants = createVariantsStep({ E, card, btn, esc, icon, changed, toast, paintStep });
+Object.assign(ACT, variants.actions);
 export { fmtEUR, relTime, combinationCount, valueOf };
