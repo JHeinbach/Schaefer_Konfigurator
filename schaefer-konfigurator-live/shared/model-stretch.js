@@ -90,10 +90,10 @@ export function compileStretch(stretch, nodes) {
   const byRef = new Map(nodes.map(n => [n.ref, n]));
   const children = new Map();
   for (const n of nodes) if (n.parentRef && byRef.has(n.parentRef)) { if (!children.has(n.parentRef)) children.set(n.parentRef, []); children.get(n.parentRef).push(n); }
-  /** @type {Map<string, { move: Record<string, number>[], scale: Record<string, number>[], rigid: boolean }>} */
+  /** @type {Map<string, { move: Record<string, number>[], scale: Record<string, number>[], rigid: boolean, mixed?: boolean }>} */
   const effect = new Map();
   // Blätter zuerst, dann Gruppen von unten nach oben: starr und gleich verschoben → Gruppe übernimmt
-  const depth = n => { let d = 0; for (let p = n.parentRef; p && byRef.has(p); p = byRef.get(p).parentRef) d++; return d; };
+  const depth = (/** @type {StretchNode} */ n) => { let d = 0; for (let p = n.parentRef; p && byRef.has(p); p = byRef.get(p)?.parentRef) d++; return d; };
   for (const n of [...nodes].sort((a, b) => depth(b) - depth(a))) {
     if (n.kind !== 'group') { const e = nodeEffect(stretch, n, issues); effect.set(n.ref, { ...e, rigid: e.scale.every(emptyForm) }); continue; }
     const kids = (children.get(n.ref) || []).map(c => effect.get(c.ref)).filter(Boolean);
@@ -108,6 +108,7 @@ export function compileStretch(stretch, nodes) {
     if (n.kind === 'group' && e.mixed) { (children.get(n.ref) || []).forEach(emit); return; }
     // Verschiebung aus dem Produktrahmen in die Achsen des Elternknotens drehen
     const position = [0, 1, 2].map(j => {
+      /** @type {Record<string, number>} */
       const form = {};
       for (let k = 0; k < 3; k++) for (const [i, c] of Object.entries(e.move[k])) addForm(form, i, c * (n.parentAxes[j]?.[k] ?? (j === k ? 1 : 0)));
       return form;

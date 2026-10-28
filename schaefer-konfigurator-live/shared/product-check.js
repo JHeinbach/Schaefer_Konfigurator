@@ -2,7 +2,7 @@
    SCHÄFER Konfigurator Live – Produktprüfung für den Produkt-Assistenten
    ---------------------------------------------------------------------
    Inhalt
-     1. Schritte des Assistenten (Reihenfolge, Titel)
+     1. Schritte des Assistenten (Reihenfolge, Titel, Kurzname für die Schrittleiste)
      2. checkProduct(def) – alle Befunde mit Schritt, Erklärung und Lösungsweg
      3. Zusatzregeln der Live-Umgebung (strenger als die Plattform):
         • Jede Regel braucht eine Begründung für Kunden (sonst kein Veröffentlichen)
@@ -16,17 +16,20 @@
    werden, 'hinweis' ist eine Empfehlung.
    ===================================================================== */
 import { validateDefinition, charById } from './engine.js';
+import { stretchIssues } from './model-stretch.js';
+import { insertIssues } from './model-inserts.js';
 
 /* 1. Schritte */
 export const STEPS = [
-  { id: 'grunddaten', title: 'Grunddaten', sub: 'Name, Beschreibung, Bild' },
-  { id: 'darstellung', title: '3D-Darstellung', sub: 'Baukasten, eigenes GLB-Modell oder Bilder' },
-  { id: 'auswahl', title: 'Auswahlmöglichkeiten', sub: 'Was Kunden wählen können' },
-  { id: 'regeln', title: 'Regeln & Begründungen', sub: 'Was nicht zusammenpasst – und warum' },
-  { id: 'artikel', title: 'Artikel & Preise', sub: 'Artikelnummern und Preise je Ausführung' },
-  { id: 'pruefen', title: 'Prüfen & Veröffentlichen', sub: 'Testen, Vorlagen, Freigabe' },
+  { id: 'grunddaten', title: 'Grunddaten', short: 'Grunddaten', sub: 'Name, Beschreibung, Bild' },
+  { id: 'darstellung', title: 'Grundprodukt', short: 'Grundprodukt', sub: 'CAD oder Baukasten, Bauteile, wie es wächst' },
+  { id: 'einbauten', title: 'Einbauten', short: 'Einbauten', sub: 'Fachböden, Schubladen, Teile in Fächer' },
+  { id: 'auswahl', title: 'Auswahlmöglichkeiten', short: 'Auswahl', sub: 'Was Kunden wählen können' },
+  { id: 'regeln', title: 'Regeln & Begründungen', short: 'Regeln', sub: 'Was nicht zusammenpasst – und warum' },
+  { id: 'artikel', title: 'Artikel & Preise', short: 'Artikel & Preise', sub: 'Artikelnummern und Preise je Ausführung' },
+  { id: 'pruefen', title: 'Prüfen & Veröffentlichen', short: 'Prüfen', sub: 'Testen, Vorlagen, Freigabe' },
 ];
-const AREA_STEP = { 'Grunddaten': 'grunddaten', 'Darstellung': 'darstellung', 'Auswahlmöglichkeiten': 'auswahl', 'Regeln': 'regeln', 'Artikelnummern & Preise': 'artikel', 'Prüfung': 'artikel', 'Vorlagen': 'pruefen' };
+const AREA_STEP = { 'Grunddaten': 'grunddaten', 'Darstellung': 'darstellung', 'Grundprodukt': 'darstellung', 'Einbauten': 'einbauten', 'Auswahlmöglichkeiten': 'auswahl', 'Regeln': 'regeln', 'Artikelnummern & Preise': 'artikel', 'Prüfung': 'artikel', 'Vorlagen': 'pruefen' };
 
 /* 2. Gesamtprüfung */
 export function checkProduct(def, opts = {}) {
@@ -47,6 +50,8 @@ export function checkProduct(def, opts = {}) {
     const emptyThen = !eff.c || ['only', 'not'].some(k => Array.isArray(eff[k]) && !eff[k].length) || ('set' in eff && (eff.set === undefined || eff.set === ''));
     if (emptyWhen || emptyThen) issues.push({ level: 'fehler', area: 'Regeln', ref: `regel:${i}`, message: `Regel ${i + 1} ist unvollständig.`, hint: emptyWhen ? 'Bei „Wenn …“ fehlt ein Merkmal oder es ist noch kein Wert angeklickt. Ohne Wert greift die Regel nie.' : 'Bei „dann …“ fehlt das Merkmal oder es ist noch kein Wert angeklickt.' });
   });
+  // Grundprodukt aus CAD: Dehnzonen und Einbauten
+  if (def.model?.type === 'glb') issues.push(...stretchIssues(def.model, def), ...insertIssues(def.model, def));
   const main = (def.positions || []).find(p => p.role === 'main');
   if (main && !(main.rows || []).length && !main.sap) {
     for (let i = issues.length - 1; i >= 0; i--) if (issues[i].area === 'Prüfung' && /Grundartikel/.test(issues[i].message)) issues.splice(i, 1);

@@ -573,3 +573,21 @@ details.rulecard:hover > summary { background: color-mix(in srgb, var(--fill) 55
 /* Drehpunkt setzen: Schnellwahl und Klick im 3D direkt unter den Drehpunkt-Feldern */
 .pivot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -6px 0 16px; padding: 10px 12px; border-radius: var(--r); background: var(--fill-3); border: 1px dashed var(--line-2); }
 .pivot-tools > .small { margin-right: 4px; }
+/* Produktanlage: Leitfaden „So legen Sie das Grundprodukt an“, Bauteile, Dehnzonen, Lochraster, Einbauten */
+.guide { background: var(--fill-3); border-color: var(--brand-soft-2); }
+.guide-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.guide-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--fs-base); line-height: 1.5; color: var(--ink-2); }
+.guide-list b { color: var(--ink); }
+.guide-st { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.guide-st.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.guide-st svg { width: 13px; height: 13px; }
+.lead-line { font-size: var(--fs-base); margin: 0 0 10px; }
+.zone-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 3px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-size: var(--fs-md); white-space: nowrap; }
+.role-table td { vertical-align: middle; font-size: var(--fs-base); }
+.role-table select { min-width: 190px; }
+.stretch-row { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 12px; background: var(--fill-3); }
+.stretch-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.stretch-head .btn { margin-left: auto; }
+.raster-found { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-base); }
+.insert-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+.inline-pair { display: flex; gap: 6px; } .inline-pair > * { min-width: 0; flex: 1; }

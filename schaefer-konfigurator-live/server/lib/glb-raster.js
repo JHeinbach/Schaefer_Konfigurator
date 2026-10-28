@@ -72,7 +72,8 @@ function holesOf(tris, thin, inPlane, lo, hi, unit) {
   const find = a => { while (parent[a] !== a) a = parent[a] = parent[parent[a]]; return a; };
   const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
   const thickness = hi[thin] - lo[thin];
-  const border = (p) => inPlane.some(k => p[k] - lo[k] < Math.max(thickness * 2, unit * 0.5) || hi[k] - p[k] < Math.max(thickness * 2, unit * 0.5));
+  // Außenkanten liegen genau auf der Begrenzung der Platte (½ mm Toleranz) – Löcher nahe am Rand bleiben erhalten
+  const border = (p) => inPlane.some(k => p[k] - lo[k] < unit * 0.5 || hi[k] - p[k] < unit * 0.5);
   const members = new Map();
   if (thickness > unit * 0.05) {
     for (const [a, b, c] of tris) {

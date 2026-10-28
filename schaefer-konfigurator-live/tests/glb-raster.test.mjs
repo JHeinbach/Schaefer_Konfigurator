@@ -50,6 +50,9 @@ function cabinetDoc() {
   const holes25 = []; for (let i = 0; i < 40; i++) for (const z of [30, 370]) holes25.push([140 + i * 25, z]);
   scene.addChild(solidPanel(doc, buffer, 'Seitenwand links', { h: 1200, d: 400, t: 1.25, holes: holes25, hole: 9 }));
   scene.addChild(solidPanel(doc, buffer, 'Seitenwand rechts', { h: 1200, d: 400, t: 1.25, holes: [], hole: 9 }).setTranslation([900, 0, 0]));
+  // Dicke Wand (20 mm) mit Löchern nah am Rand: Lochgröße muss trotzdem stimmen
+  const near = []; for (let i = 0; i < 20; i++) for (const z of [12, 388]) near.push([150 + i * 32, z]);
+  scene.addChild(solidPanel(doc, buffer, 'Dicke Wand', { h: 900, d: 400, t: 20, holes: near, hole: 9 }).setTranslation([1200, 0, 0]));
   scene.addChild(sheetPanel(doc, buffer, 'Lochwand', { cols: 20, rows: 8, pitch: 38, hole: 10, margin: 23 }));
   const rail = []; for (let u = 0; u < 12; u++) for (const o of [6.35, 22.225, 38.1]) rail.push([100 + u * 44.45 + o, 10]);
   scene.addChild(solidPanel(doc, buffer, '19 Zoll Schiene', { h: 800, d: 20, t: 2, holes: rail, hole: 9.5 }).setTranslation([450, 0, 0]));
@@ -70,6 +73,7 @@ test('Gelochte Seitenwand, Lochwand und 19"-Schiene werden erkannt, ungelochte W
   const side = find(found, 'Seitenwand links', 'y');
   assert.ok(side, JSON.stringify(found)); assert.equal(side.raster, 25); assert.deepEqual(side.loch, [9, 9]); assert.equal(side.versatz, 140); assert.equal(side.anzahl, 80); assert.equal(side.sicherheit, 'hoch');
   assert.ok(!found.some(r => r.name === 'Seitenwand rechts'));
+  const thick = find(found, 'Dicke Wand', 'y'); assert.equal(thick.raster, 32); assert.deepEqual(thick.loch, [9, 9]);
   const wall = find(found, 'Lochwand', 'y'); assert.equal(wall.raster, 38); assert.equal(find(found, 'Lochwand', 'x').raster, 38); assert.equal(wall.versatz, 23 + 19);
   const rail = find(found, '19 Zoll Schiene', 'y'); assert.equal(rail.raster, 44.45); assert.ok(rail.he); assert.ok(Math.abs(rail.versatz - 100) < 0.01);
 });
@@ -78,6 +82,6 @@ test('Nach der Optimierung (Meshopt) gleiche Ergebnisse mit Knoten-Referenzen', 
   const bytes = Buffer.from(await new NodeIO().writeBinary(cabinetDoc()));
   const { variants } = await optimizeGlb(bytes, { name: 'schrank.glb' });
   const found = detectRaster(await (await glbTools()).io.readBinary(new Uint8Array(variants.web.bytes)));
-  const side = find(found, 'Seitenwand links', 'y'); assert.equal(side.ref, 'node:0'); assert.equal(side.raster, 25);
-  assert.equal(find(found, '19 Zoll Schiene', 'y').ref, 'node:3');
+  const side = find(found, 'Seitenwand links', 'y'); assert.equal(side.ref, 'node:0'); assert.equal(side.raster, 25); assert.deepEqual(side.loch, [9, 9]);
+  assert.equal(find(found, '19 Zoll Schiene', 'y').ref, 'node:4');
 });
