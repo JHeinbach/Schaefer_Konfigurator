@@ -14,6 +14,7 @@
 12. [Rack-Konfigurator (interner Bereich)](#12-rack-konfigurator-interner-bereich)
 13. [Auf dem iPhone und anderen Telefonen](#13-auf-dem-iphone-und-anderen-telefonen)
 14. [Überarbeitung 27.10.2026: Kundenweg, 3D-Bedienung, Produktpflege, KI](#14-überarbeitung-27102026-kundenweg-3d-bedienung-produktpflege-ki)
+15. [Konfigurations-Studio (28.10.2026)](#15-konfigurations-studio-28102026)
 
 ## 1. Für Kunden
 
@@ -276,3 +277,14 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
   - Schnellwahl „Mitte“ oder „Kante links/rechts/oben/unten“; bei Kanten wird die passende Achse gleich mitgesetzt.
   - „Im 3D wählen …“ zeigt nur dieses Bauteil, den aktuellen Drehpunkt als roten Punkt, und übernimmt den angeklickten Punkt. Kanten, Flächen und Mitte rasten dabei ein.
   - Gilt für alle eigenen GLB-Produkte, also Racks und Betriebseinrichtung.
+
+## 15. Konfigurations-Studio (28.10.2026)
+
+Eigener Bereich im Mitarbeiterbereich (Navigation „Konfigurations-Studio“, Befehlsleiste „g s“) zum Bauen von Konfigurationen und 3D-Regeln – ausführlich in [`STUDIO.md`](STUDIO.md).
+
+- **Starten:** Vorlage (Kleiderschrank, Regal, Spind, leer) oder bestehendes Produkt **klonen** – das Produkt bleibt unberührt. Schränke und Spinde werden automatisch in Bauteile zerlegt, andere 3D-Modelle per „Bauteile aus dem 3D-Modell erkennen“.
+- **Bauen:** Bauteil anklicken, am Bauteil ziehen = verschieben, an den weißen Griffen = Größe ändern. Es rastet an Flächen anderer Teile ein und bleibt verbunden: Rücken die Seitenwände auseinander, wird die Kleiderstange länger. Bauteile aus der **Bibliothek** in die Ansicht ziehen – sie rasten zwischen den Nachbarn ein.
+- **Testen:** Unten „Konfiguration testen“ schaltet Breite, Höhe, Anzahl … um. „Prüfen“ rechnet alle Ausführungen durch (negative Maße, Kreise, Überschneidungen).
+- **Verlauf:** Alles wird automatisch gespeichert; „Stand sichern“ (⌘S) legt einen benannten Stand an. Jeder Stand bleibt dauerhaft – ansehen, vergleichen, wiederherstellen, auch Wochen später.
+- **KI & Code:** vorgefertigter Prompt für jede KI, Antwort einfügen, prüfen, Unterschiede sehen, übernehmen. Oder das Modell direkt als JSON bearbeiten.
+- **Übernehmen:** als Entwurf in ein neues oder bestehendes Produkt (nur 3D-Modell oder alles). Veröffentlicht wird wie immer im Produkt-Assistenten; dort führt „Im Studio bearbeiten“ zurück.

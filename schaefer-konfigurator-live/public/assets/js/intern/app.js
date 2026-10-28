@@ -50,6 +50,8 @@ const ROUTES = [
   { re: /^\/intern\/produkte$/, mod: './produkte.js', nav: 'produkte' },
   { re: /^\/intern\/produkte\/ki-import$/, mod: './ki-import.js', nav: 'produkte', perm: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './assistent.js', nav: 'produkte' },
+  { re: /^\/intern\/studio$/, mod: './studio.js', nav: 'studio' },
+  { re: /^\/intern\/studio\/([^/]+)$/, mod: './studio-editor.js', nav: 'studio' },
   { re: /^\/intern\/oberflaechen$/, mod: './oberflaechen.js', nav: 'oberflaechen', perm: 'team' },
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },
   { re: /^\/intern\/zugangscodes$/, mod: './zugang.js', nav: 'zugang', perm: 'zugang' },
@@ -63,6 +65,7 @@ const NAV = [
   { id: 'kunden', href: '/intern/kunden', icon: 'users', name: 'Kunden', perm: 'kunden' },
   { sec: 'Produkte' },
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte' },
+  { id: 'studio', href: '/intern/studio', icon: 'ruler', name: 'Konfigurations-Studio' },
   { sec: 'Verwaltung', perm: 'team' },
   { id: 'oberflaechen', href: '/intern/oberflaechen', icon: 'layers', name: 'Farben & Texturen', perm: 'team' },
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },
@@ -70,11 +73,11 @@ const NAV = [
   { id: 'protokoll', href: '/intern/protokoll', icon: 'log', name: 'Protokoll', perm: 'protokoll' },
   { id: 'papierkorb', href: '/intern/papierkorb', icon: 'trash', name: 'Papierkorb', perm: 'protokoll' },
 ];
-/* Rack-Bereich: eigene Produktpflege (rack-produkt.js), keine Oberflächen-Bibliothek und kein KI-Import (beides Betriebseinrichtung) */
-const routes = () => ROUTES.filter(r => BEREICH !== 'rack' || !/ki-import|oberflaechen/.test(r.mod));
-const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && n.id === 'oberflaechen'));
+/* Rack-Bereich: eigene Produktpflege (rack-produkt.js), keine Oberflächen-Bibliothek, kein KI-Import und kein Konfigurations-Studio (Betriebseinrichtung) */
+const routes = () => ROUTES.filter(r => BEREICH !== 'rack' || !/ki-import|oberflaechen|studio/.test(r.mod));
+const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && ['oberflaechen', 'studio'].includes(n.id)));
 /* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
-const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
+const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', s: 'studio', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
 /** Darf die Person diesen Bereich (betrieb = Betriebseinrichtungen, rack = IT Systems)? Verwaltung immer beide. */
 export const hasArea = b => !!(app.user && (app.user.bereiche || ['betrieb', 'rack']).includes(b));
@@ -121,6 +124,7 @@ function paletteItems() {
     can('kunden') && { icon: 'users', title: 'Neuer Kunde', sub: 'Firma und Ansprechperson anlegen', href: '/intern/kunden/neu', keys: 'n', words: 'neu anlegen erstellen' },
     can('produkte') && { icon: 'box', title: 'Neues Produkt', sub: 'Produkt-Assistent starten', href: '/intern/produkte?neu=1', words: 'neu anlegen erstellen' },
     can('produkte') && BEREICH !== 'rack' && { icon: 'wand', title: 'Produkt mit KI importieren', href: '/intern/produkte/ki-import', words: 'ki import' },
+    BEREICH !== 'rack' && { icon: 'ruler', title: 'Konfigurations-Studio', sub: 'Bauteile einrasten, Maße ziehen, Beziehungen, Verlauf', href: '/intern/studio', words: 'studio 3d regeln bauteile konfiguration klonen' },
     can('zugang') && { icon: 'key', title: 'Zugangscode erstellen', sub: 'Einmal-Zugang zur Vorschau', href: '/intern/zugangscodes?neu=1', words: 'neu code einladung' },
     can('konfigurationen') && { icon: 'inbox', title: 'Eingang öffnen', sub: 'Neue Anfragen ohne Betreuung', href: '/intern/konfigurationen?filter=eingang', words: 'anfragen neu' },
     can('konfigurationen') && { icon: 'sap', title: 'SAP-Export herunterladen', sub: 'Bestellte, noch nicht übertragene Vorgänge (.csv)', run: () => import('../ui.js').then(u => u.download('/api/intern/sap-export')).catch(fail), words: 'sap csv export' },

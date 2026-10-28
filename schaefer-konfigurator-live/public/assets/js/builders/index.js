@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. BUILD: Liste der Baukästen (Schrank, Arbeitstisch, Spind, …)
-     2. buildModel(def, auswahl): Modell zur aktuellen Auswahl erzeugen
+     2. buildModel(def, auswahl): Modell zur aktuellen Auswahl erzeugen (auch Studio-Modelle aus dem Konfigurations-Studio)
      3. setGlbOptions({ quality, maxAnisotropy }): Qualitätsstufe des Konfigurators übernehmen
      4. loadGlb: hochgeladene Modelle (vom Server optimiert, Meshopt-komprimiert)
         • Qualität „Ultra“ lädt die Variante mit 4096-px-Texturen (model.urlUltra)
@@ -52,6 +52,8 @@ export async function buildModel(def, values, { example = true } = {}) {
   await loadSurfaceLibrary();
   const m = def.model || { type: 'none' };
   if (m.type === 'rack') { const { buildRackModel } = await import('/rack/model-runtime.js'); return buildRackModel(def, values); }
+  // Konfigurations-Studio: Bauteile mit Beziehungen (shared/studio-model.js)
+  if (m.type === 'studio') { const { buildStudio } = await import('./studio.js'); const g = buildStudio(def, values); await waitForSurfaceTextures(); return g; }
   if (m.type === 'builder' && BUILD[m.builder]) {
     const params = resolveModelParams(def, values, renderTemplate);
     // Ausblenden betrifft nur fest eingestellten Beispielinhalt; als Merkmal gewählter bleibt, wie der Kunde ihn will

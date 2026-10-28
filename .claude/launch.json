@@ -38,6 +38,23 @@
       ],
       "port": 5190,
       "autoPort": true
+    },
+    {
+      "name": "live-studio-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "schaefer-konfigurator-live/server/local.js"
+      ],
+      "port": 5207,
+      "env": {
+        "PORT": "5207",
+        "DATA_DIR": "data/test-studio",
+        "DATABASE_URL": "",
+        "POSTGRES_URL": "",
+        "ZUGANG_AKTIV": "0",
+        "ZWEI_FAKTOR_PFLICHT": "",
+        "BLOB_READ_WRITE_TOKEN": ""
+      }
     }
   ]
 }
