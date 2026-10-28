@@ -257,9 +257,10 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       const q = LS.get('skp-quality'); if (q && QUAL[q]) GFX.quality.level = q;
       Stage.applyQuality();
       startWith({}); showView('config'); Shell.views.setMode('3d');
-      serveEditorPreview({ productId: pid, capture: captureCover, apply: definition => {
+      serveEditorPreview({ productId: pid, capture: captureCover, apply: (definition, values) => {
         DEF = P.def = definition; evMemo.clear(); buildSections();
-        Shell.views.invalidateKey(); applyState(normalize(App.state || {}), { fit: false });
+        // Testauswahl aus dem Assistenten („Konfiguration testen“) gewinnt vor der bisherigen Auswahl
+        Shell.views.invalidateKey(); applyState(normalize({ ...(App.state || {}), ...(values || {}) }), { fit: false });
       } });
     } catch (error) {
       window.parent.postMessage({ type: 'schaefer:editor-preview:error', message: errText(error) }, location.origin);
