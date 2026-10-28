@@ -139,7 +139,8 @@ export function buildCabinet(p) {
   }
   const shelfMat = p.shelfType === 'lackiert' ? body : p.shelfType === 'profiliert' ? M.zincDark : M.zinc;
   for (const lv of levels) for (const [a, b] of halves) {
-    const y = Math.round(lv.y / 26.5) * 26.5;
+    // Raster der Rasterleisten beginnt am Innenboden (dort startet die Lochung), nicht am Fußboden
+    const y = innerFloorY + Math.round((lv.y - innerFloorY) / 26.5) * 26.5;
     if (lv.kind === 'boden') {
       if (p.shelfType === 'gitterrost') {
         for (let x = a + 12; x < b - 6; x += 30) block(root, M.zinc, x, x + 3, y - 3, y, iz0 + 8, iz1 - 6, { r: 0 });
