@@ -24,12 +24,12 @@ export const STEPS = [
   { id: 'grunddaten', title: 'Grunddaten', short: 'Grunddaten', sub: 'Name, Beschreibung, Bild' },
   { id: 'darstellung', title: 'Grundprodukt', short: 'Grundprodukt', sub: 'CAD oder Baukasten, Bauteile, wie es wächst' },
   { id: 'einbauten', title: 'Einbauten', short: 'Einbauten', sub: 'Fachböden, Schubladen, Teile in Fächer' },
-  { id: 'auswahl', title: 'Auswahlmöglichkeiten', short: 'Auswahl', sub: 'Was Kunden wählen können' },
-  { id: 'regeln', title: 'Regeln & Begründungen', short: 'Regeln', sub: 'Was nicht zusammenpasst – und warum' },
+  { id: 'auswahl', title: 'Auswahl & Regeln', short: 'Auswahl & Regeln', sub: 'Was Kunden wählen können – und was nicht zusammenpasst' },
+  { id: 'varianten', title: 'Varianten', short: 'Varianten', sub: 'Alle Konfigurationen auf einen Blick prüfen' },
   { id: 'artikel', title: 'Artikel & Preise', short: 'Artikel & Preise', sub: 'Artikelnummern und Preise je Ausführung' },
   { id: 'pruefen', title: 'Prüfen & Veröffentlichen', short: 'Prüfen', sub: 'Testen, Vorlagen, Freigabe' },
 ];
-const AREA_STEP = { 'Grunddaten': 'grunddaten', 'Darstellung': 'darstellung', 'Grundprodukt': 'darstellung', 'Einbauten': 'einbauten', 'Auswahlmöglichkeiten': 'auswahl', 'Regeln': 'regeln', 'Artikelnummern & Preise': 'artikel', 'Prüfung': 'artikel', 'Vorlagen': 'pruefen' };
+const AREA_STEP = { 'Grunddaten': 'grunddaten', 'Darstellung': 'darstellung', 'Grundprodukt': 'darstellung', 'Einbauten': 'einbauten', 'Auswahlmöglichkeiten': 'auswahl', 'Regeln': 'auswahl', 'Artikelnummern & Preise': 'artikel', 'Prüfung': 'artikel', 'Vorlagen': 'pruefen' };
 
 /* 2. Gesamtprüfung */
 export function checkProduct(def, opts = {}) {

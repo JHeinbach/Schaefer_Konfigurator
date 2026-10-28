@@ -440,7 +440,7 @@ a.row-item:hover .t { color: var(--brand-ink); }
 .rule-no { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
 .step-issues.bad { border-color: color-mix(in srgb, var(--err) 45%, var(--line)); background: color-mix(in srgb, var(--err-soft) 45%, var(--panel)); }
 .step-issues .issue .btn svg { width: 14px; height: 14px; }
-.editor .steps { position: static; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-bottom: 8px; }
+.editor .steps { position: static; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-bottom: 8px; }
 .steps button { min-width: 0; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; min-height: 44px; padding: 8px 10px; font-size: var(--fs-md); }
 .steps .no { width: 24px; height: 24px; border: 1px solid var(--line-2); background: transparent; }
 .steps .step-sub { display: none; }
@@ -591,3 +591,28 @@ details.rulecard:hover > summary { background: color-mix(in srgb, var(--fill) 55
 .raster-found { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-base); }
 .insert-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
 .inline-pair { display: flex; gap: 6px; } .inline-pair > * { min-width: 0; flex: 1; }
+/* Schritt „Auswahl & Regeln“ (Reiter) und „Varianten“ (Bildübersicht aller Konfigurationen) */
+.choice-tabs { margin-bottom: 14px; } .choice-tabs .btn { min-height: 40px; } .choice-tabs .err { margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--err-soft); color: var(--err); font-size: var(--fs-sm); }
+.variant-summary { margin: 8px 0 14px; padding: 10px 14px; border-radius: var(--r); font-size: var(--fs-base); display: flex; gap: 8px; align-items: center; }
+.variant-summary:empty { display: none; } .variant-summary.good { background: var(--ok-soft); color: var(--ok); } .variant-summary.warn { background: var(--warn-soft); color: var(--warn); }
+.variant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.variant-card { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--fill-3); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.variant-card:hover { border-color: var(--line-2); } .variant-card[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }
+.variant-card .vimg { display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 4; border-radius: var(--r-sm); background: var(--bg-stage); overflow: hidden; }
+.variant-card .vimg img { width: 100%; height: 100%; object-fit: contain; }
+.variant-card .vlabel { font-size: var(--fs-md); line-height: 1.35; }
+.vstate { font-size: var(--fs-sm); color: var(--ink-3); display: inline-flex; gap: 5px; align-items: center; } .vstate.good { color: var(--ok); } .vstate.warn { color: var(--warn); } .vstate.bad { color: var(--err); }
+.variant-detail { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; margin-bottom: 16px; padding: 14px; border: 1px solid var(--brand-soft-2); border-radius: var(--r-lg); background: var(--fill-3); }
+.variant-detail .vbig { display: flex; align-items: center; justify-content: center; min-height: 260px; border-radius: var(--r); background: var(--bg-stage); overflow: hidden; } .variant-detail .vbig img { width: 100%; height: auto; }
+.variant-detail h4 { margin: 0 0 8px; font-size: var(--fs-lg); } .variant-detail .note { margin-bottom: 8px; }
+@media (max-width: 1000px) { .variant-detail { grid-template-columns: 1fr; } }
+/* Lesbarkeit im Assistenten: Erklärtexte unter Kartentiteln in normaler Schriftgröße */
+.editor .ed-card > .sub { font-size: var(--fs-base); line-height: 1.5; }
+.editor .field .help, .editor p.help { font-size: var(--fs-md); line-height: 1.5; }
+/* „Konfiguration testen“ über der 3D-Vorschau: Breite, Anzahl … direkt umschalten */
+.test-bar { display: grid; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--brand-soft); }
+.test-bar > b { display: flex; align-items: center; gap: 6px; color: var(--brand-ink); font-size: var(--fs-base); }
+.test-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.test-fields label { display: grid; gap: 3px; font-size: var(--fs-md); color: var(--ink-2); }
+.test-fields select, .test-fields input { min-height: 34px; }
+.test-check { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); color: var(--ink-2); }

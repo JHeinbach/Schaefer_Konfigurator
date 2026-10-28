@@ -4,7 +4,8 @@
      1. modelZones: Fächer aus dem fertig gebauten Grundprodukt (nach Dehnung) – Rollen aus model.roles,
         sonst automatisch erkannt
      2. placeInserts: jeden aktiven Einbau (Bedingung, Anzahl) je Fach platzieren; Grundformen als einfache
-        Körper, CAD-Teile über den GLB-Lader, auf Fachmaß gedehnt
+        Körper, CAD-Teile über den GLB-Lader, auf Fachmaß gedehnt. Gestapelte/hängende Einbauten zuerst,
+        verteilte nutzen nur den freien Platz (keine Überschneidung Fachboden/Schublade)
      3. Befunde (passt nicht, überschneidet sich) in root.userData.insertIssues – nichts verschwindet still
    Läuft in buildModel nach dem Laden des Grundmodells und vor der Bodenlinie.
    ===================================================================== */
@@ -34,8 +35,12 @@ export async function placeInserts(THREE, root, def, values, env) {
   root.userData.zones = zones.map(z => ({ id: z.id, name: z.name, min: z.min, max: z.max }));
   if (!zones.length) { root.userData.insertIssues.push({ level: 'warnung', message: 'Im Grundprodukt wurde kein Fach erkannt. Bitte im Schritt „Grundprodukt“ die Bauteilarten (Seitenwand, Boden, Deckel) prüfen.' }); return; }
   const holder = new THREE.Group(); holder.name = 'Einbauten'; root.add(holder);
-  for (const [index, insert] of (model.inserts || []).entries()) {
-    if (!list.includes(insert)) continue;
+  // Erst Einbauten mit fester Lage (gestapelt, unten, oben), dann verteilte: diese nutzen nur den freien Platz im Fach
+  const anchored = x => ['stapeln', 'unten', 'oben', 'fuellen'].includes(x.height?.mode || FORMS[x.form || '']?.height || 'verteilen');
+  const order = [...(model.inserts || []).entries()].filter(([, x]) => list.includes(x)).sort((a, b) => Number(anchored(b[1])) - Number(anchored(a[1])));
+  /** @type {Map<string, { bottom: number, top: number }>} belegter Platz je Fach */
+  const used = new Map();
+  for (const [index, insert] of order) {
     let count;
     try { count = insertCount(insert, env.resolve); } catch (e) { root.userData.insertIssues.push({ level: 'fehler', message: `${insert.label || insert.id}: Anzahl nicht berechenbar (${e instanceof Error ? e.message : e}).` }); continue; }
     const form = FORMS[insert.form || ''];
@@ -48,7 +53,14 @@ export async function placeInserts(THREE, root, def, values, env) {
     const targets = zonesOf(insert, zones);
     if (!targets.length) root.userData.insertIssues.push({ level: 'warnung', message: `${insert.label || insert.id}: Fach „${insert.zone}“ gibt es im Grundprodukt nicht.` });
     for (const zone of targets) {
-      const { boxes, issues } = placeInsert(zone, insert, { count, natural: natural || undefined, raster: model.raster || null });
+      const free = used.get(zone.id) || { bottom: zone.min[1], top: zone.max[1] }, fixed = anchored(insert);
+      const room = fixed ? zone : { ...zone, min: [zone.min[0], free.bottom, zone.min[2]], max: [zone.max[0], free.top, zone.max[2]] };
+      const { boxes, issues } = placeInsert(room, insert, { count, natural: natural || undefined, raster: model.raster || null, rasterFloor: zone.min[1] });
+      const mode = insert.height?.mode || form?.height;
+      if (fixed && boxes.length && mode !== 'fuellen') {
+        if (mode === 'oben') free.top = Math.min(free.top, ...boxes.map(b => b.min[1]) ) - 2; else free.bottom = Math.max(free.bottom, ...boxes.map(b => b.max[1])) + 2;
+        used.set(zone.id, free);
+      }
       root.userData.insertIssues.push(...issues.map(i => ({ ...i, insert: insert.id, zone: zone.id })));
       for (const b of boxes) holder.add(instance(THREE, insert, form, part, natural, b, env));
     }
