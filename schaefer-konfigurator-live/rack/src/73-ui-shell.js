@@ -15,6 +15,10 @@ function placeMenu(m, r) {
   m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
 }
 const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+/* Standbilder als Daten-Adresse statt blob:-Adresse: eine blob:-Adresse wird beim Aufräumen des Bildspeichers
+   freigegeben, während Zusammenfassung, Vergleich oder Info-Panel sie noch zeigen – dann erschien ein kaputtes Bild.
+   Daten-Adressen bleiben gültig, solange irgendein <img> sie hält (auch Safari mit Blobs aus IndexedDB). */
+const dataUrlOf = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 
 const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
@@ -86,14 +90,14 @@ const Shell = (() => {
       const m = MANIFEST && MANIFEST.entries && (MANIFEST.entries[k] || MANIFEST.entries[viewKey(1.5)]);   // Vorlagen-Bilder (2,4:1) passen für jede Bühnenbreite
       presetDir = m ? m.dir : null;
       if (m && !Object.keys(entry).length) for (const v of VIEW_LIST) entry[v.id] = { full: `/rack/assets/views/${m.dir}/${v.id}.webp`, thumb: `/rack/assets/views/${m.dir}/${v.id}-t.webp`, hq: !!MANIFEST.hq };
-      mem.set(k, entry); if (mem.size > 10) { const old = mem.keys().next().value; for (const e of Object.values(mem.get(old))) if (e.full.startsWith('blob:')) URL.revokeObjectURL(e.full); mem.delete(old); }
+      mem.set(k, entry); if (mem.size > 10) mem.delete(mem.keys().next().value);
       if (!VL().some(v => v.id === cur)) cur = 'rear';
       renderStrip(); counter();
       if (!m) {
         try {
           const rec = await Projects.meta('sv:' + k);
           if (tok !== token) return;
-          if (rec && rec.shots) for (const [id, v] of Object.entries(rec.shots)) if (v.blob && (!entry[id] || (v.hq && !entry[id].hq))) { entry[id] = { full: URL.createObjectURL(v.blob), thumb: v.thumb, blob: v.blob, hq: !!v.hq }; updateThumb(id); }
+          if (rec && rec.shots) for (const [id, v] of Object.entries(rec.shots)) if (v.blob && (!entry[id] || (v.hq && !entry[id].hq))) { const full = await dataUrlOf(v.blob).catch(() => null); if (tok !== token) return; if (full) { entry[id] = { full, thumb: v.thumb, blob: v.blob, hq: !!v.hq }; updateThumb(id); } }
         } catch (e) {}
       }
       if (tok !== token) return;
@@ -201,12 +205,12 @@ const Shell = (() => {
     async function gate() { while (!idle()) await new Promise(r => setTimeout(r, 180)); }
     let pumpT = null;
     function pump() { clearTimeout(pumpT); pumpT = setTimeout(run, 400); }
-    function run() {
+    function run(want) {
       if (!key || window.__noBackground || document.hidden) return;
       if (Stage.contextLost || Stage.exporting) { pump(); return; }
       if (App.building || !Stage.root.children.length) { pump(); return; }   // erst rechnen, wenn das 3D-Modell zum Zustand passt   // Asset-Erzeugung / verdeckter Tab: keine Hintergrundjobs
       const missing = VL().map(v => v.id).filter(id => !entry[id]);
-      if (missing.length && !rasterBusy) { runRaster(missing); note(); }
+      if (missing.length && !rasterBusy) { runRaster(missing, want); note(); }
     }
     function thumbOf(cv, w, h) {
       const tc = document.createElement('canvas'); tc.width = 276; tc.height = 156;
@@ -214,9 +218,9 @@ const Shell = (() => {
       tx.drawImage(cv, (tc.width - w * sc) / 2, (tc.height - h * sc) / 2, w * sc, h * sc);
       return tc.toDataURL('image/webp', 0.86);
     }
-    async function runRaster(missing) {
+    async function runRaster(missing, want) {
       if (!idle()) { pump(); return; }
-      const id = missing.includes(cur) ? cur : missing[0];
+      const id = want && missing.includes(want) ? want : missing.includes(cur) ? cur : missing[0];
       rasterBusy = true; const k = key, tok = token, ep = Stage.contextEpoch;
       try {
         const [w0, h0] = Stage.size, pr = Stage.pixelRatio;
@@ -225,7 +229,8 @@ const Shell = (() => {
         if (!cv || tok !== token || App.building || ep !== Stage.contextEpoch) return;   // nie ein Bild aus einem verlorenen Grafikkontext speichern
         const blob = await new Promise(r => cv.toBlob(r, 'image/webp', 0.93));
         if (!blob || tok !== token || entry[id]) return;
-        entry[id] = { full: URL.createObjectURL(blob), thumb: thumbOf(cv, w, h), blob, hq: false };
+        const full = await dataUrlOf(blob); if (tok !== token || entry[id]) return;
+        entry[id] = { full, thumb: thumbOf(cv, w, h), blob, hq: false };
         updateThumb(id); persist(k); if (id === 'hero') renderInlineSummary();
         if (id === cur && mode === 'gallery') showImage(entry[id].full);
       } catch (e) { console.warn('Ansicht', id, e); }
@@ -279,7 +284,7 @@ const Shell = (() => {
       ready: () => VL().every(v => entry[v.id]),
       invalidateKey() { key = null; refreshKey(); },
       // wartet höchstens ~90 s auf ein Standbild (z. B. bei nicht verfügbarer Grafik) – danach null statt endloser Schleife
-      async ensure(id) { for (let i = 0; i < 360 && !entry[id]; i++) { pump(); await new Promise(r => setTimeout(r, 250)); } return entry[id] ? entry[id].full : null; },
+      async ensure(id) { for (let i = 0; i < 360 && !entry[id]; i++) { if (!rasterBusy) run(id); await new Promise(r => setTimeout(r, 250)); } return entry[id] ? entry[id].full : null; },
     };
   })();
 
@@ -635,6 +640,7 @@ const Shell = (() => {
     legal: [{ label: 'Impressum', href: CONFIG.url('imprint') }, { label: 'Datenschutz', href: CONFIG.url('privacy') }, { label: 'Kontakt', href: CONFIG.url('contact') }],
   });
   $('#mainMenu').addEventListener('click', () => { closeOverlays(); drawer.open(); });
+  initSnapSliders();
 
   /* ---------- Aktionen (werden beim Start registriert) ---------- */
   const registerActions = () => Object.assign(ACTIONS, {

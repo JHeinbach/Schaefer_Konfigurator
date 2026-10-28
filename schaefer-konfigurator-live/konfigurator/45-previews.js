@@ -79,7 +79,8 @@ const Previews = (() => {
       camera.position.copy(target).addScaledVector(dir, dist * 1.06); camera.lookAt(target);
       camera.near = Math.max(0.005, dist * 0.01); camera.far = dist * 10 + size.length() * 4; camera.updateProjectionMatrix();
       renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      return await new Promise(resolve => renderer.domElement.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : null), 'image/webp', 0.92));
+      // Daten-Adresse: bleibt gültig, auch wenn der Vorschau-Speicher geleert wird, während ein Bild sie noch zeigt
+      return renderer.domElement.toDataURL('image/webp', 0.92);
     } finally {
       scene.remove(g);
       g.traverse(o => { const geo = o.geometry; if (geo && !geo.userData.shared) geo.dispose(); });

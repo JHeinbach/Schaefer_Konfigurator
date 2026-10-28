@@ -354,7 +354,7 @@ async function renderSummaryCutout() {
     if (!canvas || k !== summaryImageKey()) return;
     const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
     if (!blob || k !== summaryImageKey()) return;
-    const url = URL.createObjectURL(blob); if (sumCut.url?.startsWith('blob:')) URL.revokeObjectURL(sumCut.url);
+    const url = await dataUrlOf(blob); if (k !== summaryImageKey()) return;
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
   } catch (e) { console.warn('Abschlussaufnahme', e); } finally { sumCut.busy = false; }

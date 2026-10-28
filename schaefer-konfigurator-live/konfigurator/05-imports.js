@@ -38,5 +38,6 @@ import { serveEditorPreview } from '/assets/js/editor-preview.js';
 import { createProductStage } from '/assets/js/product-stage.js';
 import { createStageFloat } from '/assets/js/stage-float.js';
 import { createProductDrawer, productPhotos } from '/assets/js/product-drawer.js';
+import { snapSliderHtml, initSnapSliders } from '/assets/js/snap-slider.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';

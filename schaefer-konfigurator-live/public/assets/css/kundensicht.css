@@ -6,6 +6,9 @@
      K2. Menüs: jeder Eintrag (Knopf oder Link) mit derselben Hover-Fläche
      K3. Produktwelt: Seiteneinblendung „Unsere Produkte“ von links (product-drawer.js) und Kopfzeilen-Knopf
      K4. Szene anpassen: Darstellungsqualität als Dreifach-Umschalter; sanfter Übergang beim Produktwechsel
+     K5. Zusammenfassung: Preisfeld ohne leere Trennlinie, Hinweis-Pille für Warnungen
+     K6. Einrastender Schieberegler (snap-slider.js) und Klappe „Weitere Optionen“ in der Ausstattung
+     K7. Rack-Bestückung: HE-Leiste neben den Geräten, Gerätefronten, Greifen und Tauschen mit Abbild
    Wird nach dem Seitenstil und mobile.css eingebunden und nutzt dieselben Grundwerte (--brand, --ease …).
    ===================================================================== */
 
@@ -118,3 +121,83 @@ html.pdw-lock { overflow: hidden; }
 .sp-seg.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sp-seg.n3 .sp-thumb { width: calc((100% - 6px) / 3); }
 html.leaving .cfg, html.leaving .cbar { opacity: .35; filter: blur(3px); transition: opacity .35s var(--ease), filter .35s var(--ease); }
+
+/* ---------- K5. Zusammenfassung ----------
+   Ohne Einzelsummen (Preis auf Anfrage) ist „Gesamtpreis“ die erste Zeile – dann keine Trennlinie darüber. */
+.sum-price .big:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.sum-price .big:first-child + .p-legal { margin-top: 2px !important; }
+.chipbtn.warn { background: var(--warn-soft); } .chipbtn.warn .ic { background: var(--warn); }
+
+/* ---------- K6. Schieberegler ----------
+   Griff = weiße Pille mit Wert, gleitet mit Federbewegung; beim Ziehen rastet er an jedem gültigen Wert ein. */
+.snap { position: relative; padding: 4px 0 20px; touch-action: none; -webkit-user-select: none; user-select: none; }
+.snap-rail { position: relative; height: 44px; margin: 0 40px 0 36px; cursor: pointer; }
+.snap-track { position: absolute; left: -10px; right: -10px; top: 50%; height: 6px; margin-top: -3px; overflow: hidden; border-radius: 3px; background: var(--fill-2); box-shadow: inset 0 1px 2px rgba(15,23,32,.08); }
+.snap-fill { position: absolute; left: -10px; top: 50%; height: 6px; margin-top: -3px; width: calc(var(--pos) + 10px); border-radius: 3px; background: linear-gradient(90deg, var(--brand-soft-2), var(--brand)); pointer-events: none; transition: width .55s var(--ease-spring); }
+.snap-tick { position: absolute; top: 50%; left: var(--x); width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; outline: none; cursor: pointer; }
+.snap-tick i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink-4); transition: transform .3s var(--ease-spring), box-shadow .2s var(--ease); }
+.snap-tick small { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); color: var(--ink-3); font-size: 11px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; transition: color .2s var(--ease); }
+.snap-tick.on small, .snap-tick.hover small { color: var(--brand-ink); font-weight: 600; }
+.snap-tick.adjust i { box-shadow: 0 0 0 1.5px var(--warn); }
+.snap-tick.conflict i { background: var(--fill); box-shadow: 0 0 0 1.5px var(--line-2); }
+.snap-tick.conflict small { color: var(--ink-4); }
+.snap-tick:hover i { transform: scale(1.45); }
+.snap-tick:focus-visible i { box-shadow: 0 0 0 1.5px var(--brand), 0 0 0 5px var(--brand-ring); }
+.snap-thumb { position: absolute; top: 50%; left: var(--pos); z-index: 2; transform: translate(-50%, -50%); pointer-events: none; transition: left .55s var(--ease-spring); }
+.snap-thumb b { display: inline-flex; align-items: baseline; gap: 3px; padding: 6px 12px; border-radius: var(--r-pill); background: #fff; color: var(--brand-ink); font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0 0 2px var(--brand), 0 6px 16px -6px rgba(0,114,168,.55); transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease); }
+.snap-thumb small { color: var(--ink-3); font-size: 11px; font-weight: 500; }
+.snap.drag .snap-thumb { transition: left .14s var(--ease); }
+.snap.drag .snap-fill { transition: width .14s var(--ease); }
+.snap.drag .snap-thumb b { transform: scale(1.08); box-shadow: 0 0 0 2px var(--brand), 0 12px 24px -8px rgba(0,114,168,.6); }
+.snap-row { padding: 4px 0 2px; }
+.snap-row + .snap-row { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.snap-row > .snap-l { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 2px; font-size: var(--fs-md); color: var(--ink-2); }
+.snap-row > .snap-l b { color: var(--ink); font-weight: 500; }
+
+/* Klappe „Weitere Optionen“: Fortgeschrittenes und Kennwerte erst auf Wunsch */
+details.grp.grp-more { margin-top: 4px; border-top: 0; }
+details.grp.grp-more > summary { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0; color: var(--brand-ink); }
+details.grp.grp-more[open] details.grp:not([open]) .gchev { transform: none; }
+details.grp.grp-more > summary .gt { font-size: var(--fs-md); font-weight: 600; }
+details.grp.grp-more > summary .gv { margin: 0; padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-ink); font-size: var(--fs-xs); font-weight: 600; }
+details.grp.grp-more > summary .gchev { margin-left: 0; color: var(--brand-ink); }
+details.grp.grp-more[open] > summary { color: var(--ink-3); }
+details.grp.grp-more > .gb { padding-top: 0; }
+details.grp.grp-more > .gb > details.grp:first-child { border-top: 1px solid var(--hair); }
+details.grp.grp-more[open] > .gb { animation: riseSm .45s var(--ease) both; }
+
+/* Serienausstattung in einem Satz statt Tabelle */
+.std-note { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-2); font-size: var(--fs-md); line-height: 1.45; }
+.std-note svg { flex: none; margin-top: 1px; color: var(--ok); }
+
+/* ---------- K7. Rack-Bestückung ----------
+   HE-Zahl links neben dem Gerät (vorher darüber – dadurch wirkte die Liste zusammengewürfelt), Geräte als Fronten
+   mit Farbkennung; greifen = Abbild folgt dem Zeiger, Ziel leuchtet, danach gleiten alle an ihren Platz. */
+.rackcol { -webkit-user-select: none; user-select: none; }
+#heList .he { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; }
+#heList .he .u { line-height: 22px; padding-right: 6px; }
+#heList .dev { position: relative; margin: 1px 0; padding: 0 6px 0 8px; border: 0; border-radius: 6px; background: linear-gradient(180deg, #FFFFFF, #F4F6F8); box-shadow: inset 3px 0 0 var(--c, var(--ink-3)), inset 0 0 0 1px var(--hair-2), 0 1px 2px rgba(15,23,32,.06); font-weight: 500; transition: box-shadow .25s var(--ease), background-color .25s var(--ease), opacity .25s var(--ease), transform .25s var(--ease); touch-action: none; }
+#heList .dev > svg.i { width: 14px; height: 14px; flex: none; color: var(--ink-4); transition: color .2s; }
+#heList .dev:hover { box-shadow: inset 3px 0 0 var(--c, var(--ink-3)), inset 0 0 0 1px var(--hair-3), 0 2px 8px -2px rgba(15,23,32,.14); }
+#heList .dev:hover > svg.i { color: var(--ink-2); }
+#heList .dev[aria-selected="true"] { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--c, var(--ink-3)), inset 0 0 0 2px var(--brand); }
+#heList .dev.sys { background: var(--fill-2); box-shadow: inset 3px 0 0 var(--c, var(--ink-4)), inset 0 0 0 1px var(--hair); color: var(--ink-3); }
+#heList .dev.lifted { opacity: .28; }
+#heList .dev.swap-target { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand), inset 0 0 0 2px var(--brand), 0 0 0 4px var(--brand-ring); transform: scale(.985); }
+#heList .dev.swap-target::after { content: 'Tauschen'; position: absolute; right: 34px; top: 50%; transform: translateY(-50%); padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-ink); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+#heList .slot { border-radius: 4px; transition: background-color .2s var(--ease); }
+#heList .slot.drop { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.dev-ghost { position: fixed !important; z-index: 120; margin: 0 !important; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; background: #fff; box-shadow: inset 3px 0 0 var(--c, var(--brand)), 0 0 0 1px var(--hair-2), 0 18px 40px -12px rgba(15,23,32,.45); font-size: 12px; font-weight: 600; pointer-events: none; will-change: transform; }
+.dev-ghost .x, .dev-ghost .meta { display: none; }
+html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+
+/* Rack: gewähltes Modell als Karte mit echtem Foto, Wechsel über die Produktwelt */
+.cur-model { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px; border-radius: var(--r-md); background: linear-gradient(135deg, #FFFFFF, var(--fill-3)); box-shadow: inset 0 0 0 1px var(--hair-2), var(--sh-xs); }
+.cur-model .cm-img { display: grid; place-items: center; height: 132px; border-radius: var(--r-sm); background: radial-gradient(70% 60% at 50% 40%, #FFFFFF, #E9EDF0); overflow: hidden; }
+.cur-model .cm-img img { max-width: 88%; max-height: 92%; object-fit: contain; transition: transform .6s var(--ease); }
+.cur-model:hover .cm-img img { transform: scale(1.04); }
+.cur-model .cm-b { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.cur-model .cm-t { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.015em; }
+.cur-model .cm-d { color: var(--ink-3); font-size: var(--fs-md); line-height: 1.45; }
+.cur-model .btn { margin-top: 6px; }
+.cur-model .ib { position: absolute; right: 8px; top: 8px; }

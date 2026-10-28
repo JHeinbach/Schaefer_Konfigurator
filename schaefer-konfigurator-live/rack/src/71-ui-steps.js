@@ -15,19 +15,19 @@ STEP_RENDER.fit = () => {
     const d = byTop.get(u);
     if (d) {
       const D = DEVICES[d.type], c = DEVICE_CATS[D.cat].color, sys = !!D.system;
-      rows += `<div class="he" style="min-height:${D.u * ROW_PX}px"><span class="u">${u}</span><div class="dev${sys ? ' sys' : ''}" style="--c:${c};height:${D.u * ROW_PX - 2}px" data-dev="${d.id}" ${sys ? '' : 'draggable="true"'} aria-selected="${App.ui.sel === d.id}" tabindex="0" title="${esc(D.name)} · HE ${d.u}${D.u > 1 ? '–' + (d.u + D.u - 1) : ''}">
+      rows += `<div class="he" style="min-height:${D.u * ROW_PX}px"><span class="u">${u}</span><div class="dev${sys ? ' sys' : ''}" style="--c:${c};height:${D.u * ROW_PX - 2}px" data-dev="${d.id}" aria-selected="${App.ui.sel === d.id}" tabindex="0" title="${esc(D.name)} · HE ${d.u}${D.u > 1 ? '–' + (d.u + D.u - 1) : ''}">
         ${sys ? '' : icon('drag', 's')}<span class="nm">${esc(D.short || D.name)}</span><span class="meta">${sys ? 'automatisch' : esc(devMeta(d))}</span>${sys ? '' : `<button class="x" data-act="devDel" data-arg="${d.id}" aria-label="${esc(D.name)} entfernen">${icon('x', 's')}</button>`}</div></div>`;
       u -= D.u - 1;
     } else if (!occ[u]) rows += `<div class="he"><span class="u">${u}</span><div class="slot" data-u="${u}"></div></div>`;
   }
   const sel = s.devices.find(d => d.id === App.ui.sel);
   const selHtml = sel ? (() => { const D = DEVICES[sel.type]; return `<section class="sec"><div class="sec-h"><h3>${esc(D.name)}</h3><span class="val">HE ${sel.u}${D.u > 1 ? '–' + (sel.u + D.u - 1) : ''}</span></div>
-    <dl class="kv"><dt>Höhe</dt><dd>${D.u} HE (${fmtNum(D.u * HE_MM, 1)} mm)</dd><dt>Einbautiefe</dt><dd class="num">${fmtNum(D.d)} mm</dd><dt>Leistung</dt><dd class="num">${D.w ? fmtNum(D.w) + ' W' : '–'}</dd><dt>Gewicht</dt><dd class="num">${fmtNum(D.kg, 1)} kg</dd><dt>Netzteile</dt><dd>${D.psu || '–'}</dd>${D.art ? `<dt>Artikel-Nr.</dt><dd class="num">${esc(D.art)}${D.ve ? ` · VE ${D.ve}` : ''}</dd>` : ''}</dl>
-    <div class="seg" style="margin-top:12px"><button data-act="devMove" data-arg="1">${icon('up', 's')} Höher</button><button data-act="devMove" data-arg="-1">${icon('down', 's')} Tiefer</button><button data-act="devDup">${icon('copy', 's')} Duplizieren</button><button data-act="devDel" data-arg="${sel.id}">${icon('trash', 's')} Entfernen</button></div></section>`; })() : '';
+    <p class="std-note">${icon('info', 's')}<span>${esc(devMeta(sel))}${D.d ? ` · ${fmtNum(D.d)} mm tief` : ''}${D.art ? ` · Art.-Nr. ${esc(D.art)}` : ''}</span></p>
+    <div class="seg" style="margin-top:10px"><button data-act="devMove" data-arg="1">${icon('up', 's')} Höher</button><button data-act="devMove" data-arg="-1">${icon('down', 's')} Tiefer</button><button data-act="devDup">${icon('copy', 's')} Duplizieren</button><button data-act="devDel" data-arg="${sel.id}">${icon('trash', 's')} Entfernen</button></div></section>`; })() : '';
   return `<div class="optimize"><div><div class="t">Automatisch optimieren</div><div class="d">Belegung, Blindplatten, PDU, Tiefe und Kühlung in einem Schritt</div></div><button class="btn sm" data-act="optimize">${icon('wand', 's')} Optimieren</button></div>
     <section class="sec" style="border-top:0;padding-top:18px">${meter('Belegte Höheneinheiten', m.usedU, s.he, 'HE')}<p class="hint">${m.freeU} HE frei${gaps ? ` in ${plural(gaps, 'Lücke', 'Lücken')}` : ''} · IT-Last <b>${fmtKW(m.itW)}</b> · Zuladung <b>${fmtNum(m.devKg)} kg</b></p></section>
     ${selHtml}
-    <section class="sec"><div class="sec-h"><h3>19"-Ebene</h3><span class="val">HE ${s.he} oben · HE 1 unten</span></div><div class="rackcol"><div class="he-list" id="heList">${rows}</div></div><p class="hint">Geräte in die Ebene ziehen oder in der Liste unten anklicken. Ausgewähltes Gerät mit ↑ ↓ verschieben, Entf entfernt.</p></section>
+    <section class="sec"><div class="sec-h"><h3>19"-Ebene</h3><span class="val">HE ${s.he} oben · HE 1 unten</span></div><div class="rackcol"><div class="he-list" id="heList">${rows}</div></div><p class="hint">Geräte greifen und auf ein anderes Gerät ziehen = Plätze tauschen, auf eine freie HE = verschieben. Ausgewähltes Gerät mit ↑ ↓ verschieben, Entf entfernt.</p></section>
     <section class="sec"><div class="sec-h"><h3>Geräte hinzufügen</h3></div><div class="palette">${PALETTE.map(g => `<div><h4>${esc(DEVICE_CATS[g.cat].name)}</h4><div class="pal-items">${g.items.map(t => { const D = DEVICES[t]; const ds = deviceStatus(t, App.state); if (!ds.ok) return `<button class="pal" disabled title="${esc(ds.reason)}" style="--c:${DEVICE_CATS[D.cat].color}"><i class="sw"></i><span>${esc(D.short || D.name)}</span><small>n. v.</small></button>`; return `<button class="pal" draggable="true" data-add="${t}" style="--c:${DEVICE_CATS[D.cat].color}" title="${esc(D.name)}${D.art ? ' · Art.-Nr. ' + D.art : ''}"><span class="pvs" data-pv="dev:${t}"></span><span class="pt2"><b>${esc(D.short || D.name)}</b><small>${D.u} HE${D.w ? ' · ' + fmtNum(D.w) + ' W' : ''}</small></span>${icon('plus', 's')}</button>`; }).join('')}</div></div>`).join('')}</div>
     <p class="hint">Server, Switches und USV sind Platzhalter mit typischen Maßen und Leistungswerten für Planung und Prüfung. SCHÄFER-Zubehör ist mit Artikelnummer hinterlegt.</p></section>`;
 };
@@ -51,22 +51,81 @@ STEP_AFTER.fit = () => { Previews.observe($('#pbody')); };
     if (p.add && DEVICES[p.add]) addDevice(p.add, top);
     else if (p.move) moveDeviceTo(p.move, top);
   });
+  // Umsortieren mit dem Zeiger (Maus, Stift, Finger): Gerät greifen, über ein anderes Gerät = tauschen, über freie HE =
+  // verschieben. Ein Abbild folgt dem Zeiger, das Ziel leuchtet auf; danach gleiten alle Geräte an ihren neuen Platz (FLIP).
+  let g = null, eatClick = false;
+  const flip = fn => {
+    const before = new Map($$('#heList .dev').map(el => [el.dataset.dev, el.getBoundingClientRect().top]));
+    fn();
+    for (const el of $$('#heList .dev')) { const t = before.get(el.dataset.dev); if (t == null) continue; const dy = t - el.getBoundingClientRect().top; if (Math.abs(dy) > 1) el.animate([{ transform: `translate3d(0, ${dy}px, 0)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' }); }
+  };
+  const mark = t => { if (!g || g.target === t) return; g.target && g.target.classList.remove('swap-target', 'drop'); g.target = t; if (t) t.classList.add(t.classList.contains('slot') ? 'drop' : 'swap-target'); };
+  box.addEventListener('pointerdown', e => {
+    const dev = e.target.closest && e.target.closest('#heList .dev:not(.sys)');
+    if (!dev || e.button > 0 || e.target.closest('button')) return;
+    g = { dev, id: dev.dataset.dev, x: e.clientX, y: e.clientY, pid: e.pointerId, moving: false, target: null };
+  });
+  addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.pid) return;
+    if (!g.moving) {
+      if (Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5) return;
+      const r = g.dev.getBoundingClientRect(); g.moving = true; g.rect = r;
+      g.ghost = g.dev.cloneNode(true); g.ghost.classList.add('dev-ghost'); g.ghost.removeAttribute('data-dev');
+      Object.assign(g.ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+      document.body.append(g.ghost); g.dev.classList.add('lifted'); document.documentElement.classList.add('dev-dragging');
+    }
+    e.preventDefault();
+    g.ghost.style.transform = `translate3d(0, ${e.clientY - g.y}px, 0) scale(1.02)`;
+    const hit = document.elementFromPoint(g.rect.left + g.rect.width / 2, e.clientY);
+    const t = hit && hit.closest('#heList .dev:not(.sys), #heList .slot');
+    mark(t && t !== g.dev ? t : null);
+    const col = g.dev.closest('.rackcol'); if (col) { const cr = col.getBoundingClientRect(); if (e.clientY < cr.top + 36) col.scrollTop -= 10; else if (e.clientY > cr.bottom - 36) col.scrollTop += 10; }
+  }, { passive: false });
+  const end = (e, ok) => {
+    if (!g || e.pointerId !== g.pid) return;
+    const cur = g; g = null;
+    if (!cur.moving) return;   // nur ein Klick: Auswahl übernimmt der Klick-Handler
+    eatClick = true; setTimeout(() => { eatClick = false; }, 0);
+    cur.ghost.remove(); cur.dev.classList.remove('lifted'); document.documentElement.classList.remove('dev-dragging');
+    const t = cur.target; if (t) t.classList.remove('swap-target', 'drop');
+    if (!ok || !t) return;
+    flip(() => (t.classList.contains('slot') ? moveDeviceTo(cur.id, +t.dataset.u) : swapDevices(cur.id, t.dataset.dev)));
+  };
+  addEventListener('pointerup', e => end(e, true));
+  addEventListener('pointercancel', e => end(e, false));
+  box.addEventListener('click', e => { if (eatClick) { e.stopPropagation(); e.preventDefault(); eatClick = false; } }, true);
   // Zubehörsuche: der Abschnitt wird angepasst, das Eingabefeld bleibt samt Cursor erhalten
   let qT = null;
   box.addEventListener('input', e => { if (e.target.id !== 'accQ') return; App.ui.accQ = e.target.value; clearTimeout(qT); qT = setTimeout(renderBody, 90); });
 })();
+// Einbauen: das neue Gerät nimmt nur freien Platz (früher wurde es vorn eingereiht und verdrängte vorhandene Geräte).
+// Erzeugt es neue Fehler (zu tief, Strom, Traglast), schlägt guardedSet die Anpassung vor, statt still zu überfüllen.
 function addDevice(type, top = null) {
-  const D = DEVICES[type], id = uid();
-  const u = top ? Math.max(1, top - D.u + 1) : 0;
-  const ok = set(s => { s.devices = [{ id, type, u }, ...s.devices]; return s; });
-  if (ok && App.state.devices.some(d => d.id === id)) { App.ui.sel = id; renderBody(); highlightSelection(); toast(`${D.short || D.name} auf HE ${App.state.devices.find(d => d.id === id).u} eingebaut`); }
-  else if (!App.state.devices.some(d => d.id === id)) toast(`Kein Platz: ${D.u} zusammenhängende HE benötigt.`, { kind: 'err' });
+  const D = DEVICES[type], id = uid(), cur = App.state, name = D.short || D.name;
+  const at = top ? Math.max(1, top - D.u + 1) : 0, occ = occupancy(cur);
+  const free = !!at && at + D.u - 1 <= cur.he && !occ.slice(at, at + D.u).some(Boolean);
+  const fn = s => { s.devices = free ? [{ id, type, u: at }, ...s.devices] : [...s.devices, { id, type, u: 0 }]; return s; };
+  const probe = normalize(fn(clone(cur)));
+  if (!probe.devices.some(d => d.id === id) || probe._dropped) { toast(`Kein Platz mehr: ${name} braucht ${D.u} zusammenhängende HE, frei ${metrics(cur).freeU === 1 ? 'ist 1 HE' : `sind ${metrics(cur).freeU} HE`}.`, { kind: 'err', ms: 6000 }); return; }
+  guardedSet(fn, `${name} einbauen`, { done: () => { const d = App.state.devices.find(x => x.id === id); if (!d) return; App.ui.sel = id; renderBody(); highlightSelection(); toast(`${name} auf HE ${d.u}${D.u > 1 ? '–' + (d.u + D.u - 1) : ''} eingebaut`); } });
 }
 function moveDeviceTo(id, top) {
   const d = App.state.devices.find(x => x.id === id); if (!d) return;
   const U = DEVICES[d.type].u, u = Math.max(1, top - U + 1);
   set(s => { const it = s.devices.find(x => x.id === id); s.devices = [{ ...it, u }, ...s.devices.filter(x => x.id !== id)]; return s; });
   App.ui.sel = id; highlightSelection();
+}
+/* Zwei Geräte tauschen die Plätze: das obere rückt an die Unterkante des unteren, das untere schließt oben bündig ab –
+   so bleibt auch bei unterschiedlicher Höhe (z. B. 1 HE ↔ 4 HE) alles lückenlos dort, wo es vorher war. */
+function swapDevices(a, b) {
+  const s0 = App.state, A = s0.devices.find(x => x.id === a), B = s0.devices.find(x => x.id === b);
+  if (!A || !B || A === B || DEVICES[A.type].system || DEVICES[B.type].system) return;
+  const [T, L] = A.u > B.u ? [A, B] : [B, A], UT = DEVICES[T.type].u, UL = DEVICES[L.type].u;
+  const tNew = L.u, lNew = T.u + UT - UL;
+  set(s => { const t = s.devices.find(x => x.id === T.id), l = s.devices.find(x => x.id === L.id); s.devices = [{ ...t, u: tNew }, { ...l, u: lNew }, ...s.devices.filter(x => x.id !== T.id && x.id !== L.id)]; return s; });
+  App.ui.sel = a; highlightSelection();
+  const nm = d => DEVICES[d.type].short || DEVICES[d.type].name;
+  toast(`${nm(A)} und ${nm(B)} getauscht`, { undo: true });
 }
 function moveDeviceBy(dir) {
   const s = App.state, d = s.devices.find(x => x.id === App.ui.sel); if (!d || DEVICES[d.type].system) return;
