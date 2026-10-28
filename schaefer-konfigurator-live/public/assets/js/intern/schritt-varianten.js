@@ -13,7 +13,8 @@ import { variantCandidates, geometryChars } from '/shared/model-variants.js';
 
 const THUMB = [300, 240];
 /**
- * @param {{ E: any, card: Function, btn: Function, esc: Function, icon: Function, changed: Function, toast: Function, paintStep: Function }} ctx
+ * @param {{ E: any, card: Function, btn: Function, esc: Function, icon: Function, changed: Function, toast: Function, paintStep: Function, frontless: Function, measure?: Function }} ctx
+ *   frontless: Entwurf ohne Türen/Fronten (CAD), damit Einbauten auf den Bildern zu sehen sind
  */
 export function createVariantsStep(ctx) {
   const { E, card, btn, esc, icon } = ctx;
@@ -35,6 +36,7 @@ export function createVariantsStep(ctx) {
   async function after() {
     if (E.step !== 'varianten' || !E.variants?.list.length) return;
     const gen = ++run, { list } = E.variants;
+    await ctx.measure?.();   // Bauteilarten kennen, damit Türen auf den Bildern ausgeblendet werden können
     const [{ buildModel }, THREE, { disposeOwned }, kit] = await Promise.all([import('../builders/index.js'), import('three'), import('../stage.js'), import('../kit.js')]);
     const painter = E.variantPainter ||= createPainter(THREE, kit);
     for (let i = 0; i < list.length; i++) {
@@ -43,7 +45,7 @@ export function createVariantsStep(ctx) {
         const result = { issues: [], img: '' };
         let root = null;
         try {
-          root = await buildModel(structuredClone(E.def), list[i].values);
+          root = await buildModel(ctx.frontless(), list[i].values);
           if (!root) result.issues.push({ level: 'fehler', message: 'Kein 3D-Modell für diese Auswahl.' });
           else { result.issues.push(...checkVariant(THREE, root)); result.img = painter.draw(root, THUMB); }
         } catch (e) { result.issues.push({ level: 'fehler', message: 'Modell lässt sich nicht bauen: ' + (e instanceof Error ? e.message : String(e)) }); }
@@ -82,7 +84,7 @@ export function createVariantsStep(ctx) {
     try {
       const [{ buildModel }, THREE, { disposeOwned }, kit] = await Promise.all([import('../builders/index.js'), import('three'), import('../stage.js'), import('../kit.js')]);
       const painter = E.variantPainter ||= createPainter(THREE, kit);
-      const root = await buildModel(structuredClone(E.def), v.values);
+      const root = await buildModel(ctx.frontless(), v.values);
       const big = document.getElementById('vbig'); if (big && root) big.innerHTML = `<img src="${painter.draw(root, [720, 560])}" alt="${esc(v.label)}">`;
       if (root) disposeOwned?.(root);
     } catch { /* Fehler stehen schon in den Befunden */ }

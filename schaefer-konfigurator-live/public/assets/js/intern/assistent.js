@@ -50,6 +50,7 @@ import { connectEditorPreview } from '../editor-preview.js';
 import { createCoverTool } from './titelbild.js';
 import { createProductSteps } from './schritt-grundprodukt.js';
 import { createVariantsStep } from './schritt-varianten.js';
+import { geometryChars } from '/shared/model-variants.js';
 
 /* ---------------------------------------------------------------------
    1. Zustand
@@ -69,7 +70,7 @@ export async function render(el, { id, query }) {
   E.pickState = { mode: 'none', items: [], target: null }; E.previewView = null; E.nodeCatalogs = {}; E.groupHit = null;
   E.openChars = new Set(); E.openChar = null; E.previewWorkspace = 'customer'; E.valueDetails = new Set(); E.modelTabs = {}; E.openFolds = new Set(); E.foldBodies = new Map(); E.selectedAssembly = null;
   draftSession?.dispose(); E.upload?.abort(); E.upload = null; E.pending = false; E.publishing = false; E.operation = false; E.leaveQuestion = null; E.uploadBatch = false; E.activeComponent = ''; E.assets = {}; E.assetRequests = new Set(); E.invalid = new Set(); E.save = { state: 'ok', at: null, msg: '' };
-  E.el = el; E.id = id; E.charTab = query.get('schritt') === 'regeln' ? 'regeln' : 'merkmale'; E.variantOpen = null; E.variants = null;
+  E.el = el; E.id = id; E.charTab = query.get('schritt') === 'regeln' ? 'regeln' : 'merkmale'; E.variantOpen = null; E.variants = null; E.testValues = null; E.hideFronts = undefined;
   E.step = query.get('schritt') === 'regeln' ? 'auswahl' : query.get('schritt') && STEPS.some(s => s.id === query.get('schritt')) ? query.get('schritt') : 'grunddaten';
   app.cleanup = () => {
     if (epoch !== editorEpoch) return;
@@ -392,9 +393,30 @@ function stepModel() {
 /* Vorschauspalte rechts (Kundenansicht oder Bauteile bearbeiten) – gleich in „Grundprodukt“ und „Einbauten“ */
 function previewColumn() {
   const editing = E.previewWorkspace === 'edit';
-  return `<section class="pv-col card"><header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
+  return `<section class="pv-col card">${testBar()}<header class="preview-head"><div><b>${editing ? 'Bauteile bearbeiten' : 'Kundenansicht'}</b><span>${editing ? 'Teile auswählen und zuordnen' : 'Aktueller Entwurf · Original-Konfigurator'}</span></div><div class="seg" aria-label="Vorschaumodus"><button type="button" data-act="previewWorkspace" data-arg="customer" aria-pressed="${!editing}">Ansehen</button><button type="button" data-act="previewWorkspace" data-arg="edit" aria-pressed="${editing}">Bearbeiten</button></div></header>
     ${editing ? '<div class="preview3d" id="pv"></div><details class="preview-functions"><summary>Bewegungen testen</summary><div class="toolbar" id="pvTools"></div></details>' : `<div class="customer-preview"><iframe id="customerPreview" title="Kundenansicht des aktuellen Produktentwurfs" src="${previewUrl()}" allow="fullscreen"></iframe></div><p class="preview-status" id="customerPreviewStatus" role="status">Kundenansicht wird geladen …</p><div data-cover-slot="take">${cover.html()}</div>`}
     ${editing && !isRack() ? previewPickControls() : ''}</section>`;
+}
+/* „Konfiguration testen“ über der Vorschau: Merkmale, die das 3D-Modell verändern, direkt umschalten (nur Vorschau, wird nicht gespeichert) */
+function testBar() {
+  if (isRack()) return '';
+  const list = geometryChars(E.def).filter(c => c.type === 'quantity' || (c.values || []).length > 1);
+  if (!list.length) return '';
+  const ev = evaluate(E.def, E.testValues || {}).values;
+  const field = c => c.type === 'quantity'
+    ? `<label><span>${esc(c.name || c.id)}</span><input type="number" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${esc(ev[c.id] ?? c.default ?? c.min)}" data-test-char="${esc(c.id)}"></label>`
+    : `<label><span>${esc(c.name || c.id)}</span><select data-test-char="${esc(c.id)}">${(c.values || []).map(v => `<option value="${esc(v.id)}" ${String(ev[c.id]) === String(v.id) ? 'selected' : ''}>${esc(v.name || v.id)}</option>`).join('')}</select></label>`;
+  const fronts = E.def.model.type === 'glb' && E.base?.parts?.some(p => FRONT_ROLES.includes(p.role));
+  return `<div class="test-bar" role="group" aria-label="Konfiguration testen"><b>${icon('cube', 's')} Konfiguration testen</b><div class="test-fields">${list.map(field).join('')}</div>${fronts ? `<label class="test-check"><input type="checkbox" data-test-fronts ${hideFronts() ? 'checked' : ''}> Türen und Fronten ausblenden (Einbauten sehen)</label>` : ''}<span class="small muted">Nur zum Ansehen – wird nicht gespeichert.</span></div>`;
+}
+/* Vorschau-Fassung des Entwurfs: auf Wunsch ohne Türen/Fronten, damit Einbauten sichtbar sind (nur Vorschau) */
+const FRONT_ROLES = ['tuer', 'klappe', 'blende', 'griff'];
+const hideFronts = () => E.hideFronts ?? E.step === 'einbauten';
+function previewDefinition(force = false) {
+  const def = structuredClone(E.def);
+  const refs = (force || hideFronts()) && def.model?.type === 'glb' ? (E.base?.parts || []).filter(p => FRONT_ROLES.includes(p.role)).map(p => p.ref) : [];
+  if (refs.length) def.model.nodes = [...(def.model.nodes || []), { refs, showIf: [{ c: '__vorschau_fronten', in: ['sichtbar'] }] }];
+  return def;
 }
 /* Schritt „Einbauten“: Teile in die Fächer des Grundprodukts setzen (schritt-grundprodukt.js) */
 function stepInserts() {
@@ -735,6 +757,9 @@ function onInput(e) {
   }
   if (t.dataset.actMode && e.type === 'change') { modeChange(t.dataset.actMode, t.value); return; }
   if (t.dataset.upload && e.type === 'change') { handleUploadFiles([...t.files], t).catch(fail); t.value = ''; return; }
+  // Testauswahl über der Vorschau: nur Vorschau neu zeichnen, nichts am Entwurf ändern
+  if (t.dataset.testFronts !== undefined) { if (e.type === 'change') { E.hideFronts = t.checked; schedulePreview(); } return; }
+  if (t.dataset.testChar) { if (e.type !== 'change') return; const c = charById(E.def, t.dataset.testChar); E.testValues = { ...(E.testValues || {}), [t.dataset.testChar]: c?.type === 'quantity' ? Number(t.value) : t.value }; schedulePreview(); return; }
   // Felder der Schritte „Grundprodukt“/„Einbauten“ (Rollen, Dehnzonen, Raster, Einbauten)
   if (t.dataset.hook) { if (e.type === 'change' && E.canEdit) steps.input(t); return; }
   const path = t.dataset.path; if (!path || !E.canEdit) return;
@@ -1171,7 +1196,7 @@ const schedulePreview = () => { clearTimeout(pvTimer); pvTimer = setTimeout(upda
 async function initPreview() {
   const frame = $('#customerPreview', E.el);
   if (frame) {
-    E.customerPreview = connectEditorPreview({ frame, read: () => structuredClone(E.def), onStatus: (status, message) => {
+    E.customerPreview = connectEditorPreview({ frame, read: () => previewDefinition(), readValues: () => E.testValues || null, onStatus: (status, message) => {
       const el = $('#customerPreviewStatus', E.el); if (!el) return;
       el.textContent = status === 'error' ? (message || 'Kundenansicht nicht verfügbar. Bitte Vorschau erneut öffnen.') : status === 'loading' ? 'Kundenansicht wird geladen …' : status === 'updating' ? 'Entwurf wird aktualisiert …' : 'Ziehen zum Drehen · Animationen direkt am Modell oder unter „Szene anpassen“. ';
     } });
@@ -1194,7 +1219,7 @@ async function updatePreview(first) {
   if (!E.preview || !E.buildModel) return;
   const stage = E.preview, dispose = E.disposeModel, gen = ++pvGen;
   try {
-    const def = structuredClone(E.def), ev = isRack() ? { values: {} } : evaluate(def, {});
+    const def = previewDefinition(false), ev = isRack() ? { values: {} } : evaluate(def, E.testValues || {});
     if (def.model.type === 'glb' && !def.model.url && !def.model.components?.length) return;
     const g = await E.buildModel(def, ev.values);
     if (gen !== pvGen || stage !== E.preview) { if (g) dispose?.(g); return; }
@@ -1369,6 +1394,6 @@ function disposePreview() { E.isolated = null; E.customerPreview?.dispose(); E.c
 /* Schritte „Grundprodukt“ und „Einbauten“ (eigenes Modul) mit den Helfern dieses Assistenten */
 const steps = createProductSteps({ E, card, fld, sel, btn, esc, icon, itemFold, chips, changed, paintStep, toast, glbCards: () => glbCards(), assetReport: assetReportFor, attrsOf, uniqueId, getPath, setPath });
 Object.assign(ACT, steps.actions);
-const variants = createVariantsStep({ E, card, btn, esc, icon, changed, toast, paintStep });
+const variants = createVariantsStep({ E, card, btn, esc, icon, changed, toast, paintStep, frontless: () => previewDefinition(true), measure: () => steps.measure() });
 Object.assign(ACT, variants.actions);
 export { fmtEUR, relTime, combinationCount, valueOf };
