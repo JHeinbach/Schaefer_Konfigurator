@@ -8,6 +8,8 @@
      3. Passwort: vergessen (Code), kein Konto zu dieser Adresse, Passwort wurde geändert
      4. Vom Team ausgelöst: Einladung (Kunde), Code zum Passwort-Neusetzen
      5. Mitarbeiterkonten: neue Registrierung wartet (an die Verwaltung), Konto freigeschaltet
+     6. Anfragen aus dem Konfigurator: Eingangsbestätigung an den Kunden, neue Anfrage an den Vertrieb
+        (Angebotsunterlagen als PDF im Anhang, siehe server/lib/anfrage-mails.js)
 
    Keine Links: Firmen-Mailsysteme (z. B. Microsoft 365 „Sichere Links“) schreiben Links um, rufen sie vorab auf
    oder stufen E-Mails mit Links als verdächtig ein. Jede E-Mail nennt deshalb nur die Seite als Text
@@ -227,4 +229,46 @@ export function staffApproved({ name, roleName, page }) {
   html: layout({ preheader: 'Sie können sich jetzt anmelden.', title: 'Ihr Konto ist freigeschaltet',
     reason: 'Sie erhalten diese E-Mail, weil Ihr Mitarbeiterkonto im SCHÄFER Konfigurator freigeschaltet wurde.',
     body: [hello(name), `die Verwaltung hat Ihr Konto für den Mitarbeiterbereich freigeschaltet. Ihre Rolle: <b>${esc(roleName)}</b>.`, `Anmelden: ${pageB(page)}`] }) };
+}
+
+/* ---------------------------------------------------------------------
+   6. Anfragen aus dem Konfigurator
+   --------------------------------------------------------------------- */
+/** Tabelle Merkmal → Wert für E-Mails (Werte maskiert) @param {Array<[string, string]>} rows */
+const factTable = rows => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px;border-collapse:collapse">${rows.filter(([, v]) => v).map(([k, v]) => `
+        <tr><td style="padding:8px 0;border-bottom:1px solid ${C.line};font:13px/1.5 ${FONT};color:${C.ink3};width:42%">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid ${C.line};font:600 13px/1.5 ${FONT};color:${C.ink}">${esc(v)}</td></tr>`).join('')}</table>`;
+/**
+ * Eingangsbestätigung an den Kunden: was angekommen ist, was als Nächstes passiert, Unterlagen im Anhang
+ * @param {{ name: string, nummer: string, produkt: string, titel: string, menge: number, auswahl: Array<[string, string]>, preis: string, kontakt: string, telefon: string }} o
+ */
+export function requestReceived({ name, nummer, produkt, titel, menge, auswahl, preis, kontakt, telefon }) {
+  const rows = [['Vorgang', nummer], ['Produkt', produkt], ['Bezeichnung', titel !== produkt ? titel : ''], ['Stückzahl', String(menge || 1)], ...auswahl.slice(0, 8), ['Preis', preis]];
+  return { art: 'anfrage-bestaetigung', subject: `Ihre Anfrage ${nummer} bei SCHÄFER – ${produkt}`, text: plain([
+    helloText(name), '', `vielen Dank für Ihre Anfrage. Ihre Konfiguration „${titel}“ ist bei uns eingegangen und liegt unserem Vertrieb vor.`, '',
+    ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
+    'So geht es weiter:', '1. Wir prüfen Ihre Konfiguration technisch.', `2. ${kontakt} meldet sich innerhalb von zwei Werktagen bei Ihnen.`, '3. Sie erhalten ein verbindliches Angebot mit Lieferzeit – auf Wunsch inklusive Montage.', '',
+    'Im Anhang finden Sie Ihre Angebotsunterlagen (PDF) mit allen Details.', `Fragen vorab? Beratung: ${telefon}`]),
+  html: layout({ preheader: `Vorgang ${nummer}: Ihre Konfiguration liegt unserem Vertrieb vor.`, title: 'Vielen Dank – Ihre Anfrage ist eingegangen',
+    reason: 'Sie erhalten diese E-Mail, weil Sie im SCHÄFER Konfigurator eine Anfrage gesendet haben.',
+    body: [hello(name), `Ihre Konfiguration <b>„${esc(titel)}“</b> ist bei uns eingegangen und liegt unserem Vertrieb vor. Die vollständigen Angebotsunterlagen finden Sie als PDF im Anhang.`, `<b style="color:${C.ink}">So geht es weiter</b>`],
+    steps: ['Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.', `${esc(kontakt)} meldet sich <b>innerhalb von zwei Werktagen</b> bei Ihnen.`, 'Sie erhalten ein verbindliches Angebot mit Lieferzeit – auf Wunsch inklusive Montage.'],
+    note: factTable(rows),
+    after: [`Fragen vorab? Unsere Beratung erreichen Sie unter <b style="color:${C.ink};white-space:nowrap">${esc(telefon)}</b>.`] }) };
+}
+/**
+ * Neue Anfrage an den Vertrieb: Kontakt, Konfiguration, Unterlagen (PDF + Excel) im Anhang
+ * @param {{ nummer: string, produkt: string, titel: string, menge: number, kontakt: Array<[string, string]>, auswahl: Array<[string, string]>, preis: string, kommentar: string, page: string }} o
+ */
+export function requestToSales({ nummer, produkt, titel, menge, kontakt, auswahl, preis, kommentar, page }) {
+  const firma = (kontakt.find(([k]) => k === 'Firma') || [])[1] || (kontakt.find(([k]) => k === 'Name') || [])[1] || 'Neuer Kontakt';
+  return { art: 'anfrage-vertrieb', subject: `Neue Anfrage ${nummer}: ${produkt} – ${firma}`, text: plain([
+    'Guten Tag,', '', `über den Konfigurator ist eine neue Anfrage eingegangen (${nummer}).`, '', ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
+    `Produkt: ${produkt}`, `Bezeichnung: ${titel}`, `Stückzahl: ${menge || 1}`, `Preis: ${preis}`, ...auswahl.map(([k, v]) => `${k}: ${v}`), '',
+    kommentar ? `Nachricht des Kunden: ${kommentar}` : null, '', `Bearbeiten: ${page} → „Konfigurationen“ (Vorgang ${nummer}). Unterlagen (PDF, Excel) im Anhang.`]),
+  html: layout({ preheader: `${firma} – ${produkt}, ${menge || 1} Stück`, title: `Neue Anfrage ${nummer}`,
+    reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
+    body: ['Guten Tag,', `über den Konfigurator ist eine neue Anfrage eingegangen. Bitte innerhalb von zwei Werktagen Kontakt aufnehmen – der Kunde hat diese Zusage in seiner Eingangsbestätigung erhalten.`],
+    note: factTable([...kontakt, ['Produkt', produkt], ['Bezeichnung', titel], ['Stückzahl', String(menge || 1)], ['Preis', preis], ...auswahl]),
+    warn: kommentar ? `<b>Nachricht des Kunden:</b><br>${esc(kommentar)}` : '',
+    after: [`Bearbeiten: ${pageB(page)} → <b>„Konfigurationen“</b>, Vorgang <b>${esc(nummer)}</b>. Angebotsunterlagen (PDF) und Stückliste (Excel) hängen an.`] }) };
 }

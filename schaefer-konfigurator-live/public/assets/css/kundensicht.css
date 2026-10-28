@@ -201,3 +201,18 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
 .cur-model .cm-d { color: var(--ink-3); font-size: var(--fs-md); line-height: 1.45; }
 .cur-model .btn { margin-top: 6px; }
 .cur-model .ib { position: absolute; right: 8px; top: 8px; }
+
+/* Abschluss nach dem Senden: grüner Haken, Vorgangsnummer, drei nächste Schritte */
+.done-ok { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 14px; border-radius: 50%; background: var(--ok); color: #fff; box-shadow: 0 0 0 8px var(--ok-soft); animation: pop .6s var(--ease-spring) both; }
+.done-ok svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.done-nr { display: grid; gap: 2px; padding: 16px 18px; border-radius: var(--r-md); background: var(--brand-soft); box-shadow: inset 0 0 0 1px rgba(0,114,168,.14); }
+.done-nr span { font: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--brand-ink); }
+.done-nr b { font-size: 26px; letter-spacing: -.02em; }
+.done-nr small { color: var(--ink-3); font-size: var(--fs-sm); }
+.done-steps { counter-reset: d; display: grid; gap: 0; margin: 18px 0 4px; padding: 0; list-style: none; }
+.done-steps li { position: relative; display: grid; gap: 1px; padding: 0 0 16px 40px; animation: riseSm .5s var(--ease) both; }
+.done-steps li:nth-child(2) { animation-delay: .08s; } .done-steps li:nth-child(3) { animation-delay: .16s; }
+.done-steps li::before { counter-increment: d; content: counter(d); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand-ink); font-size: var(--fs-sm); font-weight: 600; }
+.done-steps li:not(:last-child)::after { content: ''; position: absolute; left: 12.5px; top: 30px; bottom: 4px; width: 1px; background: var(--hair-2); }
+.done-steps b { font-size: var(--fs-base); }
+.done-steps span { color: var(--ink-3); font-size: var(--fs-md); }

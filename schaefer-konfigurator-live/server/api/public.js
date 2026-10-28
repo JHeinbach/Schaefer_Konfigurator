@@ -4,7 +4,8 @@
    Inhalt
      1. Katalog und Produkt              GET /api/katalog, /api/produkt/:id – je Bereich (betrieb/rack)
      2. Endproduktnummer                 POST /api/nummer, GET /api/nummer/:nr
-     3. Unverbindliche Anfrage (Gast)    POST /api/anfrage
+     3. Unverbindliche Anfrage (Gast)    POST /api/anfrage – mit Eingangsbestätigung und E-Mail an den Vertrieb
+                                         (Angebotsunterlagen als PDF, server/lib/anfrage-mails.js); ebenso beim Übermitteln aus dem Konto
      4. Meine Konfigurationen (Kunde)    GET/POST /api/meine/konfigurationen …
         – auch die vom Vertrieb geteilten; beide Seiten bearbeiten denselben Stand
      5. Export (JSON, Excel, SAP-CSV, SAP-IDoc)  GET /api/konfigurationen/:id/export
@@ -22,6 +23,7 @@ import * as kundensicht from '../lib/data/kundensicht.js';
 import { withActor } from '../lib/data/trashService.js';
 import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
+import { sendRequestMails } from '../lib/anfrage-mails.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
@@ -96,6 +98,7 @@ export function registerPublic(r) {
     const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
       customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
       actor: customer || { kind: 'gast', id: null, name: kontakt.name } });
+    await sendRequestMails(c, { req, kontakt });
     sendJson(res, 200, { ok: true, vorgang: c.quote_number, nummer: c.product_number });
   });
 
@@ -121,7 +124,7 @@ export function registerPublic(r) {
     } else {
       c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb, customerId: user.id, ownerId: user.ownerId || null, shared: true, source: 'kunde', actor: user });
     }
-    if (b.submit) c = await quotes.changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet');
+    if (b.submit) { c = await quotes.changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet'); await sendRequestMails(c, { req }); }
     sendJson(res, 200, { item: await quotes.toDto(c) });
   });
   r.post('/api/meine/konfigurationen/:id/uebermitteln', async (req, res, { user, params }) => {
@@ -131,6 +134,7 @@ export function registerPublic(r) {
     if (!['entwurf', 'rueckfrage'].includes(dto.status)) fail(409, `Diese Konfiguration ist bereits „${dto.statusName}“.`, { hinweis: 'Den aktuellen Stand sehen Sie im Verlauf. Für Änderungen schreiben Sie Ihrer Ansprechperson eine Nachricht.', code: 'bereits_uebermittelt' });
     const b = await readJson(req, 8192);
     const n = await quotes.changeStatus(c, 'uebermittelt', user, b.kommentar ? 'Kommentar: ' + clip(b.kommentar, 500) : 'Vom Kunden an SCHÄFER gesendet');
+    await sendRequestMails(n, { req });
     sendJson(res, 200, { item: await quotes.toDto(n) });
   });
   r.post('/api/meine/konfigurationen/:id/nachricht', async (req, res, { user, params }) => {
