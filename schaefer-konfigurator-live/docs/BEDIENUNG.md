@@ -288,9 +288,11 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
 **Ausstattung ruhiger**
 - Kennwert-Tabellen (Endproduktnummer, Außenmaß, Traglast, Türdetails …) stehen nicht mehr zwischen den Auswahlen, sondern in Zusammenfassung, PDF und „Technische Daten“.
 - Fortgeschrittenes (19"-Ebene, Anreihung, Wärmelast, PDU-Modell, Sensoren, Gangeinhausung) liegt unter **„Weitere Optionen“**. Betriebseinrichtung: ab vier Merkmalen je Abschnitt bleiben die ersten drei offen; ein Merkmal mit `"advanced": true` steht immer dort.
-- Lange Maßreihen (ab fünf Werten mit gleicher Einheit, z. B. 19"-Ebene) sind ein **einrastender Schieberegler**: ziehen, Pfeiltasten oder Klick auf einen Rastpunkt.
+- Lange Maßreihen (ab fünf Werten mit gleicher Einheit, z. B. 19"-Ebene) sind ein **einrastender Schieberegler**: ziehen, Pfeiltasten oder Klick auf einen Rastpunkt. Beim Ziehen ändert sich das 3D-Modell sofort mit; der ganze Zug ist ein Schritt für „Rückgängig“.
+- **Vorlagen** zeigen beim Überfahren eine zweite Perspektive (andere Seite, geöffnet).
 
 **Racks: nichts Überfülltes mehr**
+- Die **Beispielbestückung** (Platzhalter ohne SCHÄFER-Artikelnummer) ist nur Anschauung und zählt für keine Prüfung – auch nicht beim Modellwechsel.
 - Eine Auswahl, die einen **neuen Fehler im Prüfbericht** erzeugen würde (zu tief, Strom überlastet, Traglast), ist ausgegraut. Ein Klick zeigt die nötige Anpassung oder erklärt, warum es nicht geht.
 - **Gerät einbauen** nimmt nur freien Platz (verdrängt keine vorhandenen Geräte). Passt es nur mit Anpassung (z. B. „Tiefe 1.200 mm wählen“), fragt ein Dialog nach; ohne Lösung wird nichts eingebaut. Gleiches beim **Modellwechsel**.
 - **Bestückung:** Gerät greifen und auf ein anderes Gerät ziehen = Plätze tauschen; auf eine freie HE = verschieben (Maus und Touch).
