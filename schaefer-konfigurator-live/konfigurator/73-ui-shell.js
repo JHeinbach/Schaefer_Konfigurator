@@ -373,7 +373,7 @@ const Shell = (() => {
       const d = presetDetails(p), pr = presetPrice(p);
       return `<button class="reco-card" data-act="presetClose" data-arg="${esc(p.id)}" aria-pressed="${App.preset === p.id}" aria-label="Vorlage ${esc(p.name)} übernehmen" aria-description="${esc(p.description || '')}">
         <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
-        <span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset'))}"></span>
+        <span class="reco-product" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset'))}"></span><span class="reco-product alt" aria-hidden="true" data-pv-trim data-pv="${esc(Previews.keyFor(d.values, '@preset-alt'))}"></span>
         <span class="reco-copy">
           <span class="reco-name">${esc(p.name)}</span>
           <span class="reco-foot"><b class="reco-price num" data-reco-price="${esc(p.id)}">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span>
