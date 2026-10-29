@@ -9,11 +9,12 @@
         rack/assets/views/manifest.json (Version = SHOT_VERSION aus rack/src/73-ui-shell.js)
      4. Optionsbilder (800 × 600) je Baureihe und Farbe: rack/assets/options/<Baureihe>/<Farbe>/<Merkmal>-<Wert>.webp
         (Aufnahmeplan wie im früheren Pathtracer-Werkzeug des Archivs; nicht lieferbare Kombinationen werden übersprungen)
+     5. Modellbilder (freigestellt) je Grundmodell mit seiner ersten Vorlage: rack/assets/thumbs/cut-model-<Modell>.webp
 
    Voraussetzung: lokaler Server mit offenem Rack-Bereich, z. B.
      RACK_OEFFENTLICH=1 PORT=5202 node server/local.js
    Aufruf:
-     node tools/rack/vorlagenbilder.mjs [--url http://localhost:5202/rack] [--nur srvRow,coloRow] [--teil vorlagen|optionen|alle] [--chrome <Pfad>]
+     node tools/rack/vorlagenbilder.mjs [--url http://localhost:5202/rack] [--nur srvRow,coloRow] [--teil vorlagen|optionen|modelle|alle] [--chrome <Pfad>]
    Nach Änderungen an Modell, Licht oder Kamera: SHOT_VERSION erhöhen und dieses Werkzeug laufen lassen.
    ===================================================================== */
 import fs from 'node:fs';
@@ -166,7 +167,7 @@ const manPfad = path.join(ASSETS, 'views', 'manifest.json');
 const alt = fs.existsSync(manPfad) ? JSON.parse(fs.readFileSync(manPfad, 'utf8')) : null;
 const manifest = { version, ext: 'webp', w: 2160, h: 900, hq: false, entries: alt && alt.version === version ? alt.entries : {} };
 if (TEIL !== 'optionen') console.log(`Version ${version}: ${vorlagen.length} Vorlagen × ${ansichten.length} Ansichten`);
-for (const k of TEIL === 'optionen' ? [] : vorlagen) {
+for (const k of TEIL === 'optionen' || TEIL === 'modelle' ? [] : vorlagen) {
   const t0 = Date.now();
   await js(`window.__rkGen.setState(${JSON.stringify(k)})`);
   for (const v of ansichten) {
@@ -181,8 +182,19 @@ for (const k of TEIL === 'optionen' ? [] : vorlagen) {
   fs.writeFileSync(manPfad, JSON.stringify(manifest, null, 1) + '\n');
   console.log(`  ${k}: ${Math.round((Date.now() - t0) / 1000)} s`);
 }
+/* 5. Modellbilder: je Grundmodell die erste Vorlage, freigestellt wie die Kartenbilder */
+if (TEIL === 'alle' || TEIL === 'modelle') {
+  for (const m of /** @type {string[]} */ (await js('window.RK.MODEL_ORDER'))) {
+    const k = await js(`Object.keys(window.RK.PRESETS).find(p => window.RK.PRESETS[p].model === ${JSON.stringify(m)}) || ''`);
+    if (!k) continue;
+    await js(`window.__rkGen.setState(${JSON.stringify(k)})`);
+    const png = Buffer.from((await js('window.__rkGen.cut()')).split(',')[1], 'base64');
+    await kachelbild(png, path.join(ASSETS, 'thumbs', `cut-model-${m}.webp`));
+    console.log(`  Modell ${m} (${k})`);
+  }
+}
 /* 4. Optionsbilder */
-if (TEIL !== 'vorlagen') {
+if (TEIL !== 'vorlagen' && TEIL !== 'modelle') {
   for (const se of ['is1', 'px', 'nt']) for (const color of /** @type {string[]} */ (await js(`window.RK.SERIES[${JSON.stringify(se)}].colors`))) {
     const n = await js(`window.__rkGen.plan(${JSON.stringify(se)}).length`); const t0 = Date.now(); const skip = [];
     for (let i = 0; i < n; i++) {

@@ -447,7 +447,7 @@ function whyNot(patch) {
 
 /* ---------- Schritt 1: Grundmodell ---------- */
 // Bildfassung der Kartenbilder: bei neu erzeugten Bildern erhöhen (Browser-Zwischenspeicher hält sie einen Tag)
-const THUMB_V = 'tb2';
+const THUMB_V = 'tb3';   // tb3: Tiefschwarz nach Katalogfoto (29.10.2026)
 const modelImg = id => `/rack/assets/thumbs/cut-model-${id}.webp?v=${THUMB_V}`;
 // Kennwerte je Grundmodell aus den Bestelltabellen
 function modelValues(id) {

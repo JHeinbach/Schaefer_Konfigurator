@@ -291,6 +291,9 @@ Gilt für den Konfigurator und den Rack-Konfigurator auf Bildschirmen bis 920 px
 - Lange Maßreihen (ab fünf Werten mit gleicher Einheit, z. B. 19"-Ebene) sind ein **einrastender Schieberegler**: ziehen, Pfeiltasten oder Klick auf einen Rastpunkt. Beim Ziehen ändert sich das 3D-Modell sofort mit; der ganze Zug ist ein Schritt für „Rückgängig“.
 - **Vorlagen** zeigen beim Überfahren eine zweite Perspektive (andere Seite, geöffnet).
 
+**Racks: Farben wie im Katalog**
+- Maßstab sind die echten Katalogfotos: Tiefschwarz (RAL 9005) ist auf das gemessene Foto abgestimmt (Flächen im Mittel ~76/255 statt vorher ~17), Lichtgrau passte bereits. 3D-Ansicht, Vorlagen-, Ansichts-, Options- und Modellbilder sind damit neu gerendert (`node tools/rack/vorlagenbilder.mjs --teil vorlagen|modelle|optionen`).
+
 **Racks: nichts Überfülltes mehr**
 - Die **Beispielbestückung** (Platzhalter ohne SCHÄFER-Artikelnummer) ist nur Anschauung und zählt für keine Prüfung – auch nicht beim Modellwechsel.
 - Eine Auswahl, die einen **neuen Fehler im Prüfbericht** erzeugen würde (zu tief, Strom überlastet, Traglast), ist ausgegraut. Ein Klick zeigt die nötige Anpassung oder erklärt, warum es nicht geht.

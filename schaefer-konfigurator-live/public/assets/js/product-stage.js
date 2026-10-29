@@ -61,10 +61,13 @@ export function createProductStage({ host = document.getElementById('stage'), la
       for (let i = -2; i <= 2; i++) soft(0.3, 8, i * 2.2, 7.9, 0, Math.PI / 2, 0, 3.2, '#dfe9ff');
       soft(6, 1.2, 0, 2, -7.9, 0, 0, 0.6, '#3d6bff');
     } else {
+      // Aufbau wie in der SCHÄFER-Produktfotografie: große Softbox vorne links spiegelt sich als weicher Verlauf in der
+      // Pulverbeschichtung (Tür links hell, nach rechts abfallend), Seitenflächen bleiben dunkler als die Front
       soft(6, 4, 0, 7.9, 0, Math.PI / 2, 0, 4.2);            // Deckensoftbox
-      soft(1.4, 6, -7.9, 3.5, 1, 0, Math.PI / 2, 3.0);       // Streiflicht links
-      soft(1.4, 6, 7.9, 3.5, -1, 0, -Math.PI / 2, 2.2);      // Streiflicht rechts
-      soft(9, 4, 0, 3, 7.9, 0, Math.PI, 2.4);                // Aufheller vorn (Fotostudio: Fronten hell und gleichmäßig)
+      soft(7, 8, -6.2, 3.8, 5.4, 0, Math.atan2(6.2, -5.4), 6.5);   // große Softbox vorne links (Hauptlicht der Fotos)
+      soft(1.4, 6, -7.9, 3.5, 1, 0, Math.PI / 2, 2.0);       // Streiflicht links
+      soft(1.4, 6, 7.9, 3.5, -1, 0, -Math.PI / 2, 1.5);      // Streiflicht rechts
+      soft(9, 4, 0, 3, 7.9, 0, Math.PI, 1.3);                // Aufheller vorn
       soft(7, 1, 0, 0.4, -7.9, 0, 0, 0.8);                   // Horizont hinten
     }
     const pm = new THREE.PMREMGenerator(renderer);
@@ -787,8 +790,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
           if (editorial) {
             scenery.visible = false; CS.group.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0); scene.fog = null;
             root.traverse(o => { if (o.userData.noFit && o.visible) { hidden.push(o); o.visible = false; } });
-            scene.environmentIntensity = .82; renderer.toneMappingExposure = 1; hemi.intensity = .25;
-            key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
+            scene.environmentIntensity = .76; renderer.toneMappingExposure = 1; hemi.intensity = .22;   // gleiches Licht wie die Live-Bühne (Studio)
+            key.intensity = 1.6; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
             SUN.set(-3 + (halton(i + 1, 2) - .5) * 5, 10, 4 + (halton(i + 1, 3) - .5) * 4); shadowKey = '';
           }
           camera.aspect = w / h; camera.zoom = 1; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
@@ -960,7 +963,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     scene.environment = ENV.studio;
     scene.background = BG[envName].clone();
     const light = {
-      studio: { env: 0.82, hemi: 0.25, key: 1.65, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },
+      studio: { env: 0.76, hemi: 0.22, key: 1.6, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },   // an den Produktfotos gemessen (29.10.2026)
       umkleide: { env: 0.8, hemi: 0.36, key: 1.9, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
       werkstatt: { env: 0.72, hemi: 0.32, key: 2.0, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
       buero: { env: 0.8, hemi: 0.35, key: 1.8, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },

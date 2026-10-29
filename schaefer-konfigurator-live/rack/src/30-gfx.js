@@ -69,14 +69,18 @@ const GFX = (() => {
   /* ---------------- Materialien ---------------- */
   const RAL = {
     '7035': { name: 'Lichtgrau', hex: '#C5C7C4' },
-    '9005': { name: 'Tiefschwarz', hex: '#16171A' },   // Feinstruktur-Pulver: im Katalogfoto dunkelgrau aufgehellt, nie rein schwarz
+    // Tiefschwarz am echten Katalogfoto gemessen (Schutzschrank IS-1 IP54, 29.10.2026): Helligkeit der Flächen im Mittel
+    // ~76/255, unteres Viertel ~41. #55585D trifft das bei unverändertem Licht (78/43); vorher #16171A = 17/11, ein schwarzer Block.
+    // Lichtgrau 7035 passt ohne Änderung (Mittel 130 zu ~135 im Foto). Vorschau-, Vorlagen- und Optionsbilder sind damit neu gerendert.
+    '9005': { name: 'Tiefschwarz', hex: '#55585D' },
     '7016': { name: 'Anthrazitgrau', hex: '#383E42' },
     '9016': { name: 'Verkehrsweiß', hex: '#EEEFEA' },
   };
   function powder(ral) {
     return memo('powder' + ral, () => powderPatch(new THREE.MeshPhysicalMaterial({
       name: `Pulverbeschichtung RAL ${ral}`, color: RAL[ral].hex,
-      roughness: 0.5, metalness: 0.0, clearcoat: ral === '9005' ? 0.28 : 0.35, clearcoatRoughness: 0.42 })));
+      // seidenmatt wie im Foto: die Softbox spiegelt sich als weicher Verlauf, ohne harte Glanzpunkte
+      roughness: 0.42, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.2 })));
   }
   const M = {};
   function defineMaterials() {
@@ -332,7 +336,8 @@ const GFX = (() => {
       memo('perfFarMat' + material.uuid + kind, () => {
         const m = material.clone(); m.alphaMap = tex; m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide; m.name = material.name + ' (Lochung)';
         // Sichtbare Öffnung abhängig vom Blickwinkel: Lochwand (Blechstärke t / Lochweite d) verdeckt bei Schrägsicht,
-        // dazu das gedämpfte Licht im Schrankinneren (Licht passiert die Tür zweimal, Faktor 0,3 – abgeglichen mit den Katalogfotos S. 18/20) → wirkt wie ein echtes Lochblech statt Glas.
+        // dazu das gedämpfte Licht im Schrankinneren (Faktor 0,62 – abgeglichen mit den Produktfotos 29.10.2026: das Innenleben bleibt
+        // hinter der Lochung gut sichtbar, nur leicht gedämpft) → wirkt wie ein echtes Lochblech statt Glas.
         const td = (thick / (kind === 'hex' ? flat : dia)).toFixed(3);
         const prev = material.onBeforeCompile;
         m.onBeforeCompile = (sh, r) => {
@@ -340,7 +345,7 @@ const GFX = (() => {
           sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
             float cosT = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.05, 1.0);
             float tanT = sqrt(1.0 - cosT * cosT) / cosT;
-            float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * 0.3;
+            float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * 0.62;
             diffuseColor.a = 1.0 - openEff;
           }
           #include <opaque_fragment>`);
