@@ -134,7 +134,8 @@ function set(patch, opts = {}) {
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const fit = opts.fit ?? (GEO_KEYS.some(k => prev[k] !== next[k]) || (prev.cooling !== next.cooling && ['sideCooler', 'wallCooler'].some(c => c === prev.cooling || c === next.cooling)));
   App.focusFeature = (typeof patch === 'object' && patch ? Object.keys(patch)[0] : Object.keys(next).find(k => JSON.stringify(prev[k]) !== JSON.stringify(next[k])));
-  if (prev.product !== next.product) { Shell.views.resetGuidance(); Shell.spy.reset(); }
+  // Neues Modell: immer die Gesamtansicht zeigen (nicht die Ansicht des ersten geänderten Merkmals, z. B. „Dach“)
+  if (prev.product !== next.product) { Shell.views.resetGuidance(); Shell.spy.reset(); App.focusFeature = '@modell'; }
   applyState(next, { fit });
   // Automatische Anpassungen durch das Regelwerk mitteilen (mit Begründung)
   const prevFix = new Set((prev._fixed || []).map(x => x.id));
