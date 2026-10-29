@@ -233,6 +233,7 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
 
 /* Vorlagen: beim Überfahren eine zweite Perspektive (andere Seite, geöffnet) statt bloßem Vergrößern */
 .reco-card, .rc { position: relative; }
+.reco-card .reco-product { overflow: hidden; }
 .reco-product.alt { position: absolute; left: 0; right: 0; top: 0; z-index: 1; background: none; opacity: 0; pointer-events: none; transition: opacity .55s var(--ease); }
 .reco-product.alt:not(.pv-on) { visibility: hidden; }
 .reco-product img.alt, .ri img.alt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); pointer-events: none; transition: opacity .55s var(--ease), transform .9s cubic-bezier(.22,1,.36,1); }
@@ -246,3 +247,7 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
   .reco-card:hover .reco-product img.alt, .rc:hover .ri img.alt { opacity: 1; transform: none; }
 }
 .reco-product:not(.alt) img, .ri img:not(.alt) { transition: opacity .5s var(--ease), transform .8s cubic-bezier(.22,1,.36,1); }
+
+/* Rack-Fotos auf weißem Studiogrund: per Multiplizieren in den Kartenhintergrund überblenden – kein fremder Boden,
+   die Spiegelung im Foto wirkt wie ein weicher Bodenschatten */
+.pdw-img img[src*="/fotos/rack-"], .cur-model .cm-img img[src*="/fotos/rack-"] { mix-blend-mode: multiply; }

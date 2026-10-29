@@ -100,7 +100,7 @@ const JOURNEY = `<ol class="pw-steps" aria-label="So funktioniert es"><li class=
 let pwFilter = '';
 function renderCatalog() {
   const page = $('#catalogPage');
-  const list = catalogSorted();
+  const list = catalogSorted().filter(p => !p.external);   // nur Betriebseinrichtung – Racks haben ihren eigenen Konfigurator
   const cats = [...new Set(list.map(p => p.category || 'Weitere Produkte'))];
   if (pwFilter && !cats.includes(pwFilter)) pwFilter = '';
   const shown = list.filter(p => !pwFilter || (p.category || 'Weitere Produkte') === pwFilter);

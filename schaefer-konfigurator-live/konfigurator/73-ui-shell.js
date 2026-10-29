@@ -600,7 +600,8 @@ const Shell = (() => {
   const drawer = createProductDrawer({
     eyebrow: 'SCHÄFER Betriebseinrichtungen', title: 'Unsere Produkte',
     hero: { src: '/assets/img/fotos/welt-betrieb.webp', title: 'Ihre Einrichtung in 3D planen', text: 'Produkt wählen – Ausstattung, Maße und Farben stellen Sie im Konfigurator ein.' },
-    items: () => { const seen = {}; return catalogSorted().map(p => {
+    // nur Produkte dieses Bereichs (Betriebseinrichtung) – die Rack-Kachel des Katalogs gehört in den Rack-Konfigurator
+    items: () => { const seen = {}; return catalogSorted().filter(p => !p.external).map(p => {
       const photos = productPhotos(p, seen);
       return { id: p.id, name: p.name, category: p.category || '', photos, image: p.image || '', external: !!p.external, href: p.external || `/konfigurator?p=${encodeURIComponent(p.id)}`, current: p.id === P.id && !!DEF, draft: !p.live,
         price: p.priceFrom != null ? `ab ${fmtPrice(p.priceFrom * priceFactor())} netto` : p.external ? 'Eigener Konfigurator' : 'Preis auf Anfrage' }; }); },
@@ -644,7 +645,9 @@ const Shell = (() => {
     if (views.mode === 'gallery') { Stage.applyShot(Stage.shots[v] ? v : 'hero', { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
     else if (fit && !views.userControlled && !App.focusFeature && !App.focusView) Stage.reframe(700);
     if (App.focusView) { const nextView = App.focusView; App.focusView = null; views.suggest(nextView); }
-    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group]), { section: ch?.id }); }
+    // Hat die Person die Kamera selbst bewegt (gedreht, hineingezoomt), bleibt sie bei Änderungen stehen – erst das
+    // Weiterscrollen zu einem anderen Ausstattungsmerkmal führt die Ansicht wieder (Lesefokus, observeViewSections)
+    if (App.focusFeature) { const ch = charById(App.focusFeature); App.focusFeature = null; if (!views.userControlled) views.suggest(featureView(ch, Stage.shots, SEC_VIEW[ch?.group]), { section: ch?.id }); }
     views.refreshKey();
     summary.refresh();
     setTimeout(() => { const r = $('#pSum').getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) renderSummaryCutout(); }, 600);

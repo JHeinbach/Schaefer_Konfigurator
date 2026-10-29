@@ -632,9 +632,9 @@ const Shell = (() => {
   const drawer = createProductDrawer({
     eyebrow: 'SCHÄFER IT-Systems', title: 'Unsere Racks',
     hero: { src: '/assets/img/fotos/welt-it.webp', title: 'IT-Infrastruktur, die mitwächst', text: 'Modell wählen – Höhe, Breite, Tiefe, Bestückung und Kühlung stellen Sie im Konfigurator ein.' },
-    items: () => [...productList().map(P => { const pr = modelFromPrice(P.id); return { id: P.id, name: P.name, category: SERIES[MODELS[P.model].series].family, photos: productPhotos({ rackModel: P.model }), image: P.image || modelImg(P.model), current: App.state.product === P.id && App.view === 'config', draft: P.draft,
+    // nur Produkte dieses Bereichs (IT-Systems) – keine Verweise in die Betriebseinrichtung
+    items: () => productList().map(P => { const pr = modelFromPrice(P.id); return { id: P.id, name: P.name, category: SERIES[MODELS[P.model].series].family, photos: productPhotos({ rackModel: P.model }), image: P.image || modelImg(P.model), current: App.state.product === P.id && App.view === 'config', draft: P.draft,
       price: pr != null ? `ab ${fmtPrice(pr * priceFactor())} netto` : 'Preis auf Anfrage' }; }),
-      { id: 'betrieb', name: 'Spinde & Betriebseinrichtung', category: 'Weitere Konfiguratoren', photos: productPhotos({ external: '/' }), external: true, href: '/', price: 'Eigener Konfigurator' }],
     note: 'Beim Wechsel innerhalb einer Baureihe bleiben Bestückung und Infrastruktur erhalten.',
     phone: BRAND.phone, onRequest: () => ACTIONS.request(),
     onPick: P => { if (App.view !== 'config') showView('config'); ACTIONS.model(P.id); },
@@ -679,7 +679,9 @@ const Shell = (() => {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(v, { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
     else if (fit && !views.userControlled && !App.focusFeature) Stage.reframe(700);   // freie 3D-Ansicht: neu einpassen, die eigene Blickrichtung bleibt
-    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; views.suggest(customFeatureView(feature, SEC_VIEW[ACC[App.step]?.id]), { section: feature }); }
+    // Selbst gezoomt oder gedreht (z. B. ins Schloss oder in den Innenraum): Änderungen lassen die Kamera stehen –
+    // erst das Weiterscrollen zu einem anderen Ausstattungsmerkmal führt die Ansicht wieder
+    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; if (!views.userControlled) views.suggest(customFeatureView(feature, SEC_VIEW[ACC[App.step]?.id]), { section: feature }); }
     views.refreshKey();
     hotspots.refresh();
     summary.refresh();
