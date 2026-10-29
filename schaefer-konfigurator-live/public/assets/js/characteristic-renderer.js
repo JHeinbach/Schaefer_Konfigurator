@@ -2,7 +2,7 @@
    Gemeinsame Merkmalsdarstellung für beide Produktbereiche
    Inhalt: Auswahl, Menge, Text, Farbfelder, Kacheln und Regelbegründungen.
    ===================================================================== */
-export function createCharacteristicRenderer({ getState, getEvaluation, nameOfV, esc, grp, stepper, rows, tiles, chips, feasAttr, swatchBg, RAL_COLORS }) {
+export function createCharacteristicRenderer({ getState, getEvaluation, nameOfV, esc, grp, stepper, rows, tiles, chips, snap, feasAttr, swatchBg, RAL_COLORS }) {
 const neutralWords = /^(ohne|nein|keine?|0|kein[e]?\s.*|none)$/i;
 function isToggle(ch) {
   const vs = ch.values || []; if (ch.display === 'toggle') return true;
@@ -36,7 +36,10 @@ return function renderChar(ch) {
   } else if (disp === 'select' || vals.length > 8) {
     inner = rows(vals.map(v => ({ patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: esc(v.name), d: esc(v.description || ''), info: v.description ? `${ch.id}:${v.id}` : '', checked: String(val) === String(v.id) })));
   } else {
-    inner = chips(vals.map(v => { const u = splitUnit(v.name); return { patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: u.t, s: u.s, on: String(val) === String(v.id) }; }));
+    const us = vals.map(v => splitUnit(v.name));
+    // Viele Maßwerte mit gleicher Einheit (z. B. Breiten in 50-mm-Schritten): einrastender Schieberegler statt Knopfreihe
+    if (snap && vals.length >= 5 && us.every(u => u.s && u.s === us[0].s)) inner = snap(vals.map((v, i) => ({ patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: us[i].t, on: String(val) === String(v.id) })), us[0].s, esc(ch.name));
+    else inner = chips(vals.map((v, i) => ({ patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: us[i].t, s: us[i].s, on: String(val) === String(v.id) })));
   }
   return grp(esc(ch.name), cur, inner + help, ch.id);
 };

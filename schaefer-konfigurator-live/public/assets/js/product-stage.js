@@ -51,7 +51,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   /* ---------- Softbox-Studio als Umgebungslicht (HDR über PMREM) ---------- */
   function studioEnv(dc) {
     const s = new THREE.Scene();
-    const room = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 16), new THREE.MeshBasicMaterial({ color: dc ? '#0a0e16' : '#8a8b8c', side: THREE.BackSide }));
+    const room = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 16), new THREE.MeshBasicMaterial({ color: dc ? '#0a0e16' : '#909294', side: THREE.BackSide }));
     room.position.y = 3.5; s.add(room);
     const soft = (w, h, x, y, z, rx, ry, intensity, color = '#ffffff') => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
@@ -63,7 +63,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
     } else {
       soft(6, 4, 0, 7.9, 0, Math.PI / 2, 0, 4.2);            // Deckensoftbox
       soft(1.4, 6, -7.9, 3.5, 1, 0, Math.PI / 2, 3.0);       // Streiflicht links
-      soft(1.4, 6, 7.9, 3.5, -1, 0, -Math.PI / 2, 2.2);      // Streiflicht rechts
+      soft(2.4, 6, 7.9, 3.5, -1, 0, -Math.PI / 2, 2.8);      // Streiflicht rechts (Schattenseite: dunkle Lacke behalten Kanten)
+      soft(5, 4, 4.5, 3.2, -7.9, 0, 0, 1.2);                 // Reflektorfläche hinten rechts
       soft(9, 4, 0, 3, 7.9, 0, Math.PI, 2.4);                // Aufheller vorn (Fotostudio: Fronten hell und gleichmäßig)
       soft(7, 1, 0, 0.4, -7.9, 0, 0, 0.8);                   // Horizont hinten
     }
@@ -86,6 +87,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.00025; key.shadow.normalBias = 0.015; key.shadow.radius = 6;
   scene.add(key, key.target);
   const rim = new THREE.DirectionalLight('#f4f6fa', 0.5); rim.position.set(-4, 3, -4); scene.add(rim);
+  // Aufheller gegenüber dem Hauptlicht (wie ein Reflektor im Fotostudio), ohne Schatten: die abgewandten Seiten
+  // dunkler Produkte (Tiefschwarz, Anthrazit) saufen nicht ab, helle Produkte werden nur weicher ausgeleuchtet.
+  const fill = new THREE.DirectionalLight('#f2f5fa', 0.4); fill.position.set(5, 2.2, 1.5); scene.add(fill);
 
   /* ---------- Boden: Schatten + Kontaktschatten ---------- */
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));
@@ -777,7 +781,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
         if (!alive() || (paused && !allowPaused) || exporting || ep !== ctxEpoch || glLost()) return null;
         const prev = { pos: camera.position.clone(), tgt: controls.target.clone(), pivot: controls.pivot.clone(), aspect: camera.aspect, zoom: camera.zoom, near: camera.near, doors: Doors.list.map(d => [d.ang, d.target, d.vel]),
           helpers: helpers.visible, scenery: scenery.visible, contact: CS.group.visible, floor: floorShadow.visible, floorColor: floorShadow.material.color.clone(), floorOpacity: floorShadow.material.opacity, root: root.visible,
-          bg: scene.background, environment: scene.environmentIntensity, exposure: renderer.toneMappingExposure, hemi: hemi.intensity, key: key.intensity, keyColor: key.color.clone(), rim: rim.intensity, rimColor: rim.color.clone(), sun: SUN.clone(), autoClear: renderer.autoClear };
+          bg: scene.background, environment: scene.environmentIntensity, exposure: renderer.toneMappingExposure, hemi: hemi.intensity, key: key.intensity, keyColor: key.color.clone(), rim: rim.intensity, rimColor: rim.color.clone(), fill: fill.intensity, sun: SUN.clone(), autoClear: renderer.autoClear };
         helpers.visible = false;
         const hidden = [];
         const sd = shotDoors(id), wantOpen = d => d.door && (sd === d.side || (sd === 'open' || sd === 'all') && (d.openWithView || !Doors.list.some(x => x.openWithView)));
@@ -788,7 +792,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
             scenery.visible = false; CS.group.visible = false; floorShadow.visible = true; floorShadow.material.color.set('#000000'); floorShadow.material.opacity = .19; scene.background = new THREE.Color(0); scene.fog = null;
             root.traverse(o => { if (o.userData.noFit && o.visible) { hidden.push(o); o.visible = false; } });
             scene.environmentIntensity = .82; renderer.toneMappingExposure = 1; hemi.intensity = .25;
-            key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
+            key.intensity = 1.65; key.color.set('#ffffff'); rim.intensity = .35; rim.color.set('#f4f6fa'); fill.intensity = .4; // Große Studioleuchte: mehrere Lichtpositionen ergeben eine weiche, am Boden verankerte Halbschattenkante.
             SUN.set(-3 + (halton(i + 1, 2) - .5) * 5, 10, 4 + (halton(i + 1, 3) - .5) * 4); shadowKey = '';
           }
           camera.aspect = w / h; camera.zoom = 1; camera.position.copy(pose.position); controls.target.copy(pose.target); camera.lookAt(pose.target);
@@ -815,7 +819,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
           camera.clearViewOffset(); renderer.setRenderTarget(null); scene.overrideMaterial = null; renderer.autoClear = prev.autoClear;
           helpers.visible = prev.helpers; scenery.visible = prev.scenery; CS.group.visible = prev.contact; floorShadow.visible = prev.floor; floorShadow.material.color.copy(prev.floorColor); floorShadow.material.opacity = prev.floorOpacity; root.visible = prev.root; hidden.forEach(o => { o.visible = true; });
           scene.background = prev.bg; scene.fog = fog; scene.environmentIntensity = prev.environment; renderer.toneMappingExposure = prev.exposure; hemi.intensity = prev.hemi;
-          key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); SUN.copy(prev.sun);
+          key.intensity = prev.key; key.color.copy(prev.keyColor); rim.intensity = prev.rim; rim.color.copy(prev.rimColor); fill.intensity = prev.fill; SUN.copy(prev.sun);
           if (doorsChange) Doors.list.forEach((d,k) => { if (!prev.doors[k]) return; [d.ang,d.target,d.vel] = prev.doors[k]; d.anim.value = d.ang; try { d.set(d.ang); } catch (_) {} });
           camera.position.copy(prev.pos); controls.target.copy(prev.tgt); controls.pivot.copy(prev.pivot); camera.aspect = prev.aspect; camera.zoom = prev.zoom; camera.near = prev.near; controls.orient(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); root.updateMatrixWorld(true);
           if (editorial) shadowKey = ''; fitShadow(); if (editorial || doorsChange) renderer.shadowMap.needsUpdate = true;
@@ -960,7 +964,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     scene.environment = ENV.studio;
     scene.background = BG[envName].clone();
     const light = {
-      studio: { env: 0.82, hemi: 0.25, key: 1.65, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },
+      studio: { env: 0.82, hemi: 0.3, key: 1.65, tint: '#ffffff', rim: '#f4f6fa', exposure: 1.0 },
       umkleide: { env: 0.8, hemi: 0.36, key: 1.9, tint: '#edf5ff', rim: '#ffffff', exposure: 1.04 },
       werkstatt: { env: 0.72, hemi: 0.32, key: 2.0, tint: '#fff5e6', rim: '#e3ecf7', exposure: 1.02 },
       buero: { env: 0.8, hemi: 0.35, key: 1.8, tint: '#fff3df', rim: '#eaf1ff', exposure: 1.06 },
@@ -972,6 +976,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     SUN.set(room ? -3 : -2.6, 8, room ? 5 : 4.4); shadowKey = ''; fitShadow();
     hemi.intensity = light.hemi; key.intensity = light.key; key.color.set(light.tint);
     rim.intensity = room ? 0.42 : 0.35; rim.color.set(light.rim);
+    fill.intensity = light.key * 0.25;
     floorShadow.visible = !room || !!adapter.createScenery; floorShadow.material.opacity = 0.2; CS.group.visible = false;
     Scenery.set(envName); updateFog();
     invalidate(true);

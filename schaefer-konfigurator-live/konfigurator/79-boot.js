@@ -48,6 +48,8 @@ const captureCover = async ({ view = 'hero' } = {}) => {
 };
 function showView(v) {
   if (v === 'config' && !P.def) v = 'catalog';
+  // Produkte wählen: mit geladenem Produkt als Einblendung über dem Konfigurator, sonst als Seite (kein Produkt veröffentlicht)
+  if (v === 'catalog' && P.def) { Shell.drawer.open(); return; }
   App.view = v;
   document.body.classList.toggle('no-product', !P.def);
   document.body.classList.toggle('paged', v !== 'config');
@@ -187,6 +189,14 @@ $('#fileIn').addEventListener('change', async e => {
 });
 
 // Optionen (Kacheln/Zeilen/Chips) per Tastatur wählen; Aufklappzustand der Untergruppen merken
+/* Schieberegler live: beim Ziehen jeden passenden Wert sofort übernehmen (3D aktualisiert sich mit), im Verlauf
+   bleibt der ganze Zug EIN Schritt. Werte, die eine Anpassung bräuchten, zeigt erst das Loslassen (Dialog). */
+document.addEventListener('snap:live', e => {
+  const t = e.detail.tick; if (!t || t.dataset.feas !== 'ok' || t.getAttribute('aria-checked') === 'true') return;
+  const first = App.snapDrag !== e.detail.drag, n = App.hist.length;
+  App.snapDrag = e.detail.drag;
+  if (set(JSON.parse(t.dataset.set), { quiet: true }) && !first && App.hist.length > n) App.hist.pop();
+});
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e => {
   const summary = e.target.closest?.('details.grp > summary'); if (!summary) return;

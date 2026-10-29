@@ -354,7 +354,7 @@ async function renderSummaryCutout() {
     if (!canvas || k !== summaryImageKey()) return;
     const blob = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.94));
     if (!blob || k !== summaryImageKey()) return;
-    const url = URL.createObjectURL(blob); if (sumCut.url?.startsWith('blob:')) URL.revokeObjectURL(sumCut.url);
+    const url = await dataUrlOf(blob); if (k !== summaryImageKey()) return;
     sumCut.key = k; sumCut.url = url;
     renderInlineSummaryNow();
   } catch (e) { console.warn('Abschlussaufnahme', e); } finally { sumCut.busy = false; }
@@ -393,7 +393,7 @@ function renderInlineSummaryNow() {
       <div class="sum-qty"><label for="inlineQty">Stückzahl</label><div class="stepper"><button type="button" data-act="sumQty" data-arg="-1" aria-label="Ein Stück weniger" ${offer.menge <= 1 ? 'disabled' : ''}>−</button><input id="inlineQty" type="number" inputmode="numeric" min="1" max="9999" value="${offer.menge}" aria-label="Stückzahl der Konfiguration"><button type="button" data-act="sumQty" data-arg="1" aria-label="Ein Stück mehr">+</button></div></div>
       <div class="sum-pr">
         <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(offer.mwstSatz * 100)} % MwSt.` : 'netto'}${offer.menge > 1 ? ` · ${fmtNum(offer.menge)} Stück` : ''}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(App.ui.gross ? offer.summen.brutto : offer.summen.netto) : 'Auf Anfrage'}</b></div>
-        ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${offer.summen.netto - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((offer.summen.netto - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(offer.summen.mwst)}</span></div></div>` : `<p class="sum-req">Für einen Teil dieser Konfiguration gibt es keinen hinterlegten Preis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
+        ${b.complete ? `<div class="l2"><div><small>Grundartikel</small><span class="num">${fmtPrice(main * f)}</span></div>${offer.summen.netto - main > 0.004 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((offer.summen.netto - main) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(offer.summen.mwst)}</span></div></div>` : `<p class="sum-req">Ihr persönliches Angebot mit Preis und Lieferzeit erstellt unser Vertrieb. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
       <div class="sum-btns"><button class="btn primary" data-act="request">${esc($('#reqBtn').getAttribute('aria-label') || $('#reqBtn').textContent)}</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
       <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und Export</button><button data-go="projects">${icon('folder', 's')} Meine Konfigurationen</button></div>

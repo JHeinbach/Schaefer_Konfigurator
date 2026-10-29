@@ -85,7 +85,7 @@
   --t1: .16s; --t2: .26s; --t3: .42s; --t4: .66s;
   --e-out: var(--ease); --ease-out: var(--ease); --motion-precise: var(--ease);
 
-  --page-max: 1760px; --gut: clamp(16px, 2vw, 40px); --panel-w: clamp(400px, 31vw, 560px);
+  --page-max: none; --gut: clamp(16px, 2vw, 40px); --panel-w: clamp(400px, 31vw, 560px);
   --gh-h: 64px; --cbar-h: 68px;
   color-scheme: light;
 }
@@ -818,6 +818,22 @@ svg.i.l { width: 24px; height: 24px; }
 .linkrow { display: flex; gap: 8px; margin-top: 12px; }
 .linkrow input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--hair-2); font-size: var(--fs-md); color: var(--ink-2); }
 .linkrow input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px var(--brand-ring); }
+.tk { margin: 16px 0 4px; text-align: center; }
+.tk-h { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-3); letter-spacing: .02em; margin-bottom: 8px; }
+.tk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.tk-p { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 34px; padding: 6px 7px 5px; border-radius: var(--r-sm); background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--hair); }
+.tk-p b { font: 600 14px/1 var(--font); letter-spacing: .04em; color: var(--ink); }
+.tk-p small { font-size: 10px; line-height: 1.1; color: var(--ink-3); white-space: nowrap; }
+.tk-note { margin-top: 6px; font-size: var(--fs-sm); color: var(--ink-3); user-select: all; overflow-wrap: anywhere; }
+.tk-more { margin-top: 10px; text-align: left; }
+.tk-more > summary { cursor: pointer; width: max-content; margin: 0 auto; font-size: var(--fs-sm); font-weight: 600; color: var(--brand-ink); }
+.tk-tab { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: var(--fs-sm); }
+.tk-tab th { width: 30%; padding: 8px 10px 8px 0; font-weight: 600; color: var(--ink-2); text-align: left; vertical-align: top; border-top: 1px solid var(--hair); }
+.tk-tab td { padding: 6px 0; border-top: 1px solid var(--hair); }
+.tk-o { display: inline-block; margin: 2px 6px 2px 0; padding: 3px 8px; border-radius: 999px; background: var(--fill); color: var(--ink-3); }
+.tk-o b { color: var(--ink-2); }
+.tk-o.on { background: var(--brand); color: #fff; }
+.tk-o.on b { color: #fff; }
 .exports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .exp { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px 12px; border: 0; border-radius: var(--r-md); background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px var(--hair); text-align: left; transition: box-shadow var(--t2), background-color var(--t2); }
 .exp:hover { background: #fff; box-shadow: inset 0 0 0 2px var(--brand); }
@@ -1206,12 +1222,13 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 }
 </style>
 <link rel="stylesheet" href="/assets/css/mobile.css">
+<link rel="stylesheet" href="/assets/css/kundensicht.css">
 </head>
 <body>
 <!-- Hinweis, falls die 3D-Anwendung nicht starten kann (siehe Startprüfung im Kopf) -->
 <div class="rk-fail" id="rkFail" role="alert" hidden>
   <div class="rk-fail-in">
-    <span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span>
+    <span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span>
     <h1 class="t-webgl">Ihr Browser kann die 3D-Ansicht nicht darstellen</h1>
     <h1 class="t-load">Der Konfigurator konnte nicht geladen werden</h1>
     <p><a href="/index.html" class="btn ghost">Produktkatalog ohne 3D öffnen</a></p>
@@ -1223,9 +1240,9 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 </div>
 <noscript><div class="rk-fail"><div class="rk-fail-in"><h1>Bitte JavaScript aktivieren</h1><p>Der SCHÄFER Konfigurator benötigt JavaScript und WebGL 2. Beratung: +49 2741 283-770. <a href="/index.html">Produktkatalog ohne 3D öffnen</a></p></div></div></noscript>
 <header class="gh" role="banner">
-  <button class="gh-menu" id="mainMenu" aria-haspopup="menu"><svg class="i" data-ic="menu"></svg>Menü</button>
-  <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span><span>Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche"><button data-go="catalog" title="Alle Produkte" aria-label="Alle Produkte"><svg class="i" data-ic="grid"></svg></button><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
+  <button class="gh-menu" id="mainMenu" aria-haspopup="dialog" aria-controls="productDrawer"><span class="gm-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Produkte</button>
+  <a class="gh-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span><span>Konfigurator</span></a>
+  <nav class="gh-r" aria-label="Bereiche"><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
   <button class="cb icon" data-act="changeModel" title="Zur Produktübersicht" aria-label="Zur Produktübersicht"><svg class="i" data-ic="back"></svg><span class="lbl">Produkte</span></button>
@@ -1251,7 +1268,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
       <div class="photo" id="photo" aria-hidden="true"><img alt=""><img alt=""></div>
       <div class="hotspots" id="hotspots"></div>
       <div class="drag-hint" id="dragHint"><div><svg class="i" data-ic="hand"></svg><span><span class="dh-t">Klicken und ziehen Sie zum Drehen</span><small></small></span></div></div>
-      <div id="stageLoader"><div class="loader"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span><div class="bar"><i></i></div><span id="loaderText">Konfiguration wird geladen …</span></div></div>
+      <div id="stageLoader"><div class="loader"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span><div class="bar"><i></i></div><span id="loaderText">Konfiguration wird geladen …</span></div></div>
       <div class="pill-tools" id="pillTools" role="toolbar" aria-label="Ansicht">
         <div class="scene-panel" id="scenePanel"><div class="sp-in" id="scenePanelIn"></div></div>
         <div class="pt-row">
@@ -1295,7 +1312,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produkte"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="195"></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span></a><nav aria-label="Rechtliches"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>

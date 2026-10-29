@@ -134,13 +134,15 @@ function set(patch, opts = {}) {
   App.hist.push(prev); if (App.hist.length > 100) App.hist.shift(); App.fut = [];
   const fit = opts.fit ?? (GEO_KEYS.some(k => prev[k] !== next[k]) || (prev.cooling !== next.cooling && ['sideCooler', 'wallCooler'].some(c => c === prev.cooling || c === next.cooling)));
   App.focusFeature = (typeof patch === 'object' && patch ? Object.keys(patch)[0] : Object.keys(next).find(k => JSON.stringify(prev[k]) !== JSON.stringify(next[k])));
-  if (prev.product !== next.product) { Shell.views.resetGuidance(); Shell.spy.reset(); }
+  // Neues Modell: immer die Gesamtansicht zeigen (nicht die Ansicht des ersten geänderten Merkmals, z. B. „Dach“)
+  if (prev.product !== next.product) { Shell.views.resetGuidance(); Shell.spy.reset(); App.focusFeature = '@modell'; }
   applyState(next, { fit });
   // Automatische Anpassungen durch das Regelwerk mitteilen (mit Begründung)
   const prevFix = new Set((prev._fixed || []).map(x => x.id));
   const news = (next._fixed || []).filter(x => !prevFix.has(x.id));
   if (news.length && !opts.quiet) toast(news.map(x => x.text).join(' · '), { undo: true, ms: 7000 });
-  if (raw._dropped || next._dropped) toast(`${plural(next._dropped || raw._dropped, 'Gerät passte', 'Geräte passten')} nicht mehr in die Höheneinheiten und wurde${next._dropped === 1 ? '' : 'n'} entfernt.`, { undo: true });
+  // nur für diese Änderung (raw trägt noch den Zähler der vorigen – früher erschien die Meldung bei der nächsten Änderung erneut)
+  if (next._dropped) toast(`${plural(next._dropped, 'Gerät passte', 'Geräte passten')} nicht mehr in die Höheneinheiten und wurde${next._dropped === 1 ? '' : 'n'} entfernt.`, { undo: true });
   return true;
 }
 function applyState(next, { fit = false, rebuild = true } = {}) {
@@ -407,7 +409,7 @@ function renderInlineSummaryNow() {
       <div><button class="lnk" data-act="specs">Technische Daten und Serienausstattung</button></div>
       <div class="sum-pr">
         <div class="l"><small>${b.complete ? `Gesamtpreis ${App.ui.gross ? `inkl. ${Math.round(BRAND.vat * 100)} % MwSt.` : 'netto'}` : 'Gesamtpreis'}</small><b class="num" id="priceV2">${b.complete ? fmtPrice(shownTotal(b)) : 'Auf Anfrage'}</b></div>
-        ${b.complete ? `<div class="l2"><div><small>Schrank</small><span class="num">${fmtPrice(racks * f)}</span></div>${b.net - racks > 0 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - racks) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Für diese Konfiguration gibt es keinen öffentlichen Listenpreis. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
+        ${b.complete ? `<div class="l2"><div><small>Schrank</small><span class="num">${fmtPrice(racks * f)}</span></div>${b.net - racks > 0 ? `<div><small>Ausstattung</small><span class="num">${fmtPrice((b.net - racks) * f)}</span></div>` : ''}<div><small>${App.ui.gross ? 'darin enthaltene MwSt.' : `zzgl. ${Math.round(BRAND.vat * 100)} % MwSt.`}</small><span class="num">${fmtPrice(b.vat)}</span></div></div>` : `<p class="sum-req">Ihr persönliches Angebot mit Preis und Lieferzeit erstellt unser Vertrieb. Das SCHÄFER-Beratungsteam erstellt Ihnen ein verbindliches Angebot.</p>`}
       </div>
       <div class="sum-btns"><button class="btn primary" data-act="request">Unverbindlich anfragen</button><button class="btn grey" data-act="saveNow">${icon('bookmark', 's')} Speichern</button><button class="btn grey" data-act="code">${icon('share', 's')} Konfigurationscode erstellen</button></div>
       <div class="sum-links"><button data-act="export" data-arg="pdf">${icon('download', 's')} Konfiguration herunterladen (PDF)</button><button data-act="summary">${icon('file', 's')} Stückliste, Zeichnung und CAD-Export</button><button data-go="projects">${icon('folder', 's')} Gespeicherte Konfiguration laden</button></div>
@@ -474,11 +476,13 @@ const STEP_RENDER = {};
 const STEP_AFTER = {};
 STEP_RENDER.model = () => {
   const s = App.state;
-  // Produkte aus der Datenbank (je ein Grundmodell mit eigenen Ausführungen, Vorlagen und Preisen)
-  let html = grp('Produkt', productName(s), `<div class="tiles models2">${productList().map(P => { const on = s.product === P.id, pr = modelFromPrice(P.id); return `<div class="tl model2 ${on ? 'on' : ''} ok" role="radio" tabindex="0" aria-checked="${on}" data-act="model" data-arg="${esc(P.id)}">
-      <span class="tl-img cut"><img src="${modelImg(P.model)}" alt="" loading="lazy"></span>
-      <span class="tl-b"><span class="tl-t">${esc(P.name)}${P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="tl-d">${esc(P.line)}</span><span class="pr">${on ? 'Ausgewählt' : pr != null ? `ab ${fmtPrice(pr * priceFactor())}` : 'Preis auf Anfrage'}</span></span>
-      <button class="ib" data-info="model:${P.model}" aria-label="Mehr Informationen über ${esc(P.name)}">${icon('info', 's')}</button><span class="tl-ck">${icon('check', 's')}</span></div>`; }).join('')}</div>`);
+  // Gewähltes Modell als ruhige Karte mit dem echten Produktfoto; gewechselt wird über die Produktwelt (Einblendung von links) –
+  // früher standen hier alle sechs Modelle untereinander und machten den ersten Abschnitt sehr lang
+  const P = productOf(s), photo = productPhotos({ rackModel: s.model })[0];
+  let html = grp('Produkt', productName(s), `<div class="cur-model"><span class="cm-img"><img src="${esc(photo || (P && P.image) || modelImg(s.model))}" alt="" onerror="this.src='${esc(modelImg(s.model))}'"></span>
+      <span class="cm-b"><span class="cm-t">${esc(productName(s))}${P && P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="cm-d">${esc((P && P.line) || MODELS[s.model].line)}</span>
+      <button class="btn ghost sm" type="button" data-act="changeModel">${icon('grid', 's')} Modell wechseln</button></span>
+      <button class="ib" data-info="model:${s.model}" aria-label="Mehr Informationen über ${esc(productName(s))}">${icon('info', 's')}</button></div>`);
   if (s.model === 'px') {
     const cur = pxKind(s), img = { network: 'glass', backwall: 'wall', server: 'perf' };
     html += grp('Ausführung', PX_KINDS[cur].name, tiles(Object.entries(PX_KINDS).map(([k, v]) => ({ patch: { doorFront: v.doorFront, doorRear: v.doorRear }, t: esc(v.name), d: esc(v.d), img: optImg('pxType', img[k]), checked: cur === k }))));
@@ -493,8 +497,8 @@ STEP_RENDER.model = () => {
 
 /* ---------- Schritt 2: Maße ---------- */
 STEP_RENDER.size = () => {
-  const s = App.state, S = SERIES[s.series], od = outerDims(s), m = metrics(s);
-  let html = '';
+  const s = App.state, S = SERIES[s.series];
+  let html = '', adv = '';
   if (s.series === 'nt') {
     const V = S.variants[s.ntVariant], hes = V.hes || S.hes;
     html += grp('Höheneinheiten', `${s.he} HE`, chips(hes.map(h => ({ t: `${h} HE`, s: s.ntVariant === 'slim' ? `B ${fmtNum(600)} × T ${fmtNum(V.widthByHe[h])}` : `${fmtNum(typeof V.heightMm === 'number' ? V.heightMm : (S.heightMm[h] || 0))} mm`, patch: { he: h }, on: s.he === h, label: `${h} HE` }))));
@@ -505,20 +509,20 @@ STEP_RENDER.size = () => {
     html += grp('Breite', `${fmtNum(s.width)} mm`, chips(pv.widths.map(w => ({ t: fmtNum(w), s: 'mm', patch: { width: w }, on: s.width === w, label: `Breite ${fmtNum(w)} mm` }))) + (s.width === 700 ? `<p class="hint">Bei 700 mm Breite sind die 19"-Lochwinkel asymmetrisch rechts angeordnet.</p>` : ''));
     html += grp('Höhe', `${s.he} HE · ${fmtNum(rackHeightMm(s) + (withPlinth ? 100 : 0))} mm`, chips(pv.hes.map(h => ({ t: `${h} HE`, s: `${fmtNum(S.heightMm[h] + (withPlinth ? 100 : 0))} mm`, patch: { he: h }, on: s.he === h, label: `Höhe ${h} HE` }))) + (withPlinth ? `<p class="hint">Höhe einschließlich Sockel H 100 (Serienausstattung).</p>` : ''));
     html += grp('Tiefe', `${fmtNum(s.depth)} mm`, chips(pv.depths.map(d => ({ t: fmtNum(d), s: 'mm', patch: { depth: d }, on: s.depth === d, label: `Tiefe ${fmtNum(d)} mm` }))));
-    const opts = frontSpaceOptions(s), req = requiredFrontSpace(s);
-    if (opts.length > 1) html += grp('19"-Ebene', `vorne ${s.frontSpace} mm · hinten ${rearSpace(s)} mm`, chips(opts.map(v => ({ t: `${v}`, s: 'mm', patch: { frontSpace: v }, on: s.frontSpace === v, label: `Rangierraum ${v} mm` })))
-      + (planeGapOptions(s).length > 1 && s.planes !== 1 ? `<div class="row"><div class="l"><div class="t">Ebenenabstand</div><div class="d">vordere zu hinterer 19"-Ebene</div></div>${chips(planeGapOptions(s).slice(0, 5).map(g => ({ t: `${g}`, patch: { planeGap: g }, on: planeGap(s) === g, label: `Ebenenabstand ${g} mm` })))}</div>` : '')
-      + `<p class="hint">Rangierraum vorne = Abstand der 19"-Ebene zur Tür bzw. Schrankvorderkante; die Lochwinkel sind im 25-mm-Raster tiefenvariabel. Nutzbare Einbautiefe <b>${fmtNum(usableDepthMm(s))} mm</b>.${req.mm ? ` Erforderlich: <b>${req.mm} mm</b> (${esc(req.why)}).` : ''}</p>`, 'ebene');
+    // 19"-Ebene: zwei einrastende Schieberegler statt Knopfreihen – Fachwissen, daher unter „Weitere Optionen“
+    const opts = frontSpaceOptions(s), gaps = planeGapOptions(s).slice().sort((a, b) => a - b);
+    if (opts.length > 1) adv += grp('19"-Ebene', `vorne ${s.frontSpace} mm · hinten ${rearSpace(s)} mm`,
+      `<div class="snap-row"><div class="snap-l"><b>Abstand zur Front</b><span>Rangierraum vorne</span></div>${snap(opts.map(v => ({ t: `${v}`, patch: { frontSpace: v }, on: s.frontSpace === v, label: `Rangierraum ${v} mm` })), 'mm', 'Abstand der 19"-Ebene zur Front')}</div>`
+      + (gaps.length > 1 && s.planes !== 1 ? `<div class="snap-row"><div class="snap-l"><b>Ebenenabstand</b><span>vordere zu hinterer Ebene</span></div>${snap(gaps.map(g => ({ t: `${g}`, patch: { planeGap: g }, on: planeGap(s) === g, label: `Ebenenabstand ${g} mm` })), 'mm', 'Ebenenabstand')}</div>` : ''), 'ebene');
   }
   html += grp('Farbe', `${COLORS[s.color].ral} ${COLORS[s.color].name}`, `<div class="swatches">${S.colors.map(c => { const on = s.color === c, { r, attrs } = feasAttr({ color: c }, `${COLORS[c].ral} ${COLORS[c].name}`, on); return `<div class="swatch ${r.st}" role="radio" ${attrs} aria-pressed="${on}" title="${esc(`${COLORS[c].ral} ${COLORS[c].name}`)}"><i style="background-color:${COLORS[c].hex}"></i><span>${COLORS[c].name}</span><small>${COLORS[c].ral}</small></div>`; }).join('')}</div>${S.colors.length === 1 ? `<p class="hint">${esc(MODELS[s.model].name)} gibt es in ${COLORS[S.colors[0]].ral} ${COLORS[S.colors[0]].name}.</p>` : ''}`);
   if (S.bayable) {
-    html += grp('Anzahl und Anordnung', `${s.racksPerRow * s.rows} ${s.racksPerRow * s.rows === 1 ? 'Schrank' : 'Schränke'}`, `<div class="row"><div class="l"><div class="t">Schränke je Reihe</div><div class="d">Verbindung mit Anreihsatz 506790200</div></div>${stepper('racksPerRow', s.racksPerRow, 1, 8)}</div>
+    adv += grp('Anzahl und Anordnung', `${s.racksPerRow * s.rows} ${s.racksPerRow * s.rows === 1 ? 'Schrank' : 'Schränke'}`, `<div class="row"><div class="l"><div class="t">Schränke je Reihe</div><div class="d">Verbindung mit Anreihsatz 506790200</div></div>${stepper('racksPerRow', s.racksPerRow, 1, 8)}</div>
       <div class="row"><div class="l"><div class="t">Reihen</div><div class="d">Zwei Reihen bilden einen Gang (Kalt- oder Warmgang)</div></div>${chips([{ t: '1', patch: { rows: 1 }, on: s.rows === 1, label: '1 Reihe' }, { t: '2', patch: { rows: 2 }, on: s.rows === 2, label: '2 Reihen' }])}</div>
       ${s.rows === 2 ? `<div class="row"><div class="l"><div class="t">Gangbreite</div></div>${chips([1000, 1200, 1800].map(a => ({ t: fmtNum(a), s: 'mm', patch: { aisleWidth: a }, on: s.aisleWidth === a, label: `Gangbreite ${fmtNum(a)} mm` })))}</div>` : ''}`);
   }
-  const art = articleStatus(s);
-  html += grp('Maße und Kennwerte', '', `<dl class="kv"><dt>Bestellnummer</dt><dd class="num">${esc(art.art)}</dd><dt>Außenmaß B × H × T</dt><dd class="num">${fmtNum(od.w)} × ${fmtNum(s.series === 'nt' ? od.h : catalogHeightMm(s))} × ${fmtNum(od.d)} mm</dd><dt>Nutzbare Einbautiefe</dt><dd class="num">${fmtNum(m.usableDepth)} mm</dd><dt>Belastbarkeit</dt><dd class="num">${m.loadKg ? fmtNum(m.loadKg) + ' kg' : '–'}</dd><dt>Schutzart</dt><dd>${esc(S.ip)}</dd><dt>Quelle</dt><dd>${esc(art.src)}</dd></dl>`, 'kennwerte');
-  return html;
+  // Kennwerte (Bestellnummer, Außenmaß, Traglast …) stehen in Zusammenfassung, PDF und „Technische Daten“ – nicht in der Auswahl
+  return html + more('size', adv);
 };
 
 /* ---------- Schritt 3: Türen & Dach ---------- */
@@ -531,25 +535,25 @@ STEP_RENDER.doors = () => {
   }
   const doorName = k => ({ perf: 'passiv belüftet', glass: 'Sichttür', steel: 'geschlossen', backwall: 'Rückwand verschraubt' }[k]);
   const e = portfolioEntry(s), dblPossible = portfolioFor(s).some(x => x.dbl);
-  let html = grp('Türen', `${doorName(s.doorFront)} / ${s.cooling === 'backCooler' ? 'BackCooler' : doorName(s.doorRear)}`, `<dl class="kv"><dt>Fronttür</dt><dd>${esc(doorDesc('doorFront', s.doorFront, s))}</dd><dt>Rückseite</dt><dd>${esc(s.cooling === 'backCooler' ? 'BackCooler anstelle der Rücktür' : doorDesc('doorRear', s.doorRear, s))}</dd>${s.series !== 'px' ? `<dt>Öffnungswinkel</dt><dd>${esc(S.openAngle)}</dd>` : ''}</dl>`, 'tueren');
+  // Türen sind je Modell fest: kurz als Serienausstattung nennen statt einer Tabelle mit Glasstärken und Winkeln
+  const std = `<p class="std-note">${icon('check', 's')}<span>Serienmäßig – vorne ${esc(doorName(s.doorFront))}, hinten ${esc(s.cooling === 'backCooler' ? 'BackCooler' : doorName(s.doorRear))}.</span></p>`;
+  let html = '', adv = '';
   if (dblPossible) {
     const lbl = s.series === 'px' ? ['Rücktür einflügelig', 'Rücktür zweiflügelig'] : ['Einflügelig', 'Zweiflügelig'];
     html += grp(s.series === 'px' ? 'Rücktür' : 'Türteilung', s.doorStyle === 'double' ? 'zweiflügelig' : 'einflügelig', rows([{ patch: { doorStyle: 'single' }, t: lbl[0], d: '', info: 'doorStyle:single', checked: s.doorStyle !== 'double' }, { patch: { doorStyle: 'double' }, t: lbl[1], d: 'halber Schwenkradius – für schmale Gänge', info: 'doorStyle:double', checked: s.doorStyle === 'double' }]));
   }
-  if (s.series === 'px' && s.doorRear === 'backwall') html += grp('19"-Ebenen', s.planes === 1 ? '1 Ebene' : '2 Ebenen', chips([{ t: '2 Ebenen', s: '4 Lochwinkel', patch: { planes: 2 }, on: s.planes !== 1 }, { t: '1 Ebene', s: '2 Lochwinkel', patch: { planes: 1 }, on: s.planes === 1 }]));
+  if (s.series === 'px' && s.doorRear === 'backwall') adv += grp('19"-Ebenen', s.planes === 1 ? '1 Ebene' : '2 Ebenen', chips([{ t: '2 Ebenen', s: '4 Lochwinkel', patch: { planes: 2 }, on: s.planes !== 1 }, { t: '1 Ebene', s: '2 Lochwinkel', patch: { planes: 1 }, on: s.planes === 1 }]));
   if (s.model === 'is1server') html += grp('Dach', ROOF_NAMES[s.roof], tiles(['entry', 'closed', 'closedRaised'].map(k => ({ patch: { roof: k }, t: ROOF_NAMES[k], d: { entry: 'Serienausstattung', closed: 'Dach geschlossen IP54', closedRaised: 'mit Distanzbolzen, IP10' }[k], img: optImg('roof', k), info: `roof:${k}`, checked: s.roof === k }))));
-  const lim = Stage.Doors.list.filter(d => d.side === 'front' && d.rackId === 'R1.1');
-  if (lim.length) html += grp('Öffnungswinkel in dieser Aufstellung', `${Math.round(THREE.MathUtils.radToDeg(lim[0].max))}°`, `<dl class="kv">${lim.map(d => `<dt>${esc(d.name.replace(' – Scharnierachse', ''))}</dt><dd>${Math.round(THREE.MathUtils.radToDeg(d.max))}° <small>(${d.limitReason === 'Kollision' ? 'begrenzt durch Nachbarobjekt' : 'Anschlag'})</small></dd>`).join('')}</dl>`, 'winkel');
-  return html;
+  return std + html + more('doors', adv);
 };
 
 /* ---------- Schritt 4: Aufstellung ---------- */
 STEP_RENDER.setup = () => {
   const s = App.state, m = metrics(s), bases = baseOptions(s);
   let html;
-  if (bases.length === 1) html = grp('Aufstellung', BASES[bases[0]].name, `<dl class="kv"><dt>${esc(BASES[bases[0]].name)}</dt><dd>${esc(s.model === 'is1network' || s.model === 'is1ip54' || s.ntVariant === 'mini' ? 'Serienausstattung' : BASES[bases[0]].sub)}</dd></dl>`);
+  if (bases.length === 1) html = `<p class="std-note">${icon('check', 's')}<span>Serienmäßig: ${esc(BASES[bases[0]].name)}.</span></p>`;
   else html = grp('Aufstellung', BASES[s.base].name, tiles(bases.map(k => ({ patch: { base: k }, t: esc(k === 'plinth' && s.series === 'px' ? 'PX Sockel H 100' : BASES[k].name), d: esc(k === 'plinth' && s.series === 'px' ? '2 Blenden geschlossen, 2 perforiert' : BASES[k].sub), img: optImg('base', k), info: `base:${k}`, checked: s.base === k }))));
-  if (s.base === 'castors') html += meter('Gesamtgewicht je Rack (Schrank geschätzt)', m.totalKg, 300, 'kg');
+  let adv = s.base === 'castors' ? meter('Gesamtgewicht je Rack (Schrank geschätzt)', m.totalKg, 300, 'kg') : '';
   if (s.series !== 'nt') {
     const e = portfolioEntry(s), multi = s.racksPerRow * s.rows > 1;
     const opts = [{ patch: { sides: 'closed' }, t: 'Beidseitig', d: SERIES[s.series].sidesSplitRule ? 'ab 1.800 mm Höhe und 1.000 mm Tiefe vertikal geteilt' : 'innenliegend, verschraubt', checked: s.sides === 'closed' }];
@@ -557,26 +561,27 @@ STEP_RENDER.setup = () => {
     if (e && e.open) opts.push({ patch: { sides: 'none' }, t: 'Ohne', d: 'Schrank ohne Seitenwände (Katalogausführung)', checked: s.sides === 'none' });
     html += grp('Seitenwände', SIDES_NAMES[s.sides], rows(opts));
   }
-  html += grp('Zuladung', `${fmtNum(m.devKg)} kg`, meter('Einbauten / Belastbarkeit', m.devKg, m.loadKg || 1, 'kg') + `<p class="hint">Gewichte der Einbaugeräte sind typische Planungswerte (Platzhalter für Kundengeräte).</p>`, 'gewicht');
-  return html;
+  adv += grp('Zuladung', `${fmtNum(m.devKg)} kg`, meter('Einbauten / Belastbarkeit', m.devKg, m.loadKg || 1, 'kg'), 'gewicht');
+  return html + more('setup', adv);
 };
 
 /* ---------- Schritt 5: Klima ---------- */
 const coolNote = k => ['roof2', 'roof4', 'roof6', 'filter', 'filterL', 'ntFan'].includes(k) ? ' (rechnerisch)' : '';
 STEP_RENDER.climate = () => {
   const s = App.state, m = metrics(s);
-  let html = `<div class="kpi">${m.coolW == null ? callout('info', `Abwärme der Einbaugeräte: <b>${fmtKW(m.itW)}</b> je Schrank (${fmtNum(m.btu)} BTU/h) – sie wird an den Raum abgegeben und muss von der Raumklimatisierung abgeführt werden.`) : `${meter(`Wärmelast / Kühlleistung${coolNote(s.cooling)}`, m.itW, Math.max(1, m.coolW), 'kW', v => fmtNum(v / 1000, 2))}<p class="hint">Wärmelast der Einbaugeräte: <b>${fmtKW(m.itW)}</b> (${fmtNum(m.btu)} BTU/h).${coolNote(s.cooling) ? ' Lüfterleistung aus dem Luftvolumenstrom bei ΔT = 10 K berechnet.' : ''}</p>`}</div>`;
+  const kpi = `<div class="kpi">${m.coolW == null ? callout('info', `Abwärme der Einbaugeräte: <b>${fmtKW(m.itW)}</b> je Schrank (${fmtNum(m.btu)} BTU/h) – sie wird an den Raum abgegeben und muss von der Raumklimatisierung abgeführt werden.`) : `${meter(`Wärmelast / Kühlleistung${coolNote(s.cooling)}`, m.itW, Math.max(1, m.coolW), 'kW', v => fmtNum(v / 1000, 2))}<p class="hint">Wärmelast der Einbaugeräte: <b>${fmtKW(m.itW)}</b> (${fmtNum(m.btu)} BTU/h).${coolNote(s.cooling) ? ' Lüfterleistung aus dem Luftvolumenstrom bei ΔT = 10 K berechnet.' : ''}</p>`}</div>`;
   const list = coolingOptions(s);
+  let html = '', adv = grp('Wärmelast', fmtKW(m.itW), kpi, 'waerme');
   if (s.model === 'is1network') html += grp('Belüftung', s.cooling === 'roof2' ? 'Aktivlüfter im Dach' : 'ohne Lüfter', rows([{ patch: { cooling: 'passive' }, t: 'Ohne Lüfter', d: 'Netzwerkrack IS-1 ohne Belüftung', checked: s.cooling !== 'roof2' }, { patch: { cooling: 'roof2' }, t: '2 Aktivlüfter im Dach', d: 'Netzwerkrack IS-1 belüftet, Lüfter mit Anschlusskabel', checked: s.cooling === 'roof2' }]));
   else if (list.length > 1) html += grp('Kühlkonzept', COOLING[s.cooling].name, tiles(list.map(k => { const nk = normalize(Object.assign(clone(s), { cooling: k })), cap = nk.cooling === k ? coolingCapacityW(nk) : null; return { patch: { cooling: k }, t: esc(COOLING[k].name), d: cap ? `${coolNote(k) ? '≈' : 'bis'} ${fmtKW(cap)}${coolNote(k)}` : esc(k === 'passive' ? 'Raumklimatisierung' : COOLING[k].sub.split(' · ')[0]), img: optImg('cooling', k), info: `cooling:${k}`, checked: s.cooling === k }; })));
   else html += grp('Kühlkonzept', COOLING[s.cooling].name, `<p class="hint" style="margin:0">${esc(DESC['cooling:passive'])}</p>`);
   if (s.cooling === 'sideCooler') html += grp('SideCooler-Modell', SIDECOOLERS[s.sideCooler].name, rows(Object.entries(SIDECOOLERS).map(([k, v]) => ({ patch: { sideCooler: k }, t: esc(v.name), d: v.dx ? 'Kältemittel R410A/R32, mit Außeneinheit' : v.hpc ? 'Kaltwasser, Höhe 2.200 mm, Tiefe 1.200 mm' : 'Kaltwasser oder Wasser-Glykol', checked: s.sideCooler === k }))));
   if (s.cooling === 'backCooler') html += grp('Inside Ventilation-Unit', s.backCoolerIVU ? 'mit IVU' : 'ohne', rows([{ patch: { backCoolerIVU: !s.backCoolerIVU }, t: 'Inside Ventilation-Unit', d: '4 EC-Axialventilatoren innen am BackCooler, max. 4.500 m³/h', checked: s.backCoolerIVU }], { multi: true }));
   if (s.model === 'is1server' || s.model === 'is1colo') {
-    html += grp('Gangeinhausung', { none: 'ohne', cold: 'Kaltgang', hot: 'Warmgang' }[s.containment], chips([{ t: 'Ohne', patch: { containment: 'none' }, on: s.containment === 'none' }, { t: 'Kaltgang', patch: { containment: 'cold' }, on: s.containment === 'cold', label: 'Kaltgangeinhausung' }, { t: 'Warmgang', patch: { containment: 'hot' }, on: s.containment === 'hot', label: 'Warmgangeinhausung' }]) + (s.containment === 'none' ? `<p class="hint">Setzt zwei Reihen mit je mindestens zwei Schränken und eine Tiefe ab 1.000 mm voraus – nötige Änderungen werden beim Auswählen angezeigt.</p>` : ''));
-    if (s.containment !== 'none') html += grp('Gangtüren', AISLE_NAMES[s.aisleDoor], rows(Object.entries(AISLE_NAMES).map(([k, t]) => ({ patch: { aisleDoor: k }, t, d: AISLE_DETAIL[k], checked: s.aisleDoor === k }))));
+    adv += grp('Gangeinhausung', { none: 'ohne', cold: 'Kaltgang', hot: 'Warmgang' }[s.containment], chips([{ t: 'Ohne', patch: { containment: 'none' }, on: s.containment === 'none' }, { t: 'Kaltgang', patch: { containment: 'cold' }, on: s.containment === 'cold', label: 'Kaltgangeinhausung' }, { t: 'Warmgang', patch: { containment: 'hot' }, on: s.containment === 'hot', label: 'Warmgangeinhausung' }]) + (s.containment === 'none' ? `<p class="hint">Setzt zwei Reihen mit je mindestens zwei Schränken und eine Tiefe ab 1.000 mm voraus – nötige Änderungen werden beim Auswählen angezeigt.</p>` : ''));
+    if (s.containment !== 'none') adv += grp('Gangtüren', AISLE_NAMES[s.aisleDoor], rows(Object.entries(AISLE_NAMES).map(([k, t]) => ({ patch: { aisleDoor: k }, t, d: AISLE_DETAIL[k], checked: s.aisleDoor === k }))));
   }
-  return html;
+  return html + more('climate', adv);
 };
 
 /* ---------- Schritt 6: Energie ---------- */
@@ -584,18 +589,19 @@ STEP_RENDER.power = () => {
   const s = App.state, m = metrics(s), pp = pduProduct(s);
   const psus = s.devices.reduce((a, d) => a + (DEVICES[d.type].psu || 0), 0);
   const outlets = pp ? pduOutletTotal(pp) * s.pdu.count : 0;
-  let html = `<div class="kpi">${pp ? meter(s.pdu.count === 2 ? 'Last je Einspeisung (A/B)' : 'Last / Nennleistung PDU', m.itW, pp.pdu.kw * 1000 * 0.8, 'kW', v => fmtNum(v / 1000, 2)) + meter('Belegte Abgänge', psus, Math.max(1, outlets), '') : callout('info', 'Ohne PDU erfolgt die Stromverteilung bauseits.')}</div>`;
+  const kpi = `<div class="kpi">${pp ? meter(s.pdu.count === 2 ? 'Last je Einspeisung (A/B)' : 'Last / Nennleistung PDU', m.itW, pp.pdu.kw * 1000 * 0.8, 'kW', v => fmtNum(v / 1000, 2)) + meter('Belegte Abgänge', psus, Math.max(1, outlets), '') : callout('info', 'Ohne PDU erfolgt die Stromverteilung bauseits.')}</div>`;
   const classes = s.series === 'nt' ? ['none', 'B'] : Object.keys(PDU_CLASSES).filter(k => k === 'none' || pduCandidates(s, k).length);
+  let html = '', adv = pp ? grp('Auslastung', `${fmtKW(m.itW)} Last`, kpi, 'last') : '';
   html += grp('PDU-Klasse', PDU_CLASSES[s.pdu.cls].name, rows(classes.map(k => ({ patch: { pdu: { ...s.pdu, cls: k, id: null } }, t: esc(PDU_CLASSES[k].name), d: esc(PDU_CLASSES[k].sub), checked: s.pdu.cls === k }))));
   if (s.pdu.cls !== 'none' && s.series !== 'nt') html += grp('Einspeisung', s.pdu.count === 2 ? 'redundant A/B' : 'einfach', chips([{ t: '1 PDU', patch: { pdu: { ...s.pdu, count: 1 } }, on: s.pdu.count === 1 }, { t: '2 PDUs (A/B)', patch: { pdu: { ...s.pdu, count: 2 } }, on: s.pdu.count === 2, label: 'Redundante A/B-Einspeisung' }]));
   if (s.pdu.cls !== 'none') {
     const cand = pduCandidates(s);
-    html += grp('Modell', `${cand.length} passende Artikel`, rows(cand.map(p => {
+    adv += grp('PDU-Modell', `${cand.length} passende Artikel`, rows(cand.map(p => {
       const o = [p.pdu.c13 && `${p.pdu.c13} × C13`, p.pdu.c19 && `${p.pdu.c19} × C19`, p.pdu.sch && `${p.pdu.sch} × Schuko`].filter(Boolean).join(' · ');
       return { patch: { pdu: { ...s.pdu, id: p.id } }, t: esc(p.name), d: `<span class="num">${esc(p.id)}</span> · ${o} · ${p.pdu.mount === '0U' ? `vertikal, ${fmtNum(p.pdu.len)} mm` : '19", 1 HE'} · ${fmtNum(p.pdu.kw, 1)} kW`, checked: s.pdu.id === p.id };
     })), 'pdumodell');
   }
-  return html;
+  return html + more('power', adv);
 };
 
 /* ---------- Schritt 7: Sicherheit ---------- */
@@ -603,13 +609,14 @@ STEP_RENDER.security = () => {
   const s = App.state, nt = s.series === 'nt';
   const locks = nt ? ['std', 'cyl'] : s.series === 'px' ? ['std', 'cyl', 'eStandalone'] : Object.keys(LOCKS);
   let html = grp('Schließsystem', LOCKS[s.lock].name, tiles(locks.map(k => ({ patch: { lock: k }, t: esc(nt && k === 'std' ? 'Vorreiber mit EK333 (Serie)' : nt && k === 'cyl' ? 'Griff für Profilhalbzylinder' : LOCKS[k].name), d: esc(nt && k === 'cyl' ? 'Bestell-Nr. 7100010, Zylinder bauseits' : nt && k === 'std' ? 'Serienausstattung' : LOCKS[k].sub), img: optImg('lock', k), info: nt ? null : `lock:${k}`, checked: s.lock === k }))) + (s.lock === 'eWired' || s.lock === 'eWireless' ? `<p class="hint">Mit ${s.lock === 'eWired' ? 'Access Unit Wired (je 2 Griffe)' : 'Access Unit Wireless'} und Control Unit; Verwaltung über die e-lock Software.</p>` : ''));
+  let adv = '';
   if (!nt) {
     html += grp('Monitoring', RMS_UNITS[s.rms].name, rows(Object.entries(RMS_UNITS).map(([k, v]) => ({ patch: { rms: k, sensors: k === 'none' ? {} : (Object.keys(s.sensors).length ? s.sensors : { temp: 2, door: 2 }) }, t: esc(v.name), d: esc(v.sub || 'Überwachung bauseits oder nicht erforderlich'), info: k !== 'none' ? `rms:${k}` : null, checked: s.rms === k }))));
     if (s.rms !== 'none') {
       const ports = s.rms === 'rms842' ? 8 : 4, used = Object.values(s.sensors).reduce((a, b) => a + b, 0);
-      html += grp('Sensoren', `${used} von ${ports} Sensoreingängen${used > ports ? ' + Erweiterung' : ''}`, Object.entries(SENSORS).map(([k, v]) => `<div class="row"><div class="l"><div class="t">${esc(v.name)}</div><div class="d"><span class="num">${v.art}</span> · ${esc(v.sub)}</div></div>${stepper('sensors.' + k, s.sensors[k] || 0, 0, 16)}</div>`).join('') + (used > ports ? `<p class="hint">Mehr Sensoren als Eingänge: Die RMS extension unit (7808100) wird ergänzt.</p>` : ''));
+      adv += grp('Sensoren', `${used} von ${ports} Sensoreingängen${used > ports ? ' + Erweiterung' : ''}`, Object.entries(SENSORS).map(([k, v]) => `<div class="row"><div class="l"><div class="t">${esc(v.name)}</div><div class="d"><span class="num">${v.art}</span> · ${esc(v.sub)}</div></div>${stepper('sensors.' + k, s.sensors[k] || 0, 0, 16)}</div>`).join('') + (used > ports ? `<p class="hint">Mehr Sensoren als Eingänge: Die RMS extension unit (7808100) wird ergänzt.</p>` : ''));
     }
     html += grp('Brandschutz', { none: 'ohne', fire1: 'Früherkennung', fire: 'Früherkennung mit Löschung' }[s.fire], rows([['none', 'Ohne', 'bauseitige Raumlösung'], ['fire1', 'TITANUS RACK·SENS (1 HE)', 'Ansaugrauchmelder zur Brandfrüherkennung'], ['fire', 'TITANUS RACK·SENS (2 HE)', 'Brandfrüherkennung mit integrierter Löschung']].map(([k, t, d]) => ({ patch: { fire: k }, t, d, info: k !== 'none' ? `fire:${k}` : null, checked: s.fire === k }))));
   }
-  return html;
+  return html + more('security', adv);
 };

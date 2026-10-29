@@ -33,6 +33,8 @@ const captureCover = async ({ view = 'hero' } = {}) => {
   return Stage.renderBlob(2000, 1500, { transparent: true, samples: 32, ...opts });
 };
 function showView(v) {
+  // Modell wählen: als Einblendung über dem Konfigurator (die ganzseitige Übersicht bleibt nur als Rückfall)
+  if (v === 'catalog' && productList().length) { if (App.view !== 'config') showView('config'); Shell.drawer.open(); return; }
   App.view = v;
   $$('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.go === v ? 'page' : 'false'));
   document.body.classList.toggle('paged', v !== 'config');
@@ -80,7 +82,9 @@ function openQualMenu(anchor) {
 /* ---------- Klick-Aktionen (Delegation) ---------- */
 const ACTIONS = {
   // id: Produkt-ID (Datenbank) oder Grundmodell (Info-Blatt, Serienwechsel)
-  model: id => { const P = productRef(id); if (!P) return; if (App.state.product !== P.id) set(s => modelFrom(s, P.id), { fit: true }); },
+  // Modellwechsel prüfen: passt die Bestückung nicht (Tiefe, Last), erst die nötige Anpassung zeigen
+  model: id => { const P = productRef(id); if (!P) return; if (App.state.product !== P.id) guardedSet(s => modelFrom(s, P.id), `Wechsel zu ${P.name}`, { fit: true }); },
+  guardApply: () => { const f = App.guardApply; App.guardApply = null; closeOverlays(); f && f(); },
   series: id => ACTIONS.model({ is1: 'is1server', is1ip54: 'is1ip54', px: 'px', nt: 'nt' }[id] || id),
   preset: k => { const p = PRESETS[k]; if (!p) return; Shell.views.suggest('hero', { animate: false }); set(() => presetState(k), { fit: true, quiet: true }); toast(`Vorlage „${p.name}“ geladen`, { undo: true }); },
   num: arg => { const [k, d] = arg.split('|'); if (k.startsWith('sensors.')) { const key = k.slice(8); set(s => { s.sensors[key] = Math.max(0, (s.sensors[key] || 0) + +d); return s; }); } else set(s => { s[k] = (s[k] || 0) + +d; if (k === 'racksPerRow' && s[k] > 1 && s.sides === 'closed') s.sides = 'bay'; return s; }); },
@@ -179,6 +183,14 @@ $('#csvIn').addEventListener('change', e => { const f = e.target.files[0]; e.tar
 $('#glbIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importGlb(f).catch(err => toast('CAD-Modell konnte nicht geladen werden: ' + err.message, { kind: 'err' })); });
 
 // Optionen (Kacheln/Zeilen/Chips) per Tastatur wählen; Aufklappzustand der Untergruppen merken
+/* Schieberegler live: beim Ziehen jeden passenden Wert sofort übernehmen (3D aktualisiert sich mit), im Verlauf
+   bleibt der ganze Zug EIN Schritt. Werte, die eine Anpassung bräuchten, zeigt erst das Loslassen (Dialog). */
+document.addEventListener('snap:live', e => {
+  const t = e.detail.tick; if (!t || t.dataset.feas !== 'ok' || t.getAttribute('aria-checked') === 'true') return;
+  const first = App.snapDrag !== e.detail.drag, n = App.hist.length;
+  App.snapDrag = e.detail.drag;
+  if (set(JSON.parse(t.dataset.set), { quiet: true }) && !first && App.hist.length > n) App.hist.pop();
+});
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="radio"][data-set], [role="checkbox"][data-set], [role="radio"][data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.grp')) { App.ui.grpClosed = App.ui.grpClosed || {}; App.ui.grpClosed[d.dataset.grp] = !d.open; } }, true);
 
@@ -287,8 +299,8 @@ Stage.onPick(h => {
   const hash = location.hash, fromUrl = await openSavedFromUrl();
   if (!fromUrl) await Shell.openFromHash();
   applyPreviewProduct();
-  // Erster Besuch ohne Link: Einstieg über die aufgeräumte Produktübersicht (wiederkehrend: zuletzt geöffnetes Projekt)
-  if (firstVisit && !fromUrl && !hash && !K.preview) showView('catalog');
+  // Erster Besuch ohne Link: Konfigurator mit Standardmodell, darüber die Produktwelt zur Modellwahl (wiederkehrend: zuletzt geöffnetes Projekt)
+  if (firstVisit && !fromUrl && !hash && !K.preview) setTimeout(() => Shell.drawer.open(), 700);
   setSaveState('saved');
   window.addEventListener('beforeunload', () => { Projects.flush(); });
   // Im Leerlauf vorbereiten: alle Vorlagen und Baureihen einmal bauen, Shader kompilieren, gemeinsame Geometrie hochladen

@@ -1,0 +1,253 @@
+/* =====================================================================
+   KUNDENSICHT – gemeinsame Feinarbeit für Konfigurator (/) und Rack-Konfigurator (/rack)
+   ---------------------------------------------------------------------
+   Inhalt
+     K1. Auswahlpunkte: Kreis und Punkt pixelgenau zentriert (Punkt als eigenes Element statt Schattenring)
+     K2. Menüs: jeder Eintrag (Knopf oder Link) mit derselben Hover-Fläche
+     K3. Produktwelt: Seiteneinblendung „Unsere Produkte“ von links (product-drawer.js) und Kopfzeilen-Knopf
+     K4. Szene anpassen: Darstellungsqualität als Dreifach-Umschalter; sanfter Übergang beim Produktwechsel
+     K5. Zusammenfassung: Preisfeld ohne leere Trennlinie, Hinweis-Pille für Warnungen
+     K6. Einrastender Schieberegler (snap-slider.js) und Klappe „Weitere Optionen“ in der Ausstattung
+     K7. Rack-Bestückung: HE-Leiste neben den Geräten, Gerätefronten, Greifen und Tauschen mit Abbild
+   Wird nach dem Seitenstil und mobile.css eingebunden und nutzt dieselben Grundwerte (--brand, --ease …).
+   ===================================================================== */
+
+/* ---------- K1. Auswahlpunkte ----------
+   Kreis und Punkt als Vektorgrafik (SVG) statt Innenschatten: Schatten-Ringe wurden auf halben Pixeln je Seite
+   unterschiedlich gerundet (links 1 px, rechts 2 px). Eine SVG-Fläche rastert immer rund und gleichmäßig breit.
+   Ausgewählt = gefüllter Kreis, weißer Punkt mit kleinem Federeffekt (Raster, exakt mittig). */
+.tl[role="radio"] .tl-ck, .rw:not(.multi) .rw-c, .frow .rw-c { display: grid; place-items: center; box-shadow: none !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='10.25' fill='%23ffffff' stroke='%239AA2AB' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; transition: background .2s var(--ease); }
+.tl[role="radio"]:hover:not(.on) .tl-ck, .rw:not(.multi):hover:not(.on) .rw-c { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='10.25' fill='%23ffffff' stroke='%23434B54' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.tl[role="radio"].conflict .tl-ck, .rw:not(.multi).conflict .rw-c { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='10.25' fill='%23ffffff' stroke='%23D5DADF' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.tl[role="radio"].on .tl-ck, .rw.on:not(.multi) .rw-c, .frow.on .rw-c { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='10' fill='%230072A8' stroke='%230072A8' stroke-width='1'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.tl-ck > *, .tl-ck::after, .rw-c::after { grid-area: 1 / 1; }
+.tl[role="radio"] .tl-ck svg { display: none; }
+.tl[role="radio"] .tl-ck::after, .rw:not(.multi) .rw-c::after, .frow .rw-c::after {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff;
+  transform: scale(0); transition: transform var(--t2) var(--ease-spring);
+}
+.tl[role="radio"].on .tl-ck::after, .rw.on:not(.multi) .rw-c::after, .frow.on .rw-c::after { transform: scale(1); }
+/* Karten mit Bild links: Auswahlpunkt in der Mitte der rechten Spalte */
+.tl.model2 .tl-ck { top: 0; bottom: 0; margin: auto 0; }
+
+/* ---------- K2. Menüs ---------- */
+.menu a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; min-height: 48px; padding: 10px 12px; border-radius: var(--r-sm); color: inherit; text-decoration: none; transition: background-color var(--t1); }
+.menu a:hover, .menu a:focus-visible { background: rgba(0,159,227,.08); outline: none; }
+.menu a > svg { color: var(--brand-ink); }
+.menu .mlegal a { display: inline; min-height: 0; padding: 0; background: none; }
+
+/* ---------- K3. Produktwelt ----------
+   Panel gleitet von links herein, Karten folgen gestaffelt. Beim Überfahren wechselt das Foto die Perspektive
+   (geschlossen → offen bzw. Foto → 3D-Ansicht) mit kleiner Kamerabewegung statt bloßem Vergrößern. */
+html.pdw-lock { overflow: hidden; }
+.pdw { position: fixed; inset: 0; z-index: 90; }
+.pdw-scrim { position: absolute; inset: 0; background: rgba(15,22,30,.34); -webkit-backdrop-filter: blur(6px) saturate(1.1); backdrop-filter: blur(6px) saturate(1.1); opacity: 0; transition: opacity .45s var(--ease); }
+.pdw-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(780px, 100vw); display: flex; flex-direction: column; background: var(--bg); box-shadow: 0 0 0 1px var(--hair), 30px 0 80px -30px rgba(15,23,32,.45); transform: translate3d(-102%, 0, 0); transition: transform .62s cubic-bezier(.22,1,.36,1); will-change: transform; }
+.pdw.on .pdw-scrim { opacity: 1; }
+.pdw.on .pdw-panel { transform: none; }
+.pdw.off .pdw-panel { transition-duration: .42s; transition-timing-function: cubic-bezier(.55,0,.75,.2); }
+.pdw-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 26px clamp(20px, 3vw, 36px) 14px; }
+.pdw-eye { display: block; margin-bottom: 4px; font: var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--brand-ink); }
+.pdw-h h2 { margin: 0; font-size: clamp(26px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.pdw-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px clamp(20px, 3vw, 36px) 32px; scrollbar-gutter: stable; }
+.pdw-hero { position: relative; margin: 6px 0 22px; overflow: hidden; aspect-ratio: 1720 / 640; border-radius: var(--r-lg); background: #EEF1F4; box-shadow: inset 0 0 0 1px var(--hair); }
+.pdw-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.6s cubic-bezier(.22,1,.36,1); }
+.pdw.on .pdw-hero img { transform: none; }
+.pdw-hero figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 3px; padding: 64px 24px 20px; color: #fff; background: linear-gradient(180deg, rgba(8,16,24,0) 0%, rgba(8,16,24,.5) 45%, rgba(8,16,24,.78) 100%); text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+.pdw-hero b { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.pdw-hero span { font-size: var(--fs-md); opacity: .9; }
+.pdw-lead { margin: -8px 0 18px; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.55; }
+.pdw-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.pdw-cats button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); transition: background-color var(--t2), color var(--t2), box-shadow var(--t2); }
+.pdw-cats button span { font-size: var(--fs-xs); color: var(--ink-4); }
+.pdw-cats button:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-3); }
+.pdw-cats button[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-ink); box-shadow: inset 0 0 0 2px var(--brand); }
+.pdw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pdw-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair), var(--sh-xs); color: inherit; text-align: left; text-decoration: none; cursor: pointer; outline: none; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.pdw.on .pdw-card { animation: pdwIn .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms + 160ms); }
+.pdw.refilter .pdw-card { animation: pdwIn .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes pdwIn { from { opacity: 0; transform: translate3d(-34px, 0, 0); } to { opacity: 1; transform: none; } }
+.pdw-card.cur { box-shadow: inset 0 0 0 2px var(--brand), var(--sh-select); }
+.pdw-card:focus-visible { box-shadow: inset 0 0 0 2px var(--brand), 0 0 0 4px var(--brand-ring); }
+.pdw-img { position: relative; display: block; aspect-ratio: 4 / 3.2; overflow: hidden; background: radial-gradient(70% 60% at 50% 42%, #FFFFFF 0%, #F1F4F6 58%, #E4E9ED 100%); }
+.pdw-img::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 7%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(15,23,32,.22), rgba(15,23,32,0)); filter: blur(2px); pointer-events: none; transition: transform .7s var(--ease), opacity .7s var(--ease); }
+.pdw-img img { position: absolute; inset: 7% 8% 9%; width: 84%; height: 84%; object-fit: contain; transition: opacity .55s var(--ease), transform .85s cubic-bezier(.22,1,.36,1), filter .55s var(--ease); }
+.pdw-img img.render { inset: 4%; width: 92%; height: 92%; }
+.pdw-img .pb { opacity: 0; transform: translate3d(9%, 0, 0) scale(.94) rotate(.6deg); }
+.pdw-ph { position: absolute; inset: 22%; border-radius: var(--r-md); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent) #EAEEF1; background-size: 240px 100%; animation: shimmer 1.3s linear infinite; }
+.pdw-badge { position: absolute; left: 12px; top: 12px; z-index: 2; padding: 4px 9px; border-radius: var(--r-pill); background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px var(--hair), var(--sh-xs); color: var(--brand-ink); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .02em; }
+.pdw-badge.draft { color: var(--warn); }
+.pdw-b { display: grid; gap: 3px; padding: 14px 16px 16px; }
+.pdw-cat { font: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.pdw-t { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.pdw-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.pdw-pr { font-size: var(--fs-md); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pdw-go { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); transition: transform .45s var(--ease-spring), background-color .3s, color .3s; }
+.pdw-go svg { width: 16px; height: 16px; }
+@media (hover: hover) {
+  .pdw-card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--hair-2), var(--sh-md); }
+  .pdw-card.cur:hover { box-shadow: inset 0 0 0 2px var(--brand), var(--sh-md); }
+  .pdw-card:hover .pdw-go { transform: translateX(3px); background: var(--brand-ink); color: #fff; }
+  .pdw-card.has-b:hover .pa { opacity: 0; transform: translate3d(-9%, 0, 0) scale(.94) rotate(-.6deg); }
+  .pdw-card.has-b:hover .pb { opacity: 1; transform: none; }
+  .pdw-card:not(.has-b):hover .pa { transform: scale(1.05); }
+  .pdw-card:hover .pdw-img::after { transform: scaleX(1.12); opacity: .8; }
+}
+.pdw-note { margin: 16px 2px 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+.pdw-empty { color: var(--ink-3); }
+.pdw-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 22px; padding: 18px 20px; border-radius: var(--r-lg); background: linear-gradient(135deg, var(--brand-soft) 0%, #F4F9FD 100%); box-shadow: inset 0 0 0 1px rgba(0,114,168,.12); }
+.pdw-help b { display: block; font-size: var(--fs-base); }
+.pdw-help span { color: var(--ink-2); font-size: var(--fs-md); }
+.pdw-help-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pdw-help-acts .btn svg { width: 16px; height: 16px; }
+.pdw-legal { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; padding: 14px 2px 0; border-top: 1px solid var(--hair); font-size: var(--fs-sm); }
+.pdw-legal a { color: var(--ink-3); text-decoration: none; }
+.pdw-legal a:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 640px) {
+  .pdw-grid { grid-template-columns: minmax(0, 1fr); }
+  .pdw-h { padding-top: calc(18px + env(safe-area-inset-top)); }
+  .pdw-hero { aspect-ratio: 16 / 8; }
+}
+/* Kopfzeile: „Produkte“ links öffnet die Produktwelt (früher „Menü“). Ein Einstieg statt drei: Brotkrumen entfallen,
+   der Zurück-Knopf der Leiste erscheint erst, wenn die Leiste beim Scrollen oben haftet (dann ist die Kopfzeile weg). */
+.p-crumbs { display: none; }
+.cbar [data-act="changeModel"] { max-width: 180px; overflow: hidden; transition: max-width .45s var(--ease), opacity .3s var(--ease), padding .45s var(--ease), background-color var(--t1) var(--ease); }
+@media (min-width: 921px) { .cbar:not(.stuck) [data-act="changeModel"] { max-width: 0; padding: 0; opacity: 0; pointer-events: none; } }
+.gh-menu .gm-ic { display: grid; grid-template-columns: repeat(2, 6px); gap: 3px; width: 20px; place-content: center; }
+.gh-menu .gm-ic i { width: 6px; height: 6px; border-radius: 2px; background: currentColor; transition: transform .45s var(--ease-spring), border-radius .3s; }
+.gh-menu:hover .gm-ic i:nth-child(1) { transform: translate(-1px, -1px); } .gh-menu:hover .gm-ic i:nth-child(2) { transform: translate(1px, -1px); }
+.gh-menu:hover .gm-ic i:nth-child(3) { transform: translate(-1px, 1px); } .gh-menu:hover .gm-ic i:nth-child(4) { transform: translate(1px, 1px); border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .pdw-panel, .pdw-scrim, .pdw-hero img, .pdw-img img { transition: none; }
+  .pdw.on .pdw-card, .pdw.refilter .pdw-card { animation: none; }
+}
+
+/* ---------- K4. Szene anpassen, Produktwechsel ---------- */
+.sp-grid > .sp-wide { grid-column: 1 / -1; }
+.sp-seg.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sp-seg.n3 .sp-thumb { width: calc((100% - 6px) / 3); }
+/* Umschalter: die weiße Fläche gleitet mit Federbewegung zur gewählten Option, der Knopf gibt beim Drücken nach */
+.sp-seg .sp-thumb { transition: transform .5s cubic-bezier(.34,1.32,.64,1), width .3s var(--ease); }
+.sp-seg button { transition: color .25s var(--ease), transform .18s var(--ease); }
+.sp-seg button:active { transform: scale(.96); }
+.sp-seg button[aria-pressed="true"] { font-weight: 600; }
+html.leaving .cfg, html.leaving .cbar { opacity: .35; filter: blur(3px); transition: opacity .35s var(--ease), filter .35s var(--ease); }
+
+/* ---------- K5. Zusammenfassung ----------
+   Ohne Einzelsummen (Preis auf Anfrage) ist „Gesamtpreis“ die erste Zeile – dann keine Trennlinie darüber. */
+.sum-price .big:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.sum-price .big:first-child + .p-legal { margin-top: 2px !important; }
+.chipbtn.warn { background: var(--warn-soft); } .chipbtn.warn .ic { background: var(--warn); }
+
+/* ---------- K6. Schieberegler ----------
+   Griff = weiße Pille mit Wert, gleitet mit Federbewegung; beim Ziehen rastet er an jedem gültigen Wert ein. */
+.snap { position: relative; padding: 4px 0 20px; touch-action: none; -webkit-user-select: none; user-select: none; }
+.snap-rail { position: relative; height: 44px; margin: 0 40px 0 36px; cursor: pointer; }
+.snap-track { position: absolute; left: -10px; right: -10px; top: 50%; height: 6px; margin-top: -3px; overflow: hidden; border-radius: 3px; background: var(--fill-2); box-shadow: inset 0 1px 2px rgba(15,23,32,.08); }
+.snap-fill { position: absolute; left: -10px; top: 50%; height: 6px; margin-top: -3px; width: calc(var(--pos) + 10px); border-radius: 3px; background: linear-gradient(90deg, var(--brand-soft-2), var(--brand)); pointer-events: none; transition: width .55s var(--ease-spring); }
+.snap-tick { position: absolute; top: 50%; left: var(--x); width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; outline: none; cursor: pointer; }
+.snap-tick i { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink-4); transition: transform .3s var(--ease-spring), box-shadow .2s var(--ease); }
+.snap-tick small { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); color: var(--ink-3); font-size: 11px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; transition: color .2s var(--ease); }
+.snap-tick.on small, .snap-tick.hover small { color: var(--brand-ink); font-weight: 600; }
+.snap-tick.adjust i { box-shadow: 0 0 0 1.5px var(--warn); }
+.snap-tick.conflict i { background: var(--fill); box-shadow: 0 0 0 1.5px var(--line-2); }
+.snap-tick.conflict small { color: var(--ink-4); }
+.snap-tick:hover i { transform: scale(1.45); }
+.snap-tick:focus-visible i { box-shadow: 0 0 0 1.5px var(--brand), 0 0 0 5px var(--brand-ring); }
+.snap-thumb { position: absolute; top: 50%; left: var(--pos); z-index: 2; transform: translate(-50%, -50%); pointer-events: none; transition: left .55s var(--ease-spring); }
+.snap-thumb b { display: inline-flex; align-items: baseline; gap: 3px; padding: 6px 12px; border-radius: var(--r-pill); background: #fff; color: var(--brand-ink); font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0 0 2px var(--brand), 0 6px 16px -6px rgba(0,114,168,.55); transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease); }
+.snap-thumb small { color: var(--ink-3); font-size: 11px; font-weight: 500; }
+.snap.drag .snap-thumb { transition: left .14s var(--ease); }
+.snap.drag .snap-fill { transition: width .14s var(--ease); }
+.snap.drag .snap-thumb b { transform: scale(1.08); box-shadow: 0 0 0 2px var(--brand), 0 12px 24px -8px rgba(0,114,168,.6); }
+.snap-row { padding: 4px 0 2px; }
+.snap-row + .snap-row { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.snap-row > .snap-l { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 2px; font-size: var(--fs-md); color: var(--ink-2); }
+.snap-row > .snap-l b { color: var(--ink); font-weight: 500; }
+
+/* Klappe „Weitere Optionen“: Fortgeschrittenes und Kennwerte erst auf Wunsch */
+details.grp.grp-more { margin-top: 4px; border-top: 0; }
+details.grp.grp-more > summary { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0; color: var(--brand-ink); }
+details.grp.grp-more[open] details.grp:not([open]) .gchev { transform: none; }
+details.grp.grp-more > summary .gt { font-size: var(--fs-md); font-weight: 600; }
+details.grp.grp-more > summary .gv { margin: 0; padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-soft); color: var(--brand-ink); font-size: var(--fs-xs); font-weight: 600; }
+details.grp.grp-more > summary .gchev { margin-left: 0; color: var(--brand-ink); }
+details.grp.grp-more[open] > summary { color: var(--ink-3); }
+details.grp.grp-more > .gb { padding-top: 0; }
+details.grp.grp-more > .gb > details.grp:first-child { border-top: 1px solid var(--hair); }
+details.grp.grp-more[open] > .gb { animation: riseSm .45s var(--ease) both; }
+
+/* Serienausstattung in einem Satz statt Tabelle */
+.std-note { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--fill-3); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ink-2); font-size: var(--fs-md); line-height: 1.45; }
+.std-note svg { flex: none; margin-top: 1px; color: var(--ok); }
+
+/* ---------- K7. Rack-Bestückung ----------
+   HE-Zahl links neben dem Gerät (vorher darüber – dadurch wirkte die Liste zusammengewürfelt), Geräte als Fronten
+   mit Farbkennung; greifen = Abbild folgt dem Zeiger, Ziel leuchtet, danach gleiten alle an ihren Platz. */
+.rackcol { -webkit-user-select: none; user-select: none; }
+#heList .he { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; }
+#heList .he .u { line-height: 22px; padding-right: 6px; }
+#heList .dev { position: relative; margin: 1px 0; padding: 0 6px 0 8px; border: 0; border-radius: 6px; background: linear-gradient(180deg, #FFFFFF, #F4F6F8); box-shadow: inset 3px 0 0 var(--c, var(--ink-3)), inset 0 0 0 1px var(--hair-2), 0 1px 2px rgba(15,23,32,.06); font-weight: 500; transition: box-shadow .25s var(--ease), background-color .25s var(--ease), opacity .25s var(--ease), transform .25s var(--ease); touch-action: none; }
+#heList .dev > svg.i { width: 14px; height: 14px; flex: none; color: var(--ink-4); transition: color .2s; }
+#heList .dev:hover { box-shadow: inset 3px 0 0 var(--c, var(--ink-3)), inset 0 0 0 1px var(--hair-3), 0 2px 8px -2px rgba(15,23,32,.14); }
+#heList .dev:hover > svg.i { color: var(--ink-2); }
+#heList .dev[aria-selected="true"] { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--c, var(--ink-3)), inset 0 0 0 2px var(--brand); }
+#heList .dev.sys { background: var(--fill-2); box-shadow: inset 3px 0 0 var(--c, var(--ink-4)), inset 0 0 0 1px var(--hair); color: var(--ink-3); }
+#heList .dev.lifted { opacity: .28; }
+#heList .dev.swap-target { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand), inset 0 0 0 2px var(--brand), 0 0 0 4px var(--brand-ring); transform: scale(.985); }
+#heList .dev.swap-target::after { content: 'Tauschen'; position: absolute; right: 34px; top: 50%; transform: translateY(-50%); padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand-ink); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+#heList .slot { border-radius: 4px; transition: background-color .2s var(--ease); }
+#heList .slot.drop { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.dev-ghost { position: fixed !important; z-index: 120; margin: 0 !important; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 6px; background: #fff; box-shadow: inset 3px 0 0 var(--c, var(--brand)), 0 0 0 1px var(--hair-2), 0 18px 40px -12px rgba(15,23,32,.45); font-size: 12px; font-weight: 600; pointer-events: none; will-change: transform; }
+.dev-ghost .x, .dev-ghost .meta { display: none; }
+html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+
+/* Rack: gewähltes Modell als Karte mit echtem Foto, Wechsel über die Produktwelt */
+.cur-model { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px; border-radius: var(--r-md); background: linear-gradient(135deg, #FFFFFF, var(--fill-3)); box-shadow: inset 0 0 0 1px var(--hair-2), var(--sh-xs); }
+.cur-model .cm-img { display: grid; place-items: center; height: 132px; border-radius: var(--r-sm); background: radial-gradient(70% 60% at 50% 40%, #FFFFFF, #E9EDF0); overflow: hidden; }
+.cur-model .cm-img img { max-width: 88%; max-height: 92%; object-fit: contain; transition: transform .6s var(--ease); }
+.cur-model:hover .cm-img img { transform: scale(1.04); }
+.cur-model .cm-b { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.cur-model .cm-t { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.015em; }
+.cur-model .cm-d { color: var(--ink-3); font-size: var(--fs-md); line-height: 1.45; }
+.cur-model .btn { margin-top: 6px; }
+.cur-model .ib { position: absolute; right: 8px; top: 8px; }
+
+/* Abschluss nach dem Senden: grüner Haken, Vorgangsnummer, drei nächste Schritte */
+.done-ok { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 14px; border-radius: 50%; background: var(--ok); color: #fff; box-shadow: 0 0 0 8px var(--ok-soft); animation: pop .6s var(--ease-spring) both; }
+.done-ok svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.done-nr { display: grid; gap: 2px; padding: 16px 18px; border-radius: var(--r-md); background: var(--brand-soft); box-shadow: inset 0 0 0 1px rgba(0,114,168,.14); }
+.done-nr span { font: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--brand-ink); }
+.done-nr b { font-size: 26px; letter-spacing: -.02em; }
+.done-nr small { color: var(--ink-3); font-size: var(--fs-sm); }
+.done-steps { counter-reset: d; display: grid; gap: 0; margin: 18px 0 4px; padding: 0; list-style: none; }
+.done-steps li { position: relative; display: grid; gap: 1px; padding: 0 0 16px 40px; animation: riseSm .5s var(--ease) both; }
+.done-steps li:nth-child(2) { animation-delay: .08s; } .done-steps li:nth-child(3) { animation-delay: .16s; }
+.done-steps li::before { counter-increment: d; content: counter(d); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand-ink); font-size: var(--fs-sm); font-weight: 600; }
+.done-steps li:not(:last-child)::after { content: ''; position: absolute; left: 12.5px; top: 30px; bottom: 4px; width: 1px; background: var(--hair-2); }
+.done-steps b { font-size: var(--fs-base); }
+.done-steps span { color: var(--ink-3); font-size: var(--fs-md); }
+
+/* Breitere Auswahlspalte auf großen Bildschirmen: die 3D-Bühne wird nicht mehr übermäßig lang und breit */
+@media (min-width: 1200px) { :root { --panel-w: clamp(440px, 34vw, 700px); } }
+
+/* Vorlagen: beim Überfahren eine zweite Perspektive (andere Seite, geöffnet) statt bloßem Vergrößern */
+.reco-card, .rc { position: relative; }
+.reco-card .reco-product { overflow: hidden; }
+.reco-product.alt { position: absolute; left: 0; right: 0; top: 0; z-index: 1; background: none; opacity: 0; pointer-events: none; transition: opacity .55s var(--ease); }
+.reco-product.alt:not(.pv-on) { visibility: hidden; }
+.reco-product img.alt, .ri img.alt { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); pointer-events: none; transition: opacity .55s var(--ease), transform .9s cubic-bezier(.22,1,.36,1); }
+.ri { position: relative; overflow: hidden; }
+@media (hover: hover) {
+  .reco-card:hover .reco-product.alt { opacity: 1; }
+  .reco-card:hover .reco-product.alt img { transform: translateX(0) scale(1); }
+  .reco-card:has(.reco-product.alt.pv-on):hover .reco-product:not(.alt) img,
+  .reco-card:has(img.alt):hover .reco-product img:not(.alt),
+  .rc:has(img.alt):hover .ri img:not(.alt) { opacity: 0; transform: translateX(-8%) scale(.95); }
+  .reco-card:hover .reco-product img.alt, .rc:hover .ri img.alt { opacity: 1; transform: none; }
+}
+.reco-product:not(.alt) img, .ri img:not(.alt) { transition: opacity .5s var(--ease), transform .8s cubic-bezier(.22,1,.36,1); }
+
+/* Rack-Fotos auf weißem Studiogrund: per Multiplizieren in den Kartenhintergrund überblenden – kein fremder Boden,
+   die Spiegelung im Foto wirkt wie ein weicher Bodenschatten */
+.pdw-img img[src*="/fotos/rack-"], .cur-model .cm-img img[src*="/fotos/rack-"] { mix-blend-mode: multiply; }

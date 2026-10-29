@@ -15,6 +15,10 @@ function placeMenu(m, r) {
   m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
 }
 const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+/* Standbilder als Daten-Adresse statt blob:-Adresse: eine blob:-Adresse wird beim Aufräumen des Bildspeichers
+   freigegeben, während Zusammenfassung, Vergleich oder Info-Panel sie noch zeigen – dann erschien ein kaputtes Bild.
+   Daten-Adressen bleiben gültig, solange irgendein <img> sie hält (auch Safari mit Blobs aus IndexedDB). */
+const dataUrlOf = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 
 const Shell = (() => {
   /* ---------- Galerie: Ansichten wie beim Porsche-Konfigurator ----------
@@ -86,14 +90,14 @@ const Shell = (() => {
       const m = MANIFEST && MANIFEST.entries && (MANIFEST.entries[k] || MANIFEST.entries[viewKey(1.5)]);   // Vorlagen-Bilder (2,4:1) passen für jede Bühnenbreite
       presetDir = m ? m.dir : null;
       if (m && !Object.keys(entry).length) for (const v of VIEW_LIST) entry[v.id] = { full: `/rack/assets/views/${m.dir}/${v.id}.webp`, thumb: `/rack/assets/views/${m.dir}/${v.id}-t.webp`, hq: !!MANIFEST.hq };
-      mem.set(k, entry); if (mem.size > 10) { const old = mem.keys().next().value; for (const e of Object.values(mem.get(old))) if (e.full.startsWith('blob:')) URL.revokeObjectURL(e.full); mem.delete(old); }
+      mem.set(k, entry); if (mem.size > 10) mem.delete(mem.keys().next().value);
       if (!VL().some(v => v.id === cur)) cur = 'rear';
       renderStrip(); counter();
       if (!m) {
         try {
           const rec = await Projects.meta('sv:' + k);
           if (tok !== token) return;
-          if (rec && rec.shots) for (const [id, v] of Object.entries(rec.shots)) if (v.blob && (!entry[id] || (v.hq && !entry[id].hq))) { entry[id] = { full: URL.createObjectURL(v.blob), thumb: v.thumb, blob: v.blob, hq: !!v.hq }; updateThumb(id); }
+          if (rec && rec.shots) for (const [id, v] of Object.entries(rec.shots)) if (v.blob && (!entry[id] || (v.hq && !entry[id].hq))) { const full = await dataUrlOf(v.blob).catch(() => null); if (tok !== token) return; if (full) { entry[id] = { full, thumb: v.thumb, blob: v.blob, hq: !!v.hq }; updateThumb(id); } }
         } catch (e) {}
       }
       if (tok !== token) return;
@@ -201,12 +205,12 @@ const Shell = (() => {
     async function gate() { while (!idle()) await new Promise(r => setTimeout(r, 180)); }
     let pumpT = null;
     function pump() { clearTimeout(pumpT); pumpT = setTimeout(run, 400); }
-    function run() {
+    function run(want) {
       if (!key || window.__noBackground || document.hidden) return;
       if (Stage.contextLost || Stage.exporting) { pump(); return; }
       if (App.building || !Stage.root.children.length) { pump(); return; }   // erst rechnen, wenn das 3D-Modell zum Zustand passt   // Asset-Erzeugung / verdeckter Tab: keine Hintergrundjobs
       const missing = VL().map(v => v.id).filter(id => !entry[id]);
-      if (missing.length && !rasterBusy) { runRaster(missing); note(); }
+      if (missing.length && !rasterBusy) { runRaster(missing, want); note(); }
     }
     function thumbOf(cv, w, h) {
       const tc = document.createElement('canvas'); tc.width = 276; tc.height = 156;
@@ -214,9 +218,9 @@ const Shell = (() => {
       tx.drawImage(cv, (tc.width - w * sc) / 2, (tc.height - h * sc) / 2, w * sc, h * sc);
       return tc.toDataURL('image/webp', 0.86);
     }
-    async function runRaster(missing) {
+    async function runRaster(missing, want) {
       if (!idle()) { pump(); return; }
-      const id = missing.includes(cur) ? cur : missing[0];
+      const id = want && missing.includes(want) ? want : missing.includes(cur) ? cur : missing[0];
       rasterBusy = true; const k = key, tok = token, ep = Stage.contextEpoch;
       try {
         const [w0, h0] = Stage.size, pr = Stage.pixelRatio;
@@ -225,7 +229,8 @@ const Shell = (() => {
         if (!cv || tok !== token || App.building || ep !== Stage.contextEpoch) return;   // nie ein Bild aus einem verlorenen Grafikkontext speichern
         const blob = await new Promise(r => cv.toBlob(r, 'image/webp', 0.93));
         if (!blob || tok !== token || entry[id]) return;
-        entry[id] = { full: URL.createObjectURL(blob), thumb: thumbOf(cv, w, h), blob, hq: false };
+        const full = await dataUrlOf(blob); if (tok !== token || entry[id]) return;
+        entry[id] = { full, thumb: thumbOf(cv, w, h), blob, hq: false };
         updateThumb(id); persist(k); if (id === 'hero') renderInlineSummary();
         if (id === cur && mode === 'gallery') showImage(entry[id].full);
       } catch (e) { console.warn('Ansicht', id, e); }
@@ -279,7 +284,7 @@ const Shell = (() => {
       ready: () => VL().every(v => entry[v.id]),
       invalidateKey() { key = null; refreshKey(); },
       // wartet höchstens ~90 s auf ein Standbild (z. B. bei nicht verfügbarer Grafik) – danach null statt endloser Schleife
-      async ensure(id) { for (let i = 0; i < 360 && !entry[id]; i++) { pump(); await new Promise(r => setTimeout(r, 250)); } return entry[id] ? entry[id].full : null; },
+      async ensure(id) { for (let i = 0; i < 360 && !entry[id]; i++) { if (!rasterBusy) run(id); await new Promise(r => setTimeout(r, 250)); } return entry[id] ? entry[id].full : null; },
     };
   })();
 
@@ -378,7 +383,7 @@ const Shell = (() => {
 
   /* ---------- Empfehlungen: je Grundmodell 3–5 geprüfte Vorlagen ---------- */
   function presetPrice(k) { try { const b = bom(normalize(presetState(k))); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><img class="alt" src="/rack/assets/views/${esc(k)}/open.webp" alt="" loading="lazy" onerror="this.remove()"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
   function openRecos() {
     const s = App.state, cur = productOf(s), order = [cur, ...productList().filter(p => p !== cur)].filter(Boolean).map(p => p.id);
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationsempfehlungen</h2><p>Geprüfte Vorlagen je Grundmodell – als Ausgangspunkt übernehmen und anpassen. Alle Schränke sind Katalogausführungen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
@@ -391,7 +396,7 @@ const Shell = (() => {
     // Vorlagen-Karten wie im Kundenkonfigurator (Bild, Name, Preis, Pfeil); „Alle ansehen“ öffnet alle Grundmodelle
     $('#recoImgs').innerHTML = list.slice(0, 3).map(([k, p]) => { const pr = presetPrice(k); return `<button class="reco-card" data-act="presetClose" data-arg="${k}" aria-pressed="${!!s && s.preset === k}" aria-label="Vorlage ${esc(p.name)} übernehmen" title="${esc(p.text)}">
         <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
-        <span class="reco-product"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+        <span class="reco-product"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><img class="alt" src="/rack/assets/views/${esc(k)}/open.webp" alt="" loading="lazy" onerror="this.remove()"></span>
         <span class="reco-copy"><span class="reco-name">${esc(p.name)}</span><span class="reco-foot"><b class="reco-price num">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span></span>
       </button>`; }).join('');
   }
@@ -465,6 +470,7 @@ const Shell = (() => {
     Projects.meta('code:' + code, { state: s, t: Date.now() }).catch(() => {});
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationscode</h2><p>Mit dem Code finden Sie diese Konfiguration wieder; der Link öffnet sie auf jedem Gerät.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
       <div class="db"><div class="codebox"><b class="num">${code}</b></div>
+      ${typeKeyBlock(rackSapParts(s), { note: articleNumber(s) ? `Bestellnummer Schrank ${articleNumber(s)}` : '' })}
       <div class="linkrow"><input id="cfgLink" value="${esc(link)}" readonly aria-label="Link zur Konfiguration"><button class="btn primary sm" data-act="copyLink">${icon('copy', 's')} Link kopieren</button></div>
       <h3 style="font-size:14px;margin:26px 0 8px">Code oder Link öffnen</h3>
       <div class="linkrow"><input id="codeIn" placeholder="z. B. S1A2B3C4 oder Link" aria-label="Code oder Link"><button class="btn ghost sm" data-act="openCode">Öffnen</button></div>
@@ -513,16 +519,18 @@ const Shell = (() => {
   const scenePanel = (() => {
     const pill = $('#pillTools'), inner = $('#scenePanelIn'), btn = $('#tScene');
     // gleicher Umschalter wie im Betriebs-Konfigurator: weiße Auswahlfläche gleitet zur gewählten Option
-    const seg = (act, items, cur) => `<div class="sp-seg" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+    const seg = (act, items, cur) => `<div class="sp-seg${items.length === 3 ? ' n3' : ''}" role="group" style="--selected:${Math.max(0, items.findIndex(([v]) => cur === v))}"><i class="sp-thumb" aria-hidden="true"></i>${items.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
     const isOpen = () => pill.classList.contains('open');
     function render() {
       const u = App.ui;
-      inner.innerHTML = `<div class="sp-grid">
+      // gezielt aktualisieren statt neu aufbauen: so gleitet die weiße Auswahlfläche zur neuen Option
+      patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         <div><div class="sp-l">Türen</div>${seg('spDoors', [[0, 'Zu'], [1, 'Offen']], u.doors ? 1 : 0)}</div>
         <div><div class="sp-l">Seitenwände</div>${seg('spSides', [[0, 'An'], [1, 'Aus']], u.sides ? 1 : 0)}</div>
         <div><div class="sp-l">Maße</div>${seg('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
-        <div><div class="sp-l">Beispielbestückung</div>${seg('spExample', [[0, 'Aus'], [1, 'An']], u.example ? 1 : 0)}</div></div>`;
+        <div><div class="sp-l">Beispielbestückung</div>${seg('spExample', [[0, 'Aus'], [1, 'An']], u.example ? 1 : 0)}</div>
+        <div class="sp-wide"><div class="sp-l">Darstellungsqualität</div>${seg('spQual', Object.entries(QUAL), GFX.quality.level)}</div></div>`);
     }
     function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());
@@ -568,7 +576,7 @@ const Shell = (() => {
               <div class="row2"><span>zzgl. MwSt. ${Math.round(BRAND.vat * 100)} %</span><span class="num">${fmtPrice(b.vat)}</span></div>
               <div class="big"><span>Gesamt brutto</span><b class="num">${fmtPrice(b.gross)}</b></div>` : `
               <div class="big"><span>Gesamtpreis</span><b class="num">Auf Anfrage</b></div>
-              <p class="p-legal" style="margin:6px 0 0">Für diese Konfiguration gibt es keinen öffentlichen Listenpreis.</p>`}
+              <p class="p-legal" style="margin:6px 0 0">Ihr persönliches Angebot mit Preis und Lieferzeit erstellt unser Vertrieb.</p>`}
             </div>
             <button class="chipbtn ${r.errs ? 'err' : r.warns ? 'warn' : ''}" data-act="checks"><span class="ic">${icon(r.errs ? 'alert' : r.warns ? 'warn' : 'check', 's')}</span>${r.errs || r.warns ? `${r.errs ? plural(r.errs, 'Fehler', 'Fehler') : ''}${r.errs && r.warns ? ' · ' : ''}${r.warns ? plural(r.warns, 'Hinweis', 'Hinweise') : ''} im Prüfbericht` : 'Geprüft: Statik, Einbau, Strom, Klima, Zutritt'}</button>
             <button class="btn primary" data-act="request">Unverbindlich anfragen</button>
@@ -619,23 +627,26 @@ const Shell = (() => {
     $('#cbSearch').addEventListener('click', () => { spy.hold(900); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#optQ').focus({ preventScroll: true }), 450); });
     upd();
   })();
-  /* ---------- Hauptmenü ---------- */
-  function openMainMenu(anchor) {
-    const m = $('#menu'), it = (act, ic, t, d, arg = '') => `<button role="menuitem" ${act.startsWith('go:') ? `data-go="${act.slice(3)}"` : `data-act="${act}" data-arg="${esc(arg)}"`}>${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
-    m.innerHTML = `<div class="lbl">Konfigurator</div>${it('changeModel', 'rack', 'Modell wechseln', 'IS-1, IS-1 IP54, PX, NT')}${it('recos', 'star', 'Konfigurationsempfehlungen', 'Geprüfte Vorlagen')}${it('checks', 'check', 'Prüfbericht', 'Statik, Einbau, Strom, Klima, Zutritt')}${it('summary', 'file', 'Stückliste und Zeichnung', 'Vollständige Übersicht mit Export')}<hr>
-      <div class="lbl">Projekte</div>${it('go:projects', 'folder', 'Projekte', 'Speichern, öffnen, verknüpfter Ordner')}${it('newProj', 'plus', 'Neues Projekt', '')}${it('importProj', 'upload', 'Projektdatei öffnen …', '.rack.json')}<hr>
-      <div class="lbl">Darstellungsqualität</div>${Object.keys(QUAL).map(q => `<button role="menuitemradio" aria-checked="${GFX.quality.level === q}" data-act="qual" data-arg="${q}">${GFX.quality.level === q ? icon('check', 's') : '<span style="width:16px"></span>'}<span><span class="t">${QUAL[q]}</span></span></button>`).join('')}<hr>
-      <div class="lbl">SCHÄFER IT-Systems</div>${it('go:catalog', 'grid', 'Alle Produkte', 'Übersicht')}${it('request', 'mail', 'Beratung anfragen', BRAND.phone)}
-      <div class="mlegal"><a href="${esc(CONFIG.url('imprint'))}" target="_top" rel="noopener">Impressum</a><a href="${esc(CONFIG.url('privacy'))}" target="_top" rel="noopener">Datenschutz</a><a href="${esc(CONFIG.url('contact'))}" target="_top" rel="noopener">Kontakt</a></div>`;
-    m.style.minWidth = '320px';
-    const r = anchor.getBoundingClientRect(); m.style.left = Math.max(12, Math.min(innerWidth - Math.min(320, innerWidth - 24) - 12, r.left)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 24) + 'px'; m.scrollTop = 0;
-    m.classList.add('on'); $('#scrim').classList.add('on'); $('#scrim').style.background = 'transparent'; $('#scrim').style.backdropFilter = 'none';
-  }
-  $('#mainMenu').addEventListener('click', e => openMainMenu(e.currentTarget));
+  /* ---------- Produktwelt (früher Hauptmenü, Modellwechsel-Dialog und Produktübersicht) ----------
+     „Produkte“ oben links blendet alle Rack-Modelle von links ein – echte Fotos, beim Überfahren geöffnet.
+     Projekte stehen hinter dem Ordner-Symbol, Konto im Kontomenü rechts, Rechtliches unten in der Einblendung. */
+  const drawer = createProductDrawer({
+    eyebrow: 'SCHÄFER IT-Systems', title: 'Unsere Racks',
+    hero: { src: '/assets/img/fotos/welt-it.webp', title: 'IT-Infrastruktur, die mitwächst', text: 'Modell wählen – Höhe, Breite, Tiefe, Bestückung und Kühlung stellen Sie im Konfigurator ein.' },
+    // nur Produkte dieses Bereichs (IT-Systems) – keine Verweise in die Betriebseinrichtung
+    items: () => productList().map(P => { const pr = modelFromPrice(P.id); return { id: P.id, name: P.name, category: SERIES[MODELS[P.model].series].family, photos: productPhotos({ rackModel: P.model }), image: P.image || modelImg(P.model), current: App.state.product === P.id && App.view === 'config', draft: P.draft,
+      price: pr != null ? `ab ${fmtPrice(pr * priceFactor())} netto` : 'Preis auf Anfrage' }; }),
+    note: 'Beim Wechsel innerhalb einer Baureihe bleiben Bestückung und Infrastruktur erhalten.',
+    phone: BRAND.phone, onRequest: () => ACTIONS.request(),
+    onPick: P => { if (App.view !== 'config') showView('config'); ACTIONS.model(P.id); },
+    legal: [{ label: 'Impressum', href: CONFIG.url('imprint') }, { label: 'Datenschutz', href: CONFIG.url('privacy') }, { label: 'Kontakt', href: CONFIG.url('contact') }],
+  });
+  $('#mainMenu').addEventListener('click', () => { closeOverlays(); drawer.open(); });
+  initSnapSliders();
 
   /* ---------- Aktionen (werden beim Start registriert) ---------- */
   const registerActions = () => Object.assign(ACTIONS, {
-    changeModel: () => openModels(),
+    changeModel: () => drawer.open(),
     modelClose: id => { closeOverlays(); ACTIONS.model(id); },
     seriesClose: id => { closeOverlays(); ACTIONS.series(id); },
     recos: () => openRecos(),
@@ -658,6 +669,7 @@ const Shell = (() => {
     togSides: () => { App.ui.sides = !App.ui.sides; applyToggles(); views.refreshKey(); openScene($('#tScene')); },
     togDims: () => { App.ui.dims = !App.ui.dims; if (App.ui.dims && views.mode !== '3d') views.setMode('3d'); applyToggles(); openScene($('#tScene')); },
     spExample: v => setExample(v === '1'),
+    spQual: q => { setQuality(q); scenePanel.refresh(); },
     togExample: () => { setExample(!App.ui.example); openScene($('#tScene')); },
     togHot: () => { App.ui.hotspots = !App.ui.hotspots; hotspots.refresh(); try { localStorage.setItem('rk-hot', App.ui.hotspots ? '1' : '0'); } catch (e) {} openScene($('#tScene')); },
   });
@@ -668,7 +680,10 @@ const Shell = (() => {
     const v = views.current, first = firstBuild; firstBuild = false;
     if (views.mode === 'gallery') { Stage.applyShot(v, { dur: 0 }); if (!views.photoOn) Stage.renderOnce(); }
     else if (fit && !views.userControlled && !App.focusFeature) Stage.reframe(700);   // freie 3D-Ansicht: neu einpassen, die eigene Blickrichtung bleibt
-    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; views.suggest(customFeatureView(feature, SEC_VIEW[ACC[App.step]?.id]), { section: feature }); }
+    // Selbst gezoomt oder gedreht (z. B. ins Schloss oder in den Innenraum): Änderungen lassen die Kamera stehen –
+    // erst das Weiterscrollen zu einem anderen Ausstattungsmerkmal führt die Ansicht wieder
+    if (App.focusFeature === '@modell') { App.focusFeature = null; views.suggest('hero', { section: '@modell', force: true }); }
+    if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; if (!views.userControlled) views.suggest(customFeatureView(feature, SEC_VIEW[ACC[App.step]?.id]), { section: feature }); }
     views.refreshKey();
     hotspots.refresh();
     summary.refresh();
@@ -682,5 +697,5 @@ const Shell = (() => {
   renderRecoCard();
   try { if (localStorage.getItem('rk-hot') === '1') App.ui.hotspots = true; } catch (e) {}   // Hotspots nur auf Wunsch (Szene anpassen)
   try { if (localStorage.getItem('rk-beispiel') === '0') App.ui.example = false; } catch (e) {}
-  return { views, hotspots, search, summary, spy, onBuild, openScene, setScene, setExample, openCompare, openFromHash, codeOf, registerActions, scenePanel };
+  return { views, hotspots, search, summary, spy, drawer, onBuild, openScene, setScene, setExample, openCompare, openFromHash, codeOf, registerActions, scenePanel };
 })();

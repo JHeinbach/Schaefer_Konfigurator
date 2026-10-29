@@ -34,7 +34,7 @@ async function refreshProjCount() {
 function openAccountMenu(anchor) {
   const u = P.user;
   if (!u) { openLogin(); return; }
-  const m = $('#menu'), it = (act, ic, t, d, href) => href ? `<a role="menuitem" href="${href}" style="display:grid;grid-template-columns:20px 1fr;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>` : `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
+  const m = $('#menu'), it = (act, ic, t, d, href) => href ? `<a role="menuitem" href="${href}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>` : `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
   m.innerHTML = u.kind === 'kunde'
     ? `<div class="lbl">${esc(u.firma || u.name)} · ${esc(u.email)}</div>${it('', 'folder', 'Meine Konfigurationen', 'Gespeichert, geteilt und gesendet', '#')}${it('', 'user', 'Kundenportal', 'Status, Nachrichten, Exporte', '/portal')}${it('pwChange', 'lock', 'Passwort ändern', '')}<hr>${it('logout', 'logout', 'Abmelden', '')}`
     : `<div class="lbl">${esc(u.name)} · ${esc(u.roleName || 'Mitarbeiter')}</div>${it('', 'folder', 'Konfigurationen', 'Meine Kunden und der Eingang', '/intern/konfigurationen')}${it('', 'shield', 'Mitarbeiterbereich', 'Kunden, Produkte, Team', '/intern')}<hr>${it('logout', 'logout', 'Abmelden', '')}`;
@@ -47,7 +47,7 @@ function openAccountMenu(anchor) {
 function openLogin({ reason = '', then = null, tab = 'login' } = {}) {
   App.afterLogin = then;
   const reg = tab === 'register';
-  $('#modal').innerHTML = `<div class="dh"><div><img class="dh-logo" src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195"><h2>${reg ? 'Kundenkonto anlegen' : 'Anmelden'}</h2><p>${esc(reason || (reg ? 'Kostenlos und in einer Minute: Konfigurationen speichern, mit Ihrer Ansprechperson bei SCHÄFER gemeinsam bearbeiten und den Stand verfolgen.' : 'Mit Ihrem Kundenkonto speichern Sie Konfigurationen und sehen, was Ihnen Ihre Ansprechperson bei SCHÄFER freigegeben hat.'))}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+  $('#modal').innerHTML = `<div class="dh"><div><img class="dh-logo" src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="197"><h2>${reg ? 'Kundenkonto anlegen' : 'Anmelden'}</h2><p>${esc(reason || (reg ? 'Kostenlos und in einer Minute: Konfigurationen speichern, mit Ihrer Ansprechperson bei SCHÄFER gemeinsam bearbeiten und den Stand verfolgen.' : 'Mit Ihrem Kundenkonto speichern Sie Konfigurationen und sehen, was Ihnen Ihre Ansprechperson bei SCHÄFER freigegeben hat.'))}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
     <form class="db" id="loginForm" style="padding-top:18px" novalidate>
       ${reg ? `<div class="grid2"><div class="field"><label for="lgFirma">Firma</label><input id="lgFirma" autocomplete="organization" required></div><div class="field"><label for="lgName">Ihr Name</label><input id="lgName" autocomplete="name" required></div></div>` : ''}
       <div class="field"><label for="lgMail">E-Mail-Adresse</label><input id="lgMail" type="email" autocomplete="${reg ? 'email' : 'username'}" required></div>
@@ -234,7 +234,7 @@ window.addEventListener('beforeunload', event => { if (!persistDraft()) { event.
 function heroThumb() {
   return new Promise(res => {
     const hero = Shell.views.thumbFull('hero'); if (!hero) { res(null); return; }
-    const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = 480; c.height = 300; const sc = Math.max(480 / im.width, 300 / im.height); c.getContext('2d').drawImage(im, (480 - im.width * sc) / 2, (300 - im.height * sc) / 2, im.width * sc, im.height * sc); res(c.toDataURL('image/jpeg', 0.82)); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = hero;
+    const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = 960; c.height = 600; const sc = Math.max(960 / im.width, 600 / im.height); c.getContext('2d').drawImage(im, (960 - im.width * sc) / 2, (600 - im.height * sc) / 2, im.width * sc, im.height * sc); res(c.toDataURL('image/jpeg', 0.84)); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = hero;
   });
 }
 /** Stückzahl ändern (Zusammenfassung): Angebotszahlen sofort neu, gespeicherter Vorgang wird als geändert markiert */
@@ -300,7 +300,7 @@ function openRequest() {
       e.preventDefault(); $('#rqSend').disabled = true;
       $('#projName').value = $('#rqTitle').value; App.ui.qty = Math.max(1, Number($('#rqQty').value) || 1);
       const it = await saveNow({ submit: true, kommentar: $('#rqNote').value.trim() });
-      if (it) { closeOverlays(); doneDialog(it.id, it.nummer, 'Gesendet – vielen Dank!', 'Ihre Konfiguration ist bei SCHÄFER eingegangen. Den Bearbeitungsstand und Nachrichten sehen Sie im Kundenportal.'); }
+      if (it) { closeOverlays(); doneDialog(it.id, it.nummer, 'Vielen Dank – Ihre Anfrage ist bei uns.', 'Ihre Konfiguration liegt unserem Vertrieb vor. Bearbeitungsstand und Nachrichten sehen Sie jederzeit im Kundenportal.'); }
       else if ($('#rqSend')) $('#rqSend').disabled = false;
     });
     return;
@@ -325,13 +325,14 @@ function openRequest() {
     const [plz, ...ort] = v('rqZip').split(/\s+/);
     try {
       const r = await API.call('/api/anfrage', { method: 'POST', body: { productId: P.id, values: App.state, title: cfgTitle(), quantity: Math.max(1, Number(v('rqQty')) || 1), kommentar: v('rqNote'), thumb: await heroThumb(), einwilligung: true, website: v('rqWeb'), kontakt: { name: v('rqName'), unternehmen: v('rqCompany'), email: v('rqMail'), telefon: v('rqPhone'), plz: plz || '', ort: ort.join(' ') } } });
-      closeOverlays(); doneDialog(r.vorgang, r.nummer, 'Vielen Dank für Ihre Anfrage!', 'Bitte geben Sie die Vorgangsnummer bei Rückfragen an. Wir melden uns in der Regel innerhalb von zwei Werktagen.');
+      closeOverlays(); doneDialog(r.vorgang, r.nummer, 'Vielen Dank – Ihre Anfrage ist bei uns.', 'Ihre Konfiguration liegt unserem Vertrieb vor. Bitte geben Sie bei Rückfragen die Vorgangsnummer an.');
     } catch (x) { btn.disabled = false; err.hidden = false; err.innerHTML = `<b>${esc(x.message)}</b>${x.hint ? `<br>${esc(x.hint)}` : ''}`; }
   });
 }
+// Abschluss nach dem Senden: was jetzt passiert (Bestätigung mit PDF per E-Mail, Prüfung, Angebot) statt nur Nummern
 function doneDialog(vorgang, nummer, title, text) {
-  $('#modal').innerHTML = `<div class="dh"><div><h2>${esc(title)}</h2><p>${esc(text)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
-    <div class="db"><div class="codebox"><b class="num">${esc(vorgang)}</b></div><dl class="kv" style="margin-top:14px"><dt>Vorgangsnummer</dt><dd class="num">${esc(vorgang)}</dd><dt>Endproduktnummer</dt><dd class="num">${esc(nummer || articleStatus().art)}</dd></dl></div>
+  $('#modal').innerHTML = `<div class="dh"><div><span class="done-ok" aria-hidden="true">${icon('check')}</span><h2>${esc(title)}</h2><p>${esc(text)}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
+    <div class="db"><div class="done-nr"><span>Ihre Vorgangsnummer</span><b class="num">${esc(vorgang)}</b><small>Endproduktnummer ${esc(nummer || articleStatus().art)}</small></div><ol class="done-steps"><li><b>Bestätigung per E-Mail</b><span>mit Ihren Angebotsunterlagen als PDF – in wenigen Minuten in Ihrem Postfach</span></li><li><b>Technische Prüfung</b><span>unser Team prüft Ihre Konfiguration und klärt offene Punkte</span></li><li><b>Persönliches Angebot</b><span>Ihr Ansprechpartner meldet sich innerhalb von zwei Werktagen</span></li></ol></div>
     <div class="df">${isCustomer() ? `<a class="btn ghost" href="/portal">${icon('user', 's')} Kundenportal</a>` : ''}<button class="btn primary" data-act="close">Fertig</button></div>`;
   openModal();
 }

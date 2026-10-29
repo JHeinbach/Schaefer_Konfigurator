@@ -503,20 +503,37 @@ export function extendedNumber(prefix, canonical, bytes = 10) {
 function buildTypeKey(def, values, state, base) {
   const tpl = def.numbering && def.numbering.typeKey;
   if (tpl) return renderTemplate(tpl, def, values).replace(/\s+/g, ' ').trim();
+  return typeKeyParts(def, values, state).map(p => p.code).join(' ').trim();
+}
+/**
+ * Typenschlüssel Stelle für Stelle (SAP-Typenbezeichnung, z. B. „KS 2A 300 SO ZY K7035 T7035“):
+ * je Stelle Code, Merkmal, gewählter Wert und alle möglichen Codes an dieser Stelle.
+ * Leere Codes (z. B. „ohne“) erscheinen nicht im Schlüssel, bleiben aber als Möglichkeit sichtbar.
+ * Bei freier Vorlage (numbering.typeKey) gibt es keine Stellen → leere Liste.
+ */
+export function typeKeyParts(def, values, state) {
+  if (def.numbering && def.numbering.typeKey) return [];
   const prefix = def.numbering && def.numbering.typeKeyPrefix !== undefined ? def.numbering.typeKeyPrefix : ((def.numbering && def.numbering.prefix) || def.id || '').toUpperCase();
-  const parts = [];
+  /** @type {{ id: string, code: string, label: string, value: string, options: { code: string, name: string }[] }[]} */
+  const parts = prefix ? [{ id: '', code: String(prefix), label: 'Produkt', value: def.name || '', options: [] }] : [];
   const order = (def.numbering && def.numbering.typeKeyOrder) || [];
   const chs = [...(def.characteristics || [])].sort((a, b) => (order.includes(a.id) ? order.indexOf(a.id) : 999) - (order.includes(b.id) ? order.indexOf(b.id) : 999));
+  const codeOf = v => v.code !== undefined && v.code !== null ? String(v.code) : String(v.id);
   for (const ch of chs) {
     if (state && state[ch.id] && state[ch.id].hidden) continue;
     if (ch.type === 'text' || ch.scene || ch.affectsNumber === false) continue;
-    const val = values[ch.id];
-    if (ch.type === 'quantity') { if (Number(val) !== Number(defaultOf(ch)) && Number(val)) parts.push((ch.code || ch.id.slice(0, 3).toUpperCase()) + val); continue; }
+    const val = values[ch.id], label = ch.name || ch.id;
+    if (ch.type === 'quantity') {
+      const k = ch.code || ch.id.slice(0, 3).toUpperCase();
+      if (Number(val) !== Number(defaultOf(ch)) && Number(val)) parts.push({ id: ch.id, code: k + val, label, value: String(val), options: [{ code: `${k}1 … ${k}n`, name: 'Anzahl' }] });
+      continue;
+    }
     const v = valueOf(ch, val); if (!v) continue;
     if (v.code === '' || v.code === null) continue;
-    parts.push(v.code !== undefined ? String(v.code) : String(v.id));
+    parts.push({ id: ch.id, code: codeOf(v), label, value: v.name || String(v.id),
+      options: (ch.values || []).map(o => ({ code: o.code === '' || o.code === null ? '' : codeOf(o), name: o.name || String(o.id) })) });
   }
-  return [prefix, ...parts].join(' ').trim();
+  return parts;
 }
 
 /* Crockford-Base32 (ohne I, L, O, U – am Telefon eindeutig) */

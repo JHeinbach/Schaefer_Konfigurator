@@ -26,7 +26,7 @@ Andere Ordner im Repository (`archiv/SCHAEFER Konfigurator-Plattform`, `archiv/S
 - **Browser** sendet nur Auswahl (`values`), Menge, Texte – nie Preise. Er ruft ausschließlich `/api/*` auf.
 - **Routen** (`server/api/*.js`) prüfen Anmeldung/Rechte, lesen den Anfragekörper und rufen Dienste auf. Kein SQL.
 - **Dienste** (`server/lib/data/`) enthalten die Fachlogik und **alles SQL**:
-  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `signupService` (Registrierungen bis zur E-Mail-Bestätigung), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
+  `catalogService` (Produkte, Versionen, Projektion, Endproduktnummern, Erstbefüllung), `ruleEngineService` (Engine-Aufruf, Positionen/Merkmale für SAP), `customerService` (Kunden, Betreuung, Portal), `quoteService` (Vorgänge, `save_quote_atomic`, Status, Verlauf, Export), `profileService` (Mitarbeiter), `securityService` (Sitzungen, Links, Drossel), `signupService` (Registrierungen bis zur E-Mail-Bestätigung), `mfaService` (Zwei-Faktor: verschlüsseltes TOTP-Geheimnis, Wiederherstellungscodes, zweiter Anmeldeschritt), `trashService` (Papierkorb: Löschen mit handelnder Person, Wiederherstellen), `kundensicht` (Preise im Konfigurator anzeigen – global/je Produkt, Postfach für Anfragen; Einstellung in `settings`), `taskService` (Zahlen für „Was ist zu tun“, Schnellsuche), `assetService`, `system` (Protokoll, Einstellungen), `codes` (DB-Codes ⇄ API-Codes), `legacyUpgrade`.
 - **Datenbank** sichert Integrität selbst: Constraints, Trigger (Unveränderlichkeit, Sperren), Funktionen `save_quote_atomic` und `catalog_sync_projection`, RLS.
 
 ## 4. Guardrails – nicht verhandelbar
@@ -111,6 +111,7 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 | Neues Produkt | Produkt-Assistent im Mitarbeiterbereich (bevorzugt), KI-Import (`docs/KI-IMPORT.md`) oder JSON in `data/seed/products/` (+ `_seedStatus`) → `npm run db:seed-sql` |
 | Neuer 3D-Parameter | nur `shared/builders-meta.js` + Baukasten – KI-Prompt und Prüfung ziehen automatisch nach |
 | Angebotsunterlagen | Immer aus `offerData()` (`konfigurator/10-product.js`) bzw. gespeicherten Positionen (`quote_items`) – nie eigene Summen rechnen |
+| Anfrage-E-Mails, PDF | `server/lib/anfrage-mails.js` (nach jedem Übermitteln), PDF aus dem Exportpaket: `server/lib/pdf-angebot.js`, Vorlagen `requestReceived`/`requestToSales` in `mail-vorlagen.js` |
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |
 | Neue Route | `server/api/*.js` registrieren, Rechte mit `requireStaff(user, 'recht')`, Logik in einen Dienst |

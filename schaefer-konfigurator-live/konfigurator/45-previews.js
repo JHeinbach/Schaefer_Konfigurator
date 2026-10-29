@@ -50,17 +50,18 @@ const Previews = (() => {
     const spec = states.get(k); if (!spec || !DEF) return null;
     const { values, feature } = spec;
     init();
-    const editorial = feature === '@preset';
+    // '@preset-alt': zweite Perspektive für den Hover auf Vorlagen – andere Seite, die Tür bzw. Schublade der Öffnen-Ansicht offen
+    const alt = feature === '@preset-alt', editorial = feature === '@preset' || alt;
     renderer.setPixelRatio(editorial ? 2 : PR); renderer.setSize(W, H, false);
     scene.environmentIntensity = editorial ? .9 : 1;
     const g = await buildModel(DEF, values); if (!g) return null;
     // Türen und Schubladen geschlossen, Live-Bewegungen auf ihrem Wert
-    for (const a of Object.values(g.userData.anims || {})) try { a.set(a.value || 0); } catch (e) {}
+    for (const a of Object.values(g.userData.anims || {})) try { a.set(alt && a.openWithView ? 1 : (a.value || 0)); } catch (e) {}
     scene.add(g);
     try {
       g.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-      const dir = (editorial ? new THREE.Vector3(.72, .3, 1.7) : new THREE.Vector3(.9, .34, 1.3)).normalize();
+      const dir = (alt ? new THREE.Vector3(-.95, .34, 1.45) : editorial ? new THREE.Vector3(.72, .3, 1.7) : new THREE.Vector3(.9, .34, 1.3)).normalize();
       const vF = THREE.MathUtils.degToRad(camera.fov), hF = 2 * Math.atan(Math.tan(vF / 2) * camera.aspect);
       const up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3().crossVectors(up, dir).normalize(), up2 = new THREE.Vector3().crossVectors(dir, right).normalize();
       let dist = 0;
@@ -79,7 +80,8 @@ const Previews = (() => {
       camera.position.copy(target).addScaledVector(dir, dist * 1.06); camera.lookAt(target);
       camera.near = Math.max(0.005, dist * 0.01); camera.far = dist * 10 + size.length() * 4; camera.updateProjectionMatrix();
       renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
-      return await new Promise(resolve => renderer.domElement.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : null), 'image/webp', 0.92));
+      // Daten-Adresse: bleibt gültig, auch wenn der Vorschau-Speicher geleert wird, während ein Bild sie noch zeigt
+      return renderer.domElement.toDataURL('image/webp', 0.92);
     } finally {
       scene.remove(g);
       g.traverse(o => { const geo = o.geometry; if (geo && !geo.userData.shared) geo.dispose(); });

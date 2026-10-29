@@ -43,6 +43,48 @@ function articleNumber(s) {
   }
   return '';
 }
+/* ---------- SAP-Typenbezeichnung (Dialog „Konfigurationscode“) ----------
+   Vorläufiges Demo-Schema für den ganzen Schrank, z. B. „IS1 800 47 1200 PP 9005 DL2 2S RMS+“:
+   Modell, Breite, Höhe (HE), Tiefe, Türen vorn/hinten, Farbe – danach nur gewählte Ausstattung
+   (Unterbau, Dach, Seitenwände, Kühlung, PDU, Monitoring, Schloss, Brandschutz, Reihe/Einhausung).
+   Das endgültige Schema legt SCHÄFER noch fest; die Bestellnummer (articleNumber) bleibt unverändert. */
+const SAP_MODEL = { is1server: ['IS1', 'Serverrack IS-1'], is1network: ['IS1N', 'Netzwerkrack IS-1'], is1colo: ['IS1C', 'Colocation IS-1'], is1ip54: ['IS1P', 'Schutzschrank IP54'], px: ['PX', 'PX Rack'], nt: ['NT', 'NT Box'] };
+const SAP_DOOR = { perf: ['P', 'passiv belüftet'], glass: ['G', 'Sichttür'], steel: ['S', 'geschlossen'], backwall: ['W', 'Rückwand'], none: ['0', 'ohne'] };
+const SAP_BASE = { feet: ['', 'Nivellierfüße (Serie)'], plinth: ['SO1', 'Sockel 100'], plinthVent: ['SO1L', 'Sockel 100 belüftet'], plinth200: ['SO2', 'Sockel 200'], plinth200Vent: ['SO2L', 'Sockel 200 belüftet'], castors: ['LR', 'Lenkrollen'], wall: ['WM', 'Wandmontage'], rubber: ['GF', 'Gummifüße'] };
+const SAP_ROOF = { entry: ['', 'Dach mit Kabeleinführung (Serie)'], closed: ['DG', 'Dach geschlossen'], closedRaised: ['DGE', 'Dach geschlossen, erhöht'] };
+const SAP_SIDES = { closed: ['', 'mit Seitenwänden (Serie)'], none: ['OS', 'ohne Seitenwände'], bay: ['AR', 'Anreihung'] };
+const SAP_SC = { eco10: 'SC10', eco30: 'SC30', ent30: 'SC30E', ent40: 'SC40E', hpc60: 'SC60H', dx28: 'SCDX' };
+const SAP_COOL = { passive: ['', 'ohne aktive Kühlung'], roof2: ['DL2', 'Dachlüfter 2'], roof4: ['DL4', 'Dachlüfter 4'], roof6: ['DL6', 'Dachlüfter 6'], filter: ['FL1', 'Filterlüfter 148'], filterL: ['FL2', 'Filterlüfter 250'], ntFan: ['NL', 'Lüfterplatte'], slotIn: ['SIC', 'Slot-InCooler'], wallCooler: ['WC', 'WallCooler'], sideCooler: ['SC…', 'SideCooler'], backCooler: ['BC', 'BackCooler'], dlc: ['DLC', 'InRack DLC'] };
+const SAP_RMS = { none: ['', 'kein Monitoring'], rms442: ['RMS', 'iQdata RMS 442'], rms842: ['RMS+', 'iQdata RMS 842+'] };
+const SAP_LOCK = { std: ['', 'Schwenkhebelgriff (Serie)'], cyl: ['ZY', 'eigene Schließanlage'], eBasic: ['ELB', 'e-lock Basic'], eStandalone: ['ELS', 'e-lock Stand-Alone'], eWired: ['ELW', 'e-lock Wired'], eWireless: ['ELF', 'e-lock Wireless'] };
+const SAP_AISLE = { none: ['', 'keine Einhausung'], cold: ['KG', 'Kaltgang'], hot: ['WG', 'Warmgang'] };
+function rackSapParts(s) {
+  const opts = T => Object.values(T).map(([code, name]) => ({ code, name }));
+  const parts = [], add = (code, label, value, options = []) => { if (code) parts.push({ code: String(code), label, value, options }); };
+  const [mc, mn] = SAP_MODEL[s.model] || ['RACK', 'Rack'];
+  add(s.model === 'is1colo' ? `${mc}${s.compartments}` : mc, s.model === 'is1colo' ? `${s.compartments} Abteile` : 'Modell', mn, opts(SAP_MODEL));
+  add(s.width, 'Breite', `${s.width} mm`);
+  add(s.he, 'HE', `${s.he} HE · ${fmtNum(rackHeightMm(s))} mm`);
+  add(s.depth, 'Tiefe', `${s.depth} mm`);
+  const df = SAP_DOOR[s.doorFront] || SAP_DOOR.none, dr = SAP_DOOR[s.doorRear] || SAP_DOOR.none, dbl = s.doorStyle === 'double';
+  add(df[0] + dr[0] + (dbl ? '2' : ''), 'Türen', `vorn ${df[1]}, hinten ${dr[1]}${dbl ? ', zweiflügelig' : ''}`, [...opts(SAP_DOOR), { code: '…2', name: 'zweiflügelig' }]);
+  add(s.color, 'Farbe', `${COLORS[s.color].ral} ${COLORS[s.color].name}`, Object.entries(COLORS).map(([k, c]) => ({ code: k, name: c.name })));
+  const pick = (T, k, label, value) => { const e = T[k]; if (e) add(e[0], label, value || e[1], opts(T)); };
+  pick(SAP_BASE, s.base, 'Unterbau');
+  if (s.model === 'is1server') pick(SAP_ROOF, s.roof, 'Dach');
+  pick(SAP_SIDES, s.sides, 'Seiten');
+  if (s.cooling === 'sideCooler') add(SAP_SC[s.sideCooler] || 'SC', 'Kühlung', (SIDECOOLERS[s.sideCooler] || {}).name || 'SideCooler', [...opts(SAP_COOL).filter(o => o.code !== 'SC…'), ...Object.entries(SAP_SC).map(([k, c]) => ({ code: c, name: SIDECOOLERS[k].name }))]);
+  else if (s.cooling === 'backCooler') add(s.backCoolerIVU ? 'BC+' : 'BC', 'Kühlung', s.backCoolerIVU ? 'BackCooler mit Inside Ventilation-Unit' : 'BackCooler', [...opts(SAP_COOL), { code: 'BC+', name: 'BackCooler mit Inside Ventilation-Unit' }]);
+  else pick(SAP_COOL, s.cooling, 'Kühlung');
+  if (s.pdu && s.pdu.cls && s.pdu.cls !== 'none') add(`${s.pdu.count}${s.pdu.cls}`, 'PDU', `${s.pdu.count} × ${PDU_CLASSES[s.pdu.cls].name}`, Object.entries(PDU_CLASSES).filter(([k]) => k !== 'none').map(([k, c]) => ({ code: `${s.pdu.count}${k}`, name: `${s.pdu.count} × ${c.name}` })));
+  pick(SAP_RMS, s.rms, 'Monitoring');
+  pick(SAP_LOCK, s.lock, 'Schloss');
+  if (s.fire && s.fire !== 'none') add('BS', 'Brandschutz', 'Brandfrüherkennung mit Löschung');
+  const racks = (s.racksPerRow || 1) * (s.rows || 1);
+  if (racks > 1) add(`${s.racksPerRow}x${s.rows}`, 'Racks', `${s.rows} ${s.rows === 1 ? 'Reihe' : 'Reihen'} à ${s.racksPerRow} Racks`);
+  pick(SAP_AISLE, s.containment, 'Einhausung');
+  return parts;
+}
 // Jede wählbare Ausführung ist ein Komplettschrank aus der Bestelltabelle (siehe PORTFOLIO)
 const CATALOG_PAGE = { is1server: 19, is1network: 17, is1colo: 21, is1ip54: 23 };
 function articleStatus(s) {
