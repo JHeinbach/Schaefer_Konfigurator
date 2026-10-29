@@ -308,6 +308,7 @@ function renderAcc() {
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
     if (STEP_AFTER[st.id]) try { STEP_AFTER[st.id](); } catch (e) { console.warn('Abschnitt', st.id, e); }
   }
+  Design.sync();   // Designsprache „SCHÄFER Linie“: nur der aktuelle Abschnitt ist sichtbar (77-design.js)
 }
 const renderBody = () => renderAcc();
 const renderSteps = () => {};
@@ -325,6 +326,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (toggle) { toggleCat(id); return; }
   App.step = i;
   if (catClosed(id)) { (App.ui.catClosed ||= {})[id] = false; renderAcc(); }   // auch für standardmäßig eingeklappte Abschnitte
+  Design.sync();
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
   if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });   // nur bei festen Positionen – die freie 3D-Ansicht bleibt, wo sie ist
