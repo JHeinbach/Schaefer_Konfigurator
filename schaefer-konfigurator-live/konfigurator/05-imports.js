@@ -30,6 +30,7 @@ import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } fr
 import * as Engine from '/shared/engine.js';
 import { typeKeyBlock, sapParts } from '/assets/js/type-key.js';
 import { featureView, focusSection, createViewFollower, observeViewSections } from '/assets/js/view-guidance.js';
+import { createSectionProgress } from '/assets/js/section-progress.js';
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
 import { buildModel, setGlbOptions, hasExampleContent } from '/assets/js/builders/index.js';
 import { initKit, defineMaterials as defineKitMaterials } from '/assets/js/kit.js';

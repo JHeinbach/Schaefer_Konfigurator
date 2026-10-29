@@ -584,8 +584,19 @@ const Shell = (() => {
     select(sec, feature) {
       const ch = charById(feature); const view = featureView(ch, Stage.shots, SEC_VIEW[sec]);
       App.step = ACC.findIndex(a => a.id === sec);
+      progress.update();
       views.suggest(view, { section: feature || sec });
     },
+  });
+  /* ---------- Fortschrittslinie über den Abschnitten (Werkstattlicht, public/assets/js/section-progress.js) ----------
+     Zeigt beim Scrollen, in welchem Abschnitt man ist; ein Klick auf ein Segment springt dorthin. */
+  const progress = createSectionProgress({
+    mount: el => ($('#panel .reco') || $('#pbody')).before(el),
+    sections: () => ACC.filter(a => !$(`#pbody [data-sec="${a.id}"]`)?.hidden).map(a => ({ id: a.id, title: SEC_TITLE[a.id] || a.id })),
+    current: () => ACC[App.step]?.id || null,
+    flags: () => stepFlags(),
+    go: id => goStep(id),
+    top: () => $('#cbar').offsetHeight,
   });
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -657,5 +668,5 @@ const Shell = (() => {
     if (first && views.mode !== '3d') views.setMode('3d');
   }
   Stage.setMode('gallery');
-  return { views, hotspots, search, summary, spy, drawer, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, refreshRecoSelection, presetState };
+  return { views, hotspots, search, summary, spy, progress, drawer, onBuild, setScene, openCompare, openFromHash, registerActions, scenePanel, renderRecoCard, refreshRecoSelection, presetState };
 })();

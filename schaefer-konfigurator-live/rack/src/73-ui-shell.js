@@ -615,8 +615,19 @@ const Shell = (() => {
     select(sec, feature) {
       const key = rackSectionKey(feature, sec); const view = customFeatureView(key, SEC_VIEW[sec]);
       App.step = ACC.findIndex(a => a.id === sec);
+      progress.update();
       views.suggest(view, { section: key });
     },
+  });
+  /* ---------- Fortschrittslinie über den Abschnitten (Werkstattlicht, public/assets/js/section-progress.js) ----------
+     Zeigt beim Scrollen, in welchem Abschnitt man ist; ein Klick auf ein Segment springt dorthin. */
+  const progress = createSectionProgress({
+    mount: el => ($('#panel .reco') || $('#pbody')).before(el),
+    sections: () => ACC.filter(a => !$(`#pbody [data-sec="${a.id}"]`)?.hidden).map(a => ({ id: a.id, title: SEC_TITLE[a.id] || a.id })),
+    current: () => ACC[App.step]?.id || null,
+    flags: () => stepFlags(),
+    go: id => goStep(id),
+    top: () => $('#cbar').offsetHeight,
   });
   /* ---------- Konfigurationsleiste: Schatten beim Haften, Such-Knopf sobald das Suchfeld aus dem Blick ist ---------- */
   (() => {
@@ -697,5 +708,5 @@ const Shell = (() => {
   renderRecoCard();
   try { if (localStorage.getItem('rk-hot') === '1') App.ui.hotspots = true; } catch (e) {}   // Hotspots nur auf Wunsch (Szene anpassen)
   try { if (localStorage.getItem('rk-beispiel') === '0') App.ui.example = false; } catch (e) {}
-  return { views, hotspots, search, summary, spy, drawer, onBuild, openScene, setScene, setExample, openCompare, openFromHash, codeOf, registerActions, scenePanel };
+  return { views, hotspots, search, summary, spy, progress, drawer, onBuild, openScene, setScene, setExample, openCompare, openFromHash, codeOf, registerActions, scenePanel };
 })();

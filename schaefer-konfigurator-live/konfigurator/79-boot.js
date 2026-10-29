@@ -21,7 +21,8 @@ const QS = new URLSearchParams(location.search);
 const StageFloat = createStageFloat({
   wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
   allowed: () => App.view === 'config' && !!P.def && !(Shell.summary && Shell.summary.isOpen),
-  topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  // haftet die Fortschrittslinie unter der Konfigurationsleiste, dockt das Fenster darunter an
+  topInset: () => { const p = $('.sprog.stuck'), c = p && p.offsetParent ? p : $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
   setZoom: (z, ms) => Stage.setViewZoom(z, ms),
   onChange(st) {

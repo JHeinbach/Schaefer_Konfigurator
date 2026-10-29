@@ -22,6 +22,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createViewFollower, observeViewSections, rackFeatureView, rackSectionKey } from '/assets/js/view-guidance.js';
+import { createSectionProgress } from '/assets/js/section-progress.js';
 import { requestJson } from '/assets/js/request.js';
 
 import { createRackDoors } from '/assets/js/rack-doors.js';
