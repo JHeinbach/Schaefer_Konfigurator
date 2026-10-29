@@ -81,9 +81,16 @@
 [data-design="schaefer"] .stage-wrap { --stage-r: 9px; border-radius: 9px; background: var(--bg-stage); box-shadow: none; }
 [data-design="schaefer"] .stage-wrap::after { box-shadow: none; }
 [data-design="schaefer"] .stage-wrap.dc { background: #0F1419; }
-[data-design="schaefer"] .pill-tools { --pt-r: 9px; }
-[data-design="schaefer"] .pill-tools .pt-row { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line), 0 12px 28px -18px rgba(0,0,0,.35); -webkit-backdrop-filter: none; backdrop-filter: none; }
-[data-design="schaefer"] .pill-tools .pt { font-weight: 400; }
+/* Werkzeugleiste: eine einzige weiße Pille mit feiner Linie, Knöpfe als Pillen darin (wie „Nächster Schritt“);
+   geöffnet mit weicher Rundung, damit das Szenenmenü darüber Platz hat */
+[data-design="schaefer"] .pill-tools { --pt-pad: 6px; --pt-r: 28px; background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line), 0 2px 6px rgba(0,0,0,.04), 0 16px 36px -18px rgba(0,0,0,.32); }
+[data-design="schaefer"] .pill-tools.open { --pt-r: 20px; }
+[data-design="schaefer"] .pill-tools .pt { color: var(--ink); font-size: var(--fs-md); font-weight: 400; letter-spacing: .02em; }
+[data-design="schaefer"] .pill-tools .pt svg.i { color: var(--ink-2); stroke-width: 1.4; }
+[data-design="schaefer"] :is(.pill-tools .pt:hover, .pill-tools.open #tScene) { background: var(--fill); color: var(--ink); }
+[data-design="schaefer"] .pill-tools .pt[aria-pressed="true"] { background: var(--brand); color: #FFFFFF; box-shadow: none; }
+[data-design="schaefer"] .pill-tools .pt[aria-pressed="true"] svg.i { color: #FFFFFF; }
+[data-design="schaefer"] .pill-tools .pt-row > .sep { background: var(--line-2); }
 [data-design="schaefer"] .gnav { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
 
 /* ---------- 6. Konfigurationsspalte, Vorlagen, Suche ---------- */
