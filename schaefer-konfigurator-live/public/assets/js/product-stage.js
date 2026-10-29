@@ -86,6 +86,10 @@ export function createProductStage({ host = document.getElementById('stage'), la
   key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.00025; key.shadow.normalBias = 0.015; key.shadow.radius = 6;
   scene.add(key, key.target);
   const rim = new THREE.DirectionalLight('#f4f6fa', 0.5); rim.position.set(-4, 3, -4); scene.add(rim);
+  // Weiches Frontlicht, das mit der Kamera mitgeht (Fotografen-Aufheller): dunkle Produkte (Tiefschwarz, Anthrazit) behalten
+  // aus jedem Blickwinkel Zeichnung – Kanten, Lochung, Griffe –, statt als schwarzer Block zu erscheinen. Wirft keine Schatten.
+  const front = new THREE.DirectionalLight('#ffffff', 0.7); front.position.set(0.35, 0.55, 1); front.target.position.set(0, -0.1, -1);
+  camera.add(front, front.target); scene.add(camera);
 
   /* ---------- Boden: Schatten + Kontaktschatten ---------- */
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));

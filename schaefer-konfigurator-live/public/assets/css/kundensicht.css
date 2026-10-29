@@ -246,3 +246,7 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
   .reco-card:hover .reco-product img.alt, .rc:hover .ri img.alt { opacity: 1; transform: none; }
 }
 .reco-product:not(.alt) img, .ri img:not(.alt) { transition: opacity .5s var(--ease), transform .8s cubic-bezier(.22,1,.36,1); }
+
+/* Rack-Fotos auf weißem Studiogrund: per Multiplizieren in den Kartenhintergrund überblenden – kein fremder Boden,
+   die Spiegelung im Foto wirkt wie ein weicher Bodenschatten */
+.pdw-img img[src*="/fotos/rack-"], .cur-model .cm-img img[src*="/fotos/rack-"] { mix-blend-mode: multiply; }
