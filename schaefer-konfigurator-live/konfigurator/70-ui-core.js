@@ -283,6 +283,7 @@ function renderAcc(only = null) {
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
   Previews.observe(only ? box.querySelector(`[data-sec="${only}"]`) || box : box);
+  Shell.progress.update();   // Fortschrittslinie: Abschnitte können sich ein- und ausblenden
 }
 const renderBody = () => renderAcc();
 const disclosureAnimations = new WeakMap();
@@ -303,6 +304,7 @@ function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (toggle) { toggleCat(id); return; }
   App.step = i;
   if (catClosed(id)) { (App.ui.catClosed ||= {})[id] = false; renderAcc(); }   // auch für standardmäßig eingeklappte Abschnitte
+  Shell.progress.update();
   if (scroll) scrollToSec(id);
   const v = SEC_VIEW[id];
   if (view && v && App.view === 'config') Shell.views.suggest(v, { section: id, force: true });

@@ -7,8 +7,8 @@
 const StageFloat = createStageFloat({
   wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
   allowed: () => App.view === 'config' && !(Shell.summary && Shell.summary.isOpen),
-  // in der SCHÄFER Linie haftet die Schrittleiste unter der Konfigurationsleiste: das Fenster dockt darunter an
-  topInset: () => { const c = Design.steps ? $('#dsNav') : $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  // unter der Konfigurationsleiste haftet die Schrittleiste (SCHÄFER Linie) bzw. die Fortschrittslinie (Werkstattlicht): das Fenster dockt darunter an
+  topInset: () => { const p = $('.sprog.stuck'), c = Design.steps ? $('#dsNav') : p && p.offsetParent ? p : $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
   setZoom: (z, ms) => Stage.setViewZoom(z, ms),
   onChange(st) {

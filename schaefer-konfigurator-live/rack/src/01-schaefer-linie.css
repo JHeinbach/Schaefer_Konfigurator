@@ -112,6 +112,9 @@
 /* Vorlagen, Preisschalter und Suche gehören zum ersten Schritt – danach zählt nur der jeweilige Abschnitt */
 [data-design="schaefer"]:not(.ds-first) :is(.reco, .ptog, .qsearch, .sres) { display: none; }
 
+/* Die Fortschrittslinie von Werkstattlicht ersetzt hier die Schrittführung */
+[data-design="schaefer"] .sprog { display: none; }
+
 /* ---------- 7. Schrittführung: „02 / 09 Name ⌄“ zwischen langen Pfeilen, darunter die Fortschrittslinie ---------- */
 [data-design="schaefer"] .ds-anchor { display: block; height: 0; }
 [data-design="schaefer"] .ds-nav { display: block; position: sticky; top: var(--cbar-h); z-index: 31; margin: 26px 0 0; padding: 6px 0 0; background: #FFFFFF; }
