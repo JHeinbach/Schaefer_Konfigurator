@@ -34,7 +34,7 @@ const Shell = (() => {
     { id: 'base', label: 'Sockel & Füße' }, { id: 'top', label: 'Dach' }, { id: 'rear', label: 'Rückseite' },
     { id: 'rearOpen', label: 'Stromverteilung' }, { id: 'side', label: 'Seite' },
   ];
-  const SHOT_VERSION = 'sv9';   // sv9: Tiefschwarz nach Katalogfoto (29.10.2026); sv8:   // sv8: Kaltgang Cold Section, Sockel, Füße, Rollen, Griffe nach Katalog (27.10.2026)
+  const SHOT_VERSION = 'sv8';   // sv8: Kaltgang Cold Section, Sockel, Füße, Rollen, Griffe nach Katalog (27.10.2026)
   let MANIFEST = null;
   fetch('/rack/assets/views/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => { MANIFEST = m; if (App.state) views.invalidateKey(); }).catch(() => {});
 

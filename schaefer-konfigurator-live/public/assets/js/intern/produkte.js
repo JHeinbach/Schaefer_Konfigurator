@@ -25,7 +25,7 @@ const matchFilter = (p, f) => f === 'online' ? p.live : f === 'entwurf' ? p.hasD
 const SORTS = { kategorie: 'Nach Kategorie', name: 'Name A–Z', geaendert: 'Zuletzt geändert', fehler: 'Offene Fehler zuerst' };
 const listState = (() => { try { return { q: '', f: 'alle', sort: 'kategorie', view: 'kacheln', ...JSON.parse(sessionStorage.getItem('produkte-liste') || '{}') }; } catch { return { q: '', f: 'alle', sort: 'kategorie', view: 'kacheln' }; } })();
 const keepState = () => { try { sessionStorage.setItem('produkte-liste', JSON.stringify(listState)); } catch { /* nur Komfort */ } };
-const imageOf = p => p.image || (p.rackModel ? '/rack/assets/thumbs/cut-model-' + p.rackModel + '.webp?v=tb3' : '');
+const imageOf = p => p.image || (p.rackModel ? '/rack/assets/thumbs/cut-model-' + p.rackModel + '.webp?v=tb2' : '');
 const issueBadge = p => p.offen?.fehler ? `<a class="badge rot" href="/intern/produkte/${encodeURIComponent(p.id)}?schritt=pruefen" title="Offene Fehler ansehen und beheben">${icon('warn', 's')} ${p.offen.fehler} Fehler</a>` : p.offen?.warnungen ? `<span class="badge gelb" title="Sollte geklärt werden">${p.offen.warnungen} Hinweis${p.offen.warnungen === 1 ? '' : 'e'}</span>` : '';
 function cardHtml(p) {
   const [c, t] = STATE(p), img = imageOf(p);

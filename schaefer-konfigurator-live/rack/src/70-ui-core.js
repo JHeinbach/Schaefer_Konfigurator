@@ -447,7 +447,7 @@ function whyNot(patch) {
 
 /* ---------- Schritt 1: Grundmodell ---------- */
 // Bildfassung der Kartenbilder: bei neu erzeugten Bildern erhöhen (Browser-Zwischenspeicher hält sie einen Tag)
-const THUMB_V = 'tb3';   // tb3: Tiefschwarz nach Katalogfoto (29.10.2026)
+const THUMB_V = 'tb2';
 const modelImg = id => `/rack/assets/thumbs/cut-model-${id}.webp?v=${THUMB_V}`;
 // Kennwerte je Grundmodell aus den Bestelltabellen
 function modelValues(id) {
@@ -476,10 +476,10 @@ const STEP_RENDER = {};
 const STEP_AFTER = {};
 STEP_RENDER.model = () => {
   const s = App.state;
-  // Gewähltes Modell als ruhige Karte (Bild des Modells in seiner Farbe – das Katalogfoto zeigt oft eine andere Farbe);
-  // gewechselt wird über die Produktwelt (Einblendung von links) – früher standen hier alle sechs Modelle untereinander
-  const P = productOf(s);
-  let html = grp('Produkt', productName(s), `<div class="cur-model"><span class="cm-img"><img src="${esc((P && P.image) || modelImg(s.model))}" alt="" onerror="this.src='${esc(modelImg(s.model))}'"></span>
+  // Gewähltes Modell als ruhige Karte mit dem echten Produktfoto; gewechselt wird über die Produktwelt (Einblendung von links) –
+  // früher standen hier alle sechs Modelle untereinander und machten den ersten Abschnitt sehr lang
+  const P = productOf(s), photo = productPhotos({ rackModel: s.model })[0];
+  let html = grp('Produkt', productName(s), `<div class="cur-model"><span class="cm-img"><img src="${esc(photo || (P && P.image) || modelImg(s.model))}" alt="" onerror="this.src='${esc(modelImg(s.model))}'"></span>
       <span class="cm-b"><span class="cm-t">${esc(productName(s))}${P && P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="cm-d">${esc((P && P.line) || MODELS[s.model].line)}</span>
       <button class="btn ghost sm" type="button" data-act="changeModel">${icon('grid', 's')} Modell wechseln</button></span>
       <button class="ib" data-info="model:${s.model}" aria-label="Mehr Informationen über ${esc(productName(s))}">${icon('info', 's')}</button></div>`);
