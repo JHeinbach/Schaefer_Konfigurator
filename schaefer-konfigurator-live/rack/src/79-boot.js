@@ -7,7 +7,8 @@
 const StageFloat = createStageFloat({
   wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
   allowed: () => App.view === 'config' && !(Shell.summary && Shell.summary.isOpen),
-  topInset: () => { const c = $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
+  // in der SCHÄFER Linie haftet die Schrittleiste unter der Konfigurationsleiste: das Fenster dockt darunter an
+  topInset: () => { const c = Design.steps ? $('#dsNav') : $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
   setZoom: (z, ms) => Stage.setViewZoom(z, ms),
   onChange(st) {
@@ -296,6 +297,7 @@ Stage.onPick(h => {
     toast('Das zuletzt geöffnete Projekt war beschädigt – ein neues Projekt wurde angelegt.', { kind: 'err', ms: 7000 });
   }
   Shell.spy.observe();
+  Design.init();
   const hash = location.hash, fromUrl = await openSavedFromUrl();
   if (!fromUrl) await Shell.openFromHash();
   applyPreviewProduct();

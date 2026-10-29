@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Adressen erkennen: isRackPath(pathname)
-     2. Seite zusammensetzen: rackHtml() – rack/src/00-head.html + alle Bausteine NN-*.js
+     2. Seite zusammensetzen: rackHtml() – rack/src/00-head.html (+ Gestaltungsebenen NN-*.css) + alle Bausteine NN-*.js
         als EIN Modul (wie tools/build-konfigurator.mjs für den Kundenkonfigurator)
      3. Ausliefern: serveRack(req, res, user, pathname)
         • /rack, /rack/assets/…: mit Mitarbeiter- ODER Kundenkonto (eine Infrastruktur, Konten gelten
@@ -37,7 +37,9 @@ const isInternPath = pathname => pathname === '/rack/intern' || pathname.startsW
 let cached = '';
 export function rackHtml() {
   if (cached && ON_VERCEL) return cached;
-  const head = fs.readFileSync(path.join(SRC, '00-head.html'), 'utf8');
+  // Weitere Gestaltungsebenen (rack/src/NN-*.css, z. B. Designsprache „SCHÄFER Linie“) folgen dem Grund-Stil im Seitenkopf
+  const css = fs.readdirSync(SRC).filter(f => /^\d\d-.*\.css$/.test(f)).sort().map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
+  const head = fs.readFileSync(path.join(SRC, '00-head.html'), 'utf8').replace('</head>', () => (css ? `<style>\n${css}\n</style>\n</head>` : '</head>'));
   const parts = fs.readdirSync(SRC).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
   const code = parts.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
   if (/<\/script/i.test(code)) throw new Error('rack/src: wörtliches </script> in einem Baustein');
