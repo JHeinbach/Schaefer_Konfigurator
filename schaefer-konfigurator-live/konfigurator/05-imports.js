@@ -28,6 +28,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createRoomScenery } from '/assets/js/room-scenes.js';
 import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from '/assets/js/camera-framing.js';
 import * as Engine from '/shared/engine.js';
+import { typeKeyBlock, sapParts } from '/assets/js/type-key.js';
 import { featureView, focusSection, createViewFollower, observeViewSections } from '/assets/js/view-guidance.js';
 import { RAL_COLORS, resolveModelParams } from '/shared/builders-meta.js';
 import { buildModel, setGlbOptions, hasExampleContent } from '/assets/js/builders/index.js';

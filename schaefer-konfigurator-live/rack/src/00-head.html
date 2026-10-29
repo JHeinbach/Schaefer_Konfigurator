@@ -829,6 +829,22 @@ svg.i.l { width: 24px; height: 24px; }
 .linkrow { display: flex; gap: 8px; margin-top: 12px; }
 .linkrow input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--hair-2); font-size: var(--fs-md); color: var(--ink-2); }
 .linkrow input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px var(--brand-ring); }
+.tk { margin: 16px 0 4px; text-align: center; }
+.tk-h { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-3); letter-spacing: .02em; margin-bottom: 8px; }
+.tk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.tk-p { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 34px; padding: 6px 7px 5px; border-radius: var(--r-sm); background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--hair); }
+.tk-p b { font: 600 14px/1 var(--font); letter-spacing: .04em; color: var(--ink); }
+.tk-p small { font-size: 10px; line-height: 1.1; color: var(--ink-3); white-space: nowrap; }
+.tk-note { margin-top: 6px; font-size: var(--fs-sm); color: var(--ink-3); user-select: all; overflow-wrap: anywhere; }
+.tk-more { margin-top: 10px; text-align: left; }
+.tk-more > summary { cursor: pointer; width: max-content; margin: 0 auto; font-size: var(--fs-sm); font-weight: 600; color: var(--brand-ink); }
+.tk-tab { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: var(--fs-sm); }
+.tk-tab th { width: 30%; padding: 8px 10px 8px 0; font-weight: 600; color: var(--ink-2); text-align: left; vertical-align: top; border-top: 1px solid var(--hair); }
+.tk-tab td { padding: 6px 0; border-top: 1px solid var(--hair); }
+.tk-o { display: inline-block; margin: 2px 6px 2px 0; padding: 3px 8px; border-radius: 999px; background: var(--fill); color: var(--ink-3); }
+.tk-o b { color: var(--ink-2); }
+.tk-o.on { background: var(--brand); color: #fff; }
+.tk-o.on b { color: #fff; }
 .exports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .exp { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px 12px; border: 0; border-radius: var(--r-md); background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px var(--hair); text-align: left; transition: box-shadow var(--t2), background-color var(--t2); }
 .exp:hover { background: #fff; box-shadow: inset 0 0 0 2px var(--brand); }

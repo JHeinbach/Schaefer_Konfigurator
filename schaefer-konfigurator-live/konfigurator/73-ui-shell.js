@@ -425,11 +425,13 @@ const Shell = (() => {
 
   /* ---------- Konfigurationscode: Endproduktnummer + Link ---------- */
   async function openCode() {
-    const s = App.state, code = articleStatus(s).art, packed = await packState(s);
+    const s = App.state, a = articleStatus(s), code = a.art, packed = await packState(s);
     const link = `${location.origin}/konfigurator?p=${encodeURIComponent(P.id)}#cfg=${packed}`;
     API.call('/api/nummer', { method: 'POST', body: { productId: P.id, values: s } }).catch(() => {});   // Nummer registrieren → später auch per Nummer abrufbar
+    const ev = evalState(s);
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationscode</h2><p>Die Endproduktnummer steht für genau diese Zusammenstellung. Mit Nummer oder Link öffnen Sie sie auf jedem Gerät wieder.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
       <div class="db"><div class="codebox"><b class="num">${esc(code)}</b></div>
+      ${typeKeyBlock(sapParts(DEF, ev.values, Engine.typeKeyParts(DEF, ev.values, ev.state)))}
       <div class="linkrow"><input id="cfgLink" value="${esc(link)}" readonly aria-label="Link zur Konfiguration"><button class="btn primary sm" data-act="copyLink">${icon('copy', 's')} Link kopieren</button></div>
       <h3 style="font-size:14px;margin:26px 0 8px">Nummer oder Link öffnen</h3>
       <div class="linkrow"><input id="codeIn" placeholder="z. B. FS-0R53YMAW-9 oder Link" aria-label="Nummer oder Link"><button class="btn ghost sm" data-act="openCode">Öffnen</button></div>

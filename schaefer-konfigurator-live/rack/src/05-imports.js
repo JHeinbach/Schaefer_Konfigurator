@@ -35,6 +35,7 @@ import { createProductStage } from '/assets/js/product-stage.js';
 import { createStageFloat } from '/assets/js/stage-float.js';
 
 import * as ProductEngine from '/shared/engine.js';
+import { typeKeyBlock } from '/assets/js/type-key.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';
 import { RAL_COLORS } from '/shared/builders-meta.js';

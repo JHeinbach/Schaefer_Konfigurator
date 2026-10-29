@@ -470,6 +470,7 @@ const Shell = (() => {
     Projects.meta('code:' + code, { state: s, t: Date.now() }).catch(() => {});
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationscode</h2><p>Mit dem Code finden Sie diese Konfiguration wieder; der Link öffnet sie auf jedem Gerät.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
       <div class="db"><div class="codebox"><b class="num">${code}</b></div>
+      ${typeKeyBlock(rackSapParts(s), { note: articleNumber(s) ? `Bestellnummer Schrank ${articleNumber(s)}` : '' })}
       <div class="linkrow"><input id="cfgLink" value="${esc(link)}" readonly aria-label="Link zur Konfiguration"><button class="btn primary sm" data-act="copyLink">${icon('copy', 's')} Link kopieren</button></div>
       <h3 style="font-size:14px;margin:26px 0 8px">Code oder Link öffnen</h3>
       <div class="linkrow"><input id="codeIn" placeholder="z. B. S1A2B3C4 oder Link" aria-label="Code oder Link"><button class="btn ghost sm" data-act="openCode">Öffnen</button></div>
