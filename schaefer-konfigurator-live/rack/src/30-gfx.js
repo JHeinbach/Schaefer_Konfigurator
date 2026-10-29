@@ -69,21 +69,21 @@ const GFX = (() => {
   /* ---------------- Materialien ---------------- */
   const RAL = {
     '7035': { name: 'Lichtgrau', hex: '#C5C7C4' },
-    '9005': { name: 'Tiefschwarz', hex: '#33373D' },   // Feinstruktur-Pulver wie im Katalogfoto: dunkelgrau mit Zeichnung, nie ein schwarzer Block
+    '9005': { name: 'Tiefschwarz', hex: '#16171A' },   // Feinstruktur-Pulver: im Katalogfoto dunkelgrau aufgehellt, nie rein schwarz
     '7016': { name: 'Anthrazitgrau', hex: '#383E42' },
     '9016': { name: 'Verkehrsweiß', hex: '#EEEFEA' },
   };
   function powder(ral) {
     return memo('powder' + ral, () => powderPatch(new THREE.MeshPhysicalMaterial({
       name: `Pulverbeschichtung RAL ${ral}`, color: RAL[ral].hex,
-      roughness: ral === '9005' ? 0.46 : 0.5, metalness: 0.0, clearcoat: ral === '9005' ? 0.42 : 0.35, clearcoatRoughness: ral === '9005' ? 0.34 : 0.42 })));
+      roughness: 0.5, metalness: 0.0, clearcoat: ral === '9005' ? 0.28 : 0.35, clearcoatRoughness: 0.42 })));
   }
   const M = {};
   function defineMaterials() {
     M.zinc = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt', color: '#C9CED3', metalness: 0.92, roughness: 0.3 }));
     M.zincIn = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt (Innenausbau)', color: '#C4C9CE', metalness: 0.9, roughness: 0.34, envMapIntensity: 0.38 }));
     M.zincDark = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt (Schatten)', color: '#9DA3A9', metalness: 0.9, roughness: 0.36 }));
-    M.steelBlack = new THREE.MeshStandardMaterial({ name: 'Stahl schwarz verzinkt', color: '#30343A', metalness: 0.6, roughness: 0.42 });
+    M.steelBlack = new THREE.MeshStandardMaterial({ name: 'Stahl schwarz verzinkt', color: '#23252A', metalness: 0.6, roughness: 0.45 });
     M.chrome = new THREE.MeshStandardMaterial({ name: 'Chrom', color: '#F0F2F4', metalness: 1, roughness: 0.1 });
     M.stainless = brushedPatch(new THREE.MeshStandardMaterial({ name: 'Edelstahl', color: '#D5D9DD', metalness: 1, roughness: 0.28 }));
     M.alu = brushedPatch(new THREE.MeshStandardMaterial({ name: 'Aluminium eloxiert', color: '#C9CDD1', metalness: 0.95, roughness: 0.32 }));

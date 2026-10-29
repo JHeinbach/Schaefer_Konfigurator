@@ -681,6 +681,7 @@ const Shell = (() => {
     else if (fit && !views.userControlled && !App.focusFeature) Stage.reframe(700);   // freie 3D-Ansicht: neu einpassen, die eigene Blickrichtung bleibt
     // Selbst gezoomt oder gedreht (z. B. ins Schloss oder in den Innenraum): Änderungen lassen die Kamera stehen –
     // erst das Weiterscrollen zu einem anderen Ausstattungsmerkmal führt die Ansicht wieder
+    if (App.focusFeature === '@modell') { App.focusFeature = null; views.suggest('hero', { section: '@modell', force: true }); }
     if (App.focusFeature) { const feature = App.focusFeature; App.focusFeature = null; if (!views.userControlled) views.suggest(customFeatureView(feature, SEC_VIEW[ACC[App.step]?.id]), { section: feature }); }
     views.refreshKey();
     hotspots.refresh();
