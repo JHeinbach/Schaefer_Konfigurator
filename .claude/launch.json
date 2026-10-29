@@ -38,6 +38,17 @@
       ],
       "port": 5190,
       "autoPort": true
+    },
+    {
+      "name": "rack-gast",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "RACK_OEFFENTLICH=1",
+        "node",
+        "schaefer-konfigurator-live/server/local.js"
+      ],
+      "port": 5191,
+      "autoPort": true
     }
   ]
 }
