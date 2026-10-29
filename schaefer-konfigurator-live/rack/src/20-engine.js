@@ -14,6 +14,10 @@ const CHECK_CATS = {
 
 /* Strukturierter Prüfbericht: jede Meldung mit Kategorie, Schwere, Messwert/Grenzwert, Maßnahme */
 function checkReport(s) {
+  // Beispielbestückung (Platzhalter ohne SCHÄFER-Artikelnummer) ist nur Anschauung: Sie zählt für keine Prüfung –
+  // weder Tiefe noch Strom, Traglast, Steckplätze oder Klima. So kann sie nie einen Fehler auslösen, auch nicht beim
+  // Wechsel des Modells. Geprüft werden Schrank, Zubehör mit Artikelnummer und Systemteile (PDU, RMS, Brandschutz).
+  s = { ...s, devices: (s.devices || []).filter(d => !isExampleDevice(d.type)) };
   const items = [];
   const m = metrics(s), S = SERIES[s.series];
   const add = (cat, level, title, detail, extra = {}) => items.push({ cat, level, title, detail, ...extra });

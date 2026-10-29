@@ -383,7 +383,7 @@ const Shell = (() => {
 
   /* ---------- Empfehlungen: je Grundmodell 3–5 geprüfte Vorlagen ---------- */
   function presetPrice(k) { try { const b = bom(normalize(presetState(k))); return b.complete ? b.netAfter : null; } catch (e) { return null; } }
-  const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
+  const presetCard = (k, p, cur) => { const pr = presetPrice(k); return `<button class="rc" data-act="presetClose" data-arg="${k}" aria-pressed="${cur === k}"><span class="ri"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><img class="alt" src="/rack/assets/views/${esc(k)}/open.webp" alt="" loading="lazy" onerror="this.remove()"></span><span class="rb"><span class="rt">${esc(p.name)}</span><span class="rd">${esc(p.text)}</span><span class="rp">${pr != null ? fmtPrice(pr * priceFactor()) : '<span class="rq">Preis auf Anfrage</span>'}<span>${cur === k ? 'Ausgewählt' : 'Übernehmen'} ›</span></span></span></button>`; };
   function openRecos() {
     const s = App.state, cur = productOf(s), order = [cur, ...productList().filter(p => p !== cur)].filter(Boolean).map(p => p.id);
     $('#modal').innerHTML = `<div class="dh"><div><h2>Konfigurationsempfehlungen</h2><p>Geprüfte Vorlagen je Grundmodell – als Ausgangspunkt übernehmen und anpassen. Alle Schränke sind Katalogausführungen.</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
@@ -396,7 +396,7 @@ const Shell = (() => {
     // Vorlagen-Karten wie im Kundenkonfigurator (Bild, Name, Preis, Pfeil); „Alle ansehen“ öffnet alle Grundmodelle
     $('#recoImgs').innerHTML = list.slice(0, 3).map(([k, p]) => { const pr = presetPrice(k); return `<button class="reco-card" data-act="presetClose" data-arg="${k}" aria-pressed="${!!s && s.preset === k}" aria-label="Vorlage ${esc(p.name)} übernehmen" title="${esc(p.text)}">
         <span class="preset-check" aria-hidden="true">${icon('check', 's')}</span>
-        <span class="reco-product"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+        <span class="reco-product"><img src="/rack/assets/thumbs/cut-preset-${k}.webp?v=${THUMB_V}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><img class="alt" src="/rack/assets/views/${esc(k)}/open.webp" alt="" loading="lazy" onerror="this.remove()"></span>
         <span class="reco-copy"><span class="reco-name">${esc(p.name)}</span><span class="reco-foot"><b class="reco-price num">${pr != null ? fmtPrice(pr * priceFactor()) : 'Auf Anfrage'}</b><span class="preset-arrow" aria-hidden="true">${icon('right', 's')}</span></span></span>
       </button>`; }).join('');
   }
@@ -522,13 +522,14 @@ const Shell = (() => {
     const isOpen = () => pill.classList.contains('open');
     function render() {
       const u = App.ui;
-      inner.innerHTML = `<div class="sp-grid">
+      // gezielt aktualisieren statt neu aufbauen: so gleitet die weiße Auswahlfläche zur neuen Option
+      patchHTML(inner, `<div class="sp-grid">
         <div><div class="sp-l">Hintergrund</div><div class="sp-bgs">${SCENES.map(sc => `<button class="sp-bg" data-act="spScene" data-arg="${sc.k}" aria-pressed="${u.env === sc.k}" aria-label="${sc.t}"><i style="background:${sc.bg}"></i><span>${sc.t}</span></button>`).join('')}</div></div>
         <div><div class="sp-l">Türen</div>${seg('spDoors', [[0, 'Zu'], [1, 'Offen']], u.doors ? 1 : 0)}</div>
         <div><div class="sp-l">Seitenwände</div>${seg('spSides', [[0, 'An'], [1, 'Aus']], u.sides ? 1 : 0)}</div>
         <div><div class="sp-l">Maße</div>${seg('spDims', [[0, 'Aus'], [1, 'An']], u.dims ? 1 : 0)}</div>
         <div><div class="sp-l">Beispielbestückung</div>${seg('spExample', [[0, 'Aus'], [1, 'An']], u.example ? 1 : 0)}</div>
-        <div class="sp-wide"><div class="sp-l">Darstellungsqualität</div>${seg('spQual', Object.entries(QUAL), GFX.quality.level)}</div></div>`;
+        <div class="sp-wide"><div class="sp-l">Darstellungsqualität</div>${seg('spQual', Object.entries(QUAL), GFX.quality.level)}</div></div>`);
     }
     function toggle(on = !isOpen()) { if (on) render(); pill.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); }
     btn.addEventListener('click', () => toggle());
