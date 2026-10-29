@@ -146,7 +146,7 @@ const Design = (() => {
     if (remember) try { localStorage.setItem('rk-design', mode); } catch (e) {}
     if ((root.dataset.design || 'klassisch') === mode) return;
     if (mode === 'schaefer') root.dataset.design = mode; else delete root.dataset.design;
-    menu(false); label(); sync();
+    menu(false); label(); sync(); Shell.progress.update();
     window.scrollTo({ top: 0, behavior: 'instant' });
     // Bühne hat eine andere Fläche: Leinwand und Bildausschnitt neu einpassen
     requestAnimationFrame(() => { try { Stage.resize(); } catch (e) {} Shell.spy.reset(); });
