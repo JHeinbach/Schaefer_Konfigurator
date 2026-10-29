@@ -8,11 +8,14 @@
      3. Begründung aus dem Lieferprogramm nennt die blockierende Auswahl
      4. Produktprüfung: fehlende Begründung, unvollständige Regel, leere Artikeltabelle
      5. Zugangs-Token: gültig, manipuliert, abgelaufen, falscher Schlüssel
+     6. SAP-Typenbezeichnung: Stellen des Typenschlüssels, Demo-Schema Kleiderspind (KL 3A 300 HB 7035 SB ZY)
+     6. SAP-Typenbezeichnung: Stellen ergeben exakt den Typenschlüssel, gewählter Code ist eine Möglichkeit
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { evaluate, charById } from '../shared/engine.js';
+import { evaluate, charById, typeKeyParts } from '../shared/engine.js';
+import { sapParts } from '../public/assets/js/type-key.js';
 import { checkProduct, blocking } from '../shared/product-check.js';
 import { createGateToken, verifyGateToken } from '../shared/gate-token.js';
 
@@ -77,5 +80,26 @@ test('Zugangs-Token: nur mit richtigem Schlüssel, unverändert und nicht abgela
   const old = await createGateToken(key, -1 / 86400 * 10);
   assert.equal(await verifyGateToken(key, old), false, 'abgelaufen');
   assert.equal(await verifyGateToken('', t), false);
+});
+
+/* 6. */
+test('SAP-Typenbezeichnung: Stellen ergeben den Typenschlüssel, gewählter Code steht unter den Möglichkeiten', () => {
+  for (const inp of allInputs()) {
+    const ev = evaluate(spind, inp), parts = typeKeyParts(spind, ev.values, ev.state);
+    assert.equal(parts.map(p => p.code).join(' '), ev.numbers.typeKey, JSON.stringify(inp));
+    for (const p of parts.slice(1)) assert.ok(p.options.some(o => o.code === p.code), `${p.label}: ${p.code}`);
+  }
+});
+
+/* 6. */
+test('SAP-Typenbezeichnung: Stellen ergeben den Typenschlüssel, Spind nach Demo-Schema', () => {
+  for (const inp of allInputs()) {
+    const ev = evaluate(spind, inp), parts = typeKeyParts(spind, ev.values, ev.state);
+    assert.equal(parts.map(p => p.code).join(' '), ev.numbers.typeKey, JSON.stringify(inp));
+    const sap = sapParts(spind, ev.values).map(p => p.code).join(' ');
+    assert.match(sap, /^KL [234]A (300|400) HB \d{4}(\/\d{4})? (SO|SB) (ZY|SD|DR)$/, sap);
+  }
+  const ev = evaluate(spind, { abteile: '3', abteilbreite: '300', korpus: '7035', tuer: '7035', unterbau: 'sitzbank', verschluss: 'zylinder' });
+  assert.equal(sapParts(spind, ev.values).map(p => p.code).join(' '), 'KL 3A 300 HB 7035 SB ZY');
 });
 export { charById };
