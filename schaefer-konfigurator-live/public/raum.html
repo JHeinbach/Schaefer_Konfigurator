@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raumplaner – SCHÄFER Betriebseinrichtungen</title>
+<meta name="description" content="Umkleiden und Sozialräume mit SCHÄFER Kleiderspinden planen: Raum einstellen, Spindarten wählen, Reihen aufstellen, Grundriss und 3D-Ansicht.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/schaefer-zeichen-32.png">
+<link rel="apple-touch-icon" href="/assets/img/schaefer-zeichen-180.png">
+<link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vendor/fonts/open-sans.css">
+<link rel="stylesheet" href="/assets/css/raum.css">
+<meta name="theme-color" content="#F5F7F9">
+<script src="/assets/js/zugang-hinweis.js" defer></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<header class="gh">
+  <button class="gh-menu" id="btnProjekte" type="button" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Projekte</span></button>
+  <a class="gh-logo" href="/?p=spind" title="Zum Konfigurator"><span class="gh-word"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195"></span><span>Raumplaner</span></a>
+  <div class="gh-r">
+    <button id="btnUndo" type="button" title="Rückgängig (⌘Z)" aria-label="Rückgängig" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="btnRedo" type="button" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <span class="gh-sep"></span>
+    <button class="gh-text" id="btnPdf" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span class="lbl">Plan drucken</span></button>
+  </div>
+</header>
+
+<main class="rp" id="app">
+  <section class="rp-buehne" id="buehne" aria-label="Planungsfläche">
+    <div class="rp-flaechen" id="flaechen" data-ansicht="3d">
+      <div class="rp-v3d" id="v3d"></div>
+      <div class="rp-v2d" id="v2d"></div>
+    </div>
+    <div class="rp-oben">
+      <div class="rp-titel">
+        <input id="projektName" class="rp-name" aria-label="Projektname" maxlength="80">
+        <div class="rp-zahlen" id="zahlen" aria-live="polite"></div>
+      </div>
+      <div class="rp-seg rp-ansichten" role="tablist" aria-label="Ansicht" id="ansichten">
+        <button role="tab" data-ansicht="3d" aria-selected="true">3D</button>
+        <button role="tab" data-ansicht="seite">Seite</button>
+        <button role="tab" data-ansicht="plan">Grundriss</button>
+        <button role="tab" data-ansicht="beides" class="nur-breit">Beides</button>
+      </div>
+      <div class="rp-werkzeuge" id="werkzeuge"></div>
+    </div>
+    <div class="rp-modus" id="modusband" hidden></div>
+    <div class="rp-auswahl" id="auswahlLeiste" hidden></div>
+    <nav class="rp-varianten" id="varianten" aria-label="Varianten"></nav>
+    <div class="rp-tipp" id="tipp" role="tooltip" hidden></div>
+    <div class="rp-laden" id="laden"><span class="spin"></span>Spinde werden aufgebaut …</div>
+  </section>
+  <aside class="rp-panel" aria-label="Planung">
+    <nav class="rp-schritte" id="schritte" role="tablist">
+      <button role="tab" data-schritt="raum"><b>1</b>Raum</button>
+      <button role="tab" data-schritt="spinde"><b>2</b>Spinde</button>
+      <button role="tab" data-schritt="aufstellen"><b>3</b>Aufstellen</button>
+      <button role="tab" data-schritt="uebersicht"><b>4</b>Übersicht</button>
+    </nav>
+    <div class="rp-inhalt" id="inhalt"></div>
+  </aside>
+</main>
+
+<div class="rp-schleier" id="schleier" hidden></div>
+<aside class="rp-drawer" id="projekte" aria-label="Projekte" hidden></aside>
+<dialog class="rp-dialog" id="dialog"></dialog>
+<div class="rp-toast" id="toast" role="status" hidden></div>
+<div class="rp-fehler" id="fehler" hidden><b>Der Raumplaner konnte nicht starten.</b><span>Bitte die Seite neu laden. Ihr Browser braucht WebGL 2 (aktuelle Versionen von Chrome, Edge, Safari oder Firefox).</span></div>
+<script type="module" src="/assets/js/raum/app.js" onerror="document.getElementById('fehler').hidden=false"></script>
+</body>
+</html>
