@@ -21,6 +21,7 @@
    • Fehlermeldungen bei der Anmeldung verraten nicht, ob ein Konto existiert.
    ===================================================================== */
 import crypto from 'node:crypto';
+import { gateTokenFromCookieHeader } from '../../shared/gate-token.js';
 import { promisify } from 'node:util';
 import { HttpError, parseCookies } from './http.js';
 import { config, ON_VERCEL } from './config.js';
@@ -84,12 +85,19 @@ export function clientIp(req) {
   const fwd = ON_VERCEL ? (req.headers['x-real-ip'] || req.headers['x-forwarded-for']) : '';
   return String(fwd || req.socket?.remoteAddress || '').split(',')[0].trim().slice(0, 64);
 }
+/** Anmeldeereignisse verbinden, ohne Cookies oder Geräte-Fingerprints zu speichern. */
+export function zugangsDetails(req, gateToken = gateTokenFromCookieHeader(req.headers.cookie)) {
+  return { geraet: String(req.headers['user-agent'] || '').slice(0, 200),
+    ...(gateToken && config.gate.secret ? { zugang: crypto.createHmac('sha256', config.gate.secret).update(gateToken).digest('hex').slice(0, 20) } : {}) };
+}
 /** @param {'staff' | 'kunde'} kind @param {string} subjectId UUID */
 export async function createSession(req, res, kind, subjectId) {
   const token = crypto.randomBytes(32).toString('base64url');
   const hours = SESSION_HOURS[kind];
   await security.createSession({ idHash: sha256(token), subject: { kind, id: subjectId }, expiresAt: new Date(Date.now() + hours * 3600e3),
     ip: clientIp(req), userAgent: String(req.headers['user-agent'] || '').slice(0, 200) });
+  const person = await (kind === 'staff' ? profiles.findById(subjectId) : customers.findById(subjectId));
+  await audit(person?.email || subjectId, 'sitzung-gestartet', kind === 'staff' ? 'Mitarbeiterkonto' : 'Kundenkonto', { ...zugangsDetails(req), konto: subjectId, art: kind }, clientIp(req));
   res.setHeader('Set-Cookie', `${cookieName()}=${token}; ${cookieAttrs(hours * 3600)}`);
 }
 export async function destroySession(req, res) {

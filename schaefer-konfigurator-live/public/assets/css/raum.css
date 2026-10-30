@@ -362,3 +362,17 @@ table.liste tr.aktiv td { background: var(--brand-soft); }
 
 /* ---------- 8. Druck: nur die Planzeichnung (eigenes Fenster, siehe app.js) ---------- */
 @media print { .gh, .rp, .rp-drawer, .rp-toast { display: none !important; } }
+
+/* Eingabe von KI-JSON und Prompt ohne Seitenüberlauf. */
+.rp-dialog textarea { width:100%; max-width:100%; padding:12px; border:1px solid var(--line); border-radius:8px; font:13px/1.5 monospace; resize:vertical; box-sizing:border-box; }
+#giFehler:not(:empty) { margin-top:12px; color:#a12920; }
+/* Auf kleinen Geräten zwei kurze Kopfzeilen statt einer zu breiten Werkzeugreihe. */
+@media(max-width:600px){
+  .gh{height:auto;min-height:88px;grid-template-columns:36px minmax(0,1fr);gap:3px;padding:6px 10px}
+  .gh-logo{min-width:0}.gh-word img{height:30px;max-width:190px;object-fit:contain}.gh-logo>span:last-child:not(.gh-word){display:none}
+  .gh-r{grid-column:1/-1;justify-content:space-between;gap:3px;width:100%;min-width:0}
+  .gh-r button{padding-left:8px;padding-right:8px}.gh-r .gh-cta{margin-left:auto}
+  .gh-r .gh-cta span{font-size:0}.gh-r .gh-cta span::after{content:'Anfragen';font-size:12px}
+  .rp-buehne{height:48dvh;min-height:280px}.rp-panel{min-width:0}
+  .rp-ansichten{max-width:100%;overflow:auto}.rp-ansichten button{padding:0 8px}
+}

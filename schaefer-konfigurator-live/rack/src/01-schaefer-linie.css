@@ -305,3 +305,28 @@ svg.ds-long { width: 30px; height: 12px; flex: none; fill: none; stroke: current
   [data-design="schaefer"] .cat:not([hidden]) { animation: none; }
   .ds-seg i, .ds-menu { transition: none; animation: none; }
 }
+
+/* Feste Arbeitsfläche: nur die Auswahlspalte scrollt; Daten stehen in der Zusammenfassung. */
+html[data-design="schaefer"] { height: 100%; overflow: hidden; }
+[data-design="schaefer"] body { height: 100dvh; overflow: hidden; }
+[data-design="schaefer"] .cfg { height: calc(100dvh - var(--gh-h) - var(--cbar-h)); min-height: 0; padding-top: 12px; padding-bottom: 12px; overflow: hidden; align-items: stretch; }
+[data-design="schaefer"] .stage-col { position: relative; top: auto; height: 100%; min-height: 0; max-height: none; }
+[data-design="schaefer"] #panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 20px 0; scrollbar-gutter: stable; }
+[data-design="schaefer"] :is(#pSum, #legalFoot, #panel > .p-foot, #panel > .to-sum) { display: none; }
+[data-design="schaefer"] .ds-nav { position: sticky; top: 0; }
+[data-design="schaefer"] .ds-pager { position: static; }
+[data-design="schaefer"] .page { max-height: calc(100dvh - var(--gh-h)); overflow-y: auto; }
+@media (max-width: 920px) {
+  [data-design="schaefer"] .cfg { grid-template-rows: minmax(150px, 32dvh) minmax(0, 1fr); gap: 12px; }
+  [data-design="schaefer"] .stage-col { min-height: 0; padding: 0; grid-template-rows: minmax(0, 1fr); }
+  [data-design="schaefer"] .stage-col .vstrip { display: none; }
+  [data-design="schaefer"] #panel { padding-right: 4px; padding-bottom: 24px; }
+  [data-design="schaefer"] .p-title { font-size: 24px; }
+  [data-design="schaefer"] .reco { margin-top: 16px; }
+}
+/* Raumwechsel und Arbeitsstände bleiben kompakt über den Schritten. */
+html[data-design="schaefer"] #raumLink{padding:9px 12px;margin:8px 0;background:#eff7fc;font-size:12px}
+html[data-design="schaefer"] #raumLink span span{display:none}
+html[data-design="schaefer"] .angefangen-button{padding:2px 0 8px}
+html[data-design="schaefer"] #panel>.reco{display:none}
+html[data-design="schaefer"] .ds-nav{margin-top:8px}

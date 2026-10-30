@@ -15,7 +15,7 @@
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { config } from '../lib/config.js';
-import { requireCustomer, requireStaff, canArea, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
+import { requireCustomer, requireStaff, requireArea, canArea, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
 import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
@@ -27,8 +27,6 @@ import { sendRequestMails } from '../lib/anfrage-mails.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
-// Mitarbeiter nur mit Bereich IT Systems (oder beiden); Kunden mit Konto immer
-const rackVisible = user => config.rackPublic || !!(user && ((user.kind === 'staff' && canArea(user, 'rack')) || user.kind === 'kunde'));
 
 export function registerPublic(r) {
   r.get('/api/oberflaechen', async (req, res) => sendJson(res, 200, await surfaceLibrary()));
@@ -38,14 +36,12 @@ export function registerPublic(r) {
   // Bereich: Kopfzeile X-Bereich (Rack-Konfigurator) bzw. ?bereich=rack; ohne Angabe Betriebseinrichtung
   r.get('/api/katalog', async (req, res, { user, query }) => {
     const area = catalog.normArea(query.get('bereich') || req.headers['x-bereich']);
-    // Der Rack-Konfigurator ist nur mit Konto erreichbar (server/lib/rack.js) – sein Katalog ebenso
-    if (area === 'rack' && !rackVisible(user)) fail(401, 'Der Rack-Katalog ist nur mit Anmeldung sichtbar.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
     // Preise nur, wo die Verwaltung sie freigegeben hat (Standard: überall „Auf Anfrage“) – ohne Freigabe verlassen sie den Server nicht
     const sicht = await kundensicht.read();
-    const items = (await catalog.catalog(user, area, { withDefinition: area === 'rack' })).map(i => kundensicht.preiseSichtbar(sicht, i.id) ? { ...i, preiseSichtbar: true }
+    const items = (await catalog.catalog(user?.kind === 'staff' && !canArea(user, area) ? null : user, area, { withDefinition: area === 'rack' })).map(i => kundensicht.preiseSichtbar(sicht, i.id) ? { ...i, preiseSichtbar: true }
       : { ...i, preiseSichtbar: false, priceFrom: null, ...(i.definition ? { definition: kundensicht.ohnePreise(i.definition) } : {}) });
     // Ein Einstieg für Kunden: der Rack-Bereich erscheint als eigene Kachel, sobald er für diesen Besucher freigegeben ist
-    if (area === 'betrieb' && rackVisible(user)) items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
+    if (area === 'betrieb') items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
     sendJson(res, 200, { items });
   });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
@@ -54,9 +50,13 @@ export function registerPublic(r) {
     // Jeder Konfigurator öffnet nur Produkte seines Bereichs
     if (catalog.normArea(p.area) !== catalog.normArea(query.get('bereich') || req.headers['x-bereich'])) fail(404, 'Dieses Produkt gibt es in diesem Konfigurator nicht.', { hinweis: 'Bitte zur Startseite zurückkehren.', code: 'produkt_fehlt' });
     let def = null;
-    if (query.get('entwurf') === '1') { requireStaff(user, null); def = await catalog.draftDefinition(p.id); }
-    else if (catalog.isLive(p)) def = await catalog.publishedDefinition(p.id);
-    else if (user && user.kind === 'staff') def = await catalog.draftDefinition(p.id);
+    if (query.get('entwurf') === '1') { requireStaff(user, null); requireArea(user, p.area); def = await catalog.draftDefinition(p.id); }
+    else if (catalog.isLive(p)) {
+      const version = query.has('version') ? Number(query.get('version')) : undefined;
+      if (version !== undefined && (!Number.isInteger(version) || version < 1)) fail(400, 'Ungültige Produktversion.', { code: 'version', hinweis: 'Bitte das Produkt erneut öffnen.' });
+      def = await catalog.publishedDefinition(p.id, version);
+    }
+    else if (user && user.kind === 'staff' && canArea(user, p.area)) def = await catalog.draftDefinition(p.id);
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { hinweis: 'Es wird gerade überarbeitet. Bitte später erneut versuchen.', code: 'nicht_veroeffentlicht' });
     const discount = user && user.kind === 'kunde' ? (user.rabatt || 0) / 100 : 0;
     // Entwurfsvorschau (nur Mitarbeiter, Produkt-Assistent) zeigt immer die Preise – dort werden Preistabellen geprüft
@@ -88,7 +88,6 @@ export function registerPublic(r) {
     const b = await readJson(req, 600 * 1024);
     if (b.website) fail(400, 'Anfrage abgelehnt.', { code: 'spam' });     // Honigtopf-Feld
     const rp = await catalog.productRow(String(b.productId || ''));
-    if (rp && rp.area === 'rack' && !rackVisible(user)) fail(401, 'Anfragen zu IT-Racks sind nur mit Anmeldung möglich.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
     const k = b.kontakt || {};
     if (!clip(k.name, 120) || !validEmail(k.email)) fail(400, 'Bitte Ihren Namen und eine gültige E-Mail-Adresse angeben.', { hinweis: 'Wir brauchen beides, um Ihnen antworten zu können.', code: 'kontakt_fehlt' });
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { code: 'einwilligung' });

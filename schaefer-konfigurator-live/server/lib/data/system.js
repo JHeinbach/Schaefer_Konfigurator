@@ -27,7 +27,7 @@ export async function audit(actor, action, object = '', details = null, ip = '')
 /** @param {string} search */
 export async function auditList(search) {
   const s = '%' + String(search || '').slice(0, 80).replace(/[%_\\]/g, '\\$&') + '%';
-  const rows = await q.all('SELECT id, at, actor, action, object, details, ip FROM audit_log WHERE actor ILIKE $1 OR action ILIKE $1 OR object ILIKE $1 ORDER BY id DESC LIMIT 500', s);
+  const rows = await q.all(`SELECT id, at, actor, action, object, details, ip FROM audit_log WHERE actor ILIKE $1 OR action ILIKE $1 OR object ILIKE $1 OR ip ILIKE $1 OR details->>'geraet' ILIKE $1 OR details->>'zugang' ILIKE $1 ORDER BY id DESC LIMIT 500`, s);
   return rows.map(r => ({ ...r, id: Number(r.id) }));
 }
 

@@ -610,7 +610,7 @@ const Shell = (() => {
     root: () => $('#pbody'),
     // Schwebt die 3D-Ansicht oben, liegt der Lesefokus unter ihr
     focus: () => Math.max($('#cbar').getBoundingClientRect().bottom + 32 + (parseFloat(document.documentElement.style.getPropertyValue('--float-top')) || 0), innerHeight * .3),
-    active: () => App.view === 'config',
+    active: () => App.view === 'config' && document.documentElement.dataset.design !== 'schaefer',
     blocked: () => !!$('.modal.on, .drawer.on, .isheet.on') || $('#pillTools').classList.contains('open'),
     select(sec, feature) {
       const key = rackSectionKey(feature, sec); const view = customFeatureView(key, SEC_VIEW[sec]);

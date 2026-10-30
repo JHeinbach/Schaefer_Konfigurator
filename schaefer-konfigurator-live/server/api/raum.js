@@ -29,7 +29,7 @@ const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').tri
 /** Angemeldet als Kunde oder als Mitarbeiter mit Bereich Betriebseinrichtungen */
 function konto(user) {
   if (!user) fail(401, 'Zum Speichern im Konto bitte anmelden.', { hinweis: 'Ohne Anmeldung bleibt die Raumplanung in diesem Browser gespeichert.', code: 'nicht_angemeldet' });
-  if (user.kind === 'staff') { requireStaff(user, 'konfigurationen'); requireArea(user, 'betrieb'); }
+  if (user.kind === 'staff') { requireStaff(user, 'konfigurationen'); }
   return user;
 }
 

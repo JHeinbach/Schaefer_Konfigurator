@@ -103,11 +103,11 @@ function openProduct(id) {
 }
 /* ---------- Projekte ---------- */
 async function renderProjects() {
-  const list = await Projects.list(), f = Projects.folder, saved = await savedList();
+  const list = (await Projects.list()).filter(p => p.savedExplicit !== false), f = Projects.folder, saved = await savedList();
   $('#projCount').textContent = K.user ? saved.length : list.length;
   const fmtD = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   $('#projectsPage').innerHTML = `<div class="page-in"><button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>
-    <div class="page-h"><div><h1>${K.user ? 'Meine Konfigurationen' : 'Projekte'}</h1><p>Im Konto gespeicherte Konfigurationen sehen auch Ihre Ansprechpartner bei SCHÄFER. Auf diesem Gerät wird jede Änderung zusätzlich automatisch gesichert.</p></div>
+    <div class="page-h"><div><h1>${K.user ? 'Meine Konfigurationen' : 'Gespeicherte Projekte'}</h1><button class="btn" data-angefangen>Angefangene Konfigurationen</button><p>Im Konto gespeicherte Konfigurationen sehen auch Ihre Ansprechpartner bei SCHÄFER. Auf diesem Gerät wird jede Änderung zusätzlich automatisch gesichert.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="importProj">${icon('upload', 's')} Projektdatei öffnen</button><button class="btn primary" data-act="newProj">${icon('plus', 's')} Neues Projekt</button></div></div>
     ${savedListHtml(saved)}
     <div class="folder">${icon('folder', 'l')}<div class="grow"><div class="t">${f.linked ? `Projektverzeichnis „${esc(f.name)}“` : 'Projektverzeichnis'}</div><div class="d">${f.linked ? 'Jedes Projekt liegt dort zusätzlich als eigene Datei „Name (ID).rack.json“ und wird bei jeder Änderung aktualisiert.' : f.supported ? (f.name ? `Zuletzt verknüpft: „${esc(f.name)}“ – Zugriff erneut erlauben, um die Synchronisierung fortzusetzen.` : 'Einen Ordner verknüpfen, um alle Projekte zusätzlich als Dateien abzulegen (z. B. im Netzlaufwerk).') : 'Ordnersynchronisierung erfordert Chrome oder Edge. Projekte bleiben im Browser gespeichert und lassen sich als Datei exportieren.'}</div></div>
@@ -118,7 +118,7 @@ async function renderProjects() {
   </div>`;
 }
 // Zähler oben rechts: im Konto gespeicherte Konfigurationen (angemeldet), sonst Projekte auf diesem Gerät
-async function refreshProjCount() { try { $('#projCount').textContent = K.user ? (await savedList()).length : (await Projects.list()).length; } catch (e) {} }
+async function refreshProjCount() { try { $('#projCount').textContent = K.user ? (await savedList()).length : (await Projects.list()).filter(p=>p.savedExplicit!==false).length; } catch (e) {} }
 function loadProject(p) {
   App.project = p; App.hist = []; App.fut = []; App.ui.sel = null; K.saved = null;
   App.step = Math.min(ACC.length - 1, p.step ?? 0);
@@ -136,6 +136,7 @@ async function newProject() {
 let saveThumbTimer = null;
 function saveSoon() {
   if (CONFIG.editorPreview || !App.project) return;
+  Begonnen.mark();
   Projects.autosave(App.project, App.state, { net: App.bom.complete ? App.bom.netAfter : null, code: articleStatus(App.state).art, title: configTitle(App.state), step: App.step });
   saveThumbSoon(); renderSaveState();
 }

@@ -89,8 +89,7 @@ const Design = (() => {
     goStep(i, { scroll: false });
     if (!scroll) return;
     const a = $('#dsAnchor'); if (!a) return;
-    const y = a.getBoundingClientRect().top + scrollY - ($('#cbar')?.offsetHeight || 0);
-    if (scrollY > y + 1) { Shell.spy.hold(900); window.scrollTo({ top: y, behavior: Motion.reduce ? 'auto' : 'smooth' }); }
+    $('#panel').scrollTo({ top: 0, behavior: 'instant' });
   }
 
   /* ---------- 5. Sichtbarkeit und Beschriftung folgen App.step (nach jedem Zeichnen der Abschnitte) ---------- */
@@ -146,12 +145,15 @@ const Design = (() => {
     if (remember) try { localStorage.setItem('rk-design', mode); } catch (e) {}
     if ((root.dataset.design || 'klassisch') === mode) return;
     if (mode === 'schaefer') root.dataset.design = mode; else delete root.dataset.design;
+    App.step = 0;
+    Shell.summary.close();
+    $('#panel').scrollTop = 0;
     menu(false); label(); sync(); Shell.progress.update();
     window.scrollTo({ top: 0, behavior: 'instant' });
     // Bühne hat eine andere Fläche: Leinwand und Bildausschnitt neu einpassen
     requestAnimationFrame(() => { try { Stage.resize(); } catch (e) {} Shell.spy.reset(); });
     toast(`Designsprache „${NAMES[mode]}“`, { ms: 2200 });
   }
-  function init() { build(); ready = true; label(); sync(); }
+  function init() { build(); ready = true; if (stepsOn()) App.step = 0; label(); sync(); }
   return { init, sync, set, get steps() { return stepsOn(); } };
 })();

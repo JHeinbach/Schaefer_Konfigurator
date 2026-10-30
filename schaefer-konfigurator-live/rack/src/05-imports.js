@@ -40,3 +40,7 @@ import { typeKeyBlock } from '/assets/js/type-key.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';
 import { RAL_COLORS } from '/shared/builders-meta.js';
+
+import { raumVerbindung, raumMomentaufnahme } from '/assets/js/raum-uebergabe.js';
+
+import { angefangeneKonfigurationen } from '/assets/js/angefangen.js';

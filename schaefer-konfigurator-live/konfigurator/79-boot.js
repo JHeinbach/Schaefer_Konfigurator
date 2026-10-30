@@ -76,7 +76,8 @@ function setQuality(q) {
 }
 
 /* ---------- Konfiguration starten (Produkt geladen) ---------- */
-function startWith(values, { name = '', saved = null } = {}) {
+function startWith(values, { name = '', saved = null, begonnenKey = crypto.randomUUID() } = {}) {
+  App.begonnenKey = begonnenKey;
   Shell.views.resetGuidance(); Shell.spy.reset();
   App.hist = []; App.fut = []; App.saved = saved; App.preset = null;
   $('#projName').value = name;
@@ -314,7 +315,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   if (!P.preview) LS.set(LAST_PRODUCT, P.id);
   if (P.preview) topBar(`<svg class="i s" data-ic="eye"></svg> Vorschau des Entwurfs – nicht öffentlich sichtbar. <a href="/intern/produkte/${esc(P.id)}">Zurück zum Produkt-Assistenten</a>`);
   // Startwerte: gespeicherter Vorgang > geteilter Link > Endproduktnummer > alter Link > Vorlage > zuletzt im Browser > Voreinstellung
-  let start = null, name = '', saved = null;
+  let start = null, name = '', saved = null, begonnenKey;
   const vg = QS.get('vorgang');
   if (vg) {
     try {
@@ -332,7 +333,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
       let draft = JSON.parse(LS.get(draftKey()) || 'null');
       if (draftRecovery(draft, saved) === 'none') draft = JSON.parse(LS.get(draftKey() + ':konflikt') || 'null');
       const recovery = draftRecovery(draft, saved);
-      if (recovery === 'restore') { start = draft.v; name = draft.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(draft.quantity) || 1))); localRecovered = true; }
+      if (recovery === 'restore') { begonnenKey = draft.begonnenKey; start = draft.v; name = draft.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(draft.quantity) || 1))); localRecovered = true; }
       else if (recovery === 'conflict') App.localDraftConflict = draft;
     } catch { /* beschädigte lokale Daten blockieren den Serverstand nicht */ }
   }
@@ -343,9 +344,9 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   if (!start && QS.get('nr')) { try { const r = await API.call(`/api/nummer/${encodeURIComponent(QS.get('nr'))}`); if (r.productId === P.id) start = r.values; } catch (e) { toast('Nummer nicht gefunden', { kind: 'err' }); } }
   if (!start && QS.get('c')) start = decodeLegacy(QS.get('c'));
   if (!start && QS.get('vorlage')) { const p = presetById(QS.get('vorlage')); if (p) { start = p.values; App.presetStart = p.id; } }
-  if (!start) { try { const d = JSON.parse(LS.get(draftKey()) || 'null'); if (d && d.v) { start = d.v; name = d.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(d.quantity) || 1))); } } catch (e) {} }
+  if (!start) { try { const d = JSON.parse(LS.get(draftKey()) || 'null'); if (d && d.v) { begonnenKey = d.begonnenKey; start = d.v; name = d.name || ''; App.ui.qty = Math.max(1, Math.min(9999, Math.round(Number(d.quantity) || 1))); } } catch (e) {} }
   // Ein beschädigter Zwischenstand darf den Start nie verhindern: dann mit der Standardausführung beginnen
-  try { startWith(start || {}, { name, saved }); }
+  try { startWith(start || {}, { name, saved, begonnenKey }); }
   catch (e) { console.error('Auswahl konnte nicht übernommen werden', e); startWith({}, {}); toast('Die zuletzt gespeicherte Auswahl passte nicht mehr – die Standardausführung wurde geladen.', { kind: 'err', ms: 7000 }); }
   if (App.presetStart) App.preset = App.presetStart;
   if (App.fromLink) toast('Geteilte Konfiguration geöffnet');
@@ -353,6 +354,11 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   if (App.localDraftConflict) { const notice = $('#draftRecoveryNotice'); notice.hidden = false; notice.innerHTML = 'Es gibt einen lokalen Entwurf zu einem inzwischen geänderten Vorgang. Der Serverstand bleibt erhalten.<br><button class="lnk" data-act="localDraft">Lokalen Entwurf ansehen</button>'; }
   Shell.renderRecoCard();
   Shell.spy.observe();
+  await Begonnen.init();
+  await raumVerbindung({ toast, bereit: () => !App.building,
+    lesen: () => raumMomentaufnahme(DEF, App.state, 'betrieb'),
+    anwenden: k => { if (k.produktId !== P.id) throw new Error('Der Raum gehört zu einem anderen Produkt.'); startWith(k.werte, { name: k.name }); },
+  });
   showView('config');
   window.addEventListener('beforeunload', e => { saveSoon(); if (App.saved && App.saved.dirty && P.user) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveSoon(); });
