@@ -324,3 +324,9 @@ html[data-design="schaefer"] { height: 100%; overflow: hidden; }
   [data-design="schaefer"] .p-title { font-size: 24px; }
   [data-design="schaefer"] .reco { margin-top: 16px; }
 }
+/* Raumwechsel und Arbeitsstände bleiben kompakt über den Schritten. */
+html[data-design="schaefer"] #raumLink{padding:9px 12px;margin:8px 0;background:#eff7fc;font-size:12px}
+html[data-design="schaefer"] #raumLink span span{display:none}
+html[data-design="schaefer"] .angefangen-button{padding:2px 0 8px}
+html[data-design="schaefer"] #panel>.reco{display:none}
+html[data-design="schaefer"] .ds-nav{margin-top:8px}

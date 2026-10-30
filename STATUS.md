@@ -1,3 +1,14 @@
+<!-- codex:konfigurationslandschaft-20261030:start -->
+## Konfigurationslandschaft – 30.10.2026, 17:03 (Europe/Berlin), Codex – in Arbeit
+
+- **Ziel (Jakob, 30.10.2026):** Entwicklerzugang zu beiden Kundenkonfiguratoren, Mitarbeiterkonto nur intern; Rack-Schrittführung aufräumen; gemeinsamer Raumplaner mit KI-JSON-Grundrissimport und Übergabe vollständiger Produktkonfigurationen; automatische Arbeitsstände getrennt von bewusst gespeicherten Konfigurationen; Geräteanmeldungen nachvollziehbar protokollieren.
+- **Lokaler Stand:** Zugangstrennung umgesetzt. SCHÄFER-Designwechsel beginnt bei Schritt 1; feste 3D-Fläche und Bildschirmhöhe, Fortschrittsleiste im klassischen Stil ausgeblendet. Raum-Produkt-Übergabe, neutraler Raumtyp mit Produktversion/Maßen, strenger Grundrissvertrag, automatische Geräte-/Kontoablage (additive Migration 0014), Anmeldeprotokoll und dezenter Speicherhinweis in Umsetzung.
+- **Repository/Checkout:** `JHeinbach/Schaefer_Konfigurator`, `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Anwendung `schaefer-konfigurator-live`; Branch `codex/konfigurationslandschaft`, Basis `c5998aed49e2f76c57853d69c91aa0d62c920eb1`. Alle eigenen Änderungen bisher **uncommittet**; vorhandene unversionierte CAD-/Altprojektordner bleiben erhalten. **Nicht gepusht, nicht veröffentlicht.** Online wurde der zusätzliche Rack-Kontozwang vor der Änderung bestätigt.
+- **Belegte Prüfungen:** 27/27 fokussierte Tests (Rack, Bereiche, Raumkonto); Typprüfung bestanden. Formatprüfung und Build vor den letzten UI-Änderungen bestanden. Chrome lokal: Wechsel auf 01/09, Dokumenthöhe = Bildschirmhöhe. Erste Gesamtsuite hatte 5 veraltete Zugangserwartungen; diese wurden an die gewünschte Trennung angepasst und die betroffenen Tests bestehen jetzt.
+- **Offen/nächster Schritt:** Produkt→Raum→Produkt-Rundlauf, mobile Darstellung und Grundrissimport vollständig prüfen; Autosave-/Eigentümer-/Konflikt-/Anmeldetests ergänzen; atomare Raumanfrage für gemischte Produkte; anschließend Gesamtsuite/Build, Commit und finale Übergabe. Eine persönliche Identität lässt sich beim gemeinsam genutzten Entwicklerpasswort nicht feststellen; Kontoanmeldungen können zugeordnet werden.
+- **Gemeinsame Dokumentation:** [[SCHÄFER Konfigurator]] im Obsidian-Vault; lokale Statusdatei `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/STATUS.md`. AgentHub-Reservierung für diese Arbeit aktiv.
+<!-- codex:konfigurationslandschaft-20261030:end -->
+
 <!-- claude:kundensicht-20261029:start -->
 ## Kundensicht für den Vorstand – 29.10.2026, 00:40 (Europe/Berlin), Claude Code
 

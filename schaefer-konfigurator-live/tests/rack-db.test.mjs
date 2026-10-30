@@ -38,7 +38,7 @@ test('Sechs Rack-Produkte im Bereich rack; Katalog Betriebseinrichtung ohne Rack
   // Einstieg für Kunden: Rack-Bereich nur als Verweis-Kachel (kein Rack-Produkt im Betriebskatalog), nur wenn freigegeben
   assert.deepEqual(betrieb.j.items.filter(i => i.external).map(i => [i.id, i.external]), [['it-racks', '/rack']]);
   const guest = await unlocked(B);
-  assert.ok(!(await guest.get('/api/katalog')).j.items.some(i => i.external), 'Gäste sehen den Rack-Verweis nicht, solange der Bereich nicht öffentlich ist');
+  assert.ok((await guest.get('/api/katalog')).j.items.some(i => i.external === '/rack'), 'Entwicklerzugang erreicht beide Kundenbereiche');
   const prod = await rackGet(staff, '/api/intern/produkte');
   assert.equal(prod.j.items.length, 6); assert.equal(prod.j.bereich, 'rack'); assert.equal(prod.j.grundmodelle.length, 6);
   assert.ok((await staff.get('/api/intern/produkte')).j.items.every(p => p.area === 'betrieb'));
@@ -125,10 +125,10 @@ test('Rack-Produkt anlegen nur im Rack-Bereich; Preis ändern, prüfen, veröffe
 });
 
 /* 5. Gäste und andere Konfiguratoren */
-test('Gäste: keine Rack-Anfrage ohne Konto; Rack-Produkte nicht im Konfigurator Betriebseinrichtung', async () => {
+test('Gäste: Rack-Anfrage nach Entwicklerzugang; Rack-Produkte nicht im Konfigurator Betriebseinrichtung', async () => {
   const g = await unlocked(B);
   const r = await g.post('/api/anfrage', { productId: 'rack-nt', values: {}, einwilligung: true, kontakt: { name: 'Gast', email: 'gast@gast.example' } });
-  assert.equal(r.status, 401);
+  assert.equal(r.status, 200, r.text);
   assert.equal((await staff.get('/api/produkt/rack-px')).status, 404);
   assert.equal((await rackGet(staff, '/api/produkt/rack-px')).status, 200);
   assert.equal((await rackGet(staff, '/api/produkt/spind')).status, 404);

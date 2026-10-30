@@ -19,6 +19,8 @@ export function angefangeneKonfigurationen({ lesen, anwenden, user, scope, toast
     const u = user(), own = owner(u);
     if (current?.fertig && current.signature === JSON.stringify(d)) return null;
     if (!current || current.scope !== key || current.owner !== own || current.fertig) current = all(u).find(r => r.scope === key && r.owner === own) || {id:crypto.randomUUID(),owner:own,scope:key,version:0};
+    const other=read(current.id);
+    if(other && other.signature!==current.signature && other.zeit>current.zeit){current={id:crypto.randomUUID(),owner:own,scope:key,version:0};warn(new Error('Ein anderer Tab hat diesen Arbeitsstand geändert. Ihre Auswahl wird als eigener Arbeitsstand gesichert.'));}
     const next = {...current,...d,zeit:Date.now()};
     if (current.signature === JSON.stringify(d)) return current;
     next.signature = JSON.stringify(d); write(next); current = next;
@@ -56,7 +58,7 @@ export function angefangeneKonfigurationen({ lesen, anwenden, user, scope, toast
     const id=new URLSearchParams(location.search).get('anfang');
     if(id){try{
       let r=read(id);if(r&&r.owner!==owner(user())&&r.owner!=='gast')r=null;
-      if(!r&&user()){const x=(await requestJson('/api/meine/entwuerfe/'+encodeURIComponent(id))).item;r={...x,scope:scope(),owner:owner(user()),zeit:Date.parse(x.geaendert)};}
+      if(user())try{const x=(await requestJson('/api/meine/entwuerfe/'+encodeURIComponent(id))).item;if(!r || r.signature===r.synced && x.version>=r.version)r={...x,scope:scope(),owner:owner(user()),zeit:Date.parse(x.geaendert)};else if(x.version>r.version){r.conflict=true;warn(new Error('Im Konto liegt eine neuere Fassung. Ihre ungesicherte lokale Auswahl bleibt als eigener Arbeitsstand erhalten.'));}}catch(e){if(!r)throw e;}
       if(!r)throw new Error('Dieser Arbeitsstand ist auf diesem Gerät oder in diesem Konto nicht verfügbar.');
       if(r.productId!==lesen().productId)throw new Error('Dieser Arbeitsstand gehört zu einem anderen Produkt.');
       await anwenden(r);r={...r,scope:scope(),owner:owner(user())};write(r);current=r;

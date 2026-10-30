@@ -55,7 +55,7 @@
 import { $, $$, esc, icon, api, toast, openDialog, openSheet, confirmDialog, session, loadSession, headerHtml, footerHtml, bindHeader, changePassword, logout, fmtEUR, fmtDateTime, relTime, statusBadge, download, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone } from '/assets/js/ui.js';
 
 const QS = new URLSearchParams(location.search);
-let filter = 'alle', data = { items: [], statuses: {} }, raeume = [];
+let filter = 'alle', data = { items: [], statuses: {} }, raeume = [], begonnen = [];
 // Vor dem ersten await definieren: render() läuft schon beim Start (vorher „Cannot access 'inGroup' before initialization“ → leere Seite)
 const GROUPS = { offen: ['entwurf', 'rueckfrage'], bearbeitung: ['uebermittelt', 'in_bearbeitung', 'geprueft'], fertig: ['angebot', 'bestellt', 'abgelehnt'] };
 const inGroup = (k, i) => k === 'alle' || (GROUPS[k] || []).includes(i.status);
@@ -185,7 +185,7 @@ function renderSignupSent(r, body) {
 /* ---------- 4. Meine Konfigurationen ---------- */
 
 async function reload() {
-  try { [data, raeume] = await Promise.all([api('/api/meine/konfigurationen'), api('/api/raum/projekte').then(d => d.items).catch(() => [])]); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); }
+  try { [data, raeume, begonnen] = await Promise.all([api('/api/meine/konfigurationen'), api('/api/raum/projekte').then(d => d.items).catch(() => []), api('/api/meine/entwuerfe').then(d => d.items).catch(() => [])]); } catch (e) { toast(errText(e), { kind: 'err', ms: 8000 }); }
   render();
 }
 function render() {
@@ -196,10 +196,14 @@ function render() {
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="/">${icon('plus', 's')} Neue Konfiguration</a><a class="btn ghost" href="/raum">${icon('cube', 's')} Raum planen</a><button class="btn ghost" id="bPw">${icon('key', 's')} Passwort ändern</button><button class="btn ghost" id="bOut">${icon('logout', 's')} Abmelden</button></div></div>
     ${contact ? `<div class="card contact">${icon('user', 'l')}<div><div class="small muted">Ihre Ansprechperson bei SCHÄFER</div><b>${esc(contact.name)}</b>${contact.email ? ` · <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>` : ''}${contact.telefon ? ` · <a href="tel:${esc(contact.telefon)}">${esc(contact.telefon)}</a>` : ''}</div></div>` : ''}
     ${data.items.some(i => i.status === 'rueckfrage') ? `<div class="note warn" style="margin-bottom:18px">${icon('chat')}<span><b>Es gibt eine Rückfrage von SCHÄFER.</b> Bitte öffnen Sie den Verlauf der markierten Konfiguration.</span></div>` : ''}
-    ${raeume.length ? `<h2 style="margin:6px 0 12px;font-size:16px">Raumplanungen</h2><div class="list" style="margin-bottom:26px">${raeume.map(r => `<div class="card item"><div class="thumb">${icon('cube', 'xl')}</div>
+    ${raeume.length ? `<h2 style="margin:6px 0 12px;font-size:16px">Raumplanungen</h2><div class="list" style="margin-bottom:26px">${raeume.filter(r=>r.ablage!=='angefangen').map(r => `<div class="card item"><div class="thumb">${icon('cube', 'xl')}</div>
       <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${r.status === 'angefragt' ? statusBadge('uebermittelt', 'Angefragt') : statusBadge('entwurf', 'In Planung')}${r.vorgaenge.length ? `<span class="muted small">${r.vorgaenge.map(esc).join(', ')}</span>` : ''}</div>
       <h3>${esc(r.name)}</h3><div class="meta"><span>${r.varianten} Variante${r.varianten === 1 ? '' : 'n'}</span><span>geändert ${esc(relTime(r.geaendert))}${r.geaendertVon ? ` von ${esc(r.geaendertVon)}` : ''}</span></div></div>
       <div class="acts"><a class="btn primary" href="/raum?projekt=${encodeURIComponent(r.id)}">Öffnen</a></div></div>`).join('')}</div><h2 style="margin:0 0 12px;font-size:16px">Konfigurationen</h2>` : ''}
+    <details class="card" style="padding:18px;margin-bottom:22px"><summary style="cursor:pointer;font-weight:600">Angefangene Konfigurationen (${begonnen.length + raeume.filter(r=>r.ablage==='angefangen').length})</summary><p class="muted small" style="margin:12px 0">Automatische Sicherungen im Konto. Bewusst gespeicherte Konfigurationen stehen in der Hauptliste.</p>
+      ${begonnen.map(d=>`<div class="item"><div><h3>${esc(d.name)}</h3><span class="muted small">${d.bereich==='rack'?'IT-Systems':'Betriebseinrichtungen'} · ${esc(relTime(d.geaendert))}</span></div><a class="btn" href="${d.bereich==='rack'?'/rack':'/konfigurator'}?p=${encodeURIComponent(d.productId)}&anfang=${encodeURIComponent(d.id)}">Fortsetzen</a></div>`).join('')}
+      ${raeume.filter(r=>r.ablage==='angefangen').map(r=>`<div class="item"><div><h3>${esc(r.name)}</h3><span class="muted small">Raumplanung · ${esc(relTime(r.geaendert))}</span></div><a class="btn" href="/raum?projekt=${encodeURIComponent(r.id)}">Fortsetzen</a></div>`).join('')}
+    </details>
     <div class="filters">${[['alle', 'Alle'], ['offen', 'Zu erledigen'], ['bearbeitung', 'Bei SCHÄFER in Prüfung'], ['fertig', 'Abgeschlossen']].map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n} (${data.items.filter(i => inGroup(k, i)).length})</button>`).join('')}</div>
     <div class="list">${items.map(item).join('') || `<div class="card empty">${icon('inbox', 'xl')}<h3 style="margin-top:12px">Noch keine Konfigurationen</h3><p class="muted" style="margin:8px 0 18px">Stellen Sie im Konfigurator ein Produkt zusammen und wählen Sie „Speichern“. Freigaben Ihrer Ansprechperson erscheinen ebenfalls hier.</p><a class="btn primary" href="/">Zum Konfigurator</a></div>`}</div>
     <div class="legend">${Object.entries(data.statuses).filter(([k]) => k !== 'archiviert').map(([k, s]) => `<div>${statusBadge(k, s.name)}<span>${esc(s.hint)}</span></div>`).join('')}</div>

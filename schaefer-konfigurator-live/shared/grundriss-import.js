@@ -3,7 +3,7 @@
    Inhalt: versionierter Millimeter-Vertrag, strenge Prüfung, kopierbarer Prompt.
    Es wird ausschließlich JSON gelesen; Code wird niemals ausgeführt.
    ===================================================================== */
-import { raumGeometrie, oeffnungenGeometrie } from './raumplan.js';
+import { raumGeometrie, imPolygon, oeffnungenGeometrie } from './raumplan.js';
 
 export const GRUNDRISS_BEISPIEL = {
   format: 'schaefer-grundriss', version: 1, einheit: 'mm',
@@ -42,6 +42,7 @@ export function grundrissLesen(input) {
     punkte: array(r.punkte, 'Ecken', 3, 300).map((p, i) => ({ x: num(p.x, `Ecke ${i + 1}, x`, -1e6, 1e6), y: num(p.y, `Ecke ${i + 1}, y`, -1e6, 1e6), ...(p.b == null ? {} : { b: num(p.b, 'Bogenstich', -100000, 100000) }) })), pfeiler: [], oeffnungen: [] };
   for (let i = 0; i < raum.punkte.length; i++) { const a = raum.punkte[i], b = raum.punkte[(i + 1) % raum.punkte.length]; if (Math.hypot(a.x - b.x, a.y - b.y) < 1) fail('Doppelte Ecken oder eine Wand ohne Länge. Die erste Ecke am Ende nicht wiederholen.'); }
   const geo = raumGeometrie(raum), poly = geo.umriss;
+  if(poly.length>4000)fail('Der Umriss ist zu komplex. Bitte die Kontur mit weniger Bogenabschnitten beschreiben.');
   if (!(geo.flaeche >= 10000)) fail('Der Raum hat keine ausreichende Fläche.');
   for (let i = 0; i < poly.length; i++) for (let j = i + 2; j < poly.length; j++) {
     if (i === 0 && j === poly.length - 1) continue;
@@ -59,6 +60,7 @@ export function grundrissLesen(input) {
   for (const [i, a] of raum.oeffnungen.entries()) for (const b of raum.oeffnungen.slice(i + 1)) if (a.wand === b.wand && Math.abs(a.pos - b.pos) < (a.breite + b.breite) / 2 && a.bruestung < b.bruestung + b.hoehe && b.bruestung < a.bruestung + a.hoehe) fail('Zwei Öffnungen überschneiden sich.');
   raum.pfeiler = array(r.pfeiler || [], 'Pfeiler', 0, 100).map((p, i) => ({ id: id(p.id, 'p', i), form: choice(p.form, 'Pfeilerform', ['rechteck', 'rund']), x: num(p.x, 'Pfeilermitte x', -1e6, 1e6), y: num(p.y, 'Pfeilermitte y', -1e6, 1e6), b: num(p.b, 'Pfeilerbreite', 50, 5000), t: num(p.t ?? p.b, 'Pfeilertiefe', 50, 5000), rot: num(p.rot ?? 0, 'Pfeilerdrehung', -360, 360) }));
   const plan = d.plan || {};
+  for(const p of raum.pfeiler){if(!imPolygon(p,poly))fail('Ein Pfeiler liegt außerhalb der Raumkontur. Bitte Koordinaten prüfen.');if(p.form==='rund'&&p.b!==p.t)fail('Runde Pfeiler brauchen denselben Durchmesser für b und t.');}
   raum.plan = { papier: choice(plan.papier, 'Papierformat', ['A4', 'A3', 'A2', 'A1', 'A0'], 'A4'), ausrichtung: choice(plan.ausrichtung, 'Seitenausrichtung', ['hoch', 'quer'], 'quer'), massstab: num(plan.massstab ?? 100, 'Maßstabsnenner', 1, 10000) };
   raum.hinweise = array(d.hinweise || [], 'Hinweise', 0, 50).map(h => text(h));
   oeffnungenGeometrie(raum, geo); // derselbe Vertrag wie die Zeichenansichten

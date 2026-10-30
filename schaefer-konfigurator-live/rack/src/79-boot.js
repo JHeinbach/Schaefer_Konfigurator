@@ -162,7 +162,7 @@ new MutationObserver(() => { if (!$('#scrim').classList.contains('on')) { $('#sc
 $('#checkBtn').addEventListener('click', openChecks);
 $('#undoBtn').addEventListener('click', undo);
 $('#redoBtn').addEventListener('click', redo);
-$('#sumBtn').addEventListener('click', () => { if (App.view !== 'config') showView('config'); if (Shell.summary.isOpen) Shell.summary.close(); setTimeout(() => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); });
+$('#sumBtn').addEventListener('click', () => { if (Design.steps) { Shell.summary.open(); return; } if (App.view !== 'config') showView('config'); if (Shell.summary.isOpen) Shell.summary.close(); setTimeout(() => $('#pSum').scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); });
 $('#reqBtn').addEventListener('click', () => openRequest());
 $('#tDownload').addEventListener('click', e => openExportMenu(e.currentTarget));
 $('#tCompare').addEventListener('click', () => Shell.openCompare());

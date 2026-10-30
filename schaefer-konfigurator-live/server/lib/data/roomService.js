@@ -9,7 +9,7 @@
      4. Schreiben: anlegen, speichern mit Versionsprüfung (nichts wird überschrieben), Anfrage vermerken, löschen
    Gelöschte Projekte legt die Datenbank vorher in den Papierkorb (Trigger keep_deleted_record).
    ===================================================================== */
-import { q } from '../db.js';
+import { q, tx } from '../db.js';
 import { HttpError } from '../http.js';
 import { produktKonfiguration } from '../../../shared/raum-produkte.js';
 import { can } from '../permissions.js';
@@ -140,3 +140,6 @@ export async function zuVorgang(user, nummer) {
   const r = await q.one(`SELECT r.id, r.name FROM room_projects r LEFT JOIN customers k ON k.id = r.customer_id WHERE $1 = ANY(r.quote_numbers) AND ${s.sql} ORDER BY r.updated_at DESC LIMIT 1`, text(nummer, 40), ...s.params);
   return r ? { id: r.id, name: r.name } : null;
 }
+
+/** Raum und zugehörige Vorgänge gemeinsam sichern; E-Mails erst nach Commit. @template T @param {() => Promise<T>} fn @returns {Promise<T>} */
+export const anfrageAtomar = fn => tx(fn);

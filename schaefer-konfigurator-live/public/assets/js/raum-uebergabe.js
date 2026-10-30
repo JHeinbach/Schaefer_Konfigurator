@@ -3,6 +3,7 @@
    Inhalt: lokales Übergabepaket, vollständige Werte, sichtbarer Rückweg, Konfliktbasis.
    In der URL steht nur eine zufällige ID. Keine Werte, Personendaten oder Zugangstoken.
    ===================================================================== */
+import { sichtbareModellBox } from './model-bounds.js';
 import { produktKonfiguration } from '/shared/raum-produkte.js';
 const PREFIX = 'skp:raum-uebergabe:';
 export function uebergabeLesen(id) {
@@ -40,7 +41,7 @@ export async function raumVerbindung({ lesen, anwenden, toast, bereit = () => tr
     } catch (error) { toast(error.message, { kind: 'err', ms: 9000 }); }
   });
   if (paket) {
-    const back = document.createElement('a'); back.className = 'lnk raum-zurueck'; back.href = '/raum'; back.textContent = 'Zurück zum Raum ohne Übernahme';
+    const back = document.createElement('a'); back.className = 'lnk raum-zurueck'; back.href = '/raum?bereich=' + (paket.konfiguration?.bereich || paket.kontext?.bereich || 'betrieb'); back.textContent = 'Zurück zum Raum ohne Übernahme';
     link.after(back);
   }
 }
@@ -51,7 +52,7 @@ export async function raumMomentaufnahme(definition, werte, bereich) {
   const g = await buildModel(definition, werte, { example: false });
   if (!g) throw new Error('Für dieses Produkt ist noch kein räumliches Modell hinterlegt.');
   g.updateMatrixWorld(true);
-  const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+  const size = sichtbareModellBox(g).getSize(new THREE.Vector3());
   const locker = definition.model?.builder === 'locker' ? R.spindMasse(werte) : {};
   const masse = { ...locker, breite: Math.round(size.x * 1000), hoehe: Math.round(size.y * 1000), tiefe: Math.round(size.z * 1000) };
   if (!locker.sitzbank) masse.korpusTiefe = masse.tiefe;

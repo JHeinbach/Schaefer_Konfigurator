@@ -27,8 +27,6 @@ import { sendRequestMails } from '../lib/anfrage-mails.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
-// Mitarbeiter nur mit Bereich IT Systems (oder beiden); Kunden mit Konto immer
-const rackVisible = () => true; // Beide Kundenbereiche liegen hinter demselben Entwicklerzugang.
 
 export function registerPublic(r) {
   r.get('/api/oberflaechen', async (req, res) => sendJson(res, 200, await surfaceLibrary()));
@@ -38,14 +36,12 @@ export function registerPublic(r) {
   // Bereich: Kopfzeile X-Bereich (Rack-Konfigurator) bzw. ?bereich=rack; ohne Angabe Betriebseinrichtung
   r.get('/api/katalog', async (req, res, { user, query }) => {
     const area = catalog.normArea(query.get('bereich') || req.headers['x-bereich']);
-    // Der Rack-Konfigurator ist nur mit Konto erreichbar (server/lib/rack.js) – sein Katalog ebenso
-    if (area === 'rack' && !rackVisible(user)) fail(401, 'Der Rack-Katalog ist nur mit Anmeldung sichtbar.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
     // Preise nur, wo die Verwaltung sie freigegeben hat (Standard: überall „Auf Anfrage“) – ohne Freigabe verlassen sie den Server nicht
     const sicht = await kundensicht.read();
     const items = (await catalog.catalog(user?.kind === 'staff' && !canArea(user, area) ? null : user, area, { withDefinition: area === 'rack' })).map(i => kundensicht.preiseSichtbar(sicht, i.id) ? { ...i, preiseSichtbar: true }
       : { ...i, preiseSichtbar: false, priceFrom: null, ...(i.definition ? { definition: kundensicht.ohnePreise(i.definition) } : {}) });
     // Ein Einstieg für Kunden: der Rack-Bereich erscheint als eigene Kachel, sobald er für diesen Besucher freigegeben ist
-    if (area === 'betrieb' && rackVisible(user)) items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
+    if (area === 'betrieb') items.push({ id: 'it-racks', name: 'IT-Racks & Serverschränke', category: 'IT-Infrastruktur', tagline: 'Serverracks, Netzwerkschränke und Kühlung – im eigenen Rack-Konfigurator', image: '/rack/assets/thumbs/cut-model-is1server.webp?v=tb2', external: '/rack', live: true, priceFrom: null, sort: 9999 });
     sendJson(res, 200, { items });
   });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
@@ -92,7 +88,6 @@ export function registerPublic(r) {
     const b = await readJson(req, 600 * 1024);
     if (b.website) fail(400, 'Anfrage abgelehnt.', { code: 'spam' });     // Honigtopf-Feld
     const rp = await catalog.productRow(String(b.productId || ''));
-    if (rp && rp.area === 'rack' && !rackVisible(user)) fail(401, 'Anfragen zu IT-Racks sind nur mit Anmeldung möglich.', { hinweis: 'Bitte unter /rack anmelden.', code: 'nicht_angemeldet' });
     const k = b.kontakt || {};
     if (!clip(k.name, 120) || !validEmail(k.email)) fail(400, 'Bitte Ihren Namen und eine gültige E-Mail-Adresse angeben.', { hinweis: 'Wir brauchen beides, um Ihnen antworten zu können.', code: 'kontakt_fehlt' });
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { code: 'einwilligung' });

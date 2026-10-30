@@ -394,7 +394,8 @@ function strahl(p, d, hindernisse) {
 export function pruefen(raum, elemente, typen, { gang = STANDARD_GANG } = {}) {
   const geo = raumGeometrie(raum), befunde = [], gaenge = new Map();
   const fl = elemente.map(e => ({ e, m: typMasse(artVon(typen, e.typ)), f: flaecheVon(e, typen) }));
-  const tueren = oeffnungenGeometrie(raum, geo).filter(o => o.art === 'tuer' || o.art === 'durchgang');
+  const oeffnungen=oeffnungenGeometrie(raum,geo);
+  const tueren = oeffnungen.filter(o => o.art === 'tuer' || o.art === 'durchgang');
   fl.forEach(({ e, m, f }, i) => {
     // Wand / außerhalb
     const aussen = f.ecken.some(p => !imPolygon(p, geo.umriss) && geo.segmente.every(s => abstandStrecke(p, s.a, s.b) > EPS));
@@ -410,6 +411,7 @@ export function pruefen(raum, elemente, typen, { gang = STANDARD_GANG } = {}) {
       const sw = [t.a, t.b, add(t.b, mul(t.n, tiefe)), add(t.a, mul(t.n, tiefe))];
       if (ueberlappen(f.ecken, sw)) befunde.push({ art: 'tuer', schwere: 'fehler', ids: [e.id], text: t.art === 'durchgang' ? 'Versperrt einen Durchgang.' : 'Versperrt eine Tür.' });
     }
+    for(const fens of oeffnungen.filter(o=>o.art==='fenster')){const sill=fens.bruestung??900;if(m.hoehe>sill && ueberlappen(f.ecken,[fens.a,fens.b,add(fens.b,mul(fens.n,100)),add(fens.a,mul(fens.n,100))]))befunde.push({art:'fenster',schwere:'hinweis',ids:[e.id],text:'Steht vor einem Fenster. Öffnung und Zugang zum Fenster prüfen.'});}
     if (m.hoehe > (raum.hoehe || 3000)) befunde.push({ art: 'hoehe', schwere: 'fehler', ids: [e.id], text: `Höher als der Raum (${m.hoehe} mm).` });
     for (let j = i + 1; j < fl.length; j++) if (ueberlappen(f.ecken, fl[j].f.ecken)) befunde.push({ art: 'kollision', schwere: 'fehler', ids: [e.id, fl[j].e.id], text: 'Zwei Produkte überschneiden sich.' });
   });

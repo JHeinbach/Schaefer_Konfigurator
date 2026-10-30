@@ -10,6 +10,7 @@
      3. spindVorlage(werte): gebackene Vorlage aus dem Zwischenspeicher (Promise)
    ===================================================================== */
 import * as THREE from 'three';
+import { sichtbareModellBox } from '../model-bounds.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BUILD, buildModel } from '../builders/index.js';
 import { requestJson } from '../request.js';
@@ -56,7 +57,7 @@ export function backen(root) {
     if (!o.isMesh || !sichtbar(o) || o.userData.pick || o.name === 'Trefferkörper') return;
     if (o.isInstancedMesh) {
       const instance = new THREE.Matrix4();
-      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, instance); instance.premultiply(o.matrixWorld); dazu(o.material, teilGeometrie(o.geometry, instance, null)); }
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, instance); instance.premultiply(o.matrixWorld); if(Array.isArray(o.material)&&o.geometry.groups.length){for(const gr of o.geometry.groups){const m=o.material[gr.materialIndex];if(m&&m.visible!==false)dazu(m,teilGeometrie(o.geometry,instance,gr));}}else{const m=[].concat(o.material)[0];if(m&&m.visible!==false)dazu(m,teilGeometrie(o.geometry,instance,null));} }
       return;
     }
     const mats = [].concat(o.material);
@@ -70,7 +71,7 @@ export function backen(root) {
     const g = mergeGeometries(geos, false); geos.forEach(x => x.dispose());
     if (g) { g.computeBoundingSphere(); teile.push({ geometrie: g, material }); }
   }
-  const box = new THREE.Box3().setFromObject(root);
+  const box = sichtbareModellBox(root);
   return { teile, box };
 }
 
@@ -90,7 +91,7 @@ export function spindVorlage(typ) {
       } else g = BUILD.locker(lockerParams(typ.werte));
       if (!g) throw new Error('Das Produktmodell konnte nicht geladen werden.');
       g.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(g), center = box.getCenter(new THREE.Vector3());
+      const box = sichtbareModellBox(g), center = box.getCenter(new THREE.Vector3());
       const wrap = new THREE.Group(); wrap.add(g); g.position.x -= center.x; g.position.y -= box.min.y; g.position.z -= box.min.z;
       try { await waitForSurfaceTextures(); } catch { /* Standardtexturen */ }
       return backen(wrap);

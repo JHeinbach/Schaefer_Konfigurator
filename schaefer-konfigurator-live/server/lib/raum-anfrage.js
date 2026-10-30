@@ -21,10 +21,7 @@ import { notify, publicOrigin } from './mail.js';
 import * as mails from './mail-vorlagen.js';
 import { HttpError } from './http.js';
 import { zusammenfassung, raumGeometrie, pruefen, artVon } from '../../shared/raumplan.js';
-import { RAL_COLORS } from '../../shared/builders-meta.js';
 
-const PRODUKT = 'spind', PHONE = '+49 2741 283-770';
-const ral = c => RAL_COLORS[String(c)]?.name || `RAL ${c}`;
 const m = mm => (mm / 1000).toFixed(2).replace('.', ',') + ' m';
 
 /**
@@ -46,6 +43,7 @@ export async function raumAnfrage({ user, req, projektId, name, daten, varianteI
     x.bereich = p.area;
   }
 
+  const {projekt, titel, geo, befunde, vorgaenge, staff, kunde} = await rooms.anfrageAtomar(async () => {
   /* Raum sichern: angemeldet im Konto (bestehend oder neu), Gast als Anfrage ohne Konto */
   const staff = user?.kind === 'staff', kunde = user?.kind === 'kunde' ? user : null;
   let projekt;
@@ -71,6 +69,8 @@ export async function raumAnfrage({ user, req, projektId, name, daten, varianteI
     vorgaenge.push(c);
   }
   await rooms.anfrageVermerken(projekt.id, { variante: v.name, vorgaenge: vorgaenge.map(c => c.quote_number) });
+  return {projekt,titel,geo,befunde,vorgaenge,staff,kunde};
+  });
   if (!staff) await mailsSenden({ req, titel, v, je, z, geo, befunde, vorgaenge, kontakt, kunde, kommentar });
   return { projekt: projekt.id, vorgaenge: vorgaenge.map(c => c.quote_number), entwurf: staff };
 }

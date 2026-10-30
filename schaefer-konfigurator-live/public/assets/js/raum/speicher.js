@@ -19,9 +19,9 @@ export const neueArt = (werte = {}) => ({ id: neueId('t'), werte: { ...STANDARD_
 export function neueVariante(name = 'Variante A', typen = [neueArt()]) {
   return { id: neueId('v'), name, typen, elemente: [], gang: 1200, erstellt: Date.now() };
 }
-export function neuesProjekt(name = 'Neue Umkleide', vorlage = 'rechteck', werte) {
+export function neuesProjekt(name = 'Neue Raumplanung', vorlage = 'rechteck', werte) {
   const v = neueVariante();
-  return { version: 1, id: neueId('p'), name, raum: raumAusVorlage(vorlage, werte), varianten: [v], aktiv: v.id, erstellt: Date.now(), geaendert: Date.now() };
+  return { version: 1, ablage: 'angefangen', id: neueId('p'), name, raum: raumAusVorlage(vorlage, werte), varianten: [v], aktiv: v.id, erstellt: Date.now(), geaendert: Date.now() };
 }
 const BUCHSTABEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** Nächster freier Variantenname (Variante B, C …) */
@@ -75,11 +75,11 @@ export function ausDatei(text) {
 
 /* 5. Kundenkonto */
 /** Planungsdaten eines Projekts (ohne Geräte-Angaben wie Hintergrundbild) */
-export const datenVon = p => ({ raum: p.raum, varianten: p.varianten, aktiv: p.aktiv });
+export const datenVon = p => ({ ablage:p.ablage || 'gespeichert', raum: p.raum, varianten: p.varianten, aktiv: p.aktiv });
 /** Projekt aus der Antwort des Servers */
 export function ausKonto(item) {
   const d = item.daten || {};
-  return { version: 1, id: 'k' + item.id, name: item.name, raum: d.raum, varianten: d.varianten, aktiv: d.aktiv, erstellt: Date.parse(item.erstellt) || Date.now(), geaendert: Date.parse(item.geaendert) || Date.now(),
+  return { version: 1, ablage: d.ablage || 'gespeichert', id: 'k' + item.id, name: item.name, raum: d.raum, varianten: d.varianten, aktiv: d.aktiv, erstellt: Date.parse(item.erstellt) || Date.now(), geaendert: Date.parse(item.geaendert) || Date.now(),
     konto: { id: item.id, version: item.version, kunde: item.kunde || '', status: item.status, vorgaenge: item.vorgaenge || [] } };
 }
 export const kontoListe = () => requestJson('/api/raum/projekte').then(d => d.items);

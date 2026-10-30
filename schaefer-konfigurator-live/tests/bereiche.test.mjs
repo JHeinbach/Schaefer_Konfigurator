@@ -72,9 +72,10 @@ test('Nur Betriebseinrichtungen: Rack-Bereich, Rack-Produkte und Rack-Vorgänge 
   assert.ok(!(await betrieb.c.get('/api/intern/konfigurationen?filter=alle')).j.items.some(i => i.id === rackQuote));
   // Rack-Konfigurator: Seite mit Hinweis statt Konfigurator, Rack-Katalog gesperrt, kein Verweis im Betriebskatalog
   const page = await betrieb.c.get('/rack', { headers: { accept: 'text/html' } });
-  assert.equal(page.status, 200); assert.match(page.text, /Kein Zugriff auf IT Systems/);
-  assert.equal((await betrieb.c.get('/api/katalog?bereich=rack')).status, 401);
-  assert.ok(!(await betrieb.c.get('/api/katalog')).j.items.some(i => i.external));
+  assert.equal(page.status, 200); assert.match(page.text, /installProducts/);
+  assert.equal((await betrieb.c.get('/api/katalog?bereich=rack')).status, 200);
+  assert.ok((await betrieb.c.get('/api/katalog')).j.items.some(i => i.external));
+  assert.equal((await betrieb.c.get('/api/produkt/rack-nt?bereich=rack&entwurf=1')).status,403);
 });
 
 /* 3. Nur IT Systems */

@@ -55,6 +55,7 @@ const ICON = {
 let projekte = S.alleLaden();
 const bereich = new URLSearchParams(location.search).get('bereich') === 'rack' ? 'rack' : 'betrieb';
 let P = projekte.find(p => p.id === S.aktivLaden()) || projekte[0] || S.neuesProjekt('Neue Raumplanung');
+if (!projekte.length) P.varianten[0].typen = [];
 const verlauf = S.createVerlauf();
 const ui = { schritt: 'raum', ansicht: '3d', auswahl: new Set(), hover: null, modus: 'auswahl', raumAuswahl: null, linien: [], vorschau: null, artAktiv: null, artOffen: null,
   optionen: { masse: true, nummern: true, tueren: true }, ausrichtung: 'start', anzahlInsel: 5, ablageTyp: null, befunde: [], gaenge: new Map(), nummern: new Map(), hintergrund: null, zeichnen: null };
@@ -109,7 +110,7 @@ function speichern() {
     const i = projekte.findIndex(p => p.id === P.id); if (i < 0) projekte.unshift(P); else projekte[i] = P;
     const f = S.alleSpeichern(projekte); if (f) toast(f);
     S.aktivMerken(P.id);
-    if (P.konto && nutzer) kontoSyncBald();
+    if (nutzer) { if(P.konto)kontoSyncBald();else insKonto(P,{automatisch:true}); }
   }, 250);
 }
 /* Konto: Änderungen gesammelt nach kurzer Pause speichern, immer nacheinander; bei fremder Änderung nichts überschreiben */
@@ -177,7 +178,7 @@ let ladeTimer = 0;
 function ladeAnzeige(an) { clearTimeout(ladeTimer); if (an) ladeTimer = setTimeout(() => $('laden').classList.add('an'), 350); else $('laden').classList.remove('an'); }
 function kopf() {
   const z = R.zusammenfassung(V().elemente, V().typen), f = ui.befunde.filter(b => b.schwere === 'fehler').length, h = ui.befunde.length - f;
-  $('zahlen').innerHTML = `<span class="chip"><b class="num">${z.spinde}</b> Produkte</span><span class="chip"><b class="num">${z.abteile}</b> Abteile</span>`
+  $('zahlen').innerHTML = `<span class="chip"><b class="num">${z.spinde}</b> Produkte</span>${z.abteile ? `<span class="chip"><b class="num">${z.abteile}</b> Abteile</span>` : ''}`
     + (f ? `<button class="chip err" data-aktion="zuUebersicht">${ICON.warn}${f} geht so nicht</button>` : '')
     + (h ? `<button class="chip warn" data-aktion="zuUebersicht">${h} Hinweis${h > 1 ? 'e' : ''}</button>` : '')
     + (!f && !h && z.spinde ? `<span class="chip ok">${ICON.ok}Alles passt</span>` : '');
@@ -209,7 +210,7 @@ const app = {
     const typ = R.artVon(v.typen, e.typ), nr = ui.nummern.get(id), w = typ.werte;
     const verschluss = OPT.verschluss.find(([k]) => k === w.verschluss)?.[1] || '';
     const bef = ui.befunde.filter(b => b.ids.includes(id)).map(b => b.text);
-    t.innerHTML = `<b>Produkt ${R.kennVon(v.typen, e.typ)} · ${esc(R.typName(typ))}</b>${nr ? `Abteile Nr. ${nr[0]}–${nr[1]}<br>` : ''}<span class="sw" style="background:${ral(w.korpus)}"></span>${esc(ralName(w.korpus))} · <span class="sw" style="background:${ral(w.tuer)}"></span>${esc(ralName(w.tuer))}<br>${esc(verschluss)}${bef.length ? '<br>⚠ ' + esc(bef[0]) : ''}`;
+    t.innerHTML = `<b>Produkt ${R.kennVon(v.typen, e.typ)} · ${esc(R.typName(typ))}</b>${nr ? `Abteile Nr. ${nr[0]}–${nr[1]}<br>` : ''}${typ.produktId && typ.produktId !== 'spind' ? `${mInput(R.typMasse(typ).breite)} × ${mInput(R.typMasse(typ).tiefe)} m` : `<span class="sw" style="background:${ral(w.korpus)}"></span>${esc(ralName(w.korpus))} · <span class="sw" style="background:${ral(w.tuer)}"></span>${esc(ralName(w.tuer))}<br>${esc(verschluss)}`}${bef.length ? '<br>⚠ ' + esc(bef[0]) : ''}`;
     t.hidden = false;
     const x = Math.min(innerWidth - t.offsetWidth - 12, ev.clientX + 16), y = Math.min(innerHeight - t.offsetHeight - 12, ev.clientY + 16);
     t.style.left = x + 'px'; t.style.top = y + 'px';
@@ -298,6 +299,7 @@ function passt(el, bestehend, typen) {
   return !bestehend.some(o => R.ueberlappen(f, R.stellflaeche(o, R.typMasse(R.artVon(typen, o.typ))).ecken));
 }
 function wandFuellen(i) {
+  if(!V().typen.length){produktWaehlen();return;}
   const v = V(), typ = ui.artAktiv || v.typen[0].id;
   const kandidaten = R.wandFuellen(P.raum, i, typ, v.typen, { ausrichtung: ui.ausrichtung });
   const neu = []; for (const e of kandidaten) if (passt(e, [...v.elemente, ...neu], v.typen)) neu.push(e);
@@ -307,12 +309,14 @@ function wandFuellen(i) {
   toast(`${neu.length} Produkte an Wand ${i + 1} aufgestellt (${neu.length * R.typMasse(R.artVon(v.typen, typ)).abteile} Abteile).`);
 }
 function inselSetzen() {
+  if(!V().typen.length){produktWaehlen();return;}
   const v = V(), typ = ui.artAktiv || v.typen[0].id, g = R.raumGeometrie(P.raum);
   const els = R.doppelreihe({ x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 }, 0, typ, v.typen, ui.anzahlInsel);
   aendern((_, v) => v.elemente.push(...els)); ui.auswahl = new Set(els.map(e => e.id)); aktualisieren({ panel: false });
   toast('Doppelreihe steht in der Raummitte – zum Verschieben einfach ziehen.');
 }
 function einzelnSetzen(typ = ui.artAktiv) {
+  if (!V().typen.length) { produktWaehlen(); return; }
   const v = V(), g = R.raumGeometrie(P.raum), m = R.typMasse(R.artVon(v.typen, typ));
   // Nächster freier Platz zur Raummitte (Raster 25 cm, rund um die Mitte), damit nichts in einer Reihe landet
   const c = { x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 - m.tiefe / 2 }, kandidaten = [];
@@ -321,11 +325,12 @@ function einzelnSetzen(typ = ui.artAktiv) {
   // frei = keine Überschneidung und keine neue Problemstelle (auch kein zu enger Gang vor diesem oder anderen Produkten)
   const fehler = els => R.pruefen(P.raum, els, v.typen, { gang: v.gang }).befunde.filter(b => b.schwere === 'fehler').length, basis = fehler(v.elemente);
   const frei = kandidaten.find(k => { const e = { id: 'neu', typ, x: k.x, y: k.y, rot: 0 }; return passt(e, v.elemente, v.typen) && fehler([...v.elemente, e]) <= basis; });
-  if (!frei) { toast('Im Raum ist kein freier Platz mehr für diesen Spind.'); return; }
+  if (!frei) { toast('Im Raum ist kein freier Platz mehr für dieses Produkt.'); return; }
   const e = { id: R.neueId(), typ, x: frei.x, y: frei.y, rot: 0 };
   aendern((_, v) => v.elemente.push(e)); ui.auswahl = new Set([e.id]); aktualisieren({ panel: false });
 }
 function automatisch() {
+  if (!V().typen.length) { produktWaehlen(); return; }
   const v = V(), typ = ui.artAktiv || v.typen[0].id, g = R.raumGeometrie(P.raum);
   const waende = g.wande.filter(w => !w.bogen).sort((a, b) => b.laenge - a.laenge);
   const neu = [];
@@ -334,26 +339,7 @@ function automatisch() {
   aendern((_, v) => v.elemente.push(...neu)); ui.auswahl = new Set(neu.map(e => e.id)); aktualisieren();
   toast(`${neu.length} Produkte an allen freien Wänden aufgestellt.`, { text: 'Rückgängig', fn: rueckgaengig });
 }
-/** Neue Variante: alle Produktausführungen mit anderer Abteilbreite, Reihen neu gepackt; was nicht passt, fällt weg, Platz wird aufgefüllt */
-function varianteMitBreite(breite) {
-  const alt = V(), typenNeu = alt.typen.map(t => ({ ...t, werte: werteBereinigen({ ...t.werte, abteilbreite: String(breite), abteile: breite === 400 && t.werte.abteile === '4' ? '3' : t.werte.abteile }) }));
-  let els = R.reihenNeuPacken(alt.elemente, alt.typen, typenNeu);
-  const reihenNeu = R.reihen(els, typenNeu), behalten = [];
-  // Je Reihe von vorn: was in die Wand ragt oder kollidiert, entfällt; danach am Reihenende auffüllen, solange Platz ist
-  for (const r of reihenNeu) {
-    for (const id of r.ids) { const e = els.find(x => x.id === id); if (passt(e, behalten, typenNeu)) behalten.push(e); }
-    const letzt = behalten.filter(e => r.ids.includes(e.id)).pop();
-    if (letzt && breite < Math.max(...alt.typen.map(t => Number(t.werte.abteilbreite)))) {
-      for (let k = 0; k < 20; k++) { const b = R.typMasse(R.artVon(typenNeu, letzt.typ)).breite, ax = R.achsen(letzt.rot), vor = behalten[behalten.length - 1];
-        const n = { ...vor, id: R.neueId(), x: vor.x + ax.u.x * b, y: vor.y + ax.u.y * b }; if (!passt(n, behalten, typenNeu)) break; behalten.push(n); }
-    }
-  }
-  els = behalten;
-  const v = { ...S.neueVariante(`${S.naechsterName(P)} (${breite} mm)`, typenNeu), elemente: els, gang: alt.gang };
-  const za = R.zusammenfassung(alt.elemente, alt.typen).abteile, zn = R.zusammenfassung(els, typenNeu).abteile;
-  aendern(p => { p.varianten.push(v); p.aktiv = v.id; });
-  toast(`${v.name}: ${zn} statt ${za} Abteile (${zn - za >= 0 ? '+' : ''}${zn - za}).`, { text: 'Zurück zu ' + alt.name, fn: () => aendern(p => { p.aktiv = alt.id; }) });
-}
+
 function wandLaengeSetzen(raum, i, L) {
   const g = R.raumGeometrie(raum), w = g.wande[i], d = L - w.laenge, n = raum.punkte.length;
   // Gegenüberliegende Wand (entgegengesetzte Richtung) suchen: alle Ecken dazwischen wandern mit
@@ -414,7 +400,7 @@ function panelProdukte() {
     <div class="arten">${z.je.map(x => { const t = R.artVon(v.typen, x.id); return `<div class="art" role="button" tabindex="0" draggable="true" data-aktion="artOeffnen" data-id="${x.id}" aria-pressed="${x.id === ui.artOffen}">${produktBild(t)}<span><span class="name"><span class="kb">${x.kenn}</span>${esc(x.name)}</span><span class="zeile">${t.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen'}</span><span class="zeile">${fmtM(x.masse.breite)} × ${fmtM(x.masse.hoehe)} × ${fmtM(x.masse.tiefe)}</span></span><span class="anz"><b class="num">${x.anzahl}</b>im Raum</span></div>`; }).join('')}</div>
     <button class="knopf zart voll" style="margin-top:10px" data-aktion="artNeu">${ICON.plus}Produkt konfigurieren</button>
     ${offen ? `<div class="bearbeiten" style="margin-top:14px"><b>${esc(R.typName(offen))}</b><p class="klein">Eine Ausführung kann mehrfach im Raum stehen. Änderungen lassen sich gezielt auf einzelne Produkte, eine Reihe oder alle Exemplare übertragen.</p>
-      <div class="knoepfe"><button class="knopf primaer" data-aktion="produktBearbeiten" data-id="${offen.id}">${ICON.stift}Im Konfigurator bearbeiten</button><button class="knopf" data-aktion="einzeln" data-id="${offen.id}">${ICON.plus}In den Raum stellen</button>${v.typen.length > 1 ? `<button class="knopf klein gefahr" data-aktion="artWeg" data-id="${offen.id}">${ICON.weg}Ausführung entfernen</button>` : ''}</div></div>` : ''}
+      <div class="knoepfe"><button class="knopf primaer" data-aktion="produktBearbeiten" data-id="${offen.id}">${ICON.stift}Im Konfigurator bearbeiten</button><button class="knopf" data-aktion="einzeln" data-id="${offen.id}">${ICON.plus}In den Raum stellen</button>${v.typen.length > 1 && !v.elemente.some(e=>e.typ===offen.id) ? `<button class="knopf klein gefahr" data-aktion="artWeg" data-id="${offen.id}">${ICON.weg}Ausführung entfernen</button>` : ''}</div></div>` : ''}
     <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="aufstellen">Weiter zum Aufstellen</button></div>`;
 }
 async function produktWaehlen() {
@@ -463,6 +449,7 @@ function rueckkehrUebernehmen() {
   } catch (e) { toast(e.message); }
 }
 function panelAufstellen() {
+  if (!V().typen.length) return '<h2>Produkte aufstellen</h2><p>Konfigurieren Sie zuerst ein Produkt. Danach können Sie es einzeln, als Reihe oder an einer Wand aufstellen.</p><button class="knopf primaer" data-aktion="artNeu">Produkt konfigurieren</button>';
   const v = V(), g = R.raumGeometrie(P.raum), aktiv = R.artVon(v.typen, ui.artAktiv);
   const wahlArt = `<div class="wahl">${v.typen.map(t => `<button data-aktion="artAktiv" data-id="${t.id}" aria-pressed="${t.id === ui.artAktiv}"><b>${R.kennVon(v.typen, t.id)}</b> · ${esc(R.typName(t))}</button>`).join('')}</div>`;
   return `<h2>Aufstellen</h2><p class="lead">Ganze Reihen mit einem Klick – danach einzeln oder gemeinsam verschieben. Produkte rasten an Wänden und aneinander ein.</p>
@@ -480,12 +467,11 @@ function panelAufstellen() {
 }
 function panelUebersicht() {
   const v = V(), z = R.zusammenfassung(v.elemente, v.typen), g = R.raumGeometrie(P.raum);
-  const breiten = [...new Set(v.typen.map(t => t.werte.abteilbreite))];
   const befunde = ui.befunde.slice(0, 40);
   return `<h2>Übersicht</h2><p class="lead">${esc(P.name)} · ${esc(v.name)}</p>
-  <div class="kennzahlen"><div><b>${z.spinde}</b><span>Produkte</span></div><div><b>${z.abteile}</b><span>Abteile</span></div><div><b>${(g.flaeche / 1e6).toFixed(0)}</b><span>m² Raum</span></div></div>
+  <div class="kennzahlen"><div><b>${z.spinde}</b><span>Produkte</span></div>${z.abteile ? `<div><b>${z.abteile}</b><span>Abteile</span></div>` : ''}<div><b>${(g.flaeche / 1e6).toFixed(0)}</b><span>m² Raum</span></div></div>
   <h3>Produkte</h3><table class="liste"><tr><th></th><th>Produktausführung</th><th class="r">Stück</th><th class="r">Abteile</th></tr>
-  ${z.je.map(x => `<tr><td><span class="kb" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${ral(x.werte.tuer)};color:#fff;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)">${x.kenn}</span></td><td>${esc(x.name)}<div class="klein" style="margin:0">${esc(ralName(x.werte.korpus))} / ${esc(ralName(x.werte.tuer))}</div></td><td class="r">${x.anzahl}</td><td class="r">${x.abteile}</td></tr>`).join('')}
+  ${z.je.map(x => `<tr><td><span class="kb" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${ral(x.werte.tuer)};color:#fff;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)">${x.kenn}</span></td><td>${esc(x.name)}<div class="klein" style="margin:0">${esc(x.produktId === 'spind' ? ralName(x.werte.korpus) + ' / ' + ralName(x.werte.tuer) : x.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen')}</div></td><td class="r">${x.anzahl}</td><td class="r">${x.abteile}</td></tr>`).join('')}
   <tr><td></td><td><b>Gesamt</b></td><td class="r"><b>${z.spinde}</b></td><td class="r"><b>${z.abteile}</b></td></tr></table>
   <h3>Prüfung <span class="klein" style="margin:0;font-weight:400">${befunde.length ? `${befunde.length} Punkt${befunde.length > 1 ? 'e' : ''}` : ''}</span></h3>
   ${befunde.length ? `<div class="befunde">${befunde.map((b, i) => `<button class="befund ${b.schwere}" data-aktion="befund" data-i="${i}">${b.schwere === 'fehler' ? ICON.warn : ICON.warn}<span><span class="t">${esc(b.text)}</span><small>${b.ids.map(id => { const e = v.elemente.find(x => x.id === id); const nr = ui.nummern.get(id); return e ? `Produkt ${R.kennVon(v.typen, e.typ)}${nr ? ` (Abteile ${nr[0]}–${nr[1]})` : ''}` : ''; }).join(', ')} – anzeigen</small></span></button>`).join('')}</div>` : `<div class="alles-gut">${ICON.ok}Alles passt: keine Überschneidungen, Türen frei, genug Platz vor den Produkten.</div>`}
@@ -510,7 +496,7 @@ function panelUebersicht() {
    --------------------------------------------------------------------- */
 function variantenLeiste() {
   $('varianten').innerHTML = `<span class="k-label">Varianten</span>` + P.varianten.map(x => { const z = R.zusammenfassung(x.elemente, x.typen);
-    return `<button class="var" data-aktion="variante" data-id="${x.id}" aria-current="${x.id === P.aktiv}" title="Doppelklick zum Umbenennen">${esc(x.name)} <small>${z.abteile} Abt.</small></button>`; }).join('')
+    return `<button class="var" data-aktion="variante" data-id="${x.id}" aria-current="${x.id === P.aktiv}" title="Doppelklick zum Umbenennen">${esc(x.name)} <small>${z.abteile ? z.abteile + ' Abt.' : z.spinde + ' Produkte'}</small></button>`; }).join('')
     + `<button class="var neu" data-aktion="varianteKopie" title="Aktuelle Variante kopieren und weiter ausprobieren">${ICON.plus}Variante</button>`;
 }
 function auswahlLeiste() {
@@ -518,7 +504,7 @@ function auswahlLeiste() {
   if (!els.length || ui.modus !== 'auswahl') { el.hidden = true; return; }
   const v = V(), typen = new Set(els.map(e => e.typ)), abt = els.reduce((s, e) => s + R.typMasse(R.artVon(v.typen, e.typ)).abteile, 0);
   const nr = els.length === 1 ? ui.nummern.get(els[0].id) : null;
-  el.innerHTML = `<span class="info"><b>${els.length === 1 ? `Produkt ${R.kennVon(v.typen, els[0].typ)}` : `${els.length} Produkte`}</b><small>${nr ? `Abteile ${nr[0]}–${nr[1]}` : `${abt} Abteile`}</small></span>
+  el.innerHTML = `<span class="info"><b>${els.length === 1 ? `Produkt ${R.kennVon(v.typen, els[0].typ)}` : `${els.length} Produkte`}</b><small>${nr ? `Abteile ${nr[0]}–${nr[1]}` : abt ? `${abt} Abteile` : R.typName(R.artVon(v.typen,els[0].typ))}</small></span>
     <select data-aktion="zuweisen" aria-label="Produktausführung">${typen.size > 1 ? '<option value="">Gemischt …</option>' : ''}${v.typen.map(t => `<option value="${t.id}" ${typen.size === 1 && typen.has(t.id) ? 'selected' : ''}>${R.kennVon(v.typen, t.id)} · ${esc(R.typName(t))}</option>`).join('')}</select>
     <button data-aktion="produktBearbeiten">${ICON.stift}Konfigurieren</button><span class="trenn"></span><button data-aktion="drehen" title="Drehen (R)">${ICON.drehen}Drehen</button><button data-aktion="duplizieren" title="Reihe verlängern (⌘D)">${ICON.kopie}Verlängern</button>
     <button data-aktion="reihe" title="Ganze Reihe wählen">${ICON.reihe}Reihe</button><span class="trenn"></span><button class="weg" data-aktion="loeschen" title="Entfernen (Entf)">${ICON.weg}</button>`;
@@ -537,12 +523,12 @@ function projekteZeigen(an = true, neuLaden = true) {
   $('projekte').hidden = $('schleier').hidden = !an; if (!an) return;
   speichernSofort();
   const lokal = projekte.filter(p => !p.konto).sort((a, b) => b.geaendert - a.geaendert);
-  const imKonto = kontoProjekte.map(it => { const c = projekte.find(p => p.konto?.id === it.id); return { p: c && c.konto.version >= it.version ? c : { name: it.name, raum: it.raum, anzahlVarianten: it.varianten, geaendert: Date.parse(it.geaendert) }, it }; });
+  const imKonto = kontoProjekte.map(it => { const c = projekte.find(p => p.konto?.id === it.id); return { p: c && c.konto.version >= it.version ? c : { name: it.name, ablage:it.ablage, raum: it.raum, anzahlVarianten: it.varianten, geaendert: Date.parse(it.geaendert) }, it }; });
   const staff = nutzer?.kind === 'staff';
   $('projekte').innerHTML = `<header><h2>Projekte</h2><button class="knopf zart klein" data-aktion="projekteZu" aria-label="Schließen">${ICON.zu}</button></header>
-  <div class="liste">${nutzer ? `<div class="gruppe">${staff ? 'Raumprojekte (Ihre und betreute Kunden)' : 'In Ihrem Kundenkonto'}</div>${imKonto.map(({ p, it }) => projektZeile(p, { kid: it.id, status: it.status, kunde: staff ? it.kunde : '' })).join('') || '<p class="klein" style="margin:4px">Noch keine Raumprojekte im Konto.</p>'}`
+  <div class="liste">${nutzer ? `<div class="gruppe">${staff ? 'Raumprojekte (Ihre und betreute Kunden)' : 'In Ihrem Kundenkonto'}</div>${imKonto.filter(({p})=>p.ablage!=='angefangen').map(({ p, it }) => projektZeile(p, { kid: it.id, status: it.status, kunde: staff ? it.kunde : '' })).join('') || '<p class="klein" style="margin:4px">Noch keine Raumprojekte im Konto.</p>'}`
     : `<div class="anmelden"><b>Raumplanungen im Kundenkonto</b>Angemeldet liegen Ihre Projekte auf jedem Gerät bereit, und Ihr SCHÄFER-Vertrieb kann mit Ihnen daran arbeiten.<button class="knopf primaer klein" data-aktion="anmelden">Anmelden</button></div>`}
-    ${lokal.length ? `<div class="gruppe">Auf diesem Gerät</div>${lokal.map(p => projektZeile(p)).join('')}` : ''}</div>
+    ${lokal.length ? `<div class="gruppe">Auf diesem Gerät</div>${lokal.filter(p=>p.ablage!=='angefangen').map(p => projektZeile(p)).join('')}` : ''}<details open><summary class="gruppe">Angefangene Raumplanungen</summary>${imKonto.filter(({p})=>p.ablage==='angefangen').map(({p,it})=>projektZeile(p,{kid:it.id,status:it.status})).join('')}${lokal.filter(p=>p.ablage==='angefangen').map(p=>projektZeile(p)).join('')}</details></div>
   <footer><button class="knopf primaer" data-aktion="projektNeu">${ICON.plus}Neues Raumprojekt</button><button class="knopf zart" data-aktion="projektImport">Projekt aus Datei öffnen</button>
     <span class="hinweis">${nutzer ? `Angemeldet als ${esc(nutzer.name || nutzer.email)}${nutzer.firma ? ` (${esc(nutzer.firma)})` : ''} · <a href="#" data-aktion="abmelden">Abmelden</a>` : 'Ohne Anmeldung bleiben Projekte in diesem Browser. Als Datei gesichert, lassen sie sich auf jedem Gerät öffnen.'}</span></footer>`;
   if (nutzer && neuLaden) S.kontoListe().then(l => { kontoProjekte = l; if (!$('projekte').hidden) projekteZeigen(true, false); }).catch(e => toast(e.message));
@@ -558,15 +544,23 @@ async function kontoProjektOeffnen(id, erzwingen = false) {
   }
   projektOeffnen(q);
 }
-async function insKonto(p) {
-  try { const r = await S.kontoAnlegen(p); p.konto = { id: r.id, version: r.version, status: r.status, vorgaenge: [] }; kontoProjekte.unshift(r); speichernSofort(); if (p === P) aktualisieren({ panel: false }); toast(`„${p.name}“ liegt jetzt in Ihrem Konto.`); }
-  catch (e) { toast(e.message); }
+const kontoAnlagen = new Map();
+async function insKonto(p, {automatisch=false} = {}) {
+  if(!p || !nutzer)return;
+  if(p.konto){if(!automatisch){p.ablage='gespeichert';speichern();}return;}
+  if(kontoAnlagen.has(p.id))return kontoAnlagen.get(p.id);
+  if(!automatisch)p.ablage='gespeichert';
+  const job = (async()=>{
+  try { const r = await S.kontoAnlegen(p); p.konto = { id: r.id, version: r.version, status: r.status, vorgaenge: [] }; kontoProjekte.unshift(r); speichernSofort(); if (p === P) aktualisieren({ panel: false }); if(!automatisch)toast(`„${p.name}“ liegt jetzt in Ihrem Konto.`); if(p===P)kontoSyncBald(); }
+  catch (e) { toast('Gerätesicherung vorhanden; Kontosicherung fehlgeschlagen: '+e.message); }
+  finally{kontoAnlagen.delete(p.id);}
+  })();kontoAnlagen.set(p.id,job);return job;
 }
 async function anmeldenAblauf() {
   if (!(await anmelden())) return false;
   try { nutzer = kontoFaehig((await requestJson('/api/auth/ich')).user); } catch { nutzer = null; }
   kontoAnzeige();
-  if (nutzer && !P.konto) toast('Angemeldet. Soll dieses Projekt ins Konto?', { text: 'Ins Konto übernehmen', fn: () => insKonto(P) });
+  if (nutzer && !P.konto) await insKonto(P,{automatisch:true});
   if (!$('projekte').hidden) projekteZeigen();
   return !!nutzer;
 }
@@ -621,8 +615,9 @@ function herunterladen(blob, name) { const a = document.createElement('a'); a.hr
 const dateiname = (endung) => `${P.name} – ${V().name}`.replace(/[\\/:*?"<>|]+/g, '-') + endung;
 function drucken() {
   const svg = druckSvg(planZustand(), { projekt: P.name, variante: V().name });
+  const papier = ['A0','A1','A2','A3','A4'].includes(P.raum.plan?.papier) ? P.raum.plan.papier : 'A4', quer=P.raum.plan?.ausrichtung !== 'hoch';
   const w = open('', '_blank'); if (!w) { toast('Bitte Pop-ups für diese Seite erlauben, um den Plan zu drucken.'); return; }
-  w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dateiname(''))}</title><link rel="stylesheet" href="/vendor/fonts/open-sans.css"><style>@page{size:A4 landscape;margin:0}html,body{margin:0;background:#fff}svg{display:block;width:297mm;height:210mm}</style></head><body>${svg}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
+  w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dateiname(''))}</title><link rel="stylesheet" href="/vendor/fonts/open-sans.css"><style>@page{size:${papier} ${quer?'landscape':'portrait'};margin:0}html,body{margin:0;background:#fff}svg{display:block}</style></head><body>${svg}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
   w.document.close();
 }
 // Delegierte Klicks für Panel, Leisten, Projekte
@@ -639,8 +634,7 @@ document.addEventListener('click', ev => {
     anschlag: () => aendern(p => { p.raum.oeffnungen.find(o => o.id === ui.raumAuswahl.id).anschlag = d.rechts ? 'rechts' : 'links'; }),
     artOeffnen: () => { ui.artOffen = ui.artOffen === d.id ? null : d.id; ui.artAktiv = d.id; panelZeigen(); },
     artNeu: produktWaehlen, produktBearbeiten: () => produktBearbeiten(d.id),
-    artWeg: () => { const n = v.elemente.filter(e => e.typ === d.id).length; const rest = v.typen.find(t => t.id !== d.id); aendern((_, v) => { v.typen = v.typen.filter(t => t.id !== d.id); v.elemente = v.elemente.filter(e => e.typ !== d.id); }); ui.artOffen = null; ui.artAktiv = rest.id; panelZeigen(); if (n) toast(`Produktausführung und ${n} Produkte entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
-    wert: () => { const t = v.typen.find(x => x.id === ui.artOffen); const alt = v.typen.map(x => ({ ...x, werte: { ...x.werte } })); aendern((_, v) => { const tt = v.typen.find(x => x.id === t.id); tt.werte = werteBereinigen({ ...tt.werte, [d.c]: d.v }); v.elemente = R.reihenNeuPacken(v.elemente, alt, v.typen); }); if (['abteile', 'abteilbreite', 'unterbau'].includes(d.c)) folgenMelden('Maße geändert'); },
+    artWeg: () => { const n = v.elemente.filter(e => e.typ === d.id).length; if(n){toast('Diese Ausführung wird noch im Raum verwendet.');return;} const rest = v.typen.find(t => t.id !== d.id); aendern((_, v) => { v.typen = v.typen.filter(t => t.id !== d.id); v.elemente = v.elemente.filter(e => e.typ !== d.id); }); ui.artOffen = null; ui.artAktiv = rest.id; panelZeigen(); if (n) toast(`Produktausführung und ${n} Produkte entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
     einzeln: () => einzelnSetzen(d.id || ui.artAktiv),
     artAktiv: () => { ui.artAktiv = d.id; panelZeigen(); },
     wandModus: () => modus('wand'), ausrichtung: () => { ui.ausrichtung = d.v; panelZeigen(); },
@@ -651,7 +645,6 @@ document.addEventListener('click', ev => {
     gang: () => aendern((_, v) => { v.gang = Number(d.v); }),
     variante: () => { if (ev.detail === 2) { frage('Variante umbenennen', v.name, '').then(n => { if (n?.trim()) aendern((_, v) => { v.name = n.trim().slice(0, 40); }); }); return; } if (d.id !== P.aktiv) { aendern(p => { p.aktiv = d.id; }, { merken: false }); ui.auswahl.clear(); } },
     varianteKopie: () => { const k = { ...structuredClone(v), id: R.neueId('v'), name: S.naechsterName(P), erstellt: Date.now() }; aendern(p => { p.varianten.push(k); p.aktiv = k.id; }); toast(`${k.name} angelegt – ändern Sie nach Belieben, ${v.name} bleibt erhalten.`); },
-    breiter: () => varianteMitBreite(Number(d.v)),
     drucken, svg: () => herunterladen(new Blob([druckSvg(planZustand(), { projekt: P.name, variante: V().name })], { type: 'image/svg+xml' }), dateiname('.svg')),
     png: () => fetch(szene.bild()).then(r => r.blob()).then(b => herunterladen(b, dateiname('.png'))),
     datei: () => herunterladen(S.alsDatei(P), dateiname('.raumplan.json')),
@@ -683,7 +676,7 @@ document.addEventListener('click', ev => {
         projekteZeigen(true, false);
       });
     },
-    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Umkleide'); projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); if (nutzer) await insKonto(q); }); },
+    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Neue Raumplanung'); q.varianten[0].typen=[];q.ablage='gespeichert'; projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); if (nutzer) await insKonto(q); }); },
     kontoOeffnen: () => { kontoProjektOeffnen(d.kid); projekteZeigen(false); },
     insKonto: async () => { await insKonto(projekte.find(p => p.id === d.id)); projekteZeigen(true, false); },
     anmelden: () => anmeldenAblauf(),
@@ -774,7 +767,7 @@ async function start() {
     }
   }
   kontoAnzeige();
-  if (nutzer && P.konto) S.kontoListe().then(l => { kontoProjekte = l; const it = l.find(x => x.id === P.konto.id); if (it && it.version > P.konto.version) kontoProjektOeffnen(it.id, true); }).catch(() => {});
+  if (nutzer && P.konto) await S.kontoListe().then(l => { kontoProjekte = l; const it = l.find(x => x.id === P.konto.id); if (it && it.version > P.konto.version) return kontoProjektOeffnen(it.id, true); }).catch(() => {});
   const q = new URLSearchParams(location.search), k = { a: 'abteile', b: 'abteilbreite', u: 'unterbau', v: 'verschluss', k: 'korpus', t: 'tuer' };
   if ([...q.keys()].some(x => k[x])) {
     const werte = werteBereinigen(Object.fromEntries(Object.entries(k).filter(([x]) => q.has(x)).map(([x, c]) => [c, q.get(x)])));
@@ -787,6 +780,7 @@ async function start() {
   rueckkehrUebernehmen(); aktualisieren(); ansicht('3d'); speichern();
 }
 if (bereich === 'rack') { const logo = document.querySelector('.gh-logo'); logo.href = '/rack'; logo.querySelector('img').src = '/assets/img/schaefer-it-systems-logo.png'; logo.querySelector('img').alt = 'SCHÄFER IT-Systems'; }
+$('btnSpeichern').onclick = async () => { const name = await frage('Raumplanung speichern',P.name,'');if(!name?.trim())return;P.name=name.trim().slice(0,80);P.ablage='gespeichert';speichernSofort();if(nutzer){if(P.konto)await kontoSync();else await insKonto(P);}aktualisieren();toast('Raumplanung unter ihrem Namen gespeichert.'); };
 window.addEventListener('pagehide', speichernSofort);
 document.addEventListener('visibilitychange', () => { if (document.hidden) speichernSofort(); });
 start().catch(e => { console.error(e); $('fehler').hidden = false; });

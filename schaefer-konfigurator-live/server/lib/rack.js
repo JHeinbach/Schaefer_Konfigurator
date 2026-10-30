@@ -1,22 +1,8 @@
 /* =====================================================================
-   SCHÄFER Konfigurator Live – Rack-Bereich (/rack, /rack/intern)
-   ---------------------------------------------------------------------
-   Inhalt
-     1. Adressen erkennen: isRackPath(pathname)
-     2. Seite zusammensetzen: rackHtml() – rack/src/00-head.html (+ Gestaltungsebenen NN-*.css) + alle Bausteine NN-*.js
-        als EIN Modul (wie tools/build-konfigurator.mjs für den Kundenkonfigurator)
-     3. Ausliefern: serveRack(req, res, user, pathname)
-        • /rack, /rack/assets/…: mit Mitarbeiter- ODER Kundenkonto (eine Infrastruktur, Konten gelten
-          für beide Bereiche); ohne Anmeldung die Anmeldeseite (RACK_OEFFENTLICH=1 öffnet für Gäste);
-          Mitarbeiter nur mit Bereich IT Systems oder beiden (sonst Hinweisseite „kein Zugriff“)
-        • /rack/intern/…: Mitarbeiterbereich für IT-Racks – dieselbe Anwendung wie /intern, mit
-          Bereichskennung data-bereich="rack" (Listen zeigen nur Rack-Produkte und -Konfigurationen)
-        • Bilder aus rack/assets mit „private“-Cache (nie im CDN)
-
-   Der Rack-Bereich ist versteckt: kein Link im Kundenkonfigurator, Einstieg über das Konto-Menü im
-   Mitarbeiterbereich oder die direkte Adresse. Davor liegt immer auch der Entwickler-Zugangsschutz
-   (Middleware bzw. server/app.js). Die Dateien liegen außerhalb von public/, damit Vercel sie nie
-   ohne diese Prüfung ausliefert (vercel.json: Umleitung auf die Funktion, includeFiles rack/**).
+   SCHÄFER Rack-Konfigurator
+   Inhalt: Kundenansicht und Modellassets nach gemeinsamem Entwicklerzugang,
+   Mitarbeiter-Shell unter /rack/intern. Jede Mitarbeiter-API prüft Konto,
+   Rolle und Bereich. Laufzeit aus denselben lokalen Modellbausteinen.
    ===================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';

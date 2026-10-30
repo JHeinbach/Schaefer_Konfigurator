@@ -95,13 +95,15 @@ export function createSzene3D(host, app) {
     const umgebung = new THREE.Mesh(new THREE.CircleGeometry(80, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#DADDE0', roughness: 1 }));
     umgebung.position.set(M((geo.box.x0 + geo.box.x1) / 2), -0.004, M((geo.box.y0 + geo.box.y1) / 2)); umgebung.receiveShadow = true; raumGruppe.add(umgebung);
     // Wände je Teilstrecke, mit Öffnungen; jede Wand ist eine eigene Gruppe (blendet sich aus, wenn sie vor der Kamera steht)
+    const wandOffset = new Map();
     geo.segmente.forEach((s, si) => {
+      const offset=wandOffset.get(s.wand)||0;wandOffset.set(s.wand,offset+s.laenge);
       const g = new THREE.Group(); g.userData.n = new THREE.Vector3(s.n.x, 0, s.n.y); g.userData.mitte = new THREE.Vector3(M((s.a.x + s.b.x) / 2), 0, M((s.a.y + s.b.y) / 2));
       const w = { a: s.a, dir: s.dir, n: s.n };
       // Außenecken schließen: die Wand, die dort endet, läuft um die Wandstärke weiter (Innenecken nicht – sonst ragte sie in den Raum)
       const naechste = geo.segmente[(si + 1) % geo.segmente.length], aussenEcke = naechste.dir.x * s.n.x + naechste.dir.y * s.n.y > 1e-6;
       const ext = 0, extEnde = aussenEcke ? (s.bogen ? 40 : t) : 0;
-      const auf = oe.filter(o => !s.bogen && o.wand === s.wand).map(o => ({ o, a: o.pos - o.breite / 2, b: o.pos + o.breite / 2 })).sort((p, q) => p.a - q.a);
+      const auf = oe.filter(o => o.wand === s.wand).map(o => ({ o, a: Math.max(0,o.pos - o.breite / 2-offset), b: Math.min(s.laenge,o.pos + o.breite / 2-offset) })).filter(o=>o.b>o.a).sort((p, q) => p.a - q.a);
       let x = -ext;
       for (const { o, a, b } of auf) {
         if (a > x) g.add(quader(matWand, x, a, 0, H, 0, t, w));
