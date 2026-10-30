@@ -13,8 +13,8 @@
 import { go, pageHead, helpBox, fail, esc, icon, api, toast, $, $$ } from './app.js';
 import { fmtDateTime, relTime, confirmDialog } from '../ui.js';
 
-const ICON = { customers: 'users', profiles: 'user', quotes: 'inbox', access_codes: 'key', products: 'box', product_versions: 'layers', assets: 'image' };
-const TARGET = { customers: id => `/intern/kunden/${id}`, quotes: id => `/intern/konfigurationen/${encodeURIComponent(id)}`, profiles: () => '/intern/team', access_codes: () => '/intern/zugangscodes', products: id => `/intern/produkte/${encodeURIComponent(id)}` };
+const ICON = { customers: 'users', profiles: 'user', quotes: 'inbox', access_codes: 'key', products: 'box', product_versions: 'layers', assets: 'image', room_projects: 'layers' };
+const TARGET = { customers: id => `/intern/kunden/${id}`, quotes: id => `/intern/konfigurationen/${encodeURIComponent(id)}`, profiles: () => '/intern/team', access_codes: () => '/intern/zugangscodes', products: id => `/intern/produkte/${encodeURIComponent(id)}`, room_projects: id => `/raum?projekt=${encodeURIComponent(id)}` };
 const detailText = d => Object.entries(d || {}).filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join(' · ');
 
 export async function render(el) {
@@ -38,7 +38,7 @@ export async function render(el) {
       try {
         const res = await api(`/api/intern/papierkorb/${x.id}/wiederherstellen`, { method: 'POST' });
         const target = TARGET[res.art] ? TARGET[res.art](res.objekt) : null;
-        toast(`${x.typ} wiederhergestellt.${res.hinweis ? ' ' + res.hinweis : ''}`, { kind: 'ok', ms: 9000, ...(target ? { action: 'Öffnen', onAction: () => go(target) } : {}) });
+        toast(`${x.typ} wiederhergestellt.${res.hinweis ? ' ' + res.hinweis : ''}`, { kind: 'ok', ms: 9000, ...(target ? { action: 'Öffnen', onAction: () => (target.startsWith('/intern') ? go(target) : location.assign(target)) } : {}) });
         load().catch(fail);
       } catch (e) { b.disabled = false; fail(e); }
     });

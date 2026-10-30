@@ -112,6 +112,12 @@ export const config = {
     replyTo: String(env.MAIL_ANTWORT_AN || '').trim(),
   },
 
+  /* Raumplaner: Grundriss-Bild per KI auswerten (Claude). Ohne Schlüssel bietet der Raumplaner nur das Nachzeichnen von Hand an. */
+  raumKi: {
+    key: String(env.ANTHROPIC_API_KEY || '').trim(),
+    model: String(env.RAUM_KI_MODELL || 'claude-opus-5-5').trim(),
+  },
+
   /* Öffentliche Adresse (für Einladungslinks); auf Vercel automatisch */
   publicUrl: (env.OEFFENTLICHE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && STAGE === 'produktion' ? 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL : '') || '').replace(/\/+$/, ''),
 };

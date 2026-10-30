@@ -6,7 +6,7 @@
      1. withActor(): Löschen mit Namen der handelnden Person (landet im Papierkorb unter „gelöscht von“)
      2. Liste des Papierkorbs (neueste zuerst, Suche)
      3. Wiederherstellen: Kunde, Teammitglied, Konfiguration (samt Positionen, Merkmalen, Verlauf),
-        Zugangscode, Produkt, Produktversion, Datei – einschließlich früherer Verknüpfungen
+        Zugangscode, Produkt, Produktversion, Datei, Raumprojekt – einschließlich früherer Verknüpfungen
         (Konfigurationen ↔ Kunde, betreute Kunden ↔ Teammitglied), soweit sie noch frei sind
 
    Die Kopie legt die Datenbank selbst an (Trigger keep_deleted_record), bevor eine Zeile gelöscht
@@ -27,13 +27,13 @@ export function withActor(actor, fn) {
 }
 
 /* 2. Liste */
-const TYPES = /** @type {const} */ ({ customers: 'Kunde', profiles: 'Teammitglied', quotes: 'Konfiguration', access_codes: 'Zugangscode', products: 'Produkt', product_versions: 'Produktversion', assets: 'Datei' });
+const TYPES = /** @type {const} */ ({ customers: 'Kunde', profiles: 'Teammitglied', quotes: 'Konfiguration', access_codes: 'Zugangscode', products: 'Produkt', product_versions: 'Produktversion', assets: 'Datei', room_projects: 'Raumprojekt' });
 /**
  * @typedef {{ id: number, art: string, typ: string, objekt: string, bezeichnung: string, geloeschtAm: import('./database.types.js').Timestamp,
  *   geloeschtVon: string, wiederhergestelltAm: import('./database.types.js').Timestamp | null, wiederhergestelltVon: string | null, details: Record<string, unknown> }} TrashDto
  */
 /** @param {any} r @returns {TrashDto} */
-const toDto = r => ({ id: Number(r.id), art: r.table_name, typ: /** @type {Record<string, string>} */ (TYPES)[r.table_name] || r.table_name, objekt: r.record_id, bezeichnung: r.label,
+const toDto = r => ({ id: Number(r.id), art: r.table_name, typ: /** @type {Record<string, string>} */ (TYPES)[r.table_name] || r.table_name, objekt: r.record_id, bezeichnung: r.label || (r.table_name === 'room_projects' ? String(r.data?.name || '') : ''),
   geloeschtAm: r.deleted_at, geloeschtVon: r.deleted_by, wiederhergestelltAm: r.restored_at, wiederhergestelltVon: r.restored_by, details: summary(r.table_name, r.data, r.related) });
 /** Kurze, verständliche Angaben zur gelöschten Zeile (ohne Passwort-Hashes o. Ä.) */
 function summary(table, d, rel) {
@@ -43,12 +43,13 @@ function summary(table, d, rel) {
   if (table === 'access_codes') return { code: '…' + (d.hint || ''), fuer: d.label, minuten: d.minutes };
   if (table === 'products' || table === 'assets') return { name: d.name, id: d.id };
   if (table === 'product_versions') return { produkt: d.product_id, version: d.version };
+  if (table === 'room_projects') return { name: d.name, status: d.status, vorgaenge: (d.quote_numbers || []).join(', ') };
   return {};
 }
 /** @param {{ suche?: string, limit?: number }} [opts] @returns {Promise<TrashDto[]>} */
 export async function list({ suche = '', limit = 300 } = {}) {
   const s = '%' + String(suche).slice(0, 80).replace(/[%_\\]/g, '\\$&') + '%';
-  const rows = await q.all(`SELECT * FROM deleted_records WHERE label ILIKE $1 OR deleted_by ILIKE $1 OR record_id ILIKE $1
+  const rows = await q.all(`SELECT * FROM deleted_records WHERE label ILIKE $1 OR deleted_by ILIKE $1 OR record_id ILIKE $1 OR (table_name = 'room_projects' AND data ->> 'name' ILIKE $1)
     ORDER BY id DESC LIMIT $2`, s, Math.max(1, Math.min(1000, limit)));
   return rows.map(toDto);
 }
@@ -132,6 +133,14 @@ export async function restore(id, actor) {
       if (await exists(r.table_name, key[0], ...key.slice(1))) throw conflict('Diesen Eintrag gibt es bereits wieder.', 'Er wurde vermutlich schon wiederhergestellt.');
       if (r.table_name === 'product_versions' && !(await exists('products', 'id = $1', d.product_id))) throw conflict('Das Produkt zu dieser Version fehlt.', 'Bitte zuerst das Produkt aus dem Papierkorb wiederherstellen.');
       await insertRow(r.table_name, d);
+    } else if (r.table_name === 'room_projects') {
+      if (await exists('room_projects', 'id = $1', d.id)) throw conflict('Dieses Raumprojekt gibt es bereits wieder.', 'Es wurde vermutlich schon wiederhergestellt.');
+      const row = { ...d };
+      if (row.customer_id && !(await exists('customers', 'id = $1', row.customer_id))) row.customer_id = null;
+      if (row.sales_user_id && !(await exists('profiles', 'id = $1', row.sales_user_id))) row.sales_user_id = null;
+      // ohne Kunde und ohne Betreuung bliebe es unsichtbar: dann als Anfrage im Eingang
+      if (!row.customer_id && !row.sales_user_id) row.status = 'SUBMITTED';
+      await insertRow('room_projects', row);
     } else {
       throw new HttpError(400, 'Diese Art Eintrag lässt sich nicht wiederherstellen.', { hinweis: 'Bitte das Entwicklungsteam informieren.', code: 'papierkorb_art' });
     }

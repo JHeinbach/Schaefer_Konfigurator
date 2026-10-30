@@ -245,6 +245,10 @@ function renderHead() {
   const key = (marked.length ? marked : vis.filter(c => c.display === 'swatches').slice(0, 2)).map(c => nameOfV(c, s[c.id]));
   $('#cfgSub').innerHTML = `${dims ? `<span><b class="num">${esc(fmtDims(dims))}</b></span>` : ''}${key.map(k => `<span>${esc(k)}</span>`).join('')}<span class="num">${esc(st.art)}</span>`;
   $('#cfgTag').innerHTML = `<span class="dotc"></span>${esc(dl.label)} · ${esc(dl.days)}`;
+  // Kleiderspind: Einstieg in den Raumplaner mit der aktuellen Auswahl als erster Spindart
+  const raum = $('#raumLink'), spind = DEF.model?.type === 'builder' && DEF.model.builder === 'locker';
+  raum.hidden = !spind;
+  if (spind) raum.href = '/raum?' + new URLSearchParams(Object.entries({ a: 'abteile', b: 'abteilbreite', u: 'unterbau', v: 'verschluss', k: 'korpus', t: 'tuer' }).filter(([, c]) => s[c] != null).map(([k, c]) => [k, String(s[c])])).toString();
 }
 function stepFlags() { return {}; }
 // Kurzfassung der Auswahl je Kategorie (unter der Überschrift)
