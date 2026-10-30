@@ -8,7 +8,8 @@
      4. Aktionen: Drehen, Duplizieren (Reihe verlängern), Löschen, Spindart zuweisen, Wand füllen,
         Doppelreihe, Raum automatisch füllen, breitere/schmalere Abteile als neue Variante
      5. Planungsschritte: Raum, Spinde, Aufstellen, Übersicht
-     6. Varianten und Projekte (Leiste unten, Projektliste links, Datei)
+     6. Varianten und Projekte (Leiste unten, Projektliste links, Datei); Kundenkonto: Speichern mit Versionsprüfung,
+        Projekte „Im Konto“ und „Auf diesem Gerät“, Anmelden, Raumanfrage (anfrage.js)
      7. Ansichten, Werkzeuge, Drucken/Exporte, Tastatur, Start
    ===================================================================== */
 import * as R from '/shared/raumplan.js';
@@ -18,6 +19,7 @@ import { createSzene3D } from './szene3d.js';
 import { createPlan2D, druckSvg, fmtM } from './plan2d.js';
 import * as S from './speicher.js';
 import { kiStarten } from './ki.js';
+import { anmelden, anfrage } from './anfrage.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,6 +55,9 @@ const verlauf = S.createVerlauf();
 const ui = { schritt: 'raum', ansicht: '3d', auswahl: new Set(), hover: null, modus: 'auswahl', raumAuswahl: null, linien: [], vorschau: null, artAktiv: null, artOffen: null,
   optionen: { masse: true, nummern: true, tueren: true }, ausrichtung: 'start', anzahlInsel: 5, ablageTyp: null, befunde: [], gaenge: new Map(), nummern: new Map(), hintergrund: null, zeichnen: null };
 const V = () => P.varianten.find(v => v.id === P.aktiv) || P.varianten[0];
+// Angemeldete Person, die im Konto speichern darf (Kunde oder Mitarbeiter Betriebseinrichtungen), und Raumprojekte im Konto
+let nutzer = null, kontoProjekte = [];
+const sync = { laeuft: null, nochmal: false, veraltet: false };
 // Auswahlmöglichkeiten wie im Produkt „spind“ (werden vom Server übernommen, wenn erreichbar)
 let OPT = {
   abteile: [['2', '2 Abteile'], ['3', '3 Abteile'], ['4', '4 Abteile']], abteilbreite: [['300', '300 mm'], ['400', '400 mm']],
@@ -100,7 +105,40 @@ function speichern() {
     const i = projekte.findIndex(p => p.id === P.id); if (i < 0) projekte.unshift(P); else projekte[i] = P;
     const f = S.alleSpeichern(projekte); if (f) toast(f);
     S.aktivMerken(P.id);
+    if (P.konto && nutzer) kontoSyncBald();
   }, 250);
+}
+/* Konto: Änderungen gesammelt nach kurzer Pause speichern, immer nacheinander; bei fremder Änderung nichts überschreiben */
+let syncTimer = 0;
+function syncAnzeige(zustand, text) {
+  const el = $('sync');
+  if (!nutzer) { el.hidden = true; return; }
+  el.hidden = false; el.dataset.s = zustand;
+  el.textContent = text || { ok: 'Im Konto gespeichert', laeuft: 'Wird gespeichert …', lokal: 'Nur auf diesem Gerät' }[zustand] || '';
+}
+function kontoSyncBald() {
+  if (sync.veraltet) { syncAnzeige('fehler', 'Nicht gespeichert – neuerer Stand im Konto'); return; }
+  syncAnzeige('laeuft'); clearTimeout(syncTimer); syncTimer = setTimeout(kontoSync, 1200);
+}
+function kontoSync() {
+  clearTimeout(syncTimer); syncTimer = 0;
+  if (!P.konto || !nutzer || sync.veraltet) return Promise.resolve();
+  if (sync.laeuft) { sync.nochmal = true; return sync.laeuft; }
+  const proj = P;
+  sync.laeuft = (async () => {
+    try { const r = await S.kontoSpeichern(proj); proj.konto.version = r.version; speichernSofort(); syncAnzeige('ok'); }
+    catch (e) {
+      if (e.code === 'veraltet') { sync.veraltet = true; syncAnzeige('fehler', 'Nicht gespeichert – neuerer Stand im Konto'); toast(e.message, { text: 'Aktuellen Stand laden', fn: () => kontoProjektOeffnen(proj.konto.id, true) }); }
+      else if (e.status === 401) { nutzer = null; kontoAnzeige(); toast('Sie sind nicht mehr angemeldet. Ihre Änderungen bleiben in diesem Browser.', { text: 'Anmelden', fn: anmeldenAblauf }); }
+      else { syncAnzeige('fehler', 'Nicht gespeichert – neuer Versuch folgt'); setTimeout(() => { if (P === proj) kontoSyncBald(); }, 8000); }
+    } finally { sync.laeuft = null; if (sync.nochmal) { sync.nochmal = false; if (P === proj) kontoSyncBald(); } }
+  })();
+  return sync.laeuft;
+}
+function kontoAnzeige() {
+  $('kontoName').textContent = nutzer ? (nutzer.firma || nutzer.name || 'Konto') : 'Anmelden';
+  $('btnKonto').dataset.in = nutzer ? '1' : '';
+  syncAnzeige(P.konto ? 'ok' : 'lokal');
 }
 /** Änderung mit Rückgängig-Schritt. fn bekommt das Projekt und die aktive Variante. */
 function aendern(fn, { merken = true, panel = true } = {}) {
@@ -125,6 +163,7 @@ function aktualisieren({ panel = true } = {}) {
   kopf(); auswahlLeiste(); variantenLeiste();
   $('btnUndo').disabled = !verlauf.kannZurueck; $('btnRedo').disabled = !verlauf.kannVor;
   if ($('projektName') !== document.activeElement) $('projektName').value = P.name;
+  if (!sync.laeuft && !syncTimer) syncAnzeige(P.konto ? 'ok' : 'lokal');
   if (panel) panelZeigen();
 }
 const planZustand = () => ({ raum: P.raum, elemente: V().elemente, typen: V().typen, auswahl: ui.auswahl, hover: ui.hover, befunde: ui.befunde, gaenge: ui.gaenge, nummern: ui.nummern,
@@ -270,8 +309,15 @@ function inselSetzen() {
 }
 function einzelnSetzen(typ = ui.artAktiv) {
   const v = V(), g = R.raumGeometrie(P.raum), m = R.spindMasse(R.artVon(v.typen, typ).werte);
-  const f = R.fangen({ raum: P.raum, elemente: v.elemente, typen: v.typen }, { typ, x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 - m.tiefe / 2, rot: 0 }, { fang: 0, raster: 50 });
-  const e = { id: R.neueId(), typ, x: f.x, y: f.y, rot: f.rot };
+  // Nächster freier Platz zur Raummitte (Raster 25 cm, rund um die Mitte), damit nichts in einer Reihe landet
+  const c = { x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 - m.tiefe / 2 }, kandidaten = [];
+  for (let dx = -12000; dx <= 12000; dx += 250) for (let dy = -12000; dy <= 12000; dy += 250) kandidaten.push({ x: c.x + dx, y: c.y + dy, d: dx * dx + dy * dy });
+  kandidaten.sort((a, b) => a.d - b.d);
+  // frei = keine Überschneidung und keine neue Problemstelle (auch kein zu enger Gang vor diesem oder anderen Spinden)
+  const fehler = els => R.pruefen(P.raum, els, v.typen, { gang: v.gang }).befunde.filter(b => b.schwere === 'fehler').length, basis = fehler(v.elemente);
+  const frei = kandidaten.find(k => { const e = { id: 'neu', typ, x: k.x, y: k.y, rot: 0 }; return passt(e, v.elemente, v.typen) && fehler([...v.elemente, e]) <= basis; });
+  if (!frei) { toast('Im Raum ist kein freier Platz mehr für diesen Spind.'); return; }
+  const e = { id: R.neueId(), typ, x: frei.x, y: frei.y, rot: 0 };
   aendern((_, v) => v.elemente.push(e)); ui.auswahl = new Set([e.id]); aktualisieren({ panel: false });
 }
 function automatisch() {
@@ -410,6 +456,10 @@ function panelUebersicht() {
   ${P.varianten.map(x => { const zz = R.zusammenfassung(x.elemente, x.typen), bb = x.id === v.id ? ui.befunde.length : R.pruefen(P.raum, x.elemente, x.typen, { gang: x.gang }).befunde.length;
     return `<tr class="${x.id === v.id ? 'aktiv' : ''}"><td>${esc(x.name)}</td><td>${zz.spinde}</td><td>${zz.abteile}</td><td>${bb || '–'}</td><td>${x.id === v.id ? '' : `<button class="knopf klein zart" data-aktion="variante" data-id="${x.id}">Öffnen</button>`}</td></tr>`; }).join('')}</table>
   <div class="knoepfe" style="margin-top:10px">${breiten.includes('300') ? `<button class="knopf klein" data-aktion="breiter" data-v="400">${ICON.plus}Mit 400-mm-Abteilen ausprobieren</button>` : ''}${breiten.includes('400') ? `<button class="knopf klein" data-aktion="breiter" data-v="300">${ICON.plus}Mit 300-mm-Abteilen ausprobieren</button>` : ''}<button class="knopf klein" data-aktion="varianteKopie">${ICON.kopie}Kopie dieser Variante</button></div>
+  <h3>Anfrage</h3>
+  ${(P.anfragen || []).length || P.konto?.vorgaenge?.length ? `<p class="klein" style="margin:0 0 10px">Bereits angefragt: ${[...new Set([...(P.konto?.vorgaenge || []), ...(P.anfragen || []).flatMap(a => a.vorgaenge)])].map(esc).join(', ')}</p>` : ''}
+  <button class="knopf primaer voll" data-aktion="anfragen">${nutzer?.kind === 'staff' ? 'Als Vorgänge anlegen' : 'Unverbindlich anfragen'}</button>
+  <p class="klein">${nutzer?.kind === 'staff' ? 'Je Spindart ein Vorgang (Entwurf) mit Preisen und SAP-Positionen.' : 'Ihr SCHÄFER-Vertrieb erhält die Planung und meldet sich innerhalb von zwei Werktagen mit einem Angebot.'}</p>
   <h3>Weitergeben</h3>
   <div class="knoepfe zwei"><button class="knopf" data-aktion="drucken">Plan drucken / PDF</button><button class="knopf" data-aktion="svg">Plan als Zeichnung (SVG)</button><button class="knopf" data-aktion="png">3D-Bild speichern</button><button class="knopf" data-aktion="datei">Projekt als Datei</button></div>
   <p class="klein">Planungsentwurf: Bitte die Maße vor Ort prüfen. Ihr SCHÄFER-Vertrieb stimmt die Ausführung mit Ihnen ab.</p>`;
@@ -434,17 +484,64 @@ function auswahlLeiste() {
     <button data-aktion="reihe" title="Ganze Reihe wählen">${ICON.reihe}Reihe</button><span class="trenn"></span><button class="weg" data-aktion="loeschen" title="Entfernen (Entf)">${ICON.weg}</button>`;
   el.hidden = false;
 }
-function projektOeffnen(p) { speichernSofort(); P = p; verlauf.leeren(); ui.auswahl.clear(); ui.raumAuswahl = null; ui.hintergrund = S.bildLaden(P.id); raumSchluessel = ''; S.aktivMerken(P.id); aktualisieren(); }
+function projektOeffnen(p) { speichernSofort(); sync.veraltet = false; P = p; verlauf.leeren(); ui.auswahl.clear(); ui.raumAuswahl = null; ui.hintergrund = S.bildLaden(P.id); raumSchluessel = ''; S.aktivMerken(P.id); aktualisieren(); }
 function speichernSofort() { clearTimeout(speicherTimer); const i = projekte.findIndex(p => p.id === P.id); if (i < 0) projekte.unshift(P); else projekte[i] = P; const f = S.alleSpeichern(projekte); if (f) toast(f); }
-function projekteZeigen(an = true) {
+function projektZeile(p, { kid = '', status = '', kunde = '' } = {}) {
+  const z = (p.varianten || []).reduce((s, v) => Math.max(s, R.zusammenfassung(v.elemente, v.typen).abteile), 0);
+  const ref = kid ? `data-kid="${kid}"` : `data-id="${p.id}"`, aktuell = kid ? P.konto?.id === kid : p.id === P.id && !P.konto;
+  const info = p.varianten ? `${p.varianten.length} Variante${p.varianten.length > 1 ? 'n' : ''} · bis ${z} Abteile` : `${p.anzahlVarianten || 1} Variante${(p.anzahlVarianten || 1) > 1 ? 'n' : ''}`;
+  return `<div class="projekt" aria-current="${aktuell}"><span>${p.raum?.punkte ? umrissBild(p.raum, 76, 56) : ''}</span><button style="all:unset;cursor:pointer" data-aktion="${kid ? 'kontoOeffnen' : 'projektOeffnen'}" ${ref}><b>${esc(p.name)}${status === 'angefragt' ? '<span class="status">angefragt</span>' : ''}</b><span>${kunde ? esc(kunde) + ' · ' : ''}${info} · ${new Date(p.geaendert).toLocaleDateString('de-DE')}</span></button>
+    <span class="mehr">${!kid && nutzer ? `<button data-aktion="insKonto" data-id="${p.id}" title="Ins Konto übernehmen">${ICON.oeffnen}</button>` : ''}<button data-aktion="projektKopie" ${ref} title="Kopieren">${ICON.kopie}</button><button data-aktion="projektWeg" ${ref} title="Löschen">${ICON.weg}</button></span></div>`;
+}
+function projekteZeigen(an = true, neuLaden = true) {
   $('projekte').hidden = $('schleier').hidden = !an; if (!an) return;
   speichernSofort();
-  const liste = [...projekte].sort((a, b) => b.geaendert - a.geaendert);
+  const lokal = projekte.filter(p => !p.konto).sort((a, b) => b.geaendert - a.geaendert);
+  const imKonto = kontoProjekte.map(it => { const c = projekte.find(p => p.konto?.id === it.id); return { p: c && c.konto.version >= it.version ? c : { name: it.name, raum: it.raum, anzahlVarianten: it.varianten, geaendert: Date.parse(it.geaendert) }, it }; });
+  const staff = nutzer?.kind === 'staff';
   $('projekte').innerHTML = `<header><h2>Projekte</h2><button class="knopf zart klein" data-aktion="projekteZu" aria-label="Schließen">${ICON.zu}</button></header>
-  <div class="liste">${liste.map(p => { const z = p.varianten.reduce((s, v) => Math.max(s, R.zusammenfassung(v.elemente, v.typen).abteile), 0);
-    return `<div class="projekt" aria-current="${p.id === P.id}"><span>${umrissBild(p.raum, 76, 56)}</span><button style="all:unset;cursor:pointer" data-aktion="projektOeffnen" data-id="${p.id}"><b>${esc(p.name)}</b><span>${p.varianten.length} Variante${p.varianten.length > 1 ? 'n' : ''} · bis ${z} Abteile · ${new Date(p.geaendert).toLocaleDateString('de-DE')}</span></button>
-      <span class="mehr"><button data-aktion="projektKopie" data-id="${p.id}" title="Kopieren">${ICON.kopie}</button><button data-aktion="projektWeg" data-id="${p.id}" title="Löschen">${ICON.weg}</button></span></div>`; }).join('')}</div>
-  <footer><button class="knopf primaer" data-aktion="projektNeu">${ICON.plus}Neues Raumprojekt</button><button class="knopf zart" data-aktion="projektImport">Projekt aus Datei öffnen</button><span class="hinweis">Projekte werden in diesem Browser gespeichert. Als Datei gesichert, lassen sie sich auf jedem Gerät öffnen.</span></footer>`;
+  <div class="liste">${nutzer ? `<div class="gruppe">${staff ? 'Raumprojekte (Ihre und betreute Kunden)' : 'In Ihrem Kundenkonto'}</div>${imKonto.map(({ p, it }) => projektZeile(p, { kid: it.id, status: it.status, kunde: staff ? it.kunde : '' })).join('') || '<p class="klein" style="margin:4px">Noch keine Raumprojekte im Konto.</p>'}`
+    : `<div class="anmelden"><b>Raumplanungen im Kundenkonto</b>Angemeldet liegen Ihre Projekte auf jedem Gerät bereit, und Ihr SCHÄFER-Vertrieb kann mit Ihnen daran arbeiten.<button class="knopf primaer klein" data-aktion="anmelden">Anmelden</button></div>`}
+    ${lokal.length ? `<div class="gruppe">Auf diesem Gerät</div>${lokal.map(p => projektZeile(p)).join('')}` : ''}</div>
+  <footer><button class="knopf primaer" data-aktion="projektNeu">${ICON.plus}Neues Raumprojekt</button><button class="knopf zart" data-aktion="projektImport">Projekt aus Datei öffnen</button>
+    <span class="hinweis">${nutzer ? `Angemeldet als ${esc(nutzer.name || nutzer.email)}${nutzer.firma ? ` (${esc(nutzer.firma)})` : ''} · <a href="#" data-aktion="abmelden">Abmelden</a>` : 'Ohne Anmeldung bleiben Projekte in diesem Browser. Als Datei gesichert, lassen sie sich auf jedem Gerät öffnen.'}</span></footer>`;
+  if (nutzer && neuLaden) S.kontoListe().then(l => { kontoProjekte = l; if (!$('projekte').hidden) projekteZeigen(true, false); }).catch(e => toast(e.message));
+}
+/** Projekt aus dem Konto öffnen: Zwischenstand im Browser nur, wenn er so neu ist wie der im Konto */
+async function kontoProjektOeffnen(id, erzwingen = false) {
+  const it = kontoProjekte.find(x => x.id === id), c = projekte.find(p => p.konto?.id === id);
+  let q = c;
+  if (!c || erzwingen || (it && it.version > c.konto.version)) {
+    try { q = await S.kontoLaden(id); } catch (e) { toast(e.message); return; }
+    if (c) Object.assign(c, q, { id: c.id }); else projekte.unshift(q);
+    q = c || q;
+  }
+  projektOeffnen(q);
+}
+async function insKonto(p) {
+  try { const r = await S.kontoAnlegen(p); p.konto = { id: r.id, version: r.version, status: r.status, vorgaenge: [] }; kontoProjekte.unshift(r); speichernSofort(); if (p === P) aktualisieren({ panel: false }); toast(`„${p.name}“ liegt jetzt in Ihrem Konto.`); }
+  catch (e) { toast(e.message); }
+}
+async function anmeldenAblauf() {
+  if (!(await anmelden())) return false;
+  try { nutzer = kontoFaehig((await requestJson('/api/auth/ich')).user); } catch { nutzer = null; }
+  kontoAnzeige();
+  if (nutzer && !P.konto) toast('Angemeldet. Soll dieses Projekt ins Konto?', { text: 'Ins Konto übernehmen', fn: () => insKonto(P) });
+  if (!$('projekte').hidden) projekteZeigen();
+  return !!nutzer;
+}
+/** Nur Kunden und Mitarbeiter mit Konfigurationen im Bereich Betriebseinrichtungen speichern im Konto */
+const kontoFaehig = u => (u?.kind === 'kunde' || (u?.kind === 'staff' && (u.bereiche || []).includes('betrieb') && (u.perms || []).includes('konfigurationen')) ? u : null);
+function anfrageStarten() {
+  anfrage({ P, user: nutzer, R, ral, ralName, optVerschluss: OPT.verschluss, aktuellerNutzer: () => nutzer, anmelden: anmeldenAblauf,
+    bild: () => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const w = 640, h = Math.round(img.height * w / img.width), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); res(c.toDataURL('image/jpeg', 0.82)); }; img.onerror = rej; img.src = szene.bild(); }),
+    vorSenden: async () => { if (P.konto && nutzer) { speichernSofort(); await kontoSync(); if (sync.veraltet) throw new Error('Im Konto liegt ein neuerer Stand. Bitte zuerst den aktuellen Stand laden.'); } },
+    nachSenden: (r, v) => {
+      (P.anfragen ||= []).push({ am: Date.now(), variante: v.name, vorgaenge: r.vorgaenge, entwurf: !!r.entwurf });
+      if (nutzer && r.projekt && !P.konto) { P.konto = { id: r.projekt, version: 1, status: 'angefragt', vorgaenge: [] }; S.kontoLaden(r.projekt).then(k => { P.konto.version = k.konto.version; speichernSofort(); }).catch(() => {}); }
+      if (P.konto) { P.konto.status = 'angefragt'; P.konto.vorgaenge = [...(P.konto.vorgaenge || []), ...r.vorgaenge]; }
+      speichernSofort(); aktualisieren();
+    } });
 }
 
 /* ---------------------------------------------------------------------
@@ -477,8 +574,9 @@ function modus(m) {
   else band.hidden = true;
   aktualisieren();
 }
-function rueckgaengig() { const s = verlauf.rueckgaengig(P); if (s) { P = s; aktualisieren(); speichern(); } }
-function wiederholen() { const s = verlauf.wiederholen(P); if (s) { P = s; aktualisieren(); speichern(); } }
+// Der Kontostand (Version) gehört nicht zum Verlauf – sonst käme nach Rückgängig eine veraltete Version zum Server
+function rueckgaengig() { const s = verlauf.rueckgaengig(P); if (s) { s.konto = P.konto; P = s; aktualisieren(); speichern(); } }
+function wiederholen() { const s = verlauf.wiederholen(P); if (s) { s.konto = P.konto; P = s; aktualisieren(); speichern(); } }
 function herunterladen(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const dateiname = (endung) => `${P.name} – ${V().name}`.replace(/[\\/:*?"<>|]+/g, '-') + endung;
 function drucken() {
@@ -523,9 +621,34 @@ document.addEventListener('click', ev => {
     modusEnde: () => modus('auswahl'),
     projekteZu: () => projekteZeigen(false),
     projektOeffnen: () => { projektOeffnen(projekte.find(p => p.id === d.id)); projekteZeigen(false); },
-    projektKopie: () => { const q = { ...structuredClone(projekte.find(p => p.id === d.id)), id: R.neueId('p'), geaendert: Date.now() }; q.name += ' (Kopie)'; projekte.unshift(q); S.alleSpeichern(projekte); projekteZeigen(); },
-    projektWeg: () => { const q = projekte.find(p => p.id === d.id); frageJa(`„${q.name}“ löschen?`, 'Das Projekt mit allen Varianten wird aus diesem Browser entfernt.').then(ok => { if (!ok) return; projekte = projekte.filter(p => p.id !== d.id); S.bildSpeichern(d.id, null); if (!projekte.length) projekte.push(S.neuesProjekt()); S.alleSpeichern(projekte); if (P.id === d.id) projektOeffnen(projekte[0]); projekteZeigen(); }); },
-    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Umkleide'); projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); }); },
+    projektKopie: async () => {
+      let quelle = d.kid ? projekte.find(p => p.konto?.id === d.kid) : projekte.find(p => p.id === d.id);
+      if (!quelle && d.kid) { try { quelle = await S.kontoLaden(d.kid); } catch (e) { toast(e.message); return; } }
+      const q = { ...structuredClone(quelle), id: R.neueId('p'), geaendert: Date.now() }; delete q.konto; delete q.anfragen; q.name += ' (Kopie)';
+      projekte.unshift(q); S.alleSpeichern(projekte);
+      if (nutzer) await insKonto(q);
+      projekteZeigen();
+    },
+    projektWeg: () => {
+      const q = d.kid ? (projekte.find(p => p.konto?.id === d.kid) || kontoProjekte.find(x => x.id === d.kid)) : projekte.find(p => p.id === d.id);
+      const imKonto = !!d.kid;
+      frageJa(`„${q.name}“ löschen?`, imKonto ? 'Das Raumprojekt mit allen Varianten wird aus Ihrem Konto entfernt. Bereits gesendete Anfragen bleiben beim Vertrieb erhalten.' : 'Das Projekt mit allen Varianten wird aus diesem Browser entfernt.').then(async ok => {
+        if (!ok) return;
+        if (imKonto) { try { await S.kontoLoeschen(d.kid); } catch (e) { toast(e.message); return; } kontoProjekte = kontoProjekte.filter(x => x.id !== d.kid); }
+        const weg = projekte.filter(p => (imKonto ? p.konto?.id === d.kid : p.id === d.id));
+        projekte = projekte.filter(p => !weg.includes(p)); weg.forEach(p => S.bildSpeichern(p.id, null));
+        if (!projekte.length) projekte.push(S.neuesProjekt());
+        S.alleSpeichern(projekte);
+        if (weg.includes(P)) projektOeffnen(projekte[0]);
+        projekteZeigen(true, false);
+      });
+    },
+    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Umkleide'); projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); if (nutzer) await insKonto(q); }); },
+    kontoOeffnen: () => { kontoProjektOeffnen(d.kid); projekteZeigen(false); },
+    insKonto: async () => { await insKonto(projekte.find(p => p.id === d.id)); projekteZeigen(true, false); },
+    anmelden: () => anmeldenAblauf(),
+    abmelden: async () => { try { await requestJson('/api/auth/abmelden', { method: 'POST' }); } catch { /* Sitzung ist ohnehin weg */ } nutzer = null; kontoProjekte = []; kontoAnzeige(); projekteZeigen(true, false); toast('Abgemeldet. Projekte aus dem Konto bleiben als Zwischenstand in diesem Browser.'); },
+    anfragen: () => anfrageStarten(),
     projektImport: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const q = S.ausDatei(await i.files[0].text()); projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); toast(`„${q.name}“ geöffnet.`); } catch (e) { toast(e.message || 'Die Datei konnte nicht gelesen werden.'); } }; i.click(); },
   };
   if (A[d.aktion]) { ev.preventDefault(); A[d.aktion](); }
@@ -544,6 +667,7 @@ document.addEventListener('dragend', () => { if (ui.ablageTyp) { ui.ablageTyp = 
 $('schritte').addEventListener('click', ev => { const b = ev.target.closest('[data-schritt]'); if (b) schritt(b.dataset.schritt); });
 $('ansichten').addEventListener('click', ev => { const b = ev.target.closest('[data-ansicht]'); if (b) ansicht(b.dataset.ansicht); });
 $('btnUndo').onclick = rueckgaengig; $('btnRedo').onclick = wiederholen; $('btnPdf').onclick = drucken;
+$('btnAnfrage').onclick = anfrageStarten; $('btnKonto').onclick = () => (nutzer ? projekteZeigen(true) : anmeldenAblauf());
 $('btnProjekte').onclick = () => projekteZeigen(true); $('schleier').onclick = () => projekteZeigen(false);
 $('projektName').addEventListener('change', ev => aendern(p => { p.name = ev.target.value.trim().slice(0, 80) || 'Umkleide'; }));
 addEventListener('keydown', ev => {
@@ -595,7 +719,22 @@ const szene = createSzene3D($('v3d'), app);
 const plan = createPlan2D($('v2d'), app);
 // Aus dem Konfigurator: ?a=3&b=300&u=sitzbank&v=zylinder&k=7035&t=5010 übernimmt den dort gewählten Spind als Spindart
 async function start() {
-  await produktLaden();
+  const [, ich] = await Promise.all([produktLaden(), requestJson('/api/auth/ich', { timeoutMs: 10000 }).catch(() => null)]);
+  nutzer = kontoFaehig(ich?.user);
+  if (nutzer?.kind === 'staff') $('btnAnfrage').querySelector('span').textContent = 'Als Vorgänge anlegen';
+  // Link mit ?projekt=<Konto-Id> (Portal, Mitarbeiterbereich, Papierkorb): Projekt aus dem Konto öffnen
+  const pid = new URLSearchParams(location.search).get('projekt');
+  if (pid) {
+    history.replaceState(null, '', location.pathname);
+    if (!nutzer && !(await anmelden({ grund: 'Bitte melden Sie sich an, um diese Raumplanung zu öffnen.' }))) toast('Ohne Anmeldung lässt sich diese Raumplanung nicht öffnen.');
+    else {
+      if (!nutzer) { try { nutzer = kontoFaehig((await requestJson('/api/auth/ich')).user); } catch { nutzer = null; } }
+      try { const q = await S.kontoLaden(pid); const c = projekte.find(p => p.konto?.id === pid); if (c) Object.assign(c, q, { id: c.id }); else projekte.unshift(q); P = c || q; }
+      catch (e) { toast(e.message); }
+    }
+  }
+  kontoAnzeige();
+  if (nutzer && P.konto) S.kontoListe().then(l => { kontoProjekte = l; const it = l.find(x => x.id === P.konto.id); if (it && it.version > P.konto.version) kontoProjektOeffnen(it.id, true); }).catch(() => {});
   const q = new URLSearchParams(location.search), k = { a: 'abteile', b: 'abteilbreite', u: 'unterbau', v: 'verschluss', k: 'korpus', t: 'tuer' };
   if ([...q.keys()].some(x => k[x])) {
     const werte = werteBereinigen(Object.fromEntries(Object.entries(k).filter(([x]) => q.has(x)).map(([x, c]) => [c, q.get(x)])));

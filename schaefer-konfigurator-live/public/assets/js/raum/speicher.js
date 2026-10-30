@@ -8,8 +8,11 @@
      2. Lesen und Schreiben (localStorage, Fehler werden gemeldet, nie stillschweigend verschluckt)
      3. Verlauf: Rückgängig/Wiederholen je Projekt (Schnappschüsse)
      4. Datei: Projekt als JSON exportieren und wieder einlesen (mit Prüfung)
+     5. Kundenkonto (/api/raum/projekte): Liste, laden, anlegen, speichern mit Versionsprüfung, löschen;
+        ein Projekt im Konto trägt { konto: { id, version } } und liegt zusätzlich als Zwischenstand im Browser
    ===================================================================== */
 import { raumAusVorlage, neueId, STANDARD_WERTE } from '/shared/raumplan.js';
+import { requestJson } from '../request.js';
 
 /* 1. Datenform */
 export const neueArt = (werte = {}) => ({ id: neueId('t'), werte: { ...STANDARD_WERTE, ...werte } });
@@ -63,8 +66,25 @@ export function alsDatei(projekt) {
 }
 export function ausDatei(text) {
   const d = JSON.parse(text);
+  delete d.konto;   // eine Datei ist immer eine neue Kopie auf diesem Gerät
   if (d?.art !== 'schaefer-raumplan' || !d.raum?.punkte?.length || !Array.isArray(d.varianten) || !d.varianten.length) throw new Error('Diese Datei ist kein SCHÄFER-Raumplan.');
   const p = { ...d, id: neueId('p'), geaendert: Date.now() }; delete p.art;
   if (!p.varianten.some(v => v.id === p.aktiv)) p.aktiv = p.varianten[0].id;
   return p;
 }
+
+/* 5. Kundenkonto */
+/** Planungsdaten eines Projekts (ohne Geräte-Angaben wie Hintergrundbild) */
+export const datenVon = p => ({ raum: p.raum, varianten: p.varianten, aktiv: p.aktiv });
+/** Projekt aus der Antwort des Servers */
+export function ausKonto(item) {
+  const d = item.daten || {};
+  return { version: 1, id: 'k' + item.id, name: item.name, raum: d.raum, varianten: d.varianten, aktiv: d.aktiv, erstellt: Date.parse(item.erstellt) || Date.now(), geaendert: Date.parse(item.geaendert) || Date.now(),
+    konto: { id: item.id, version: item.version, kunde: item.kunde || '', status: item.status, vorgaenge: item.vorgaenge || [] } };
+}
+export const kontoListe = () => requestJson('/api/raum/projekte').then(d => d.items);
+export const kontoLaden = id => requestJson('/api/raum/projekte/' + encodeURIComponent(id)).then(d => ausKonto(d.item));
+export const kontoAnlegen = p => requestJson('/api/raum/projekte', { method: 'POST', body: { name: p.name, daten: datenVon(p) } }).then(d => d.item);
+export const kontoSpeichern = p => requestJson('/api/raum/projekte/' + encodeURIComponent(p.konto.id), { method: 'PUT', body: { version: p.konto.version, name: p.name, daten: datenVon(p) } }).then(d => d.item);
+export const kontoLoeschen = id => requestJson('/api/raum/projekte/' + encodeURIComponent(id), { method: 'DELETE' });
+export const anfrageSenden = body => requestJson('/api/raum/anfrage', { method: 'POST', body, timeoutMs: 90000 });

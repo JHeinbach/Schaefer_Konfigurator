@@ -53,6 +53,29 @@ svg.i.s { width: 16px; height: 16px; }
 .gh-r button { height: 40px; min-width: 40px; border: 0; border-radius: var(--r-sm); background: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .gh-r .gh-text { padding: 0 14px 0 10px; font-size: var(--fs-md); font-weight: 500; }
 .gh-sep { width: 1px; height: 22px; background: var(--hair-2); margin: 0 6px; }
+.gh-r .gh-cta { height: 40px; margin-left: 6px; padding: 0 18px; border-radius: var(--r-sm); background: var(--brand-ink); color: #fff; font-size: var(--fs-md); font-weight: 600; box-shadow: 0 1px 2px rgba(0,94,140,.20), 0 8px 20px -8px rgba(0,114,168,.55); }
+.gh-r .gh-cta:hover:not(:disabled) { background: var(--brand-deep); }
+.gh-r #btnKonto[data-in="1"] { background: var(--brand-soft); color: var(--brand-ink); }
+.rp-namezeile { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rp-sync { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: var(--ink-3); white-space: nowrap; }
+.rp-sync::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-4); }
+.rp-sync[data-s="ok"]::before { background: var(--ok); } .rp-sync[data-s="laeuft"]::before { background: var(--brand); animation: pulse 1s infinite; }
+.rp-sync[data-s="fehler"] { color: var(--err); } .rp-sync[data-s="fehler"]::before { background: var(--err); }
+@keyframes pulse { 50% { opacity: .3; } }
+.rp-drawer .gruppe { font: var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 10px 4px 2px; }
+.rp-drawer .anmelden { padding: 12px; border-radius: var(--r-md); background: var(--brand-soft); font-size: var(--fs-sm); color: var(--ink-2); display: grid; gap: 8px; }
+.projekt .status { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: var(--r-pill); background: var(--ok-soft); color: var(--ok); font-size: 10.5px; font-weight: 600; vertical-align: 1px; }
+.anfrage-tab td { padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: var(--fs-md); }
+.anfrage-tab td.r { text-align: right; font-variant-numeric: tabular-nums; }
+.feld textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); resize: vertical; font: inherit; }
+.feld textarea:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-ring); }
+.feld input.ohne { padding-right: 12px; }
+.einwilligung { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: var(--fs-sm); color: var(--ink-2); }
+.erfolg { display: grid; justify-items: center; gap: 10px; padding: 18px 8px 4px; text-align: center; }
+.erfolg .haken { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-soft); color: var(--ok); }
+.erfolg h3 { margin: 4px 0 0; font-size: var(--fs-xl); font-weight: 400; }
+.erfolg ol { text-align: left; color: var(--ink-2); font-size: var(--fs-md); margin: 6px 0 0; padding-left: 20px; }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- 3. Bühne ---------- */
 .rp { height: calc(100% - var(--gh-h)); display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: var(--gut); padding: 0 var(--gut) var(--gut); }
@@ -203,7 +226,7 @@ button.chip { cursor: pointer; }
 .farben button[aria-pressed="true"]::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--brand); }
 .feldname { font-size: var(--fs-sm); color: var(--ink-3); margin: 14px 0 6px; display: flex; justify-content: space-between; }
 .feldname b { color: var(--ink); font-weight: 500; }
-.knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: #fff; font-size: var(--fs-md); font-weight: 500; transition: border-color var(--t1), background-color var(--t1), box-shadow var(--t1); white-space: nowrap; }
+.knopf { text-decoration: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: #fff; font-size: var(--fs-md); font-weight: 500; transition: border-color var(--t1), background-color var(--t1), box-shadow var(--t1); white-space: nowrap; }
 .knopf:hover:not(:disabled) { border-color: var(--edge); box-shadow: var(--sh-sm); }
 .knopf.primaer { border-color: transparent; background: var(--brand-ink); color: #fff; box-shadow: 0 1px 2px rgba(0,94,140,.20), 0 8px 20px -8px rgba(0,114,168,.55); }
 .knopf.primaer:hover:not(:disabled) { background: var(--brand-deep); }
@@ -317,6 +340,8 @@ table.liste tr.aktiv td { background: var(--brand-soft); }
   .gh { grid-template-columns: auto 1fr auto; padding: 0 8px; }
   .gh-logo { justify-self: center; } .gh-word img { height: 32px; }
   .gh-menu span, .gh-r .lbl, .gh-sep { display: none; }
+  .gh-r .gh-cta { padding: 0 12px; font-size: var(--fs-sm); }
+  .gh-r .gh-cta span::after { content: ''; }
   .rp { height: auto; grid-template-columns: 1fr; padding: 0 10px 10px; gap: 10px; }
   .rp-buehne { height: 62vh; min-height: 380px; }
   .rp-panel { overflow: visible; }
@@ -327,6 +352,7 @@ table.liste tr.aktiv td { background: var(--brand-soft); }
   .rp-auswahl { bottom: 56px; left: 10px; right: 10px; transform: none; }
 }
 @media (max-width: 600px) {
+  .gh-r #btnPdf { display: none; }
   .rp-oben { grid-template-columns: 1fr; gap: 8px; }
   .rp-ansichten { justify-self: start; }
   .rp-werkzeuge { display: none; }

@@ -24,6 +24,8 @@
     <button id="btnRedo" type="button" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="gh-sep"></span>
     <button class="gh-text" id="btnPdf" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span class="lbl">Plan drucken</span></button>
+    <button class="gh-text" id="btnKonto" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl" id="kontoName">Anmelden</span></button>
+    <button class="gh-cta" id="btnAnfrage" type="button"><span>Unverbindlich anfragen</span></button>
   </div>
 </header>
 
@@ -35,7 +37,7 @@
     </div>
     <div class="rp-oben">
       <div class="rp-titel">
-        <input id="projektName" class="rp-name" aria-label="Projektname" maxlength="80">
+        <span class="rp-namezeile"><input id="projektName" class="rp-name" aria-label="Projektname" maxlength="80"><span class="rp-sync" id="sync" role="status"></span></span>
         <div class="rp-zahlen" id="zahlen" aria-live="polite"></div>
       </div>
       <div class="rp-seg rp-ansichten" role="tablist" aria-label="Ansicht" id="ansichten">

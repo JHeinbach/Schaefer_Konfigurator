@@ -78,8 +78,8 @@ const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
 /** Darf die Person diesen Bereich (betrieb = Betriebseinrichtungen, rack = IT Systems)? Verwaltung immer beide. */
 export const hasArea = b => !!(app.user && (app.user.bereiche || ['betrieb', 'rack']).includes(b));
-/** Ziel nach der Anmeldung: /intern oder – nur dieser eine versteckte Bereich – zurück zum Rack-Konfigurator (?weiter=/rack) */
-const afterLogin = () => (new URLSearchParams(location.search).get('weiter') === '/rack' ? '/rack' : BASE);
+/** Ziel nach der Anmeldung: /intern oder – nur diese festen Ziele – zurück zum Rack-Konfigurator (?weiter=/rack) bzw. Raumplaner (?weiter=/raum) */
+const afterLogin = () => { const w = new URLSearchParams(location.search).get('weiter'); return w === '/rack' || w === '/raum' ? w : BASE; };
 
 /* ---------------------------------------------------------------------
    2. Start
