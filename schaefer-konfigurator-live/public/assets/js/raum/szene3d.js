@@ -29,7 +29,7 @@ export function createSzene3D(host, app) {
   host.prepend(renderer.domElement);
   initKit(renderer); defineMaterials();
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#E9ECEF');
+  scene.background = new THREE.Color('#E3E7EB');
   // Studio-Umgebung: helle Softboxen für ruhige Reflexe auf dem Pulverlack
   {
     const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
@@ -57,8 +57,8 @@ export function createSzene3D(host, app) {
 
   /* ---------- 2. Raum ---------- */
   const raumGruppe = new THREE.Group(); scene.add(raumGruppe);
-  const matWand = new THREE.MeshStandardMaterial({ color: '#F4F3F0', roughness: 0.92 });
-  const matWandKante = new THREE.MeshStandardMaterial({ color: '#C9CDD1', roughness: 0.9 });
+  const matWand = new THREE.MeshStandardMaterial({ color: '#F7F6F3', roughness: 0.92 });
+  const matWandKante = new THREE.MeshStandardMaterial({ color: '#5F676F', roughness: 0.8 });
   const matPfeiler = new THREE.MeshStandardMaterial({ color: '#D9DBDC', roughness: 0.85 });
   const matBoden = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.78, map: bodenTextur() });
   const matGlas = new THREE.MeshStandardMaterial({ color: '#BFD8E6', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.35 });
@@ -66,7 +66,7 @@ export function createSzene3D(host, app) {
   let waende = [], raumBox = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(8, 3, 6)), raumHoehe = 3000;
   function bodenTextur() {
     const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-    g.fillStyle = '#E4E2DD'; g.fillRect(0, 0, 512, 512);
+    g.fillStyle = '#D9D5CD'; g.fillRect(0, 0, 512, 512);
     // Fliesen 50 × 50 cm mit feiner Fuge, leicht unruhig wie Feinsteinzeug
     for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${120 + Math.random() * 60},${118 + Math.random() * 60},${112 + Math.random() * 60},.05)`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
     g.strokeStyle = 'rgba(120,118,112,.55)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
@@ -77,7 +77,8 @@ export function createSzene3D(host, app) {
   function quader(mat, x0, x1, y0, y1, t0, t1, w) {
     // Quader entlang einer Wand: x = Lauf (mm), y = Höhe, t = nach außen (mm)
     const g = new THREE.BoxGeometry(M(x1 - x0), M(y1 - y0), M(t1 - t0));
-    const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
+    // Wände werfen keinen Schatten (sonst läge der Raum im Dunkeln), Spinde schon
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true;
     const mx = (x0 + x1) / 2, mt = (t0 + t1) / 2;
     m.position.set(M(w.a.x + w.dir.x * mx - w.n.x * mt), M((y0 + y1) / 2), M(w.a.y + w.dir.y * mx - w.n.y * mt));
     m.rotation.y = -Math.atan2(w.dir.y, w.dir.x);
@@ -114,7 +115,7 @@ export function createSzene3D(host, app) {
       }
       g.add(quader(matWand, x, s.laenge + extEnde, 0, H, 0, t, w));
       // Wandkrone als dunklere Schnittkante (wie im Grundriss)
-      g.add(quader(matWandKante, -ext, s.laenge + extEnde, H, H + 8, 0, t, w));
+      g.add(quader(matWandKante, -ext, s.laenge + extEnde, H, H + 20, -2, t + 2, w));
       g.traverse(o => { if (o.isMesh) o.userData.wand = true; });
       raumGruppe.add(g); waende.push(g);
     });
@@ -201,7 +202,8 @@ export function createSzene3D(host, app) {
   function einpassen(sanft = true) {
     const c = raumBox.getCenter(new THREE.Vector3()), size = raumBox.getSize(new THREE.Vector3());
     if (ansicht === '3d') {
-      const r = Math.max(size.x, size.z) * 0.5 + 1.2, ziel = c.clone().setY(0.6);
+      // schmale Flächen (z. B. „Beides“) brauchen mehr Abstand
+      const r = (Math.max(size.x, size.z) * 0.5 + 1.2) * Math.max(1, 1.25 / persp.aspect), ziel = c.clone().setY(0.6);
       const pos = new THREE.Vector3(c.x + r * 0.55, r * 1.25 + 1.5, c.z + r * 1.35);
       kamerafahrt(pos, ziel, sanft);
     } else {

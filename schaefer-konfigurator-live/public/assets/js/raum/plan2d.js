@@ -74,8 +74,13 @@ export function zeichnung(s, k, { druck = false } = {}) {
   // Freie Gänge (vor gewählten Spinden bzw. bei „Maße“ vor jeder Reihe)
   const reihenListe = reihen(elemente, typen), gangIds = new Set(auswahl);
   if (s.optionen?.masse || druck) for (const r of reihenListe) gangIds.add(r.ids[Math.floor(r.ids.length / 2)]);
+  const gezeigt = [];
   for (const id of gangIds) {
     const g = s.gaenge?.get(id); if (!g || g.frei > 20000) continue;
+    // gegenüberliegende Reihen messen denselben Gang – nur einmal beschriften
+    const nah = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 400;
+    if (gezeigt.some(x => (nah(x.a, g.b) && nah(x.b, g.a)) || (nah(x.a, g.a) && nah(x.b, g.b)))) continue;
+    gezeigt.push(g);
     const knapp = g.frei < (s.optionen?.gang || 1200);
     out.push(`<g class="rp-gang${knapp ? ' knapp' : ''}"><line x1="${r1(g.a.x)}" y1="${r1(g.a.y)}" x2="${r1(g.b.x)}" y2="${r1(g.b.y)}"/><circle cx="${r1(g.a.x)}" cy="${r1(g.a.y)}" r="${r1(2.5 * k)}"/><circle cx="${r1(g.b.x)}" cy="${r1(g.b.y)}" r="${r1(2.5 * k)}"/>`
       + `<text x="${r1((g.a.x + g.b.x) / 2 + 6 * k)}" y="${r1((g.a.y + g.b.y) / 2)}" font-size="${r1(11 * k)}" dominant-baseline="middle">${fmtM(g.frei)}</text></g>`);
@@ -300,6 +305,10 @@ export function createPlan2D(host, app) {
       bild.style.display = ''; bild.setAttribute('href', b.url); bild.setAttribute('x', b.x); bild.setAttribute('y', b.y); bild.setAttribute('width', b.breite); bild.setAttribute('height', b.hoehe); bild.style.opacity = b.deckkraft ?? 0.55;
     },
     zentriereAuf(p) { view.cx = p.x; view.cy = p.y; render(); },
+    /** Ausschnitt auf ein Rechteck (mm) einpassen, z. B. das hochgeladene Bild */
+    einpassenAuf(b) { const { w, h } = groesse(); view.k = Math.max(b.breite / (w - 80), b.hoehe / (h - 160), 1.2); view.cx = b.x + b.breite / 2; view.cy = b.y + b.hoehe / 2; render(); },
+    /** Beim Nachzeichnen tritt der bisherige Plan zurück, das Bild liegt vorn */
+    setNachzeichnen(an) { svg.classList.toggle('zeichnen', !!an); },
   };
 }
 

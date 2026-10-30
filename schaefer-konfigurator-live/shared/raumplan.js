@@ -211,12 +211,15 @@ export function fangen(ctx, kand, opt = {}) {
   /* a) Wand: Rücken an die Wand, Front ins Rauminnere */
   for (const s of geo.segmente) {
     if (s.bogen || s.laenge < m.breite * 0.5) continue;
-    const rel = sub(kand, s.a), dist = dot(rel, s.n), t = dot(rel, s.dir);
     const rot = rotFuerFront(s.n), passend = gleicheRichtung(rot, kand.rot);
-    // Mitte der Rückseite nahe der Wandlinie; in Ecken gewinnt die Wand, zu der der Spind schon passt
-    const d = Math.abs(dist) + (passend ? 0 : 60);
-    if (Math.abs(dist) > T || t < -hw || t > s.laenge + hw) continue;
     if (!drehen && !passend) continue;
+    // Maßgeblich ist die Mitte der Stellfläche: an der Wand läge sie eine halbe Tiefe vor der Wand.
+    // Steht der Spind noch quer, reicht es, ihn mit der Seite an die Wand zu bringen.
+    const c = stellflaeche(kand, m).mitte, rel = sub(c, s.a), dist = dot(rel, s.n), t = dot(rel, s.dir);
+    const abw = Math.abs(dist - m.tiefe / 2), grenze = T + (passend ? 0 : Math.max(0, (m.breite - m.tiefe) / 2));
+    // in Ecken gewinnt die Wand, zu der der Spind schon passt
+    const d = abw + (passend ? 0 : 60);
+    if (abw > grenze || t < -hw || t > s.laenge + hw) continue;
     const tt = s.laenge >= m.breite ? clamp(t, hw, s.laenge - hw) : s.laenge / 2;
     if (!best || d < best.d) best = { d, x: s.a.x + s.dir.x * tt, y: s.a.y + s.dir.y * tt, rot, linien: [{ art: 'wand', a: s.a, b: s.b }], wand: s.wand };
   }
@@ -281,17 +284,19 @@ export function reihen(elemente, typen) {
       abteile: g.reduce((s, x) => s + x.m.abteile, 0), tiefe: Math.max(...g.map(x => x.m.tiefe)), u: ax.u, v: ax.v };
   });
 }
-/** Nach einer Maßänderung: jede Reihe behält ihren Anfang und wird lückenlos neu gepackt */
-export function reihenNeuPacken(elemente, typenAlt, typenNeu) {
-  const rs = reihen(elemente, typenAlt), neu = new Map(elemente.map(e => [e.id, { ...e }]));
+/** Nach einer Maßänderung: jede Reihe behält ihren Anfang und wird lückenlos neu gepackt.
+    Reihen ergeben sich aus dem alten Stand (elemente + typenAlt); „nachher“ darf andere Spindarten je Element tragen. */
+export function reihenNeuPacken(elemente, typenAlt, typenNeu, nachher = elemente) {
+  const rs = reihen(elemente, typenAlt), neu = new Map(nachher.map(e => [e.id, { ...e }]));
   for (const r of rs) {
     let pos = 0;
     for (const id of r.ids) {
-      const e = neu.get(id), b = spindMasse(artVon(typenNeu, e.typ).werte).breite;
+      const e = neu.get(id); if (!e) continue;
+      const b = spindMasse(artVon(typenNeu, e.typ).werte).breite;
       const p = add(r.start, mul(r.u, pos + b / 2)); e.x = Math.round(p.x * 10) / 10; e.y = Math.round(p.y * 10) / 10; pos += b;
     }
   }
-  return elemente.map(e => neu.get(e.id));
+  return nachher.map(e => neu.get(e.id));
 }
 /** Freie Abschnitte einer Wand (ohne Türen/Durchgänge, mit Abstand zur Zarge) */
 export function freieAbschnitte(raum, wandIndex, { abstandTuer = 100 } = {}) {

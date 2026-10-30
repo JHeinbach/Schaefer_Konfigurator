@@ -10,6 +10,7 @@
      5. Mitarbeiterkonten: neue Registrierung wartet (an die Verwaltung), Konto freigeschaltet
      6. Anfragen aus dem Konfigurator: Eingangsbestätigung an den Kunden, neue Anfrage an den Vertrieb
         (Angebotsunterlagen als PDF im Anhang, siehe server/lib/anfrage-mails.js)
+     7. Raumanfragen aus dem Raumplaner: Eingangsbestätigung und Anfrage an den Vertrieb (server/lib/raum-anfrage.js)
 
    Keine Links: Firmen-Mailsysteme (z. B. Microsoft 365 „Sichere Links“) schreiben Links um, rufen sie vorab auf
    oder stufen E-Mails mit Links als verdächtig ein. Jede E-Mail nennt deshalb nur die Seite als Text
@@ -271,4 +272,45 @@ export function requestToSales({ nummer, produkt, titel, menge, kontakt, auswahl
     note: factTable([...kontakt, ['Produkt', produkt], ['Bezeichnung', titel], ['Stückzahl', String(menge || 1)], ['Preis', preis], ...auswahl]),
     warn: kommentar ? `<b>Nachricht des Kunden:</b><br>${esc(kommentar)}` : '',
     after: [`Bearbeiten: ${pageB(page)} → <b>„Konfigurationen“</b>, Vorgang <b>${esc(nummer)}</b>. Angebotsunterlagen (PDF) und Stückliste (Excel) hängen an.`] }) };
+}
+
+/* ---------------------------------------------------------------------
+   7. Raumanfragen aus dem Raumplaner (/raum): ein Raum, je Spindart ein Vorgang (server/lib/raum-anfrage.js)
+   --------------------------------------------------------------------- */
+/**
+ * Eingangsbestätigung an den Kunden
+ * @param {{ name: string, projekt: string, variante: string, vorgaenge: string[], zeilen: Array<[string, string]>, summe: Array<[string, string]>, kontakt: string, telefon: string, page: string }} o
+ */
+export function roomRequestReceived({ name, projekt, variante, vorgaenge, zeilen, summe, kontakt, telefon, page }) {
+  const rows = [['Raumplanung', projekt], ['Variante', variante], ['Vorgänge', vorgaenge.join(', ')], ...zeilen, ...summe];
+  return { art: 'raum-anfrage-bestaetigung', subject: `Ihre Raumanfrage bei SCHÄFER – ${projekt}`, text: plain([
+    helloText(name), '', `vielen Dank für Ihre Anfrage. Ihre Raumplanung „${projekt}“ (${variante}) ist bei uns eingegangen und liegt unserem Vertrieb vor.`, '',
+    ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
+    'So geht es weiter:', '1. Wir prüfen die Aufstellung und die Maße.', `2. ${kontakt} meldet sich innerhalb von zwei Werktagen bei Ihnen.`, '3. Sie erhalten ein verbindliches Angebot für alle Spinde – auf Wunsch inklusive Aufmaß vor Ort und Montage.', '',
+    page ? `Ihre Raumplanung finden Sie jederzeit unter ${page} → „Projekte“.` : null, 'Im Anhang finden Sie die Angebotsunterlagen je Spindart (PDF).', `Fragen vorab? Beratung: ${telefon}`]),
+  html: layout({ preheader: `${vorgaenge.length} Vorgänge zu Ihrer Raumplanung liegen unserem Vertrieb vor.`, title: 'Vielen Dank – Ihre Raumanfrage ist eingegangen',
+    reason: 'Sie erhalten diese E-Mail, weil Sie im SCHÄFER Raumplaner eine Anfrage gesendet haben.',
+    body: [hello(name), `Ihre Raumplanung <b>„${esc(projekt)}“</b> (${esc(variante)}) ist bei uns eingegangen und liegt unserem Vertrieb vor. Die Angebotsunterlagen je Spindart finden Sie als PDF im Anhang.`, `<b style="color:${C.ink}">So geht es weiter</b>`],
+    steps: ['Wir prüfen die Aufstellung und die Maße.', `${esc(kontakt)} meldet sich <b>innerhalb von zwei Werktagen</b> bei Ihnen.`, 'Sie erhalten ein verbindliches Angebot für alle Spinde – auf Wunsch inklusive Aufmaß vor Ort und Montage.'],
+    note: factTable(rows),
+    after: [...(page ? [`Ihre Raumplanung finden Sie jederzeit unter ${pageB(page)} → <b>„Projekte“</b>.`] : []), `Fragen vorab? Unsere Beratung erreichen Sie unter <b style="color:${C.ink};white-space:nowrap">${esc(telefon)}</b>.`] }) };
+}
+/**
+ * Neue Raumanfrage an den Vertrieb
+ * @param {{ projekt: string, variante: string, vorgaenge: string[], kontakt: Array<[string, string]>, zeilen: Array<[string, string]>, summe: Array<[string, string]>, kommentar: string, page: string, hinweise: string[] }} o
+ */
+export function roomRequestToSales({ projekt, variante, vorgaenge, kontakt, zeilen, summe, kommentar, page, hinweise }) {
+  const firma = (kontakt.find(([k]) => k === 'Firma') || [])[1] || (kontakt.find(([k]) => k === 'Name') || [])[1] || 'Neuer Kontakt';
+  const prueft = hinweise.length ? `Die Prüfung im Raumplaner meldet ${hinweise.length} offene Punkt${hinweise.length > 1 ? 'e' : ''}: ${hinweise.slice(0, 5).join(' · ')}` : '';
+  return { art: 'raum-anfrage-vertrieb', subject: `Neue Raumanfrage: ${projekt} – ${firma}`, text: plain([
+    'Guten Tag,', '', `über den Raumplaner ist eine neue Raumanfrage eingegangen (Vorgänge ${vorgaenge.join(', ')}).`, '', ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
+    `Raumplanung: ${projekt}`, `Variante: ${variante}`, ...zeilen.map(([k, v]) => `${k}: ${v}`), ...summe.map(([k, v]) => `${k}: ${v}`), '',
+    prueft || null, kommentar ? `Nachricht des Kunden: ${kommentar}` : null, '',
+    `Raumplan ansehen: ${page} → „Projekte“ → „${projekt}“. Vorgänge bearbeiten: Mitarbeiterbereich → „Konfigurationen“. Unterlagen je Spindart (PDF) im Anhang.`]),
+  html: layout({ preheader: `${firma} – ${projekt}`, title: 'Neue Raumanfrage',
+    reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
+    body: ['Guten Tag,', `über den Raumplaner ist eine neue Raumanfrage eingegangen. Je Spindart wurde ein Vorgang angelegt. Bitte innerhalb von zwei Werktagen Kontakt aufnehmen – der Kunde hat diese Zusage erhalten.`],
+    note: factTable([...kontakt, ['Raumplanung', projekt], ['Variante', variante], ['Vorgänge', vorgaenge.join(', ')], ...zeilen, ...summe]),
+    warn: [prueft ? esc(prueft) : '', kommentar ? `<b>Nachricht des Kunden:</b><br>${esc(kommentar)}` : ''].filter(Boolean).join('<br><br>'),
+    after: [`Raumplan ansehen: ${pageB(page)} → <b>„Projekte“</b> → <b>„${esc(projekt)}“</b>. Vorgänge bearbeiten im Mitarbeiterbereich unter <b>„Konfigurationen“</b>. Unterlagen je Spindart (PDF) hängen an.`] }) };
 }

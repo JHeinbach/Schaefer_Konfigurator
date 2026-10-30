@@ -39,8 +39,12 @@ test('Spindmaße wie der Baukasten', () => {
 test('Fangen an Wand und Nachbar', () => {
   const raum = R.raumAusVorlage('rechteck', { B: 8000, T: 6000 });
   // Nahe der oberen Wand (y = 0), quer gedreht: dreht sich mit dem Rücken zur Wand, Front nach unten
+  // (Mitte der quer stehenden Stellfläche liegt bei x = 2750 – dort landet der Spind)
   const f = R.fangen({ raum, elemente: [], typen: T }, { x: 3000, y: 150, rot: 90, typ: 'a' });
-  assert.equal(f.y, 0); assert.equal(f.rot, 0); assert.equal(f.x, 3000);
+  assert.equal(f.y, 0); assert.equal(f.rot, 0); assert.equal(f.x, 2750);
+  // Quer stehend mit der Seite an die rechte Wand gezogen: dreht sich, Front nach links
+  const q = R.fangen({ raum, elemente: [], typen: T }, { x: 7535, y: 3000, rot: 0, typ: 'a' });
+  assert.equal(q.x, 8000); assert.equal(q.rot, 90);
   // Nahe der Ecke: bleibt im Raum
   const e = R.fangen({ raum, elemente: [], typen: T }, { x: 100, y: 80, rot: 0, typ: 'a' });
   assert.equal(e.x, 465);

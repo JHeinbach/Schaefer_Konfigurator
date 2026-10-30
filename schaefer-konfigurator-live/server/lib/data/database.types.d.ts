@@ -41,6 +41,8 @@ export type Severity = 'ERROR' | 'WARNING';
 export type PositionRole = 'MAIN' | 'OPTION';
 export type QuoteStatus = 'DRAFT' | 'SUBMITTED' | 'IN_REVIEW' | 'CLARIFICATION' | 'VALIDATED' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'ARCHIVED';
 export type QuoteSource = 'CUSTOMER' | 'SALES' | 'GUEST';
+/** Raumprojekt: Entwurf oder als Anfrage gesendet (0013) */
+export type RoomStatus = 'DRAFT' | 'SUBMITTED';
 export type SapSyncStatus = 'NOT_SYNCED' | 'READY_FOR_SAP' | 'SYNCED' | 'SYNC_ERROR';
 export type ActorKind = 'STAFF' | 'CUSTOMER' | 'GUEST' | 'SYSTEM';
 export type EventType = 'CREATED' | 'CHANGED' | 'STATUS' | 'MESSAGE' | 'NOTE' | 'SHARED';
@@ -163,6 +165,11 @@ export interface Tables {
   deleted_records: {
     id: BigIntValue; table_name: string; record_id: string; label: string; data: Record<string, unknown>; related: Record<string, unknown>;
     deleted_at: Timestamp; deleted_by: string; restored_at: Timestamp | null; restored_by: string | null;
+  };
+  room_projects: {
+    id: Uuid; name: string; customer_id: Uuid | null; sales_user_id: Uuid | null; data: Record<string, unknown>; version: number;
+    status: RoomStatus; submitted_at: Timestamp | null; submitted_variant: string; quote_numbers: string[]; contact: GuestContact | null;
+    created_at: Timestamp; updated_at: Timestamp; updated_by_name: string;
   };
 }
 export type Row<T extends keyof Tables> = Tables[T];

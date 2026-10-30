@@ -6,7 +6,7 @@
         Statusfilter, Suche, Excel-Export der Liste
      2. Detail: Zusammenfassung, Stückliste, Kunde zuordnen, an Kunden senden (teilen),
         übernehmen, Status, Verlauf mit Nachrichten (für Kunden) und Notizen (intern; angefangener Text bleibt beim Seitenwechsel erhalten),
-        im Konfigurator bearbeiten, Kopie, Export
+        im Konfigurator bearbeiten, Kopie, Export; Vorgänge aus Raumanfragen verweisen auf den Raumplan
    ===================================================================== */
 import { app, can, go, pageHead, helpBox, noteBox, fail, showLink, showCode, esc, icon, api, toast, $, $$, BEREICH, KONFIGURATOR, configuratorUrl } from './app.js';
 import { statusBadge, relTime, fmtEUR, fmtDateTime, download, openDialog, errHtml } from '../ui.js';
@@ -69,6 +69,13 @@ export async function detail(el, { id }) {
         <section class="card box" style="margin-top:20px"><h2>Betreuung</h2><p>${esc(c.betreuung ? c.betreuung.name : 'noch niemand')}</p></section>
       </aside></div>`;
   paintEvents(r.events);
+  // Vorgang aus einer Raumanfrage: Sprung in den Raumplan (Aufstellung, Varianten, Maße)
+  if (c.productId === 'spind') api(`/api/raum/zu-vorgang/${encodeURIComponent(c.id)}`).then(x => {
+    if (!x.item) return;
+    const box = document.createElement('section'); box.className = 'card box'; box.style.marginBottom = '20px';
+    box.innerHTML = `<h2>Raumplanung</h2><p class="small">Dieser Vorgang gehört zur Raumplanung <b>„${esc(x.item.name)}“</b> – je Spindart ein Vorgang.</p><a class="btn primary block" href="/raum?projekt=${encodeURIComponent(x.item.id)}">${icon('cube', 's')} Raumplan öffnen</a>`;
+    el.querySelector('.detail aside')?.prepend(box);
+  }).catch(() => { /* ohne Raumplanung */ });
   // Angefangene Nachricht bleibt erhalten, auch beim Seitenwechsel (nur in diesem Browser-Tab)
   const draftKey = `skl_nachricht_${id}`;
   try { const d = sessionStorage.getItem(draftKey); if (d) $('#msg').value = d; } catch { /* ohne Speicher */ }
