@@ -1,3 +1,13 @@
+<!-- codex:konfigurationslandschaft-20261030:start -->
+## Konfigurationslandschaft – 30.10.2026, 19:25 (Europe/Berlin), Codex + Claude Code – fertig, PR offen
+
+- **Ziel (Jakob, 30.10.2026):** Entwicklerzugang zu beiden Kundenkonfiguratoren, Mitarbeiterkonto nur intern; Rack-Schrittführung aufräumen; gemeinsamer Raumplaner mit KI-JSON-Grundrissimport und Übergabe vollständiger Produktkonfigurationen; automatische Arbeitsstände getrennt von bewusst gespeicherten Konfigurationen; Geräteanmeldungen protokollieren.
+- **Umsetzung (Codex):** Zugangstrennung, SCHÄFER-Design ab Schritt 1 mit fester 3D-Fläche, Raum↔Produkt-Übergabe (`raum-uebergabe.js`, `shared/raum-produkte.js`), Grundrissimport (`shared/grundriss-import.js`), angefangene Konfigurationen im Konto (`/api/meine/entwuerfe`, Migration 0014 `configuration_drafts`, nur ergänzend), Raumanfrage für gemischte Produkte mit Vorabprüfung aller Produkte, Anmeldeprotokoll.
+- **Abschluss (Claude):** Raumanfrage stürzte beim Mailversand ab (Telefonnummer-Konstante entfernt, aber noch benutzt) – behoben.
+- **Prüfungen (lokal):** 301/301 Tests, Typen, Format, Build. Browser: `/`, `/raum`, `/rack` laden ohne Skriptfehler. Nicht geprüft: Mobilansicht, Grundrissimport und Produkt→Raum→Produkt-Rundlauf von Hand, Online-Datenbank (Migration 0014 läuft erst beim Veröffentlichen).
+- **GitHub:** Branch `codex/konfigurationslandschaft`, PR nach `main` offen. Nicht gemergt, nicht veröffentlicht.
+<!-- codex:konfigurationslandschaft-20261030:end -->
+
 <!-- claude:kundensicht-20261029:start -->
 ## Kundensicht für den Vorstand – 29.10.2026, 00:40 (Europe/Berlin), Claude Code
 

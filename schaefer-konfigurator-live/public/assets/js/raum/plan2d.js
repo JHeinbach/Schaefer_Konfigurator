@@ -11,7 +11,7 @@
         (rechte/mittlere Taste, Leertaste, Touch), Wand wählen (Wand füllen), Ablegen aus der Liste
      5. druckSvg(): eigenständige Planzeichnung mit Schriftfeld und Stückliste (PDF/Druck, SVG)
    ===================================================================== */
-import { raumGeometrie, oeffnungenGeometrie, spindMasse, artVon, stellflaeche, reihen, kennVon, KORPUS_TIEFE, zusammenfassung, achsen } from '/shared/raumplan.js';
+import { raumGeometrie, oeffnungenGeometrie, typMasse, artVon, stellflaeche, reihen, kennVon, KORPUS_TIEFE, zusammenfassung, achsen } from '/shared/raumplan.js';
 import { RAL_COLORS } from '/shared/builders-meta.js';
 
 /* ---------- 1. Hilfen ---------- */
@@ -58,7 +58,7 @@ export function zeichnung(s, k, { druck = false } = {}) {
     out.push(`<polygon class="rp-luecke" points="${pts([{ x: o.a.x + o.n.x * 1, y: o.a.y + o.n.y * 1 }, { x: o.b.x + o.n.x * 1, y: o.b.y + o.n.y * 1 }, aussen(o.b), aussen(o.a)])}"/>`);
     const sel = s.raumAuswahl?.art === 'oeffnung' && s.raumAuswahl.id === o.id ? ' sel' : '';
     if (o.art === 'tuer') {
-      const h = o.anschlag === 'rechts' ? o.b : o.a, f = o.anschlag === 'rechts' ? o.a : o.b, offen = { x: h.x + o.n.x * o.breite, y: h.y + o.n.y * o.breite };
+      const h = o.anschlag === 'rechts' ? o.b : o.a, f = o.anschlag === 'rechts' ? o.a : o.b, offen = { x: h.x + o.n.x * o.breite * (o.richtung === 'aussen' ? -1 : 1), y: h.y + o.n.y * o.breite * (o.richtung === 'aussen' ? -1 : 1) };
       const sweep = ((f.x - h.x) * (offen.y - h.y) - (f.y - h.y) * (offen.x - h.x)) > 0 ? 1 : 0;
       out.push(`<g class="rp-tuer${sel}" data-oeffnung="${o.id}"><line x1="${r1(h.x)}" y1="${r1(h.y)}" x2="${r1(offen.x)}" y2="${r1(offen.y)}"/><path d="M${r1(f.x)},${r1(f.y)} A${o.breite},${o.breite} 0 0 ${sweep} ${r1(offen.x)},${r1(offen.y)}"/><polygon class="treffer" points="${pts([o.a, o.b, aussen(o.b), aussen(o.a)])}"/></g>`);
     } else if (o.art === 'fenster') {
@@ -88,22 +88,22 @@ export function zeichnung(s, k, { druck = false } = {}) {
   // Spinde
   const zeigeTueren = s.optionen?.tueren !== false;
   for (const e of elemente) {
-    const typ = artVon(typen, e.typ), w = typ.werte, m = spindMasse(w), hw = m.breite / 2, cw = m.abteilbreite;
+    const typ = artVon(typen, e.typ), w = typ.werte, m = typMasse(typ), hw = m.breite / 2, cw = m.abteilbreite;
     const kl = ['rp-spind', auswahl.has(e.id) ? 'sel' : '', s.hover === e.id ? 'hov' : '', fehlerIds.has(e.id) ? 'fehler' : hinweisIds.has(e.id) ? 'hinweis' : ''].filter(Boolean).join(' ');
     let g = `<g class="${kl}" data-id="${e.id}" transform="translate(${r1(e.x)} ${r1(e.y)}) rotate(${r1(e.rot)})">`;
-    if (m.sitzbank) g += `<rect class="bank" x="${-hw + 15}" y="${KORPUS_TIEFE + 20}" width="${m.breite - 30}" height="${m.bankTiefe - 40}"/>`;
-    g += `<rect class="korpus" x="${-hw}" y="0" width="${m.breite}" height="${KORPUS_TIEFE}" style="--tuer:${ral(w.tuer)}"/>`;
-    g += `<rect class="front" x="${-hw + 15}" y="${KORPUS_TIEFE - 22}" width="${m.breite - 30}" height="22" fill="${ral(w.tuer)}"/>`;
-    for (let i = 1; i < m.abteile; i++) g += `<line class="teiler" x1="${-hw + 15 + i * cw}" y1="40" x2="${-hw + 15 + i * cw}" y2="${KORPUS_TIEFE}"/>`;
+    if (m.sitzbank) g += `<rect class="bank" x="${-hw + 15}" y="${m.korpusTiefe + 20}" width="${m.breite - 30}" height="${m.bankTiefe - 40}"/>`;
+    g += `<rect class="korpus" x="${-hw}" y="0" width="${m.breite}" height="${m.korpusTiefe}" style="--tuer:${ral(w.tuer)}"/>`;
+    g += `<rect class="front" x="${-hw + 15}" y="${m.korpusTiefe - 22}" width="${m.breite - 30}" height="22" fill="${ral(w.tuer)}"/>`;
+    for (let i = 1; i < m.abteile; i++) g += `<line class="teiler" x1="${-hw + 15 + i * cw}" y1="40" x2="${-hw + 15 + i * cw}" y2="${m.korpusTiefe}"/>`;
     if (zeigeTueren && cw / k > 9) for (let i = 0; i < m.abteile; i++) {
       // Band rechts (von vorn gesehen): Tür schwenkt um die rechte Kante nach vorn
-      const xr = -hw + 15 + (i + 1) * cw - 2, xl = -hw + 15 + i * cw + 2, y = KORPUS_TIEFE, r = xr - xl;
+      const xr = -hw + 15 + (i + 1) * cw - 2, xl = -hw + 15 + i * cw + 2, y = m.korpusTiefe, r = xr - xl;
       g += `<path class="aufschlag" d="M${xl},${y} A${r},${r} 0 0 0 ${xr},${y + r} L${xr},${y}"/>`;
     }
     g += `<rect class="treffer" x="${-hw}" y="0" width="${m.breite}" height="${m.tiefe}"/>`;
     // Beschriftung bleibt aufrecht lesbar
     if (m.breite / k > 26) {
-      const c = { x: 0, y: KORPUS_TIEFE / 2 }, nr = s.nummern?.get(e.id);
+      const c = { x: 0, y: m.korpusTiefe / 2 }, nr = s.nummern?.get(e.id);
       const zeigeNr = s.optionen?.nummern && nr && m.breite / k > 54;
       g += `<g transform="translate(${c.x} ${c.y}) rotate(${r1(-e.rot)})"><text class="kenn" font-size="${r1(Math.min(12 * k, 300))}" dominant-baseline="middle" text-anchor="middle" y="${zeigeNr ? r1(-6 * k) : 0}">${kennVon(typen, e.typ)}</text>`
         + (zeigeNr ? `<text class="nr" font-size="${r1(Math.min(9.5 * k, 220))}" dominant-baseline="middle" text-anchor="middle" y="${r1(7 * k)}">${nr[0]}–${nr[1]}</text>` : '') + '</g>';
@@ -131,7 +131,7 @@ export function zeichnung(s, k, { druck = false } = {}) {
   out.push(`<g class="rp-masse">${masse.join('')}</g>`);
   // Fanglinien beim Ziehen
   for (const l of s.linien || []) if (l.art === 'wand') out.push(`<line class="rp-fang" x1="${r1(l.a.x)}" y1="${r1(l.a.y)}" x2="${r1(l.b.x)}" y2="${r1(l.b.y)}" stroke-width="${r1(3 * k)}"/>`);
-  if (s.vorschau) { const m = spindMasse(artVon(typen, s.vorschau.typ).werte); out.push(`<polygon class="rp-vorschau" points="${pts(stellflaeche(s.vorschau, m).ecken)}" stroke-width="${r1(1.5 * k)}"/>`); }
+  if (s.vorschau) { const m = typMasse(artVon(typen, s.vorschau.typ)); out.push(`<polygon class="rp-vorschau" points="${pts(stellflaeche(s.vorschau, m).ecken)}" stroke-width="${r1(1.5 * k)}"/>`); }
   // Wandwahl (Wand füllen): Wände als breite Trefferlinien
   if (s.modus === 'wand') geo.wande.forEach(w => { if (!w.bogen) out.push(`<line class="rp-wandwahl" data-wand="${w.i}" x1="${r1(w.a.x)}" y1="${r1(w.a.y)}" x2="${r1(w.b.x)}" y2="${r1(w.b.y)}" stroke-width="${r1(Math.max(t, 18 * k))}"/>`); });
   // Raum bearbeiten: Ecken, Einfügepunkte, Wölbgriffe
@@ -161,7 +161,7 @@ function strahlWand(geo, p, d) {
 /* ---------- 3. + 4. Interaktiver Plan ---------- */
 export function createPlan2D(host, app) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'rp-plan'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Grundriss des Raums mit allen Spinden');
+  svg.setAttribute('class', 'rp-plan'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Grundriss des Raums mit allen Produkten');
   const bild = document.createElementNS('http://www.w3.org/2000/svg', 'image'); bild.setAttribute('class', 'rp-hintergrund'); bild.setAttribute('preserveAspectRatio', 'none');
   const inhalt = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   const oben = document.createElementNS('http://www.w3.org/2000/svg', 'g');     // Nachzeichnen (KI-Grundriss)
@@ -178,7 +178,7 @@ export function createPlan2D(host, app) {
     view.k = Math.max((g.box.x1 - g.box.x0 + 2 * pad) / w, (g.box.y1 - g.box.y0 + 2 * pad) / h, 2);
     view.cx = (g.box.x0 + g.box.x1) / 2; view.cy = (g.box.y0 + g.box.y1) / 2; render();
   }
-  new ResizeObserver(() => render()).observe(host);
+  new ResizeObserver(() => { const b=host.getBoundingClientRect();if(b.width>0&&b.height>0)einpassen(); }).observe(host);
   svg.addEventListener('wheel', ev => {
     ev.preventDefault();
     const p = zuPlan(ev), f = Math.exp((ev.ctrlKey ? ev.deltaY * 2.2 : ev.deltaY) * 0.0016);
@@ -283,7 +283,7 @@ export function createPlan2D(host, app) {
       if (Math.hypot(ev.clientX - zug.sx, ev.clientY - zug.sy) < 4) app.waehleViele([], false);
       else {
         const p = zuPlan(ev), x0 = Math.min(p.x, zug.start.x), x1 = Math.max(p.x, zug.start.x), y0 = Math.min(p.y, zug.start.y), y1 = Math.max(p.y, zug.start.y);
-        const ids = s.elemente.filter(e => { const c = stellflaeche(e, spindMasse(artVon(s.typen, e.typ).werte)).mitte; return c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1; }).map(e => e.id);
+        const ids = s.elemente.filter(e => { const c = stellflaeche(e, typMasse(artVon(s.typen, e.typ))).mitte; return c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1; }).map(e => e.id);
         app.waehleViele(ids, zug.plus);
       }
     } else if (['ecke', 'woelben', 'pfeiler', 'oeffnung'].includes(zug.art)) app.raumZugEnde();
@@ -317,13 +317,16 @@ export function druckSvg(s, { projekt = '', variante = '', datum = new Date() } 
   const geo = raumGeometrie(s.raum), t = s.raum.wandstaerke || 240, pad = t + 1500;
   const x0 = geo.box.x0 - pad, y0 = geo.box.y0 - pad, w = geo.box.x1 - geo.box.x0 + 2 * pad, h = geo.box.y1 - geo.box.y0 + 2 * pad;
   // Blatt A4 quer (297 × 210): Zeichenfläche links, Schriftfeld/Stückliste rechts (75 mm)
-  const blattW = 297, blattH = 210, rand = 10, feldW = 78, zw = blattW - 2 * rand - feldW - 6, zh = blattH - 2 * rand;
+  const papier = ['A0','A1','A2','A3','A4'].includes(s.raum.plan?.papier) ? s.raum.plan.papier : 'A4', quer = s.raum.plan?.ausrichtung !== 'hoch';
+  const [kurz,lang] = {A0:[841,1189],A1:[594,841],A2:[420,594],A3:[297,420],A4:[210,297]}[papier];
+  const blattW = quer ? lang : kurz, blattH = quer ? kurz : lang, rand = 10, feldW = 78, zw = blattW - 2 * rand - feldW - 6, zh = blattH - 2 * rand;
   const massstaebe = [20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 500];
-  const mst = massstaebe.find(m => w / m <= zw && h / m <= zh) || Math.ceil(Math.max(w / zw, h / zh));
+  const auto = massstaebe.find(m => w / m <= zw && h / m <= zh) || Math.ceil(Math.max(w / zw, h / zh));
+  const angefragt = Number(s.raum.plan?.massstab), mst = angefragt > 0 && w/angefragt<=zw && h/angefragt<=zh ? angefragt : auto;
   const k = mst / 3.1;      // ≈ 1 Bildschirmpixel → mm auf dem Blatt (Schrift ~3 mm)
   const inner = zeichnung({ ...s, auswahl: new Set(), hover: null, linien: [], vorschau: null, modus: 'druck', optionen: { ...(s.optionen || {}), masse: true, nummern: true } }, k, { druck: true });
   const z = zusammenfassung(s.elemente, s.typen);
-  const zeilen = z.je.filter(x => x.anzahl).map((x, i) => `<g transform="translate(0 ${i * 9})"><rect x="0" y="-5" width="6" height="6" rx="1" fill="${ral(x.werte.tuer)}" stroke="#15191E" stroke-width=".2"/><text x="9" y="0" font-size="3.2" font-weight="600">${x.kenn}</text><text x="15" y="0" font-size="3">${esc(x.name)}</text><text x="15" y="3.6" font-size="2.5" fill="#69727C">${esc(RAL_COLORS[x.werte.korpus]?.name || x.werte.korpus)} / ${esc(RAL_COLORS[x.werte.tuer]?.name || x.werte.tuer)}</text><text x="${feldW - 4}" y="0" font-size="3" text-anchor="end">${x.anzahl} ×</text></g>`).join('');
+  const zeilen = z.je.filter(x => x.anzahl).map((x, i) => `<g transform="translate(0 ${i * 9})"><rect x="0" y="-5" width="6" height="6" rx="1" fill="${ral(x.werte.tuer)}" stroke="#15191E" stroke-width=".2"/><text x="9" y="0" font-size="3.2" font-weight="600">${x.kenn}</text><text x="15" y="0" font-size="3">${esc(x.name)}</text><text x="15" y="3.6" font-size="2.5" fill="#69727C">${esc(x.produktId === 'spind' ? (RAL_COLORS[x.werte.korpus]?.name || x.werte.korpus) + ' / ' + (RAL_COLORS[x.werte.tuer]?.name || x.werte.tuer) : x.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen')}</text><text x="${feldW - 4}" y="0" font-size="3" text-anchor="end">${x.anzahl} ×</text></g>`).join('');
   const fx = blattW - rand - feldW;
   const datumText = datum.toLocaleDateString('de-DE');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${blattW} ${blattH}" width="${blattW}mm" height="${blattH}mm" font-family="Open Sans, Arial, sans-serif">
@@ -333,18 +336,18 @@ export function druckSvg(s, { projekt = '', variante = '', datum = new Date() } 
 <svg x="${rand}" y="${rand}" width="${zw}" height="${zh}" viewBox="${x0 + w / 2 - zw * mst / 2} ${y0 + h / 2 - zh * mst / 2} ${zw * mst} ${zh * mst}">${inner}</svg>
 <g transform="translate(${fx} ${rand})">
   <line x1="-3" y1="0" x2="-3" y2="${zh}" stroke="#15191E" stroke-width=".25"/>
-  <image href="/assets/img/schaefer-betriebseinrichtungen-logo.png" x="0" y="0" width="52" height="10.3"/>
+  <image href="/assets/img/${s.typen.some(t=>t.bereich==='rack') ? 'schaefer-it-systems-logo.png' : 'schaefer-betriebseinrichtungen-logo.png'}" x="0" y="0" width="52" height="10.3"/>
   <text x="0" y="22" font-size="5" font-weight="600">${esc(projekt || 'Raumplanung')}</text>
   <text x="0" y="28" font-size="3.2" fill="#434B54">Variante: ${esc(variante)}</text>
-  <text x="0" y="40" font-size="2.6" fill="#69727C" letter-spacing=".3">SPINDE</text>
+  <text x="0" y="40" font-size="2.6" fill="#69727C" letter-spacing=".3">PRODUKTE</text>
   <g transform="translate(0 47)">${zeilen}</g>
   <g transform="translate(0 ${zh - 46})">
     <line x1="0" y1="-4" x2="${feldW - 4}" y2="-4" stroke="#D5DADF" stroke-width=".25"/>
-    <text x="0" y="2" font-size="3.2">Spinde gesamt</text><text x="${feldW - 4}" y="2" font-size="3.2" text-anchor="end" font-weight="600">${z.spinde}</text>
+    <text x="0" y="2" font-size="3.2">Produkte gesamt</text><text x="${feldW - 4}" y="2" font-size="3.2" text-anchor="end" font-weight="600">${z.spinde}</text>
     <text x="0" y="8" font-size="3.2">Abteile gesamt</text><text x="${feldW - 4}" y="8" font-size="3.2" text-anchor="end" font-weight="600">${z.abteile}</text>
     <text x="0" y="14" font-size="3.2">Raumfläche</text><text x="${feldW - 4}" y="14" font-size="3.2" text-anchor="end">${(geo.flaeche / 1e6).toFixed(1).replace('.', ',')} m²</text>
     <line x1="0" y1="19" x2="${feldW - 4}" y2="19" stroke="#D5DADF" stroke-width=".25"/>
-    <text x="0" y="25" font-size="2.6" fill="#69727C">Maßstab 1:${mst} (A4 quer) · Maße in m · ${datumText}</text>
+    <text x="0" y="25" font-size="2.6" fill="#69727C">Maßstab 1:${mst} (${papier} ${quer?'quer':'hoch'}) · Maße in m · ${datumText}</text>
     <text x="0" y="30" font-size="2.6" fill="#69727C">Raumhöhe ${fmtM(s.raum.hoehe || 3000)} · Planungsentwurf, Maße vor Ort prüfen</text>
     <g transform="translate(0 36)"><rect width="${1000 / mst}" height="1.6" fill="#15191E"/><rect x="${1000 / mst}" width="${1000 / mst}" height="1.6" fill="#fff" stroke="#15191E" stroke-width=".2"/><text x="0" y="5" font-size="2.4">0</text><text x="${2000 / mst}" y="5" font-size="2.4" text-anchor="middle">2 m</text></g>
   </g>

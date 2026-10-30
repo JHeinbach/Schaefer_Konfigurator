@@ -203,6 +203,11 @@ function openPwChange() {
 async function logout() { try { await API.call('/api/auth/abmelden', { method: 'POST' }); } catch (e) {} location.reload(); }
 
 /* ---------- 4. Speichern ---------- */
+const Begonnen = angefangeneKonfigurationen({
+  user: () => P.user, scope: () => App.begonnenKey, aktiv: () => !CONFIG.editorPreview && !P.preview,
+  lesen: () => ({productId:P.id, bereich:'betrieb', name:cfgTitle(), daten:{values:clone(App.state),quantity:App.ui.qty||1,savedId:App.saved?.id||''}}),
+  anwenden: r => { startWith(r.daten.values, {name:r.name}); App.ui.qty=r.daten.quantity||1;renderAll(); }, toast
+});
 let saveT = null;
 function setSaveState(st) {
   const el = $('#saveState'); el.dataset.s = st;
@@ -215,7 +220,8 @@ function persistDraft() {
   if (CONFIG.editorPreview || !P.id || !App.state) return true;
   // Bei einem Konflikt bleibt die alte lokale Fassung zusätzlich erhalten.
   if (App.localDraftConflict && !LS.set(draftKey() + ':konflikt', JSON.stringify(App.localDraftConflict))) return false;
-  const ok = LS.set(draftKey(), JSON.stringify({ v: App.state, quantity: App.ui.qty || 1, t: Date.now(), name: cfgTitle(), savedId: App.saved?.id || null, savedRevision: App.saved?.revision || null }));
+  Begonnen.mark();
+  const ok = LS.set(draftKey(), JSON.stringify({ begonnenKey: App.begonnenKey, v: App.state, quantity: App.ui.qty || 1, t: Date.now(), name: cfgTitle(), savedId: App.saved?.id || null, savedRevision: App.saved?.revision || null }));
   App.localBackupFailed = !ok;
   if (!ok && !saveSoon.warned) { saveSoon.warned = true; toast('Dieser Browser konnte Ihre Auswahl nicht zwischenspeichern. Bitte die Konfiguration über Teilen oder als JSON-Datei sichern, bevor Sie die Seite schließen.', { kind: 'err', ms: 12000 }); }
   return ok;
@@ -263,7 +269,7 @@ async function performSave({ submit = false, kommentar = '', asCopy = false } = 
     if ((App.ui.qty || 1) === quantity) App.ui.qty = r.item.quantity || quantity;
     App.saved = { id: r.item.id, status: r.item.status, revision: r.item.revision, qty: r.item.quantity || quantity, title, dirtyFrom: JSON.stringify(values) };
     history.replaceState(null, '', `/konfigurator?p=${encodeURIComponent(P.id)}&vorgang=${encodeURIComponent(r.item.id)}`);
-    setSaveState(isDirty() ? 'dirty' : 'saved'); persistDraft(); refreshProjCount(); renderAll();
+    await Begonnen.fertig(); setSaveState(isDirty() ? 'dirty' : 'saved'); persistDraft(); refreshProjCount(); renderAll();
     return r.item;
   } catch (e) {
     setSaveState('error');

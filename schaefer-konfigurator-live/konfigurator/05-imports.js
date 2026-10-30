@@ -43,3 +43,7 @@ import { createProductDrawer, productPhotos } from '/assets/js/product-drawer.js
 import { snapSliderHtml, initSnapSliders } from '/assets/js/snap-slider.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';
+
+import { raumVerbindung, raumMomentaufnahme } from '/assets/js/raum-uebergabe.js';
+
+import { angefangeneKonfigurationen } from '/assets/js/angefangen.js';

@@ -39,17 +39,17 @@ test('Ohne Entwicklerpasswort: Rack-Seite und -Dateien gesperrt', async () => {
 });
 
 /* 2. Ohne Konto */
-test('Ohne Konto: Anmeldeseite ohne Konfigurator-Code, Dateien und Rack-Katalog 401', async () => {
+test('Entwicklerzugang ohne Konto öffnet Rack, Bilder und öffentlichen Katalog', async () => {
   const c = await unlocked(B);
   const r = await page(c, '/rack');
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
   const html = await r.text();
-  assert.match(html, /Rack-Konfigurator/); assert.match(html, /Als Mitarbeiter anmelden/);
-  assert.doesNotMatch(html, /installProducts|RackModel/, 'ohne Anmeldung kein Konfigurator-Code');
+  assert.match(html, /Rack-Konfigurator/); assert.match(html, /installProducts/);
+  assert.equal((await c.get('/api/intern/produkte?bereich=rack')).status, 401);
   const img = await c.get(IMG);
-  assert.equal(img.status, 401); assert.equal(img.j.code, 'nicht_angemeldet');
-  assert.equal((await c.get('/api/katalog?bereich=rack')).status, 401);
+  assert.equal(img.status, 200);
+  assert.equal((await c.get('/api/katalog?bereich=rack')).status, 200);
 });
 test('Kundenkonto öffnet den Rack-Konfigurator (dieselben Konten wie im Konfigurator Betriebseinrichtung)', async () => {
   const k = await unlocked(B);
@@ -121,7 +121,7 @@ test('Vercel: /rack geht über die Funktion, Dateien liegen im Paket und nicht u
 /* 7. Gemeinsamer 3D-Editor */
 test('Rack-Modul für den Produkteditor ist geschützt und wird nur aus vorhandenen Quellen erzeugt', async () => {
   const guest = await unlocked(B);
-  assert.equal((await guest.get('/rack/model-runtime.js')).status, 401);
+  assert.equal((await guest.get('/rack/model-runtime.js')).status, 200);
   const r = await staff.get('/rack/model-runtime.js');
   assert.equal(r.status, 200); assert.match(r.text, /export function buildRackModel/);
   const code = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'skl-rack-runtime-')), 'runtime.mjs');

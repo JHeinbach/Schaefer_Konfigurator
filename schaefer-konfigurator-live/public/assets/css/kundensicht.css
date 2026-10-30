@@ -251,3 +251,14 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
 /* Rack-Fotos auf weißem Studiogrund: per Multiplizieren in den Kartenhintergrund überblenden – kein fremder Boden,
    die Spiegelung im Foto wirkt wie ein weicher Bodenschatten */
 .pdw-img img[src*="/fotos/rack-"], .cur-model .cm-img img[src*="/fotos/rack-"] { mix-blend-mode: multiply; }
+
+/* Die Schrittanzeige gehört ausschließlich zur SCHÄFER Linie. */
+html:not([data-design="schaefer"]) .sprog { display: none; }
+
+.raum-link { display:flex; align-items:center; gap:12px; margin:16px 0; padding:14px 16px; border-radius:12px; background:var(--brand-soft,#e8f5fb); color:var(--ink,#15191e); text-decoration:none; font-size:14px; }
+.raum-link b, .raum-link span span { display:block; }
+.raum-link span span { margin-top:3px; color:var(--ink-2,#56616e); font-size:12px; }
+.raum-zurueck { display:inline-block; margin-bottom:12px; }
+.angefangen-button{background:transparent;border:0;color:var(--ink-2,#526070);font:inherit;font-size:12px;padding:10px 0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.angefangen-dialog{max-width:640px;width:calc(100% - 32px);max-height:80dvh;overflow:auto;border:1px solid #dce2e7;border-radius:16px;padding:24px;color:#263542;background:#fff;font:14px/1.55 system-ui;box-shadow:0 20px 80px #0003}
+.angefangen-dialog::backdrop{background:#14202b66}.angefangen-dialog form{text-align:right}.angefangen-item{display:flex;flex-direction:column;padding:16px 0;border-top:1px solid #e6eaed;text-decoration:none;color:inherit}.angefangen-item:hover{color:#007baf}.angefangen-item span{font-size:12px;color:#63717d}

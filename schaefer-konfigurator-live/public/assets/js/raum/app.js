@@ -5,9 +5,9 @@
      1. Zustand: Projekt, aktive Variante, Auswahl, Verlauf; Auswahlmöglichkeiten aus dem Produkt „spind“
      2. Ändern und Aktualisieren (Prüfung, Nummern, Grundriss, 3D, Kopf, Auswahlleiste, Varianten)
      3. Auswahl, Ziehen mit Fangen, Ablegen aus der Liste, Hover-Hinweis
-     4. Aktionen: Drehen, Duplizieren (Reihe verlängern), Löschen, Spindart zuweisen, Wand füllen,
+     4. Aktionen: Drehen, Duplizieren (Reihe verlängern), Löschen, Produktausführung zuweisen, Wand füllen,
         Doppelreihe, Raum automatisch füllen, breitere/schmalere Abteile als neue Variante
-     5. Planungsschritte: Raum, Spinde, Aufstellen, Übersicht
+     5. Planungsschritte: Raum, Produkte, Aufstellen, Übersicht
      6. Varianten und Projekte (Leiste unten, Projektliste links, Datei); Kundenkonto: Speichern mit Versionsprüfung,
         Projekte „Im Konto“ und „Auf diesem Gerät“, Anmelden, Raumanfrage (anfrage.js)
      7. Ansichten, Werkzeuge, Drucken/Exporte, Tastatur, Start
@@ -18,7 +18,10 @@ import { requestJson } from '../request.js';
 import { createSzene3D } from './szene3d.js';
 import { createPlan2D, druckSvg, fmtM } from './plan2d.js';
 import * as S from './speicher.js';
+import { produktKonfiguration, produktUebernehmen } from '/shared/raum-produkte.js';
+import { produktOeffnen, uebergabeLesen, uebergabeEntfernen } from '../raum-uebergabe.js';
 import { kiStarten } from './ki.js';
+import { grundrissDialog } from './grundriss-import.js';
 import { anmelden, anfrage } from './anfrage.js';
 
 const $ = id => document.getElementById(id);
@@ -50,7 +53,9 @@ const ICON = {
    1. Zustand
    --------------------------------------------------------------------- */
 let projekte = S.alleLaden();
-let P = projekte.find(p => p.id === S.aktivLaden()) || projekte[0] || beispielProjekt();
+const bereich = new URLSearchParams(location.search).get('bereich') === 'rack' ? 'rack' : 'betrieb';
+let P = projekte.find(p => p.id === S.aktivLaden()) || projekte[0] || S.neuesProjekt('Neue Raumplanung');
+if (!projekte.length) P.varianten[0].typen = [];
 const verlauf = S.createVerlauf();
 const ui = { schritt: 'raum', ansicht: '3d', auswahl: new Set(), hover: null, modus: 'auswahl', raumAuswahl: null, linien: [], vorschau: null, artAktiv: null, artOffen: null,
   optionen: { masse: true, nummern: true, tueren: true }, ausrichtung: 'start', anzahlInsel: 5, ablageTyp: null, befunde: [], gaenge: new Map(), nummern: new Map(), hintergrund: null, zeichnen: null };
@@ -105,7 +110,7 @@ function speichern() {
     const i = projekte.findIndex(p => p.id === P.id); if (i < 0) projekte.unshift(P); else projekte[i] = P;
     const f = S.alleSpeichern(projekte); if (f) toast(f);
     S.aktivMerken(P.id);
-    if (P.konto && nutzer) kontoSyncBald();
+    if (nutzer) { if(P.konto)kontoSyncBald();else insKonto(P,{automatisch:true}); }
   }, 250);
 }
 /* Konto: Änderungen gesammelt nach kurzer Pause speichern, immer nacheinander; bei fremder Änderung nichts überschreiben */
@@ -144,6 +149,7 @@ function kontoAnzeige() {
 function aendern(fn, { merken = true, panel = true } = {}) {
   if (merken) verlauf.merken(P);
   fn(P, V());
+  P.geaendert = Date.now();
   speichern(); aktualisieren({ panel });
 }
 let rafId = 0;
@@ -158,7 +164,7 @@ function aktualisieren({ panel = true } = {}) {
   const rk = JSON.stringify(P.raum);
   if (rk !== raumSchluessel) { const erst = !raumSchluessel; raumSchluessel = rk; szene.setRaum(P.raum); plan.setHintergrund(ui.hintergrund); if (erst) { szene.einpassen(false); plan.einpassen(); } }
   ladeAnzeige(true);
-  szene.setElemente(v.elemente, v.typen).finally(() => ladeAnzeige(false));
+  szene.setElemente(v.elemente, v.typen).catch(e => toast('Produktmodell konnte nicht geladen werden: ' + e.message)).finally(() => ladeAnzeige(false));
   szene.setAuswahl([...ui.auswahl]); szene.setBefunde(ui.befunde.filter(b => b.schwere === 'fehler').flatMap(b => b.ids));
   kopf(); auswahlLeiste(); variantenLeiste();
   $('btnUndo').disabled = !verlauf.kannZurueck; $('btnRedo').disabled = !verlauf.kannVor;
@@ -172,7 +178,7 @@ let ladeTimer = 0;
 function ladeAnzeige(an) { clearTimeout(ladeTimer); if (an) ladeTimer = setTimeout(() => $('laden').classList.add('an'), 350); else $('laden').classList.remove('an'); }
 function kopf() {
   const z = R.zusammenfassung(V().elemente, V().typen), f = ui.befunde.filter(b => b.schwere === 'fehler').length, h = ui.befunde.length - f;
-  $('zahlen').innerHTML = `<span class="chip"><b class="num">${z.spinde}</b> Spinde</span><span class="chip"><b class="num">${z.abteile}</b> Abteile</span>`
+  $('zahlen').innerHTML = `<span class="chip"><b class="num">${z.spinde}</b> Produkte</span>${z.abteile ? `<span class="chip"><b class="num">${z.abteile}</b> Abteile</span>` : ''}`
     + (f ? `<button class="chip err" data-aktion="zuUebersicht">${ICON.warn}${f} geht so nicht</button>` : '')
     + (h ? `<button class="chip warn" data-aktion="zuUebersicht">${h} Hinweis${h > 1 ? 'e' : ''}</button>` : '')
     + (!f && !h && z.spinde ? `<span class="chip ok">${ICON.ok}Alles passt</span>` : '');
@@ -204,7 +210,7 @@ const app = {
     const typ = R.artVon(v.typen, e.typ), nr = ui.nummern.get(id), w = typ.werte;
     const verschluss = OPT.verschluss.find(([k]) => k === w.verschluss)?.[1] || '';
     const bef = ui.befunde.filter(b => b.ids.includes(id)).map(b => b.text);
-    t.innerHTML = `<b>Spind ${R.kennVon(v.typen, e.typ)} · ${esc(R.spindName(w))}</b>${nr ? `Abteile Nr. ${nr[0]}–${nr[1]}<br>` : ''}<span class="sw" style="background:${ral(w.korpus)}"></span>${esc(ralName(w.korpus))} · <span class="sw" style="background:${ral(w.tuer)}"></span>${esc(ralName(w.tuer))}<br>${esc(verschluss)}${bef.length ? '<br>⚠ ' + esc(bef[0]) : ''}`;
+    t.innerHTML = `<b>Produkt ${R.kennVon(v.typen, e.typ)} · ${esc(R.typName(typ))}</b>${nr ? `Abteile Nr. ${nr[0]}–${nr[1]}<br>` : ''}${typ.produktId && typ.produktId !== 'spind' ? `${mInput(R.typMasse(typ).breite)} × ${mInput(R.typMasse(typ).tiefe)} m` : `<span class="sw" style="background:${ral(w.korpus)}"></span>${esc(ralName(w.korpus))} · <span class="sw" style="background:${ral(w.tuer)}"></span>${esc(ralName(w.tuer))}<br>${esc(verschluss)}`}${bef.length ? '<br>⚠ ' + esc(bef[0]) : ''}`;
     t.hidden = false;
     const x = Math.min(innerWidth - t.offsetWidth - 12, ev.clientX + 16), y = Math.min(innerHeight - t.offsetHeight - 12, ev.clientY + 16);
     t.style.left = x + 'px'; t.style.top = y + 'px';
@@ -228,7 +234,7 @@ const app = {
   ablageArt: () => ui.ablageTyp,
   ablageVorschau(p) {
     if (!p) { ui.vorschau = null; } else {
-      const typ = ui.ablageTyp, m = R.spindMasse(R.artVon(V().typen, typ).werte);
+      const typ = ui.ablageTyp, m = R.typMasse(R.artVon(V().typen, typ));
       ui.vorschau = { typ, ...R.fangen({ raum: P.raum, elemente: V().elemente, typen: V().typen }, { typ, x: p.x, y: p.y - m.tiefe / 2, rot: 0 }, { fang: 600, raster: 50 }) };
     }
     plan.render(planZustand()); szene.setVorschau(ui.vorschau);
@@ -256,7 +262,7 @@ const app = {
 const gewaehlte = () => V().elemente.filter(e => ui.auswahl.has(e.id));
 function drehen(grad = 90) {
   const els = gewaehlte(); if (!els.length) return;
-  const v = V(), mitten = els.map(e => R.stellflaeche(e, R.spindMasse(R.artVon(v.typen, e.typ).werte)).mitte);
+  const v = V(), mitten = els.map(e => R.stellflaeche(e, R.typMasse(R.artVon(v.typen, e.typ))).mitte);
   const c = { x: mitten.reduce((s, p) => s + p.x, 0) / mitten.length, y: mitten.reduce((s, p) => s + p.y, 0) / mitten.length };
   const r = grad * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
   aendern((_, v) => { for (const e of v.elemente) if (ui.auswahl.has(e.id)) { const dx = e.x - c.x, dy = e.y - c.y; e.x = c.x + dx * cs - dy * sn; e.y = c.y + dx * sn + dy * cs; e.rot = ((e.rot + grad) % 360 + 360) % 360; } }, { panel: false });
@@ -266,7 +272,7 @@ function duplizieren() {
   const v = V(), ax = R.achsen(els[0].rot);
   // Ausdehnung der Auswahl entlang der Reihe: Kopien schließen lückenlos an (= Reihe verlängern)
   let lo = Infinity, hi = -Infinity;
-  for (const e of els) { const hw = R.spindMasse(R.artVon(v.typen, e.typ).werte).breite / 2, u = e.x * ax.u.x + e.y * ax.u.y; lo = Math.min(lo, u - hw); hi = Math.max(hi, u + hw); }
+  for (const e of els) { const hw = R.typMasse(R.artVon(v.typen, e.typ)).breite / 2, u = e.x * ax.u.x + e.y * ax.u.y; lo = Math.min(lo, u - hw); hi = Math.max(hi, u + hw); }
   const d = hi - lo, neu = els.map(e => ({ ...e, id: R.neueId(), x: e.x + ax.u.x * d, y: e.y + ax.u.y * d }));
   aendern((_, v) => v.elemente.push(...neu), { panel: false }); ui.auswahl = new Set(neu.map(e => e.id)); aktualisieren({ panel: false });
 }
@@ -279,7 +285,7 @@ function loeschen() {
 function artZuweisen(typ) {
   const v = V(), alt = v.elemente, nachher = alt.map(e => (ui.auswahl.has(e.id) ? { ...e, typ } : e));
   aendern((_, v) => { v.elemente = R.reihenNeuPacken(alt, v.typen, v.typen, nachher); });
-  folgenMelden('Spindart geändert');
+  folgenMelden('Produktausführung geändert');
 }
 /** Nach Maßänderungen kurz sagen, was nun nicht mehr passt */
 function folgenMelden(was) {
@@ -289,66 +295,51 @@ function folgenMelden(was) {
 /** Passt ein neues Element zu den bestehenden (keine Wand, Tür, Pfeiler, Überschneidung)? */
 function passt(el, bestehend, typen) {
   if (R.pruefen(P.raum, [el], typen).befunde.some(b => b.schwere === 'fehler' && b.art !== 'gang')) return false;
-  const f = R.stellflaeche(el, R.spindMasse(R.artVon(typen, el.typ).werte)).ecken;
-  return !bestehend.some(o => R.ueberlappen(f, R.stellflaeche(o, R.spindMasse(R.artVon(typen, o.typ).werte)).ecken));
+  const f = R.stellflaeche(el, R.typMasse(R.artVon(typen, el.typ))).ecken;
+  return !bestehend.some(o => R.ueberlappen(f, R.stellflaeche(o, R.typMasse(R.artVon(typen, o.typ))).ecken));
 }
 function wandFuellen(i) {
+  if(!V().typen.length){produktWaehlen();return;}
   const v = V(), typ = ui.artAktiv || v.typen[0].id;
   const kandidaten = R.wandFuellen(P.raum, i, typ, v.typen, { ausrichtung: ui.ausrichtung });
   const neu = []; for (const e of kandidaten) if (passt(e, [...v.elemente, ...neu], v.typen)) neu.push(e);
   modus('auswahl');
-  if (!neu.length) { toast('An dieser Wand ist kein Platz mehr für diese Spindart.'); return; }
+  if (!neu.length) { toast('An dieser Wand ist kein Platz mehr für diese Produktausführung.'); return; }
   aendern((_, v) => v.elemente.push(...neu)); ui.auswahl = new Set(neu.map(e => e.id)); aktualisieren({ panel: false });
-  toast(`${neu.length} Spinde an Wand ${i + 1} aufgestellt (${neu.length * R.spindMasse(R.artVon(v.typen, typ).werte).abteile} Abteile).`);
+  toast(`${neu.length} Produkte an Wand ${i + 1} aufgestellt (${neu.length * R.typMasse(R.artVon(v.typen, typ)).abteile} Abteile).`);
 }
 function inselSetzen() {
+  if(!V().typen.length){produktWaehlen();return;}
   const v = V(), typ = ui.artAktiv || v.typen[0].id, g = R.raumGeometrie(P.raum);
   const els = R.doppelreihe({ x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 }, 0, typ, v.typen, ui.anzahlInsel);
   aendern((_, v) => v.elemente.push(...els)); ui.auswahl = new Set(els.map(e => e.id)); aktualisieren({ panel: false });
   toast('Doppelreihe steht in der Raummitte – zum Verschieben einfach ziehen.');
 }
 function einzelnSetzen(typ = ui.artAktiv) {
-  const v = V(), g = R.raumGeometrie(P.raum), m = R.spindMasse(R.artVon(v.typen, typ).werte);
+  if (!V().typen.length) { produktWaehlen(); return; }
+  const v = V(), g = R.raumGeometrie(P.raum), m = R.typMasse(R.artVon(v.typen, typ));
   // Nächster freier Platz zur Raummitte (Raster 25 cm, rund um die Mitte), damit nichts in einer Reihe landet
   const c = { x: (g.box.x0 + g.box.x1) / 2, y: (g.box.y0 + g.box.y1) / 2 - m.tiefe / 2 }, kandidaten = [];
   for (let dx = -12000; dx <= 12000; dx += 250) for (let dy = -12000; dy <= 12000; dy += 250) kandidaten.push({ x: c.x + dx, y: c.y + dy, d: dx * dx + dy * dy });
   kandidaten.sort((a, b) => a.d - b.d);
-  // frei = keine Überschneidung und keine neue Problemstelle (auch kein zu enger Gang vor diesem oder anderen Spinden)
+  // frei = keine Überschneidung und keine neue Problemstelle (auch kein zu enger Gang vor diesem oder anderen Produkten)
   const fehler = els => R.pruefen(P.raum, els, v.typen, { gang: v.gang }).befunde.filter(b => b.schwere === 'fehler').length, basis = fehler(v.elemente);
   const frei = kandidaten.find(k => { const e = { id: 'neu', typ, x: k.x, y: k.y, rot: 0 }; return passt(e, v.elemente, v.typen) && fehler([...v.elemente, e]) <= basis; });
-  if (!frei) { toast('Im Raum ist kein freier Platz mehr für diesen Spind.'); return; }
+  if (!frei) { toast('Im Raum ist kein freier Platz mehr für dieses Produkt.'); return; }
   const e = { id: R.neueId(), typ, x: frei.x, y: frei.y, rot: 0 };
   aendern((_, v) => v.elemente.push(e)); ui.auswahl = new Set([e.id]); aktualisieren({ panel: false });
 }
 function automatisch() {
+  if (!V().typen.length) { produktWaehlen(); return; }
   const v = V(), typ = ui.artAktiv || v.typen[0].id, g = R.raumGeometrie(P.raum);
   const waende = g.wande.filter(w => !w.bogen).sort((a, b) => b.laenge - a.laenge);
   const neu = [];
   for (const w of waende) for (const e of R.wandFuellen(P.raum, w.i, typ, v.typen, { ausrichtung: 'mitte' })) if (passt(e, [...v.elemente, ...neu], v.typen)) neu.push(e);
   if (!neu.length) { toast('Es ist kein freier Wandplatz mehr übrig.'); return; }
   aendern((_, v) => v.elemente.push(...neu)); ui.auswahl = new Set(neu.map(e => e.id)); aktualisieren();
-  toast(`${neu.length} Spinde an allen freien Wänden aufgestellt.`, { text: 'Rückgängig', fn: rueckgaengig });
+  toast(`${neu.length} Produkte an allen freien Wänden aufgestellt.`, { text: 'Rückgängig', fn: rueckgaengig });
 }
-/** Neue Variante: alle Spindarten mit anderer Abteilbreite, Reihen neu gepackt; was nicht passt, fällt weg, Platz wird aufgefüllt */
-function varianteMitBreite(breite) {
-  const alt = V(), typenNeu = alt.typen.map(t => ({ ...t, werte: werteBereinigen({ ...t.werte, abteilbreite: String(breite), abteile: breite === 400 && t.werte.abteile === '4' ? '3' : t.werte.abteile }) }));
-  let els = R.reihenNeuPacken(alt.elemente, alt.typen, typenNeu);
-  const reihenNeu = R.reihen(els, typenNeu), behalten = [];
-  // Je Reihe von vorn: was in die Wand ragt oder kollidiert, entfällt; danach am Reihenende auffüllen, solange Platz ist
-  for (const r of reihenNeu) {
-    for (const id of r.ids) { const e = els.find(x => x.id === id); if (passt(e, behalten, typenNeu)) behalten.push(e); }
-    const letzt = behalten.filter(e => r.ids.includes(e.id)).pop();
-    if (letzt && breite < Math.max(...alt.typen.map(t => Number(t.werte.abteilbreite)))) {
-      for (let k = 0; k < 20; k++) { const b = R.spindMasse(R.artVon(typenNeu, letzt.typ).werte).breite, ax = R.achsen(letzt.rot), vor = behalten[behalten.length - 1];
-        const n = { ...vor, id: R.neueId(), x: vor.x + ax.u.x * b, y: vor.y + ax.u.y * b }; if (!passt(n, behalten, typenNeu)) break; behalten.push(n); }
-    }
-  }
-  els = behalten;
-  const v = { ...S.neueVariante(`${S.naechsterName(P)} (${breite} mm)`, typenNeu), elemente: els, gang: alt.gang };
-  const za = R.zusammenfassung(alt.elemente, alt.typen).abteile, zn = R.zusammenfassung(els, typenNeu).abteile;
-  aendern(p => { p.varianten.push(v); p.aktiv = v.id; });
-  toast(`${v.name}: ${zn} statt ${za} Abteile (${zn - za >= 0 ? '+' : ''}${zn - za}).`, { text: 'Zurück zu ' + alt.name, fn: () => aendern(p => { p.aktiv = alt.id; }) });
-}
+
 function wandLaengeSetzen(raum, i, L) {
   const g = R.raumGeometrie(raum), w = g.wande[i], d = L - w.laenge, n = raum.punkte.length;
   // Gegenüberliegende Wand (entgegengesetzte Richtung) suchen: alle Ecken dazwischen wandern mit
@@ -364,7 +355,7 @@ function wandLaengeSetzen(raum, i, L) {
 function schritt(s) { ui.schritt = s; if (s !== 'raum' && ui.modus === 'raum') modus('auswahl'); panelZeigen(); $('inhalt').scrollTop = 0; }
 function panelZeigen() {
   for (const b of $('schritte').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.schritt === ui.schritt));
-  $('inhalt').innerHTML = ({ raum: panelRaum, spinde: panelSpinde, aufstellen: panelAufstellen, uebersicht: panelUebersicht })[ui.schritt]();
+  $('inhalt').innerHTML = ({ raum: panelRaum, spinde: panelProdukte, aufstellen: panelAufstellen, uebersicht: panelUebersicht })[ui.schritt]();
 }
 function umrissBild(raum, w = 88, h = 56) {
   const g = R.raumGeometrie(raum), b = g.box, s = Math.min((w - 10) / (b.x1 - b.x0), (h - 10) / (b.y1 - b.y0)), ox = (w - (b.x1 - b.x0) * s) / 2 - b.x0 * s, oy = (h - (b.y1 - b.y0) * s) / 2 - b.y0 * s;
@@ -376,8 +367,8 @@ function panelRaum() {
   const r = P.raum, g = R.raumGeometrie(r), vorlage = R.VORLAGEN.find(v => v.id === r.vorlage);
   const ra = ui.raumAuswahl, pf = ra?.art === 'pfeiler' && r.pfeiler.find(p => p.id === ra.id), oe = ra?.art === 'oeffnung' && r.oeffnungen.find(o => o.id === ra.id);
   return `<h2>Ihr Raum</h2><p class="lead">Form wählen und Maße eintragen – oder einen vorhandenen Grundriss hochladen.</p>
-  <button class="ki-karte" data-aktion="ki"><span class="ic">${ICON.ki}</span><span><b>Grundriss hochladen</b><span>Foto, Skizze oder Plan – die Maße werden übernommen.</span></span></button>
-  <h3>Raumform</h3><div class="rp-raster">${R.VORLAGEN.map(v => `<button class="karte" data-aktion="vorlage" data-id="${v.id}" aria-pressed="${r.vorlage === v.id}">${umrissBild(v.bauen(Object.fromEntries(v.params.map(([k, , d]) => [k, d]))))}<span class="t">${esc(v.name)}</span></button>`).join('')}</div>
+  <button class="ki-karte" data-aktion="ki"><span class="ic">${ICON.ki}</span><span><b>Grundriss hochladen</b><span>Foto, Skizze oder Plan – erkennen und Maße prüfen.</span></span></button>
+  <button class="knopf zart voll" data-aktion="grundrissKi">KI-Prompt &amp; JSON-Import</button><h3>Raumform</h3><div class="rp-raster">${R.VORLAGEN.map(v => `<button class="karte" data-aktion="vorlage" data-id="${v.id}" aria-pressed="${r.vorlage === v.id}">${umrissBild(v.bauen(Object.fromEntries(v.params.map(([k, , d]) => [k, d]))))}<span class="t">${esc(v.name)}</span></button>`).join('')}</div>
   ${vorlage ? `<h3>Maße</h3><div class="felder">${vorlage.params.map(([k, n]) => feld(n, mInput(r.vorlageWerte?.[k] ?? 0), `data-param="${k}"`)).join('')}${feld('Raumhöhe', mInput(r.hoehe), 'data-hoehe')}</div>`
     : `<h3>Maße</h3><p class="klein" style="margin-top:0">Eigene Form mit ${r.punkte.length} Ecken. Wandlängen im Grundriss anklicken, um sie genau einzutragen.</p><div class="felder" style="margin-top:10px">${feld('Raumhöhe', mInput(r.hoehe), 'data-hoehe')}</div>`}
   <p class="klein">Fläche ${(g.flaeche / 1e6).toFixed(1).replace('.', ',')} m² · ${g.wande.length} Wände</p>
@@ -385,11 +376,11 @@ function panelRaum() {
   <button class="knopf voll ${ui.modus === 'raum' ? 'primaer' : ''}" data-aktion="raumModus">${ICON.stift}${ui.modus === 'raum' ? 'Fertig bearbeitet' : 'Ecken, Wände und Rundungen bearbeiten'}</button>
   <div class="knoepfe zwei" style="margin-top:8px"><button class="knopf zart" data-aktion="pfeilerNeu">${ICON.plus}Pfeiler</button><button class="knopf zart" data-aktion="pfeilerNeu" data-rund="1">${ICON.plus}Runde Stütze</button><button class="knopf zart" data-aktion="oeffnungNeu" data-art="tuer">${ICON.plus}Tür</button><button class="knopf zart" data-aktion="oeffnungNeu" data-art="fenster">${ICON.plus}Fenster</button></div>
   ${pf ? `<div class="bearbeiten"><div class="feldname"><b>${pf.form === 'rund' ? 'Runde Stütze' : 'Pfeiler'}</b></div><div class="felder">${feld(pf.form === 'rund' ? 'Durchmesser' : 'Breite', mInput(pf.b), 'data-pf="b"')}${pf.form === 'rund' ? '' : feld('Tiefe', mInput(pf.t), 'data-pf="t"')}</div><div class="knoepfe" style="margin-top:10px"><button class="knopf klein gefahr" data-aktion="raumTeilWeg">${ICON.weg}Entfernen</button></div><p class="klein">Im Grundriss an die richtige Stelle ziehen.</p></div>` : ''}
-  ${oe ? `<div class="bearbeiten"><div class="feldname"><b>${oe.art === 'tuer' ? 'Tür' : oe.art === 'fenster' ? 'Fenster' : 'Durchgang'} in Wand ${oe.wand + 1}</b></div><div class="felder">${feld('Breite', mInput(oe.breite), 'data-oe="breite"')}${feld('Mitte ab Wandanfang', mInput(oe.pos), 'data-oe="pos"')}</div>
+  ${oe ? `<div class="bearbeiten"><div class="feldname"><b>${oe.art === 'tuer' ? 'Tür' : oe.art === 'fenster' ? 'Fenster' : 'Durchgang'} in Wand ${oe.wand + 1}</b></div><div class="felder">${feld('Breite', mInput(oe.breite), 'data-oe="breite"')}${feld('Mitte ab Wandanfang', mInput(oe.pos), 'data-oe="pos"')}${feld('Höhe', mInput(oe.hoehe || (oe.art === 'fenster' ? 1200 : 2100)), 'data-oe="hoehe"')}${oe.art === 'fenster' ? feld('Brüstung', mInput(oe.bruestung ?? 900), 'data-oe="bruestung"') : ''}</div>
     ${oe.art === 'tuer' ? `<div class="wahl" style="margin-top:10px"><button data-aktion="anschlag" aria-pressed="${oe.anschlag !== 'rechts'}">Anschlag links</button><button data-aktion="anschlag" data-rechts="1" aria-pressed="${oe.anschlag === 'rechts'}">Anschlag rechts</button></div>` : ''}
     <div class="knoepfe" style="margin-top:10px"><button class="knopf klein gefahr" data-aktion="raumTeilWeg">${ICON.weg}Entfernen</button></div><p class="klein">Im Grundriss entlang der Wand ziehen.</p></div>` : ''}
   ${ui.modus === 'raum' ? `<div class="tipps"><b>So geht's:</b> Ecken ziehen (rastet rechtwinklig ein) · <b>+</b> fügt eine Ecke ein · Doppelklick auf eine Ecke entfernt sie · <b>◆</b> wölbt eine Wand zur Rundung · Maßzahl anklicken für die genaue Länge.</div>` : ''}
-  <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="spinde">Weiter zu den Spinden</button></div>`;
+  <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="spinde">Weiter zu den Produkten</button></div>`;
 }
 function spindBild(werte) {
   const m = R.spindMasse(werte), W = m.breite, sock = werte.unterbau === 'sockel' ? 100 : 420, H = 2140, KH = 1700, y0 = H - sock - KH, cw = m.abteilbreite;
@@ -399,67 +390,102 @@ function spindBild(werte) {
   else s += `<rect x="40" y="${H - sock}" width="30" height="${sock}" fill="#2B2E31"/><rect x="${W - 70}" y="${H - sock}" width="30" height="${sock}" fill="#2B2E31"/><rect x="-40" y="${H - 200}" width="${W + 80}" height="60" rx="10" fill="#C9A06A"/>`;
   return s + '</svg>';
 }
-function panelSpinde() {
+function produktBild(t) {
+  if (!t.produktId || t.produktId === 'spind') return spindBild(t.werte);
+  return `<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="15" y="8" width="50" height="84" rx="3" fill="#d8dfe4" stroke="#697786" stroke-width="2"/><path d="M20 20h40M20 30h40M20 40h40M20 50h40M20 60h40M20 70h40M20 80h40" stroke="#697786"/></svg>`;
+}
+function panelProdukte() {
   const v = V(), z = R.zusammenfassung(v.elemente, v.typen), offen = v.typen.find(t => t.id === ui.artOffen);
-  const wahl = (c, werte, mitKlein) => `<div class="wahl">${OPT[c].map(([id, name]) => { const ok = erlaubt(c, { ...werte, [c]: id }).includes(id) && erlaubt(c, werte).includes(id);
-    return `<button data-aktion="wert" data-c="${c}" data-v="${esc(id)}" aria-pressed="${String(werte[c]) === id}" ${ok ? '' : 'disabled title="Diese Kombination gibt es nicht"'}>${esc(c === 'abteile' ? id : name)}${mitKlein ? `<small>${esc(mitKlein(id))}</small>` : ''}</button>`; }).join('')}</div>`;
-  const farben = (c, werte) => `<div class="farben">${OPT[c].map(([id]) => `<button data-aktion="wert" data-c="${c}" data-v="${id}" style="--c:${ral(id)}" aria-pressed="${String(werte[c]) === id}" title="${esc(ralName(id))}" aria-label="${esc(ralName(id))}"></button>`).join('')}</div>`;
-  return `<h2>Spindarten</h2><p class="lead">Legen Sie fest, welche Spinde im Raum stehen sollen. Ziehen Sie eine Art direkt in die Ansicht.</p>
-  <div class="arten">${z.je.map(x => `<div class="art" role="button" tabindex="0" draggable="true" data-aktion="artOeffnen" data-id="${x.id}" aria-pressed="${x.id === ui.artOffen}">${spindBild(x.werte)}<span><span class="name"><span class="kb">${x.kenn}</span>${esc(x.name)}</span><span class="zeile">${esc(ralName(x.werte.korpus))} / ${esc(ralName(x.werte.tuer))}</span><span class="zeile">${fmtM(x.masse.breite)} breit · ${fmtM(x.masse.tiefe)} tief · ${fmtM(x.masse.hoehe)} hoch</span></span><span class="anz"><b class="num">${x.anzahl}</b>${x.abteile} Abt.</span></div>`).join('')}</div>
-  <button class="knopf zart voll" style="margin-top:10px" data-aktion="artNeu">${ICON.plus}Weitere Spindart</button>
-  ${offen ? `<div class="bearbeiten" style="margin-top:14px">
-    <div class="feldname"><b>Spind ${R.kennVon(v.typen, offen.id)} bearbeiten</b><span>${R.zusammenfassung(v.elemente, v.typen).je.find(x => x.id === offen.id).anzahl} im Raum</span></div>
-    <div class="feldname">Anzahl Abteile</div>${wahl('abteile', offen.werte)}
-    <div class="feldname">Abteilbreite <span>${fmtM(R.spindMasse(offen.werte).breite)} Gesamtbreite</span></div>${wahl('abteilbreite', offen.werte)}
-    <div class="feldname">Unterbau</div>${wahl('unterbau', offen.werte, id => (id === 'sitzbank' ? 'Tiefe 0,82 m' : 'Tiefe 0,50 m'))}
-    <div class="feldname">Verschluss</div>${wahl('verschluss', offen.werte)}
-    <div class="feldname">Farbe Korpus <b>${esc(ralName(offen.werte.korpus))}</b></div>${farben('korpus', offen.werte)}
-    <div class="feldname">Farbe Türen <b>${esc(ralName(offen.werte.tuer))}</b></div>${farben('tuer', offen.werte)}
-    <div class="knoepfe" style="margin-top:14px"><button class="knopf klein" data-aktion="einzeln" data-id="${offen.id}">${ICON.plus}In den Raum stellen</button>${v.typen.length > 1 ? `<button class="knopf klein gefahr" data-aktion="artWeg" data-id="${offen.id}">${ICON.weg}Art entfernen</button>` : ''}</div>
-    <p class="klein">Ändern sich die Maße, rücken die Reihen automatisch zusammen bzw. auseinander. Was dann nicht mehr passt, wird rot markiert.</p></div>` : ''}
-  <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="aufstellen">Weiter zum Aufstellen</button></div>`;
+  return `<h2>Produkte für Ihren Raum</h2><p class="lead">Die Ausstattung bearbeiten Sie im Produktkonfigurator. Hier stellen Sie fertige Ausführungen auf und ordnen sie zu Reihen.</p>
+    <div class="arten">${z.je.map(x => { const t = R.artVon(v.typen, x.id); return `<div class="art" role="button" tabindex="0" draggable="true" data-aktion="artOeffnen" data-id="${x.id}" aria-pressed="${x.id === ui.artOffen}">${produktBild(t)}<span><span class="name"><span class="kb">${x.kenn}</span>${esc(x.name)}</span><span class="zeile">${t.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen'}</span><span class="zeile">${fmtM(x.masse.breite)} × ${fmtM(x.masse.hoehe)} × ${fmtM(x.masse.tiefe)}</span></span><span class="anz"><b class="num">${x.anzahl}</b>im Raum</span></div>`; }).join('')}</div>
+    <button class="knopf zart voll" style="margin-top:10px" data-aktion="artNeu">${ICON.plus}Produkt konfigurieren</button>
+    ${offen ? `<div class="bearbeiten" style="margin-top:14px"><b>${esc(R.typName(offen))}</b><p class="klein">Eine Ausführung kann mehrfach im Raum stehen. Änderungen lassen sich gezielt auf einzelne Produkte, eine Reihe oder alle Exemplare übertragen.</p>
+      <div class="knoepfe"><button class="knopf primaer" data-aktion="produktBearbeiten" data-id="${offen.id}">${ICON.stift}Im Konfigurator bearbeiten</button><button class="knopf" data-aktion="einzeln" data-id="${offen.id}">${ICON.plus}In den Raum stellen</button>${v.typen.length > 1 && !v.elemente.some(e=>e.typ===offen.id) ? `<button class="knopf klein gefahr" data-aktion="artWeg" data-id="${offen.id}">${ICON.weg}Ausführung entfernen</button>` : ''}</div></div>` : ''}
+    <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="aufstellen">Weiter zum Aufstellen</button></div>`;
+}
+async function produktWaehlen() {
+  const d = $('dialog'); d.className = 'rp-dialog breit';
+  d.innerHTML = '<div class="kopf"><h2>Produkt konfigurieren</h2><button data-zu aria-label="Schließen">×</button></div><div class="koerper">Produkte werden geladen …</div>';
+  d.querySelector('[data-zu]').onclick = () => d.close(); d.showModal();
+  try {
+    const listen = await Promise.all(['betrieb', 'rack'].map(async b => ({ bereich: b, items: (await requestJson('/api/katalog?bereich=' + b)).items.filter(p => p.live && !p.external) })));
+    if (!d.open) return;
+    d.querySelector('.koerper').innerHTML = listen.sort((a, b) => (a.bereich === bereich ? -1 : 1)).map(l => `<h3>${l.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen'}</h3><div class="knoepfe">${l.items.map(p => `<button class="knopf" data-produkt="${esc(p.id)}" data-bereich="${l.bereich}">${esc(p.name)}</button>`).join('') || '<p>Zurzeit keine veröffentlichten Produkte.</p>'}</div>`).join('');
+    d.querySelectorAll('[data-produkt]').forEach(b => b.onclick = () => { try { if (!speichernSofort()) return; S.aktivMerken(P.id); produktOeffnen(null, { projekt: P.id, variante: V().id, original: JSON.stringify(V()), ids: [], produktId: b.dataset.produkt, bereich: b.dataset.bereich }); } catch (e) { toast(e.message); } });
+  } catch (e) { d.querySelector('.koerper').textContent = e.message; }
+}
+function produktBearbeiten(id) {
+  const v = V(), t = R.artVon(v.typen, id || gewaehlte()[0]?.typ || ui.artAktiv);
+  const konfiguration = produktKonfiguration({ ...t, produktId: t.produktId || 'spind', bereich: t.bereich || 'betrieb', name: R.typName(t), masse: R.typMasse(t) });
+  const alle = v.elemente.filter(e => e.typ === t.id).map(e => e.id), auswahl = gewaehlte().filter(e => e.typ === t.id).map(e => e.id);
+  const reihe = auswahl.length ? (R.reihen(v.elemente, v.typen).find(r => r.ids.includes(auswahl[0]))?.ids || []).filter(id => alle.includes(id)) : [];
+  const gehen = ids => { try { if (!speichernSofort()) return; S.aktivMerken(P.id); produktOeffnen(konfiguration, { projekt: P.id, variante: v.id, original: JSON.stringify(v), ids }); } catch (e) { toast(e.message); } };
+  if (!alle.length) { gehen([]); return; }
+  const d = $('dialog'); d.className = 'rp-dialog';
+  d.innerHTML = `<div class="kopf"><h2>Welche Produkte ändern?</h2><button data-zu aria-label="Schließen">×</button></div><div class="koerper"><p>Die neue Ausführung wird nach Ihrer Rückkehr auf diese Produkte angewendet. Andere Ausführungen bleiben erhalten.</p><div class="knoepfe">${auswahl.length ? `<button class="knopf primaer" data-scope="auswahl">Auswahl (${auswahl.length})</button>` : ''}${reihe.length > auswahl.length ? `<button class="knopf" data-scope="reihe">Ganze Reihe (${reihe.length})</button>` : ''}<button class="knopf" data-scope="alle">Alle dieser Ausführung (${alle.length})</button><button class="knopf zart" data-scope="neu">Als neue Ausführung</button></div></div>`;
+  d.querySelector('[data-zu]').onclick = () => d.close();
+  d.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => gehen({ auswahl, reihe, alle, neu: [] }[b.dataset.scope])); d.showModal();
+}
+function rueckkehrUebernehmen() {
+  const id = new URLSearchParams(location.search).get('uebernahme'); if (!id) return;
+  const paket = uebergabeLesen(id);
+  if (!paket?.fertig) { toast('Diese Produktübergabe ist nicht mehr vorhanden. Bitte erneut im Konfigurator übernehmen.'); return; }
+  try {
+    const ctx = paket.kontext;
+    if (ctx) {
+      const ziel = projekte.find(p => p.id === ctx.projekt); if (!ziel) throw new Error('Der ursprüngliche Raum fehlt auf diesem Gerät. Die Produktübergabe bleibt gespeichert.');
+      const variante = ziel.varianten.find(v => v.id === ctx.variante);
+      if (!variante || JSON.stringify(variante) !== ctx.original) throw new Error('Der Raum wurde während der Produktbearbeitung geändert. Die Übergabe bleibt erhalten; bitte erneut vom aktuellen Raum aus bearbeiten.');
+      P = ziel; P.aktiv = variante.id;
+    }
+    let t;
+    aendern((_, v) => { t = produktUebernehmen(v, paket.konfiguration, ctx?.ids || []); });
+    ui.artOffen = ui.artAktiv = t.id; ui.schritt = 'spinde';
+    if (!ctx?.ids?.length) einzelnSetzen(t.id);
+    if (!speichernSofort()) return;
+    S.aktivMerken(P.id); uebergabeEntfernen(id);
+    history.replaceState(null, '', '/raum?bereich=' + bereich);
+    folgenMelden('Produkt übernommen');
+  } catch (e) { toast(e.message); }
 }
 function panelAufstellen() {
+  if (!V().typen.length) return '<h2>Produkte aufstellen</h2><p>Konfigurieren Sie zuerst ein Produkt. Danach können Sie es einzeln, als Reihe oder an einer Wand aufstellen.</p><button class="knopf primaer" data-aktion="artNeu">Produkt konfigurieren</button>';
   const v = V(), g = R.raumGeometrie(P.raum), aktiv = R.artVon(v.typen, ui.artAktiv);
-  const wahlArt = `<div class="wahl">${v.typen.map(t => `<button data-aktion="artAktiv" data-id="${t.id}" aria-pressed="${t.id === ui.artAktiv}"><b>${R.kennVon(v.typen, t.id)}</b> · ${esc(R.spindName(t.werte))}</button>`).join('')}</div>`;
-  const kap = g.wande.filter(w => !w.bogen).slice().sort((a, b) => b.laenge - a.laenge)[0];
-  const k3 = kap && R.kapazitaetWand(P.raum, kap.i, { ...aktiv.werte, abteilbreite: '300' }), k4 = kap && R.kapazitaetWand(P.raum, kap.i, werteBereinigen({ ...aktiv.werte, abteilbreite: '400', abteile: aktiv.werte.abteile === '4' ? '3' : aktiv.werte.abteile }));
-  return `<h2>Aufstellen</h2><p class="lead">Ganze Reihen mit einem Klick – danach einzeln oder gemeinsam verschieben. Spinde rasten an Wänden und aneinander ein.</p>
-  <div class="feldname">Mit dieser Spindart</div>${wahlArt}
+  const wahlArt = `<div class="wahl">${v.typen.map(t => `<button data-aktion="artAktiv" data-id="${t.id}" aria-pressed="${t.id === ui.artAktiv}"><b>${R.kennVon(v.typen, t.id)}</b> · ${esc(R.typName(t))}</button>`).join('')}</div>`;
+  return `<h2>Aufstellen</h2><p class="lead">Ganze Reihen mit einem Klick – danach einzeln oder gemeinsam verschieben. Produkte rasten an Wänden und aneinander ein.</p>
+  <div class="feldname">Mit dieser Produktausführung</div>${wahlArt}
   <h3>Schnell aufstellen</h3>
-  <button class="aktion" data-aktion="wandModus"><span class="ic">${ICON.wand}</span><span><b>Wand füllen</b><span>Wand im Grundriss anklicken – so viele Spinde wie passen, Türen bleiben frei.</span></span></button>
+  <button class="aktion" data-aktion="wandModus"><span class="ic">${ICON.wand}</span><span><b>Wand füllen</b><span>Wand im Grundriss anklicken – so viele Produkte wie passen, Türen bleiben frei.</span></span></button>
   <div class="wahl" style="margin:8px 0 4px"><button data-aktion="ausrichtung" data-v="start" aria-pressed="${ui.ausrichtung === 'start'}">Ab Wandanfang</button><button data-aktion="ausrichtung" data-v="mitte" aria-pressed="${ui.ausrichtung === 'mitte'}">Mittig</button><button data-aktion="ausrichtung" data-v="ende" aria-pressed="${ui.ausrichtung === 'ende'}">Bis Wandende</button></div>
-  <button class="aktion" data-aktion="insel"><span class="ic">${ICON.insel}</span><span><b>Doppelreihe Rücken an Rücken</b><span>${ui.anzahlInsel} Spinde je Seite, frei im Raum – ideal mit Sitzbank.</span></span></button>
+  <button class="aktion" data-aktion="insel"><span class="ic">${ICON.insel}</span><span><b>Doppelreihe Rücken an Rücken</b><span>${ui.anzahlInsel} Produkte je Seite, frei im Raum – ideal mit Sitzbank.</span></span></button>
   <div class="wahl" style="margin:8px 0 4px">${[3, 4, 5, 6, 8].map(n => `<button data-aktion="inselAnzahl" data-v="${n}" aria-pressed="${ui.anzahlInsel === n}">${n} je Seite</button>`).join('')}</div>
-  <button class="aktion" data-aktion="einzeln"><span class="ic">${ICON.einzel}</span><span><b>Einzelnen Spind setzen</b><span>Erscheint in der Raummitte und lässt sich frei ziehen.</span></span></button>
-  <button class="aktion" data-aktion="automatisch"><span class="ic">${ICON.auto}</span><span><b>Raum automatisch füllen</b><span>Alle freien Wände mit Spinden ${R.kennVon(v.typen, aktiv.id)} belegen – Türen, Pfeiler und Ecken werden beachtet.</span></span></button>
-  ${kap ? `<h3>Was passt an die längste Wand?</h3><table class="vergleich"><tr><th>Abteilbreite</th><th>Spinde</th><th>Abteile</th></tr><tr class="${aktiv.werte.abteilbreite === '300' ? 'aktiv' : ''}"><td>300 mm</td><td>${k3.spinde}</td><td>${k3.abteile}</td></tr><tr class="${aktiv.werte.abteilbreite === '400' ? 'aktiv' : ''}"><td>400 mm</td><td>${k4.spinde}</td><td>${k4.abteile}</td></tr></table><p class="klein">Wand ${kap.i + 1}, ${fmtM(kap.laenge)}, Spindart ${R.kennVon(v.typen, aktiv.id)}.</p>` : ''}
+  <button class="aktion" data-aktion="einzeln"><span class="ic">${ICON.einzel}</span><span><b>Einzelnen Produkt setzen</b><span>Erscheint in der Raummitte und lässt sich frei ziehen.</span></span></button>
+  <button class="aktion" data-aktion="automatisch"><span class="ic">${ICON.auto}</span><span><b>Raum automatisch füllen</b><span>Alle freien Wände mit Produkten ${R.kennVon(v.typen, aktiv.id)} belegen – Türen, Pfeiler und Ecken werden beachtet.</span></span></button>
   ${v.elemente.length ? `<div class="knoepfe" style="margin-top:16px"><button class="knopf zart" data-aktion="alleWaehlen">${ICON.reihe}Alle auswählen</button><button class="knopf zart gefahr" data-aktion="alleWeg">${ICON.weg}Alle entfernen</button></div>` : ''}
-  <div class="tipps"><b>Bedienung:</b> Klick wählt, <kbd>⇧</kbd> + Klick wählt mehrere, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. <kbd>R</kbd> dreht, <kbd>⌘</kbd><kbd>D</kbd> verlängert die Reihe, <kbd>Entf</kbd> entfernt, Pfeiltasten schieben (mit <kbd>⇧</kbd> in 10-cm-Schritten). Spinde rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>
+  <div class="tipps"><b>Bedienung:</b> Klick wählt, <kbd>⇧</kbd> + Klick wählt mehrere, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. <kbd>R</kbd> dreht, <kbd>⌘</kbd><kbd>D</kbd> verlängert die Reihe, <kbd>Entf</kbd> entfernt, Pfeiltasten schieben (mit <kbd>⇧</kbd> in 10-cm-Schritten). Produkte rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>
   <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="uebersicht">Weiter zur Übersicht</button></div>`;
 }
 function panelUebersicht() {
   const v = V(), z = R.zusammenfassung(v.elemente, v.typen), g = R.raumGeometrie(P.raum);
-  const breiten = [...new Set(v.typen.map(t => t.werte.abteilbreite))];
   const befunde = ui.befunde.slice(0, 40);
   return `<h2>Übersicht</h2><p class="lead">${esc(P.name)} · ${esc(v.name)}</p>
-  <div class="kennzahlen"><div><b>${z.spinde}</b><span>Spinde</span></div><div><b>${z.abteile}</b><span>Abteile</span></div><div><b>${(g.flaeche / 1e6).toFixed(0)}</b><span>m² Raum</span></div></div>
-  <h3>Spinde</h3><table class="liste"><tr><th></th><th>Spindart</th><th class="r">Stück</th><th class="r">Abteile</th></tr>
-  ${z.je.map(x => `<tr><td><span class="kb" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${ral(x.werte.tuer)};color:#fff;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)">${x.kenn}</span></td><td>${esc(x.name)}<div class="klein" style="margin:0">${esc(ralName(x.werte.korpus))} / ${esc(ralName(x.werte.tuer))}</div></td><td class="r">${x.anzahl}</td><td class="r">${x.abteile}</td></tr>`).join('')}
+  <div class="kennzahlen"><div><b>${z.spinde}</b><span>Produkte</span></div>${z.abteile ? `<div><b>${z.abteile}</b><span>Abteile</span></div>` : ''}<div><b>${(g.flaeche / 1e6).toFixed(0)}</b><span>m² Raum</span></div></div>
+  <h3>Produkte</h3><table class="liste"><tr><th></th><th>Produktausführung</th><th class="r">Stück</th><th class="r">Abteile</th></tr>
+  ${z.je.map(x => `<tr><td><span class="kb" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${ral(x.werte.tuer)};color:#fff;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)">${x.kenn}</span></td><td>${esc(x.name)}<div class="klein" style="margin:0">${esc(x.produktId === 'spind' ? ralName(x.werte.korpus) + ' / ' + ralName(x.werte.tuer) : x.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen')}</div></td><td class="r">${x.anzahl}</td><td class="r">${x.abteile}</td></tr>`).join('')}
   <tr><td></td><td><b>Gesamt</b></td><td class="r"><b>${z.spinde}</b></td><td class="r"><b>${z.abteile}</b></td></tr></table>
   <h3>Prüfung <span class="klein" style="margin:0;font-weight:400">${befunde.length ? `${befunde.length} Punkt${befunde.length > 1 ? 'e' : ''}` : ''}</span></h3>
-  ${befunde.length ? `<div class="befunde">${befunde.map((b, i) => `<button class="befund ${b.schwere}" data-aktion="befund" data-i="${i}">${b.schwere === 'fehler' ? ICON.warn : ICON.warn}<span><span class="t">${esc(b.text)}</span><small>${b.ids.map(id => { const e = v.elemente.find(x => x.id === id); const nr = ui.nummern.get(id); return e ? `Spind ${R.kennVon(v.typen, e.typ)}${nr ? ` (Abteile ${nr[0]}–${nr[1]})` : ''}` : ''; }).join(', ')} – anzeigen</small></span></button>`).join('')}</div>` : `<div class="alles-gut">${ICON.ok}Alles passt: keine Überschneidungen, Türen frei, genug Platz vor den Spinden.</div>`}
-  <div class="feldname" style="margin-top:16px">Freier Gang vor den Spinden <span>Richtwert</span></div>
+  ${befunde.length ? `<div class="befunde">${befunde.map((b, i) => `<button class="befund ${b.schwere}" data-aktion="befund" data-i="${i}">${b.schwere === 'fehler' ? ICON.warn : ICON.warn}<span><span class="t">${esc(b.text)}</span><small>${b.ids.map(id => { const e = v.elemente.find(x => x.id === id); const nr = ui.nummern.get(id); return e ? `Produkt ${R.kennVon(v.typen, e.typ)}${nr ? ` (Abteile ${nr[0]}–${nr[1]})` : ''}` : ''; }).join(', ')} – anzeigen</small></span></button>`).join('')}</div>` : `<div class="alles-gut">${ICON.ok}Alles passt: keine Überschneidungen, Türen frei, genug Platz vor den Produkten.</div>`}
+  <div class="feldname" style="margin-top:16px">Freier Gang vor den Produkten <span>Richtwert</span></div>
   <div class="wahl">${[900, 1200, 1500].map(n => `<button data-aktion="gang" data-v="${n}" aria-pressed="${v.gang === n}">${fmtM(n)}</button>`).join('')}</div>
   <h3>Varianten vergleichen</h3>
-  <table class="vergleich"><tr><th>Variante</th><th>Spinde</th><th>Abteile</th><th>Punkte</th><th></th></tr>
+  <table class="vergleich"><tr><th>Variante</th><th>Produkte</th><th>Abteile</th><th>Punkte</th><th></th></tr>
   ${P.varianten.map(x => { const zz = R.zusammenfassung(x.elemente, x.typen), bb = x.id === v.id ? ui.befunde.length : R.pruefen(P.raum, x.elemente, x.typen, { gang: x.gang }).befunde.length;
     return `<tr class="${x.id === v.id ? 'aktiv' : ''}"><td>${esc(x.name)}</td><td>${zz.spinde}</td><td>${zz.abteile}</td><td>${bb || '–'}</td><td>${x.id === v.id ? '' : `<button class="knopf klein zart" data-aktion="variante" data-id="${x.id}">Öffnen</button>`}</td></tr>`; }).join('')}</table>
-  <div class="knoepfe" style="margin-top:10px">${breiten.includes('300') ? `<button class="knopf klein" data-aktion="breiter" data-v="400">${ICON.plus}Mit 400-mm-Abteilen ausprobieren</button>` : ''}${breiten.includes('400') ? `<button class="knopf klein" data-aktion="breiter" data-v="300">${ICON.plus}Mit 300-mm-Abteilen ausprobieren</button>` : ''}<button class="knopf klein" data-aktion="varianteKopie">${ICON.kopie}Kopie dieser Variante</button></div>
+  <div class="knoepfe" style="margin-top:10px"><button class="knopf klein" data-aktion="varianteKopie">${ICON.kopie}Kopie dieser Variante</button></div>
   <h3>Anfrage</h3>
   ${(P.anfragen || []).length || P.konto?.vorgaenge?.length ? `<p class="klein" style="margin:0 0 10px">Bereits angefragt: ${[...new Set([...(P.konto?.vorgaenge || []), ...(P.anfragen || []).flatMap(a => a.vorgaenge)])].map(esc).join(', ')}</p>` : ''}
   <button class="knopf primaer voll" data-aktion="anfragen">${nutzer?.kind === 'staff' ? 'Als Vorgänge anlegen' : 'Unverbindlich anfragen'}</button>
-  <p class="klein">${nutzer?.kind === 'staff' ? 'Je Spindart ein Vorgang (Entwurf) mit Preisen und SAP-Positionen.' : 'Ihr SCHÄFER-Vertrieb erhält die Planung und meldet sich innerhalb von zwei Werktagen mit einem Angebot.'}</p>
+  <p class="klein">${nutzer?.kind === 'staff' ? 'Je Produktausführung ein Vorgang (Entwurf) mit Preisen und SAP-Positionen.' : 'Ihr SCHÄFER-Vertrieb erhält die Planung und meldet sich innerhalb von zwei Werktagen mit einem Angebot.'}</p>
   <h3>Weitergeben</h3>
   <div class="knoepfe zwei"><button class="knopf" data-aktion="drucken">Plan drucken / PDF</button><button class="knopf" data-aktion="svg">Plan als Zeichnung (SVG)</button><button class="knopf" data-aktion="png">3D-Bild speichern</button><button class="knopf" data-aktion="datei">Projekt als Datei</button></div>
   <p class="klein">Planungsentwurf: Bitte die Maße vor Ort prüfen. Ihr SCHÄFER-Vertrieb stimmt die Ausführung mit Ihnen ab.</p>`;
@@ -470,22 +496,22 @@ function panelUebersicht() {
    --------------------------------------------------------------------- */
 function variantenLeiste() {
   $('varianten').innerHTML = `<span class="k-label">Varianten</span>` + P.varianten.map(x => { const z = R.zusammenfassung(x.elemente, x.typen);
-    return `<button class="var" data-aktion="variante" data-id="${x.id}" aria-current="${x.id === P.aktiv}" title="Doppelklick zum Umbenennen">${esc(x.name)} <small>${z.abteile} Abt.</small></button>`; }).join('')
+    return `<button class="var" data-aktion="variante" data-id="${x.id}" aria-current="${x.id === P.aktiv}" title="Doppelklick zum Umbenennen">${esc(x.name)} <small>${z.abteile ? z.abteile + ' Abt.' : z.spinde + ' Produkte'}</small></button>`; }).join('')
     + `<button class="var neu" data-aktion="varianteKopie" title="Aktuelle Variante kopieren und weiter ausprobieren">${ICON.plus}Variante</button>`;
 }
 function auswahlLeiste() {
   const els = gewaehlte(), el = $('auswahlLeiste');
   if (!els.length || ui.modus !== 'auswahl') { el.hidden = true; return; }
-  const v = V(), typen = new Set(els.map(e => e.typ)), abt = els.reduce((s, e) => s + R.spindMasse(R.artVon(v.typen, e.typ).werte).abteile, 0);
+  const v = V(), typen = new Set(els.map(e => e.typ)), abt = els.reduce((s, e) => s + R.typMasse(R.artVon(v.typen, e.typ)).abteile, 0);
   const nr = els.length === 1 ? ui.nummern.get(els[0].id) : null;
-  el.innerHTML = `<span class="info"><b>${els.length === 1 ? `Spind ${R.kennVon(v.typen, els[0].typ)}` : `${els.length} Spinde`}</b><small>${nr ? `Abteile ${nr[0]}–${nr[1]}` : `${abt} Abteile`}</small></span>
-    <select data-aktion="zuweisen" aria-label="Spindart">${typen.size > 1 ? '<option value="">Gemischt …</option>' : ''}${v.typen.map(t => `<option value="${t.id}" ${typen.size === 1 && typen.has(t.id) ? 'selected' : ''}>${R.kennVon(v.typen, t.id)} · ${esc(R.spindName(t.werte))}</option>`).join('')}</select>
-    <span class="trenn"></span><button data-aktion="drehen" title="Drehen (R)">${ICON.drehen}Drehen</button><button data-aktion="duplizieren" title="Reihe verlängern (⌘D)">${ICON.kopie}Verlängern</button>
+  el.innerHTML = `<span class="info"><b>${els.length === 1 ? `Produkt ${R.kennVon(v.typen, els[0].typ)}` : `${els.length} Produkte`}</b><small>${nr ? `Abteile ${nr[0]}–${nr[1]}` : abt ? `${abt} Abteile` : R.typName(R.artVon(v.typen,els[0].typ))}</small></span>
+    <select data-aktion="zuweisen" aria-label="Produktausführung">${typen.size > 1 ? '<option value="">Gemischt …</option>' : ''}${v.typen.map(t => `<option value="${t.id}" ${typen.size === 1 && typen.has(t.id) ? 'selected' : ''}>${R.kennVon(v.typen, t.id)} · ${esc(R.typName(t))}</option>`).join('')}</select>
+    <button data-aktion="produktBearbeiten">${ICON.stift}Konfigurieren</button><span class="trenn"></span><button data-aktion="drehen" title="Drehen (R)">${ICON.drehen}Drehen</button><button data-aktion="duplizieren" title="Reihe verlängern (⌘D)">${ICON.kopie}Verlängern</button>
     <button data-aktion="reihe" title="Ganze Reihe wählen">${ICON.reihe}Reihe</button><span class="trenn"></span><button class="weg" data-aktion="loeschen" title="Entfernen (Entf)">${ICON.weg}</button>`;
   el.hidden = false;
 }
 function projektOeffnen(p) { speichernSofort(); sync.veraltet = false; P = p; verlauf.leeren(); ui.auswahl.clear(); ui.raumAuswahl = null; ui.hintergrund = S.bildLaden(P.id); raumSchluessel = ''; S.aktivMerken(P.id); aktualisieren(); }
-function speichernSofort() { clearTimeout(speicherTimer); const i = projekte.findIndex(p => p.id === P.id); if (i < 0) projekte.unshift(P); else projekte[i] = P; const f = S.alleSpeichern(projekte); if (f) toast(f); }
+function speichernSofort() { clearTimeout(speicherTimer); const i = projekte.findIndex(p => p.id === P.id); if (i < 0) projekte.unshift(P); else projekte[i] = P; const f = S.alleSpeichern(projekte); if (f) toast(f); return !f; }
 function projektZeile(p, { kid = '', status = '', kunde = '' } = {}) {
   const z = (p.varianten || []).reduce((s, v) => Math.max(s, R.zusammenfassung(v.elemente, v.typen).abteile), 0);
   const ref = kid ? `data-kid="${kid}"` : `data-id="${p.id}"`, aktuell = kid ? P.konto?.id === kid : p.id === P.id && !P.konto;
@@ -497,12 +523,12 @@ function projekteZeigen(an = true, neuLaden = true) {
   $('projekte').hidden = $('schleier').hidden = !an; if (!an) return;
   speichernSofort();
   const lokal = projekte.filter(p => !p.konto).sort((a, b) => b.geaendert - a.geaendert);
-  const imKonto = kontoProjekte.map(it => { const c = projekte.find(p => p.konto?.id === it.id); return { p: c && c.konto.version >= it.version ? c : { name: it.name, raum: it.raum, anzahlVarianten: it.varianten, geaendert: Date.parse(it.geaendert) }, it }; });
+  const imKonto = kontoProjekte.map(it => { const c = projekte.find(p => p.konto?.id === it.id); return { p: c && c.konto.version >= it.version ? c : { name: it.name, ablage:it.ablage, raum: it.raum, anzahlVarianten: it.varianten, geaendert: Date.parse(it.geaendert) }, it }; });
   const staff = nutzer?.kind === 'staff';
   $('projekte').innerHTML = `<header><h2>Projekte</h2><button class="knopf zart klein" data-aktion="projekteZu" aria-label="Schließen">${ICON.zu}</button></header>
-  <div class="liste">${nutzer ? `<div class="gruppe">${staff ? 'Raumprojekte (Ihre und betreute Kunden)' : 'In Ihrem Kundenkonto'}</div>${imKonto.map(({ p, it }) => projektZeile(p, { kid: it.id, status: it.status, kunde: staff ? it.kunde : '' })).join('') || '<p class="klein" style="margin:4px">Noch keine Raumprojekte im Konto.</p>'}`
+  <div class="liste">${nutzer ? `<div class="gruppe">${staff ? 'Raumprojekte (Ihre und betreute Kunden)' : 'In Ihrem Kundenkonto'}</div>${imKonto.filter(({p})=>p.ablage!=='angefangen').map(({ p, it }) => projektZeile(p, { kid: it.id, status: it.status, kunde: staff ? it.kunde : '' })).join('') || '<p class="klein" style="margin:4px">Noch keine Raumprojekte im Konto.</p>'}`
     : `<div class="anmelden"><b>Raumplanungen im Kundenkonto</b>Angemeldet liegen Ihre Projekte auf jedem Gerät bereit, und Ihr SCHÄFER-Vertrieb kann mit Ihnen daran arbeiten.<button class="knopf primaer klein" data-aktion="anmelden">Anmelden</button></div>`}
-    ${lokal.length ? `<div class="gruppe">Auf diesem Gerät</div>${lokal.map(p => projektZeile(p)).join('')}` : ''}</div>
+    ${lokal.length ? `<div class="gruppe">Auf diesem Gerät</div>${lokal.filter(p=>p.ablage!=='angefangen').map(p => projektZeile(p)).join('')}` : ''}<details open><summary class="gruppe">Angefangene Raumplanungen</summary>${imKonto.filter(({p})=>p.ablage==='angefangen').map(({p,it})=>projektZeile(p,{kid:it.id,status:it.status})).join('')}${lokal.filter(p=>p.ablage==='angefangen').map(p=>projektZeile(p)).join('')}</details></div>
   <footer><button class="knopf primaer" data-aktion="projektNeu">${ICON.plus}Neues Raumprojekt</button><button class="knopf zart" data-aktion="projektImport">Projekt aus Datei öffnen</button>
     <span class="hinweis">${nutzer ? `Angemeldet als ${esc(nutzer.name || nutzer.email)}${nutzer.firma ? ` (${esc(nutzer.firma)})` : ''} · <a href="#" data-aktion="abmelden">Abmelden</a>` : 'Ohne Anmeldung bleiben Projekte in diesem Browser. Als Datei gesichert, lassen sie sich auf jedem Gerät öffnen.'}</span></footer>`;
   if (nutzer && neuLaden) S.kontoListe().then(l => { kontoProjekte = l; if (!$('projekte').hidden) projekteZeigen(true, false); }).catch(e => toast(e.message));
@@ -518,20 +544,28 @@ async function kontoProjektOeffnen(id, erzwingen = false) {
   }
   projektOeffnen(q);
 }
-async function insKonto(p) {
-  try { const r = await S.kontoAnlegen(p); p.konto = { id: r.id, version: r.version, status: r.status, vorgaenge: [] }; kontoProjekte.unshift(r); speichernSofort(); if (p === P) aktualisieren({ panel: false }); toast(`„${p.name}“ liegt jetzt in Ihrem Konto.`); }
-  catch (e) { toast(e.message); }
+const kontoAnlagen = new Map();
+async function insKonto(p, {automatisch=false} = {}) {
+  if(!p || !nutzer)return;
+  if(p.konto){if(!automatisch){p.ablage='gespeichert';speichern();}return;}
+  if(kontoAnlagen.has(p.id))return kontoAnlagen.get(p.id);
+  if(!automatisch)p.ablage='gespeichert';
+  const job = (async()=>{
+  try { const r = await S.kontoAnlegen(p); p.konto = { id: r.id, version: r.version, status: r.status, vorgaenge: [] }; kontoProjekte.unshift(r); speichernSofort(); if (p === P) aktualisieren({ panel: false }); if(!automatisch)toast(`„${p.name}“ liegt jetzt in Ihrem Konto.`); if(p===P)kontoSyncBald(); }
+  catch (e) { toast('Gerätesicherung vorhanden; Kontosicherung fehlgeschlagen: '+e.message); }
+  finally{kontoAnlagen.delete(p.id);}
+  })();kontoAnlagen.set(p.id,job);return job;
 }
 async function anmeldenAblauf() {
   if (!(await anmelden())) return false;
   try { nutzer = kontoFaehig((await requestJson('/api/auth/ich')).user); } catch { nutzer = null; }
   kontoAnzeige();
-  if (nutzer && !P.konto) toast('Angemeldet. Soll dieses Projekt ins Konto?', { text: 'Ins Konto übernehmen', fn: () => insKonto(P) });
+  if (nutzer && !P.konto) await insKonto(P,{automatisch:true});
   if (!$('projekte').hidden) projekteZeigen();
   return !!nutzer;
 }
 /** Nur Kunden und Mitarbeiter mit Konfigurationen im Bereich Betriebseinrichtungen speichern im Konto */
-const kontoFaehig = u => (u?.kind === 'kunde' || (u?.kind === 'staff' && (u.bereiche || []).includes('betrieb') && (u.perms || []).includes('konfigurationen')) ? u : null);
+const kontoFaehig = u => (u?.kind === 'kunde' || (u?.kind === 'staff' && (u.perms || []).includes('konfigurationen')) ? u : null);
 function anfrageStarten() {
   anfrage({ P, user: nutzer, R, ral, ralName, optVerschluss: OPT.verschluss, aktuellerNutzer: () => nutzer, anmelden: anmeldenAblauf,
     bild: () => new Promise((res, rej) => { const img = new Image(); img.onload = () => { const w = 640, h = Math.round(img.height * w / img.width), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); res(c.toDataURL('image/jpeg', 0.82)); }; img.onerror = rej; img.src = szene.bild(); }),
@@ -569,7 +603,7 @@ function werkzeuge() {
 function modus(m) {
   ui.modus = m; ui.raumAuswahl = m === 'raum' ? ui.raumAuswahl : null;
   const band = $('modusband');
-  if (m === 'wand') { band.innerHTML = `<span>Wand anklicken, die mit Spinden ${R.kennVon(V().typen, ui.artAktiv)} gefüllt werden soll</span><button data-aktion="modusEnde">Abbrechen</button>`; band.hidden = false; if (ui.ansicht === '3d' || ui.ansicht === 'seite') ansicht('plan'); }
+  if (m === 'wand') { band.innerHTML = `<span>Wand anklicken, die mit Produkten ${R.kennVon(V().typen, ui.artAktiv)} gefüllt werden soll</span><button data-aktion="modusEnde">Abbrechen</button>`; band.hidden = false; if (ui.ansicht === '3d' || ui.ansicht === 'seite') ansicht('plan'); }
   else if (m === 'raum') { band.innerHTML = `<span>Raumform bearbeiten – Ecken ziehen, + einfügen, ◆ wölben</span><button data-aktion="modusEnde">Fertig</button>`; band.hidden = false; if (ui.ansicht === '3d' || ui.ansicht === 'seite') ansicht('plan'); }
   else band.hidden = true;
   aktualisieren();
@@ -581,8 +615,9 @@ function herunterladen(blob, name) { const a = document.createElement('a'); a.hr
 const dateiname = (endung) => `${P.name} – ${V().name}`.replace(/[\\/:*?"<>|]+/g, '-') + endung;
 function drucken() {
   const svg = druckSvg(planZustand(), { projekt: P.name, variante: V().name });
+  const papier = ['A0','A1','A2','A3','A4'].includes(P.raum.plan?.papier) ? P.raum.plan.papier : 'A4', quer=P.raum.plan?.ausrichtung !== 'hoch';
   const w = open('', '_blank'); if (!w) { toast('Bitte Pop-ups für diese Seite erlauben, um den Plan zu drucken.'); return; }
-  w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dateiname(''))}</title><link rel="stylesheet" href="/vendor/fonts/open-sans.css"><style>@page{size:A4 landscape;margin:0}html,body{margin:0;background:#fff}svg{display:block;width:297mm;height:210mm}</style></head><body>${svg}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
+  w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(dateiname(''))}</title><link rel="stylesheet" href="/vendor/fonts/open-sans.css"><style>@page{size:${papier} ${quer?'landscape':'portrait'};margin:0}html,body{margin:0;background:#fff}svg{display:block}</style></head><body>${svg}<script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
   w.document.close();
 }
 // Delegierte Klicks für Panel, Leisten, Projekte
@@ -590,7 +625,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-aktion]'); if (!b || b.tagName === 'SELECT') return;
   const d = b.dataset, v = V();
   const A = {
-    weiter: () => schritt(d.zu), zuUebersicht: () => schritt('uebersicht'), ki: () => kiStarten(kiApp),
+    weiter: () => schritt(d.zu), zuUebersicht: () => schritt('uebersicht'), ki: () => kiStarten(kiApp), grundrissKi: () => grundrissDialog(kiApp),
     vorlage: () => { const alt = P.raum; aendern(p => { p.raum = { ...R.raumAusVorlage(d.id), hoehe: alt.hoehe, name: alt.name }; }); szene.einpassen(); plan.einpassen(); },
     raumModus: () => modus(ui.modus === 'raum' ? 'auswahl' : 'raum'),
     pfeilerNeu: () => { const g = R.raumGeometrie(P.raum), id = R.neueId('p'); aendern(p => p.raum.pfeiler.push({ id, form: d.rund ? 'rund' : 'rechteck', x: Math.round((g.box.x0 + g.box.x1) / 2), y: Math.round((g.box.y0 + g.box.y1) / 2), b: 400, t: 400, rot: 0 })); ui.raumAuswahl = { art: 'pfeiler', id }; if (ui.modus !== 'raum') modus('raum'); else panelZeigen(); },
@@ -598,20 +633,18 @@ document.addEventListener('click', ev => {
     raumTeilWeg: () => { const ra = ui.raumAuswahl; aendern(p => { p.raum.pfeiler = p.raum.pfeiler.filter(x => x.id !== ra.id); p.raum.oeffnungen = p.raum.oeffnungen.filter(x => x.id !== ra.id); }); ui.raumAuswahl = null; panelZeigen(); },
     anschlag: () => aendern(p => { p.raum.oeffnungen.find(o => o.id === ui.raumAuswahl.id).anschlag = d.rechts ? 'rechts' : 'links'; }),
     artOeffnen: () => { ui.artOffen = ui.artOffen === d.id ? null : d.id; ui.artAktiv = d.id; panelZeigen(); },
-    artNeu: () => { const t = S.neueArt({ ...R.artVon(v.typen, ui.artAktiv).werte }); aendern((_, v) => v.typen.push(t)); ui.artOffen = ui.artAktiv = t.id; panelZeigen(); },
-    artWeg: () => { const n = v.elemente.filter(e => e.typ === d.id).length; const rest = v.typen.find(t => t.id !== d.id); aendern((_, v) => { v.typen = v.typen.filter(t => t.id !== d.id); v.elemente = v.elemente.filter(e => e.typ !== d.id); }); ui.artOffen = null; ui.artAktiv = rest.id; panelZeigen(); if (n) toast(`Spindart und ${n} Spinde entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
-    wert: () => { const t = v.typen.find(x => x.id === ui.artOffen); const alt = v.typen.map(x => ({ ...x, werte: { ...x.werte } })); aendern((_, v) => { const tt = v.typen.find(x => x.id === t.id); tt.werte = werteBereinigen({ ...tt.werte, [d.c]: d.v }); v.elemente = R.reihenNeuPacken(v.elemente, alt, v.typen); }); if (['abteile', 'abteilbreite', 'unterbau'].includes(d.c)) folgenMelden('Maße geändert'); },
+    artNeu: produktWaehlen, produktBearbeiten: () => produktBearbeiten(d.id),
+    artWeg: () => { const n = v.elemente.filter(e => e.typ === d.id).length; if(n){toast('Diese Ausführung wird noch im Raum verwendet.');return;} const rest = v.typen.find(t => t.id !== d.id); aendern((_, v) => { v.typen = v.typen.filter(t => t.id !== d.id); v.elemente = v.elemente.filter(e => e.typ !== d.id); }); ui.artOffen = null; ui.artAktiv = rest.id; panelZeigen(); if (n) toast(`Produktausführung und ${n} Produkte entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
     einzeln: () => einzelnSetzen(d.id || ui.artAktiv),
     artAktiv: () => { ui.artAktiv = d.id; panelZeigen(); },
     wandModus: () => modus('wand'), ausrichtung: () => { ui.ausrichtung = d.v; panelZeigen(); },
     insel: inselSetzen, inselAnzahl: () => { ui.anzahlInsel = Number(d.v); panelZeigen(); }, automatisch,
     alleWaehlen: () => app.waehleViele(v.elemente.map(e => e.id), false),
-    alleWeg: () => { const n = v.elemente.length; aendern((_, v) => { v.elemente = []; }); toast(`${n} Spinde entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
+    alleWeg: () => { const n = v.elemente.length; aendern((_, v) => { v.elemente = []; }); toast(`${n} Produkte entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
     befund: () => { const b = ui.befunde[Number(d.i)]; ui.auswahl = new Set(b.ids); aktualisieren({ panel: false }); szene.zuElement(b.ids[0]); },
     gang: () => aendern((_, v) => { v.gang = Number(d.v); }),
     variante: () => { if (ev.detail === 2) { frage('Variante umbenennen', v.name, '').then(n => { if (n?.trim()) aendern((_, v) => { v.name = n.trim().slice(0, 40); }); }); return; } if (d.id !== P.aktiv) { aendern(p => { p.aktiv = d.id; }, { merken: false }); ui.auswahl.clear(); } },
     varianteKopie: () => { const k = { ...structuredClone(v), id: R.neueId('v'), name: S.naechsterName(P), erstellt: Date.now() }; aendern(p => { p.varianten.push(k); p.aktiv = k.id; }); toast(`${k.name} angelegt – ändern Sie nach Belieben, ${v.name} bleibt erhalten.`); },
-    breiter: () => varianteMitBreite(Number(d.v)),
     drucken, svg: () => herunterladen(new Blob([druckSvg(planZustand(), { projekt: P.name, variante: V().name })], { type: 'image/svg+xml' }), dateiname('.svg')),
     png: () => fetch(szene.bild()).then(r => r.blob()).then(b => herunterladen(b, dateiname('.png'))),
     datei: () => herunterladen(S.alsDatei(P), dateiname('.raumplan.json')),
@@ -643,7 +676,7 @@ document.addEventListener('click', ev => {
         projekteZeigen(true, false);
       });
     },
-    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Umkleide'); projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); if (nutzer) await insKonto(q); }); },
+    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Neue Raumplanung'); q.varianten[0].typen=[];q.ablage='gespeichert'; projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); if (nutzer) await insKonto(q); }); },
     kontoOeffnen: () => { kontoProjektOeffnen(d.kid); projekteZeigen(false); },
     insKonto: async () => { await insKonto(projekte.find(p => p.id === d.id)); projekteZeigen(true, false); },
     anmelden: () => anmeldenAblauf(),
@@ -659,9 +692,9 @@ document.addEventListener('change', ev => {
   if (t.matches('input[data-param]')) { const werte = { ...P.raum.vorlageWerte, [t.dataset.param]: zahl(t.value) * 1000 }; const alt = P.raum; aendern(p => { p.raum = { ...R.raumAusVorlage(alt.vorlage, werte), hoehe: alt.hoehe, name: alt.name, pfeiler: alt.vorlage === 'pfeiler' ? R.raumAusVorlage(alt.vorlage, werte).pfeiler : alt.pfeiler }; }); }
   if (t.matches('input[data-hoehe]')) aendern(p => { p.raum.hoehe = Math.max(2000, Math.round(zahl(t.value) * 1000)) || 3000; });
   if (t.matches('input[data-pf]')) aendern(p => { const pf = p.raum.pfeiler.find(x => x.id === ui.raumAuswahl.id); const w = Math.max(50, Math.round(zahl(t.value) * 1000)); pf[t.dataset.pf] = w; if (pf.form === 'rund') pf.t = pf.b; });
-  if (t.matches('input[data-oe]')) aendern(p => { p.raum.oeffnungen.find(x => x.id === ui.raumAuswahl.id)[t.dataset.oe] = Math.max(100, Math.round(zahl(t.value) * 1000)); });
+  if (t.matches('input[data-oe]')) aendern(p => { p.raum.oeffnungen.find(x => x.id === ui.raumAuswahl.id)[t.dataset.oe] = Math.max(t.dataset.oe === 'bruestung' ? 0 : 100, Math.round(zahl(t.value) * 1000)); });
 });
-// Spindart aus der Liste in die Ansicht ziehen
+// Produktausführung aus der Liste in die Ansicht ziehen
 document.addEventListener('dragstart', ev => { const a = ev.target.closest?.('.art[data-id]'); if (!a) return; ui.ablageTyp = a.dataset.id; ev.dataTransfer.setData('text/plain', 'spind'); ev.dataTransfer.effectAllowed = 'copy'; });
 document.addEventListener('dragend', () => { if (ui.ablageTyp) { ui.ablageTyp = null; ui.vorschau = null; szene.setVorschau(null); plan.render(planZustand()); } });
 $('schritte').addEventListener('click', ev => { const b = ev.target.closest('[data-schritt]'); if (b) schritt(b.dataset.schritt); });
@@ -706,7 +739,7 @@ function frageJa(titel, text) {
 const kiApp = {
   get plan() { return plan; }, toast, frage, esc,
   raumUebernehmen(raum, bild) {
-    aendern(p => { p.raum = { ...raum, name: p.raum.name }; });
+    aendern(p => { p.raum = { ...raum, name: raum.name || p.raum.name }; });
     ui.hintergrund = bild; S.bildSpeichern(P.id, bild); plan.setHintergrund(bild);
     raumSchluessel = ''; aktualisieren(); szene.einpassen(); ansicht('plan'); plan.einpassen(); schritt('raum');
   },
@@ -717,7 +750,7 @@ const kiApp = {
 /* Start */
 const szene = createSzene3D($('v3d'), app);
 const plan = createPlan2D($('v2d'), app);
-// Aus dem Konfigurator: ?a=3&b=300&u=sitzbank&v=zylinder&k=7035&t=5010 übernimmt den dort gewählten Spind als Spindart
+// Aus dem Konfigurator: ?a=3&b=300&u=sitzbank&v=zylinder&k=7035&t=5010 übernimmt den dort gewählten Produkt als Produktausführung
 async function start() {
   const [, ich] = await Promise.all([produktLaden(), requestJson('/api/auth/ich', { timeoutMs: 10000 }).catch(() => null)]);
   nutzer = kontoFaehig(ich?.user);
@@ -734,7 +767,7 @@ async function start() {
     }
   }
   kontoAnzeige();
-  if (nutzer && P.konto) S.kontoListe().then(l => { kontoProjekte = l; const it = l.find(x => x.id === P.konto.id); if (it && it.version > P.konto.version) kontoProjektOeffnen(it.id, true); }).catch(() => {});
+  if (nutzer && P.konto) await S.kontoListe().then(l => { kontoProjekte = l; const it = l.find(x => x.id === P.konto.id); if (it && it.version > P.konto.version) return kontoProjektOeffnen(it.id, true); }).catch(() => {});
   const q = new URLSearchParams(location.search), k = { a: 'abteile', b: 'abteilbreite', u: 'unterbau', v: 'verschluss', k: 'korpus', t: 'tuer' };
   if ([...q.keys()].some(x => k[x])) {
     const werte = werteBereinigen(Object.fromEntries(Object.entries(k).filter(([x]) => q.has(x)).map(([x, c]) => [c, q.get(x)])));
@@ -744,6 +777,10 @@ async function start() {
     ui.schritt = 'spinde'; history.replaceState(null, '', location.pathname);
   }
   ui.hintergrund = S.bildLaden(P.id);
-  aktualisieren(); ansicht('3d'); speichern();
+  rueckkehrUebernehmen(); aktualisieren(); ansicht('3d'); speichern();
 }
+if (bereich === 'rack') { const logo = document.querySelector('.gh-logo'); logo.href = '/rack'; logo.querySelector('img').src = '/assets/img/schaefer-it-systems-logo.png'; logo.querySelector('img').alt = 'SCHÄFER IT-Systems'; }
+$('btnSpeichern').onclick = async () => { const name = await frage('Raumplanung speichern',P.name,'');if(!name?.trim())return;P.name=name.trim().slice(0,80);P.ablage='gespeichert';speichernSofort();if(nutzer){if(P.konto)await kontoSync();else await insKonto(P);}aktualisieren();toast('Raumplanung unter ihrem Namen gespeichert.'); };
+window.addEventListener('pagehide', speichernSofort);
+document.addEventListener('visibilitychange', () => { if (document.hidden) speichernSofort(); });
 start().catch(e => { console.error(e); $('fehler').hidden = false; });

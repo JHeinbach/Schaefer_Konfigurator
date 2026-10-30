@@ -31,3 +31,13 @@
   (document.body || document.documentElement).append(el);
   setInterval(tick, 15000);
 })();
+
+/* Dezenter, schließbarer Hinweis; Details bleiben jederzeit erreichbar. Kein Consent für Werbung. */
+(() => {
+  if (new URLSearchParams(location.search).get('editorVorschau') === '1') return;
+  const box = document.createElement('details');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:200;font:11px/1.45 system-ui;max-width:min(340px,calc(100vw - 16px));background:#fff;color:#3c4854;border:1px solid #dbe1e6;border-radius:9px;box-shadow:0 2px 10px #0001;padding:6px 10px;';
+  box.innerHTML = '<summary style="cursor:pointer">Speicherung &amp; Datenschutz</summary><p>Technische Cookies halten Zugang und Anmeldung offen. Begonnene Planungen werden automatisch auf diesem Gerät gesichert. Bei Anmeldung können sie zusätzlich im Konto liegen.</p><p>In der Entwicklungsphase protokollieren wir Zugänge mit Zeitpunkt, Netzwerkadresse und Browser. Eine Kontoanmeldung ordnet den Zugang Ihrem Konto zu. Ein gemeinsames Entwicklerpasswort identifiziert keine Person. Kein Werbetracking.</p><button type="button" style="border:0;background:#eef2f5;border-radius:6px;padding:6px 10px;cursor:pointer">Verstanden</button>';
+  box.querySelector('button').onclick = () => { box.open = false; try { sessionStorage.setItem('skp:speicher-hinweis', '1'); } catch {} };
+  document.body.append(box);
+})();

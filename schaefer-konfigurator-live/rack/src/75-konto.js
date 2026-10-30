@@ -88,12 +88,19 @@ function renderSaveState(local) {
     : isStaff() ? 'Als Vorgang im Mitarbeiterbereich speichern (für einen Kunden)' : 'In „Meine Konfigurationen“ speichern – auf diesem Gerät wird automatisch gesichert';
 }
 function markSaved(item, values) {
+  if(App.project){App.project.savedExplicit=true;Projects.put(App.project).catch(e=>toast(e.message));}
   K.saved = { id: item.id, status: item.status, revision: item.revision, staff: isStaff(), from: '' };
   App.ui.qty = item.quantity || App.ui.qty || 1;
   K.saved.from = `${rackCanonical(normalize(values))}|${App.ui.qty}`;
+  Begonnen.fertig();
   history.replaceState(null, '', `/rack?vorgang=${encodeURIComponent(item.id)}`);
   renderSaveState(); refreshProjCount();
 }
+const Begonnen = angefangeneKonfigurationen({
+  user: () => K.user, scope: () => App.project?.id, aktiv: () => !CONFIG.editorPreview,
+  lesen: () => ({productId:App.state.product,bereich:'rack',name:cfgTitle(),daten:{values:cleanState(App.state),quantity:App.ui.qty||1,savedId:K.saved?.id||''}}),
+  anwenden: async r => { const p=Projects.newProject(normalize({...r.daten.values,product:r.productId}),r.name);await Projects.put(p);loadProject(p);App.ui.qty=r.daten.quantity||1; }, toast
+});
 const cfgTitle = () => ($('#projName').value || '').trim() || productName(App.state);
 function heroThumb() {
   return new Promise(res => {

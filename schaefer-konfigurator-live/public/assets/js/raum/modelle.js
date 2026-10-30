@@ -10,8 +10,10 @@
      3. spindVorlage(werte): gebackene Vorlage aus dem Zwischenspeicher (Promise)
    ===================================================================== */
 import * as THREE from 'three';
+import { sichtbareModellBox } from '../model-bounds.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BUILD } from '../builders/index.js';
+import { BUILD, buildModel } from '../builders/index.js';
+import { requestJson } from '../request.js';
 import { waitForSurfaceTextures } from '../kit.js';
 import { loadSurfaceLibrary } from '../surface-library.js';
 import { STANDARD_WERTE } from '/shared/raumplan.js';
@@ -52,7 +54,12 @@ export function backen(root) {
   const jeMat = new Map();
   const dazu = (mat, g) => { if (!jeMat.has(mat)) jeMat.set(mat, []); jeMat.get(mat).push(g); };
   root.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || !sichtbar(o) || o.userData.pick || o.name === 'Trefferkörper') return;
+    if (!o.isMesh || !sichtbar(o) || o.userData.pick || o.name === 'Trefferkörper') return;
+    if (o.isInstancedMesh) {
+      const instance = new THREE.Matrix4();
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, instance); instance.premultiply(o.matrixWorld); if(Array.isArray(o.material)&&o.geometry.groups.length){for(const gr of o.geometry.groups){const m=o.material[gr.materialIndex];if(m&&m.visible!==false)dazu(m,teilGeometrie(o.geometry,instance,gr));}}else{const m=[].concat(o.material)[0];if(m&&m.visible!==false)dazu(m,teilGeometrie(o.geometry,instance,null));} }
+      return;
+    }
     const mats = [].concat(o.material);
     if (mats.every(m => !m || m.visible === false)) return;
     if (Array.isArray(o.material) && o.geometry.groups.length) {
@@ -64,22 +71,30 @@ export function backen(root) {
     const g = mergeGeometries(geos, false); geos.forEach(x => x.dispose());
     if (g) { g.computeBoundingSphere(); teile.push({ geometrie: g, material }); }
   }
-  const box = new THREE.Box3().setFromObject(root);
+  const box = sichtbareModellBox(root);
   return { teile, box };
 }
 
 /* 3. Zwischenspeicher je Spindart (Schlüssel = Werte) */
 const vorlagen = new Map();
-export const vorlagenSchluessel = werte => JSON.stringify(lockerParams(werte));
-export function spindVorlage(werte) {
-  const k = vorlagenSchluessel(werte);
+export const vorlagenSchluessel = typ => JSON.stringify([typ.produktId || 'spind', typ.produktVersion || null, typ.werte]);
+export function spindVorlage(typ) {
+  const k = vorlagenSchluessel(typ);
   if (!vorlagen.has(k)) {
     vorlagen.set(k, (async () => {
       // Holz der Sitzbank kommt aus der Oberflächenbibliothek; ohne Server gelten die eingebauten Standardtexturen
       try { await loadSurfaceLibrary(); } catch { /* Standardtexturen */ }
-      const g = BUILD.locker(lockerParams(werte));
+      let g;
+      if (typ.produktId) {
+        const { definition } = await requestJson('/api/produkt/' + encodeURIComponent(typ.produktId) + '?bereich=' + (typ.bereich || 'betrieb') + (typ.produktVersion ? '&version=' + typ.produktVersion : ''));
+        g = await buildModel(definition, typ.werte, { example: false });
+      } else g = BUILD.locker(lockerParams(typ.werte));
+      if (!g) throw new Error('Das Produktmodell konnte nicht geladen werden.');
+      g.updateMatrixWorld(true);
+      const box = sichtbareModellBox(g), center = box.getCenter(new THREE.Vector3());
+      const wrap = new THREE.Group(); wrap.add(g); g.position.x -= center.x; g.position.y -= box.min.y; g.position.z -= box.min.z;
       try { await waitForSurfaceTextures(); } catch { /* Standardtexturen */ }
-      return backen(g);
+      return backen(wrap);
     })().catch(e => { vorlagen.delete(k); throw e; }));
   }
   return vorlagen.get(k);

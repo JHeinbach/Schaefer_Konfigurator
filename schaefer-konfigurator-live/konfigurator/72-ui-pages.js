@@ -135,7 +135,7 @@ function renderCatalog() {
 const STATUS_COL = { entwurf: '', uebermittelt: 'blau', in_bearbeitung: 'blau', rueckfrage: 'gelb', geprueft: 'blau', angebot: 'gruen', bestellt: 'gruen', abgelehnt: 'rot', archiviert: '' };
 async function renderProjects() {
   const page = $('#projectsPage'), u = P.user;
-  const head = (lead, acts = '') => `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}<div class="page-h"><div><h1>Meine Konfigurationen</h1><p>${lead}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${acts}</div></div>`;
+  const head = (lead, acts = '') => `<div class="page-in">${P.def ? `<button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>` : ''}<div class="page-h"><div><h1>Meine Konfigurationen</h1><button class="btn" data-angefangen>Angefangene Konfigurationen</button><p>${lead}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${acts}</div></div>`;
   if (!u) {
     const local = LS.get(draftKey());
     page.innerHTML = head('Melden Sie sich mit Ihrem Kundenkonto an (oder legen Sie in einer Minute eines an), um Konfigurationen zu speichern, mit Ihrer Ansprechperson bei SCHÄFER zu teilen und den Bearbeitungsstand zu verfolgen.', `<button class="btn primary" data-act="login">${icon('user', 's')} Anmelden</button>`)
