@@ -48,6 +48,7 @@ if (!fs.existsSync(path.join(PUBLIC, 'vendor', 'blob-client.js'))) console.warn(
 function pageFor(pathname) {
   if (pathname === '/' || pathname === '/konfigurator') return '/konfigurator.html';
   if (pathname === '/portal') return '/portal.html';
+  if (pathname === '/raum') return '/raum.html';
   if (pathname === '/zugang') return '/zugang.html';
   if (pathname === '/intern' || (pathname.startsWith('/intern/') && !path.extname(pathname))) return '/intern/index.html';
   return null;
