@@ -22,7 +22,8 @@ import * as mails from './mail-vorlagen.js';
 import { HttpError } from './http.js';
 import { zusammenfassung, raumGeometrie, pruefen, artVon } from '../../shared/raumplan.js';
 
-const m = mm => (mm / 1000).toFixed(2).replace('.', ',') + ' m';
+const PHONE = '+49 2741 283-770';
+const m = mm =>(mm / 1000).toFixed(2).replace('.', ',') + ' m';
 
 /**
  * @param {{ user: any, req: import('node:http').IncomingMessage, projektId?: string, name: string, daten: unknown, varianteId?: string,
