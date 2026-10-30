@@ -12,7 +12,7 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { raumGeometrie, oeffnungenGeometrie, spindMasse, artVon, stellflaeche, KORPUS_TIEFE } from '/shared/raumplan.js';
+import { raumGeometrie, oeffnungenGeometrie, typMasse, artVon, stellflaeche, KORPUS_TIEFE } from '/shared/raumplan.js';
 import { spindVorlage, vorlagenSchluessel } from './modelle.js';
 import { initKit, defineMaterials } from '../kit.js';
 
@@ -106,10 +106,13 @@ export function createSzene3D(host, app) {
       for (const { o, a, b } of auf) {
         if (a > x) g.add(quader(matWand, x, a, 0, H, 0, t, w));
         if (o.art === 'fenster') {
-          g.add(quader(matWand, a, b, 0, FENSTER_UNTEN, 0, t, w), quader(matWand, a, b, FENSTER_OBEN, H, 0, t, w), quader(matGlas, a, b, FENSTER_UNTEN, FENSTER_OBEN, t / 2 - 6, t / 2 + 6, w));
+          const unten = o.bruestung ?? FENSTER_UNTEN, oben = Math.min(H, unten + (o.hoehe || FENSTER_OBEN - FENSTER_UNTEN));
+          if (unten > 0) g.add(quader(matWand, a, b, 0, unten, 0, t, w));
+          if (oben < H) g.add(quader(matWand, a, b, oben, H, 0, t, w));
+          g.add(quader(matGlas, a, b, unten, oben, t / 2 - 6, t / 2 + 6, w));
         } else {
-          g.add(quader(matWand, a, b, TUER_HOEHE, H, 0, t, w));
-          if (o.art === 'tuer') { const blatt = quader(matTuer, a + 30, b - 30, 0, TUER_HOEHE - 20, t - 10, t + 30, w); g.add(blatt); }
+          const oh = Math.min(H, o.hoehe || TUER_HOEHE); if (oh < H) g.add(quader(matWand, a, b, oh, H, 0, t, w));
+          if (o.art === 'tuer') { const blatt = quader(matTuer, a + 30, b - 30, 0, Math.min(H, o.hoehe || TUER_HOEHE) - 20, t - 10, t + 30, w); g.add(blatt); }
         }
         x = b;
       }
@@ -138,14 +141,14 @@ export function createSzene3D(host, app) {
   let instanzen = new Map(), stand = { elemente: [], typen: [] }, aufbauNr = 0;
   const matrix = (e, m) => {
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -e.rot * Math.PI / 180);
-    const off = new THREE.Vector3(0, 0, M(KORPUS_TIEFE / 2)).applyQuaternion(q);
+    const off = new THREE.Vector3();
     return new THREE.Matrix4().compose(new THREE.Vector3(M(e.x) + off.x, 0, M(e.y) + off.z), q, new THREE.Vector3(1, 1, 1));
   };
   async function setElemente(elemente, typen) {
     stand = { elemente, typen };
     const nr = ++aufbauNr;
     const jeArt = new Map();
-    for (const e of elemente) { const w = artVon(typen, e.typ).werte, k = vorlagenSchluessel(w); if (!jeArt.has(k)) jeArt.set(k, { werte: w, els: [] }); jeArt.get(k).els.push(e); }
+    for (const e of elemente) { const w = artVon(typen, e.typ), k = vorlagenSchluessel(w); if (!jeArt.has(k)) jeArt.set(k, { werte: w, els: [] }); jeArt.get(k).els.push(e); }
     // Gleiche Aufteilung wie bisher: nur Lagen nachführen (flüssiges Ziehen)
     const gleich = jeArt.size === instanzen.size && [...jeArt].every(([k, v]) => instanzen.get(k)?.ids.length === v.els.length);
     if (gleich) {
@@ -170,7 +173,7 @@ export function createSzene3D(host, app) {
     fehler: new THREE.LineBasicMaterial({ color: '#C23A30', depthTest: false, transparent: true }), vorschau: new THREE.LineBasicMaterial({ color: '#009FE3', transparent: true, opacity: 0.8 }) };
   const flaecheMat = { gewaehlt: new THREE.MeshBasicMaterial({ color: '#009FE3', transparent: true, opacity: 0.16, depthWrite: false }), fehler: new THREE.MeshBasicMaterial({ color: '#C23A30', transparent: true, opacity: 0.2, depthWrite: false }), vorschau: new THREE.MeshBasicMaterial({ color: '#009FE3', transparent: true, opacity: 0.12, depthWrite: false }) };
   function kasten(e, art) {
-    const m = spindMasse(artVon(stand.typen, e.typ).werte), f = stellflaeche(e, m), h = M(m.hoehe) + 0.01;
+    const m = typMasse(artVon(stand.typen, e.typ)), f = stellflaeche(e, m), h = M(m.hoehe) + 0.01;
     const pts = [...f.ecken, f.ecken[0]].flatMap(p => [new THREE.Vector3(M(p.x), 0.006, M(p.y))]);
     const g = new THREE.Group();
     const unten = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), linienMat[art]); unten.renderOrder = 10; g.add(unten);
@@ -272,7 +275,7 @@ export function createSzene3D(host, app) {
     ray.setFromCamera(ndc(ev), camera);
     let best = null;
     for (const e of stand.elemente) {
-      const m = spindMasse(artVon(stand.typen, e.typ).werte);
+      const m = typMasse(artVon(stand.typen, e.typ));
       const inv = matrix(e).invert(), r = ray.ray.clone().applyMatrix4(inv);
       const box = new THREE.Box3(new THREE.Vector3(-M(m.breite / 2), 0, -M(KORPUS_TIEFE / 2)), new THREE.Vector3(M(m.breite / 2), M(m.hoehe), M(m.tiefe - KORPUS_TIEFE / 2)));
       const p = r.intersectBox(box, new THREE.Vector3());
@@ -327,7 +330,7 @@ export function createSzene3D(host, app) {
       rahmenEl.hidden = true; controls.enabled = ansicht === '3d'; orthoControls.enabled = ansicht !== '3d';
       const r = el.getBoundingClientRect(), x0 = Math.min(zug.sx, ev.clientX), x1 = Math.max(zug.sx, ev.clientX), y0 = Math.min(zug.sy, ev.clientY), y1 = Math.max(zug.sy, ev.clientY);
       const ids = stand.elemente.filter(e => {
-        const m = spindMasse(artVon(stand.typen, e.typ).werte), c = stellflaeche(e, m).mitte, v = new THREE.Vector3(M(c.x), M(m.hoehe / 2), M(c.y)).project(camera);
+        const m = typMasse(artVon(stand.typen, e.typ)), c = stellflaeche(e, m).mitte, v = new THREE.Vector3(M(c.x), M(m.hoehe / 2), M(c.y)).project(camera);
         const px = r.left + (v.x + 1) / 2 * r.width, py = r.top + (1 - v.y) / 2 * r.height; return px >= x0 && px <= x1 && py >= y0 && py <= y1;
       }).map(e => e.id);
       app.waehleViele(ids, true);
@@ -351,7 +354,7 @@ export function createSzene3D(host, app) {
     bild() { renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); },
     zuElement(id) {
       const e = stand.elemente.find(x => x.id === id); if (!e || ansicht !== '3d') return;
-      const m = spindMasse(artVon(stand.typen, e.typ).werte), f = stellflaeche(e, m), c = new THREE.Vector3(M(f.mitte.x), M(m.hoehe / 2), M(f.mitte.y));
+      const m = typMasse(artVon(stand.typen, e.typ)), f = stellflaeche(e, m), c = new THREE.Vector3(M(f.mitte.x), M(m.hoehe / 2), M(f.mitte.y));
       const vor = new THREE.Vector3(f.v.x, 0, f.v.y);
       kamerafahrt(c.clone().addScaledVector(vor, 3.4).setY(1.7), c, true);
     },

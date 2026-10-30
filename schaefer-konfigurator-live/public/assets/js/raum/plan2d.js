@@ -11,7 +11,7 @@
         (rechte/mittlere Taste, Leertaste, Touch), Wand wählen (Wand füllen), Ablegen aus der Liste
      5. druckSvg(): eigenständige Planzeichnung mit Schriftfeld und Stückliste (PDF/Druck, SVG)
    ===================================================================== */
-import { raumGeometrie, oeffnungenGeometrie, spindMasse, artVon, stellflaeche, reihen, kennVon, KORPUS_TIEFE, zusammenfassung, achsen } from '/shared/raumplan.js';
+import { raumGeometrie, oeffnungenGeometrie, typMasse, artVon, stellflaeche, reihen, kennVon, KORPUS_TIEFE, zusammenfassung, achsen } from '/shared/raumplan.js';
 import { RAL_COLORS } from '/shared/builders-meta.js';
 
 /* ---------- 1. Hilfen ---------- */
@@ -88,22 +88,22 @@ export function zeichnung(s, k, { druck = false } = {}) {
   // Spinde
   const zeigeTueren = s.optionen?.tueren !== false;
   for (const e of elemente) {
-    const typ = artVon(typen, e.typ), w = typ.werte, m = spindMasse(w), hw = m.breite / 2, cw = m.abteilbreite;
+    const typ = artVon(typen, e.typ), w = typ.werte, m = typMasse(typ), hw = m.breite / 2, cw = m.abteilbreite;
     const kl = ['rp-spind', auswahl.has(e.id) ? 'sel' : '', s.hover === e.id ? 'hov' : '', fehlerIds.has(e.id) ? 'fehler' : hinweisIds.has(e.id) ? 'hinweis' : ''].filter(Boolean).join(' ');
     let g = `<g class="${kl}" data-id="${e.id}" transform="translate(${r1(e.x)} ${r1(e.y)}) rotate(${r1(e.rot)})">`;
-    if (m.sitzbank) g += `<rect class="bank" x="${-hw + 15}" y="${KORPUS_TIEFE + 20}" width="${m.breite - 30}" height="${m.bankTiefe - 40}"/>`;
-    g += `<rect class="korpus" x="${-hw}" y="0" width="${m.breite}" height="${KORPUS_TIEFE}" style="--tuer:${ral(w.tuer)}"/>`;
-    g += `<rect class="front" x="${-hw + 15}" y="${KORPUS_TIEFE - 22}" width="${m.breite - 30}" height="22" fill="${ral(w.tuer)}"/>`;
-    for (let i = 1; i < m.abteile; i++) g += `<line class="teiler" x1="${-hw + 15 + i * cw}" y1="40" x2="${-hw + 15 + i * cw}" y2="${KORPUS_TIEFE}"/>`;
+    if (m.sitzbank) g += `<rect class="bank" x="${-hw + 15}" y="${m.korpusTiefe + 20}" width="${m.breite - 30}" height="${m.bankTiefe - 40}"/>`;
+    g += `<rect class="korpus" x="${-hw}" y="0" width="${m.breite}" height="${m.korpusTiefe}" style="--tuer:${ral(w.tuer)}"/>`;
+    g += `<rect class="front" x="${-hw + 15}" y="${m.korpusTiefe - 22}" width="${m.breite - 30}" height="22" fill="${ral(w.tuer)}"/>`;
+    for (let i = 1; i < m.abteile; i++) g += `<line class="teiler" x1="${-hw + 15 + i * cw}" y1="40" x2="${-hw + 15 + i * cw}" y2="${m.korpusTiefe}"/>`;
     if (zeigeTueren && cw / k > 9) for (let i = 0; i < m.abteile; i++) {
       // Band rechts (von vorn gesehen): Tür schwenkt um die rechte Kante nach vorn
-      const xr = -hw + 15 + (i + 1) * cw - 2, xl = -hw + 15 + i * cw + 2, y = KORPUS_TIEFE, r = xr - xl;
+      const xr = -hw + 15 + (i + 1) * cw - 2, xl = -hw + 15 + i * cw + 2, y = m.korpusTiefe, r = xr - xl;
       g += `<path class="aufschlag" d="M${xl},${y} A${r},${r} 0 0 0 ${xr},${y + r} L${xr},${y}"/>`;
     }
     g += `<rect class="treffer" x="${-hw}" y="0" width="${m.breite}" height="${m.tiefe}"/>`;
     // Beschriftung bleibt aufrecht lesbar
     if (m.breite / k > 26) {
-      const c = { x: 0, y: KORPUS_TIEFE / 2 }, nr = s.nummern?.get(e.id);
+      const c = { x: 0, y: m.korpusTiefe / 2 }, nr = s.nummern?.get(e.id);
       const zeigeNr = s.optionen?.nummern && nr && m.breite / k > 54;
       g += `<g transform="translate(${c.x} ${c.y}) rotate(${r1(-e.rot)})"><text class="kenn" font-size="${r1(Math.min(12 * k, 300))}" dominant-baseline="middle" text-anchor="middle" y="${zeigeNr ? r1(-6 * k) : 0}">${kennVon(typen, e.typ)}</text>`
         + (zeigeNr ? `<text class="nr" font-size="${r1(Math.min(9.5 * k, 220))}" dominant-baseline="middle" text-anchor="middle" y="${r1(7 * k)}">${nr[0]}–${nr[1]}</text>` : '') + '</g>';
@@ -131,7 +131,7 @@ export function zeichnung(s, k, { druck = false } = {}) {
   out.push(`<g class="rp-masse">${masse.join('')}</g>`);
   // Fanglinien beim Ziehen
   for (const l of s.linien || []) if (l.art === 'wand') out.push(`<line class="rp-fang" x1="${r1(l.a.x)}" y1="${r1(l.a.y)}" x2="${r1(l.b.x)}" y2="${r1(l.b.y)}" stroke-width="${r1(3 * k)}"/>`);
-  if (s.vorschau) { const m = spindMasse(artVon(typen, s.vorschau.typ).werte); out.push(`<polygon class="rp-vorschau" points="${pts(stellflaeche(s.vorschau, m).ecken)}" stroke-width="${r1(1.5 * k)}"/>`); }
+  if (s.vorschau) { const m = typMasse(artVon(typen, s.vorschau.typ)); out.push(`<polygon class="rp-vorschau" points="${pts(stellflaeche(s.vorschau, m).ecken)}" stroke-width="${r1(1.5 * k)}"/>`); }
   // Wandwahl (Wand füllen): Wände als breite Trefferlinien
   if (s.modus === 'wand') geo.wande.forEach(w => { if (!w.bogen) out.push(`<line class="rp-wandwahl" data-wand="${w.i}" x1="${r1(w.a.x)}" y1="${r1(w.a.y)}" x2="${r1(w.b.x)}" y2="${r1(w.b.y)}" stroke-width="${r1(Math.max(t, 18 * k))}"/>`); });
   // Raum bearbeiten: Ecken, Einfügepunkte, Wölbgriffe
@@ -283,7 +283,7 @@ export function createPlan2D(host, app) {
       if (Math.hypot(ev.clientX - zug.sx, ev.clientY - zug.sy) < 4) app.waehleViele([], false);
       else {
         const p = zuPlan(ev), x0 = Math.min(p.x, zug.start.x), x1 = Math.max(p.x, zug.start.x), y0 = Math.min(p.y, zug.start.y), y1 = Math.max(p.y, zug.start.y);
-        const ids = s.elemente.filter(e => { const c = stellflaeche(e, spindMasse(artVon(s.typen, e.typ).werte)).mitte; return c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1; }).map(e => e.id);
+        const ids = s.elemente.filter(e => { const c = stellflaeche(e, typMasse(artVon(s.typen, e.typ))).mitte; return c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1; }).map(e => e.id);
         app.waehleViele(ids, zug.plus);
       }
     } else if (['ecke', 'woelben', 'pfeiler', 'oeffnung'].includes(zug.art)) app.raumZugEnde();

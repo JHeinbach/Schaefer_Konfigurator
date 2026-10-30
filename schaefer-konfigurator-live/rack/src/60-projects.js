@@ -26,13 +26,13 @@ const Projects = (() => {
 
   async function list() { if (!db) return []; const all = await req(tx('projects').getAll()); return all.sort((a, b) => b.updated - a.updated); }
   async function get(id) { return db ? req(tx('projects').get(id)) : null; }
-  async function put(p) { if (!db) return; await req(tx('projects', 'readwrite').put(p)); emit(); if (dirHandle) writeFile(p).catch(() => {}); }
+  async function put(p) { if (!db) throw new Error('Die Gerätesicherung ist nicht verfügbar. Bitte die Konfiguration als Datei exportieren.'); await new Promise((resolve,reject)=>{const t=db.transaction('projects','readwrite');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||new Error('Sicherung abgebrochen'));t.objectStore('projects').put(p);}); emit(); if (dirHandle) try{await writeFile(p);}catch(e){statusCb('error',new Error('Gerätesicherung vorhanden; der verknüpfte Ordner konnte nicht aktualisiert werden.'));} }
   async function remove(id) { const p = await get(id); if (!p) return; await req(tx('projects', 'readwrite').delete(id)); emit(); if (dirHandle) { try { await dirHandle.removeEntry(fileName(p)); } catch (e) {} } }
   async function meta(key, val) { if (!db) return null; if (val === undefined) { const r = await req(tx('meta').get(key)); return r ? r.val : null; } await req(tx('meta', 'readwrite').put({ key, val })); }
 
   function newProject(state, name) {
     const now = Date.now();
-    return { id: 'p' + now.toString(36) + Math.random().toString(36).slice(2, 7), name: name || nextName(), customer: '', site: '', note: '', created: now, updated: now, state: stripState(state), thumb: null, net: 0, code: '' };
+    return { savedExplicit: false, id: 'p' + now.toString(36) + Math.random().toString(36).slice(2, 7), name: name || nextName(), customer: '', site: '', note: '', created: now, updated: now, state: stripState(state), thumb: null, net: 0, code: '' };
   }
   let counter = 0;
   function nextName() { const d = new Date(); counter++; return `Projekt ${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`; }
@@ -44,7 +44,7 @@ const Projects = (() => {
   let pending = null, timer = null, statusCb = () => {};
   function autosave(project, state, extra = {}) {
     Object.assign(project, extra, { state: stripState(state), updated: Date.now() });
-    pending = project; clearTimeout(timer); statusCb('saving');
+    pending = clone(project); clearTimeout(timer); statusCb('saving');
     timer = setTimeout(async () => { const p = pending; pending = null; try { await put(p); statusCb('saved', p); } catch (e) { statusCb('error', e); } }, 600);
   }
   async function flush() { if (pending) { clearTimeout(timer); const p = pending; pending = null; await put(p); statusCb('saved', p); } }
@@ -66,7 +66,8 @@ const Projects = (() => {
   async function unlinkFolder() { dirHandle = null; dirName = ''; await meta('dir', null); emit(); }
   async function writeFile(p) {
     if (!dirHandle) return;
-    const fh = await dirHandle.getFileHandle(fileName(p), { create: true });
+    const folder = p.savedExplicit === false ? await dirHandle.getDirectoryHandle('Angefangene Konfigurationen', {create:true}) : dirHandle;
+    const fh = await folder.getFileHandle(fileName(p), { create: true });
     const w = await fh.createWritable(); await w.write(JSON.stringify(exportable(p), null, 2)); await w.close();
   }
   async function importFromFolder() {

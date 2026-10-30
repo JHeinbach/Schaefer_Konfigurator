@@ -103,7 +103,7 @@ function openProduct(id) {
 }
 /* ---------- Projekte ---------- */
 async function renderProjects() {
-  const list = await Projects.list(), f = Projects.folder, saved = await savedList();
+  const list = (await Projects.list()).filter(p => p.savedExplicit !== false), f = Projects.folder, saved = await savedList();
   $('#projCount').textContent = K.user ? saved.length : list.length;
   const fmtD = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   $('#projectsPage').innerHTML = `<div class="page-in"><button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zur Konfiguration</button>
@@ -136,6 +136,7 @@ async function newProject() {
 let saveThumbTimer = null;
 function saveSoon() {
   if (CONFIG.editorPreview || !App.project) return;
+  Begonnen.mark();
   Projects.autosave(App.project, App.state, { net: App.bom.complete ? App.bom.netAfter : null, code: articleStatus(App.state).art, title: configTitle(App.state), step: App.step });
   saveThumbSoon(); renderSaveState();
 }

@@ -35,7 +35,7 @@ import * as profiles from '../lib/data/profileService.js';
 import * as customers from '../lib/data/customerService.js';
 import { revokeLinkTokens } from '../lib/data/securityService.js';
 import { config, STAGE } from '../lib/config.js';
-import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, createSession, destroySession, endSessionsOf, clientIp,
+import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, createSession, destroySession, endSessionsOf, clientIp, zugangsDetails,
   takeAttempt, giveBack, checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken, createLinkCode,
   createSignupCode, readSignupToken, consumeSignupToken, releaseSignupToken, FORGOT_MINUTES, SIGNUP_MINUTES,
   normalizeEmailCode, findEmailCode, verifyEmailCode, resetCodeAttempts, readCodeToken, consumeSignupHash } from '../lib/auth.js';
@@ -101,26 +101,28 @@ export function registerAuth(r) {
       // Einmal-Code: genau einmal einlösbar, Zugang danach für die beim Anlegen gewählte Zeit
       const r2 = await redeemCode(norm, { ip: clientIp(req), ua: req.headers['user-agent'] || '' });
       if (!r2.row) {
-        await audit('', 'zugangscode-fehlversuch', r2.grund, null, clientIp(req));
+        await audit('', 'zugangscode-fehlversuch', r2.grund, zugangsDetails(req), clientIp(req));
         const [m, h] = CODE_FEHLER[r2.grund];
         fail(r2.grund === 'unbekannt' ? 401 : 410, m, { hinweis: h, code: 'code_' + r2.grund });
       }
       await noteSuccess(ipKey);
-      res.setHeader('Set-Cookie', gateCookie(await createCodeGateToken(config.gate.secret, r2.row.id, r2.row.minutes), r2.row.minutes * 60));
-      await audit(`code #${r2.row.id}`, 'zugangscode-eingeloest', r2.row.label || `…${r2.row.hint}`, { minuten: r2.row.minutes }, clientIp(req));
+      const accessToken = await createCodeGateToken(config.gate.secret, r2.row.id, r2.row.minutes);
+      res.setHeader('Set-Cookie', gateCookie(accessToken, r2.row.minutes * 60));
+      await audit(`code #${r2.row.id}`, 'zugangscode-eingeloest', r2.row.label || `…${r2.row.hint}`, { ...zugangsDetails(req, accessToken), minuten: r2.row.minutes }, clientIp(req));
       sendJson(res, 200, { ok: true, art: 'code', bis: r2.row.access_until, minuten: r2.row.minutes });
       return;
     }
-    if (pwLocked) { await audit('', 'zugang-gesperrt', 'globale Obergrenze', null, clientIp(req)); throw pwLocked; }
+    if (pwLocked) { await audit('', 'zugang-gesperrt', 'globale Obergrenze', zugangsDetails(req), clientIp(req)); throw pwLocked; }
     if (!pwOk) {
       await noteFailure(GATE_ALL);
       await audit('', 'zugang-fehlversuch', '', { geraet: String(req.headers['user-agent'] || '').slice(0, 200) }, clientIp(req));
       fail(401, b.code ? 'Das ist kein gültiger Zugangscode.' : 'Das Entwicklerpasswort oder der Zugangscode stimmt nicht.', { hinweis: b.code ? 'Ein Code hat 12 Zeichen, z. B. ABCD-EFGH-JK23.' : 'Diese Umgebung ist noch nicht öffentlich. Passwort oder Einmal-Code erhalten Sie vom Entwicklungsteam.', code: 'zugang_falsch' });
     }
     await noteSuccess(ipKey);
-    res.setHeader('Set-Cookie', gateCookie(await createGateToken(config.gate.secret, config.gate.days), config.gate.days * 86400));
+    const accessToken = await createGateToken(config.gate.secret, config.gate.days);
+    res.setHeader('Set-Cookie', gateCookie(accessToken, config.gate.days * 86400));
     // Wer ist reingekommen? Netzadresse und Gerät (Browser) für die Liste unter „Zugangscodes“ (nur Verwaltung)
-    await audit('', 'zugang-erteilt', '', { geraet: String(req.headers['user-agent'] || '').slice(0, 200), tage: config.gate.days, bis: new Date(Date.now() + config.gate.days * 86400000).toISOString() }, clientIp(req));
+    await audit('', 'zugang-erteilt', '', { ...zugangsDetails(req, accessToken), tage: config.gate.days, bis: new Date(Date.now() + config.gate.days * 86400000).toISOString() }, clientIp(req));
     sendJson(res, 200, { ok: true, art: 'passwort', tage: config.gate.days });
   });
   // Zustand des eigenen Zugangs (für die Zugangsseite: „abgelaufen um …“ und die Restzeit-Anzeige)
@@ -178,7 +180,7 @@ export function registerAuth(r) {
     await takeAttempt(...keys);   // vor der Prüfung atomar gezählt
     const u = email ? await profiles.findByEmail(email) : null;
     const ok = await verifyPassword(b.passwort || '', u ? u.password_hash : null);
-    if (!u || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Code per E-Mail. Gerade registriert? Dann zuerst unter „Code aus E-Mail eingeben“ den Code aus der Bestätigungs-E-Mail eingeben.', code: 'anmeldung' }); }
+    if (!u || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'mitarbeiter', zugangsDetails(req), clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Code per E-Mail. Gerade registriert? Dann zuerst unter „Code aus E-Mail eingeben“ den Code aus der Bestätigungs-E-Mail eingeben.', code: 'anmeldung' }); }
     await noteSuccess(keys[0]); await giveBack(keys[1]);
     // Status erst nach korrektem Passwort verraten
     if (u.account_status === 'PENDING') fail(403, 'Ihr Konto ist noch nicht freigeschaltet.', { hinweis: 'Die Verwaltung muss Ihr Konto einmalig bestätigen. Bitte kurz Bescheid geben.', code: 'wartet' });
@@ -275,7 +277,7 @@ export function registerAuth(r) {
     await takeAttempt(...keys);   // vor der Prüfung atomar gezählt
     const c = email ? await customers.findByEmail(email) : null;
     const ok = await verifyPassword(b.passwort || '', c ? c.portal_password_hash : null);
-    if (!c || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'kunde', null, clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Code per E-Mail. Gerade registriert oder eingeladen? Dann zuerst unter „Code aus E-Mail eingeben“ den Code eingeben.', code: 'anmeldung' }); }
+    if (!c || !ok) { await audit(email, 'anmeldung-fehlgeschlagen', 'kunde', zugangsDetails(req), clientIp(req)); fail(401, 'E-Mail-Adresse oder Passwort stimmen nicht.', { hinweis: 'Passwort vergessen? Über „Passwort vergessen“ erhalten Sie einen Code per E-Mail. Gerade registriert oder eingeladen? Dann zuerst unter „Code aus E-Mail eingeben“ den Code eingeben.', code: 'anmeldung' }); }
     await noteSuccess(keys[0]); await giveBack(keys[1]);
     if (c.portal_status === 'LOCKED') fail(403, 'Dieses Kundenkonto ist gesperrt.', { hinweis: 'Bitte wenden Sie sich an Ihre Ansprechperson bei SCHÄFER.', code: 'gesperrt' });
     await createSession(req, res, 'kunde', c.id);

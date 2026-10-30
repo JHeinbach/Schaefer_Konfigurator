@@ -26,13 +26,14 @@ const enc = new TextEncoder();
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 const keyFor = secret => crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-const message = (exp, codeId) => enc.encode(codeId ? `skl-zugang|v2|${exp}|${codeId}` : `skl-zugang|v1|${exp}`);
+const message = (exp, codeId, nonce) => enc.encode(nonce ? `skl-zugang|v3|${exp}|${nonce}` : codeId ? `skl-zugang|v2|${exp}|${codeId}` : `skl-zugang|v1|${exp}`);
 
 /* 2. Token erzeugen: „v1.<Ablauf in Sekunden>.<Signatur>“ bzw. „v2.<Ablauf>.<Code-Nr.>.<Signatur>“ */
 export async function createGateToken(secret, days = 7) {
   const exp = Math.floor(Date.now() / 1000) + Math.round(days * 86400);
-  const sig = await crypto.subtle.sign('HMAC', await keyFor(secret), message(exp));
-  return `v1.${exp}.${b64u(sig)}`;
+  const nonce = b64u(crypto.getRandomValues(new Uint8Array(12)));
+  const sig = await crypto.subtle.sign('HMAC', await keyFor(secret), message(exp, null, nonce));
+  return `v3.${exp}.${nonce}.${b64u(sig)}`;
 }
 export async function createCodeGateToken(secret, codeId, minutes = 60) {
   const exp = Math.floor(Date.now() / 1000) + Math.round(minutes * 60);
@@ -46,15 +47,16 @@ export async function createCodeGateToken(secret, codeId, minutes = 60) {
    maxDays: Passwort-Zugänge mit späterem Ablauf als jetzt + maxDays (+ 5 Minuten Uhrenspiel) gelten als abgelaufen. */
 export async function readGateToken(secret, token, maxDays = 0) {
   if (!secret || typeof token !== 'string' || token.length > 200) return null;
-  const m = /^v1\.(\d{9,11})\.([A-Za-z0-9_-]{43})$/.exec(token) || /^v2\.(\d{9,11})\.([1-9]\d{0,9})\.([A-Za-z0-9_-]{43})$/.exec(token);
+  const v3 = /^v3\.(\d{9,11})\.([A-Za-z0-9_-]{16})\.([A-Za-z0-9_-]{43})$/.exec(token);
+  const m = v3 || /^v1\.(\d{9,11})\.([A-Za-z0-9_-]{43})$/.exec(token) || /^v2\.(\d{9,11})\.([1-9]\d{0,9})\.([A-Za-z0-9_-]{43})$/.exec(token);
   if (!m) return null;
   const exp = Number(m[1]);
-  const codeId = m.length === 4 ? Number(m[2]) : null;
+  const codeId = !v3 && m.length === 4 ? Number(m[2]) : null;
   const sigText = m[m.length - 1];
   const sig = unb64u(sigText);
   if (b64u(sig) !== sigText) return null;   // nur die eindeutige Schreibweise (keine abweichenden Füllbits im letzten Zeichen)
   let ok = false;
-  try { ok = await crypto.subtle.verify('HMAC', await keyFor(secret), sig, message(exp, codeId)); } catch { ok = false; }
+  try { ok = await crypto.subtle.verify('HMAC', await keyFor(secret), sig, message(exp, codeId, v3?.[2])); } catch { ok = false; }
   const now = Date.now() / 1000;
   const zuLang = !codeId && maxDays > 0 && exp > now + maxDays * 86400 + 300;
   return ok ? { exp, codeId, abgelaufen: exp < now || zuLang } : null;

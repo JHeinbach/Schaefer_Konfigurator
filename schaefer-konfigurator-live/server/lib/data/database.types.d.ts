@@ -166,6 +166,9 @@ export interface Tables {
     id: BigIntValue; table_name: string; record_id: string; label: string; data: Record<string, unknown>; related: Record<string, unknown>;
     deleted_at: Timestamp; deleted_by: string; restored_at: Timestamp | null; restored_by: string | null;
   };
+  configuration_drafts: {
+    id: Uuid; customer_id: Uuid | null; profile_id: Uuid | null; product_id: string; area: ProductArea; name: string; data: Record<string, unknown>; version: number; finished: boolean; created_at: Timestamp; updated_at: Timestamp;
+  };
   room_projects: {
     id: Uuid; name: string; customer_id: Uuid | null; sales_user_id: Uuid | null; data: Record<string, unknown>; version: number;
     status: RoomStatus; submitted_at: Timestamp | null; submitted_variant: string; quote_numbers: string[]; contact: GuestContact | null;

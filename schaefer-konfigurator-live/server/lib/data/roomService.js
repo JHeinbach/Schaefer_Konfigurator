@@ -11,6 +11,7 @@
    ===================================================================== */
 import { q } from '../db.js';
 import { HttpError } from '../http.js';
+import { produktKonfiguration } from '../../../shared/raum-produkte.js';
 import { can } from '../permissions.js';
 
 /** @typedef {import('./database.types.js').Row<'room_projects'>} RoomRow */
@@ -33,18 +34,23 @@ export function bereinigen(raw) {
   const raum = {
     name: text(r.name, 80), hoehe: zahl(r.hoehe, 2000, 10000, 3000), wandstaerke: zahl(r.wandstaerke, 50, 1000, 240), punkte,
     pfeiler: arr(r.pfeiler, 100).map(p => ({ id: kennung(p?.id), form: p?.form === 'rund' ? 'rund' : 'rechteck', x: zahl(p?.x), y: zahl(p?.y), b: zahl(p?.b, 50, 5000, 400), t: zahl(p?.t, 50, 5000, 400), rot: zahl(p?.rot, -360, 360) })),
-    oeffnungen: arr(r.oeffnungen, 100).map(o => ({ id: kennung(o?.id), art: ['tuer', 'fenster', 'durchgang'].includes(o?.art) ? o.art : 'tuer', wand: Math.max(0, Math.round(zahl(o?.wand, 0, 299))), pos: zahl(o?.pos, 0, 1e6), breite: zahl(o?.breite, 100, 20000, 1000), anschlag: o?.anschlag === 'rechts' ? 'rechts' : 'links' })),
+    oeffnungen: arr(r.oeffnungen, 100).map(o => ({ id: kennung(o?.id), art: ['tuer', 'fenster', 'durchgang'].includes(o?.art) ? o.art : 'tuer', wand: Math.max(0, Math.round(zahl(o?.wand, 0, 299))), pos: zahl(o?.pos, 0, 1e6), breite: zahl(o?.breite, 100, 20000, 1000), anschlag: o?.anschlag === 'rechts' ? 'rechts' : 'links', richtung: o?.richtung === 'aussen' ? 'aussen' : 'innen', hoehe: zahl(o?.hoehe, 100, r.hoehe || 3000, o?.art === 'fenster' ? 1200 : 2100), bruestung: zahl(o?.bruestung, 0, r.hoehe || 3000, o?.art === 'fenster' ? 900 : 0) })),
+    ...(r.plan ? { plan: { papier: ['A4', 'A3', 'A2', 'A1', 'A0'].includes(r.plan.papier) ? r.plan.papier : 'A4', ausrichtung: r.plan.ausrichtung === 'hoch' ? 'hoch' : 'quer', massstab: zahl(r.plan.massstab, 1, 10000, 100) } } : {}),
+    hinweise: arr(r.hinweise, 50).map(h => text(h, 300)),
     ...(typeof r.vorlage === 'string' ? { vorlage: kennung(r.vorlage) } : {}),
     ...(r.vorlageWerte && typeof r.vorlageWerte === 'object' ? { vorlageWerte: Object.fromEntries(Object.entries(r.vorlageWerte).slice(0, 10).map(([k, v]) => [kennung(k), zahl(v, 0, 1e6)])) } : {}),
   };
   const varianten = arr(d.varianten, 30).map(v => ({
     id: kennung(v?.id), name: text(v?.name, 60) || 'Variante', gang: zahl(v?.gang, 300, 5000, 1200), erstellt: zahl(v?.erstellt, 0, 1e14),
-    typen: arr(v?.typen, 26).map(t => ({ id: kennung(t?.id), werte: Object.fromEntries(WERTE.filter(k => t?.werte?.[k] != null).map(k => [k, text(t.werte[k], 30)])) })),
+    typen: arr(v?.typen, 100).map(t => {
+      try { return t?.produktId ? { id: kennung(t.id), ...produktKonfiguration(t) } : { id: kennung(t?.id), werte: Object.fromEntries(WERTE.filter(k => t?.werte?.[k] != null).map(k => [k, text(t.werte[k], 30)])) }; }
+      catch (e) { throw new HttpError(400, /** @type {Error} */ (e).message, { code: 'raum_produkt', hinweis: 'Bitte die Ausführung im Produktkonfigurator erneut öffnen.' }); }
+    }),
     elemente: arr(v?.elemente, 3000).map(e => ({ id: kennung(e?.id), typ: kennung(e?.typ), x: zahl(e?.x), y: zahl(e?.y), rot: zahl(e?.rot, -720, 720) })),
   }));
   if (!varianten.length) throw new HttpError(400, 'Das Raumprojekt hat keine Variante.', { hinweis: 'Bitte die Seite neu laden.', code: 'raum_ungueltig' });
   const aktiv = varianten.some(v => v.id === d.aktiv) ? String(d.aktiv) : varianten[0].id;
-  return { raum, varianten, aktiv };
+  return { raum, varianten, aktiv, ablage: d.ablage === 'angefangen' ? 'angefangen' : 'gespeichert' };
 }
 
 /* ---------------------------------------------------------------------
@@ -66,14 +72,14 @@ const istUuid = (/** @type {unknown} */ s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]
 /** @param {any} r */
 function dto(r, mitDaten = true) {
   return { id: r.id, name: r.name, version: r.version, kundeId: r.customer_id || null, status: r.status === 'SUBMITTED' ? 'angefragt' : 'entwurf', angefragtAm: r.submitted_at, vorgaenge: r.quote_numbers || [],
-    geaendert: r.updated_at, erstellt: r.created_at, geaendertVon: r.updated_by_name, kunde: r.firma || r.kontakt_firma || '',
+    geaendert: r.updated_at, erstellt: r.created_at, geaendertVon: r.updated_by_name, ablage: r.data?.ablage || r.ablage || 'gespeichert', kunde: r.firma || r.kontakt_firma || '',
     ...(mitDaten ? { daten: r.data } : { raum: r.raum || null, varianten: r.varianten ?? 0 }) };
 }
 /** @param {RoomActor} user @param {{ limit?: number }} [o] */
 export async function liste(user, { limit = 200 } = {}) {
   const s = sicht(user);
   const rows = await q.all(`SELECT r.id, r.name, r.version, r.customer_id, r.status, r.submitted_at, r.quote_numbers, r.updated_at, r.created_at, r.updated_by_name,
-      r.data -> 'raum' AS raum, jsonb_array_length(coalesce(r.data -> 'varianten', '[]'::jsonb)) AS varianten, k.company_name AS firma, r.contact ->> 'unternehmen' AS kontakt_firma
+      r.data ->> 'ablage' AS ablage, r.data -> 'raum' AS raum, jsonb_array_length(coalesce(r.data -> 'varianten', '[]'::jsonb)) AS varianten, k.company_name AS firma, r.contact ->> 'unternehmen' AS kontakt_firma
     FROM room_projects r LEFT JOIN customers k ON k.id = r.customer_id WHERE ${s.sql} ORDER BY r.updated_at DESC LIMIT ${Math.min(500, Math.max(1, limit | 0))}`, ...s.params);
   return rows.map(r => dto(r, false));
 }

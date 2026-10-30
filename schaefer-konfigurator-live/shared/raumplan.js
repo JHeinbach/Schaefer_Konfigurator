@@ -77,6 +77,7 @@ export const VORLAGEN = [
 ];
 /** Raum aus Vorlage mit Parametern (fehlende Parameter = Standard) */
 export function raumAusVorlage(id, werte = {}) {
+  /** @type {any} */
   const v = VORLAGEN.find(x => x.id === id) || VORLAGEN[0];
   const p = Object.fromEntries(v.params.map(([k, , d]) => [k, Number(werte[k]) > 0 ? Number(werte[k]) : d]));
   const r = v.bauen(p);
@@ -149,7 +150,7 @@ export function punktAufWand(w, pos) {
   let rest = pos; const pts = w.punkte;
   for (let k = 0; k < pts.length - 1; k++) {
     const d = sub(pts[k + 1], pts[k]), l = len(d) || 1;
-    if (rest <= l || k === pts.length - 2) { const dir = mul(d, 1 / l); return { p: add(pts[k], mul(dir, clamp(rest, 0, l))), dir, n: { x: w.n.x, y: w.n.y, ...normaleZu(dir, w) } }; }
+    if (rest <= l || k === pts.length - 2) { const dir = mul(d, 1 / l); return { p: add(pts[k], mul(dir, clamp(rest, 0, l))), dir, n: normaleZu(dir, w) }; }
     rest -= l;
   }
   return { p: w.b, dir: w.dir, n: w.n };
@@ -175,6 +176,9 @@ export function spindMasse(werte = {}) {
   const l = lockerLayout({ compartments: Number(w.abteile), compWidth: Number(w.abteilbreite), base: w.unterbau, height: KORPUS_HOEHE, depth: KORPUS_TIEFE });
   return { breite: l.dims.w, tiefe: l.dims.d, korpusTiefe: l.depth, hoehe: l.dims.h, abteile: l.compartments, abteilbreite: l.compartmentWidth, sitzbank: l.bench, bankTiefe: l.bench ? l.benchDepth : 0 };
 }
+/** Maße und Name einer vollständigen Produktkonfiguration; alte Spindpläne bleiben lesbar. */
+export function typMasse(typ) { return typ?.masse ? { ...typ.masse, abteile: typ.masse.abteile || 0, korpusTiefe: typ.masse.korpusTiefe || typ.masse.tiefe } : spindMasse(typ?.werte); }
+export const typName = typ => typ?.name || spindName(typ?.werte);
 export const KENNBUCHSTABEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 /** Kurze, verständliche Bezeichnung einer Spindart */
 export function spindName(werte = {}) {
@@ -194,7 +198,7 @@ export function stellflaeche(el, m) {
   const ecken = [at(-hw, 0), at(hw, 0), at(hw, m.tiefe), at(-hw, m.tiefe)];
   return { ecken, mitte: at(0, m.tiefe / 2), u, v, hw, tiefe: m.tiefe, vorne: [at(-hw, m.tiefe), at(hw, m.tiefe)], at };
 }
-const flaecheVon = (el, typen) => stellflaeche(el, spindMasse(artVon(typen, el.typ).werte));
+const flaecheVon = (el, typen) => stellflaeche(el, typMasse(artVon(typen, el.typ)));
 
 /* ---------------------------------------------------------------------
    6. Fangen – Ergebnis enthält Hilfslinien für die Anzeige
@@ -205,7 +209,7 @@ const flaecheVon = (el, typen) => stellflaeche(el, spindMasse(artVon(typen, el.t
  * @param {{ fang?: number, drehen?: boolean, raster?: number }} opt
  */
 export function fangen(ctx, kand, opt = {}) {
-  const T = opt.fang ?? 300, geo = ctx.geo || raumGeometrie(ctx.raum), m = spindMasse(artVon(ctx.typen, kand.typ).werte);
+  const T = opt.fang ?? 300, geo = ctx.geo || raumGeometrie(ctx.raum), m = typMasse(artVon(ctx.typen, kand.typ));
   const hw = m.breite / 2, drehen = opt.drehen !== false;
   let best = null;
   /* a) Wand: Rücken an die Wand, Front ins Rauminnere */
@@ -223,11 +227,12 @@ export function fangen(ctx, kand, opt = {}) {
     const tt = s.laenge >= m.breite ? clamp(t, hw, s.laenge - hw) : s.laenge / 2;
     if (!best || d < best.d) best = { d, x: s.a.x + s.dir.x * tt, y: s.a.y + s.dir.y * tt, rot, linien: [{ art: 'wand', a: s.a, b: s.b }], wand: s.wand };
   }
+  /** @type {any} */
   let res = best ? { x: best.x, y: best.y, rot: best.rot, linien: best.linien, wand: best.wand } : { x: kand.x, y: kand.y, rot: kand.rot, linien: [] };
   /* b) Nachbarn: Seite an Seite in gleicher Richtung, Rücken an Rücken in Gegenrichtung */
   let nb = null;
   for (const o of ctx.elemente) {
-    const om = spindMasse(artVon(ctx.typen, o.typ).werte), ow = om.breite / 2, ax = achsen(o.rot);
+    const om = typMasse(artVon(ctx.typen, o.typ)), ow = om.breite / 2, ax = achsen(o.rot);
     const rel = sub(res, o), du = dot(rel, ax.u), dv = dot(rel, ax.v);
     if (gleicheRichtung(o.rot, res.rot)) {
       if (Math.abs(dv) > T) continue;
@@ -263,7 +268,7 @@ export function gruppeFangen(ctx, fuehrend, dx, dy, opt = {}) {
    --------------------------------------------------------------------- */
 /** Benachbarte Spinde gleicher Richtung, die Seite an Seite stehen, bilden eine Reihe (links → rechts) */
 export function reihen(elemente, typen) {
-  const info = elemente.map(e => ({ e, m: spindMasse(artVon(typen, e.typ).werte) }));
+  const info = elemente.map(e => ({ e, m: typMasse(artVon(typen, e.typ)) }));
   const eltern = info.map((_, i) => i);
   const wurzel = i => (eltern[i] === i ? i : (eltern[i] = wurzel(eltern[i])));
   for (let i = 0; i < info.length; i++) for (let j = i + 1; j < info.length; j++) {
@@ -292,7 +297,7 @@ export function reihenNeuPacken(elemente, typenAlt, typenNeu, nachher = elemente
     let pos = 0;
     for (const id of r.ids) {
       const e = neu.get(id); if (!e) continue;
-      const b = spindMasse(artVon(typenNeu, e.typ).werte).breite;
+      const b = typMasse(artVon(typenNeu, e.typ)).breite;
       const p = add(r.start, mul(r.u, pos + b / 2)); e.x = Math.round(p.x * 10) / 10; e.y = Math.round(p.y * 10) / 10; pos += b;
     }
   }
@@ -314,7 +319,7 @@ export function freieAbschnitte(raum, wandIndex, { abstandTuer = 100 } = {}) {
  */
 export function wandFuellen(raum, wandIndex, typ, typen, { ausrichtung = 'start', anzahl = Infinity, abstandEcke = 0 } = {}) {
   const geo = raumGeometrie(raum), w = geo.wande[wandIndex]; if (!w || w.bogen) return [];
-  const m = spindMasse(artVon(typen, typ).werte), rot = rotFuerFront(w.n), out = [];
+  const m = typMasse(artVon(typen, typ)), rot = rotFuerFront(w.n), out = [];
   // Innenecken: an einer Nachbarwand, die ins Rauminnere ragt, braucht der Spind Platz für die Tiefe der Nachbarreihe nicht – Abstand frei wählbar
   for (const [a0, b0] of freieAbschnitte(raum, wandIndex)) {
     const a = a0 + (a0 === 0 ? abstandEcke : 0), b = b0 - (b0 === w.laenge ? abstandEcke : 0);
@@ -329,12 +334,12 @@ export function wandFuellen(raum, wandIndex, typ, typen, { ausrichtung = 'start'
 }
 /** Reihe ab einem Punkt in Richtung der Breite (frei im Raum) */
 export function reiheAb(start, rot, typ, typen, anzahl) {
-  const m = spindMasse(artVon(typen, typ).werte), ax = achsen(rot);
+  const m = typMasse(artVon(typen, typ)), ax = achsen(rot);
   return Array.from({ length: anzahl }, (_, k) => { const p = add(start, mul(ax.u, m.breite * (k + 0.5))); return { id: neueId(), typ, x: p.x, y: p.y, rot }; });
 }
 /** Doppelreihe Rücken an Rücken (Insel), Mitte (x, y), Längsrichtung über rot */
 export function doppelreihe(mitte, rot, typ, typen, anzahlJeSeite) {
-  const m = spindMasse(artVon(typen, typ).werte), ax = achsen(rot), L = m.breite * anzahlJeSeite;
+  const m = typMasse(artVon(typen, typ)), ax = achsen(rot), L = m.breite * anzahlJeSeite;
   const a = add(mitte, mul(ax.u, -L / 2)), b = add(mitte, mul(ax.u, L / 2));
   // Seite 1 zeigt nach +v, Seite 2 (gedreht) nach −v; beide Rückseiten auf der Mittellinie
   return [...reiheAb(a, rot, typ, typen, anzahlJeSeite), ...reiheAb(b, norm(rot + 180), typ, typen, anzahlJeSeite)];
@@ -388,8 +393,8 @@ function strahl(p, d, hindernisse) {
  */
 export function pruefen(raum, elemente, typen, { gang = STANDARD_GANG } = {}) {
   const geo = raumGeometrie(raum), befunde = [], gaenge = new Map();
-  const fl = elemente.map(e => ({ e, m: spindMasse(artVon(typen, e.typ).werte), f: flaecheVon(e, typen) }));
-  const tueren = oeffnungenGeometrie(raum, geo).filter(o => o.art === 'tuer');
+  const fl = elemente.map(e => ({ e, m: typMasse(artVon(typen, e.typ)), f: flaecheVon(e, typen) }));
+  const tueren = oeffnungenGeometrie(raum, geo).filter(o => o.art === 'tuer' || o.art === 'durchgang');
   fl.forEach(({ e, m, f }, i) => {
     // Wand / außerhalb
     const aussen = f.ecken.some(p => !imPolygon(p, geo.umriss) && geo.segmente.every(s => abstandStrecke(p, s.a, s.b) > EPS));
@@ -401,11 +406,12 @@ export function pruefen(raum, elemente, typen, { gang = STANDARD_GANG } = {}) {
     }
     for (const t of tueren) {
       // Schwenkbereich der Tür: Quadrat Türbreite × Türbreite ins Rauminnere
-      const sw = [t.a, t.b, add(t.b, mul(t.n, t.breite)), add(t.a, mul(t.n, t.breite))];
-      if (ueberlappen(f.ecken, sw)) befunde.push({ art: 'tuer', schwere: 'fehler', ids: [e.id], text: 'Versperrt eine Tür.' });
+      const tiefe = t.art === 'durchgang' || t.richtung === 'aussen' ? 100 : t.breite;
+      const sw = [t.a, t.b, add(t.b, mul(t.n, tiefe)), add(t.a, mul(t.n, tiefe))];
+      if (ueberlappen(f.ecken, sw)) befunde.push({ art: 'tuer', schwere: 'fehler', ids: [e.id], text: t.art === 'durchgang' ? 'Versperrt einen Durchgang.' : 'Versperrt eine Tür.' });
     }
     if (m.hoehe > (raum.hoehe || 3000)) befunde.push({ art: 'hoehe', schwere: 'fehler', ids: [e.id], text: `Höher als der Raum (${m.hoehe} mm).` });
-    for (let j = i + 1; j < fl.length; j++) if (ueberlappen(f.ecken, fl[j].f.ecken)) befunde.push({ art: 'kollision', schwere: 'fehler', ids: [e.id, fl[j].e.id], text: 'Zwei Spinde überschneiden sich.' });
+    for (let j = i + 1; j < fl.length; j++) if (ueberlappen(f.ecken, fl[j].f.ecken)) befunde.push({ art: 'kollision', schwere: 'fehler', ids: [e.id, fl[j].e.id], text: 'Zwei Produkte überschneiden sich.' });
   });
   // Freier Gang vor der Front: drei Strahlen je Element, kürzester zählt
   const hind = [{ poly: geo.umriss }, ...(raum.pfeiler || []).map(p => p.form === 'rund' ? { kreis: true, c: p, r: p.b / 2 } : { poly: pfeilerPoly(p) })];
@@ -430,10 +436,10 @@ export function pruefen(raum, elemente, typen, { gang = STANDARD_GANG } = {}) {
 /** Stückliste je Spindart und Summen */
 export function zusammenfassung(elemente, typen) {
   const je = typen.map((t, i) => {
-    const m = spindMasse(t.werte), anzahl = elemente.filter(e => e.typ === t.id).length;
-    return { id: t.id, kenn: KENNBUCHSTABEN[i] || String(i + 1), name: spindName(t.werte), werte: t.werte, masse: m, anzahl, abteile: anzahl * m.abteile };
+    const m = typMasse(t), anzahl = elemente.filter(e => e.typ === t.id).length;
+    return { id: t.id, kenn: KENNBUCHSTABEN[i] || String(i + 1), name: typName(t), produktId: t.produktId || 'spind', bereich: t.bereich || 'betrieb', werte: t.werte, masse: m, anzahl, abteile: anzahl * m.abteile };
   });
-  return { je, spinde: elemente.length, abteile: je.reduce((s, x) => s + x.abteile, 0), laenge: elemente.reduce((s, e) => s + spindMasse(artVon(typen, e.typ).werte).breite, 0) };
+  return { je, spinde: elemente.length, abteile: je.reduce((s, x) => s + x.abteile, 0), laenge: elemente.reduce((s, e) => s + typMasse(artVon(typen, e.typ)).breite, 0) };
 }
 /** Abteilnummern: Reihen von oben links nach unten rechts, in jeder Reihe von links nach rechts (von vorn gesehen) */
 export function nummerierung(elemente, typen) {
@@ -441,7 +447,7 @@ export function nummerierung(elemente, typen) {
   const byId = new Map(elemente.map(e => [e.id, e])), out = new Map(); let n = 1;
   for (const r of rs) {
     // Wer vor der Reihe steht, hat u zur rechten Hand: Nr. 1 steht von vorn gesehen links
-    for (const id of r.ids) { const k = spindMasse(artVon(typen, byId.get(id).typ).werte).abteile; out.set(id, [n, n + k - 1]); n += k; }
+    for (const id of r.ids) { const k = typMasse(artVon(typen, byId.get(id).typ)).abteile; if (k > 0) out.set(id, [n, n + k - 1]); n += k; }
   }
   return out;
 }

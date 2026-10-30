@@ -177,7 +177,7 @@ $('#tFull').addEventListener('click', () => {
   try { const r = document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen && el.webkitRequestFullscreen()); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 });
 document.addEventListener('fullscreenchange', () => setTimeout(() => Stage.resize(), 60));
-$('#projName').addEventListener('change', e => { const v = e.target.value.trim() || 'Unbenanntes Projekt'; e.target.value = v; if (App.project) { App.project.name = v; saveSoon(); toast('Projekt umbenannt'); } });
+$('#projName').addEventListener('change', e => { const v = e.target.value.trim() || 'Unbenanntes Projekt'; e.target.value = v; if (App.project) { App.project.name = v; App.project.savedExplicit = true; saveSoon(); toast('Projekt umbenannt'); } });
 $('#projName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#fileIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await Projects.flush(); const p = await Projects.importFile(f); loadProject(p); showView('config'); toast(`Projekt „${p.name}“ geöffnet`); } catch (err) { toast('Datei konnte nicht geöffnet werden: ' + err.message, { kind: 'err' }); } });
 $('#csvIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importPriceCsv(f); });
@@ -301,8 +301,16 @@ Stage.onPick(h => {
   const hash = location.hash, fromUrl = await openSavedFromUrl();
   if (!fromUrl) await Shell.openFromHash();
   applyPreviewProduct();
+  const roomProduct = new URLSearchParams(location.search).get('p');
+  if (roomProduct && !fromUrl && !new URLSearchParams(location.search).get('raum')) { const p = productList().find(x => x.id === roomProduct); if (p) { const fresh = Projects.newProject(normalize({ product: p.id, model: p.model })); await Projects.put(fresh); loadProject(fresh); } }
+  await Begonnen.init();
+  await raumVerbindung({ toast, bereit: () => !App.building,
+    lesen: () => raumMomentaufnahme(productOf(App.state).definition, cleanState(App.state), 'rack'),
+    anwenden: async k => { const p = Projects.newProject(normalize({ ...k.werte, product: k.produktId }), k.name); await Projects.put(p); loadProject(p); },
+  });
+  if (Design.steps) goStep(0, { scroll: false });
   // Erster Besuch ohne Link: Konfigurator mit Standardmodell, darüber die Produktwelt zur Modellwahl (wiederkehrend: zuletzt geöffnetes Projekt)
-  if (firstVisit && !fromUrl && !hash && !K.preview) setTimeout(() => Shell.drawer.open(), 700);
+  if (firstVisit && !fromUrl && !hash && !K.preview && !roomProduct) setTimeout(() => Shell.drawer.open(), 700);
   setSaveState('saved');
   window.addEventListener('beforeunload', () => { Projects.flush(); });
   // Im Leerlauf vorbereiten: alle Vorlagen und Baureihen einmal bauen, Shader kompilieren, gemeinsame Geometrie hochladen
