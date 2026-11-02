@@ -12,6 +12,10 @@ const GFX = (() => {
   const quality = { level: 'high' };   // 'standard' | 'high' | 'ultra'
 
   function init(r) { renderer = r; maxAniso = r.capabilities.getMaxAnisotropy(); }
+  // Durchsicht der Lochbleche in der Fernansicht: 0,3 = gedämpftes Schrankinnere (Raum, Rechenzentrum);
+  // im Fotostudio-Licht offen wie die echten Löcher im Blender-Studio (product-stage.js ruft studioModus)
+  const PERF_OFFEN = { normal: 0.3, studio: 0.8 }, perfOffen = { value: PERF_OFFEN.normal };
+  function studioModus(ein) { perfOffen.value = ein ? PERF_OFFEN.studio : PERF_OFFEN.normal; }
 
   /* ---------------- Shader-Erweiterungen ---------------- */
   const NOISE_GLSL = `
@@ -76,7 +80,8 @@ const GFX = (() => {
   function powder(ral) {
     return memo('powder' + ral, () => powderPatch(new THREE.MeshPhysicalMaterial({
       name: `Pulverbeschichtung RAL ${ral}`, color: RAL[ral].hex,
-      roughness: 0.5, metalness: 0.0, clearcoat: ral === '9005' ? 0.28 : 0.35, clearcoatRoughness: 0.42 })));
+      // Werte wie im Fotostudio (tools/rack/fotostudio/studio.py): feinere Struktur, deutlicher Klarlack
+      roughness: 0.42, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.35 })));
   }
   const M = {};
   function defineMaterials() {
@@ -337,10 +342,11 @@ const GFX = (() => {
         const prev = material.onBeforeCompile;
         m.onBeforeCompile = (sh, r) => {
           if (prev) prev.call(material, sh, r);
-          sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
+          sh.uniforms.perfOffen = perfOffen;
+          sh.fragmentShader = 'uniform float perfOffen;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{
             float cosT = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.05, 1.0);
             float tanT = sqrt(1.0 - cosT * cosT) / cosT;
-            float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * 0.3;
+            float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * perfOffen;
             diffuseColor.a = 1.0 - openEff;
           }
           #include <opaque_fragment>`);
@@ -701,7 +707,7 @@ const GFX = (() => {
   return {
     // maxAniso: gemeinsame Produktbühne (public/assets/js/product-stage.js) fragt die Texturfilterung ab
     maxAniso: () => maxAniso,
-    init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials,
+    init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials, studioModus,
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,
     perfSheet, perfPanel, attachLazyNear, buildPerfNear, rail19, holeStrip, slotPanel,

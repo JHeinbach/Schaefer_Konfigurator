@@ -14,6 +14,7 @@ import { createInteractionIndex, visibleObject } from './interaction-index.js';
 import { createProductControls } from './product-controls.js';
 import { createModelButtonLayer } from './model-buttons.js';
 import { createRoomScenery } from './room-scenes.js';
+import { tonwerteWieBlender, createStudioLicht, STUDIO_WERTE } from './fotostudio-licht.js';
 import { elapsedProgress, createWheelMotion, sampleCameraPath, nearestAngle } from './camera-framing.js';
 const mm = v => v / 1000;
 // Verdeckter Tab: requestAnimationFrame ruht, ein Nachrichtenkanal gibt trotzdem kurz an den Browser ab
@@ -21,7 +22,9 @@ const yieldTask = () => new Promise(r => { const c = new MessageChannel(); c.por
 // Umgebungsverdeckung (GTAO): Hilfsebenen am Boden (Schatten-, Kontaktschatten-, Umgebungsschattenebene) nicht einbeziehen –
 // sonst entstehen bei flachem Blickwinkel konzentrische Ringe auf dem Boden
 { const ov = GTAOPass.prototype.overrideVisibility; GTAOPass.prototype.overrideVisibility = function () { ov.call(this); this.scene.traverse(o => { if (o.userData.noAO) o.visible = false; }); }; }
-export function createProductStage({ host = document.getElementById('stage'), labelHost = document.getElementById('stageLabels'), GFX, getApp = () => ({}), setGlbOptions = () => {}, adapter = {} }) {
+export function createProductStage({ host = document.getElementById('stage'), labelHost = document.getElementById('stageLabels'), GFX, getApp = () => ({}), setGlbOptions = () => {}, adapter = {}, studio = false }) {
+  // studio: Licht und Tonwerte wie im Blender-Fotostudio (fotostudio-licht.js) – gilt im Studio-Hintergrund
+  if (studio) tonwerteWieBlender(THREE);
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -90,6 +93,9 @@ export function createProductStage({ host = document.getElementById('stage'), la
   // Aufheller gegenüber dem Hauptlicht (wie ein Reflektor im Fotostudio), ohne Schatten: die abgewandten Seiten
   // dunkler Produkte (Tiefschwarz, Anthrazit) saufen nicht ab, helle Produkte werden nur weicher ausgeleuchtet.
   const fill = new THREE.DirectionalLight('#f2f5fa', 0.4); fill.position.set(5, 2.2, 1.5); scene.add(fill);
+  const Studio = studio ? createStudioLicht(THREE, { scene, renderer }) : null;
+  // Fotostudio-Leuchten folgen vor jedem Bild der Kamera (auch bei Standbildern und Aufnahmen)
+  if (Studio) scene.onBeforeRender = (r, s, cam) => Studio.nachfuehren(cam, controls.target);
 
   /* ---------- Boden: Schatten + Kontaktschatten ---------- */
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));
@@ -868,6 +874,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     clearTimeout(lostTimer);
     try {
       rebuildEnv(); scene.environment = ENV.studio;
+      if (Studio) { Studio.neuAufbauen(); if (Studio.an) scene.environment = Studio.umgebung; }
       accRT = null; key.shadow.map = null; cachedComps.length = 0;
       shadowKey = ''; fitShadow();
     } catch (e) { console.warn('3D-Ansicht: Wiederherstellung', e); }
@@ -958,6 +965,19 @@ export function createProductStage({ host = document.getElementById('stage'), la
     fog.color.copy(scene.background && scene.background.isColor ? scene.background : BG.studio);
     fog.near = near; fog.far = near + Math.max(8, reach * 3.2);
   }
+  /** Fotostudio-Licht ein- oder ausschalten – nur im Studio-Hintergrund; Räume und Rechenzentrum behalten ihr Licht */
+  function studioAnwenden() {
+    if (!Studio) return;
+    const ein = envName === 'studio', W = STUDIO_WERTE;
+    Studio.schalten(ein); if (GFX.studioModus) GFX.studioModus(ein);
+    renderer.toneMapping = ein ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
+    if (!ein) return;
+    renderer.toneMappingExposure = W.belichtung;
+    scene.environment = Studio.umgebung; scene.environmentIntensity = W.umgebung;
+    hemi.intensity = 0; key.intensity = W.schattenlicht; rim.intensity = 0; fill.intensity = 0;   // feste Leuchte: Schatten (Boden, Schrankinneres)
+    scene.background = new THREE.Color(W.hintergrund); floorShadow.material.opacity = W.schattenDeckkraft;
+    updateFog(); invalidate(true);
+  }
   function setEnvironment(name) {
     envName = BG[name] ? name : 'studio';
     const room = envName !== 'studio';
@@ -979,6 +999,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     fill.intensity = light.key * 0.25;
     floorShadow.visible = !room || !!adapter.createScenery; floorShadow.material.opacity = 0.2; CS.group.visible = false;
     Scenery.set(envName); updateFog();
+    studioAnwenden();
     invalidate(true);
   }
 
@@ -1202,6 +1223,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   function snapshotSmall(w = 480, h = 360) { return render(w, h, {}); }
 
 
+  studioAnwenden();
   return {
     scene, camera, controls, renderer, root, helpers, dimGroup, swingGroup, selGroup, Doors, Dims, CS,
     setContent, setAisle, prepare, disposeGroup, invalidate, renderBlob, get stats() { return stats; }, fit, frameBox, focusObject, setEnvironment, render, snapshotSmall, applyQuality, resize,
