@@ -47,3 +47,5 @@ import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer
 import { raumVerbindung, raumMomentaufnahme } from '/assets/js/raum-uebergabe.js';
 
 import { angefangeneKonfigurationen } from '/assets/js/angefangen.js';
+
+import { characteristicPhoto, rackOptionPhoto, rackArticlePhoto, selectionPhotoHtml, PHOTO_NOTE } from '/assets/js/selection-photos.js';

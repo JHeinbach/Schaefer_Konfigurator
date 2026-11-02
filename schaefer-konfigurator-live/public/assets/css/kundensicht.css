@@ -266,3 +266,15 @@ html:not([data-design="schaefer"]) .sprog { display: none; }
 .angefangen-button{background:transparent;border:0;color:var(--ink-2,#526070);font:inherit;font-size:12px;padding:10px 0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .angefangen-dialog{max-width:640px;width:calc(100% - 32px);max-height:80dvh;overflow:auto;border:1px solid #dce2e7;border-radius:16px;padding:24px;color:#263542;background:#fff;font:14px/1.55 system-ui;box-shadow:0 20px 80px #0003}
 .angefangen-dialog::backdrop{background:#14202b66}.angefangen-dialog form{text-align:right}.angefangen-item{display:flex;flex-direction:column;padding:16px 0;border-top:1px solid #e6eaed;text-decoration:none;color:inherit}.angefangen-item:hover{color:#007baf}.angefangen-item span{font-size:12px;color:#63717d}
+
+/* Originale Produktabbildungen: vollständig sichtbar, auch bei dunklem Design. */
+.selection-photo { background: #fff !important; display: grid; place-items: center; overflow: hidden; }
+.selection-photo img { display: block; width: 100%; height: 100%; object-fit: contain !important; object-position: center !important; padding: 12px; box-sizing: border-box; mix-blend-mode: normal; }
+.selection-photo img[hidden], .selection-photo [hidden] { display: none !important; }
+.selection-photo .photo-missing { color: #6b7280; font: 500 12px/1.5 var(--font, sans-serif); text-align: center; padding: 16px; }
+.selection-photo-note { margin: 10px 0 0; color: var(--ink-3, #6b7280); font-size: 11px; line-height: 1.5; }
+.is-main.selection-photo img { max-height: 65vh; padding: 24px; }
+.is-th img { object-fit: contain !important; background: #fff; }
+
+.selection-photo { position: relative; }
+.photo-quantity { position: absolute; bottom: 8px; right: 8px; background: #eef1f4; color: #374151; border-radius: 5px; padding: 3px 7px; font-size: 11px; }

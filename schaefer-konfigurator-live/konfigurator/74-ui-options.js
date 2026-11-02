@@ -93,7 +93,7 @@ async function trySet(patch, label) {
 function patchVisual(patch, next) {
   const [k, v] = Object.entries(patch)[0] || []; const ch = charById(k); if (!ch) return {};
   if (ch.display === 'swatches') return { swatch: swatchBg(ch, v), info: `${k}:${v}` };
-  if (ch.display === 'cards' && next) return { pv: Previews.keyFor(next, k), info: `${k}:${v}`, cut: true };
+  if (ch.display === 'cards') return { img: characteristicPhoto(DEF, k, v), info: `${k}:${v}` };
   return { info: ch.type === 'choice' || !ch.type ? `${k}:${v}` : '' };
 }
 function openFeas(patch, next, label) {
@@ -119,13 +119,13 @@ function openFeas(patch, next, label) {
   const selDelta = (() => { const back = {}; for (const k of Object.keys(patch)) back[k] = cur[k]; const n0 = evalState(Object.assign(clone(next), back), Object.keys(back)).values, b0 = bom(n0); return known(nb, b0) ? (nb.netAfter - b0.netAfter) * f : null; })();
   const sumOf = list => { const v = list.map(linePrice); return v.every(x => x != null) ? v.reduce((a, x) => a + x, 0) : null; };
   const card = (t, sub, chip, body) => `<section class="fcard"><div class="fcard-h"><div><b>${t}</b><span>${sub}</span></div>${chip != null ? `<span class="fchip num">${chip}</span>` : ''}</div>${body}</section>`;
-  const media = vis.pv ? `<span class="im" data-pv="${esc(vis.pv)}"></span>` : vis.swatch ? `<span class="im"><span style="display:block;width:100%;height:100%;background:${vis.swatch}"></span></span>` : '<span hidden></span>';
+  const media = vis.img ? `<span class="im selection-photo">${selectionPhotoHtml(vis.img)}</span>` : vis.swatch ? `<span class="im"><span style="display:block;width:100%;height:100%;background:${vis.swatch}"></span></span>` : '<span hidden></span>';
   openFly(`<button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button>
     <div class="fly-b">
       <h2>Ihre Konfiguration wird angepasst.</h2>
       <p class="sub">Die gewählte Ausstattung erfordert eine Anpassung Ihrer bestehenden Konfiguration.</p>
       <h3 class="fly-h">Ihre Auswahl</h3>
-      <div class="fly-sel"${vis.pv || vis.swatch ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}>${media}<div><div class="t">${esc(label || 'Ihre Auswahl')}${vis.info ? `<button class="ib" data-info="${esc(vis.info)}" aria-label="Mehr Informationen">${icon('info', 's')}</button>` : ''}</div><div class="p num">${selDelta == null ? 'Preis auf Anfrage' : Math.abs(selDelta) > 0.004 ? money(selDelta) : 'ohne Aufpreis'}</div>${reason ? `<p class="sub" style="margin:8px 0 0">${esc(reason)}</p>` : ''}</div></div>
+      <div class="fly-sel"${vis.img || vis.swatch ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}>${media}<div><div class="t">${esc(label || 'Ihre Auswahl')}${vis.info ? `<button class="ib" data-info="${esc(vis.info)}" aria-label="Mehr Informationen">${icon('info', 's')}</button>` : ''}</div><div class="p num">${selDelta == null ? 'Preis auf Anfrage' : Math.abs(selDelta) > 0.004 ? money(selDelta) : 'ohne Aufpreis'}</div>${reason ? `<p class="sub" style="margin:8px 0 0">${esc(reason)}</p>` : ''}</div></div>
       ${alts.length ? card('Erforderliche Auswahl', 'Bitte wählen Sie zwischen möglichen Ausstattungen:', null, alts.map((g, gi) => `<div class="fsub">${esc(g.label)}</div>${g.opts.map((o, oi) => { const on = String(next[g.k]) === String(o.v), ob = bom(o.n), d = known(ob, App.bom) ? (ob.netAfter - App.bom.netAfter) * f : null; return `<div class="frow pick ${on ? 'on' : ''}" role="radio" aria-checked="${on}" tabindex="0" data-act="feasPick" data-arg="${gi}|${oi}"><span class="rw-c"></span><span>${esc(g.fmt(o.v))}</span><span class="pr num">${money(d)}</span></div>`; }).join('')}`).join('')) : ''}
       ${chg.length ? card('Angepasst', 'Diese Ausstattungen werden passend geändert.', null, chg.map(c => `<div class="frow"><span><span class="lab">${esc(c.label)}</span><s>${esc(c.from)}</s> ${esc(c.to)}${whyHtml(c.k)}</span><span></span></div>`).join('')) : ''}
       ${adds.length ? card('Neu hinzugefügt', 'Diese Ausstattungen werden zusätzlich hinzugefügt.', sumOf(adds) != null ? money(sumOf(adds)) : null, adds.map(c => `<div class="frow"><span>${esc(c.to)}</span><span class="pr num">${linePrice(c) != null ? fmtPrice(linePrice(c)) : ''}</span></div>`).join('')) : ''}
@@ -152,13 +152,14 @@ function feasAttr(patch, label, checked) {
 function tiles(items, cls = '', { multi = false } = {}) {
   return `<div class="tiles ${cls}">${items.map(it => {
     const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.checked);
-    const pv = it.pv || (r.state ? Previews.keyFor(r.state, Object.keys(it.patch)[0]) : it.checked ? Previews.keyFor(App.state, Object.keys(it.patch)[0]) : null);
+    const [key, value] = Object.entries(it.patch)[0] || [];
+    const photo = it.img || characteristicPhoto(DEF, key, value);
     return `<div class="tl ${it.checked ? 'on' : ''} ${r.st}" role="${multi ? 'checkbox' : 'radio'}" ${attrs}>
-      <span class="tl-img cut"${pv ? ` data-pv="${esc(pv)}"` : ''}>${it.img ? `<img src="${it.img}" alt="" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}</span>
+      <span class="tl-img selection-photo">${selectionPhotoHtml(photo)}</span>
       ${it.info ? `<button class="ib" data-info="${esc(it.info)}" aria-label="Mehr Informationen über ${esc(String(it.t).replace(/<[^>]+>/g, ''))}">${icon('info', 's')}</button>` : ''}
       <span class="tl-b"><span class="tl-t">${it.t}</span>${it.d ? `<span class="tl-d">${it.d}</span>` : ''}${priceTag(r, it.checked)}</span>
       <span class="tl-ck">${icon('check', 's')}</span></div>`;
-  }).join('')}</div>`;
+  }).join('')}</div><p class="selection-photo-note">${PHOTO_NOTE}</p>`;
 }
 // Ausstattungszeile (Porsche-Liste: Auswahlfeld · Name · Info · Preis)
 function rows(items, { multi = false } = {}) {
@@ -223,7 +224,7 @@ function infoData(key, value) {
   const ral = ralHexOf(v.korpus || v.ral || v.id); if (ral && ch.display === 'swatches') spec.push(['Farbe', v.korpus && v.front && v.korpus !== v.front ? `Korpus RAL ${v.korpus} · Türen RAL ${v.front}` : `RAL ${v.korpus || v.ral || v.id}`]);
   return { t: v.name || String(value), sub: ch.name, d: v.description || ch.help || '', spec, ch, v };
 }
-const infoMedia = m => m.swatch ? `<span class="is-sw" style="background:${m.swatch}"></span>` : m.pv ? `<span class="is-pv" data-pv="${esc(m.pv)}"></span>` : `<img src="${m.u}" alt="" onerror="this.remove()">`;
+const infoMedia = m => m.swatch ? `<span class="is-sw" style="background:${m.swatch}"></span>` : selectionPhotoHtml(m.u);
 function openInfo(spec) {
   const i = spec.indexOf(':'), key = spec.slice(0, i), value = spec.slice(i + 1);
   const s = App.state, patch = { [key]: value }, cur = String(s[key]) === String(value);
@@ -231,15 +232,14 @@ function openInfo(spec) {
   const why = r.st === 'conflict' ? optionReason(s, patch) : '';
   const imgs = [];
   if (info.ch.display === 'swatches') imgs.push({ swatch: swatchBg(info.ch, value) });
-  if (r.state) imgs.push({ pv: Previews.keyFor(r.state, key), cut: true });
-  if (info.v.image) imgs.push({ u: info.v.image });
-  if (cur) for (const vId of [featureView(info.ch, Stage.shots, SEC_VIEW[info.ch.group])].filter((x, k, a) => a.indexOf(x) === k)) { const u = Shell.views.thumbFull(vId); if (u) imgs.push({ u, cut: false }); }
-  if (!imgs.length) imgs.push({ pv: Previews.keyFor(s), cut: true });
+  const photo = characteristicPhoto(DEF, key, value);
+  if (photo || !imgs.length) imgs.push({ u: photo });
   App.infoImgs = imgs;
   const sh = $('#infoSheet');
   sh.innerHTML = `<button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button>
-    <div class="is-gal"><div class="is-main${imgs[0].cut ? ' cut' : ''}" id="isMain">${infoMedia(imgs[0])}</div>${imgs.length > 1 ? `<div class="is-th" role="tablist">${imgs.map((m, k) => `<button role="tab" data-act="infoImg" data-arg="${k}" aria-selected="${k === 0}">${infoMedia(m)}</button>`).join('')}</div>` : ''}</div>
+    <div class="is-gal"><div class="is-main selection-photo" id="isMain">${infoMedia(imgs[0])}</div>${imgs.length > 1 ? `<div class="is-th" role="tablist">${imgs.map((m, k) => `<button role="tab" data-act="infoImg" data-arg="${k}" aria-selected="${k === 0}">${infoMedia(m)}</button>`).join('')}</div>` : ''}</div>
     <div class="is-txt">
+      <p class="selection-photo-note">${PHOTO_NOTE}</p>
       <span class="ipr">${cur ? 'In Ihrer Konfiguration' : priceTag(r, false).replace(/<[^>]+>/g, '')}</span>
       <h2>${esc(info.t)}</h2>${info.sub ? `<p class="isub">${esc(info.sub)}</p>` : ''}
       ${info.d ? `<p class="info-text">${esc(info.d)}</p>` : ''}

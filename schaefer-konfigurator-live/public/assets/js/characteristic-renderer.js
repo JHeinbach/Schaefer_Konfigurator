@@ -25,7 +25,7 @@ return function renderChar(ch) {
   if (isToggle(ch)) {
     const off = vals.find(v => neutralWords.test(String(v.id)) || neutralWords.test(String(v.name))) || vals[0], on = vals.find(v => v !== off) || vals[1];
     const isOn = String(val) === String(on.id);
-    return grp(esc(ch.name), cur, rows([{ patch: { [ch.id]: isOn ? off.id : on.id }, label: `${ch.name}: ${isOn ? off.name : on.name}`, t: esc(ch.name), d: esc(on.description || ch.help || on.name), info: on.description ? `${ch.id}:${on.id}` : '', checked: isOn }], { multi: true }), ch.id);
+    return grp(esc(ch.name), cur, rows([{ img: on.image || '', patch: { [ch.id]: isOn ? off.id : on.id }, label: `${ch.name}: ${isOn ? off.name : on.name}`, t: esc(ch.name), d: esc(on.description || ch.help || on.name), info: on.description ? `${ch.id}:${on.id}` : '', checked: isOn }], { multi: true }), ch.id);
   }
   const disp = ch.display || (vals.length <= 6 ? 'buttons' : 'select');
   let inner;
@@ -34,7 +34,7 @@ return function renderChar(ch) {
   } else if (disp === 'cards') {
     inner = tiles(vals.map(v => ({ patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: esc(v.name), d: esc(v.description || ''), img: v.image || '', info: `${ch.id}:${v.id}`, checked: String(val) === String(v.id) })));
   } else if (disp === 'select' || vals.length > 8) {
-    inner = rows(vals.map(v => ({ patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: esc(v.name), d: esc(v.description || ''), info: v.description ? `${ch.id}:${v.id}` : '', checked: String(val) === String(v.id) })));
+    inner = rows(vals.map(v => ({ img: v.image || '', patch: { [ch.id]: v.id }, label: `${ch.name}: ${v.name}`, t: esc(v.name), d: esc(v.description || ''), info: v.description ? `${ch.id}:${v.id}` : '', checked: String(val) === String(v.id) })));
   } else {
     const us = vals.map(v => splitUnit(v.name));
     // Viele Maßwerte mit gleicher Einheit (z. B. Breiten in 50-mm-Schritten): einrastender Schieberegler statt Knopfreihe

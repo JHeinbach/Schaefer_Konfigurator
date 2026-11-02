@@ -451,7 +451,7 @@ function whyNot(patch) {
 /* ---------- Schritt 1: Grundmodell ---------- */
 // Bildfassung der Kartenbilder: bei neu erzeugten Bildern erhöhen (Browser-Zwischenspeicher hält sie einen Tag)
 const THUMB_V = 'tb2';
-const modelImg = id => `/rack/assets/thumbs/cut-model-${id}.webp?v=${THUMB_V}`;
+const modelImg = id => productPhotos({ rackModel: id })[0] || '';
 // Kennwerte je Grundmodell aus den Bestelltabellen
 function modelValues(id) {
   if (id === 'nt') return { hes: '6 bis 21 HE (Slimline 4 oder 6 HE)', widths: '570 mm (Slimline 600 mm)', depths: '400 / 500 / 600 mm · 3-teilig 650 mm · Slimline 245 / 350 mm Wandaufbau' };

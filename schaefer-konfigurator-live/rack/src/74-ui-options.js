@@ -261,7 +261,7 @@ function openFeas(patch, next, label) {
 
 /* ---------- Bausteine: Kacheln, Zeilen, Gruppen ---------- */
 // Bild einer Option (fotorealistisch vorberechnet, je Baureihe und Farbe)
-const optImg = (key, value) => { const s = App.state; return `/rack/assets/options/${s.series === 'is1ip54' ? 'is1' : s.series}/${s.color}/${key}-${value}.webp`; };
+const optImg = (key, value) => characteristicPhoto(productOf(App.state)?.definition, key, value) || rackOptionPhoto(App.state, key, value);
 function priceTag(r, checked) {
   if (checked) return '<span class="pr on">Ausgewählt</span>';
   if (r.st === 'conflict') return '<span class="pr off">Erfordert Änderungen</span>';
@@ -277,12 +277,14 @@ function feasAttr(patch, label, checked) {
 function tiles(items, cls = '', { multi = false } = {}) {
   return `<div class="tiles ${cls}">${items.map(it => {
     const { r, attrs } = feasAttr(it.patch, it.t, it.checked);
+    const [key, value] = Object.entries(it.patch)[0] || [];
+    const modules = key === 'cooling' ? ({ roof4: 2, roof6: 3 })[value] : 0;
     return `<div class="tl ${it.checked ? 'on' : ''} ${r.st}" role="${multi ? 'checkbox' : 'radio'}" ${attrs}>
-      <span class="tl-img">${it.img ? `<img src="${it.img}" alt="" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}</span>
+      <span class="tl-img selection-photo">${selectionPhotoHtml(it.img || optImg(key, value), '', value === 'passive' ? 'Ohne zusätzliche Kühlung' : 'Keine Produktabbildung')}${modules ? `<span class="photo-quantity">${modules} × Lüftermodul</span>` : ''}</span>
       ${it.info ? `<button class="ib" data-info="${esc(it.info)}" aria-label="Mehr Informationen über ${esc(String(it.t).replace(/<[^>]+>/g, ''))}">${icon('info', 's')}</button>` : ''}
       <span class="tl-b"><span class="tl-t">${it.t}</span>${it.d ? `<span class="tl-d">${it.d}</span>` : ''}${priceTag(r, it.checked)}</span>
       <span class="tl-ck">${icon('check', 's')}</span></div>`;
-  }).join('')}</div>`;
+  }).join('')}</div><p class="selection-photo-note">${PHOTO_NOTE}</p>`;
 }
 // Ausstattungszeile (Porsche-Liste: Auswahlfeld · Name · Info · Preis)
 function rows(items, { multi = false } = {}) {
@@ -389,24 +391,19 @@ function infoData(key, value) {
 }
 // Passende Galerie-Ansichten je Merkmal (nur wenn die Option in der Konfiguration ist, zeigen sie genau diese Ausführung)
 const INFO_VIEWS = { model: ['hero', 'front', 'open'], series: ['hero', 'front', 'open'], doorFront: ['front', 'perf', 'handle'], doorRear: ['rear', 'rearOpen'], doorStyle: ['front'], roof: ['top'], base: ['base', 'side'], cooling: ['top', 'rear', 'open'], lock: ['handle'], color: ['hero', 'side'], rms: ['open'], fire: ['open'] };
-const infoMedia = m => m.swatch ? `<span class="is-sw" style="background-color:${m.swatch}"></span>` : `<img src="${m.u}" alt="" onerror="this.remove()">`;
+const infoMedia = m => m.swatch ? `<span class="is-sw" style="background-color:${m.swatch}"></span>` : selectionPhotoHtml(m.u);
 function openInfo(spec) {
   const [key, raw] = spec.split(':'); const value = /^\d+$/.test(raw) && key !== 'color' ? +raw : raw;
   const s = App.state, patch = { [key]: value }, cur = eq(s[key], value);
   const r = cur ? { st: 'ok', delta: 0 } : Feas.eval(patch), info = infoData(key, value);
   const why = r.st === 'conflict' ? optionReason(s, patch) : '';
-  // Bilder: fotorealistisches Optionsbild (falls vorhanden), sonst Farbmuster bzw. Freisteller der Baureihe; dazu passende Galerieansichten
-  const OPT_IMG = ['doorFront', 'doorRear', 'roof', 'base', 'cooling', 'lock', 'type', 'ntVariant', 'pxType', 'series'];
-  const imgs = [];
-  if (OPT_IMG.includes(key)) imgs.push({ u: info.img, cut: info.cut });
-  if (cur || !imgs.length) for (const v of INFO_VIEWS[key] || ['hero']) { const u = Shell.views.thumbFull(v); if (u) imgs.push({ u, cut: false }); }
-  if (key === 'color') imgs.unshift({ swatch: COLORS[value].hex });
-  if (!imgs.length) imgs.push({ u: modelImg(s.model), cut: true });
+  const imgs = key === 'color' ? [{ swatch: COLORS[value].hex }] : [{ u: info.img }];
   App.infoImgs = imgs;
   const sh = $('#infoSheet');
   sh.innerHTML = `<button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button>
-    <div class="is-gal"><div class="is-main${imgs[0].cut ? ' cut' : ''}" id="isMain">${infoMedia(imgs[0])}</div>${imgs.length > 1 ? `<div class="is-th" role="tablist">${imgs.map((m, i) => `<button role="tab" data-act="infoImg" data-arg="${i}" aria-selected="${i === 0}">${infoMedia(m)}</button>`).join('')}</div>` : ''}</div>
+    <div class="is-gal"><div class="is-main selection-photo" id="isMain">${infoMedia(imgs[0])}</div>${imgs.length > 1 ? `<div class="is-th" role="tablist">${imgs.map((m, i) => `<button role="tab" data-act="infoImg" data-arg="${i}" aria-selected="${i === 0}">${infoMedia(m)}</button>`).join('')}</div>` : ''}</div>
     <div class="is-txt">
+      <p class="selection-photo-note">${PHOTO_NOTE}</p>
       <span class="ipr">${cur ? 'In Ihrer Konfiguration' : priceTag(r, false).replace(/<[^>]+>/g, '')}</span>
       <h2>${esc(info.t)}</h2>${info.sub ? `<p class="isub">${esc(info.sub)}</p>` : ''}
       ${info.d ? `<p class="info-text">${esc(info.d)}</p>` : ''}

@@ -1,0 +1,886 @@
+{
+  "dach-geschlossen": {
+    "file": "dach-geschlossen.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 24,
+    "xref": 591,
+    "width": 248,
+    "height": 280,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "dach-kabeleinfuehrung": {
+    "file": "dach-kabeleinfuehrung.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 24,
+    "xref": 595,
+    "width": 260,
+    "height": 265,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "dach-erhoeht": {
+    "file": "dach-erhoeht.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 16,
+    "xref": 398,
+    "width": 260,
+    "height": 176,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "tuer-perforiert": {
+    "file": "tuer-perforiert.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 25,
+    "xref": 624,
+    "width": 112,
+    "height": 235,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "tuer-glas": {
+    "file": "tuer-glas.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 25,
+    "xref": 628,
+    "width": 99,
+    "height": 237,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "tuer-stahl": {
+    "file": "tuer-stahl.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 25,
+    "xref": 614,
+    "width": 112,
+    "height": 238,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "tuer-doppelt": {
+    "file": "tuer-doppelt.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 25,
+    "xref": 610,
+    "width": 113,
+    "height": 236,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "seitenwand": {
+    "file": "seitenwand.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 26,
+    "xref": 639,
+    "width": 113,
+    "height": 236,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "sockel-belueftet": {
+    "file": "sockel-belueftet.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 27,
+    "xref": 650,
+    "width": 260,
+    "height": 262,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "sockel-geschlossen": {
+    "file": "sockel-geschlossen.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 27,
+    "xref": 654,
+    "width": 261,
+    "height": 260,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "sockel-200-belueftet": {
+    "file": "sockel-200-belueftet.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 27,
+    "xref": 658,
+    "width": 261,
+    "height": 249,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "stellfuss": {
+    "file": "stellfuss.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 28,
+    "xref": 669,
+    "width": 138,
+    "height": 107,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "lenkrollen": {
+    "file": "lenkrollen.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 28,
+    "xref": 673,
+    "width": 261,
+    "height": 189,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "filterluefter": {
+    "file": "filterluefter.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 81,
+    "xref": 1359,
+    "width": 260,
+    "height": 233,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "elock-wireless": {
+    "file": "elock-wireless.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 44,
+    "xref": 1555,
+    "width": 80,
+    "height": 395,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "elock-wired": {
+    "file": "elock-wired.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 45,
+    "xref": 931,
+    "width": 80,
+    "height": 431,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "elock-basic": {
+    "file": "elock-basic.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 46,
+    "xref": 938,
+    "width": 130,
+    "height": 350,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "elock-standalone": {
+    "file": "elock-standalone.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 46,
+    "xref": 1555,
+    "width": 80,
+    "height": 395,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-zylindergriff": {
+    "file": "nt-zylindergriff.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 76,
+    "xref": 1272,
+    "width": 243,
+    "height": 180,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "wandmontage": {
+    "file": "wandmontage.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 76,
+    "xref": 1276,
+    "width": 229,
+    "height": 182,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "gummifuesse": {
+    "file": "gummifuesse.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 76,
+    "xref": 1280,
+    "width": 203,
+    "height": 169,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-luefter": {
+    "file": "nt-luefter.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 77,
+    "xref": 1291,
+    "width": 261,
+    "height": 197,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "dachluefter": {
+    "file": "dachluefter.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 80,
+    "xref": 1350,
+    "width": 245,
+    "height": 119,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "lueftersteuerung": {
+    "file": "lueftersteuerung.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 80,
+    "xref": 1354,
+    "width": 256,
+    "height": 202,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "licht": {
+    "file": "licht.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 81,
+    "xref": 1363,
+    "width": 278,
+    "height": 215,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "px-sockel": {
+    "file": "px-sockel.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 61,
+    "xref": 1107,
+    "width": 261,
+    "height": 155,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "px-glas": {
+    "file": "px-glas.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 60,
+    "xref": 1084,
+    "width": 115,
+    "height": 307,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "px-perforiert": {
+    "file": "px-perforiert.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 60,
+    "xref": 1088,
+    "width": 115,
+    "height": 307,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "px-stahl": {
+    "file": "px-stahl.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 60,
+    "xref": 1080,
+    "width": 115,
+    "height": 307,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "px-rueckwand": {
+    "file": "px-rueckwand.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 61,
+    "xref": 1095,
+    "width": 115,
+    "height": 191,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-standard": {
+    "file": "nt-standard.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 65,
+    "xref": 1152,
+    "width": 964,
+    "height": 748,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-flatpack": {
+    "file": "nt-flatpack.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 63,
+    "xref": 1125,
+    "width": 1093,
+    "height": 830,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-dreiteilig": {
+    "file": "nt-dreiteilig.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 69,
+    "xref": 1196,
+    "width": 1168,
+    "height": 850,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-mini": {
+    "file": "nt-mini.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 71,
+    "xref": 1206,
+    "width": 1526,
+    "height": 1497,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "nt-slim": {
+    "file": "nt-slim.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 73,
+    "xref": 1239,
+    "width": 377,
+    "height": 427,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "19-profil": {
+    "file": "19-profil.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 29,
+    "xref": 682,
+    "width": 196,
+    "height": 508,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "erdung": {
+    "file": "erdung.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 29,
+    "xref": 694,
+    "width": 245,
+    "height": 243,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "anreihsatz": {
+    "file": "anreihsatz.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 30,
+    "xref": 704,
+    "width": 256,
+    "height": 103,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "systemstreben": {
+    "file": "systemstreben.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 31,
+    "xref": 715,
+    "width": 259,
+    "height": 128,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "c-profil": {
+    "file": "c-profil.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 31,
+    "xref": 719,
+    "width": 260,
+    "height": 174,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelrinne": {
+    "file": "kabelrinne.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 32,
+    "xref": 730,
+    "width": 240,
+    "height": 524,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelbuegel": {
+    "file": "kabelbuegel.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 32,
+    "xref": 734,
+    "width": 184,
+    "height": 125,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelbuegel-gross": {
+    "file": "kabelbuegel-gross.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 32,
+    "xref": 738,
+    "width": 227,
+    "height": 137,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelhalter": {
+    "file": "kabelhalter.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 32,
+    "xref": 742,
+    "width": 177,
+    "height": 108,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelmanager": {
+    "file": "kabelmanager.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 34,
+    "xref": 768,
+    "width": 245,
+    "height": 97,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelkette": {
+    "file": "kabelkette.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 34,
+    "xref": 772,
+    "width": 255,
+    "height": 229,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelwanne": {
+    "file": "kabelwanne.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 34,
+    "xref": 776,
+    "width": 238,
+    "height": 90,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "buerstenfeld": {
+    "file": "buerstenfeld.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 35,
+    "xref": 791,
+    "width": 202,
+    "height": 180,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelrangierbuegel": {
+    "file": "kabelrangierbuegel.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 36,
+    "xref": 798,
+    "width": 175,
+    "height": 247,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "rangierpanel": {
+    "file": "rangierpanel.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 78,
+    "xref": 1308,
+    "width": 260,
+    "height": 104,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabelfuehrung": {
+    "file": "kabelfuehrung.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 78,
+    "xref": 1316,
+    "width": 260,
+    "height": 103,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "buerstenpanel": {
+    "file": "buerstenpanel.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 79,
+    "xref": 1329,
+    "width": 260,
+    "height": 85,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "klettbinder": {
+    "file": "klettbinder.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 80,
+    "xref": 1346,
+    "width": 222,
+    "height": 288,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "potentialausgleich": {
+    "file": "potentialausgleich.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 82,
+    "xref": 1370,
+    "width": 355,
+    "height": 304,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "erdungsanschluss": {
+    "file": "erdungsanschluss.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 82,
+    "xref": 1374,
+    "width": 245,
+    "height": 148,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "blindplatte": {
+    "file": "blindplatte.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 82,
+    "xref": 1378,
+    "width": 256,
+    "height": 123,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "blindplatte-snap": {
+    "file": "blindplatte-snap.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 82,
+    "xref": 1382,
+    "width": 218,
+    "height": 97,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "blindplatte-5he": {
+    "file": "blindplatte-5he.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 82,
+    "xref": 1386,
+    "width": 222,
+    "height": 252,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "kabeleinfuehrung": {
+    "file": "kabeleinfuehrung.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 83,
+    "xref": 1393,
+    "width": 239,
+    "height": 106,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fachboden": {
+    "file": "fachboden.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 83,
+    "xref": 1395,
+    "width": 258,
+    "height": 234,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fachboden-auszug": {
+    "file": "fachboden-auszug.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 84,
+    "xref": 1406,
+    "width": 260,
+    "height": 238,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fachboden-tief": {
+    "file": "fachboden-tief.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 84,
+    "xref": 1410,
+    "width": 256,
+    "height": 174,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "schwerlast-auszug": {
+    "file": "schwerlast-auszug.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 85,
+    "xref": 1421,
+    "width": 260,
+    "height": 201,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "tastaturauszug": {
+    "file": "tastaturauszug.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 85,
+    "xref": 1423,
+    "width": 260,
+    "height": 255,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "schublade": {
+    "file": "schublade.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 85,
+    "xref": 1427,
+    "width": 245,
+    "height": 123,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "dokumententasche": {
+    "file": "dokumententasche.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 86,
+    "xref": 1432,
+    "width": 260,
+    "height": 255,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "gleitschienen": {
+    "file": "gleitschienen.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 86,
+    "xref": 1436,
+    "width": 250,
+    "height": 184,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "befestigung": {
+    "file": "befestigung.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 83,
+    "xref": 1399,
+    "width": 206,
+    "height": 121,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "blechschrauben": {
+    "file": "blechschrauben.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 83,
+    "xref": 1401,
+    "width": 103,
+    "height": 95,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "slot-in": {
+    "file": "slot-in.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 32,
+    "xref": 527,
+    "width": 477,
+    "height": 918,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "sidecooler": {
+    "file": "sidecooler.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 36,
+    "xref": 559,
+    "width": 781,
+    "height": 961,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "sidecooler-dx": {
+    "file": "sidecooler-dx.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 46,
+    "xref": 772,
+    "width": 492,
+    "height": 961,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "backcooler": {
+    "file": "backcooler.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 52,
+    "xref": 927,
+    "width": 781,
+    "height": 774,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "dlc": {
+    "file": "dlc.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 58,
+    "xref": 1167,
+    "width": 781,
+    "height": 921,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "manifold": {
+    "file": "manifold.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 62,
+    "xref": 1211,
+    "width": 315,
+    "height": 868,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "ivu": {
+    "file": "ivu.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 56,
+    "xref": 1151,
+    "width": 311,
+    "height": 525,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "wallcooler": {
+    "file": "wallcooler.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 10,
+    "xref": 211,
+    "width": 126,
+    "height": 204,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-zylinder": {
+    "file": "fs-zylinder.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 5,
+    "xref": 38,
+    "width": 227,
+    "height": 454,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-code": {
+    "file": "fs-code.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 5,
+    "xref": 40,
+    "width": 224,
+    "height": 218,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-rfid": {
+    "file": "fs-rfid.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 6,
+    "xref": 43,
+    "width": 211,
+    "height": 222,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-offen": {
+    "file": "fs-offen.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 2,
+    "xref": 23,
+    "width": 294,
+    "height": 485,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-vollblech": {
+    "file": "fs-vollblech.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 4,
+    "xref": 33,
+    "width": 238,
+    "height": 481,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-sichtfenster": {
+    "file": "fs-sichtfenster.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 4,
+    "xref": 34,
+    "width": 262,
+    "height": 476,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-ecoschub-1": {
+    "file": "fs-ecoschub-1.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 9,
+    "xref": 59,
+    "width": 502,
+    "height": 238,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-ecoschub-3": {
+    "file": "fs-ecoschub-3.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 9,
+    "xref": 65,
+    "width": 501,
+    "height": 325,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-schublade-100": {
+    "file": "fs-schublade-100.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 10,
+    "xref": 72,
+    "width": 500,
+    "height": 167,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-schublade-200": {
+    "file": "fs-schublade-200.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 10,
+    "xref": 73,
+    "width": 485,
+    "height": 191,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-lochraster": {
+    "file": "fs-lochraster.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 12,
+    "xref": 80,
+    "width": 346,
+    "height": 483,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-magazin": {
+    "file": "fs-magazin.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 14,
+    "xref": 88,
+    "width": 308,
+    "height": 477,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-wanne": {
+    "file": "fs-wanne.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 15,
+    "xref": 93,
+    "width": 496,
+    "height": 248,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "fs-werkzeughalter": {
+    "file": "fs-werkzeughalter.webp",
+    "source": "archiv/SCHAEFER Rack-Konfigurator/research/betriebseinrichtungen-2026-10/Info_FS-Serie.pdf",
+    "page": 13,
+    "xref": 84,
+    "width": 356,
+    "height": 480,
+    "processing": "Original eingebettetes Katalogbild mit Original-Alphamaske; WebP, keine KI-Änderung."
+  },
+  "spind-drehriegel": {
+    "file": "spind-drehriegel.webp",
+    "source": "https://www.schaefer-shop.de/p/sicherheits-drehriegel-vorhaengeschloss",
+    "imageUrl": "https://media.schaefer-shop.de/is/image/schaefershop/webp1200/drehriegel-ssi-schaefer-zur-nachruestung-von-ssi-schaefer-spinden-fuer-vorhaengeschloesser-mit-buegelstaerke-5-7-mm-drehwinkel-von-90--img_SI_027684_A",
+    "width": 1200,
+    "height": 1200,
+    "processing": "Original Produktbild, unverändert übernommen."
+  },
+  "spind-sicherheitsdrehriegel": {
+    "file": "spind-sicherheitsdrehriegel.webp",
+    "source": "https://www.schaefer-shop.de/p/sicherheits-drehriegel-vorhaengeschloss",
+    "imageUrl": "https://media.schaefer-shop.de/is/image/schaefershop/webp1200/sicherheitsdrehriegel-ssi-schaefer-zur-nachruestung-von-ssi-schaefer-spinden-fuer-vorhaengeschloesser-mit-buegelstaerke-5-7-mm-mit-ueberdrehungsschutz-img_SI_027685_A_cut",
+    "width": 1200,
+    "height": 1200,
+    "processing": "Original Produktbild, unverändert übernommen."
+  },
+  "spind-zylinder": {
+    "file": "spind-zylinder.webp",
+    "source": "https://www.schaefer-shop.de/p/zylinderschloss-inklusive-2-schluessel",
+    "imageUrl": "https://media.schaefer-shop.de/is/image/schaefershop/webp1200/zylinderschloss-inklusive-2-schluessel-img_WS_882878_B",
+    "width": 1200,
+    "height": 1200,
+    "processing": "Unverändertes Originalfoto; Beispiel eines Spind-Zylinderschlosses."
+  },
+  "rack-schwenkgriff": {
+    "file": "rack-schwenkgriff.webp",
+    "source": "https://image.schrackcdn.com/produktkataloge/k-rechze19.pdf",
+    "page": 195,
+    "pageClip": [
+      71.5,
+      509.4,
+      126.2,
+      614.6
+    ],
+    "width": 165,
+    "height": 316,
+    "processing": "Original-Katalogabbildung SCHÄFER Schwenkhebelgriff 7590400/7590600 als Bauteilbeispiel; PDF-Ausschnitt ohne Text, keine KI-Änderung."
+  },
+  "nt-einzelluefter": {
+    "file": "nt-einzelluefter.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Rack_D.pdf",
+    "page": 77,
+    "xref": 1301,
+    "width": 229,
+    "height": 162,
+    "processing": "Originales eingebettetes Katalogbild mit Alphamaske, WebP."
+  },
+  "19-luefterregler": {
+    "file": "19-luefterregler.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 30,
+    "xref": 510,
+    "width": 174,
+    "height": 91,
+    "processing": "Originales eingebettetes Katalogbild mit Alphamaske, WebP."
+  },
+  "19-lueftereinschub": {
+    "file": "19-lueftereinschub.webp",
+    "source": "RACK_COOLING_DIGITAL_LIBRARY/sources/originals/IT_Cooling_DE.pdf",
+    "page": 30,
+    "xref": 514,
+    "width": 173,
+    "height": 136,
+    "processing": "Originales eingebettetes Katalogbild mit Alphamaske, WebP."
+  }
+}

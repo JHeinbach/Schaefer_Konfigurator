@@ -1,3 +1,14 @@
+<!-- codex:auswahlfotos-20261102:start -->
+## Originalbilder für die Ausstattungswahl – 02.11.2026, 13:31 (Europe/Berlin), Codex – in Arbeit
+
+- **Ziel:** Echte Produktabbildungen für Auswahloptionen, insbesondere Schlösser, Rollen und Dächer; interaktive Darstellung im 3D-Fenster.
+- **Stand:** Originalabbildungen aus vorhandenen SCHÄFER-Katalogen extrahiert; Quellen, Seiten, Bildobjekte und native Auflösungen erfasst. Fotozuordnung für Rack und Betriebseinrichtung in Umsetzung. Hinterlegte Merkmalsbilder werden bisher von der Vorschau überschrieben; Korrektur in Arbeit.
+- **Checkout:** `JHeinbach/Schaefer_Konfigurator`, `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `codex/auswahl-produktfotos`, Basis `a945a75215f0ac8cf50d50032d1a2b978ef38f36`. Eigene Änderungen lokal/uncommittet, nicht gepusht/veröffentlicht; bestehende unversionierte Bibliothek/Altordner erhalten.
+- **Prüfungen:** Bildkontakte visuell geprüft; Syntaxprüfung der geänderten Auswahlmodule bestanden. Vollständige Prüfungen und Browserkontrolle stehen noch aus.
+- **Nächste Schritte:** Fehlende Motive abgleichen, Zuordnungen und Fotoansichten fertigstellen, Tests/Build, finale Übergabe. Originalfarben bleiben als Produktbeispiele erkennbar; keine KI-Geometrie erfunden.
+- **Statusdatei:** `STATUS.md` im Checkout; diese bestehende Obsidian-Notiz bleibt der gemeinsame Einstieg.
+<!-- codex:auswahlfotos-20261102:end -->
+
 <!-- claude:raumplaner-feinschliff-20261102:start -->
 ## Raumplaner-Bedienung, SCHÄFER-Design, PIM-Anbindung – 02.11.2026 (Europe/Berlin), Claude Code
 

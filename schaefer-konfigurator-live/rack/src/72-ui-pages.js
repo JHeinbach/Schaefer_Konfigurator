@@ -93,13 +93,13 @@ function openProduct(id) {
   else if (fits) action = qty ? `<div class="row" style="flex:1"><div class="l"><div class="t">In der Konfiguration</div></div>${stepper('acc.' + p.id, qty, 0, 99, 'acc')}</div>` : `<button class="btn primary" data-act="acc" data-arg="acc.${esc(p.id)}|1">${icon('plus', 's')} Zur Konfiguration hinzufügen</button>`;
   $('#prodDrawer').innerHTML = `<div class="dh"><div><p style="margin:0 0 4px;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.06em">${esc(p.sub || '')}</p><h2>${esc(p.name)}</h2><p class="num">Art.-Nr. ${esc(p.id)}${p.colors ? ` (RAL 7035) · ${esc(p.colors['9005'] || '')} (RAL 9005)` : p.idAlt ? ' / ' + esc(p.idAlt) : ''}</p></div><button class="xbtn" data-act="close" aria-label="Schließen">${icon('x')}</button></div>
     <div class="db">
-      <div class="hero" id="prodHero" style="aspect-ratio:5/3;margin-top:16px;display:grid;place-items:center;color:var(--ink-4)">${icon(CAT_ICON[p.cat] || 'cube', 'l')}</div>
+      <div class="hero selection-photo" id="prodHero" style="aspect-ratio:5/3;margin-top:16px;display:grid;place-items:center;color:var(--ink-4)">${icon(CAT_ICON[p.cat] || 'cube', 'l')}</div>
       ${callout(fits ? 'info' : 'warn', fits ? `Passt zur aktuellen Konfiguration (${esc(configTitle(s))}).` : `Passt nicht zur aktuellen Konfiguration. Geeignet für: ${esc(fitsText(p))}.`)}
       ${specRows.length ? `<table class="spec" style="margin-top:14px"><tbody>${specRows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}<tr><th>Eignung</th><td>${esc(fitsText(p))}</td></tr><tr><th>Preis netto</th><td>${price != null ? `${fmtPrice(price)} (SCHÄFER Shop)` : 'auf Anfrage'}</td></tr></tbody></table>` : ''}
     </div>
     <div class="df">${action || '<span class="hint" style="margin:0">Für diese Konfiguration nicht wählbar.</span>'}</div>`;
   openDrawer('#prodDrawer');
-  Previews.request(p.id, url => { const h = $('#prodHero'); if (url && h) h.innerHTML = `<img src="${url}" alt="${esc(p.name)}">`; });
+  Previews.request(p.id, url => { const h = $('#prodHero'); if (url && h) h.innerHTML = selectionPhotoHtml(url, p.name); });
 }
 /* ---------- Projekte ---------- */
 async function renderProjects() {
