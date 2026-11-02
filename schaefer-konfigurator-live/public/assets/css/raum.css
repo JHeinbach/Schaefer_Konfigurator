@@ -28,7 +28,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; overflow: hidden; color: var(--ink); font: 400 var(--fs-base)/1.5 var(--font); -webkit-font-smoothing: antialiased;
+@supports (height: 100dvh) { body { height: 100dvh; } }
+body { margin: 0; overflow: hidden; display: flex; flex-direction: column; color: var(--ink); font: 400 var(--fs-base)/1.5 var(--font); -webkit-font-smoothing: antialiased;
   background: radial-gradient(1200px 520px at 78% -120px, #fff 0%, rgba(255,255,255,0) 70%), var(--bg); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -43,7 +44,7 @@ svg.i.s { width: 16px; height: 16px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- 2. Kopfzeile ---------- */
-.gh { position: relative; z-index: 30; height: var(--gh-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--gut); }
+.gh { flex: none; position: relative; z-index: 30; height: var(--gh-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--gut); }
 .gh-menu { justify-self: start; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: var(--r-sm); background: none; font-size: var(--fs-md); font-weight: 500; }
 .gh-menu:hover, .gh-r button:hover:not(:disabled) { background: rgba(21,33,46,.055); }
 .gh-logo { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink-3); }
@@ -51,9 +52,9 @@ svg.i.s { width: 16px; height: 16px; }
 .gh-word img { display: block; height: 40px; width: auto; }
 .gh-r { justify-self: end; display: flex; align-items: center; gap: 4px; }
 .gh-r button { height: 40px; min-width: 40px; border: 0; border-radius: var(--r-sm); background: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.gh-r .gh-text { padding: 0 14px 0 10px; font-size: var(--fs-md); font-weight: 500; }
+.gh-r .gh-text { padding: 0 14px 0 10px; font-size: var(--fs-md); font-weight: 500; white-space: nowrap; }
 .gh-sep { width: 1px; height: 22px; background: var(--hair-2); margin: 0 6px; }
-.gh-r .gh-cta { height: 40px; margin-left: 6px; padding: 0 18px; border-radius: var(--r-sm); background: var(--brand-ink); color: #fff; font-size: var(--fs-md); font-weight: 600; box-shadow: 0 1px 2px rgba(0,94,140,.20), 0 8px 20px -8px rgba(0,114,168,.55); }
+.gh-r .gh-cta { white-space: nowrap; height: 40px; margin-left: 6px; padding: 0 18px; border-radius: var(--r-sm); background: var(--brand-ink); color: #fff; font-size: var(--fs-md); font-weight: 600; box-shadow: 0 1px 2px rgba(0,94,140,.20), 0 8px 20px -8px rgba(0,114,168,.55); }
 .gh-r .gh-cta:hover:not(:disabled) { background: var(--brand-deep); }
 .gh-r #btnKonto[data-in="1"] { background: var(--brand-soft); color: var(--brand-ink); }
 .rp-namezeile { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -78,7 +79,7 @@ svg.i.s { width: 16px; height: 16px; }
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- 3. Bühne ---------- */
-.rp { height: calc(100% - var(--gh-h)); display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: var(--gut); padding: 0 var(--gut) var(--gut); }
+.rp { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: var(--gut); padding: 0 var(--gut) var(--gut); }
 .rp-buehne { position: relative; min-width: 0; min-height: 0; border-radius: var(--r-lg); background: var(--bg-stage); overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); }
 .rp-flaechen { position: absolute; inset: 0; display: grid; }
 .rp-flaechen > div { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
@@ -119,17 +120,26 @@ button.chip { cursor: pointer; }
 .rp-auswahl button:hover { background: rgba(21,33,46,.06); }
 .rp-auswahl button.weg { color: var(--err); }
 .rp-auswahl select { background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); padding-right: 6px; max-width: 220px; }
-.rp-varianten { position: absolute; z-index: 6; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; }
+.rp-varianten { position: absolute; z-index: 6; left: 14px; right: 60px; bottom: 14px; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; pointer-events: none; }
 .rp-varianten > * { pointer-events: auto; }
 .rp-varianten .var { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--sh-sm), var(--glass-edge); font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .rp-varianten .var[aria-current="true"] { background: #fff; color: var(--ink); box-shadow: var(--sh-md), inset 0 0 0 1.5px var(--brand); }
 .rp-varianten .var small { color: var(--ink-3); font-weight: 400; }
 .rp-varianten .var.neu { color: var(--brand-ink); }
 .rp-varianten .k-label { padding: 0 6px 0 2px; }
+.rp-hilfe-knopf { position: absolute; z-index: 7; right: 14px; bottom: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--sh-sm), var(--glass-edge); font-weight: 600; color: var(--ink-2); }
+.rp-hilfe-knopf[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.rp-hilfe { position: absolute; z-index: 7; right: 14px; bottom: 58px; width: min(320px, calc(100% - 28px)); display: grid; gap: 4px; padding: 12px 40px 12px 14px; border-radius: var(--r-md); background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--sh-md), var(--glass-edge); font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.45; animation: rise var(--t3) var(--ease); }
+.rp-hilfe b { color: var(--ink); font-size: var(--fs-md); }
+/* Während etwas gewählt ist, gehört der Platz unten der Auswahlleiste */
+.rp-buehne:has(.rp-auswahl:not([hidden])) .rp-hilfe { display: none; }
+.rp-hilfe button { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; border-radius: var(--r-xs); background: none; display: grid; place-items: center; color: var(--ink-3); }
+.rp-hilfe button:hover { background: rgba(21,33,46,.06); color: var(--ink); }
+.rp-hilfe button svg.i { width: 16px; height: 16px; }
 .rp-tipp { position: fixed; z-index: 50; max-width: 280px; padding: 8px 11px; border-radius: var(--r-sm); background: var(--ink); color: #fff; font-size: var(--fs-sm); line-height: 1.4; pointer-events: none; box-shadow: var(--sh-lg); }
 .rp-tipp b { display: block; font-size: var(--fs-md); }
 .rp-tipp .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(255,255,255,.4); }
-.rp-laden { position: absolute; z-index: 8; right: 14px; bottom: 60px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: var(--glass-blur); box-shadow: var(--sh-md); font-size: var(--fs-sm); color: var(--ink-2); opacity: 0; transition: opacity var(--t2) var(--ease); pointer-events: none; }
+.rp-laden { position: absolute; z-index: 8; left: 14px; bottom: 58px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: var(--glass-blur); box-shadow: var(--sh-md); font-size: var(--fs-sm); color: var(--ink-2); opacity: 0; transition: opacity var(--t2) var(--ease); pointer-events: none; }
 .rp-laden.an { opacity: 1; }
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brand-soft-2); border-top-color: var(--brand); animation: spin .8s linear infinite; }
 
@@ -195,9 +205,14 @@ button.chip { cursor: pointer; }
 .rp-schritte button:hover { color: var(--ink); background: var(--fill-3); }
 .rp-schritte button[aria-selected="true"] { color: var(--ink); }
 .rp-schritte button[aria-selected="true"] b { background: var(--brand); color: #fff; }
+.rp-schritte button[data-erledigt="1"]:not([aria-selected="true"]) b { background: var(--ok-soft); color: transparent; position: relative; }
+.rp-schritte button[data-erledigt="1"]:not([aria-selected="true"]) b::after { content: ''; position: absolute; left: 7px; top: 5px; width: 6px; height: 10px; border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .rp-schritte button[aria-selected="true"]::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -7px; height: 2px; border-radius: 2px; background: var(--brand); }
 .rp-inhalt { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 28px; scrollbar-gutter: stable; }
 .rp-inhalt > * { animation: rise var(--t3) var(--ease) both; }
+.rp-fuss { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface); }
+.rp-fuss .knopf.primaer { flex: 1; max-width: 260px; margin-left: auto; }
+.rp-fuss .knopf.zart { padding: 0 12px; }
 .rp-inhalt h2 { font-size: var(--fs-xl); font-weight: 400; letter-spacing: -.01em; margin: 2px 0 4px; }
 .rp-inhalt h3 { font-size: var(--fs-base); font-weight: 600; margin: 22px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rp-inhalt p.lead { color: var(--ink-3); margin: 0 0 14px; font-size: var(--fs-md); }
@@ -304,6 +319,16 @@ table.liste tr.aktiv td { background: var(--brand-soft); }
 .rp-drawer .hinweis { font-size: var(--fs-xs); color: var(--ink-3); }
 .rp-dialog { border: 0; padding: 0; border-radius: var(--r-lg); box-shadow: var(--sh-lg); width: min(560px, calc(100% - 24px)); max-height: calc(100% - 40px); color: var(--ink); }
 .rp-dialog.breit { width: min(980px, calc(100% - 24px)); }
+.rp-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.rp-dialog > form { display: contents; }
+.rp-dialog .koerper { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.produktwahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.pw { display: grid; gap: 6px; align-content: start; padding: 8px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: #fff; text-align: left; font-size: var(--fs-md); transition: border-color var(--t1), box-shadow var(--t1); }
+.pw:hover:not(:disabled) { border-color: var(--brand); box-shadow: var(--sh-sm); }
+.pw img, .pw .ohne { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--r-sm); background: var(--fill-3); }
+.pw b { font-weight: 600; line-height: 1.3; }
+.pw small { color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.3; }
+.pw:disabled { opacity: .55; }
 .rp-dialog::backdrop { background: rgba(15,23,32,.32); }
 .rp-dialog .kopf { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; }
 .rp-dialog .kopf h2 { margin: 0; font-size: var(--fs-xl); font-weight: 400; }
@@ -332,33 +357,52 @@ table.liste tr.aktiv td { background: var(--brand-soft); }
 .rp-fehler { position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; gap: 8px; padding: 24px; background: var(--bg); text-align: center; color: var(--ink-3); }
 .rp-fehler b { color: var(--ink); font-size: var(--fs-xl); font-weight: 500; }
 
-/* ---------- 7. Responsiv ---------- */
+/* ---------- 7. Responsiv ----------
+   Die Seite selbst scrollt nie: Bühne und Planungsspalte teilen sich den Bildschirm, nur der Inhalt der
+   Planungsspalte scrollt. So ist klar, wo gewischt wird – auf der Bühne bewegt man den Raum, rechts bzw.
+   unten blättert man durch die Schritte. Zurück/Weiter stehen fest darunter. */
+@media (max-width: 1360px) { .gh-r #btnSpeichern .lbl, .gh-r #btnPdf .lbl { display: none; } .gh-r .gh-text { padding: 0 10px; } }
 @media (max-width: 1280px) { .gh-logo > span:not(.gh-word), .nur-breit { display: none !important; } }
 @media (max-width: 1100px) { .rp-oben { grid-template-columns: 1fr auto; } .rp-werkzeuge { grid-column: 1 / -1; justify-self: start; } }
 @media (max-width: 900px) {
-  body { overflow: auto; }
   .gh { grid-template-columns: auto 1fr auto; padding: 0 8px; }
   .gh-logo { justify-self: center; } .gh-word img { height: 32px; }
   .gh-menu span, .gh-r .lbl, .gh-sep { display: none; }
   .gh-r .gh-cta { padding: 0 12px; font-size: var(--fs-sm); }
-  .gh-r .gh-cta span::after { content: ''; }
-  .rp { height: auto; grid-template-columns: 1fr; padding: 0 10px 10px; gap: 10px; }
-  .rp-buehne { height: 62vh; min-height: 380px; }
-  .rp-panel { overflow: visible; }
-  .rp-inhalt { overflow: visible; padding: 16px; }
+  .rp { grid-template-columns: 1fr; grid-template-rows: minmax(240px, 46%) minmax(0, 1fr); padding: 0 10px 10px; gap: 10px; }
   .rp-oben { inset: 10px 10px auto 10px; }
   .rp-name { width: 100%; font-size: var(--fs-base); }
   .rp-seg button { padding: 0 10px; }
   .rp-auswahl { bottom: 56px; left: 10px; right: 10px; transform: none; }
+  .rp-schritte button { flex-direction: row; justify-content: center; gap: 6px; padding: 6px 4px; }
+  .rp-schritte button[aria-selected="true"]::after { bottom: -7px; }
+  .rp-inhalt { padding: 14px 16px 20px; }
+  .rp-hilfe { bottom: 54px; }
+  .rp-varianten { left: 10px; bottom: 10px; }
+  .rp-hilfe-knopf { right: 10px; bottom: 10px; }
 }
 @media (max-width: 600px) {
-  .gh-r #btnPdf { display: none; }
+  :root { --gh-h: 92px; }
+  .gh { grid-template-columns: 36px minmax(0, 1fr); gap: 3px; padding: 6px 10px; }
+  .gh-logo { min-width: 0; } .gh-word img { height: 30px; max-width: 190px; object-fit: contain; }
+  .gh-r { grid-column: 1 / -1; justify-content: space-between; gap: 3px; width: 100%; min-width: 0; }
+  .gh-r button { padding-left: 8px; padding-right: 8px; } .gh-r .gh-cta { margin-left: auto; }
+  .gh-r .gh-cta span { font-size: 0; } .gh-r .gh-cta span::after { content: 'Anfragen'; font-size: 12px; }
+  .rp { grid-template-rows: minmax(220px, 44%) minmax(0, 1fr); padding: 0 8px 8px; gap: 8px; }
   .rp-oben { grid-template-columns: 1fr; gap: 8px; }
-  .rp-ansichten { justify-self: start; }
+  .rp-ansichten { justify-self: start; max-width: 100%; overflow: auto; } .rp-ansichten button { padding: 0 8px; }
   .rp-werkzeuge { display: none; }
   .rp-name { font-size: var(--fs-md); }
   .chip { height: 24px; font-size: var(--fs-xs); }
+  .rp-schritte button { font-size: var(--fs-xs); }
+  .rp-fuss { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .rp-fuss .knopf.primaer { max-width: none; }
+  .rp-varianten .k-label { display: none; }
 }
+
+/* Solange der Hinweis „Speicherung & Datenschutz“ unten links steht (zugang-hinweis.js), rückt die Bedienung zur Seite */
+@media (min-width: 901px) { .mit-speicher-hinweis .rp-varianten { left: 196px; } .mit-speicher-hinweis .rp-laden { left: 196px; } }
+@media (max-width: 900px) { .mit-speicher-hinweis .rp-fuss { padding-bottom: 46px; } }
 
 /* ---------- 8. Druck: nur die Planzeichnung (eigenes Fenster, siehe app.js) ---------- */
 @media print { .gh, .rp, .rp-drawer, .rp-toast { display: none !important; } }
@@ -366,13 +410,3 @@ table.liste tr.aktiv td { background: var(--brand-soft); }
 /* Eingabe von KI-JSON und Prompt ohne Seitenüberlauf. */
 .rp-dialog textarea { width:100%; max-width:100%; padding:12px; border:1px solid var(--line); border-radius:8px; font:13px/1.5 monospace; resize:vertical; box-sizing:border-box; }
 #giFehler:not(:empty) { margin-top:12px; color:#a12920; }
-/* Auf kleinen Geräten zwei kurze Kopfzeilen statt einer zu breiten Werkzeugreihe. */
-@media(max-width:600px){
-  .gh{height:auto;min-height:88px;grid-template-columns:36px minmax(0,1fr);gap:3px;padding:6px 10px}
-  .gh-logo{min-width:0}.gh-word img{height:30px;max-width:190px;object-fit:contain}.gh-logo>span:last-child:not(.gh-word){display:none}
-  .gh-r{grid-column:1/-1;justify-content:space-between;gap:3px;width:100%;min-width:0}
-  .gh-r button{padding-left:8px;padding-right:8px}.gh-r .gh-cta{margin-left:auto}
-  .gh-r .gh-cta span{font-size:0}.gh-r .gh-cta span::after{content:'Anfragen';font-size:12px}
-  .rp-buehne{height:48dvh;min-height:280px}.rp-panel{min-width:0}
-  .rp-ansichten{max-width:100%;overflow:auto}.rp-ansichten button{padding:0 8px}
-}
