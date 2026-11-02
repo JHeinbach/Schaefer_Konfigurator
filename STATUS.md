@@ -1,3 +1,11 @@
+<!-- claude:raumplaner-feinschliff-20261102:start -->
+## Raumplaner-Bedienung, SCHÄFER-Design, PIM-Anbindung – 02.11.2026 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Konfigurator nach den vielen Änderungen optimieren, SCHÄFER-Design-Ansicht verbessern, Raumplaner stark verbessern (wann wird gescrollt, wie funktioniert was), Produktplaner/-ersteller darauf abstimmen, PIM-Anbindung vorbereiten, keine Fehler.
+- **Umsetzung:** Raumplaner ohne Seitenscrollen auf allen Breiten, feste Zurück/Weiter-Leiste, Schritt-Haken, Bedienhilfe „?“ je Ansicht, Kamera-Einpassung, „Wand füllen“ verzeiht ungenaue Klicks, Produktwahl mit Bildern (ohne 3D-Modell nicht wählbar). Rack SCHÄFER-Design: 3D-Fläche auf dem Handy volle Breite. Raum-Einstieg in Konfigurator/Rack vereinheitlicht und nur bei 3D-Modell; Produkt-Assistent meldet fehlende Raumplaner-Fähigkeit. Datenschutz-Hinweis verschwindet nach „Verstanden“. PIM: Leser BMEcat/CSV, Zuordnung mit Feldhoheit, `npm run pim`, Konzept aus PR #58 mit Stand (`docs/PIM-SAP-IMPORT.md` Abschnitt 11).
+- **Branch:** `feat/raumplaner-feinschliff`.
+<!-- claude:raumplaner-feinschliff-20261102:end -->
+
 <!-- codex:konfigurationslandschaft-20261030:start -->
 ## Konfigurationslandschaft – 30.10.2026, 19:25 (Europe/Berlin), Codex + Claude Code – fertig, PR offen
 

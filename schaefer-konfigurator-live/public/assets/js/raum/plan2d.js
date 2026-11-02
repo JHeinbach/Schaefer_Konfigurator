@@ -200,7 +200,19 @@ export function createPlan2D(host, app) {
     if (ev.button === 1 || ev.button === 2 || space || (ev.pointerType === 'touch' && !ziel)) { zug = { art: 'pan', sx: ev.clientX, sy: ev.clientY, cx: view.cx, cy: view.cy }; return; }
     if (ev.button !== 0) return;
     const d = ziel?.dataset || {};
-    if (s.modus === 'wand') { if (d.wand !== undefined) app.wandGewaehlt(Number(d.wand)); else app.setModus('auswahl'); return; }
+    if (s.modus === 'wand') {
+      if (d.wand !== undefined) { app.wandGewaehlt(Number(d.wand)); return; }
+      // Knapp daneben geklickt: nächste gerade Wand nehmen statt den Modus still zu beenden
+      let best = null;
+      for (const sg of raumGeometrie(s.raum).segmente) {
+        if (sg.bogen) continue;
+        const t = Math.max(0, Math.min(sg.laenge, (p.x - sg.a.x) * sg.dir.x + (p.y - sg.a.y) * sg.dir.y));
+        const dist = Math.hypot(p.x - (sg.a.x + sg.dir.x * t), p.y - (sg.a.y + sg.dir.y * t));
+        if (!best || dist < best.dist) best = { dist, wand: sg.wand };
+      }
+      if (best && best.dist <= Math.max(700, 36 * view.k)) app.wandGewaehlt(best.wand); else app.wandVerfehlt();
+      return;
+    }
     if (s.modus === 'raum') {
       if (d.ecke !== undefined) { if (ev.detail === 2) { app.raumAendern(r => { if (r.punkte.length > 3) r.punkte.splice(Number(d.ecke), 1); }); return; } zug = { art: 'ecke', i: Number(d.ecke), start: p }; app.raumWaehle({ art: 'ecke', i: Number(d.ecke) }); app.raumZugStart(); return; }
       if (d.einfuegen !== undefined) { const i = Number(d.einfuegen); app.raumAendern(r => { const a = r.punkte[i], b = r.punkte[(i + 1) % r.punkte.length]; r.punkte.splice(i + 1, 0, { x: Math.round((a.x + b.x) / 20) * 10, y: Math.round((a.y + b.y) / 20) * 10 }); }); return; }

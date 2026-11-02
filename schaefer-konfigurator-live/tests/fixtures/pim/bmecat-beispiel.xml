@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Verfälschtes Beispiel für Tests (keine echten Daten, keine Preise) -->
+<BMECAT version="2005" xmlns="http://www.bmecat.org/bmecat/2005">
+  <HEADER><CATALOG><LANGUAGE>deu</LANGUAGE><CATALOG_ID>TEST</CATALOG_ID><CATALOG_VERSION>1.0</CATALOG_VERSION></CATALOG></HEADER>
+  <T_NEW_CATALOG>
+    <PRODUCT mode="new">
+      <SUPPLIER_PID>FAM-SPIND-01</SUPPLIER_PID>
+      <PRODUCT_DETAILS>
+        <DESCRIPTION_SHORT>Kleiderspind Serie Test</DESCRIPTION_SHORT>
+        <DESCRIPTION_LONG><![CDATA[<p>Stabiler Spind für Umkleiden &amp; Sozialräume.</p><ul><li>Pulverbeschichtet</li><li>Mit Belüftung</li></ul><script>alert(1)</script>]]></DESCRIPTION_LONG>
+      </PRODUCT_DETAILS>
+      <PRODUCT_FEATURES>
+        <REFERENCE_FEATURE_SYSTEM_NAME>ETIM-9.0</REFERENCE_FEATURE_SYSTEM_NAME>
+        <REFERENCE_FEATURE_GROUP_ID>EC000000</REFERENCE_FEATURE_GROUP_ID>
+        <FEATURE><FNAME>Kurztext</FNAME><FVALUE>Für Umkleide- und Sozialräume. Robust und langlebig gebaut, in vielen Farben.</FVALUE></FEATURE>
+        <FEATURE><FNAME>Material</FNAME><FVALUE>Stahlblech</FVALUE></FEATURE>
+        <FEATURE><FNAME>Blechstärke</FNAME><FVALUE>0,75</FVALUE><FUNIT>mm</FUNIT></FEATURE>
+      </PRODUCT_FEATURES>
+      <MIME_INFO>
+        <MIME><MIME_TYPE>image/jpeg</MIME_TYPE><MIME_SOURCE>bilder/spind-1.jpg</MIME_SOURCE><MIME_PURPOSE>normal</MIME_PURPOSE></MIME>
+        <MIME><MIME_TYPE>application/pdf</MIME_TYPE><MIME_SOURCE>pdf/datenblatt.pdf</MIME_SOURCE><MIME_PURPOSE>data_sheet</MIME_PURPOSE></MIME>
+      </MIME_INFO>
+      <PRODUCT_REFERENCE type="accessories"><PROD_ID_TO>ZUB-SOCKEL-9</PROD_ID_TO></PRODUCT_REFERENCE>
+    </PRODUCT>
+    <PRODUCT mode="new">
+      <SUPPLIER_PID>ART-0001</SUPPLIER_PID>
+      <PRODUCT_DETAILS><DESCRIPTION_SHORT>Spind Test, 2 Abteile, Sockel, lichtgrau/rot</DESCRIPTION_SHORT></PRODUCT_DETAILS>
+      <PRODUCT_FEATURES><FEATURE><FNAME>Shop-Nummer</FNAME><FVALUE>130606</FVALUE></FEATURE></PRODUCT_FEATURES>
+    </PRODUCT>
+    <PRODUCT mode="new">
+      <SUPPLIER_PID>ART-0099</SUPPLIER_PID>
+      <PRODUCT_DETAILS><DESCRIPTION_SHORT>Artikel, den es im Konfigurator nicht gibt</DESCRIPTION_SHORT></PRODUCT_DETAILS>
+      <PRODUCT_FEATURES><FEATURE><FNAME>SAP-Materialnummer</FNAME><FVALUE>999000111</FVALUE></FEATURE><FEATURE><FNAME>Shop-Nummer</FNAME><FVALUE>999999</FVALUE></FEATURE></PRODUCT_FEATURES>
+    </PRODUCT>
+  </T_NEW_CATALOG>
+</BMECAT>
