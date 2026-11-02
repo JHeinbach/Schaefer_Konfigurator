@@ -355,7 +355,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
   Shell.renderRecoCard();
   Shell.spy.observe();
   await Begonnen.init();
-  await raumVerbindung({ toast, bereit: () => !App.building,
+  await raumVerbindung({ toast, bereit: () => !App.building, moeglich: ['builder', 'glb'].includes(DEF?.model?.type),
     lesen: () => raumMomentaufnahme(DEF, App.state, 'betrieb'),
     anwenden: k => { if (k.produktId !== P.id) throw new Error('Der Raum gehört zu einem anderen Produkt.'); startWith(k.werte, { name: k.name }); },
   });

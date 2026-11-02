@@ -5,6 +5,7 @@
      1. Zustand des eigenen Zugangs abfragen (GET /api/zugang/status)
      2. Nur bei Zugang über Einmal-Code: kleine Anzeige „Vorschau · noch 42 Min.“
      3. Nach Ablauf neu laden → die Zugangsseite erklärt, dass die Zeit um ist
+     4. Hinweis „Speicherung & Datenschutz“ – nach „Verstanden“ auf diesem Gerät nicht mehr
 
    Eigenständig (keine Abhängigkeiten), damit Konfigurator, Kundenportal und
    Mitarbeiterbereich sie gleich einbinden können. Beim Entwicklerpasswort
@@ -35,9 +36,13 @@
 /* Dezenter, schließbarer Hinweis; Details bleiben jederzeit erreichbar. Kein Consent für Werbung. */
 (() => {
   if (new URLSearchParams(location.search).get('editorVorschau') === '1') return;
+  // Einmal bestätigt, verdeckt der Hinweis keine Bedienelemente mehr (Datenschutz bleibt über Fußzeile/Konto erreichbar)
+  try { if (localStorage.getItem('skp:speicher-hinweis') === '1') return; } catch {}
   const box = document.createElement('details');
   box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:200;font:11px/1.45 system-ui;max-width:min(340px,calc(100vw - 16px));background:#fff;color:#3c4854;border:1px solid #dbe1e6;border-radius:9px;box-shadow:0 2px 10px #0001;padding:6px 10px;';
   box.innerHTML = '<summary style="cursor:pointer">Speicherung &amp; Datenschutz</summary><p>Technische Cookies halten Zugang und Anmeldung offen. Begonnene Planungen werden automatisch auf diesem Gerät gesichert. Bei Anmeldung können sie zusätzlich im Konto liegen.</p><p>In der Entwicklungsphase protokollieren wir Zugänge mit Zeitpunkt, Netzwerkadresse und Browser. Eine Kontoanmeldung ordnet den Zugang Ihrem Konto zu. Ein gemeinsames Entwicklerpasswort identifiziert keine Person. Kein Werbetracking.</p><button type="button" style="border:0;background:#eef2f5;border-radius:6px;padding:6px 10px;cursor:pointer">Verstanden</button>';
-  box.querySelector('button').onclick = () => { box.open = false; try { sessionStorage.setItem('skp:speicher-hinweis', '1'); } catch {} };
+  box.querySelector('button').onclick = () => { box.remove(); document.documentElement.classList.remove('mit-speicher-hinweis'); try { localStorage.setItem('skp:speicher-hinweis', '1'); } catch {} };
   document.body.append(box);
+  // Seiten mit Bedienelementen unten links machen Platz, solange der Hinweis steht (z. B. raum.css)
+  document.documentElement.classList.add('mit-speicher-hinweis');
 })();

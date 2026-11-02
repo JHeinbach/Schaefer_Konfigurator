@@ -166,7 +166,7 @@ function aktualisieren({ panel = true } = {}) {
   ladeAnzeige(true);
   szene.setElemente(v.elemente, v.typen).catch(e => toast('Produktmodell konnte nicht geladen werden: ' + e.message)).finally(() => ladeAnzeige(false));
   szene.setAuswahl([...ui.auswahl]); szene.setBefunde(ui.befunde.filter(b => b.schwere === 'fehler').flatMap(b => b.ids));
-  kopf(); auswahlLeiste(); variantenLeiste();
+  kopf(); auswahlLeiste(); variantenLeiste(); schrittLeiste(); fussZeigen(); hilfeZeigen();
   $('btnUndo').disabled = !verlauf.kannZurueck; $('btnRedo').disabled = !verlauf.kannVor;
   if ($('projektName') !== document.activeElement) $('projektName').value = P.name;
   if (!sync.laeuft && !syncTimer) syncAnzeige(P.konto ? 'ok' : 'lokal');
@@ -183,6 +183,25 @@ function kopf() {
     + (h ? `<button class="chip warn" data-aktion="zuUebersicht">${h} Hinweis${h > 1 ? 'e' : ''}</button>` : '')
     + (!f && !h && z.spinde ? `<span class="chip ok">${ICON.ok}Alles passt</span>` : '');
 }
+/* Bedienhilfe der Bühne: kurz, passend zur Ansicht und zum Modus; beim ersten Besuch auf großen Bildschirmen offen,
+   auf dem Handy (kleine Bühne) nur über „?“ */
+const touchGeraet = matchMedia('(pointer: coarse)').matches;
+const hilfeStand = { offen: matchMedia('(min-width: 901px)').matches && (() => { try { return !localStorage.getItem('rp-hilfe-gesehen'); } catch { return true; } })() };
+function hilfeText() {
+  const t = touchGeraet;
+  if (ui.modus === 'wand') return ['Wand füllen', 'Wand im Grundriss antippen bzw. anklicken.', 'Abbrechen mit Esc oder „Abbrechen“ oben.'];
+  if (ui.modus === 'raum') return ['Raumform bearbeiten', 'Ecken ziehen – rasten rechtwinklig ein.', '+ fügt eine Ecke ein, Doppelklick auf eine Ecke entfernt sie, ◆ wölbt eine Wand.', 'Maßzahl anklicken, um die Länge genau einzutragen.'];
+  if (ui.ansicht === 'plan' || ui.ansicht === 'beides') return ['Grundriss', t ? 'Produkt antippen wählt, ziehen verschiebt.' : 'Klick wählt ein Produkt, Ziehen verschiebt es – es rastet an Wänden und Nachbarn ein.',
+    t ? 'Mit einem Finger auf freier Fläche verschieben, mit zwei Fingern zoomen.' : 'Auf freier Fläche ziehen: Rahmen um mehrere Produkte. Ansicht verschieben: rechte Maustaste oder Leertaste + Ziehen.', t ? '' : 'Mausrad zoomt. Doppelklick wählt die ganze Reihe.'];
+  if (ui.ansicht === 'seite') return ['Seitenansicht', t ? 'Produkt antippen wählt, seitlich ziehen verschiebt.' : 'Klick wählt, seitlich ziehen verschiebt ein Produkt entlang der Wand.', 'Oben rechts die Blickrichtung wählen.'];
+  return ['3D-Ansicht', t ? 'Ein Finger dreht den Raum, zwei Finger zoomen und verschieben.' : 'Ziehen dreht den Raum, rechte Maustaste verschiebt, Mausrad zoomt.', t ? 'Produkt antippen wählt es, ziehen stellt es um.' : 'Produkt anklicken wählt es, ziehen stellt es um, Doppelklick zoomt hin.'];
+}
+function hilfeZeigen() {
+  const h = $('hilfe'), [titel, ...zeilen] = hilfeText();
+  h.innerHTML = `<b>${esc(titel)}</b>${zeilen.filter(Boolean).map(z => `<span>${esc(z)}</span>`).join('')}<button type="button" data-aktion="hilfeZu" aria-label="Hilfe schließen">${ICON.zu}</button>`;
+  h.hidden = !hilfeStand.offen; $('btnHilfe').setAttribute('aria-expanded', String(hilfeStand.offen));
+}
+function hilfe(an) { hilfeStand.offen = an; if (!an) try { localStorage.setItem('rp-hilfe-gesehen', '1'); } catch { /* nur Komfort */ } hilfeZeigen(); }
 function toast(text, aktion) {
   const t = $('toast'); t.innerHTML = `<span>${esc(text)}</span>` + (aktion ? `<button>${esc(aktion.text)}</button>` : ''); t.hidden = false;
   if (aktion) t.querySelector('button').onclick = () => { t.hidden = true; aktion.fn(); };
@@ -253,6 +272,7 @@ const app = {
   raumAendern(fn, { live = false } = {}) { if (!live) verlauf.merken(P); fn(P.raum); delete P.raum.vorlage; if (live) aktualisierenBald(); else { speichern(); aktualisieren(); } },
   wandLaengeFragen(i) { const g = R.raumGeometrie(P.raum); frage(`Länge Wand ${i + 1}`, mInput(g.wande[i].laenge), 'm').then(t => { const L = zahl(t) * 1000; if (L > 200) aendern(p => wandLaengeSetzen(p.raum, i, L)); }); },
   wandGewaehlt(i) { wandFuellen(i); },
+  wandVerfehlt() { toast('Bitte auf eine Wand klicken – oder „Abbrechen“ oben.'); },
   setModus(m) { modus(m); },
 };
 
@@ -352,10 +372,33 @@ function wandLaengeSetzen(raum, i, L) {
 /* ---------------------------------------------------------------------
    5. Planungsschritte
    --------------------------------------------------------------------- */
+const SCHRITTE = [['raum', 'Raum'], ['spinde', 'Produkte'], ['aufstellen', 'Aufstellen'], ['uebersicht', 'Übersicht']];
 function schritt(s) { ui.schritt = s; if (s !== 'raum' && ui.modus === 'raum') modus('auswahl'); panelZeigen(); $('inhalt').scrollTop = 0; }
+/** Ein Schritt gilt als erledigt, sobald es dort etwas gibt (Produkte gewählt, Produkte aufgestellt) */
+function schrittErledigt(s) {
+  const v = V();
+  return { raum: !!(P.raum.punkte || []).length && (!!v.typen.length || !!v.elemente.length), spinde: !!v.typen.length, aufstellen: !!v.elemente.length, uebersicht: false }[s];
+}
+function schrittLeiste() {
+  for (const b of $('schritte').querySelectorAll('button')) {
+    b.setAttribute('aria-selected', String(b.dataset.schritt === ui.schritt));
+    b.dataset.erledigt = schrittErledigt(b.dataset.schritt) ? '1' : '';
+  }
+}
 function panelZeigen() {
-  for (const b of $('schritte').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.schritt === ui.schritt));
+  schrittLeiste();
   $('inhalt').innerHTML = ({ raum: panelRaum, spinde: panelProdukte, aufstellen: panelAufstellen, uebersicht: panelUebersicht })[ui.schritt]();
+  fussZeigen();
+}
+/* Zurück/Weiter stehen immer sichtbar unter der Planungsspalte – niemand muss bis ans Ende scrollen */
+function fussZeigen() {
+  const i = SCHRITTE.findIndex(([s]) => s === ui.schritt), zurueck = SCHRITTE[i - 1], weiter = SCHRITTE[i + 1];
+  const staff = nutzer?.kind === 'staff';
+  let haupt;
+  if (ui.schritt === 'spinde' && !V().typen.length) haupt = `<button class="knopf primaer" data-aktion="artNeu">${ICON.plus}Produkt wählen</button>`;
+  else if (weiter) haupt = `<button class="knopf primaer" data-aktion="weiter" data-zu="${weiter[0]}">Weiter: ${weiter[1]}</button>`;
+  else haupt = `<button class="knopf primaer" data-aktion="anfragen">${staff ? 'Als Vorgänge anlegen' : 'Unverbindlich anfragen'}</button>`;
+  $('fuss').innerHTML = `${zurueck ? `<button class="knopf zart" data-aktion="weiter" data-zu="${zurueck[0]}" aria-label="Zurück: ${zurueck[1]}">← ${zurueck[1]}</button>` : '<span></span>'}${haupt}`;
 }
 function umrissBild(raum, w = 88, h = 56) {
   const g = R.raumGeometrie(raum), b = g.box, s = Math.min((w - 10) / (b.x1 - b.x0), (h - 10) / (b.y1 - b.y0)), ox = (w - (b.x1 - b.x0) * s) / 2 - b.x0 * s, oy = (h - (b.y1 - b.y0) * s) / 2 - b.y0 * s;
@@ -379,8 +422,7 @@ function panelRaum() {
   ${oe ? `<div class="bearbeiten"><div class="feldname"><b>${oe.art === 'tuer' ? 'Tür' : oe.art === 'fenster' ? 'Fenster' : 'Durchgang'} in Wand ${oe.wand + 1}</b></div><div class="felder">${feld('Breite', mInput(oe.breite), 'data-oe="breite"')}${feld('Mitte ab Wandanfang', mInput(oe.pos), 'data-oe="pos"')}${feld('Höhe', mInput(oe.hoehe || (oe.art === 'fenster' ? 1200 : 2100)), 'data-oe="hoehe"')}${oe.art === 'fenster' ? feld('Brüstung', mInput(oe.bruestung ?? 900), 'data-oe="bruestung"') : ''}</div>
     ${oe.art === 'tuer' ? `<div class="wahl" style="margin-top:10px"><button data-aktion="anschlag" aria-pressed="${oe.anschlag !== 'rechts'}">Anschlag links</button><button data-aktion="anschlag" data-rechts="1" aria-pressed="${oe.anschlag === 'rechts'}">Anschlag rechts</button></div>` : ''}
     <div class="knoepfe" style="margin-top:10px"><button class="knopf klein gefahr" data-aktion="raumTeilWeg">${ICON.weg}Entfernen</button></div><p class="klein">Im Grundriss entlang der Wand ziehen.</p></div>` : ''}
-  ${ui.modus === 'raum' ? `<div class="tipps"><b>So geht's:</b> Ecken ziehen (rastet rechtwinklig ein) · <b>+</b> fügt eine Ecke ein · Doppelklick auf eine Ecke entfernt sie · <b>◆</b> wölbt eine Wand zur Rundung · Maßzahl anklicken für die genaue Länge.</div>` : ''}
-  <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="spinde">Weiter zu den Produkten</button></div>`;
+  ${ui.modus === 'raum' ? `<div class="tipps"><b>So geht's:</b> Ecken ziehen (rastet rechtwinklig ein) · <b>+</b> fügt eine Ecke ein · Doppelklick auf eine Ecke entfernt sie · <b>◆</b> wölbt eine Wand zur Rundung · Maßzahl anklicken für die genaue Länge.</div>` : ''}`;
 }
 function spindBild(werte) {
   const m = R.spindMasse(werte), W = m.breite, sock = werte.unterbau === 'sockel' ? 100 : 420, H = 2140, KH = 1700, y0 = H - sock - KH, cw = m.abteilbreite;
@@ -400,8 +442,7 @@ function panelProdukte() {
     <div class="arten">${z.je.map(x => { const t = R.artVon(v.typen, x.id); return `<div class="art" role="button" tabindex="0" draggable="true" data-aktion="artOeffnen" data-id="${x.id}" aria-pressed="${x.id === ui.artOffen}">${produktBild(t)}<span><span class="name"><span class="kb">${x.kenn}</span>${esc(x.name)}</span><span class="zeile">${t.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen'}</span><span class="zeile">${fmtM(x.masse.breite)} × ${fmtM(x.masse.hoehe)} × ${fmtM(x.masse.tiefe)}</span></span><span class="anz"><b class="num">${x.anzahl}</b>im Raum</span></div>`; }).join('')}</div>
     <button class="knopf zart voll" style="margin-top:10px" data-aktion="artNeu">${ICON.plus}Produkt konfigurieren</button>
     ${offen ? `<div class="bearbeiten" style="margin-top:14px"><b>${esc(R.typName(offen))}</b><p class="klein">Eine Ausführung kann mehrfach im Raum stehen. Änderungen lassen sich gezielt auf einzelne Produkte, eine Reihe oder alle Exemplare übertragen.</p>
-      <div class="knoepfe"><button class="knopf primaer" data-aktion="produktBearbeiten" data-id="${offen.id}">${ICON.stift}Im Konfigurator bearbeiten</button><button class="knopf" data-aktion="einzeln" data-id="${offen.id}">${ICON.plus}In den Raum stellen</button>${v.typen.length > 1 && !v.elemente.some(e=>e.typ===offen.id) ? `<button class="knopf klein gefahr" data-aktion="artWeg" data-id="${offen.id}">${ICON.weg}Ausführung entfernen</button>` : ''}</div></div>` : ''}
-    <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="aufstellen">Weiter zum Aufstellen</button></div>`;
+      <div class="knoepfe"><button class="knopf primaer" data-aktion="produktBearbeiten" data-id="${offen.id}">${ICON.stift}Im Konfigurator bearbeiten</button><button class="knopf" data-aktion="einzeln" data-id="${offen.id}">${ICON.plus}In den Raum stellen</button>${v.typen.length > 1 && !v.elemente.some(e=>e.typ===offen.id) ? `<button class="knopf klein gefahr" data-aktion="artWeg" data-id="${offen.id}">${ICON.weg}Ausführung entfernen</button>` : ''}</div></div>` : ''}`;
 }
 async function produktWaehlen() {
   const d = $('dialog'); d.className = 'rp-dialog breit';
@@ -410,7 +451,12 @@ async function produktWaehlen() {
   try {
     const listen = await Promise.all(['betrieb', 'rack'].map(async b => ({ bereich: b, items: (await requestJson('/api/katalog?bereich=' + b)).items.filter(p => p.live && !p.external) })));
     if (!d.open) return;
-    d.querySelector('.koerper').innerHTML = listen.sort((a, b) => (a.bereich === bereich ? -1 : 1)).map(l => `<h3>${l.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen'}</h3><div class="knoepfe">${l.items.map(p => `<button class="knopf" data-produkt="${esc(p.id)}" data-bereich="${l.bereich}">${esc(p.name)}</button>`).join('') || '<p>Zurzeit keine veröffentlichten Produkte.</p>'}</div>`).join('');
+    // Aufstellen braucht Maße aus einem 3D-Modell: Produkte nur mit Bildern bleiben sichtbar, sind aber nicht wählbar
+    const raumfaehig = p => ['builder', 'glb', 'rack'].includes(p.modelType) || p.area === 'rack';
+    d.querySelector('.koerper').innerHTML = listen.sort((a, b) => (a.bereich === bereich ? -1 : 1)).map(l => `<h3>${l.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen'}</h3><div class="produktwahl">${l.items.map(p => {
+      const ok = raumfaehig(p);
+      return `<button class="pw" ${ok ? `data-produkt="${esc(p.id)}" data-bereich="${l.bereich}"` : 'disabled'} title="${ok ? 'Im Konfigurator einstellen und danach in den Raum übernehmen' : 'Für dieses Produkt gibt es noch kein 3D-Modell – es lässt sich nicht im Raum aufstellen.'}">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;ohne&quot;></span>'">` : '<span class="ohne"></span>'}<b>${esc(p.name)}</b>${ok ? '' : '<small>Ohne 3D-Modell – nicht im Raum planbar</small>'}</button>`;
+    }).join('') || '<p>Zurzeit keine veröffentlichten Produkte.</p>'}</div>`).join('');
     d.querySelectorAll('[data-produkt]').forEach(b => b.onclick = () => { try { if (!speichernSofort()) return; S.aktivMerken(P.id); produktOeffnen(null, { projekt: P.id, variante: V().id, original: JSON.stringify(V()), ids: [], produktId: b.dataset.produkt, bereich: b.dataset.bereich }); } catch (e) { toast(e.message); } });
   } catch (e) { d.querySelector('.koerper').textContent = e.message; }
 }
@@ -462,8 +508,7 @@ function panelAufstellen() {
   <button class="aktion" data-aktion="einzeln"><span class="ic">${ICON.einzel}</span><span><b>Einzelnen Produkt setzen</b><span>Erscheint in der Raummitte und lässt sich frei ziehen.</span></span></button>
   <button class="aktion" data-aktion="automatisch"><span class="ic">${ICON.auto}</span><span><b>Raum automatisch füllen</b><span>Alle freien Wände mit Produkten ${R.kennVon(v.typen, aktiv.id)} belegen – Türen, Pfeiler und Ecken werden beachtet.</span></span></button>
   ${v.elemente.length ? `<div class="knoepfe" style="margin-top:16px"><button class="knopf zart" data-aktion="alleWaehlen">${ICON.reihe}Alle auswählen</button><button class="knopf zart gefahr" data-aktion="alleWeg">${ICON.weg}Alle entfernen</button></div>` : ''}
-  <div class="tipps"><b>Bedienung:</b> Klick wählt, <kbd>⇧</kbd> + Klick wählt mehrere, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. <kbd>R</kbd> dreht, <kbd>⌘</kbd><kbd>D</kbd> verlängert die Reihe, <kbd>Entf</kbd> entfernt, Pfeiltasten schieben (mit <kbd>⇧</kbd> in 10-cm-Schritten). Produkte rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>
-  <div class="knoepfe" style="margin-top:20px"><button class="knopf primaer voll" data-aktion="weiter" data-zu="uebersicht">Weiter zur Übersicht</button></div>`;
+  <div class="tipps"><b>Bedienung:</b> Klick wählt, <kbd>⇧</kbd> + Klick wählt mehrere, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. <kbd>R</kbd> dreht, <kbd>⌘</kbd><kbd>D</kbd> verlängert die Reihe, <kbd>Entf</kbd> entfernt, Pfeiltasten schieben (mit <kbd>⇧</kbd> in 10-cm-Schritten). Produkte rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>`;
 }
 function panelUebersicht() {
   const v = V(), z = R.zusammenfassung(v.elemente, v.typen), g = R.raumGeometrie(P.raum);
@@ -484,8 +529,7 @@ function panelUebersicht() {
   <div class="knoepfe" style="margin-top:10px"><button class="knopf klein" data-aktion="varianteKopie">${ICON.kopie}Kopie dieser Variante</button></div>
   <h3>Anfrage</h3>
   ${(P.anfragen || []).length || P.konto?.vorgaenge?.length ? `<p class="klein" style="margin:0 0 10px">Bereits angefragt: ${[...new Set([...(P.konto?.vorgaenge || []), ...(P.anfragen || []).flatMap(a => a.vorgaenge)])].map(esc).join(', ')}</p>` : ''}
-  <button class="knopf primaer voll" data-aktion="anfragen">${nutzer?.kind === 'staff' ? 'Als Vorgänge anlegen' : 'Unverbindlich anfragen'}</button>
-  <p class="klein">${nutzer?.kind === 'staff' ? 'Je Produktausführung ein Vorgang (Entwurf) mit Preisen und SAP-Positionen.' : 'Ihr SCHÄFER-Vertrieb erhält die Planung und meldet sich innerhalb von zwei Werktagen mit einem Angebot.'}</p>
+  <p class="klein" style="margin-top:0">${nutzer?.kind === 'staff' ? 'Je Produktausführung ein Vorgang (Entwurf) mit Preisen und SAP-Positionen.' : 'Ihr SCHÄFER-Vertrieb erhält die Planung und meldet sich innerhalb von zwei Werktagen mit einem Angebot.'}</p>
   <h3>Weitergeben</h3>
   <div class="knoepfe zwei"><button class="knopf" data-aktion="drucken">Plan drucken / PDF</button><button class="knopf" data-aktion="svg">Plan als Zeichnung (SVG)</button><button class="knopf" data-aktion="png">3D-Bild speichern</button><button class="knopf" data-aktion="datei">Projekt als Datei</button></div>
   <p class="klein">Planungsentwurf: Bitte die Maße vor Ort prüfen. Ihr SCHÄFER-Vertrieb stimmt die Ausführung mit Ihnen ab.</p>`;
@@ -591,7 +635,7 @@ function ansicht(a) {
     if (a === '3d' || a === 'beides') szene.setAnsicht('3d'); else if (a === 'seite') szene.setAnsicht('seite', szene.seite);
     if (a === 'plan' || a === 'beides') plan.einpassen();
   });
-  werkzeuge();
+  werkzeuge(); hilfeZeigen();
 }
 function werkzeuge() {
   const a = ui.ansicht, w = $('werkzeuge');
@@ -651,7 +695,7 @@ document.addEventListener('click', ev => {
     drehen: () => drehen(), duplizieren, loeschen, reihe: () => app.reiheWaehlen(gewaehlte()[0].id),
     option: () => { ui.optionen[d.k] = !ui.optionen[d.k]; werkzeuge(); plan.render(planZustand()); },
     kamera: () => szene.kameraVorgabe(d.k), seite: () => { szene.setAnsicht('seite', Number(d.k)); werkzeuge(); }, einpassen: () => plan.einpassen(),
-    modusEnde: () => modus('auswahl'),
+    modusEnde: () => modus('auswahl'), hilfeZu: () => hilfe(false),
     projekteZu: () => projekteZeigen(false),
     projektOeffnen: () => { projektOeffnen(projekte.find(p => p.id === d.id)); projekteZeigen(false); },
     projektKopie: async () => {
@@ -701,6 +745,7 @@ $('schritte').addEventListener('click', ev => { const b = ev.target.closest('[da
 $('ansichten').addEventListener('click', ev => { const b = ev.target.closest('[data-ansicht]'); if (b) ansicht(b.dataset.ansicht); });
 $('btnUndo').onclick = rueckgaengig; $('btnRedo').onclick = wiederholen; $('btnPdf').onclick = drucken;
 $('btnAnfrage').onclick = anfrageStarten; $('btnKonto').onclick = () => (nutzer ? projekteZeigen(true) : anmeldenAblauf());
+$('btnHilfe').onclick = () => hilfe(!hilfeStand.offen);
 $('btnProjekte').onclick = () => projekteZeigen(true); $('schleier').onclick = () => projekteZeigen(false);
 $('projektName').addEventListener('change', ev => aendern(p => { p.name = ev.target.value.trim().slice(0, 80) || 'Umkleide'; }));
 addEventListener('keydown', ev => {

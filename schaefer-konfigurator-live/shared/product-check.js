@@ -8,6 +8,7 @@
         • Jede Regel braucht eine Begründung für Kunden (sonst kein Veröffentlichen)
         • Unvollständige Regeln (kein Wert gewählt) werden als Fehler gemeldet
         • Leere Artikeltabelle wird mit klarer Handlungsanweisung gemeldet
+        • Ohne Baukasten/GLB: Hinweis, dass das Produkt nicht im Raumplaner aufstellbar ist
      4. Lösungshinweise (hint) je Befund
 
    Läuft im Browser (sofortige Anzeige beim Bearbeiten) und auf dem Server
@@ -53,6 +54,8 @@ export function checkProduct(def, opts = {}) {
     issues.push({ level: 'fehler', area: 'Artikelnummern & Preise', ref: 'artikel', message: 'Es ist noch keine Artikelnummer hinterlegt.', hint: (main.keys || []).length ? 'Im Schritt „Artikel & Preise“ auf „Zeilen für alle Kombinationen erzeugen“ klicken und Artikelnummer und Preis eintragen. Nicht lieferbare Kombinationen einfach löschen.' : 'Im Schritt „Artikel & Preise“ entweder eine einzige Artikelnummer für alle Ausführungen eintragen oder festlegen, welche Auswahl die Artikelnummer bestimmt (z. B. Breite und Farbe).' });
   }
   if (!(def.images || []).length && (!def.model || def.model.type === 'none')) issues.push({ level: 'hinweis', area: 'Grunddaten', message: 'Das Produkt hat weder ein Bild noch eine 3D-Darstellung.', hint: 'Laden Sie im Schritt „Grunddaten“ ein Produktfoto hoch oder wählen Sie im Schritt „3D-Darstellung“ einen Baukasten oder ein GLB-Modell.' });
+  // Raumplaner: Aufstellen braucht Maße aus einem 3D-Modell (Baukasten oder GLB); Rack-Produkte bringen ihr Modell mit
+  else if ((def.images || []).length && def.engine !== 'rack' && !['builder', 'glb', 'rack'].includes(def.model?.type || 'none')) issues.push({ level: 'hinweis', area: 'Darstellung', ref: 'darstellung', message: 'Ohne 3D-Darstellung lässt sich das Produkt nicht im Raumplaner aufstellen.', hint: 'Im Schritt „3D-Darstellung“ einen Baukasten wählen oder ein GLB-Modell hochladen. Bis dahin bieten Konfigurator und Raumplaner „Im Raum aufstellen“ für dieses Produkt nicht an.' });
   for (const ch of def.characteristics || []) {
     if ((ch.type || 'choice') === 'choice' && (ch.values || []).length === 1) issues.push({ level: 'hinweis', area: 'Auswahlmöglichkeiten', ref: `merkmal:${ch.id}`, message: `„${ch.name || ch.id}“ hat nur einen Wert.`, hint: 'Mit nur einer Möglichkeit gibt es nichts zu wählen. Weitere Werte ergänzen oder das Merkmal als feste Eigenschaft in die Beschreibung schreiben.' });
   }

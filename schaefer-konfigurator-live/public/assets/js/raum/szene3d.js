@@ -207,9 +207,10 @@ export function createSzene3D(host, app) {
   function einpassen(sanft = true) {
     const c = raumBox.getCenter(new THREE.Vector3()), size = raumBox.getSize(new THREE.Vector3());
     if (ansicht === '3d') {
-      // schmale Flächen (z. B. „Beides“) brauchen mehr Abstand
-      const r = (Math.max(size.x, size.z) * 0.5 + 1.2) * Math.max(1, 1.25 / persp.aspect), ziel = c.clone().setY(0.6);
-      const pos = new THREE.Vector3(c.x + r * 0.55, r * 1.25 + 1.5, c.z + r * 1.35);
+      // Raum als Kugel in den kleineren Öffnungswinkel einpassen – gleich gut bei breiten, hohen und schmalen Flächen („Beides“, Handy)
+      const radius = size.length() / 2, vfov = persp.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * persp.aspect);
+      const abstand = Math.min(85, radius / Math.sin(Math.min(vfov, hfov) / 2) * 0.92), ziel = c.clone().setY(Math.min(0.6, size.y * 0.2));
+      const pos = ziel.clone().add(new THREE.Vector3(0.38, 0.72, 0.9).normalize().multiplyScalar(abstand));
       kamerafahrt(pos, ziel, sanft);
     } else {
       const top = ansicht === 'oben';

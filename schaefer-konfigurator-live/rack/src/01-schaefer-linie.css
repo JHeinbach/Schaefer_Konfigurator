@@ -317,7 +317,10 @@ html[data-design="schaefer"] { height: 100%; overflow: hidden; }
 [data-design="schaefer"] .ds-pager { position: static; }
 [data-design="schaefer"] .page { max-height: calc(100dvh - var(--gh-h)); overflow-y: auto; }
 @media (max-width: 920px) {
-  [data-design="schaefer"] .cfg { grid-template-rows: minmax(150px, 32dvh) minmax(0, 1fr); gap: 12px; }
+  /* drei Zeilen wie in mobile.css (Bühne, Ansichtsleiste, Auswahl); die Bühne füllt die volle Breite statt eines Quadrats */
+  [data-design="schaefer"] .cfg { grid-template-rows: minmax(170px, 34dvh) 0 minmax(0, 1fr); gap: 12px 0; }
+  html[data-design="schaefer"]:not(.editor-preview) .stage-wrap { position: relative; top: auto; width: 100%; height: 100%; aspect-ratio: auto; }
+  html[data-design="schaefer"]:not(.editor-preview) .stage-shadow { display: none; }
   [data-design="schaefer"] .stage-col { min-height: 0; padding: 0; grid-template-rows: minmax(0, 1fr); }
   [data-design="schaefer"] .stage-col .vstrip { display: none; }
   [data-design="schaefer"] #panel { padding-right: 4px; padding-bottom: 24px; }
@@ -325,8 +328,11 @@ html[data-design="schaefer"] { height: 100%; overflow: hidden; }
   [data-design="schaefer"] .reco { margin-top: 16px; }
 }
 /* Raumwechsel und Arbeitsstände bleiben kompakt über den Schritten. */
-html[data-design="schaefer"] #raumLink{padding:9px 12px;margin:8px 0;background:#eff7fc;font-size:12px}
-html[data-design="schaefer"] #raumLink span span{display:none}
+html[data-design="schaefer"] #raumLink { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 8px 12px 8px 8px; margin: 10px 0 6px; border-radius: 9px; }
+html[data-design="schaefer"] #raumLink .ic { width: 32px; height: 32px; }
+html[data-design="schaefer"] #raumLink span span { display: none; }
 html[data-design="schaefer"] .angefangen-button{padding:2px 0 8px}
 html[data-design="schaefer"] #panel>.reco{display:none}
 html[data-design="schaefer"] .ds-nav{margin-top:8px}
+/* Solange unten links der Hinweis „Speicherung & Datenschutz“ steht (zugang-hinweis.js), bleibt die Ansichtsleiste frei. */
+html.mit-speicher-hinweis[data-design="schaefer"] .stage-col .vstrip { padding-bottom: 38px; }

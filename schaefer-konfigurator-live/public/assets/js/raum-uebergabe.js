@@ -22,15 +22,19 @@ export function produktOeffnen(konfiguration, kontext) {
   const p = k?.produktId || kontext.produktId;
   location.href = `${bereich === 'rack' ? '/rack' : '/konfigurator'}?p=${encodeURIComponent(p)}&raum=${id}`;
 }
-export async function raumVerbindung({ lesen, anwenden, toast, bereit = () => true }) {
+const ICON_RAUM = '<span class="ic" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z"/><path d="M3 10h6v10"/><rect x="12" y="13" width="3" height="5"/><rect x="16" y="13" width="3" height="5"/></svg></span>';
+const PFEIL = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+/** moeglich = false: Produkt ohne vermessbares 3D-Modell – kein Einstieg in den Raum anbieten (wäre nur eine Fehlermeldung) */
+export async function raumVerbindung({ lesen, anwenden, toast, bereit = () => true, moeglich = true }) {
   const id = new URLSearchParams(location.search).get('raum'), paket = uebergabeLesen(id);
   if (id && !paket) toast('Die Raumübergabe ist auf diesem Gerät nicht mehr vorhanden. Bitte den Raum erneut öffnen.', { kind: 'err' });
   if (paket?.konfiguration) await anwenden(paket.konfiguration);
   const host = document.querySelector('#panel'); if (!host) return;
+  if (!moeglich && !paket) return;
   let link = document.getElementById('raumLink');
   if (!link) { link = document.createElement('a'); link.id = 'raumLink'; link.className = 'raum-link'; host.querySelector('.p-meta')?.after(link); }
   link.hidden = false; link.href = '/raum';
-  link.innerHTML = `<span><b>${paket ? 'Konfiguration in den Raum übernehmen' : 'Im Raum aufstellen'}</b><span>${paket ? 'Zurück zur Aufstellung mit dieser Ausführung' : 'Raum planen, Produkte platzieren und Reihen bilden'}</span></span>`;
+  link.innerHTML = `${ICON_RAUM}<span><b>${paket ? 'Konfiguration in den Raum übernehmen' : 'Im Raum aufstellen'}</b><span>${paket ? 'Zurück zur Aufstellung mit dieser Ausführung' : 'Raum planen, Produkte platzieren und Reihen bilden'}</span></span>${PFEIL}`;
   link.addEventListener('click', async e => {
     e.preventDefault();
     try {
