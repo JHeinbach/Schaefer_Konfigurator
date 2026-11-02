@@ -592,10 +592,12 @@ const GFX = (() => {
     const frame = mesh(holedPlate('fanframe' + d, R * 2.1, R * 2.1, mm(25), [circlePath(0, 0, R * 0.98)]), M.plasticBlack); g.add(frame);
     const hub = mesh(cyl(R * 0.3, R * 0.3, mm(22), 28), M.plasticBlack); hub.rotation.x = Math.PI / 2; g.add(hub);
     const rotor = new THREE.Group(); rotor.name = 'Rotor';
-    const bladeShape = new THREE.Shape(); bladeShape.moveTo(0, 0); bladeShape.bezierCurveTo(R * 0.25, R * 0.18, R * 0.55, R * 0.2, R * 0.9, R * 0.02);
-    bladeShape.bezierCurveTo(R * 0.6, -R * 0.2, R * 0.3, -R * 0.2, 0, -R * 0.06); bladeShape.lineTo(0, 0);
-    const bladeGeo = memo('blade' + d, () => { const bg = new THREE.ExtrudeGeometry(bladeShape, { depth: mm(1.4), bevelEnabled: false }); bg.translate(R * 0.26, 0, 0); return bg; });
-    for (let i = 0; i < 7; i++) { const b = mesh(bladeGeo, M.plasticBlack); b.rotation.set(0.32, 0, i * Math.PI * 2 / 7); rotor.add(b); }
+    // Flügel von der Nabe (0,28 R) bis knapp an die Rahmenöffnung (0,93 R); Anstellwinkel um die eigene Längsachse
+    // (Reihenfolge ZYX), damit die Spitzen in der Lüfterebene bleiben und nicht durch Gitter oder Dach ragen
+    const bladeShape = new THREE.Shape(); bladeShape.moveTo(0, 0); bladeShape.bezierCurveTo(R * 0.18, R * 0.13, R * 0.4, R * 0.15, R * 0.65, R * 0.02);
+    bladeShape.bezierCurveTo(R * 0.44, -R * 0.15, R * 0.22, -R * 0.15, 0, -R * 0.05); bladeShape.lineTo(0, 0);
+    const bladeGeo = memo('blade2-' + d, () => { const bg = new THREE.ExtrudeGeometry(bladeShape, { depth: mm(1.4), bevelEnabled: false }); bg.translate(R * 0.28, 0, -mm(0.7)); return bg; });
+    for (let i = 0; i < 7; i++) { const b = mesh(bladeGeo, M.plasticBlack); b.rotation.set(0.32, 0, i * Math.PI * 2 / 7, 'ZYX'); rotor.add(b); }
     g.add(rotor);   // Rotor statisch (keine Dauer-Animation)
     // Befestigung des Lüfters: 4 Blechschrauben mit Kreuzschlitz PH2 in den Rahmenecken
     for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const sc = mesh(FAST.panPH2(), M.vc); sc.name = 'Blechschraube PH2'; sc.position.set(sx * R * 0.88, sy * R * 0.88, mm(12.5)); sc.rotation.z = sx * 0.5 + sy; g.add(sc); }
