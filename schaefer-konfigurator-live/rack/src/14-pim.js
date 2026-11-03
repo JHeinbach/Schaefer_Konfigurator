@@ -19,7 +19,8 @@ const PIM = (() => {
       const r = await fetch(`/api/konfigurator/schraenke/${encodeURIComponent(code)}/zubehoer`, { headers: { Accept: 'application/json' } });
       const items = r.ok ? ((await r.json()).items || []) : null;
       done.set(code, items);
-      if (items && registerExternalProducts(items.map(a => ({ id: a.artikelId, name: a.name, code: a.code, text: a.beschreibung })))) {
+      const p = typeof productOf === 'function' ? productOf(s) : null, echt = !!(p && p.articles && p.articles.length);
+      if (items && registerExternalProducts(items.map(a => ({ id: a.artikelId, name: a.name, code: a.code, text: a.beschreibung, fuer: [code], echt })))) {
         if (typeof renderAll === 'function' && typeof App !== 'undefined' && App.state) renderAll();
       }
     } catch { done.set(code, null); }
