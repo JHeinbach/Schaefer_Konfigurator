@@ -49,15 +49,15 @@ export function tonwerteWieBlender(THREE) {
 
 /* 4. Werte */
 export const STUDIO_WERTE = {
-  belichtung: 2.3, umgebung: 0.78, hintergrund: '#f6fafa', schattenDeckkraft: 0.1,
-  schattenlicht: 0,   // Anteil Hauptlicht über die feste, schattenwerfende Leuchte der Bühne (verdunkelt das Schrankinnere)
-  haupt: 1.5, aufheller: 0.28, kante: 0.38,
-  wand: 0.55, boden: 0.6, decke: 0.2,
+  belichtung: 2.3, umgebung: 0.78, hintergrund: '#f6fafa', schattenDeckkraft: 0.4, schattenWeich: 14,
+  schattenlicht: 0,   // Anteil Hauptlicht über die feste, schattenwerfende Leuchte der Bühne
+  haupt: 1.1, aufheller: 0.28, kante: 0.38,
+  wand: 0.55, boden: 0.6, decke: 0.5,
 };
 
 /* 2. + 3. Umgebung und Leuchten */
 export function createStudioLicht(THREE, { scene, renderer, werte = STUDIO_WERTE }) {
-  let envRT = null;
+  let envRT = null, envKey = '';
   function umgebung() {
     const s = new THREE.Scene();
     s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(werte.wand, werte.wand, werte.wand * 1.01), side: THREE.BackSide })));
@@ -75,7 +75,12 @@ export function createStudioLicht(THREE, { scene, renderer, werte = STUDIO_WERTE
   let an = false;
   return {
     get an() { return an; },
-    get umgebung() { if (!envRT) envRT = umgebung(); return envRT.texture; },
+    // Neu aufbauen, wenn sich Wand, Boden oder Decke geändert haben (Abgleich) oder nach Kontextverlust
+    get umgebung() {
+      const k = [werte.wand, werte.boden, werte.decke].join('|');
+      if (!envRT || envKey !== k) { if (envRT) envRT.dispose(); envRT = umgebung(); envKey = k; }
+      return envRT.texture;
+    },
     neuAufbauen() { envRT = null; },   // nach Kontextverlust gehört das alte Ziel nicht mehr zum Kontext
     schalten(ja) {
       an = !!ja;
