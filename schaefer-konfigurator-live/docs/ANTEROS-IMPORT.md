@@ -88,3 +88,11 @@ Das Produkt `rack-is1-anteros` entsteht aus den Artikeln der Reihe `is-1_serverr
 ## SAP-Konfigurationsmöglichkeiten
 
 Upload in derselben Importverwaltung (Art „SAP-Konfigurationsmöglichkeiten“, wird bei passenden Spalten auch automatisch erkannt). Erwartet wird eine XLSX/CSV-Liste mit **Merkmal** und **Wert**, optional **Klasse**, **Merkmalbezeichnung**, **Wertbezeichnung** (auch SAP-Namen ATNAM/ATBEZ/ATWRT/ATWTB). Die Kopfzeile darf in den ersten 10 Zeilen stehen; leere Klasse/Merkmal-Zellen erben von der Zeile darüber; weitere Spalten bleiben erhalten. Gespeichert in `sap_option_values`, Übersicht auf der Importseite und unter `GET /api/intern/pim/sap-merkmale`. Vollständige Liste deaktiviert fehlende Werte der enthaltenen Klassen, löscht nie. **Noch offen:** Zuordnung der SAP-Merkmale zu den Auswahlmöglichkeiten im Konfigurator – sobald die echte Liste vorliegt.
+
+## Startdaten (mitgelieferte Exporte)
+
+`data/seed/anteros/` enthält die echten Exporte: Produktreihe (`reihe-is1.xlsx`), 53 IS-1-Produkte (`produkte-is1.xlsx` = Export-Objekte_2026-11-03_11-46-46-829) und die 95 Zubehör-Beziehungen von B50720103325 (`zubehoer-B50720103325.xlsx` = Export-Objekte_2026-11-03_11-58-34-319). Beim ersten Start einer Datenbank ohne jeden PIM-Import spielt `pimService.ensureStartdaten()` sie automatisch ein (Importverlauf: Quelle „verzeichnis“, von „Erstbefüllung“). Danach nie wieder – spätere Uploads aktualisieren wie jeder Import.
+
+## Zubehör beim echten IS-1 Serverrack
+
+Beim Produkt aus echten Daten bietet der Konfigurator **nur das Zubehör an, das ANTEROS dem gewählten Schrank zuordnet** (`accessoryStatus`, 12-rules.js; gleiche Regel auf dem Server). Für B50720103325 sind das die 95 Artikel – mit ANTEROS-Namen, ohne Preis. 38 davon kennt der alte Katalog und behalten dessen Angaben (z. B. Kategorie), die übrigen 57 stehen unter „PIM-Zubehör“. Für die anderen 47 Schränke liefert der Export noch keine Zuordnung – dort gibt es bis zum nächsten Relationsexport kein Zubehör. Generiertes Katalog-Zubehör wird beim echten Produkt mit Begründung entfernt.
