@@ -95,7 +95,8 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const fill = new THREE.DirectionalLight('#f2f5fa', 0.4); fill.position.set(5, 2.2, 1.5); scene.add(fill);
   const Studio = studio ? createStudioLicht(THREE, { scene, renderer }) : null;
   // Fotostudio-Leuchten folgen vor jedem Bild der Kamera (auch bei Standbildern und Aufnahmen)
-  if (Studio) scene.onBeforeRender = (r, s, cam) => Studio.nachfuehren(cam, controls.target);
+  const huelle = new THREE.Sphere();
+  if (Studio) scene.onBeforeRender = (r, s, cam) => Studio.nachfuehren(cam, controls.target, baseBox && !baseBox.isEmpty() ? baseBox.getBoundingSphere(huelle).radius : undefined);
 
   /* ---------- Boden: Schatten + Kontaktschatten ---------- */
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.2 }));
@@ -980,7 +981,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
     renderer.toneMappingExposure = W.belichtung;
     scene.environment = Studio.umgebung; scene.environmentIntensity = W.umgebung;
     hemi.intensity = 0; key.intensity = W.schattenlicht; rim.intensity = 0; fill.intensity = 0;   // feste Leuchte: Schatten (Boden, Schrankinneres)
-    scene.background = new THREE.Color(W.hintergrund); floorShadow.material.opacity = W.schattenDeckkraft;
+    scene.background = new THREE.Color(W.hintergrund).multiplyScalar(W.hintergrundK); floorShadow.material.opacity = W.schattenDeckkraft;   // Hohlkehle: nach der Tonwertkurve fast weiß
     updateFog(); invalidate(true);
   }
   function setEnvironment(name) {

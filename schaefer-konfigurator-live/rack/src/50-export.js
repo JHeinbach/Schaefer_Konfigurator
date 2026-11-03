@@ -46,6 +46,9 @@ const Exporter = (() => {
       l.remove(lv); lv.visible = true; if (lv.material && lv.material.alphaMap) lv.material = perfMaterial(lv.material);
       g.add(lv); p.add(g); p.remove(l);
     }
+    // Glas: in der Bühne schwarz mit verstärkter Spiegelung (Echtzeit-Mischung); für Blender/AR als klares, durchsichtiges Glas
+    const glas = new THREE.MeshPhysicalMaterial({ name: GFX.M.glass.name, color: '#E8F0F2', roughness: 0.03, transmission: 1, thickness: 0.004, ior: 1.52, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+    root.traverse(o => { if (o.isMesh && o.material === GFX.M.glass) o.material = glas; });
     const dead = []; root.traverse(o => { if (o.isCSS2DObject || o.isLine || o.userData.noExport) dead.push(o); }); dead.forEach(o => o.parent && o.parent.remove(o));
     // Metadaten für DCC-Programme: nur flache Werte (Bezeichnung, Rack-ID, Gerätetyp) – keine Laufzeitobjekte
     root.traverse(o => {
