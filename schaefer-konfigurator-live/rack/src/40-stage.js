@@ -46,7 +46,7 @@ function createRackScenery({ container: scenery }) {
       x.fillStyle = g; x.fillRect(0, 0, w, h);
     });
     const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: spotTex, toneMapped: false, depthWrite: false }));
-    spot.position.y = -0.002; spot.renderOrder = -1; spot.name = 'Studioboden'; scenery.add(spot);
+    spot.position.y = -0.002; spot.renderOrder = -1; spot.name = 'Studioboden'; spot.visible = false; scenery.add(spot);   // Studio: nahtlose Hohlkehle (Hintergrundfarbe), nur Schatten auf dem Boden
     const rooms = {};
     function room(dark) {
       const k = dark ? 'dc' : 'room'; if (rooms[k]) return rooms[k];
@@ -231,7 +231,7 @@ function createRackScenery({ container: scenery }) {
     }
 
   return { doors: Doors, shots: SHOTS, shotPose, shotDoors, anchors, drawSwings, createScenery: createRackScenery,
-    bindModel(group) { rackPresentation(THREE, group, Doors.list, productOf(App.state)?.modelSettings); GFX.innenraumMarkieren(group); },
+    bindModel(group) { rackPresentation(THREE, group, Doors.list, productOf(App.state)?.modelSettings); GFX.innenraumMarkieren(group, { lochtuerVorn: App.state.doorFront === 'perf' }); },
   };
 })();
 const Stage = createProductStage({ GFX, getApp: () => App, adapter: RackStageAdapter, studio: true });

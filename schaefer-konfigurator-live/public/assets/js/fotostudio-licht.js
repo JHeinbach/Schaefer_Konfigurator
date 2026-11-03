@@ -1,18 +1,22 @@
 /* =====================================================================
    SCHÄFER Konfigurator Live – Fotostudio-Licht für das 3D-Fenster
    ---------------------------------------------------------------------
-   Gleiche Lichtstimmung wie die Optionsbilder aus dem Blender-Fotostudio
-   (tools/rack/fotostudio/studio.py): dunkle Lacke (RAL 9005) bleiben
-   lesbares Dunkelgrau statt Schwarz, helle Lacke wirken nicht überstrahlt.
+   Lichtstimmung wie die Produktfotos des Herstellers: dunkles Fotostudio mit
+   großen Softboxen vor weißer Hohlkehle. Die Front ist hell ausgeleuchtet, die
+   Seite liegt deutlich dunkler, Glas und schwarzer Lack spiegeln die Softboxen
+   statt einer rundum hellen Umgebung (sonst wirkt alles blass und flach).
    Inhalt
      1. Tonwertkurve wie Blender „AgX – Medium High Contrast“ (aus OpenColorIO
         gemessen, als Tschebyschow-Polynom im Log2-Raum) – ersetzt die AgX-
         Funktion in den Shadern, damit Material- und Nachbearbeitungs-Shader
         dieselbe Kurve verwenden
-     2. Studio-Umgebung: gleichmäßige Wand, heller Boden, gedämpfte Decke
-     3. Drei Leuchten relativ zur Kamera (Haupt-, Aufheller-, Kantenlicht) –
-        wie im Fotostudio, jede Ansicht ist gleich ausgeleuchtet
-     4. Werte (abgeglichen an Messpunkten der Studio-Renderings)
+     2. Studio-Umgebung: dunkler Raum, breite Softbox vor dem Produkt, Deckenfeld,
+        schwache Aufheller links und rechts, heller Boden und Rückwand (Hohlkehle)
+     3. Ausrichtung an der Produktfront, links/rechts symmetrisch – jede Schrägansicht
+        von vorn sieht aus wie die Herstellerfotos (Front hell, Seite dunkler).
+        Beim Umrunden schwenkt das Studio weich zur Rückseite. Eine nahe Leuchte
+        gibt den Verlauf auf der Front (oben heller) und den Glanz auf dunklem Lack.
+     4. Werte (abgeglichen an Messpunkten der Herstellerfotos)
    Genutzt vom Rack-Konfigurator über die gemeinsame Bühne (product-stage.js, Option „studio“).
    ===================================================================== */
 
@@ -47,55 +51,78 @@ export function tonwerteWieBlender(THREE) {
   THREE.ShaderChunk.tonemapping_pars_fragment = c.slice(0, a) + GLSL + c.slice(b);
 }
 
-/* 4. Werte */
+/* 4. Werte – Produktraum: +z = Front, Azimut in Grad von der Front aus (gespiegelt links/rechts), Höhe in Grad */
 export const STUDIO_WERTE = {
-  belichtung: 2.3, umgebung: 0.78, hintergrund: '#f6fafa', schattenDeckkraft: 0.4, schattenWeich: 14,
+  belichtung: 0.92, umgebung: 1, hintergrund: '#f3f5f6', hintergrundK: 3.87, schattenDeckkraft: 0.4, schattenWeich: 14,
   schattenlicht: 0,   // Anteil Hauptlicht über die feste, schattenwerfende Leuchte der Bühne
-  haupt: 1.1, aufheller: 0.28, kante: 0.38,
-  wand: 0.55, boden: 0.6, decke: 0.5,
+  dunkel: 0.04,                                                       // Studio jenseits der Leuchten
+  haupt: 14.6, hauptBreite: 10, hauptHoehe: 2.3, hauptWinkel: -6,     // breite Softbox vor dem Produkt (9 m entfernt, Maße in m)
+  decke: 14.5, deckeGr: [5, 5],                                       // Deckenfeld über dem Produkt
+  aufheller: 1.15, aufhellerAz: 75, aufhellerWinkel: 17, aufhellerGr: [3, 5],   // je einer links und rechts
+  boden: 0.41, bodenR: 3.1, bodenVersatz: -1.5, wand: 1.28, wandB: 5, // Hohlkehle: heller Boden unter und hinter dem Produkt, Rückwand dahinter
+  // nahe Leuchten [Azimut (≠ 0: Paar links/rechts), Höhe, Abstand in m bei einem Schrank, Stärke in cd]; Abstand und Stärke wachsen mit der Aufstellung
+  nah: [[0, 15, 2.6, 7.8]],
 };
+const GROESSE_EIN_SCHRANK = 1.2;   // Radius der Hüllkugel eines 2-m-Schranks – Bezug für die nahen Leuchten
 
-/* 2. + 3. Umgebung und Leuchten */
+/* 2. + 3. Umgebung an der Produktfront, beim Umrunden weich zur Rückseite geschwenkt */
 export function createStudioLicht(THREE, { scene, renderer, werte = STUDIO_WERTE }) {
   let envRT = null, envKey = '';
+  const grau = k => new THREE.Color(k, k, k), rad = Math.PI / 180;
+  const richtung = (az, el, out = new THREE.Vector3()) => out.set(Math.sin(az * rad) * Math.cos(el * rad), Math.sin(el * rad), Math.cos(az * rad) * Math.cos(el * rad));
   function umgebung() {
-    const s = new THREE.Scene();
-    s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(werte.wand, werte.wand, werte.wand * 1.01), side: THREE.BackSide })));
-    s.add(new THREE.Mesh(new THREE.SphereGeometry(19, 32, 8, 0, Math.PI * 2, 0, Math.PI / 3.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(werte.decke, werte.decke, werte.decke), side: THREE.BackSide })));
-    const boden = new THREE.Mesh(new THREE.CircleGeometry(19.5, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(werte.boden, werte.boden, werte.boden) }));
-    boden.rotation.x = -Math.PI / 2; boden.position.y = -0.01; s.add(boden);
-    const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0.04); pm.dispose();
+    const W = werte, s = new THREE.Scene();
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: grau(W.dunkel), side: THREE.BackSide })));
+    // Softbox: leuchtende Fläche in Richtung dir, zum Produkt ausgerichtet
+    const box = (dir, [w, h], k, abst) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: grau(k), side: THREE.DoubleSide }));
+      m.position.copy(dir).normalize().multiplyScalar(abst); m.lookAt(0, 0, 0); s.add(m);
+    };
+    box(richtung(0, W.hauptWinkel), [W.hauptBreite, W.hauptHoehe], W.haupt, 9);
+    box(new THREE.Vector3(0, 1, 0.05), W.deckeGr, W.decke, 7);
+    for (const sg of [-1, 1]) box(richtung(sg * W.aufhellerAz, W.aufhellerWinkel), W.aufhellerGr, W.aufheller, 9);
+    // Boden mit weichem Rand (Ringe nach außen dunkler) – eine harte Kante erschiene in Glas und Lack als scharfe Linie
+    for (let i = 0; i < 12; i++) {
+      const r0 = W.bodenR * (0.5 + i * 0.1), r1 = r0 + W.bodenR * 0.1, t = (i + 0.5) / 12, k = W.boden * (1 - t * t * (3 - 2 * t));
+      const ring = new THREE.Mesh(i ? new THREE.RingGeometry(r0, r1, 64) : new THREE.CircleGeometry(r1, 64), new THREE.MeshBasicMaterial({ color: grau(i ? k : W.boden) }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(0, -0.02, W.bodenVersatz); s.add(ring);
+    }
+    const wand = new THREE.Mesh(new THREE.PlaneGeometry(W.wandB, 10), new THREE.MeshBasicMaterial({ color: grau(W.wand) }));
+    wand.position.set(0, 4, -8); s.add(wand);
+    const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0); pm.dispose();
     s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     return rt;
   }
-  const leuchten = [['Hauptlicht', 0.8, 0.65, 4.2, '#ffffff'], ['Aufheller', 0.7, -0.9, 1.6, '#f7f9ff'], ['Kantenlicht', -0.9, -0.3, 3.5, '#ffffff']].map(([name, f, l, h, farbe]) => {
-    const d = new THREE.DirectionalLight(farbe, 0); d.name = 'Fotostudio ' + name; d.userData.lage = [f, l, h]; scene.add(d, d.target); return d;
-  });
-  const v = new THREE.Vector3(), links = new THREE.Vector3(), oben = new THREE.Vector3(0, 1, 0);
+  // je Eintrag eine Leuchte (Azimut 0) oder ein gespiegeltes Paar mit halber Stärke
+  const nahe = werte.nah.flatMap(([az], i) => (az ? [-1, 1] : [0]).map(sg => {
+    const l = new THREE.PointLight('#ffffff', 0, 0, 2); l.name = 'Fotostudio Leuchte ' + (i + 1); l.visible = false; l.userData.nah = [i, sg]; scene.add(l); return l;
+  }));
+  const v = new THREE.Vector3(), dir = new THREE.Vector3(), achse = new THREE.Vector3(0, 1, 0);
+  const schluessel = () => JSON.stringify([werte.dunkel, werte.haupt, werte.hauptBreite, werte.hauptHoehe, werte.hauptWinkel, werte.decke, werte.deckeGr, werte.aufheller, werte.aufhellerAz, werte.aufhellerWinkel, werte.aufhellerGr, werte.boden, werte.bodenR, werte.bodenVersatz, werte.wand, werte.wandB]);
   let an = false;
   return {
     get an() { return an; },
-    // Neu aufbauen, wenn sich Wand, Boden oder Decke geändert haben (Abgleich) oder nach Kontextverlust
+    // Neu aufbauen, wenn sich ein Wert geändert hat (Abgleich) oder nach Kontextverlust
     get umgebung() {
-      const k = [werte.wand, werte.boden, werte.decke].join('|');
+      const k = schluessel();
       if (!envRT || envKey !== k) { if (envRT) envRT.dispose(); envRT = umgebung(); envKey = k; }
       return envRT.texture;
     },
     neuAufbauen() { envRT = null; },   // nach Kontextverlust gehört das alte Ziel nicht mehr zum Kontext
-    schalten(ja) {
-      an = !!ja;
-      const st = [werte.haupt, werte.aufheller, werte.kante];
-      leuchten.forEach((d, i) => { d.intensity = an ? st[i] : 0; d.visible = an; });
-    },
-    /** Leuchten der Kamera nachführen (vor jedem Bild): Hauptlicht oben vorn links, Aufheller rechts, Kante hinten */
-    nachfuehren(camera, ziel) {
+    schalten(ja) { an = !!ja; nahe.forEach(l => { l.visible = an; }); if (!an) scene.environmentRotation.set(0, 0, 0); },
+    /** Studio vor jedem Bild ausrichten: bis 60° seitlich steht es an der Front, ab 120° an der Rückseite, dazwischen schwenkt es weich.
+        groesse = Radius der Hüllkugel des Inhalts; bei Reihen rücken die nahen Leuchten mit, damit nichts überstrahlt. */
+    nachfuehren(camera, ziel, groesse = GROESSE_EIN_SCHRANK) {
       if (!an) return;
-      v.subVectors(camera.position, ziel); v.y = 0;
-      if (v.lengthSq() < 1e-8) v.set(0, 0, 1); v.normalize(); links.crossVectors(v, oben).normalize();
-      for (const d of leuchten) {
-        const [f, l, h] = d.userData.lage;
-        d.position.copy(ziel).addScaledVector(v, f * 4.5).addScaledVector(links, l * 4.5); d.position.y += h;
-        d.target.position.copy(ziel); d.target.updateMatrixWorld();
+      v.subVectors(camera.position, ziel);
+      const a = Math.abs(Math.atan2(v.x, v.z)), t = Math.min(1, Math.max(0, (a - Math.PI / 3) / (Math.PI / 3)));
+      const dreh = Math.sign(v.x || 1) * Math.PI * t * t * (3 - 2 * t);
+      scene.environmentRotation.set(0, dreh, 0);
+      const s = Math.max(1, groesse / GROESSE_EIN_SCHRANK);
+      for (const l of nahe) {
+        const [i, sg] = l.userData.nah, [az, el, d, k] = werte.nah[i];
+        richtung(sg * az, el, dir).applyAxisAngle(achse, dreh);
+        l.position.copy(ziel).addScaledVector(dir, d * s); l.intensity = (sg ? k / 2 : k) * s * s;
       }
     },
   };
