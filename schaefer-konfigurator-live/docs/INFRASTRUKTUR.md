@@ -37,20 +37,20 @@ flowchart LR
   FN --> DB
   FN --> BL
   V -. Upload direkt .-> BL
-  GH -- "Run workflow: prüfen + veröffentlichen" --> Vercel
+  GH -- "main: automatisch Produktion · Branches: Vorschau (Git-Integration)" --> Vercel
 ```
 
 **Adresse:** `https://konfig.hnbdev.de` (Domain `hnbdev.de` liegt bereits im Vercel-Team „chilloball's projects“ mit Vercel-DNS).
 
-> **Stand 14.10.2026:** Supabase-Projekt angelegt und mit Schema 0001 + Katalog befüllt (0002 lokal fertig). In Vercel ist das Projekt `schaefer-konfig` (Team „chilloball's projects“) mit Produktion vom Branch `konfig-live` (Commit `2fb8754`) vorhanden; `konfig.hnbdev.de` ist dort eingetragen, aber noch nicht verifiziert. `VEROEFFENTLICHEN.md` nennt als Ziel das Projekt `konfigurator-betriebseinrichtungen` (Team „jheinbach-7102's projects“) – welches Projekt künftig produktiv ist, ist noch festzulegen.
+> **Stand 03.11.2026:** Produktion läuft im Vercel-Projekt `konfigurator-betriebseinrichtungen` (Team „jheinbach-7102's projects“), verbunden mit GitHub: `main` geht automatisch live, Branches und Pull-Requests bekommen eine Vorschau. Datenbank: Supabase-Projekt `ptjyuuzmysfyryaprtop`, Schema bis 0016.
 
 ## 2. Systeme und wofür sie da sind
 
 | System | Aufgabe | Wer verwaltet | Zugang |
 |---|---|---|---|
 | **GitHub** – Repository `JHeinbach/Schaefer_Konfigurator` (privat) | Quellcode, Änderungsverlauf, automatische Prüfung, Veröffentlichen per Knopf | Jakob (Besitzer), Philipp (Mitarbeiter) | GitHub-Konten |
-| **GitHub Actions** – Workflow „Konfigurator Live“ | Prüft jede Änderung (Format, Tests, Sicherheitslücken); veröffentlicht auf Wunsch | automatisch | Actions-Tab im Repository |
-| **Vercel** – Team „chilloball's projects“, Projekt `schaefer-konfig` | Hosting: CDN für Seiten, Serverfunktion für Schnittstellen, Middleware für den Zugangsschutz, Domain | Jakob | vercel.com |
+| **GitHub Actions** – Workflow „Konfigurator Live“ | Prüft jede Änderung (Format, Tests, Sicherheitslücken); veröffentlicht zusätzlich auf Knopfdruck | automatisch | Actions-Tab im Repository |
+| **Vercel** – Team „jheinbach-7102's projects“, Projekt `konfigurator-betriebseinrichtungen` (Git-Integration: `main` → Produktion) | Hosting: CDN für Seiten, Serverfunktion für Schnittstellen, Middleware für den Zugangsschutz, Domain | Jakob | vercel.com |
 | **Supabase** (nur PostgreSQL) – Projekt `ptjyuuzmysfyryaprtop`, Region West EU (Irland), Postgres 17 | Datenbank: Konten, Kunden, Angebote mit Belegpositionen, Katalog, Protokoll, SAP-Sichten – Schema siehe [DATABASE_AND_SAP_ARCHITECTURE.md](DATABASE_AND_SAP_ARCHITECTURE.md). Supabase Auth und Daten-API werden **nicht** genutzt. | Jakob | supabase.com |
 | **Vercel Blob (privat)** | Dateien: Produktbilder, optimierte 3D-Modelle (web/ultra), Originale | über Vercel | Vercel → Storage |
 | **AgentHub + Obsidian** (lokal auf Jakobs Mac) | Abstimmung der KI-Agenten, Projektnotiz, automatische private Code-Sicherung auf GitHub | Jakob | lokal |
@@ -75,15 +75,19 @@ sequenceDiagram
   participant G as GitHub
   participant A as GitHub Actions
   participant V as Vercel
-  E->>G: git push (Branch oder main)
-  G->>A: Workflow „Konfigurator Live“
-  A->>A: npm ci · Format · Typen · 50 Tests · npm audit
-  E->>A: Actions → Run workflow → Ziel: vorschau | produktion
-  A->>A: Prüfung erneut
-  A->>V: vercel pull · vercel build · vercel deploy --prebuilt
-  V-->>A: Adresse der Veröffentlichung
-  A-->>E: Zusammenfassung mit Adresse, Commit, Person
+  E->>G: git push (Branch) + Pull-Request
+  G->>A: Workflow „Konfigurator Live“: npm ci · Format · Typen · Tests · npm audit
+  G->>V: Git-Integration: Vorschau-Deployment des Branches
+  E->>G: Merge nach main (erst, wenn die Prüfung grün ist)
+  G->>V: Git-Integration: Produktion konfig.hnbdev.de (wartet nicht auf die Prüfung)
+  G->>A: Prüfung auf main erneut
+  opt zusätzlich, auf Knopfdruck
+    E->>A: Actions → Run workflow → Ziel: vorschau | produktion
+    A->>V: vercel pull · vercel build · vercel deploy --prebuilt
+  end
 ```
+
+- **Merge nach `main` = Veröffentlichung für Kunden** (Git-Integration, nach 2–4 Minuten). Migrationen laufen beim ersten Aufruf der neuen Version.
 
 - **vorschau**: eigene Vercel-Adresse je Veröffentlichung (zum Ausprobieren, ebenfalls passwortgeschützt).
 - **produktion**: `konfig.hnbdev.de`.

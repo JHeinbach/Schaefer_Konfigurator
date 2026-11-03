@@ -1,11 +1,11 @@
 # Veröffentlichen auf Vercel (konfig.hnbdev.de)
 
-Stand: 13.10.2026
+Stand: 03.11.2026
 
 ## Inhalt
 
 1. [Einmalige Einrichtung](#1-einmalige-einrichtung)
-2. [Veröffentlichen über GitHub](#2-veröffentlichen-über-github)
+2. [Veröffentlichen: Merge nach main geht sofort live](#2-veröffentlichen-merge-nach-main-geht-sofort-live)
 3. [Erstes Verwaltungskonto](#3-erstes-verwaltungskonto)
 4. [Zurück auf einen früheren Stand](#4-zurück-auf-einen-früheren-stand)
 5. [Datenbank sichern und wiederherstellen](#5-datenbank-sichern-und-wiederherstellen)
@@ -47,13 +47,24 @@ Reihenfolge einhalten – ohne Datenbank, Speicher und Zugangsschutz antwortet d
    gh secret set VERCEL_TOKEN --repo JHeinbach/Schaefer_Konfigurator
    ```
 
-## 2. Veröffentlichen über GitHub
+## 2. Veröffentlichen: Merge nach main geht sofort live
 
-1. Änderungen auf `main` pushen (oder per Pull-Request zusammenführen). Die Prüfung läuft automatisch.
-2. GitHub → **Actions** → **Konfigurator Live** → **Run workflow** → Branch wählen → Ziel `vorschau` oder `produktion` → **Run workflow**.
-3. Nach 2–4 Minuten steht die Adresse in der Zusammenfassung des Laufs.
+Das Vercel-Projekt `konfigurator-betriebseinrichtungen` ist mit GitHub verbunden (Git-Integration). Deshalb gilt:
 
-Beide Entwickler mit Schreibrecht (Jakob, Philipp) können das auslösen. Schlägt die Prüfung fehl, wird nichts veröffentlicht – die Fehlermeldung steht im Lauf unter „Prüfen“.
+| Was passiert | Wohin | Wann |
+|---|---|---|
+| Commit oder Merge auf **`main`** | **Produktion** `konfig.hnbdev.de` | automatisch, nach 2–4 Minuten |
+| Push auf einen anderen Branch / Pull-Request | eigene Vorschau-Adresse (Check „Vercel“ im Pull-Request) | automatisch |
+| GitHub → **Actions** → **Konfigurator Live** → **Run workflow** (Ziel `vorschau` oder `produktion`) | wie gewählt | nur auf Knopfdruck, zusätzlicher Weg |
+
+**Wichtig:**
+
+- Ein Merge nach `main` ist eine Veröffentlichung für Kunden. Vorher im Pull-Request die Vorschau-Adresse ansehen.
+- Vercel wartet **nicht** auf die GitHub-Prüfung („Prüfen (Format, Tests, Abhängigkeiten)“). Erst mergen, wenn sie im Pull-Request grün ist. Der Workflow prüft auf `main` danach noch einmal; sein Schritt „Veröffentlichen“ wird dabei übersprungen, weil das Vercel schon erledigt.
+- Neue Migrationen (`supabase/migrations/`) laufen beim ersten Aufruf der neuen Version gegen die Supabase-Datenbank, danach fehlende Startprodukte und Startdaten (z. B. `data/seed/anteros`). Migrationen ergänzen nur – zurück geht es über Abschnitt 4, Daten bleiben erhalten.
+- Ob und welcher Stand läuft: im Pull-Request bzw. am Commit der Check „Vercel“ (Link zum Deployment), im Mitarbeiterbereich links unten (Commit, Build-Zeit, Umgebung).
+
+Beide Entwickler mit Schreibrecht (Jakob, Philipp) können mergen und den Workflow auslösen. Beim Workflow gilt: Schlägt die Prüfung fehl, wird nichts veröffentlicht – die Fehlermeldung steht im Lauf unter „Prüfen“.
 
 ## 3. Erstes Verwaltungskonto
 
@@ -70,7 +81,7 @@ DATABASE_URL="…" npm run admin -- --email name@firma.de --name "Vor Nachname"
 
 ## 4. Zurück auf einen früheren Stand
 
-- **Code**: Vercel → Deployments → älteren Stand → „Promote to Production“. Oder in GitHub den gewünschten Commit wählen und den Workflow mit diesem Branch/Commit erneut starten.
+- **Code**: Vercel → Deployments → älteren Stand → „Promote to Production“. Oder den Merge auf `main` rückgängig machen (`git revert`, als Pull-Request) – der neue Commit auf `main` geht ebenfalls automatisch live.
 - **Produktdaten**: im Produkt-Assistenten → Schritt 6 → Versionen → „Als Entwurf zurückholen“ und erneut veröffentlichen.
 - Das Datenbankschema wird über nummerierte Migrationen (`supabase/migrations/`) erweitert. Achtung: Code-Stände vor Schema 0001 (Tabellen `staff`, `configurations`) laufen nicht mit dem neuen Schema; nach dem Upgrade nicht auf einen solchen Stand zurückrollen (die alten Tabellen liegen als Sicherung in `legacy_v1`).
 
