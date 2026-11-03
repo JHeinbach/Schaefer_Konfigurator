@@ -11,7 +11,8 @@
         Funktion in den Shadern, damit Material- und Nachbearbeitungs-Shader
         dieselbe Kurve verwenden
      2. Studio-Umgebung: dunkler Raum, breite Softbox vor dem Produkt, Deckenfeld,
-        schwache Aufheller links und rechts, heller Boden und Rückwand (Hohlkehle)
+        schwache Aufheller links und rechts, Kantenleuchten schräg hinten,
+        heller Boden und Rückwand (Hohlkehle)
      3. Ausrichtung an der Produktfront, links/rechts symmetrisch – jede Schrägansicht
         von vorn sieht aus wie die Herstellerfotos (Front hell, Seite dunkler).
         Beim Umrunden schwenkt das Studio weich zur Rückseite. Eine nahe Leuchte
@@ -53,15 +54,16 @@ export function tonwerteWieBlender(THREE) {
 
 /* 4. Werte – Produktraum: +z = Front, Azimut in Grad von der Front aus (gespiegelt links/rechts), Höhe in Grad */
 export const STUDIO_WERTE = {
-  belichtung: 0.92, umgebung: 1, hintergrund: '#f3f5f6', hintergrundK: 3.87, schattenDeckkraft: 0.4, schattenWeich: 14,
+  belichtung: 0.85, umgebung: 1, hintergrund: '#f3f5f6', hintergrundK: 3.87, schattenDeckkraft: 0.4, schattenWeich: 14,
   schattenlicht: 0,   // Anteil Hauptlicht über die feste, schattenwerfende Leuchte der Bühne
   dunkel: 0.04,                                                       // Studio jenseits der Leuchten
-  haupt: 14.6, hauptBreite: 10, hauptHoehe: 2.3, hauptWinkel: -6,     // breite Softbox vor dem Produkt (9 m entfernt, Maße in m)
-  decke: 14.5, deckeGr: [5, 5],                                       // Deckenfeld über dem Produkt
-  aufheller: 1.15, aufhellerAz: 75, aufhellerWinkel: 17, aufhellerGr: [3, 5],   // je einer links und rechts
-  boden: 0.41, bodenR: 3.1, bodenVersatz: -1.5, wand: 1.28, wandB: 5, // Hohlkehle: heller Boden unter und hinter dem Produkt, Rückwand dahinter
+  haupt: 14.6, hauptBreite: 11.25, hauptHoehe: 2.3, hauptWinkel: 4,  // breite Softbox vor dem Produkt (9 m entfernt, Maße in m)
+  decke: 15.1, deckeGr: [5, 5],                                       // Deckenfeld über dem Produkt
+  aufheller: 0.82, aufhellerAz: 75, aufhellerWinkel: 17, aufhellerGr: [3, 5],   // je einer links und rechts
+  kante: 2, kanteAz: 121, kanteWinkel: 10, kanteGr: [4.6, 3.1],      // Kantenleuchten schräg hinten links und rechts: Glanz auf den Seitenwänden
+  boden: 0.32, bodenR: 3.1, bodenVersatz: -1.5, wand: 0.76, wandB: 9, // Hohlkehle: heller Boden unter und hinter dem Produkt, Rückwand dahinter
   // nahe Leuchten [Azimut (≠ 0: Paar links/rechts), Höhe, Abstand in m bei einem Schrank, Stärke in cd]; Abstand und Stärke wachsen mit der Aufstellung
-  nah: [[0, 15, 2.6, 7.8]],
+  nah: [[0, 23, 2, 11]],
 };
 const GROESSE_EIN_SCHRANK = 1.2;   // Radius der Hüllkugel eines 2-m-Schranks – Bezug für die nahen Leuchten
 
@@ -73,14 +75,20 @@ export function createStudioLicht(THREE, { scene, renderer, werte = STUDIO_WERTE
   function umgebung() {
     const W = werte, s = new THREE.Scene();
     s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: grau(W.dunkel), side: THREE.BackSide })));
-    // Softbox: leuchtende Fläche in Richtung dir, zum Produkt ausgerichtet
+    // Softbox: leuchtende Fläche in Richtung dir, zum Produkt ausgerichtet. Der Rand läuft weich aus (wie der Diffusorstoff
+    // echter Softboxen) – sonst erschiene er in Glas und Lack als harte Lichtkante. Innere Lagen liegen etwas näher und decken die äußeren ab.
     const box = (dir, [w, h], k, abst) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: grau(k), side: THREE.DoubleSide }));
-      m.position.copy(dir).normalize().multiplyScalar(abst); m.lookAt(0, 0, 0); s.add(m);
+      for (let i = 0; i < 6; i++) {
+        const f = 1.15 - i * 0.07, t = (i + 1) / 6, m = new THREE.Mesh(new THREE.PlaneGeometry(w * f, h * f), new THREE.MeshBasicMaterial({ color: grau(k * t * t * (3 - 2 * t)), side: THREE.DoubleSide }));
+        m.position.copy(dir).normalize().multiplyScalar(abst - i * 0.02); m.lookAt(0, 0, 0); s.add(m);
+      }
     };
     box(richtung(0, W.hauptWinkel), [W.hauptBreite, W.hauptHoehe], W.haupt, 9);
     box(new THREE.Vector3(0, 1, 0.05), W.deckeGr, W.decke, 7);
-    for (const sg of [-1, 1]) box(richtung(sg * W.aufhellerAz, W.aufhellerWinkel), W.aufhellerGr, W.aufheller, 9);
+    for (const sg of [-1, 1]) {
+      box(richtung(sg * W.aufhellerAz, W.aufhellerWinkel), W.aufhellerGr, W.aufheller, 9);
+      if (W.kante > 0) box(richtung(sg * W.kanteAz, W.kanteWinkel), W.kanteGr, W.kante, 9);
+    }
     // Boden mit weichem Rand (Ringe nach außen dunkler) – eine harte Kante erschiene in Glas und Lack als scharfe Linie
     for (let i = 0; i < 12; i++) {
       const r0 = W.bodenR * (0.5 + i * 0.1), r1 = r0 + W.bodenR * 0.1, t = (i + 0.5) / 12, k = W.boden * (1 - t * t * (3 - 2 * t));
@@ -98,7 +106,7 @@ export function createStudioLicht(THREE, { scene, renderer, werte = STUDIO_WERTE
     const l = new THREE.PointLight('#ffffff', 0, 0, 2); l.name = 'Fotostudio Leuchte ' + (i + 1); l.visible = false; l.userData.nah = [i, sg]; scene.add(l); return l;
   }));
   const v = new THREE.Vector3(), dir = new THREE.Vector3(), achse = new THREE.Vector3(0, 1, 0);
-  const schluessel = () => JSON.stringify([werte.dunkel, werte.haupt, werte.hauptBreite, werte.hauptHoehe, werte.hauptWinkel, werte.decke, werte.deckeGr, werte.aufheller, werte.aufhellerAz, werte.aufhellerWinkel, werte.aufhellerGr, werte.boden, werte.bodenR, werte.bodenVersatz, werte.wand, werte.wandB]);
+  const schluessel = () => JSON.stringify([werte.dunkel, werte.haupt, werte.hauptBreite, werte.hauptHoehe, werte.hauptWinkel, werte.decke, werte.deckeGr, werte.aufheller, werte.aufhellerAz, werte.aufhellerWinkel, werte.aufhellerGr, werte.kante, werte.kanteAz, werte.kanteWinkel, werte.kanteGr, werte.boden, werte.bodenR, werte.bodenVersatz, werte.wand, werte.wandB]);
   let an = false;
   return {
     get an() { return an; },

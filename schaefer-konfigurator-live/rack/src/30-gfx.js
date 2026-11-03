@@ -135,7 +135,7 @@ const GFX = (() => {
     return memo('powder' + ral, () => powderPatch(new THREE.MeshPhysicalMaterial({
       name: `Pulverbeschichtung RAL ${ral}`, color: RAL[ral].hex,
       // abgeglichen an den Herstellerfotos: seidenmatter Lack mit Klarlackschicht, spiegelt die Softboxen weich
-      roughness: 0.39, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.33 })));
+      roughness: 0.49, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.33 })));
   }
   const M = {}, GLAS_DECKKRAFT = 0.39;   // Abdunklung durch die Scheibe (Herstellerfotos: Innenraum hinter Glas deutlich dunkler)
   function defineMaterials() {
