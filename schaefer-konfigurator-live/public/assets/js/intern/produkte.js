@@ -6,7 +6,8 @@
         Kachel- oder Listenansicht
      1b Datenqualität des Materialstamms (doppelte SAP-/Shop-Nummern, uneinheitliche Preise) – aufklappbar
      1c Fehlende Bilder für die Produktübersicht automatisch aus der Kundenansicht erstellen (titelbild.js)
-     1d Leiste „Preise im Konfigurator anzeigen“ (global, je Produkt) und Postfach für Anfragen (kundensicht.js)
+     1d Leiste „Preise im Konfigurator anzeigen“ (global, je Produkt), Postfach für Anfragen und Schalter
+        „Datenquelle“ echt/generiert (kundensicht.js); Liste filtert nach Herkunft (Standard: wie der Schalter)
      2. Neues Produkt: Name + Startpunkt wählen (Spind-Baukasten, eigenes GLB, Bilder, leer, Kopie)
         → öffnet den Produkt-Assistenten; „Mit KI importieren“ → ki-import.js
    ===================================================================== */
@@ -24,19 +25,21 @@ const FILTERS = [['alle', 'Alle'], ['online', 'Veröffentlicht'], ['entwurf', 'E
 const matchFilter = (p, f) => f === 'online' ? p.live : f === 'entwurf' ? p.hasDraft : f === 'offline' ? !p.live && p.status !== 'archiviert' : f === 'fehler' ? (p.offen?.fehler || 0) > 0 : f === 'archiv' ? p.status === 'archiviert' : p.status !== 'archiviert';
 const SORTS = { kategorie: 'Nach Kategorie', name: 'Name A–Z', geaendert: 'Zuletzt geändert', fehler: 'Offene Fehler zuerst' };
 const listState = (() => { try { return { q: '', f: 'alle', sort: 'kategorie', view: 'kacheln', ...JSON.parse(sessionStorage.getItem('produkte-liste') || '{}') }; } catch { return { q: '', f: 'alle', sort: 'kategorie', view: 'kacheln' }; } })();
+const ORIGINS = [['echt', 'Echte Daten'], ['generiert', 'Generiert'], ['alle', 'Alle']];
+const originBadge = p => p.herkunft === 'echt' ? '<span class="badge gruen" title="Aus echten Unterlagen">echt</span>' : '<span class="badge grau" title="Beispieldaten">generiert</span>';
 const keepState = () => { try { sessionStorage.setItem('produkte-liste', JSON.stringify(listState)); } catch { /* nur Komfort */ } };
 const imageOf = p => p.image || (p.rackModel ? '/rack/assets/thumbs/cut-model-' + p.rackModel + '.webp?v=tb2' : '');
 const issueBadge = p => p.offen?.fehler ? `<a class="badge rot" href="/intern/produkte/${encodeURIComponent(p.id)}?schritt=pruefen" title="Offene Fehler ansehen und beheben">${icon('warn', 's')} ${p.offen.fehler} Fehler</a>` : p.offen?.warnungen ? `<span class="badge gelb" title="Sollte geklärt werden">${p.offen.warnungen} Hinweis${p.offen.warnungen === 1 ? '' : 'e'}</span>` : '';
 function cardHtml(p) {
   const [c, t] = STATE(p), img = imageOf(p);
   return `<a class="card prod-card" data-pid="${esc(p.id)}" href="/intern/produkte/${encodeURIComponent(p.id)}">
-    <span class="im">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : icon('cube', 'xl')}<span class="badges"><span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf offen</span>' : ''}</span></span>
+    <span class="im">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : icon('cube', 'xl')}<span class="badges">${originBadge(p)}<span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf offen</span>' : ''}</span></span>
     <span class="bd"><span class="t-row"><b>${esc(p.name)}</b>${issueBadge(p)}</span><span class="small muted">${esc(p.tagline || p.category || '')}</span><span class="m"><span>${p.characteristics} Merkmale</span><span>${p.articles} Artikel</span><span>${p.konfigurationen} Konfigurationen</span>${p.draftUpdatedAt ? `<span>geändert ${relTime(p.draftUpdatedAt)}${p.draftUpdatedBy ? ' von ' + esc(p.draftUpdatedBy) : ''}</span>` : ''}</span></span></a>`;
 }
 function rowHtml(p) {
   const [c, t] = STATE(p), img = imageOf(p);
   return `<a class="prod-row" data-pid="${esc(p.id)}" href="/intern/produkte/${encodeURIComponent(p.id)}"><span class="im">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : icon('cube')}</span>
-    <span class="nm"><b>${esc(p.name)}</b><span class="small muted">${esc(p.tagline || p.id)}</span></span><span class="st"><span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf</span>' : ''}</span>
+    <span class="nm"><b>${esc(p.name)}</b><span class="small muted">${esc(p.tagline || p.id)}</span></span><span class="st">${originBadge(p)}<span class="badge ${c}">${t}</span>${p.hasDraft && p.publishedVersion ? '<span class="badge blau">Entwurf</span>' : ''}</span>
     <span class="is">${issueBadge(p) || '<span class="small muted">–</span>'}</span><span class="num small muted">${p.characteristics} Merkmale · ${p.articles} Artikel</span><span class="small muted">${p.draftUpdatedAt ? relTime(p.draftUpdatedAt) : ''}</span></a>`;
 }
 export async function render(el, params = {}) {
@@ -48,6 +51,7 @@ export async function render(el, params = {}) {
     + `<div class="prod-tools" role="search">
         <label class="prod-search">${icon('search', 's')}<input id="pq" type="search" placeholder="Produkt suchen – Name, Kategorie oder Kurzbezeichnung" value="${esc(listState.q)}" aria-label="Produkte durchsuchen"><kbd>/</kbd></label>
         <div class="chipsel" id="pf" role="group" aria-label="Filter">${FILTERS.map(([k, t]) => { const n = items.filter(p => matchFilter(p, k)).length; return `<button type="button" data-f="${k}" aria-pressed="${listState.f === k}">${t}<span class="cnt">${n}</span></button>`; }).join('')}</div>
+        <div class="chipsel" id="ph" role="group" aria-label="Herkunft">${ORIGINS.map(([k, t]) => `<button type="button" data-h="${k}" aria-pressed="${(listState.h || 'echt') === k}">${t}<span class="cnt">${k === 'alle' ? items.length : items.filter(p => p.herkunft === k).length}</span></button>`).join('')}</div>
         <div class="prod-tools-r"><select id="ps" aria-label="Sortierung">${Object.entries(SORTS).map(([k, t]) => `<option value="${k}" ${listState.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <div class="chipsel" role="group" aria-label="Ansicht"><button type="button" data-v="kacheln" aria-pressed="${listState.view === 'kacheln'}" title="Kacheln">${icon('grid', 's')}</button><button type="button" data-v="liste" aria-pressed="${listState.view === 'liste'}" title="Liste">${icon('menu', 's')}</button></div></div>
       </div>
@@ -55,7 +59,8 @@ export async function render(el, params = {}) {
     + helpBox('Wie Änderungen sichtbar werden', 'Bearbeitungen werden erst mit „Als Entwurf speichern“ gesichert. Erst „Veröffentlichen“ macht den gespeicherten Entwurf für Kunden sichtbar.');
   const paintList = () => {
     const q = listState.q.trim().toLowerCase();
-    const shown = items.filter(p => matchFilter(p, listState.f) && (!q || [p.name, p.category, p.tagline, p.id].some(x => String(x || '').toLowerCase().includes(q))));
+    const h = listState.h || 'echt';
+    const shown = items.filter(p => matchFilter(p, listState.f) && (h === 'alle' || p.herkunft === h) && (!q || [p.name, p.category, p.tagline, p.id].some(x => String(x || '').toLowerCase().includes(q))));
     const by = { name: (a, b) => a.name.localeCompare(b.name, 'de'), geaendert: (a, b) => String(b.draftUpdatedAt || '').localeCompare(String(a.draftUpdatedAt || '')), fehler: (a, b) => (b.offen?.fehler || 0) - (a.offen?.fehler || 0) || a.name.localeCompare(b.name, 'de'), kategorie: (a, b) => cats.indexOf(a.category || 'Ohne Kategorie') - cats.indexOf(b.category || 'Ohne Kategorie') || (a.sort || 0) - (b.sort || 0) };
     shown.sort(by[listState.sort] || by.kategorie);
     const one = listState.view === 'liste' ? rowHtml : cardHtml, wrap = html => listState.view === 'liste' ? `<div class="prod-list card">${html}</div>` : `<div class="prod-grid">${html}</div>`;
@@ -66,6 +71,10 @@ export async function render(el, params = {}) {
   };
   paintList();
   kundensichtBar($('#ksHost', el), items.filter(p => p.status !== 'archiviert'));
+  const setOrigin = h => { listState.h = h; keepState(); $$('#ph button', el).forEach(x => x.setAttribute('aria-pressed', x.dataset.h === h)); paintList(); };
+  $$('#ph button', el).forEach(b => b.onclick = () => setOrigin(b.dataset.h));
+  // Schalter „Datenquelle“ umgestellt oder Herkunft geändert: Liste folgt
+  $('#ksHost', el).addEventListener('datenquelle', e => setOrigin(e.detail));
   $('#pq', el).addEventListener('input', e => { listState.q = e.target.value; keepState(); paintList(); });
   $$('#pf button', el).forEach(b => b.onclick = () => { listState.f = b.dataset.f; keepState(); $$('#pf button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); paintList(); });
   $('#ps', el).onchange = e => { listState.sort = e.target.value; keepState(); paintList(); };

@@ -42,6 +42,8 @@ const admin = await unlocked(B);
 const adminPw = strongPw();
 assert.equal((await registerStaff(admin, { name: 'Bea Verwaltung', email: TEST_ADMIN, passwort: adminPw })).status, 200);
 assert.equal((await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: adminPw })).status, 200);
+// Die Preis-Tests laufen mit den generierten Beispielprodukten (Schalter „Datenquelle“)
+assert.equal((await admin.put('/api/intern/kundensicht', { datenquelle: 'generiert' })).status, 200);
 
 test('Ohne Freigabe: Katalog und Produkt ohne Preise; mit Ausnahme je Produkt mit Preisen', async () => {
   const g = await unlocked(B);

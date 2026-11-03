@@ -442,6 +442,13 @@ export function registerStaff(r) {
     await catalog.setProductStatus(params.id, b.status, user, b.expectedRevision);
     sendJson(res, 200, { ok: true });
   });
+  /* Datenherkunft: echt (echte Unterlagen) oder generiert (Beispieldaten) – entscheidet, ob der Schalter „Datenquelle“ das Produkt zeigt */
+  r.post('/api/intern/produkte/:id/herkunft', async (req, res, { user, params }) => {
+    requireStaff(user, 'freigabe');
+    await productFor(user, params.id);
+    const b = await readJson(req, 4096);
+    sendJson(res, 200, { ok: true, ...(await catalog.setOrigin(params.id, b.herkunft, user)) });
+  });
   r.post('/api/intern/produkte/:id/verwerfen', async (req, res, { user, params }) => {
     requireStaff(user, 'produkte');
     await productFor(user, params.id);

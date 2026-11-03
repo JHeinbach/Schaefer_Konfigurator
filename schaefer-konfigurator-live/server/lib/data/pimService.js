@@ -9,17 +9,24 @@
      3. Konfigurator-Lesen: Schränke, Schrank, Zubehör (mit Regeln/Modellen), Produktreihe mit gültigen Varianten
      4. Manuell gepflegtes (vom Import nie angefasst): Modell-/Bildzuordnung, Konfigurationsregeln
      5. Zubehör für die Rack-Engine (Server) und Produktliste für die Verwaltung
+     7. SAP-Konfigurationsmöglichkeiten (Merkmal → Werte): importieren (Typ sap-merkmale) und lesen
+     6. rackProduktAnlegen(): echtes Rack-Produkt „IS-1 Serverrack“ aus den PIM-Artikeln einer Reihe anlegen bzw. neu veröffentlichen
    Preise (list_price_net) werden nur an die Verwaltung ausgeliefert, nie an den Konfigurator.
    ===================================================================== */
 import { q, tx } from '../db.js';
 import { HttpError } from '../http.js';
 import { leseAnterosDatei, AnterosLeseFehler, inhaltsHash, UNTERSTUETZTE_RELATIONEN } from '../import/anteros-lesen.js';
 import crypto from 'node:crypto';
-import { registriereExternesZubehoer } from '../rack-engine.js';
+import { registriereExternesZubehoer, rackDefinitions } from '../rack-engine.js';
+import { rackProduktAusPim, PRODUKT_ID } from '../import/anteros-rack.js';
+import * as catalog from './catalogService.js';
+import { leseSapMerkmale, istSapListe } from '../import/sap-merkmale.js';
 
 /** @typedef {{ stufe: 'fehler' | 'warnung' | 'hinweis', text: string, zeile?: number, code?: string }} Meldung */
 const MAX_MELDUNGEN = 200;
 const num = (/** @type {unknown} */ v) => Number(v);
+/** Vergleich unabhängig von der Schlüsselreihenfolge (jsonb sortiert Schlüssel um) @param {unknown} v @returns {string} */
+const kanonisch = v => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x));
 /** Artikelnummer im Rack-Katalog: ohne führendes „B“ @param {string} code */
 export const artikelId = code => code.replace(/^B(?=\d)/, '');
 
@@ -37,6 +44,7 @@ export async function importieren(o) {
   const typ = ['produkte', 'relationen', 'reihe'].includes(String(o.typ)) ? /** @type {'produkte' | 'relationen' | 'reihe'} */ (o.typ) : '';
   const vorschau = !!o.vorschau;
   const sha = crypto.createHash('sha256').update(o.buf).digest('hex');
+  if (o.typ === 'sap-merkmale' || (!o.typ && !/\.xml$/i.test(o.dateiname) && istSapListe(o.buf, o.dateiname))) return sapImportieren(o, modus, sha);
   /** @type {import('../import/anteros-lesen.js').PimLesung} */
   let l;
   try { l = leseAnterosDatei(o.buf, o.dateiname, typ); }
@@ -302,4 +310,89 @@ export async function engineAktualisieren(erzwingen = false) {
   engineStand = Date.now();
   try { registriereExternesZubehoer(await zubehoerFuerEngine()); }
   catch (e) { engineStand = 0; console.error('PIM-Zubehör für die Rack-Engine nicht geladen:', /** @type {Error} */ (e).message); }
+}
+
+/* ---------------------------------------------------------------------
+   6. Echtes Rack-Produkt aus den PIM-Daten
+   --------------------------------------------------------------------- */
+/** Produktdefinition aus den Artikeln einer Reihe (ohne Schreiben) @param {string} reiheCode */
+export async function rackProduktVorschau(reiheCode) {
+  const s = await q.one('SELECT * FROM pim_product_series WHERE code = $1', reiheCode);
+  if (!s) throw new HttpError(404, 'Diese Produktreihe gibt es noch nicht.', { hinweis: 'Zuerst den Produktexport mit Angabe der Produktreihe importieren.', code: 'unbekannt' });
+  const rows = await q.all(`SELECT code, name, params, attributes, active FROM pim_products WHERE series_code = $1 AND data_status = 'vollstaendig' ORDER BY code`, reiheCode);
+  const basis = /** @type {Record<string, any>} */ (rackDefinitions().find(d => /** @type {any} */ (d).rack?.model === 'is1server'));
+  const out = rackProduktAusPim({ basis, reihe: { code: s.code, name: s.name, titel: s.title, beschreibung: s.description },
+    artikel: rows.map(r => ({ code: r.code, name: r.name, parameter: r.params, attributes: r.attributes, aktiv: r.active })) });
+  if (!out.artikel.length) throw new HttpError(422, 'In dieser Reihe gibt es keine bestellbaren IS-1-Serverracks.', { hinweis: 'Geprüft werden aktive Artikel mit Maßen, Farbe und Artikelnummer im Schema B50… (Verwendung nicht „intern“).', code: 'pim_keine_artikel' });
+  return out;
+}
+/** Anlegen oder neu veröffentlichen – nur wenn sich etwas geändert hat; ein offener Entwurf wird nie überschrieben.
+    @param {string} reiheCode @param {{ name: string, email: string }} actor */
+export async function rackProduktAnlegen(reiheCode, actor) {
+  const out = await rackProduktVorschau(reiheCode);
+  const def = /** @type {import('./domain.types.js').ProductDefinition} */ (/** @type {unknown} */ (out.definition));
+  let p = await catalog.productRow(PRODUKT_ID), neu = false;
+  if (!p) { await catalog.importDraft(def, actor); neu = true; p = await catalog.productRow(PRODUKT_ID); }
+  else {
+    if (p.draft) throw new HttpError(409, 'Für das Produkt „IS-1 Serverrack“ ist gerade ein Entwurf offen.', { hinweis: 'Den Entwurf im Produkt-Assistenten veröffentlichen oder verwerfen, dann erneut übernehmen.', code: 'entwurf_offen' });
+    const alt = await catalog.publishedDefinition(PRODUKT_ID);
+    const ohne = (/** @type {any} */ d) => { const x = { ...d }; delete x._version; delete x._publishedAt; delete x.sources; return kanonisch(x); };
+    if (alt && ohne(alt) === ohne(def)) { await catalog.setOrigin(PRODUKT_ID, 'echt', actor); return { id: PRODUKT_ID, neu: false, version: alt._version, unveraendert: true, artikel: out.artikel.length, uebersprungen: out.uebersprungen }; }
+    await catalog.saveDraft(PRODUKT_ID, def, actor, p.draft_revision);
+    p = await catalog.productRow(PRODUKT_ID);
+  }
+  if (!p) throw new HttpError(500, 'Das Produkt konnte nicht angelegt werden.', { code: 'pim_rack' });
+  const v = await catalog.publishProduct(PRODUKT_ID, actor, `Aus ANTEROS-Reihe ${reiheCode}: ${out.artikel.length} Artikel`, p.draft_revision);
+  await catalog.setOrigin(PRODUKT_ID, 'echt', actor);
+  return { id: PRODUKT_ID, neu, version: v.version, unveraendert: false, artikel: out.artikel.length, uebersprungen: out.uebersprungen };
+}
+
+/* ---------------------------------------------------------------------
+   7. SAP-Konfigurationsmöglichkeiten
+   --------------------------------------------------------------------- */
+/** @param {{ buf: Buffer, dateiname: string, vorschau?: boolean, von?: string, quelle?: string }} o @param {'voll' | 'delta'} modus @param {string} sha */
+async function sapImportieren(o, modus, sha) {
+  const vorschau = !!o.vorschau;
+  /** @type {ReturnType<typeof leseSapMerkmale>} */
+  let l;
+  try { l = leseSapMerkmale(o.buf, o.dateiname); }
+  catch (e) { throw new HttpError(422, /** @type {Error} */ (e).message, { hinweis: /** @type {any} */ (e).hint || 'Bitte die SAP-Liste prüfen.', code: 'sap_datei' }); }
+  const z = { zeilen: l.zeilen, neu: 0, aktualisiert: 0, unveraendert: 0, fehlerhaft: l.fehler.length, deaktiviert: 0, unvollstaendig: 0, doppelt: 0 };
+  /** @type {Meldung[]} */
+  const meldungen = [...l.fehler.map(f => ({ stufe: /** @type {'fehler'} */ ('fehler'), ...f })), ...l.warnungen.map(f => ({ stufe: /** @type {'warnung'} */ ('warnung'), ...f }))].slice(0, MAX_MELDUNGEN);
+  const lauf = async () => {
+    /** @type {number | null} */ let runId = null;
+    if (!vorschau) runId = num((await q.one(`INSERT INTO pim_import_runs(file_name, file_sha256, import_type, mode, source, status, started_by) VALUES($1,$2,'sap-merkmale',$3,$4,'abgeschlossen',$5) RETURNING id`, o.dateiname.slice(0, 300), sha, modus, o.quelle || 'upload', o.von || '')).id);
+    const w = (/** @type {string} */ sql, /** @type {any[]} */ ...p) => (vorschau ? Promise.resolve(0) : q.run(sql, ...p));
+    const bestand = new Map((await q.all('SELECT id, class_name, characteristic, value, characteristic_name, value_name, attributes, active FROM sap_option_values')).map(r => [`${r.class_name}\u0000${r.characteristic}\u0000${r.value}`, r]));
+    const gesehen = new Set(), klassen = new Set();
+    for (const v of l.werte) {
+      const k = `${v.klasse}\u0000${v.merkmal}\u0000${v.wert}`; gesehen.add(k); klassen.add(v.klasse);
+      const alt = bestand.get(k);
+      if (!alt) { z.neu++; await w(`INSERT INTO sap_option_values(class_name, characteristic, characteristic_name, value, value_name, attributes, last_import_run_id) VALUES($1,$2,$3,$4,$5,$6,$7)`, v.klasse, v.merkmal, v.merkmalName, v.wert, v.wertName, JSON.stringify(v.attributes), runId); }
+      else if (alt.active && alt.characteristic_name === v.merkmalName && alt.value_name === v.wertName && kanonisch(alt.attributes) === kanonisch(v.attributes)) z.unveraendert++;
+      else { z.aktualisiert++; await w(`UPDATE sap_option_values SET characteristic_name=$2, value_name=$3, attributes=$4, active=true, last_import_run_id=$5, updated_at=now() WHERE id=$1`, alt.id, v.merkmalName, v.wertName, JSON.stringify(v.attributes), runId); }
+    }
+    // Vollständige Liste: Werte der Klassen in der Datei, die fehlen, werden deaktiviert (nie gelöscht)
+    if (modus === 'voll') for (const [k, r] of bestand) if (r.active && klassen.has(r.class_name) && !gesehen.has(k)) { z.deaktiviert++; await w('UPDATE sap_option_values SET active=false, last_import_run_id=$2, updated_at=now() WHERE id=$1', r.id, runId); }
+    const status = z.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen';
+    if (runId) await q.run('UPDATE pim_import_runs SET status = $2, counts = $3, messages = $4 WHERE id = $1', runId, status, JSON.stringify(z), JSON.stringify(meldungen));
+    return { runId, status };
+  };
+  const { runId, status } = vorschau ? await lauf() : await tx(lauf);
+  const merkmale = new Set(l.werte.map(v => v.merkmal)).size;
+  return { lauf: runId, vorschau, typ: 'sap-merkmale', format: l.format, modus, reihe: '', status, zaehler: z, meldungen: [{ stufe: /** @type {'hinweis'} */ ('hinweis'), text: `${merkmale} Merkmale mit ${l.werte.length} Werten erkannt.` }, ...meldungen] };
+}
+/** Konfigurationsmöglichkeiten aus SAP, gruppiert nach Klasse und Merkmal @param {{ klasse?: string, alle?: boolean }} [f] */
+export async function sapMerkmale(f = {}) {
+  const rows = await q.all(`SELECT class_name, characteristic, characteristic_name, value, value_name, active FROM sap_option_values ${f.alle ? '' : 'WHERE active'} ORDER BY class_name, characteristic, id`);
+  /** @type {Map<string, { klasse: string, merkmal: string, bezeichnung: string, werte: { wert: string, bezeichnung: string, aktiv: boolean }[] }>} */
+  const m = new Map();
+  for (const r of rows) {
+    if (f.klasse && r.class_name !== f.klasse) continue;
+    const k = `${r.class_name}\u0000${r.characteristic}`;
+    if (!m.has(k)) m.set(k, { klasse: r.class_name, merkmal: r.characteristic, bezeichnung: r.characteristic_name, werte: [] });
+    /** @type {any} */ (m.get(k)).werte.push({ wert: r.value, bezeichnung: r.value_name, aktiv: r.active });
+  }
+  return [...m.values()];
 }

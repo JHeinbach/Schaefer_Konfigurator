@@ -71,3 +71,20 @@ Zeitgesteuerter Import, Verzeichnis, SFTP: `pimService.importieren()` ist quelle
 4. Weitere Beziehungstypen (Ersatzteile, „Zubehör von“, Zubehör Produktreihe, Stücklisten), falls gewünscht.
 5. Einbauregeln (Mengen, Kompatibilität, Montageposition, Abhängigkeiten) liegen im PIM nicht vor und werden in `pim_configuration_rules` gepflegt.
 6. Preise: Listenpreis ist im Export leer; ein verbindlicher Preis kommt weiterhin aus Konfigurator/SAP.
+
+## Echte und generierte Daten (Migration 0016)
+
+* Jedes Produkt hat eine **Herkunft**: `echt` (aus echten Unterlagen, z. B. ANTEROS-Export) oder `generiert` (Beispieldaten). Bestehende Produkte sind generiert, der **Kleiderspind BA26** ist echt, ebenso das neue **IS-1 Serverrack**. Neu angelegte Produkte starten als generiert.
+* **Schalter „Datenquelle“** im Mitarbeiterbereich → Produkte (Leiste über der Liste, Recht „freigabe“): Standard **Echte Daten** – beide Konfiguratoren zeigen nur echte Produkte; **Generierte Daten** zeigt nur die Beispieldaten. Gespeicherte Konfigurationen bleiben in beiden Fällen aufrufbar.
+* **Herkunft je Produkt** (Knopf in derselben Leiste) legt fest, welches Produkt als echt gilt. Die Produktliste filtert nach Herkunft und zeigt sie als Abzeichen.
+
+## IS-1 Serverrack aus den echten Artikeln
+
+Das Produkt `rack-is1-anteros` entsteht aus den Artikeln der Reihe `is-1_serverracks`: 48 bestellbare Ausführungen (Breite 700/800 mm, 25/43/47 HE, Tiefe 900/1.000/1.200 mm, RAL 7035/9005, mit/ohne Seitenwände). Wählbar sind nur die **12 vorhandenen Maßkombinationen** (`rack.allowed.combos`); die Bestellnummer des Konfigurators entspricht genau dem ANTEROS-Code, jede andere Nummer meldet „kein Artikel in ANTEROS“. Nicht übernommen: Artikel mit Verwendung „intern“ (4 Dummys, B50822120606001). Keine Preise (im Export leer → „Auf Anfrage“), keine Vorlagen, keine Bilder.
+
+* Startdatei `data/seed/products/19-rack-is1-anteros.json` (wird beim Start in jeder Umgebung angelegt): `npm run anteros:rack -- Produktexport.xlsx Reihenexport.xlsx`, danach `npm run db:seed-sql`.
+* Nach einem neuen Export: Importverwaltung → Produktexport mit Reihe `is-1_serverracks` importieren → „Rack-Produkt aus echten Daten“ → **Übernehmen und veröffentlichen**. Unveränderte Daten erzeugen keine neue Version, ein offener Entwurf wird nie überschrieben.
+
+## SAP-Konfigurationsmöglichkeiten
+
+Upload in derselben Importverwaltung (Art „SAP-Konfigurationsmöglichkeiten“, wird bei passenden Spalten auch automatisch erkannt). Erwartet wird eine XLSX/CSV-Liste mit **Merkmal** und **Wert**, optional **Klasse**, **Merkmalbezeichnung**, **Wertbezeichnung** (auch SAP-Namen ATNAM/ATBEZ/ATWRT/ATWTB). Die Kopfzeile darf in den ersten 10 Zeilen stehen; leere Klasse/Merkmal-Zellen erben von der Zeile darüber; weitere Spalten bleiben erhalten. Gespeichert in `sap_option_values`, Übersicht auf der Importseite und unter `GET /api/intern/pim/sap-merkmale`. Vollständige Liste deaktiviert fehlende Werte der enthaltenen Klassen, löscht nie. **Noch offen:** Zuordnung der SAP-Merkmale zu den Auswahlmöglichkeiten im Konfigurator – sobald die echte Liste vorliegt.

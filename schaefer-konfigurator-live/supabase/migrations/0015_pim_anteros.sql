@@ -16,7 +16,7 @@ CREATE TABLE pim_import_runs (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   file_name text NOT NULL CHECK (length(file_name) <= 300),
   file_sha256 text NOT NULL,
-  import_type text NOT NULL CHECK (import_type IN ('produkte', 'relationen', 'reihe')),
+  import_type text NOT NULL CHECK (import_type IN ('produkte', 'relationen', 'reihe', 'sap-merkmale')),
   mode text NOT NULL CHECK (mode IN ('voll', 'delta')),
   source text NOT NULL DEFAULT 'upload' CHECK (source IN ('upload', 'verzeichnis', 'sftp')),
   scope text NOT NULL DEFAULT '' CHECK (length(scope) <= 200),

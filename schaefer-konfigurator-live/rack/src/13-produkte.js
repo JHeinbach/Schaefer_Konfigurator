@@ -7,7 +7,8 @@
         erlaubte Breiten/Höhen/Tiefen/Farben, Vorlagen und Preise je Bestellnummer.
      2. Startdefinitionen: rackDefinition(model) – die sechs Katalog-Grundmodelle mit Vorlagen
         und den öffentlichen Shop-Preisen (Erstbefüllung der Datenbank, Rückfall ohne Server)
-     3. Einschränkungen: allowedEntry() (Portfolio), allowedColors(), allowedNt()
+     3. Einschränkungen: allowedEntry() (Portfolio, bei echten Daten nur vorhandene Maßkombinationen), allowedColors(), allowedNt()
+        rack.articles: Bestellnummern, die es laut PIM (ANTEROS) wirklich gibt – articleStatus() meldet alles andere
      4. Merkmalsbewertung für SAP und Verlauf: rackSummary(state)
      5. Eindeutiger Schlüssel einer Auswahl: rackCanonical(state)
 
@@ -33,7 +34,10 @@ function rackProduct(def) {
   return {
     id: String(def.id), model: r.model, name: String(def.name || MODELS[r.model].name), line: String(def.tagline || MODELS[r.model].line),
     description: String(def.description || ''), image: def._cover || (def.images || [])[0] || null, version: def._version || null, draft: !!def._draft,
-    allowed: { widths: numList(a.widths), hes: numList(a.hes), depths: numList(a.depths), colors: strList(a.colors), ntVariants: strList(a.ntVariants) },
+    allowed: { widths: numList(a.widths), hes: numList(a.hes), depths: numList(a.depths), colors: strList(a.colors), ntVariants: strList(a.ntVariants),
+      // Maßkombinationen [Breite, HE, Tiefe] aus echten Artikeln: nur diese Schränke sind wählbar (nicht jede Kombination der Einzelwerte)
+      combos: (Array.isArray(a.combos) ? a.combos : []).map(numList).filter(c => c.length === 3) },
+    articles: strList(r.articles), herkunft: def.herkunft === 'echt' ? 'echt' : '',
     presets: (Array.isArray(r.presets) ? r.presets : []).filter(p => p && p.id && p.state && typeof p.state === 'object')
       .map(p => ({ id: String(p.id), name: String(p.name || p.id), text: String(p.text || ''), state: p.state })),
     definition: def, modelSettings: def.model || {}, prices, priceNote: String(r.priceNote || ''),
@@ -86,6 +90,7 @@ function rackDefinition(model) {
 function allowedEntry(s, e) {
   const p = productOf(s); if (!p) return true;
   const a = p.allowed;
+  if (a.combos.length && (e.dbl || !a.combos.some(c => c[0] === e.w && c[1] === e.he && c[2] === e.d))) return false;
   return (!a.widths.length || a.widths.includes(e.w)) && (!a.hes.length || a.hes.includes(e.he)) && (!a.depths.length || a.depths.includes(e.d));
 }
 function allowedColors(s) {

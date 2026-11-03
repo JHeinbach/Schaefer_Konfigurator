@@ -13,6 +13,8 @@
         GET  /api/intern/pim/importe, /api/intern/pim/importe/:id
         GET  /api/intern/pim/artikel
      3. Manuell gepflegt (Recht „freigabe“): PUT /api/intern/pim/artikel/:code/assets, PUT /api/intern/pim/regeln
+     5. SAP-Konfigurationsmöglichkeiten (Upload über /pruefen bzw. /importieren mit typ=sap-merkmale): GET /api/intern/pim/sap-merkmale
+     4. Echtes Rack-Produkt aus einer Reihe: GET /api/intern/pim/rack-produkt/:reihe (Vorschau), POST … (anlegen/veröffentlichen)
 
    Datenzugriff ausschließlich über server/lib/data/pimService.js – hier steht kein SQL.
    ===================================================================== */
@@ -69,6 +71,20 @@ export function registerPim(r) {
     verwaltung(user);
     await pim.assetSetzen(clip(params.code, 80), await readJson(req, 20000), user.email);
     sendJson(res, 200, { ok: true });
+  });
+  /* 4. Rack-Produkt */
+  r.get('/api/intern/pim/rack-produkt/:reihe', async (req, res, { user, params }) => {
+    verwaltung(user);
+    const out = await pim.rackProduktVorschau(clip(params.reihe, 80));
+    sendJson(res, 200, { artikel: out.artikel, uebersprungen: out.uebersprungen, auswahl: out.definition.rack.allowed, name: out.definition.name });
+  });
+  r.post('/api/intern/pim/rack-produkt/:reihe', async (req, res, { user, params }) => {
+    verwaltung(user);
+    sendJson(res, 200, await pim.rackProduktAnlegen(clip(params.reihe, 80), user));
+  });
+  r.get('/api/intern/pim/sap-merkmale', async (req, res, { user, query }) => {
+    verwaltung(user);
+    sendJson(res, 200, { items: await pim.sapMerkmale({ klasse: clip(query.get('klasse'), 120), alle: query.get('alle') === '1' }) });
   });
   r.put('/api/intern/pim/regeln', async (req, res, { user }) => {
     verwaltung(user);
