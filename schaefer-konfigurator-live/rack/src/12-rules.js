@@ -98,6 +98,9 @@ function deviceStatus(type, s) {
 
 /* ---------- Zubehör-Regeln ---------- */
 function accessoryStatus(p, s) {
+  // Produkt aus echten Daten (Bestellnummern laut ANTEROS): nur Zubehör, das ANTEROS diesem Schrank zuordnet
+  const real = productOf(s);
+  if (real && real.articles && real.articles.length && !(p.pimFor || []).includes(articleNumber(s))) return { ok: false, reason: 'laut ANTEROS kein Zubehör dieses Schranks' };
   const f = p.fits;
   if (f) {
     if (f.series && !f.series.includes(s.series)) return { ok: false, reason: `nur für ${f.series.map(x => SERIES[x]?.short || x).join(', ')}` };

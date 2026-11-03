@@ -366,19 +366,24 @@ prod({ id: '7809410', name: 'TITANUS RACK·SENS 2 HE mit Löschung (NOVEC 1230)'
 
 const PRODUCT_INDEX = new Map(P.map(p => [p.id, p]));
 function productById(id) { return PRODUCT_INDEX.get(id); }
-/* Zusätzliche Artikel von außen (Zubehör aus den PIM-Daten, ANTEROS). Bekannte Artikel bleiben unverändert;
-   neue erscheinen ohne 3D-Modell, Preis und Maße im Zubehör. Browser (14-pim.js) und Server (rack-engine.js) nutzen dieselbe Funktion. */
+/* Zusätzliche Artikel von außen (Zubehör aus den PIM-Daten, ANTEROS). Neue erscheinen ohne 3D-Modell, Preis und Maße im Zubehör.
+   fuer: Schränke (Bestellnummern), denen ANTEROS das Zubehör zuordnet – bei Produkten aus echten Daten gilt nur diese Zuordnung
+   (accessoryStatus, 12-rules.js). Bekannte Katalogartikel behalten Modell und Angaben; mit echt: true tragen sie den ANTEROS-Namen.
+   Browser (14-pim.js) und Server (rack-engine.js) nutzen dieselbe Funktion. Rückgabe: Anzahl neuer oder geänderter Einträge. */
 function registerExternalProducts(list) {
-  let added = 0;
+  let changed = 0;
   for (const e of Array.isArray(list) ? list : []) {
     const id = String(e && e.id || '').trim();
     if (!id || id.length > 80) continue;
-    const have = PRODUCT_INDEX.get(id);
-    if (have) { if (have.pim && e.name) have.name = String(e.name).slice(0, 400); continue; }
-    const p = { id, name: String(e.name || id).slice(0, 400), cat: 'acc', sub: String(e.sub || 'PIM-Zubehör'), specs: {}, pim: true, pimCode: String(e.code || ''), pimText: String(e.text || '').slice(0, 2000) };
-    P.push(p); PRODUCT_INDEX.set(id, p); added++;
+    const fuer = (Array.isArray(e.fuer) ? e.fuer : []).map(String).filter(Boolean);
+    let p = PRODUCT_INDEX.get(id);
+    if (!p) { p = { id, name: String(e.name || id).slice(0, 400), cat: 'acc', sub: String(e.sub || 'PIM-Zubehör'), specs: {}, pim: true, pimCode: String(e.code || ''), pimText: String(e.text || '').slice(0, 2000) }; P.push(p); PRODUCT_INDEX.set(id, p); changed++; }
+    else if ((p.pim || e.echt) && e.name && p.name !== String(e.name).slice(0, 400)) { if (!p.pim) p.katalogName = p.katalogName || p.name; p.name = String(e.name).slice(0, 400); changed++; }
+    const before = (p.pimFor || []).length;
+    p.pimFor = [...new Set([...(p.pimFor || []), ...fuer])];
+    if (p.pimFor.length !== before) changed++;
   }
-  return added;
+  return changed;
 }
 function productsFor(s, filter = {}) {
   // Passend = Maße/Baureihe/Aufstellung erfüllt; Konflikte mit bereits gewähltem Zubehör bleiben sichtbar (mit Begründung)
