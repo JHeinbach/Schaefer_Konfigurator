@@ -46,7 +46,7 @@ function createRackScenery({ container: scenery }) {
       x.fillStyle = g; x.fillRect(0, 0, w, h);
     });
     const spot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: spotTex, toneMapped: false, depthWrite: false }));
-    spot.position.y = -0.002; spot.renderOrder = -1; spot.name = 'Studioboden'; spot.visible = false; scenery.add(spot);   // Studio: nahtlose Hohlkehle (Hintergrundfarbe), nur Schatten auf dem Boden
+    spot.position.y = -0.002; spot.renderOrder = -1; spot.name = 'Studioboden'; scenery.add(spot);
     const rooms = {};
     function room(dark) {
       const k = dark ? 'dc' : 'room'; if (rooms[k]) return rooms[k];
@@ -231,10 +231,10 @@ function createRackScenery({ container: scenery }) {
     }
 
   return { doors: Doors, shots: SHOTS, shotPose, shotDoors, anchors, drawSwings, createScenery: createRackScenery,
-    bindModel(group) { rackPresentation(THREE, group, Doors.list, productOf(App.state)?.modelSettings); GFX.innenraumMarkieren(group, { lochtuerVorn: App.state.doorFront === 'perf' }); },
+    bindModel(group) { rackPresentation(THREE, group, Doors.list, productOf(App.state)?.modelSettings); },
   };
 })();
-const Stage = createProductStage({ GFX, getApp: () => App, adapter: RackStageAdapter, studio: true });
+const Stage = createProductStage({ GFX, getApp: () => App, adapter: RackStageAdapter });
 // Drückpunkt und Klick auf die Tür selbst wirken gleich: Tür öffnen bzw. schließen, Türen-Knopf mitführen
 const syncDoorUi = () => setTimeout(() => { const any = Stage.Doors.list.some(d => d.target > 0.01); App.ui.doors = any; $('#tDoors').setAttribute('aria-pressed', any); Shell.scenePanel.refresh(); }, 0);
 Stage.onHotspot(({ anim }) => { const d = Stage.Doors.list.find(d => d.id === anim); if (d) { Stage.Doors.toggle(d); Stage.invalidate(true); syncDoorUi(); } });

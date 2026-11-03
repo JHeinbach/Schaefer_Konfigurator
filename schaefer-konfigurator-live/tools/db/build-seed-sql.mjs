@@ -33,13 +33,13 @@ const json = (v, tag = 'j') => { const t = JSON.stringify(v); if (t.includes(`$$
    --------------------------------------------------------------------- */
 const seeds = seedProducts();
 const partA = [];
-for (const { def, status, sort } of seeds) {
+for (const { def, status, sort, herkunft } of seeds) {
   if (status === 'entwurf') {
-    partA.push(`INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area)
-  VALUES (${lit(def.id)}, ${lit(def.name)}, 'DRAFT', ${sort}, ${json(def)}, 1, now(), 'Erstbefüllung', 'Erstbefüllung', ${lit(areaOf(def))}) ON CONFLICT (id) DO NOTHING;`);
+    partA.push(`INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area, data_origin)
+  VALUES (${lit(def.id)}, ${lit(def.name)}, 'DRAFT', ${sort}, ${json(def)}, 1, now(), 'Erstbefüllung', 'Erstbefüllung', ${lit(areaOf(def))}, ${lit(herkunft)}) ON CONFLICT (id) DO NOTHING;`);
   } else {
-    partA.push(`INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by, area)
-  VALUES (${lit(def.id)}, ${lit(def.name)}, ${lit(status === 'live' ? 'LIVE' : 'DRAFT')}, ${sort}, 1, 1, 'Erstbefüllung', ${lit(areaOf(def))}) ON CONFLICT (id) DO NOTHING;
+    partA.push(`INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by, area, data_origin)
+  VALUES (${lit(def.id)}, ${lit(def.name)}, ${lit(status === 'live' ? 'LIVE' : 'DRAFT')}, ${sort}, 1, 1, 'Erstbefüllung', ${lit(areaOf(def))}, ${lit(herkunft)}) ON CONFLICT (id) DO NOTHING;
 INSERT INTO product_versions(product_id, version, definition, published_by, note)
   VALUES (${lit(def.id)}, 1, ${json(def)}, 'Erstbefüllung', 'Startprodukt der Live-Umgebung') ON CONFLICT (product_id, version) DO NOTHING;`);
   }

@@ -74,7 +74,7 @@ export async function draftDefinition(id) {
 export function productListItem(p, def) {
   const d = def || p.draft || /** @type {Partial<ProductDefinition>} */ ({});
   return {
-    id: p.id, name: d.name || p.name, area: normArea(p.area), status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
+    id: p.id, name: d.name || p.name, area: normArea(p.area), herkunft: p.data_origin === 'echt' ? 'echt' : 'generiert', status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
     hasDraft: !!p.draft, revision: p.draft_revision, draftUpdatedAt: p.draft_updated_at, draftUpdatedBy: p.draft_updated_by,
     // Titelbild der Übersicht (Migration 0010) vor dem ersten Produktbild
     image: p.cover_image || (d.images || [])[0] || null, cover: p.cover_image ? { url: p.cover_image, auto: !!(p.cover_meta || {}).auto, v: Number((p.cover_meta || {}).v) || 1 } : null,
@@ -86,13 +86,15 @@ export function productListItem(p, def) {
   };
 }
 /** Katalog eines Bereichs: Kunden sehen nur Veröffentlichtes, Mitarbeiter zusätzlich Entwürfe (gekennzeichnet)
-    @param {{ kind: string } | null} user @param {ProductArea} [area] @param {{ withDefinition?: boolean }} [opts] Rack-Konfigurator braucht die Definitionen */
-export async function catalog(user, area = 'betrieb', { withDefinition = false } = {}) {
+    datenquelle: nur Produkte dieser Herkunft (Schalter in der Kundensicht, Migration 0016); ohne Angabe alle
+    @param {{ kind: string } | null} user @param {ProductArea} [area] @param {{ withDefinition?: boolean, datenquelle?: 'echt' | 'generiert' }} [opts] Rack-Konfigurator braucht die Definitionen */
+export async function catalog(user, area = 'betrieb', { withDefinition = false, datenquelle } = {}) {
   const staff = !!user && user.kind === 'staff';
   const rows = await q.all("SELECT * FROM products WHERE status <> 'ARCHIVED' AND area = $1 ORDER BY sort_order, name", normArea(area));
   const items = [];
   for (const p of rows) {
     if (!isLive(p) && !staff) continue;
+    if (datenquelle && (p.data_origin === 'echt' ? 'echt' : 'generiert') !== datenquelle) continue;
     const def = isLive(p) ? await publishedDefinition(p.id) : await draftDefinition(p.id);
     if (!def) continue;
     items.push({ ...productListItem(p, def), description: def.description || '', facts: def.facts || [], images: def.images || [], combinations: combinationCount(def), brand: def.brand || '',
@@ -348,14 +350,14 @@ export async function syncAllProjections() {
    6. Erstbefüllung
    --------------------------------------------------------------------- */
 export const SEED_DIR = path.join(ROOT, 'data', 'seed', 'products');
-/** Seed-Dateien lesen: [{ file, def, status: 'live'|'offline'|'entwurf', sort }] */
+/** Seed-Dateien lesen: [{ file, def, status: 'live'|'offline'|'entwurf', sort, herkunft: 'echt'|'generiert' (_herkunft) }] */
 export function seedProducts() {
   return fs.readdirSync(SEED_DIR).filter(f => f.endsWith('.json')).sort().map(file => {
     /** @type {ProductDefinition} */
     const def = JSON.parse(fs.readFileSync(path.join(SEED_DIR, file), 'utf8'));
-    const status = def._seedStatus || 'offline', sort = Number(def._sort) || 100;
-    delete def._seedStatus; delete def._sort;
-    return { file, def, status, sort };
+    const status = def._seedStatus || 'offline', sort = Number(def._sort) || 100, herkunft = def._herkunft === 'echt' ? 'echt' : 'generiert';
+    delete def._seedStatus; delete def._sort; delete def._herkunft;
+    return { file, def, status, sort, herkunft };
   });
 }
 /** @type {Promise<string[]> | null} */
@@ -364,7 +366,7 @@ let seeded = null;
 export function ensureSeed() {
   seeded ||= (async () => {
     /** @type {string[]} */ const added = [];
-    for (const { file, def, status, sort } of seedProducts()) {
+    for (const { file, def, status, sort, herkunft } of seedProducts()) {
       if (status !== 'entwurf') {
         const errors = blocking(checkDefinition(def));
         if (errors.length) throw new Error(`Startprodukt ${file} ist fehlerhaft: ${errors.map(e => e.message).join(' | ')}`);
@@ -377,6 +379,7 @@ export function ensureSeed() {
           ? await q.run("INSERT INTO products(id, name, status, sort_order, draft, draft_revision, draft_updated_at, draft_updated_by, created_by, area) VALUES($1,$2,'DRAFT',$3,$4,1,now(),'Erstbefüllung','Erstbefüllung',$5) ON CONFLICT (id) DO NOTHING", def.id, def.name, sort, JSON.stringify(def), areaOf(def))
           : await q.run("INSERT INTO products(id, name, status, sort_order, published_version, draft_revision, created_by, area) VALUES($1,$2,$3,$4,1,1,'Erstbefüllung',$5) ON CONFLICT (id) DO NOTHING", def.id, def.name, status === 'live' ? 'LIVE' : 'DRAFT', sort, areaOf(def));
         if (!ins) return;
+        if (herkunft === 'echt') await q.run("UPDATE products SET data_origin = 'echt' WHERE id = $1", def.id);
         if (status !== 'entwurf') await q.run("INSERT INTO product_versions(product_id, version, definition, published_by, note) VALUES($1, 1, $2, 'Erstbefüllung', 'Startprodukt der Live-Umgebung')", def.id, JSON.stringify(def));
         await syncProjection(def.id);
         added.push(def.id);
@@ -385,6 +388,16 @@ export function ensureSeed() {
     return added;
   })().catch(e => { seeded = null; throw e; });
   return seeded;
+}
+
+/** Datenherkunft eines Produkts festlegen (echt = aus echten Unterlagen, generiert = Beispieldaten)
+    @param {string} id @param {string} herkunft @param {{ email: string }} actor */
+export async function setOrigin(id, herkunft, actor) {
+  const h = herkunft === 'echt' ? 'echt' : herkunft === 'generiert' ? 'generiert' : null;
+  if (!h) throw new HttpError(400, 'Herkunft muss „echt“ oder „generiert“ sein.', { code: 'herkunft' });
+  if (!(await q.run('UPDATE products SET data_origin = $2 WHERE id = $1', id, h))) throw new HttpError(404, 'Dieses Produkt gibt es nicht.', { code: 'produkt_fehlt' });
+  await audit(actor.email, 'produkt-herkunft', id, { herkunft: h });
+  return { id, herkunft: h };
 }
 
 /* ---------------------------------------------------------------------

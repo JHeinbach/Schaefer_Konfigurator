@@ -28,6 +28,11 @@ const rackPost = (c, p, b) => c.post(p, b, RACK);
 
 /* 1. Erstbefüllung */
 test('Sechs Rack-Produkte im Bereich rack; Katalog Betriebseinrichtung ohne Racks', async () => {
+  // Echte Daten (Standard): nur das IS-1 Serverrack aus dem ANTEROS-Export
+  const echt = await rackGet(staff, '/api/katalog');
+  assert.deepEqual(echt.j.items.map(i => i.id), ['rack-is1-anteros']);
+  assert.equal(echt.j.items[0].herkunft, 'echt'); assert.equal(echt.j.items[0].definition.rack.articles.length, 48);
+  assert.equal((await staff.put('/api/intern/kundensicht', { datenquelle: 'generiert' })).status, 200);
   const rack = await rackGet(staff, '/api/katalog');
   assert.equal(rack.status, 200);
   assert.deepEqual(rack.j.items.map(i => i.id).sort(), ['rack-is1colo', 'rack-is1ip54', 'rack-is1network', 'rack-is1server', 'rack-nt', 'rack-px']);
@@ -40,7 +45,7 @@ test('Sechs Rack-Produkte im Bereich rack; Katalog Betriebseinrichtung ohne Rack
   const guest = await unlocked(B);
   assert.ok((await guest.get('/api/katalog')).j.items.some(i => i.external === '/rack'), 'Entwicklerzugang erreicht beide Kundenbereiche');
   const prod = await rackGet(staff, '/api/intern/produkte');
-  assert.equal(prod.j.items.length, 6); assert.equal(prod.j.bereich, 'rack'); assert.equal(prod.j.grundmodelle.length, 6);
+  assert.equal(prod.j.items.length, 7, 'Mitarbeiterliste zeigt echte und generierte Produkte'); assert.equal(prod.j.bereich, 'rack'); assert.equal(prod.j.grundmodelle.length, 6);
   assert.ok((await staff.get('/api/intern/produkte')).j.items.every(p => p.area === 'betrieb'));
 });
 

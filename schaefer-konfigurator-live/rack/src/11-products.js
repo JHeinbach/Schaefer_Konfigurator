@@ -93,6 +93,12 @@ function articleStatus(s) {
   if (s.series === 'px') page = { network: 55, backwall: 57, server: 59 }[pxKind(s)];
   if (s.series === 'nt') page = { std: 66, flat: 66, '3part': 68, mini: 70, slim: 72 }[s.ntVariant] || 66;
   const ok = s.series === 'nt' || !!portfolioEntry(s);
+  // Echte Daten: Gilt die Bestellnummer laut PIM (ANTEROS) als vorhandener Artikel?
+  const pp = typeof productOf === 'function' ? productOf(s) : null;
+  if (pp && pp.articles && pp.articles.length) {
+    const real = pp.articles.includes(art);
+    return { art, standard: real, label: real ? 'Artikel laut ANTEROS' : 'kein Artikel in ANTEROS', src: 'ANTEROS-Export' };
+  }
   return { art, standard: ok, label: ok ? 'Katalogartikel' : 'nicht im Katalog', src: `Katalog IT-Rack 05/2024, S. ${page}` };
 }
 
@@ -360,6 +366,20 @@ prod({ id: '7809410', name: 'TITANUS RACK·SENS 2 HE mit Löschung (NOVEC 1230)'
 
 const PRODUCT_INDEX = new Map(P.map(p => [p.id, p]));
 function productById(id) { return PRODUCT_INDEX.get(id); }
+/* Zusätzliche Artikel von außen (Zubehör aus den PIM-Daten, ANTEROS). Bekannte Artikel bleiben unverändert;
+   neue erscheinen ohne 3D-Modell, Preis und Maße im Zubehör. Browser (14-pim.js) und Server (rack-engine.js) nutzen dieselbe Funktion. */
+function registerExternalProducts(list) {
+  let added = 0;
+  for (const e of Array.isArray(list) ? list : []) {
+    const id = String(e && e.id || '').trim();
+    if (!id || id.length > 80) continue;
+    const have = PRODUCT_INDEX.get(id);
+    if (have) { if (have.pim && e.name) have.name = String(e.name).slice(0, 400); continue; }
+    const p = { id, name: String(e.name || id).slice(0, 400), cat: 'acc', sub: String(e.sub || 'PIM-Zubehör'), specs: {}, pim: true, pimCode: String(e.code || ''), pimText: String(e.text || '').slice(0, 2000) };
+    P.push(p); PRODUCT_INDEX.set(id, p); added++;
+  }
+  return added;
+}
 function productsFor(s, filter = {}) {
   // Passend = Maße/Baureihe/Aufstellung erfüllt; Konflikte mit bereits gewähltem Zubehör bleiben sichtbar (mit Begründung)
   return P.filter(p => {

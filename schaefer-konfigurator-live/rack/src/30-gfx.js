@@ -12,62 +12,6 @@ const GFX = (() => {
   const quality = { level: 'high' };   // 'standard' | 'high' | 'ultra'
 
   function init(r) { renderer = r; maxAniso = r.capabilities.getMaxAnisotropy(); }
-  // Durchsicht der Lochbleche in der Fernansicht: 0,3 = gedämpftes Schrankinnere (Raum, Rechenzentrum);
-  // im Fotostudio-Licht physikalisch offen (1,0) mit scharfem Lochraster wie auf den Herstellerfotos (product-stage.js ruft studioModus)
-  const STUDIO = { perfOffen: 1, innenFaktor: 0.24, innenFaktorLoch: 0.07, innenDurchsicht: 0, perfUnschaerfe: 0 }, PERF_NORMAL = 0.3, perfOffen = { value: PERF_NORMAL }, perfMip = { value: 0 };
-  /* Schrankinneres im Fotostudio-Licht: Das Gehäuse schattet das Licht ab. Hier wird alles im Schrankvolumen und jede Innenseite
-     des Gehäuses (Normale zeigt nach innen) mit einem Faktor abgedunkelt – gemeinsame Uniforms für alle Materialien, Außenflächen
-     (Lack, Dach, Seiten, Türen außen) bleiben unverändert. Mit Lochtür vorn fällt deutlich mehr Licht hinein als hinter Glas
-     (Herstellerfotos: Colocation-Schrank innen hell, Netzwerkschrank mit Glastür innen dunkel). */
-  const INNEN = { skpInnenMin: { value: new THREE.Vector3() }, skpInnenMax: { value: new THREE.Vector3() }, skpInnenAn: { value: 0 }, skpInnenFaktor: { value: STUDIO.innenFaktor }, skpInnenDurchsicht: { value: STUDIO.innenDurchsicht } };
-  let studioAn = false, hatBox = false, lochtuer = false;
-  function innenAnwenden() { INNEN.skpInnenAn.value = studioAn && hatBox ? 1 : 0; INNEN.skpInnenFaktor.value = lochtuer ? STUDIO.innenFaktorLoch : STUDIO.innenFaktor; INNEN.skpInnenDurchsicht.value = STUDIO.innenDurchsicht; }
-  // perfMip: Lochung in der Fernansicht etwas gröber gemittelt – sonst Streifen (Moiré), sobald die Tür stark durchsichtig ist
-  function studioModus(ein) { studioAn = !!ein; perfOffen.value = studioAn ? STUDIO.perfOffen : PERF_NORMAL; perfMip.value = studioAn ? STUDIO.perfUnschaerfe : 0; innenAnwenden(); }
-  const INNEN_VERTEX = `
-    #ifdef USE_INSTANCING
-      skpWPos = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
-    #else
-      skpWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
-    #endif`;
-  // Blickseite aus der Geometrie im Bild (nicht aus den Modellnormalen): Fläche zur Kamera gedreht, zeigt sie zur Schrankmitte, sieht man die Innenseite
-  const INNEN_SEITE = `
-    bool skpInnenseite() {
-      vec3 n = normalize( cross( dFdx( skpWPos ), dFdy( skpWPos ) ) );
-      if ( dot( n, cameraPosition - skpWPos ) < 0.0 ) n = -n;
-      return all( greaterThan( skpWPos, skpInnenMin - 0.005 ) ) && all( lessThan( skpWPos, skpInnenMax + 0.005 ) ) && dot( n, ( skpInnenMin + skpInnenMax ) * 0.5 - skpWPos ) > 0.0;
-    }`;
-  const INNEN_FRAGMENT = `
-    if ( skpInnenAn > 0.5 ) {
-      bool tief = all( greaterThan( skpWPos, skpInnenMin + 0.03 ) ) && all( lessThan( skpWPos, skpInnenMax - 0.03 ) );
-      bool innenseite = skpInnenseite();
-      if ( tief || innenseite ) { reflectedLight.directDiffuse *= skpInnenFaktor; reflectedLight.directSpecular *= skpInnenFaktor; reflectedLight.indirectDiffuse *= skpInnenFaktor; reflectedLight.indirectSpecular *= skpInnenFaktor; }
-    }`;
-  function innenPatch(m) {
-    if (m.userData.innenPatch || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;
-    m.userData.innenPatch = true;
-    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
-    m.onBeforeCompile = function (sh, r) {
-      if (prev) prev.call(this, sh, r);
-      Object.assign(sh.uniforms, INNEN);
-      sh.vertexShader = 'varying vec3 skpWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + INNEN_VERTEX);
-      sh.fragmentShader = '#define SKP_INNEN\nvarying vec3 skpWPos;\nuniform vec3 skpInnenMin;\nuniform vec3 skpInnenMax;\nuniform float skpInnenAn;\nuniform float skpInnenFaktor;\nuniform float skpInnenDurchsicht;\n'
-        + sh.fragmentShader.replace('void main() {', INNEN_SEITE + '\nvoid main() {').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + INNEN_FRAGMENT);
-    };
-    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : this.onBeforeCompile.toString()) + '|innen2'; };
-    m.needsUpdate = true;
-  }
-  function innenraumMarkieren(group, { lochtuerVorn = false } = {}) {
-    const racks = (group.userData && group.userData.racks) || [];
-    hatBox = racks.length > 0; lochtuer = !!lochtuerVorn;
-    if (hatBox) {
-      group.updateMatrixWorld(true);
-      const box = new THREE.Box3(); for (const r of racks) box.union(new THREE.Box3().setFromObject(r));
-      INNEN.skpInnenMin.value.copy(box.min); INNEN.skpInnenMax.value.copy(box.max);
-      group.traverse(o => { if (o.isMesh && o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) innenPatch(m); });
-    }
-    innenAnwenden();
-  }
 
   /* ---------------- Shader-Erweiterungen ---------------- */
   const NOISE_GLSL = `
@@ -88,15 +32,13 @@ const GFX = (() => {
     m.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>', WPOS_VERTEX);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE_GLSL)
-        // Struktur ausblenden, sobald sie kleiner als ein Bildpunkt wird – sonst flimmert der Lack körnig (Herstellerfotos: glatt, seidenmatt)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          float rkFein = clamp(1.6 - length(fwidth(vWPos * ${scale.toFixed(1)})), 0.0, 1.0);
-          roughnessFactor = clamp(roughnessFactor + (rk_noise(vWPos * ${scale.toFixed(1)}) - 0.5) * ${rough.toFixed(3)} * rkFein, 0.04, 1.0);`)
+          roughnessFactor = clamp(roughnessFactor + (rk_noise(vWPos * ${scale.toFixed(1)}) - 0.5) * ${rough.toFixed(3)}, 0.04, 1.0);`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           { vec3 q = vWPos * ${scale.toFixed(1)}; float n0 = rk_noise(q), nx = rk_noise(q + vec3(0.37,0.0,0.0)), ny = rk_noise(q + vec3(0.0,0.37,0.0));
-            normal = normalize(normal + vec3(nx - n0, ny - n0, 0.0) * ${bump.toFixed(3)} * 12.0 * rkFein); }`);
+            normal = normalize(normal + vec3(nx - n0, ny - n0, 0.0) * ${bump.toFixed(3)} * 12.0); }`);
     };
-    m.customProgramCacheKey = () => 'powder2' + scale + rough + bump;
+    m.customProgramCacheKey = () => 'powder' + scale + rough + bump;
     return m;
   }
   // Sendzimir-Verzinkung: Zinkblumen (Helligkeit/Rauheit großflächig variiert)
@@ -134,10 +76,9 @@ const GFX = (() => {
   function powder(ral) {
     return memo('powder' + ral, () => powderPatch(new THREE.MeshPhysicalMaterial({
       name: `Pulverbeschichtung RAL ${ral}`, color: RAL[ral].hex,
-      // abgeglichen an den Herstellerfotos: seidenmatter Lack mit Klarlackschicht, spiegelt die Softboxen weich
-      roughness: 0.49, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.33 })));
+      roughness: 0.5, metalness: 0.0, clearcoat: ral === '9005' ? 0.28 : 0.35, clearcoatRoughness: 0.42 })));
   }
-  const M = {}, GLAS_DECKKRAFT = 0.39;   // Abdunklung durch die Scheibe (Herstellerfotos: Innenraum hinter Glas deutlich dunkler)
+  const M = {};
   function defineMaterials() {
     M.zinc = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt', color: '#C9CED3', metalness: 0.92, roughness: 0.3 }));
     M.zincIn = zincPatch(new THREE.MeshStandardMaterial({ name: 'Stahl verzinkt (Innenausbau)', color: '#C4C9CE', metalness: 0.9, roughness: 0.34, envMapIntensity: 0.38 }));
@@ -161,13 +102,8 @@ const GFX = (() => {
     M.gold = new THREE.MeshStandardMaterial({ name: 'Kontakte', color: '#D4AF37', metalness: 1, roughness: 0.25 });
     M.copper = new THREE.MeshStandardMaterial({ name: 'Kupfer', color: '#B87333', metalness: 1, roughness: 0.3 });
     M.pcbGreen = new THREE.MeshStandardMaterial({ name: 'Leiterplatte', color: '#1F5E3A', roughness: 0.55 });
-    // Glas streut kein Licht (Grundfarbe schwarz – sonst wirkt es milchig): sichtbar ist nur die Spiegelung plus das, was dahinter liegt.
-    // Die Mischung skaliert die Spiegelung mit der Deckkraft, daher Spiegelstärke 1/Deckkraft → Spiegelung + (1 − Deckkraft) × Hintergrund.
-    M.glass = new THREE.MeshPhysicalMaterial({ name: 'ESG-Sicherheitsglas 3 mm', color: '#000000', metalness: 0, roughness: 0.03, transparent: true, opacity: GLAS_DECKKRAFT,
-      envMapIntensity: 1, side: THREE.DoubleSide, depthWrite: false, ior: 1.52, specularIntensity: 1 / GLAS_DECKKRAFT });
-    // Punktförmige Leuchten würden im glatten Glas als harter weißer Punkt erscheinen – Glas spiegelt nur die Umgebung (Softboxen, Raum)
-    M.glass.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= 0.0;'); };
-    M.glass.customProgramCacheKey = () => 'glasOhnePunktlicht';
+    M.glass = new THREE.MeshPhysicalMaterial({ name: 'ESG-Sicherheitsglas 3 mm', color: '#E8F0F2', metalness: 0, roughness: 0.03, transparent: true, opacity: 0.16,
+      envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false, ior: 1.52, specularIntensity: 1 });
     M.glassTint = c => memo('glassTint' + c, () => new THREE.MeshPhysicalMaterial({ name: 'Glas getönt', color: c, roughness: 0.05, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.3 }));
     M.clearPlastic = new THREE.MeshPhysicalMaterial({ name: 'Kunststoff transparent', color: '#DDE6EA', roughness: 0.15, transparent: true, opacity: 0.45, depthWrite: false });
     M.filterMat = new THREE.MeshStandardMaterial({ name: 'Filtermatte', color: '#E4E6E2', roughness: 1 });
@@ -401,18 +337,11 @@ const GFX = (() => {
         const prev = material.onBeforeCompile;
         m.onBeforeCompile = (sh, r) => {
           if (prev) prev.call(material, sh, r);
-          sh.uniforms.perfOffen = perfOffen; sh.uniforms.perfMip = perfMip;
-          sh.fragmentShader = 'uniform float perfOffen;\nuniform float perfMip;\n' + sh.fragmentShader
-            .replace('#include <alphamap_fragment>', '#ifdef USE_ALPHAMAP\n diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv, perfMip ).g;\n#endif')
-            .replace('#include <opaque_fragment>', `{
+          sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
             float cosT = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.05, 1.0);
             float tanT = sqrt(1.0 - cosT * cosT) / cosT;
-            float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * perfOffen;
-            #ifdef SKP_INNEN
-              // Lochblech auf der abgewandten Schrankseite (z. B. Rücktür, durch die Fronttür gesehen): im Studio dahinter kaum Licht – wie auf den Herstellerfotos
-              if ( skpInnenAn > 0.5 && skpInnenseite() ) openEff *= skpInnenDurchsicht;
-            #endif
-            diffuseColor.a = clamp(1.0 - openEff, 0.0, 1.0);
+            float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * 0.3;
+            diffuseColor.a = 1.0 - openEff;
           }
           #include <opaque_fragment>`);
         };
@@ -663,12 +592,10 @@ const GFX = (() => {
     const frame = mesh(holedPlate('fanframe' + d, R * 2.1, R * 2.1, mm(25), [circlePath(0, 0, R * 0.98)]), M.plasticBlack); g.add(frame);
     const hub = mesh(cyl(R * 0.3, R * 0.3, mm(22), 28), M.plasticBlack); hub.rotation.x = Math.PI / 2; g.add(hub);
     const rotor = new THREE.Group(); rotor.name = 'Rotor';
-    // Flügel von der Nabe (0,28 R) bis knapp an die Rahmenöffnung (0,93 R); Anstellwinkel um die eigene Längsachse
-    // (Reihenfolge ZYX), damit die Spitzen in der Lüfterebene bleiben und nicht durch Gitter oder Dach ragen
-    const bladeShape = new THREE.Shape(); bladeShape.moveTo(0, 0); bladeShape.bezierCurveTo(R * 0.18, R * 0.13, R * 0.4, R * 0.15, R * 0.65, R * 0.02);
-    bladeShape.bezierCurveTo(R * 0.44, -R * 0.15, R * 0.22, -R * 0.15, 0, -R * 0.05); bladeShape.lineTo(0, 0);
-    const bladeGeo = memo('blade2-' + d, () => { const bg = new THREE.ExtrudeGeometry(bladeShape, { depth: mm(1.4), bevelEnabled: false }); bg.translate(R * 0.28, 0, -mm(0.7)); return bg; });
-    for (let i = 0; i < 7; i++) { const b = mesh(bladeGeo, M.plasticBlack); b.rotation.set(0.32, 0, i * Math.PI * 2 / 7, 'ZYX'); rotor.add(b); }
+    const bladeShape = new THREE.Shape(); bladeShape.moveTo(0, 0); bladeShape.bezierCurveTo(R * 0.25, R * 0.18, R * 0.55, R * 0.2, R * 0.9, R * 0.02);
+    bladeShape.bezierCurveTo(R * 0.6, -R * 0.2, R * 0.3, -R * 0.2, 0, -R * 0.06); bladeShape.lineTo(0, 0);
+    const bladeGeo = memo('blade' + d, () => { const bg = new THREE.ExtrudeGeometry(bladeShape, { depth: mm(1.4), bevelEnabled: false }); bg.translate(R * 0.26, 0, 0); return bg; });
+    for (let i = 0; i < 7; i++) { const b = mesh(bladeGeo, M.plasticBlack); b.rotation.set(0.32, 0, i * Math.PI * 2 / 7); rotor.add(b); }
     g.add(rotor);   // Rotor statisch (keine Dauer-Animation)
     // Befestigung des Lüfters: 4 Blechschrauben mit Kreuzschlitz PH2 in den Rahmenecken
     for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const sc = mesh(FAST.panPH2(), M.vc); sc.name = 'Blechschraube PH2'; sc.position.set(sx * R * 0.88, sy * R * 0.88, mm(12.5)); sc.rotation.z = sx * 0.5 + sy; g.add(sc); }
@@ -772,7 +699,7 @@ const GFX = (() => {
   return {
     // maxAniso: gemeinsame Produktbühne (public/assets/js/product-stage.js) fragt die Texturfilterung ab
     maxAniso: () => maxAniso,
-    init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials, studioModus, innenraumMarkieren, STUDIO,
+    init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials,
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,
     perfSheet, perfPanel, attachLazyNear, buildPerfNear, rail19, holeStrip, slotPanel,

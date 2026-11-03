@@ -19,6 +19,8 @@ const staff = await unlocked(B);
 const pw = strongPw();
 assert.equal((await registerStaff(staff, { name: 'Titelbild Verwaltung', email: TEST_ADMIN, passwort: pw })).status, 200);
 assert.equal((await staff.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: pw })).status, 200);
+// Titelbild-Tests nutzen die generierten Beispielprodukte (Schalter „Datenquelle“)
+assert.equal((await staff.put('/api/intern/kundensicht', { datenquelle: 'generiert' })).status, 200);
 
 // Kleinstes gültiges PNG (1 × 1 Pixel, transparent)
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');

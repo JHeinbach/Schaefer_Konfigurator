@@ -188,6 +188,9 @@ test('Produkt aus Spind-Vorlage: Prüfung erklärt fehlende Artikel, Veröffentl
   r = await admin.put(`/api/intern/produkte/${id}`, { definition: def, expectedRevision: r.j.revision });
   pub = await admin.post(`/api/intern/produkte/${id}/veroeffentlichen`, { expectedRevision: r.j.revision, notiz: 'Test' });
   assert.equal(pub.status, 200); assert.equal(pub.j.version, 1);
+  // Neue Produkte gelten als generiert: Mit dem Standard-Schalter „echte Daten“ erscheinen sie erst nach Festlegen der Herkunft
+  assert.ok(!(await kunde.get('/api/katalog')).j.items.some(p => p.id === id));
+  assert.equal((await admin.post(`/api/intern/produkte/${id}/herkunft`, { herkunft: 'echt' })).status, 200);
   const kat = await kunde.get('/api/katalog');
   assert.ok(kat.j.items.some(p => p.id === id));
 });

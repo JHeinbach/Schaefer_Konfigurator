@@ -22,7 +22,8 @@
     "db:seed-sql": "node tools/db/build-seed-sql.mjs",
     "catalog:import": "node tools/catalog/import-plattform.mjs",
     "ki": "node tools/catalog/ki-import.mjs",
-    "pim": "node tools/catalog/pim-import.mjs"
+    "pim": "node tools/catalog/pim-import.mjs",
+    "anteros:rack": "node tools/catalog/anteros-rack.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.3.0",
