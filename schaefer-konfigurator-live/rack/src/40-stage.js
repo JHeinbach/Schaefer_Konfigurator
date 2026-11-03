@@ -231,7 +231,7 @@ function createRackScenery({ container: scenery }) {
     }
 
   return { doors: Doors, shots: SHOTS, shotPose, shotDoors, anchors, drawSwings, createScenery: createRackScenery,
-    bindModel(group) { rackPresentation(THREE, group, Doors.list, productOf(App.state)?.modelSettings); },
+    bindModel(group) { rackPresentation(THREE, group, Doors.list, productOf(App.state)?.modelSettings); GFX.innenraumMarkieren(group); },
   };
 })();
 const Stage = createProductStage({ GFX, getApp: () => App, adapter: RackStageAdapter, studio: true });

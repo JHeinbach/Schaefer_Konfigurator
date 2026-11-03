@@ -14,8 +14,53 @@ const GFX = (() => {
   function init(r) { renderer = r; maxAniso = r.capabilities.getMaxAnisotropy(); }
   // Durchsicht der Lochbleche in der Fernansicht: 0,3 = gedämpftes Schrankinnere (Raum, Rechenzentrum);
   // im Fotostudio-Licht offen wie die echten Löcher im Blender-Studio (product-stage.js ruft studioModus)
-  const PERF_OFFEN = { normal: 0.3, studio: 0.8 }, perfOffen = { value: PERF_OFFEN.normal };
-  function studioModus(ein) { perfOffen.value = ein ? PERF_OFFEN.studio : PERF_OFFEN.normal; }
+  const STUDIO = { perfOffen: 1.6, innenFaktor: 0.08, perfUnschaerfe: 1.5 }, PERF_NORMAL = 0.3, perfOffen = { value: PERF_NORMAL }, perfMip = { value: 0 };
+  /* Schrankinneres im Fotostudio-Licht: Im Blender-Studio schattet das Gehäuse das Licht physikalisch ab. Hier wird alles im
+     Schrankvolumen und jede Innenseite des Gehäuses (Normale zeigt nach innen) mit einem Faktor abgedunkelt – gemeinsame
+     Uniforms für alle Materialien, Außenflächen (Lack, Dach, Seiten, Türen außen) bleiben unverändert. */
+  const INNEN = { skpInnenMin: { value: new THREE.Vector3() }, skpInnenMax: { value: new THREE.Vector3() }, skpInnenAn: { value: 0 }, skpInnenFaktor: { value: STUDIO.innenFaktor } };
+  let studioAn = false, hatBox = false;
+  function innenAnwenden() { INNEN.skpInnenAn.value = studioAn && hatBox ? 1 : 0; INNEN.skpInnenFaktor.value = STUDIO.innenFaktor; }
+  // perfMip: Lochung in der Fernansicht etwas gröber gemittelt – sonst Streifen (Moiré), sobald die Tür stark durchsichtig ist
+  function studioModus(ein) { studioAn = !!ein; perfOffen.value = studioAn ? STUDIO.perfOffen : PERF_NORMAL; perfMip.value = studioAn ? STUDIO.perfUnschaerfe : 0; innenAnwenden(); }
+  const INNEN_VERTEX = `
+    #ifdef USE_INSTANCING
+      skpWPos = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;
+    #else
+      skpWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+    #endif`;
+  const INNEN_FRAGMENT = `
+    if ( skpInnenAn > 0.5 ) {
+      vec3 nW = inverseTransformDirection( normal, viewMatrix ), mitte = ( skpInnenMin + skpInnenMax ) * 0.5;
+      bool tief = all( greaterThan( skpWPos, skpInnenMin + 0.03 ) ) && all( lessThan( skpWPos, skpInnenMax - 0.03 ) );
+      bool innenseite = all( greaterThan( skpWPos, skpInnenMin - 0.005 ) ) && all( lessThan( skpWPos, skpInnenMax + 0.005 ) ) && dot( nW, mitte - skpWPos ) > 0.0;
+      if ( tief || innenseite ) { reflectedLight.directDiffuse *= skpInnenFaktor; reflectedLight.directSpecular *= skpInnenFaktor; reflectedLight.indirectDiffuse *= skpInnenFaktor; reflectedLight.indirectSpecular *= skpInnenFaktor; }
+    }`;
+  function innenPatch(m) {
+    if (m.userData.innenPatch || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;
+    m.userData.innenPatch = true;
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+    m.onBeforeCompile = function (sh, r) {
+      if (prev) prev.call(this, sh, r);
+      Object.assign(sh.uniforms, INNEN);
+      sh.vertexShader = 'varying vec3 skpWPos;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + INNEN_VERTEX);
+      sh.fragmentShader = 'varying vec3 skpWPos;\nuniform vec3 skpInnenMin;\nuniform vec3 skpInnenMax;\nuniform float skpInnenAn;\nuniform float skpInnenFaktor;\n'
+        + sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + INNEN_FRAGMENT);
+    };
+    m.customProgramCacheKey = function () { return (prevKey ? prevKey.call(this) : this.onBeforeCompile.toString()) + '|innen'; };
+    m.needsUpdate = true;
+  }
+  function innenraumMarkieren(group) {
+    const racks = (group.userData && group.userData.racks) || [];
+    hatBox = racks.length > 0;
+    if (hatBox) {
+      group.updateMatrixWorld(true);
+      const box = new THREE.Box3(); for (const r of racks) box.union(new THREE.Box3().setFromObject(r));
+      INNEN.skpInnenMin.value.copy(box.min); INNEN.skpInnenMax.value.copy(box.max);
+      group.traverse(o => { if (o.isMesh && o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) innenPatch(m); });
+    }
+    innenAnwenden();
+  }
 
   /* ---------------- Shader-Erweiterungen ---------------- */
   const NOISE_GLSL = `
@@ -342,12 +387,14 @@ const GFX = (() => {
         const prev = material.onBeforeCompile;
         m.onBeforeCompile = (sh, r) => {
           if (prev) prev.call(material, sh, r);
-          sh.uniforms.perfOffen = perfOffen;
-          sh.fragmentShader = 'uniform float perfOffen;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{
+          sh.uniforms.perfOffen = perfOffen; sh.uniforms.perfMip = perfMip;
+          sh.fragmentShader = 'uniform float perfOffen;\nuniform float perfMip;\n' + sh.fragmentShader
+            .replace('#include <alphamap_fragment>', '#ifdef USE_ALPHAMAP\n diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv, perfMip ).g;\n#endif')
+            .replace('#include <opaque_fragment>', `{
             float cosT = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.05, 1.0);
             float tanT = sqrt(1.0 - cosT * cosT) / cosT;
             float openEff = (1.0 - diffuseColor.a) * clamp(1.0 - tanT * ${td}, 0.0, 1.0) * perfOffen;
-            diffuseColor.a = 1.0 - openEff;
+            diffuseColor.a = clamp(1.0 - openEff, 0.0, 1.0);
           }
           #include <opaque_fragment>`);
         };
@@ -707,7 +754,7 @@ const GFX = (() => {
   return {
     // maxAniso: gemeinsame Produktbühne (public/assets/js/product-stage.js) fragt die Texturfilterung ab
     maxAniso: () => maxAniso,
-    init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials, studioModus,
+    init, quality, memo, M, RAL, powder, ledMat, animateLeds, defineMaterials, studioModus, innenraumMarkieren, STUDIO,
     canvasTex, textTex, railNumberTex, perfAlphaTex, roundAlphaTex,
     box, rbox, cyl, sphere, torus, plane, mesh, mat4, mergeColored, holedPlate, rectPath, circlePath, slotPath,
     perfSheet, perfPanel, attachLazyNear, buildPerfNear, rail19, holeStrip, slotPanel,

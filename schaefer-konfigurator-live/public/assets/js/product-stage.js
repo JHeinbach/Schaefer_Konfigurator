@@ -971,7 +971,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
     const ein = envName === 'studio', W = STUDIO_WERTE;
     Studio.schalten(ein); if (GFX.studioModus) GFX.studioModus(ein);
     renderer.toneMapping = ein ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
+    // Bodenschatten wie im Studio: Licht fast senkrecht von oben, weich gezeichnet (VSM) – kein langes Lochmuster auf dem Boden
+    const typ = ein ? THREE.VSMShadowMap : THREE.PCFSoftShadowMap;
+    if (renderer.shadowMap.type !== typ) { renderer.shadowMap.type = typ; key.shadow.map?.dispose(); key.shadow.map = null; }
+    key.shadow.radius = ein ? W.schattenWeich : 6; key.shadow.blurSamples = ein ? 16 : 8;
     if (!ein) return;
+    SUN.set(-0.6, 9, 1.4); shadowKey = ''; fitShadow();
     renderer.toneMappingExposure = W.belichtung;
     scene.environment = Studio.umgebung; scene.environmentIntensity = W.umgebung;
     hemi.intensity = 0; key.intensity = W.schattenlicht; rim.intensity = 0; fill.intensity = 0;   // feste Leuchte: Schatten (Boden, Schrankinneres)
