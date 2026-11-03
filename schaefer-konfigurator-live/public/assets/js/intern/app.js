@@ -50,6 +50,7 @@ const ROUTES = [
   { re: /^\/intern\/produkte$/, mod: './produkte.js', nav: 'produkte' },
   { re: /^\/intern\/produkte\/ki-import$/, mod: './ki-import.js', nav: 'produkte', perm: 'produkte' },
   { re: /^\/intern\/produkte\/([^/]+)$/, mod: './assistent.js', nav: 'produkte' },
+  { re: /^\/intern\/pim$/, mod: './pim-import.js', nav: 'pim', perm: 'freigabe' },
   { re: /^\/intern\/oberflaechen$/, mod: './oberflaechen.js', nav: 'oberflaechen', perm: 'team' },
   { re: /^\/intern\/team$/, mod: './team.js', nav: 'team', perm: 'team' },
   { re: /^\/intern\/zugangscodes$/, mod: './zugang.js', nav: 'zugang', perm: 'zugang' },
@@ -63,6 +64,7 @@ const NAV = [
   { id: 'kunden', href: '/intern/kunden', icon: 'users', name: 'Kunden', perm: 'kunden' },
   { sec: 'Produkte' },
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte' },
+  { id: 'pim', href: '/intern/pim', icon: 'upload', name: 'ANTEROS-Import', perm: 'freigabe', area: 'rack' },
   { sec: 'Verwaltung', perm: 'team' },
   { id: 'oberflaechen', href: '/intern/oberflaechen', icon: 'layers', name: 'Farben & Texturen', perm: 'team' },
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },
@@ -72,7 +74,7 @@ const NAV = [
 ];
 /* Rack-Bereich: eigene Produktpflege (rack-produkt.js), keine Oberflächen-Bibliothek und kein KI-Import (beides Betriebseinrichtung) */
 const routes = () => ROUTES.filter(r => BEREICH !== 'rack' || !/ki-import|oberflaechen/.test(r.mod));
-const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && n.id === 'oberflaechen'));
+const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && n.id === 'oberflaechen') && (!n.area || n.area === BEREICH));
 /* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
 const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));

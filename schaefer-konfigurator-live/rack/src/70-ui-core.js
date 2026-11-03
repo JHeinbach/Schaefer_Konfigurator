@@ -147,6 +147,7 @@ function set(patch, opts = {}) {
 }
 function applyState(next, { fit = false, rebuild = true } = {}) {
   App.state = next;
+  if (typeof PIM !== 'undefined') PIM.ensure(next);   // Zubehör aus dem PIM nachladen (einmal je Artikelnummer)
   App.optionEvaluation = ProductEngine.evaluate(productOf(next)?.definition || {}, next);
   App.report = checkReport(next);
   App.bom = bom(next);

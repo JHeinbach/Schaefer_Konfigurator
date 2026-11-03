@@ -118,7 +118,7 @@ export function leseAnterosCsv(buf) {
   if (zeilen.length < 2) throw new PimLeseFehler('Die CSV-Datei enthält keine Datenzeilen.', 'Erste Zeile: Spaltennamen, darunter eine Zeile je Produkt bzw. Artikel.');
   const kopf = zeilen[0].map(h => String(h).trim()), idx = (/** @type {string} */ n) => kopf.findIndex(h => h.toLowerCase() === n.toLowerCase());
   if (idx('Produkt-ID') < 0) throw new PimLeseFehler('In der CSV-Datei fehlt die Spalte „Produkt-ID“.', `Erwartete Spalten: ${CSV_SPALTEN.join(', ')}.`);
-  return zeilen.slice(1).map(r => {
+  return /** @type {PimProdukt[]} */ (/** @type {unknown} */ (zeilen.slice(1).map(r => {
     const z = (/** @type {string} */ n) => { const i = idx(n); return i < 0 ? '' : String(r[i] ?? '').trim(); };
     const liste = (/** @type {string} */ n) => z(n).split(/[,;|]/).map(x => x.trim()).filter(Boolean);
     const merkmale = kopf.map((h, i) => { const m = /^Merkmal:\s*(.+?)\s*(?:\[(.*)\])?$/i.exec(h); return m && String(r[i] ?? '').trim() ? { name: m[1], wert: String(r[i]).trim(), einheit: m[2] || '' } : null; }).filter(x => !!x);
@@ -129,7 +129,7 @@ export function leseAnterosCsv(buf) {
       merkmale: /** @type {{ name: string, wert: string, einheit: string }[]} */ (merkmale), medien: /** @type {any[]} */ (medien),
       beziehungen: [...liste('Zubehör').map(ziel => ({ art: 'accessories', ziel })), ...liste('Ersatzteile').map(ziel => ({ art: 'sparepart', ziel }))], klassen: [],
     };
-  }).filter(p => p.externeId);
+  }).filter(p => p.externeId)));
 }
 
 /* ---------------------------------------------------------------------

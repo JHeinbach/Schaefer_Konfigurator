@@ -1,0 +1,73 @@
+# ANTEROS-Datenimport (Produkte, Zubehör, Produktreihen)
+
+Stand: 03.11.2026 · Migration 0015 · Umsetzung des Auftrags „PIM-Anbindung ohne REST-API“.
+
+```
+ANTEROS → XLSX/CSV/XML-Export → Importverwaltung → Datenbank (pim_*) → /api/konfigurator/* → Rack-Konfigurator
+```
+
+Es gibt **keine** Live-Verbindung zu ANTEROS. Der Browser spricht nur mit der eigenen Schnittstelle.
+
+## Was importiert wird
+
+| Dateityp (automatisch erkannt) | Erkennung | Ergebnis |
+|---|---|---|
+| Produkte | Spalte `code`, keine `relations[…]`-Spalten | Artikel mit Parametern (`breite_mm`, `hoehe_mm`, `tiefe_mm`, `ral`, `hoeheneinheiten`, `max_belastung_kg`, `gewicht_kg` …) und **allen** übrigen Spalten als Eigenschaften (verlustfrei) |
+| Zubehör-Beziehungen | Spalten `relations["ACC"].targetObject.code …` | Beziehung Hauptartikel → Zubehör, Typ `ACC`; fehlende Zubehörartikel entstehen als **Referenz** (`datenstatus = referenz`, „unvollständig“) |
+| Produktreihe | Import-Steuer-ID enthält `@PG@` | Reihe mit Titel/Beschreibung |
+| BMEcat-XML / CSV-Vorlage | Endung `.xml` | über den bestehenden Leser (`pim-lesen.js`), Zubehör-Beziehungen werden `ACC` |
+
+* Spalten werden über die **technischen Feldschlüssel der ersten Kopfzeile** gefunden (Mapping zentral in `server/lib/import/anteros-lesen.js`, `FELDER`), nie über Spaltenbuchstaben. Hinweis: In Export A ist Spalte BK der *Brutto*-, BL der Nettogewicht – das Mapping ist davon unabhängig.
+* Schlüssel ist die **Artikelnummer `code`** (darf Leerzeichen enthalten, z. B. „Dummy 80x240x140 7035“ im echten Export). Die Import-Steuer-ID wird nur als Hinweis gespeichert.
+* HTML in Beschreibungen wird zu ruhigem Text (keine Skripte, `<br />` → Zeilenumbruch).
+* Produktreihe: Export A enthält den Reihencode nicht. Er wird beim Import angegeben (Feld „Produktreihe“, z. B. `is-1_serverracks`). Ohne Angabe bleibt `series_code` leer.
+* Preise (`Listenpreis netto`) werden gespeichert (`list_price_net`), aber **nicht** an den Konfigurator ausgeliefert und nicht als Verkaufspreis genutzt. In Export A ist das Feld leer.
+
+## Teil- und Vollimport
+
+* **Teilimport (Standard):** legt an und aktualisiert. Nichts wird deaktiviert, andere Reihen und Beziehungen bleiben unberührt.
+* **Vollständiger Export:** Produktimport braucht die Produktreihe; Artikel dieser Reihe, die in der Datei fehlen, werden `active = false`. Bei Beziehungen: Beziehungen der Hauptartikel *in der Datei*, die nicht mehr vorkommen, werden `active = false`.
+* Es wird **nie gelöscht**. Eine spätere Wiederholung eines Exports aktiviert wieder.
+* Idempotent: Inhalts-Hash je Artikel; zweite Ausführung = alles „unverändert“. Eine Datei ohne technische Daten (nur Code/Name) überschreibt nie vollständige Stammdaten.
+* Beziehungen werden **nie** auf andere Schränke übertragen: jede Zeile gilt nur für ihren Hauptartikel.
+
+## Importverwaltung
+
+Mitarbeiterbereich IT Systems → **ANTEROS-Import** (`/rack/intern/pim`, Recht „freigabe“: Produktmanagement und Verwaltung). Datei wählen → **Prüfen** (Vorschau, schreibt nichts) → **Importieren**. Der Verlauf zeigt jeden Lauf mit Zählern und Meldungen (Tabelle `pim_import_runs`). Importe werden im Protokoll vermerkt. Hochladegrenze 4 MB (Vercel); größere Exporte nach Reihe aufteilen.
+
+## Schnittstellen
+
+Konventionsgemäß deutsch (Guardrail 10). Alle hinter dem Entwicklerzugang, ohne Konto lesbar, **ohne Preise**.
+
+| Schnittstelle | Inhalt |
+|---|---|
+| `GET /api/konfigurator/schraenke?reihe=&suche=` | aktive Schränke |
+| `GET /api/konfigurator/schraenke/:code` | ein Schrank (Abmessungen, Parameter, Eigenschaften, Modell, Bilder) |
+| `GET /api/konfigurator/schraenke/:code/zubehoer?kategorie=&suche=&eigenschaft=Name:Wert&mitModell=1` | verknüpftes Zubehör, je Artikel `regeln` (Mengen/Bedingungen) und `modell`, `unvollstaendig` |
+| `GET /api/konfigurator/produktreihen/:code?breite_mm=&ral=…` | gültige Ausführungen; `optionen` je Merkmal nur aus tatsächlich vorhandenen Artikeln |
+| `POST /api/intern/pim/pruefen` · `/importieren` | Datei roh im Anfragekörper, Angaben in der Adresse (`name, typ, modus, reihe, reiheName, produktart, kategorie`) |
+| `GET /api/intern/pim/importe`, `…/importe/:id`, `…/artikel` | Verlauf, Lauf mit Meldungen, Artikelliste (mit Listenpreis) |
+| `PUT /api/intern/pim/artikel/:code/assets`, `PUT /api/intern/pim/regeln` | manuell gepflegte Modelle/Bilder und Konfigurationsregeln |
+
+## Datenmodell (Migration 0015)
+
+`pim_import_runs`, `pim_product_series`, `pim_products`, `pim_product_relations` (n:m, Typ `ACC` – weitere Typen möglich), `pim_product_assets` und `pim_configuration_rules`. Die letzten beiden sind **manuell gepflegt**; der Import schreibt dort nie. Eine ACC-Beziehung heißt nicht „fest eingebaut“ oder „beliebig oft“ – das regeln die Konfigurationsregeln (min/max Menge, Bedingungen, Montagepositionen, Abhängigkeiten).
+
+## Anbindung an den Rack-Konfigurator
+
+`rack/src/14-pim.js` lädt beim Wählen/Ändern eines Schranks einmal je Artikelnummer das Zubehör und trägt **unbekannte** Artikel über `registerExternalProducts()` (11-products.js) in den Zubehörkatalog ein (Gruppe „PIM-Zubehör“, ohne 3D-Modell, ohne Preis). Bekannte Artikel bleiben unverändert; der 3D-Viewer wird nicht angefasst, fehlendes Modell erzeugt keinen Fehler. Der Server (`rack-engine.js`) kennt dasselbe Zubehör (`pimService.engineAktualisieren`, alle 60 s und nach jedem Import), sonst würde er es beim Speichern verwerfen. Artikelnummern: PIM `B7970050` ↔ Katalog `7970050`.
+
+Noch nicht umgesetzt: das Anzeigen von PIM-Modellen im Viewer (Zuordnung ist hinterlegt, `modell`/`montage` kommen über die Schnittstelle) und das Durchsetzen der Mengenregeln in der Oberfläche; ein gespeicherter Stand mit ausschließlich PIM-Zubehör wird beim Wiederöffnen erst nach dem Nachladen vollständig (Normalisierung läuft vorher).
+
+## Spätere Erweiterungen (nicht eingerichtet)
+
+Zeitgesteuerter Import, Verzeichnis, SFTP: `pimService.importieren()` ist quellenunabhängig (`quelle: 'verzeichnis' | 'sftp'` ist im Schema vorgesehen), ein Job muss nur Datei und Modus liefern. Weitere Beziehungstypen: in `UNTERSTUETZTE_RELATIONEN` ergänzen.
+
+## Noch benötigte ANTEROS-Exporte
+
+1. **Produktexport aller 95 Zubehörartikel** (gleiches Profil wie Export A) mit Maßen, Gewicht, Kategorie, Bildern/Datenblatt.
+2. **Zubehör-Beziehungen aller 53 Schränke** (Export B hat nur `B50720103325`) – nur so sind die Zuordnungen je Ausführung belegt.
+3. Reihenzuordnung der Produkte (Reihencode je Artikel) und Produktkategorie.
+4. Weitere Beziehungstypen (Ersatzteile, „Zubehör von“, Zubehör Produktreihe, Stücklisten), falls gewünscht.
+5. Einbauregeln (Mengen, Kompatibilität, Montageposition, Abhängigkeiten) liegen im PIM nicht vor und werden in `pim_configuration_rules` gepflegt.
+6. Preise: Listenpreis ist im Export leer; ein verbindlicher Preis kommt weiterhin aus Konfigurator/SAP.

@@ -174,6 +174,30 @@ export interface Tables {
     status: RoomStatus; submitted_at: Timestamp | null; submitted_variant: string; quote_numbers: string[]; contact: GuestContact | null;
     created_at: Timestamp; updated_at: Timestamp; updated_by_name: string;
   };
+  /** PIM-Anbindung ANTEROS (Migration 0015) */
+  pim_import_runs: {
+    id: number | string; file_name: string; file_sha256: string; import_type: 'produkte' | 'relationen' | 'reihe'; mode: 'voll' | 'delta'; source: 'upload' | 'verzeichnis' | 'sftp';
+    scope: string; status: 'abgeschlossen' | 'mit_fehlern' | 'fehlgeschlagen'; counts: Record<string, number>; messages: Record<string, unknown>[]; started_by: string; created_at: Timestamp;
+  };
+  pim_product_series: {
+    code: string; name: string; title: string; description: string; category: string; attributes: Record<string, unknown>; content_hash: string;
+    last_import_run_id: number | string | null; created_at: Timestamp; updated_at: Timestamp;
+  };
+  pim_products: {
+    code: string; name: string; name_external: string; description: string; series_code: string | null; category: string; kind: 'schrank' | 'zubehoer' | 'artikel';
+    data_status: 'vollstaendig' | 'referenz'; lifecycle: string; active: boolean; params: Record<string, string | number>; attributes: Record<string, { label: string; wert: string }>;
+    list_price_net: Numeric | null; anteros_import_id: string; source: string; content_hash: string; last_import_run_id: number | string | null; created_at: Timestamp; updated_at: Timestamp;
+  };
+  pim_product_relations: {
+    id: number | string; from_code: string; to_code: string; relation_type: string; active: boolean; source: string; last_import_run_id: number | string | null; created_at: Timestamp; updated_at: Timestamp;
+  };
+  pim_product_assets: {
+    id: number | string; product_code: string; kind: 'modell' | 'bild' | 'datenblatt'; ref: string; mount: Record<string, unknown>; sort: number; updated_by: string; created_at: Timestamp; updated_at: Timestamp;
+  };
+  pim_configuration_rules: {
+    id: number | string; product_code: string | null; series_code: string | null; accessory_code: string; min_qty: number; max_qty: number | null; conditions: Record<string, unknown>;
+    mount_positions: unknown[]; depends_on: unknown[]; note: string; updated_by: string; created_at: Timestamp; updated_at: Timestamp;
+  };
 }
 export type Row<T extends keyof Tables> = Tables[T];
 

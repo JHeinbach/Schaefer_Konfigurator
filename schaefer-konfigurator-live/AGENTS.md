@@ -69,7 +69,7 @@ schaefer-konfigurator-live/
 │     ├─ mail.js, mail-vorlagen.js  E-Mail-Versand (SMTP, lokal Postausgang) und E-Mail-Vorlagen
 │     ├─ assets.js, storage.js, glb-*.js   Medien (Upload, Optimierung, Blob)
 │     ├─ exporters.js, tables.js Exporte (JSON, Excel, SAP-CSV, IDoc), CSV/XLSX
-│     ├─ import/                 PIM-Exporte lesen und zuordnen (ohne SQL, ohne KI): pim-lesen.js, pim-zuordnung.js
+│     ├─ import/                 PIM-Exporte lesen (ohne SQL, ohne KI): pim-lesen.js, pim-zuordnung.js, anteros-lesen.js (XLSX/CSV/XML → Datensätze; Import: docs/ANTEROS-IMPORT.md)
 │     ├─ config.js, http.js      Umgebungsvariablen, HTTP-Baukasten
 ├─ supabase/
 │  ├─ migrations/0001_initial_schema.sql   Schema (Tabellen, Funktionen, Sichten, RLS)

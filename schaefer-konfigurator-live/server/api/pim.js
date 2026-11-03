@@ -1,0 +1,78 @@
+/* =====================================================================
+   SCHÄFER Konfigurator Live – Schnittstellen PIM (ANTEROS-Dateiimport) und Konfigurator-Daten
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Konfigurator (lesen, ohne Konto, hinter dem Entwicklerzugang; keine Preise)
+        GET /api/konfigurator/schraenke?reihe=&suche=
+        GET /api/konfigurator/schraenke/:code
+        GET /api/konfigurator/schraenke/:code/zubehoer?kategorie=&suche=&eigenschaft=Name:Wert&mitModell=1
+        GET /api/konfigurator/produktreihen/:code?breite_mm=&hoehe_mm=&tiefe_mm=&ral=&hoeheneinheiten=
+     2. Importverwaltung (Recht „freigabe“, Bereich IT Systems; Datei roh im Anfragekörper, Angaben in der Adresse)
+        POST /api/intern/pim/pruefen      Vorschau ohne Schreiben
+        POST /api/intern/pim/importieren  Import ausführen
+        GET  /api/intern/pim/importe, /api/intern/pim/importe/:id
+        GET  /api/intern/pim/artikel
+     3. Manuell gepflegt (Recht „freigabe“): PUT /api/intern/pim/artikel/:code/assets, PUT /api/intern/pim/regeln
+
+   Datenzugriff ausschließlich über server/lib/data/pimService.js – hier steht kein SQL.
+   ===================================================================== */
+import { sendJson, readBody, readJson, fail } from '../lib/http.js';
+import { requireStaff, requireArea } from '../lib/auth.js';
+import { audit } from '../lib/data/system.js';
+import * as pim from '../lib/data/pimService.js';
+
+const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+// Vercel nimmt Anfragekörper nur bis ca. 4,5 MB an
+const UPLOAD_MAX = 4 * 1024 * 1024;
+const verwaltung = user => { requireStaff(user, 'freigabe'); requireArea(user, 'rack'); return user; };
+
+async function datei(req, query, user, vorschau) {
+  const name = clip(query.get('name'), 300);
+  if (!/\.(xlsx|csv|xml|txt)$/i.test(name)) fail(400, 'Bitte eine XLSX-, CSV- oder XML-Datei auswählen.', { hinweis: 'Dateiname mit Endung mitsenden (?name=export.xlsx).', code: 'pim_dateityp' });
+  const buf = await readBody(req, UPLOAD_MAX);
+  return pim.importieren({ buf, dateiname: name, typ: clip(query.get('typ'), 20), modus: clip(query.get('modus'), 10), reihe: clip(query.get('reihe'), 80),
+    reiheName: clip(query.get('reiheName'), 300), produktart: clip(query.get('produktart'), 20), kategorie: clip(query.get('kategorie'), 300), vorschau, von: user.email });
+}
+
+export function registerPim(r) {
+  /* 1. Konfigurator */
+  r.get('/api/konfigurator/schraenke', async (req, res, { query }) => {
+    sendJson(res, 200, { items: await pim.schraenke({ reihe: clip(query.get('reihe'), 80), suche: clip(query.get('suche'), 100) }) });
+  });
+  r.get('/api/konfigurator/schraenke/:code', async (req, res, { params }) => sendJson(res, 200, { item: await pim.schrank(clip(params.code, 80)) }));
+  r.get('/api/konfigurator/schraenke/:code/zubehoer', async (req, res, { params, query }) => {
+    sendJson(res, 200, await pim.zubehoer(clip(params.code, 80), { kategorie: clip(query.get('kategorie'), 300), suche: clip(query.get('suche'), 100),
+      eigenschaft: clip(query.get('eigenschaft'), 200), nurMitModell: query.get('mitModell') === '1' }));
+  });
+  r.get('/api/konfigurator/produktreihen/:code', async (req, res, { params, query }) => {
+    const filter = {};
+    for (const k of ['breite_mm', 'hoehe_mm', 'tiefe_mm', 'ral', 'hoeheneinheiten']) if (query.get(k)) filter[k] = clip(query.get(k), 20);
+    sendJson(res, 200, { item: await pim.reihe(clip(params.code, 80), filter) });
+  });
+
+  /* 2. Importverwaltung */
+  r.post('/api/intern/pim/pruefen', async (req, res, { user, query }) => sendJson(res, 200, await datei(req, query, verwaltung(user), true)));
+  r.post('/api/intern/pim/importieren', async (req, res, { user, query }) => {
+    const out = await datei(req, query, verwaltung(user), false);
+    await audit(user.email, 'pim-import', `${query.get('name')} (${out.typ}, ${out.modus})`, { lauf: out.lauf, zaehler: out.zaehler });
+    sendJson(res, 200, out);
+  });
+  r.get('/api/intern/pim/importe', async (req, res, { user }) => { verwaltung(user); sendJson(res, 200, { items: await pim.laeufe(100) }); });
+  r.get('/api/intern/pim/importe/:id', async (req, res, { user, params }) => { verwaltung(user); sendJson(res, 200, { item: await pim.lauf(Number(params.id)) }); });
+  r.get('/api/intern/pim/artikel', async (req, res, { user, query }) => {
+    verwaltung(user);
+    sendJson(res, 200, { items: await pim.verwaltungsListe({ suche: clip(query.get('suche'), 100), status: clip(query.get('status'), 20) }) });
+  });
+
+  /* 3. Manuell gepflegt */
+  r.put('/api/intern/pim/artikel/:code/assets', async (req, res, { user, params }) => {
+    verwaltung(user);
+    await pim.assetSetzen(clip(params.code, 80), await readJson(req, 20000), user.email);
+    sendJson(res, 200, { ok: true });
+  });
+  r.put('/api/intern/pim/regeln', async (req, res, { user }) => {
+    verwaltung(user);
+    await pim.regelSetzen(await readJson(req, 50000), user.email);
+    sendJson(res, 200, { ok: true });
+  });
+}
