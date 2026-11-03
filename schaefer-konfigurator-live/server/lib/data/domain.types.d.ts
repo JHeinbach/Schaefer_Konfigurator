@@ -51,6 +51,8 @@ export interface ProductDefinition {
   model?: ProductModel; presets?: Array<{ id: string; name: string; description?: string; values: Record<string, string | number> }>;
   /** Nur in data/seed/products/*.json: Startzustand und Reihenfolge bei der Erstbefüllung */
   _seedStatus?: 'live' | 'offline' | 'entwurf'; _sort?: number;
+  /** Datenherkunft der Startdatei (Migration 0016): echt = aus echten Unterlagen */
+  _herkunft?: 'echt' | 'generiert'; herkunft?: 'echt' | 'generiert';
   /** Laufzeitangaben (nicht gespeichert) */
   _version?: number; _draft?: boolean; _publishedAt?: string;
 }

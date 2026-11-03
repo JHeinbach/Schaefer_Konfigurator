@@ -1,0 +1,398 @@
+// @ts-check
+/* =====================================================================
+   SCHÄFER Konfigurator Live – PIM-Daten (ANTEROS) in der Datenbank (Migration 0015)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. importieren(): Datei prüfen (Vorschau) oder importieren – Produkte, Relationen, Produktreihen
+        idempotent über Artikelcode und Inhalts-Hash; vollständiger Export deaktiviert nur, löscht nie
+     2. Importläufe: Liste, ein Lauf
+     3. Konfigurator-Lesen: Schränke, Schrank, Zubehör (mit Regeln/Modellen), Produktreihe mit gültigen Varianten
+     4. Manuell gepflegtes (vom Import nie angefasst): Modell-/Bildzuordnung, Konfigurationsregeln
+     5. Zubehör für die Rack-Engine (Server) und Produktliste für die Verwaltung
+     7. SAP-Konfigurationsmöglichkeiten (Merkmal → Werte): importieren (Typ sap-merkmale) und lesen
+     6. rackProduktAnlegen(): echtes Rack-Produkt „IS-1 Serverrack“ aus den PIM-Artikeln einer Reihe anlegen bzw. neu veröffentlichen
+   Preise (list_price_net) werden nur an die Verwaltung ausgeliefert, nie an den Konfigurator.
+   ===================================================================== */
+import { q, tx } from '../db.js';
+import { HttpError } from '../http.js';
+import { leseAnterosDatei, AnterosLeseFehler, inhaltsHash, UNTERSTUETZTE_RELATIONEN } from '../import/anteros-lesen.js';
+import crypto from 'node:crypto';
+import { registriereExternesZubehoer, rackDefinitions } from '../rack-engine.js';
+import { rackProduktAusPim, PRODUKT_ID } from '../import/anteros-rack.js';
+import * as catalog from './catalogService.js';
+import { leseSapMerkmale, istSapListe } from '../import/sap-merkmale.js';
+
+/** @typedef {{ stufe: 'fehler' | 'warnung' | 'hinweis', text: string, zeile?: number, code?: string }} Meldung */
+const MAX_MELDUNGEN = 200;
+const num = (/** @type {unknown} */ v) => Number(v);
+/** Vergleich unabhängig von der Schlüsselreihenfolge (jsonb sortiert Schlüssel um) @param {unknown} v @returns {string} */
+const kanonisch = v => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x));
+/** Artikelnummer im Rack-Katalog: ohne führendes „B“ @param {string} code */
+export const artikelId = code => code.replace(/^B(?=\d)/, '');
+
+/* ---------------------------------------------------------------------
+   1. Import
+   --------------------------------------------------------------------- */
+/**
+ * @param {{ buf: Buffer, dateiname: string, typ?: string, modus?: string, reihe?: string, reiheName?: string, produktart?: string,
+ *   kategorie?: string, vorschau?: boolean, von?: string, quelle?: string }} o
+ */
+export async function importieren(o) {
+  const modus = o.modus === 'voll' ? 'voll' : 'delta';
+  const reihe = String(o.reihe || '').trim();
+  const art = ['schrank', 'zubehoer', 'artikel'].includes(String(o.produktart)) ? String(o.produktart) : '';
+  const typ = ['produkte', 'relationen', 'reihe'].includes(String(o.typ)) ? /** @type {'produkte' | 'relationen' | 'reihe'} */ (o.typ) : '';
+  const vorschau = !!o.vorschau;
+  const sha = crypto.createHash('sha256').update(o.buf).digest('hex');
+  if (o.typ === 'sap-merkmale' || (!o.typ && !/\.xml$/i.test(o.dateiname) && istSapListe(o.buf, o.dateiname))) return sapImportieren(o, modus, sha);
+  /** @type {import('../import/anteros-lesen.js').PimLesung} */
+  let l;
+  try { l = leseAnterosDatei(o.buf, o.dateiname, typ); }
+  catch (e) {
+    if (!(e instanceof AnterosLeseFehler)) throw e;
+    if (!vorschau) await q.run(`INSERT INTO pim_import_runs(file_name, file_sha256, import_type, mode, source, scope, status, messages, started_by) VALUES($1,$2,$3,$4,$5,$6,'fehlgeschlagen',$7,$8)`,
+      o.dateiname.slice(0, 300), sha, typ || 'produkte', modus, o.quelle || 'upload', reihe.slice(0, 200), JSON.stringify([{ stufe: 'fehler', text: e.message }]), o.von || '');
+    throw new HttpError(422, e.message, { hinweis: e.hint || 'Bitte die Datei prüfen.', code: 'pim_datei' });
+  }
+  if (l.typ === 'produkte' && modus === 'voll' && !reihe) throw new HttpError(422, 'Ein vollständiger Produktexport braucht die Produktreihe, auf die er sich bezieht.', { hinweis: 'Produktreihe angeben (z. B. is-1_serverracks) oder „Teilimport“ wählen. Nur so weiß das System, welche Produkte als nicht mehr geliefert gelten.', code: 'pim_reihe_fehlt' });
+  const zaehler = { zeilen: l.zeilen, neu: 0, aktualisiert: 0, unveraendert: 0, fehlerhaft: l.fehler.length, deaktiviert: 0, unvollstaendig: 0, doppelt: 0 };
+  /** @type {Meldung[]} */
+  const meldungen = [...l.fehler.map(f => ({ stufe: /** @type {'fehler'} */ ('fehler'), ...f })), ...l.warnungen.map(f => ({ stufe: /** @type {'warnung'} */ ('warnung'), ...f }))];
+  const melde = (/** @type {Meldung} */ m) => { if (meldungen.length < MAX_MELDUNGEN) meldungen.push(m); };
+
+  const lauf = async () => {
+    /** @type {number | null} */
+    let runId = null;
+    if (!vorschau) {
+      const r = await q.one(`INSERT INTO pim_import_runs(file_name, file_sha256, import_type, mode, source, scope, status, started_by) VALUES($1,$2,$3,$4,$5,$6,'abgeschlossen',$7) RETURNING id`,
+        o.dateiname.slice(0, 300), sha, l.typ, modus, o.quelle || 'upload', reihe.slice(0, 200), o.von || '');
+      runId = num(r.id);
+    }
+    const w = (/** @type {string} */ sql, /** @type {any[]} */ ...p) => (vorschau ? Promise.resolve(0) : q.run(sql, ...p));
+    if (l.reihen.length || (l.typ !== 'reihe' && reihe)) await reihenVerarbeiten(l, reihe, o.reiheName || '', o.kategorie || '', runId, zaehler, vorschau, w);
+    if (l.typ !== 'reihe' && l.typ !== 'relationen') await produkteVerarbeiten(l, { reihe, art, kategorie: o.kategorie || '', modus, runId, zaehler, melde, vorschau, w });
+    if (l.relationen.length || l.typ === 'relationen') await relationenVerarbeiten(l, { modus, runId, zaehler, melde, vorschau, w });
+    zaehler.fehlerhaft = l.fehler.length;
+    const status = zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen';
+    if (runId) await q.run('UPDATE pim_import_runs SET status = $2, counts = $3, messages = $4 WHERE id = $1', runId, status, JSON.stringify(zaehler), JSON.stringify(meldungen));
+    return { runId, status };
+  };
+  const { runId, status } = vorschau ? await lauf() : await tx(lauf);
+  if (!vorschau) await engineAktualisieren(true);
+  return { lauf: runId, vorschau, typ: l.typ, format: l.format, modus, reihe, status: vorschau ? (zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen') : status, zaehler, meldungen };
+}
+
+/** @typedef {{ zeilen: number, neu: number, aktualisiert: number, unveraendert: number, fehlerhaft: number, deaktiviert: number, unvollstaendig: number, doppelt: number }} Zaehler */
+/** @typedef {(sql: string, ...p: any[]) => Promise<number>} Schreiber */
+
+/** @param {import('../import/anteros-lesen.js').PimLesung} l @param {string} reihe @param {string} reiheName @param {string} kategorie @param {number | null} runId @param {Zaehler} z @param {boolean} vorschau @param {Schreiber} w */
+async function reihenVerarbeiten(l, reihe, reiheName, kategorie, runId, z, vorschau, w) {
+  for (const r of l.reihen) {
+    const h = inhaltsHash({ n: r.name, t: r.titel, b: r.beschreibung, a: r.attributes, k: kategorie });
+    const alt = await q.one('SELECT content_hash FROM pim_product_series WHERE code = $1', r.code);
+    if (!alt) { z.neu++; await w(`INSERT INTO pim_product_series(code, name, title, description, category, attributes, content_hash, last_import_run_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, r.code, r.name, r.titel, r.beschreibung, kategorie, JSON.stringify(r.attributes), h, runId); }
+    else if (alt.content_hash === h) z.unveraendert++;
+    else { z.aktualisiert++; await w(`UPDATE pim_product_series SET name=$2, title=$3, description=$4, category=$5, attributes=$6, content_hash=$7, last_import_run_id=$8, updated_at=now() WHERE code=$1`, r.code, r.name, r.titel, r.beschreibung, kategorie, JSON.stringify(r.attributes), h, runId); }
+  }
+  // Produkte verweisen auf die Reihe: bei Bedarf als leere Reihe anlegen, Stammdaten kommen mit dem Reihen-Export
+  if (reihe && !l.reihen.some(r => r.code === reihe) && !(await q.one('SELECT 1 AS x FROM pim_product_series WHERE code = $1', reihe))) {
+    z.neu++;
+    await w(`INSERT INTO pim_product_series(code, name, category, last_import_run_id) VALUES($1,$2,$3,$4)`, reihe, reiheName || reihe, kategorie, runId);
+  }
+}
+
+/** @param {import('../import/anteros-lesen.js').PimLesung} l @param {{ reihe: string, art: string, kategorie: string, modus: string, runId: number | null, zaehler: Zaehler, melde: (m: Meldung) => void, vorschau: boolean, w: Schreiber }} c */
+async function produkteVerarbeiten(l, c) {
+  const { zaehler: z, w } = c;
+  const kind = c.art || (c.reihe ? 'schrank' : 'artikel');
+  const bestand = new Map((await q.all('SELECT code, content_hash, series_code, kind, category, active, data_status FROM pim_products')).map(r => [r.code, r]));
+  const imFile = new Set();
+  for (const p of l.produkte) {
+    imFile.add(p.code);
+    const alt = bestand.get(p.code);
+    const reiheNeu = c.reihe || alt?.series_code || null, kindNeu = c.art || (alt?.kind && alt.kind !== 'artikel' ? alt.kind : kind), kat = c.kategorie || alt?.category || '';
+    const status = p.vollstaendig ? 'vollstaendig' : (alt?.data_status === 'vollstaendig' ? 'vollstaendig' : 'referenz');
+    if (alt && alt.data_status === 'vollstaendig' && !p.vollstaendig) {
+      // Eine Datei ohne technische Daten (z. B. nur Code und Name) überschreibt nie vollständige Stammdaten
+      z.unveraendert++; continue;
+    }
+    const h = inhaltsHash({ n: p.name, e: p.nameExtern, b: p.beschreibung, p: p.parameter, a: p.attributes, l: p.lebenszyklus, pr: p.listenpreis, s: reiheNeu, k: kindNeu, c: kat, st: status });
+    if (!alt) {
+      z.neu++; if (status === 'referenz') { z.unvollstaendig++; c.melde({ stufe: 'warnung', zeile: p.zeile, code: p.code, text: 'Nur Code/Name vorhanden – ohne technische Stammdaten als unvollständig gespeichert.' }); }
+      await w(`INSERT INTO pim_products(code, name, name_external, description, series_code, category, kind, data_status, lifecycle, params, attributes, list_price_net, anteros_import_id, content_hash, last_import_run_id)
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`, p.code, p.name, p.nameExtern, p.beschreibung, reiheNeu, kat, kindNeu, status, p.lebenszyklus, JSON.stringify(p.parameter), JSON.stringify(p.attributes), p.listenpreis, p.importId, h, c.runId);
+    } else if (alt.content_hash === h && alt.active) z.unveraendert++;
+    else {
+      z.aktualisiert++;
+      await w(`UPDATE pim_products SET name=$2, name_external=$3, description=$4, series_code=$5, category=$6, kind=$7, data_status=$8, lifecycle=$9, params=$10, attributes=$11, list_price_net=$12,
+        anteros_import_id=$13, content_hash=$14, active=true, last_import_run_id=$15, updated_at=now() WHERE code=$1`, p.code, p.name, p.nameExtern, p.beschreibung, reiheNeu, kat, kindNeu, status, p.lebenszyklus, JSON.stringify(p.parameter), JSON.stringify(p.attributes), p.listenpreis, p.importId, h, c.runId);
+    }
+  }
+  // Vollständiger Export einer Reihe: was fehlt, gilt als nicht mehr geliefert – deaktiviert, nie gelöscht
+  if (c.modus === 'voll' && c.reihe) {
+    for (const [code, r] of bestand) if (r.series_code === c.reihe && r.active && !imFile.has(code)) {
+      z.deaktiviert++; c.melde({ stufe: 'hinweis', code, text: 'Fehlt im vollständigen Export der Reihe – als nicht mehr aktiv markiert (nicht gelöscht).' });
+      await w('UPDATE pim_products SET active = false, last_import_run_id = $2, updated_at = now() WHERE code = $1', code, c.runId);
+    }
+  }
+}
+
+/** @param {import('../import/anteros-lesen.js').PimLesung} l @param {{ modus: string, runId: number | null, zaehler: Zaehler, melde: (m: Meldung) => void, vorschau: boolean, w: Schreiber }} c */
+async function relationenVerarbeiten(l, c) {
+  const { zaehler: z, w } = c;
+  const bestand = new Map((await q.all('SELECT code, data_status, name, description FROM pim_products')).map(r => [r.code, r]));
+  const vorhanden = new Map((await q.all('SELECT from_code, to_code, relation_type, active FROM pim_product_relations')).map(r => [`${r.from_code}\u0000${r.to_code}\u0000${r.relation_type}`, r]));
+  const fehlend = new Set(), nichtUnterstuetzt = new Set(), gesehen = new Set();
+  /** @type {Map<string, Set<string>>} */
+  const hauptTypen = new Map();
+  /** Artikel als Referenz anlegen oder Referenz-Angaben ergänzen (vollständige Stammdaten bleiben unangetastet) */
+  const sichern = async (/** @type {string} */ code, /** @type {string} */ name, /** @type {string} */ text, /** @type {string} */ kind) => {
+    const a = bestand.get(code);
+    if (!a) {
+      bestand.set(code, { code, data_status: 'referenz', name, description: text });
+      z.unvollstaendig++; fehlend.add(code);
+      await w(`INSERT INTO pim_products(code, name, description, kind, data_status, content_hash, last_import_run_id) VALUES($1,$2,$3,$4,'referenz','',$5)`, code, name, text, kind, c.runId);
+    } else if (a.data_status === 'referenz' && ((!a.name && name) || (!a.description && text))) {
+      await w(`UPDATE pim_products SET name = CASE WHEN name = '' THEN $2 ELSE name END, description = CASE WHEN description = '' THEN $3 ELSE description END, updated_at = now() WHERE code = $1`, code, name, text);
+      bestand.set(code, { ...a, name: a.name || name, description: a.description || text });
+    }
+    if (kind === 'zubehoer') await w(`UPDATE pim_products SET kind = 'zubehoer' WHERE code = $1 AND kind = 'artikel'`, code);
+  };
+  for (const r of l.relationen) {
+    if (!UNTERSTUETZTE_RELATIONEN.includes(r.typ)) { nichtUnterstuetzt.add(r.typ); continue; }
+    const k = `${r.von}\u0000${r.ziel}\u0000${r.typ}`;
+    if (gesehen.has(k)) { z.doppelt++; continue; }
+    gesehen.add(k);
+    if (!hauptTypen.has(r.von)) hauptTypen.set(r.von, new Set());
+    /** @type {Set<string>} */ (hauptTypen.get(r.von)).add(r.typ);
+    await sichern(r.von, r.vonName, '', 'schrank');
+    await sichern(r.ziel, r.zielName, r.zielBeschreibung, 'zubehoer');
+    const alt = vorhanden.get(k);
+    if (!alt) { z.neu++; await w(`INSERT INTO pim_product_relations(from_code, to_code, relation_type, last_import_run_id) VALUES($1,$2,$3,$4)`, r.von, r.ziel, r.typ, c.runId); }
+    else if (alt.active) z.unveraendert++;
+    else { z.aktualisiert++; await w('UPDATE pim_product_relations SET active = true, last_import_run_id = $4, updated_at = now() WHERE from_code=$1 AND to_code=$2 AND relation_type=$3', r.von, r.ziel, r.typ, c.runId); }
+  }
+  for (const t of nichtUnterstuetzt) c.melde({ stufe: 'warnung', text: `Beziehungstyp „${t}“ wird noch nicht importiert (unterstützt: ${UNTERSTUETZTE_RELATIONEN.join(', ')}).` });
+  if (fehlend.size) c.melde({ stufe: 'warnung', text: `${fehlend.size} Artikel sind nur als Referenz bekannt (Stammdaten fehlen noch): ${[...fehlend].slice(0, 8).join(', ')}${fehlend.size > 8 ? ' …' : ''}. Bitte den Produktexport dieser Artikel nachliefern.` });
+  // Vollständiger Export: Beziehungen der Hauptartikel in der Datei, die nicht mehr vorkommen, werden deaktiviert
+  if (c.modus === 'voll') {
+    for (const [k, r] of vorhanden) {
+      if (!r.active || gesehen.has(k) || !hauptTypen.get(r.from_code)?.has(r.relation_type)) continue;
+      z.deaktiviert++;
+      await w('UPDATE pim_product_relations SET active = false, last_import_run_id = $4, updated_at = now() WHERE from_code=$1 AND to_code=$2 AND relation_type=$3', r.from_code, r.to_code, r.relation_type, c.runId);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------
+   2. Importläufe
+   --------------------------------------------------------------------- */
+const laufOut = (/** @type {any} */ r, mitMeldungen = false) => ({ id: num(r.id), datei: r.file_name, typ: r.import_type, modus: r.mode, quelle: r.source, reihe: r.scope, status: r.status, zaehler: r.counts, von: r.started_by, am: r.created_at, ...(mitMeldungen ? { meldungen: r.messages } : {}) });
+export async function laeufe(limit = 50) {
+  return (await q.all('SELECT id, file_name, import_type, mode, source, scope, status, counts, started_by, created_at FROM pim_import_runs ORDER BY id DESC LIMIT $1', Math.max(1, Math.min(200, Math.trunc(limit))))).map(r => laufOut(r));
+}
+/** @param {number} id */
+export async function lauf(id) {
+  const r = Number.isInteger(id) ? await q.one('SELECT * FROM pim_import_runs WHERE id = $1', id) : null;
+  if (!r) throw new HttpError(404, 'Diesen Importlauf gibt es nicht.', { code: 'unbekannt' });
+  return laufOut(r, true);
+}
+
+/* ---------------------------------------------------------------------
+   3. Konfigurator lesen
+   --------------------------------------------------------------------- */
+/** @param {any} r @param {Map<string, any[]>} assets */
+function artikelOut(r, assets) {
+  const a = assets.get(r.code) || [];
+  const p = r.params || {};
+  return {
+    code: r.code, artikelId: artikelId(r.code), name: r.name, nameExtern: r.name_external, beschreibung: r.description, kategorie: r.category, art: r.kind,
+    reihe: r.series_code, datenstatus: r.data_status, unvollstaendig: r.data_status !== 'vollstaendig', lebenszyklus: r.lifecycle, aktiv: r.active,
+    abmessungen: { breiteMm: p.breite_mm ?? null, hoeheMm: p.hoehe_mm ?? null, tiefeMm: p.tiefe_mm ?? null }, farbeRal: p.ral ?? null, hoeheneinheiten: p.hoeheneinheiten ?? null,
+    parameter: p, eigenschaften: Object.values(r.attributes || {}),
+    modell: a.find(x => x.kind === 'modell')?.ref || null, bilder: a.filter(x => x.kind === 'bild').map(x => x.ref), montage: a.find(x => x.kind === 'modell')?.mount || null,
+  };
+}
+async function assetMap() {
+  /** @type {Map<string, any[]>} */
+  const m = new Map();
+  for (const a of await q.all('SELECT product_code, kind, ref, mount FROM pim_product_assets ORDER BY sort, id')) (m.get(a.product_code) || m.set(a.product_code, []).get(a.product_code))?.push(a);
+  return m;
+}
+/** @param {{ reihe?: string, suche?: string, alle?: boolean }} [f] */
+export async function schraenke(f = {}) {
+  const rows = await q.all(`SELECT * FROM pim_products WHERE kind = 'schrank' ${f.alle ? '' : 'AND active'} ${f.reihe ? 'AND series_code = $1' : ''} ORDER BY code`, ...(f.reihe ? [f.reihe] : []));
+  const assets = await assetMap();
+  const anzahl = new Map((await q.all(`SELECT from_code, count(*)::int n FROM pim_product_relations WHERE active GROUP BY from_code`)).map(r => [r.from_code, r.n]));
+  const s = String(f.suche || '').trim().toLowerCase();
+  return rows.filter(r => !s || `${r.code} ${r.name} ${r.name_external}`.toLowerCase().includes(s)).map(r => ({ ...artikelOut(r, assets), zubehoerAnzahl: anzahl.get(r.code) || 0 }));
+}
+/** @param {string} code */
+export async function schrank(code) {
+  const r = await q.one(`SELECT * FROM pim_products WHERE code = $1 AND kind = 'schrank'`, code);
+  if (!r) throw new HttpError(404, 'Diesen Schrank gibt es in den PIM-Daten nicht.', { hinweis: 'Artikelnummer prüfen oder den Produktexport in der Importverwaltung einspielen.', code: 'unbekannt' });
+  return artikelOut(r, await assetMap());
+}
+/** Zubehör eines Schranks. Filter: kategorie (Anfang), suche (Code/Name/Beschreibung), eigenschaft ('Name:Wert'), nurMitModell
+    @param {string} code @param {{ kategorie?: string, suche?: string, eigenschaft?: string, nurMitModell?: boolean }} [f] */
+export async function zubehoer(code, f = {}) {
+  const haupt = await schrank(code);
+  const rows = await q.all(`SELECT p.*, r.relation_type FROM pim_product_relations r JOIN pim_products p ON p.code = r.to_code WHERE r.from_code = $1 AND r.active AND p.active ORDER BY p.code`, code);
+  const assets = await assetMap();
+  const regeln = await q.all(`SELECT * FROM pim_configuration_rules WHERE product_code = $1 OR series_code = $2`, code, haupt.reihe);
+  const regelFuer = (/** @type {string} */ ac) => { const x = regeln.find(r => r.accessory_code === ac && r.product_code) || regeln.find(r => r.accessory_code === ac); return x ? regelOut(x) : null; };
+  const s = String(f.suche || '').trim().toLowerCase(), [ek, ...ev] = String(f.eigenschaft || '').split(':'), evw = ev.join(':').trim().toLowerCase(), ekn = (ek || '').trim().toLowerCase();
+  const items = rows.map(r => ({ ...artikelOut(r, assets), beziehung: r.relation_type, regeln: regelFuer(r.code) })).filter(a =>
+    (!f.kategorie || a.kategorie.toLowerCase().startsWith(String(f.kategorie).toLowerCase())) &&
+    (!s || `${a.code} ${a.name} ${a.beschreibung}`.toLowerCase().includes(s)) &&
+    (!f.nurMitModell || a.modell) &&
+    (!ekn || String(a.parameter[ekn] ?? '').toLowerCase() === evw || a.eigenschaften.some((/** @type {any} */ e) => String(e.label).toLowerCase() === ekn && String(e.wert).toLowerCase().includes(evw))));
+  return { schrank: haupt.code, anzahl: items.length, unvollstaendig: items.filter(a => a.unvollstaendig).length, items };
+}
+const regelOut = (/** @type {any} */ r) => ({ id: num(r.id), produkt: r.product_code, reihe: r.series_code, zubehoer: r.accessory_code, mengeMin: r.min_qty, mengeMax: r.max_qty, bedingungen: r.conditions, montagepositionen: r.mount_positions, abhaengigkeiten: r.depends_on, notiz: r.note });
+/** Gültige Ausführungen einer Reihe; je Merkmal nur Werte, die mit den übrigen Filtern wirklich als Artikel existieren
+    @param {string} reihe @param {Record<string, string>} [filter] z. B. { breite_mm: '700', ral: '9005' } */
+export async function reihe(reihe, filter = {}) {
+  const s = await q.one('SELECT * FROM pim_product_series WHERE code = $1', reihe);
+  if (!s) throw new HttpError(404, 'Diese Produktreihe gibt es nicht.', { code: 'unbekannt' });
+  const ausf = (await schraenke({ reihe })).filter(a => a.datenstatus === 'vollstaendig');
+  const achsen = ['breite_mm', 'hoehe_mm', 'tiefe_mm', 'ral', 'hoeheneinheiten'];
+  const passt = (/** @type {any} */ a, /** @type {string} */ ohne) => Object.entries(filter).every(([k, v]) => k === ohne || !achsen.includes(k) || String(a.parameter[k] ?? '') === String(v));
+  /** @type {Record<string, (string | number)[]>} */
+  const optionen = {};
+  for (const k of achsen) optionen[k] = [...new Set(ausf.filter(a => passt(a, k)).map(a => a.parameter[k]).filter(v => v !== undefined))].sort((a, b) => Number(a) - Number(b));
+  return { code: s.code, name: s.name, titel: s.title, beschreibung: s.description, kategorie: s.category, anzahlAusfuehrungen: ausf.length, optionen, ausfuehrungen: ausf.filter(a => passt(a, '')) };
+}
+
+/* ---------------------------------------------------------------------
+   4. Manuell gepflegt: Modelle/Bilder, Regeln
+   --------------------------------------------------------------------- */
+/** @param {string} code @param {{ art?: string, ref?: string, montage?: Record<string, unknown>, sort?: number }} b @param {string} von */
+export async function assetSetzen(code, b, von) {
+  if (!(await q.one('SELECT 1 AS x FROM pim_products WHERE code = $1', code))) throw new HttpError(404, 'Diesen Artikel gibt es nicht.', { code: 'unbekannt' });
+  const art = String(b.art), ref = String(b.ref || '').trim().slice(0, 500);
+  if (!['modell', 'bild', 'datenblatt'].includes(art) || !ref) throw new HttpError(400, 'Art (modell, bild, datenblatt) und Verweis sind nötig.', { hinweis: 'Für 3D-Modelle den Dateinamen oder die Adresse aus der Medienverwaltung eintragen.', code: 'pim_asset' });
+  await q.run(`INSERT INTO pim_product_assets(product_code, kind, ref, mount, sort, updated_by) VALUES($1,$2,$3,$4,$5,$6)
+    ON CONFLICT (product_code, kind, ref) DO UPDATE SET mount = EXCLUDED.mount, sort = EXCLUDED.sort, updated_by = EXCLUDED.updated_by, updated_at = now()`, code, art, ref, JSON.stringify(b.montage || {}), Math.trunc(Number(b.sort) || 0), von);
+}
+/** @param {{ produkt?: string, reihe?: string, zubehoer?: string, mengeMin?: number, mengeMax?: number | null, bedingungen?: object, montagepositionen?: unknown[], abhaengigkeiten?: unknown[], notiz?: string }} b @param {string} von */
+export async function regelSetzen(b, von) {
+  const produkt = String(b.produkt || '').trim() || null, serie = String(b.reihe || '').trim() || null, ac = String(b.zubehoer || '').trim();
+  if (!ac || !!produkt === !!serie) throw new HttpError(400, 'Entweder Produkt oder Produktreihe und dazu das Zubehör angeben.', { code: 'pim_regel' });
+  const min = Math.max(0, Math.trunc(Number(b.mengeMin) || 0)), max = b.mengeMax === null || b.mengeMax === undefined ? null : Math.max(0, Math.trunc(Number(b.mengeMax)));
+  if (max !== null && max < min) throw new HttpError(400, 'Die größte Menge darf nicht kleiner sein als die kleinste.', { code: 'pim_regel' });
+  const ziel = produkt ? 'product_code' : 'series_code';
+  await q.run(`INSERT INTO pim_configuration_rules(${ziel}, accessory_code, min_qty, max_qty, conditions, mount_positions, depends_on, note, updated_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
+    ON CONFLICT (${ziel}, accessory_code) WHERE ${ziel} IS NOT NULL DO UPDATE SET min_qty = EXCLUDED.min_qty, max_qty = EXCLUDED.max_qty, conditions = EXCLUDED.conditions,
+    mount_positions = EXCLUDED.mount_positions, depends_on = EXCLUDED.depends_on, note = EXCLUDED.note, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+  produkt || serie, ac, min, max, JSON.stringify(b.bedingungen || {}), JSON.stringify(b.montagepositionen || []), JSON.stringify(b.abhaengigkeiten || []), String(b.notiz || '').slice(0, 1000), von);
+}
+
+/* ---------------------------------------------------------------------
+   5. Rack-Engine und Verwaltung
+   --------------------------------------------------------------------- */
+/** Alle aktiven Zubehörartikel als Katalogeinträge für die Rack-Engine (Server). Unbekannte Artikel würden dort sonst still verworfen. */
+export async function zubehoerFuerEngine() {
+  const rows = await q.all(`SELECT DISTINCT p.code, p.name FROM pim_products p JOIN pim_product_relations r ON r.to_code = p.code AND r.active WHERE p.active ORDER BY p.code`);
+  return rows.map(r => ({ id: artikelId(r.code), name: r.name || r.code, cat: 'acc', sub: 'PIM-Zubehör', pim: true }));
+}
+/** @param {{ suche?: string, status?: string, limit?: number }} [f] */
+export async function verwaltungsListe(f = {}) {
+  const rows = await q.all(`SELECT code, name, kind, data_status, active, series_code, list_price_net, updated_at FROM pim_products ${f.status ? 'WHERE data_status = $2' : ''} ORDER BY code LIMIT $1`, Math.max(1, Math.min(2000, Math.trunc(f.limit || 500))), ...(f.status ? [f.status] : []));
+  const s = String(f.suche || '').trim().toLowerCase();
+  return rows.filter(r => !s || `${r.code} ${r.name}`.toLowerCase().includes(s)).map(r => ({ code: r.code, name: r.name, art: r.kind, datenstatus: r.data_status, aktiv: r.active, reihe: r.series_code, listenpreisNetto: r.list_price_net, geaendert: r.updated_at }));
+}
+
+/** Rack-Engine auf dem Server mit dem PIM-Zubehör abgleichen (höchstens einmal je Minute und Instanz; nach einem Import sofort). Fehler stören die Anfrage nicht. */
+let engineStand = 0;
+export async function engineAktualisieren(erzwingen = false) {
+  if (!erzwingen && Date.now() - engineStand < 60_000) return;
+  engineStand = Date.now();
+  try { registriereExternesZubehoer(await zubehoerFuerEngine()); }
+  catch (e) { engineStand = 0; console.error('PIM-Zubehör für die Rack-Engine nicht geladen:', /** @type {Error} */ (e).message); }
+}
+
+/* ---------------------------------------------------------------------
+   6. Echtes Rack-Produkt aus den PIM-Daten
+   --------------------------------------------------------------------- */
+/** Produktdefinition aus den Artikeln einer Reihe (ohne Schreiben) @param {string} reiheCode */
+export async function rackProduktVorschau(reiheCode) {
+  const s = await q.one('SELECT * FROM pim_product_series WHERE code = $1', reiheCode);
+  if (!s) throw new HttpError(404, 'Diese Produktreihe gibt es noch nicht.', { hinweis: 'Zuerst den Produktexport mit Angabe der Produktreihe importieren.', code: 'unbekannt' });
+  const rows = await q.all(`SELECT code, name, params, attributes, active FROM pim_products WHERE series_code = $1 AND data_status = 'vollstaendig' ORDER BY code`, reiheCode);
+  const basis = /** @type {Record<string, any>} */ (rackDefinitions().find(d => /** @type {any} */ (d).rack?.model === 'is1server'));
+  const out = rackProduktAusPim({ basis, reihe: { code: s.code, name: s.name, titel: s.title, beschreibung: s.description },
+    artikel: rows.map(r => ({ code: r.code, name: r.name, parameter: r.params, attributes: r.attributes, aktiv: r.active })) });
+  if (!out.artikel.length) throw new HttpError(422, 'In dieser Reihe gibt es keine bestellbaren IS-1-Serverracks.', { hinweis: 'Geprüft werden aktive Artikel mit Maßen, Farbe und Artikelnummer im Schema B50… (Verwendung nicht „intern“).', code: 'pim_keine_artikel' });
+  return out;
+}
+/** Anlegen oder neu veröffentlichen – nur wenn sich etwas geändert hat; ein offener Entwurf wird nie überschrieben.
+    @param {string} reiheCode @param {{ name: string, email: string }} actor */
+export async function rackProduktAnlegen(reiheCode, actor) {
+  const out = await rackProduktVorschau(reiheCode);
+  const def = /** @type {import('./domain.types.js').ProductDefinition} */ (/** @type {unknown} */ (out.definition));
+  let p = await catalog.productRow(PRODUKT_ID), neu = false;
+  if (!p) { await catalog.importDraft(def, actor); neu = true; p = await catalog.productRow(PRODUKT_ID); }
+  else {
+    if (p.draft) throw new HttpError(409, 'Für das Produkt „IS-1 Serverrack“ ist gerade ein Entwurf offen.', { hinweis: 'Den Entwurf im Produkt-Assistenten veröffentlichen oder verwerfen, dann erneut übernehmen.', code: 'entwurf_offen' });
+    const alt = await catalog.publishedDefinition(PRODUKT_ID);
+    const ohne = (/** @type {any} */ d) => { const x = { ...d }; delete x._version; delete x._publishedAt; delete x.sources; return kanonisch(x); };
+    if (alt && ohne(alt) === ohne(def)) { await catalog.setOrigin(PRODUKT_ID, 'echt', actor); return { id: PRODUKT_ID, neu: false, version: alt._version, unveraendert: true, artikel: out.artikel.length, uebersprungen: out.uebersprungen }; }
+    await catalog.saveDraft(PRODUKT_ID, def, actor, p.draft_revision);
+    p = await catalog.productRow(PRODUKT_ID);
+  }
+  if (!p) throw new HttpError(500, 'Das Produkt konnte nicht angelegt werden.', { code: 'pim_rack' });
+  const v = await catalog.publishProduct(PRODUKT_ID, actor, `Aus ANTEROS-Reihe ${reiheCode}: ${out.artikel.length} Artikel`, p.draft_revision);
+  await catalog.setOrigin(PRODUKT_ID, 'echt', actor);
+  return { id: PRODUKT_ID, neu, version: v.version, unveraendert: false, artikel: out.artikel.length, uebersprungen: out.uebersprungen };
+}
+
+/* ---------------------------------------------------------------------
+   7. SAP-Konfigurationsmöglichkeiten
+   --------------------------------------------------------------------- */
+/** @param {{ buf: Buffer, dateiname: string, vorschau?: boolean, von?: string, quelle?: string }} o @param {'voll' | 'delta'} modus @param {string} sha */
+async function sapImportieren(o, modus, sha) {
+  const vorschau = !!o.vorschau;
+  /** @type {ReturnType<typeof leseSapMerkmale>} */
+  let l;
+  try { l = leseSapMerkmale(o.buf, o.dateiname); }
+  catch (e) { throw new HttpError(422, /** @type {Error} */ (e).message, { hinweis: /** @type {any} */ (e).hint || 'Bitte die SAP-Liste prüfen.', code: 'sap_datei' }); }
+  const z = { zeilen: l.zeilen, neu: 0, aktualisiert: 0, unveraendert: 0, fehlerhaft: l.fehler.length, deaktiviert: 0, unvollstaendig: 0, doppelt: 0 };
+  /** @type {Meldung[]} */
+  const meldungen = [...l.fehler.map(f => ({ stufe: /** @type {'fehler'} */ ('fehler'), ...f })), ...l.warnungen.map(f => ({ stufe: /** @type {'warnung'} */ ('warnung'), ...f }))].slice(0, MAX_MELDUNGEN);
+  const lauf = async () => {
+    /** @type {number | null} */ let runId = null;
+    if (!vorschau) runId = num((await q.one(`INSERT INTO pim_import_runs(file_name, file_sha256, import_type, mode, source, status, started_by) VALUES($1,$2,'sap-merkmale',$3,$4,'abgeschlossen',$5) RETURNING id`, o.dateiname.slice(0, 300), sha, modus, o.quelle || 'upload', o.von || '')).id);
+    const w = (/** @type {string} */ sql, /** @type {any[]} */ ...p) => (vorschau ? Promise.resolve(0) : q.run(sql, ...p));
+    const bestand = new Map((await q.all('SELECT id, class_name, characteristic, value, characteristic_name, value_name, attributes, active FROM sap_option_values')).map(r => [`${r.class_name}\u0000${r.characteristic}\u0000${r.value}`, r]));
+    const gesehen = new Set(), klassen = new Set();
+    for (const v of l.werte) {
+      const k = `${v.klasse}\u0000${v.merkmal}\u0000${v.wert}`; gesehen.add(k); klassen.add(v.klasse);
+      const alt = bestand.get(k);
+      if (!alt) { z.neu++; await w(`INSERT INTO sap_option_values(class_name, characteristic, characteristic_name, value, value_name, attributes, last_import_run_id) VALUES($1,$2,$3,$4,$5,$6,$7)`, v.klasse, v.merkmal, v.merkmalName, v.wert, v.wertName, JSON.stringify(v.attributes), runId); }
+      else if (alt.active && alt.characteristic_name === v.merkmalName && alt.value_name === v.wertName && kanonisch(alt.attributes) === kanonisch(v.attributes)) z.unveraendert++;
+      else { z.aktualisiert++; await w(`UPDATE sap_option_values SET characteristic_name=$2, value_name=$3, attributes=$4, active=true, last_import_run_id=$5, updated_at=now() WHERE id=$1`, alt.id, v.merkmalName, v.wertName, JSON.stringify(v.attributes), runId); }
+    }
+    // Vollständige Liste: Werte der Klassen in der Datei, die fehlen, werden deaktiviert (nie gelöscht)
+    if (modus === 'voll') for (const [k, r] of bestand) if (r.active && klassen.has(r.class_name) && !gesehen.has(k)) { z.deaktiviert++; await w('UPDATE sap_option_values SET active=false, last_import_run_id=$2, updated_at=now() WHERE id=$1', r.id, runId); }
+    const status = z.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen';
+    if (runId) await q.run('UPDATE pim_import_runs SET status = $2, counts = $3, messages = $4 WHERE id = $1', runId, status, JSON.stringify(z), JSON.stringify(meldungen));
+    return { runId, status };
+  };
+  const { runId, status } = vorschau ? await lauf() : await tx(lauf);
+  const merkmale = new Set(l.werte.map(v => v.merkmal)).size;
+  return { lauf: runId, vorschau, typ: 'sap-merkmale', format: l.format, modus, reihe: '', status, zaehler: z, meldungen: [{ stufe: /** @type {'hinweis'} */ ('hinweis'), text: `${merkmale} Merkmale mit ${l.werte.length} Werten erkannt.` }, ...meldungen] };
+}
+/** Konfigurationsmöglichkeiten aus SAP, gruppiert nach Klasse und Merkmal @param {{ klasse?: string, alle?: boolean }} [f] */
+export async function sapMerkmale(f = {}) {
+  const rows = await q.all(`SELECT class_name, characteristic, characteristic_name, value, value_name, active FROM sap_option_values ${f.alle ? '' : 'WHERE active'} ORDER BY class_name, characteristic, id`);
+  /** @type {Map<string, { klasse: string, merkmal: string, bezeichnung: string, werte: { wert: string, bezeichnung: string, aktiv: boolean }[] }>} */
+  const m = new Map();
+  for (const r of rows) {
+    if (f.klasse && r.class_name !== f.klasse) continue;
+    const k = `${r.class_name}\u0000${r.characteristic}`;
+    if (!m.has(k)) m.set(k, { klasse: r.class_name, merkmal: r.characteristic, bezeichnung: r.characteristic_name, werte: [] });
+    /** @type {any} */ (m.get(k)).werte.push({ wert: r.value, bezeichnung: r.value_name, aktiv: r.active });
+  }
+  return [...m.values()];
+}

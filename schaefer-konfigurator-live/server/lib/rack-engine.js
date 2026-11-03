@@ -23,7 +23,7 @@ const { extendedNumber } = ProductEngine;
 
 const SRC = path.join(ROOT, 'rack', 'src');
 const PARTS = ['10-catalog.js', '11-products.js', '12-rules.js', '13-produkte.js', '20-engine.js'];
-const EXPORTS = ['installProducts', 'normalize', 'bom', 'checkReport', 'rackSummary', 'rackCanonical', 'rackDefinition', 'productOf', 'articleNumber',
+const EXPORTS = ['registerExternalProducts', 'installProducts', 'normalize', 'bom', 'checkReport', 'rackSummary', 'rackCanonical', 'rackDefinition', 'productOf', 'articleNumber',
   'configTitle', 'configTitleShort', 'PX_KINDS', 'COOLING', 'MODELS', 'MODEL_ORDER', 'SERIES', 'COLORS', 'PORTFOLIO', 'PUBLIC_PRICES', 'P', 'BASE_STATE', 'portfolioFor', 'artKey', 'DEVICES', 'productsFor'];
 
 /* 1. Laden (einmal je Prozess) */
@@ -38,6 +38,9 @@ function load() {
   api = /** @type {Record<string, any>} */ (ctx.__rack);
   return api;
 }
+
+/** Zubehör aus den PIM-Daten dem Server-Katalog hinzufügen (sonst würde normalize() unbekannte Artikel verwerfen) @param {{ id: string, name: string, sub?: string }[]} list */
+export function registriereExternesZubehoer(list) { return load().registerExternalProducts(list); }
 
 /* 2. Auswerten */
 const cents = (/** @type {number | null} */ v) => (v === null || v === undefined ? null : Math.round(Number(v) * 100));
