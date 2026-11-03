@@ -10,6 +10,7 @@
      4. Manuell gepflegtes (vom Import nie angefasst): Modell-/Bildzuordnung, Konfigurationsregeln
      5. Zubehör für die Rack-Engine (Server) und Produktliste für die Verwaltung
      7. SAP-Konfigurationsmöglichkeiten (Merkmal → Werte): importieren (Typ sap-merkmale) und lesen
+     8. ensureStartdaten(): einmal je Datenbank die mitgelieferten ANTEROS-Exporte (data/seed/anteros) einspielen
      6. rackProduktAnlegen(): echtes Rack-Produkt „IS-1 Serverrack“ aus den PIM-Artikeln einer Reihe anlegen bzw. neu veröffentlichen
    Preise (list_price_net) werden nur an die Verwaltung ausgeliefert, nie an den Konfigurator.
    ===================================================================== */
@@ -17,6 +18,9 @@ import { q, tx } from '../db.js';
 import { HttpError } from '../http.js';
 import { leseAnterosDatei, AnterosLeseFehler, inhaltsHash, UNTERSTUETZTE_RELATIONEN } from '../import/anteros-lesen.js';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, config } from '../config.js';
 import { registriereExternesZubehoer, rackDefinitions } from '../rack-engine.js';
 import { rackProduktAusPim, PRODUKT_ID } from '../import/anteros-rack.js';
 import * as catalog from './catalogService.js';
@@ -293,8 +297,14 @@ export async function regelSetzen(b, von) {
    --------------------------------------------------------------------- */
 /** Alle aktiven Zubehörartikel als Katalogeinträge für die Rack-Engine (Server). Unbekannte Artikel würden dort sonst still verworfen. */
 export async function zubehoerFuerEngine() {
-  const rows = await q.all(`SELECT DISTINCT p.code, p.name FROM pim_products p JOIN pim_product_relations r ON r.to_code = p.code AND r.active WHERE p.active ORDER BY p.code`);
-  return rows.map(r => ({ id: artikelId(r.code), name: r.name || r.code, cat: 'acc', sub: 'PIM-Zubehör', pim: true }));
+  const rows = await q.all(`SELECT p.code, p.name, r.from_code FROM pim_products p JOIN pim_product_relations r ON r.to_code = p.code AND r.active AND r.relation_type = 'ACC' WHERE p.active ORDER BY p.code, r.from_code`);
+  /** @type {Map<string, { id: string, name: string, code: string, fuer: string[], sub: string }>} */
+  const m = new Map();
+  for (const r of rows) {
+    if (!m.has(r.code)) m.set(r.code, { id: artikelId(r.code), name: r.name || r.code, code: r.code, fuer: [], sub: 'PIM-Zubehör' });
+    /** @type {any} */ (m.get(r.code)).fuer.push(r.from_code);
+  }
+  return [...m.values()];
 }
 /** @param {{ suche?: string, status?: string, limit?: number }} [f] */
 export async function verwaltungsListe(f = {}) {
@@ -395,4 +405,33 @@ export async function sapMerkmale(f = {}) {
     /** @type {any} */ (m.get(k)).werte.push({ wert: r.value, bezeichnung: r.value_name, aktiv: r.active });
   }
   return [...m.values()];
+}
+
+/* ---------------------------------------------------------------------
+   8. Startdaten: ANTEROS-Exporte aus data/seed/anteros (Produktreihe, IS-1-Produkte, Zubehör B50720103325)
+   --------------------------------------------------------------------- */
+export const STARTDATEN = path.join(ROOT, 'data', 'seed', 'anteros');
+const START = [
+  { datei: 'reihe-is1.xlsx', typ: 'reihe' },
+  { datei: 'produkte-is1.xlsx', typ: 'produkte', reihe: 'is-1_serverracks', reiheName: 'IS-1 Serverracks', produktart: 'schrank', kategorie: 'Betriebseinrichtungen/Serverschränke/IS-1 Racks' },
+  { datei: 'zubehoer-B50720103325.xlsx', typ: 'relationen' },
+];
+/** @type {Promise<number> | null} */
+let gestartet = null;
+/** Nur wenn noch nie ein PIM-Import lief (neue oder bisher leere Datenbank). Spätere Uploads ersetzen die Startdaten wie jeder Import.
+    In Tests aus (eigene Testdaten), außer erzwingen. @param {{ erzwingen?: boolean }} [o] @returns {Promise<number>} Zahl der eingespielten Dateien */
+export function ensureStartdaten(o = {}) {
+  if (config.stage === 'test' && !o.erzwingen) return Promise.resolve(0);
+  gestartet ||= (async () => {
+    if ((await q.one('SELECT count(*)::int AS n FROM pim_import_runs')).n > 0) return 0;
+    let n = 0;
+    for (const s of START) {
+      const f = path.join(STARTDATEN, s.datei);
+      if (!fs.existsSync(f)) continue;
+      await importieren({ ...s, buf: fs.readFileSync(f), dateiname: s.datei, modus: 'delta', quelle: 'verzeichnis', von: 'Erstbefüllung' });
+      n++;
+    }
+    return n;
+  })().catch(e => { gestartet = null; console.error('ANTEROS-Startdaten nicht eingespielt:', /** @type {Error} */ (e).message); return 0; });
+  return gestartet;
 }

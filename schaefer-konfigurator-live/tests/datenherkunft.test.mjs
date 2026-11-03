@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff } from './helpers.mjs';
 
-const fx = f => fs.readFileSync(fileURLToPath(new URL(`./fixtures/anteros/${f}`, import.meta.url)));
+const fx = f => fs.readFileSync(fileURLToPath(new URL(`../data/seed/anteros/${f}`, import.meta.url)));
 const srv = await startServer();
 test.after(() => srv.close());
 const B = srv.base, RACK = { headers: { 'X-Bereich': 'rack' } };
@@ -53,7 +53,7 @@ test('Herkunft je Produkt: Liste zeigt sie, Ändern nur mit Recht „freigabe“
 
 test('IS-1 Serverrack: Startdatei entspricht dem Export, Übernahme ist idempotent', async () => {
   execFileSync(process.execPath, [fileURLToPath(new URL('../tools/catalog/anteros-rack.mjs', import.meta.url)),
-    fileURLToPath(new URL('./fixtures/anteros/produkte-is1.xlsx', import.meta.url)), fileURLToPath(new URL('./fixtures/anteros/reihe-is1.xlsx', import.meta.url)), '--pruefen'], { stdio: 'pipe' });
+    fileURLToPath(new URL('../data/seed/anteros/produkte-is1.xlsx', import.meta.url)), fileURLToPath(new URL('../data/seed/anteros/reihe-is1.xlsx', import.meta.url)), '--pruefen'], { stdio: 'pipe' });
   assert.equal((await up('importieren', 'r.xlsx', fx('reihe-is1.xlsx'))).status, 200);
   assert.equal((await up('importieren', 'p.xlsx', fx('produkte-is1.xlsx'), '&reihe=is-1_serverracks')).status, 200);
   const v = await admin.get('/api/intern/pim/rack-produkt/is-1_serverracks', RACK);

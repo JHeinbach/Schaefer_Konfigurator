@@ -6,7 +6,7 @@
      2. Akzeptanztests 1–6: Produktimport, Relationsimport, API, Wiederholung, mehrere Hauptprodukte, fehlende Stammdaten
      3. Vollständiger Export deaktiviert nur (kein Löschen); Teilimport lässt andere Reihen/Relationen in Ruhe; manuelle Regeln/Modelle bleiben
      4. Varianten: nur existierende Kombinationen; Rechte; Rack-Engine behält PIM-Zubehör
-   Die Exportdateien in tests/fixtures/anteros sind echte, unveränderte ANTEROS-Exporte (nur Produktdaten, keine Personendaten).
+   Die Exportdateien in data/seed/anteros sind echte, unveränderte ANTEROS-Exporte (nur Produktdaten, keine Personendaten).
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ import { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff } from './he
 import { leseAnterosDatei, schluessel } from '../server/lib/import/anteros-lesen.js';
 import { writeXlsx } from '../server/lib/tables.js';
 
-const fx = f => fs.readFileSync(fileURLToPath(new URL(`./fixtures/anteros/${f}`, import.meta.url)));
+const fx = f => fs.readFileSync(fileURLToPath(new URL(`../data/seed/anteros/${f}`, import.meta.url)));
 const PRODUKTE = fx('produkte-is1.xlsx'), ZUBEHOER = fx('zubehoer-B50720103325.xlsx'), REIHE = fx('reihe-is1.xlsx');
 const HAUPT = 'B50720103325';
 

@@ -32,7 +32,7 @@ import { registerHelfer } from './api/helfer.js';
 import { registerEntwuerfe } from './api/entwuerfe.js';
 import { registerRaum } from './api/raum.js';
 import { registerPim } from './api/pim.js';
-import { engineAktualisieren } from './lib/data/pimService.js';
+import { engineAktualisieren, ensureStartdaten } from './lib/data/pimService.js';
 import { readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../shared/gate-token.js';
 import { codeStillValid } from './lib/access-codes.js';
 
@@ -105,6 +105,7 @@ export async function handleApi(req, res) {
     if (!pre.ok) gateDenied(res, pre.grund);
     await openDb();
     await ensureSeed();
+    await ensureStartdaten();
     await engineAktualisieren();
     const gate = pre.codeId ? await gateCheck(req) : pre;
     if (!gate.ok) gateDenied(res, gate.grund);
