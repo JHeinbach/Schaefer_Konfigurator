@@ -61,7 +61,7 @@ export function checkRackProduct(def) {
 /** Mitarbeiterbereich mit Bereichskennung: gleiche Anwendung, eigener Titel, eigene Startadresse */
 function internHtml() {
   return fs.readFileSync(INTERN_HTML, 'utf8')
-    .replace('<html lang="de" data-theme="dark">', '<html lang="de" data-theme="dark" data-bereich="rack">')
+    .replace('<html lang="de" data-theme="light">', '<html lang="de" data-theme="light" data-bereich="rack">')
     .replace(/<title>[^<]*<\/title>/, '<title>Mitarbeiterbereich IT-Racks – SCHÄFER IT-Systems</title>');
 }
 /* 3. Ausliefern */
