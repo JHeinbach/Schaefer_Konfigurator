@@ -117,8 +117,9 @@ test('Vollständiger Export: Relationen und Produkte werden deaktiviert, nie gel
   // wieder einspielen aktiviert erneut (Relationen)
   const zurueck = await up(admin, 'importieren', 'z.xlsx', ZUBEHOER);
   assert.equal(zurueck.j.zaehler.aktualisiert, 93);
-  // Produktimport voll ohne Reihe wird abgelehnt
-  assert.equal((await up(admin, 'importieren', 'p.xlsx', PRODUKTE, '&modus=voll')).status, 422);
+  // Produktimport voll ohne Reihe: Die Reihe wird aus den bekannten Artikeln erkannt (unbekannte Artikel ohne Reihe: tests/pim-gruppen.test.mjs)
+  const ohneReihe = await up(admin, 'importieren', 'p.xlsx', PRODUKTE, '&modus=voll');
+  assert.equal(ohneReihe.status, 200); assert.equal(ohneReihe.j.reihe, 'is-1_serverracks');
 });
 
 test('Varianten: nur Kombinationen, die als Artikel existieren', async () => {

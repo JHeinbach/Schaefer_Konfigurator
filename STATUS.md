@@ -1,3 +1,11 @@
+<!-- claude:pim-einspielen-20261110:start -->
+## ANTEROS-Daten in einem Schritt einspielen – 10.11.2026 (Europe/Berlin), Claude Code
+
+- **Auftrag (Jakob):** Exporte einspielen, Grundprodukte und Zubehör stehen fest; neue Exporte ziehen Preise und entfallene Ausführungen von selbst nach; Zubehör in Konfigurationsgruppen; KI darf verwalten.
+- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/ANTEROS-IMPORT.md`, Abschnitt „Kurz: Daten einspielen“. Migration 0017, `npm run anteros`.
+- **Branch:** `feat/pim-einspielen`, PR nach `main` offen. Nicht gemergt (Merge = live).
+<!-- claude:pim-einspielen-20261110:end -->
+
 <!-- claude:raumplaner-feinschliff-20261102:start -->
 ## Raumplaner-Bedienung, SCHÄFER-Design, PIM-Anbindung – 02.11.2026 (Europe/Berlin), Claude Code
 

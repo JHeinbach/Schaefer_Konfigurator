@@ -1,7 +1,8 @@
 /* =====================================================================
    PIM-ZUBEHÖR (ANTEROS) – lädt das Zubehör des gewählten Schranks aus der eigenen Schnittstelle
    Inhalt: PIM.ensure(state) holt GET /api/konfigurator/schraenke/:code/zubehoer einmal je Artikelnummer und
-   trägt unbekannte Artikel über registerExternalProducts() in den Zubehörkatalog ein (ohne 3D-Modell, ohne Preis).
+   trägt unbekannte Artikel über registerExternalProducts() in den Zubehörkatalog ein (ohne 3D-Modell), jeweils in der
+   Konfigurationsgruppe, die der Server liefert (gruppe.cat/sub – von Hand, per KI oder nach Stichwortregeln eingeordnet).
    Bekannte Artikel bleiben unverändert. Schlägt der Abruf fehl oder kennt das PIM den Schrank nicht, ändert sich nichts.
    Die 3D-Ansicht bleibt unberührt: Zubehör ohne Modell erscheint nur in Liste und Stückliste.
    ===================================================================== */
@@ -20,7 +21,7 @@ const PIM = (() => {
       const items = r.ok ? ((await r.json()).items || []) : null;
       done.set(code, items);
       const p = typeof productOf === 'function' ? productOf(s) : null, echt = !!(p && p.articles && p.articles.length);
-      if (items && registerExternalProducts(items.map(a => ({ id: a.artikelId, name: a.name, code: a.code, text: a.beschreibung, fuer: [code], echt })))) {
+      if (items && registerExternalProducts(items.map(a => ({ id: a.artikelId, name: a.name, code: a.code, text: a.beschreibung, fuer: [code], echt, cat: a.gruppe && a.gruppe.cat, sub: a.gruppe && a.gruppe.sub, fest: !!(a.gruppe && a.gruppe.fest) })))) {
         if (typeof renderAll === 'function' && typeof App !== 'undefined' && App.state) renderAll();
       }
     } catch { done.set(code, null); }
