@@ -11,7 +11,8 @@
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
-     6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Code-Dialog für Einladungen, Link-Dialog)
+     6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Bereichskarten, Reiter, Schalter,
+        leerer Zustand, Aufleuchten nach dem Speichern, Code-Dialog für Einladungen, Link-Dialog)
      7. Bereiche: /intern = Betriebseinrichtung, /rack/intern = IT-Racks (data-bereich="rack"). Wer nur einen Bereich
         hat (Team & Freischaltung), wird in diesen umgeleitet; die Verwaltung sieht beide. Gleiche Anwendung und
         Konten; Listen zeigen nur Produkte und Konfigurationen des Bereichs (Kopfzeile X-Bereich, request.js)
@@ -379,6 +380,47 @@ export function pageHead({ title, lead = '', crumbs = '', acts = '' }) {
 export const helpBox = (title, text) => `<details class="hint"><summary>${icon('info')}${title}</summary><div>${text}</div></details>`;
 /** Wichtiger Hinweis zum aktuellen Zustand: immer sichtbar */
 export const noteBox = (ic, title, text) => `<div class="helpbox">${icon(ic)}<div><b>${title}</b>${text}</div></div>`;
+/** Kopf einer Bereichskarte (.area): Symbol, Titel, kurzer Text, rechts Kennzeichen oder Knöpfe */
+export const areaHead = (ic, title, text = '', acts = '') => `<div class="area-h">${ic ? `<span class="ic">${icon(ic)}</span>` : ''}<div><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+/** Ganze Bereichskarte: Kopf und Inhalt; flach = Inhalt ohne Innenabstand (Tabellen, Listen) */
+export const area = (ic, title, text, body, { acts = '', flat = false, attr = '' } = {}) => `<section class="card area" ${attr}>${areaHead(ic, title, text, acts)}<div class="${flat ? 'area-flat' : 'area-b'}">${body}</div></section>`;
+/** Schalter Ein/Aus (.sw) */
+export const switchHtml = (attr, text) => `<label class="sw"><input type="checkbox" ${attr}><span>${text}</span></label>`;
+/** Leerer Zustand in einer Karte */
+export const emptyState = (ic, title, text = '') => `<div class="empty-state">${icon(ic)}<h3>${title}</h3>${text ? `<p>${text}</p>` : ''}</div>`;
+/** Fläche kurz aufleuchten lassen (gespeichert, abgelegt) */
+export const flash = el => { if (!el) return; el.classList.remove('saved'); void el.offsetWidth; el.classList.add('saved'); };
+/** Reiterleiste (.tabs): reiter = [[id, Name, Symbol], …]; die Inhalte tragen data-panel="id" */
+export const tabsHtml = (reiter, label = 'Bereiche') => `<div class="tabs" role="tablist" aria-label="${esc(label)}">${reiter.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="false">${ic ? icon(ic) : ''}<span>${name}</span><span class="cnt" data-cnt="${id}" hidden></span></button>`).join('')}<span class="thumb" aria-hidden="true"></span></div>`;
+/**
+ * Reiter anschließen: zeigt den Reiter aus der Adresse (?bereich=) oder den ersten und merkt die Wahl in der Adresse.
+ * @returns {{ show: (id: string, merken?: boolean) => void, count: (id: string, n: number) => void, marker: () => void, current: () => string }}
+ */
+export function initTabs(el, reiter, { param = 'bereich', onShow = null } = {}) {
+  const tabs = el.querySelector('.tabs'), thumb = tabs.querySelector('.thumb');
+  let aktiv = '';
+  const marker = () => { const b = tabs.querySelector('[aria-selected="true"]'); if (!b) return; thumb.style.width = `${b.offsetWidth}px`; thumb.style.transform = `translateX(${b.offsetLeft}px)`; };
+  const show = (id, merken = true) => {
+    if (!reiter.some(r => r[0] === id)) id = reiter[0][0];
+    aktiv = id;
+    for (const b of tabs.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+    for (const p of el.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== id;
+    marker();
+    tabs.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (merken) { const u = new URL(location.href); u.searchParams.set(param, id); history.replaceState(history.state, '', u); app.currentHref = u.pathname + u.search; }
+    if (onShow) onShow(id);
+  };
+  for (const b of tabs.querySelectorAll('[data-tab]')) b.onclick = () => show(b.dataset.tab);
+  const count = (id, n) => { const c = tabs.querySelector(`[data-cnt="${id}"]`); if (!c) return; c.textContent = n || ''; c.hidden = !n; requestAnimationFrame(marker); };
+  // Marker folgt der Breite; der Beobachter endet von selbst, sobald die Seite ersetzt wurde
+  const watch = new ResizeObserver(() => { if (tabs.isConnected) marker(); else watch.disconnect(); }); watch.observe(tabs);
+  document.fonts?.ready.then(marker);
+  // Erster Stand ohne Bewegung: der Marker sitzt sofort am gewählten Reiter
+  thumb.style.transition = 'none';
+  show(new URL(location.href).searchParams.get(param) || reiter[0][0], false);
+  requestAnimationFrame(() => requestAnimationFrame(() => { thumb.style.transition = ''; }));
+  return { show, count, marker, current: () => aktiv };
+}
 /** Fehler als Hinweis unten rechts – immer mit Lösungsweg */
 export const fail = e => toast(errText(e), { kind: 'err', ms: 9000 });
 /**
