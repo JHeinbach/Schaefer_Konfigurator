@@ -64,7 +64,7 @@ const NAV = [
   { id: 'kunden', href: '/intern/kunden', icon: 'users', name: 'Kunden', perm: 'kunden' },
   { sec: 'Produkte' },
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte' },
-  { id: 'pim', href: '/intern/pim', icon: 'upload', name: 'ANTEROS-Import', perm: 'freigabe', area: 'rack' },
+  { id: 'pim', href: '/intern/pim', icon: 'upload', name: 'ANTEROS-Daten', perm: 'freigabe', area: 'rack' },
   { sec: 'Verwaltung', perm: 'team' },
   { id: 'oberflaechen', href: '/intern/oberflaechen', icon: 'layers', name: 'Farben & Texturen', perm: 'team' },
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },

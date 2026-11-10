@@ -11,8 +11,10 @@
      5. Zubehör für die Rack-Engine (Server) und Produktliste für die Verwaltung
      7. SAP-Konfigurationsmöglichkeiten (Merkmal → Werte): importieren (Typ sap-merkmale) und lesen
      8. ensureStartdaten(): einmal je Datenbank die mitgelieferten ANTEROS-Exporte (data/seed/anteros) einspielen
-     6. rackProduktAnlegen(): echtes Rack-Produkt „IS-1 Serverrack“ aus den PIM-Artikeln einer Reihe anlegen bzw. neu veröffentlichen
-   Preise (list_price_net) werden nur an die Verwaltung ausgeliefert, nie an den Konfigurator.
+     6. Produktgruppen: gruppen(), gruppeSetzen(), gruppeAbgleichen(), abgleichen() – Reihe ↔ Produkt im Konfigurator;
+        nach jedem Import wird das Produkt automatisch neu gebaut und veröffentlicht (neue/entfallene Artikel, Preise)
+     9. Zubehör in Konfigurationsgruppen: zubehoerGruppen(), zubehoerGruppenSetzen() (von Hand/KI, sonst Stichwortregeln)
+   Preise (list_price_net) gehen nur an die Verwaltung und – wenn die Produktgruppe es erlaubt – als Preise in das Produkt (rack.prices).
    ===================================================================== */
 import { q, tx } from '../db.js';
 import { HttpError } from '../http.js';
@@ -21,7 +23,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, config } from '../config.js';
-import { registriereExternesZubehoer, rackDefinitions } from '../rack-engine.js';
+import { registriereExternesZubehoer, rackDefinitions, rackVariante, rackModelle, rackUntergruppen } from '../rack-engine.js';
+import { KATEGORIEN, gruppeVorschlagen, gruppePruefen } from '../import/zubehoer-gruppen.js';
 import { rackProduktAusPim, PRODUKT_ID } from '../import/anteros-rack.js';
 import * as catalog from './catalogService.js';
 import { leseSapMerkmale, istSapListe } from '../import/sap-merkmale.js';
@@ -39,11 +42,13 @@ export const artikelId = code => code.replace(/^B(?=\d)/, '');
    --------------------------------------------------------------------- */
 /**
  * @param {{ buf: Buffer, dateiname: string, typ?: string, modus?: string, reihe?: string, reiheName?: string, produktart?: string,
- *   kategorie?: string, vorschau?: boolean, von?: string, quelle?: string }} o
+ *   kategorie?: string, vorschau?: boolean, von?: string, quelle?: string, gruppe?: boolean, modell?: string, ohneAbgleich?: boolean, actor?: { name: string, email: string } }} o
+ *   gruppe: Reihe nach dem Import als Produktgruppe einrichten (Produkt im Konfigurator); ohne Angabe der Reihe wird sie
+ *   aus den bereits bekannten Artikeln der Datei erkannt.
  */
 export async function importieren(o) {
   const modus = o.modus === 'voll' ? 'voll' : 'delta';
-  const reihe = String(o.reihe || '').trim();
+  let reihe = String(o.reihe || '').trim();
   const art = ['schrank', 'zubehoer', 'artikel'].includes(String(o.produktart)) ? String(o.produktart) : '';
   const typ = ['produkte', 'relationen', 'reihe'].includes(String(o.typ)) ? /** @type {'produkte' | 'relationen' | 'reihe'} */ (o.typ) : '';
   const vorschau = !!o.vorschau;
@@ -58,7 +63,9 @@ export async function importieren(o) {
       o.dateiname.slice(0, 300), sha, typ || 'produkte', modus, o.quelle || 'upload', reihe.slice(0, 200), JSON.stringify([{ stufe: 'fehler', text: e.message }]), o.von || '');
     throw new HttpError(422, e.message, { hinweis: e.hint || 'Bitte die Datei prüfen.', code: 'pim_datei' });
   }
-  if (l.typ === 'produkte' && modus === 'voll' && !reihe) throw new HttpError(422, 'Ein vollständiger Produktexport braucht die Produktreihe, auf die er sich bezieht.', { hinweis: 'Produktreihe angeben (z. B. is-1_serverracks) oder „Teilimport“ wählen. Nur so weiß das System, welche Produkte als nicht mehr geliefert gelten.', code: 'pim_reihe_fehlt' });
+  let reiheErkannt = false;
+  if (l.typ === 'produkte' && !reihe && l.produkte.length) { reihe = await reiheErkennen(l.produkte.map(p => p.code)); reiheErkannt = !!reihe; }
+  if (l.typ === 'produkte' && modus === 'voll' && !reihe) throw new HttpError(422, 'Diese Artikel gehören noch zu keiner Produktgruppe.', { hinweis: 'Bei „Produktgruppe“ eine bestehende Gruppe oder „Neue Produktgruppe …“ wählen (Schnittstelle: reihe=…). Nur so weiß das System, welche Artikel als entfallen gelten, wenn sie im Export fehlen.', code: 'pim_reihe_fehlt' });
   const zaehler = { zeilen: l.zeilen, neu: 0, aktualisiert: 0, unveraendert: 0, fehlerhaft: l.fehler.length, deaktiviert: 0, unvollstaendig: 0, doppelt: 0 };
   /** @type {Meldung[]} */
   const meldungen = [...l.fehler.map(f => ({ stufe: /** @type {'fehler'} */ ('fehler'), ...f })), ...l.warnungen.map(f => ({ stufe: /** @type {'warnung'} */ ('warnung'), ...f }))];
@@ -82,8 +89,29 @@ export async function importieren(o) {
     return { runId, status };
   };
   const { runId, status } = vorschau ? await lauf() : await tx(lauf);
-  if (!vorschau) await engineAktualisieren(true);
-  return { lauf: runId, vorschau, typ: l.typ, format: l.format, modus, reihe, status: vorschau ? (zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen') : status, zaehler, meldungen };
+  if (reiheErkannt) meldungen.unshift({ stufe: 'hinweis', text: `Produktreihe „${reihe}“ aus den bereits bekannten Artikeln erkannt.` });
+  /** @type {Awaited<ReturnType<typeof abgleichen>>} */
+  let abgleich = [];
+  if (!vorschau) {
+    await engineAktualisieren(true);
+    if (!o.ohneAbgleich) {
+      const actor = o.actor || { name: o.von || 'ANTEROS-Import', email: o.von || '' };
+      // Neue Produktgruppe: Reihe mit einem Produkt im Konfigurator verknüpfen; danach alle verknüpften Gruppen nachziehen
+      if (o.gruppe && reihe && l.typ !== 'relationen') {
+        try { await gruppeSetzen(reihe, { name: o.reiheName, modell: o.modell, abgleichen: false }, actor); }
+        catch (e) { melde({ stufe: 'warnung', text: `Produktgruppe nicht eingerichtet: ${/** @type {Error} */ (e).message}` }); }
+      }
+      abgleich = await abgleichen(actor);
+      if (runId && abgleich.length) await q.run('UPDATE pim_import_runs SET messages = $2 WHERE id = $1', runId, JSON.stringify([...meldungen, ...abgleich.map(abgleichMeldung)].slice(0, MAX_MELDUNGEN)));
+    }
+  }
+  return { lauf: runId, vorschau, typ: l.typ, format: l.format, modus, reihe, status: vorschau ? (zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen') : status, zaehler, meldungen, abgleich };
+}
+/** Reihe einer Produktdatei ohne Angabe: die Reihe, zu der mindestens die Hälfte der bereits bekannten Artikel gehört @param {string[]} codes */
+async function reiheErkennen(codes) {
+  const rows = await q.all('SELECT series_code, count(*)::int AS n FROM pim_products WHERE code = ANY($1) AND series_code IS NOT NULL GROUP BY series_code ORDER BY n DESC', codes);
+  const bekannt = (await q.one('SELECT count(*)::int AS n FROM pim_products WHERE code = ANY($1)', codes)).n;
+  return rows.length && rows[0].n * 2 >= bekannt ? String(rows[0].series_code) : '';
 }
 
 /** @typedef {{ zeilen: number, neu: number, aktualisiert: number, unveraendert: number, fehlerhaft: number, deaktiviert: number, unvollstaendig: number, doppelt: number }} Zaehler */
@@ -246,7 +274,8 @@ export async function zubehoer(code, f = {}) {
   const regeln = await q.all(`SELECT * FROM pim_configuration_rules WHERE product_code = $1 OR series_code = $2`, code, haupt.reihe);
   const regelFuer = (/** @type {string} */ ac) => { const x = regeln.find(r => r.accessory_code === ac && r.product_code) || regeln.find(r => r.accessory_code === ac); return x ? regelOut(x) : null; };
   const s = String(f.suche || '').trim().toLowerCase(), [ek, ...ev] = String(f.eigenschaft || '').split(':'), evw = ev.join(':').trim().toLowerCase(), ekn = (ek || '').trim().toLowerCase();
-  const items = rows.map(r => ({ ...artikelOut(r, assets), beziehung: r.relation_type, regeln: regelFuer(r.code) })).filter(a =>
+  const gr = await gruppenMap();
+  const items = rows.filter(r => !gr.get(r.code)?.hidden).map(r => ({ ...artikelOut(r, assets), beziehung: r.relation_type, regeln: regelFuer(r.code), gruppe: gruppeFuer(r, gr) })).filter(a =>
     (!f.kategorie || a.kategorie.toLowerCase().startsWith(String(f.kategorie).toLowerCase())) &&
     (!s || `${a.code} ${a.name} ${a.beschreibung}`.toLowerCase().includes(s)) &&
     (!f.nurMitModell || a.modell) &&
@@ -297,11 +326,13 @@ export async function regelSetzen(b, von) {
    --------------------------------------------------------------------- */
 /** Alle aktiven Zubehörartikel als Katalogeinträge für die Rack-Engine (Server). Unbekannte Artikel würden dort sonst still verworfen. */
 export async function zubehoerFuerEngine() {
-  const rows = await q.all(`SELECT p.code, p.name, r.from_code FROM pim_products p JOIN pim_product_relations r ON r.to_code = p.code AND r.active AND r.relation_type = 'ACC' WHERE p.active ORDER BY p.code, r.from_code`);
-  /** @type {Map<string, { id: string, name: string, code: string, fuer: string[], sub: string }>} */
+  const rows = await q.all(`SELECT p.code, p.name, p.description, r.from_code FROM pim_products p JOIN pim_product_relations r ON r.to_code = p.code AND r.active AND r.relation_type = 'ACC' WHERE p.active ORDER BY p.code, r.from_code`);
+  const gr = await gruppenMap();
+  /** @type {Map<string, { id: string, name: string, code: string, fuer: string[], cat: string, sub: string, fest: boolean }>} */
   const m = new Map();
   for (const r of rows) {
-    if (!m.has(r.code)) m.set(r.code, { id: artikelId(r.code), name: r.name || r.code, code: r.code, fuer: [], sub: 'PIM-Zubehör' });
+    if (gr.get(r.code)?.hidden) continue;
+    if (!m.has(r.code)) m.set(r.code, { id: artikelId(r.code), name: r.name || r.code, code: r.code, fuer: [], ...gruppeFuer(r, gr) });
     /** @type {any} */ (m.get(r.code)).fuer.push(r.from_code);
   }
   return [...m.values()];
@@ -318,43 +349,208 @@ let engineStand = 0;
 export async function engineAktualisieren(erzwingen = false) {
   if (!erzwingen && Date.now() - engineStand < 60_000) return;
   engineStand = Date.now();
-  try { registriereExternesZubehoer(await zubehoerFuerEngine()); }
+  try { registriereExternesZubehoer(await zubehoerFuerEngine(), { ersetzen: true }); }
   catch (e) { engineStand = 0; console.error('PIM-Zubehör für die Rack-Engine nicht geladen:', /** @type {Error} */ (e).message); }
 }
 
 /* ---------------------------------------------------------------------
-   6. Echtes Rack-Produkt aus den PIM-Daten
+   6. Produktgruppen: Reihe ↔ Produkt im Konfigurator
    --------------------------------------------------------------------- */
-/** Produktdefinition aus den Artikeln einer Reihe (ohne Schreiben) @param {string} reiheCode */
-export async function rackProduktVorschau(reiheCode) {
-  const s = await q.one('SELECT * FROM pim_product_series WHERE code = $1', reiheCode);
+/** Reihen, deren Produkt schon feststeht (Startprodukt aus data/seed/products) */
+const STANDARD_GRUPPEN = /** @type {Record<string, { produktId: string, modell: string, name: string }>} */ ({ 'is-1_serverracks': { produktId: PRODUKT_ID, modell: 'is1server', name: 'IS-1 Serverrack' } });
+const PRODUKT_ID_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
+const slug = (/** @type {string} */ t) => String(t).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+/** Kennung einer neuen Reihe aus ihrem Namen (für Reihen, die ANTEROS noch nicht als Reihe exportiert hat) @param {string} name */
+export const reiheCodeAus = name => slug(name).replace(/-/g, '_');
+
+/** @param {string} code */
+async function reiheRow(code) {
+  const s = await q.one('SELECT * FROM pim_product_series WHERE code = $1', code);
   if (!s) throw new HttpError(404, 'Diese Produktreihe gibt es noch nicht.', { hinweis: 'Zuerst den Produktexport mit Angabe der Produktreihe importieren.', code: 'unbekannt' });
-  const rows = await q.all(`SELECT code, name, params, attributes, active FROM pim_products WHERE series_code = $1 AND data_status = 'vollstaendig' ORDER BY code`, reiheCode);
-  const basis = /** @type {Record<string, any>} */ (rackDefinitions().find(d => /** @type {any} */ (d).rack?.model === 'is1server'));
-  const out = rackProduktAusPim({ basis, reihe: { code: s.code, name: s.name, titel: s.title, beschreibung: s.description },
-    artikel: rows.map(r => ({ code: r.code, name: r.name, parameter: r.params, attributes: r.attributes, aktiv: r.active })) });
-  if (!out.artikel.length) throw new HttpError(422, 'In dieser Reihe gibt es keine bestellbaren IS-1-Serverracks.', { hinweis: 'Geprüft werden aktive Artikel mit Maßen, Farbe und Artikelnummer im Schema B50… (Verwendung nicht „intern“).', code: 'pim_keine_artikel' });
+  return s;
+}
+/** Definition bauen (ohne Schreiben). Grundmodell: festgelegt oder das Modell, zu dem die meisten Bestellnummern passen.
+    @param {any} s Zeile aus pim_product_series @param {{ produktId?: string, modell?: string, name?: string }} [o] */
+async function gruppeBauen(s, o = {}) {
+  const rows = await q.all(`SELECT code, name, params, attributes, active, list_price_net FROM pim_products WHERE series_code = $1 AND data_status = 'vollstaendig' ORDER BY code`, s.code);
+  const std = STANDARD_GRUPPEN[s.code];
+  const artikel = rows.map(r => ({ code: r.code, name: r.name, parameter: r.params, attributes: r.attributes, aktiv: r.active }));
+  const masse = (/** @type {any} */ p) => ({ w: Number(p.breite_mm), he: Number(p.hoeheneinheiten), d: Number(p.tiefe_mm), ral: String(p.ral || '') });
+  let modell = o.modell || s.base_model || '';
+  /** @type {Record<string, number>} */
+  const treffer = {};
+  if (!modell) {
+    for (const m of rackModelle()) treffer[m.id] = artikel.filter(a => a.aktiv && rackVariante(m.id, a.code, masse(a.parameter))).length;
+    modell = Object.entries(treffer).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    if (!treffer[modell]) modell = std?.modell || '';
+  }
+  const basis = /** @type {Record<string, any> | undefined} */ (rackDefinitions().find(d => /** @type {any} */ (d).rack?.model === modell));
+  if (!basis) throw new HttpError(422, 'Zu den Artikeln dieser Reihe passt kein Grundmodell des Rack-Konfigurators.', { hinweis: 'Geprüft wird, ob es die Bestellnummer mit den Maßen und der Farbe aus ANTEROS als Ausführung eines Grundmodells gibt (IS-1, PX, NT). Für eine neue Bauform braucht der Konfigurator zuerst ein Grundmodell.', code: 'pim_kein_modell' });
+  /** @type {Record<string, number>} */
+  const preise = {};
+  if (s.use_prices) {
+    const zub = await q.all(`SELECT DISTINCT p.code, p.list_price_net FROM pim_product_relations r JOIN pim_products a ON a.code = r.from_code AND a.series_code = $1 AND a.active
+      JOIN pim_products p ON p.code = r.to_code AND p.active WHERE r.active AND p.list_price_net IS NOT NULL`, s.code);
+    for (const r of [...rows.filter(x => x.active && x.list_price_net !== null), ...zub]) { preise[r.code] = Number(r.list_price_net); preise[artikelId(r.code)] = Number(r.list_price_net); }
+  }
+  const produktId = o.produktId || s.product_id || std?.produktId || `rack-${slug(s.code)}`;
+  const name = o.name || s.product_name || std?.name || s.title || s.name || s.code;
+  const out = rackProduktAusPim({ basis, reihe: { code: s.code, name: s.name, titel: s.title, beschreibung: s.description }, artikel, produktId, name, preise,
+    passt: (code, m) => rackVariante(modell, code, m) });
+  return { ...out, modell, produktId, name };
+}
+/** Vorschau: Was würde aus der Reihe als Produkt entstehen? @param {string} reiheCode */
+export async function rackProduktVorschau(reiheCode) {
+  const out = await gruppeBauen(await reiheRow(reiheCode));
+  if (!out.artikel.length) throw new HttpError(422, 'In dieser Reihe gibt es keine bestellbaren Artikel für den Konfigurator.', { hinweis: 'Geprüft werden aktive Artikel mit Maßen, Farbe und einer Bestellnummer, die es als Ausführung des Grundmodells gibt (Verwendung nicht „intern“).', code: 'pim_keine_artikel' });
   return out;
 }
-/** Anlegen oder neu veröffentlichen – nur wenn sich etwas geändert hat; ein offener Entwurf wird nie überschrieben.
-    @param {string} reiheCode @param {{ name: string, email: string }} actor */
-export async function rackProduktAnlegen(reiheCode, actor) {
-  const out = await rackProduktVorschau(reiheCode);
+
+/** Alle Reihen mit ihrer Verknüpfung zum Konfigurator (Übersicht der Verwaltung) */
+export async function gruppen() {
+  const rows = await q.all(`SELECT s.*, (SELECT count(*)::int FROM pim_products p WHERE p.series_code = s.code AND p.active) AS aktiv,
+      (SELECT count(*)::int FROM pim_products p WHERE p.series_code = s.code) AS gesamt,
+      (SELECT count(DISTINCT r.to_code)::int FROM pim_product_relations r JOIN pim_products p ON p.code = r.from_code WHERE p.series_code = s.code AND r.active) AS zubehoer,
+      (SELECT count(DISTINCT r.from_code)::int FROM pim_product_relations r JOIN pim_products p ON p.code = r.from_code WHERE p.series_code = s.code AND r.active) AS mit_zubehoer
+    FROM pim_product_series s ORDER BY s.code`);
+  const out = [];
+  for (const s of rows) {
+    const p = s.product_id ? await catalog.productRow(s.product_id) : null;
+    const def = p?.published_version ? /** @type {any} */ (await catalog.publishedDefinition(s.product_id)) : null;
+    out.push({ reihe: s.code, name: s.name, titel: s.title, produktId: s.product_id, produktName: s.product_name || STANDARD_GRUPPEN[s.code]?.name || s.title || s.name, modell: s.base_model, autoAbgleich: s.auto_sync, preise: s.use_prices,
+      artikelAktiv: s.aktiv, artikelGesamt: s.gesamt, zubehoer: s.zubehoer, schraenkeMitZubehoer: s.mit_zubehoer,
+      produkt: p ? { status: p.status, version: p.published_version, entwurfOffen: !!p.draft, ausfuehrungen: def?.rack?.articles?.length ?? 0, modell: def?.rack?.model || '' } : null });
+  }
+  return { modelle: rackModelle(), items: out };
+}
+
+/** Reihe als Produktgruppe einrichten oder Einstellungen ändern; legt bei Bedarf die Reihe an (neue Gruppe ohne Reihen-Export).
+    @param {string} code @param {{ name?: string, modell?: string, autoAbgleich?: boolean, preise?: boolean, produktId?: string, abgleichen?: boolean, anlegen?: boolean }} b @param {{ name: string, email: string }} actor */
+export async function gruppeSetzen(code, b, actor) {
+  let s = await q.one('SELECT * FROM pim_product_series WHERE code = $1', code);
+  if (!s && b.anlegen && /^[^\u0000-\u001f\u007f]{1,80}$/.test(code)) { await q.run('INSERT INTO pim_product_series(code, name) VALUES($1,$2)', code, String(b.name || code).slice(0, 300)); s = await reiheRow(code); }
+  if (!s) s = await reiheRow(code);
+  const modell = b.modell === undefined ? s.base_model : String(b.modell || '');
+  if (modell && !rackModelle().some(m => m.id === modell)) throw new HttpError(400, 'Dieses Grundmodell gibt es nicht.', { hinweis: `Möglich: ${rackModelle().map(m => m.id).join(', ')} oder leer für automatische Erkennung.`, code: 'pim_modell' });
+  const produktId = s.product_id || String(b.produktId || '').trim() || STANDARD_GRUPPEN[code]?.produktId || `rack-${slug(code)}`;
+  if (!PRODUKT_ID_RE.test(produktId)) throw new HttpError(400, 'Die Produktkennung ist ungültig.', { hinweis: 'Kleinbuchstaben, Ziffern und Bindestriche, z. B. rack-px-netzwerk.', code: 'pim_produkt_id' });
+  if (!s.product_id) {
+    // Kein fremdes Produkt übernehmen: Die Kennung darf nur frei sein oder zum mitgelieferten Startprodukt dieser Reihe gehören
+    if (await q.one('SELECT 1 AS x FROM pim_product_series WHERE product_id = $1', produktId)) throw new HttpError(409, 'Dieses Produkt gehört schon zu einer anderen Produktreihe.', { code: 'pim_produkt_vergeben' });
+    if (STANDARD_GRUPPEN[code]?.produktId !== produktId && await catalog.productRow(produktId)) throw new HttpError(409, `Die Produktkennung „${produktId}“ ist schon vergeben.`, { hinweis: 'Eine andere Kennung angeben.', code: 'pim_produkt_vergeben' });
+  }
+  const name = String(b.name || s.product_name || STANDARD_GRUPPEN[code]?.name || s.title || s.name || code).trim().slice(0, 200);
+  await q.run('UPDATE pim_product_series SET product_id = $2, base_model = $3, product_name = $4, auto_sync = $5, use_prices = $6, updated_at = now() WHERE code = $1',
+    code, produktId, modell, name, b.autoAbgleich === undefined ? s.auto_sync : !!b.autoAbgleich, b.preise === undefined ? s.use_prices : !!b.preise);
+  return b.abgleichen === false ? { reihe: code, produktId, name } : gruppeAbgleichen(code, actor);
+}
+
+/** @typedef {{ reihe: string, produktId: string, id?: string, name: string, neu: boolean, unveraendert: boolean, version: number | null, artikel: number, hinzu: string[], entfallen: string[],
+ *   preiseGeaendert: number, uebersprungen: { code: string, grund: string }[], fehler?: string }} Abgleich */
+const ohneMeta = (/** @type {any} */ d) => { const x = { ...d }; delete x._version; delete x._publishedAt; delete x.sources; return kanonisch(x); };
+/** Produkt der Gruppe neu bauen und veröffentlichen – nur wenn sich etwas geändert hat; ein offener Entwurf wird nie überschrieben.
+    @param {string} reiheCode @param {{ name: string, email: string }} actor @returns {Promise<Abgleich>} */
+export async function gruppeAbgleichen(reiheCode, actor) {
+  const s = await reiheRow(reiheCode);
+  if (!s.product_id) throw new HttpError(409, 'Diese Produktreihe ist noch keine Produktgruppe.', { hinweis: 'Zuerst als Produktgruppe einrichten.', code: 'pim_keine_gruppe' });
+  const id = String(s.product_id);
+  const out = await gruppeBauen(s);
+  if (!out.artikel.length) throw new HttpError(422, 'In dieser Reihe gibt es keine bestellbaren Artikel für den Konfigurator.', { hinweis: 'Geprüft werden aktive Artikel mit Maßen, Farbe und einer Bestellnummer, die es als Ausführung des Grundmodells gibt (Verwendung nicht „intern“). Das veröffentlichte Produkt bleibt unverändert.', code: 'pim_keine_artikel' });
   const def = /** @type {import('./domain.types.js').ProductDefinition} */ (/** @type {unknown} */ (out.definition));
-  let p = await catalog.productRow(PRODUKT_ID), neu = false;
-  if (!p) { await catalog.importDraft(def, actor); neu = true; p = await catalog.productRow(PRODUKT_ID); }
+  let p = await catalog.productRow(id), neu = false;
+  const alt = /** @type {any} */ (p ? await catalog.publishedDefinition(id) : null);
+  const vorher = new Set(/** @type {string[]} */ (alt?.rack?.articles || [])), jetzt = new Set(out.artikel);
+  const pa = alt?.rack?.prices || {}, pn = out.definition.rack.prices;
+  const basis = { reihe: reiheCode, produktId: id, name: out.name, artikel: out.artikel.length, hinzu: alt ? out.artikel.filter(c => !vorher.has(c)) : [], entfallen: [...vorher].filter(c => !jetzt.has(c)),
+    preiseGeaendert: alt ? [...new Set([...Object.keys(pa), ...Object.keys(pn)])].filter(k => k.startsWith('B') && pa[k] !== pn[k]).length : 0, uebersprungen: out.uebersprungen };
+  if (!p) { await catalog.importDraft(def, actor); neu = true; p = await catalog.productRow(id); }
   else {
-    if (p.draft) throw new HttpError(409, 'Für das Produkt „IS-1 Serverrack“ ist gerade ein Entwurf offen.', { hinweis: 'Den Entwurf im Produkt-Assistenten veröffentlichen oder verwerfen, dann erneut übernehmen.', code: 'entwurf_offen' });
-    const alt = await catalog.publishedDefinition(PRODUKT_ID);
-    const ohne = (/** @type {any} */ d) => { const x = { ...d }; delete x._version; delete x._publishedAt; delete x.sources; return kanonisch(x); };
-    if (alt && ohne(alt) === ohne(def)) { await catalog.setOrigin(PRODUKT_ID, 'echt', actor); return { id: PRODUKT_ID, neu: false, version: alt._version, unveraendert: true, artikel: out.artikel.length, uebersprungen: out.uebersprungen }; }
-    await catalog.saveDraft(PRODUKT_ID, def, actor, p.draft_revision);
-    p = await catalog.productRow(PRODUKT_ID);
+    if (p.draft) throw new HttpError(409, `Für das Produkt „${out.name}“ ist gerade ein Entwurf offen.`, { hinweis: 'Den Entwurf im Produkt-Assistenten veröffentlichen oder verwerfen, dann erneut abgleichen.', code: 'entwurf_offen' });
+    if (alt && ohneMeta(alt) === ohneMeta(def)) { await catalog.setOrigin(id, 'echt', actor); return { ...basis, id, neu: false, unveraendert: true, version: alt._version }; }
+    await catalog.saveDraft(id, def, actor, p.draft_revision);
+    p = await catalog.productRow(id);
   }
   if (!p) throw new HttpError(500, 'Das Produkt konnte nicht angelegt werden.', { code: 'pim_rack' });
-  const v = await catalog.publishProduct(PRODUKT_ID, actor, `Aus ANTEROS-Reihe ${reiheCode}: ${out.artikel.length} Artikel`, p.draft_revision);
-  await catalog.setOrigin(PRODUKT_ID, 'echt', actor);
-  return { id: PRODUKT_ID, neu, version: v.version, unveraendert: false, artikel: out.artikel.length, uebersprungen: out.uebersprungen };
+  const v = await catalog.publishProduct(id, actor, `Aus ANTEROS-Reihe ${reiheCode}: ${out.artikel.length} Artikel${basis.hinzu.length ? `, ${basis.hinzu.length} neu` : ''}${basis.entfallen.length ? `, ${basis.entfallen.length} entfallen` : ''}${basis.preiseGeaendert ? `, ${basis.preiseGeaendert} Preise geändert` : ''}`, p.draft_revision);
+  await catalog.setOrigin(id, 'echt', actor);
+  return { ...basis, id, neu, unveraendert: false, version: v.version };
+}
+/** Bisherige Schnittstelle „Rack-Produkt übernehmen“: Reihe bei Bedarf als Gruppe einrichten, dann abgleichen
+    @param {string} reiheCode @param {{ name: string, email: string }} actor */
+export async function rackProduktAnlegen(reiheCode, actor) {
+  const s = await reiheRow(reiheCode);
+  return s.product_id ? gruppeAbgleichen(reiheCode, actor) : /** @type {Promise<Abgleich>} */ (gruppeSetzen(reiheCode, {}, actor));
+}
+/** Alle Produktgruppen mit automatischem Abgleich nachziehen (nach jedem Import). Ein Fehler in einer Gruppe hält die anderen nicht auf.
+    @param {{ name: string, email: string }} actor @returns {Promise<Abgleich[]>} */
+export async function abgleichen(actor) {
+  /** @type {Abgleich[]} */
+  const out = [];
+  for (const s of await q.all('SELECT code, product_id, product_name FROM pim_product_series WHERE product_id IS NOT NULL AND auto_sync ORDER BY code')) {
+    try { out.push(await gruppeAbgleichen(s.code, actor)); }
+    catch (e) {
+      // Neue Gruppe, deren Artikel erst mit der nächsten Datei kommen: noch nichts zu melden
+      if (/** @type {any} */ (e).code === 'pim_keine_artikel' && !(await catalog.productRow(s.product_id))) continue;
+      out.push({ reihe: s.code, produktId: s.product_id, name: s.product_name || s.code, neu: false, unveraendert: true, version: null, artikel: 0, hinzu: [], entfallen: [], preiseGeaendert: 0, uebersprungen: [], fehler: /** @type {Error} */ (e).message });
+    }
+  }
+  return out;
+}
+/** @param {Abgleich} a @returns {Meldung} */
+const abgleichMeldung = a => (a.fehler ? { stufe: 'warnung', text: `Produkt „${a.name}“ nicht abgeglichen: ${a.fehler}` }
+  : { stufe: 'hinweis', text: a.unveraendert ? `Produkt „${a.name}“: unverändert (Version ${a.version}).`
+    : `Produkt „${a.name}“ ${a.neu ? 'angelegt' : 'aktualisiert'} und veröffentlicht (Version ${a.version}): ${a.artikel} Ausführungen${a.hinzu.length ? `, neu: ${a.hinzu.slice(0, 10).join(', ')}${a.hinzu.length > 10 ? ' …' : ''}` : ''}${a.entfallen.length ? `, entfallen: ${a.entfallen.slice(0, 10).join(', ')}${a.entfallen.length > 10 ? ' …' : ''}` : ''}${a.preiseGeaendert ? `, ${a.preiseGeaendert} Preise geändert` : ''}.` });
+
+/* ---------------------------------------------------------------------
+   9. Zubehör in Konfigurationsgruppen
+   --------------------------------------------------------------------- */
+async function gruppenMap() { return new Map((await q.all('SELECT accessory_code, cat, sub, hidden, source FROM pim_accessory_groups')).map(r => [String(r.accessory_code), r])); }
+/** Gruppe eines Zubehörartikels: von Hand/KI festgelegt (fest), sonst nach den Stichwortregeln
+    @param {{ code: string, name?: string, description?: string }} r @param {Map<string, any>} gr */
+function gruppeFuer(r, gr) {
+  const g = gr.get(r.code);
+  if (g && g.cat && g.sub) return { cat: String(g.cat), sub: String(g.sub), fest: true };
+  const v = gruppeVorschlagen(r.name || '', r.description || '');
+  return { cat: v.cat, sub: v.sub, fest: false };
+}
+/** Alle Zubehörartikel mit ihrer Gruppe (Verwaltung, KI). @param {{ reihe?: string, nurOffen?: boolean }} [f] */
+export async function zubehoerGruppen(f = {}) {
+  const rows = await q.all(`SELECT p.code, p.name, p.description, p.list_price_net, count(DISTINCT r.from_code)::int AS schraenke FROM pim_products p
+    JOIN pim_product_relations r ON r.to_code = p.code AND r.active AND r.relation_type = 'ACC' JOIN pim_products h ON h.code = r.from_code
+    WHERE p.active ${f.reihe ? 'AND h.series_code = $1' : ''} GROUP BY p.code ORDER BY p.code`, ...(f.reihe ? [f.reihe] : []));
+  const gr = await gruppenMap();
+  const items = rows.map(r => {
+    const g = gr.get(r.code), v = gruppeVorschlagen(r.name, r.description), fest = !!(g && g.cat && g.sub);
+    return { code: r.code, name: r.name, cat: fest ? g.cat : v.cat, sub: fest ? g.sub : v.sub, quelle: fest ? String(g.source) : 'regel', offen: !fest && v.offen, ausgeblendet: !!g?.hidden,
+      schraenke: r.schraenke, listenpreisNetto: r.list_price_net };
+  }).filter(i => !f.nurOffen || i.offen);
+  const untergruppen = rackUntergruppen();
+  for (const i of items) if (KATEGORIEN[i.cat] && !(untergruppen[i.cat] ||= []).includes(i.sub)) untergruppen[i.cat].push(i.sub);
+  return { kategorien: KATEGORIEN, untergruppen, anzahl: items.length, offen: items.filter(i => i.offen).length, items };
+}
+/** Zuordnung setzen. Je Eintrag: code und (cat + sub) und/oder ausblenden; zuruecksetzen entfernt die Festlegung (dann gelten wieder die Regeln).
+    @param {{ code?: string, cat?: string, sub?: string, ausblenden?: boolean, zuruecksetzen?: boolean }[]} liste @param {string} von @param {'manuell' | 'ki'} [quelle] */
+export async function zubehoerGruppenSetzen(liste, von, quelle = 'manuell') {
+  if (!Array.isArray(liste) || !liste.length || liste.length > 2000) throw new HttpError(400, 'Eine Liste mit 1 bis 2.000 Zuordnungen ist nötig.', { code: 'pim_gruppen' });
+  const bekannt = new Set((await q.all('SELECT code FROM pim_products')).map(r => r.code));
+  let geaendert = 0;
+  await tx(async () => {
+    for (const e of liste) {
+      const code = String(e?.code || '').trim();
+      if (!bekannt.has(code)) throw new HttpError(404, `Den Artikel „${code.slice(0, 80)}“ gibt es in den PIM-Daten nicht.`, { code: 'unbekannt' });
+      if (e.zuruecksetzen) { geaendert += await q.run('DELETE FROM pim_accessory_groups WHERE accessory_code = $1', code); continue; }
+      const g = e.cat || e.sub ? gruppePruefen(e) : null;
+      if ((e.cat || e.sub) && !g) throw new HttpError(400, `Ungültige Gruppe für ${code}.`, { hinweis: `Kategorie (${Object.keys(KATEGORIEN).join(', ')}) und Untergruppe angeben.`, code: 'pim_gruppen' });
+      if (!g && e.ausblenden === undefined) throw new HttpError(400, `Für ${code} fehlt die Gruppe.`, { code: 'pim_gruppen' });
+      await q.run(`INSERT INTO pim_accessory_groups(accessory_code, cat, sub, hidden, source, updated_by) VALUES($1,$2,$3,$4,$5,$6)
+        ON CONFLICT (accessory_code) DO UPDATE SET cat = CASE WHEN $7 THEN EXCLUDED.cat ELSE pim_accessory_groups.cat END, sub = CASE WHEN $7 THEN EXCLUDED.sub ELSE pim_accessory_groups.sub END,
+          hidden = CASE WHEN $8 THEN EXCLUDED.hidden ELSE pim_accessory_groups.hidden END, source = EXCLUDED.source, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+      code, g?.cat || '', g?.sub || '', !!e.ausblenden, quelle === 'ki' ? 'ki' : 'manuell', von, !!g, e.ausblenden !== undefined);
+      geaendert++;
+    }
+  });
+  await engineAktualisieren(true);
+  return { geaendert };
 }
 
 /* ---------------------------------------------------------------------
@@ -428,9 +624,11 @@ export function ensureStartdaten(o = {}) {
     for (const s of START) {
       const f = path.join(STARTDATEN, s.datei);
       if (!fs.existsSync(f)) continue;
-      await importieren({ ...s, buf: fs.readFileSync(f), dateiname: s.datei, modus: 'delta', quelle: 'verzeichnis', von: 'Erstbefüllung' });
+      await importieren({ ...s, buf: fs.readFileSync(f), dateiname: s.datei, modus: 'delta', quelle: 'verzeichnis', von: 'Erstbefüllung', ohneAbgleich: true });
       n++;
     }
+    // Das Startprodukt „IS-1 Serverrack“ (data/seed/products) gehört zu dieser Reihe; abgeglichen wird erst beim nächsten Import
+    for (const [code, g] of Object.entries(STANDARD_GRUPPEN)) await q.run('UPDATE pim_product_series SET product_id = $2, base_model = $3, product_name = $4 WHERE code = $1 AND product_id IS NULL', code, g.produktId, g.modell, g.name);
     return n;
   })().catch(e => { gestartet = null; console.error('ANTEROS-Startdaten nicht eingespielt:', /** @type {Error} */ (e).message); return 0; });
   return gestartet;

@@ -184,6 +184,10 @@ export interface Tables {
   pim_product_series: {
     code: string; name: string; title: string; description: string; category: string; attributes: Record<string, unknown>; content_hash: string;
     last_import_run_id: number | string | null; created_at: Timestamp; updated_at: Timestamp;
+    product_id: string | null; base_model: string; product_name: string; auto_sync: boolean; use_prices: boolean;
+  };
+  pim_accessory_groups: {
+    accessory_code: string; cat: string; sub: string; hidden: boolean; source: 'manuell' | 'ki'; updated_by: string; created_at: Timestamp; updated_at: Timestamp;
   };
   pim_products: {
     code: string; name: string; name_external: string; description: string; series_code: string | null; category: string; kind: 'schrank' | 'zubehoer' | 'artikel';

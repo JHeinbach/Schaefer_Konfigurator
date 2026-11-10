@@ -1,12 +1,43 @@
 # ANTEROS-Datenimport (Produkte, Zubehör, Produktreihen)
 
-Stand: 03.11.2026 · Migration 0015 · Umsetzung des Auftrags „PIM-Anbindung ohne REST-API“.
+Stand: 10.11.2026 · Migrationen 0015–0017 · Umsetzung der Aufträge „PIM-Anbindung ohne REST-API“ und „Daten nur in ANTEROS pflegen“.
 
 ```
 ANTEROS → XLSX/CSV/XML-Export → Importverwaltung → Datenbank (pim_*) → /api/konfigurator/* → Rack-Konfigurator
 ```
 
 Es gibt **keine** Live-Verbindung zu ANTEROS. Der Browser spricht nur mit der eigenen Schnittstelle.
+
+## Kurz: Daten einspielen (seit 10.11.2026)
+
+Gepflegt wird nur in ANTEROS. Im Mitarbeiterbereich IT Systems → **ANTEROS-Daten** (`/rack/intern/pim`):
+
+1. Alle Exporte auf einmal wählen (Produkte der Reihe, Zubehör-Beziehungen, optional die Produktreihe) → **Prüfen** → **Übernehmen**.
+2. Art der Datei und Produktreihe werden erkannt (Reihe: aus den schon bekannten Artikeln). Reihenfolge Reihe → Produkte → Zubehör.
+3. Danach gleicht der Server jede **Produktgruppe** selbst ab und veröffentlicht das Produkt neu, wenn sich etwas geändert hat:
+   neue Artikel werden wählbar, im Export fehlende Artikel verschwinden, geänderte Listenpreise gelten. Unverändert = keine neue Version.
+   Das Ergebnis steht in der Meldung und im Importverlauf.
+
+**Neue Produktgruppe:** bei „Produktgruppe“ „Neue Produktgruppe …“ wählen, Namen vergeben, Exporte übernehmen. Das Grundmodell (3D und Regeln) wird aus
+den Bestellnummern erkannt: Für jeden Artikel wird geprüft, ob es die Nummer mit Maßen und Farbe aus ANTEROS als Ausführung eines Grundmodells gibt
+(`rackVariante`, `server/lib/rack-engine.js` – IS-1 Server/Netzwerk/Colocation/IP54, PX, NT). Artikel, die zu keiner Ausführung passen, stehen als
+„nicht im Konfigurator“ in der Meldung. Eine ganz neue Bauform braucht zuerst ein Grundmodell im Rack-Konfigurator.
+
+**Produktgruppen** (Tabelle auf derselben Seite, `pim_product_series.product_id`): Grundmodell (automatisch oder fest), „nach jedem Import abgleichen“,
+„Listenpreise aus ANTEROS übernehmen“, „Jetzt abgleichen“. Ein offener Entwurf des Produkts wird nie überschrieben – der Abgleich meldet das.
+
+**Zubehör und Konfigurationsgruppen** (`pim_accessory_groups`): Jeder Zubehörartikel steht im Konfigurator in einer Gruppe (Kategorie › Untergruppe,
+z. B. 19"-Innenausbau › Fachböden, IT-Power › Steckdosenleisten). Neue Artikel werden nach Stichwörtern im Namen eingeordnet
+(`server/lib/import/zubehoer-gruppen.js`); ohne Treffer stehen sie unter „Weiteres Zubehör“ und sind als „offen“ markiert. Die Gruppe lässt sich je
+Artikel ändern, Artikel lassen sich ausblenden. Festlegungen von Hand oder per KI haben Vorrang und werden vom Import nie geändert.
+
+**Preise:** Liefert ANTEROS Listenpreise (`Listenpreis netto` bzw. `Preis`), stehen sie als Preise des Produkts (`rack.prices`, Schränke und Zubehör).
+Ob Kunden Preise sehen, regelt weiter der Preisschalter im Mitarbeiterbereich (Standard: „Auf Anfrage“). Im aktuellen Export sind die Preise leer.
+
+**KI / Kommandozeile:** `npm run anteros -- …` (Kopf von `tools/anteros.mjs`) nutzt dieselben Dienste und gibt JSON aus – damit kann ein KI-Agent
+(Claude Code, Codex) den Stand lesen (`stand`, `zubehoer --offen`), Exporte einspielen (`einspielen`), Gruppen einrichten (`gruppe`) und Zubehör
+einordnen (`zuordnen --datei zuordnung.json --ki`, `ausblenden`). Gegen die Online-Datenbank mit `DATABASE_URL=…`. Im Browser angemeldet gelten
+dieselben Funktionen über `/api/intern/pim/gruppen` und `/api/intern/pim/zubehoer-gruppen`.
 
 ## Was importiert wird
 
@@ -21,19 +52,19 @@ Es gibt **keine** Live-Verbindung zu ANTEROS. Der Browser spricht nur mit der ei
 * Schlüssel ist die **Artikelnummer `code`** (darf Leerzeichen enthalten, z. B. „Dummy 80x240x140 7035“ im echten Export). Die Import-Steuer-ID wird nur als Hinweis gespeichert.
 * HTML in Beschreibungen wird zu ruhigem Text (keine Skripte, `<br />` → Zeilenumbruch).
 * Produktreihe: Export A enthält den Reihencode nicht. Er wird beim Import angegeben (Feld „Produktreihe“, z. B. `is-1_serverracks`). Ohne Angabe bleibt `series_code` leer.
-* Preise (`Listenpreis netto`) werden gespeichert (`list_price_net`), aber **nicht** an den Konfigurator ausgeliefert und nicht als Verkaufspreis genutzt. In Export A ist das Feld leer.
+* Preise (`Listenpreis netto`) werden gespeichert (`list_price_net`). Die Schnittstellen `/api/konfigurator/*` liefern sie nicht aus; in den Konfigurator kommen sie nur über das Produkt der Produktgruppe (siehe oben). In Export A ist das Feld leer.
 
 ## Teil- und Vollimport
 
-* **Teilimport (Standard):** legt an und aktualisiert. Nichts wird deaktiviert, andere Reihen und Beziehungen bleiben unberührt.
-* **Vollständiger Export:** Produktimport braucht die Produktreihe; Artikel dieser Reihe, die in der Datei fehlen, werden `active = false`. Bei Beziehungen: Beziehungen der Hauptartikel *in der Datei*, die nicht mehr vorkommen, werden `active = false`.
+* **Teilimport** (Schnittstelle: Standard; Oberfläche: Haken „vollständiger Stand“ entfernen): legt an und aktualisiert. Nichts wird deaktiviert, andere Reihen und Beziehungen bleiben unberührt.
+* **Vollständiger Export** (Oberfläche: Standard): Produktimport braucht die Produktreihe – angegeben oder aus den bekannten Artikeln erkannt; Artikel dieser Reihe, die in der Datei fehlen, werden `active = false`. Bei Beziehungen: Beziehungen der Hauptartikel *in der Datei*, die nicht mehr vorkommen, werden `active = false`.
 * Es wird **nie gelöscht**. Eine spätere Wiederholung eines Exports aktiviert wieder.
 * Idempotent: Inhalts-Hash je Artikel; zweite Ausführung = alles „unverändert“. Eine Datei ohne technische Daten (nur Code/Name) überschreibt nie vollständige Stammdaten.
 * Beziehungen werden **nie** auf andere Schränke übertragen: jede Zeile gilt nur für ihren Hauptartikel.
 
 ## Importverwaltung
 
-Mitarbeiterbereich IT Systems → **ANTEROS-Import** (`/rack/intern/pim`, Recht „freigabe“: Produktmanagement und Verwaltung). Datei wählen → **Prüfen** (Vorschau, schreibt nichts) → **Importieren**. Der Verlauf zeigt jeden Lauf mit Zählern und Meldungen (Tabelle `pim_import_runs`). Importe werden im Protokoll vermerkt. Hochladegrenze 4 MB (Vercel); größere Exporte nach Reihe aufteilen.
+Mitarbeiterbereich IT Systems → **ANTEROS-Daten** (`/rack/intern/pim`, Recht „freigabe“: Produktmanagement und Verwaltung). Dateien wählen → **Prüfen** (Vorschau, schreibt nichts) → **Übernehmen**. Der Verlauf zeigt jeden Lauf mit Zählern und Meldungen (Tabelle `pim_import_runs`). Importe werden im Protokoll vermerkt. Hochladegrenze 4 MB (Vercel); größere Exporte nach Reihe aufteilen.
 
 ## Schnittstellen
 
@@ -48,6 +79,10 @@ Konventionsgemäß deutsch (Guardrail 10). Alle hinter dem Entwicklerzugang, ohn
 | `POST /api/intern/pim/pruefen` · `/importieren` | Datei roh im Anfragekörper, Angaben in der Adresse (`name, typ, modus, reihe, reiheName, produktart, kategorie`) |
 | `GET /api/intern/pim/importe`, `…/importe/:id`, `…/artikel` | Verlauf, Lauf mit Meldungen, Artikelliste (mit Listenpreis) |
 | `PUT /api/intern/pim/artikel/:code/assets`, `PUT /api/intern/pim/regeln` | manuell gepflegte Modelle/Bilder und Konfigurationsregeln |
+| `GET /api/intern/pim/gruppen` · `PUT …/gruppen/:reihe` · `POST …/gruppen/:reihe/abgleichen` | Produktgruppen: Liste mit Stand; Einstellungen `{ name, modell, autoAbgleich, preise }`; Abgleich von Hand |
+| `GET /api/intern/pim/zubehoer-gruppen?reihe=&offen=1` · `PUT …/zubehoer-gruppen` | Zubehör mit Gruppe; setzen: `{ quelle?: 'ki', items: [{ code, cat, sub }, { code, ausblenden }, { code, zuruecksetzen }] }` |
+
+Import-Angaben zusätzlich: `gruppe=1` (Reihe als Produktgruppe einrichten), `modell=` (Grundmodell festlegen). Die Antwort enthält `abgleich` (je Produktgruppe: `artikel`, `hinzu`, `entfallen`, `preiseGeaendert`, `version`, `unveraendert`, ggf. `fehler`). Das Zubehör eines Schranks trägt je Artikel `gruppe: { cat, sub, fest }`; ausgeblendete Artikel fehlen.
 
 ## Datenmodell (Migration 0015)
 
@@ -55,7 +90,7 @@ Konventionsgemäß deutsch (Guardrail 10). Alle hinter dem Entwicklerzugang, ohn
 
 ## Anbindung an den Rack-Konfigurator
 
-`rack/src/14-pim.js` lädt beim Wählen/Ändern eines Schranks einmal je Artikelnummer das Zubehör und trägt **unbekannte** Artikel über `registerExternalProducts()` (11-products.js) in den Zubehörkatalog ein (Gruppe „PIM-Zubehör“, ohne 3D-Modell, ohne Preis). Bekannte Artikel bleiben unverändert; der 3D-Viewer wird nicht angefasst, fehlendes Modell erzeugt keinen Fehler. Der Server (`rack-engine.js`) kennt dasselbe Zubehör (`pimService.engineAktualisieren`, alle 60 s und nach jedem Import), sonst würde er es beim Speichern verwerfen. Artikelnummern: PIM `B7970050` ↔ Katalog `7970050`.
+`rack/src/14-pim.js` lädt beim Wählen/Ändern eines Schranks einmal je Artikelnummer das Zubehör und trägt **unbekannte** Artikel über `registerExternalProducts()` (11-products.js) in den Zubehörkatalog ein (in ihrer Konfigurationsgruppe, ohne 3D-Modell). Bekannte Artikel bleiben unverändert; der 3D-Viewer wird nicht angefasst, fehlendes Modell erzeugt keinen Fehler. Der Server (`rack-engine.js`) kennt dasselbe Zubehör (`pimService.engineAktualisieren`, alle 60 s und nach jedem Import; die Liste ersetzt den vorigen Stand – entfallene Beziehungen und ausgeblendete Artikel gelten nicht weiter), sonst würde er es beim Speichern verwerfen. Artikelnummern: PIM `B7970050` ↔ Katalog `7970050`.
 
 Noch nicht umgesetzt: das Anzeigen von PIM-Modellen im Viewer (Zuordnung ist hinterlegt, `modell`/`montage` kommen über die Schnittstelle) und das Durchsetzen der Mengenregeln in der Oberfläche; ein gespeicherter Stand mit ausschließlich PIM-Zubehör wird beim Wiederöffnen erst nach dem Nachladen vollständig (Normalisierung läuft vorher).
 
@@ -83,7 +118,7 @@ Zeitgesteuerter Import, Verzeichnis, SFTP: `pimService.importieren()` ist quelle
 Das Produkt `rack-is1-anteros` entsteht aus den Artikeln der Reihe `is-1_serverracks`: 48 bestellbare Ausführungen (Breite 700/800 mm, 25/43/47 HE, Tiefe 900/1.000/1.200 mm, RAL 7035/9005, mit/ohne Seitenwände). Wählbar sind nur die **12 vorhandenen Maßkombinationen** (`rack.allowed.combos`); die Bestellnummer des Konfigurators entspricht genau dem ANTEROS-Code, jede andere Nummer meldet „kein Artikel in ANTEROS“. Nicht übernommen: Artikel mit Verwendung „intern“ (4 Dummys, B50822120606001). Keine Preise (im Export leer → „Auf Anfrage“), keine Vorlagen, keine Bilder.
 
 * Startdatei `data/seed/products/19-rack-is1-anteros.json` (wird beim Start in jeder Umgebung angelegt): `npm run anteros:rack -- Produktexport.xlsx Reihenexport.xlsx`, danach `npm run db:seed-sql`.
-* Nach einem neuen Export: Importverwaltung → Produktexport mit Reihe `is-1_serverracks` importieren → „Rack-Produkt aus echten Daten“ → **Übernehmen und veröffentlichen**. Unveränderte Daten erzeugen keine neue Version, ein offener Entwurf wird nie überschrieben.
+* Nach einem neuen Export: Dateien unter ANTEROS-Daten übernehmen – das Produkt wird automatisch abgeglichen (siehe „Kurz: Daten einspielen“). Unveränderte Daten erzeugen keine neue Version, ein offener Entwurf wird nie überschrieben.
 
 ## SAP-Konfigurationsmöglichkeiten
 
@@ -95,4 +130,4 @@ Upload in derselben Importverwaltung (Art „SAP-Konfigurationsmöglichkeiten“
 
 ## Zubehör beim echten IS-1 Serverrack
 
-Beim Produkt aus echten Daten bietet der Konfigurator **nur das Zubehör an, das ANTEROS dem gewählten Schrank zuordnet** (`accessoryStatus`, 12-rules.js; gleiche Regel auf dem Server). Für B50720103325 sind das die 95 Artikel – mit ANTEROS-Namen, ohne Preis. 38 davon kennt der alte Katalog und behalten dessen Angaben (z. B. Kategorie), die übrigen 57 stehen unter „PIM-Zubehör“. Für die anderen 47 Schränke liefert der Export noch keine Zuordnung – dort gibt es bis zum nächsten Relationsexport kein Zubehör. Generiertes Katalog-Zubehör wird beim echten Produkt mit Begründung entfernt.
+Beim Produkt aus echten Daten bietet der Konfigurator **nur das Zubehör an, das ANTEROS dem gewählten Schrank zuordnet** (`accessoryStatus`, 12-rules.js; gleiche Regel auf dem Server). Für B50720103325 sind das die 95 Artikel – mit ANTEROS-Namen, ohne Preis. 38 davon kennt der alte Katalog und behalten dessen Angaben (z. B. Kategorie, solange nichts von Hand festgelegt ist), die übrigen 57 stehen in der Gruppe, die sich aus ihrem Namen ergibt. Für die anderen 47 Schränke liefert der Export noch keine Zuordnung – dort gibt es bis zum nächsten Relationsexport kein Zubehör. Generiertes Katalog-Zubehör wird beim echten Produkt mit Begründung entfernt.

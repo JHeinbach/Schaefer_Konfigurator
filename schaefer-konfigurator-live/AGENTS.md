@@ -100,6 +100,7 @@ npm run catalog:import     # Produkte aus der Plattform übernehmen (ohne AST31)
 npm run ki -- prompt|pruefen …  # KI-Import: Prompt erzeugen, KI-Antwort offline prüfen (docs/KI-IMPORT.md)
 npm run pim -- lesen|pruefen …  # PIM-Export (ANTEROS, BMEcat/CSV) offline lesen und einem Produkt zuordnen (docs/PIM-SAP-IMPORT.md)
 npm run anteros:rack -- produkte.xlsx reihe.xlsx  # Startprodukt „IS-1 Serverrack“ (echte Daten) aus ANTEROS-Exporten erzeugen (docs/ANTEROS-IMPORT.md)
+npm run anteros -- stand|einspielen|gruppe|zuordnen …  # ANTEROS-Daten von der Kommandozeile/KI: Produktgruppen, Abgleich, Zubehörgruppen (docs/ANTEROS-IMPORT.md)
 npm run admin -- --email name@firma.de --name "Vor Nachname" --datei ~/admin.txt
 ```
 
