@@ -4,14 +4,15 @@
    Inhalt
      1. Liste aller Produkte mit Stand: Suche, Filter (Stand, offene Fehler), Gruppen je Kategorie, Sortierung,
         Kachel- oder Listenansicht
-     1b Datenqualität des Materialstamms (doppelte SAP-/Shop-Nummern, uneinheitliche Preise) – aufklappbar
+     0. Aufbau: Reiter Produkte · Kundensicht · Datenqualität (nur Betriebseinrichtung), gemerkt in der Adresse (?bereich=)
+     1b Reiter „Datenqualität“ des Materialstamms (doppelte SAP-/Shop-Nummern, uneinheitliche Preise), je Befund eine Karte
      1c Fehlende Bilder für die Produktübersicht automatisch aus der Kundenansicht erstellen (titelbild.js)
-     1d Leiste „Preise im Konfigurator anzeigen“ (global, je Produkt), Postfach für Anfragen und Schalter
-        „Datenquelle“ echt/generiert (kundensicht.js); Liste filtert nach Herkunft (Standard: wie der Schalter)
+     1d Reiter „Kundensicht“: Preise im Konfigurator (global, je Produkt), Datenquelle echt/generiert und Postfach
+        für Anfragen als eigene Karten (kundensicht.js); Liste filtert nach Herkunft (Standard: wie der Schalter)
      2. Neues Produkt: Name + Startpunkt wählen (Spind-Baukasten, eigenes GLB, Bilder, leer, Kopie)
         → öffnet den Produkt-Assistenten; „Mit KI importieren“ → ki-import.js
    ===================================================================== */
-import { BEREICH, can, go, pageHead, helpBox, noteBox, fail, esc, icon, api, $, $$ } from './app.js';
+import { BEREICH, can, go, pageHead, helpBox, noteBox, fail, esc, icon, api, $, $$, area, emptyState, tabsHtml, initTabs } from './app.js';
 import { openDialog, relTime, errHtml } from '../ui.js';
 import { autoCoversFor } from './titelbild.js';
 import { kundensichtBar } from './kundensicht.js';
@@ -45,18 +46,25 @@ function rowHtml(p) {
 export async function render(el, params = {}) {
   const r = await api('/api/intern/produkte');
   const items = r.items, cats = [...new Set(items.map(p => p.category || 'Ohne Kategorie'))];
+  const mitQualitaet = BEREICH !== 'rack';
+  const reiter = [['liste', 'Produkte', 'box'], ['kundensicht', 'Kundensicht', 'eye'], ...(mitQualitaet ? [['qualitaet', 'Datenqualität', 'table']] : [])];
   el.innerHTML = pageHead({ title: 'Produkte', lead: `${items.filter(p => p.live).length} von ${items.length} Produkten sind für Kunden sichtbar.`, acts: r.darfBearbeiten ? `<button class="btn primary" id="neu">${icon('plus', 's')} Neues Produkt</button>${BEREICH !== 'rack' ? `<a class="btn ghost" href="/intern/produkte/ki-import">${icon('wand', 's')} Mit KI importieren</a>` : ''}` : '' })
     + (r.darfBearbeiten ? '' : noteBox('eye', 'Nur ansehen', 'Ihre Rolle darf Produkte ansehen und im Konfigurator testen, aber nicht ändern. Änderungswünsche bitte an das Produktmanagement.'))
-    + '<div id="ksHost"></div>'
-    + `<div class="prod-tools" role="search">
-        <label class="prod-search">${icon('search', 's')}<input id="pq" type="search" placeholder="Produkt suchen – Name, Kategorie oder Kurzbezeichnung" value="${esc(listState.q)}" aria-label="Produkte durchsuchen"><kbd>/</kbd></label>
-        <div class="chipsel" id="pf" role="group" aria-label="Filter">${FILTERS.map(([k, t]) => { const n = items.filter(p => matchFilter(p, k)).length; return `<button type="button" data-f="${k}" aria-pressed="${listState.f === k}">${t}<span class="cnt">${n}</span></button>`; }).join('')}</div>
-        <div class="chipsel" id="ph" role="group" aria-label="Herkunft">${ORIGINS.map(([k, t]) => `<button type="button" data-h="${k}" aria-pressed="${(listState.h || 'echt') === k}">${t}<span class="cnt">${k === 'alle' ? items.length : items.filter(p => p.herkunft === k).length}</span></button>`).join('')}</div>
-        <div class="prod-tools-r"><select id="ps" aria-label="Sortierung">${Object.entries(SORTS).map(([k, t]) => `<option value="${k}" ${listState.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
-        <div class="chipsel" role="group" aria-label="Ansicht"><button type="button" data-v="kacheln" aria-pressed="${listState.view === 'kacheln'}" title="Kacheln">${icon('grid', 's')}</button><button type="button" data-v="liste" aria-pressed="${listState.view === 'liste'}" title="Liste">${icon('menu', 's')}</button></div></div>
+    + tabsHtml(reiter)
+    + `<div class="tabpanel" data-panel="liste" role="tabpanel">
+      <div class="prod-tools" role="search">
+        <div class="prod-tools-row"><label class="prod-search">${icon('search', 's')}<input id="pq" type="search" placeholder="Produkt suchen – Name, Kategorie oder Kurzbezeichnung" value="${esc(listState.q)}" aria-label="Produkte durchsuchen"><kbd>/</kbd></label>
+          <div class="prod-tools-r"><select id="ph" aria-label="Herkunft" title="Echte Daten oder generierte Beispieldaten zeigen">${ORIGINS.map(([k, t]) => `<option value="${k}" ${(listState.h || 'echt') === k ? 'selected' : ''}>${t} (${k === 'alle' ? items.length : items.filter(p => p.herkunft === k).length})</option>`).join('')}</select>
+          <select id="ps" aria-label="Sortierung">${Object.entries(SORTS).map(([k, t]) => `<option value="${k}" ${listState.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+          <div class="chipsel" role="group" aria-label="Ansicht"><button type="button" data-v="kacheln" aria-pressed="${listState.view === 'kacheln'}" title="Kacheln" aria-label="Kacheln">${icon('grid', 's')}</button><button type="button" data-v="liste" aria-pressed="${listState.view === 'liste'}" title="Liste" aria-label="Liste">${icon('menu', 's')}</button></div></div></div>
+        <div class="chipsel" id="pf" role="group" aria-label="Filter nach Stand">${FILTERS.map(([k, t]) => { const n = items.filter(p => matchFilter(p, k)).length; return `<button type="button" data-f="${k}" aria-pressed="${listState.f === k}">${t}<span class="cnt">${n}</span></button>`; }).join('')}</div>
       </div>
-      <div id="plist" aria-live="polite"></div>`
-    + helpBox('Wie Änderungen sichtbar werden', 'Bearbeitungen werden erst mit „Als Entwurf speichern“ gesichert. Erst „Veröffentlichen“ macht den gespeicherten Entwurf für Kunden sichtbar.');
+      <div id="plist" aria-live="polite"></div>
+      ${helpBox('Wie Änderungen sichtbar werden', 'Bearbeitungen werden erst mit „Als Entwurf speichern“ gesichert. Erst „Veröffentlichen“ macht den gespeicherten Entwurf für Kunden sichtbar.')}</div>
+    <div class="tabpanel" data-panel="kundensicht" role="tabpanel" hidden><div id="ksHost"></div></div>
+    ${mitQualitaet ? '<div class="tabpanel" data-panel="qualitaet" role="tabpanel" hidden><div id="dq"></div></div>' : ''}`;
+  const reiterLeiste = initTabs(el, reiter);
+  if (location.hash === '#datenqualitaet' && mitQualitaet) reiterLeiste.show('qualitaet', false);
   const paintList = () => {
     const q = listState.q.trim().toLowerCase();
     const h = listState.h || 'echt';
@@ -65,14 +73,14 @@ export async function render(el, params = {}) {
     shown.sort(by[listState.sort] || by.kategorie);
     const one = listState.view === 'liste' ? rowHtml : cardHtml, wrap = html => listState.view === 'liste' ? `<div class="prod-list card">${html}</div>` : `<div class="prod-grid">${html}</div>`;
     const groups = listState.sort === 'kategorie' && !q ? cats.map(c => [c, shown.filter(p => (p.category || 'Ohne Kategorie') === c)]).filter(([, xs]) => xs.length) : [['', shown]];
-    $('#plist', el).innerHTML = !shown.length ? `<div class="empty card">${icon('search', 'xl')}<b>Keine Produkte gefunden</b><span class="small muted">${q ? `Für „${esc(listState.q)}“ gibt es keinen Treffer.` : 'In diesem Filter gibt es keine Produkte.'}</span><button class="btn ghost sm" data-reset>Filter zurücksetzen</button></div>`
+    $('#plist', el).innerHTML = !shown.length ? `<div class="empty card">${icon('search', 'xl')}<b>Keine Produkte gefunden</b><span class="small muted">${q ? `Für „${esc(listState.q)}“ gibt es keinen Treffer.` : h !== 'alle' && items.length ? `Mit der Herkunft „${ORIGINS.find(o => o[0] === h)[1]}“ gibt es in diesem Filter keine Produkte.` : 'In diesem Filter gibt es keine Produkte.'}</span><button class="btn ghost sm" data-reset>Filter zurücksetzen</button></div>`
       : groups.map(([c, xs]) => `${c && groups.length > 1 ? `<h2 class="prod-group">${esc(c)}<span class="small muted">${xs.length}</span></h2>` : ''}${wrap(xs.map(one).join(''))}`).join('');
-    $('[data-reset]', el)?.addEventListener('click', () => { listState.q = ''; listState.f = 'alle'; keepState(); $('#pq', el).value = ''; $$('#pf button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.f === 'alle')); paintList(); });
+    $('[data-reset]', el)?.addEventListener('click', () => { listState.q = ''; listState.f = 'alle'; listState.h = 'alle'; keepState(); $('#pq', el).value = ''; $('#ph', el).value = 'alle'; $$('#pf button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.f === 'alle')); paintList(); });
   };
   paintList();
   kundensichtBar($('#ksHost', el), items.filter(p => p.status !== 'archiviert'));
-  const setOrigin = h => { listState.h = h; keepState(); $$('#ph button', el).forEach(x => x.setAttribute('aria-pressed', x.dataset.h === h)); paintList(); };
-  $$('#ph button', el).forEach(b => b.onclick = () => setOrigin(b.dataset.h));
+  const setOrigin = h => { listState.h = h; keepState(); $('#ph', el).value = h; paintList(); };
+  $('#ph', el).onchange = e => setOrigin(e.target.value);
   // Schalter „Datenquelle“ umgestellt oder Herkunft geändert: Liste folgt
   $('#ksHost', el).addEventListener('datenquelle', e => setOrigin(e.detail));
   $('#pq', el).addEventListener('input', e => { listState.q = e.target.value; keepState(); paintList(); });
@@ -82,7 +90,7 @@ export async function render(el, params = {}) {
   const slash = e => { if (!el.isConnected) { document.removeEventListener('keydown', slash); return; } if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) { e.preventDefault(); $('#pq', el).focus(); } };
   document.addEventListener('keydown', slash);
   $('#neu') && ($('#neu').onclick = () => newProduct(items, r.grundmodelle));
-  if (BEREICH !== 'rack') quality(el).catch(() => { /* Datenqualität ist ein Zusatz – die Liste bleibt nutzbar */ });
+  if (mitQualitaet) quality($('#dq', el), reiterLeiste).catch(() => { $('#dq', el).innerHTML = noteBox('warn', 'Datenqualität nicht geladen', 'Bitte die Seite neu laden.'); });
   // 1c. Jedes Produkt braucht ein Bild für die Übersicht: fehlende im Hintergrund rendern und sofort einsetzen
   if (r.darfBearbeiten) autoCoversFor(items, { alive: () => el.isConnected, onDone: p => {
     const im = $(`[data-pid="${CSS.escape(p.id)}"] .im`, el); if (!im || !p.image) return;
@@ -96,14 +104,15 @@ export async function render(el, params = {}) {
 const BEFUND = { SAP_NR_MEHRFACH: ['SAP-Materialnummer mehrfach', 'Eine SAP-Nummer gehört zu mehreren Artikeln – der SAP-Export kann sie nicht eindeutig zuordnen.'],
   SHOP_NR_MEHRFACH: ['Shop-Nummer mehrfach', 'Eine Shop-Artikelnummer gehört zu mehreren Artikeln.'],
   PREIS_UNEINHEITLICH: ['Preis uneinheitlich', 'Derselbe Artikel hat in verschiedenen Produkten unterschiedliche Listenpreise.'] };
-async function quality(el) {
+async function quality(host, reiterLeiste) {
   const r = await api('/api/intern/katalog/datenqualitaet');
-  if (!r.items.length) return;
+  reiterLeiste.count('qualitaet', r.items.length);
+  if (!r.items.length) { host.innerHTML = `<section class="card">${emptyState('ok', 'Keine Auffälligkeiten', 'SAP- und Shop-Nummern sind eindeutig, die Listenpreise einheitlich.')}</section>`; return; }
   const groups = Object.entries(r.items.reduce((m, x) => ((m[x.befund] ||= []).push(x), m), {}));
-  el.insertAdjacentHTML('beforeend', `<details class="card box" id="datenqualitaet" style="margin-top:18px"><summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Datenqualität im Materialstamm</b><span class="badge gelb">${r.items.length} Auffälligkeiten</span></summary>
-    <p class="small muted" style="margin:10px 0">Vor einer SAP-Anbindung fachlich klären. Korrigiert wird im jeweiligen Produkt (Artikeltabelle) – danach neu veröffentlichen.</p>
-    ${groups.map(([k, xs]) => `<h3 style="margin:14px 0 4px">${esc((BEFUND[k] || [k])[0])} (${xs.length})</h3><p class="small muted">${esc((BEFUND[k] || ['', ''])[1])}</p><div class="tscroll"><table class="vtable"><thead><tr><th>Nummer</th><th>Anzahl</th><th>Betroffen</th></tr></thead><tbody>${xs.map(x => `<tr><td class="mono">${esc(x.nummer)}</td><td>${x.anzahl}</td><td class="small">${esc(x.details)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</details>`);
-  if (location.hash === '#datenqualitaet') { const d = $('#datenqualitaet'); d.open = true; d.scrollIntoView({ block: 'start' }); }
+  host.innerHTML = `<div class="pg" id="datenqualitaet">${noteBox('info', 'Vor einer SAP-Anbindung fachlich klären', 'Korrigiert wird im jeweiligen Produkt (Artikeltabelle) – danach neu veröffentlichen.')}
+    ${groups.map(([k, xs]) => area('warn', esc((BEFUND[k] || [k])[0]), esc((BEFUND[k] || ['', ''])[1]),
+    `<div class="tscroll"><table class="vtable"><thead><tr><th>Nummer</th><th>Anzahl</th><th>Betroffen</th></tr></thead><tbody>${xs.map(x => `<tr><td class="mono">${esc(x.nummer)}</td><td>${x.anzahl}</td><td class="small">${esc(x.details)}</td></tr>`).join('')}</tbody></table></div>`,
+    { flat: true, acts: `<span class="badge gelb">${xs.length}</span>` })).join('')}</div>`;
 }
 
 /* ---------- 2. Neues Produkt ---------- */

@@ -835,3 +835,73 @@ body.zdrag .more .tgt { border-style: dashed; color: var(--ink-2); }
 .side .cms-nav-toggle { color: var(--side-ink); background: var(--side-fill); }
 .side .cms-nav-toggle:hover:not(:disabled) { background: var(--side-fill-2); color: #fff; }
 @media (max-width: 1180px) { .inspect:has(.leer) { display: none; } }
+
+/* =====================================================================
+   7. Übrige Seiten im selben Aufbau (11/2026)
+   ---------------------------------------------------------------------
+   7.1 Bereichskarten: flacher Inhalt (.area-flat), erste Zeile ohne Trennlinie (.setrow.first)
+   7.2 Produkte: Werkzeugleiste in zwei Zeilen (Suche/Ansicht, darunter Filter), Kundensicht-Karten
+   7.4 Team, Zugangscodes: Knöpfe je Zeile (.row-acts), Anfragezeile (.req-row)
+   7.3 Produkt-Assistent: Schrittleiste als schwebende Karte mit Reiter-Optik, Schrittkarten als Bereichskarten
+   ===================================================================== */
+
+/* ---------- 7.1 Bereichskarten ---------- */
+.area-h :is(h2, h3) { font-size: var(--fs-lg); margin: 0; line-height: 1.3; }
+.area-h > div:not(.acts) { min-width: 0; }
+.area-flat > .tscroll > .vtable, .area-flat > .vtable { margin: 0; }
+.area-flat .vtable th { border-radius: 0; }
+.area-flat .vtable :is(th, td):first-child { padding-left: 22px; } .area-flat .vtable :is(th, td):last-child { padding-right: 22px; }
+.area-flat > .empty-state { padding: 36px 20px; }
+.area-flat > .list-foot { padding: 10px 22px; }
+.setrow.first { margin-top: 0; padding-top: 0; border-top: 0; }
+.setrow > .btn { margin-left: auto; }
+
+/* ---------- 7.2 Produkte ---------- */
+.prod-tools { display: grid; gap: 10px; margin: 0 0 18px; padding: 12px 0; }
+.prod-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.prod-tools > .chipsel { justify-self: start; max-width: 100%; }
+.ks-mail { font-size: var(--fs-base); overflow-wrap: anywhere; }
+@media (max-width: 720px) { .prod-tools-r { width: 100%; flex-wrap: wrap; } .prod-tools-r select { flex: 1 1 140px; min-width: 0; } .setrow > .btn { margin-left: 0; } .prod-tools { position: static; } }
+
+/* ---------- 7.3 Produkt-Assistent ---------- */
+.editor > aside { top: 10px; padding: 10px 14px 8px; border: 1px solid var(--line); border-radius: var(--r-lg); background: color-mix(in srgb, var(--panel) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--shadow-2); }
+.editor .steps { padding: 4px; margin-bottom: 8px; gap: 2px; border-radius: 13px; background: var(--fill-2); }
+.steps button { min-height: 40px; border-radius: 10px; color: var(--ink-2); transition: background var(--t1), color var(--t1), box-shadow var(--t2); }
+.steps button:hover { background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--ink); }
+.steps button[aria-current="step"] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-1), 0 4px 12px -6px rgba(17,23,29,.25); }
+.steps button[aria-current="step"] .no { border-color: var(--brand); }
+.editor .savestate { padding: 4px 0; }
+.ed-card.area { padding: 0; margin-bottom: 16px; border-radius: var(--r-lg); }
+.ed-card .area-h p { max-width: 86ch; line-height: 1.5; }
+.ed-card .area-h .acts .btn { white-space: nowrap; }
+.ed-card .area-b > .hint:first-child, #rackFields .hint, #rackPresets .hint { box-shadow: none; background: var(--fill-3); }
+.ed-card .area-b > :last-child, .ed-card .area-b .field:last-child { margin-bottom: 0; }
+/* Karten in aufklappbaren Einträgen: ohne eigenen Rahmen, damit nichts doppelt umrandet ist */
+.item-body .ed-card.area { border: 0; box-shadow: none; background: none; border-radius: 0; margin-bottom: 20px; overflow: visible; }
+.item-body .ed-card .area-h { padding: 0 0 12px; border-bottom: 0; }
+.item-body .ed-card .area-h .ic { display: none; }
+.item-body .ed-card .area-b { padding: 0; }
+.step-intro { margin: 4px 0 18px; }
+.step-issues { border-radius: var(--r-lg); box-shadow: var(--shadow-1); }
+.editor .zbar .sum { margin-left: 0; }
+.editor .zbar .btn { margin-left: auto; }
+@media (max-width: 760px) { .ed-card .area-h { padding: 14px 16px; } .ed-card .area-b { padding: 16px; } .editor > aside { padding: 8px 10px; } }
+
+/* ---------- 7.4 Team, Zugangscodes ---------- */
+.row-acts { display: flex; gap: 4px; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.req-row { grid-template-columns: minmax(0, 1fr) 190px 190px auto; }
+.req-row > span:last-child { display: flex; gap: 8px; }
+.area-b > .row-item:first-child { padding-top: 0; } .area-b > .row-item:last-child { padding-bottom: 0; }
+@media (max-width: 900px) { .req-row { grid-template-columns: minmax(0, 1fr); } }
+.area-h .acts { flex: none; max-width: 50%; justify-content: flex-end; }
+@media (max-width: 720px) { .area-h .acts { max-width: none; justify-content: flex-start; } }
+.chipsel .cnt { margin-left: 6px; font-size: var(--fs-xs); color: var(--ink-4); font-variant-numeric: tabular-nums; }
+.zbar > .tabs { margin-bottom: 0; }
+.todo-pill { white-space: nowrap; }
+@media (max-width: 760px) {
+  /* Handy: Schrittleiste fährt mit dem Inhalt mit (kein klebender Block, der die halbe Höhe belegt) */
+  .editor > aside { position: static; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .editor .steps { margin-bottom: 0; }
+  .editor #draftButtons { justify-content: flex-start; gap: 8px; }
+  .editor #draftButtons > .btn.primary { flex: 1 1 auto; }
+}

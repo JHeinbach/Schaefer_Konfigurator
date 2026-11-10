@@ -12,7 +12,7 @@
      4. SAP-Konfigurationsmöglichkeiten (Übersicht) und Importverlauf
    Die Dateien gehen roh an /api/intern/pim/pruefen bzw. /importieren; der Server prüft alles selbst.
    ===================================================================== */
-import { pageHead, noteBox, fail, esc, api, toast, $ } from './app.js';
+import { pageHead, noteBox, fail, esc, api, toast, $, areaHead as kopf, switchHtml as schalter, flash as leuchte, tabsHtml, initTabs } from './app.js';
 import { fmtDateTime, icon } from '../ui.js';
 
 const TYPEN = { produkte: 'Produkte', relationen: 'Zubehör-Beziehungen', reihe: 'Produktreihe', 'sap-merkmale': 'SAP-Konfigurationsmöglichkeiten' };
@@ -24,16 +24,12 @@ const REITER = [['einspielen', 'Einspielen', 'upload'], ['gruppen', 'Produktgrup
 /** Kennung einer neuen Reihe aus ihrem Namen (wie reiheCodeAus auf dem Server) */
 const reiheCode = name => String(name).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50);
 const liste = (xs, n = 8) => xs.slice(0, n).map(esc).join(', ') + (xs.length > n ? ` … (${xs.length})` : '');
-const schalter = (attr, text) => `<label class="sw"><input type="checkbox" ${attr}><span>${text}</span></label>`;
-const kopf = (ic, titel, text, acts = '') => `<div class="area-h"><span class="ic">${icon(ic)}</span><div><h2>${titel}</h2>${text ? `<p>${text}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** Fläche kurz aufleuchten lassen (gespeichert, abgelegt) */
-const leuchte = el => { if (!el) return; el.classList.remove('saved'); void el.offsetWidth; el.classList.add('saved'); };
 const abgleichText = a => `${a.artikel} Ausführungen${a.hinzu.length ? ` · neu: ${liste(a.hinzu)}` : ''}${a.entfallen.length ? ` · entfallen: ${liste(a.entfallen)}` : ''}${a.preiseGeaendert ? ` · ${a.preiseGeaendert} Preise geändert` : ''}`;
 
 export async function render(el) {
   el.innerHTML = pageHead({ title: 'ANTEROS-Daten', lead: 'Gepflegt wird nur in ANTEROS. Hier werden die Exporte eingespielt – Ausführungen, Zubehör und Preise im Konfigurator folgen von selbst.' })
-    + `<div class="tabs" role="tablist" aria-label="Bereiche">${REITER.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="false">${icon(ic)}<span>${name}</span><span class="cnt" data-cnt="${id}" hidden></span></button>`).join('')}<span class="thumb" aria-hidden="true"></span></div>
+    + `${tabsHtml(REITER)}
     <div class="tabpanel" data-panel="einspielen" role="tabpanel"><section class="card area">
       ${kopf('upload', 'Daten einspielen', 'Alle Exporte auf einmal: Produkte der Reihe, Zubehör-Beziehungen, optional die Produktreihe.')}
       <div class="area-b">
@@ -65,20 +61,8 @@ export async function render(el) {
   const val = id => $(id).value.trim();
 
   /* ---------- 0. Reiter ---------- */
-  const tabs = el.querySelector('.tabs'), thumb = tabs.querySelector('.thumb');
-  const marker = () => { const b = tabs.querySelector('[aria-selected="true"]'); if (!b) return; thumb.style.width = `${b.offsetWidth}px`; thumb.style.transform = `translateX(${b.offsetLeft}px)`; };
-  const zeigeReiter = (id, merken = true) => {
-    if (!REITER.some(r => r[0] === id)) id = 'einspielen';
-    for (const b of tabs.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === id));
-    for (const p of el.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== id;
-    marker();
-    tabs.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-    if (merken) { const u = new URL(location.href); u.searchParams.set('bereich', id); history.replaceState(history.state, '', u); }
-  };
-  for (const b of tabs.querySelectorAll('[data-tab]')) b.onclick = () => zeigeReiter(b.dataset.tab);
-  const zaehler = (id, n) => { const c = tabs.querySelector(`[data-cnt="${id}"]`); c.textContent = n || ''; c.hidden = !n; requestAnimationFrame(marker); };
-  const beiGroesse = new ResizeObserver(marker); beiGroesse.observe(tabs);
-  document.fonts?.ready.then(marker);
+  const tabs = el.querySelector('.tabs');
+  const { count: zaehler, marker } = initTabs(el, REITER);
 
   /* ---------- 1. Einspielen ---------- */
   let dateien = [], geprueft = [];   // gewählte Dateien; geprüfte in Einspielreihenfolge [{ datei, typ }]
@@ -370,9 +354,8 @@ export async function render(el) {
       : `<div class="empty-state">${icon('clock')}<h3>Noch kein Import</h3><p>Sobald eine Datei eingespielt wurde, erscheint sie hier.</p></div>`;
   };
 
-  zeigeReiter(new URL(location.href).searchParams.get('bereich') || 'einspielen', false);
   // Aufräumen, sobald die Seite verlassen wird (Inhalt ersetzt): keine Zeiger-Ereignisse einer alten Seite
-  const weg = new MutationObserver(() => { if (!el.contains(tabs)) { weg.disconnect(); beiGroesse.disconnect(); zugEnde(); document.removeEventListener('pointermove', zugBewegung); document.removeEventListener('pointerup', zugLos); document.removeEventListener('pointercancel', zugEnde); document.removeEventListener('keydown', taste); } });
+  const weg = new MutationObserver(() => { if (!el.contains(tabs)) { weg.disconnect(); zugEnde(); document.removeEventListener('pointermove', zugBewegung); document.removeEventListener('pointerup', zugLos); document.removeEventListener('pointercancel', zugEnde); document.removeEventListener('keydown', taste); } });
   weg.observe(el, { childList: true });
   await Promise.all([verlauf(), sap(), gruppen()]);
   await zubehoer();
