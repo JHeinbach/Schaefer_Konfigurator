@@ -26,6 +26,10 @@ den Bestellnummern erkannt: Für jeden Artikel wird geprüft, ob es die Nummer m
 **Produktgruppen** (Tabelle auf derselben Seite, `pim_product_series.product_id`): Grundmodell (automatisch oder fest), „nach jedem Import abgleichen“,
 „Listenpreise aus ANTEROS übernehmen“, „Jetzt abgleichen“. Ein offener Entwurf des Produkts wird nie überschrieben – der Abgleich meldet das.
 
+**Aufbau der Seite (seit 10.11.2026):** Reiter „Einspielen“ (Dateien ablegen oder wählen, Schritte 1–3), „Produktgruppen“ (je Reihe eine Karte),
+„Zubehör zuordnen“ (Boxen je Bereich des Konfigurators mit Untergruppen; Artikel per Ziehen verschieben, Klick zeigt Einzelheiten in der Detailspalte,
+jede Änderung wird sofort gespeichert und lässt sich über die Meldung rückgängig machen), „SAP-Merkmale“, „Verlauf“. Der Reiter steht in der Adresse (`?bereich=`).
+
 **Zubehör und Konfigurationsgruppen** (`pim_accessory_groups`): Jeder Zubehörartikel steht im Konfigurator in einer Gruppe (Kategorie › Untergruppe,
 z. B. 19"-Innenausbau › Fachböden, IT-Power › Steckdosenleisten). Neue Artikel werden nach Stichwörtern im Namen eingeordnet
 (`server/lib/import/zubehoer-gruppen.js`); ohne Treffer stehen sie unter „Weiteres Zubehör“ und sind als „offen“ markiert. Die Gruppe lässt sich je

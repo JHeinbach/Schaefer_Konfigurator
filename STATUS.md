@@ -1,3 +1,11 @@
+<!-- claude:intern-rework-20261110:start -->
+## Mitarbeiterbereich: neue Gestaltung, ANTEROS-Seite mit Reitern und Zuordnen per Ziehen – 10.11.2026, Claude Code
+
+- **Auftrag (Jakob):** Mitarbeiterbereich übersichtlicher, Farben mit klarer Abstufung, Zubehör leicht zuordnen (Drag-and-drop, Boxen je Bereich), spürbare Rückmeldungen.
+- **Umsetzung:** `public/assets/css/intern.css` (Grundwerte hell/dunkel, Abschnitt 6), Darstellung im Konto-Menü, `public/assets/js/intern/pim-import.js` neu.
+- **Branch:** `feat/intern-rework` (baut auf `feat/pim-einspielen` auf), PR nach `main` offen. Nicht gemergt.
+<!-- claude:intern-rework-20261110:end -->
+
 <!-- claude:pim-einspielen-20261110:start -->
 ## ANTEROS-Daten in einem Schritt einspielen – 10.11.2026 (Europe/Berlin), Claude Code
 
