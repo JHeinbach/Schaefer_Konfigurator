@@ -5,6 +5,7 @@
    Konfigurationsgruppe, die der Server liefert (gruppe.cat/sub – von Hand, per KI oder nach Stichwortregeln eingeordnet).
    Bekannte Artikel bleiben unverändert. Schlägt der Abruf fehl oder kennt das PIM den Schrank nicht, ändert sich nichts.
    Die 3D-Ansicht bleibt unberührt: Zubehör ohne Modell erscheint nur in Liste und Stückliste.
+   PIM.neu(state) holt den Stand nach einer Änderung im Bearbeiten-Modus erneut (Gruppe gewechselt, ausgeblendet).
    ===================================================================== */
 const PIM = (() => {
   const done = new Map();      // Artikelnummer → Liste der PIM-Zubehörartikel (oder null)
@@ -27,5 +28,15 @@ const PIM = (() => {
     } catch { done.set(code, null); }
     finally { running.delete(code); }
   }
-  return { ensure, list };
+  /** Nach einer Änderung an Gruppen oder Sichtbarkeit (Bearbeiten-Modus): Zubehör dieses Schranks neu holen.
+      Ausgeblendete Artikel liefert der Server nicht mehr – sie verschwinden aus der Liste dieses Schranks. */
+  async function neu(s) {
+    let code = ''; try { code = articleNumber(s); } catch { return; }
+    const vorher = new Set(list(code).map(a => a.artikelId));
+    done.delete(code);
+    await ensure(s);
+    const jetzt = new Set(list(code).map(a => a.artikelId));
+    for (const id of vorher) if (!jetzt.has(id)) { const p = productById(id); if (p && p.pimFor) p.pimFor = p.pimFor.filter(c => c !== code); }
+  }
+  return { ensure, list, neu };
 })();

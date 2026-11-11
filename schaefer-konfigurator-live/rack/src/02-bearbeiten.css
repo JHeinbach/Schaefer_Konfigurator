@@ -1,0 +1,15 @@
+/* =====================================================================
+   Anordnung und Bearbeiten – was auch ohne Bearbeiten-Modus gebraucht wird
+   Inhalt: eigene Hinweise des Produkts (definition.anordnung), Einstiegsknopf für berechtigte Mitarbeiter.
+   Der Bearbeiten-Modus selbst bringt seine Gestaltung mit (public/assets/css/bearbeiten.css).
+   ===================================================================== */
+.eb-baustein { margin-top: 14px; }
+.eb-baustein b { display: block; margin-bottom: 2px; font-weight: 600; }
+.eb-baustein span { white-space: pre-line; overflow-wrap: anywhere; }
+#ebStart { position: fixed; right: 20px; bottom: 20px; z-index: 44; display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: var(--r-pill); color: #fff; background: #14181D; box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 14px 34px -12px rgba(10,14,20,.6); font: 600 var(--fs-base)/1 var(--font); cursor: pointer; transition: transform var(--t2) var(--ease), box-shadow var(--t2) var(--ease), background-color var(--t1); }
+#ebStart:hover { background: #232A32; transform: translateY(-1px); }
+#ebStart:active { transform: scale(.97); }
+#ebStart[hidden] { display: none; }
+#ebStart svg { color: #9D8BFF; }
+.embed #ebStart, .editor-preview #ebStart { display: none; }
+@media (max-width: 720px) { #ebStart { right: 12px; bottom: 84px; padding: 0 14px; } #ebStart span { display: none; } }
