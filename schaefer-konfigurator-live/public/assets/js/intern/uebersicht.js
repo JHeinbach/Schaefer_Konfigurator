@@ -28,17 +28,19 @@ export async function render(el) {
     can('zugang') && `<a href="/intern/zugangscodes?neu=1"><span class="qi">${icon('key')}</span><span>Zugangscode<small>Vorschau freigeben</small></span></a>`,
   ].filter(Boolean).join('');
 
+  const kpis = `<div class="kpis">
+          ${can('konfigurationen') ? kpi('/intern/konfigurationen?status=offen', r.offen, 'Offen bei mir', 'angefragt, in Prüfung, Rückfrage', true) + kpi('/intern/konfigurationen?filter=eingang', r.eingang, 'Eingang', 'ohne Betreuung', true) + kpi('/intern/kunden', r.kunden, can('kunden_alle') ? 'Kunden gesamt' : 'Meine Kunden') + kpi('/intern/kunden?filter=eingang', r.neueKunden, 'Neue Kundenkonten', 'ohne Betreuung', true) : ''}
+          ${can('team') ? kpi('/intern/team', r.wartend, 'Freischaltungen', 'neue Mitarbeiterkonten', true) : ''}
+          ${r.produkte ? kpi('/intern/produkte', r.produkte.filter(p => p.live).length, 'Produkte online', `${r.produkte.filter(p => p.hasDraft).length} mit offenem Entwurf`) : ''}
+        </div>`;
   el.innerHTML = `<div class="greet"><div><h1>${hallo}, ${esc(first)}</h1><p>${esc(datum)} · angemeldet als ${esc(app.user.roleName)}</p></div></div>`
+    // Kennzahlen als Zeile über die ganze Breite, darunter Aufgaben links und Schnellzugriff rechts
+    + `${kpis}`
     + `<div class="cols"><div class="stack">
         <section class="card box"><h2>Was ist zu tun ${t.items.length ? `<span class="badge plain grau">${t.items.length}</span>` : ''}</h2>${tasks(t.items)}</section>
         ${can('konfigurationen') ? `<section class="card box"><h2>Zuletzt geändert <a href="/intern/konfigurationen">alle</a></h2>${(r.zuletzt || []).map(c => `<a class="row-item" href="/intern/konfigurationen/${encodeURIComponent(c.id)}"><span class="mini-thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="">` : icon('cube')}</span><span><span class="t">${esc(c.title)}</span><br><span class="s">${esc(c.firma || 'ohne Kunde')} · ${esc(c.id)} · ${relTime(c.updatedAt)}${c.updatedBy ? ' von ' + esc(c.updatedBy) : ''}</span></span><span style="display:grid;gap:4px;justify-items:end">${statusBadge(c.status, c.statusName)}<span class="small muted">${c.net != null ? fmtEUR(c.net) : ''}</span></span></a>`).join('') || '<p class="muted">Noch keine Konfigurationen. Öffnen Sie den Konfigurator und speichern Sie die erste für einen Kunden.</p>'}</section>` : ''}
       </div><div class="stack">
         ${quick ? `<section class="card box"><h2>Schnell erledigt</h2><div class="quick">${quick}</div><p class="small muted" style="margin-top:12px">Alles andere: <span class="kbd">${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Strg'} K</span> – Suche nach Kunde, Nummer, Produkt oder Befehl.</p></section>` : ''}
-        <div class="kpis">
-          ${can('konfigurationen') ? kpi('/intern/konfigurationen?status=offen', r.offen, 'Offen bei mir', 'angefragt, in Prüfung, Rückfrage', true) + kpi('/intern/konfigurationen?filter=eingang', r.eingang, 'Eingang', 'ohne Betreuung', true) + kpi('/intern/kunden', r.kunden, can('kunden_alle') ? 'Kunden gesamt' : 'Meine Kunden') + kpi('/intern/kunden?filter=eingang', r.neueKunden, 'Neue Kundenkonten', 'ohne Betreuung', true) : ''}
-          ${can('team') ? kpi('/intern/team', r.wartend, 'Freischaltungen', 'neue Mitarbeiterkonten', true) : ''}
-          ${r.produkte ? kpi('/intern/produkte', r.produkte.filter(p => p.live).length, 'Produkte online', `${r.produkte.filter(p => p.hasDraft).length} mit offenem Entwurf`) : ''}
-        </div>
         ${helpBox('So funktioniert es', steps())}
       </div></div>`;
 }

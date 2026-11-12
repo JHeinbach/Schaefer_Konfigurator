@@ -1,5 +1,5 @@
 /* =====================================================================
-   Mitarbeiterbereich – Designsystem – dunkle Arbeitsumgebung des Konfigurators
+   Mitarbeiterbereich – Designsystem – helle und dunkle Arbeitsumgebung (Konto-Menü → Darstellung)
    ---------------------------------------------------------------------
    Inhalt
      0. Grundwerte: Farben, Schrift (nur 400/500/600, feste Größenskala), Radien 6/10/14/20,
@@ -16,7 +16,7 @@
    ===================================================================== */
 
 /* ---------- 0. Grundwerte ---------- */
-/* Hell (Standard): kühle helle Arbeitsfläche, weiße Karten, Seitenleiste in SCHÄFER-Anthrazit. Drei klar unterscheidbare Ebenen:
+/* Hell (Standard): kühle helle Arbeitsfläche, weiße Karten, weiße Seitenleiste. Drei klar unterscheidbare Ebenen:
    Arbeitsfläche (--bg-2) < Karte (--panel) < abgesetzte Fläche in der Karte (--fill-3/--fill). */
 :root, :root:not([data-theme="dark"]) {
   color-scheme: light;
@@ -26,7 +26,7 @@
   --line: #E0E5EB; --line-2: #C9D1DA; --fill: #ECF0F4; --fill-2: #DFE5EC; --fill-3: #F6F8FA;
   --bg: #FFFFFF; --bg-2: #F1F4F7; --bg-stage: #ECEEF0; --panel: #FFFFFF;
   --ok: #12804A; --ok-soft: #E2F4EA; --warn: #8F5B08; --warn-soft: #FCF0D8; --err: #C22B21; --err-soft: #FCE8E6; --info: #006A9C; --info-soft: #E5F4FC;
-  --side-bg: #161A1F; --side-ink: #EEF1F4; --side-ink-2: #AEB7C1; --side-ink-3: #77828E; --side-line: #272D35; --side-fill: #222830; --side-fill-2: #2C343D;
+  --side-bg: #FFFFFF; --side-ink: #11171D; --side-ink-2: #37424D; --side-ink-3: #6B7682; --side-line: #E0E5EB; --side-fill: #F1F4F7; --side-fill-2: #E4E9EF;
   --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px; --fs-lg: 17px; --fs-xl: 21px; --fs-2xl: 30px;
   --r-sm: 7px; --r: 10px; --r-lg: 16px; --r-xl: 22px;
   --shadow-1: 0 1px 2px rgba(17,23,29,.05), 0 1px 3px rgba(17,23,29,.04);
@@ -43,7 +43,7 @@
   --line: #2B3138; --line-2: #3F4750; --fill: #23282F; --fill-2: #2E353D; --fill-3: #1E2228;
   --bg: #191D22; --bg-2: #0F1215; --bg-stage: #ECEEF0; --panel: #191D22;
   --ok: #5FD39A; --ok-soft: #123226; --warn: #F0C06A; --warn-soft: #3A2E18; --err: #FF948B; --err-soft: #3F2224; --info: #7CD1F6; --info-soft: #0F2D3C;
-  --side-bg: #0A0C0F; --side-line: #1E2329; --side-fill: #191D22; --side-fill-2: #232930;
+  --side-bg: #0A0C0F; --side-ink: #EEF1F4; --side-ink-2: #AEB7C1; --side-ink-3: #77828E; --side-line: #1E2329; --side-fill: #191D22; --side-fill-2: #232930;
   --shadow-1: 0 1px 2px rgba(0,0,0,.3); --shadow-2: 0 14px 34px -14px rgba(0,0,0,.6); --shadow-3: 0 34px 80px -22px rgba(0,0,0,.75);
 }
 body { background: var(--bg-2); font-size: var(--fs-base); }
@@ -118,6 +118,7 @@ h1 { font-size: var(--fs-2xl); letter-spacing: -.02em; } h2 { font-size: var(--f
 .stack { display: grid; gap: 18px; align-content: start; }
 /* Kennzahlen: gleich große Kacheln */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.greet + .kpis { margin: 0 0 20px; }
 .kpi { padding: 14px 16px; text-decoration: none; color: var(--ink); display: grid; grid-template-rows: auto auto 1fr; gap: 2px; min-height: 104px; transition: box-shadow var(--t1), border-color var(--t1), transform var(--t1); }
 a.kpi:hover { box-shadow: var(--shadow-2); border-color: var(--line-2); transform: translateY(-1px); }
 .kpi .n { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -610,7 +611,7 @@ details.rulecard:hover > summary { background: color-mix(in srgb, var(--fill) 55
 /* =====================================================================
    6. Überarbeitung 11/2026 – Ebenen, Seitenleiste, Bausteine, Bewegung
    ---------------------------------------------------------------------
-   6.1 Rahmen: dunkle Seitenleiste (eigene Farbwerte --side-*), helle Arbeitsfläche
+   6.1 Rahmen: Seitenleiste mit eigenen Farbwerten --side-* (hell: weiß, dunkel: Anthrazit), Arbeitsfläche
    6.2 Seitenkopf, Karten, Tabellen, Formulare, Schalter (.sw), Meldungen
    6.3 Bewegung: Seitenwechsel, gestaffeltes Einblenden, Druckgefühl, Bestätigung (.saved)
    6.4 Bereichsreiter (.tabs) mit wanderndem Marker, Bereichskarten (.area)
@@ -620,8 +621,8 @@ details.rulecard:hover > summary { background: color-mix(in srgb, var(--fill) 55
 
 /* ---------- 6.1 Rahmen ---------- */
 body { background: var(--bg-2); }
-.side { background: var(--side-bg); border-right: 0; padding: 18px 12px 12px; color: var(--side-ink); scrollbar-width: thin; scrollbar-color: var(--side-fill-2) transparent; }
-.side .logo-hell { display: none !important; } .side .logo-dunkel { display: block !important; }
+.side { background: var(--side-bg); border-right: 1px solid var(--side-line); padding: 18px 12px 12px; color: var(--side-ink); scrollbar-width: thin; scrollbar-color: var(--side-fill-2) transparent; }
+/* Logo folgt der Darstellung (base.css): helles Logo auf weißer, dunkles auf anthrazitfarbener Seitenleiste */
 .side .brand { padding: 4px 10px 16px; }
 .side .brand small { color: var(--side-ink-3); }
 .side-search { border-color: var(--side-line); background: var(--side-fill); color: var(--side-ink-2); min-height: 40px; }

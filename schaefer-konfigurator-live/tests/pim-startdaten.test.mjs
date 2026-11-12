@@ -3,9 +3,9 @@
    ---------------------------------------------------------------------
    Inhalt
      1. ensureStartdaten(): spielt Reihe, 53 IS-1-Produkte und 95 Zubehör-Beziehungen einmal ein, danach nie wieder
-     2. Rack-Engine (Server): Beim echten Produkt gilt nur ANTEROS-Zubehör des gewählten Schranks;
-        generiertes Katalog-Zubehör und Zubehör anderer Schränke wird entfernt
-     3. Konfigurator-API liefert das Zubehör für B50720103325, andere Schränke haben (noch) keins
+     2. Rack-Engine (Server): Beim echten Produkt gilt nur ANTEROS-Zubehör der Produktreihe (Beziehungen eines Schranks
+        gelten für alle Schränke der Reihe); generiertes Katalog-Zubehör wird entfernt
+     3. Konfigurator-API liefert das Zubehör der Reihe für jeden IS-1-Schrank
      4. Nur Importiertes: Ausstattung aus dem Grundmodell (PDU, Monitoring, Kühlung, Sockel, Dach, Schloss, Anreihung,
         Bestückung) entfällt auch auf dem Server; Seitenwände nur so, wie es Artikel gibt
    ===================================================================== */
@@ -34,7 +34,7 @@ test('Startdaten: einmal einspielen, danach nicht wieder', async () => {
   assert.equal(await n('SELECT count(*)::int n FROM pim_import_runs'), 3, 'kein zweiter Import');
 });
 
-test('Echtes IS-1 Serverrack: nur ANTEROS-Zubehör des gewählten Schranks', async () => {
+test('Echtes IS-1 Serverrack: nur ANTEROS-Zubehör der Reihe', async () => {
   await pim.engineAktualisieren(true);
   const { evaluateRack } = await import('../server/lib/rack-engine.js');
   const wahl = { width: 700, he: 43, depth: 1000, color: '9005', sides: 'closed', accessories: { 7970050: 2, 7968400: 1, 506715000: 1 } };
@@ -42,9 +42,9 @@ test('Echtes IS-1 Serverrack: nur ANTEROS-Zubehör des gewählten Schranks', asy
   assert.match(JSON.stringify(mit.numbers), /B50720103325/);
   assert.deepEqual(Object.keys(mit.values.accessories).sort(), ['7968400', '7970050'], 'Rangierpanel (nur ANTEROS) und Kabelführungsbügel (auch im alten Katalog) bleiben');
   assert.ok(mit.adjustments.some(a => a.c === 'acc:506715000' && /ANTEROS/.test(a.reason)), 'generiertes Zubehör entfällt mit Begründung');
-  const ohne = evaluateRack(def, { ...wahl, depth: 1200 }, 0).ev;
-  assert.match(JSON.stringify(ohne.numbers), /B50720123325/);
-  assert.deepEqual(ohne.values.accessories, {}, 'für diesen Schrank liegt in ANTEROS kein Zubehör vor');
+  const anderer = evaluateRack(def, { ...wahl, depth: 1200 }, 0).ev;
+  assert.match(JSON.stringify(anderer.numbers), /B50720123325/);
+  assert.deepEqual(Object.keys(anderer.values.accessories).sort(), ['7968400', '7970050'], 'Zubehör gilt für alle Schränke der Reihe');
 });
 
 test('Konfigurator-API: Zubehör für B50720103325, ANTEROS-Namen', async () => {
@@ -52,7 +52,7 @@ test('Konfigurator-API: Zubehör für B50720103325, ANTEROS-Namen', async () => 
   const z = (await k.get('/api/konfigurator/schraenke/B50720103325/zubehoer')).j;
   assert.equal(z.anzahl, 95);
   assert.equal(z.items.find(i => i.code === 'B7968400').name, 'Kabelführungsbügel 90x330 verp');
-  assert.equal((await k.get('/api/konfigurator/schraenke/B50720123325/zubehoer')).j.anzahl, 0);
+  assert.equal((await k.get('/api/konfigurator/schraenke/B50720123325/zubehoer')).j.anzahl, 95, 'gleiche Reihe, gleiches Zubehör');
   assert.equal((await k.get('/api/konfigurator/schraenke?reihe=is-1_serverracks')).j.items.length, 53);
 });
 
@@ -69,10 +69,10 @@ test('Nur Importiertes: Auswahlen des Grundmodells nur mit ANTEROS-Artikel, Stü
   assert.equal(v.sides, 'closed');
   const sap = Array.from(ev.bom.lines, l => l.sap);
   assert.deepEqual(sap, ['B50720103325', '506790300', '7719300']);
-  // ohne Seitenwände: eigener Artikel (B50720103305) – für ihn liefert der Export keine Zubehör-Beziehungen, also nur Grundstand
+  // ohne Seitenwände: eigener Artikel (B50720103305), Zubehör der Reihe gilt auch hier
   const ohne = evaluateRack(def, { ...extras, sides: 'none' }, 0).ev;
   assert.equal(ohne.values.sides, 'none'); assert.match(JSON.stringify(ohne.numbers), /B50720103305/);
-  assert.deepEqual([ohne.values.base, ohne.values.cooling], ['feet', 'passive']);
+  assert.deepEqual([ohne.values.base, ohne.values.cooling], ['castors', 'roof4']);
   assert.doesNotMatch(JSON.stringify(ev), /7860216|6763200/, 'keine PDU, keine Anschlussleitung ohne ANTEROS-Eintrag');
   // Sockel H 200 belüftet und Anreihung (Anreihsatz 506790200) ebenfalls aus ANTEROS
   const sockel = evaluateRack(def, { width: 700, he: 43, depth: 1000, color: '9005', base: 'plinth200Vent', racksPerRow: 2, sides: 'bay' }, 0).ev;
@@ -80,7 +80,8 @@ test('Nur Importiertes: Auswahlen des Grundmodells nur mit ANTEROS-Artikel, Stü
   assert.ok(sockel.bom.lines.some(l => l.sap === '506790200'));
   // geschlossenes Dach: Artikel nicht in ANTEROS → Dach mit Kabeleinführung (Serie)
   assert.equal(evaluateRack(def, { width: 700, he: 43, depth: 1000, color: '9005', roof: 'closed' }, 0).ev.values.roof, 'entry');
-  // anderer Schrank ohne Zubehör-Beziehungen: nur der Grundstand
+  // anderer Schrank der Reihe: Lenkrollen und Lüfter passen überall; der Sockel 700 × 1.000 aus ANTEROS passt nicht zu 1.200 mm Tiefe
   const anders = evaluateRack(def, { width: 700, he: 43, depth: 1200, color: '9005', base: 'castors', cooling: 'roof2' }, 0).ev.values;
-  assert.deepEqual([anders.base, anders.cooling], ['feet', 'passive']);
+  assert.deepEqual([anders.base, anders.cooling], ['castors', 'roof2']);
+  assert.equal(evaluateRack(def, { width: 700, he: 43, depth: 1200, color: '9005', base: 'plinth' }, 0).ev.values.base, 'feet');
 });

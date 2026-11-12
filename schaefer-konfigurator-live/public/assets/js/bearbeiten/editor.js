@@ -14,6 +14,8 @@
      5. Verschieben: Abschnitte, Gruppen, Optionen, Hinweise, Zubehör (ziehen.js) und per Tastatur
      6. Aktionen: Umbenennen, Ausblenden, Hinweise, Bild, Beschreibung, Zurücksetzen
      7. Zubehör: Gruppe wechseln und ausblenden (gilt sofort, für alle Racks)
+     7b. Eigene Kategorien: Kategorie mit Möglichkeiten anlegen, Möglichkeit hinzufügen/löschen, Artikel aus dem
+         Zubehörverzeichnis zuordnen (eigene Merkmale und Stücklistenpositionen im Entwurf; Regeln später in der Produktpflege)
      7a. Bilder: Galerie (galerie.js) – ablegen, auswählen, auf Option oder Zubehör ziehen; Bild ändern mit Auswahl aus der Galerie
      8. Leiste oben: Stand, Vorschau, Bereiche, Verwerfen, Veröffentlichen
      9. Ereignisse: Zeiger, Klick, Doppelklick, Tastatur
@@ -135,8 +137,13 @@ export function createEditor(host) {
 
   /* ---------- 3. Änderungen ---------- */
   /** Anordnung ändern: Verlauf merken, zeichnen (auf Wunsch mit weichem Übergang), speichern */
+  /** Eigene Teile der Definition, die der Bearbeiten-Modus ändert (Kategorien, Möglichkeiten, Artikel) */
+  const eigenes = () => ({ groups: S.def?.groups || [], characteristics: S.def?.characteristics || [], positions: S.def?.positions || [] });
+  /** Stand für Rückgängig: Anordnung und eigene Teile */
+  const schnapp = () => JSON.stringify({ a: S.a, e: eigenes() });
+  const mitAnordnung = () => ({ ...S.def, ...(anordnung() ? { anordnung: anordnung() } : {}) });
   function aendere(fn, { weich = false } = {}) {
-    S.hist.push(JSON.stringify(S.a)); if (S.hist.length > 100) S.hist.shift(); S.fut = [];
+    S.hist.push(schnapp()); if (S.hist.length > 100) S.hist.shift(); S.fut = [];
     fn(S.a);
     S.a = aufraeumen(S.a) || { v: 1 };
     zeige(weich); speichereBald();
@@ -160,7 +167,10 @@ export function createEditor(host) {
   function rueck(vor = false) {
     const von = vor ? S.fut : S.hist, nach = vor ? S.hist : S.fut;
     if (!von.length) return;
-    nach.push(JSON.stringify(S.a)); S.a = JSON.parse(von.pop());
+    nach.push(schnapp());
+    const z = JSON.parse(von.pop()), vorher = JSON.stringify(eigenes());
+    S.a = z.a;
+    if (JSON.stringify(z.e) !== vorher) { Object.assign(S.def, z.e); host.setzeDefinition(mitAnordnung()); leiste(); werkzeug(); speichereBald(); return; }
     zeige(true); speichereBald();
   }
   function speichereBald() { S.offen = true; clearTimeout(S.timer); S.timer = setTimeout(speichere, 600); leiste(); }
@@ -229,6 +239,12 @@ export function createEditor(host) {
     if (!S.wechselt && S.id && host.produktId() && host.produktId() !== S.id) { wechsle(); return; }
     S.hover = null;
     if (S.sel) { S.sel.el = finde(S.sel); if (!S.sel.el) S.sel = null; werkzeug(); }
+    // Eigene Kategorien: „+ Möglichkeit hinzufügen“ am Ende jeder Auswahl
+    if (zeigtAlles()) for (const g of w().querySelectorAll('.cat[data-sec^="custom-"] details.grp[data-grp]:not(.grp-more)')) {
+      const gb = g.querySelector(':scope > .gb'); if (!gb || gb.querySelector(':scope > [data-eb-neu-wert]') || !merkmal(g.dataset.grp)) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'eb-neu'; b.dataset.ebNeuWert = g.dataset.grp; b.textContent = 'Möglichkeit hinzufügen';
+      gb.append(b);
+    }
   }
   /** Rahmen und Werkzeugleiste an ihre Elemente legen – im Bildtakt und sofort nach jeder Änderung */
   function takt() { S.bild = requestAnimationFrame(takt); lege(); }
@@ -267,14 +283,17 @@ export function createEditor(host) {
     const griff = `<button type="button" class="eb-griff" data-eb-griff title="Ziehen, um zu verschieben (Alt + Pfeiltasten)" aria-label="Verschieben">${ic('griff')}</button><b>${NAME[z.art]}</b>`;
     const auge = aus => k('aus', aus ? 'augeZu' : 'auge', aus ? 'Für Kunden wieder einblenden' : 'Für Kunden ausblenden (Entf)', aus);
     let h = '';
-    if (z.art === 'abschnitt') h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + auge(!!A?.aus) + (z.sec === 'acc' && host.zubehoer?.darf ? k('zubehoerAus', 'liste', 'Ausgeblendetes Zubehör') : '') + (A ? k('zurueck', 'zurueck', 'Abschnitt samt Gruppen und Optionen auf Standard zurücksetzen') : '');
+    const eigen = z.sec?.startsWith('custom-'), ch = eigen && z.grp ? merkmal(z.grp) : null;
+    if (z.art === 'abschnitt') h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + auge(!!A?.aus) + (eigen ? k('kategorieWeg', 'muell', 'Kategorie löschen') : '') + (z.sec === 'acc' && host.zubehoer?.darf ? k('zubehoerAus', 'liste', 'Ausgeblendetes Zubehör') : '') + (A ? k('zurueck', 'zurueck', 'Abschnitt samt Gruppen und Optionen auf Standard zurücksetzen') : '');
     else if (z.art === 'gruppe') {
       const unten = !!z.el.closest('details.grp-more');
-      h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + k('hinweis', 'notiz', 'Hinweis unter der Gruppe', !!G?.hinweis)
+      h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + (ch ? k('wertNeu', 'plus', 'Möglichkeit hinzufügen') : '') + k('hinweis', 'notiz', 'Hinweis unter der Gruppe', !!G?.hinweis)
         + k('mehr', unten ? 'hoch' : 'runter', unten ? 'In den Hauptbereich holen' : 'Unter „Weitere Optionen“ einordnen') + auge(!!G?.aus) + (G ? k('zurueck', 'zurueck', 'Gruppe samt Optionen auf Standard zurücksetzen') : '');
     } else if (z.art === 'option') {
       h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + (z.el.querySelector('.tl-img, .rw-img') ? k('bild', 'bild', 'Bild ändern', !!O?.bild) : '')
-        + (z.el.querySelector('.ib[data-info]') ? k('text', 'text', 'Beschreibung im Info-Blatt', !!O?.text) : '') + k('waehlen', 'haken', 'Zum Ausprobieren auswählen') + auge(!!O?.aus) + (O ? k('zurueck', 'zurueck', 'Diese Option auf Standard zurücksetzen') : '');
+        + (ch ? k('artikel', 'liste', 'Artikel aus dem Zubehör zuordnen', !!artikelVon(ch.id, wertVon(z))) : '')
+        + (z.el.querySelector('.ib[data-info]') ? k('text', 'text', 'Beschreibung im Info-Blatt', !!O?.text) : '') + k('waehlen', 'haken', 'Zum Ausprobieren auswählen') + auge(!!O?.aus) + (O ? k('zurueck', 'zurueck', 'Diese Option auf Standard zurücksetzen') : '')
+        + (ch ? k('wertWeg', 'muell', 'Möglichkeit löschen') : '');
     } else if (z.art === 'baustein') h = griff + k('baustein', 'stift', 'Text ändern (Enter)') + k('loeschen', 'muell', 'Hinweis löschen (Entf)');
     else if (z.art === 'produktbild') h = `<b>${NAME.produktbild}</b>` + k('produktBild', 'bild', 'Bild ändern (Enter)', !!S.a.produktbild) + (S.a.produktbild ? k('produktBildWeg', 'zurueck', 'Wieder das Standardbild') : '');
     else if (z.art === 'zubehoer') {
@@ -448,6 +467,27 @@ export function createEditor(host) {
       bildWahl('Bild des Zubehörs', z, jetzt, jetzt ? { text: 'Bild aus ANTEROS', tun: () => zubehoerBild(z.id, '', jetzt) } : null);
     },
     galerie() { galerie().panel(root); leiste(); },
+    kategorie: () => neueKategorie(),
+    wertNeu: id => { const chId = typeof id === 'string' && id ? id : S.sel?.grp; const ch = merkmal(chId); if (!ch) return;
+      formular(`Neue Möglichkeit bei „${ch.name}“`, '<input name="name" maxlength="80" placeholder="z. B. Dach geschlossen" required>', { ok: 'Hinzufügen',
+        beiOk: v => { const name = v.name.trim(); if (!name) return; aendereDef(d => { const c = d.characteristics.find(x => x.id === ch.id); c.values = [...c.values, { id: wertKennung(c, name), name }]; }, `„${name}“ hinzugefügt.`); } }); },
+    wertWeg() {
+      const z = S.sel, ch = merkmal(z.grp), id = wertVon(z); if (!ch || id === null) return;
+      if (ch.values.length < 2) { melde('Eine Kategorie braucht mindestens eine Möglichkeit – sonst die Kategorie löschen.', { art: 'err' }); return; }
+      S.sel = null;
+      aendereDef(d => { const c = d.characteristics.find(x => x.id === ch.id); c.values = c.values.filter(v => String(v.id) !== String(id)); if (String(c.default) === String(id)) c.default = c.values[0].id;
+        d.positions = d.positions.filter(p => !(p.when || []).some(w => w.c === ch.id && (w.in || []).map(String).includes(String(id)))); }, 'Möglichkeit gelöscht.');
+    },
+    kategorieWeg() {
+      const sec = S.sel.sec, gid = sec.slice('custom-'.length), g = (S.def.groups || []).find(x => x.id === gid);
+      frage(tools, `Kategorie „${g?.name || gid}“ löschen?`, 'Die Kategorie mit allen Möglichkeiten und zugeordneten Artikeln verschwindet aus dem Entwurf. Rückgängig ist möglich.', 'Löschen', () => {
+        S.sel = null;
+        aendereDef(d => { const ids = d.characteristics.filter(c => c.group === gid).map(c => c.id);
+          d.groups = d.groups.filter(x => x.id !== gid); d.characteristics = d.characteristics.filter(c => c.group !== gid);
+          d.positions = d.positions.filter(p => !(p.when || []).some(w => ids.includes(w.c))); }, 'Kategorie gelöscht.');
+      });
+    },
+    artikel: () => artikelWahl(),
     produktBild() {
       const z = S.sel, eigen = S.a.produktbild || '';
       bildWahl('Produktbild', z, eigen, eigen ? { text: 'Standardbild', tun: () => AKT.produktBildWeg() } : null);
@@ -529,6 +569,70 @@ export function createEditor(host) {
     });
   }
 
+  /* ---------- 7b. Eigene Kategorien ---------- */
+  const merkmal = id => (S.def?.characteristics || []).find(c => c.id === id) || null;
+  /** Wert einer gewählten Option (aus ihrer Auswahl data-set) */
+  function wertVon(z) { try { const p = JSON.parse(z.el.dataset.set || '{}'); return z.grp in p ? p[z.grp] : null; } catch { return null; } }
+  const artikelVon = (chId, wert) => (S.def?.positions || []).find(p => (p.when || []).some(w => w.c === chId && (w.in || []).map(String).includes(String(wert)))) || null;
+  const kurz = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30);
+  function wertKennung(ch, name) { const basis = kurz(name) || 'wert'; let id = basis, i = 2; while ((ch.values || []).some(v => String(v.id) === id)) id = `${basis}_${i++}`; return id; }
+  /** Eigene Teile der Definition ändern: Verlauf, anzeigen, speichern */
+  function aendereDef(fn, text) {
+    S.hist.push(schnapp()); if (S.hist.length > 100) S.hist.shift(); S.fut = [];
+    const d = JSON.parse(JSON.stringify(eigenes())); fn(d);
+    Object.assign(S.def, d);
+    host.setzeDefinition(mitAnordnung());
+    speichereBald(); leiste(); werkzeug();
+    if (text) melde(text, { aktion: 'Rückgängig', tun: () => rueck(false) });
+  }
+  function neueKategorie() {
+    formular('Neue Kategorie', `<input name="name" maxlength="60" placeholder="Name, z. B. Dach" required>
+      <textarea name="werte" rows="6" placeholder="Möglichkeiten, eine je Zeile – z. B.&#10;Dach geschlossen&#10;Dach mit Lüftern"></textarea>
+      <label class="eb-haken"><input type="checkbox" name="ohne" checked> „Ohne“ als erste Möglichkeit</label>
+      <p class="eb-klein">Danach je Möglichkeit ein Bild aus der Galerie und einen Artikel aus dem Zubehör zuordnen. Regeln folgen später in der Produktpflege.</p>`, { ok: 'Anlegen',
+      beiOk: v => {
+        const name = v.name.trim(); if (!name) return;
+        const d0 = eigenes(); let id = 'k_' + (kurz(name) || 'kategorie'), i = 2;
+        while (d0.characteristics.some(c => c.id === id) || d0.groups.some(g => g.id === id)) id = `k_${kurz(name) || 'kategorie'}_${i++}`;
+        const ch = { id, name, group: id, type: 'choice', display: 'cards', sapName: 'RK_' + id.toUpperCase().replace(/-/g, '_'), values: [] };
+        if (v.ohne) ch.values.push({ id: 'ohne', name: 'Ohne' });
+        for (const w of String(v.werte || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 40)) ch.values.push({ id: wertKennung(ch, w), name: w });
+        if (!ch.values.length) ch.values.push({ id: 'ohne', name: 'Ohne' });
+        ch.default = ch.values[0].id;
+        aendereDef(d => { d.groups = [...d.groups, { id, name }]; d.characteristics = [...d.characteristics, ch]; }, `Kategorie „${name}“ angelegt.`);
+        setTimeout(() => secEl('custom-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
+      } });
+  }
+  /** Artikel aus dem Zubehörverzeichnis (ANTEROS) einer Möglichkeit zuordnen – erscheint dann in der Stückliste */
+  async function artikelWahl() {
+    const z = S.sel, ch = merkmal(z.grp), wert = wertVon(z); if (!ch || wert === null) return;
+    const jetzt = artikelVon(ch.id, wert);
+    zeigePop(tools, '<div class="eb-form"><h3>Artikel zuordnen</h3><p class="eb-klein">Lädt …</p></div>');
+    let d; try { d = await host.zubehoer.gruppen(); } catch (e) { schliessePop(); melde(fehlerText(e), { art: 'err' }); return; }
+    const items = (d.items || []).filter(i => !i.ausgeblendet);
+    const zeile = i => `<button type="button" data-code="${esc(i.code)}" data-name="${esc(i.name)}"${jetzt && jetzt.sap === i.code ? ' aria-current="true"' : ''}><b>${esc(i.name)}</b><small>${esc(i.code)}${i.sub ? ' · ' + esc(i.sub) : ''}</small></button>`;
+    zeigePop(tools, `<div class="eb-form"><h3>Artikel für „${esc(z.el.querySelector('.tl-t, .rw-t, .chp')?.textContent?.trim() || wert)}“</h3><input class="eb-gal-suche" type="search" placeholder="Name oder Artikelnummer" aria-label="Artikel suchen">
+      <div class="eb-wahl-liste eb-artikel"></div><div class="eb-knoepfe">${jetzt ? '<button type="button" class="eb-k eb-k-weg" data-weg>Zuordnung entfernen</button>' : ''}<span></span></div></div>`, {
+      bind(el) {
+        const box = el.querySelector('.eb-artikel'), feld = el.querySelector('input');
+        const zeichne = () => { const w = feld.value.trim().toLowerCase().split(/\s+/).filter(Boolean); const f = items.filter(i => w.every(x => `${i.name} ${i.code} ${i.sub || ''}`.toLowerCase().includes(x))).slice(0, 80); box.innerHTML = f.map(zeile).join('') || '<p class="eb-klein">Keine Treffer.</p>'; };
+        zeichne(); feld.oninput = zeichne; feld.focus();
+        box.onclick = e => { const b = e.target.closest('button[data-code]'); if (!b) return; schliessePop(); setzeArtikel(ch, wert, b.dataset.code, b.dataset.name); };
+        const weg = el.querySelector('[data-weg]'); if (weg) weg.onclick = () => { schliessePop(); setzeArtikel(ch, wert, '', ''); };
+      },
+    });
+  }
+  function setzeArtikel(ch, wert, code, name) {
+    aendereDef(d => {
+      d.positions = d.positions.filter(p => !(p.when || []).some(w => w.c === ch.id && (w.in || []).map(String).includes(String(wert))));
+      const c = d.characteristics.find(x => x.id === ch.id), v = c && c.values.find(x => String(x.id) === String(wert));
+      if (code) {
+        d.positions.push({ id: `p_${ch.id}_${kurz(wert) || 'w'}`.slice(0, 60), role: 'option', group: ch.name, sap: code, text: name, qty: 1, when: [{ c: ch.id, in: [wert] }] });
+        if (v) v.description = `Art.-Nr. ${code.replace(/^B(?=\d)/, '')}`;
+      } else if (v && /^Art\.-Nr\. /.test(v.description || '')) delete v.description;
+    }, code ? `„${name}“ zugeordnet – steht bei dieser Möglichkeit in der Stückliste.` : 'Zuordnung entfernt.');
+  }
+
   /* ---------- 7a. Bilder ---------- */
   /** Kann diesem Element ein Bild zugeordnet werden? Optionen mit Bildfeld und Zubehör mit ANTEROS-Daten */
   const bildZiel = z => !!z && (z.art === 'produktbild' || (z.art === 'option' && !!z.el.querySelector('.tl-img, .rw-img')) || (z.art === 'zubehoer' && !!host.zubehoer?.darf && !!host.zubehoer.code(z.id)));
@@ -601,6 +705,7 @@ export function createEditor(host) {
       <div class="eb-l-wer"><b>${esc(S.def?.name || '')}</b>${stand}</div>
       <div class="eb-l-modus" role="group" aria-label="Ansicht"><button type="button" data-eb-act="modus" data-arg="bearbeiten" aria-pressed="${!S.vorschau}">${ic('stift')}<span>Bearbeiten</span></button><button type="button" data-eb-act="modus" data-arg="vorschau" aria-pressed="${S.vorschau}">${ic('auge')}<span>Vorschau</span></button></div>
       <div class="eb-l-rechts"><button type="button" class="eb-l-k" data-eb-act="rueck" title="Rückgängig (Strg/⌘ + Z)" aria-label="Rückgängig"${S.hist.length ? '' : ' disabled'}>${ic('zurueck')}</button><button type="button" class="eb-l-k" data-eb-act="vor" title="Wiederholen (Umschalt + Strg/⌘ + Z)" aria-label="Wiederholen"${S.fut.length ? '' : ' disabled'}>${ic('wieder')}</button>
+        <button type="button" class="eb-l-k eb-l-breit" data-eb-act="kategorie" title="Neue Kategorie mit Möglichkeiten anlegen, z. B. Dach">${ic('plus')}<span>Kategorie</span></button>
         <button type="button" class="eb-l-k eb-l-breit" data-eb-act="galerie" aria-pressed="${!!gal?.offen}" title="Bildergalerie: Bilder ablegen und zuordnen">${ic('bild')}<span>Bilder</span></button>
         <button type="button" class="eb-l-k eb-l-breit" data-eb-act="bereiche" aria-haspopup="menu">${ic('mehr')}<span>Mehr</span></button>
         <button type="button" class="eb-l-pri" data-eb-act="veroeffentlichen"${S.entwurf || S.offen ? '' : ' disabled'} title="${S.darfFreigeben ? 'Entwurf für Kunden freigeben' : 'Veröffentlichen dürfen Produktmanagement und Verwaltung'}">Veröffentlichen</button></div>`;
@@ -702,7 +807,7 @@ export function createEditor(host) {
       return;
     }
     if (!w().contains(e.target)) { if (!S.bearbeitet) { S.sel = null; werkzeug(); } return; }
-    if (e.target.closest('.cat-h .chev, .gchev, details.grp-more > summary, [data-eb-neu]')) return;
+    if (e.target.closest('.cat-h .chev, .gchev, details.grp-more > summary, [data-eb-neu], [data-eb-neu-wert]')) return;
     const z = zielVon(e.target); if (!z) return;
     e.stopPropagation();
     if (e.pointerType !== 'touch') { e.preventDefault(); waehle(z); }   // Finger: erst das Tippen wählt aus (Wischen scrollt)
@@ -719,6 +824,7 @@ export function createEditor(host) {
     if (S.schlucke) { S.schlucke = false; halt(e); return; }
     if (!w().contains(e.target)) return;
     const neu = e.target.closest('[data-eb-neu]'); if (neu) { halt(e); neuerHinweis(neu.dataset.ebNeu); return; }
+    const nw = e.target.closest('[data-eb-neu-wert]'); if (nw) { halt(e); AKT.wertNeu(nw.dataset.ebNeuWert); return; }
     if (e.target.closest('.cat-h .chev, .gchev, details.grp-more > summary')) return;   // Auf- und Zuklappen bleibt möglich
     const z = zielVon(e.target); if (z) waehle(z);
     halt(e);

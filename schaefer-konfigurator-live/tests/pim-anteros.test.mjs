@@ -95,9 +95,12 @@ test('Test 5: mehrere Hauptprodukte, dasselbe Zubehör bei mehreren Schränken',
   const andere = 'B50720103320';
   const r = await up(admin, 'importieren', 'm.xlsx', tabelle([['x1', andere, 'IS-1 Server 7035', 'B7970050', 'Rangierpanel', ''], ['x2', andere, 'IS-1 Server 7035', 'B9999999', 'Neues Teil', 'Text<br />zwei'], ['x3', andere, 'IS-1 Server 7035', 'B9999999', 'Neues Teil', '']]));
   assert.equal(r.status, 200, r.text); assert.equal(r.j.zaehler.neu, 2); assert.equal(r.j.zaehler.doppelt, 1);
+  // Zubehör gilt für die ganze Reihe: beide Schränke sehen die 95 Artikel von HAUPT und das neue Teil
   const z = (await (await unlocked(B)).get(`/api/konfigurator/schraenke/${andere}/zubehoer`)).j;
-  assert.deepEqual(z.items.map(i => i.code).sort(), ['B7970050', 'B9999999']);
-  assert.equal((await (await unlocked(B)).get(`/api/konfigurator/schraenke/${HAUPT}/zubehoer`)).j.anzahl, 95, 'Teilimport lässt andere Hauptprodukte unberührt');
+  assert.ok(['B7970050', 'B9999999'].every(c => z.items.some(i => i.code === c)));
+  assert.equal(z.anzahl, 96);
+  assert.equal((await (await unlocked(B)).get(`/api/konfigurator/schraenke/${HAUPT}/zubehoer`)).j.anzahl, 96, 'gleiche Reihe, gleiches Zubehör');
+  assert.equal(await zahl("SELECT count(*)::int n FROM pim_product_relations WHERE from_code = 'B50720103325' AND active"), 95, 'Teilimport lässt die Beziehungen anderer Hauptprodukte unberührt');
 });
 
 test('Vollständiger Export: Relationen und Produkte werden deaktiviert, nie gelöscht; manuelle Daten bleiben', async () => {
@@ -110,7 +113,8 @@ test('Vollständiger Export: Relationen und Produkte werden deaktiviert, nie gel
   // vollständiger Export mit nur 2 Relationen des Hauptprodukts
   const voll = await up(admin, 'importieren', 'v.xlsx', tabelle([['x', HAUPT, 'n', 'B7970050', 'a', ''], ['x', HAUPT, 'n', 'B7968400', 'b', '']]), '&modus=voll');
   assert.equal(voll.j.zaehler.deaktiviert, 93);
-  assert.equal((await (await unlocked(B)).get(`/api/konfigurator/schraenke/${HAUPT}/zubehoer`)).j.anzahl, 2);
+  // HAUPT behält 2 eigene Beziehungen; dazu kommt das Teil, das der andere Schrank der Reihe führt (B9999999)
+  assert.equal((await (await unlocked(B)).get(`/api/konfigurator/schraenke/${HAUPT}/zubehoer`)).j.anzahl, 3);
   assert.equal(await zahl('SELECT count(*)::int n FROM pim_product_relations WHERE from_code = \'B50720103325\''), 95, 'Zeilen bleiben erhalten');
   assert.equal(await zahl("SELECT count(*)::int n FROM pim_product_relations WHERE from_code = 'B50720103320'"), 2, 'andere Hauptprodukte unberührt');
   assert.equal(await zahl('SELECT count(*)::int n FROM pim_product_assets'), 1);

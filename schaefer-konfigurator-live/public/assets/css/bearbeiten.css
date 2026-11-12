@@ -10,6 +10,7 @@
      6. Verschieben: Abbild, Platzhalter, eingeklappte Listen, Ablageflächen
      7. Schmale Bildschirme, weniger Bewegung
      8. Bildergalerie: Seitenleiste, Ablagefeld, Raster, Bildauswahl, Ziele beim Ziehen
+     9. Eigene Kategorien: Formular, Artikelauswahl
    Die Bearbeiten-Farbe (Violett) ist bewusst nicht das SCHÄFER-Blau: So ist jederzeit klar, was zur
    Kundenansicht gehört und was zum Werkzeug.
    ===================================================================== */
@@ -174,3 +175,8 @@ html.eb-zieht body { -webkit-user-select: none; user-select: none; }
 /* Während ein Bild gezogen wird: mögliche Ziele zeigen */
 html.eb-bild-zieht #pbody .tl:has(.tl-img), html.eb-bild-zieht #pbody .rw:has(.rw-img), html.eb-bild-zieht #pbody .acc[data-acc], html.eb-bild-zieht #pbody .cur-model .cm-img { outline: 1.5px dashed var(--eb-linie); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .eb-gal { animation: none; } }
+
+/* ---------- 9. Eigene Kategorien ---------- */
+.eb-haken { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 13px; color: #33393F; cursor: pointer; } .eb-haken input { width: 16px; height: 16px; margin: 0; accent-color: var(--eb); }
+.eb-artikel { max-height: 320px; margin-top: 8px; }
+.eb-artikel > button { display: grid; gap: 2px; } .eb-artikel b { font-weight: 600; } .eb-artikel small { color: #6B7480; font-size: 11.5px; }
