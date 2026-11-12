@@ -4,6 +4,7 @@
    Inhalt
      1. Three.js und Zusatzmodule aus /vendor (Importmap in 00-head.html)
      2. Ansichtsführung des Kundenkonfigurators (public/assets/js/view-guidance.js), Serveranfragen (request.js)
+     3. Anordnung des Produkts (public/assets/js/anordnung.js): Reihenfolge, Bezeichnungen, Ausblenden
    Alle Bausteine rack/src/NN-*.js ergeben zusammen EIN Modul (server/lib/rack.js).
    ===================================================================== */
 import * as THREE from 'three';
@@ -39,6 +40,7 @@ import * as ProductEngine from '/shared/engine.js';
 import { typeKeyBlock } from '/assets/js/type-key.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';
+import { createAnordnung } from '/assets/js/anordnung.js';
 import { RAL_COLORS } from '/shared/builders-meta.js';
 
 import { raumVerbindung, raumMomentaufnahme } from '/assets/js/raum-uebergabe.js';

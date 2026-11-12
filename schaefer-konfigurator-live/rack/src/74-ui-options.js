@@ -394,6 +394,7 @@ function openInfo(spec) {
   const [key, raw] = spec.split(':'); const value = /^\d+$/.test(raw) && key !== 'color' ? +raw : raw;
   const s = App.state, patch = { [key]: value }, cur = eq(s[key], value);
   const r = cur ? { st: 'ok', delta: 0 } : Feas.eval(patch), info = infoData(key, value);
+  const eigen = Anordnung.info(spec); if (eigen) { info.t = eigen.t || info.t; info.d = eigen.d || info.d; }   // eigene Bezeichnung/Beschreibung des Produkts
   const why = r.st === 'conflict' ? optionReason(s, patch) : '';
   // Bilder: fotorealistisches Optionsbild (falls vorhanden), sonst Farbmuster bzw. Freisteller der Baureihe; dazu passende Galerieansichten
   const OPT_IMG = ['doorFront', 'doorRear', 'roof', 'base', 'cooling', 'lock', 'type', 'ntVariant', 'pxType', 'series'];
@@ -427,14 +428,23 @@ const renderRackCharacteristic = createCharacteristicRenderer({ getState: () => 
 function customFeatureView(key, fallback = 'hero') {
   return productOf(App.state)?.definition.characteristics?.find(c => c.id === key)?.view || rackFeatureView(key, fallback, App.state);
 }
+/* Anordnung des Produkts (definition.anordnung): Reihenfolge, Bezeichnungen, Ausgeblendetes, eigene Hinweise.
+   Im Bearbeiten-Modus (76-bearbeiten.js) bleibt Ausgeblendetes sichtbar und ist gekennzeichnet. */
+const Anordnung = createAnordnung({
+  lesen: () => productOf(App.state)?.definition.anordnung || null,
+  bearbeiten: () => Bearbeiten.zeigtAlles(),
+  mehrHtml: sec => more(sec, '<!-- -->'),
+});
+const SEC_TITLE_GRUND = { ...SEC_TITLE };
 function syncProductSections() {
   const def = productOf(App.state)?.definition, chars = def?.characteristics || [];
   const groups = [...(def?.groups || [])];
   if (chars.some(c => !groups.some(g => g.id === c.group))) groups.push({ id: 'weitere', name: 'Weitere Ausstattung', ungrouped: true });
   const sections = groups.map(g => ({ id: 'custom-' + g.id, name: g.name, chars: chars.filter(c => g.ungrouped ? !def.groups?.some(x => x.id === c.group) : c.group === g.id) })).filter(g => g.chars.length);
-  ACC.splice(BASE_ACC.length);
   for (const g of sections) {
-    ACC.push(g); SEC_TITLE[g.id] = g.name; SEC_VIEW[g.id] = g.chars[0]?.view || 'hero';
+    SEC_TITLE_GRUND[g.id] = g.name; SEC_VIEW[g.id] = g.chars[0]?.view || 'hero';
     STEP_RENDER[g.id] = () => g.chars.map(renderRackCharacteristic).join('');
   }
+  ACC.splice(0, ACC.length, ...Anordnung.abschnitte([...BASE_ACC, ...sections]));
+  for (const g of ACC) SEC_TITLE[g.id] = Anordnung.titel(g.id, SEC_TITLE_GRUND[g.id]);
 }

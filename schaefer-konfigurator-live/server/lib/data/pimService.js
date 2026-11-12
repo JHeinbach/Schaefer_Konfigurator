@@ -459,6 +459,8 @@ export async function gruppeAbgleichen(reiheCode, actor) {
   const def = /** @type {import('./domain.types.js').ProductDefinition} */ (/** @type {unknown} */ (out.definition));
   let p = await catalog.productRow(id), neu = false;
   const alt = /** @type {any} */ (p ? await catalog.publishedDefinition(id) : null);
+  // Was im Konfigurator eingerichtet wurde (Reihenfolge, Namen, Ausgeblendetes), kommt nicht aus ANTEROS und bleibt erhalten
+  if (alt?.anordnung) /** @type {any} */ (def).anordnung = alt.anordnung;
   const vorher = new Set(/** @type {string[]} */ (alt?.rack?.articles || [])), jetzt = new Set(out.artikel);
   const pa = alt?.rack?.prices || {}, pn = out.definition.rack.prices;
   const basis = { reihe: reiheCode, produktId: id, name: out.name, artikel: out.artikel.length, hinzu: alt ? out.artikel.filter(c => !vorher.has(c)) : [], entfallen: [...vorher].filter(c => !jetzt.has(c)),

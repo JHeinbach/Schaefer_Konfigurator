@@ -285,24 +285,33 @@ const catHtml = {};
 const CAT_DEFAULT_CLOSED = new Set(['fit', 'acc']);
 function catClosed(id) { return App.ui.catClosed && id in App.ui.catClosed ? !!App.ui.catClosed[id] : CAT_DEFAULT_CLOSED.has(id); }
 function renderAcc() {
+  if (Bearbeiten.zieht) return;   // während des Verschiebens im Bearbeiten-Modus bleibt das Markup stehen
   const box = $('#pbody');
   syncProductSections();
-  const sectionKey = ACC.map(g => g.id).join('|');
+  const ids = ACC.map(g => g.id), sectionKey = ids.join('|');
   if (!box.children.length || box.dataset.sections !== sectionKey) {
-    box.dataset.sections = sectionKey; for (const k of Object.keys(catHtml)) delete catHtml[k];
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
-    Motion.reveal();   // Karten beim Hineinscrollen einblenden
+    const da = new Map([...box.children].map(el => [el.dataset.sec, el]));
+    // Nur die Reihenfolge ist anders: Karten umhängen statt neu aufbauen (Bilder und Aufklappzustand bleiben)
+    if (da.size === ids.length && ids.every(id => da.has(id))) for (const id of ids) box.append(da.get(id));
+    else {
+      for (const k of Object.keys(catHtml)) delete catHtml[k];
+      box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><p class="cat-sum"></p><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"></div></section>`).join('');
+      Motion.reveal();   // Karten beim Hineinscrollen einblenden
+    }
+    box.dataset.sections = sectionKey;
   }
-  const f = stepFlags();
+  const f = stepFlags(), alles = Bearbeiten.zeigtAlles();
   for (const st of ACC) {
     const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
+    const h2 = el.querySelector('.cat-h h2'); if (h2.textContent !== SEC_TITLE[st.id]) { h2.textContent = SEC_TITLE[st.id]; el.querySelector('.cat-b').setAttribute('aria-label', SEC_TITLE[st.id]); }
+    el.classList.toggle('eb-aus', alles && Anordnung.abschnittAus(st.id));
     const n = secCount(st.id), nEl = el.querySelector('.n'); nEl.hidden = !n; nEl.textContent = n;
     const fl = el.querySelector('.flag'); fl.hidden = !f[st.id]; fl.className = 'flag ' + (f[st.id] || ''); fl.title = f[st.id] === 'err' ? 'Fehler in diesem Abschnitt' : 'Hinweis in diesem Abschnitt';
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
     const c = el.querySelector('.cat-b');
     if (closed) { if (catHtml[st.id]) { c.innerHTML = ''; catHtml[st.id] = ''; } continue; }
-    let html; try { html = STEP_RENDER[st.id](); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
+    let html; try { html = Anordnung.anwenden(st.id, STEP_RENDER[st.id]()); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
     if (html === catHtml[st.id]) continue;
     const fresh = !catHtml[st.id]; catHtml[st.id] = html;
     // flackerfrei anpassen: nur Geändertes wird ersetzt (Ereignisse hängen per Delegation am Container)
@@ -311,6 +320,7 @@ function renderAcc() {
   }
   Design.sync();   // Designsprache „SCHÄFER Linie“: nur der aktuelle Abschnitt ist sichtbar (77-design.js)
   Shell.progress.update();   // Fortschrittslinie (Werkstattlicht)
+  Bearbeiten.nachRender();
 }
 const renderBody = () => renderAcc();
 const renderSteps = () => {};
@@ -322,7 +332,7 @@ function toggleCat(id) {
 // Kategorie ansteuern: aufklappen, hinscrollen, passende Ansicht zeigen
 function goStep(i, { toggle = false, view = true, scroll = true } = {}) {
   if (typeof i === 'string') i = ACC.findIndex(x => x.id === i);
-  if (STEPS[i] && STEPS[i].id === 'summary') { Shell.summary.open(); return; }
+  if (i === STEPS.length - 1 && !ACC[i]) { Shell.summary.open(); return; }
   if (i < 0 || i >= ACC.length) return;
   const id = ACC[i].id;
   if (toggle) { toggleCat(id); return; }

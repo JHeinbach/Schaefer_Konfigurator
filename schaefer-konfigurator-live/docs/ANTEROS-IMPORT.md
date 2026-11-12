@@ -30,6 +30,8 @@ den Bestellnummern erkannt: Für jeden Artikel wird geprüft, ob es die Nummer m
 „Zubehör zuordnen“ (Boxen je Bereich des Konfigurators mit Untergruppen; Artikel per Ziehen verschieben, Klick zeigt Einzelheiten in der Detailspalte,
 jede Änderung wird sofort gespeichert und lässt sich über die Meldung rückgängig machen), „SAP-Merkmale“, „Verlauf“. Der Reiter steht in der Adresse (`?bereich=`).
 
+**Zubehör direkt im Konfigurator einordnen (seit 12.11.2026):** Im Bearbeiten-Modus des Rack-Konfigurators (`docs/BEDIENUNG.md` Abschnitt 17) lassen sich Zubehörartikel auf eine andere Gruppe ziehen und ausblenden – dieselben Schnittstellen und dieselbe Wirkung wie der Reiter „Zubehör zuordnen“.
+
 **Zubehör und Konfigurationsgruppen** (`pim_accessory_groups`): Jeder Zubehörartikel steht im Konfigurator in einer Gruppe (Kategorie › Untergruppe,
 z. B. 19"-Innenausbau › Fachböden, IT-Power › Steckdosenleisten). Neue Artikel werden nach Stichwörtern im Namen eingeordnet
 (`server/lib/import/zubehoer-gruppen.js`); ohne Treffer stehen sie unter „Weiteres Zubehör“ und sind als „offen“ markiert. Die Gruppe lässt sich je
