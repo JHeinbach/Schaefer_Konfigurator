@@ -9,6 +9,8 @@
         und den öffentlichen Shop-Preisen (Erstbefüllung der Datenbank, Rückfall ohne Server)
      3. Einschränkungen: allowedEntry() (Portfolio, bei echten Daten nur vorhandene Maßkombinationen), allowedColors(), allowedNt()
         rack.articles: Bestellnummern, die es laut PIM (ANTEROS) wirklich gibt – articleStatus() meldet alles andere
+        nurAnteros(s): Produkt aus echten ANTEROS-Daten – der Konfigurator bietet dann nur an, was importiert ist
+        (Maße, Farbe, Seitenwände laut Artikeln, Zubehör laut Beziehungen); alles andere aus dem Grundmodell entfällt
      4. Merkmalsbewertung für SAP und Verlauf: rackSummary(state)
      5. Eindeutiger Schlüssel einer Auswahl: rackCanonical(state)
 
@@ -87,6 +89,13 @@ function rackDefinition(model) {
 }
 
 /* ---------- 3. Einschränkungen je Produkt (leere Liste = alles aus dem Katalog) ---------- */
+/** Produkt aus echten ANTEROS-Daten (Bestellnummern laut Export): nur Importiertes ist wählbar */
+function nurAnteros(s) { const p = productOf(s); return !!(p && p.articles && p.articles.length); }
+/** Seitenwände, die es bei diesen Maßen und dieser Farbe als ANTEROS-Artikel gibt (beidseitig/ohne) */
+function anterosSeiten(s) {
+  const p = productOf(s); if (!p || !p.articles.length) return [];
+  return ['closed', 'none'].filter(sd => { try { return p.articles.includes(articleNumber(Object.assign(clone(s), { sides: sd }))); } catch (e) { return false; } });
+}
 function allowedEntry(s, e) {
   const p = productOf(s); if (!p) return true;
   const a = p.allowed;

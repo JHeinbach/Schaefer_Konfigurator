@@ -87,11 +87,14 @@ test('Neuer Export ohne Angaben: Reihe wird erkannt, entfallene Artikel verschwi
   assert.ok(!def.rack.articles.includes(weg[0]) && def.rack.articles.includes(bleibt[0].code));
   assert.equal(def.rack.prices[bleibt[0].code], 1234.5);
   assert.equal(def.pricing.source, 'Listenpreise netto aus ANTEROS');
-  // der Server rechnet mit dem neuen Stand: entfallene Bestellnummer gilt nicht mehr als Artikel
+  // der Server rechnet mit dem neuen Stand: Die entfallene Ausführung (mit Seitenwänden) gibt es nicht mehr –
+  // er wählt die noch vorhandene Ausführung ohne Seitenwände statt einer Bestellnummer, die es nicht gibt
   const { evaluateRack } = await import('../server/lib/rack-engine.js');
   const p0 = echte[0].parameter;
   const ev = evaluateRack(def, { width: p0.breite_mm, he: p0.hoeheneinheiten, depth: p0.tiefe_mm, color: String(p0.ral), sides: 'closed' }, 0).ev;
-  assert.ok(!def.rack.articles.includes(ev.state.article));
+  assert.ok(!weg.includes(ev.state.article));
+  assert.equal(ev.values.sides, 'none');
+  assert.ok(def.rack.articles.includes(ev.state.article));
   // wieder vollständig einspielen: Artikel kommen zurück, Preis entfällt (im Export leer)
   const zurueck = await up('importieren', 'p.xlsx', PRODUKTE, '&modus=voll');
   assert.deepEqual([...zurueck.j.abgleich[0].hinzu].sort(), [...weg].sort());
