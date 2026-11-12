@@ -7,7 +7,8 @@
         anlegen, ändern, übernehmen, einladen (6-stelliger Code, auch per E-Mail), sperren, zuordnen
      3. Konfigurationen                     /api/intern/konfigurationen …
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
-        Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge
+        Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge;
+        SAP per REST: Einrichtung ansehen, Verbindung testen, Vorschau der Nutzlast, Beleg in SAP anlegen
      4. Team (nur Verwaltung)               /api/intern/team …
         Registrierungen freischalten (mit E-Mail an die Person), Rolle und Bereich ändern, sperren, SAP-Vertriebscode, Code zum Passwort-Neusetzen (per E-Mail), löschen,
         Zwei-Faktor-Anmeldung zurücksetzen (Handy verloren)
@@ -52,7 +53,8 @@ import { inspectGlb } from '../lib/glb-inspect.js';
 import { rackCatalogInfo, evaluateRack } from '../lib/rack-engine.js';
 import { assemblyIssues } from '../../shared/model-assembly.js';
 import { modelIssues } from '../../shared/model-contract.js';
-import { listToXlsx } from '../lib/exporters.js';
+import { listToXlsx, exportPacket } from '../lib/exporters.js';
+import { sapOverview, sapProblems, buildSapPayload, createSapClient, SapError } from '../lib/sap-rest.js';
 import { toCsv } from '../lib/tables.js';
 import { removeTwoFactor } from '../lib/two-factor.js';
 import { withActor } from '../lib/data/trashService.js';
@@ -76,6 +78,13 @@ const configuratorPath = (area, productId, number) => area === 'rack' ? `/rack?v
 const origin = req => publicOrigin(req);
 /** Wo der Code eingegeben wird – als Text für E-Mail und Anzeige (z. B. „konfig.hnbdev.de/portal“) @param {'kunde' | 'staff'} kind */
 const codePage = (req, kind) => pageText(origin(req), kind);
+
+/** SAP-Fehler als verständliche Antwort (502: Fehler liegt bei SAP oder der Verbindung, nicht im Konfigurator) @param {unknown} e @returns {never} */
+const sapFail = e => {
+  if (e instanceof SapError) fail(502, e.message, { hinweis: e.hinweis || 'Meldung an die SAP-Basis weitergeben; der Vorgang bleibt „bereit für SAP“ und kann erneut gesendet werden.', code: 'sap_fehler' });
+  const zeit = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError');
+  fail(502, zeit ? 'SAP hat nicht rechtzeitig geantwortet.' : 'SAP ist nicht erreichbar.', { hinweis: zeit ? 'Später erneut versuchen; ggf. SAP_TIMEOUT_MS erhöhen. In SAP vorher nach der Vorgangsnummer suchen, falls der Beleg doch angelegt wurde.' : 'SAP_URL, Firewall/Freigabe für Vercel und das Zertifikat prüfen.', code: zeit ? 'sap_zeit' : 'sap_netz' });
+};
 
 export function registerStaff(r) {
   r.get('/api/intern/oberflaechen', async (req, res, { user }) => {
@@ -188,6 +197,44 @@ export function registerStaff(r) {
     const rows = await quotes.sapExportForStaff(user, wanted);
     const head = ['quote_number', 'quote_version', 'quote_status', 'sap_debitor_id', 'customer_company', 'sap_sales_person_code', 'position_nr', 'sap_material_nr', 'shop_article_nr', 'description', 'quantity', 'unit_of_measure', 'list_unit_price', 'discount_percent', 'net_unit_price', 'line_total_net', 'currency', 'end_product_number', 'base_material', 'type_key'];
     sendFile(res, Buffer.from(toCsv([head, ...rows.map(x => head.map(h => x[h] === null || x[h] === undefined ? '' : (/price|total|percent/.test(h) ? Number(x[h]) : x[h])))]), 'utf8'), { type: 'text/csv; charset=utf-8', name: `SAP_Export_${new Date().toISOString().slice(0, 10)}.csv` });
+  });
+  /* SAP per REST (server/lib/sap-rest.js, docs/SAP-REST-ANBINDUNG.md): standardmäßig aus; „probe“ zeigt nur die Nutzlast, erst „aktiv“ sendet */
+  r.get('/api/intern/sap', async (req, res, { user }) => {
+    requireStaff(user, 'konfigurationen');
+    sendJson(res, 200, sapOverview(config.sap));
+  });
+  r.post('/api/intern/sap/verbindung', async (req, res, { user }) => {
+    requireStaff(user, 'protokoll');
+    if (config.sap.modus === 'aus') fail(409, 'Die SAP-Anbindung ist ausgeschaltet.', { hinweis: 'SAP_MODUS auf „probe“ setzen, um die Verbindung zu testen.', code: 'sap_aus' });
+    const probleme = sapProblems(config.sap);
+    if (probleme.length) fail(409, 'Die SAP-Anbindung ist noch nicht vollständig eingerichtet.', { hinweis: probleme.join(' '), code: 'sap_einrichtung' });
+    try { sendJson(res, 200, await createSapClient(config.sap).verbindungTesten()); }
+    catch (e) { sapFail(e); }
+  });
+  r.get('/api/intern/konfigurationen/:id/sap', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    const v = buildSapPayload(exportPacket(await quotes.exportData(c)), config.sap);
+    sendJson(res, 200, { ...sapOverview(config.sap), sapStatus: c.sap_sync_status, beleg: c.sap_document_nr, ...v });
+  });
+  r.post('/api/intern/konfigurationen/:id/sap', async (req, res, { user, params }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    if (config.sap.modus !== 'aktiv') fail(409, config.sap.modus === 'probe' ? 'Die SAP-Anbindung läuft im Probebetrieb und sendet nichts.' : 'Die SAP-Anbindung ist ausgeschaltet.', { hinweis: 'Die Vorschau zeigt, was gesendet würde. Zum Senden SAP_MODUS=aktiv setzen (Verwaltung).', code: 'sap_nicht_aktiv' });
+    const einrichtung = sapProblems(config.sap);
+    if (einrichtung.length) fail(409, 'Die SAP-Anbindung ist noch nicht vollständig eingerichtet.', { hinweis: einrichtung.join(' '), code: 'sap_einrichtung' });
+    if (!['READY_FOR_SAP', 'SYNC_ERROR'].includes(c.sap_sync_status)) fail(409, c.sap_sync_status === 'SYNCED' ? `Dieser Vorgang ist schon in SAP (Beleg ${c.sap_document_nr}).` : 'Dieser Vorgang ist noch nicht bereit für SAP.', { hinweis: c.sap_sync_status === 'SYNCED' ? 'Ein zweiter Beleg wird nicht angelegt.' : 'Erst wenn der Vorgang auf „bestellt“ steht, wird er für SAP vorgemerkt.', code: 'sap_status' });
+    const v = buildSapPayload(exportPacket(await quotes.exportData(c)), config.sap);
+    if (v.probleme.length) fail(422, 'Der Vorgang kann so nicht an SAP gehen.', { hinweis: v.probleme.join(' '), code: 'sap_daten' });
+    if (!await quotes.beginSapTransfer(c)) fail(409, 'Dieser Vorgang wird gerade schon an SAP übertragen.', { hinweis: 'Bitte einen Moment warten und die Seite neu laden.', code: 'sap_laeuft' });
+    try {
+      const { belegnummer } = await createSapClient(config.sap).anlegen(v.pfad, v.nutzlast);
+      const neu = await quotes.setSapResult(c, { belegnummer, belegart: sapOverview(config.sap).belegartName }, user);
+      sendJson(res, 200, { ok: true, beleg: belegnummer, sap: { status: neu.sap_sync_status, beleg: neu.sap_document_nr } });
+    } catch (e) {
+      await quotes.setSapResult(c, { fehler: e instanceof Error ? e.message : String(e) }, user);
+      sapFail(e);
+    }
   });
   r.get('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');

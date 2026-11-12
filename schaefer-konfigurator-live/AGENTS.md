@@ -70,6 +70,7 @@ schaefer-konfigurator-live/
 │     ├─ mail.js, mail-vorlagen.js  E-Mail-Versand (SMTP, lokal Postausgang) und E-Mail-Vorlagen
 │     ├─ assets.js, storage.js, glb-*.js   Medien (Upload, Optimierung, Blob)
 │     ├─ exporters.js, tables.js Exporte (JSON, Excel, SAP-CSV, IDoc), CSV/XLSX
+│     ├─ sap-rest.js             SAP per REST/OData: Nutzlast, Anmeldung, CSRF, Beleg anlegen (Standard aus; docs/SAP-REST-ANBINDUNG.md)
 │     ├─ import/                 PIM-Exporte lesen (ohne SQL, ohne KI): pim-lesen.js, pim-zuordnung.js, anteros-lesen.js (XLSX/CSV/XML → Datensätze; Import: docs/ANTEROS-IMPORT.md)
 │     ├─ config.js, http.js      Umgebungsvariablen, HTTP-Baukasten
 ├─ supabase/
@@ -119,6 +120,7 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 | Anfrage-E-Mails, PDF | `server/lib/anfrage-mails.js` (nach jedem Übermitteln), PDF aus dem Exportpaket: `server/lib/pdf-angebot.js`, Vorlagen `requestReceived`/`requestToSales` in `mail-vorlagen.js` |
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |
+| SAP per REST | `server/lib/sap-rest.js` (ohne SQL) + `quoteService.beginSapTransfer`/`setSapResult`; Routen `/api/intern/sap…`; Ablauf `docs/SAP-REST-ANBINDUNG.md` |
 | Reihenfolge, Namen, Sichtbarkeit der Auswahl (IT-Racks) | Bearbeiten-Modus im Konfigurator (`docs/BEDIENUNG.md` Abschnitt 17). Gespeichert als `definition.anordnung` (`shared/anordnung.js`) – neue Felder dort ergänzen (Bereinigung, Planung) und in `public/assets/js/anordnung.js` anwenden; nie am Entwurf/Veröffentlichen vorbei |
 | Neue Route | `server/api/*.js` registrieren, Rechte mit `requireStaff(user, 'recht')`, Logik in einen Dienst |
 
