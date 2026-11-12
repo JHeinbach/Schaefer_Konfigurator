@@ -12,7 +12,8 @@
         POST /api/intern/pim/importieren  Import ausführen
         GET  /api/intern/pim/importe, /api/intern/pim/importe/:id
         GET  /api/intern/pim/artikel
-     3. Manuell gepflegt (Recht „freigabe“): PUT /api/intern/pim/artikel/:code/assets, PUT /api/intern/pim/regeln
+     3. Manuell gepflegt (Recht „freigabe“): PUT /api/intern/pim/artikel/:code/assets, PUT /api/intern/pim/regeln,
+        PUT /api/intern/pim/artikel/:code/bild { url } – Bild aus der Galerie zuordnen (leer = Bild aus ANTEROS)
      5. SAP-Konfigurationsmöglichkeiten (Upload über /pruefen bzw. /importieren mit typ=sap-merkmale): GET /api/intern/pim/sap-merkmale
      4. Echtes Rack-Produkt aus einer Reihe: GET /api/intern/pim/rack-produkt/:reihe (Vorschau), POST … (anlegen/veröffentlichen)
      6. Produktgruppen (Reihe ↔ Produkt im Konfigurator, automatischer Abgleich nach jedem Import)
@@ -87,6 +88,13 @@ export function registerPim(r) {
   });
 
   /* 3. Manuell gepflegt */
+  r.put('/api/intern/pim/artikel/:code/bild', async (req, res, { user, params }) => {
+    verwaltung(user);
+    const b = await readJson(req, 4096);
+    const out = await pim.bildSetzen(clip(params.code, 80), clip(b.url, 200), user.email);
+    await audit(user.email, 'pim-bild', `${out.code}: ${out.bild || 'Bild aus ANTEROS'}`, {});
+    sendJson(res, 200, out);
+  });
   r.put('/api/intern/pim/artikel/:code/assets', async (req, res, { user, params }) => {
     verwaltung(user);
     await pim.assetSetzen(clip(params.code, 80), await readJson(req, 20000), user.email);

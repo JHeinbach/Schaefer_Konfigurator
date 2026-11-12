@@ -492,7 +492,9 @@ STEP_RENDER.model = () => {
   const s = App.state;
   // Gewähltes Modell als ruhige Karte mit dem echten Produktfoto; gewechselt wird über die Produktwelt (Einblendung von links) –
   // früher standen hier alle sechs Modelle untereinander und machten den ersten Abschnitt sehr lang
-  const P = productOf(s), photo = productPhotos({ rackModel: s.model })[0];
+  // Im Bearbeiten-Modus gewähltes Produktbild vor allem anderen; echte Daten: Bild aus ANTEROS, sobald vorhanden
+  const P = productOf(s), eigen = P && P.definition.anordnung && P.definition.anordnung.produktbild;
+  const photo = eigen || (nurAnteros(s) && P && P.image) || productPhotos({ rackModel: s.model })[0];
   let html = grp('Produkt', productName(s), `<div class="cur-model"><span class="cm-img"><img src="${esc(photo || (P && P.image) || modelImg(s.model))}" alt="" onerror="this.src='${esc(modelImg(s.model))}'"></span>
       <span class="cm-b"><span class="cm-t">${esc(productName(s))}${P && P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="cm-d">${esc((P && P.line) || MODELS[s.model].line)}</span>
       <button class="btn ghost sm" type="button" data-act="changeModel">${icon('grid', 's')} Modell wechseln</button></span>
@@ -525,12 +527,14 @@ STEP_RENDER.size = () => {
     html += grp('Tiefe', `${fmtNum(s.depth)} mm`, chips(pv.depths.map(d => ({ t: fmtNum(d), s: 'mm', patch: { depth: d }, on: s.depth === d, label: `Tiefe ${fmtNum(d)} mm` }))));
     // 19"-Ebene: zwei einrastende Schieberegler statt Knopfreihen – Fachwissen, daher unter „Weitere Optionen“
     const opts = frontSpaceOptions(s), gaps = planeGapOptions(s).slice().sort((a, b) => a - b);
-    if (opts.length > 1) adv += grp('19"-Ebene', `vorne ${s.frontSpace} mm · hinten ${rearSpace(s)} mm`,
+    // Echte Daten: die 19"-Ebene ist kein Artikel in ANTEROS
+    if (opts.length > 1 && !nurAnteros(s)) adv += grp('19"-Ebene', `vorne ${s.frontSpace} mm · hinten ${rearSpace(s)} mm`,
       `<div class="snap-row"><div class="snap-l"><b>Abstand zur Front</b><span>Rangierraum vorne</span></div>${snap(opts.map(v => ({ t: `${v}`, patch: { frontSpace: v }, on: s.frontSpace === v, label: `Rangierraum ${v} mm` })), 'mm', 'Abstand der 19"-Ebene zur Front')}</div>`
       + (gaps.length > 1 && s.planes !== 1 ? `<div class="snap-row"><div class="snap-l"><b>Ebenenabstand</b><span>vordere zu hinterer Ebene</span></div>${snap(gaps.map(g => ({ t: `${g}`, patch: { planeGap: g }, on: planeGap(s) === g, label: `Ebenenabstand ${g} mm` })), 'mm', 'Ebenenabstand')}</div>` : ''), 'ebene');
   }
   html += grp('Farbe', `${COLORS[s.color].ral} ${COLORS[s.color].name}`, `<div class="swatches">${S.colors.map(c => { const on = s.color === c, { r, attrs } = feasAttr({ color: c }, `${COLORS[c].ral} ${COLORS[c].name}`, on); return `<div class="swatch ${r.st}" role="radio" ${attrs} aria-pressed="${on}" title="${esc(`${COLORS[c].ral} ${COLORS[c].name}`)}"><i style="background-color:${COLORS[c].hex}"></i><span>${COLORS[c].name}</span><small>${COLORS[c].ral}</small></div>`; }).join('')}</div>${S.colors.length === 1 ? `<p class="hint">${esc(MODELS[s.model].name)} gibt es in ${COLORS[S.colors[0]].ral} ${COLORS[S.colors[0]].name}.</p>` : ''}`);
-  if (S.bayable) {
+  // Echte Daten: mehrere Schränke nur, wenn ANTEROS den Anreihsatz für diesen Schrank führt
+  if (S.bayable && (!nurAnteros(s) || anterosOption(s, { racksPerRow: 2, sides: 'bay' }))) {
     adv += grp('Anzahl und Anordnung', `${s.racksPerRow * s.rows} ${s.racksPerRow * s.rows === 1 ? 'Schrank' : 'Schränke'}`, `<div class="row"><div class="l"><div class="t">Schränke je Reihe</div><div class="d">Verbindung mit Anreihsatz 506790200</div></div>${stepper('racksPerRow', s.racksPerRow, 1, 8)}</div>
       <div class="row"><div class="l"><div class="t">Reihen</div><div class="d">Zwei Reihen bilden einen Gang (Kalt- oder Warmgang)</div></div>${chips([{ t: '1', patch: { rows: 1 }, on: s.rows === 1, label: '1 Reihe' }, { t: '2', patch: { rows: 2 }, on: s.rows === 2, label: '2 Reihen' }])}</div>
       ${s.rows === 2 ? `<div class="row"><div class="l"><div class="t">Gangbreite</div></div>${chips([1000, 1200, 1800].map(a => ({ t: fmtNum(a), s: 'mm', patch: { aisleWidth: a }, on: s.aisleWidth === a, label: `Gangbreite ${fmtNum(a)} mm` })))}</div>` : ''}`);
@@ -572,7 +576,9 @@ STEP_RENDER.setup = () => {
     const e = portfolioEntry(s), multi = s.racksPerRow * s.rows > 1;
     const opts = [{ patch: { sides: 'closed' }, t: 'Beidseitig', d: SERIES[s.series].sidesSplitRule ? 'ab 1.800 mm Höhe und 1.000 mm Tiefe vertikal geteilt' : 'innenliegend, verschraubt', checked: s.sides === 'closed' }];
     if (SERIES[s.series].bayable) opts.push({ patch: { sides: 'bay' }, t: 'Angereiht', d: multi ? (e && e.open ? 'Seitenwände nur an den Reihenenden' : 'mit Anreihsatz verbunden') : 'ab zwei Schränken je Reihe', checked: s.sides === 'bay' });
-    if (e && e.open) opts.push({ patch: { sides: 'none' }, t: 'Ohne', d: 'Schrank ohne Seitenwände (Katalogausführung)', checked: s.sides === 'none' });
+    if ((e && e.open) || anterosSeiten(s).includes('none')) opts.push({ patch: { sides: 'none' }, t: 'Ohne', d: 'Schrank ohne Seitenwände (Katalogausführung)', checked: s.sides === 'none' });
+    // Echte Daten: beidseitig nur, wenn es die Ausführung mit Seitenwänden als Artikel gibt
+    if (nurAnteros(s) && !anterosSeiten(s).includes('closed')) opts.shift();
     html += grp('Seitenwände', SIDES_NAMES[s.sides], rows(opts));
   }
   adv += grp('Zuladung', `${fmtNum(m.devKg)} kg`, meter('Einbauten / Belastbarkeit', m.devKg, m.loadKg || 1, 'kg'), 'gewicht');

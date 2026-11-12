@@ -151,3 +151,10 @@ test('Ohne Recht „produkte“ kein Speichern', async () => {
   const r = await gast.put(`/api/intern/produkte/${ID}`, { definition: { id: ID, anordnung: { v: 1 } } }, RACK);
   assert.ok([401, 403].includes(r.status), String(r.status));
 });
+
+test('Produktbild: nur eigene Adressen bleiben, sonst entfällt das Feld', async () => {
+  const { anordnungBereinigen } = await import('../shared/anordnung.js');
+  assert.equal(anordnungBereinigen({ produktbild: '/media/abc123def/bild' }).produktbild, '/media/abc123def/bild');
+  assert.equal(anordnungBereinigen({ produktbild: 'https://example.org/x.png' }), null);
+  assert.equal(anordnungBereinigen({ produktbild: '/media/../x/bild', reihenfolge: ['size'] }).produktbild, undefined);
+});

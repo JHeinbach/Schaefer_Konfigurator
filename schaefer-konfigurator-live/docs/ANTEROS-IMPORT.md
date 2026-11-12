@@ -158,6 +158,15 @@ Upload in derselben Importverwaltung (Art „SAP-Konfigurationsmöglichkeiten“
 
 `data/seed/anteros/` enthält die echten Exporte: Produktreihe (`reihe-is1.xlsx`), 53 IS-1-Produkte (`produkte-is1.xlsx` = Export-Objekte_2026-11-03_11-46-46-829) und die 95 Zubehör-Beziehungen von B50720103325 (`zubehoer-B50720103325.xlsx` = Export-Objekte_2026-11-03_11-58-34-319). Beim ersten Start einer Datenbank ohne jeden PIM-Import spielt `pimService.ensureStartdaten()` sie automatisch ein (Importverlauf: Quelle „verzeichnis“, von „Erstbefüllung“). Danach nie wieder – spätere Uploads aktualisieren wie jeder Import.
 
+## Nur Importiertes im Konfigurator (seit 12.11.2026)
+
+Beim Produkt aus echten Daten (`rack.articles` gesetzt, `nurAnteros()` in `rack/src/13-produkte.js`) gilt im Browser und auf dem Server:
+Auswahlen des Grundmodells (Sockel, Rollen, Dach, Kühlung, Stromverteilung, Schloss, Monitoring, Anreihung …) werden nur angeboten, wenn die
+Stückliste dadurch einen Artikel bekommt, den ANTEROS für den gewählten Schrank führt (Artikel der Reihe oder Zubehör-Beziehung; `anterosOption()`).
+Die Stückliste enthält nur solche Artikel. Für B50720103325 sind das derzeit Sockel H 100/200 (geschlossen/belüftet), Lenkrollen, Aktivlüfter und
+Anreihung; geschlossenes Dach, Schließsysteme, PDU, Monitoring und Einhausung entfallen. Schränke ohne Zubehör-Beziehungen haben nur den Grundstand.
+Bilder ordnet man im Bearbeiten-Modus über die Galerie zu (`docs/BEDIENUNG.md` Abschnitt 17, `PUT /api/intern/pim/artikel/:code/bild`).
+
 ## Zubehör beim echten IS-1 Serverrack
 
 Beim Produkt aus echten Daten bietet der Konfigurator **nur das Zubehör an, das ANTEROS dem gewählten Schrank zuordnet** (`accessoryStatus`, 12-rules.js; gleiche Regel auf dem Server). Für B50720103325 sind das die 95 Artikel – mit ANTEROS-Namen, ohne Preis. 38 davon kennt der alte Katalog und behalten dessen Angaben (z. B. Kategorie, solange nichts von Hand festgelegt ist), die übrigen 57 stehen in der Gruppe, die sich aus ihrem Namen ergibt. Für die anderen 47 Schränke liefert der Export noch keine Zuordnung – dort gibt es bis zum nächsten Relationsexport kein Zubehör. Generiertes Katalog-Zubehör wird beim echten Produkt mit Begründung entfernt.

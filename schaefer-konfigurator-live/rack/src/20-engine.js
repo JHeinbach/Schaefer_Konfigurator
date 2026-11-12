@@ -298,7 +298,8 @@ const doorWord = k => ({ perf: 'passiv belüftet', glass: 'Sichttür', steel: 'g
 // Herkunft der Preise einer Stückliste: öffentlicher SCHÄFER Shop und/oder eingelesene Preisliste
 function priceSources(b) { const set = new Set(b.lines.map(l => l.src).filter(Boolean)); return { shop: set.has('shop'), list: set.has('list') }; }
 function priceLegal(b) { const p = priceSources(b); return p.list ? `Preise aus der SCHÄFER-Preisliste${p.shop ? ` und dem SCHÄFER Shop (${SHOP_SRC})` : ''}, netto zzgl. USt.` : `Preise nur wie öffentlich im SCHÄFER Shop angegeben (${SHOP_SRC})`; }
-function bom(s) {
+/** opts.roh: alle Positionen; sonst beim echten Produkt nur Artikel, die ANTEROS für diesen Schrank führt */
+function bom(s, opts = {}) {
   const S = SERIES[s.series], m = metrics(s), n = m.racks;
   const lines = [];
   const findP = pred => P.find(pred);
@@ -411,6 +412,8 @@ function bom(s) {
   // Frei gewähltes Zubehör
   for (const [id, q] of Object.entries(s.accessories)) { const p = productById(id); if (p) add('Zubehör', colorId(p), p.name, Object.entries(p.specs || {}).slice(0, 2).map(([k, v]) => `${k}: ${v}`).join(' · '), q); }
 
+  // Echte Daten: Hilfsartikel des Grundmodells ohne ANTEROS-Eintrag (z. B. Anschlussleitung, Seitenwandpaar) entfallen
+  if (!opts.roh && nurAnteros(s)) for (let i = lines.length - 1; i >= 0; i--) if (!anterosBekannt(s, lines[i].id)) lines.splice(i, 1);
   const custom = productOf(s)?.definition;
   if (custom) for (const l of ProductEngine.evaluate(custom, s).bom.lines) lines.push({ ...l, id: l.sap, name: l.text, detail: '', src: 'list', shop: l.shop ? { shop: l.shop } : null });
   const net = Math.round(lines.reduce((a, l) => a + (l.total || 0), 0) * 100) / 100;
