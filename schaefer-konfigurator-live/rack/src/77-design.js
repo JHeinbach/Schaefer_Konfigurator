@@ -33,6 +33,14 @@ const Design = (() => {
     fit: 'Planen Sie die Bestückung mit Beispielgeräten. So sehen Sie, wie viel Platz im Rack frei bleibt.',
     acc: 'Zubehör, das zu Ihrer Konfiguration passt – bereits auf Ihr Rack abgestimmt.',
   };
+  const LEAD_ECHT = {
+    model: 'Das Produkt mit allen Ausführungen, die es laut Artikelstamm gibt.',
+    size: 'Legen Sie Breite, Höhe, Tiefe und Farbe fest. Wählbar sind nur Maße, die es als Artikel gibt.',
+    setup: 'Aufstellung und Seitenwände – angeboten wird, was es für diesen Schrank als Artikel gibt.',
+    doors: 'Türen und Dach – angeboten wird, was es für diesen Schrank als Artikel gibt.',
+    climate: 'Klimatisierung – angeboten wird, was es für diesen Schrank als Artikel gibt.',
+    acc: 'Zubehör, das zu diesem Schrank gehört.',
+  };
   // lange, feine Pfeile wie in der Schrittführung der SCHÄFER-Website
   const ARROW = {
     prev: '<svg class="ds-long" viewBox="0 0 32 12" aria-hidden="true"><path d="M31 6H1m5-5L1 6l5 5"/></svg>',
@@ -108,7 +116,9 @@ const Design = (() => {
     // Einleitung unter der Überschrift; die Kurzfassung darunter heißt „Ihre Auswahl“
     let lead = el.querySelector('.ds-lead');
     if (!lead) { lead = document.createElement('p'); lead.className = 'ds-lead'; el.querySelector('.cat-h')?.after(lead); }
-    lead.textContent = LEAD[id] || ''; lead.hidden = !LEAD[id];
+    // Echte Daten (ANTEROS): eigene Einleitung, wo der Schritt nur Importiertes zeigt
+    const text = (nurAnteros(App.state) && LEAD_ECHT[id]) || LEAD[id] || '';
+    lead.textContent = text; lead.hidden = !text;
     // Schrittführung
     $('#dsNum').textContent = `${two(i + 1)} / ${two(n)}`;
     $('#dsName').textContent = title(id);

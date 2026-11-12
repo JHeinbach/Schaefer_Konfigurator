@@ -68,7 +68,7 @@ function openAccountMenu(anchor) {
   const btn = (act, ic, t, d) => `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
   if (!u) m.innerHTML = `<div class="lbl">Anmelden</div>${link('user', 'Mit Kundenkonto anmelden', 'Dieselben Konten wie im SCHÄFER Konfigurator', '/rack')}${link('shield', 'Als Mitarbeiter anmelden', '', '/rack/intern?weiter=%2Frack')}`;
   else if (u.kind === 'kunde') m.innerHTML = `<div class="lbl">${esc(u.firma || u.name)} · ${esc(u.email)}</div>${btn('myConfigs', 'folder', 'Meine Konfigurationen', 'Im Konto gespeichert und auf diesem Gerät')}${link('user', 'Kundenportal', 'Status, Nachrichten, Exporte', '/portal')}<hr>${btn('logout', 'logout', 'Abmelden', '')}`;
-  else m.innerHTML = `<div class="lbl">${esc(u.name)} · ${esc(u.roleName || 'Mitarbeiter')}</div>${btn('saveAsPreset', 'star', 'Als Vorlage für dieses Produkt speichern', 'Landet im Entwurf; veröffentlichen in der Produktpflege')}${link('folder', 'Konfigurationen IT-Racks', 'Kunden-Anfragen und eigene Vorgänge', '/rack/intern/konfigurationen')}${link('cube', 'Rack-Produkte pflegen', 'Ausführungen, Vorlagen, Preise, Veröffentlichung', '/rack/intern/produkte')}${link('shield', 'Mitarbeiterbereich IT-Racks', '', '/rack/intern')}${link('layers', 'Mitarbeiterbereich Betriebseinrichtung', '', '/intern')}<hr>${btn('logout', 'logout', 'Abmelden', '')}`;
+  else m.innerHTML = `<div class="lbl">${esc(u.name)} · ${esc(u.roleName || 'Mitarbeiter')}</div>${Bearbeiten.darf() ? btn('bearbeiten', 'edit', Bearbeiten.an ? 'Bearbeiten beenden' : 'Konfigurator bearbeiten', 'Abschnitte, Gruppen und Optionen direkt hier anordnen') : ''}${btn('saveAsPreset', 'star', 'Als Vorlage für dieses Produkt speichern', 'Landet im Entwurf; veröffentlichen in der Produktpflege')}${link('folder', 'Konfigurationen IT-Racks', 'Kunden-Anfragen und eigene Vorgänge', '/rack/intern/konfigurationen')}${link('cube', 'Rack-Produkte pflegen', 'Ausführungen, Vorlagen, Preise, Veröffentlichung', '/rack/intern/produkte')}${link('shield', 'Mitarbeiterbereich IT-Racks', '', '/rack/intern')}${link('layers', 'Mitarbeiterbereich Betriebseinrichtung', '', '/intern')}<hr>${btn('logout', 'logout', 'Abmelden', '')}`;
   m.style.minWidth = '310px';
   placeMenu(m, anchor.getBoundingClientRect());
 }
@@ -302,6 +302,7 @@ const KONTO_ACTIONS = {
   myConfigs: () => { closeOverlays(); showView('projects'); },
   saveNow: () => saveToAccount(),
   saveAsPreset: () => { closeOverlays(); saveAsPreset(); },
+  bearbeiten: () => { closeOverlays(); Bearbeiten.umschalten(); },
   request: () => openRequest(),
   conflictCopy: async () => { closeOverlays(); const f = K.conflictCopy; K.conflictCopy = null; K.saved = null; const it = f && await f(); if (it) toast(`Als Kopie gespeichert (${it.id})`); },
 };

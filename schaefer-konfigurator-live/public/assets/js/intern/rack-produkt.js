@@ -3,7 +3,7 @@
    Inhalt: Katalog-Ausführungen, Vorlagen und Bestellnummern; Speichern,
    Rechte, Freigabe, Grunddaten und 3D-Bühne kommen aus assistent.js.
    ===================================================================== */
-import { api, $, $$, esc, icon, helpBox } from './app.js';
+import { api, $, $$, esc, icon, helpBox, switchHtml } from './app.js';
 import { openDialog, toast, fmtEUR, errHtml } from '../ui.js';
 const parsePrice = v => { const t = String(v).trim().replace(/[\s€]/g, ''); if (!t) return null; const n = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN; };
 const priceText = v => v == null ? '' : Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -16,7 +16,7 @@ export function createRackEditor(E, cat, changed) {
   function stepVariants(box) {
     const m = model(), a = R().allowed || (R().allowed = { widths: [], hes: [], depths: [], colors: [], ntVariants: [] });
     const group = (key, title, values, label) => `<div class="field"><label>${title}</label><div class="chipsel" data-key="${key}" style="flex-wrap:wrap">${values.map(v => { const val = typeof v === 'object' ? v.id : v; const on = !(a[key] || []).length || (a[key] || []).includes(val); return `<button type="button" data-v="${esc(val)}" aria-pressed="${on}">${esc(label(v))}</button>`; }).join('')}</div><div class="help">${(a[key] || []).length ? `${a[key].length} von ${values.length} gewählt` : 'Alle aus dem Katalog'}</div></div>`;
-    box.innerHTML = `<div class="card box">${helpBox('So funktionieren Ausführungen', 'Abgewählte Werte erscheinen im Konfigurator nicht mehr. Sind alle gewählt, gilt der vollständige Katalog. Nicht jede Kombination gibt es als Komplettschrank – der Konfigurator wählt dann den nächstgelegenen Katalogschrank.')}
+    box.innerHTML = `<div>${helpBox('So funktionieren Ausführungen', 'Abgewählte Werte erscheinen im Konfigurator nicht mehr. Sind alle gewählt, gilt der vollständige Katalog. Nicht jede Kombination gibt es als Komplettschrank – der Konfigurator wählt dann den nächstgelegenen Katalogschrank.')}
       ${m.id === 'nt' ? group('ntVariants', 'Ausführungen der NT Box', m.ntVariants, v => v.name) : group('widths', 'Breiten (mm)', m.widths, v => v.toLocaleString('de-DE'))}
       ${group('hes', 'Höhen (HE)', m.hes, v => `${v} HE`)}
       ${group('depths', 'Tiefen (mm)', m.depths, v => v.toLocaleString('de-DE'))}
@@ -37,7 +37,7 @@ export function createRackEditor(E, cat, changed) {
   /* Vorlagen */
   function stepPresets(box) {
     const list = R().presets || (R().presets = []);
-    box.innerHTML = `<div class="card box">${helpBox('Vorlagen anlegen', 'Am einfachsten im Rack-Konfigurator: Ausführung zusammenstellen, dann im Konto-Menü „Als Vorlage für dieses Produkt speichern“. Alternativ einen gespeicherten Vorgang (z. B. K26-00012) übernehmen. Vorlagen erscheinen im Konfigurator unter „Vorlagen“.')}
+    box.innerHTML = `<div>${helpBox('Vorlagen anlegen', 'Am einfachsten im Rack-Konfigurator: Ausführung zusammenstellen, dann im Konto-Menü „Als Vorlage für dieses Produkt speichern“. Alternativ einen gespeicherten Vorgang (z. B. K26-00012) übernehmen. Vorlagen erscheinen im Konfigurator unter „Vorlagen“.')}
       ${list.length ? `<div class="tscroll"><table class="vtable"><thead><tr><th style="width:40px"></th><th>Name</th><th>Beschreibung</th><th>Ausführung</th><th></th></tr></thead><tbody>${list.map((x, i) => `<tr>
         <td><img src="/rack/assets/thumbs/cut-preset-${encodeURIComponent(x.id)}.webp?v=tb2" alt="" style="width:40px;height:40px;object-fit:contain" onerror="this.style.visibility='hidden'"></td>
         <td><input class="input" data-i="${i}" data-f="name" value="${esc(x.name)}" style="min-width:160px"><div class="small muted mono">${esc(x.id)}</div></td>
@@ -88,8 +88,8 @@ export function createRackEditor(E, cat, changed) {
     const q = E.search.toLowerCase();
     const shown = uniq.filter(x => (!q || x.id.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)) && (!E.onlyPriced || x.id in prices));
     const priced = uniq.filter(x => x.id in prices).length;
-    box.innerHTML = `<div class="card box">${helpBox('Preise', 'Netto-Listenpreis je Bestellnummer in Euro. Leer = „auf Anfrage“. Gespeicherte Vorgänge behalten ihren Preis; neue Preise gelten nach dem Veröffentlichen. Den Rabatt je Kunde rechnet der Server beim Speichern ein.')}
-      <div class="toolbar"><input id="ps" class="input" type="search" placeholder="Bestellnummer oder Bezeichnung suchen" value="${esc(E.search)}" style="min-width:280px"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="po" ${E.onlyPriced ? 'checked' : ''}> nur mit Preis</label><span class="small muted">${priced} von ${uniq.length} Positionen mit Preis</span><button class="btn ghost sm" id="addArt">${icon('plus', 's')} Bestellnummer hinzufügen</button></div>
+    box.innerHTML = `<div>${helpBox('Preise', 'Netto-Listenpreis je Bestellnummer in Euro. Leer = „auf Anfrage“. Gespeicherte Vorgänge behalten ihren Preis; neue Preise gelten nach dem Veröffentlichen. Den Rabatt je Kunde rechnet der Server beim Speichern ein.')}
+      <div class="zbar"><label class="search">${icon('search')}<input id="ps" class="input" type="search" placeholder="Bestellnummer oder Bezeichnung suchen" value="${esc(E.search)}" aria-label="Bestellnummern durchsuchen"></label>${switchHtml(`id="po" ${E.onlyPriced ? 'checked' : ''}`, 'nur mit Preis')}<span class="sum">${priced} von ${uniq.length} Positionen mit Preis</span><button class="btn ghost sm" id="addArt">${icon('plus', 's')} Bestellnummer hinzufügen</button></div>
       <div class="tscroll" style="max-height:62vh"><table class="vtable"><thead><tr><th>Bestellnummer</th><th>Bezeichnung</th><th>Gruppe</th><th style="width:150px">Listenpreis netto</th><th>Shop-Preis</th></tr></thead><tbody>
       ${shown.slice(0, 400).map(x => { const sp = shop.get(x.id); return `<tr><td class="mono">${esc(x.id)}</td><td>${esc(x.name)}</td><td class="small muted">${esc(x.group)}</td>
          <td><input class="input" data-art="${esc(x.id)}" inputmode="decimal" value="${esc(priceText(prices[x.id]))}" placeholder="auf Anfrage" style="width:130px"></td>
@@ -129,10 +129,10 @@ export function createRackEditor(E, cat, changed) {
       return `<div class="field"><label>3D-Ansicht beim Aufrufen</label><select data-path="characteristics.${i}.view"><option value="">Gesamtansicht</option>${views.map(([id, name]) => `<option value="${id}" ${c.view === id ? 'selected' : ''}>${name}</option>`).join('')}</select></div>`;
     },
     modelCard() {
-      return '<section class="card ed-card"><h3>' + esc(model().name) + '</h3><p class="sub">Derselbe Baukasten wie in der Kundenansicht. Punkte am Modell öffnen und schließen einzelne Türen.</p>' + ['front', 'rear'].map(side => {
+      return '<section class="card area ed-card"><div class="area-h"><span class="ic">' + icon('cube') + '</span><div><h3>' + esc(model().name) + '</h3><p>Derselbe Baukasten wie in der Kundenansicht. Punkte am Modell öffnen und schließen einzelne Türen.</p></div></div><div class="area-b">' + ['front', 'rear'].map(side => {
         const c = E.def.model.rackButtons?.[side] || {}, label = side === 'front' ? 'Fronttür' : 'Rücktür';
         return `<details class="editor-item"><summary><b>${label}: Animationspunkt</b><span>Name und Position</span></summary><div class="item-body"><div class="field"><label>Beschriftung</label><input data-path="model.rackButtons.${side}.label" value="${esc(c.label || label)}"></div><div class="field"><label>Punkt anzeigen</label><select data-path="model.rackButtons.${side}.enabled" data-t="bool"><option value="true" ${c.enabled !== false ? 'selected' : ''}>Ja</option><option value="false" ${c.enabled === false ? 'selected' : ''}>Nein</option></select></div><div class="grid3">${['X', 'Y', 'Z'].map((axis, i) => `<div class="field"><label>Versatz ${axis} (m)</label><input data-path="model.rackButtons.${side}.offset.${i}" data-t="num" inputmode="decimal" value="${esc(c.offset?.[i] || 0)}"></div>`).join('')}</div></div></details>`;
-      }).join('') + '</section>';
+      }).join('') + '</div></section>';
     },
   };
 }

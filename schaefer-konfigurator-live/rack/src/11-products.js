@@ -370,15 +370,24 @@ function productById(id) { return PRODUCT_INDEX.get(id); }
    fuer: Schränke (Bestellnummern), denen ANTEROS das Zubehör zuordnet – bei Produkten aus echten Daten gilt nur diese Zuordnung
    (accessoryStatus, 12-rules.js). Bekannte Katalogartikel behalten Modell und Angaben; mit echt: true tragen sie den ANTEROS-Namen.
    Browser (14-pim.js) und Server (rack-engine.js) nutzen dieselbe Funktion. Rückgabe: Anzahl neuer oder geänderter Einträge. */
-function registerExternalProducts(list) {
+function registerExternalProducts(list, o = {}) {
   let changed = 0;
+  // Vollständige Liste (Server): frühere Zuordnungen gelten nicht weiter – entfallene Beziehungen verschwinden
+  if (o.ersetzen) for (const p of P) if (p.pimFor && p.pimFor.length) { p.pimFor = []; changed++; }
   for (const e of Array.isArray(list) ? list : []) {
     const id = String(e && e.id || '').trim();
     if (!id || id.length > 80) continue;
     const fuer = (Array.isArray(e.fuer) ? e.fuer : []).map(String).filter(Boolean);
+    const cat = CATS[e.cat] ? e.cat : '', sub = String(e.sub || '').slice(0, 80);
     let p = PRODUCT_INDEX.get(id);
-    if (!p) { p = { id, name: String(e.name || id).slice(0, 400), cat: 'acc', sub: String(e.sub || 'PIM-Zubehör'), specs: {}, pim: true, pimCode: String(e.code || ''), pimText: String(e.text || '').slice(0, 2000) }; P.push(p); PRODUCT_INDEX.set(id, p); changed++; }
+    if (!p) { p = { id, name: String(e.name || id).slice(0, 400), cat: cat || 'acc', sub: sub || 'PIM-Zubehör', specs: {}, pim: true, pimCode: String(e.code || ''), pimText: String(e.text || '').slice(0, 2000) }; P.push(p); PRODUCT_INDEX.set(id, p); changed++; }
     else if ((p.pim || e.echt) && e.name && p.name !== String(e.name).slice(0, 400)) { if (!p.pim) p.katalogName = p.katalogName || p.name; p.name = String(e.name).slice(0, 400); changed++; }
+    // Konfigurationsgruppe: PIM-Artikel folgen immer der Einordnung; Katalogartikel nur, wenn sie von Hand/KI festgelegt ist
+    if (cat && sub && (p.pim || e.fest) && (p.cat !== cat || p.sub !== sub)) { p.cat = cat; p.sub = sub; changed++; }
+    // Echtes Foto aus ANTEROS (nur eigene Adressen) – gilt auch für Katalogartikel, deren Bild sonst berechnet wird
+    // Leer = kein Foto mehr (Zuordnung im Bearbeiten-Modus entfernt)
+    const foto = /^\/media\/[a-z0-9]{6,30}\/bild$/.test(String(e.foto || '')) ? String(e.foto) : '';
+    if (e.foto !== undefined && (p.foto || '') !== foto) { if (foto) p.foto = foto; else delete p.foto; changed++; }
     const before = (p.pimFor || []).length;
     p.pimFor = [...new Set([...(p.pimFor || []), ...fuer])];
     if (p.pimFor.length !== before) changed++;

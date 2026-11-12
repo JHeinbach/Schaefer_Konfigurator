@@ -9,6 +9,7 @@
         Preise in Cent; Ergebnis im Format der allgemeinen Regel-Engine (Evaluation, SummaryRow)
      3. rackDefinitions(): Startdefinitionen der sechs Grundmodelle (Erstbefüllung, tools/rack)
      4. checkRackDefinition(def): Prüfung einer Rack-Produktdefinition (Befunde wie shared/product-check.js)
+     5. rackVariante(model, code, maße): Gibt es eine Ausführung des Grundmodells mit genau dieser Bestellnummer? (PIM-Abgleich)
 
    „Dem Browser wird nichts geglaubt“: Beim Speichern rechnet ruleEngineService.evaluateConfiguration()
    für Produkte mit engine: 'rack' hiermit neu. Der Kontext enthält keine Netz-, Datei- oder Prozesszugriffe.
@@ -24,7 +25,7 @@ const { extendedNumber } = ProductEngine;
 const SRC = path.join(ROOT, 'rack', 'src');
 const PARTS = ['10-catalog.js', '11-products.js', '12-rules.js', '13-produkte.js', '20-engine.js'];
 const EXPORTS = ['registerExternalProducts', 'installProducts', 'normalize', 'bom', 'checkReport', 'rackSummary', 'rackCanonical', 'rackDefinition', 'productOf', 'articleNumber',
-  'configTitle', 'configTitleShort', 'PX_KINDS', 'COOLING', 'MODELS', 'MODEL_ORDER', 'SERIES', 'COLORS', 'PORTFOLIO', 'PUBLIC_PRICES', 'P', 'BASE_STATE', 'portfolioFor', 'artKey', 'DEVICES', 'productsFor'];
+  'configTitle', 'configTitleShort', 'PX_KINDS', 'COOLING', 'MODELS', 'MODEL_ORDER', 'SERIES', 'COLORS', 'PORTFOLIO', 'PUBLIC_PRICES', 'P', 'BASE_STATE', 'portfolioFor', 'artKey', 'DEVICES', 'productsFor', 'DOORS'];
 
 /* 1. Laden (einmal je Prozess) */
 /** @type {Record<string, any> | null} */
@@ -39,8 +40,8 @@ function load() {
   return api;
 }
 
-/** Zubehör aus den PIM-Daten dem Server-Katalog hinzufügen (sonst würde normalize() unbekannte Artikel verwerfen) @param {{ id: string, name: string, sub?: string }[]} list */
-export function registriereExternesZubehoer(list) { return load().registerExternalProducts(list); }
+/** Zubehör aus den PIM-Daten dem Server-Katalog hinzufügen (sonst würde normalize() unbekannte Artikel verwerfen) @param {{ id: string, name: string, cat?: string, sub?: string, fest?: boolean }[]} list @param {{ ersetzen?: boolean }} [o] ersetzen: Liste ist vollständig, frühere Zuordnungen entfallen */
+export function registriereExternesZubehoer(list, o = {}) { return load().registerExternalProducts(list, o); }
 
 /* 2. Auswerten */
 const cents = (/** @type {number | null} */ v) => (v === null || v === undefined ? null : Math.round(Number(v) * 100));
@@ -139,5 +140,47 @@ export function checkRackDefinition(def) {
   if (out.some(i => i.step === 'grunddaten')) return out;
   try { evaluateRack(/** @type {any} */ (def), {}); }
   catch (e) { out.push({ level: 'fehler', message: 'Die Standardausführung lässt sich nicht berechnen: ' + /** @type {Error} */ (e).message, step: 'ausfuehrungen', hint: 'Ausführungen prüfen.' }); }
+  return out;
+}
+
+/* 5. PIM-Abgleich: Artikelnummer ↔ Ausführung */
+const ohneB = (/** @type {string} */ c) => String(c).replace(/^B(?=\d)/, '');
+/** Zusätzliche Merkmale je Grundmodell, die in der Bestellnummer stecken */
+const EXTRA = /** @type {Record<string, Record<string, unknown>[]>} */ ({
+  is1colo: [{ compartments: 2 }, { compartments: 3 }], is1network: [{ cooling: 'passive' }, { cooling: 'roof2' }], px: [{ planes: 2 }, { planes: 1 }],
+  nt: ['std', 'mini', 'slim', 'flat', '3part'].map(v => ({ ntVariant: v })),
+});
+/**
+ * Sucht die Ausführung des Grundmodells, deren Bestellnummer genau dem PIM-Code entspricht. Maße und Farbe kommen aus dem PIM;
+ * Türen, Seitenwände und modellabhängige Merkmale werden durchprobiert. Gilt nur, wenn die Katalogregeln die Ausführung zulassen.
+ * @param {string} model @param {string} code @param {{ w: number, he: number, d: number, ral: string }} m
+ * @returns {Record<string, unknown> | null} Auswahl (width, he, depth, color, doorFront, doorRear, doorStyle, sides, …)
+ */
+export function rackVariante(model, code, m) {
+  const R = load(), M = R.MODELS[model];
+  if (!M || !R.COLORS[m.ral]) return null;
+  const ziel = ohneB(code), tueren = Object.keys(R.DOORS);
+  /** @type {Record<string, unknown> | null} */
+  let roh = null;
+  suche: for (const extra of EXTRA[model] || [{}]) for (const sides of ['closed', 'none']) for (const doorStyle of ['single', 'double']) for (const doorFront of tueren) for (const doorRear of tueren) {
+    const s = { ...R.BASE_STATE, model, series: M.series, width: m.w, he: m.he, depth: m.d, color: m.ral, doorFront, doorRear, doorStyle, sides, ...extra };
+    let nr = '';
+    try { nr = R.articleNumber(s); } catch { continue; }
+    if (ohneB(nr) === ziel) { roh = { width: m.w, he: m.he, depth: m.d, color: m.ral, doorFront, doorRear, doorStyle, sides, ...extra }; break suche; }
+  }
+  if (!roh) return null;
+  // Gegenprobe mit den Katalogregeln: Bleibt die Ausführung nach dem Normalisieren dieselbe Bestellnummer?
+  const basis = R.rackDefinition(model);
+  R.installProducts([basis]);
+  const s = R.normalize({ ...roh, model, product: basis.id });
+  return ohneB(R.articleNumber(s)) === ziel ? roh : null;
+}
+/** Kennungen der Grundmodelle mit Namen (Auswahl in der Verwaltung) @returns {{ id: string, name: string }[]} */
+export function rackModelle() { const R = load(); return R.MODEL_ORDER.map((/** @type {string} */ id) => ({ id, name: R.MODELS[id].name })); }
+/** Untergruppen je Kategorie, wie sie der Zubehörkatalog schon kennt (Auswahl beim Einordnen von PIM-Zubehör) @returns {Record<string, string[]>} */
+export function rackUntergruppen() {
+  /** @type {Record<string, string[]>} */
+  const out = {};
+  for (const p of load().P) if (p.cat && p.sub && !p.pim && !(out[p.cat] ||= []).includes(p.sub)) out[p.cat].push(p.sub);
   return out;
 }

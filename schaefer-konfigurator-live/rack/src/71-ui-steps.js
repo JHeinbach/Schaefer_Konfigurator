@@ -141,14 +141,19 @@ function productLine(p, qty) {
   const key = Object.entries(p.specs || {}).slice(0, 2).map(([k, v]) => `${k}: ${v}`).join(' · ');
   const art = p.colors ? (p.colors[App.state.color] || p.id) : p.id;
   const st = accessoryStatus(p, App.state);
-  if (!st.ok && !qty) return `<div class="acc off"><span class="pvs" data-pv="${esc(p.id)}">${icon(CAT_ICON[p.cat] || 'cube')}</span><div><div class="t">${esc(p.name)}</div><div class="d"><span class="art">${esc(art)}</span> · <span class="why">${esc(st.reason)}</span></div></div><span class="pill">nicht kombinierbar</span></div>`;
-  return `<div class="acc"><span class="pvs" data-pv="${esc(p.id)}">${icon(CAT_ICON[p.cat] || 'cube')}</span><div><div class="t">${esc(p.name)}</div><div class="d"><span class="art">${esc(art)}</span>${key ? ' · ' + esc(key) : ''} · <button class="info" data-prod="${esc(p.id)}">Details</button></div></div>${stepper('acc.' + p.id, qty, 0, 99, 'acc')}</div>`;
+  if (!st.ok && !qty) return `<div class="acc off" data-acc="${esc(p.id)}"><span class="pvs" data-pv="${esc(p.id)}">${icon(CAT_ICON[p.cat] || 'cube')}</span><div><div class="t">${esc(p.name)}</div><div class="d"><span class="art">${esc(art)}</span> · <span class="why">${esc(st.reason)}</span></div></div><span class="pill">nicht kombinierbar</span></div>`;
+  return `<div class="acc" data-acc="${esc(p.id)}"><span class="pvs" data-pv="${esc(p.id)}">${icon(CAT_ICON[p.cat] || 'cube')}</span><div><div class="t">${esc(p.name)}</div><div class="d"><span class="art">${esc(art)}</span>${key ? ' · ' + esc(key) : ''} · <button class="info" data-prod="${esc(p.id)}">Details</button></div></div>${stepper('acc.' + p.id, qty, 0, 99, 'acc')}</div>`;
 }
 // Zubehör-Schritt: nur Ergänzungsartikel. Kühlsysteme, Einhausung, PDUs, Monitoring und Schließsysteme wählt man
 // in ihren eigenen Schritten (dort mit Regelprüfung und Stückliste) – hier tauchen sie nicht doppelt auf.
+// Gruppenschlüssel („acc:Kabelmanagement · Vertikal“) → Kategorie und Untergruppe; der Bearbeiten-Modus legt Zubehör darauf ab
+const ACC_GRUPPEN = {};
 const COOLING_ARTS = new Set(Object.values(COOLING).map(c => c.art).filter(Boolean));
+// Echte Daten: Sockel, Lenkrollen und Anreihsatz stehen als Auswahl unter Aufstellung bzw. Anordnung – nicht doppelt im Zubehör
+const ALS_AUSWAHL = new Set(['plinth', 'plinthVent', 'plinth200', 'plinth200Vent', 'castors']);
 const accInStep = p => ['acc', 'inner', 'cable', 'network', 'power', 'cooling'].includes(p.cat) && !p.pdu
-  && !(p.cat === 'cooling' && (p.sub !== 'Luftkühlung' || COOLING_ARTS.has(p.id)));
+  && !(p.cat === 'cooling' && (p.sub !== 'Luftkühlung' || COOLING_ARTS.has(p.id)))
+  && !(App.state && nurAnteros(App.state) && (ALS_AUSWAHL.has(p.model) || p.id === '506790200'));
 STEP_RENDER.acc = () => {
   const s = App.state, u = App.ui;
   const all = productsFor(s).filter(accInStep);
@@ -158,7 +163,10 @@ STEP_RENDER.acc = () => {
   let items = u.accCat === 'in' ? inCfg : u.accCat === 'fit' ? all : all.filter(p => p.cat === u.accCat);
   // wortweise suchen (alle Begriffe müssen vorkommen, Reihenfolge egal) – wie die Ausstattungssuche
   if (q) { const words = q.split(/\s+/).filter(Boolean); items = items.filter(p => { const t = (p.name + ' ' + p.id + ' ' + (p.sub || '') + ' ' + Object.values(p.specs || {}).join(' ')).toLowerCase(); return words.every(w => t.includes(w)); }); }
-  const groups = new Map(); items.forEach(p => { const k = `${CATS[p.cat].name} · ${p.sub || 'Allgemein'}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
+  const groups = new Map(); items.forEach(p => { const k = `${CATS[p.cat].name} · ${p.sub || 'Allgemein'}`; if (!groups.has(k)) { groups.set(k, []); ACC_GRUPPEN['acc:' + k] = { cat: p.cat, sub: p.sub || 'Allgemein', name: k }; } groups.get(k).push(p); });
+  // Feste Reihenfolge der Gruppen: nach Bereich, darin nach Name – unabhängig davon, welcher Artikel zuerst kommt
+  const catOrder = Object.keys(CATS), sorted = [...groups].sort((a, b) => catOrder.indexOf(a[1][0].cat) - catOrder.indexOf(b[1][0].cat) || a[0].localeCompare(b[0], 'de'));
+  groups.clear(); for (const [k, list] of sorted) groups.set(k, list);
   const chips = [['fit', `Alle passenden`, all.length], ['in', 'In der Konfiguration', inCfg.length], ...cats.map(c => [c, CATS[c].name, all.filter(p => p.cat === c).length])];
   let html = `<div class="search">${icon('search', 's')}<input id="accQ" type="search" placeholder="Artikel, Artikelnummer oder Merkmal suchen" value="${esc(u.accQ)}" aria-label="Zubehör durchsuchen"></div>
     <div class="chips" style="margin-top:12px">${chips.map(([k, n, c]) => `<button class="chip" data-act="accCat" data-arg="${k}" aria-pressed="${u.accCat === k}">${esc(n)} <span class="c">${c}</span></button>`).join('')}</div>`;

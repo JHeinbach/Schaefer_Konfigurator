@@ -11,7 +11,8 @@
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
-     6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Code-Dialog für Einladungen, Link-Dialog)
+     6. Gemeinsame Bausteine für die Seiten (Kopf, Hilfekasten, Fehlerkasten, Bereichskarten, Reiter, Schalter,
+        leerer Zustand, Aufleuchten nach dem Speichern, Code-Dialog für Einladungen, Link-Dialog)
      7. Bereiche: /intern = Betriebseinrichtung, /rack/intern = IT-Racks (data-bereich="rack"). Wer nur einen Bereich
         hat (Team & Freischaltung), wird in diesen umgeleitet; die Verwaltung sieht beide. Gleiche Anwendung und
         Konten; Listen zeigen nur Produkte und Konfigurationen des Bereichs (Kopfzeile X-Bereich, request.js)
@@ -64,7 +65,7 @@ const NAV = [
   { id: 'kunden', href: '/intern/kunden', icon: 'users', name: 'Kunden', perm: 'kunden' },
   { sec: 'Produkte' },
   { id: 'produkte', href: '/intern/produkte', icon: 'box', name: 'Produkte' },
-  { id: 'pim', href: '/intern/pim', icon: 'upload', name: 'ANTEROS-Import', perm: 'freigabe', area: 'rack' },
+  { id: 'pim', href: '/intern/pim', icon: 'upload', name: 'ANTEROS-Daten', perm: 'freigabe', area: 'rack' },
   { sec: 'Verwaltung', perm: 'team' },
   { id: 'oberflaechen', href: '/intern/oberflaechen', icon: 'layers', name: 'Farben & Texturen', perm: 'team' },
   { id: 'team', href: '/intern/team', icon: 'shield', name: 'Team & Freischaltung', perm: 'team', count: 'wartend' },
@@ -223,6 +224,14 @@ function renderShell(active) {
   window.scrollTo(0, 0);
 }
 
+/* Darstellung: hell (Standard), dunkel oder wie das Gerät – je Gerät gemerkt */
+const THEME_KEY = 'skl_intern_darstellung';
+function themeChoice() { try { const t = localStorage.getItem(THEME_KEY); return ['light', 'dark', 'system'].includes(t) ? t : 'light'; } catch { return 'light'; } }
+function applyTheme() { const t = themeChoice(); document.documentElement.dataset.theme = t === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t; }
+function setTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch { /* ohne Speicher gilt die Wahl bis zum Neuladen */ } applyTheme(); }
+applyTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
 /* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Rack-Konfigurator (versteckter Bereich /rack), Abmelden, laufender Stand */
 let versionText = '';
 function closeMeMenu() { const m = $('.me-menu'); if (m) m.remove(); const b = $('#bMe'); if (b) b.setAttribute('aria-expanded', 'false'); }
@@ -231,13 +240,14 @@ function toggleMeMenu() {
   const m = document.createElement('div');
   m.className = 'me-menu'; m.setAttribute('role', 'menu');
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
-    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button>${BEREICH === 'rack'
+    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><span class="lbl">Darstellung</span><div class="seg-mini" role="group" aria-label="Darstellung">${[['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'System']].map(([k, n]) => `<button type="button" data-theme-set="${k}" aria-pressed="${themeChoice() === k}">${n}</button>`).join('')}</div>${BEREICH === 'rack'
       ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a>${hasArea('betrieb') ? `<a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>` : ''}`
       : `<a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
   const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => leaveAndLogout() };
   m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeMeMenu(); act[b.dataset.m](); });
+  m.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = e => { e.stopPropagation(); setTheme(b.dataset.themeSet); m.querySelectorAll('[data-theme-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   m.querySelector('[role=menuitem]').focus();
   if (!versionText) fetch('/version.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => { if (!v) return; versionText = `Stand ${v.commit || 'lokal'} · ${new Date(v.gebaut).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}${v.umgebung ? ' · ' + v.umgebung : ''}${v.lokalGeaendert ? ' · lokale Änderungen' : ''}`; const el = $('#ver'); if (el) el.textContent = versionText; }).catch(() => {});
 }
@@ -370,6 +380,47 @@ export function pageHead({ title, lead = '', crumbs = '', acts = '' }) {
 export const helpBox = (title, text) => `<details class="hint"><summary>${icon('info')}${title}</summary><div>${text}</div></details>`;
 /** Wichtiger Hinweis zum aktuellen Zustand: immer sichtbar */
 export const noteBox = (ic, title, text) => `<div class="helpbox">${icon(ic)}<div><b>${title}</b>${text}</div></div>`;
+/** Kopf einer Bereichskarte (.area): Symbol, Titel, kurzer Text, rechts Kennzeichen oder Knöpfe */
+export const areaHead = (ic, title, text = '', acts = '') => `<div class="area-h">${ic ? `<span class="ic">${icon(ic)}</span>` : ''}<div><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+/** Ganze Bereichskarte: Kopf und Inhalt; flach = Inhalt ohne Innenabstand (Tabellen, Listen) */
+export const area = (ic, title, text, body, { acts = '', flat = false, attr = '' } = {}) => `<section class="card area" ${attr}>${areaHead(ic, title, text, acts)}<div class="${flat ? 'area-flat' : 'area-b'}">${body}</div></section>`;
+/** Schalter Ein/Aus (.sw) */
+export const switchHtml = (attr, text) => `<label class="sw"><input type="checkbox" ${attr}><span>${text}</span></label>`;
+/** Leerer Zustand in einer Karte */
+export const emptyState = (ic, title, text = '') => `<div class="empty-state">${icon(ic)}<h3>${title}</h3>${text ? `<p>${text}</p>` : ''}</div>`;
+/** Fläche kurz aufleuchten lassen (gespeichert, abgelegt) */
+export const flash = el => { if (!el) return; el.classList.remove('saved'); void el.offsetWidth; el.classList.add('saved'); };
+/** Reiterleiste (.tabs): reiter = [[id, Name, Symbol], …]; die Inhalte tragen data-panel="id" */
+export const tabsHtml = (reiter, label = 'Bereiche') => `<div class="tabs" role="tablist" aria-label="${esc(label)}">${reiter.map(([id, name, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="false">${ic ? icon(ic) : ''}<span>${name}</span><span class="cnt" data-cnt="${id}" hidden></span></button>`).join('')}<span class="thumb" aria-hidden="true"></span></div>`;
+/**
+ * Reiter anschließen: zeigt den Reiter aus der Adresse (?bereich=) oder den ersten und merkt die Wahl in der Adresse.
+ * @returns {{ show: (id: string, merken?: boolean) => void, count: (id: string, n: number) => void, marker: () => void, current: () => string }}
+ */
+export function initTabs(el, reiter, { param = 'bereich', onShow = null } = {}) {
+  const tabs = el.querySelector('.tabs'), thumb = tabs.querySelector('.thumb');
+  let aktiv = '';
+  const marker = () => { const b = tabs.querySelector('[aria-selected="true"]'); if (!b) return; thumb.style.width = `${b.offsetWidth}px`; thumb.style.transform = `translateX(${b.offsetLeft}px)`; };
+  const show = (id, merken = true) => {
+    if (!reiter.some(r => r[0] === id)) id = reiter[0][0];
+    aktiv = id;
+    for (const b of tabs.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+    for (const p of el.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== id;
+    marker();
+    tabs.querySelector('[aria-selected="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    if (merken) { const u = new URL(location.href); u.searchParams.set(param, id); history.replaceState(history.state, '', u); app.currentHref = u.pathname + u.search; }
+    if (onShow) onShow(id);
+  };
+  for (const b of tabs.querySelectorAll('[data-tab]')) b.onclick = () => show(b.dataset.tab);
+  const count = (id, n) => { const c = tabs.querySelector(`[data-cnt="${id}"]`); if (!c) return; c.textContent = n || ''; c.hidden = !n; requestAnimationFrame(marker); };
+  // Marker folgt der Breite; der Beobachter endet von selbst, sobald die Seite ersetzt wurde
+  const watch = new ResizeObserver(() => { if (tabs.isConnected) marker(); else watch.disconnect(); }); watch.observe(tabs);
+  document.fonts?.ready.then(marker);
+  // Erster Stand ohne Bewegung: der Marker sitzt sofort am gewählten Reiter
+  thumb.style.transition = 'none';
+  show(new URL(location.href).searchParams.get(param) || reiter[0][0], false);
+  requestAnimationFrame(() => requestAnimationFrame(() => { thumb.style.transition = ''; }));
+  return { show, count, marker, current: () => aktiv };
+}
 /** Fehler als Hinweis unten rechts – immer mit Lösungsweg */
 export const fail = e => toast(errText(e), { kind: 'err', ms: 9000 });
 /**

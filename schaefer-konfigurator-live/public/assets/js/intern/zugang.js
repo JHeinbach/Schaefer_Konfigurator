@@ -2,6 +2,7 @@
    Mitarbeiterbereich – Einmal-Zugangscodes (nur Verwaltung)
    ---------------------------------------------------------------------
    Inhalt
+     0. Aufbau: Reiter Codes · Konten · Entwicklerpasswort · Verlauf, gemerkt in der Adresse (?bereich=)
      1. Codes anlegen: für wen, Zugangsdauer (Standard 1 Stunde), einlösbar bis, Anzahl
         → Code und Link werden EINMAL angezeigt (gespeichert ist nur ein Hash)
      2. Liste aller Codes mit Status: offen · Zugang läuft · beendet · widerrufen · verfallen
@@ -10,12 +11,13 @@
         Code-Zugangs angelegt wurden – öffnen, sperren/entsperren, Code zum Passwort-Neusetzen, löschen
      4. Zugänge mit dem Entwicklerpasswort (letzte 30 Tage): wann, Netzadresse, Gerät, gültig bis; Fehlversuche
    ===================================================================== */
-import { pageHead, helpBox, fail, showCode, esc, icon, api, toast, $, $$ } from './app.js';
+import { pageHead, helpBox, fail, showCode, esc, icon, api, toast, $, $$, area, emptyState, tabsHtml, initTabs } from './app.js';
 import { relTime, fmtDateTime, confirmDialog, openDialog } from '../ui.js';
 
 const STATUS = {
   offen: ['blau', 'offen'], aktiv: ['gruen', 'Zugang läuft'], beendet: ['grau', 'genutzt'], widerrufen: ['rot', 'widerrufen'], verfallen: ['grau', 'verfallen'],
 };
+const REITER = [['codes', 'Codes', 'key'], ['konten', 'Konten', 'users'], ['passwort', 'Entwicklerpasswort', 'shield'], ['verlauf', 'Verlauf', 'clock']];
 const badge = s => `<span class="badge ${STATUS[s] ? STATUS[s][0] : 'grau'}">${STATUS[s] ? STATUS[s][1] : esc(s)}</span>`;
 const dauer = m => m < 60 ? `${m} Min.` : `${m / 60} Std.`;
 const uhr = s => new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -34,15 +36,21 @@ export async function render(el, params = {}) {
   el.innerHTML = pageHead({ title: 'Zugangscodes', lead: 'Einmal-Zugang zur Vorschau – ohne Entwicklerpasswort.',
     acts: `<button class="btn primary" id="neu">${icon('plus', 's')} Code erstellen</button>` })
     + (r.schutzAktiv ? '' : `<div class="note warn" style="margin-bottom:20px">${icon('warn')}<span>Der Zugangsschutz ist in dieser Umgebung ausgeschaltet – die Seite ist ohnehin für alle offen, Codes werden hier nicht benötigt.</span></div>`)
-    + `<section class="card box" style="margin-bottom:20px"><h2>Offen und laufend (${offen.length})</h2>${offen.length ? table(offen) : '<p class="muted">Keine offenen Codes. Mit „Code erstellen“ legen Sie einen neuen an.</p>'}</section>`
-    + `<section class="card box" style="margin-bottom:20px"><h2>Konten aus Zugangscodes (${r.konten.length})</h2>${r.konten.length ? accounts(r.konten, r.items) : '<p class="muted">Noch hat niemand während eines Code-Zugangs ein Konto angelegt. Registriert sich jemand als Kunde oder beantragt ein Mitarbeiterkonto, erscheint es hier.</p>'}</section>`
-    + passwordSection(r)
-    + `<section class="card box"><h2>Verlauf (${rest.length})</h2>${rest.length ? table(rest) : '<p class="muted">Noch keine genutzten oder beendeten Codes.</p>'}</section>`
-    + `<div style="margin-top:20px">${helpBox('So funktioniert es', 'Code erstellen → Code oder Link weitergeben (z. B. per E-Mail oder Messenger) → die Person öffnet den Link und klickt „Vorschau starten“. Ab diesem Moment läuft die Zeit; unten links sieht sie die Restzeit. Danach ist der Code verbraucht. „Widerrufen“ beendet einen laufenden Zugang sofort (Schnittstellen sofort, bereits geöffnete Seiten spätestens nach Ablauf). Der Code selbst wird nur beim Erstellen angezeigt – geht er verloren, einfach einen neuen erstellen.')}</div>`;
+    + tabsHtml(REITER)
+    + `<div class="tabpanel" data-panel="codes" role="tabpanel">${offen.length ? area('key', 'Offen und laufend', 'Codes, die noch eingelöst werden können, und laufende Zugänge.', table(offen), { flat: true, acts: `<span class="badge blau">${offen.length}</span>` })
+    : `<section class="card">${emptyState('key', 'Keine offenen Codes', 'Mit „Code erstellen“ legen Sie einen neuen an.')}</section>`}
+      <div style="margin-top:16px">${helpBox('So funktioniert es', 'Code erstellen → Code oder Link weitergeben (z. B. per E-Mail oder Messenger) → die Person öffnet den Link und klickt „Vorschau starten“. Ab diesem Moment läuft die Zeit; unten links sieht sie die Restzeit. Danach ist der Code verbraucht. „Widerrufen“ beendet einen laufenden Zugang sofort (Schnittstellen sofort, bereits geöffnete Seiten spätestens nach Ablauf). Der Code selbst wird nur beim Erstellen angezeigt – geht er verloren, einfach einen neuen erstellen.')}</div></div>
+    <div class="tabpanel" data-panel="konten" role="tabpanel" hidden>${r.konten.length ? area('users', 'Konten aus Zugangscodes', 'Kunden- und Mitarbeiterkonten, die während eines Code-Zugangs angelegt wurden.', accounts(r.konten, r.items), { flat: true })
+    : `<section class="card">${emptyState('users', 'Noch keine Konten', 'Registriert sich jemand während eines Code-Zugangs als Kunde oder beantragt ein Mitarbeiterkonto, erscheint es hier.')}</section>`}</div>
+    <div class="tabpanel" data-panel="passwort" role="tabpanel" hidden>${passwordSection(r)}</div>
+    <div class="tabpanel" data-panel="verlauf" role="tabpanel" hidden>${rest.length ? area('clock', 'Verlauf', 'Genutzte, widerrufene und verfallene Codes.', table(rest), { flat: true })
+    : `<section class="card">${emptyState('clock', 'Noch kein Verlauf', 'Genutzte oder beendete Codes erscheinen hier.')}</section>`}</div>`;
+  const leiste = initTabs(el, REITER);
+  leiste.count('codes', offen.length); leiste.count('konten', r.konten.length);
 
   $('#neu').onclick = () => createDialog({ minuten: r.minuten, tage: r.tage, onDone: reload });
   // Aus der Befehlsleiste: „Zugangscode erstellen“ öffnet den Dialog direkt
-  if (params.query && params.query.get('neu') === '1') { history.replaceState(null, '', '/intern/zugangscodes'); $('#neu').click(); }
+  if (params.query && params.query.get('neu') === '1') { history.replaceState(null, '', location.pathname); $('#neu').click(); }
   $$('[data-revoke]').forEach(b => b.onclick = async () => {
     const c = r.items.find(x => String(x.id) === b.dataset.revoke);
     if (!(await confirmDialog({ title: c.status === 'aktiv' ? 'Laufenden Zugang beenden?' : 'Code widerrufen?', text: c.status === 'aktiv' ? 'Die Person verliert den Zugang sofort und sieht beim nächsten Klick die Zugangsseite.' : 'Der Code kann danach nicht mehr eingelöst werden.', ok: c.status === 'aktiv' ? 'Zugang beenden' : 'Widerrufen', danger: true }))) return;
@@ -61,7 +69,7 @@ export async function render(el, params = {}) {
 
 /* ---------- 2. Liste ---------- */
 function table(items) {
-  return `<table class="vtable" style="margin:0"><thead><tr><th>Für</th><th>Code</th><th>Status</th><th>Dauer</th><th>Einlösung</th><th>Konten</th><th></th></tr></thead><tbody>${items.map(c => `<tr>
+  return `<div class="tscroll"><table class="vtable"><thead><tr><th>Für</th><th>Code</th><th>Status</th><th>Dauer</th><th>Einlösung</th><th>Konten</th><th></th></tr></thead><tbody>${items.map(c => `<tr>
     <td><b>${esc(c.label || 'ohne Bezeichnung')}</b><br><span class="small muted">erstellt ${relTime(c.erstelltAm)}${c.erstelltVon ? ' von ' + esc(c.erstelltVon) : ''}</span>${c.notiz ? `<br><span class="small muted">${esc(c.notiz)}</span>` : ''}</td>
     <td class="mono small" style="white-space:nowrap">…${esc(c.hint)}</td>
     <td>${badge(c.status)}${c.status === 'aktiv' ? `<br><span class="small muted">bis ${uhr(c.zugangBis)} Uhr</span>` : ''}</td>
@@ -69,7 +77,7 @@ function table(items) {
     <td class="small">${c.eingeloestAm ? `${fmtDateTime(c.eingeloestAm)}<br><span class="muted" title="${esc(c.geraet)}">${esc(c.ip || '')} · ${esc(device(c.geraet))}</span>` : c.status === 'offen' ? `einlösbar bis ${fmtDateTime(c.einloesbarBis)}` : c.widerrufenAm ? `widerrufen ${relTime(c.widerrufenAm)}` : 'nie eingelöst'}</td>
     <td class="small">${c.konten.length ? c.konten.map(k => `${esc(k.name)} <span class="muted">(${k.art === 'kunde' ? 'Kunde' : 'Team'})</span>`).join('<br>') : '–'}</td>
     <td style="white-space:nowrap;text-align:right">${['offen', 'aktiv'].includes(c.status) ? `<button class="btn danger sm" data-revoke="${c.id}">${c.status === 'aktiv' ? 'Zugang beenden' : 'Widerrufen'}</button> ` : ''}<button class="btn ghost sm" data-again="${c.id}" title="Neuen Code für dieselbe Person erstellen">${icon('plus', 's')} Neuer Code</button>${c.konten.length ? '' : ` <button class="btn quiet sm" data-del="${c.id}" aria-label="Löschen" title="Aus der Liste löschen">${icon('x', 's')}</button>`}</td>
-  </tr>`).join('')}</tbody></table>`;
+  </tr>`).join('')}</tbody></table></div>`;
 }
 /** Grobe Gerätebeschreibung aus dem User-Agent (nur zur Orientierung) */
 function device(ua = '') {
@@ -88,10 +96,10 @@ function passwordSection(r) {
     <td class="small mono">${esc(x.ip || '–')}</td>
     <td class="small" title="${esc(x.geraet)}">${esc(device(x.geraet))}</td>
     <td class="small">${x.art === 'erteilt' && x.bis ? (new Date(x.bis) > new Date() ? `bis ${fmtDateTime(x.bis)}` : '<span class="muted">abgelaufen</span>') : '–'}</td></tr>`).join('');
-  return `<section class="card box" style="margin-bottom:20px"><h2>Zugänge mit Entwicklerpasswort (letzte 30 Tage)</h2>
-    <p class="small muted" style="margin:0 0 12px">Ein Browser bleibt nach Eingabe des Entwicklerpassworts ${r.passwortTage || 3} Tag${r.passwortTage === 1 ? '' : 'e'} drin, danach wird das Passwort erneut abgefragt. ${ok} Zugänge, ${bad} Fehlversuche.</p>
-    ${list.length ? `<div style="overflow-x:auto"><table class="vtable" style="margin:0"><thead><tr><th>Zeitpunkt</th><th>Ergebnis</th><th>Netzadresse</th><th>Gerät</th><th>Gültig</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="muted">In den letzten 30 Tagen hat sich niemand mit dem Entwicklerpasswort angemeldet.</p>'}
-    ${helpBox('Unbekannte Zugänge?', 'Taucht eine Netzadresse oder ein Gerät auf, das niemandem aus dem Team gehört, das Entwicklerpasswort in Vercel (ZUGANG_PASSWORT) ändern und den Schlüssel ZUGANG_SCHLUESSEL neu setzen – damit sind alle bisherigen Zugänge sofort beendet. Für Gäste besser Einmal-Codes verwenden.')}</section>`;
+  return area('shield', 'Zugänge mit Entwicklerpasswort', `Letzte 30 Tage. Ein Browser bleibt nach Eingabe des Entwicklerpassworts ${r.passwortTage || 3} Tag${r.passwortTage === 1 ? '' : 'e'} drin, danach wird das Passwort erneut abgefragt.`,
+    list.length ? `<div class="tscroll"><table class="vtable"><thead><tr><th>Zeitpunkt</th><th>Ergebnis</th><th>Netzadresse</th><th>Gerät</th><th>Gültig</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('shield', 'Keine Zugänge', 'In den letzten 30 Tagen hat sich niemand mit dem Entwicklerpasswort angemeldet.'),
+    { flat: true, acts: `<span class="badge gruen">${ok} Zugänge</span><span class="badge ${bad ? 'rot' : 'grau'}">${bad} Fehlversuche</span>` })
+    + `<div style="margin-top:16px">${helpBox('Unbekannte Zugänge?', 'Taucht eine Netzadresse oder ein Gerät auf, das niemandem aus dem Team gehört, das Entwicklerpasswort in Vercel (ZUGANG_PASSWORT) ändern und den Schlüssel ZUGANG_SCHLUESSEL neu setzen – damit sind alle bisherigen Zugänge sofort beendet. Für Gäste besser Einmal-Codes verwenden.')}</div>`;
 }
 
 /* ---------- 1. Anlegen ---------- */
@@ -133,7 +141,7 @@ function showCodes(codes) {
 /* ---------- 3. Konten aus Zugangscodes ---------- */
 function accounts(konten, codes) {
   const codeName = id => { const c = codes.find(x => x.id === id); return c ? (c.label || '…' + c.hint) : '#' + id; };
-  return `<table class="vtable" style="margin:0"><thead><tr><th>Name</th><th>Art</th><th>Status</th><th>Code</th><th>Angelegt</th><th>Zuletzt</th><th></th></tr></thead><tbody>${konten.map(k => `<tr>
+  return `<div class="tscroll"><table class="vtable"><thead><tr><th>Name</th><th>Art</th><th>Status</th><th>Code</th><th>Angelegt</th><th>Zuletzt</th><th></th></tr></thead><tbody>${konten.map(k => `<tr>
     <td><b>${esc(k.name)}</b>${k.firma && k.firma !== k.name ? `<br><span class="small">${esc(k.firma)}</span>` : ''}<br><span class="small muted">${esc(k.email)}</span></td>
     <td class="small">${k.art === 'kunde' ? `Kunde${k.konfigurationen ? ` · ${k.konfigurationen} Konfiguration${k.konfigurationen === 1 ? '' : 'en'}` : ''}` : 'Mitarbeiterkonto'}</td>
     <td>${kontoBadge(k)}</td>
@@ -146,7 +154,7 @@ function accounts(konten, codes) {
       <button class="btn ghost sm" data-kpw="${k.art}:${k.id}" title="Code zum Passwort-Neusetzen senden">${icon('key', 's')}</button>
       <button class="btn ${['gesperrt'].includes(k.status) ? 'ghost' : 'danger'} sm" data-klock="${k.art}:${k.id}">${k.status === 'gesperrt' ? 'Entsperren' : 'Sperren'}</button>
       <button class="btn quiet sm" data-kdel="${k.art}:${k.id}" title="Konto löschen" aria-label="Konto löschen">${icon('x', 's')}</button>
-    </td></tr>`).join('')}</tbody></table>`;
+    </td></tr>`).join('')}</tbody></table></div>`;
 }
 function bindAccounts(konten, reload) {
   const find = v => { const [art, id] = v.split(':'); return konten.find(k => k.art === art && String(k.id) === id); };
