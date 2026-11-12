@@ -37,7 +37,8 @@ function rackProduct(def) {
   const a = r.allowed || {};
   return {
     id: String(def.id), model: r.model, name: String(def.name || MODELS[r.model].name), line: String(def.tagline || MODELS[r.model].line),
-    description: String(def.description || ''), image: def._cover || (def.images || [])[0] || null, version: def._version || null, draft: !!def._draft,
+    // Produktbild: im Bearbeiten-Modus gewählt (Anordnung) vor Titelbild und Produktbildern
+    description: String(def.description || ''), image: (def.anordnung && def.anordnung.produktbild) || def._cover || (def.images || [])[0] || null, version: def._version || null, draft: !!def._draft,
     allowed: { widths: numList(a.widths), hes: numList(a.hes), depths: numList(a.depths), colors: strList(a.colors), ntVariants: strList(a.ntVariants),
       // Maßkombinationen [Breite, HE, Tiefe] aus echten Artikeln: nur diese Schränke sind wählbar (nicht jede Kombination der Einzelwerte)
       combos: (Array.isArray(a.combos) ? a.combos : []).map(numList).filter(c => c.length === 3) },

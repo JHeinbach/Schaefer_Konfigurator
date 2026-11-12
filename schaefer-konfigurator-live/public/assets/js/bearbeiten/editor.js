@@ -50,7 +50,7 @@ const IC = {
 };
 const ic = n => `<svg class="eb-i" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NAME = { abschnitt: 'Abschnitt', gruppe: 'Gruppe', option: 'Option', baustein: 'Hinweis', zubehoer: 'Zubehör' };
+const NAME = { abschnitt: 'Abschnitt', gruppe: 'Gruppe', option: 'Option', baustein: 'Hinweis', zubehoer: 'Zubehör', produktbild: 'Produktbild' };
 const fehlerText = e => `${e?.message || 'Das hat nicht geklappt.'}${e?.hint ? ' ' + e.hint : ''}`;
 const css = () => new Promise(fertig => {
   if (document.getElementById('ebStil')) { fertig(); return; }
@@ -199,6 +199,8 @@ export function createEditor(host) {
     if (!n || !n.closest || !w().contains(n)) return null;
     const s = n.closest('.cat[data-sec]'); if (!s) return null;
     const sec = s.dataset.sec, g = n.closest('details.grp[data-grp]:not(.grp-more)'), o = n.closest('[data-eb-opt]');
+    // Bild in der Modellkarte: Produktbild (Anordnung, Feld produktbild)
+    const pb = n.closest('.cur-model .cm-img'); if (pb) return { art: 'produktbild', sec, el: pb };
     if (o && g) return { art: 'option', sec, grp: g.dataset.grp, opt: o.dataset.ebOpt, el: o };
     const b = n.closest('[data-eb-baustein]'); if (b) return { art: 'baustein', sec, id: b.dataset.ebBaustein, el: b };
     const z = n.closest('.acc[data-acc]'); if (z && host.zubehoer) return { art: 'zubehoer', sec, id: z.dataset.acc, grp: g ? g.dataset.grp : '', el: z };
@@ -208,6 +210,7 @@ export function createEditor(host) {
   function finde(z) {
     const s = secEl(z.sec); if (!s) return null;
     if (z.art === 'abschnitt') return s;
+    if (z.art === 'produktbild') return s.querySelector('.cur-model .cm-img');
     if (z.art === 'baustein') return [...s.querySelectorAll('[data-eb-baustein]')].find(e => e.dataset.ebBaustein === z.id) || null;
     if (z.art === 'zubehoer') return [...s.querySelectorAll('.acc[data-acc]')].find(e => e.dataset.acc === z.id) || null;
     const g = [...s.querySelectorAll('details.grp[data-grp]')].find(e => e.dataset.grp === z.grp);
@@ -273,6 +276,7 @@ export function createEditor(host) {
       h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + (z.el.querySelector('.tl-img, .rw-img') ? k('bild', 'bild', 'Bild ändern', !!O?.bild) : '')
         + (z.el.querySelector('.ib[data-info]') ? k('text', 'text', 'Beschreibung im Info-Blatt', !!O?.text) : '') + k('waehlen', 'haken', 'Zum Ausprobieren auswählen') + auge(!!O?.aus) + (O ? k('zurueck', 'zurueck', 'Diese Option auf Standard zurücksetzen') : '');
     } else if (z.art === 'baustein') h = griff + k('baustein', 'stift', 'Text ändern (Enter)') + k('loeschen', 'muell', 'Hinweis löschen (Entf)');
+    else if (z.art === 'produktbild') h = `<b>${NAME.produktbild}</b>` + k('produktBild', 'bild', 'Bild ändern (Enter)', !!S.a.produktbild) + (S.a.produktbild ? k('produktBildWeg', 'zurueck', 'Wieder das Standardbild') : '');
     else if (z.art === 'zubehoer') {
       const fest = !host.zubehoer.darf ? 'Zubehör ordnen dürfen Produktmanagement und Verwaltung.' : !host.zubehoer.code(z.id) ? 'Katalogartikel ohne ANTEROS-Daten: Gruppe ist fest.' : '';
       h = fest ? `<b>${NAME.zubehoer}</b><span class="eb-fest">${esc(fest)}</span>` : griff + k('verschieben', 'wechsel', 'In eine andere Gruppe verschieben') + k('zubehoerBild', 'bild', 'Bild ändern – gilt sofort für alle Racks') + k('zubehoerWeg', 'auge', 'Ausblenden – gilt sofort für alle Racks');
@@ -304,7 +308,7 @@ export function createEditor(host) {
     if (unten === (el.dataset.ebGrund === 'mehr')) delete G.mehr; else G.mehr = unten;
   }
   function starteZiehen(e, z, sofort = false) {
-    if (S.zug) return;   // ein Zug zur Zeit
+    if (S.zug || z.art === 'produktbild') return;   // ein Zug zur Zeit; das Produktbild steht fest
     const s = z.el.closest('.cat[data-sec]');
     const basis = { ereignis: e, el: z.el, schicht: root, sofort, oben: () => leisteEl.offsetHeight, beiLos: () => beiLos() };
     const beiLos = () => { S.schlucke = true; setTimeout(() => { S.schlucke = false; }, 500); };
@@ -399,6 +403,7 @@ export function createEditor(host) {
     if (!z || !z.el) return;
     if (z.art === 'baustein') { AKT.loeschen(); return; }
     if (z.art === 'zubehoer') { AKT.zubehoerWeg(); return; }
+    if (z.art === 'produktbild') { if (S.a.produktbild) AKT.produktBildWeg(); return; }
     const istAus = z.el.classList.contains('eb-aus');
     if (!istAus && z.art === 'abschnitt' && [...w().querySelectorAll('.cat[data-sec]:not(.eb-aus)')].length < 2) { melde('Mindestens ein Abschnitt muss sichtbar bleiben.', { art: 'err' }); return; }
     if (!istAus && z.art === 'option' && [...z.el.parentNode.children].filter(o => o.matches('[data-eb-opt]:not(.eb-aus)')).length < 2) { melde('Mindestens eine Option der Gruppe muss sichtbar bleiben.', { art: 'err' }); return; }
@@ -443,6 +448,11 @@ export function createEditor(host) {
       bildWahl('Bild des Zubehörs', z, jetzt, jetzt ? { text: 'Bild aus ANTEROS', tun: () => zubehoerBild(z.id, '', jetzt) } : null);
     },
     galerie() { galerie().panel(root); leiste(); },
+    produktBild() {
+      const z = S.sel, eigen = S.a.produktbild || '';
+      bildWahl('Produktbild', z, eigen, eigen ? { text: 'Standardbild', tun: () => AKT.produktBildWeg() } : null);
+    },
+    produktBildWeg() { aendere(a => { delete a.produktbild; }); melde('Wieder das Standardbild.', { aktion: 'Rückgängig', tun: () => rueck(false) }); },
     waehlen() { const el = S.sel?.el; if (!el) return; S.durchlass = true; try { el.click(); } finally { S.durchlass = false; } },
     zurueck() {
       const z = S.sel;
@@ -521,7 +531,7 @@ export function createEditor(host) {
 
   /* ---------- 7a. Bilder ---------- */
   /** Kann diesem Element ein Bild zugeordnet werden? Optionen mit Bildfeld und Zubehör mit ANTEROS-Daten */
-  const bildZiel = z => !!z && ((z.art === 'option' && !!z.el.querySelector('.tl-img, .rw-img')) || (z.art === 'zubehoer' && !!host.zubehoer?.darf && !!host.zubehoer.code(z.id)));
+  const bildZiel = z => !!z && (z.art === 'produktbild' || (z.art === 'option' && !!z.el.querySelector('.tl-img, .rw-img')) || (z.art === 'zubehoer' && !!host.zubehoer?.darf && !!host.zubehoer.code(z.id)));
   async function zubehoerBild(id, url, vorher = '') {
     try {
       await host.zubehoer.bild(id, url);
@@ -530,7 +540,8 @@ export function createEditor(host) {
   }
   function bildZuordnen(z, url) {
     if (!bildZiel(z)) { melde('Bilder lassen sich Optionen mit Bild und Zubehörartikeln zuordnen.'); return; }
-    if (z.art === 'option') { aendere(a => { optionVon(a, z.sec, z.grp, z.opt).bild = url; }); melde('Bild zugeordnet – sichtbar für Kunden nach „Veröffentlichen“.', { aktion: 'Rückgängig', tun: () => rueck(false) }); }
+    if (z.art === 'produktbild') { aendere(a => { a.produktbild = url; }); melde('Produktbild gesetzt – sichtbar für Kunden nach „Veröffentlichen“.', { aktion: 'Rückgängig', tun: () => rueck(false) }); }
+    else if (z.art === 'option') { aendere(a => { optionVon(a, z.sec, z.grp, z.opt).bild = url; }); melde('Bild zugeordnet – sichtbar für Kunden nach „Veröffentlichen“.', { aktion: 'Rückgängig', tun: () => rueck(false) }); }
     else zubehoerBild(z.id, url, host.zubehoer.foto(z.id));
   }
   function bildFuerAuswahl(url) {
@@ -716,7 +727,7 @@ export function createEditor(host) {
     if (!zeigtAlles() || root.contains(e.target) || !w().contains(e.target)) return;
     const z = zielVon(e.target); if (!z) return;
     halt(e);
-    if (z.art === 'baustein') { waehle(z); AKT.baustein(); } else if (z.art !== 'zubehoer') umbenennen(z);
+    if (z.art === 'baustein') { waehle(z); AKT.baustein(); } else if (z.art === 'produktbild') { waehle(z); AKT.produktBild(); } else if (z.art !== 'zubehoer') umbenennen(z);
   }
   function taste(e) {
     if (!S.aktiv || S.zieht) return;
@@ -727,7 +738,7 @@ export function createEditor(host) {
     if (S.vorschau) return;
     if (e.key === 'Escape') { halt(e); if (!pop.hidden) schliessePop(); else if (S.sel) { S.sel = null; werkzeug(); } return; }
     if (!S.sel || mod) { if (!mod && e.key.length === 1) e.stopPropagation(); return; }   // Kürzel des Konfigurators (T, M …) ruhen beim Bearbeiten
-    if (e.key === 'Enter' || e.key === 'F2') { halt(e); if (S.sel.art === 'baustein') AKT.baustein(); else if (S.sel.art === 'zubehoer') AKT.verschieben(); else umbenennen(); }
+    if (e.key === 'Enter' || e.key === 'F2') { halt(e); if (S.sel.art === 'baustein') AKT.baustein(); else if (S.sel.art === 'zubehoer') AKT.verschieben(); else if (S.sel.art === 'produktbild') AKT.produktBild(); else umbenennen(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { halt(e); schalteAus(); }
     else if (e.altKey && ['ArrowUp', 'ArrowLeft'].includes(e.key)) { halt(e); ruecke(-1); }
     else if (e.altKey && ['ArrowDown', 'ArrowRight'].includes(e.key)) { halt(e); ruecke(1); }

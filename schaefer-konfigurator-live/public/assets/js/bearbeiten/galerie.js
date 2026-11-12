@@ -78,7 +78,7 @@ export function createGalerie(o) {
   /** Raster der Bilder; aktuell = Adresse, die gerade zugeordnet ist */
   function raster(items, { aktuell = '', ziehbar = true } = {}) {
     if (!items.length) return '<p class="eb-klein eb-gal-leer">Noch keine Bilder. Dateien, eine ZIP-Datei oder einen Ordner ablegen.</p>';
-    return `<div class="eb-gal-raster">${items.map(i => `<button type="button" class="eb-gal-b${i.url === aktuell ? ' eb-gal-an' : ''}${neu.has(i.id) ? ' eb-gal-neu' : ''}" data-url="${esc(i.url)}" data-name="${esc(i.name)}" title="${esc(i.name)}"${ziehbar ? ' draggable="true"' : ''}><img src="${esc(i.url)}" alt="" loading="lazy" draggable="false"><span>${esc(i.name.replace(/\.[a-z0-9]+$/i, ''))}</span></button>`).join('')}</div>`;
+    return `<div class="eb-gal-raster">${items.map(i => `<button type="button" class="eb-gal-b${i.url === aktuell ? ' eb-gal-aktiv' : ''}${neu.has(i.id) ? ' eb-gal-neu' : ''}" data-url="${esc(i.url)}" data-name="${esc(i.name)}" title="${esc(i.name)}"${ziehbar ? ' draggable="true"' : ''}><img src="${esc(i.url)}" alt="" loading="lazy" draggable="false"><span>${esc(i.name.replace(/\.[a-z0-9]+$/i, ''))}</span></button>`).join('')}</div>`;
   }
   const passt = i => !suche || suche.toLowerCase().split(/\s+/).every(w => i.name.toLowerCase().includes(w));
   /** Hochladen: drei gleichzeitig, Fortschritt im Ablagefeld; gleiche Bilder erkennt der Server (keine Doppelten) */
