@@ -179,7 +179,10 @@ const Previews = (() => {
   }
   const PV_VER = 'pv6:';
   async function fromStore(id) { try { return await Projects.meta(PV_VER + id); } catch (e) { return null; } }
+  // Echtes Foto (ANTEROS) vor dem berechneten Vorschaubild
+  const foto = id => { const p = typeof productById === 'function' ? productById(id) : null; return (p && p.foto) || ''; };
   function request(id, cb) {
+    if (foto(id)) { cb(foto(id)); return; }
     if (cache.has(id)) { cb(cache.get(id)); return; }
     fromStore(id).then(url => { if (url) { cache.set(id, url); cb(url); } else request2(id, cb); });
   }
@@ -200,7 +203,7 @@ const Previews = (() => {
         request(id, url => { if (url && el.dataset.pv === id) { el.innerHTML = `<img src="${url}" alt="">`; el.classList.add('has'); } });
       }
     }, { rootMargin: '300px' });
-    root.querySelectorAll('[data-pv]').forEach(el => { if (el.classList.contains('has')) return; if (cache.has(el.dataset.pv)) { const u = cache.get(el.dataset.pv); if (u) { el.innerHTML = `<img src="${u}" alt="">`; el.classList.add('has'); } } else io.observe(el); });
+    root.querySelectorAll('[data-pv]').forEach(el => { if (el.classList.contains('has')) return; if (foto(el.dataset.pv)) { el.innerHTML = `<img src="${foto(el.dataset.pv)}" alt="" class="foto">`; el.classList.add('has', 'foto'); return; } if (cache.has(el.dataset.pv)) { const u = cache.get(el.dataset.pv); if (u) { el.innerHTML = `<img src="${u}" alt="">`; el.classList.add('has'); } } else io.observe(el); });
   }
   // Alle Produktbilder im Leerlauf vorberechnen (bricht ab, sobald der Nutzer interagiert, und setzt später fort)
   async function prefetchAll(isBusy = () => false) {

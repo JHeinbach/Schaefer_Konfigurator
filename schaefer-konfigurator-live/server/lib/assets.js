@@ -13,6 +13,7 @@
      Personen) entfallen, versteckte Inhalte in der Datei werden verworfen.
    • GLB wird mit dem Khronos-Validator geprüft und neu geschrieben.
    • Nicht veröffentlichte Dateien sieht nur der Mitarbeiterbereich; freigegebene Texturbilder gehören zur zentralen Bibliothek.
+   • Bilder aktiver ANTEROS-Artikel (pim_product_assets) sind ohne Anmeldung abrufbar – sie stehen ohnehin im Konfigurator.
    ===================================================================== */
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -21,6 +22,7 @@ import { audit } from './data/system.js';
 import { isSurfaceImage } from './data/surfaceService.js';
 import * as assetsDb from './data/assetService.js';
 import { assetIsPublished } from './data/catalogService.js';
+import { pimBildFreigegeben } from './data/pimService.js';
 import { putObject, getObjectStream, UPLOAD_TYPES } from './storage.js';
 import { optimizeGlb } from './glb-optimize.js';
 
@@ -30,7 +32,8 @@ export const newUploadName = ext => `eingang/${rid(20)}${ext}`;
 /* ---------------------------------------------------------------------
    1./2. Datei annehmen und speichern
    --------------------------------------------------------------------- */
-export async function ingestAsset(buf, originalName, actor, { productId = null } = {}) {
+/** stumm: kein Protokolleintrag je Datei (Massenübernahme aus ANTEROS vermerkt einmal je Lauf) */
+export async function ingestAsset(buf, originalName, actor, { productId = null, stumm = false } = {}) {
   const name = String(originalName || 'datei').replace(/[^\p{L}\p{N} ._()-]+/gu, '_').slice(0, 120);
   const ext = path.extname(name).toLowerCase(), type = UPLOAD_TYPES[ext];
   if (!type) throw new HttpError(415, `Der Dateityp „${ext || 'ohne Endung'}“ wird nicht unterstützt.`, { hinweis: 'Erlaubt sind Bilder (JPG, PNG, WebP) und 3D-Modelle im Format GLB. Andere 3D-Formate (STEP, FBX, OBJ) bitte vorher in Blender oder im CAD-Programm als GLB exportieren.', code: 'dateityp' });
@@ -69,7 +72,7 @@ export async function ingestAsset(buf, originalName, actor, { productId = null }
   const originalKey = type.kind === 'modell' ? `assets/${id}/original${ext}` : variants.bild.key;
   if (type.kind === 'modell') await putObject(originalKey, buf, type.mime);
   const item = await assetsDb.create({ id, name, mime, size: buf.length, sha256: sha, kind: type.kind, storageKey: originalKey, variants, report, productId, createdBy: actor.name });
-  await audit(actor.email, 'medium-hochgeladen', name, { id, groesse: buf.length, art: type.kind });
+  if (!stumm) await audit(actor.email, 'medium-hochgeladen', name, { id, groesse: buf.length, art: type.kind });
   return { item };
 }
 const mb = n => Math.round(n / 1024 / 1024 * 10) / 10;
@@ -80,7 +83,8 @@ const mb = n => Math.round(n / 1024 / 1024 * 10) / 10;
 const publicCache = new Map();   // asset-id → { ok, until } – vermeidet wiederholte Prüfungen
 async function isPublished(id) {
   const c = publicCache.get(id); if (c && c.until > Date.now()) return c.ok;
-  const ok = await assetIsPublished(id);
+  // Freigegeben: in einem veröffentlichten Produkt verwendet oder Bild eines aktiven ANTEROS-Artikels
+  const ok = (await assetIsPublished(id)) || (await pimBildFreigegeben(id));
   // Ablehnungen nicht cachen: Ein gerade veröffentlichtes Bauteil muss sofort abrufbar sein.
   if (ok) publicCache.set(id, { ok, until: Date.now() + 60_000 });
   return ok;

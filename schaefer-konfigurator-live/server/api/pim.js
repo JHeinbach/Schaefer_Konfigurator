@@ -17,6 +17,8 @@
      4. Echtes Rack-Produkt aus einer Reihe: GET /api/intern/pim/rack-produkt/:reihe (Vorschau), POST … (anlegen/veröffentlichen)
      6. Produktgruppen (Reihe ↔ Produkt im Konfigurator, automatischer Abgleich nach jedem Import)
         GET /api/intern/pim/gruppen · PUT /api/intern/pim/gruppen/:reihe · POST /api/intern/pim/gruppen/:reihe/abgleichen
+     8. Bilder aus ANTEROS (BMEcat): nach dem Import werden offene Bilder in den eigenen Speicher kopiert (server/lib/pim-medien.js);
+        GET /api/intern/pim/medien (Stand) · POST /api/intern/pim/medien/kopieren (übrige offene Bilder, z. B. nach Zeitüberschreitung)
      7. Zubehör in Konfigurationsgruppen: GET /api/intern/pim/zubehoer-gruppen?reihe=&offen=1 · PUT /api/intern/pim/zubehoer-gruppen
         Beim Import: gruppe=1 richtet die Reihe als Produktgruppe ein, modell= legt das Grundmodell fest (sonst automatisch)
 
@@ -26,6 +28,7 @@ import { sendJson, readBody, readJson, fail } from '../lib/http.js';
 import { requireStaff, requireArea } from '../lib/auth.js';
 import { audit } from '../lib/data/system.js';
 import * as pim from '../lib/data/pimService.js';
+import { medienKopieren } from '../lib/pim-medien.js';
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 // Vercel nimmt Anfragekörper nur bis ca. 4,5 MB an
@@ -61,8 +64,20 @@ export function registerPim(r) {
   r.post('/api/intern/pim/pruefen', async (req, res, { user, query }) => sendJson(res, 200, await datei(req, query, verwaltung(user), true)));
   r.post('/api/intern/pim/importieren', async (req, res, { user, query }) => {
     const out = await datei(req, query, verwaltung(user), false);
+    if (out.zaehler?.bilder) {
+      // Bilder gleich übernehmen; danach die Produktgruppen erneut abgleichen, damit Schrankbilder ins Produkt kommen
+      out.medien = await medienKopieren({ actor: user, budgetMs: 200_000 });
+      if (out.medien.kopiert) out.abgleich = await pim.abgleichen(user);
+    }
     await audit(user.email, 'pim-import', `${query.get('name')} (${out.typ}, ${out.modus})`, { lauf: out.lauf, zaehler: out.zaehler });
     sendJson(res, 200, out);
+  });
+  /* 8. Bilder aus ANTEROS */
+  r.get('/api/intern/pim/medien', async (req, res, { user }) => { verwaltung(user); sendJson(res, 200, await pim.medienStand()); });
+  r.post('/api/intern/pim/medien/kopieren', async (req, res, { user }) => {
+    verwaltung(user);
+    const medien = await medienKopieren({ actor: user, budgetMs: 200_000 });
+    sendJson(res, 200, { medien, abgleich: medien.kopiert ? await pim.abgleichen(user) : [] });
   });
   r.get('/api/intern/pim/importe', async (req, res, { user }) => { verwaltung(user); sendJson(res, 200, { items: await pim.laeufe(100) }); });
   r.get('/api/intern/pim/importe/:id', async (req, res, { user, params }) => { verwaltung(user); sendJson(res, 200, { item: await pim.lauf(Number(params.id)) }); });
