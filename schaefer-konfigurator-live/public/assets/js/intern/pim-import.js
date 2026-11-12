@@ -5,6 +5,7 @@
      0. Aufbau: Reiter (Einspielen · Produktgruppen · Zubehör · SAP · Verlauf), gemerkt in der Adresse (?bereich=)
      1. Einspielen: Dateien ablegen oder wählen → Prüfen (schreibt nichts) → Übernehmen. Art der Datei und Produktreihe
         werden erkannt; Reihenfolge Reihe → Produkte → Zubehör. Der Server gleicht danach die Produkte selbst ab.
+        BMEcat (XML) bringt Bilder und Dokumente mit; die Bilder übernimmt der Server gleich in den eigenen Speicher.
      2. Produktgruppen: je Produktreihe eine Karte (Stand, Grundmodell, automatischer Abgleich, Preise, Abgleich von Hand)
      3. Zubehör zuordnen: Boxen je Bereich des Konfigurators mit Untergruppen; Artikel per Ziehen verschieben
         (Zeiger: Maus, Stift, Finger), per Klick auswählen und in der Detailspalte verschieben, ausblenden, zurücksetzen.
@@ -92,7 +93,8 @@ export async function render(el) {
     const z = r.zaehler, ab = (r.abgleich || []).filter(a => a.fehler || !a.unveraendert), ruhe = (r.abgleich || []).filter(a => !a.fehler && a.unveraendert);
     const chip = (n, text, cls = '') => (n ? `<span class="${cls}"><b>${n}</b> ${text}</span>` : '');
     return `<div class="result rise-in"><h3>${icon('file', 's')}${esc(name)} <span class="badge plain blau">${esc(TYPEN[r.typ] || r.typ)}</span>${r.reihe ? `<span class="badge plain grau">${esc(r.reihe)}</span>` : ''}</h3>
-      <div class="nums"><span><b>${z.zeilen}</b> Zeilen</span>${chip(z.neu, 'neu')}${chip(z.aktualisiert, 'geändert')}${chip(z.unveraendert, 'unverändert')}${chip(z.deaktiviert, r.vorschau ? 'werden entfernt' : 'entfernt', 'weg')}${chip(z.fehlerhaft, 'fehlerhaft', 'bad')}${chip(z.unvollstaendig, 'nur als Referenz')}${chip(z.doppelt, 'doppelt')}</div>`
+      <div class="nums"><span><b>${z.zeilen}</b> Zeilen</span>${chip(z.neu, 'neu')}${chip(z.aktualisiert, 'geändert')}${chip(z.unveraendert, 'unverändert')}${chip(z.deaktiviert, r.vorschau ? 'werden entfernt' : 'entfernt', 'weg')}${chip(z.fehlerhaft, 'fehlerhaft', 'bad')}${chip(z.unvollstaendig, 'nur als Referenz')}${chip(z.doppelt, 'doppelt')}${chip(z.bilder, z.bilder === 1 ? 'Bild' : 'Bilder')}${chip(z.dokumente, z.dokumente === 1 ? 'Dokument' : 'Dokumente')}</div>`
+      + (r.medien ? `<div class="konf"${r.medien.fehler ? ' style="background:var(--warn-soft)"' : ''}>${icon(r.medien.fehler ? 'warn' : 'ok')}<div><b>Bilder:</b> ${r.medien.kopiert} in den eigenen Speicher übernommen${r.medien.fehler ? `, ${r.medien.fehler} nicht ladbar` : ''}${r.medien.offen ? `, ${r.medien.offen} noch offen – Datei erneut übernehmen, dann geht es weiter` : ''}.${(r.medien.gruende || []).length ? `<details><summary>Warum nicht ladbar?</summary><p class="small muted" style="margin-top:6px">${r.medien.gruende.map(g => `${esc(g.code)} · ${esc(g.datei)}: ${esc(g.grund)}`).join('<br>')}</p></details>` : ''}</div></div>` : '')
       + ab.map(a => (a.fehler ? `<div class="konf" style="background:var(--warn-soft)">${icon('warn')}<div><b>Produkt „${esc(a.name)}“ nicht abgeglichen.</b> ${esc(a.fehler)}</div></div>`
         : `<div class="konf">${icon('ok')}<div><b>Im Konfigurator:</b> „${esc(a.name)}“ ${a.neu ? 'angelegt' : 'aktualisiert'} (Version ${a.version}) – ${abgleichText(a)}</div></div>`)).join('')
       + (!r.vorschau && !ab.length && ruhe.length ? `<p class="small muted" style="margin-top:8px">Im Konfigurator ändert sich nichts – ${ruhe.map(a => `„${esc(a.name)}“`).join(', ')} ${ruhe.length === 1 ? 'ist' : 'sind'} auf dem Stand.</p>` : '')

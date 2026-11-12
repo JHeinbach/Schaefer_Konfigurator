@@ -57,7 +57,8 @@ schaefer-konfigurator-live/
 ├─ rack/                         Rack-Konfigurator (Bereich IT-Racks): src/NN-*.js + Bilder, NUR über server/lib/rack.js; Engine server/lib/rack-engine.js
 ├─ public/                       statische Seiten: konfigurator.html (erzeugt), portal.html, intern/, zugang.html
 │  └─ assets/js/                 ui.js, stage.js, builders/ (3D-Baukästen), intern/ (Mitarbeiterbereich)
-├─ shared/                       läuft in Browser UND Server: engine.js (Regel-Engine), product-check.js,
+│                                anordnung.js (Anordnung des Produkts anwenden), bearbeiten/ (Bearbeiten-Modus im Konfigurator, nur Mitarbeiter)
+├─ shared/                       läuft in Browser UND Server: engine.js (Regel-Engine), product-check.js, anordnung.js (Anordnung im Konfigurator),
 │                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import)
 ├─ server/
 │  ├─ app.js, local.js           Anfrageverarbeitung (Vercel + lokal), lokaler Server
@@ -118,6 +119,7 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 | Anfrage-E-Mails, PDF | `server/lib/anfrage-mails.js` (nach jedem Übermitteln), PDF aus dem Exportpaket: `server/lib/pdf-angebot.js`, Vorlagen `requestReceived`/`requestToSales` in `mail-vorlagen.js` |
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |
+| Reihenfolge, Namen, Sichtbarkeit der Auswahl (IT-Racks) | Bearbeiten-Modus im Konfigurator (`docs/BEDIENUNG.md` Abschnitt 17). Gespeichert als `definition.anordnung` (`shared/anordnung.js`) – neue Felder dort ergänzen (Bereinigung, Planung) und in `public/assets/js/anordnung.js` anwenden; nie am Entwurf/Veröffentlichen vorbei |
 | Neue Route | `server/api/*.js` registrieren, Rechte mit `requireStaff(user, 'recht')`, Logik in einen Dienst |
 
 ## 8. Zusammenarbeit

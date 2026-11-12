@@ -9,7 +9,7 @@
 
    Zwischenformat (je Datensatz/Artikel des Exports):
      { quelle: 'ANTEROS', externeId, name, kurztext, langtext, sap, shop,
-       merkmale: [{ name, wert, einheit }], medien: [{ datei, zweck, titel }],
+       merkmale: [{ name, wert, einheit }], medien: [{ datei, zweck, titel, typ, code, url }] (url = MIME_ROOT + Datei, sonst leer),
        beziehungen: [{ art, ziel }], klassen: [{ system, id }] }
    Kein SQL, keine Datenbank, keine Netzwerkzugriffe – reine Funktionen (siehe docs/PIM-SAP-IMPORT.md).
    ===================================================================== */
@@ -85,10 +85,22 @@ const t = (k, ...pfad) => { let x = k; for (const p of pfad) x = kind(x, p); ret
 // Merkmalsnamen, unter denen ANTEROS die SAP- und Shop-Nummer eines Artikels ausgibt (Exportprofil; Groß/klein egal)
 const SAP_NAMEN = ['sap-materialnummer', 'sap materialnummer', 'materialnummer', 'sap'], SHOP_NAMEN = ['shop-nummer', 'shop nummer', 'shopnummer', 'shop-artikelnummer', 'shop'];
 const KURZ_NAMEN = ['kurztext', 'werbetext', 'werbezeile'], INTERN = [...SAP_NAMEN, ...SHOP_NAMEN, ...KURZ_NAMEN];
+/** Vollständige Adresse einer Mediendatei: absolute https-Adresse bleibt, sonst relativ zu MIME_ROOT; ohne Basis leer.
+    @param {string} datei @param {string} wurzel @returns {string} */
+export function medienAdresse(datei, wurzel) {
+  const d = String(datei || '').trim();
+  try {
+    if (/^https?:\/\//i.test(d)) return new URL(d).href;
+    if (!/^https?:\/\//i.test(wurzel)) return '';
+    return new URL(d.replace(/^\/+/, ''), wurzel.endsWith('/') ? wurzel : `${wurzel}/`).href;
+  } catch { return ''; }
+}
 /** @param {string} text @returns {PimProdukt[]} */
 export function leseBmecat(text) {
   const doc = leseXml(text), bme = kind(doc, 'BMECAT');
   if (!bme) throw new PimLeseFehler('Das ist keine BMEcat-Datei (Element <BMECAT> fehlt).', 'Im Exportprofil von ANTEROS „BMEcat 2005“ wählen oder die CSV-Vorlage verwenden.');
+  // Basisadresse der Mediendateien (HEADER › CATALOG › MIME_ROOT), z. B. https://…/media/…/bigweb/
+  const wurzel = t(bme, 'HEADER', 'CATALOG', 'MIME_ROOT');
   const katalog = kind(bme, 'T_NEW_CATALOG') || kind(bme, 'T_UPDATE_PRODUCTS') || kind(bme, 'T_UPDATE_PRICES');
   const saetze = [...kinder(katalog, 'PRODUCT'), ...kinder(katalog, 'ARTICLE')];
   if (!saetze.length) throw new PimLeseFehler('Die BMEcat-Datei enthält keine Produkte.', 'Prüfen, ob das Exportprofil die richtige Produktfamilie enthält.');
@@ -96,7 +108,11 @@ export function leseBmecat(text) {
     const details = kind(p, 'PRODUCT_DETAILS') || kind(p, 'ARTICLE_DETAILS');
     const merkmale = [...kinder(p, 'PRODUCT_FEATURES'), ...kinder(p, 'ARTICLE_FEATURES')].flatMap(f => kinder(f, 'FEATURE').map(x => ({ name: t(x, 'FNAME'), wert: kinder(x, 'FVALUE').map(textVon).join(', '), einheit: t(x, 'FUNIT') }))).filter(x => x.name);
     const klassen = [...kinder(p, 'PRODUCT_FEATURES'), ...kinder(p, 'ARTICLE_FEATURES')].map(f => ({ system: t(f, 'REFERENCE_FEATURE_SYSTEM_NAME'), id: t(f, 'REFERENCE_FEATURE_GROUP_ID') })).filter(x => x.system || x.id);
-    const medien = kinder(kind(p, 'MIME_INFO'), 'MIME').map(m => ({ datei: t(m, 'MIME_SOURCE'), zweck: t(m, 'MIME_PURPOSE') || 'others', titel: t(m, 'MIME_DESCR'), typ: t(m, 'MIME_TYPE') })).filter(m => m.datei);
+    // Medien: BMEcat-Standard (MIME_INFO) und ETIM/EDXF (USER_DEFINED_EXTENSIONS › UDX.EDXF.MIME_INFO, so liefert ANTEROS)
+    const standard = kinder(kind(p, 'MIME_INFO'), 'MIME').map(m => ({ datei: t(m, 'MIME_SOURCE'), zweck: t(m, 'MIME_PURPOSE') || 'others', titel: t(m, 'MIME_DESCR'), typ: t(m, 'MIME_TYPE'), code: '' }));
+    const edxf = kinder(kind(kind(p, 'USER_DEFINED_EXTENSIONS'), 'UDX.EDXF.MIME_INFO'), 'UDX.EDXF.MIME').map(m => ({ datei: t(m, 'UDX.EDXF.MIME_SOURCE'),
+      zweck: t(m, 'UDX.EDXF.MIME_DESIGNATION') || 'others', titel: t(m, 'UDX.EDXF.MIME_DESCR'), typ: '', code: t(m, 'UDX.EDXF.MIME_CODE') }));
+    const medien = [...standard, ...edxf].filter(m => m.datei).map(m => ({ ...m, url: medienAdresse(m.datei, wurzel) }));
     const beziehungen = [...kinder(p, 'PRODUCT_REFERENCE'), ...kinder(p, 'ARTICLE_REFERENCE')].map(r => ({ art: r.attr.type || 'others', ziel: t(r, 'PROD_ID_TO') || t(r, 'ART_ID_TO') })).filter(r => r.ziel);
     const wert = (/** @type {string[]} */ namen) => merkmale.find(x => namen.includes(x.name.trim().toLowerCase()))?.wert.trim() || '';
     return {
@@ -122,8 +138,8 @@ export function leseAnterosCsv(buf) {
     const z = (/** @type {string} */ n) => { const i = idx(n); return i < 0 ? '' : String(r[i] ?? '').trim(); };
     const liste = (/** @type {string} */ n) => z(n).split(/[,;|]/).map(x => x.trim()).filter(Boolean);
     const merkmale = kopf.map((h, i) => { const m = /^Merkmal:\s*(.+?)\s*(?:\[(.*)\])?$/i.exec(h); return m && String(r[i] ?? '').trim() ? { name: m[1], wert: String(r[i]).trim(), einheit: m[2] || '' } : null; }).filter(x => !!x);
-    const medien = kopf.map((h, i) => /^Bild\s*\d+$/i.test(h) && String(r[i] ?? '').trim() ? { datei: String(r[i]).trim(), zweck: /^Bild\s*1$/i.test(h) ? 'normal' : 'detail', titel: '', typ: '' } : null).filter(x => !!x);
-    if (z('Datenblatt')) medien.push({ datei: z('Datenblatt'), zweck: 'data_sheet', titel: 'Datenblatt', typ: 'application/pdf' });
+    const medien = kopf.map((h, i) => /^Bild\s*\d+$/i.test(h) && String(r[i] ?? '').trim() ? { datei: String(r[i]).trim(), zweck: /^Bild\s*1$/i.test(h) ? 'normal' : 'detail', titel: '', typ: '', code: '', url: medienAdresse(String(r[i]), '') } : null).filter(x => !!x);
+    if (z('Datenblatt')) medien.push({ datei: z('Datenblatt'), zweck: 'data_sheet', titel: 'Datenblatt', typ: 'application/pdf', code: '', url: medienAdresse(z('Datenblatt'), '') });
     return {
       quelle: 'ANTEROS', externeId: z('Produkt-ID'), name: z('Name'), kurztext: z('Kurztext'), langtext: z('Langtext'), sap: z('SAP-Materialnummer'), shop: z('Shop-Nummer'),
       merkmale: /** @type {{ name: string, wert: string, einheit: string }[]} */ (merkmale), medien: /** @type {any[]} */ (medien),
@@ -137,7 +153,7 @@ export function leseAnterosCsv(buf) {
    --------------------------------------------------------------------- */
 /**
  * @typedef {{ quelle: 'ANTEROS', externeId: string, name: string, kurztext: string, langtext: string, sap: string, shop: string,
- *   merkmale: { name: string, wert: string, einheit: string }[], medien: { datei: string, zweck: string, titel: string, typ: string }[],
+ *   merkmale: { name: string, wert: string, einheit: string }[], medien: { datei: string, zweck: string, titel: string, typ: string, code: string, url: string }[],
  *   beziehungen: { art: string, ziel: string }[], klassen: { system: string, id: string }[] }} PimProdukt
  * @param {Buffer} buf @param {string} dateiname @returns {{ format: 'bmecat' | 'csv', produkte: PimProdukt[] }}
  */

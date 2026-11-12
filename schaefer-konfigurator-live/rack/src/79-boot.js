@@ -309,6 +309,7 @@ Stage.onPick(h => {
     anwenden: async k => { const p = Projects.newProject(normalize({ ...k.werte, product: k.produktId }), k.name); await Projects.put(p); loadProject(p); },
   });
   if (Design.steps) goStep(0, { scroll: false });
+  Bearbeiten.init();   // Mitarbeiter mit Produktrechten: Konfigurator direkt hier einrichten (76-bearbeiten.js)
   // Erster Besuch ohne Link: Konfigurator mit Standardmodell, darüber die Produktwelt zur Modellwahl (wiederkehrend: zuletzt geöffnetes Projekt)
   if (firstVisit && !fromUrl && !hash && !K.preview && !roomProduct) setTimeout(() => Shell.drawer.open(), 700);
   setSaveState('saved');

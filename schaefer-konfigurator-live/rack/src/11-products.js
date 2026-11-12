@@ -384,6 +384,10 @@ function registerExternalProducts(list, o = {}) {
     else if ((p.pim || e.echt) && e.name && p.name !== String(e.name).slice(0, 400)) { if (!p.pim) p.katalogName = p.katalogName || p.name; p.name = String(e.name).slice(0, 400); changed++; }
     // Konfigurationsgruppe: PIM-Artikel folgen immer der Einordnung; Katalogartikel nur, wenn sie von Hand/KI festgelegt ist
     if (cat && sub && (p.pim || e.fest) && (p.cat !== cat || p.sub !== sub)) { p.cat = cat; p.sub = sub; changed++; }
+    // Echtes Foto aus ANTEROS (nur eigene Adressen) – gilt auch für Katalogartikel, deren Bild sonst berechnet wird
+    // Leer = kein Foto mehr (Zuordnung im Bearbeiten-Modus entfernt)
+    const foto = /^\/media\/[a-z0-9]{6,30}\/bild$/.test(String(e.foto || '')) ? String(e.foto) : '';
+    if (e.foto !== undefined && (p.foto || '') !== foto) { if (foto) p.foto = foto; else delete p.foto; changed++; }
     const before = (p.pimFor || []).length;
     p.pimFor = [...new Set([...(p.pimFor || []), ...fuer])];
     if (p.pimFor.length !== before) changed++;

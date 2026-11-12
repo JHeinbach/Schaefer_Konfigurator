@@ -14,6 +14,8 @@
      6. Produktgruppen: gruppen(), gruppeSetzen(), gruppeAbgleichen(), abgleichen() – Reihe ↔ Produkt im Konfigurator;
         nach jedem Import wird das Produkt automatisch neu gebaut und veröffentlicht (neue/entfallene Artikel, Preise)
      9. Zubehör in Konfigurationsgruppen: zubehoerGruppen(), zubehoerGruppenSetzen() (von Hand/KI, sonst Stichwortregeln)
+    10. Bilder und Dokumente aus BMEcat (Migration 0018): medienVerarbeiten() beim Import, offeneMedien()/medienErgebnis() für das
+        Kopieren in den eigenen Speicher (server/lib/pim-medien.js), pimBildFreigegeben() für die Auslieferung über /media
    Preise (list_price_net) gehen nur an die Verwaltung und – wenn die Produktgruppe es erlaubt – als Preise in das Produkt (rack.prices).
    ===================================================================== */
 import { q, tx } from '../db.js';
@@ -63,9 +65,12 @@ export async function importieren(o) {
       o.dateiname.slice(0, 300), sha, typ || 'produkte', modus, o.quelle || 'upload', reihe.slice(0, 200), JSON.stringify([{ stufe: 'fehler', text: e.message }]), o.von || '');
     throw new HttpError(422, e.message, { hinweis: e.hint || 'Bitte die Datei prüfen.', code: 'pim_datei' });
   }
+  // BMEcat ergänzt Bilder, Dokumente und Texte; als vollständiger Stand einer Reihe gilt nur der Excel-Produktexport (nie deaktivieren)
+  const ergaenzung = l.format === 'xml' && modus === 'voll';
+  const modusL = l.format === 'xml' ? 'delta' : modus;
   let reiheErkannt = false;
   if (l.typ === 'produkte' && !reihe && l.produkte.length) { reihe = await reiheErkennen(l.produkte.map(p => p.code)); reiheErkannt = !!reihe; }
-  if (l.typ === 'produkte' && modus === 'voll' && !reihe) throw new HttpError(422, 'Diese Artikel gehören noch zu keiner Produktgruppe.', { hinweis: 'Bei „Produktgruppe“ eine bestehende Gruppe oder „Neue Produktgruppe …“ wählen (Schnittstelle: reihe=…). Nur so weiß das System, welche Artikel als entfallen gelten, wenn sie im Export fehlen.', code: 'pim_reihe_fehlt' });
+  if (l.typ === 'produkte' && modusL === 'voll' && !reihe) throw new HttpError(422, 'Diese Artikel gehören noch zu keiner Produktgruppe.', { hinweis: 'Bei „Produktgruppe“ eine bestehende Gruppe oder „Neue Produktgruppe …“ wählen (Schnittstelle: reihe=…). Nur so weiß das System, welche Artikel als entfallen gelten, wenn sie im Export fehlen.', code: 'pim_reihe_fehlt' });
   const zaehler = { zeilen: l.zeilen, neu: 0, aktualisiert: 0, unveraendert: 0, fehlerhaft: l.fehler.length, deaktiviert: 0, unvollstaendig: 0, doppelt: 0 };
   /** @type {Meldung[]} */
   const meldungen = [...l.fehler.map(f => ({ stufe: /** @type {'fehler'} */ ('fehler'), ...f })), ...l.warnungen.map(f => ({ stufe: /** @type {'warnung'} */ ('warnung'), ...f }))];
@@ -81,14 +86,16 @@ export async function importieren(o) {
     }
     const w = (/** @type {string} */ sql, /** @type {any[]} */ ...p) => (vorschau ? Promise.resolve(0) : q.run(sql, ...p));
     if (l.reihen.length || (l.typ !== 'reihe' && reihe)) await reihenVerarbeiten(l, reihe, o.reiheName || '', o.kategorie || '', runId, zaehler, vorschau, w);
-    if (l.typ !== 'reihe' && l.typ !== 'relationen') await produkteVerarbeiten(l, { reihe, art, kategorie: o.kategorie || '', modus, runId, zaehler, melde, vorschau, w });
-    if (l.relationen.length || l.typ === 'relationen') await relationenVerarbeiten(l, { modus, runId, zaehler, melde, vorschau, w });
+    if (l.typ !== 'reihe' && l.typ !== 'relationen') await produkteVerarbeiten(l, { reihe, art, kategorie: o.kategorie || '', modus: modusL, runId, zaehler, melde, vorschau, w });
+    if (l.relationen.length || l.typ === 'relationen') await relationenVerarbeiten(l, { modus: modusL, runId, zaehler, melde, vorschau, w });
+    if (l.format === 'xml' && l.produkte.length) await medienVerarbeiten(l, { runId, zaehler, melde, vorschau, w });
     zaehler.fehlerhaft = l.fehler.length;
     const status = zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen';
     if (runId) await q.run('UPDATE pim_import_runs SET status = $2, counts = $3, messages = $4 WHERE id = $1', runId, status, JSON.stringify(zaehler), JSON.stringify(meldungen));
     return { runId, status };
   };
   const { runId, status } = vorschau ? await lauf() : await tx(lauf);
+  if (ergaenzung) meldungen.unshift({ stufe: 'hinweis', text: 'BMEcat-Dateien ergänzen Bilder, Dokumente und Texte. Artikel, die in der Datei fehlen, bleiben unverändert – den vollständigen Stand einer Reihe liefert der Excel-Produktexport.' });
   if (reiheErkannt) meldungen.unshift({ stufe: 'hinweis', text: `Produktreihe „${reihe}“ aus den bereits bekannten Artikeln erkannt.` });
   /** @type {Awaited<ReturnType<typeof abgleichen>>} */
   let abgleich = [];
@@ -105,7 +112,7 @@ export async function importieren(o) {
       if (runId && abgleich.length) await q.run('UPDATE pim_import_runs SET messages = $2 WHERE id = $1', runId, JSON.stringify([...meldungen, ...abgleich.map(abgleichMeldung)].slice(0, MAX_MELDUNGEN)));
     }
   }
-  return { lauf: runId, vorschau, typ: l.typ, format: l.format, modus, reihe, status: vorschau ? (zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen') : status, zaehler, meldungen, abgleich };
+  return { lauf: runId, vorschau, typ: l.typ, format: l.format, modus: modusL, reihe, status: vorschau ? (zaehler.fehlerhaft ? 'mit_fehlern' : 'abgeschlossen') : status, zaehler, meldungen, abgleich };
 }
 /** Reihe einer Produktdatei ohne Angabe: die Reihe, zu der mindestens die Hälfte der bereits bekannten Artikel gehört @param {string[]} codes */
 async function reiheErkennen(codes) {
@@ -114,7 +121,7 @@ async function reiheErkennen(codes) {
   return rows.length && rows[0].n * 2 >= bekannt ? String(rows[0].series_code) : '';
 }
 
-/** @typedef {{ zeilen: number, neu: number, aktualisiert: number, unveraendert: number, fehlerhaft: number, deaktiviert: number, unvollstaendig: number, doppelt: number }} Zaehler */
+/** @typedef {{ zeilen: number, neu: number, aktualisiert: number, unveraendert: number, fehlerhaft: number, deaktiviert: number, unvollstaendig: number, doppelt: number, bilder?: number, dokumente?: number }} Zaehler */
 /** @typedef {(sql: string, ...p: any[]) => Promise<number>} Schreiber */
 
 /** @param {import('../import/anteros-lesen.js').PimLesung} l @param {string} reihe @param {string} reiheName @param {string} kategorie @param {number | null} runId @param {Zaehler} z @param {boolean} vorschau @param {Schreiber} w */
@@ -220,6 +227,41 @@ async function relationenVerarbeiten(l, c) {
    2. Importläufe
    --------------------------------------------------------------------- */
 const laufOut = (/** @type {any} */ r, mitMeldungen = false) => ({ id: num(r.id), datei: r.file_name, typ: r.import_type, modus: r.mode, quelle: r.source, reihe: r.scope, status: r.status, zaehler: r.counts, von: r.started_by, am: r.created_at, ...(mitMeldungen ? { meldungen: r.messages } : {}) });
+/** Bilder und Dokumente der Artikel einer BMEcat-Datei (nur Artikel, die es schon gibt bzw. gerade angelegt wurden).
+    Bilder: copy_status „offen“ – das Kopieren in den eigenen Speicher übernimmt server/lib/pim-medien.js nach dem Import.
+    Dokumente: nur die Adresse („verweis“). Was im Export eines Artikels nicht mehr vorkommt, wird inaktiv (nie gelöscht).
+    Von Hand gepflegte Zeilen (source = manuell) bleiben unberührt.
+    @param {import('../import/anteros-lesen.js').PimLesung} l @param {{ runId: number | null, zaehler: Zaehler, melde: (m: Meldung) => void, vorschau: boolean, w: Schreiber }} c */
+async function medienVerarbeiten(l, c) {
+  const { zaehler: z, w } = c;
+  z.bilder = 0; z.dokumente = 0;
+  const bekannt = new Set((await q.all('SELECT code FROM pim_products')).map(r => String(r.code)));
+  let ohneAdresse = 0;
+  for (const p of l.produkte) {
+    if (!c.vorschau && !bekannt.has(p.code)) continue;
+    const medien = p.medien || [];
+    for (const m of medien) {
+      if (m.art === 'bild') z.bilder++; else z.dokumente++;
+      const status = m.art !== 'bild' ? 'verweis' : m.url ? 'offen' : 'fehler';
+      if (m.art === 'bild' && !m.url) ohneAdresse++;
+      // Gleiche Adresse und schon kopiert: nicht erneut laden. Neue Adresse oder früherer Fehler: neu kopieren.
+      await w(`INSERT INTO pim_product_assets(product_code, kind, ref, sort, updated_by, source, purpose, title, origin_url, copy_status, copy_error, active, last_import_run_id)
+        VALUES($1,$2,$3,$4,'ANTEROS-Import','anteros',$5,$6,$7,$8,$9,true,$10)
+        ON CONFLICT (product_code, kind, ref) DO UPDATE SET sort = EXCLUDED.sort, purpose = EXCLUDED.purpose, title = EXCLUDED.title, active = true,
+          last_import_run_id = EXCLUDED.last_import_run_id, updated_at = now(),
+          copy_status = CASE WHEN pim_product_assets.origin_url = EXCLUDED.origin_url AND pim_product_assets.copy_status IN ('kopiert', 'verweis') THEN pim_product_assets.copy_status ELSE EXCLUDED.copy_status END,
+          copy_error = CASE WHEN pim_product_assets.origin_url = EXCLUDED.origin_url AND pim_product_assets.copy_status IN ('kopiert', 'verweis') THEN pim_product_assets.copy_error ELSE EXCLUDED.copy_error END,
+          origin_url = EXCLUDED.origin_url
+        WHERE pim_product_assets.source = 'anteros'`,
+      p.code, m.art, m.datei, m.sort, m.zweck, m.titel, m.url, status, m.art === 'bild' && !m.url ? 'Keine Adresse: Im Export fehlt MIME_ROOT.' : '', c.runId);
+    }
+    await w(`UPDATE pim_product_assets SET active = false, last_import_run_id = $3, updated_at = now() WHERE source = 'anteros' AND product_code = $1 AND active AND NOT (ref = ANY($2::text[]))`,
+      p.code, medien.map(m => m.datei), c.runId);
+  }
+  if (z.bilder || z.dokumente) c.melde({ stufe: 'hinweis', text: `${z.bilder} Bild${z.bilder === 1 ? '' : 'er'} und ${z.dokumente} Dokument${z.dokumente === 1 ? '' : 'e'} im Export. Bilder werden in den eigenen Speicher kopiert, Dokumente als Verweis gespeichert.` });
+  if (ohneAdresse) c.melde({ stufe: 'warnung', text: `${ohneAdresse} Bild${ohneAdresse === 1 ? '' : 'er'} ohne Adresse – im Export fehlt die Basisadresse (MIME_ROOT).` });
+}
+
 export async function laeufe(limit = 50) {
   return (await q.all('SELECT id, file_name, import_type, mode, source, scope, status, counts, started_by, created_at FROM pim_import_runs ORDER BY id DESC LIMIT $1', Math.max(1, Math.min(200, Math.trunc(limit))))).map(r => laufOut(r));
 }
@@ -242,13 +284,23 @@ function artikelOut(r, assets) {
     reihe: r.series_code, datenstatus: r.data_status, unvollstaendig: r.data_status !== 'vollstaendig', lebenszyklus: r.lifecycle, aktiv: r.active,
     abmessungen: { breiteMm: p.breite_mm ?? null, hoeheMm: p.hoehe_mm ?? null, tiefeMm: p.tiefe_mm ?? null }, farbeRal: p.ral ?? null, hoeheneinheiten: p.hoeheneinheiten ?? null,
     parameter: p, eigenschaften: Object.values(r.attributes || {}),
-    modell: a.find(x => x.kind === 'modell')?.ref || null, bilder: a.filter(x => x.kind === 'bild').map(x => x.ref), montage: a.find(x => x.kind === 'modell')?.mount || null,
+    modell: a.find(x => x.kind === 'modell')?.ref || null, bilder: bilderVon(a), foto: bilderVon(a)[0] || null, dokumente: dokumenteVon(a), montage: a.find(x => x.kind === 'modell')?.mount || null,
   };
 }
+/** Bilder eines Artikels als eigene Adressen: aus ANTEROS nur, was schon in den eigenen Speicher kopiert ist (/media/<id>/bild);
+    von Hand gepflegte Zeilen wie eingetragen. ANTEROS-Bilder zuerst (Hauptbild vorn). @param {any[]} a @returns {string[]} */
+const bilderVon = a => {
+  const hand = a.filter(x => x.kind === 'bild' && x.source !== 'anteros').map(x => String(x.ref));
+  // Im Konfigurator zugeordnetes Bild (eigene Adresse) zuerst – es ersetzt das Bild aus ANTEROS
+  return [...hand.filter(u => u.startsWith('/media/')), ...a.filter(x => x.kind === 'bild' && x.source === 'anteros' && x.asset_id).map(x => `/media/${x.asset_id}/bild`),
+    ...hand.filter(u => !u.startsWith('/media/'))];
+};
+/** Dokumente (Datenblätter, Anleitungen): Adresse bei ANTEROS bzw. von Hand eingetragen @param {any[]} a */
+const dokumenteVon = a => a.filter(x => x.kind === 'datenblatt').map(x => ({ titel: String(x.title || x.ref), zweck: String(x.purpose || ''), url: String(x.origin_url || x.ref) }));
 async function assetMap() {
   /** @type {Map<string, any[]>} */
   const m = new Map();
-  for (const a of await q.all('SELECT product_code, kind, ref, mount FROM pim_product_assets ORDER BY sort, id')) (m.get(a.product_code) || m.set(a.product_code, []).get(a.product_code))?.push(a);
+  for (const a of await q.all('SELECT product_code, kind, ref, mount, source, purpose, title, origin_url, asset_id, copy_status FROM pim_product_assets WHERE active ORDER BY sort, id')) (m.get(a.product_code) || m.set(a.product_code, []).get(a.product_code))?.push(a);
   return m;
 }
 /** @param {{ reihe?: string, suche?: string, alle?: boolean }} [f] */
@@ -307,6 +359,19 @@ export async function assetSetzen(code, b, von) {
   if (!['modell', 'bild', 'datenblatt'].includes(art) || !ref) throw new HttpError(400, 'Art (modell, bild, datenblatt) und Verweis sind nötig.', { hinweis: 'Für 3D-Modelle den Dateinamen oder die Adresse aus der Medienverwaltung eintragen.', code: 'pim_asset' });
   await q.run(`INSERT INTO pim_product_assets(product_code, kind, ref, mount, sort, updated_by) VALUES($1,$2,$3,$4,$5,$6)
     ON CONFLICT (product_code, kind, ref) DO UPDATE SET mount = EXCLUDED.mount, sort = EXCLUDED.sort, updated_by = EXCLUDED.updated_by, updated_at = now()`, code, art, ref, JSON.stringify(b.montage || {}), Math.trunc(Number(b.sort) || 0), von);
+}
+/** Bild eines Artikels im Konfigurator festlegen (Galerie im Bearbeiten-Modus): ersetzt frühere Zuordnungen von Hand;
+    leere Adresse = zurück zum Bild aus ANTEROS. Nur Bilder der Medienbibliothek (/media/<id>/bild). Nie gelöscht, nur inaktiv.
+    @param {string} code @param {string} url @param {string} von */
+export async function bildSetzen(code, url, von) {
+  if (!(await q.one('SELECT 1 AS x FROM pim_products WHERE code = $1', code))) throw new HttpError(404, 'Diesen Artikel gibt es in den ANTEROS-Daten nicht.', { code: 'unbekannt' });
+  const m = /^\/media\/([a-z0-9]{6,30})\/bild$/.exec(String(url || ''));
+  if (url && !m) throw new HttpError(400, 'Bitte ein Bild aus der Medienbibliothek wählen.', { hinweis: 'Erwartet wird eine Adresse wie /media/<id>/bild.', code: 'pim_bild' });
+  if (m && !(await q.one('SELECT 1 AS x FROM assets WHERE id = $1', m[1]))) throw new HttpError(404, 'Dieses Bild gibt es nicht.', { code: 'datei_fehlt' });
+  await q.run(`UPDATE pim_product_assets SET active = false, updated_by = $2, updated_at = now() WHERE product_code = $1 AND kind = 'bild' AND source = 'manuell' AND active AND ref <> $3`, code, von, url || '');
+  if (m) await q.run(`INSERT INTO pim_product_assets(product_code, kind, ref, sort, updated_by, source, asset_id, active) VALUES($1,'bild',$2,-1,$3,'manuell',$4,true)
+    ON CONFLICT (product_code, kind, ref) DO UPDATE SET active = true, asset_id = EXCLUDED.asset_id, sort = -1, updated_by = EXCLUDED.updated_by, updated_at = now()`, code, url, von, m[1]);
+  return { code, bild: url || null };
 }
 /** @param {{ produkt?: string, reihe?: string, zubehoer?: string, mengeMin?: number, mengeMax?: number | null, bedingungen?: object, montagepositionen?: unknown[], abhaengigkeiten?: unknown[], notiz?: string }} b @param {string} von */
 export async function regelSetzen(b, von) {
@@ -395,7 +460,11 @@ async function gruppeBauen(s, o = {}) {
   }
   const produktId = o.produktId || s.product_id || std?.produktId || `rack-${slug(s.code)}`;
   const name = o.name || s.product_name || std?.name || s.title || s.name || s.code;
-  const out = rackProduktAusPim({ basis, reihe: { code: s.code, name: s.name, titel: s.title, beschreibung: s.description }, artikel, produktId, name, preise,
+  // Bilder der bestellbaren Ausführungen (schon in den eigenen Speicher kopiert)
+  const am = await assetMap();
+  /** @type {Record<string, string[]>} */
+  const bilder = Object.fromEntries(rows.map(r => [String(r.code), bilderVon(am.get(r.code) || []).filter(u => u.startsWith('/media/'))]).filter(([, b]) => b.length));
+  const out = rackProduktAusPim({ basis, reihe: { code: s.code, name: s.name, titel: s.title, beschreibung: s.description }, artikel, produktId, name, preise, bilder,
     passt: (code, m) => rackVariante(modell, code, m) });
   return { ...out, modell, produktId, name };
 }
@@ -459,6 +528,10 @@ export async function gruppeAbgleichen(reiheCode, actor) {
   const def = /** @type {import('./domain.types.js').ProductDefinition} */ (/** @type {unknown} */ (out.definition));
   let p = await catalog.productRow(id), neu = false;
   const alt = /** @type {any} */ (p ? await catalog.publishedDefinition(id) : null);
+  // Was im Konfigurator eingerichtet wurde (Reihenfolge, Namen, Ausgeblendetes), kommt nicht aus ANTEROS und bleibt erhalten
+  if (alt?.anordnung) /** @type {any} */ (def).anordnung = alt.anordnung;
+  // Ohne Bilder aus ANTEROS bleiben die bisherigen Produktbilder (z. B. in der Produktpflege hinterlegt)
+  if (!(/** @type {any} */ (def).images || []).length && Array.isArray(alt?.images) && alt.images.length) /** @type {any} */ (def).images = alt.images;
   const vorher = new Set(/** @type {string[]} */ (alt?.rack?.articles || [])), jetzt = new Set(out.artikel);
   const pa = alt?.rack?.prices || {}, pn = out.definition.rack.prices;
   const basis = { reihe: reiheCode, produktId: id, name: out.name, artikel: out.artikel.length, hinzu: alt ? out.artikel.filter(c => !vorher.has(c)) : [], entfallen: [...vorher].filter(c => !jetzt.has(c)),
@@ -632,4 +705,33 @@ export function ensureStartdaten(o = {}) {
     return n;
   })().catch(e => { gestartet = null; console.error('ANTEROS-Startdaten nicht eingespielt:', /** @type {Error} */ (e).message); return 0; });
   return gestartet;
+}
+
+/* ---------------------------------------------------------------------
+   10. Bilder aus ANTEROS in den eigenen Speicher (das Herunterladen selbst steht in server/lib/pim-medien.js)
+   --------------------------------------------------------------------- */
+/** Noch zu kopierende Bilder (älteste zuerst) @param {number} [limit] @returns {Promise<{ id: number, code: string, datei: string, url: string }[]>} */
+export async function offeneMedien(limit = 20) {
+  return (await q.all(`SELECT a.id, a.product_code, a.ref, a.origin_url FROM pim_product_assets a JOIN pim_products p ON p.code = a.product_code
+    WHERE a.source = 'anteros' AND a.kind = 'bild' AND a.active AND a.copy_status = 'offen' ORDER BY a.id LIMIT $1`, Math.max(1, Math.min(200, Math.trunc(limit)))))
+    .map(r => ({ id: num(r.id), code: String(r.product_code), datei: String(r.ref), url: String(r.origin_url) }));
+}
+/** Ergebnis des Kopierens vermerken @param {number} id @param {{ assetId?: string, fehler?: string }} e */
+export async function medienErgebnis(id, e) {
+  if (e.assetId) await q.run(`UPDATE pim_product_assets SET asset_id = $2, copy_status = 'kopiert', copy_error = '', updated_at = now() WHERE id = $1 AND source = 'anteros'`, id, e.assetId);
+  else await q.run(`UPDATE pim_product_assets SET copy_status = 'fehler', copy_error = $2, updated_at = now() WHERE id = $1 AND source = 'anteros'`, id, String(e.fehler || 'Unbekannter Fehler').slice(0, 500));
+}
+/** Übersicht für Verwaltung und Kommandozeile */
+export async function medienStand() {
+  const r = await q.all(`SELECT kind, copy_status, count(*)::int AS n FROM pim_product_assets WHERE source = 'anteros' AND active GROUP BY kind, copy_status`);
+  const n = (/** @type {string} */ k, /** @type {string} */ st) => r.filter(x => x.kind === k && x.copy_status === st).reduce((a, x) => a + num(x.n), 0);
+  const fehler = (await q.all(`SELECT product_code, ref, copy_error FROM pim_product_assets WHERE source = 'anteros' AND active AND copy_status = 'fehler' ORDER BY id LIMIT 50`))
+    .map(x => ({ code: String(x.product_code), datei: String(x.ref), grund: String(x.copy_error) }));
+  return { bilder: { offen: n('bild', 'offen'), kopiert: n('bild', 'kopiert'), fehler: n('bild', 'fehler') }, dokumente: n('datenblatt', 'verweis'), fehler };
+}
+/** Darf ein Bild aus dem eigenen Speicher ohne Anmeldung ausgeliefert werden? Ja, wenn es zu einem aktiven ANTEROS-Artikel gehört.
+    @param {string} assetId */
+export async function pimBildFreigegeben(assetId) {
+  return !!(await q.one(`SELECT 1 AS ok FROM pim_product_assets a JOIN pim_products p ON p.code = a.product_code AND p.active
+    WHERE a.asset_id = $1 AND a.active AND a.kind = 'bild' LIMIT 1`, assetId));
 }
