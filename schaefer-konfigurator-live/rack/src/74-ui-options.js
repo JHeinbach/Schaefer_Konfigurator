@@ -464,6 +464,9 @@ function syncProductSections() {
   const echt = nurAnteros(App.state);
   const hatAuswahl = id => { try { return /data-set=/.test(STEP_RENDER[id]()); } catch (e) { return false; } };
   const grund = echt ? BASE_ACC.filter(st => ['model', 'size', 'acc'].includes(st.id) || (st.id !== 'fit' && hatAuswahl(st.id))) : BASE_ACC;
-  ACC.splice(0, ACC.length, ...Anordnung.abschnitte([...grund, ...sections]));
+  // Eigene Kategorien (z. B. Dach) stehen vor dem Zubehör; die Reihenfolge lässt sich im Bearbeiten-Modus ändern
+  const liste = [...grund], vorZub = liste.findIndex(st => st.id === 'acc');
+  liste.splice(vorZub < 0 ? liste.length : vorZub, 0, ...sections);
+  ACC.splice(0, ACC.length, ...Anordnung.abschnitte(liste));
   for (const g of ACC) SEC_TITLE[g.id] = Anordnung.titel(g.id, SEC_TITLE_GRUND[g.id]);
 }

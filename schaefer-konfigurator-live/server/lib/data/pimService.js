@@ -321,7 +321,10 @@ export async function schrank(code) {
     @param {string} code @param {{ kategorie?: string, suche?: string, eigenschaft?: string, nurMitModell?: boolean }} [f] */
 export async function zubehoer(code, f = {}) {
   const haupt = await schrank(code);
-  const rows = await q.all(`SELECT p.*, r.relation_type FROM pim_product_relations r JOIN pim_products p ON p.code = r.to_code WHERE r.from_code = $1 AND r.active AND p.active ORDER BY p.code`, code);
+  // Zubehör gilt für die ganze Produktreihe: Beziehungen eines Schranks der Reihe gelten für alle ihre Schränke
+  const rows = await q.all(`SELECT DISTINCT ON (p.code) p.*, r.relation_type FROM pim_product_relations r JOIN pim_products p ON p.code = r.to_code
+    JOIN pim_products h ON h.code = r.from_code
+    WHERE r.active AND p.active AND (r.from_code = $1 OR ($2::text IS NOT NULL AND h.series_code = $2 AND h.active)) ORDER BY p.code`, code, haupt.reihe || null);
   const assets = await assetMap();
   const regeln = await q.all(`SELECT * FROM pim_configuration_rules WHERE product_code = $1 OR series_code = $2`, code, haupt.reihe);
   const regelFuer = (/** @type {string} */ ac) => { const x = regeln.find(r => r.accessory_code === ac && r.product_code) || regeln.find(r => r.accessory_code === ac); return x ? regelOut(x) : null; };
@@ -391,7 +394,12 @@ export async function regelSetzen(b, von) {
    --------------------------------------------------------------------- */
 /** Alle aktiven Zubehörartikel als Katalogeinträge für die Rack-Engine (Server). Unbekannte Artikel würden dort sonst still verworfen. */
 export async function zubehoerFuerEngine() {
-  const rows = await q.all(`SELECT p.code, p.name, p.description, r.from_code FROM pim_products p JOIN pim_product_relations r ON r.to_code = p.code AND r.active AND r.relation_type = 'ACC' WHERE p.active ORDER BY p.code, r.from_code`);
+  // Für jeden Schrank der Reihe des Hauptartikels (Zubehör gilt reihenweit), ohne Reihe nur für den Hauptartikel
+  const rows = await q.all(`SELECT DISTINCT p.code, p.name, p.description, s.code AS from_code FROM pim_product_relations r
+    JOIN pim_products p ON p.code = r.to_code AND p.active
+    JOIN pim_products h ON h.code = r.from_code
+    JOIN pim_products s ON s.code = h.code OR (h.series_code IS NOT NULL AND s.series_code = h.series_code AND s.kind = 'schrank' AND s.active)
+    WHERE r.active AND r.relation_type = 'ACC' ORDER BY p.code, s.code`);
   const gr = await gruppenMap();
   /** @type {Map<string, { id: string, name: string, code: string, fuer: string[], cat: string, sub: string, fest: boolean }>} */
   const m = new Map();
