@@ -46,55 +46,17 @@ Andere Ordner im Repository (`archiv/SCHAEFER Konfigurator-Plattform`, `archiv/S
 13. Jede Quelldatei beginnt mit einem Kopfkommentar samt **„Inhalt“** (Formatprüfung). Deutsche, einfache Sprache in Oberfläche und Kommentaren.
 14. **Keine Daten verlieren, kein Reset** (Jakob, 19.10.2026): Migrationen ab 0006 ergänzen nur – kein `DROP TABLE/COLUMN`, kein `TRUNCATE`, kein `DELETE FROM` auf Fachdaten (geprüft von `tests/datenschutz.test.mjs`). Löschen in der Oberfläche bleibt möglich, die Datenbank legt aber vorher eine Kopie in den Papierkorb (`deleted_records`, Trigger aus 0006); Löschen aus Routen mit `trashService.withActor(user.email, …)`, damit „gelöscht von“ stimmt. Der lokale Server ersetzt seine Datenbank beim Start nicht mehr; `npm run daten:holen` sichert den bisherigen Stand nach `data/pglite-sicherungen/`.
 
-## 5. Verzeichnisbaum (wo liegt was)
+## 5. Was man dem Verzeichnis nicht ansieht
 
-```
-schaefer-konfigurator-live/
-├─ AGENTS.md, CLAUDE.md          Arbeitsregeln (diese Datei)
-├─ api/index.js                  Vercel-Funktion → server/app.js
-├─ middleware.js                 Vercel: Entwickler-Zugangsschutz für alle Seiten
-├─ konfigurator/                 Bausteine der Konfigurator-Seite (werden zu public/konfigurator.html gebaut)
-├─ rack/                         Rack-Konfigurator (Bereich IT-Racks): src/NN-*.js + Bilder, NUR über server/lib/rack.js; Engine server/lib/rack-engine.js
-├─ public/                       statische Seiten: konfigurator.html (erzeugt), portal.html, intern/, zugang.html
-│  └─ assets/js/                 ui.js, stage.js, builders/ (3D-Baukästen), intern/ (Mitarbeiterbereich)
-│                                anordnung.js (Anordnung des Produkts anwenden), bearbeiten/ (Bearbeiten-Modus im Konfigurator, nur Mitarbeiter)
-├─ shared/                       läuft in Browser UND Server: engine.js (Regel-Engine), product-check.js, anordnung.js (Anordnung im Konfigurator),
-│                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import)
-├─ server/
-│  ├─ app.js, local.js           Anfrageverarbeitung (Vercel + lokal), lokaler Server
-│  ├─ api/                       Routen: auth.js, public.js (Katalog, Portal, Export), staff.js (Mitarbeiterbereich)
-│  └─ lib/
-│     ├─ db.js                   Postgres/PGlite-Treiber, Migrationen, SK-Fehlercodes
-│     ├─ data/                   SERVICE-LAYER (einziger Ort für SQL) + Typen (*.d.ts)
-│     ├─ auth.js, permissions.js Anmeldung, Sitzungen, Rollen/Rechte
-│     ├─ mail.js, mail-vorlagen.js  E-Mail-Versand (SMTP, lokal Postausgang) und E-Mail-Vorlagen
-│     ├─ assets.js, storage.js, glb-*.js   Medien (Upload, Optimierung, Blob)
-│     ├─ exporters.js, tables.js Exporte (JSON, Excel, SAP-CSV, IDoc), CSV/XLSX
-│     ├─ import/                 PIM-Exporte lesen (ohne SQL, ohne KI): pim-lesen.js, pim-zuordnung.js, anteros-lesen.js (XLSX/CSV/XML → Datensätze; Import: docs/ANTEROS-IMPORT.md)
-│     ├─ config.js, http.js      Umgebungsvariablen, HTTP-Baukasten
-├─ supabase/
-│  ├─ migrations/0001_initial_schema.sql   Schema (Tabellen, Funktionen, Sichten, RLS)
-│  ├─ migrations/0002_security_hardening.sql  search_path, FK-Indizes, Supabase-Hilfsfunktion
-│  ├─ seed.sql                   ERZEUGT: Katalog + fiktive Testdaten (npm run db:seed-sql)
-│  └─ legacy/                    Upgrade der ersten Live-Datenbank
-├─ data/seed/products/*.json     Produktdefinitionen (Quelle der Erstbefüllung; _seedStatus, _sort)
-├─ data/ki-import/               Beispielprodukt für den KI-Prompt (muss fehlerfrei bleiben)
-├─ server/certs/                 öffentliches Supabase-Stammzertifikat (TLS-Prüfung ohne DATABASE_CA_CERT)
-├─ tools/                        build, check-format, migrate, admin, optimize-glb, catalog/import-plattform, catalog/ki-import, db/build-seed-sql
-├─ tests/                        api, database, legacy-upgrade, schema-files, engine, assets, ki-import
-└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, KI-IMPORT, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG
-```
+- `public/konfigurator.html` und `supabase/seed.sql` sind erzeugt – Quellen sind `konfigurator/NN-*.js` bzw. `npm run db:seed-sql`.
+- `rack/` (Bereich IT-Racks) wird nur über `server/lib/rack.js` eingebunden; Engine `server/lib/rack-engine.js`.
+- `data/ki-import/` enthält das Beispielprodukt für den KI-Prompt und muss fehlerfrei bleiben.
+- Bearbeiten-Modus im Konfigurator (nur Mitarbeiter): `public/assets/js/bearbeiten/`, Anordnung `shared/anordnung.js` + `public/assets/js/anordnung.js`.
 
 ## 6. Wichtige Befehle
 
 ```bash
-npm ci                     # Abhängigkeiten (Node 24)
 npm start                  # lokal http://localhost:5190 (PGlite in data/pglite)
-npm run dev                # wie start, mit Neustart bei Änderungen
-npm test                   # alle Tests
-npm run typecheck          # TypeScript-Prüfung (strict, checkJs) des Service-Layers
-npm run check              # Formatprüfung (auch Teil von build)
-npm run build              # Build für Vercel
 npm run migrate            # Migrationen + Startprodukte + Katalog-Projektion (DATABASE_URL)
 npm run db:seed-sql        # supabase/seed.sql neu erzeugen
 npm run catalog:import     # Produkte aus der Plattform übernehmen (ohne AST31)
