@@ -40,7 +40,7 @@ export function gleite(sammeln, umbau, { dauer = 300 } = {}) {
  *   ziele?: () => HTMLElement[],
  *   sofort?: boolean, oben?: () => number, geist?: (el: HTMLElement) => HTMLElement,
  *   beiStart?: () => void, beiLos?: () => void, beiEnde?: () => void,
- *   ablegen: (r: { abgebrochen: boolean, bewegt: boolean, ziel: HTMLElement | null, geklickt: boolean }) => void,
+ *   ablegen: (r: { abgebrochen: boolean, bewegt: boolean, ziel: HTMLElement | null, geklickt: boolean, begonnen: boolean }) => void,
  * }} o
  */
 export function ziehe(o) {
@@ -57,7 +57,9 @@ export function ziehe(o) {
     const r = el.getBoundingClientRect();
     griff = { x: Math.min(Math.max(zeiger.x - r.left, 0), r.width), y: Math.min(Math.max(zeiger.y - r.top, 0), r.height) };
     geist = o.geist ? o.geist(el) : el.cloneNode(true);
-    geist.classList.add('eb-geist'); geist.removeAttribute('id');
+    // Das Abbild ist nur ein Bild: keine Kennungen, damit kein Ereignis des Konfigurators es für das Original hält
+    geist.classList.add('eb-geist'); geist.setAttribute('aria-hidden', 'true');
+    for (const x of [geist, ...geist.querySelectorAll('*')]) for (const a of ['id', 'data-grp', 'data-sec', 'data-cat', 'data-set', 'data-act', 'data-info', 'data-acc', 'for', 'name']) x.removeAttribute(a);
     g0 = { left: zeiger.x - griff.x, top: zeiger.y - griff.y };
     Object.assign(geist.style, { left: g0.left + 'px', top: g0.top + 'px', width: r.width + 'px', height: o.geist ? '' : r.height + 'px' });
     o.schicht.append(geist);
@@ -128,8 +130,8 @@ export function ziehe(o) {
   function ende(abgebrochen) {
     if (beendet) return;
     beendet = true; clearTimeout(warte); cancelAnimationFrame(bild);
-    removeEventListener('pointermove', bewegung, true); removeEventListener('pointerup', hoch, true); removeEventListener('pointercancel', abbruch, true); removeEventListener('keydown', taste, true);
-    if (!aktiv) { o.ablegen({ abgebrochen: true, bewegt: false, ziel: null, geklickt: !abgebrochen }); return; }
+    removeEventListener('pointermove', bewegung, true); removeEventListener('pointerup', hoch, true); removeEventListener('pointercancel', abbruch, true); removeEventListener('keydown', taste, true); removeEventListener('blur', weg);
+    if (!aktiv) { o.ablegen({ abgebrochen: true, bewegt: false, ziel: null, geklickt: !abgebrochen, begonnen: false }); return; }
     if (o.beiLos) o.beiLos();   // sofort: der Klick, den der Browser nach dem Loslassen meldet, gehört zum Ziehen
     if (abgebrochen && bewegt && !o.ziele) { if (ursprung.danach && ursprung.danach.parentNode === ursprung.eltern) ursprung.danach.before(el); else ursprung.eltern.append(el); bewegt = false; }
     const zielEl = abgebrochen ? null : ziel;
@@ -137,13 +139,16 @@ export function ziehe(o) {
     const nach = (zielEl || el).getBoundingClientRect(), jetzt = geist.style.transform;
     const dx = nach.left - g0.left + (zielEl ? nach.width / 2 - geist.offsetWidth / 2 : 0), dy = nach.top - g0.top + (zielEl ? 8 : 0);
     const a = geist.animate([{ transform: jetzt, opacity: 1 }, { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${zielEl ? .7 : 1})`, opacity: zielEl ? 0 : 1 }], { duration: 220, easing: 'cubic-bezier(.2, .9, .3, 1.12)', fill: 'forwards' });
+    let erledigt = false;
     const fertig = () => {
+      if (erledigt) return; erledigt = true;
       geist.remove(); el.classList.remove('eb-platz', 'eb-quelle'); document.documentElement.classList.remove('eb-zieht');
       if (!abgebrochen) vibriere(10);
       if (o.beiEnde) o.beiEnde();
-      o.ablegen({ abgebrochen, bewegt, ziel: zielEl, geklickt: false });
+      o.ablegen({ abgebrochen, bewegt, ziel: zielEl, geklickt: false, begonnen: true });
     };
     a.onfinish = fertig; a.oncancel = fertig;
+    setTimeout(fertig, 340);   // Sicherung: im verdeckten Fenster meldet der Browser das Ende der Animation nicht
   }
   function bewegung(e) {
     if (e.pointerId !== pid) return;
@@ -160,8 +165,9 @@ export function ziehe(o) {
   function hoch(e) { if (e.pointerId === pid) ende(false); }
   function abbruch(e) { if (e.pointerId === pid) ende(true); }
   function taste(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ende(true); } }
+  const weg = () => ende(true);   // Fenster verlassen: nichts bleibt in der Luft hängen
 
-  addEventListener('pointermove', bewegung, true); addEventListener('pointerup', hoch, true); addEventListener('pointercancel', abbruch, true); addEventListener('keydown', taste, true);
+  addEventListener('pointermove', bewegung, true); addEventListener('pointerup', hoch, true); addEventListener('pointercancel', abbruch, true); addEventListener('keydown', taste, true); addEventListener('blur', weg);
   if (o.sofort) beginne();
   return { get aktiv() { return aktiv; } };
 }

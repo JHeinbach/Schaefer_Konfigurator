@@ -28,6 +28,7 @@ Eine Infrastruktur, zwei Bereiche: **Betriebseinrichtung** (Konfigurator `/`, Mi
 | `src/10…20` | Katalog, Artikel, Regeln, **Produkte aus der Datenbank (`13-produkte.js`)**, Prüfbericht und Stückliste |
 | `src/30…60` | 3D-Modelle, Bühne, Vorschaubilder, Exporte, Projekte auf diesem Gerät |
 | `src/70…79` | Oberfläche, **Konto (`75-konto.js`)**, Start |
+| `src/76-bearbeiten.js`, `src/02-bearbeiten.css` | **Konfigurator direkt bearbeiten**: Verbindung zum Bearbeiten-Modus (`public/assets/js/bearbeiten/`), der erst für Mitarbeiter mit Produktrechten nachgeladen wird. Die Anordnung des Produkts (`definition.anordnung`: Reihenfolge, Namen, Ausgeblendetes, Hinweise) wendet `public/assets/js/anordnung.js` in `renderAcc()` an – Bedienung: `docs/BEDIENUNG.md` Abschnitt 17 |
 | `src/01-schaefer-linie.css`, `src/77-design.js` | Zweite Designsprache **„SCHÄFER Linie“** (wie schaefer-it-systems.de: Open Sans, Linien statt Schatten, Abschnitte als Schritte oben). Standard bleibt „Werkstattlicht“; Umschalter unten in der Konfigurationsspalte und in der Fußzeile, Wahl je Gerät (`localStorage rk-design`), Adresse `?design=schaefer` bzw. `?design=klassisch`. `server/lib/rack.js` setzt alle `src/NN-*.css` in den Seitenkopf |
 | `assets/` | Laufzeitbilder (Ansichten, freigestellte Modelle/Vorlagen, Optionsbilder) |
 
@@ -38,6 +39,7 @@ Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`
 - Konfigurator: Bühne immer frei drehbar (kein „3D-Ansicht“-Knopf mehr); feste Ansichten in der Bildleiste sind Kamerafahrten; Abschnitte rechts führen die Kamera mit.
 - Speichern: Kunde → „Meine Konfigurationen“ (auch im Kundenportal); Mitarbeiter → Vorgang für einen Kunden. „Unverbindlich anfragen“ sendet an SCHÄFER (Kunde) bzw. speichert (Mitarbeiter).
 - Mitarbeiter im Konfigurator: Konto-Menü → „Als Vorlage für dieses Produkt speichern“ (landet im Entwurf), Produktpflege, Konfigurationen.
+- Mitarbeiter mit Produktrechten: Knopf „Konfigurator bearbeiten“ unten rechts – Abschnitte, Gruppen, Optionen und Zubehör direkt in der Kundenansicht anordnen, umbenennen, ausblenden; Entwurf → Veröffentlichen.
 - Produktpflege (`/rack/intern/produkte`): neues Produkt auf Basis eines Grundmodells oder als Kopie; Schritte Grunddaten, 3D-Darstellung, Auswahlmöglichkeiten, Regeln, Artikel & Preise, Prüfen & Veröffentlichen; „Im Konfigurator testen“ öffnet den Entwurfsstand (`/rack?entwurf=<Produkt>`).
 
 ## Ändern und prüfen

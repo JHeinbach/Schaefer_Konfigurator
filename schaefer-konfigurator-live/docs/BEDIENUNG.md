@@ -330,3 +330,31 @@ Ganze Umkleiden mit vielen Spinden planen – gemeinsam mit dem Vertrieb. Einsti
 Datenbank: Tabelle `room_projects` (Migration 0013 – 0012 ist für das Konfigurations-Studio vergeben), Dienst `server/lib/data/roomService.js`, Anfrage `server/lib/raum-anfrage.js`, Tests `tests/raumprojekte.test.mjs`.
 
 **Technik:** Seite `public/raum.html`, Module `public/assets/js/raum/` (`app.js` Steuerung, `szene3d.js` 3D-Bühne mit Instanzen je Spindart aus dem echten Baukasten `builders/locker.js`, `plan2d.js` Grundriss und Druckplan, `speicher.js`, `ki.js`), Geometrie/Fangen/Prüfungen in `shared/raumplan.js` (Tests `tests/raumplan.test.mjs`), Schnittstelle `server/api/raum.js` + `server/lib/raum-ki.js`.
+
+## 17. Konfigurator direkt bearbeiten (IT-Racks, seit 12.11.2026)
+
+Abschnitte, Gruppen und Optionen richten Mitarbeiter dort ein, wo Kunden sie sehen – ohne eigene Pflegemaske.
+
+**Einstieg** (Recht „produkte“): im Rack-Konfigurator unten rechts **Konfigurator bearbeiten**, im Konto-Menü, oder aus der Produktpflege (Schritt „Auswahlmöglichkeiten“ → „Im Konfigurator bearbeiten“, Adresse `/rack?p=<Produkt>&bearbeiten=1`). Oben erscheint die dunkle Bearbeiten-Leiste; violette Rahmen gehören zum Werkzeug, nicht zur Kundenansicht.
+
+| Was | Wie |
+|---|---|
+| Auswählen | anklicken (Telefon: antippen). Am Element erscheint eine kleine Werkzeugleiste. |
+| Verschieben | ziehen: Abschnitt am Kopf, Gruppe an ihrer Überschrift, Option direkt. Beim Ziehen klappt alles ein, die Nachbarn rücken zur Seite. Telefon: lange drücken, dann ziehen. Tastatur: Alt + Pfeiltasten. |
+| Umbenennen | Doppelklick auf den Text oder Stift (Enter). Leer lassen = wieder die Standardbezeichnung. |
+| Ausblenden | Auge (Entf). Ausgeblendetes bleibt beim Bearbeiten sichtbar (grau, „ausgeblendet“) und lässt sich wieder einblenden. |
+| „Weitere Optionen“ | Gruppe hinein- oder herausziehen bzw. Pfeil in der Werkzeugleiste. |
+| Hinweise | je Gruppe ein Hinweis unter den Optionen (Sprechblase); eigene Hinweis-Kästen über „Hinweis hinzufügen“ am Ende eines Abschnitts – verschiebbar wie Gruppen. |
+| Bild und Beschreibung | bei Kachel-Optionen: eigenes Bild hochladen, eigener Text für das Info-Blatt (i). |
+| Ausprobieren | Haken in der Werkzeugleiste wählt eine Option wie ein Kunde; „Vorschau“ in der Leiste zeigt die reine Kundenansicht des Entwurfs. |
+| Zurücksetzen | Pfeil am Element (nur dieses) oder „Mehr → Alles auf Standard zurücksetzen“. Strg/⌘ + Z macht Schritte rückgängig. |
+
+**Speichern und Veröffentlichen:** Jede Änderung landet sofort im **Entwurf** des Produkts (Anzeige in der Leiste). Kunden sehen sie erst nach **Veröffentlichen** (Recht „freigabe“) – dabei geht der ganze Entwurf als neue Version live, also auch offene Änderungen aus der Produktpflege. „Fertig“ beendet das Bearbeiten; ein offener Entwurf bleibt gespeichert. „Mehr → Entwurf verwerfen“ kehrt zum veröffentlichten Stand zurück. Solange ein Entwurf offen ist, überspringt der ANTEROS-Abgleich dieses Produkt (wie bisher).
+
+**Regeln, die immer gelten:** mindestens ein Abschnitt und eine Option je Gruppe bleiben sichtbar; eine ausgeblendete Option sieht ein Kunde weiter, solange sie in seiner Konfiguration gewählt ist. Ausblenden ändert nur das Angebot in der Auswahl – Regeln, Artikel und Preise bleiben unberührt (welche Breiten, Höhen, Tiefen und Farben es gibt, legt weiterhin „Ausführungen“ in der Produktpflege fest).
+
+**Zubehör:** Artikel im Abschnitt Zubehör lassen sich auf eine andere Gruppe ziehen, über „Verschieben nach“ einordnen (auch in eine neue Untergruppe) oder ausblenden; ausgeblendete stehen am Abschnitt unter „Ausgeblendetes Zubehör“. Das ist dieselbe Zuordnung wie unter ANTEROS-Daten → „Zubehör zuordnen“: Sie gilt **sofort und für alle Racks** (nicht Teil des Entwurfs) und braucht das Recht „freigabe“. Die Gruppen selbst lassen sich wie alle Gruppen umsortieren, umbenennen und ausblenden – das gehört zum Produkt.
+
+**Eigene Bereiche** (Leiste → „Mehr“): 3D-Darstellung, Ausführungen und eigene Merkmale, Artikel/Preise/Vorlagen und die ANTEROS-Daten bleiben in der Produktpflege – sie lassen sich nicht sinnvoll in der Kundenansicht einstellen.
+
+**Technik:** Die Anordnung ist ein Feld der Produktdefinition (`definition.anordnung`, Aufbau und Regeln in `shared/anordnung.js`; der Server bereinigt sie beim Speichern, der ANTEROS-Abgleich übernimmt sie in die neue Version). `public/assets/js/anordnung.js` legt sie über das fertige Markup eines Abschnitts. Der Bearbeiten-Modus (`public/assets/js/bearbeiten/editor.js`, `ziehen.js`, `public/assets/css/bearbeiten.css`) wird nur für Mitarbeiter nachgeladen; die Verbindung zum Rack-Konfigurator steht in `rack/src/76-bearbeiten.js`. Tests: `tests/anordnung.test.mjs`. Der Konfigurator Betriebseinrichtung nutzt dieselben Bausteine für Gruppen und Optionen, ist aber noch nicht angeschlossen.

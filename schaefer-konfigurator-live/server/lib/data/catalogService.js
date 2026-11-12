@@ -5,7 +5,7 @@
    Inhalt
      1. Lesen: Produktzeile, veröffentlichte Definition, Entwurf, Katalog für Kunden/Mitarbeiter
      2. Anlegen aus Vorlage (Spind-Baukasten, eigenes GLB, Bilder, leer)
-     3. Entwurf speichern – mit Konfliktschutz (Revision)
+     3. Entwurf speichern – mit Konfliktschutz (Revision); die Anordnung (shared/anordnung.js) wird dabei bereinigt
      4. Prüfen und veröffentlichen (Versionen unveränderlich); Status, Titelbild (Migration 0010), verwerfen, zurückholen
      5. Katalog-Projektion (components, Merkmale, Regeln, Artikeltabellen) über catalog_sync_projection()
      6. Erstbefüllung aus data/seed/products/*.json (fehlende Produkte, nie überschreiben)
@@ -28,6 +28,7 @@ import { audit } from './system.js';
 import { checkProduct, blocking } from '../../../shared/product-check.js';
 import { combinationCount, extendedNumber } from '../../../shared/engine.js';
 import { checkRackDefinition, rackDefinitions } from '../rack-engine.js';
+import { anordnungBereinigen } from '../../../shared/anordnung.js';
 
 /** @typedef {import('./database.types.js').Row<'products'>} ProductRow */
 /** @typedef {import('./domain.types.js').ProductDefinition} ProductDefinition */
@@ -198,7 +199,9 @@ const MAX_DEF_BYTES = 4 * 1024 * 1024;
 /** @param {string} id @param {ProductDefinition} def @param {Editor} actor @param {number | undefined} expectedRevision */
 export async function saveDraft(id, def, actor, expectedRevision) {
   if (!def || typeof def !== 'object' || Array.isArray(def)) throw new HttpError(400, 'Es wurden keine Produktdaten übermittelt.', { code: 'daten_fehlen' });
-  const json = JSON.stringify({ ...def, id, _draft: undefined, _version: undefined, _publishedAt: undefined });
+  // Anordnung (im Konfigurator bearbeitet): nur bekannte Felder, begrenzte Texte, Bilder nur von eigenen Adressen
+  const anordnung = anordnungBereinigen(/** @type {any} */ (def).anordnung) || undefined;
+  const json = JSON.stringify({ ...def, id, anordnung, _draft: undefined, _version: undefined, _publishedAt: undefined });
   if (json.length > MAX_DEF_BYTES) throw new HttpError(413, 'Die Produktdaten sind zu umfangreich (über 4 MB).', { hinweis: 'Meist liegt das an sehr großen Artikeltabellen. Bitte nicht lieferbare Kombinationen löschen oder Merkmale zusammenfassen.', code: 'zu_gross' });
   return tx(async () => {
     const p = await lockProduct(id);

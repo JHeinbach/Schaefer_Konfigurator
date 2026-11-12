@@ -59,7 +59,7 @@ const css = () => new Promise(fertig => {
 /** @param {Record<string, any>} host */
 export function createEditor(host) {
   const S = { aktiv: false, vorschau: false, zieht: false, id: '', produkt: null, def: null, revision: 0, entwurf: false, a: { v: 1 }, basis: 'null',
-    hist: [], fut: [], sel: null, hover: null, offen: false, laeuft: false, fehler: null, timer: 0, wechselt: false, durchlass: false, schlucke: false, bild: 0, bearbeitet: null };
+    hist: [], fut: [], sel: null, hover: null, zug: null, offen: false, laeuft: false, fehler: null, timer: 0, wechselt: false, durchlass: false, schlucke: false, bild: 0, bearbeitet: null };
   let root, leisteEl, hoverBox, wahlBox, tools, pop, meldung, popZu = null;
   const zeigtAlles = () => S.aktiv && !S.vorschau;
   const w = () => host.wurzel();
@@ -114,7 +114,7 @@ export function createEditor(host) {
     } else host.zeichnen();
   }
   function stoppe() {
-    S.aktiv = false; S.zieht = false; cancelAnimationFrame(S.bild); clearTimeout(S.timer);
+    S.aktiv = false; S.zieht = false; S.zug = null; cancelAnimationFrame(S.bild); clearTimeout(S.timer);
     binde(false);
     document.documentElement.classList.remove('eb-an', 'eb-vorschau', 'eb-zieht');
     if (root) root.remove();
@@ -224,8 +224,10 @@ export function createEditor(host) {
     S.hover = null;
     if (S.sel) { S.sel.el = finde(S.sel); if (!S.sel.el) S.sel = null; werkzeug(); }
   }
-  function takt() {
-    S.bild = requestAnimationFrame(takt);
+  /** Rahmen und Werkzeugleiste an ihre Elemente legen – im Bildtakt und sofort nach jeder Änderung */
+  function takt() { S.bild = requestAnimationFrame(takt); lege(); }
+  function lege() {
+    if (!S.aktiv || !root) return;
     const an = zeigtAlles() && !S.zieht;
     rahmen(hoverBox, an && S.hover && !gleich(S.hover, S.sel) && !S.bearbeitet ? S.hover : null);
     rahmen(wahlBox, an ? S.sel : null);
@@ -252,18 +254,18 @@ export function createEditor(host) {
   }
   function werkzeug() {
     const z = S.sel;
-    if (!z || !z.el) { tools.dataset.leer = '1'; tools.hidden = true; return; }
+    if (!z || !z.el) { tools.dataset.leer = '1'; tools.hidden = true; lege(); return; }
     delete tools.dataset.leer;
     const A = S.a.abschnitte?.[z.sec], G = A?.gruppen?.[z.grp], O = G?.optionen?.[z.opt];
     const k = (act, symbol, titel, an = false) => `<button type="button" data-eb-act="${act}" title="${esc(titel)}" aria-label="${esc(titel)}"${an ? ' aria-pressed="true"' : ''}>${ic(symbol)}</button>`;
     const griff = `<button type="button" class="eb-griff" data-eb-griff title="Ziehen, um zu verschieben (Alt + Pfeiltasten)" aria-label="Verschieben">${ic('griff')}</button><b>${NAME[z.art]}</b>`;
     const auge = aus => k('aus', aus ? 'augeZu' : 'auge', aus ? 'Für Kunden wieder einblenden' : 'Für Kunden ausblenden (Entf)', aus);
     let h = '';
-    if (z.art === 'abschnitt') h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + auge(!!A?.aus) + (z.sec === 'acc' && host.zubehoer?.darf ? k('zubehoerAus', 'liste', 'Ausgeblendetes Zubehör') : '') + (A ? k('zurueck', 'zurueck', 'Diesen Abschnitt auf Standard zurücksetzen') : '');
+    if (z.art === 'abschnitt') h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + auge(!!A?.aus) + (z.sec === 'acc' && host.zubehoer?.darf ? k('zubehoerAus', 'liste', 'Ausgeblendetes Zubehör') : '') + (A ? k('zurueck', 'zurueck', 'Abschnitt samt Gruppen und Optionen auf Standard zurücksetzen') : '');
     else if (z.art === 'gruppe') {
       const unten = !!z.el.closest('details.grp-more');
       h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + k('hinweis', 'notiz', 'Hinweis unter der Gruppe', !!G?.hinweis)
-        + k('mehr', unten ? 'hoch' : 'runter', unten ? 'In den Hauptbereich holen' : 'Unter „Weitere Optionen“ einordnen') + auge(!!G?.aus) + (G ? k('zurueck', 'zurueck', 'Diese Gruppe auf Standard zurücksetzen') : '');
+        + k('mehr', unten ? 'hoch' : 'runter', unten ? 'In den Hauptbereich holen' : 'Unter „Weitere Optionen“ einordnen') + auge(!!G?.aus) + (G ? k('zurueck', 'zurueck', 'Gruppe samt Optionen auf Standard zurücksetzen') : '');
     } else if (z.art === 'option') {
       h = griff + k('umbenennen', 'stift', 'Umbenennen (Enter)') + (z.el.querySelector('.tl-img, .rw-img') ? k('bild', 'bild', 'Bild ändern', !!O?.bild) : '')
         + (z.el.querySelector('.ib[data-info]') ? k('text', 'text', 'Beschreibung im Info-Blatt', !!O?.text) : '') + k('waehlen', 'haken', 'Zum Ausprobieren auswählen') + auge(!!O?.aus) + (O ? k('zurueck', 'zurueck', 'Diese Option auf Standard zurücksetzen') : '');
@@ -273,6 +275,7 @@ export function createEditor(host) {
       h = fest ? `<b>${NAME.zubehoer}</b><span class="eb-fest">${esc(fest)}</span>` : griff + k('verschieben', 'wechsel', 'In eine andere Gruppe verschieben') + k('zubehoerWeg', 'auge', 'Ausblenden – gilt sofort für alle Racks');
     }
     if (tools.innerHTML !== h) tools.innerHTML = h;
+    lege();
   }
 
   /* ---------- 5. Verschieben ---------- */
@@ -298,22 +301,23 @@ export function createEditor(host) {
     if (unten === (el.dataset.ebGrund === 'mehr')) delete G.mehr; else G.mehr = unten;
   }
   function starteZiehen(e, z, sofort = false) {
+    if (S.zug) return;   // ein Zug zur Zeit
     const s = z.el.closest('.cat[data-sec]');
     const basis = { ereignis: e, el: z.el, schicht: root, sofort, oben: () => leisteEl.offsetHeight, beiLos: () => beiLos() };
     const beiLos = () => { S.schlucke = true; setTimeout(() => { S.schlucke = false; }, 500); };
-    const fertig = (r, merke) => { S.zieht = false; if (r.geklickt) return; if (r.bewegt && !r.abgebrochen) aendere(merke); else host.zeichnen(); };
+    const fertig = (r, merke) => { S.zug = null; S.zieht = false; if (!r.begonnen) return; if (r.bewegt && !r.abgebrochen) aendere(merke); else host.zeichnen(); };
     if (z.art === 'abschnitt') {
       if (!sofort && !e.target.closest('.cat-h')) return;
-      ziehe({ ...basis, kandidaten: () => [...w().querySelectorAll('.cat[data-sec]')],
+      S.zug = ziehe({ ...basis, kandidaten: () => [...w().querySelectorAll('.cat[data-sec]')],
         geist: el => { const g = el.cloneNode(true); g.querySelectorAll('.cat-b, .cat-sum, .cat-summary').forEach(x => x.remove()); return g; },
         beiStart: () => { S.zieht = true; kompakt(w(), 'eb-kompakt', z.el, true); }, beiEnde: () => kompakt(w(), 'eb-kompakt', z.el, false),
         ablegen: r => fertig(r, a => { a.reihenfolge = [...w().querySelectorAll('.cat[data-sec]')].map(x => x.dataset.sec); }) });
     } else if (z.art === 'gruppe' || z.art === 'baustein') {
       if (z.art === 'gruppe' && !sofort && !e.target.closest('summary')) return;
       let zone = null, box = null, offen = false;
-      ziehe({ ...basis, kandidaten: () => [...s.querySelectorAll('details.grp[data-grp]:not(.grp-more), [data-eb-baustein]')],
+      S.zug = ziehe({ ...basis, kandidaten: () => [...s.querySelectorAll('details.grp[data-grp]:not(.grp-more), [data-eb-baustein]')],
         behaelter: () => [box ? (box.querySelector(':scope > .gb') || box) : zone].filter(Boolean),
-        geist: el => { const g = el.cloneNode(true); g.removeAttribute('open'); return g; },
+        geist: el => { const g = el.cloneNode(true); g.querySelectorAll('.gb').forEach(x => x.remove()); return g; },
         beiStart: () => {
           S.zieht = true; box = mehrBox(s);
           if (box) { offen = box.open; box.open = true; }
@@ -325,14 +329,14 @@ export function createEditor(host) {
     } else if (z.art === 'option') {
       const kasten = z.el.parentNode, liste = () => [...kasten.children].filter(x => x.matches('[data-eb-opt]')), g = z.el.closest('details.grp');
       const raster = liste().some((x, i, l) => i && x.offsetTop === l[i - 1].offsetTop);
-      ziehe({ ...basis, raster, kandidaten: liste, beiStart: () => { S.zieht = true; },
+      S.zug = ziehe({ ...basis, raster, kandidaten: liste, beiStart: () => { S.zieht = true; },
         ablegen: r => fertig(r, a => { gruppeVon(a, z.sec, z.grp).reihenfolge = optionKeys(g); }) });
     } else if (z.art === 'zubehoer') {
       const eigene = z.el.closest('details.grp');
       if (!host.zubehoer.darf || !host.zubehoer.code(z.id) || !eigene) return;
-      ziehe({ ...basis, ziele: () => [...s.querySelectorAll('details.grp[data-grp]')].filter(g => g !== eigene && host.zubehoer.zielVon(g.dataset.grp)),
+      S.zug = ziehe({ ...basis, ziele: () => [...s.querySelectorAll('details.grp[data-grp]')].filter(g => g !== eigene && host.zubehoer.zielVon(g.dataset.grp)),
         beiStart: () => { S.zieht = true; kompakt(s, 'eb-kompakt-g', eigene, true); }, beiEnde: () => kompakt(s, 'eb-kompakt-g', eigene, false),
-        ablegen: r => { S.zieht = false; if (r.geklickt) return; host.zeichnen(); if (r.ziel) zubehoerNach(z.id, host.zubehoer.zielVon(r.ziel.dataset.grp), host.zubehoer.zielVon(eigene.dataset.grp)); } });
+        ablegen: r => { S.zug = null; S.zieht = false; if (!r.begonnen) return; host.zeichnen(); if (r.ziel) zubehoerNach(z.id, host.zubehoer.zielVon(r.ziel.dataset.grp), host.zubehoer.zielVon(eigene.dataset.grp)); } });
     }
   }
   /** Tastatur: Alt + Pfeil rückt die Auswahl um einen Platz */
@@ -362,7 +366,7 @@ export function createEditor(host) {
     Object.assign(feld.style, { font: cs.font, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight });
     root.append(feld);
     S.bearbeitet = { z, ziel, feld, alt };
-    textLage(); feld.focus();
+    lege(); feld.focus();
     const sel = getSelection(), r = document.createRange(); r.selectNodeContents(feld); sel.removeAllRanges(); sel.addRange(r);
     feld.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); beendeText(true); } else if (e.key === 'Escape') { e.preventDefault(); beendeText(false); } });
     feld.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ')); });
@@ -606,8 +610,8 @@ export function createEditor(host) {
   }
   function schliessePop() { if (popZu) { popZu(); popZu = null; } if (pop) { pop.hidden = true; pop.innerHTML = ''; } }
   let meldeT = 0;
-  function melde(text, { art = '', ms = 5000, aktion = '', tun = null } = {}) {
-    clearTimeout(meldeT);
+  function melde(text, { art = '', ms = 0, aktion = '', tun = null } = {}) {
+    clearTimeout(meldeT); ms ||= aktion ? 10000 : 5000;   // mit „Rückgängig“ bleibt die Meldung länger stehen
     meldung.className = 'eb-meldung' + (art ? ' eb-' + art : '');
     meldung.innerHTML = `<span>${esc(text)}</span>${aktion ? `<button type="button">${esc(aktion)}</button>` : ''}`;
     meldung.hidden = false;
@@ -621,7 +625,7 @@ export function createEditor(host) {
   function zeiger(e) {
     if (!zeigtAlles() || S.zieht || e.pointerType === 'touch') return;
     const z = root.contains(e.target) ? S.hover : zielVon(e.target);
-    if (!gleich(z, S.hover) || (z && z.el !== S.hover?.el)) S.hover = z;
+    if (!gleich(z, S.hover) || (z && z.el !== S.hover?.el)) { S.hover = z; lege(); }
   }
   function runter(e) {
     if (!zeigtAlles() || e.button > 0) return;
@@ -681,6 +685,7 @@ export function createEditor(host) {
     document[f]('pointermove', zeiger, true); document[f]('pointerdown', runter, true); document[f]('click', klick, true); document[f]('dblclick', doppel, true);
     document[f]('keydown', taste, true); document[f]('dragstart', keinZug, true); document[f]('contextmenu', keinMenue, true);
     document[f]('touchmove', keinWischen, { capture: true, passive: false });
+    window[f]('scroll', lege, { capture: true, passive: true }); window[f]('resize', lege);
   }
 
   return { start, ende, nachRender, zeigtAlles, get aktiv() { return S.aktiv; }, get zieht() { return S.zieht; }, get produktId() { return S.id; } };

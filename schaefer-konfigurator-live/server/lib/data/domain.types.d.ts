@@ -49,6 +49,8 @@ export interface ProductDefinition {
   images?: string[]; groups?: Array<{ id: string; name: string }>; characteristics: Characteristic[]; rules: Rule[]; positions: Position[];
   pricing?: { currency?: string; vat?: number; source?: string }; numbering?: { prefix?: string; typeKey?: string; typeKeyPrefix?: string; typeKeyOrder?: string[] };
   model?: ProductModel; presets?: Array<{ id: string; name: string; description?: string; values: Record<string, string | number> }>;
+  /** Anordnung im Konfigurator (shared/anordnung.js): Reihenfolge, Bezeichnungen, Ausgeblendetes, eigene Hinweise */
+  anordnung?: Record<string, unknown>;
   /** Nur in data/seed/products/*.json: Startzustand und Reihenfolge bei der Erstbefüllung */
   _seedStatus?: 'live' | 'offline' | 'entwurf'; _sort?: number;
   /** Datenherkunft der Startdatei (Migration 0016): echt = aus echten Unterlagen */

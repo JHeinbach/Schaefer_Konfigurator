@@ -1,3 +1,11 @@
+<!-- claude:konfigurator-direkt-bearbeiten-20261112:start -->
+## Konfigurator direkt in der Kundenansicht bearbeiten (IT-Racks) – 12.11.2026, Claude Code
+
+- **Auftrag (Jakob):** Wie bei Shopify: Abschnitte und Auswahlmöglichkeiten direkt im Konfigurator anordnen und ändern statt in einer eigenen Pflegemaske; schönes Verschieben; eigener Bereich für 3D und Ähnliches.
+- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 17. Anordnung als Feld der Produktdefinition (`definition.anordnung`), Entwurf → Veröffentlichen wie bisher. Angeschlossen ist der Rack-Konfigurator; Betriebseinrichtung noch nicht.
+- **Branch:** `feat/konfigurator-direkt-bearbeiten` (baut auf `feat/intern-rework` auf), PR offen. Nicht gemergt (Merge nach `main` = live).
+<!-- claude:konfigurator-direkt-bearbeiten-20261112:end -->
+
 <!-- claude:intern-rework-20261110:start -->
 ## Mitarbeiterbereich: neue Gestaltung, ANTEROS-Seite mit Reitern und Zuordnen per Ziehen – 10.11.2026, Claude Code
 

@@ -161,6 +161,9 @@ STEP_RENDER.acc = () => {
   // wortweise suchen (alle Begriffe müssen vorkommen, Reihenfolge egal) – wie die Ausstattungssuche
   if (q) { const words = q.split(/\s+/).filter(Boolean); items = items.filter(p => { const t = (p.name + ' ' + p.id + ' ' + (p.sub || '') + ' ' + Object.values(p.specs || {}).join(' ')).toLowerCase(); return words.every(w => t.includes(w)); }); }
   const groups = new Map(); items.forEach(p => { const k = `${CATS[p.cat].name} · ${p.sub || 'Allgemein'}`; if (!groups.has(k)) { groups.set(k, []); ACC_GRUPPEN['acc:' + k] = { cat: p.cat, sub: p.sub || 'Allgemein', name: k }; } groups.get(k).push(p); });
+  // Feste Reihenfolge der Gruppen: nach Bereich, darin nach Name – unabhängig davon, welcher Artikel zuerst kommt
+  const catOrder = Object.keys(CATS), sorted = [...groups].sort((a, b) => catOrder.indexOf(a[1][0].cat) - catOrder.indexOf(b[1][0].cat) || a[0].localeCompare(b[0], 'de'));
+  groups.clear(); for (const [k, list] of sorted) groups.set(k, list);
   const chips = [['fit', `Alle passenden`, all.length], ['in', 'In der Konfiguration', inCfg.length], ...cats.map(c => [c, CATS[c].name, all.filter(p => p.cat === c).length])];
   let html = `<div class="search">${icon('search', 's')}<input id="accQ" type="search" placeholder="Artikel, Artikelnummer oder Merkmal suchen" value="${esc(u.accQ)}" aria-label="Zubehör durchsuchen"></div>
     <div class="chips" style="margin-top:12px">${chips.map(([k, n, c]) => `<button class="chip" data-act="accCat" data-arg="${k}" aria-pressed="${u.accCat === k}">${esc(n)} <span class="c">${c}</span></button>`).join('')}</div>`;

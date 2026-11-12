@@ -96,17 +96,19 @@ function flach(o, vor = '', out = {}) {
     verschachtelte Auswahl ({ pdu: { cls, count, id } }) → nur die Felder, in denen sich die Optionen unterscheiden.
     @param {{ patch: Record<string, any>, schalter?: boolean }[]} optionen @returns {string[]} */
 export function optionSchluessel(optionen) {
+  /** @type {{ fest?: string, tief?: Record<string, string> }[]} */
   const roh = optionen.map(({ patch, schalter }) => {
     const e = Object.entries(patch || {});
     if (schalter) return { fest: e.map(([k]) => k).sort().join('+') };
     const einfach = e.filter(([, v]) => v === null || typeof v !== 'object');
     return einfach.length ? { fest: einfach.map(([k, v]) => `${k}=${v}`).sort().join('|') } : { tief: flach(patch) };
   });
-  const tief = roh.filter(r => r.tief).map(r => r.tief), alle = [...new Set(tief.flatMap(Object.keys))];
+  const tief = /** @type {Record<string, string>[]} */ (roh.map(r => r.tief).filter(Boolean)), alle = [...new Set(tief.flatMap(t => Object.keys(t)))];
   const verschieden = alle.filter(k => new Set(tief.map(t => t[k])).size > 1), nutze = verschieden.length ? verschieden : alle;
   const gesehen = new Map();
   return roh.map(r => {
-    const k = (r.fest ?? nutze.filter(f => f in r.tief).sort().map(f => `${f}=${r.tief[f]}`).join('|')).slice(0, MAX.schluessel - 6) || '?';
+    const t = r.tief || {};
+    const k = (r.fest ?? nutze.filter(f => f in t).sort().map(f => `${f}=${t[f]}`).join('|')).slice(0, MAX.schluessel - 6) || '?';
     const n = gesehen.get(k) || 0; gesehen.set(k, n + 1);
     return n ? `${k}#${n + 1}` : k;
   });
@@ -129,12 +131,12 @@ export function planGruppen(A, gruppen, bearbeiten = false) {
   // Eigene Hinweise stehen ohne festen Platz am Ende des Hauptbereichs
   const haupt = gruppen.filter(g => !g.mehr).map(g => g.key), grund = [...haupt, ...bausteine, ...gruppen.filter(g => g.mehr).map(g => g.key)];
   const nat = new Map(gruppen.map(g => [g.key, g]));
-  const out = { haupt: [], mehr: [] };
+  const out = { haupt: /** @type {Record<string, any>[]} */ ([]), mehr: /** @type {Record<string, any>[]} */ ([]) };
   for (const key of ordne(grund, A?.reihenfolge)) {
-    if (key.startsWith(BAUSTEIN) && !nat.has(key)) { const id = key.slice(BAUSTEIN.length), b = A.bausteine[id]; out.haupt.push({ key, baustein: { id, titel: b.titel || '', text: b.text || '' } }); continue; }
-    const g = A?.gruppen?.[key] || {}, mehr = typeof g.mehr === 'boolean' ? g.mehr : nat.get(key).mehr;
+    if (key.startsWith(BAUSTEIN) && !nat.has(key)) { const id = key.slice(BAUSTEIN.length), b = A?.bausteine?.[id] || {}; out.haupt.push({ key, baustein: { id, titel: b.titel || '', text: b.text || '' } }); continue; }
+    const g = A?.gruppen?.[key] || {}, grundMehr = !!nat.get(key)?.mehr, mehr = typeof g.mehr === 'boolean' ? g.mehr : grundMehr;
     if (g.aus && !bearbeiten) continue;
-    (mehr ? out.mehr : out.haupt).push({ key, titel: g.titel || '', hinweis: g.hinweis || '', aus: !!g.aus, mehr, grundMehr: nat.get(key).mehr });
+    (mehr ? out.mehr : out.haupt).push({ key, titel: g.titel || '', hinweis: g.hinweis || '', aus: !!g.aus, mehr, grundMehr });
   }
   return out;
 }
@@ -145,7 +147,7 @@ export function planOptionen(G, optionen, bearbeiten = false) {
   const nat = new Map(optionen.map(o => [o.key, o]));
   const alle = ordne(optionen.map(o => o.key), G?.reihenfolge).map(key => { const o = G?.optionen?.[key] || {}; return { key, titel: o.titel || '', bild: o.bild || '', text: o.text || '', aus: !!o.aus }; });
   if (bearbeiten) return alle;
-  const sichtbar = alle.filter(o => !o.aus || nat.get(o.key).gewaehlt);
+  const sichtbar = alle.filter(o => !o.aus || nat.get(o.key)?.gewaehlt);
   return (sichtbar.length ? sichtbar : alle).map(o => ({ ...o, aus: false }));
 }
 

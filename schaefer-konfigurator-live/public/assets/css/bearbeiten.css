@@ -109,9 +109,10 @@ html.eb-an #pbody .cat.eb-aus { opacity: .55; filter: saturate(.25); }
 html.eb-an #pbody details.grp.eb-aus > :is(summary, .gb) { opacity: .5; filter: saturate(.2); }
 html.eb-an #pbody .cat.eb-aus > .cat-h h2::after, html.eb-an #pbody details.grp.eb-aus > summary .gt::after { content: 'ausgeblendet'; flex: none; margin-left: 4px; padding: 2px 8px; border-radius: 99px; color: #fff; background: #15191E; font: 600 11px/1.5 var(--font, system-ui); letter-spacing: .01em; }
 html.eb-an #pbody [data-eb-opt].eb-aus { opacity: .42; filter: grayscale(1); outline: 1.5px dashed #69727C; outline-offset: 2px; }
-#pbody .eb-neu { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 40px; margin: 16px 0 0; border: 1.5px dashed var(--eb-linie); border-radius: 10px; color: var(--eb-tief); background: var(--eb-zart); font: 600 13px/1 var(--font, system-ui); transition: background-color .16s, border-color .16s; }
+html.eb-an #pbody [data-eb-opt].eb-aus, html.eb-an #pbody [data-eb-opt].eb-aus :is(.tl-t, .rw-t) { text-decoration: line-through; }
+#pbody .eb-neu { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 36px; margin: 16px 0 0; border: 1.5px dashed rgba(107, 78, 255, .28); border-radius: 10px; color: var(--eb-tief); background: transparent; opacity: .8; font: 600 13px/1 var(--font, system-ui); transition: background-color .16s, border-color .16s; }
 #pbody .eb-neu::before { content: '+'; font-size: 17px; font-weight: 400; }
-#pbody .eb-neu:hover { border-color: var(--eb); background: rgba(107, 78, 255, .14); }
+#pbody .eb-neu:hover { opacity: 1; border-color: var(--eb); background: var(--eb-zart); }
 
 /* ---------- 6. Verschieben ---------- */
 html.eb-zieht, html.eb-zieht * { cursor: grabbing !important; }
@@ -139,5 +140,13 @@ html.eb-zieht body { -webkit-user-select: none; user-select: none; }
   .eb-l-modus span, .eb-l-zu span, .eb-l-breit span, .eb-stand { display: none; }
   .eb-leiste { gap: 6px; padding: 0 8px; } .eb-l-pri { padding: 0 12px !important; }
   .eb-l-wer { flex: 1; }
+}
+@media (max-width: 480px) {
+  .eb-l-wer { display: none; }
+  .eb-leiste { gap: 3px; padding: 0 6px; } .eb-l-rechts { gap: 1px; }
+  .eb-leiste button { height: 34px; padding: 0 8px; } .eb-l-k { width: 32px; } .eb-l-breit { width: 32px !important; padding: 0 !important; }
+  .eb-l-modus button { height: 30px; padding: 0 9px; }
+  .eb-l-pri { margin-left: 3px; padding: 0 10px !important; font-size: 12.5px; }
+  .eb-werkzeug b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .eb-leiste, .eb-werkzeug, .eb-pop, .eb-meldung { animation: none; } }
