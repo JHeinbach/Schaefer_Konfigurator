@@ -7,6 +7,7 @@
      3. Import: Bilder werden kopiert (eigene Adresse), Dokumente nur als Verweis, Fehler mit Grund, nie etwas deaktiviert
      4. Auslieferung: Zubehör mit foto, Bild ohne Anmeldung abrufbar, Schrankbilder im Produkt der Produktgruppe
      5. Wiederholung lädt nichts erneut; entfallene Bilder werden inaktiv; von Hand gepflegte Zeilen bleiben
+     6. Galerie im Bearbeiten-Modus: Bild zuordnen (PUT …/artikel/:code/bild), zurück auf ANTEROS, Eingabeprüfung
    Netzwerk: fetch wird für den ANTEROS-Server durch Testbilder ersetzt – es geht keine Anfrage nach außen.
    ===================================================================== */
 import test from 'node:test';
@@ -137,4 +138,22 @@ test('Wiederholung lädt nichts erneut; entfallene Bilder werden inaktiv; Produk
   assert.equal(a.foto, 'https://intern.example/hand.webp');
   // Schrank kam in b2.xml nicht vor: sein Bild bleibt
   assert.equal((await catalog.publishedDefinition(ID)).images.length, 1);
+});
+
+test('Galerie: Bild im Konfigurator zuordnen ersetzt das ANTEROS-Bild; leer = wieder ANTEROS; nur eigene Bilder', async () => {
+  // Bild in die Medienbibliothek laden (wie die Galerie im Bearbeiten-Modus)
+  const up2 = await admin.post('/api/intern/medien?name=galerie.png', await sharp({ create: { width: 20, height: 20, channels: 3, background: '#123456' } }).png().toBuffer(), RACK);
+  assert.equal(up2.status, 200, up2.text);
+  const url = up2.j.item.url;
+  const setze = (code, u) => admin.put(`/api/intern/pim/artikel/${code}/bild`, { url: u }, RACK);
+  // ANTEROS-Bild wieder aktiv machen (Test davor hat es entfernt)
+  assert.equal((await up('importieren', 'b.xml', ERSTE)).status, 200);
+  const anteros = (await zubehoer()).foto;
+  assert.equal((await setze(ZUB, url)).status, 200);
+  assert.equal((await zubehoer()).foto, url, 'zugeordnetes Bild steht vorn');
+  assert.equal((await (await unlocked(B)).get(url, { raw: true })).status, 200, 'ohne Anmeldung abrufbar');
+  assert.equal((await setze(ZUB, '')).status, 200);
+  assert.equal((await zubehoer()).foto, anteros, 'leer = wieder das Bild aus ANTEROS');
+  assert.equal((await setze(ZUB, 'https://example.org/x.png')).status, 400);
+  assert.equal((await setze('B000000', url)).status, 404);
 });

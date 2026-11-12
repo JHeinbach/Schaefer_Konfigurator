@@ -220,6 +220,7 @@ const Previews = (() => {
   function vergiss(id) {
     cache.delete(id);
     document.querySelectorAll('[data-pv]').forEach(el => { if (el.dataset.pv === id) { el.classList.remove('has', 'foto'); el.innerHTML = ''; } });
+    observe(document.body);
   }
   return { request, observe, cache, build, prefetchAll, vergiss };
 })();
