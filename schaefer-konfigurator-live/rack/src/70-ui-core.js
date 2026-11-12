@@ -263,7 +263,7 @@ function secSummary(id) {
     case 'model': return configTitleShort(s);
     case 'size': return `${fmtDims(nominalDims(s))} · ${s.he} HE · ${COLORS[s.color].name}`;
     case 'doors': return s.series === 'nt' ? (s.doorFront === 'perf' ? 'Stahltür perforiert' : 'Glastür ESG 4 mm') : `${DOORS[s.doorFront].name}${s.doorStyle === 'double' ? (s.series === 'px' ? '' : ' (zweiflügelig)') : ''} · ${s.cooling === 'backCooler' ? 'BackCooler' : DOORS[s.doorRear].name}${s.series === 'px' && s.doorStyle === 'double' ? ' (zweiflügelig)' : ''}`;
-    case 'setup': if (nurAnteros(s)) return `Seitenwände ${{ closed: 'beidseitig', none: 'ohne' }[s.sides] || ''}`; return `${BASES[s.base].name}${s.series !== 'nt' ? ` · Seitenwände ${{ closed: 'beidseitig', bay: 'angereiht', none: 'ohne' }[s.sides]}` : ''}`;
+    case 'setup': return `${BASES[s.base].name}${s.series !== 'nt' ? ` · Seitenwände ${{ closed: 'beidseitig', bay: 'angereiht', none: 'ohne' }[s.sides]}` : ''}`;
     case 'climate': return s.model === 'is1network' ? (s.cooling === 'roof2' ? '2 Aktivlüfter im Dach' : 'ohne Lüfter') : `${COOLING[s.cooling].name}${m.coolW ? ` · ${coolNote(s.cooling) ? '≈' : 'bis'} ${fmtKW(m.coolW)}` : ''}${s.containment !== 'none' ? ` · ${s.containment === 'cold' ? 'Kaltgang' : 'Warmgang'}einhausung` : ''}`;
     case 'power': { const pp = pduProduct(s); return pp ? `${s.pdu.count} × ${pp.name}` : PDU_CLASSES[s.pdu.cls].name; }
     case 'security': return `${LOCKS[s.lock].name}${s.series !== 'nt' && s.rms !== 'none' ? ` · ${RMS_UNITS[s.rms].name}` : ''}`;
@@ -526,19 +526,20 @@ STEP_RENDER.size = () => {
     html += grp('Tiefe', `${fmtNum(s.depth)} mm`, chips(pv.depths.map(d => ({ t: fmtNum(d), s: 'mm', patch: { depth: d }, on: s.depth === d, label: `Tiefe ${fmtNum(d)} mm` }))));
     // 19"-Ebene: zwei einrastende Schieberegler statt Knopfreihen – Fachwissen, daher unter „Weitere Optionen“
     const opts = frontSpaceOptions(s), gaps = planeGapOptions(s).slice().sort((a, b) => a - b);
-    if (opts.length > 1) adv += grp('19"-Ebene', `vorne ${s.frontSpace} mm · hinten ${rearSpace(s)} mm`,
+    // Echte Daten: die 19"-Ebene ist kein Artikel in ANTEROS
+    if (opts.length > 1 && !nurAnteros(s)) adv += grp('19"-Ebene', `vorne ${s.frontSpace} mm · hinten ${rearSpace(s)} mm`,
       `<div class="snap-row"><div class="snap-l"><b>Abstand zur Front</b><span>Rangierraum vorne</span></div>${snap(opts.map(v => ({ t: `${v}`, patch: { frontSpace: v }, on: s.frontSpace === v, label: `Rangierraum ${v} mm` })), 'mm', 'Abstand der 19"-Ebene zur Front')}</div>`
       + (gaps.length > 1 && s.planes !== 1 ? `<div class="snap-row"><div class="snap-l"><b>Ebenenabstand</b><span>vordere zu hinterer Ebene</span></div>${snap(gaps.map(g => ({ t: `${g}`, patch: { planeGap: g }, on: planeGap(s) === g, label: `Ebenenabstand ${g} mm` })), 'mm', 'Ebenenabstand')}</div>` : ''), 'ebene');
   }
   html += grp('Farbe', `${COLORS[s.color].ral} ${COLORS[s.color].name}`, `<div class="swatches">${S.colors.map(c => { const on = s.color === c, { r, attrs } = feasAttr({ color: c }, `${COLORS[c].ral} ${COLORS[c].name}`, on); return `<div class="swatch ${r.st}" role="radio" ${attrs} aria-pressed="${on}" title="${esc(`${COLORS[c].ral} ${COLORS[c].name}`)}"><i style="background-color:${COLORS[c].hex}"></i><span>${COLORS[c].name}</span><small>${COLORS[c].ral}</small></div>`; }).join('')}</div>${S.colors.length === 1 ? `<p class="hint">${esc(MODELS[s.model].name)} gibt es in ${COLORS[S.colors[0]].ral} ${COLORS[S.colors[0]].name}.</p>` : ''}`);
-  if (S.bayable) {
+  // Echte Daten: mehrere Schränke nur, wenn ANTEROS den Anreihsatz für diesen Schrank führt
+  if (S.bayable && (!nurAnteros(s) || anterosOption(s, { racksPerRow: 2, sides: 'bay' }))) {
     adv += grp('Anzahl und Anordnung', `${s.racksPerRow * s.rows} ${s.racksPerRow * s.rows === 1 ? 'Schrank' : 'Schränke'}`, `<div class="row"><div class="l"><div class="t">Schränke je Reihe</div><div class="d">Verbindung mit Anreihsatz 506790200</div></div>${stepper('racksPerRow', s.racksPerRow, 1, 8)}</div>
       <div class="row"><div class="l"><div class="t">Reihen</div><div class="d">Zwei Reihen bilden einen Gang (Kalt- oder Warmgang)</div></div>${chips([{ t: '1', patch: { rows: 1 }, on: s.rows === 1, label: '1 Reihe' }, { t: '2', patch: { rows: 2 }, on: s.rows === 2, label: '2 Reihen' }])}</div>
       ${s.rows === 2 ? `<div class="row"><div class="l"><div class="t">Gangbreite</div></div>${chips([1000, 1200, 1800].map(a => ({ t: fmtNum(a), s: 'mm', patch: { aisleWidth: a }, on: s.aisleWidth === a, label: `Gangbreite ${fmtNum(a)} mm` })))}</div>` : ''}`);
   }
   // Kennwerte (Bestellnummer, Außenmaß, Traglast …) stehen in Zusammenfassung, PDF und „Technische Daten“ – nicht in der Auswahl
-  // Echte Daten: 19"-Ebene und Anreihung kommen nicht aus ANTEROS – keine weiteren Optionen
-  return html + (nurAnteros(s) ? '' : more('size', adv));
+  return html + more('size', adv);
 };
 
 /* ---------- Schritt 3: Türen & Dach ---------- */
@@ -566,12 +567,6 @@ STEP_RENDER.doors = () => {
 /* ---------- Schritt 4: Aufstellung ---------- */
 STEP_RENDER.setup = () => {
   const s = App.state, m = metrics(s), bases = baseOptions(s);
-  // Echte Daten: nur Seitenwände, und nur so, wie es Artikel in ANTEROS gibt
-  if (nurAnteros(s)) {
-    const seiten = anterosSeiten(s), name = { closed: 'Beidseitig', none: 'Ohne' };
-    return grp('Seitenwände', SIDES_NAMES[s.sides], seiten.length > 1 ? rows(seiten.map(sd => ({ patch: { sides: sd }, t: name[sd], d: sd === 'closed' ? 'Schrank mit Seitenwänden' : 'Schrank ohne Seitenwände', checked: s.sides === sd })))
-      : `<p class="std-note">${icon('check', 's')}<span>${s.sides === 'none' ? 'Ohne Seitenwände' : 'Mit Seitenwänden'} – diese Ausführung gibt es nur so.</span></p>`);
-  }
   let html;
   if (bases.length === 1) html = `<p class="std-note">${icon('check', 's')}<span>Serienmäßig: ${esc(BASES[bases[0]].name)}.</span></p>`;
   else html = grp('Aufstellung', BASES[s.base].name, tiles(bases.map(k => ({ patch: { base: k }, t: esc(k === 'plinth' && s.series === 'px' ? 'PX Sockel H 100' : BASES[k].name), d: esc(k === 'plinth' && s.series === 'px' ? '2 Blenden geschlossen, 2 perforiert' : BASES[k].sub), img: optImg('base', k), info: `base:${k}`, checked: s.base === k }))));
@@ -580,7 +575,9 @@ STEP_RENDER.setup = () => {
     const e = portfolioEntry(s), multi = s.racksPerRow * s.rows > 1;
     const opts = [{ patch: { sides: 'closed' }, t: 'Beidseitig', d: SERIES[s.series].sidesSplitRule ? 'ab 1.800 mm Höhe und 1.000 mm Tiefe vertikal geteilt' : 'innenliegend, verschraubt', checked: s.sides === 'closed' }];
     if (SERIES[s.series].bayable) opts.push({ patch: { sides: 'bay' }, t: 'Angereiht', d: multi ? (e && e.open ? 'Seitenwände nur an den Reihenenden' : 'mit Anreihsatz verbunden') : 'ab zwei Schränken je Reihe', checked: s.sides === 'bay' });
-    if (e && e.open) opts.push({ patch: { sides: 'none' }, t: 'Ohne', d: 'Schrank ohne Seitenwände (Katalogausführung)', checked: s.sides === 'none' });
+    if ((e && e.open) || anterosSeiten(s).includes('none')) opts.push({ patch: { sides: 'none' }, t: 'Ohne', d: 'Schrank ohne Seitenwände (Katalogausführung)', checked: s.sides === 'none' });
+    // Echte Daten: beidseitig nur, wenn es die Ausführung mit Seitenwänden als Artikel gibt
+    if (nurAnteros(s) && !anterosSeiten(s).includes('closed')) opts.shift();
     html += grp('Seitenwände', SIDES_NAMES[s.sides], rows(opts));
   }
   adv += grp('Zuladung', `${fmtNum(m.devKg)} kg`, meter('Einbauten / Belastbarkeit', m.devKg, m.loadKg || 1, 'kg'), 'gewicht');

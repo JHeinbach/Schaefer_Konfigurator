@@ -216,5 +216,10 @@ const Previews = (() => {
       await new Promise(r => request2(p.id, r));
     }
   }
-  return { request, observe, cache, build, prefetchAll };
+  /** Bild eines Artikels neu bestimmen (z. B. nach einer Zuordnung im Bearbeiten-Modus): Merker und gezeigte Bilder verwerfen */
+  function vergiss(id) {
+    cache.delete(id);
+    document.querySelectorAll('[data-pv]').forEach(el => { if (el.dataset.pv === id) { el.classList.remove('has', 'foto'); el.innerHTML = ''; } });
+  }
+  return { request, observe, cache, build, prefetchAll, vergiss };
 })();

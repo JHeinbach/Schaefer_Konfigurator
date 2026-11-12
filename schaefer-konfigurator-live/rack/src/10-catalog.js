@@ -522,7 +522,8 @@ function pduCandidates(s, cls = s.pdu.cls) {
 function pduOutletTotal(p) { return p ? p.pdu.c13 + p.pdu.c19 + p.pdu.sch : 0; }
 
 /* ---------- Normalisierung ---------- */
-function normalize(input) {
+/** opts.roh: ohne Einschränkung auf echte Daten (für die Prüfung einzelner Auswahlen in anterosOption) */
+function normalize(input, opts = {}) {
   const s = Object.assign(clone(BASE_STATE), clone(input));
   // beschädigte oder veraltete Daten (Projektdatei, Link) dürfen nie zum Absturz führen
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -576,7 +577,7 @@ function normalize(input) {
   if (s.model !== 'is1server' && s.model !== 'is1ip54' && s.model !== 'is1colo') s.roof = 'entry';
   // Seitenwände: „ohne“ nur, wo der Katalog den Schrank ohne Seitenwände führt
   if (!['closed', 'bay', 'none'].includes(s.sides)) s.sides = 'closed';
-  if (s.sides === 'none' && !(entry && entry.open)) s.sides = 'closed';
+  if (s.sides === 'none' && !(entry && entry.open) && !anterosSeiten(s).includes('none')) s.sides = 'closed';
   // Reihen / Anreihung / Einhausung
   if (!S.bayable) { s.racksPerRow = 1; s.rows = 1; }
   s.racksPerRow = Math.max(1, Math.min(8, s.racksPerRow | 0));
@@ -607,10 +608,19 @@ function normalize(input) {
   // Echte Daten (ANTEROS): nur, was importiert ist. Ausstattung aus dem Grundmodell (Türvarianten, Dach, Sockel, Kühlung,
   // Stromverteilung, Monitoring, Schloss, Brandschutz, Anreihung, Bestückung) gibt es im Export nicht – Serienstand, keine Extras.
   // Seitenwände: so, wie es Artikel gibt (beidseitig oder ohne). Gilt auch auf dem Server (Stückliste, Preise).
-  if (nurAnteros(s)) {
-    Object.assign(s, clone(NONE_EXTRAS), { roof: 'entry', doorStyle: 'single', base: bases[0], frontSpace: null, planeGap: null, devices: [] });
-    const seiten = anterosSeiten(s), wunsch = input && input.sides === 'none' ? 'none' : 'closed';
-    s.sides = seiten.includes(wunsch) ? wunsch : seiten[0] || 'closed';
+  // Auswahlen des Grundmodells bleiben, wenn ihr Artikel als ANTEROS-Zubehör des Schranks vorliegt (Sockel, Rollen, Lüfter …).
+  // Im Browser erst prüfen, wenn das Zubehör des Schranks geladen ist – sonst ginge eine gespeicherte Auswahl verloren.
+  if (!opts.roh && nurAnteros(s)) {
+    Object.assign(s, { frontSpace: null, planeGap: null, devices: [] });
+    if (s.sides !== 'bay') { const seiten = anterosSeiten(s), wunsch = input && input.sides === 'none' ? 'none' : 'closed'; s.sides = seiten.includes(wunsch) ? wunsch : seiten[0] || 'closed'; }
+    let bereit = true; try { bereit = typeof PIM === 'undefined' || PIM.geladen(articleNumber(s)); } catch (e) { bereit = true; }
+    if (bereit) for (const g of ECHT_GRUPPEN) {
+      if (g.every(k => JSON.stringify(s[k]) === JSON.stringify(ECHT_GRUND[k]))) continue;
+      // Mehrere Schränke nur angereiht (Anreihsatz aus ANTEROS); Seitenwände beidseitig/ohne regelt anterosSeiten()
+      if (g.includes('sides') && s.sides !== 'bay') { s.racksPerRow = 1; s.rows = 1; continue; }
+      if (!anterosOption(s, Object.fromEntries(g.map(k => [k, s[k]])))) for (const k of g) s[k] = clone(ECHT_GRUND[k]);
+    }
+    if (s.sides === 'closed' && !anterosSeiten(s).includes('closed') && anterosSeiten(s).includes('none')) s.sides = 'none';
   }
   // Regelwerk (Kühlung, Dach, Schloss, Einhausung, Zubehör) – mit Begründungen in s._fixed
   applyRules(s);

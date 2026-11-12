@@ -56,14 +56,31 @@ test('Konfigurator-API: Zubehör für B50720103325, ANTEROS-Namen', async () => 
   assert.equal((await k.get('/api/konfigurator/schraenke?reihe=is-1_serverracks')).j.items.length, 53);
 });
 
-test('Nur Importiertes: keine Ausstattung aus dem Grundmodell, Seitenwände laut Artikeln', async () => {
+test('Nur Importiertes: Auswahlen des Grundmodells nur mit ANTEROS-Artikel, Stückliste nur mit ANTEROS-Artikeln', async () => {
   const { evaluateRack } = await import('../server/lib/rack-engine.js');
   const extras = { width: 700, he: 43, depth: 1000, color: '9005', pdu: { cls: 'S', count: 2, id: '7860216' }, rms: 'rms842', sensors: { temp: 2 }, cooling: 'roof4',
-    lock: 'eWired', fire: 'fire1', base: 'castors', roof: 'closed', doorStyle: 'double', racksPerRow: 3, rows: 2, containment: 'cold', devices: [{ type: 'srv1', u: 5 }] };
-  const ev = evaluateRack(def, { ...extras, sides: 'none' }, 0).ev, v = ev.values;
-  assert.deepEqual([v.pdu.cls, v.rms, v.cooling, v.lock, v.fire, v.base, v.roof, v.doorStyle, v.racksPerRow, v.rows, v.containment], ['none', 'none', 'passive', 'std', 'none', 'feet', 'entry', 'single', 1, 1, 'none']);
+    lock: 'eWired', fire: 'fire1', base: 'castors', doorStyle: 'double', racksPerRow: 3, rows: 2, containment: 'cold', devices: [{ type: 'srv1', u: 5 }] };
+  const ev = evaluateRack(def, { ...extras, sides: 'closed' }, 0).ev, v = ev.values;
+  // ohne ANTEROS-Artikel: zurück auf den Grundstand
+  assert.deepEqual([v.pdu.cls, v.rms, v.lock, v.fire, v.roof, v.doorStyle, v.racksPerRow, v.rows, v.containment], ['none', 'none', 'std', 'none', 'entry', 'single', 1, 1, 'none']);
   assert.deepEqual(v.devices, []); assert.deepEqual(v.sensors, {});
-  assert.equal(v.sides, 'none', 'ohne Seitenwände gibt es als ANTEROS-Artikel');
-  assert.match(JSON.stringify(ev.numbers), /B50720103305/);
-  assert.doesNotMatch(JSON.stringify(ev), /7860216|RMS 842/, 'keine PDU und kein Monitoring in Stückliste oder Preisen');
+  // Lenkrollen (506790300) und Aktivlüfter (7719300) sind ANTEROS-Zubehör dieses Schranks: bleiben wählbar
+  assert.equal(v.base, 'castors'); assert.equal(v.cooling, 'roof4');
+  assert.equal(v.sides, 'closed');
+  const sap = Array.from(ev.bom.lines, l => l.sap);
+  assert.deepEqual(sap, ['B50720103325', '506790300', '7719300']);
+  // ohne Seitenwände: eigener Artikel (B50720103305) – für ihn liefert der Export keine Zubehör-Beziehungen, also nur Grundstand
+  const ohne = evaluateRack(def, { ...extras, sides: 'none' }, 0).ev;
+  assert.equal(ohne.values.sides, 'none'); assert.match(JSON.stringify(ohne.numbers), /B50720103305/);
+  assert.deepEqual([ohne.values.base, ohne.values.cooling], ['feet', 'passive']);
+  assert.doesNotMatch(JSON.stringify(ev), /7860216|6763200/, 'keine PDU, keine Anschlussleitung ohne ANTEROS-Eintrag');
+  // Sockel H 200 belüftet und Anreihung (Anreihsatz 506790200) ebenfalls aus ANTEROS
+  const sockel = evaluateRack(def, { width: 700, he: 43, depth: 1000, color: '9005', base: 'plinth200Vent', racksPerRow: 2, sides: 'bay' }, 0).ev;
+  assert.equal(sockel.values.base, 'plinth200Vent'); assert.equal(sockel.values.racksPerRow, 2);
+  assert.ok(sockel.bom.lines.some(l => l.sap === '506790200'));
+  // geschlossenes Dach: Artikel nicht in ANTEROS → Dach mit Kabeleinführung (Serie)
+  assert.equal(evaluateRack(def, { width: 700, he: 43, depth: 1000, color: '9005', roof: 'closed' }, 0).ev.values.roof, 'entry');
+  // anderer Schrank ohne Zubehör-Beziehungen: nur der Grundstand
+  const anders = evaluateRack(def, { width: 700, he: 43, depth: 1200, color: '9005', base: 'castors', cooling: 'roof2' }, 0).ev.values;
+  assert.deepEqual([anders.base, anders.cooling], ['feet', 'passive']);
 });

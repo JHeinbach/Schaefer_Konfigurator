@@ -22,7 +22,7 @@ export const findById = id => q.one('SELECT * FROM assets WHERE id = $1', String
 export const findBySha = sha => q.one('SELECT * FROM assets WHERE sha256 = $1 ORDER BY created_at LIMIT 1', sha);
 /** @param {'bild' | 'modell' | null} kind API-Art oder alle */
 export async function list(kind) {
-  const rows = kind ? await q.all('SELECT * FROM assets WHERE kind = $1 ORDER BY created_at DESC LIMIT 300', ASSET_KIND.db(kind)) : await q.all('SELECT * FROM assets ORDER BY created_at DESC LIMIT 300');
+  const rows = kind ? await q.all('SELECT * FROM assets WHERE kind = $1 ORDER BY created_at DESC LIMIT 1000', ASSET_KIND.db(kind)) : await q.all('SELECT * FROM assets ORDER BY created_at DESC LIMIT 300');
   return rows.map(toDto);
 }
 
