@@ -7,6 +7,7 @@
 
    {
      v: 1,
+     produktbild: '/media/<id>/bild',                    Bild des Produkts (Modellkarte, Produktübersicht); nur eigene Adressen
      reihenfolge: ['size', 'model', …],                 Abschnitte (nicht genannte folgen an ihrer Grundposition)
      abschnitte: { [abschnitt]: {
        titel, aus,                                       eigene Überschrift, ausgeblendet
@@ -66,7 +67,7 @@ export function anordnungBereinigen(roh) {
   if (!istObjekt(roh)) return null;
   const r = /** @type {Record<string, any>} */ (roh), abschnitte = {};
   for (const [k, v] of Object.entries(istObjekt(r.abschnitte) ? r.abschnitte : {}).slice(0, MAX.abschnitte)) { const a = schluesselOk(k) && abschnitt(v); if (a) abschnitte[k] = a; }
-  const out = kurz({ reihenfolge: liste(r.reihenfolge, MAX.abschnitte), abschnitte });
+  const out = kurz({ produktbild: bildErlaubt(r.produktbild) ? r.produktbild : '', reihenfolge: liste(r.reihenfolge, MAX.abschnitte), abschnitte });
   return out ? { v: 1, ...out } : null;
 }
 

@@ -492,8 +492,9 @@ STEP_RENDER.model = () => {
   const s = App.state;
   // Gewähltes Modell als ruhige Karte mit dem echten Produktfoto; gewechselt wird über die Produktwelt (Einblendung von links) –
   // früher standen hier alle sechs Modelle untereinander und machten den ersten Abschnitt sehr lang
-  // Echte Daten: Bild aus ANTEROS, sobald vorhanden
-  const P = productOf(s), photo = (nurAnteros(s) && P && P.image) || productPhotos({ rackModel: s.model })[0];
+  // Im Bearbeiten-Modus gewähltes Produktbild vor allem anderen; echte Daten: Bild aus ANTEROS, sobald vorhanden
+  const P = productOf(s), eigen = P && P.definition.anordnung && P.definition.anordnung.produktbild;
+  const photo = eigen || (nurAnteros(s) && P && P.image) || productPhotos({ rackModel: s.model })[0];
   let html = grp('Produkt', productName(s), `<div class="cur-model"><span class="cm-img"><img src="${esc(photo || (P && P.image) || modelImg(s.model))}" alt="" onerror="this.src='${esc(modelImg(s.model))}'"></span>
       <span class="cm-b"><span class="cm-t">${esc(productName(s))}${P && P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="cm-d">${esc((P && P.line) || MODELS[s.model].line)}</span>
       <button class="btn ghost sm" type="button" data-act="changeModel">${icon('grid', 's')} Modell wechseln</button></span>

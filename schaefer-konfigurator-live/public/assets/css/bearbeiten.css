@@ -171,5 +171,5 @@ html.eb-zieht body { -webkit-user-select: none; user-select: none; }
 .eb-bildwahl { width: min(420px, calc(100vw - 32px)); } .eb-gal-pop { max-height: 320px; margin: 10px -4px; overflow: auto; padding: 2px 4px; }
 .eb-pop:has(.eb-bildwahl) { width: min(452px, calc(100vw - 16px)); }
 /* Während ein Bild gezogen wird: mögliche Ziele zeigen */
-html.eb-bild-zieht #pbody .tl:has(.tl-img), html.eb-bild-zieht #pbody .rw:has(.rw-img), html.eb-bild-zieht #pbody .acc[data-acc] { outline: 1.5px dashed var(--eb-linie); outline-offset: 2px; }
+html.eb-bild-zieht #pbody .tl:has(.tl-img), html.eb-bild-zieht #pbody .rw:has(.rw-img), html.eb-bild-zieht #pbody .acc[data-acc], html.eb-bild-zieht #pbody .cur-model .cm-img { outline: 1.5px dashed var(--eb-linie); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .eb-gal { animation: none; } }
