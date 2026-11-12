@@ -23,9 +23,15 @@ const PIM = (() => {
       const items = r.ok ? ((await r.json()).items || []) : null;
       done.set(code, items);
       const p = typeof productOf === 'function' ? productOf(s) : null, echt = !!(p && p.articles && p.articles.length);
-      if (items && registerExternalProducts(items.map(a => ({ id: a.artikelId, name: a.name, code: a.code, text: a.beschreibung, fuer: [code], echt, cat: a.gruppe && a.gruppe.cat, sub: a.gruppe && a.gruppe.sub, fest: !!(a.gruppe && a.gruppe.fest), foto: a.foto || '' })))) {
-        if (typeof renderAll === 'function' && typeof App !== 'undefined' && App.state) renderAll();
+      const neu = items && registerExternalProducts(items.map(a => ({ id: a.artikelId, name: a.name, code: a.code, text: a.beschreibung, fuer: [code], echt, cat: a.gruppe && a.gruppe.cat, sub: a.gruppe && a.gruppe.sub, fest: !!(a.gruppe && a.gruppe.fest), foto: a.foto || '' })));
+      // Echte Daten: Erst jetzt steht fest, welche Auswahlen (Sockel, Rollen, Lüfter …) ANTEROS für diesen Schrank führt –
+      // den Stand einmal nachprüfen (z. B. gespeicherte PDU oder Monitoring ohne ANTEROS-Artikel entfällt), ohne Verlaufseintrag
+      const st = typeof App !== 'undefined' ? App.state : null;
+      if (echt && st && articleNumber(st) === code && typeof applyState === 'function') {
+        const n = normalize(st);
+        if (JSON.stringify(n) !== JSON.stringify(st)) { applyState(n); return; }
       }
+      if (neu && typeof renderAll === 'function' && st) renderAll();
     } catch { done.set(code, null); }
     finally { running.delete(code); }
   }
@@ -39,5 +45,7 @@ const PIM = (() => {
     const jetzt = new Set(list(code).map(a => a.artikelId));
     for (const id of vorher) if (!jetzt.has(id)) { const p = productById(id); if (p && p.pimFor) p.pimFor = p.pimFor.filter(c => c !== code); }
   }
-  return { ensure, list, neu };
+  /** Ist das Zubehör dieses Schranks geladen (oder der Abruf beendet)? Vorher prüft normalize() keine Zubehör-Auswahlen. */
+  const geladen = code => done.has(code);
+  return { ensure, list, neu, geladen };
 })();

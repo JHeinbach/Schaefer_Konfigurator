@@ -36,7 +36,9 @@ const Design = (() => {
   const LEAD_ECHT = {
     model: 'Das Produkt mit allen Ausführungen, die es laut Artikelstamm gibt.',
     size: 'Legen Sie Breite, Höhe, Tiefe und Farbe fest. Wählbar sind nur Maße, die es als Artikel gibt.',
-    setup: 'Mit oder ohne Seitenwände – so, wie es die gewählte Ausführung als Artikel gibt.',
+    setup: 'Aufstellung und Seitenwände – angeboten wird, was es für diesen Schrank als Artikel gibt.',
+    doors: 'Türen und Dach – angeboten wird, was es für diesen Schrank als Artikel gibt.',
+    climate: 'Klimatisierung – angeboten wird, was es für diesen Schrank als Artikel gibt.',
     acc: 'Zubehör, das zu diesem Schrank gehört.',
   };
   // lange, feine Pfeile wie in der Schrittführung der SCHÄFER-Website

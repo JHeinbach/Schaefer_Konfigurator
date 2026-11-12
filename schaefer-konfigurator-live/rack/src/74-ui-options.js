@@ -273,8 +273,19 @@ function feasAttr(patch, label, checked) {
   const r = checked ? { st: 'ok', delta: 0 } : Feas.eval(patch);
   return { r, attrs: `data-set="${attr(patch)}" data-label="${esc(label)}" data-feas="${r.st}" aria-checked="${!!checked}" tabindex="0"` };
 }
+/* Echte Daten (ANTEROS): nur Auswahlen anbieten, deren Artikel ANTEROS für diesen Schrank führt (anterosOption).
+   Bleibt nur die gewählte Möglichkeit übrig, gibt es nichts zu wählen – die Gruppe entfällt (leerer Inhalt → grp() liefert ''). */
+function echtFiltern(items, ist = it => it.checked) {
+  const s = App.state;
+  if (!s || !nurAnteros(s)) return items;
+  // „Angereiht“ setzt zwei Schränke voraus – geprüft wird der Anreihsatz bei mindestens zwei Schränken je Reihe
+  const pruef = p => (p && p.sides === 'bay' ? { ...p, racksPerRow: Math.max(2, s.racksPerRow) } : p);
+  const out = items.filter(it => ist(it) || anterosOption(s, pruef(it.patch)));
+  return out.length === 1 && ist(out[0]) ? [] : out;
+}
 // Optionskarte mit Bild (zwei Spalten): (i) oben links auf dem Bild, Name, Preis, Auswahlfeld unten links
 function tiles(items, cls = '', { multi = false } = {}) {
+  items = echtFiltern(items); if (!items.length) return '';
   return `<div class="tiles ${cls}">${items.map(it => {
     const { r, attrs } = feasAttr(it.patch, it.t, it.checked);
     return `<div class="tl ${it.checked ? 'on' : ''} ${r.st}" role="${multi ? 'checkbox' : 'radio'}" ${attrs}>
@@ -286,6 +297,7 @@ function tiles(items, cls = '', { multi = false } = {}) {
 }
 // Ausstattungszeile (Porsche-Liste: Auswahlfeld · Name · Info · Preis)
 function rows(items, { multi = false } = {}) {
+  items = echtFiltern(items); if (!items.length) return '';
   return `<div class="rws">${items.map(it => {
     const { r, attrs } = feasAttr(it.patch, it.t, it.checked);
     return `<div class="rw ${it.checked ? 'on' : ''} ${r.st}${multi ? ' multi' : ''}${it.img ? '' : ' noimg'}" role="${multi ? 'checkbox' : 'radio'}" ${attrs}>
@@ -297,6 +309,7 @@ function rows(items, { multi = false } = {}) {
 }
 // Maßwahl als Chips (ausgegraut = erfordert Änderungen, trotzdem wählbar)
 function chips(items) {
+  items = echtFiltern(items, it => it.on); if (!items.length) return '';
   return `<div class="chs">${items.map(it => { const { r, attrs } = feasAttr(it.patch, it.label || it.t, it.on); return `<div class="chp ${it.on ? 'on' : ''} ${r.st}" role="radio" ${attrs} title="${r.st === 'conflict' ? 'Erfordert Änderungen – anklicken für Details' : r.st === 'adjust' ? 'Passt mit automatischer Anpassung' : ''}">${it.t}${it.s ? `<small>${it.s}</small>` : ''}</div>`; }).join('')}</div>`;
 }
 // Maßwahl als einrastender Schieberegler (viele Werte in gleichen Schritten, z. B. 19"-Ebene) – wählt über [data-set] wie die Chips
@@ -311,6 +324,7 @@ function more(key, inner, count = 0) {
 }
 // Untergruppe (aufklappbar wie bei Porsche)
 function grp(title, val, inner, id) {
+  if (!inner) return '';
   const key = id || title, closed = App.ui.grpClosed && App.ui.grpClosed[key];
   return `<details class="grp" ${closed ? '' : 'open'} data-grp="${esc(key)}"><summary><span class="gt">${title}</span><span class="gv">${val || ''}</span><span class="gchev">${icon('down', 's')}</span></summary><div class="gb">${inner}</div></details>`;
 }
@@ -445,10 +459,11 @@ function syncProductSections() {
     SEC_TITLE_GRUND[g.id] = g.name; SEC_VIEW[g.id] = g.chars[0]?.view || 'hero';
     STEP_RENDER[g.id] = () => g.chars.map(renderRackCharacteristic).join('');
   }
-  // Echte Daten (ANTEROS): nur Abschnitte mit importierten Angaben – Modell, Maße & Farbe, Seitenwände, Zubehör
+  // Echte Daten (ANTEROS): Modell, Maße & Farbe, Zubehör immer; die übrigen Abschnitte nur, wenn sie eine Auswahl mit
+  // ANTEROS-Artikel enthalten (z. B. Sockel, Rollen, Aktivlüfter). Bestückung (Beispielgeräte) entfällt.
   const echt = nurAnteros(App.state);
-  SEC_TITLE_GRUND.setup = echt ? 'Seitenwände' : 'Aufstellung';
-  const grund = echt ? BASE_ACC.filter(st => ['model', 'size', 'setup', 'acc'].includes(st.id)) : BASE_ACC;
+  const hatAuswahl = id => { try { return /data-set=/.test(STEP_RENDER[id]()); } catch (e) { return false; } };
+  const grund = echt ? BASE_ACC.filter(st => ['model', 'size', 'acc'].includes(st.id) || (st.id !== 'fit' && hatAuswahl(st.id))) : BASE_ACC;
   ACC.splice(0, ACC.length, ...Anordnung.abschnitte([...grund, ...sections]));
   for (const g of ACC) SEC_TITLE[g.id] = Anordnung.titel(g.id, SEC_TITLE_GRUND[g.id]);
 }

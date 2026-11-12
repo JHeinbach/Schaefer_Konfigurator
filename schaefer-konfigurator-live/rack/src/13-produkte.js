@@ -10,7 +10,9 @@
      3. Einschränkungen: allowedEntry() (Portfolio, bei echten Daten nur vorhandene Maßkombinationen), allowedColors(), allowedNt()
         rack.articles: Bestellnummern, die es laut PIM (ANTEROS) wirklich gibt – articleStatus() meldet alles andere
         nurAnteros(s): Produkt aus echten ANTEROS-Daten – der Konfigurator bietet dann nur an, was importiert ist
-        (Maße, Farbe, Seitenwände laut Artikeln, Zubehör laut Beziehungen); alles andere aus dem Grundmodell entfällt
+        (Maße, Farbe, Seitenwände laut Artikeln, Zubehör laut Beziehungen).
+        anterosOption(s, patch): Eine Auswahl des Grundmodells (Sockel, Rollen, Lüfter, Anreihung, Dach …) gilt nur, wenn
+        die Stückliste dadurch einen Artikel bekommt, den ANTEROS für diesen Schrank führt (Artikel oder Zubehör-Beziehung)
      4. Merkmalsbewertung für SAP und Verlauf: rackSummary(state)
      5. Eindeutiger Schlüssel einer Auswahl: rackCanonical(state)
 
@@ -91,6 +93,42 @@ function rackDefinition(model) {
 /* ---------- 3. Einschränkungen je Produkt (leere Liste = alles aus dem Katalog) ---------- */
 /** Produkt aus echten ANTEROS-Daten (Bestellnummern laut Export): nur Importiertes ist wählbar */
 function nurAnteros(s) { const p = productOf(s); return !!(p && p.articles && p.articles.length); }
+/** Grundstand je Auswahl (ohne Extras); Gruppen gehören zusammen (Monitoring mit Sensoren, Anreihung) */
+const ECHT_GRUND = { base: 'feet', cooling: 'passive', roof: 'entry', doorStyle: 'single', lock: 'std', fire: 'none', rms: 'none', sensors: {},
+  pdu: { cls: 'none', count: 1, id: null }, containment: 'none', racksPerRow: 1, rows: 1, sides: 'closed' };
+// Reihenfolge: zuerst, was Schrankzahl und Ausführung bestimmt (Anreihung, Einhausung, Türen) – die übrigen Prüfungen
+// beziehen sich dann schon auf den endgültigen Schrank
+const ECHT_GRUPPEN = [['racksPerRow', 'rows', 'sides'], ['containment'], ['doorStyle'], ['roof'], ['base'], ['cooling'], ['lock'], ['fire'], ['rms', 'sensors'], ['pdu']];
+/** Führt ANTEROS diesen Artikel für den gewählten Schrank (Bestellnummer des Schranks oder Zubehör-Beziehung)? */
+function anterosBekannt(s, id) {
+  const p = productOf(s), a = String(id || ''); if (!p || !a) return false;
+  if (p.articles.includes(a) || p.articles.includes('B' + a)) return true;
+  const z = productById(a) || productById(a.replace(/^B(?=\d)/, ''));
+  let code = ''; try { code = articleNumber(s); } catch (e) { return false; }
+  return !!(z && (z.pimFor || []).includes(code));
+}
+/** Darf diese Auswahl beim echten Produkt angeboten werden? Ja, wenn sie dem Grundstand entspricht oder ihr neuer
+    Stücklistenartikel in ANTEROS geführt wird (Positionen ohne Bestellnummer schließen die Auswahl aus). */
+function anterosOption(s, patch) {
+  const keys = Object.keys(patch || {}).filter(k => k in ECHT_GRUND);
+  if (!keys.length || !nurAnteros(s)) return true;
+  if (keys.every(k => JSON.stringify(patch[k]) === JSON.stringify(ECHT_GRUND[k]))) return true;
+  const mit = normalize(Object.assign(clone(s), clone(patch)), { roh: true });
+  // Wahl nicht erreichbar (Regeln setzen sie zurück) oder sie erzwingt einen anderen Schrank: nicht anbieten
+  if (keys.every(k => JSON.stringify(mit[k]) === JSON.stringify(ECHT_GRUND[k]))) return false;
+  let vorherNr = '', mitNr = '';
+  try { vorherNr = articleNumber(s); mitNr = articleNumber(mit); } catch (e) { return false; }
+  if (mitNr !== vorherNr && !keys.some(k => k === 'sides' || k === 'doorStyle')) return false;
+  if (['width', 'he', 'depth', 'color'].some(k => mit[k] !== s[k])) return false;
+  const ohne = normalize(Object.assign(clone(mit), clone(Object.fromEntries(keys.map(k => [k, ECHT_GRUND[k]])))), { roh: true });
+  const vorher = new Set(bom(ohne, { roh: true }).lines.map(l => l.id));
+  const neu = bom(mit, { roh: true }).lines.filter(l => !vorher.has(l.id));
+  if (!neu.length || neu.some(l => !l.id)) return false;
+  // Nur ein anderer (vorhandener) Schrank, z. B. ohne Seitenwände: angeboten. Sonst muss ein Zubehörartikel aus ANTEROS dazukommen.
+  const p = productOf(s), schrank = l => p.articles.includes(l.id) || p.articles.includes('B' + l.id);
+  const extra = neu.filter(l => !schrank(l));
+  return extra.length ? extra.some(l => anterosBekannt(mit, l.id)) : true;
+}
 /** Seitenwände, die es bei diesen Maßen und dieser Farbe als ANTEROS-Artikel gibt (beidseitig/ohne) */
 function anterosSeiten(s) {
   const p = productOf(s); if (!p || !p.articles.length) return [];
