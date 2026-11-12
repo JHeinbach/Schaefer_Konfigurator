@@ -8,6 +8,7 @@
      4. Auslieferung: Zubehör mit foto, Bild ohne Anmeldung abrufbar, Schrankbilder im Produkt der Produktgruppe
      5. Wiederholung lädt nichts erneut; entfallene Bilder werden inaktiv; von Hand gepflegte Zeilen bleiben
      6. Galerie im Bearbeiten-Modus: Bild zuordnen (PUT …/artikel/:code/bild), zurück auf ANTEROS, Eingabeprüfung
+     7. Eigene Kategorie (Bearbeiten-Modus): Merkmal mit Möglichkeiten und zugeordnetem Zubehörartikel speichern, Stückliste
    Netzwerk: fetch wird für den ANTEROS-Server durch Testbilder ersetzt – es geht keine Anfrage nach außen.
    ===================================================================== */
 import test from 'node:test';
@@ -156,4 +157,28 @@ test('Galerie: Bild im Konfigurator zuordnen ersetzt das ANTEROS-Bild; leer = wi
   assert.equal((await zubehoer()).foto, anteros, 'leer = wieder das Bild aus ANTEROS');
   assert.equal((await setze(ZUB, 'https://example.org/x.png')).status, 400);
   assert.equal((await setze('B000000', url)).status, 404);
+});
+
+test('Eigene Kategorie im Bearbeiten-Modus: Möglichkeiten, Artikel aus dem Zubehör, Stückliste', async () => {
+  const id = 'rack-is1-anteros';
+  const r0 = (await admin.get(`/api/intern/produkte/${id}`, RACK)).j;
+  const def = { ...r0.definition,
+    groups: [...(r0.definition.groups || []), { id: 'k_dach', name: 'Dach' }],
+    characteristics: [...(r0.definition.characteristics || []), { id: 'k_dach', name: 'Dach', group: 'k_dach', type: 'choice', display: 'cards', sapName: 'RK_K_DACH', default: 'ohne',
+      values: [{ id: 'ohne', name: 'Ohne' }, { id: 'verbinder', name: 'Dachverbinder', description: 'Art.-Nr. 508080020' }] }],
+    positions: [...(r0.definition.positions || []), { id: 'p_k_dach_verbinder', role: 'option', group: 'Dach', sap: 'B508080020', text: 'IS-1 Anreihsatz Dachverbinder', qty: 1, when: [{ c: 'k_dach', in: ['verbinder'] }] }] };
+  const put = await admin.put(`/api/intern/produkte/${id}`, { definition: def, expectedRevision: r0.revision }, RACK);
+  assert.equal(put.status, 200, put.text);
+  const gespeichert = (await admin.get(`/api/intern/produkte/${id}`, RACK)).j.definition;
+  assert.equal(gespeichert.characteristics.find(c => c.id === 'k_dach').values.length, 2);
+  const { evaluateRack } = await import('../server/lib/rack-engine.js');
+  const wahl = { width: 700, he: 43, depth: 1000, color: '9005' };
+  const mit = evaluateRack(gespeichert, { ...wahl, k_dach: 'verbinder' }, 0).ev, ohne = evaluateRack(gespeichert, { ...wahl, k_dach: 'ohne' }, 0).ev;
+  assert.ok(mit.bom.lines.some(l => l.sap === 'B508080020'), 'gewählte Möglichkeit bringt ihren Artikel in die Stückliste');
+  assert.ok(!ohne.bom.lines.some(l => l.sap === 'B508080020'));
+  assert.ok(mit.bom.lines.some(l => /^B5072/.test(l.sap)), 'Schrank bleibt in der Stückliste');
+  // Veröffentlichen klappt (Prüfung der Produktdefinition ohne Fehler)
+  const pub = await admin.post(`/api/intern/produkte/${id}/veroeffentlichen`, { notiz: 'Kategorie Dach', expectedRevision: (await admin.get(`/api/intern/produkte/${id}`, RACK)).j.revision }, RACK);
+  assert.equal(pub.status, 200, pub.text);
+  assert.ok((await catalog.publishedDefinition(id)).characteristics.some(c => c.id === 'k_dach'));
 });

@@ -153,7 +153,13 @@ const COOLING_ARTS = new Set(Object.values(COOLING).map(c => c.art).filter(Boole
 const ALS_AUSWAHL = new Set(['plinth', 'plinthVent', 'plinth200', 'plinth200Vent', 'castors']);
 const accInStep = p => ['acc', 'inner', 'cable', 'network', 'power', 'cooling'].includes(p.cat) && !p.pdu
   && !(p.cat === 'cooling' && (p.sub !== 'Luftkühlung' || COOLING_ARTS.has(p.id)))
-  && !(App.state && nurAnteros(App.state) && (ALS_AUSWAHL.has(p.model) || p.id === '506790200'));
+  && !(App.state && nurAnteros(App.state) && (ALS_AUSWAHL.has(p.model) || p.id === '506790200'))
+  && !inKategorie(p);
+// Artikel, die einer Möglichkeit einer eigenen Kategorie zugeordnet sind (Bearbeiten-Modus), stehen dort – nicht doppelt im Zubehör
+function inKategorie(p) {
+  const pos = (App.state && productOf(App.state)?.definition.positions) || [];
+  return pos.some(x => { const c = String(x.sap || ''); return c === p.id || c === 'B' + p.id || (p.pimCode && c === p.pimCode); });
+}
 STEP_RENDER.acc = () => {
   const s = App.state, u = App.ui;
   const all = productsFor(s).filter(accInStep);
