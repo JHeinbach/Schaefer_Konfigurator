@@ -6,6 +6,8 @@
      2. Rack-Engine (Server): Beim echten Produkt gilt nur ANTEROS-Zubehör des gewählten Schranks;
         generiertes Katalog-Zubehör und Zubehör anderer Schränke wird entfernt
      3. Konfigurator-API liefert das Zubehör für B50720103325, andere Schränke haben (noch) keins
+     4. Nur Importiertes: Ausstattung aus dem Grundmodell (PDU, Monitoring, Kühlung, Sockel, Dach, Schloss, Anreihung,
+        Bestückung) entfällt auch auf dem Server; Seitenwände nur so, wie es Artikel gibt
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,4 +54,16 @@ test('Konfigurator-API: Zubehör für B50720103325, ANTEROS-Namen', async () => 
   assert.equal(z.items.find(i => i.code === 'B7968400').name, 'Kabelführungsbügel 90x330 verp');
   assert.equal((await k.get('/api/konfigurator/schraenke/B50720123325/zubehoer')).j.anzahl, 0);
   assert.equal((await k.get('/api/konfigurator/schraenke?reihe=is-1_serverracks')).j.items.length, 53);
+});
+
+test('Nur Importiertes: keine Ausstattung aus dem Grundmodell, Seitenwände laut Artikeln', async () => {
+  const { evaluateRack } = await import('../server/lib/rack-engine.js');
+  const extras = { width: 700, he: 43, depth: 1000, color: '9005', pdu: { cls: 'S', count: 2, id: '7860216' }, rms: 'rms842', sensors: { temp: 2 }, cooling: 'roof4',
+    lock: 'eWired', fire: 'fire1', base: 'castors', roof: 'closed', doorStyle: 'double', racksPerRow: 3, rows: 2, containment: 'cold', devices: [{ type: 'srv1', u: 5 }] };
+  const ev = evaluateRack(def, { ...extras, sides: 'none' }, 0).ev, v = ev.values;
+  assert.deepEqual([v.pdu.cls, v.rms, v.cooling, v.lock, v.fire, v.base, v.roof, v.doorStyle, v.racksPerRow, v.rows, v.containment], ['none', 'none', 'passive', 'std', 'none', 'feet', 'entry', 'single', 1, 1, 'none']);
+  assert.deepEqual(v.devices, []); assert.deepEqual(v.sensors, {});
+  assert.equal(v.sides, 'none', 'ohne Seitenwände gibt es als ANTEROS-Artikel');
+  assert.match(JSON.stringify(ev.numbers), /B50720103305/);
+  assert.doesNotMatch(JSON.stringify(ev), /7860216|RMS 842/, 'keine PDU und kein Monitoring in Stückliste oder Preisen');
 });

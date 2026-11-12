@@ -263,7 +263,7 @@ function secSummary(id) {
     case 'model': return configTitleShort(s);
     case 'size': return `${fmtDims(nominalDims(s))} · ${s.he} HE · ${COLORS[s.color].name}`;
     case 'doors': return s.series === 'nt' ? (s.doorFront === 'perf' ? 'Stahltür perforiert' : 'Glastür ESG 4 mm') : `${DOORS[s.doorFront].name}${s.doorStyle === 'double' ? (s.series === 'px' ? '' : ' (zweiflügelig)') : ''} · ${s.cooling === 'backCooler' ? 'BackCooler' : DOORS[s.doorRear].name}${s.series === 'px' && s.doorStyle === 'double' ? ' (zweiflügelig)' : ''}`;
-    case 'setup': return `${BASES[s.base].name}${s.series !== 'nt' ? ` · Seitenwände ${{ closed: 'beidseitig', bay: 'angereiht', none: 'ohne' }[s.sides]}` : ''}`;
+    case 'setup': if (nurAnteros(s)) return `Seitenwände ${{ closed: 'beidseitig', none: 'ohne' }[s.sides] || ''}`; return `${BASES[s.base].name}${s.series !== 'nt' ? ` · Seitenwände ${{ closed: 'beidseitig', bay: 'angereiht', none: 'ohne' }[s.sides]}` : ''}`;
     case 'climate': return s.model === 'is1network' ? (s.cooling === 'roof2' ? '2 Aktivlüfter im Dach' : 'ohne Lüfter') : `${COOLING[s.cooling].name}${m.coolW ? ` · ${coolNote(s.cooling) ? '≈' : 'bis'} ${fmtKW(m.coolW)}` : ''}${s.containment !== 'none' ? ` · ${s.containment === 'cold' ? 'Kaltgang' : 'Warmgang'}einhausung` : ''}`;
     case 'power': { const pp = pduProduct(s); return pp ? `${s.pdu.count} × ${pp.name}` : PDU_CLASSES[s.pdu.cls].name; }
     case 'security': return `${LOCKS[s.lock].name}${s.series !== 'nt' && s.rms !== 'none' ? ` · ${RMS_UNITS[s.rms].name}` : ''}`;
@@ -492,7 +492,8 @@ STEP_RENDER.model = () => {
   const s = App.state;
   // Gewähltes Modell als ruhige Karte mit dem echten Produktfoto; gewechselt wird über die Produktwelt (Einblendung von links) –
   // früher standen hier alle sechs Modelle untereinander und machten den ersten Abschnitt sehr lang
-  const P = productOf(s), photo = productPhotos({ rackModel: s.model })[0];
+  // Echte Daten: Bild aus ANTEROS, sobald vorhanden
+  const P = productOf(s), photo = (nurAnteros(s) && P && P.image) || productPhotos({ rackModel: s.model })[0];
   let html = grp('Produkt', productName(s), `<div class="cur-model"><span class="cm-img"><img src="${esc(photo || (P && P.image) || modelImg(s.model))}" alt="" onerror="this.src='${esc(modelImg(s.model))}'"></span>
       <span class="cm-b"><span class="cm-t">${esc(productName(s))}${P && P.draft ? ' <small style="color:var(--warn)">Entwurf</small>' : ''}</span><span class="cm-d">${esc((P && P.line) || MODELS[s.model].line)}</span>
       <button class="btn ghost sm" type="button" data-act="changeModel">${icon('grid', 's')} Modell wechseln</button></span>
@@ -536,7 +537,8 @@ STEP_RENDER.size = () => {
       ${s.rows === 2 ? `<div class="row"><div class="l"><div class="t">Gangbreite</div></div>${chips([1000, 1200, 1800].map(a => ({ t: fmtNum(a), s: 'mm', patch: { aisleWidth: a }, on: s.aisleWidth === a, label: `Gangbreite ${fmtNum(a)} mm` })))}</div>` : ''}`);
   }
   // Kennwerte (Bestellnummer, Außenmaß, Traglast …) stehen in Zusammenfassung, PDF und „Technische Daten“ – nicht in der Auswahl
-  return html + more('size', adv);
+  // Echte Daten: 19"-Ebene und Anreihung kommen nicht aus ANTEROS – keine weiteren Optionen
+  return html + (nurAnteros(s) ? '' : more('size', adv));
 };
 
 /* ---------- Schritt 3: Türen & Dach ---------- */
@@ -564,6 +566,12 @@ STEP_RENDER.doors = () => {
 /* ---------- Schritt 4: Aufstellung ---------- */
 STEP_RENDER.setup = () => {
   const s = App.state, m = metrics(s), bases = baseOptions(s);
+  // Echte Daten: nur Seitenwände, und nur so, wie es Artikel in ANTEROS gibt
+  if (nurAnteros(s)) {
+    const seiten = anterosSeiten(s), name = { closed: 'Beidseitig', none: 'Ohne' };
+    return grp('Seitenwände', SIDES_NAMES[s.sides], seiten.length > 1 ? rows(seiten.map(sd => ({ patch: { sides: sd }, t: name[sd], d: sd === 'closed' ? 'Schrank mit Seitenwänden' : 'Schrank ohne Seitenwände', checked: s.sides === sd })))
+      : `<p class="std-note">${icon('check', 's')}<span>${s.sides === 'none' ? 'Ohne Seitenwände' : 'Mit Seitenwänden'} – diese Ausführung gibt es nur so.</span></p>`);
+  }
   let html;
   if (bases.length === 1) html = `<p class="std-note">${icon('check', 's')}<span>Serienmäßig: ${esc(BASES[bases[0]].name)}.</span></p>`;
   else html = grp('Aufstellung', BASES[s.base].name, tiles(bases.map(k => ({ patch: { base: k }, t: esc(k === 'plinth' && s.series === 'px' ? 'PX Sockel H 100' : BASES[k].name), d: esc(k === 'plinth' && s.series === 'px' ? '2 Blenden geschlossen, 2 perforiert' : BASES[k].sub), img: optImg('base', k), info: `base:${k}`, checked: s.base === k }))));

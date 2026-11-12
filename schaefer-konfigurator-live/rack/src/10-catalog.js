@@ -604,6 +604,14 @@ function normalize(input) {
   if (S.id === 'nt' && !['std', 'cyl'].includes(s.lock)) s.lock = 'std';
   for (const k in s.accessories) { const q = s.accessories[k] | 0; if (!productById(k) || q <= 0) delete s.accessories[k]; else s.accessories[k] = Math.min(999, q); }
 
+  // Echte Daten (ANTEROS): nur, was importiert ist. Ausstattung aus dem Grundmodell (Türvarianten, Dach, Sockel, Kühlung,
+  // Stromverteilung, Monitoring, Schloss, Brandschutz, Anreihung, Bestückung) gibt es im Export nicht – Serienstand, keine Extras.
+  // Seitenwände: so, wie es Artikel gibt (beidseitig oder ohne). Gilt auch auf dem Server (Stückliste, Preise).
+  if (nurAnteros(s)) {
+    Object.assign(s, clone(NONE_EXTRAS), { roof: 'entry', doorStyle: 'single', base: bases[0], frontSpace: null, planeGap: null, devices: [] });
+    const seiten = anterosSeiten(s), wunsch = input && input.sides === 'none' ? 'none' : 'closed';
+    s.sides = seiten.includes(wunsch) ? wunsch : seiten[0] || 'closed';
+  }
   // Regelwerk (Kühlung, Dach, Schloss, Einhausung, Zubehör) – mit Begründungen in s._fixed
   applyRules(s);
   if (s.cooling === 'backCooler') s.doorRear = 'perf';

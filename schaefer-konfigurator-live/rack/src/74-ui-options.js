@@ -445,6 +445,10 @@ function syncProductSections() {
     SEC_TITLE_GRUND[g.id] = g.name; SEC_VIEW[g.id] = g.chars[0]?.view || 'hero';
     STEP_RENDER[g.id] = () => g.chars.map(renderRackCharacteristic).join('');
   }
-  ACC.splice(0, ACC.length, ...Anordnung.abschnitte([...BASE_ACC, ...sections]));
+  // Echte Daten (ANTEROS): nur Abschnitte mit importierten Angaben – Modell, Maße & Farbe, Seitenwände, Zubehör
+  const echt = nurAnteros(App.state);
+  SEC_TITLE_GRUND.setup = echt ? 'Seitenwände' : 'Aufstellung';
+  const grund = echt ? BASE_ACC.filter(st => ['model', 'size', 'setup', 'acc'].includes(st.id)) : BASE_ACC;
+  ACC.splice(0, ACC.length, ...Anordnung.abschnitte([...grund, ...sections]));
   for (const g of ACC) SEC_TITLE[g.id] = Anordnung.titel(g.id, SEC_TITLE_GRUND[g.id]);
 }
