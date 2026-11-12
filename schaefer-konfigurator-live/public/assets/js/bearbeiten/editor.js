@@ -14,6 +14,7 @@
      5. Verschieben: Abschnitte, Gruppen, Optionen, Hinweise, Zubehör (ziehen.js) und per Tastatur
      6. Aktionen: Umbenennen, Ausblenden, Hinweise, Bild, Beschreibung, Zurücksetzen
      7. Zubehör: Gruppe wechseln und ausblenden (gilt sofort, für alle Racks)
+     7a. Bilder: Galerie (galerie.js) – ablegen, auswählen, auf Option oder Zubehör ziehen; Bild ändern mit Auswahl aus der Galerie
      8. Leiste oben: Stand, Vorschau, Bereiche, Verwerfen, Veröffentlichen
      9. Ereignisse: Zeiger, Klick, Doppelklick, Tastatur
 
@@ -22,6 +23,7 @@
 import { ziehe, gleite } from './ziehen.js';
 import { abschnittVon, gruppeVon, optionVon, aufraeumen, BAUSTEIN } from '/shared/anordnung.js';
 import { titelElement } from '/assets/js/anordnung.js';
+import { createGalerie, ZIEH_TYP } from './galerie.js';
 
 /* ---------- 1. Helfer ---------- */
 const IC = {
@@ -60,7 +62,8 @@ const css = () => new Promise(fertig => {
 export function createEditor(host) {
   const S = { aktiv: false, vorschau: false, zieht: false, id: '', produkt: null, def: null, revision: 0, entwurf: false, a: { v: 1 }, basis: 'null',
     hist: [], fut: [], sel: null, hover: null, zug: null, offen: false, laeuft: false, fehler: null, timer: 0, wechselt: false, durchlass: false, schlucke: false, bild: 0, bearbeitet: null };
-  let root, leisteEl, hoverBox, wahlBox, tools, pop, meldung, popZu = null;
+  let root, leisteEl, hoverBox, wahlBox, tools, pop, meldung, popZu = null, gal = null;
+  const galerie = () => gal || (gal = createGalerie({ api: (p, o) => host.api(p, o), produkt: () => S.id, beiKlick: bildFuerAuswahl, melde: (t, o) => melde(t, o), zu: () => leiste() }));
   const zeigtAlles = () => S.aktiv && !S.vorschau;
   const w = () => host.wurzel();
   const koerper = secEl => secEl.querySelector('.cat-bi') || secEl.querySelector('.cat-b');
@@ -116,7 +119,7 @@ export function createEditor(host) {
   function stoppe() {
     S.aktiv = false; S.zieht = false; S.zug = null; cancelAnimationFrame(S.bild); clearTimeout(S.timer);
     binde(false);
-    document.documentElement.classList.remove('eb-an', 'eb-vorschau', 'eb-zieht');
+    document.documentElement.classList.remove('eb-an', 'eb-vorschau', 'eb-zieht', 'eb-gal-an', 'eb-bild-zieht');
     if (root) root.remove();
     if (host.beendet) host.beendet();
   }
@@ -272,7 +275,7 @@ export function createEditor(host) {
     } else if (z.art === 'baustein') h = griff + k('baustein', 'stift', 'Text ändern (Enter)') + k('loeschen', 'muell', 'Hinweis löschen (Entf)');
     else if (z.art === 'zubehoer') {
       const fest = !host.zubehoer.darf ? 'Zubehör ordnen dürfen Produktmanagement und Verwaltung.' : !host.zubehoer.code(z.id) ? 'Katalogartikel ohne ANTEROS-Daten: Gruppe ist fest.' : '';
-      h = fest ? `<b>${NAME.zubehoer}</b><span class="eb-fest">${esc(fest)}</span>` : griff + k('verschieben', 'wechsel', 'In eine andere Gruppe verschieben') + k('zubehoerWeg', 'auge', 'Ausblenden – gilt sofort für alle Racks');
+      h = fest ? `<b>${NAME.zubehoer}</b><span class="eb-fest">${esc(fest)}</span>` : griff + k('verschieben', 'wechsel', 'In eine andere Gruppe verschieben') + k('zubehoerBild', 'bild', 'Bild ändern – gilt sofort für alle Racks') + k('zubehoerWeg', 'auge', 'Ausblenden – gilt sofort für alle Racks');
     }
     if (tools.innerHTML !== h) tools.innerHTML = h;
     lege();
@@ -432,24 +435,14 @@ export function createEditor(host) {
         beiOk: v => aendere(a => { const O = optionVon(a, z.sec, z.grp, z.opt); if (v.t.trim()) O.text = v.t; else delete O.text; }), beiWeg: () => aendere(a => { delete optionVon(a, z.sec, z.grp, z.opt).text; }) });
     },
     bild() {
-      const z = S.sel, eigen = S.a.abschnitte?.[z.sec]?.gruppen?.[z.grp]?.optionen?.[z.opt]?.bild || '', jetzt = z.el.querySelector('.tl-img img, .rw-img img');
-      zeigePop(tools, `<div class="eb-form"><h3>Bild der Option</h3><div class="eb-vorbild">${jetzt ? `<img src="${esc(jetzt.getAttribute('src'))}" alt="">` : '<span>kein Bild</span>'}</div>
-        <p class="eb-klein">JPG, PNG oder WebP. Am besten im Querformat und freigestellt wie die übrigen Bilder.</p><p class="eb-fehler" hidden></p>
-        <div class="eb-knoepfe">${eigen ? '<button type="button" class="eb-k eb-k-weg" data-weg>Standardbild</button>' : ''}<span></span><label class="eb-k eb-k-pri">Bild hochladen<input type="file" accept="image/jpeg,image/png,image/webp" hidden></label></div></div>`, {
-        bind(el) {
-          const wegK = el.querySelector('[data-weg]'); if (wegK) wegK.onclick = () => { schliessePop(); aendere(a => { delete optionVon(a, z.sec, z.grp, z.opt).bild; }); };
-          el.querySelector('input').onchange = async e => {
-            const datei = e.target.files[0]; if (!datei) return;
-            const knopf = el.querySelector('label'), fehler = el.querySelector('.eb-fehler'); knopf.classList.add('eb-laedt'); fehler.hidden = true;
-            try {
-              const { uploadFile } = await import('/assets/js/intern/upload.js');
-              const r = await uploadFile(datei, { produkt: S.id, kind: 'bild' });
-              schliessePop(); aendere(a => { optionVon(a, z.sec, z.grp, z.opt).bild = r.item.url; });
-            } catch (x) { knopf.classList.remove('eb-laedt'); fehler.hidden = false; fehler.textContent = fehlerText(x); }
-          };
-        },
-      });
+      const z = S.sel, eigen = S.a.abschnitte?.[z.sec]?.gruppen?.[z.grp]?.optionen?.[z.opt]?.bild || '';
+      bildWahl('Bild der Option', z, eigen, eigen ? { text: 'Standardbild', tun: () => aendere(a => { delete optionVon(a, z.sec, z.grp, z.opt).bild; }) } : null);
     },
+    zubehoerBild() {
+      const z = S.sel, jetzt = host.zubehoer.foto(z.id);
+      bildWahl('Bild des Zubehörs', z, jetzt, jetzt ? { text: 'Bild aus ANTEROS', tun: () => zubehoerBild(z.id, '', jetzt) } : null);
+    },
+    galerie() { galerie().panel(root); leiste(); },
     waehlen() { const el = S.sel?.el; if (!el) return; S.durchlass = true; try { el.click(); } finally { S.durchlass = false; } },
     zurueck() {
       const z = S.sel;
@@ -526,6 +519,68 @@ export function createEditor(host) {
     });
   }
 
+  /* ---------- 7a. Bilder ---------- */
+  /** Kann diesem Element ein Bild zugeordnet werden? Optionen mit Bildfeld und Zubehör mit ANTEROS-Daten */
+  const bildZiel = z => !!z && ((z.art === 'option' && !!z.el.querySelector('.tl-img, .rw-img')) || (z.art === 'zubehoer' && !!host.zubehoer?.darf && !!host.zubehoer.code(z.id)));
+  async function zubehoerBild(id, url, vorher = '') {
+    try {
+      await host.zubehoer.bild(id, url);
+      melde(url ? 'Bild zugeordnet – gilt sofort für alle Racks.' : 'Wieder das Bild aus ANTEROS.', { aktion: 'Rückgängig', tun: () => zubehoerBild(id, vorher && vorher.startsWith('/media/') ? vorher : '') });
+    } catch (e) { melde(fehlerText(e), { art: 'err', ms: 9000 }); }
+  }
+  function bildZuordnen(z, url) {
+    if (!bildZiel(z)) { melde('Bilder lassen sich Optionen mit Bild und Zubehörartikeln zuordnen.'); return; }
+    if (z.art === 'option') { aendere(a => { optionVon(a, z.sec, z.grp, z.opt).bild = url; }); melde('Bild zugeordnet – sichtbar für Kunden nach „Veröffentlichen“.', { aktion: 'Rückgängig', tun: () => rueck(false) }); }
+    else zubehoerBild(z.id, url, host.zubehoer.foto(z.id));
+  }
+  function bildFuerAuswahl(url) {
+    if (S.sel && bildZiel(S.sel)) bildZuordnen(S.sel, url);
+    else melde('Erst eine Option oder einen Zubehörartikel anklicken – oder das Bild direkt darauf ziehen.');
+  }
+  /** Bild ändern: Auswahl aus der Galerie (mit Suche) oder neues Bild hochladen */
+  function bildWahl(titel, z, aktuell, zurueck) {
+    zeigePop(tools, `<div class="eb-form eb-bildwahl"><h3>${esc(titel)}</h3><input class="eb-gal-suche" type="search" placeholder="Bilder suchen" aria-label="Bilder suchen"><div class="eb-gal-pop"><p class="eb-klein">Lädt …</p></div><p class="eb-fehler" hidden></p>
+      <div class="eb-knoepfe">${zurueck ? `<button type="button" class="eb-k eb-k-weg" data-weg>${esc(zurueck.text)}</button>` : ''}<span></span><label class="eb-k eb-k-pri">Hochladen<input type="file" multiple accept="image/jpeg,image/png,image/webp,.zip" hidden></label></div></div>`, {
+      bind(el) {
+        const box = el.querySelector('.eb-gal-pop'), fehler = el.querySelector('.eb-fehler');
+        let items = [], suche = '';
+        const zeichne = () => { const f = items.filter(i => !suche || suche.split(/\s+/).every(w => i.name.toLowerCase().includes(w))); box.innerHTML = galerie().raster(f, { aktuell, ziehbar: false }); };
+        galerie().laden().then(l => { items = l; zeichne(); }).catch(x => { box.innerHTML = `<p class="eb-fehler">${esc(fehlerText(x))}</p>`; });
+        el.querySelector('.eb-gal-suche').oninput = e => { suche = e.target.value.trim().toLowerCase(); zeichne(); };
+        box.onclick = e => { const b = e.target.closest('[data-url]'); if (!b) return; schliessePop(); bildZuordnen(z, b.dataset.url); };
+        const wegK = el.querySelector('[data-weg]'); if (wegK) wegK.onclick = () => { schliessePop(); zurueck.tun(); };
+        el.querySelector('input[type=file]').onchange = async e => {
+          const knopf = el.querySelector('label'); knopf.classList.add('eb-laedt'); fehler.hidden = true;
+          try {
+            const dateien = await galerie().sammle(e.target.files);
+            const r = await galerie().hochladen(dateien);
+            if (r.fehler) { fehler.hidden = false; fehler.textContent = r.gruende.join(' · '); }
+            items = await galerie().laden();
+            // Ein einzelnes Bild gleich zuordnen, mehrere stehen danach zur Auswahl
+            if (dateien.length === 1 && !r.fehler) { schliessePop(); bildZuordnen(z, items[0].url); return; }
+            zeichne();
+          } catch (x) { fehler.hidden = false; fehler.textContent = fehlerText(x); }
+          finally { knopf.classList.remove('eb-laedt'); }
+        };
+      },
+    });
+  }
+  /** Bild aus der Galerie auf ein Element ziehen */
+  function bildUeber(e) {
+    if (!zeigtAlles() || !e.dataTransfer?.types?.includes(ZIEH_TYP)) return;
+    const z = zielVon(e.target);
+    if (!bildZiel(z)) { if (S.hover) { S.hover = null; lege(); } return; }
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+    if (!gleich(z, S.hover)) { S.hover = z; lege(); }
+  }
+  function bildAb(e) {
+    if (!zeigtAlles() || !e.dataTransfer?.types?.includes(ZIEH_TYP)) return;
+    const z = zielVon(e.target); e.preventDefault();
+    document.documentElement.classList.remove('eb-bild-zieht');
+    if (!bildZiel(z)) return;
+    waehle(z); bildZuordnen(z, e.dataTransfer.getData(ZIEH_TYP));
+  }
+
   /* ---------- 8. Leiste oben ---------- */
   function leiste() {
     if (!leisteEl) return;
@@ -535,6 +590,7 @@ export function createEditor(host) {
       <div class="eb-l-wer"><b>${esc(S.def?.name || '')}</b>${stand}</div>
       <div class="eb-l-modus" role="group" aria-label="Ansicht"><button type="button" data-eb-act="modus" data-arg="bearbeiten" aria-pressed="${!S.vorschau}">${ic('stift')}<span>Bearbeiten</span></button><button type="button" data-eb-act="modus" data-arg="vorschau" aria-pressed="${S.vorschau}">${ic('auge')}<span>Vorschau</span></button></div>
       <div class="eb-l-rechts"><button type="button" class="eb-l-k" data-eb-act="rueck" title="Rückgängig (Strg/⌘ + Z)" aria-label="Rückgängig"${S.hist.length ? '' : ' disabled'}>${ic('zurueck')}</button><button type="button" class="eb-l-k" data-eb-act="vor" title="Wiederholen (Umschalt + Strg/⌘ + Z)" aria-label="Wiederholen"${S.fut.length ? '' : ' disabled'}>${ic('wieder')}</button>
+        <button type="button" class="eb-l-k eb-l-breit" data-eb-act="galerie" aria-pressed="${!!gal?.offen}" title="Bildergalerie: Bilder ablegen und zuordnen">${ic('bild')}<span>Bilder</span></button>
         <button type="button" class="eb-l-k eb-l-breit" data-eb-act="bereiche" aria-haspopup="menu">${ic('mehr')}<span>Mehr</span></button>
         <button type="button" class="eb-l-pri" data-eb-act="veroeffentlichen"${S.entwurf || S.offen ? '' : ' disabled'} title="${S.darfFreigeben ? 'Entwurf für Kunden freigeben' : 'Veröffentlichen dürfen Produktmanagement und Verwaltung'}">Veröffentlichen</button></div>`;
     if (leisteEl.dataset.h !== h) { leisteEl.dataset.h = h; leisteEl.innerHTML = h; }
@@ -684,6 +740,7 @@ export function createEditor(host) {
     const f = an ? 'addEventListener' : 'removeEventListener';
     document[f]('pointermove', zeiger, true); document[f]('pointerdown', runter, true); document[f]('click', klick, true); document[f]('dblclick', doppel, true);
     document[f]('keydown', taste, true); document[f]('dragstart', keinZug, true); document[f]('contextmenu', keinMenue, true);
+    document[f]('dragover', bildUeber, true); document[f]('drop', bildAb, true);
     document[f]('touchmove', keinWischen, { capture: true, passive: false });
     window[f]('scroll', lege, { capture: true, passive: true }); window[f]('resize', lege);
   }

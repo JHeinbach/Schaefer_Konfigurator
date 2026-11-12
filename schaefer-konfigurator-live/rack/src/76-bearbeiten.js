@@ -8,7 +8,7 @@
    Inhalt
      1. Bearbeiten: darf(), start(), stop(), zeigtAlles(), zieht, nachRender() – von renderAcc() und Anordnung genutzt
      2. Verbindung (host): Produkt, Entwurf anwenden, zeichnen, eigene Bereiche (3D, Ausführungen, Artikel …)
-     3. Zubehör: Gruppe und Sichtbarkeit je Artikel (ANTEROS-Zubehör; gilt sofort und für alle Racks)
+     3. Zubehör: Gruppe, Sichtbarkeit und Bild je Artikel (ANTEROS-Zubehör; gilt sofort und für alle Racks)
      4. Einstieg: Knopf unten rechts für berechtigte Mitarbeiter, Konto-Menü, Adresse /rack?p=<Produkt>&bearbeiten=1
    Was gespeichert wird: definition.anordnung im Entwurf des Produkts (shared/anordnung.js); sichtbar für Kunden
    nach „Veröffentlichen“.
@@ -27,6 +27,16 @@ const Bearbeiten = (() => {
     async setze(items) {
       await API.call('/api/intern/pim/zubehoer-gruppen', { method: 'PUT', body: { items } });
       await PIM.neu(App.state);
+      renderAll();
+    },
+    /** Foto eines Artikels (aus ANTEROS oder in der Galerie zugeordnet) */
+    foto(id) { return (productById(id) || {}).foto || ''; },
+    /** Bild aus der Galerie zuordnen; leer = wieder das Bild aus ANTEROS */
+    async bild(id, url) {
+      const code = this.code(id); if (!code) throw new Error('Dieser Artikel hat keine ANTEROS-Daten.');
+      await API.call(`/api/intern/pim/artikel/${encodeURIComponent(code)}/bild`, { method: 'PUT', body: { url } });
+      await PIM.neu(App.state);
+      if (typeof Previews !== 'undefined' && Previews.vergiss) Previews.vergiss(id);
       renderAll();
     },
   };

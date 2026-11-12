@@ -289,8 +289,12 @@ function artikelOut(r, assets) {
 }
 /** Bilder eines Artikels als eigene Adressen: aus ANTEROS nur, was schon in den eigenen Speicher kopiert ist (/media/<id>/bild);
     von Hand gepflegte Zeilen wie eingetragen. ANTEROS-Bilder zuerst (Hauptbild vorn). @param {any[]} a @returns {string[]} */
-const bilderVon = a => [...a.filter(x => x.kind === 'bild' && x.source === 'anteros' && x.asset_id).map(x => `/media/${x.asset_id}/bild`),
-  ...a.filter(x => x.kind === 'bild' && x.source !== 'anteros').map(x => String(x.ref))];
+const bilderVon = a => {
+  const hand = a.filter(x => x.kind === 'bild' && x.source !== 'anteros').map(x => String(x.ref));
+  // Im Konfigurator zugeordnetes Bild (eigene Adresse) zuerst – es ersetzt das Bild aus ANTEROS
+  return [...hand.filter(u => u.startsWith('/media/')), ...a.filter(x => x.kind === 'bild' && x.source === 'anteros' && x.asset_id).map(x => `/media/${x.asset_id}/bild`),
+    ...hand.filter(u => !u.startsWith('/media/'))];
+};
 /** Dokumente (Datenblätter, Anleitungen): Adresse bei ANTEROS bzw. von Hand eingetragen @param {any[]} a */
 const dokumenteVon = a => a.filter(x => x.kind === 'datenblatt').map(x => ({ titel: String(x.title || x.ref), zweck: String(x.purpose || ''), url: String(x.origin_url || x.ref) }));
 async function assetMap() {
@@ -355,6 +359,19 @@ export async function assetSetzen(code, b, von) {
   if (!['modell', 'bild', 'datenblatt'].includes(art) || !ref) throw new HttpError(400, 'Art (modell, bild, datenblatt) und Verweis sind nötig.', { hinweis: 'Für 3D-Modelle den Dateinamen oder die Adresse aus der Medienverwaltung eintragen.', code: 'pim_asset' });
   await q.run(`INSERT INTO pim_product_assets(product_code, kind, ref, mount, sort, updated_by) VALUES($1,$2,$3,$4,$5,$6)
     ON CONFLICT (product_code, kind, ref) DO UPDATE SET mount = EXCLUDED.mount, sort = EXCLUDED.sort, updated_by = EXCLUDED.updated_by, updated_at = now()`, code, art, ref, JSON.stringify(b.montage || {}), Math.trunc(Number(b.sort) || 0), von);
+}
+/** Bild eines Artikels im Konfigurator festlegen (Galerie im Bearbeiten-Modus): ersetzt frühere Zuordnungen von Hand;
+    leere Adresse = zurück zum Bild aus ANTEROS. Nur Bilder der Medienbibliothek (/media/<id>/bild). Nie gelöscht, nur inaktiv.
+    @param {string} code @param {string} url @param {string} von */
+export async function bildSetzen(code, url, von) {
+  if (!(await q.one('SELECT 1 AS x FROM pim_products WHERE code = $1', code))) throw new HttpError(404, 'Diesen Artikel gibt es in den ANTEROS-Daten nicht.', { code: 'unbekannt' });
+  const m = /^\/media\/([a-z0-9]{6,30})\/bild$/.exec(String(url || ''));
+  if (url && !m) throw new HttpError(400, 'Bitte ein Bild aus der Medienbibliothek wählen.', { hinweis: 'Erwartet wird eine Adresse wie /media/<id>/bild.', code: 'pim_bild' });
+  if (m && !(await q.one('SELECT 1 AS x FROM assets WHERE id = $1', m[1]))) throw new HttpError(404, 'Dieses Bild gibt es nicht.', { code: 'datei_fehlt' });
+  await q.run(`UPDATE pim_product_assets SET active = false, updated_by = $2, updated_at = now() WHERE product_code = $1 AND kind = 'bild' AND source = 'manuell' AND active AND ref <> $3`, code, von, url || '');
+  if (m) await q.run(`INSERT INTO pim_product_assets(product_code, kind, ref, sort, updated_by, source, asset_id, active) VALUES($1,'bild',$2,-1,$3,'manuell',$4,true)
+    ON CONFLICT (product_code, kind, ref) DO UPDATE SET active = true, asset_id = EXCLUDED.asset_id, sort = -1, updated_by = EXCLUDED.updated_by, updated_at = now()`, code, url, von, m[1]);
+  return { code, bild: url || null };
 }
 /** @param {{ produkt?: string, reihe?: string, zubehoer?: string, mengeMin?: number, mengeMax?: number | null, bedingungen?: object, montagepositionen?: unknown[], abhaengigkeiten?: unknown[], notiz?: string }} b @param {string} von */
 export async function regelSetzen(b, von) {
