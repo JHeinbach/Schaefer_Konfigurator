@@ -26,7 +26,7 @@ https://<sap-server>/sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder
 ```mermaid
 sequenceDiagram
   participant M as Mitarbeiter
-  participant K as Konfigurator (Vercel)
+  participant K as Konfigurator (eigener Server)
   participant S as SAP Gateway
   M->>K: Vorgang steht auf „bestellt“ → „An SAP senden“
   K->>K: Exportpaket aus den gespeicherten Positionen bauen, prüfen
@@ -82,7 +82,16 @@ Die Vorschau im Mitarbeiterbereich zeigt genau diese Nutzlast für jeden Vorgang
 | **S/4HANA Cloud (Public)** | Kommunikationsvereinbarung (Szenario für Verkaufsbelege) anlegen, OAuth oder Benutzer | gering; OAuth wird unterstützt |
 | **SAP ECC 6.0 (älter)** | Keine fertigen REST-APIs. Möglich: eigener OData-Dienst im SAP Gateway (Transaktion `SEGW`, ruft z. B. `BAPI_SALESDOCUMENT_CREATE`), oder IDoc ORDERS05 über SAP PO/Integration Suite | mittel; der IDoc-Export ist schon fertig (Vorgang → Export → SAP-IDoc) |
 
-**Netzwerk:** Der Konfigurator läuft bei Vercel im Internet. Ein SAP im Firmennetz ist von dort meist nicht erreichbar. Übliche Lösungen: SAP Web Dispatcher / Reverse Proxy mit Freigabe nur für diese Dienste, SAP BTP Cloud Connector + API Management, oder eine Firmen-Middleware. Das klärt die IT/SAP-Basis.
+**Netzwerk:** Ziel ist, den Konfigurator auf einem **eigenen SCHÄFER-Server** zu betreiben statt bei Vercel. Für SAP ist das der einfachste Weg:
+
+| Betrieb | Weg zu SAP |
+|---|---|
+| **Eigener Server (Ziel)** | Der Server steht in der DMZ oder im Firmennetz. Die Firewall erlaubt **nur** diesem Server den Zugriff auf das SAP Gateway (HTTPS, meist Port 443xx). SAP muss nicht ins Internet. |
+| Vercel (heute) | SAP müsste aus dem Internet erreichbar sein: SAP Web Dispatcher / Reverse Proxy mit Freigabe nur für diese Dienste, SAP BTP Cloud Connector, oder eine Firmen-Middleware. Aufwendiger und heikler. |
+
+Auf dem eigenen Server läuft die App mit `npm start` (Node 24) hinter einem Reverse-Proxy mit HTTPS; die `SAP_*`-Werte stehen dann in `.env.local` bzw. in der Dienst-Konfiguration statt in Vercel. Umzug von Datenbank und Dateien: `DATABASE_AND_SAP_ARCHITECTURE.md` Abschnitt 12.
+
+**Firmenzertifikat:** Interne SAP-Systeme haben oft ein Zertifikat der eigenen Firmen-CA, dem Node nicht von sich aus vertraut. Dann das Stammzertifikat (PEM) beim Start mitgeben: `NODE_EXTRA_CA_CERTS=/pfad/firmen-ca.pem`. Die Prüfung des Zertifikats abschalten ist keine Lösung.
 
 ---
 
@@ -127,7 +136,7 @@ Eine Schaltfläche in der Oberfläche gibt es noch nicht; sie ist der nächste S
 ## 4. Einrichten, wenn es so weit ist
 
 1. **Mit der SAP-Basis klären** (Fragenliste in Abschnitt 5).
-2. Werte in Vercel (Settings → Environment Variables, zuerst nur **Preview**) eintragen: `SAP_MODUS=probe`, `SAP_URL`, `SAP_MANDANT`, `SAP_VKORG`, `SAP_VTWEG`, `SAP_SPARTE`, Anmeldung.
+2. Werte auf dem Server (`.env.local` bzw. Dienst-Konfiguration; solange noch Vercel: Environment Variables, zuerst nur **Preview**) eintragen: `SAP_MODUS=probe`, `SAP_URL`, `SAP_MANDANT`, `SAP_VKORG`, `SAP_VTWEG`, `SAP_SPARTE`, Anmeldung.
 3. `GET /api/intern/sap` → keine Probleme. `POST /api/intern/sap/verbindung` → `ok: true`.
 4. Für einige bestellte Vorgänge die Vorschau ansehen und mit der SAP-Vertriebsabteilung durchgehen. Fehlende SAP-Materialnummern und Kundennummern im Katalog/bei Kunden nachtragen.
 5. Gegen ein **SAP-Testsystem** (Qualitätssystem) `SAP_MODUS=aktiv` setzen und Testaufträge anlegen.
@@ -142,7 +151,7 @@ Eine Schaltfläche in der Oberfläche gibt es noch nicht; sie ist der nächste S
 1. Welche SAP-Version läuft (ECC 6.0, S/4HANA on-premise, S/4HANA Cloud)? Welches Release?
 2. Sollen aus dem Konfigurator **Kundenaufträge** (TA) oder **Angebote** (AG) entstehen? Welche Verkaufsbelegart genau?
 3. Verkaufsorganisation, Vertriebsweg, Sparte für Konfigurator-Belege?
-4. Ist `API_SALES_ORDER_SRV` bzw. `API_SALES_QUOTATION_SRV` aktiv bzw. aktivierbar? Wie wird das SAP-System aus dem Internet (Vercel) erreichbar: Web Dispatcher, Cloud Connector, Middleware?
+4. Ist `API_SALES_ORDER_SRV` bzw. `API_SALES_QUOTATION_SRV` aktiv bzw. aktivierbar? Firewall-Freigabe vom eigenen Konfigurator-Server (DMZ/Firmennetz) zum SAP Gateway: Adresse, Port, HTTPS-Zertifikat (Firmen-CA?).
 5. Technischer Benutzer oder OAuth? Welche Rolle bekommt er (nur Verkaufsbelege anlegen und lesen)?
 6. Sind die Spinde in SAP **konfigurierbare Materialien** (KMAT, Variantenkonfiguration)? Wenn ja: Merkmalsbewertung per API übergeben (je nach Release über eigene Konfigurations-Endpunkte) oder wie bisher per IDoc ORDERS05 mit E1CUCFG/E1CUVAL? Bis das geklärt ist, gehen die Merkmale als Positionstext mit.
 7. Preise: rechnet SAP selbst (empfohlen) oder soll der Konfigurator-Preis als Kondition (z. B. `ZPR0`) mitgehen?
