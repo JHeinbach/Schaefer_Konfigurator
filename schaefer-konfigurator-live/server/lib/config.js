@@ -72,6 +72,8 @@ export const config = {
   /* Dateiablage: Vercel Blob (privat), sobald ein Token vorhanden ist – sonst lokaler Ordner */
   blobToken: env.BLOB_READ_WRITE_TOKEN || '',
   uploadDir: path.resolve(ROOT, env.DATA_DIR || 'data', 'uploads'),
+  /* Bilder aus ANTEROS-Exporten (BMEcat, MIME_ROOT) werden nur von diesen Servern geladen (https, kommagetrennt) */
+  pimMedienHosts: list(env.PIM_MEDIEN_HOSTS || 'schaefer-werke.incony.de'),
 
   /* Entwickler-Zugangsschutz („Gate“) für die gesamte Seite, solange die Umgebung nicht öffentlich ist */
   gate: {

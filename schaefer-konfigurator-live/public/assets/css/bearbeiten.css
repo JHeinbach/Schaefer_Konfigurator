@@ -9,6 +9,7 @@
      5. Kundenansicht im Bearbeiten-Modus: greifbar, Ausgeblendetes gekennzeichnet, „Hinweis hinzufügen“
      6. Verschieben: Abbild, Platzhalter, eingeklappte Listen, Ablageflächen
      7. Schmale Bildschirme, weniger Bewegung
+     8. Bildergalerie: Seitenleiste, Ablagefeld, Raster, Bildauswahl, Ziele beim Ziehen
    Die Bearbeiten-Farbe (Violett) ist bewusst nicht das SCHÄFER-Blau: So ist jederzeit klar, was zur
    Kundenansicht gehört und was zum Werkzeug.
    ===================================================================== */
@@ -150,3 +151,26 @@ html.eb-zieht body { -webkit-user-select: none; user-select: none; }
   .eb-werkzeug b { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .eb-leiste, .eb-werkzeug, .eb-pop, .eb-meldung { animation: none; } }
+
+/* ---------- 8. Bildergalerie (galerie.js) ---------- */
+.eb-gal { position: fixed; z-index: 91; top: calc(var(--eb-h) + 10px); left: 10px; bottom: 10px; width: min(340px, calc(100vw - 20px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(21, 33, 46, .08), 0 24px 64px -16px rgba(15, 23, 32, .42); animation: eb-auf .2s var(--eb-weg) both; }
+.eb-gal-kopf { display: flex; align-items: baseline; gap: 8px; } .eb-gal-kopf b { font-size: 15px; } .eb-gal-zahl { flex: 1; color: #6B7480; font-size: 12px; }
+.eb-gal-zu { width: 30px; height: 30px; border: 0; border-radius: 8px; background: #F0F2F5; font-size: 18px; line-height: 1; }
+.eb-gal-ablage { display: grid; gap: 3px; padding: 16px 12px; border: 1.5px dashed var(--eb-linie); border-radius: 12px; background: var(--eb-zart); text-align: center; cursor: pointer; transition: background-color .16s, border-color .16s; }
+.eb-gal-ablage b { color: var(--eb-tief); } .eb-gal-ablage span { color: #6B7480; font-size: 12px; }
+.eb-gal-ablage:hover, .eb-gal-ueber { border-color: var(--eb); background: rgba(107, 78, 255, .16); }
+.eb-gal-suche { box-sizing: border-box; width: 100%; height: 36px; padding: 0 10px; border: 1px solid #D5DAE0; border-radius: 9px; font: inherit; }
+.eb-gal-liste { flex: 1; min-height: 0; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+.eb-gal-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.eb-gal-b { appearance: none; display: grid; gap: 4px; min-width: 0; height: auto; padding: 0; border: 0 !important; border-radius: 0; outline: 0; box-shadow: none !important; background: none !important; text-align: left; cursor: grab; }
+.eb-gal-b:focus-visible img { box-shadow: 0 0 0 2.5px var(--eb); }
+.eb-gal-b img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 9px; background: #F4F5F7; box-shadow: 0 0 0 1px rgba(21, 33, 46, .06); transition: box-shadow .16s, transform .16s; }
+.eb-gal-b:hover img { box-shadow: 0 0 0 2px var(--eb); transform: translateY(-1px); }
+.eb-gal-b span { overflow: hidden; color: #4A525C; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+.eb-gal-aktiv img { box-shadow: 0 0 0 2.5px #0072A8; } .eb-gal-neu img { box-shadow: 0 0 0 2px var(--eb-linie); }
+.eb-gal-leer { padding: 18px 4px; text-align: center; }
+.eb-bildwahl { width: min(420px, calc(100vw - 32px)); } .eb-gal-pop { max-height: 320px; margin: 10px -4px; overflow: auto; padding: 2px 4px; }
+.eb-pop:has(.eb-bildwahl) { width: min(452px, calc(100vw - 16px)); }
+/* Während ein Bild gezogen wird: mögliche Ziele zeigen */
+html.eb-bild-zieht #pbody .tl:has(.tl-img), html.eb-bild-zieht #pbody .rw:has(.rw-img), html.eb-bild-zieht #pbody .acc[data-acc], html.eb-bild-zieht #pbody .cur-model .cm-img { outline: 1.5px dashed var(--eb-linie); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .eb-gal { animation: none; } }

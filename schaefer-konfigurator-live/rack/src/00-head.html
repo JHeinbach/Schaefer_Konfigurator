@@ -1360,6 +1360,9 @@ body.paged .site-foot { display: none; }
 .acc .pvs { width: 64px; height: 40px; border-radius: var(--r-sm); background: var(--fill); overflow: hidden; flex: none; display: grid; place-items: center; color: var(--ink-4); }
 .acc .pvs img { width: 100%; height: 100%; object-fit: cover; }
 .acc .pvs svg { width: 18px; height: 18px; }
+/* Echte Fotos aus ANTEROS: ganz zeigen (nicht beschneiden), auf hellem Grund */
+[data-pv].foto { background: #fff; }
+[data-pv].foto img, .hero img.foto { object-fit: contain; background: #fff; }
 .badge.fit { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .bom .g td { padding-top: 14px; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; border-bottom: 0; }
 .bom .dt { color: var(--ink-3); font-size: 12px; }
