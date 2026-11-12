@@ -373,6 +373,8 @@ WHERE quote_number = 'K26-00001';
 
 **Exporte in der Oberfläche:** Vorgangsliste → „SAP-Export“ (CSV aller READY_FOR_SAP), Vorgang → Export → SAP-CSV, SAP-IDoc ORDERS05 (XML-Vorlage zur Abstimmung mit der SAP-Basis), Excel, JSON. Alle Exporte lesen die **gespeicherten** Positionen.
 
+**Direkte Übertragung per REST (vorbereitet, Standard aus):** Kundenauftrag bzw. Angebot über die S/4HANA-Standard-APIs anlegen, Status `SYNCED`/`SYNC_ERROR` wird automatisch gesetzt. Erklärung, Einrichtung und offene Fragen an die SAP-Basis: [`SAP-REST-ANBINDUNG.md`](SAP-REST-ANBINDUNG.md).
+
 **Datenqualität vor der SAP-Anbindung klären:** `SELECT * FROM v_catalog_data_issues;` bzw. `GET /api/intern/katalog/datenqualitaet`. Stand der übernommenen Daten: **26 SAP-Materialnummern** sind je zwei verschiedenen Shop-Artikeln zugeordnet (z. B. `842132101020` für MS-Großraumschrank 950×**500** und 950×**600**), **6 Shop-Nummern** je zwei SAP-Nummern. Deshalb ist `components.sap_material_nr` (noch) nicht eindeutig; Identität eines Materials ist das Paar (SAP, Shop). Nach fachlicher Klärung kann ein eindeutiger Index ergänzt werden (neue Migration).
 
 ## 10. Sicherheit und Row Level Security

@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gateDays } from '../../shared/gate-token.js';
+import { sapSettings } from './sap-rest.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -119,6 +120,9 @@ export const config = {
     key: String(env.ANTHROPIC_API_KEY || '').trim(),
     model: String(env.RAUM_KI_MODELL || 'claude-opus-5-5').trim(),
   },
+
+  /* SAP-Anbindung über REST/OData (server/lib/sap-rest.js, docs/SAP-REST-ANBINDUNG.md). Standard: aus. */
+  sap: sapSettings(env),
 
   /* Öffentliche Adresse (für Einladungslinks); auf Vercel automatisch */
   publicUrl: (env.OEFFENTLICHE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && STAGE === 'produktion' ? 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL : '') || '').replace(/\/+$/, ''),

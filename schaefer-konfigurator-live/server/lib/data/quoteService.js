@@ -11,7 +11,8 @@
      4. Kopfänderungen: Titel/Menge, Kunde, Status, teilen, Betreuung übernehmen, kopieren, löschen
      5. Verlauf (Nachrichten, Notizen, Statuswechsel)
      6. Listen und Kennzahlen – je Bereich (betrieb/rack, über das Produkt, Migration 0009)
-     7. Ausgabe (QuoteDto, bisherige Feldnamen) und Exportdaten (aus den gespeicherten Positionen)
+     7. Ausgabe (QuoteDto, bisherige Feldnamen) und Exportdaten (aus den gespeicherten Positionen);
+        SAP-Übertragung per REST: Sperre gegen Doppelversand, Ergebnis festhalten
 
    Architekturregeln (AGENTS.md): Speichern NUR über save_quote_atomic – so bleiben
    quotes.ui_config_state (Wiederladen im Konfigurator) und quote_items (SQL/SAP-Stückliste) immer
@@ -326,7 +327,7 @@ export async function toDto(c, { staff = false, withDefinition = false } = {}) {
   out.betreuung = await contactOf(c.sales_user_id);
   if (staff) {
     out.ownerId = c.sales_user_id; out.customerId = c.customer_id; out.kontakt = c.contact;
-    out.sap = { status: c.sap_sync_status, beleg: c.sap_document_nr, synchronisiert: c.sap_synced_at };
+    out.sap = { status: c.sap_sync_status, beleg: c.sap_document_nr, synchronisiert: c.sap_synced_at, fehler: c.sap_sync_error && !c.sap_sync_error.startsWith('LAEUFT ') ? c.sap_sync_error : null };
     const k = c.customer_id ? await customers.findById(c.customer_id) : null;
     out.kunde = k ? { id: k.id, kundennummer: k.sap_debitor_id || '', firma: k.company_name, ansprechpartner: customers.contactName(k), email: k.email || '', telefon: k.phone,
       rabatt: Number(k.discount_percent), loginStatus: PORTAL_STATUS.api(k.portal_status), ownerId: k.assigned_sales_user_id } : null;
@@ -351,6 +352,33 @@ export async function exportData(c) {
   const numbers = await q.one('SELECT * FROM product_numbers WHERE product_number = $1', c.product_number);
   const owner = c.sales_user_id ? await q.one('SELECT full_name, email, sap_sales_person_code FROM profiles WHERE id = $1', c.sales_user_id) : null;
   return { quote: c, statusCode: apiStatus(c), sourceCode: QUOTE_SOURCE.api(c.source), items, characteristics, customer, numbers, owner };
+}
+/* SAP-Übertragung über REST (server/lib/sap-rest.js). Ein laufender Versuch wird in sap_sync_error mit „LAEUFT <Zeit>“
+   markiert, damit zwei gleichzeitige Klicks keinen doppelten Beleg in SAP anlegen; nach 5 Minuten gilt die Marke als verwaist. */
+const SAP_LAEUFT = 'LAEUFT ';
+/** Übertragung beginnen – nur aus „bereit für SAP“ oder „Fehler“ und nur einmal gleichzeitig @param {QuoteRow} c @returns {Promise<boolean>} */
+export async function beginSapTransfer(c) {
+  const r = await q.one(`UPDATE quotes SET sap_sync_error = $2 || now()::text
+    WHERE id = $1 AND sap_sync_status IN ('READY_FOR_SAP', 'SYNC_ERROR')
+      AND (sap_sync_error IS NULL OR sap_sync_error NOT LIKE 'LAEUFT %' OR substring(sap_sync_error from 8)::timestamptz < now() - interval '5 minutes')
+    RETURNING id`, c.id, SAP_LAEUFT);
+  return !!r;
+}
+/** Ergebnis der Übertragung festhalten (Status, Belegnummer bzw. Fehler) und im internen Verlauf vermerken
+ * @param {QuoteRow} c @param {{ belegnummer?: string, fehler?: string, belegart?: string }} result @param {StaffActor} actor @returns {Promise<QuoteRow>} */
+export async function setSapResult(c, result, actor) {
+  if (result.belegnummer) {
+    const nr = clip(result.belegnummer, 40);
+    await q.run(`UPDATE quotes SET sap_sync_status = 'SYNCED', sap_document_nr = $2, sap_synced_at = now(), sap_sync_error = NULL WHERE id = $1`, c.id, nr);
+    await addEvent(c.id, actor, 'notiz', `An SAP übertragen: ${result.belegart || 'Beleg'} ${nr}`, true);
+    await audit(actor.email, 'sap-uebertragen', c.quote_number, { beleg: nr });
+  } else {
+    const text = clip(result.fehler || 'Unbekannter Fehler', 1000);
+    await q.run(`UPDATE quotes SET sap_sync_status = 'SYNC_ERROR', sap_sync_error = $2 WHERE id = $1`, c.id, text);
+    await addEvent(c.id, actor, 'notiz', `Übertragung an SAP fehlgeschlagen: ${text}`, true);
+    await audit(actor.email, 'sap-fehler', c.quote_number, { fehler: text.slice(0, 200) });
+  }
+  return reload(c.id);
 }
 /**
  * SAP-Exportzeilen (v_sap_quote_export) der für diese Person sichtbaren Vorgänge:
