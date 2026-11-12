@@ -10,11 +10,13 @@
           npm run anteros -- zubehoer [--reihe code] [--offen]
           npm run anteros -- zuordnen <code> <kategorie> <Untergruppe>   oder   zuordnen --datei zuordnung.json
           npm run anteros -- ausblenden <code> · einblenden <code> · zuruecksetzen <code>
+          npm run anteros -- medien [--kopieren]                     Bilder/Dokumente aus BMEcat: Stand; --kopieren lädt offene Bilder
      2. Dieselben Dienste wie die Importverwaltung (server/lib/data/pimService.js) – kein eigenes SQL.
         einspielen: vollständiger Stand (Fehlendes wird entfernt), außer mit --teil; --pruefen schreibt nichts.
         Dateien werden in der Reihenfolge Reihe → Produkte → Zubehör verarbeitet; --name richtet eine neue Produktgruppe ein.
         zuordnung.json: [{ "code": "B7719300", "cat": "cooling", "sub": "Luftkühlung" }, { "code": "…", "ausblenden": true }]
         Von einer KI gesetzte Zuordnungen mit --ki kennzeichnen (Quelle „KI“ in der Verwaltung).
+        BMEcat-Dateien (.xml) bringen Bilder und Dokumente mit; einspielen kopiert die Bilder danach gleich in den eigenen Speicher.
    Lokal ohne DATABASE_URL: PGlite in data/pglite – der lokale Server darf dabei nicht laufen.
    ===================================================================== */
 import fs from 'node:fs';
@@ -23,6 +25,7 @@ import { openDb, closeDb } from '../server/lib/db.js';
 import { ensureSeed } from '../server/lib/data/catalogService.js';
 import * as pim from '../server/lib/data/pimService.js';
 import { leseAnterosDatei } from '../server/lib/import/anteros-lesen.js';
+import { medienKopieren } from '../server/lib/pim-medien.js';
 
 const args = process.argv.slice(2), befehl = args.shift() || '';
 const MIT_WERT = new Set(['reihe', 'name', 'modell', 'preise', 'auto', 'datei']);
@@ -59,7 +62,16 @@ async function lauf() {
         out.push({ datei: path.basename(d.f), ...(await pim.importieren({ buf: d.buf, dateiname: path.basename(d.f), modus: opt.teil ? 'delta' : 'voll', reihe, reiheName: opt.name, modell: opt.modell,
           gruppe: !!(opt.name || opt.reihe), vorschau: !!opt.pruefen, von: actor.email, quelle: 'verzeichnis', actor })) });
       }
+      if (!opt.pruefen && out.some(o => o.zaehler?.bilder)) {
+        const medien = await medienKopieren({ actor, budgetMs: 30 * 60_000 });
+        return { dateien: out, medien, abgleich: medien.kopiert ? await pim.abgleichen(actor) : [] };
+      }
       return out;
+    }
+    case 'medien': {
+      if (!opt.kopieren) return pim.medienStand();
+      const medien = await medienKopieren({ actor, budgetMs: 30 * 60_000 });
+      return { medien, abgleich: medien.kopiert ? await pim.abgleichen(actor) : [], stand: await pim.medienStand() };
     }
     case 'gruppe': {
       if (!rest[0]) return ende(2, 'Aufruf: npm run anteros -- gruppe <reihe> [--name "Name"] [--modell id|auto] [--preise an|aus] [--auto an|aus]');
@@ -76,7 +88,7 @@ async function lauf() {
       if (!rest.length) return ende(2, `Aufruf: npm run anteros -- ${befehl} <code …>`);
       return pim.zubehoerGruppenSetzen(rest.map(code => (befehl === 'zuruecksetzen' ? { code, zuruecksetzen: true } : { code, ausblenden: befehl === 'ausblenden' })), actor.email, opt.ki ? 'ki' : 'manuell');
     }
-    default: return ende(2, 'Befehle: stand, einspielen, gruppe, abgleichen, zubehoer, zuordnen, ausblenden, einblenden, zuruecksetzen – Beschreibung im Kopf von tools/anteros.mjs und in docs/ANTEROS-IMPORT.md');
+    default: return ende(2, 'Befehle: stand, einspielen, gruppe, abgleichen, zubehoer, zuordnen, ausblenden, einblenden, zuruecksetzen, medien – Beschreibung im Kopf von tools/anteros.mjs und in docs/ANTEROS-IMPORT.md');
   }
 }
 

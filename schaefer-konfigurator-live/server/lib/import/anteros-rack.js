@@ -10,6 +10,7 @@
         • Auswahl = genau die vorhandenen Maßkombinationen und Farben (rack.allowed.combos/colors)
         • rack.articles = alle echten Bestellnummern; der Konfigurator meldet jede andere Nummer
         • Texte und Kennwerte aus dem PIM; Preise nur, wenn ANTEROS Listenpreise liefert (rack.prices), sonst „auf Anfrage“
+        • Produktbilder (images) aus den Bildern der bestellbaren Ausführungen, die schon im eigenen Speicher liegen (bilder)
      2. ARTIKEL_SCHEMA: Bestellnummer IS-1 Serverrack (Standardprüfung ohne Rack-Engine, z. B. tools/catalog/anteros-rack.mjs)
 
    Grundlage für 3D und Regeln ist das Grundmodell (rack/src, Katalog IT-Rack).
@@ -30,11 +31,13 @@ const HE_AUS_HOEHE = { 1200: 25, 2000: 43, 2200: 47 };
 /**
  * @param {{ basis: Record<string, any>, reihe?: { code: string, name?: string, titel?: string, beschreibung?: string } | null,
  *   artikel: { code: string, name: string, parameter: Record<string, any>, attributes: Record<string, { label: string, wert: string }>, aktiv?: boolean }[], datum?: string,
- *   produktId?: string, name?: string, passt?: (code: string, m: { w: number, he: number, d: number, ral: string }) => unknown, preise?: Record<string, number> }} e
+ *   produktId?: string, name?: string, passt?: (code: string, m: { w: number, he: number, d: number, ral: string }) => unknown, preise?: Record<string, number>,
+ *   bilder?: Record<string, string[]> }} e
+ *   bilder: eigene Bildadressen (/media/<id>/bild) je Bestellnummer; leer = keine Produktbilder
  *   preise: Listenpreise netto je Bestellnummer (Schränke und Zubehör); leer = Preise auf Anfrage
  * @returns {{ definition: Record<string, any>, artikel: string[], uebersprungen: { code: string, grund: string }[] }}
  */
-export function rackProduktAusPim({ basis, reihe = null, artikel, datum = new Date().toISOString().slice(0, 10), produktId = PRODUKT_ID, name = 'IS-1 Serverrack', passt = passtIs1Server, preise = {} }) {
+export function rackProduktAusPim({ basis, reihe = null, artikel, datum = new Date().toISOString().slice(0, 10), produktId = PRODUKT_ID, name = 'IS-1 Serverrack', passt = passtIs1Server, preise = {}, bilder = {} }) {
   /** @type {{ code: string, grund: string }[]} */
   const uebersprungen = [];
   const echt = [];
@@ -57,7 +60,8 @@ export function rackProduktAusPim({ basis, reihe = null, artikel, datum = new Da
   def.herkunft = 'echt';
   def.tagline = reihe?.titel || reihe?.name || (produktId === PRODUKT_ID ? 'Serverschrank IS-1 – Ausführungen laut ANTEROS' : `${name} – Ausführungen laut ANTEROS`);
   def.description = reihe?.beschreibung || '';
-  def.images = [];
+  // Bilder der bestellbaren Ausführungen, Reihenfolge nach Bestellnummer, ohne Doppelte, höchstens 8
+  def.images = [...new Set(echt.map(e => e.code).sort().flatMap(c => (bilder[c] || []).filter(u => /^\/media\/[a-z0-9]{6,30}\/bild$/.test(u))))].slice(0, 8);
   const ip = [...new Set(artikel.map(a => a.parameter?.schutzart).filter(Boolean))];
   const last = [...new Set(artikel.map(a => a.parameter?.max_belastung_kg).filter(Boolean))];
   def.facts = [

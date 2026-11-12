@@ -7,7 +7,8 @@
      2. schluessel(): technischen Kopfschlüssel in eine kurze Kennung wandeln (ETIM9.0Core/EF000008 …)
      3. leseAnterosDatei(): Datei lesen, Importtyp erkennen, Datensätze prüfen
         Typen: produkte (Grundprodukte/Zubehörstammdaten), relationen (Beziehungen, derzeit ACC), reihe (Produktreihe)
-     4. Adapter für BMEcat/CSV-Vorlage (bestehender Leser pim-lesen.js) auf dieselben Datensätze
+     4. Adapter für BMEcat/CSV-Vorlage (bestehender Leser pim-lesen.js) auf dieselben Datensätze;
+        medienAus(): Bilder und Dokumente eines BMEcat-Artikels (Adresse = MIME_ROOT + Datei, Hauptbild zuerst)
 
    Aufbau der ANTEROS-Tabellen: Zeile 1 = technische Feldschlüssel, Zeile 2 = lesbare Spaltennamen, ab Zeile 3 Daten.
    Spalten werden über den Schlüssel gefunden, nie über die Position. Unbekannte Spalten bleiben verlustfrei in
@@ -24,7 +25,9 @@ export const UNTERSTUETZTE_RELATIONEN = ['ACC'];
 export const GRENZE_BYTES = 25 * 1024 * 1024;
 
 /** @typedef {{ zeile: number, code: string, text: string }} Problem */
-/** @typedef {{ code: string, name: string, nameExtern: string, beschreibung: string, parameter: Record<string, string | number>, attributes: Record<string, { label: string, wert: string }>, lebenszyklus: string, listenpreis: string | null, importId: string, vollstaendig: boolean, zeile: number }} PimArtikel */
+/** @typedef {{ code: string, name: string, nameExtern: string, beschreibung: string, parameter: Record<string, string | number>, attributes: Record<string, { label: string, wert: string }>, lebenszyklus: string, listenpreis: string | null, importId: string, vollstaendig: boolean, zeile: number, medien?: PimMedium[] }} PimArtikel */
+/** Bild oder Dokument eines Artikels (nur aus BMEcat): url = MIME_ROOT + Datei (leer, wenn die Datei keine Basisadresse hat)
+    @typedef {{ datei: string, url: string, art: 'bild' | 'datenblatt', zweck: string, titel: string, sort: number }} PimMedium */
 /** @typedef {{ von: string, vonName: string, typ: string, ziel: string, zielName: string, zielBeschreibung: string, zeile: number }} PimRelation */
 /** @typedef {{ code: string, name: string, titel: string, beschreibung: string, attributes: Record<string, { label: string, wert: string }>, zeile: number }} PimReihe */
 /** @typedef {{ typ: 'produkte' | 'relationen' | 'reihe', format: 'xlsx' | 'csv' | 'xml', produkte: PimArtikel[], relationen: PimRelation[], reihen: PimReihe[], fehler: Problem[], warnungen: Problem[], zeilen: number }} PimLesung */
@@ -195,6 +198,18 @@ function relationZeile(out, keys, r, zeile, haupt) {
 /* ---------------------------------------------------------------------
    4. BMEcat (XML) und CSV-Vorlage über den bestehenden Leser
    --------------------------------------------------------------------- */
+const BILD_ENDUNG = /\.(jpe?g|png|webp|gif|tiff?|bmp)$/i;
+/** Medien eines BMEcat-Artikels: Bilder (nach Endung) und übrige Dateien als Dokument; Hauptbild (EDXF MD01 bzw. „normal“) zuerst
+    @param {{ datei: string, url: string, zweck: string, titel: string, typ: string, code: string }[]} liste @returns {PimMedium[]} */
+export function medienAus(liste) {
+  const haupt = (/** @type {{ zweck: string, code: string }} */ m) => (m.code === 'MD01' || /^normal$/i.test(m.zweck) ? 0 : 1);
+  const gesehen = new Set();
+  return [...liste].map((m, i) => ({ m, i })).sort((a, b) => haupt(a.m) - haupt(b.m) || a.i - b.i)
+    .filter(({ m }) => m.datei && !gesehen.has(m.datei) && gesehen.add(m.datei)).slice(0, 30)
+    .map(({ m }, sort) => ({ datei: kuerzen(m.datei, 300), url: String(m.url || '').slice(0, 1000),
+      art: /** @type {'bild' | 'datenblatt'} */ (BILD_ENDUNG.test(m.datei) || /^image\//i.test(m.typ) ? 'bild' : 'datenblatt'),
+      zweck: kuerzen([m.code, m.zweck].filter(Boolean).join(' '), 100), titel: kuerzen(m.titel, 300), sort }));
+}
 /** @param {Buffer} buf @param {string} dateiname @returns {PimLesung} */
 function ausBmecat(buf, dateiname) {
   let l;
@@ -208,7 +223,7 @@ function ausBmecat(buf, dateiname) {
     /** @type {Record<string, { label: string, wert: string }>} */
     const attributes = Object.fromEntries(p.merkmale.map((m, j) => [`bmecat/${j}`, { label: m.name, wert: m.einheit ? `${m.wert} ${m.einheit}` : m.wert }]));
     out.produkte.push({ code, name: kuerzen(p.name, GRENZEN.name), nameExtern: '', beschreibung: kuerzen(html(p.langtext), GRENZEN.beschreibung), parameter: {}, attributes,
-      lebenszyklus: '', listenpreis: null, importId: '', vollstaendig: false, zeile: i + 1 });
+      lebenszyklus: '', listenpreis: null, importId: '', vollstaendig: false, zeile: i + 1, medien: medienAus(p.medien) });
     for (const b of p.beziehungen) if (/acc/i.test(b.art)) out.relationen.push({ von: code, vonName: p.name, typ: 'ACC', ziel: b.ziel, zielName: '', zielBeschreibung: '', zeile: i + 1 });
   });
   if (out.relationen.length) out.warnungen.push({ zeile: 0, code: '', text: `${out.relationen.length} Zubehör-Beziehungen aus der XML-Datei gefunden; sie werden mit „Relationen“ importiert.` });
