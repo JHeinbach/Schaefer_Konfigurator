@@ -1,6 +1,6 @@
 /* =====================================================================
    FORTSCHRITTSLINIE – „Abschnitt 03 / 09 · Türen & Dach“ über einer Linie aus Segmenten
-   Gemeinsamer Baustein der Designsprache „Werkstattlicht“ in beiden Konfiguratoren
+   Gemeinsamer Baustein des Designsystems in beiden Konfiguratoren
    (konfigurator/73-ui-shell.js, rack/src/73-ui-shell.js). Ein Segment je Abschnitt: erledigte und der
    aktuelle sind blau, Hinweise und Fehler farbig; ein Klick springt zum Abschnitt. Haftet unter der
    Konfigurationsleiste und bekommt dort eine Fläche (Klasse „stuck“). Gestaltung: „.sprog“ in 00-head.html.

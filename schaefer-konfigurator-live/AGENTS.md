@@ -59,7 +59,8 @@ schaefer-konfigurator-live/
 │  └─ assets/js/                 ui.js, stage.js, builders/ (3D-Baukästen), intern/ (Mitarbeiterbereich)
 │                                anordnung.js (Anordnung des Produkts anwenden), bearbeiten/ (Bearbeiten-Modus im Konfigurator, nur Mitarbeiter)
 ├─ shared/                       läuft in Browser UND Server: engine.js (Regel-Engine), product-check.js, anordnung.js (Anordnung im Konfigurator),
-│                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import)
+│                                model-contract.js, builders-meta.js, gate-token.js, ai-import.js (KI-Import),
+│                                sap-stammdaten.js (SAP-Namen IS-1: KMAT, Klasse, Merkmale SIT_…, Materialnummern, Merkmalsbewertung)
 ├─ server/
 │  ├─ app.js, local.js           Anfrageverarbeitung (Vercel + lokal), lokaler Server
 │  ├─ api/                       Routen: auth.js, public.js (Katalog, Portal, Export), staff.js (Mitarbeiterbereich)
@@ -71,6 +72,7 @@ schaefer-konfigurator-live/
 │     ├─ assets.js, storage.js, glb-*.js   Medien (Upload, Optimierung, Blob)
 │     ├─ exporters.js, tables.js Exporte (JSON, Excel, SAP-CSV, IDoc), CSV/XLSX
 │     ├─ sap-rest.js             SAP per REST/OData: Nutzlast, Anmeldung, CSRF, Beleg anlegen (Standard aus; docs/SAP-REST-ANBINDUNG.md)
+│     ├─ produktblatt.js         Produktblatt für die Fertigung (IT-Racks): PDF mit Maßzeichnung, SAP-Merkmalen, Materialnummern (docs/SAP-KONFIGURATOR-GRUNDLAGE.md)
 │     ├─ import/                 PIM-Exporte lesen (ohne SQL, ohne KI): pim-lesen.js, pim-zuordnung.js, anteros-lesen.js (XLSX/CSV/XML → Datensätze; Import: docs/ANTEROS-IMPORT.md)
 │     ├─ config.js, http.js      Umgebungsvariablen, HTTP-Baukasten
 ├─ supabase/
@@ -83,7 +85,7 @@ schaefer-konfigurator-live/
 ├─ server/certs/                 öffentliches Supabase-Stammzertifikat (TLS-Prüfung ohne DATABASE_CA_CERT)
 ├─ tools/                        build, check-format, migrate, admin, optimize-glb, catalog/import-plattform, catalog/ki-import, db/build-seed-sql
 ├─ tests/                        api, database, legacy-upgrade, schema-files, engine, assets, ki-import
-└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, KI-IMPORT, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG
+└─ docs/                         DATABASE_AND_SAP_ARCHITECTURE, SAP-KONFIGURATOR-GRUNDLAGE, KI-IMPORT, INFRASTRUKTUR, SICHERHEIT, VEROEFFENTLICHEN, BEDIENUNG
 ```
 
 ## 6. Wichtige Befehle
@@ -121,8 +123,10 @@ Vor jeder Übergabe: `npm test`, `npm run typecheck`, `npm run check`, `npm run 
 | Neue Regel | Produkt-Assistent → Regel mit Begründung → prüfen → veröffentlichen (siehe Doku Abschnitt 6) |
 | SAP-Abfrage | `v_sap_quote_export`, `v_sap_quote_characteristics`; Status über `quotes.sap_sync_status` |
 | SAP per REST | `server/lib/sap-rest.js` (ohne SQL) + `quoteService.beginSapTransfer`/`setSapResult`; Routen `/api/intern/sap…`; Ablauf `docs/SAP-REST-ANBINDUNG.md` |
-| Reihenfolge, Namen, Sichtbarkeit der Auswahl (IT-Racks) | Bearbeiten-Modus im Konfigurator (`docs/BEDIENUNG.md` Abschnitt 17). Gespeichert als `definition.anordnung` (`shared/anordnung.js`) – neue Felder dort ergänzen (Bereinigung, Planung) und in `public/assets/js/anordnung.js` anwenden; nie am Entwurf/Veröffentlichen vorbei |
+| SAP-Namen, Variantenkonfiguration, Produktblatt | Namen nur in `shared/sap-stammdaten.js` (neue Serie: Objekt wie `IS1_SERVER` + Eintrag in `SAP_KLASSEN`); Produktblatt `server/lib/produktblatt.js`, Route `GET /api/intern/konfigurationen/:nr/produktblatt`; Plan `docs/SAP-KONFIGURATOR-GRUNDLAGE.md` |
+| Reihenfolge, Namen, Sichtbarkeit der Auswahl (beide Konfiguratoren) | Bearbeiten-Modus direkt im Konfigurator (`docs/BEDIENUNG.md` Abschnitt 17), Editor `public/assets/js/bearbeiten/editor.js`, Verbindung je Konfigurator in `rack/src/76-bearbeiten.js` bzw. `konfigurator/76-bearbeiten.js` (Zubehör und eigene Kategorien nur IT-Racks). Gespeichert als `definition.anordnung` (`shared/anordnung.js`) – neue Felder dort ergänzen (Bereinigung, Planung) und in `public/assets/js/anordnung.js` anwenden; nie am Entwurf/Veröffentlichen vorbei |
 | Neue Route | `server/api/*.js` registrieren, Rechte mit `requireStaff(user, 'recht')`, Logik in einen Dienst |
+| Oberfläche gestalten (alle Bereiche) | Eine Gestaltung für alles: Hausschrift Open Sans (`public/vendor/fonts/open-sans.css`), Auswahlmenüs immer über `public/assets/js/auswahl.js` (kein Betriebssystem-Menü; jedes `<select>` wird automatisch umgebaut), keine Tastenkürzel und keine Kürzel-Hinweise. Mitarbeiterbereich: Abstände nur aus der Skala in `intern.css` (`--sec` 24 px zwischen Abschnitten, `--gap` 16 px zwischen Karten, `--pad` 24 px innen, `--ctl` 40 px Bedienhöhe) – keine Inline-Abstände; Erklärungen als `helpBox()` direkt unter dem Seitenkopf, Titel als Frage; Kartenüberschriften mit Piktogramm. Produktbilder: Reihenfolge in `shared/produktfotos.js` (echtes Foto vor 3D-Bild) |
 
 ## 8. Zusammenarbeit
 

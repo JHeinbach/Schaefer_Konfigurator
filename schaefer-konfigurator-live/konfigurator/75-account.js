@@ -2,7 +2,7 @@
    KONTO – Anmelden, Registrieren, Speichern, Teilen, Anfragen
    ---------------------------------------------------------------------
    Inhalt
-     1. Kontoanzeige oben rechts und Kontomenü
+     1. Kontoanzeige oben rechts und Kontomenü (Mitarbeiter mit Produktrechten: „Konfigurator bearbeiten“)
      2. Anmelden / Kundenkonto anlegen (Passwort zweimal; Konto erst nach dem 6-stelligen Code aus der E-Mail,
         der hier im Fenster eingegeben wird – die Auswahl bleibt erhalten), Passwort vergessen (Code + neues
         Passwort), Code aus E-Mail eingeben (Einladung). E-Mails enthalten keine Links.
@@ -37,7 +37,7 @@ function openAccountMenu(anchor) {
   const m = $('#menu'), it = (act, ic, t, d, href) => href ? `<a role="menuitem" href="${href}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></a>` : `<button role="menuitem" data-act="${act}">${icon(ic, 's')}<span><span class="t">${t}</span>${d ? `<br><span class="d">${d}</span>` : ''}</span></button>`;
   m.innerHTML = u.kind === 'kunde'
     ? `<div class="lbl">${esc(u.firma || u.name)} · ${esc(u.email)}</div>${it('', 'folder', 'Meine Konfigurationen', 'Gespeichert, geteilt und gesendet', '#')}${it('', 'user', 'Kundenportal', 'Status, Nachrichten, Exporte', '/portal')}${it('pwChange', 'lock', 'Passwort ändern', '')}<hr>${it('logout', 'logout', 'Abmelden', '')}`
-    : `<div class="lbl">${esc(u.name)} · ${esc(u.roleName || 'Mitarbeiter')}</div>${it('', 'folder', 'Konfigurationen', 'Meine Kunden und der Eingang', '/intern/konfigurationen')}${it('', 'shield', 'Mitarbeiterbereich', 'Kunden, Produkte, Team', '/intern')}<hr>${it('logout', 'logout', 'Abmelden', '')}`;
+    : `<div class="lbl">${esc(u.name)} · ${esc(u.roleName || 'Mitarbeiter')}</div>${Bearbeiten.darf() && DEF ? it('bearbeiten', 'edit', Bearbeiten.an ? 'Bearbeiten beenden' : 'Konfigurator bearbeiten', 'Abschnitte, Gruppen und Optionen direkt hier anordnen') : ''}${it('', 'folder', 'Konfigurationen', 'Meine Kunden und der Eingang', '/intern/konfigurationen')}${it('', 'shield', 'Mitarbeiterbereich', 'Kunden, Produkte, Team', '/intern')}<hr>${it('logout', 'logout', 'Abmelden', '')}`;
   m.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closeOverlays(); showView('projects'); }));
   m.style.minWidth = '300px';
   placeMenu(m, anchor.getBoundingClientRect());

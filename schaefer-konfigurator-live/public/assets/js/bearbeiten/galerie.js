@@ -65,10 +65,11 @@ export async function sammle(quelle) {
 
 /* ---------- 2./3./4. Galerie ---------- */
 /**
- * @param {{ api: (pfad: string, o?: object) => Promise<any>, produkt: () => string, beiKlick: (url: string, name: string) => void, melde: (text: string, o?: object) => void, zu: () => void }} o
+ * @param {{ api: (pfad: string, o?: object) => Promise<any>, produkt: () => string, beiKlick: (url: string, name: string) => void, melde: (text: string, o?: object) => void, zu: () => void, ziele?: string }} o
  */
 export function createGalerie(o) {
   let liste = null, laeuft = null, el = null, suche = '';
+  const ziele = o.ziele || 'eine Option oder einen Zubehörartikel';   // worauf sich Bilder ziehen lassen (je Konfigurator)
   const neu = new Set();
   async function laden(neuLaden = false) {
     if (liste && !neuLaden) return liste;
@@ -115,7 +116,7 @@ export function createGalerie(o) {
     ablage.classList.add('eb-laedt'); info.hidden = false;
     const r = await hochladen(dateien, (n, von) => { info.textContent = `${n} von ${von} hochgeladen …`; zeichne(); });
     ablage.classList.remove('eb-laedt');
-    info.textContent = `${r.fertig} ${r.fertig === 1 ? 'Bild' : 'Bilder'} in der Galerie${r.fehler ? ` · ${r.fehler} nicht geladen (${r.gruende.join('; ')})` : ''}. Jetzt auf eine Option oder einen Zubehörartikel ziehen.`;
+    info.textContent = `${r.fertig} ${r.fertig === 1 ? 'Bild' : 'Bilder'} in der Galerie${r.fehler ? ` · ${r.fehler} nicht geladen (${r.gruende.join('; ')})` : ''}. Jetzt auf ${ziele} ziehen.`;
     zeichne();
   }
   /** Seitenleiste ein- oder ausblenden @param {HTMLElement} wurzel @param {boolean} [an] */
@@ -126,7 +127,7 @@ export function createGalerie(o) {
         <label class="eb-gal-ablage"><input type="file" multiple accept="image/jpeg,image/png,image/webp,.zip,application/zip" hidden><b>Bilder hierher ziehen</b><span>oder klicken · JPG, PNG, WebP, eine ZIP-Datei oder ein Ordner</span></label>
         <p class="eb-klein eb-gal-info" hidden></p>
         <input class="eb-gal-suche" type="search" placeholder="Bilder suchen (Dateiname)" aria-label="Bilder suchen">
-        <p class="eb-klein">Bild auf eine Option oder einen Zubehörartikel ziehen – oder erst das Element anklicken, dann das Bild.</p>
+        <p class="eb-klein">Bild auf ${esc(ziele)} ziehen – oder erst das Element anklicken, dann das Bild.</p>
         <div class="eb-gal-liste"></div>`;
       wurzel.append(el);
       const ablage = el.querySelector('.eb-gal-ablage');

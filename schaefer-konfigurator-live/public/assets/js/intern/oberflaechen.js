@@ -19,7 +19,7 @@ export async function render(el) {
   let library, kind = 'colors', query = '', showDeleted = false, alive = true;
   app.cleanup = () => { alive = false; };
   el.innerHTML = pageHead({ title: 'Farben & Texturen', lead: 'Zentrale Oberflächen für Produkte, Farbauswahl und 3D-Darstellung.' })
-    + helpBox('Farben und Materialien pflegen', 'Änderungen gelten nach erneutem Laden auch für bestehende Produkte. Gelöschte Einträge sind nicht mehr auswählbar; bestehende Produkte behalten ihre Darstellung. Die Kennung bleibt nach dem Anlegen fest. RAL-Farben verwenden ihre vierstellige Nummer als Kennung.')
+    + helpBox('Wie pflege ich Farben und Materialien?', 'Änderungen gelten nach erneutem Laden auch für bestehende Produkte. Gelöschte Einträge sind nicht mehr auswählbar; bestehende Produkte behalten ihre Darstellung. Die Kennung bleibt nach dem Anlegen fest. RAL-Farben verwenden ihre vierstellige Nummer als Kennung.')
     + `<div class="toolbar"><div class="chipsel"><button data-kind="colors" aria-pressed="true">Farben</button><button data-kind="textures" aria-pressed="false">Texturen</button></div><label class="search">${icon('search')}<input class="input" id="surface-search" placeholder="Name oder Kennung suchen" aria-label="Oberflächen suchen"></label><label><input type="checkbox" id="surface-deleted"> Gelöschte zeigen</label><button class="btn primary" id="surface-new">${icon('plus')} Neu anlegen</button></div><div class="card" id="surface-list"></div>`;
   const load = async () => { const result = await api('/api/intern/oberflaechen'); if (!alive) return; library = result; applySurfaceLibrary(result); paint(); };
   function paint() {

@@ -247,7 +247,7 @@ function buildDoor(g, { xa, xb, ya, yb, z0, door, ral, style, lock, nameplate, n
 function numberCard(n) {
   return memo('num' + n, () => {
     const c = document.createElement('canvas'); c.width = 260; c.height = 80; const x = c.getContext('2d');
-    x.fillStyle = '#F7F6F1'; x.fillRect(0, 0, 260, 80); x.fillStyle = '#1C1D1F'; x.font = '600 54px Inter, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 130, 43);
+    x.fillStyle = '#F7F6F1'; x.fillRect(0, 0, 260, 80); x.fillStyle = '#1C1D1F'; x.font = '600 54px "Open Sans", Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), 130, 43);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return new THREE.MeshStandardMaterial({ name: 'Nummernkarte', map: t, roughness: 0.55 });
   });

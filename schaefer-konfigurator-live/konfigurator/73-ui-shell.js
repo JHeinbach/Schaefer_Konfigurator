@@ -297,11 +297,12 @@ const Shell = (() => {
     let idx = null, idxFor = '';
     const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
     function buildIndex() {
-      const k = JSON.stringify(App.state); if (idx && idxFor === k) return idx;
+      // Gesucht wird, was Kunden sehen: Anordnung des Produkts (eigene Namen, Ausgeblendetes) eingeschlossen
+      const k = JSON.stringify([App.state, P.id, DEF && DEF.anordnung, Bearbeiten.zeigtAlles()]); if (idx && idxFor === k) return idx;
       idx = []; idxFor = k;
       const tmp = document.createElement('div');
       for (const st of ACC) {
-        try { tmp.innerHTML = renderSection(st.id); } catch (e) { continue; }
+        try { tmp.innerHTML = Anordnung.anwenden(st.id, renderSection(st.id)); } catch (e) { continue; }
         tmp.querySelectorAll('[data-set]').forEach(b => {
           if (b.matches('.ib, [data-info]')) return;
           const secEl = b.closest('.grp'), secT = secEl ? ((secEl.querySelector('.gt') || {}).textContent || '') : '';
@@ -588,7 +589,7 @@ const Shell = (() => {
       views.suggest(view, { section: feature || sec });
     },
   });
-  /* ---------- Fortschrittslinie über den Abschnitten (Werkstattlicht, public/assets/js/section-progress.js) ----------
+  /* ---------- Fortschrittslinie über den Abschnitten (public/assets/js/section-progress.js) ----------
      Zeigt beim Scrollen, in welchem Abschnitt man ist; ein Klick auf ein Segment springt dorthin. */
   const progress = createSectionProgress({
     mount: el => ($('#panel .reco') || $('#pbody')).before(el),

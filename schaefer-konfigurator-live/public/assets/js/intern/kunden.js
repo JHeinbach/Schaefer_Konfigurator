@@ -18,7 +18,7 @@ export async function render(el, { query }) {
   let filter = query.get('filter') || 'meine', suche = query.get('suche') || '';
   const tabs = [['meine', can('kunden_alle') ? 'Mit Betreuung' : 'Meine Kunden', 'users'], ['eingang', 'Eingang (ohne Betreuung)', 'inbox'], ...(can('kunden_alle') ? [['alle', 'Alle', 'layers']] : [])];
   el.innerHTML = pageHead({ title: 'Kunden', lead: 'Firmen und Ansprechpersonen.', acts: `<a class="btn primary" href="/intern/kunden/neu">${icon('plus', 's')} Neuer Kunde</a>` })
-    + helpBox('Kundenkonto', 'Ein Kundenkonto ist optional: Mit Konto sieht der Kunde freigegebene Konfigurationen und kann mitarbeiten. Ohne Konto bleibt alles intern.')
+    + helpBox('Wann braucht ein Kunde ein Konto?', 'Ein Kundenkonto ist optional: Mit Konto sieht der Kunde freigegebene Konfigurationen und kann mitarbeiten. Ohne Konto bleibt alles intern.')
     + `<div class="zbar">${tabsHtml(tabs, 'Kundenliste')}<label class="search" style="margin-left:auto">${icon('search')}<input class="input" id="q" type="search" placeholder="Firma, Name, E-Mail, Ort, Kundennummer" aria-label="Kunden suchen" value="${esc(suche)}"></label></div>
     <div class="card" id="list"></div>`;
   const load = async () => {

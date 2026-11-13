@@ -619,7 +619,7 @@ const Shell = (() => {
       views.suggest(view, { section: key });
     },
   });
-  /* ---------- Fortschrittslinie über den Abschnitten (Werkstattlicht, public/assets/js/section-progress.js) ----------
+  /* ---------- Fortschrittslinie über den Abschnitten (public/assets/js/section-progress.js) ----------
      Zeigt beim Scrollen, in welchem Abschnitt man ist; ein Klick auf ein Segment springt dorthin. */
   const progress = createSectionProgress({
     mount: el => ($('#panel .reco') || $('#pbody')).before(el),

@@ -273,7 +273,7 @@ function drawingSVG(s, { width = 1100 } = {}) {
   const labelY = ty + td + (slim ? 0 : frontR) + 22;
   text(tx + tw / 2, labelY, slim ? 'Glastür seitlich, Winkeltür vorn und rechts abnehmbar' : `Öffnungswinkel ${S.openAngle}${dbl ? ' · zweiflügelig' : ''}`, 'dt');
   const totalH = Math.max(pad + fh + pad + 30, labelY + 20);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(totalW)} ${Math.round(totalH + 60)}" width="${width}" font-family="Inter, Arial, sans-serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(totalW)} ${Math.round(totalH + 60)}" width="${width}" font-family="'Open Sans', Arial, sans-serif">
   <style>.o{fill:none;stroke:#1D1D1B;stroke-width:1.4}.thin{stroke-width:.8}.unit{stroke-dasharray:7 4;fill:rgba(0,159,227,.05)}.d{stroke:#009FE3;stroke-width:.9}.a{fill:#009FE3}.c{stroke:#1D1D1B;stroke-width:.7;stroke-dasharray:6 4}
   .t{font-size:11px;fill:#1D1D1B}.u{font-size:11px;fill:#4A4D52;font-weight:600}.dt{font-size:11px;fill:#006C9C;font-weight:600}.h{font-size:12px;fill:#1D1D1B;font-weight:700;letter-spacing:.02em}
   .sw{fill:rgba(0,159,227,.08);stroke:#009FE3;stroke-width:.8;stroke-dasharray:5 4}.dev{fill:#E6E8EA;stroke:#8A9096;stroke-width:.5}.dev.net{fill:#D4E7F7}.dev.power{fill:#FBE7C6}.dev.storage{fill:#E7E1F5}.dev.system{fill:#D5F0EC}</style>

@@ -4,7 +4,9 @@
    Inhalt
      1. Einstellungen aus Umgebungsvariablen (SAP_*) und Prüfung der Einrichtung
      2. Nutzlast bauen: Exportpaket eines Vorgangs → SAP-Angebot bzw. -Kundenauftrag
-        (S/4HANA-Standard-APIs API_SALES_QUOTATION_SRV / API_SALES_ORDER_SRV, OData V2, „Deep Insert“)
+        (S/4HANA-Standard-APIs API_SALES_QUOTATION_SRV / API_SALES_ORDER_SRV, OData V2, „Deep Insert“);
+        bei Produkten mit festgelegter SAP-Klasse (bisher IS-1 Serverrack, shared/sap-stammdaten.js) zusätzlich die
+        Merkmalsbewertung nach SAP-Namensvorschlag (Ergebnisfeld „variantenkonfiguration“, Positionstext mit SIT_-Merkmalen)
      3. Verbindung: Anmeldung (Basic oder OAuth), CSRF-Token holen, Beleg anlegen, Fehler verständlich übersetzen
 
    Ablauf und Hintergrund: docs/SAP-REST-ANBINDUNG.md.
@@ -16,6 +18,7 @@
    - Zugangsdaten nur aus Umgebungsvariablen, nie im Code oder in Antworten an den Browser.
    - Geld als Text mit zwei Nachkommastellen (wie im IDoc-Export), Rechnen mit Geld findet hier nicht statt.
    ===================================================================== */
+import { sapBewertungAusMerkmalen } from '../../shared/sap-stammdaten.js';
 
 /* ---------------------------------------------------------------------
    1. Einstellungen
@@ -97,7 +100,7 @@ const preis = (/** @type {number | null} */ v) => (v === null || v === undefined
  * @param {any} p Exportpaket
  * @param {SapSettings} s
  * @param {Date} [heute]
- * @returns {{ pfad: string, nutzlast: Record<string, unknown>, probleme: string[], hinweise: string[] }}
+ * @returns {{ pfad: string, nutzlast: Record<string, unknown>, probleme: string[], hinweise: string[], variantenkonfiguration: Record<string, unknown> | null }}
  */
 export function buildSapPayload(p, s, heute = new Date()) {
   const b = BELEGARTEN[s.belegart];
@@ -113,12 +116,18 @@ export function buildSapPayload(p, s, heute = new Date()) {
   const vertrieb = p.vertrieb && p.vertrieb.sapVertriebsbeauftragter ? String(p.vertrieb.sapVertriebsbeauftragter) : '';
   if (!vertrieb) hinweise.push('Kein SAP-Vertriebscode beim Bearbeiter – der Beleg wird ohne Vertriebsbeauftragten angelegt.');
   if (p.merkmale.length) hinweise.push('Die Merkmalsbewertung geht vorerst als Positionstext mit (Variantenkonfiguration per API mit der SAP-Basis klären).');
+  // Variantenkonfiguration nach SAP-Namensvorschlag (docs/SAP-KONFIGURATOR-GRUNDLAGE.md); geht NICHT in die OData-Nutzlast,
+  // solange die Klasse in SAP nicht angelegt ist – SAP würde unbekannte Felder ablehnen
+  const vc = sapBewertungAusMerkmalen(p.merkmale);
+  if (vc.unterstuetzt) hinweise.push(`Merkmalsbewertung für Klasse ${vc.klasse} vorbereitet (konfigurierbares Material ${vc.kmat}, Namensvorschlag – in SAP noch anzulegen).`);
 
   const main = p.stueckliste.find((/** @type {any} */ l) => l.rolle === 'main') || p.stueckliste[0];
   const konfigText = [
     `Konfigurator-Vorgang ${p.vorgang.nummer} (Version ${p.vorgang.version})`,
     p.nummern.endproduktnummer ? `Endproduktnummer ${p.nummern.endproduktnummer}${p.nummern.typenschluessel ? ' / ' + p.nummern.typenschluessel : ''}` : '',
-    ...p.merkmale.map((/** @type {any} */ m) => `${m.sapMerkmal || m.merkmal} = ${m.code !== '' && m.code !== undefined && m.code !== null ? m.code : m.wert} (${m.wertBezeichnung})`),
+    ...(vc.unterstuetzt
+      ? vc.werte.map(w => `${w.merkmal} = ${w.wert} (${w.text})`)
+      : p.merkmale.map((/** @type {any} */ m) => `${m.sapMerkmal || m.merkmal} = ${m.code !== '' && m.code !== undefined && m.code !== null ? m.code : m.wert} (${m.wertBezeichnung})`)),
   ].filter(Boolean).join('\n');
 
   const positionen = p.stueckliste.map((/** @type {any} */ l) => {
@@ -145,7 +154,10 @@ export function buildSapPayload(p, s, heute = new Date()) {
     nutzlast.BindingPeriodValidityEndDate = odataDate(bis);
   }
   if (vertrieb) nutzlast.to_Partner = [{ PartnerFunction: s.partnerrolleVertrieb, Personnel: vertrieb }];
-  return { pfad: `/sap/opu/odata/sap/${b.dienst}/${b.menge}`, nutzlast, probleme, hinweise };
+  const variantenkonfiguration = vc.unterstuetzt
+    ? { klasse: vc.klasse, klassenart: vc.klassenart, kmat: vc.kmat, materialvariante: vc.materialvariante, bewertung: vc.werte.map(w => ({ merkmal: w.merkmal, wert: w.wert, text: w.text })), probleme: vc.probleme }
+    : null;
+  return { pfad: `/sap/opu/odata/sap/${b.dienst}/${b.menge}`, nutzlast, probleme, hinweise, variantenkonfiguration };
 }
 
 /* ---------------------------------------------------------------------

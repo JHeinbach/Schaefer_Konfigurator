@@ -11,10 +11,13 @@
         • rack.articles = alle echten Bestellnummern; der Konfigurator meldet jede andere Nummer
         • Texte und Kennwerte aus dem PIM; Preise nur, wenn ANTEROS Listenpreise liefert (rack.prices), sonst „auf Anfrage“
         • Produktbilder (images) aus den Bildern der bestellbaren Ausführungen, die schon im eigenen Speicher liegen (bilder)
+        • SAP-Angaben (definition.sap: KMAT, Klasse, Produkthierarchie, Merkmalsnamen) aus shared/sap-stammdaten.js, wenn für das
+          Grundmodell festgelegt (bisher IS-1 Serverrack) – Vorschlag, siehe docs/SAP-KONFIGURATOR-GRUNDLAGE.md
      2. ARTIKEL_SCHEMA: Bestellnummer IS-1 Serverrack (Standardprüfung ohne Rack-Engine, z. B. tools/catalog/anteros-rack.mjs)
 
    Grundlage für 3D und Regeln ist das Grundmodell (rack/src, Katalog IT-Rack).
    ===================================================================== */
+import { sapProduktangaben } from '../../../shared/sap-stammdaten.js';
 
 /** IS-1 Serverrack: B5 + Typ 0 + Breite/100 + Höhencode + Tiefe/100 + Türen + Seitenwand + Farbe (vgl. articleNumber in rack/src/11-products.js) */
 export const ARTIKEL_SCHEMA = /^B50(\d)(\d\d)(\d\d)(\d)(\d)([02])([05])$/;
@@ -82,5 +85,7 @@ export function rackProduktAusPim({ basis, reihe = null, artikel, datum = new Da
     articles: echt.map(e => e.code).sort(),
     priceNote: hatPreise ? '' : 'Preise auf Anfrage',
   };
+  const sap = sapProduktangaben(String(basis.rack.model || ''));
+  if (sap) def.sap = sap; else delete def.sap;
   return { definition: def, artikel: echt.map(e => e.code), uebersprungen };
 }

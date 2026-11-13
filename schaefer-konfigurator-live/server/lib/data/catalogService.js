@@ -26,6 +26,7 @@ import { ROOT } from '../config.js';
 import { PRODUCT_STATUS } from './codes.js';
 import { audit } from './system.js';
 import { checkProduct, blocking } from '../../../shared/product-check.js';
+import { produktBild } from '../../../shared/produktfotos.js';
 import { combinationCount, extendedNumber } from '../../../shared/engine.js';
 import { checkRackDefinition, rackDefinitions } from '../rack-engine.js';
 import { anordnungBereinigen } from '../../../shared/anordnung.js';
@@ -77,11 +78,17 @@ export function productListItem(p, def) {
   return {
     id: p.id, name: d.name || p.name, area: normArea(p.area), herkunft: p.data_origin === 'echt' ? 'echt' : 'generiert', status: PRODUCT_STATUS.api(p.status), live: isLive(p), sort: p.sort_order, publishedVersion: p.published_version,
     hasDraft: !!p.draft, revision: p.draft_revision, draftUpdatedAt: p.draft_updated_at, draftUpdatedBy: p.draft_updated_by,
-    // Titelbild der Übersicht (Migration 0010) vor dem ersten Produktbild
-    image: p.cover_image || (d.images || [])[0] || null, cover: p.cover_image ? { url: p.cover_image, auto: !!(p.cover_meta || {}).auto, v: Number((p.cover_meta || {}).v) || 1 } : null,
+    // Bild der Übersicht: gewähltes Produktbild → bewusst gewähltes Titelbild → Produktbilder → echtes Foto → automatisches 3D-Titelbild (shared/produktfotos.js)
+    ...(() => {
+      const cover = p.cover_image ? { url: p.cover_image, auto: !!(p.cover_meta || {}).auto, v: Number((p.cover_meta || {}).v) || 1 } : null;
+      const bild = produktBild({ produktbild: (/** @type {any} */ (d).anordnung || {}).produktbild || null, cover, images: d.images || [], rackModel: areaOf(d) === 'rack' ? ((/** @type {any} */ (d).rack || {}).model || '') : '' });
+      return { image: bild.url, imageArt: bild.art, cover };
+    })(),
     tagline: d.tagline || '', category: d.category || '',
     modelType: d.model ? d.model.type : 'none', characteristics: (d.characteristics || []).length,
-    articles: areaOf(d) === 'rack' ? Object.keys((/** @type {any} */ (d).rack || {}).prices || {}).length : (d.positions || []).reduce((s, x) => s + (x.rows || []).length, 0),
+    // Racks: bestellbare Artikel (ANTEROS-Artikelliste, sonst Preistabelle) und Ausführungen (erlaubte Maßkombinationen)
+    articles: areaOf(d) === 'rack' ? (((/** @type {any} */ (d).rack || {}).articles || []).length || Object.keys((/** @type {any} */ (d).rack || {}).prices || {}).length) : (d.positions || []).reduce((s, x) => s + (x.rows || []).length, 0),
+    ausfuehrungen: areaOf(d) === 'rack' ? ((((/** @type {any} */ (d).rack || {}).allowed || {}).combos || []).length) : combinationCount(/** @type {ProductDefinition} */ (d)),
     rackModel: areaOf(d) === 'rack' ? ((/** @type {any} */ (d).rack || {}).model || '') : '',
     presetCount: areaOf(d) === 'rack' ? (((/** @type {any} */ (d).rack || {}).presets || []).length) : (d.presets || []).length,
   };
@@ -113,15 +120,29 @@ function priceFrom(def) {
   }
   return min;
 }
-/** Produktliste im Mitarbeiterbereich eines Bereichs (mit Anzahl Vorgänge) @param {ProductArea} [area] */
-export async function listForStaff(area = 'betrieb') {
+/* Prüfergebnis je Produktstand merken: die vollständige Produktprüfung ist teuer (bei großen Artikeltabellen mehrere
+   hundert Millisekunden je Liste) und ändert sich nur mit dem Stand des Produkts. Schlüssel: Produkt, Entwurfsstand,
+   veröffentlichte Version, Zeitpunkt der letzten Änderung – jede Änderung rechnet automatisch neu. */
+/** @type {Map<string, { fehler: number, warnungen: number }>} */
+const pruefSpeicher = new Map();
+/** @param {any} p @param {ProductDefinition | null} def */
+function offenePunkte(p, def) {
+  const key = `${p.id}|${p.draft_revision ?? ''}|${p.published_version ?? ''}|${p.draft_updated_at ? new Date(p.draft_updated_at).getTime() : ''}|${p.draft ? 'e' : 'v'}`;
+  const hit = pruefSpeicher.get(key); if (hit) return hit;
+  let issues = { fehler: 0, warnungen: 0 };
+  try { const all = def ? checkDefinition(def) : []; issues = { fehler: all.filter(i => i.level === 'fehler').length, warnungen: all.filter(i => i.level === 'warnung').length }; } catch { /* Prüfung ist ein Zusatz */ }
+  if (pruefSpeicher.size > 500) pruefSpeicher.clear();
+  pruefSpeicher.set(key, issues);
+  return issues;
+}
+/** Produktliste im Mitarbeiterbereich eines Bereichs (mit Anzahl Vorgänge)
+    @param {ProductArea} [area] @param {{ pruefen?: boolean }} [opts] pruefen: false = ohne offene Punkte (nur Zählen, z. B. Übersicht) */
+export async function listForStaff(area = 'betrieb', { pruefen = true } = {}) {
   const rows = await q.all("SELECT p.*, v.definition AS published_definition, (SELECT count(*)::int FROM quotes c WHERE c.product_id = p.id) AS n FROM products p LEFT JOIN product_versions v ON v.product_id = p.id AND v.version = p.published_version WHERE p.area = $1 ORDER BY p.status = 'ARCHIVED', p.sort_order, p.name", normArea(area));
   return rows.map(p => {
     const def = p.draft || p.published_definition;
     // Offene Punkte je Produkt (gleiche Prüfung wie im Assistenten) – für Filter „Mit Fehlern“ und Hinweis in der Liste
-    let issues = { fehler: 0, warnungen: 0 };
-    try { const all = def ? checkDefinition(def) : []; issues = { fehler: all.filter(i => i.level === 'fehler').length, warnungen: all.filter(i => i.level === 'warnung').length }; } catch { /* Prüfung ist ein Zusatz */ }
-    return { ...productListItem(p, def), konfigurationen: p.n, offen: issues };
+    return { ...productListItem(p, def), konfigurationen: p.n, offen: pruefen ? offenePunkte(p, def) : null };
   });
 }
 /** @param {string} id */

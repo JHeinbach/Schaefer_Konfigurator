@@ -51,6 +51,8 @@ export interface ProductDefinition {
   model?: ProductModel; presets?: Array<{ id: string; name: string; description?: string; values: Record<string, string | number> }>;
   /** Anordnung im Konfigurator (shared/anordnung.js): Reihenfolge, Bezeichnungen, Ausgeblendetes, eigene Hinweise */
   anordnung?: Record<string, unknown>;
+  /** SAP-Stammdaten (Vorschlag, shared/sap-stammdaten.js → sapProduktangaben): KMAT, Variantenklasse, Produkthierarchie, Merkmalsnamen */
+  sap?: { status: 'vorschlag' | 'angelegt'; kmat: string; klasse: string; klassenart: string; produkthierarchie: string; materialgruppe: string; variantentabelle?: string; merkmale: string[] };
   /** Nur in data/seed/products/*.json: Startzustand und Reihenfolge bei der Erstbefüllung */
   _seedStatus?: 'live' | 'offline' | 'entwurf'; _sort?: number;
   /** Datenherkunft der Startdatei (Migration 0016): echt = aus echten Unterlagen */

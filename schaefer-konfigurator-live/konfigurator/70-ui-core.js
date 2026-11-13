@@ -1,6 +1,12 @@
 /* =====================================================================
    UI – Kern: Zustand, Verlauf, 3D-Abgleich, Panel (übernommen aus dem
    Rack-Konfigurator; Inhalte kommen aus der Produktdefinition)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Symbole, Markup flackerfrei anpassen (patchHTML)
+     2. Zustandsänderung mit Verlauf, 3D-Abgleich
+     3. Konfigurationsspalte: Kopf, Abschnitte (renderAcc – mit Anordnung des Produkts und Bearbeiten-Modus), Preis
+     4. Zusammenfassung in der Spalte, kleine Bausteine (seg, stepper, meter, callout)
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -262,29 +268,42 @@ const secTitleOf = id => String(SEC_TITLE[id] || '');
 const catDefaultClosed = id => ACC.length > 2 && /zubehör|extras|beispiel|weitere|sonstig/i.test(secTitleOf(id));
 function catClosed(id) { return App.ui.catClosed && id in App.ui.catClosed ? !!App.ui.catClosed[id] : catDefaultClosed(id); }
 function renderAcc(only = null) {
+  if (Bearbeiten.zieht) return;   // während des Verschiebens im Bearbeiten-Modus bleibt das Markup stehen
   const box = $('#pbody');
-  if (!box.children.length || box.dataset.p !== P.id) {
-    box.dataset.p = P.id; catHtml = {};
-    box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${st.id}" id="sec-${st.id}"><button class="cat-h" data-cat="${st.id}" aria-expanded="true" aria-controls="catb-${st.id}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><div class="cat-summary"><div><p class="cat-sum"></p></div></div><div class="cat-b" id="catb-${st.id}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
-    Motion.reveal();
+  syncSections();   // Reihenfolge, Titel und Ausblenden aus der Anordnung des Produkts
+  const ids = ACC.map(st => st.id), key = P.id + ':' + ids.join('|');
+  if (!box.children.length || box.dataset.sections !== key) {
+    const da = new Map([...box.children].map(el => [el.dataset.sec, el]));
+    // Nur die Reihenfolge ist anders: Karten umhängen statt neu aufbauen (Bilder und Aufklappzustand bleiben)
+    if (box.dataset.p === P.id && da.size === ids.length && ids.every(id => da.has(id))) for (const id of ids) box.append(da.get(id));
+    else {
+      box.dataset.p = P.id; catHtml = {};
+      box.innerHTML = ACC.map(st => `<section class="cat" data-sec="${esc(st.id)}" id="sec-${esc(st.id)}"><button class="cat-h" data-cat="${esc(st.id)}" aria-expanded="true" aria-controls="catb-${esc(st.id)}"><h2>${esc(SEC_TITLE[st.id])}</h2><span class="n" hidden></span><i class="flag" hidden></i><span class="chev">${icon('down', 's')}</span></button><div class="cat-summary"><div><p class="cat-sum"></p></div></div><div class="cat-b" id="catb-${esc(st.id)}" role="region" aria-label="${esc(SEC_TITLE[st.id])}"><div class="cat-bi"></div></div></section>`).join('');
+      Motion.reveal();
+    }
+    box.dataset.sections = key;
   }
+  const alles = Bearbeiten.zeigtAlles();
   for (const st of ACC) {
     if (only && st.id !== only) continue;
-    const el = box.querySelector(`[data-sec="${st.id}"]`), closed = catClosed(st.id);
+    const el = box.querySelector(`[data-sec="${CSS.escape(st.id)}"]`), closed = catClosed(st.id);
+    const h2 = el.querySelector('.cat-h h2'); if (h2.textContent !== SEC_TITLE[st.id]) { h2.textContent = SEC_TITLE[st.id]; el.querySelector('.cat-b').setAttribute('aria-label', SEC_TITLE[st.id]); }
+    el.classList.toggle('eb-aus', alles && Anordnung.abschnittAus(st.id));
     el.querySelector('.cat-sum').textContent = secSummary(st.id);
     el.querySelector('.cat-summary').setAttribute('aria-hidden', String(!closed));
     el.classList.toggle('closed', closed); el.querySelector('.cat-h').setAttribute('aria-expanded', !closed);
     const region = el.querySelector('.cat-b'), c = region.querySelector('.cat-bi');
     region.inert = closed; region.setAttribute('aria-hidden', String(closed));
     if (closed) continue;
-    let html; try { html = renderSection(st.id); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
+    let html; try { html = sectionView(st.id); } catch (e) { console.warn('Abschnitt', st.id, e); html = ''; }
     el.hidden = !html;
     if (html === catHtml[st.id]) continue;
     const fresh = !catHtml[st.id]; catHtml[st.id] = html;
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
   }
-  Previews.observe(only ? box.querySelector(`[data-sec="${only}"]`) || box : box);
+  Previews.observe(only ? box.querySelector(`[data-sec="${CSS.escape(only)}"]`) || box : box);
   Shell.progress.update();   // Fortschrittslinie: Abschnitte können sich ein- und ausblenden
+  Bearbeiten.nachRender();
 }
 const renderBody = () => renderAcc();
 const disclosureAnimations = new WeakMap();

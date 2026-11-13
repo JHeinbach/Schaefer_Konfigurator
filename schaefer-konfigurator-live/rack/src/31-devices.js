@@ -218,7 +218,7 @@ const Devices = (() => {
       }
       P.push([new THREE.BoxGeometry(mm(190), mm(6), mm(0.6)), '#F1F2F3', mat4(-mm(99), h - mm(5), mm(1.9))], [new THREE.BoxGeometry(mm(190), mm(6), mm(0.6)), '#F1F2F3', mat4(mm(107), h - mm(5), mm(1.9))]);
       g.add(vcMesh(P, 'patchface'));
-      const nums = mesh(plane(mm(396), mm(5.2)), memo('patchNums', () => new THREE.MeshBasicMaterial({ map: GFX.canvasTex('patchnums', 2048, 32, (x, w, hh) => { x.clearRect(0, 0, w, hh); x.fillStyle = '#222'; x.font = '600 20px "Inter"'; x.textAlign = 'center'; for (let i = 0; i < 24; i++) { const px = (i * 16 + (i >= 12 ? 14 : 0) + 7) / 396 * w; x.fillText(String(i + 1), px, 22); } }), transparent: true })));
+      const nums = mesh(plane(mm(396), mm(5.2)), memo('patchNums', () => new THREE.MeshBasicMaterial({ map: GFX.canvasTex('patchnums', 2048, 32, (x, w, hh) => { x.clearRect(0, 0, w, hh); x.fillStyle = '#222'; x.font = '600 20px "Open Sans", Arial'; x.textAlign = 'center'; for (let i = 0; i < 24; i++) { const px = (i * 16 + (i >= 12 ? 14 : 0) + 7) / 396 * w; x.fillText(String(i + 1), px, 22); } }), transparent: true })));
       nums.position.set(mm(7), h - mm(5), mm(2.25)); g.add(nums);
       // Rückseitiger Kabelstützbügel
       const bar = mesh(box(mm(430), mm(3), mm(3)), M.zinc); bar.position.set(0, mm(6), -mm(95)); g.add(bar);
@@ -295,7 +295,7 @@ const Devices = (() => {
       const lcdTex = textTex('23,4 °C  41 %', { w: 320, h: 80, font: '600 34px "JetBrains Mono", monospace', color: '#B6F3FF', bg: '#08202A' });
       const lcd = mesh(plane(mm(70), mm(18)), memo('rmsLcd', () => new THREE.MeshStandardMaterial({ map: lcdTex, emissive: '#ffffff', emissiveMap: lcdTex, emissiveIntensity: 0.7 })));
       lcd.position.set(-mm(150), h / 2, mm(2.5)); g.add(lcd);
-      const lab = mesh(plane(mm(60), mm(8)), memo('rmsLab', () => new THREE.MeshBasicMaterial({ map: textTex('RMS 842+', { w: 256, h: 40, font: '700 26px "Inter"', color: '#C7CCD1' }), transparent: true })));
+      const lab = mesh(plane(mm(60), mm(8)), memo('rmsLab', () => new THREE.MeshBasicMaterial({ map: textTex('RMS 842+', { w: 256, h: 40, font: '700 26px "Open Sans", Arial', color: '#C7CCD1' }), transparent: true })));
       lab.position.set(mm(180), h / 2, mm(2.5)); g.add(lab);
       addLeds(g, [[-mm(100), h / 2 + mm(6), mm(2.6), 'g'], [-mm(100), h / 2 - mm(6), mm(2.6), 'b']]);
       return g;
@@ -352,7 +352,7 @@ const Devices = (() => {
       const P = []; for (let i = 0; i < 4; i++) P.push(...rj45Parts(-mm(140) + i * mm(16), mm(18), mm(0.6)));
       P.push(...rj45Parts(-mm(40), mm(18), mm(0.6)));
       g.add(vcMesh(P, 'rms442face'));
-      const lab = mesh(plane(mm(70), mm(8)), memo('rms442lab', () => new THREE.MeshBasicMaterial({ map: textTex('iQdata RMS 442', { w: 320, h: 40, font: '700 24px "Inter"', color: '#E8EBEE' }), transparent: true }))); lab.position.set(mm(100), h / 2, mm(1.1)); g.add(lab);
+      const lab = mesh(plane(mm(70), mm(8)), memo('rms442lab', () => new THREE.MeshBasicMaterial({ map: textTex('iQdata RMS 442', { w: 320, h: 40, font: '700 24px "Open Sans", Arial', color: '#E8EBEE' }), transparent: true }))); lab.position.set(mm(100), h / 2, mm(1.1)); g.add(lab);
       addLeds(g, [[-mm(20), mm(26), mm(1.2), 'g'], [-mm(12), mm(26), mm(1.2), 'b']]);
       return g;
     },
@@ -365,7 +365,7 @@ const Devices = (() => {
       const slots = []; for (let r = 0; r < 18; r++) slots.push(slotPath(-mm(40), -h / 2 + mm(28) + r * mm(12), mm(280), mm(5)));
       const vent = mesh(holedPlate('dlcVent', mm(300), h - mm(30), mm(1.2), slots.map(() => null).length ? (() => { const a = []; for (let r = 0; r < 18; r++) for (let c = 0; c < 4; c++) a.push(slotPath(-mm(105) + c * mm(70), -(h - mm(30)) / 2 + mm(12) + r * mm(12.4), mm(58), mm(5))); return a; })() : []), M.steelBlack);
       vent.position.set(-mm(60), h / 2, mm(6.4)); g.add(vent);
-      const t = textTex('InRack DLC · 32 °C · 4,5 m³/h', { w: 512, h: 300, font: '600 34px "Inter"', color: '#DDF6FF', bg: '#0B2330' });
+      const t = textTex('InRack DLC · 32 °C · 4,5 m³/h', { w: 512, h: 300, font: '600 34px "Open Sans", Arial', color: '#DDF6FF', bg: '#0B2330' });
       const disp = mesh(plane(mm(110), mm(66)), memo('dlcDisp', () => new THREE.MeshStandardMaterial({ map: t, emissive: '#fff', emissiveMap: t, emissiveIntensity: 0.9, roughness: 0.15 }))); disp.position.set(mm(160), h / 2 + mm(40), mm(6.3)); g.add(disp);
       const R = [];
       for (const [x, y, c] of [[-mm(53), mm(44), '#C0392B'], [mm(53), mm(44), '#C0392B'], [-mm(53), mm(153), '#1E63D6'], [mm(53), mm(153), '#1E63D6']]) { R.push([new THREE.CylinderGeometry(mm(21), mm(21), mm(40), 20).rotateX(Math.PI / 2), '#B08A3A', mat4(x, y, -d - mm(20))]); R.push([new THREE.CylinderGeometry(mm(23), mm(23), mm(10), 20).rotateX(Math.PI / 2), c, mat4(x, y, -d - mm(38))]); }
@@ -406,8 +406,8 @@ const Devices = (() => {
     ears(g, h, '#2F3234', ral7021);
     const f = mesh(box(mm(BODY_W), h, mm(2)), M.devBezelDark); f.position.set(0, h / 2, mm(1)); g.add(f);
     for (const sx of [-1, 1]) { const hd = mesh(GFX.torus(mm(u === 1 ? 12 : 22), mm(3), 8, 16, Math.PI), M.chrome); hd.rotation.set(0, Math.PI / 2, Math.PI / 2); hd.position.set(sx * mm(225), h / 2, mm(6)); g.add(hd); }
-    const lab = mesh(plane(mm(150), mm(10)), memo('titanusLab', () => new THREE.MeshBasicMaterial({ map: textTex('TITANUS RACK·SENS', { w: 512, h: 40, font: '700 26px "Inter"', color: '#E9ECEF' }), transparent: true }))); lab.position.set(mm(60), h - mm(9), mm(2.1)); g.add(lab);
-    const sub = mesh(plane(mm(110), mm(7)), memo('titanusSub', () => new THREE.MeshBasicMaterial({ map: textTex('Fire Protection System', { w: 512, h: 40, font: '600 24px "Inter"', color: '#AEB5BC' }), transparent: true }))); sub.position.set(mm(60), h - mm(18), mm(2.1)); if (u > 1) g.add(sub);
+    const lab = mesh(plane(mm(150), mm(10)), memo('titanusLab', () => new THREE.MeshBasicMaterial({ map: textTex('TITANUS RACK·SENS', { w: 512, h: 40, font: '700 26px "Open Sans", Arial', color: '#E9ECEF' }), transparent: true }))); lab.position.set(mm(60), h - mm(9), mm(2.1)); g.add(lab);
+    const sub = mesh(plane(mm(110), mm(7)), memo('titanusSub', () => new THREE.MeshBasicMaterial({ map: textTex('Fire Protection System', { w: 512, h: 40, font: '600 24px "Open Sans", Arial', color: '#AEB5BC' }), transparent: true }))); sub.position.set(mm(60), h - mm(18), mm(2.1)); if (u > 1) g.add(sub);
     const seg = textTex('00', { w: 128, h: 80, font: '700 64px "JetBrains Mono", monospace', color: '#FF2A1F', bg: '#140404' });
     const sd = mesh(plane(mm(18), mm(11)), memo('titanusSeg', () => new THREE.MeshStandardMaterial({ map: seg, emissive: '#fff', emissiveMap: seg, emissiveIntensity: 1.2 }))); sd.position.set(-mm(60), h / 2, mm(2.1)); g.add(sd);
     const L = []; for (let i = 0; i < 6; i++) L.push([-mm(170) + i * mm(9), h / 2 + (u > 1 ? mm(10) : 0), mm(2.3), ['g', 'a', 'r', 'a', 'r', 'a'][i]]);

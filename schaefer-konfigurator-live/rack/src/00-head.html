@@ -7,7 +7,7 @@
      SCHÄFER Konfigurator Live – Rack-Konfigurator (Bereich /rack)
      Inhalt
        1. Seitenkopf: Startprüfung, Einsatz-Einstellungen (RK_CONFIG), Bibliotheken aus /vendor
-       2. Designsystem „Werkstattlicht“ – identisch mit konfigurator/00-head.html des Kundenkonfigurators
+       2. Designsystem – identisch mit konfigurator/00-head.html des Kundenkonfigurators
        3. Rack-spezifische Bausteine (Planer, Geräte, Vergleich, Paletten …) auf denselben Grundwerten
        4. Seitengerüst (Kopfzeile, Konfigurationsleiste, Bühne, Konfigurationsspalte, Dialoge)
      Wird von server/lib/rack.js mit den Bausteinen rack/src/NN-*.js zu einer Seite zusammengesetzt
@@ -39,8 +39,6 @@ window.RK_CONFIG = { internal: true, local: false };
   };
   window.__rkFailLoad = function () { window.__rkFail('load'); };
   window.__rkOk = function () { window.__rkReady = true; document.documentElement.classList.remove('rk-failed'); var el = document.getElementById('rkFail'); if (el) el.hidden = true; };
-  /* Designsprache vor dem ersten Zeichnen: ?design=schaefer|klassisch oder die zuletzt gewählte (77-design.js) */
-  try { var dm = /[?&]design=(schaefer|klassisch)\b/.exec(location.search), ds = dm ? dm[1] : localStorage.getItem('rk-design'); if (dm) localStorage.setItem('rk-design', ds); if (ds === 'schaefer') document.documentElement.dataset.design = 'schaefer'; } catch (e) {}
   if (/[?&]embed=1\b/.test(location.search) || (window.RK_CONFIG && window.RK_CONFIG.embed)) document.documentElement.classList.add('embed');   // ohne Aufblitzen der eigenen Kopfzeile
   if (!gl) window.__rkFail('webgl'); else setTimeout(function () { window.__rkFail('load'); }, 25000);
   window.addEventListener('error', function () { if (!window.__rkReady && window.__rkWebGL) window.__rkFail('load'); });
@@ -48,7 +46,7 @@ window.RK_CONFIG = { internal: true, local: false };
 </script>
 <style>
 /* ===================================================================
-   SCHÄFER Konfigurator – Designsystem „Werkstattlicht“
+   SCHÄFER Konfigurator – Designsystem (einheitlich für alle Konfiguratoren)
    -------------------------------------------------------------------
    Eine einzige Gestaltungsebene. Alle Bausteine verwenden dieselben Grundwerte:
      • Schrift: Open Sans wie auf schaefer-it-systems.de (400 Text · 500 Bedienung · 600 Überschrift/Preis, großer Titel 400),
@@ -1477,8 +1475,8 @@ body.paged .site-foot { display: none; }
   <button class="cb hide-s" data-act="saveNow" title="In Ihrem Konto speichern"><span class="save" id="saveState" data-s="saved" aria-live="polite"><svg class="i" data-ic="bookmark"></svg><span class="lbl">Speichern</span><i class="dot"></i></span></button>
   <button class="cb hide-s" data-act="code" title="Konfigurationscode erstellen"><svg class="i" data-ic="share"></svg><span class="lbl">Teilen</span></button>
   <span class="sep"></span>
-  <button class="cb icon hide-s" id="undoBtn" title="Rückgängig (⌘Z)" aria-label="Rückgängig"><svg class="i" data-ic="undo"></svg></button>
-  <button class="cb icon hide-s" id="redoBtn" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen"><svg class="i" data-ic="redo"></svg></button>
+  <button class="cb icon hide-s" id="undoBtn" title="Rückgängig" aria-label="Rückgängig"><svg class="i" data-ic="undo"></svg></button>
+  <button class="cb icon hide-s" id="redoBtn" title="Wiederholen" aria-label="Wiederholen"><svg class="i" data-ic="redo"></svg></button>
   <div class="spacer"></div>
   <div class="cb-price"><b class="num" id="priceV">–</b><small id="priceNote">Angebot durch SCHÄFER IT-Systems</small></div>
   <button class="btn grey" id="sumBtn">Zusammenfassung</button>
