@@ -184,6 +184,33 @@
   ]
  },
  "herkunft": "echt",
+ "sap": {
+  "status": "vorschlag",
+  "kmat": "B50000000000",
+  "klasse": "SIT_IS1_SERVER",
+  "klassenart": "300",
+  "produkthierarchie": "ITSYSRACKSIS1SERVR",
+  "materialgruppe": "RACK-IS1",
+  "variantentabelle": "SIT_IS1_MATNR",
+  "merkmale": [
+   "SIT_BAUREIHE",
+   "SIT_SCHRANKTYP",
+   "SIT_BREITE_MM",
+   "SIT_HOEHE_HE",
+   "SIT_HOEHE_MM",
+   "SIT_TIEFE_MM",
+   "SIT_FARBE_RAL",
+   "SIT_TUER_VORNE",
+   "SIT_TUER_HINTEN",
+   "SIT_TUER_TEILUNG",
+   "SIT_SEITENWAND",
+   "SIT_AUFSTELLUNG",
+   "SIT_DACH",
+   "SIT_KUEHLUNG",
+   "SIT_SCHLOSS",
+   "SIT_MATERIALVARIANTE"
+  ]
+ },
  "_herkunft": "echt",
  "_seedStatus": "live",
  "_sort": 590

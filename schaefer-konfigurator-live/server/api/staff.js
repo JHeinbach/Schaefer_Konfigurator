@@ -8,7 +8,8 @@
      3. Konfigurationen                     /api/intern/konfigurationen …
         anlegen, ändern (Revision), an Kunden senden (teilen), übernehmen,
         Status, Nachrichten, Kopie; SAP-Export mehrerer Vorgänge;
-        SAP per REST: Einrichtung ansehen, Verbindung testen, Vorschau der Nutzlast, Beleg in SAP anlegen
+        SAP per REST: Einrichtung ansehen, Verbindung testen, Vorschau der Nutzlast, Beleg in SAP anlegen;
+        Produktblatt für die Fertigung (nur IT-Racks, PDF oder Daten)
      4. Team (nur Verwaltung)               /api/intern/team …
         Registrierungen freischalten (mit E-Mail an die Person), Rolle und Bereich ändern, sperren, SAP-Vertriebscode, Code zum Passwort-Neusetzen (per E-Mail), löschen,
         Zwei-Faktor-Anmeldung zurücksetzen (Handy verloren)
@@ -55,6 +56,7 @@ import { assemblyIssues } from '../../shared/model-assembly.js';
 import { modelIssues } from '../../shared/model-contract.js';
 import { listToXlsx, exportPacket } from '../lib/exporters.js';
 import { sapOverview, sapProblems, buildSapPayload, createSapClient, SapError } from '../lib/sap-rest.js';
+import { produktblattPdf, produktblattDaten } from '../lib/produktblatt.js';
 import { toCsv } from '../lib/tables.js';
 import { removeTwoFactor } from '../lib/two-factor.js';
 import { withActor } from '../lib/data/trashService.js';
@@ -97,13 +99,14 @@ export function registerStaff(r) {
   /* ---------------------------------------------------------------
      1. Übersicht
      --------------------------------------------------------------- */
-  r.get('/api/intern/uebersicht', async (req, res, { user }) => {
+  r.get('/api/intern/uebersicht', async (req, res, { user, query }) => {
     requireStaff(user);
     const out = { user, rollen: ROLES };
     out.bereich = areaOf(req, user);
     if (can(user, 'konfigurationen')) Object.assign(out, await quotes.stats(user, areaOf(req, user)), await customers.stats(user));
     if (can(user, 'team')) out.wartend = await profiles.countPending();
-    if (can(user, 'produkte')) out.produkte = await catalog.listForStaff(areaOf(req, user));
+    // ?zahlen=1: nur die Zähler der Seitenleiste (bei jedem Seitenwechsel) – ohne Produktliste und Produktprüfung
+    if (can(user, 'produkte') && query.get('zahlen') !== '1') out.produkte = await catalog.listForStaff(areaOf(req, user), { pruefen: false });
     sendJson(res, 200, out);
   });
 
@@ -235,6 +238,17 @@ export function registerStaff(r) {
       await quotes.setSapResult(c, { fehler: e instanceof Error ? e.message : String(e) }, user);
       sapFail(e);
     }
+  });
+  /* Produktblatt für die Fertigung (nur IT-Racks): PDF aus den gespeicherten Vorgangsdaten (server/lib/produktblatt.js);
+     ?format=json liefert dieselben Inhalte als Daten (Vorschau), ?ansehen=1 öffnet das PDF im Browser statt es herunterzuladen */
+  r.get('/api/intern/konfigurationen/:id/produktblatt', async (req, res, { user, params, query }) => {
+    requireStaff(user, 'konfigurationen');
+    const c = await quotes.loadForUser(user, params.id);
+    if (catalog.normArea((await catalog.productRow(c.product_id))?.area) !== 'rack') fail(422, 'Produktblätter gibt es bisher nur für IT-Racks.', { hinweis: 'Für Vorgänge der Betriebseinrichtung die Angebotsunterlagen (PDF) oder den Excel-Export verwenden.', code: 'produktblatt_nur_rack' });
+    const paket = exportPacket(await quotes.exportData(c));
+    const werte = c.ui_config_state && c.ui_config_state.values ? c.ui_config_state.values : {};
+    if (query.get('format') === 'json') { sendJson(res, 200, produktblattDaten(paket, werte, { erstelltVon: user.name })); return; }
+    sendFile(res, await produktblattPdf(paket, werte, { erstelltVon: user.name }), { type: 'application/pdf', name: `${c.quote_number}_Produktblatt.pdf`, inline: query.get('ansehen') === '1' });
   });
   r.get('/api/intern/konfigurationen/:id', async (req, res, { user, params }) => {
     requireStaff(user, 'konfigurationen');

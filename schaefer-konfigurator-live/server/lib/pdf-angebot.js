@@ -3,7 +3,8 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Kleiner PDF-Schreiber: A4, Schriften Helvetica/Helvetica-Bold (WinAnsi, Umlaute und €), JPEG-Bilder,
-        Linien, Flächen, Zeilenumbruch nach Schriftbreiten, Seitenumbruch
+        Linien, Flächen, Pfade (gestrichelt, gefüllt), Kreise, gedrehter Text, Zeilenumbruch nach Schriftbreiten, Seitenumbruch;
+        exportiert (createDoc, wrap, widthOf, jpegOf) für weitere Unterlagen wie das Produktblatt (server/lib/produktblatt.js)
      2. angebotPdf(packet, { image, preise, bereich }): Kopf mit Logo, Rendering der Konfiguration, Eckdaten,
         Ihre Auswahl (Merkmale), Positionen mit Preisen oder „auf Anfrage“, So geht es weiter, Fußzeile
    Datenquelle ist immer das Exportpaket aus den gespeicherten Belegdaten (exporters.exportPacket) – keine eigenen
@@ -34,12 +35,12 @@ function ansi(s) {
   }
   return out;
 }
-const widthOf = (s, size, bold) => ansi(s).reduce((a, c) => a + (c >= 32 && c <= 126 ? (bold ? W_BOLD : W_REG)[c - 32] : ((bold ? X_BOLD : X_REG)[c] || 556)), 0) * size / 1000;
+export const widthOf = (s, size, bold) => ansi(s).reduce((a, c) => a + (c >= 32 && c <= 126 ? (bold ? W_BOLD : W_REG)[c - 32] : ((bold ? X_BOLD : X_REG)[c] || 556)), 0) * size / 1000;
 const pdfStr = bytes => '(' + bytes.map(b => b === 0x28 || b === 0x29 || b === 0x5C ? '\\' + String.fromCharCode(b) : b < 32 || b > 126 ? '\\' + b.toString(8).padStart(3, '0') : String.fromCharCode(b)).join('') + ')';
 const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 
-const PAGE_W = 595.28, PAGE_H = 841.89;
-function createDoc() {
+export const PAGE_W = 595.28, PAGE_H = 841.89;
+export function createDoc() {
   const pages = [], images = [];
   let cur = null;
   const page = () => { cur = []; pages.push(cur); return cur; };
@@ -47,6 +48,26 @@ function createDoc() {
   return {
     page,
     text(x, top, s, { size = 10, bold = false, color = '#15191E' } = {}) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(color)} rg ${x.toFixed(2)} ${y(top + size * 0.8)} Td ${pdfStr(ansi(s))} Tj ET`); },
+    /** Text um 90° gegen den Uhrzeigersinn gedreht; (x, top) = Grundlinie am Textanfang (unten) */
+    textUp(x, top, s, { size = 10, bold = false, color = '#15191E' } = {}) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(color)} rg 0 1 -1 0 ${x.toFixed(2)} ${y(top)} Tm ${pdfStr(ansi(s))} Tj ET`); },
+    /** Linienzug [[x, top], …]; stroke/fill als Farbe, dash z. B. [3, 2], close schließt den Zug */
+    path(points, { stroke = '#15191E', fill = '', width = 0.6, dash = null, close = false } = {}) {
+      if (!points.length) return;
+      const d = points.map(([px, pt], i) => `${px.toFixed(2)} ${y(pt)} ${i ? 'l' : 'm'}`).join(' ');
+      const op = fill && stroke ? (close ? 'b' : 'B') : fill ? 'f' : (close ? 's' : 'S');
+      cur.push(`q ${dash ? `[${dash.join(' ')}] 0 d` : ''} ${stroke ? `${rgb(stroke)} RG ${width} w` : ''} ${fill ? `${rgb(fill)} rg` : ''} ${d} ${op} Q`);
+    },
+    /** Rechteck nur als Umriss */
+    frame(x, top, w, h, color = '#15191E', width = 0.6, dash = null) { this.path([[x, top], [x + w, top], [x + w, top + h], [x, top + h]], { stroke: color, width, dash, close: true }); },
+    /** Kreis (vier Bézier-Bögen) */
+    circle(cx, ct, r, { stroke = '#15191E', fill = '', width = 0.6 } = {}) {
+      const k = 0.5523 * r, X = v => v.toFixed(2), Y = v => y(v);
+      const d = `${X(cx + r)} ${Y(ct)} m ${X(cx + r)} ${Y(ct - k)} ${X(cx + k)} ${Y(ct - r)} ${X(cx)} ${Y(ct - r)} c ${X(cx - k)} ${Y(ct - r)} ${X(cx - r)} ${Y(ct - k)} ${X(cx - r)} ${Y(ct)} c `
+        + `${X(cx - r)} ${Y(ct + k)} ${X(cx - k)} ${Y(ct + r)} ${X(cx)} ${Y(ct + r)} c ${X(cx + k)} ${Y(ct + r)} ${X(cx + r)} ${Y(ct + k)} ${X(cx + r)} ${Y(ct)} c`;
+      cur.push(`q ${stroke ? `${rgb(stroke)} RG ${width} w` : ''} ${fill ? `${rgb(fill)} rg` : ''} ${d} ${fill && stroke ? 'b' : fill ? 'f' : 's'} Q`);
+    },
+    /** Zu einer schon angelegten Seite zurückspringen (z. B. Fußzeile „Seite x von y“ am Ende) @param {number} i */
+    setPage(i) { cur = pages[i]; },
     rect(x, top, w, h, color) { cur.push(`${rgb(color)} rg ${x.toFixed(2)} ${y(top + h)} ${w.toFixed(2)} ${h.toFixed(2)} re f`); },
     line(x1, t1, x2, t2, color = '#E6E9EC', width = 0.6) { cur.push(`${rgb(color)} RG ${width} w ${x1.toFixed(2)} ${y(t1)} m ${x2.toFixed(2)} ${y(t2)} l S`); },
     image(img, x, top, w, h) { cur.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y(top + h)} cm /${img.name} Do Q`); },
@@ -83,7 +104,7 @@ function createDoc() {
   };
 }
 /** Text in Zeilen umbrechen (an Leerzeichen, sehr lange Wörter hart) */
-function wrap(s, width, size, bold = false) {
+export function wrap(s, width, size, bold = false) {
   const out = [];
   for (const para of String(s ?? '').split(/\n/)) {
     let line = '';
@@ -112,7 +133,7 @@ const date = s => new Date(s || Date.now()).toLocaleDateString('de-DE', { day: '
 
 /** JPEG für das PDF: beliebiges Bild (Buffer oder data:-Adresse) → RGB-JPEG auf weißem Grund
     @param {Buffer | string | null | undefined} src @param {number} maxW */
-async function jpegOf(src, maxW) {
+export async function jpegOf(src, maxW) {
   if (!src) return null;
   try {
     const { default: sharp } = await import('sharp');
