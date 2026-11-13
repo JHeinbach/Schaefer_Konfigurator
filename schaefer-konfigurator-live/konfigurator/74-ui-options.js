@@ -14,7 +14,8 @@
      3. Begründung je Option (optionReason) – kommt aus Regeltext oder Lieferprogramm
      4. Machbarkeitsdialog mit „Warum?“ je angepasster Ausstattung
      5. Bausteine: Kacheln, Zeilen, Chips, Farbfelder, Gruppen
-     6. Info-Panel
+     6. Anordnung des Produkts: syncSections(), sectionView() (Reihenfolge, Namen, Ausgeblendetes, Hinweise, Produktbild)
+     7. Info-Panel (mit eigener Bezeichnung/Beschreibung aus der Anordnung)
    ===================================================================== */
 
 /* ---------- Änderungsliste zwischen zwei Auswahlen ---------- */
@@ -74,7 +75,9 @@ const Feas = (() => {
     }
     return out;
   }
-  return { eval: evalPatch, alternatives, allowedNow };
+  // Nach einem Wechsel der Produktdefinition (Bearbeiten-Modus: Entwurf ↔ veröffentlicht) gilt nichts Gemerktes mehr
+  const reset = () => { memo = new Map(); memoFor = ''; };
+  return { eval: evalPatch, alternatives, allowedNow, reset };
 })();
 // Begründung, warum eine Auswahl Änderungen erfordert (Regeltext bzw. Artikeltabelle)
 function optionReason(s, patch) {
@@ -214,6 +217,34 @@ function renderSection(id) {
   return main.map(x => x.html).join('') + more(id, extra.map(x => x.html).join(''), extra.length);
 }
 
+/* ---------- Anordnung des Produkts (definition.anordnung) ----------
+   Reihenfolge, Bezeichnungen, Ausgeblendetes, eigene Hinweise, Bilder – eingerichtet im Bearbeiten-Modus
+   (76-bearbeiten.js), angewandt von public/assets/js/anordnung.js auf das fertige Markup eines Abschnitts.
+   Im Bearbeiten-Modus bleibt Ausgeblendetes sichtbar und ist gekennzeichnet. */
+const Anordnung = createAnordnung({
+  lesen: () => (DEF && DEF.anordnung) || null,
+  bearbeiten: () => Bearbeiten.zeigtAlles(),
+  mehrHtml: sec => more(sec, '<!-- -->'),
+});
+/** Gezeigte Abschnitte und Titel aus der Grundgliederung (buildSections) und der Anordnung */
+function syncSections() {
+  ACC = Anordnung.abschnitte(ACC_GRUND);
+  for (const g of ACC) SEC_TITLE[g.id] = Anordnung.titel(g.id, SEC_TITLE_GRUND[g.id]);
+}
+/** Produktbild (Produktübersicht, Produktwelt) – nur im Bearbeiten-Modus als Karte vorn im ersten Abschnitt;
+    Kunden sehen im Konfigurator keine Modellkarte. Reihenfolge der Bilder wie überall: shared/produktfotos.js */
+function produktbildKarte() {
+  const eigen = DEF.anordnung && DEF.anordnung.produktbild, item = (P.catalog || []).find(x => x.id === P.id) || {};
+  const url = eigen || produktBild({ cover: item.cover || null, images: (DEF.images || []).filter(x => typeof x === 'string') }).url || '';
+  return `<div class="cur-model eb-produktbild"><span class="cm-img">${url ? `<img src="${esc(url)}" alt="" onerror="this.remove()">` : icon('cube', 'l')}</span>
+    <span class="cm-b"><span class="cm-t">Produktbild</span><span class="cm-d">Erscheint in der Produktübersicht und in der Produktwelt. Bild aus der Galerie hierher ziehen oder anklicken und „Bild ändern“ wählen.</span></span></div>`;
+}
+/** Ein Abschnitt so, wie Kunden ihn sehen (Anordnung angewandt) – im Bearbeiten-Modus mit Produktbild-Karte im ersten */
+function sectionView(id) {
+  const html = Anordnung.anwenden(id, renderSection(id));
+  return html && Bearbeiten.zeigtAlles() && ACC[0] && ACC[0].id === id ? produktbildKarte() + html : html;
+}
+
 /* ---------- Info-Panel ---------- */
 function infoData(key, value) {
   const ch = charById(key), v = valueOfC(ch, value) || {};
@@ -228,6 +259,7 @@ function openInfo(spec) {
   const i = spec.indexOf(':'), key = spec.slice(0, i), value = spec.slice(i + 1);
   const s = App.state, patch = { [key]: value }, cur = String(s[key]) === String(value);
   const r = cur ? { st: 'ok', delta: 0, state: s } : Feas.eval(patch), info = infoData(key, value);
+  const eigen = Anordnung.info(spec); if (eigen) { info.t = eigen.t || info.t; info.d = eigen.d || info.d; }   // eigene Bezeichnung/Beschreibung des Produkts
   const why = r.st === 'conflict' ? optionReason(s, patch) : '';
   const imgs = [];
   if (info.ch.display === 'swatches') imgs.push({ swatch: swatchBg(info.ch, value) });
