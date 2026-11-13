@@ -4,10 +4,10 @@
    Inhalt
      1. Seiten (Router-Tabelle) und Navigation – nur, was die Rolle darf
      2. Start: Sitzung prüfen; ohne Anmeldung → Anmelden / Konto beantragen;
-        smarte Helfer: Befehlsleiste (⌘K), Tastenkürzel, zuletzt geöffnete Seiten (palette.js)
+        Suche über das Feld in der Seitenleiste, zuletzt geöffnete Seiten (palette.js) – bewusst ohne Tastenkürzel
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
      4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
-        Tastenkürzel, Rack-Konfigurator, Abmelden, Version des laufenden Stands)
+        Darstellung, Konfigurator, Bereichswechsel, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
@@ -19,7 +19,8 @@
    ===================================================================== */
 import { $, $$, esc, icon, api, toast, openDialog, session, loadSession, changePassword, logout, errHtml, errText, pwPairHtml, bindPwPair, forgotPassword, mailSentHtml, enterCode, codeForm, codeDone, logoImg } from '../ui.js';
 import { codeField, runSetup, codesBlock, wireCodes, openTwoFactorDialog } from './zwei-faktor.js';
-import { initPalette, openPalette, showShortcuts, rememberPage } from './palette.js';
+import { initPalette, openPalette, rememberPage } from './palette.js';
+import '../auswahl.js';   // einheitliche Auswahlmenüs statt der eingebauten von macOS/Windows
 
 export const app = { user: null, path: '', params: {}, leaveGuard: null, cleanup: null };
 
@@ -76,8 +77,6 @@ const NAV = [
 /* Rack-Bereich: eigene Produktpflege (rack-produkt.js), keine Oberflächen-Bibliothek und kein KI-Import (beides Betriebseinrichtung) */
 const routes = () => ROUTES.filter(r => BEREICH !== 'rack' || !/ki-import|oberflaechen/.test(r.mod));
 const navItems = () => NAV.filter(n => (!n.perm || can(n.perm)) && !(BEREICH === 'rack' && n.id === 'oberflaechen') && (!n.area || n.area === BEREICH));
-/* Sprungziele für „g“ + Buchstabe (Tastenkürzel) */
-const JUMPS = { o: 'uebersicht', c: 'konfigurationen', k: 'kunden', p: 'produkte', t: 'team', z: 'zugang', l: 'protokoll', a: 'papierkorb' };
 export const can = p => !!(app.user && app.user.perms && app.user.perms.includes(p));
 /** Darf die Person diesen Bereich (betrieb = Betriebseinrichtungen, rack = IT Systems)? Verwaltung immer beide. */
 export const hasArea = b => !!(app.user && (app.user.bereiche || ['betrieb', 'rack']).includes(b));
@@ -113,15 +112,14 @@ async function start() {
   });
   window.addEventListener('popstate', async () => { if (app.leaveGuard && !(await app.leaveGuard())) { history.pushState(null, '', app.currentHref); return; } app.leaveGuard = null; route(); });
   window.addEventListener('beforeunload', e => { if (app.leaveGuard) { e.preventDefault(); e.returnValue = ''; } });
-  initPalette({ go, items: paletteItems, onNew: can('kunden') ? () => go('/intern/kunden/neu') : null,
-    jumps: Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [k, NAV.find(n => n.id === id)]).filter(([, n]) => n && (!n.perm || can(n.perm))).map(([k, n]) => [k, { name: n.name, href: n.href }])) });
+  initPalette({ go, items: paletteItems });
   route();
 }
 /** Einträge der Befehlsleiste ohne Suche: Aktionen und Seiten – nur, was die Rolle darf */
 function paletteItems() {
   const acts = [
     can('konfigurationen') && { icon: 'plus', title: 'Neue Konfiguration', sub: BEREICH === 'rack' ? 'Rack-Konfigurator in neuem Tab' : 'Konfigurator in neuem Tab', href: KONFIGURATOR, words: 'neu anlegen erstellen angebot' },
-    can('kunden') && { icon: 'users', title: 'Neuer Kunde', sub: 'Firma und Ansprechperson anlegen', href: '/intern/kunden/neu', keys: 'n', words: 'neu anlegen erstellen' },
+    can('kunden') && { icon: 'users', title: 'Neuer Kunde', sub: 'Firma und Ansprechperson anlegen', href: '/intern/kunden/neu', words: 'neu anlegen erstellen' },
     can('produkte') && { icon: 'box', title: 'Neues Produkt', sub: 'Produkt-Assistent starten', href: '/intern/produkte?neu=1', words: 'neu anlegen erstellen' },
     can('produkte') && BEREICH !== 'rack' && { icon: 'wand', title: 'Produkt mit KI importieren', href: '/intern/produkte/ki-import', words: 'ki import' },
     can('zugang') && { icon: 'key', title: 'Zugangscode erstellen', sub: 'Einmal-Zugang zur Vorschau', href: '/intern/zugangscodes?neu=1', words: 'neu code einladung' },
@@ -129,11 +127,9 @@ function paletteItems() {
     can('konfigurationen') && { icon: 'sap', title: 'SAP-Export herunterladen', sub: 'Bestellte, noch nicht übertragene Vorgänge (.csv)', run: () => import('../ui.js').then(u => u.download('/api/intern/sap-export')).catch(fail), words: 'sap csv export' },
     { icon: 'shield', title: 'Zwei-Faktor-Anmeldung', sub: 'Einrichten oder verwalten', run: () => openTwoFactorDialog(), words: '2fa sicherheit authenticator' },
     { icon: 'key', title: 'Passwort ändern', run: () => changePassword(), words: 'kennwort' },
-    { icon: 'help', title: 'Tastenkürzel anzeigen', run: () => showShortcuts(), keys: '?', words: 'hilfe tastatur' },
     { icon: 'logout', title: 'Abmelden', run: () => leaveAndLogout(), words: 'logout' },
   ].filter(Boolean).map(x => ({ group: 'Aktionen', ...x }));
-  const inv = Object.fromEntries(Object.entries(JUMPS).map(([k, id]) => [id, k]));
-  const pages = navItems().filter(n => !n.sec).map(n => ({ group: 'Seiten', icon: n.icon, title: n.name, href: n.href, keys: inv[n.id] ? 'g ' + inv[n.id] : '', words: 'seite gehe' }));
+  const pages = navItems().filter(n => !n.sec).map(n => ({ group: 'Seiten', icon: n.icon, title: n.name, href: n.href, words: 'seite gehe' }));
   return [...acts, ...pages];
 }
 
@@ -160,11 +156,30 @@ function wrapWideTables(root) {
     const w = document.createElement('div'); w.className = 'tscroll'; t.replaceWith(w); w.append(t);
   }
 }
+/**
+ * Verlauf am Rand waagerecht wischbarer Leisten (Reiter, Schrittleiste) nur zeigen, wenn dort wirklich mehr liegt.
+ * Setzt .ueberlauf-l / .ueberlauf-r und hält sie bei Größenänderung und Wischen aktuell.
+ * @param {HTMLElement} el
+ */
+export function randVerlauf(el) {
+  if (!el || el.dataset.randVerlauf) return;
+  el.dataset.randVerlauf = '1';
+  const pruefen = () => {
+    const mehr = el.scrollWidth - el.clientWidth > 2;
+    el.classList.toggle('ueberlauf-l', mehr && el.scrollLeft > 2);
+    el.classList.toggle('ueberlauf-r', mehr && el.scrollLeft < el.scrollWidth - el.clientWidth - 2);
+  };
+  el.addEventListener('scroll', pruefen, { passive: true });
+  const ro = new ResizeObserver(() => { if (!el.isConnected) { ro.disconnect(); return; } pruefen(); });
+  ro.observe(el); for (const k of el.children) ro.observe(k);
+  pruefen();
+}
 let tableWatch = null;
 function watchTables() {
   const el = document.getElementById('content'); if (!el || tableWatch) return;
-  tableWatch = new MutationObserver(() => wrapWideTables(el)); tableWatch.observe(el, { childList: true, subtree: true });
-  wrapWideTables(el);
+  const scan = () => { wrapWideTables(el); for (const x of el.querySelectorAll('.tabs, .steps')) randVerlauf(x); };
+  tableWatch = new MutationObserver(scan); tableWatch.observe(el, { childList: true, subtree: true });
+  scan();
 }
 async function route() {
   const gen = ++generation;
@@ -194,7 +209,7 @@ async function route() {
 }
 export async function refreshCounts() {
   try {
-    const r = await api('/api/intern/uebersicht');
+    const r = await api('/api/intern/uebersicht?zahlen=1');
     for (const [k, v] of [['offen', r.offen], ['wartend', r.wartend]]) { const n = $(`[data-count="${k}"]`); if (n) { n.textContent = v || ''; n.hidden = !v; } }
   } catch { /* Zähler sind nicht kritisch */ }
 }
@@ -204,11 +219,10 @@ export async function refreshCounts() {
    --------------------------------------------------------------------- */
 function renderShell(active) {
   if (!$('.shell')) {
-    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     const initials = String(app.user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     $('#app').innerHTML = `<div class="shell"><aside class="side"><div class="brand"><a href="${BASE}" aria-label="Mitarbeiterbereich – Start">${logoImg(BEREICH === 'rack' ? 'it' : 'betrieb')}</a><small>${BEREICH === 'rack' ? 'IT-Racks · Mitarbeiterbereich' : 'Mitarbeiterbereich'}</small></div>
       <button class="btn quiet sm cms-nav-toggle" id="navToggle" aria-expanded="false">${icon('menu', 's')} Menü</button>
-      <button class="side-search" id="bSearch" type="button" title="Suchen, springen, Aktionen">${icon('search', 's')}<span>Suchen …</span><kbd>${mac ? '⌘' : 'Strg'} K</kbd></button>
+      <button class="side-search" id="bSearch" type="button" title="Suchen, springen, Aktionen">${icon('search', 's')}<span>Suchen …</span></button>
       <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
       <div class="me"><button class="me-btn" id="bMe" type="button" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc(initials)}</span><span class="nm"><b>${esc(app.user.name)}</b><span>${esc(app.user.roleName)} · ${esc(app.user.email)}</span></span>${icon('menu', 's')}</button></div></aside>
       <main class="content" id="content" tabindex="-1"></main></div>`;
@@ -232,7 +246,7 @@ function setTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch { /* oh
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-/* Konto-Menü: Passwort, Zwei-Faktor, Tastenkürzel, Konfigurator, Rack-Konfigurator (versteckter Bereich /rack), Abmelden, laufender Stand */
+/* Konto-Menü: Passwort, Zwei-Faktor, Darstellung, Konfigurator, Rack-Konfigurator (versteckter Bereich /rack), Abmelden, laufender Stand */
 let versionText = '';
 function closeMeMenu() { const m = $('.me-menu'); if (m) m.remove(); const b = $('#bMe'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function toggleMeMenu() {
@@ -240,12 +254,12 @@ function toggleMeMenu() {
   const m = document.createElement('div');
   m.className = 'me-menu'; m.setAttribute('role', 'menu');
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
-    <button role="menuitem" data-m="keys">${icon('help', 's')} Tastenkürzel</button><span class="lbl">Darstellung</span><div class="seg-mini" role="group" aria-label="Darstellung">${[['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'System']].map(([k, n]) => `<button type="button" data-theme-set="${k}" aria-pressed="${themeChoice() === k}">${n}</button>`).join('')}</div>${BEREICH === 'rack'
+    <span class="lbl">Darstellung</span><div class="seg-mini" role="group" aria-label="Darstellung">${[['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'System']].map(([k, n]) => `<button type="button" data-theme-set="${k}" aria-pressed="${themeChoice() === k}">${n}</button>`).join('')}</div>${BEREICH === 'rack'
       ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a>${hasArea('betrieb') ? `<a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>` : ''}`
       : `<a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
-  const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), keys: () => showShortcuts(), out: () => leaveAndLogout() };
+  const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), out: () => leaveAndLogout() };
   m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { closeMeMenu(); act[b.dataset.m](); });
   m.querySelectorAll('[data-theme-set]').forEach(b => b.onclick = e => { e.stopPropagation(); setTheme(b.dataset.themeSet); m.querySelectorAll('[data-theme-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
   m.querySelector('[role=menuitem]').focus();
@@ -436,7 +450,7 @@ export function showCode({ title, code, seite, email = '', text = '', subject = 
       <ol class="small" style="margin:0 0 14px;padding-left:20px;display:grid;gap:4px">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
       <div class="note warn">${icon('warn')}<span>Nur an die richtige Person geben: Wer E-Mail-Adresse und Code kennt, kann das Passwort festlegen.</span></div>`,
     foot: `<button class="btn ghost" id="cp">${icon('copy', 's')} Code kopieren</button>${gesendet ? '<button class="btn primary" data-close>Fertig</button>' : email ? `<a class="btn primary" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">${icon('mail', 's')} E-Mail öffnen</a>` : ''}` });
-  d.$('#cp').onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Code kopiert.', { kind: 'ok' }); } catch { d.$('#cd').select(); toast('Bitte mit Strg/Cmd+C kopieren.'); } };
+  d.$('#cp').onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Code kopiert.', { kind: 'ok' }); } catch { d.$('#cd').select(); toast('Kopieren nicht möglich – der Code ist markiert, bitte kopieren.'); } };
   return d;
 }
 /** Link zu einer geteilten Konfiguration anzeigen (Kunde hat schon ein Konto; Anmeldung nötig) */
@@ -446,7 +460,7 @@ export function showLink({ title, link, email = '', text = '', subject = 'Ihr Zu
   const d = openDialog({ title, cls: 'narrow', body: `${gesendet ? `<div class="note ok" style="margin-bottom:14px">${icon('mail')}<span>Eine E-Mail mit dem Link wurde an <b>${esc(email)}</b> gesendet. Den Link unten nur verwenden, falls sie nicht ankommt.</span></div>` : `<p>${esc(text)}</p>`}<div class="field" style="margin-top:14px"><label for="lnk">${once ? `Persönlicher Link (${days} Tage gültig, nur einmal nutzbar)` : 'Link zur Konfiguration (Anmeldung nötig)'}</label><input id="lnk" value="${esc(link)}" readonly></div>
       ${once ? `<div class="note warn">${icon('warn')}<span>Nur an die richtige Person geben: Wer den Link hat, kann das Passwort festlegen.</span></div>` : ''}`,
     foot: `<button class="btn ghost" id="cp">${icon('copy', 's')} Kopieren</button>${gesendet ? '<button class="btn primary" data-close>Fertig</button>' : email ? `<a class="btn primary" href="mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">${icon('mail', 's')} E-Mail öffnen</a>` : ''}` });
-  d.$('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link kopiert.', { kind: 'ok' }); } catch { d.$('#lnk').select(); toast('Bitte mit Strg/Cmd+C kopieren.'); } };
+  d.$('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link kopiert.', { kind: 'ok' }); } catch { d.$('#lnk').select(); toast('Kopieren nicht möglich – der Link ist markiert, bitte kopieren.'); } };
   return d;
 }
 export { $, $$, esc, icon, api, toast };

@@ -20,8 +20,8 @@
   <button class="gh-menu" id="btnProjekte" type="button" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Projekte</span></button>
   <a class="gh-logo" href="/?p=spind" title="Zum Konfigurator"><span class="gh-word"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195"></span><span>Raumplaner</span></a>
   <div class="gh-r">
-    <button id="btnUndo" type="button" title="Rückgängig (⌘Z)" aria-label="Rückgängig" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-    <button id="btnRedo" type="button" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button id="btnUndo" type="button" title="Rückgängig" aria-label="Rückgängig" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="btnRedo" type="button" title="Wiederholen" aria-label="Wiederholen" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="gh-sep"></span>
     <button class="gh-text" id="btnSpeichern" type="button" aria-label="Raumplanung speichern" title="Raumplanung speichern"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg><span class="lbl">Speichern</span></button>
     <button class="gh-text" id="btnPdf" type="button" aria-label="Plan drucken" title="Plan drucken oder als PDF sichern"><svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span class="lbl">Plan drucken</span></button>
@@ -74,6 +74,7 @@
 <dialog class="rp-dialog" id="dialog"></dialog>
 <div class="rp-toast" id="toast" role="status" hidden></div>
 <div class="rp-fehler" id="fehler" hidden><b>Der Raumplaner konnte nicht starten.</b><span>Bitte die Seite neu laden. Ihr Browser braucht WebGL 2 (aktuelle Versionen von Chrome, Edge, Safari oder Firefox).</span></div>
+<script type="module" src="/assets/js/auswahl.js"></script>
 <script type="module" src="/assets/js/raum/app.js" onerror="document.getElementById('fehler').hidden=false"></script>
 </body>
 </html>

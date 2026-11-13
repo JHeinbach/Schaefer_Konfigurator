@@ -318,8 +318,7 @@ function renderAcc() {
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
     if (STEP_AFTER[st.id]) try { STEP_AFTER[st.id](); } catch (e) { console.warn('Abschnitt', st.id, e); }
   }
-  Design.sync();   // Designsprache „SCHÄFER Linie“: nur der aktuelle Abschnitt ist sichtbar (77-design.js)
-  Shell.progress.update();   // Fortschrittslinie (Werkstattlicht)
+  Shell.progress.update();   // Fortschrittslinie über den Abschnitten
   Bearbeiten.nachRender();
 }
 const renderBody = () => renderAcc();

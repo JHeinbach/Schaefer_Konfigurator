@@ -10,33 +10,9 @@
    ===================================================================== */
 
 /* ---------- 1. Fotos ----------
-   Studioaufnahmen von schaefer-betriebseinrichtungen.com bzw. schaefer-it-systems.de, als WebP freigestellt
-   (public/assets/img/fotos). Zuordnung über Grundmodell (Racks) bzw. Name und Kategorie. */
-const F = n => `/assets/img/fotos/${n}.webp`;
-const RACK_PHOTOS = { is1server: 'rack-server', is1network: 'rack-netzwerk', is1colo: 'rack-colocation', is1ip54: 'rack-ip54', px: 'rack-px', nt: 'rack-nt' };
-// Je Familie mehrere Motive: gleiche Familien zeigen abwechselnd verschiedene Fotos (Paar = geschlossen, offen).
-// Ohne passendes Foto (Registratur, Container, Lochblech …) bleibt das 3D-Titelbild – lieber das echte Produkt als ein ähnliches.
-const FAMILIES = [
-  [/spind|garderobe/, [['spind-sockel', 'spind-sitzbank-offen'], ['spind-sitzbank', 'spind-sitzbank-offen'], ['spind-fuesse', 'spind-sockel-4'], ['spind-2-abteile', 'spind-sockel']]],
-  [/umwelt|gefahrstoff/, [['umweltschrank', 'umweltschrank-t30'], ['umweltschrank-t30', 'umweltschrank']]],
-  [/registratur|container|lochblech|regal/, null],
-  [/werkstattschrank|materialschrank|magazinschrank|stahlschrank|werkstatt-/, [['materialschrank', 'materialschrank-offen'], ['fluegeltuerschrank', 'fluegeltuerschrank-offen']]],
-  [/büroschrank|bueroschrank|aktenschrank|flügeltür|fluegeltuer/, [['fluegeltuerschrank', 'fluegeltuerschrank-offen']]],
-];
-/** @param {{ id?: string, name?: string, category?: string, rackModel?: string, external?: string }} item @param {Record<string, number>} [seen] Zähler je Familie (abwechselnde Motive) */
-export function productPhotos(item, seen = {}) {
-  if (item.rackModel && RACK_PHOTOS[item.rackModel]) { const n = RACK_PHOTOS[item.rackModel]; return item.rackModel === 'nt' ? [F(n)] : [F(n), F(n + '-offen')]; }
-  if (item.external === '/rack') return [F('rack-server'), F('rack-server-offen')];
-  if (item.external === '/') return [F('spind-sitzbank'), F('materialschrank-offen')];
-  const t = `${item.name || ''} ${item.category || ''}`.toLowerCase();
-  for (const [re, pairs] of FAMILIES) {
-    if (!re.test(t)) continue;
-    if (!pairs) return [];
-    const k = String(re), i = seen[k] || 0; seen[k] = i + 1;
-    return pairs[i % pairs.length].map(F);
-  }
-  return [];
-}
+   Zuordnung der echten Studioaufnahmen liegt gemeinsam für Server und Browser in shared/produktfotos.js. */
+import { productPhotos } from '/shared/produktfotos.js';
+export { productPhotos };
 
 /* ---------- 2. Einblendung ---------- */
 const ESC = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

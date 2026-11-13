@@ -277,7 +277,7 @@ export function perfGeometry(w, h, mat, offset = [0, 0]) {
 export function labelMaterial(kind, opt = {}) {
   return memo('lbl' + kind + JSON.stringify(opt), () => {
     const t = canvasTex(512, kind === 'plate' ? 128 : 512, (g, w, h) => {
-      if (kind === 'plate') { g.fillStyle = '#26292C'; g.fillRect(0, 0, w, h); g.fillStyle = '#E8EAEC'; g.font = 'bold 72px Inter, Arial'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(opt.text || 'SCHÄFER', w / 2, h / 2 + 3); return; }
+      if (kind === 'plate') { g.fillStyle = '#26292C'; g.fillRect(0, 0, w, h); g.fillStyle = '#E8EAEC'; g.font = 'bold 72px "Open Sans", Arial'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(opt.text || 'SCHÄFER', w / 2, h / 2 + 3); return; }
       if (kind === 't30') {
         // runder Aufkleber des Sicherheitsfachs Typ 30: weiße Scheibe, Kreistext, Verbotszeichen „Feuer verboten“ und Warnzeichen „entzündbar“
         g.clearRect(0, 0, w, h); g.fillStyle = '#F4F5F2'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2); g.fill();
@@ -306,7 +306,7 @@ export function labelMaterial(kind, opt = {}) {
         g.fillStyle = '#111'; g.beginPath(); g.moveTo(w / 2 - 60, h / 2 + 70); g.lineTo(w / 2, h / 2 - 80); g.lineTo(w / 2 + 60, h / 2 + 70); g.closePath(); g.fill();
         g.fillStyle = '#fff'; g.fillRect(w / 2 - 40, h / 2 + 20, 80, 20);
       }
-      if (opt.text) { g.fillStyle = '#111'; g.font = 'bold 40px Inter, Arial'; g.textAlign = 'center'; g.fillText(opt.text, w / 2, h - 18); }
+      if (opt.text) { g.fillStyle = '#111'; g.font = 'bold 40px "Open Sans", Arial'; g.textAlign = 'center'; g.fillText(opt.text, w / 2, h - 18); }
     });
     return new THREE.MeshStandardMaterial({ name: 'Schild ' + kind, map: t, roughness: 0.5, transparent: kind === 't30', alphaTest: kind === 't30' ? 0.5 : 0 });
   });

@@ -22,7 +22,7 @@ const isInternPath = pathname => pathname === '/rack/intern' || pathname.startsW
 let cached = '';
 export function rackHtml() {
   if (cached && ON_VERCEL) return cached;
-  // Weitere Gestaltungsebenen (rack/src/NN-*.css, z. B. Designsprache „SCHÄFER Linie“) folgen dem Grund-Stil im Seitenkopf
+  // Ergänzende Stile (rack/src/NN-*.css, z. B. Bearbeiten-Modus) folgen dem Grund-Stil im Seitenkopf
   const css = fs.readdirSync(SRC).filter(f => /^\d\d-.*\.css$/.test(f)).sort().map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
   const head = fs.readFileSync(path.join(SRC, '00-head.html'), 'utf8').replace('</head>', () => (css ? `<style>\n${css}\n</style>\n</head>` : '</head>'));
   const parts = fs.readdirSync(SRC).filter(f => /^\d\d-.*\.js$/.test(f)).sort();

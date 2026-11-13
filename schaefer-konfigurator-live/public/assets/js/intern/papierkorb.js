@@ -19,7 +19,7 @@ const detailText = d => Object.entries(d || {}).filter(([, v]) => v !== null && 
 
 export async function render(el) {
   el.innerHTML = pageHead({ title: 'Papierkorb', lead: 'Gelöschtes bleibt hier erhalten und lässt sich wiederherstellen.' })
-    + helpBox('Wie sicher ist das?', 'Bevor die Datenbank einen Kunden, ein Teammitglied, eine Konfiguration, einen Zugangscode, ein Produkt oder eine Datei löscht, legt sie selbst eine vollständige Kopie ab – egal, von wo gelöscht wurde. Der Papierkorb wird nie geleert und kann nicht verändert werden. Beim Wiederherstellen werden frühere Verknüpfungen (z. B. Konfigurationen eines Kunden) wieder hergestellt, soweit sie noch frei sind. Sitzungen, Einladungslinks und Zwei-Faktor-Daten kommen aus Sicherheitsgründen nicht zurück.')
+    + helpBox('Wie sicher ist der Papierkorb?', 'Bevor die Datenbank einen Kunden, ein Teammitglied, eine Konfiguration, einen Zugangscode, ein Produkt oder eine Datei löscht, legt sie selbst eine vollständige Kopie ab – egal, von wo gelöscht wurde. Der Papierkorb wird nie geleert und kann nicht verändert werden. Beim Wiederherstellen werden frühere Verknüpfungen (z. B. Konfigurationen eines Kunden) wieder hergestellt, soweit sie noch frei sind. Sitzungen, Einladungslinks und Zwei-Faktor-Daten kommen aus Sicherheitsgründen nicht zurück.')
     + `<div class="toolbar"><div class="chipsel" id="tabs"><button data-f="offen" aria-pressed="true">Im Papierkorb</button><button data-f="alle" aria-pressed="false">Alle (inkl. wiederhergestellt)</button></div><div class="search">${icon('search')}<input class="input" id="q" placeholder="Name, Firma, Nummer, gelöscht von"></div></div><div class="card" id="list"></div>`;
   let filter = 'offen', suche = '';
   const load = async () => {

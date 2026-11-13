@@ -23,13 +23,13 @@ Eine Infrastruktur, zwei Bereiche: **Betriebseinrichtung** (Konfigurator `/`, Mi
 
 | Pfad | Inhalt |
 |---|---|
-| `src/00-head.html` | Seitenkopf, Designsystem „Werkstattlicht“ des Kundenkonfigurators, Rack-spezifische Bausteine, Seitengerüst |
+| `src/00-head.html` | Seitenkopf, Designsystem (dasselbe wie im Konfigurator Betriebseinrichtung, Hausschrift Open Sans), Rack-spezifische Bausteine, Seitengerüst |
 | `src/05-imports.js` | Three.js, Ansichtsführung (`view-guidance.js`), Serveranfragen (`request.js`) |
 | `src/10…20` | Katalog, Artikel, Regeln, **Produkte aus der Datenbank (`13-produkte.js`)**, Prüfbericht und Stückliste |
 | `src/30…60` | 3D-Modelle, Bühne, Vorschaubilder, Exporte, Projekte auf diesem Gerät |
 | `src/70…79` | Oberfläche, **Konto (`75-konto.js`)**, Start |
 | `src/76-bearbeiten.js`, `src/02-bearbeiten.css` | **Konfigurator direkt bearbeiten**: Verbindung zum Bearbeiten-Modus (`public/assets/js/bearbeiten/`), der erst für Mitarbeiter mit Produktrechten nachgeladen wird. Die Anordnung des Produkts (`definition.anordnung`: Reihenfolge, Namen, Ausgeblendetes, Hinweise) wendet `public/assets/js/anordnung.js` in `renderAcc()` an – Bedienung: `docs/BEDIENUNG.md` Abschnitt 17 |
-| `src/01-schaefer-linie.css`, `src/77-design.js` | Zweite Designsprache **„SCHÄFER Linie“** (wie schaefer-it-systems.de: Open Sans, Linien statt Schatten, Abschnitte als Schritte oben). Standard bleibt „Werkstattlicht“; Umschalter unten in der Konfigurationsspalte und in der Fußzeile, Wahl je Gerät (`localStorage rk-design`), Adresse `?design=schaefer` bzw. `?design=klassisch`. `server/lib/rack.js` setzt alle `src/NN-*.css` in den Seitenkopf |
+| `src/77-design.js` | Seit 13.11.2026 nur noch eine einheitliche Gestaltung (keine Zweitgestaltung, kein Umschalter); der Baustein bleibt als leere Schnittstelle. `server/lib/rack.js` setzt alle `src/NN-*.css` in den Seitenkopf |
 | `assets/` | Laufzeitbilder (Ansichten, freigestellte Modelle/Vorlagen, Optionsbilder) |
 
 Mitarbeiterbereich: `public/assets/js/intern/app.js` (Bereich aus `data-bereich`). Beide Bereiche verwenden dieselbe Produktliste (`produkte.js`), denselben Erstellungsdialog und denselben sechs Schritte umfassenden Assistenten (`assistent.js`). `rack-produkt.js` liefert ausschließlich Rack-Fachfelder (Ausführungen, Vorlagen, Preise); es hat keinen eigenen Speicher- oder Freigabeablauf.

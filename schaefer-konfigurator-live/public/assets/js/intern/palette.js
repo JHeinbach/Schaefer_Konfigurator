@@ -1,19 +1,18 @@
 /* =====================================================================
-   Mitarbeiterbereich – Befehlsleiste (⌘K / Strg+K) und Tastenkürzel
+   Mitarbeiterbereich – Suche (Feld oben in der Seitenleiste)
    ---------------------------------------------------------------------
    Inhalt
      1. Befehlsleiste: Seiten, Aktionen und zuletzt Geöffnetes sofort; ab 2 Zeichen zusätzlich
         Treffer in Kunden, Konfigurationen, Produkten und Team (GET /api/intern/suche) –
         nur, was die eigene Rolle sehen darf (prüft der Server)
-     2. Bedienung: Pfeiltasten, Enter, Esc; Maus
-     3. Tastenkürzel: ⌘K oder / öffnet die Leiste, ? zeigt alle Kürzel, „g“ + Buchstabe springt
-        zu einer Seite, „n“ legt einen neuen Kunden an
+     2. Bedienung: Maus oder Touch; in der Liste auch Pfeiltasten, Enter und Esc
+     3. Start: es gibt bewusst keine Tastenkürzel – geöffnet wird nur über das Suchfeld
      4. Zuletzt geöffnet: die letzten 8 Seiten (nur in diesem Browser gespeichert)
    ===================================================================== */
-import { esc, icon, api, openDialog } from '../ui.js';
+import { esc, icon, api } from '../ui.js';
 
 const RECENT_KEY = 'skl_intern_zuletzt';
-let ctx = null;       // { go, items: () => Item[], jumps: Record<string, string> }
+let ctx = null;       // { go, items: () => Item[] }
 let openEl = null;
 
 /** @typedef {{ group: string, icon: string, title: string, sub?: string, href?: string, run?: () => void, words?: string }} Item */
@@ -39,10 +38,9 @@ export function openPalette(initial = '') {
   if (!ctx || openEl) return;
   const ov = document.createElement('div');
   ov.className = 'palette-ov';
-  ov.innerHTML = `<div class="palette" role="dialog" aria-modal="true" aria-label="Befehlsleiste">
-    <div class="pin">${icon('search')}<input id="palQ" placeholder="Suchen oder Befehl … (Kunde, Nummer, Produkt, „neu“)" autocomplete="off" spellcheck="false" aria-controls="palR" aria-autocomplete="list"></div>
-    <div class="res" id="palR" role="listbox"></div>
-    <div class="pfoot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> auswählen</span><span><span class="kbd">Enter</span> öffnen</span><span><span class="kbd">Esc</span> schließen</span><span><span class="kbd">?</span> alle Tastenkürzel</span></div></div>`;
+  ov.innerHTML = `<div class="palette" role="dialog" aria-modal="true" aria-label="Suche">
+    <div class="pin">${icon('search')}<input id="palQ" placeholder="Kunde, Nummer, Produkt oder Aktion suchen …" autocomplete="off" spellcheck="false" aria-controls="palR" aria-autocomplete="list"></div>
+    <div class="res" id="palR" role="listbox"></div></div>`;
   document.body.append(ov);
   openEl = ov;
   const prevFocus = document.activeElement;
@@ -56,7 +54,7 @@ export function openPalette(initial = '') {
     res.innerHTML = items.map((it, i) => {
       const head = it.group !== last ? `<div class="grp">${esc(it.group)}</div>` : '';
       last = it.group;
-      return `${head}<button type="button" class="it" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="ii">${icon(it.icon)}</span><span class="tx"><b>${esc(it.title)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ''}</span>${it.keys ? `<span class="kbd">${esc(it.keys)}</span>` : ''}</button>`;
+      return `${head}<button type="button" class="it" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="ii">${icon(it.icon)}</span><span class="tx"><b>${esc(it.title)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ''}</span>${it.href && /^\/(?!intern|rack\/intern)/.test(it.href) ? `<span class="ext">${icon('arrowR', 's')}</span>` : ''}</button>`;
     }).join('');
     res.querySelectorAll('.it').forEach(b => {
       b.onmouseenter = () => { sel = Number(b.dataset.i); mark(); };
@@ -105,33 +103,9 @@ export function openPalette(initial = '') {
 }
 
 /* ---------------------------------------------------------------------
-   3. Tastenkürzel
+   3. Start (ohne Tastenkürzel)
    --------------------------------------------------------------------- */
-export function showShortcuts() {
-  const jumps = Object.entries(ctx ? ctx.jumps : {});
-  openDialog({ title: 'Tastenkürzel', cls: 'narrow', body: `<div class="keys">
-    <span class="kbd">⌘ K</span><span>Befehlsleiste: suchen, springen, Aktionen (Windows: Strg + K)</span>
-    <span class="kbd">/</span><span>Befehlsleiste öffnen</span>
-    <span class="kbd">n</span><span>Neuer Kunde</span>
-    ${jumps.map(([k, x]) => `<span class="kbd">g ${esc(k)}</span><span>Zu „${esc(x.name)}“</span>`).join('')}
-    <span class="kbd">?</span><span>Diese Übersicht</span>
-    <span class="kbd">Esc</span><span>Dialog oder Leiste schließen</span></div>
-    <p class="small muted" style="margin-top:14px">Kürzel wirken nicht, während Sie in ein Eingabefeld schreiben.</p>` });
-}
-const typing = el => el && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName));
 /**
- * @param {{ go: (href: string) => void, items: () => Item[], jumps: Record<string, { name: string, href: string }>, onNew?: () => void }} c
+ * @param {{ go: (href: string) => void, items: () => Item[] }} c
  */
-export function initPalette(c) {
-  ctx = c;
-  let gAt = 0;
-  document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (openEl) return; openPalette(); return; }
-    if (openEl || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('.overlay')) return;
-    if (e.key === '/') { e.preventDefault(); openPalette(); return; }
-    if (e.key === '?') { e.preventDefault(); showShortcuts(); return; }
-    if (e.key === 'g') { gAt = Date.now(); return; }
-    if (Date.now() - gAt < 1200 && ctx.jumps[e.key]) { e.preventDefault(); gAt = 0; ctx.go(ctx.jumps[e.key].href); return; }
-    if (e.key === 'n' && ctx.onNew) { e.preventDefault(); ctx.onNew(); }
-  });
-}
+export function initPalette(c) { ctx = c; }

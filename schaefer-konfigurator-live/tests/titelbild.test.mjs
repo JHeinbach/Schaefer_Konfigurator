@@ -40,7 +40,9 @@ test('Titelbild gilt sofort im Katalog, ohne neue Version; Herkunft wird gemelde
   assert.deepEqual(r.j.cover, { url, auto: true, v: 2 });
   const kunde = await unlocked(B);
   const item = (await kunde.get('/api/katalog')).j.items.find(i => i.id === 'spind');
-  assert.equal(item.image, url);
+  // Ein automatisches 3D-Bild verdrängt kein echtes Produktbild (shared/produktfotos.js): der Spind hat eigene Produktbilder
+  assert.equal(item.image, '/assets/produkte/spind.jpg');
+  assert.equal(item.imageArt, 'produktbild');
   const after = (await staff.get('/api/intern/produkte/spind')).j;
   assert.deepEqual(after.product.cover, { url, auto: true, v: 2 }, 'Fassung des automatischen Bildes bleibt erhalten (ältere werden neu erstellt)');
   assert.equal(after.product.publishedVersion, before.product.publishedVersion);
@@ -71,5 +73,11 @@ test('Rack-Produkte bekommen ihr Titelbild ebenso', async () => {
   const r = await staff.put('/api/intern/produkte/rack-nt/titelbild', { url, auto: true }, { headers: { 'X-Bereich': 'rack' } });
   assert.equal(r.status, 200, r.text);
   const item = (await staff.get('/api/katalog', { headers: { 'X-Bereich': 'rack' } })).j.items.find(i => i.id === 'rack-nt');
-  assert.equal(item.image, url);
+  // Automatisches Bild: das echte Studiofoto des Grundmodells bleibt sichtbar
+  assert.equal(item.image, '/assets/img/fotos/rack-nt.webp');
+  assert.equal(item.imageArt, 'foto');
+  // Bewusst gewählte Ansicht ersetzt auch das Foto
+  const gewaehlt = await uploadImage('titel-rack-wahl.png');
+  assert.equal((await staff.put('/api/intern/produkte/rack-nt/titelbild', { url: gewaehlt }, { headers: { 'X-Bereich': 'rack' } })).status, 200);
+  assert.equal((await staff.get('/api/katalog', { headers: { 'X-Bereich': 'rack' } })).j.items.find(i => i.id === 'rack-nt').image, gewaehlt);
 });
