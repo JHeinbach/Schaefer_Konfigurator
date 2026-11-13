@@ -296,7 +296,7 @@ Mit `?format=json` liefert dieselbe Adresse die Inhalte als Daten (Vorschau in d
 
 | Für | Schritt | Wer |
 |---|---|---|
-| B (jetzt) | Knopf „Produktblatt“ im Vorgang (Rack-Mitarbeiterbereich), Aufruf der Route | Oberfläche |
+| B (erledigt) | Knopf „Produktblatt“ in der Detailansicht jedes Rack-Vorgangs (Mitarbeiterbereich IT-Racks → Konfigurationen) | Oberfläche |
 | B (jetzt) | Inhalt mit Produktion abstimmen: fehlen Felder (z. B. Lieferdatum, Montagehinweise, Prüfmerkmale)? Ist die Zeichnung so brauchbar? | Produktion, Jakob |
 | B (später) | automatisch beim Status „bestellt“ erzeugen, ablegen (Blob) und an ein Postfach der Produktion senden | Entwicklung |
 | A | SAP-Modell nach Abschnitt 4 anlegen, Super-Stückliste und Super-Arbeitsplan pflegen | SAP-Produktmanagement/-Beratung |
