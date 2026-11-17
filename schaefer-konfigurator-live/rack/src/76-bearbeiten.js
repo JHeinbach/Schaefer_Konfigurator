@@ -14,7 +14,7 @@
    nach „Veröffentlichen“.
    ===================================================================== */
 const Bearbeiten = (() => {
-  let ed = null, laedt = false;
+  let ed = null, laedt = false, designVorher = '';
   const darf = () => isStaff() && (K.user.perms || []).includes('produkte');
 
   /* ---------- 3. Zubehör ---------- */
@@ -74,6 +74,7 @@ const Bearbeiten = (() => {
     zubehoer,
     beendet() {
       ed = null;
+      if (designVorher) { Design.set(designVorher); designVorher = ''; }
       knopf();
       const u = new URL(location.href); if (u.searchParams.has('bearbeiten')) { u.searchParams.delete('bearbeiten'); history.replaceState(null, '', u); }
     },
@@ -84,6 +85,8 @@ const Bearbeiten = (() => {
     if (ed || laedt) return;
     if (!darf()) { toast('Zum Bearbeiten bitte als Mitarbeiter mit Produktrechten anmelden.', { kind: 'err' }); return; }
     laedt = true; closeOverlays(); Shell.summary.close(); if (App.view !== 'config') showView('config');
+    // Ansicht „Schritt für Schritt“ zeigt immer nur einen Abschnitt – zum Anordnen braucht es alle untereinander
+    if (Design.steps) { designVorher = 'schaefer'; Design.set('klassisch'); }
     try {
       const { createEditor } = await import('/assets/js/bearbeiten/editor.js');
       const e = createEditor(host);
@@ -91,6 +94,7 @@ const Bearbeiten = (() => {
       await e.start();
     } catch (x) {
       ed = null; knopf();
+      if (designVorher) { Design.set(designVorher); designVorher = ''; }
       console.error('Bearbeiten', x); toast(errText(x), { kind: 'err', ms: 8000 });
     } finally { laedt = false; }
   }

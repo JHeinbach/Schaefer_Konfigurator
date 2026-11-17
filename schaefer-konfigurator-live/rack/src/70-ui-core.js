@@ -318,6 +318,7 @@ function renderAcc() {
     if (fresh) { c.innerHTML = html; hydrateIcons(c); } else patchHTML(c, html);
     if (STEP_AFTER[st.id]) try { STEP_AFTER[st.id](); } catch (e) { console.warn('Abschnitt', st.id, e); }
   }
+  Design.sync();   // Ansicht „Schritt für Schritt“: nur der aktuelle Abschnitt ist sichtbar (77-design.js)
   Shell.progress.update();   // Fortschrittslinie über den Abschnitten
   Bearbeiten.nachRender();
 }

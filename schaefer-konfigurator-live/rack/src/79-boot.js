@@ -7,7 +7,7 @@
 const StageFloat = createStageFloat({
   wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#panel'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
   allowed: () => App.view === 'config' && !(Shell.summary && Shell.summary.isOpen),
-  // unter der Konfigurationsleiste haftet die Fortschrittslinie: das Fenster dockt darunter an
+  // unter der Konfigurationsleiste haftet die Schrittleiste („Schritt für Schritt“) bzw. die Fortschrittslinie („Alles untereinander“): das Fenster dockt darunter an
   topInset: () => { const p = $('.sprog.stuck'), c = Design.steps ? $('#dsNav') : p && p.offsetParent ? p : $('#cbar'); return c && c.offsetParent ? Math.max(0, c.getBoundingClientRect().bottom) : 0; },
   // Ausschnitt des Fensters: weicher Kamera-Zoom im Bildschirmtakt, die Leinwand bleibt unverändert
   setZoom: (z, ms) => Stage.setViewZoom(z, ms),

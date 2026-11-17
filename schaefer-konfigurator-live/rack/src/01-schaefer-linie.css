@@ -1,0 +1,338 @@
+/* ===================================================================
+   SCHÄFER Konfigurator – Ansicht „Schritt für Schritt“ (Standard; Alternative „Alles untereinander“ = Grundgestaltung)
+   -------------------------------------------------------------------
+   Maße und Farben vom Edge-Konfigurator auf schaefer-it-systems.de abgenommen:
+     • Open Sans: Titel und Text 300, Bezeichnungen 600, Laufweite +0,3 px; Text fast schwarz
+     • Auswahlknöpfe 42 px hoch, 9 px Rundung, 1 px Grau (#808080); gewählt: Fläche #F5F5F5, Rahmen SCHÄFER-Blau
+     • Bildfläche #F5F5F5 mit 9 px Rundung; Hauptknöpfe als blaue Pillen, Nebenknöpfe blau umrandet
+     • Schrittführung „02 / 09 Maße & Farbe ⌄“ zwischen langen Pfeilen, darunter 3-px-Fortschrittslinie
+   Verbesserungen gegenüber dem Original: Fortschrittslinie aus anklickbaren Segmenten mit Hinweisfarben,
+   Liste aller Schritte mit „Ihre Auswahl“, „Weiter“ haftet am unteren Rand, kleine Gruppen stehen nebeneinander.
+   Alles gilt nur unter html[data-design="schaefer"]; Steuerung in 77-design.js.
+   Wird von server/lib/rack.js nach dem Grund-Stil aus 00-head.html in den Seitenkopf gesetzt.
+   Inhalt
+     1. Umschalter im Footer (beide Ansichten)  2. Grundwerte  3. Basis, Kopfzeile, Leiste  4. Knöpfe
+     5. Bühne  6. Spalte, Vorlagen, Suche  7. Schrittführung  8. Abschnitt und Gruppen  9. Auswahlbausteine
+     10. Blättern  11. Zusammenfassung, Überlagerungen, Fußzeile  12. Responsiv, Bewegung
+   =================================================================== */
+
+/* ---------- 1. Umschalter im Footer (beide Ansichten) ---------- */
+.ds-anchor, .ds-nav, .ds-pager, .ds-fuss, .ds-lead { display: none; }
+/* Kompakte Fußzeile am Ende der Auswahlspalte (nur „Schritt für Schritt“): Links wie im Seitenfuß und der Umschalter */
+[data-design="schaefer"] .ds-fuss { display: grid; justify-items: center; gap: 8px; margin: 32px 0 0; padding: 18px 0 6px; border-top: 1px solid var(--line, #E6E9EC); text-align: center; font-size: var(--fs-sm, 12px); color: var(--ink-3, #69727C); }
+[data-design="schaefer"] .ds-fuss nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+[data-design="schaefer"] .ds-fuss a { color: var(--ink-2, #434B54); text-decoration: none; }
+[data-design="schaefer"] .ds-fuss a:hover, [data-design="schaefer"] .ds-fuss .ds-foot:hover { color: var(--brand-ink, #0072A8); }
+[data-design="schaefer"] .ds-fuss .ds-foot { color: var(--brand-ink, #0072A8); font-weight: 600; }
+.ds-foot { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; transition: color var(--t1); }
+.ds-foot:hover { color: var(--brand-ink); }
+
+/* ---------- 2. Grundwerte ---------- */
+:root[data-design="schaefer"] {
+  --brand: #009FE3; --brand-600: #0093D3; --brand-ink: #0077B3; --brand-deep: #005E8C;
+  --brand-soft: #EAF6FD; --brand-soft-2: #D4EDFA; --brand-ring: rgba(0,159,227,.22);
+  --ink: #1A1A1A; --ink-2: #4D4D4D; --ink-3: #737373; --ink-4: #A6A6A6;
+  --hair: #E6E6E6; --hair-2: #CCCCCC; --hair-3: #808080;
+  --line: #E6E6E6; --line-2: #D6D6D6; --edge: #808080; --sel: #F5F5F5;
+  --fill: #F5F5F5; --fill-2: #EBEBEB; --fill-3: #FAFAFA;
+  --bg: #FFFFFF; --surface: #FFFFFF; --panel: #FFFFFF; --bg-stage: #F5F5F5;
+
+  --font: 'Open Sans', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --fs-xs: 11.5px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 15px; --fs-lg: 16px; --fs-xl: 21px; --fs-2xl: 28px;
+  --fs-display: clamp(30px, 2.4vw, 40px);
+  --label: 600 var(--fs-xs)/1.3 var(--font);
+
+  --r-xs: 6px; --r-sm: 9px; --r-md: 9px; --r-lg: 9px;
+  /* „kein Schatten“ als gültiger Schatten: die Werte stehen im Grund-Stil oft in Listen mit Rahmenlinien */
+  --sh-0: 0 0 0 0 transparent; --sh-xs: var(--sh-0); --sh-sm: var(--sh-0); --sh-select: var(--sh-0); --sh-brand: var(--sh-0);
+  --sh-md: 0 2px 6px rgba(0,0,0,.04), 0 14px 32px -16px rgba(0,0,0,.22);
+  --sh-lg: 0 20px 48px -20px rgba(0,0,0,.28);
+  --sh-xl: 0 32px 80px -30px rgba(0,0,0,.38);
+  --glass: rgba(255,255,255,.97); --glass-strong: #FFFFFF; --glass-blur: none; --glass-edge: inset 0 0 0 1px var(--line);
+
+  --panel-w: clamp(440px, 40vw, 720px);
+  --gh-h: 72px; --cbar-h: 68px;
+}
+
+/* ---------- 3. Basis, Kopfzeile, Konfigurationsleiste ---------- */
+[data-design="schaefer"] body { background: #FFFFFF; letter-spacing: .02em; }
+[data-design="schaefer"] :is(h1, h2, h3) { letter-spacing: .01em; }
+[data-design="schaefer"] .k-label { letter-spacing: .08em; }
+[data-design="schaefer"] .gh { border-bottom: 1px solid var(--line); }
+[data-design="schaefer"] .gh-logo > span:not(.gh-word) { font-weight: 600; letter-spacing: .12em; color: var(--ink-3); }
+[data-design="schaefer"] .gh-menu { font-weight: 600; }
+[data-design="schaefer"] :is(.gh-menu, .gh-r button, .cb):hover:not(:disabled) { background: var(--fill); }
+[data-design="schaefer"] .gh-r .count { background: var(--brand); }
+[data-design="schaefer"] .cbar::before { inset: 0 calc(50% - 50vw); background: rgba(255,255,255,.98); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; box-shadow: 0 1px 0 var(--line); }
+[data-design="schaefer"] .cb { font-weight: 400; }
+[data-design="schaefer"] .cb-price b { font-weight: 600; letter-spacing: 0; }
+[data-design="schaefer"] .cb-price small { font-weight: 400; }
+[data-design="schaefer"] .cb-search { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); }
+
+/* ---------- 4. Knöpfe: Pillen wie „Nächster Schritt“ und „Konfiguration ansehen“ ---------- */
+[data-design="schaefer"] .btn { border-radius: var(--r-pill); font-weight: 400; letter-spacing: .02em; }
+[data-design="schaefer"] .btn.primary { background: var(--brand); box-shadow: none; }
+[data-design="schaefer"] .btn.primary:hover { background: var(--brand-ink); box-shadow: none; }
+[data-design="schaefer"] :is(.btn.grey, .btn.ghost, .to-sum .btn, .sum-btns .btn.grey, #sumBtn) { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] :is(.btn.grey, .btn.ghost, .to-sum .btn, .sum-btns .btn.grey, #sumBtn):is(:hover, [aria-pressed="true"]) { background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] .btn.link { border-radius: 0; font-weight: 600; }
+[data-design="schaefer"] .cbar .btn { height: 42px; padding: 0 22px; font-size: var(--fs-base); }
+
+/* ---------- 5. Bühne: Produktfläche #F5F5F5 mit 9 px Rundung, ohne Schatten ---------- */
+[data-design="schaefer"] .stage-wrap { --stage-r: 9px; border-radius: 9px; background: var(--bg-stage); box-shadow: none; }
+[data-design="schaefer"] .stage-wrap::after { box-shadow: none; }
+[data-design="schaefer"] .stage-wrap.dc { background: #0F1419; }
+/* Werkzeugleiste: eine einzige weiße Pille mit feiner Linie, Knöpfe als Pillen darin (wie „Nächster Schritt“);
+   geöffnet mit weicher Rundung, damit das Szenenmenü darüber Platz hat */
+[data-design="schaefer"] .pill-tools { --pt-pad: 6px; --pt-r: 28px; background: #FFFFFF; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line), 0 2px 6px rgba(0,0,0,.04), 0 16px 36px -18px rgba(0,0,0,.32); }
+[data-design="schaefer"] .pill-tools.open { --pt-r: 20px; }
+[data-design="schaefer"] .pill-tools .pt { color: var(--ink); font-size: var(--fs-md); font-weight: 400; letter-spacing: .02em; }
+[data-design="schaefer"] .pill-tools .pt svg.i { color: var(--ink-2); stroke-width: 1.4; }
+[data-design="schaefer"] :is(.pill-tools .pt:hover, .pill-tools.open #tScene) { background: var(--fill); color: var(--ink); }
+[data-design="schaefer"] .pill-tools .pt[aria-pressed="true"] { background: var(--brand); color: #FFFFFF; box-shadow: none; }
+[data-design="schaefer"] .pill-tools .pt[aria-pressed="true"] svg.i { color: #FFFFFF; }
+[data-design="schaefer"] .pill-tools .pt-row > .sep { background: var(--line-2); }
+[data-design="schaefer"] .gnav { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ---------- 6. Konfigurationsspalte, Vorlagen, Suche ---------- */
+[data-design="schaefer"] .cfg { column-gap: clamp(32px, 3.6vw, 72px); padding-top: 28px; }
+[data-design="schaefer"] .p-title { font-weight: 300; letter-spacing: .01em; line-height: 1.15; color: var(--ink); }
+[data-design="schaefer"] .p-tag { font-weight: 600; letter-spacing: .02em; }
+[data-design="schaefer"] .pm-check { font-weight: 400; }
+[data-design="schaefer"] .draft-notice { box-shadow: inset 0 0 0 1px rgba(168,106,18,.25); }
+[data-design="schaefer"] .reco { margin-top: 30px; }
+[data-design="schaefer"] .reco-heading h2 { font-weight: 600; letter-spacing: .08em; color: var(--ink-2); }
+[data-design="schaefer"] .reco-card { box-shadow: none; }
+[data-design="schaefer"] .reco-card::after { box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-design="schaefer"] .reco-product { background: var(--bg-stage); }
+[data-design="schaefer"] .reco-copy { border-top-color: var(--line); }
+[data-design="schaefer"] .reco-name { font-weight: 400; }
+[data-design="schaefer"] .reco-card[aria-pressed="true"]::after { box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] .reco-card[aria-pressed="true"] .reco-copy { background: var(--sel); }
+@media (hover: hover) {
+  [data-design="schaefer"] .reco-card:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+  [data-design="schaefer"] .reco-card:hover::after { box-shadow: inset 0 0 0 1px var(--edge); }
+}
+[data-design="schaefer"] .qsearch input { box-shadow: inset 0 0 0 1px var(--edge); font-weight: 300; }
+[data-design="schaefer"] .qsearch input:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+[data-design="schaefer"] .qsearch input:focus { box-shadow: inset 0 0 0 1px var(--brand), 0 0 0 4px var(--brand-ring); }
+[data-design="schaefer"] .sres:not(:empty) { box-shadow: inset 0 0 0 1px var(--line), var(--sh-md); }
+/* Vorlagen, Preisschalter und Suche gehören zum ersten Schritt – danach zählt nur der jeweilige Abschnitt */
+[data-design="schaefer"]:not(.ds-first) :is(.reco, .ptog, .qsearch, .sres) { display: none; }
+
+/* Die Fortschrittslinie der Ansicht „Alles untereinander“ ersetzt hier die Schrittführung */
+[data-design="schaefer"] .sprog { display: none; }
+
+/* ---------- 7. Schrittführung: „02 / 09 Name ⌄“ zwischen langen Pfeilen, darunter die Fortschrittslinie ---------- */
+[data-design="schaefer"] .ds-anchor { display: block; height: 0; }
+[data-design="schaefer"] .ds-nav { display: block; position: sticky; top: var(--cbar-h); z-index: 31; margin: 26px 0 0; padding: 6px 0 0; background: #FFFFFF; }
+[data-design="schaefer"] .ds-nav::before { content: ''; position: absolute; inset: -12px -8px -10px; z-index: -1; background: #FFFFFF; }
+.ds-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; }
+.ds-arr { width: 52px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); transition: color var(--t1), transform var(--t2) var(--ease), opacity var(--t1); }
+.ds-arr:first-child { justify-items: start; } .ds-arr:last-child { justify-items: end; }
+svg.ds-long { width: 30px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-arr:hover:not(:disabled) { color: var(--brand); }
+.ds-arr[data-ds="prev"]:hover:not(:disabled) { transform: translateX(-3px); }
+.ds-arr[data-ds="next"]:hover:not(:disabled) { transform: translateX(3px); }
+.ds-arr:disabled { opacity: .22; cursor: default; }
+.ds-cur { justify-self: center; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink-2); font-size: 17px; font-weight: 400; white-space: nowrap; transition: background-color var(--t1), color var(--t1); }
+.ds-cur .n { color: var(--ink-3); font-weight: 300; }
+.ds-cur .t { overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.ds-cur svg { color: var(--ink-3); transition: transform var(--t3) var(--ease); }
+.ds-cur:hover { background: var(--fill); }
+.ds-cur[aria-expanded="true"] { background: var(--fill); }
+.ds-cur[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* Fortschritt: ein Segment je Schritt – erledigt und aktuell blau, Hinweise farbig; jedes Segment springt zum Schritt */
+.ds-segs { display: flex; gap: 4px; margin-top: 6px; }
+.ds-seg { flex: 1; height: 14px; padding: 5px 0; border: 0; background: none; cursor: pointer; }
+.ds-seg i { display: block; height: 3px; border-radius: 1.5px; background: rgba(128,128,128,.4); transition: background-color var(--t3) var(--ease), transform var(--t2) var(--ease); }
+.ds-seg:hover i { background: rgba(128,128,128,.7); transform: scaleY(1.6); }
+.ds-seg.past i, .ds-seg.on i { background: var(--brand); }
+.ds-seg.warn i { background: var(--warn); } .ds-seg.err i { background: var(--err); }
+.ds-seg:focus-visible { outline-offset: 0; }
+/* Liste aller Schritte, wie das Aufklappmenü der Website (#F5F5F5) – mit der jeweiligen Auswahl */
+.ds-menu { position: absolute; left: 40px; right: 40px; top: calc(100% + 2px); z-index: 5; display: grid; gap: 2px; max-height: min(70vh, 560px); overflow-y: auto; padding: 8px; border-radius: 9px; background: #F5F5F5; box-shadow: 0 18px 40px -18px rgba(0,0,0,.35); animation: riseSm var(--t2) var(--ease); }
+.ds-mi { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 7px; background: none; text-align: left; color: var(--ink); transition: background-color var(--t1); }
+.ds-mi .n { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-4); }
+.ds-mi.past .n { color: var(--brand); }
+.ds-mi .t { min-width: 0; font-size: var(--fs-base); font-weight: 400; }
+.ds-mi .t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); font-weight: 300; color: var(--ink-3); }
+.ds-mi .flag { width: 8px; height: 8px; border-radius: 50%; }
+.ds-mi .flag.err { background: var(--err); } .ds-mi .flag.warn { background: var(--warn); }
+.ds-mi:hover { background: #FFFFFF; }
+.ds-mi[aria-current="step"] { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--brand); }
+.ds-mi[aria-current="step"] .n { color: var(--brand); }
+
+/* ---------- 8. Abschnitt: Überschrift und Einleitung wie auf der Website, Gruppen ohne Trennlinien ---------- */
+[data-design="schaefer"] .cats { gap: 0; margin-top: 0; }
+[data-design="schaefer"] .cat { border-radius: 0; background: none; box-shadow: none; scroll-margin-top: calc(var(--cbar-h) + 80px); }
+[data-design="schaefer"] .cat:not([hidden]) { animation: dsIn var(--t4) var(--ease) both; }
+@keyframes dsIn { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+[data-design="schaefer"] .cat-h { padding: 34px 0 0; border-radius: 0; pointer-events: none; }
+[data-design="schaefer"] .cat-h h2 { font-size: clamp(26px, 2vw, 32px); font-weight: 300; line-height: 1.2; letter-spacing: .01em; }
+[data-design="schaefer"] .cat-h h2::before, [data-design="schaefer"] .cat-h :is(.n, .flag, .chev) { display: none; }
+[data-design="schaefer"] .ds-lead { display: block; margin: 12px 0 0; max-width: 64ch; font-size: 18px; font-weight: 300; line-height: 1.45; color: var(--ink); }
+/* Kurzfassung der Auswahl als ruhige Zeile unter der Einleitung */
+[data-design="schaefer"] .cat-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 14px 0 0; padding: 0; font-size: var(--fs-md); font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+[data-design="schaefer"] .cat-sum:empty { display: none; }
+[data-design="schaefer"] .cat-sum::before { content: 'Ihre Auswahl'; font-size: var(--fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+/* Gruppen: Bezeichnung fett, darunter die Knöpfe; kleine Gruppen stehen nebeneinander wie „Rackhöhe | Farbgebung“ */
+[data-design="schaefer"] .cat .cat-b { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 56px; padding: 0; margin-top: 30px; }
+[data-design="schaefer"] .cat-b > * { flex: 1 1 100%; min-width: 0; }
+[data-design="schaefer"] .cat-b > .grp:has(> .gb > :is(.chs, .seg, .swatches):only-child) { flex: 0 1 auto; }
+[data-design="schaefer"] .grp > summary { padding: 0 0 12px; border-top: 0; }
+[data-design="schaefer"] .cat-b > .grp:first-child > summary { padding-top: 0; }
+[data-design="schaefer"] .grp .gt { font-size: var(--fs-lg); font-weight: 600; letter-spacing: .02em; }
+[data-design="schaefer"] .grp .gv { font-size: var(--fs-md); font-weight: 300; color: var(--ink-3); }
+[data-design="schaefer"] .grp[open] > summary .gv { display: none; }
+[data-design="schaefer"] .grp[open]:not(.grp-more) > summary .gchev { opacity: 0; transition: opacity var(--t1); }
+[data-design="schaefer"] .grp[open]:not(.grp-more) > summary:hover .gchev { opacity: 1; }
+[data-design="schaefer"] .grp .gb { padding: 2px 0 34px; }
+[data-design="schaefer"] .grp .gcount { border-radius: var(--r-pill); }
+/* „Weitere Optionen“: ruhiger Textverweis in der Mitte, aufgeklappt mit feiner Linie */
+[data-design="schaefer"] .grp-more { border-top: 1px solid var(--line); }
+[data-design="schaefer"] .grp-more > summary { justify-content: center; grid-template-columns: auto 28px; padding: 16px 0 14px; color: var(--brand-ink); }
+[data-design="schaefer"] .grp-more > summary .gt { font-size: var(--fs-md); font-weight: 600; }
+[data-design="schaefer"] .grp-more .grp > summary { padding-top: 6px; }
+[data-design="schaefer"] .sec + .sec { border-top-color: var(--line); }
+[data-design="schaefer"] .kpi { background: var(--fill); }
+
+/* ---------- 9. Auswahlbausteine: 1 px Grau, 9 px Rundung; gewählt = #F5F5F5 mit blauem Rahmen ---------- */
+[data-design="schaefer"] :is(.chs, .seg) { gap: 14px 18px; }
+[data-design="schaefer"] :is(.chp, .seg button) { min-width: 100px; height: 42px; padding: 0 26px; border-radius: 9px; background: #FFFFFF; color: var(--ink); font-size: 16px; font-weight: 300; letter-spacing: .02em; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--t1) var(--ease), background-color var(--t1) var(--ease); }
+[data-design="schaefer"] :is(.chp:hover:not(.on), .seg button:hover:not([aria-pressed="true"]):not(:disabled)) { box-shadow: inset 0 0 0 1px var(--ink); }
+[data-design="schaefer"] :is(.chp.on, .seg button[aria-pressed="true"]) { background: var(--sel); color: var(--ink); font-weight: 400; box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] .chp.conflict { color: var(--ink-4); box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-design="schaefer"] .seg button small { font-weight: 300; }
+
+/* Farben wie auf der Website: Knopf mit Farbpunkt und Namen („● Lichtgrau RAL 7035“) */
+[data-design="schaefer"] .swatches { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+[data-design="schaefer"] .swatch { display: inline-flex; align-items: center; gap: 10px; aspect-ratio: auto; height: 42px; padding: 0 24px 0 18px; border-radius: 9px; background: #FFFFFF; font-size: 16px; font-weight: 300; letter-spacing: .02em; white-space: nowrap; }
+[data-design="schaefer"] .swatch i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+[data-design="schaefer"] .swatch :is(span, small) { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+[data-design="schaefer"] .swatch small { margin-left: -5px; font-size: inherit; color: var(--ink-2); }
+[data-design="schaefer"] .swatch::after { box-shadow: inset 0 0 0 1px var(--edge); }
+[data-design="schaefer"] .swatch:hover::after { box-shadow: inset 0 0 0 1px var(--ink); }
+[data-design="schaefer"] .swatch[aria-pressed="true"] { background: var(--sel); font-weight: 400; }
+[data-design="schaefer"] .swatch[aria-pressed="true"]::after { box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] .swatch.conflict { outline: 0; color: var(--ink-4); }
+[data-design="schaefer"] .swatch.conflict::after { box-shadow: inset 0 0 0 1px var(--line-2); }
+
+/* Kacheln mit Bild */
+[data-design="schaefer"] .tiles { gap: 14px; }
+[data-design="schaefer"] .tl { box-shadow: none; }
+[data-design="schaefer"] .tl::after { box-shadow: inset 0 0 0 1px var(--line-2); }
+[data-design="schaefer"] .tl-img { background: var(--bg-stage); }
+[data-design="schaefer"] .tl-b { padding-top: 12px; }
+[data-design="schaefer"] .tl-t { font-size: var(--fs-base); font-weight: 400; }
+[data-design="schaefer"] .tl.on { background: var(--sel); box-shadow: none; }
+[data-design="schaefer"] .tl.on::after { box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] .tl.on .tl-ck { box-shadow: inset 0 0 0 7px var(--brand); }
+[data-design="schaefer"] .tl[role="checkbox"].on .tl-ck { background: var(--brand); }
+@media (hover: hover) {
+  [data-design="schaefer"] .tl:hover:not(.on) { transform: none; box-shadow: none; }
+  [data-design="schaefer"] .tl:hover:not(.on)::after { box-shadow: inset 0 0 0 1px var(--edge); }
+  [data-design="schaefer"] .tl:hover .tl-img img { transform: scale(1.03); }
+}
+
+/* Listenzeilen als einzelne Auswahlfelder mit Rahmen */
+[data-design="schaefer"] .rws { gap: 10px; }
+[data-design="schaefer"] .rw { margin-inline: 0; padding: 10px 16px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow var(--t1) var(--ease), background-color var(--t1) var(--ease); }
+[data-design="schaefer"] .rw:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--edge); }
+[data-design="schaefer"] .rw.on { background: var(--sel); box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] .rw-t { font-size: var(--fs-base); font-weight: 300; }
+[data-design="schaefer"] .rw.on .rw-t { font-weight: 400; }
+[data-design="schaefer"] .rw.on .rw-c { box-shadow: inset 0 0 0 7px var(--brand); }
+[data-design="schaefer"] .rw.multi.on .rw-c { background-color: var(--brand); }
+[data-design="schaefer"] .rw-img { background: var(--bg-stage); }
+
+[data-design="schaefer"] .stepper { border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--edge); }
+[data-design="schaefer"] .meter .track, [data-design="schaefer"] .meter .track i { height: 3px; border-radius: 1.5px; }
+[data-design="schaefer"] .callout { background: var(--fill); box-shadow: none; font-weight: 300; color: var(--ink); }
+[data-design="schaefer"] .callout.info { background: var(--fill); box-shadow: none; }
+[data-design="schaefer"] .callout.warn { background: var(--warn-soft); box-shadow: none; }
+[data-design="schaefer"] .callout.err { background: var(--err-soft); box-shadow: none; }
+[data-design="schaefer"] .fld-txt { box-shadow: inset 0 0 0 1px var(--edge); }
+[data-design="schaefer"] .chip { box-shadow: inset 0 0 0 1px var(--edge); font-weight: 400; }
+[data-design="schaefer"] .chip[aria-pressed="true"] { background: var(--sel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--brand); }
+[data-design="schaefer"] :is(.kv dt, .kv dd, .row) { border-bottom-color: var(--line); }
+[data-design="schaefer"] .row .l .t { font-weight: 400; }
+
+/* ---------- 10. Blättern: haftet am unteren Rand, „Zurück“ als Textverweis, „Weiter“ als blaue Pille ---------- */
+[data-design="schaefer"] .ds-pager { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 0; padding: 20px 0 16px; background: linear-gradient(rgba(255,255,255,0), #FFFFFF 22px); }
+.ds-back { display: inline-flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: var(--fs-base); font-weight: 400; transition: color var(--t1); }
+.ds-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-back svg { transition: transform var(--t2) var(--ease); }
+.ds-back:hover { color: var(--brand); }
+.ds-back:hover svg { transform: translateX(-3px); }
+[data-design="schaefer"] .ds-next { flex: none; height: 52px; gap: 16px; padding: 0 26px 0 30px; font-size: 17px; font-weight: 300; }
+[data-design="schaefer"] .ds-next svg { transition: transform var(--t2) var(--ease); }
+[data-design="schaefer"] .ds-next:hover svg { transform: translateX(3px); }
+[data-design="schaefer"] .to-sum .btn, [data-design="schaefer"] .p-foot .btn { height: 46px; padding: 0 26px; }
+/* ---------- 11. Zusammenfassung, Überlagerungen, Fußzeile ---------- */
+[data-design="schaefer"] .sumsec { border-top: 1px solid var(--line); margin-top: 72px; }
+[data-design="schaefer"] .sumsec .sum-hero { background: var(--bg-stage); box-shadow: none; }
+[data-design="schaefer"] :is(.sum-tb, .sum-eq, .sum-pr) { box-shadow: inset 0 0 0 1px var(--line); }
+[data-design="schaefer"] .sum-tb > div { box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); }
+[data-design="schaefer"] .sum-side h2 { font-weight: 300; }
+[data-design="schaefer"] .sum-pr .l b { font-weight: 600; letter-spacing: 0; }
+[data-design="schaefer"] .sli { border-top-color: var(--line); }
+[data-design="schaefer"] :is(.menu, .toast) { box-shadow: inset 0 0 0 1px var(--line), var(--sh-md); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-design="schaefer"] .lfoot { border-top-color: var(--line); background: var(--fill); }
+
+/* ---------- 12. Responsiv, Bewegung ---------- */
+@media (max-width: 1199px) and (min-width: 921px) { :root[data-design="schaefer"] { --panel-w: 440px; } }
+@media (max-width: 920px) {
+  :root[data-design="schaefer"] { --gh-h: 60px; --cbar-h: 62px; }
+  :root[data-design="schaefer"] .cbar::before { bottom: 0; }
+  [data-design="schaefer"] .ds-nav { margin-top: 16px; }
+  [data-design="schaefer"] .ds-nav::before { inset: -12px calc(-1 * var(--gut)) 0; box-shadow: 0 1px 0 var(--line); }
+  .ds-row { grid-template-columns: 40px minmax(0, 1fr) 40px; }
+  .ds-arr { width: 40px; }
+  .ds-cur { font-size: var(--fs-base); padding: 0 10px; gap: 8px; }
+  .ds-menu { left: 0; right: 0; }
+  [data-design="schaefer"] .cat-h { padding-top: 26px; }
+  [data-design="schaefer"] .ds-lead { font-size: 16px; }
+  [data-design="schaefer"] :is(.chp, .seg button) { min-width: 80px; padding: 0 20px; }
+  [data-design="schaefer"] .ds-pager { padding: 16px 0; }
+  .ds-back span { display: none; }
+  [data-design="schaefer"] .ds-next { flex: 1; justify-content: space-between; min-width: 0; height: 50px; font-size: 16px; }
+  [data-design="schaefer"] .ds-next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-design="schaefer"] .cat:not([hidden]) { animation: none; }
+  .ds-seg i, .ds-menu { transition: none; animation: none; }
+}
+
+/* Feste Arbeitsfläche: nur die Auswahlspalte scrollt; Daten stehen in der Zusammenfassung. */
+html[data-design="schaefer"] { height: 100%; overflow: hidden; }
+[data-design="schaefer"] body { height: 100dvh; overflow: hidden; }
+[data-design="schaefer"] .cfg { height: calc(100dvh - var(--gh-h) - var(--cbar-h)); min-height: 0; padding-top: 12px; padding-bottom: 12px; overflow: hidden; align-items: stretch; }
+[data-design="schaefer"] .stage-col { position: relative; top: auto; height: 100%; min-height: 0; max-height: none; }
+[data-design="schaefer"] #panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 20px 0; scrollbar-gutter: stable; }
+/* Die feste Arbeitsfläche scrollt nicht bis zum Seitenfuß: an seiner Stelle steht die kompakte Fußzeile (.ds-fuss)
+   am Ende der Auswahlspalte – gleiche Links, gleicher Umschalter der Ansicht */
+[data-design="schaefer"] :is(#pSum, #legalFoot, #panel > .p-foot, #panel > .to-sum) { display: none; }
+[data-design="schaefer"] .ds-nav { position: sticky; top: 0; }
+[data-design="schaefer"] .ds-pager { position: static; }
+[data-design="schaefer"] .page { max-height: calc(100dvh - var(--gh-h)); overflow-y: auto; }
+@media (max-width: 920px) {
+  /* drei Zeilen wie in mobile.css (Bühne, Ansichtsleiste, Auswahl); die Bühne füllt die volle Breite statt eines Quadrats */
+  [data-design="schaefer"] .cfg { grid-template-rows: minmax(170px, 34dvh) 0 minmax(0, 1fr); gap: 12px 0; }
+  html[data-design="schaefer"]:not(.editor-preview) .stage-wrap { position: relative; top: auto; width: 100%; height: 100%; aspect-ratio: auto; }
+  html[data-design="schaefer"]:not(.editor-preview) .stage-shadow { display: none; }
+  [data-design="schaefer"] .stage-col { min-height: 0; padding: 0; grid-template-rows: minmax(0, 1fr); }
+  [data-design="schaefer"] .stage-col .vstrip { display: none; }
+  [data-design="schaefer"] #panel { padding-right: 4px; padding-bottom: 24px; }
+  [data-design="schaefer"] .p-title { font-size: 24px; }
+  [data-design="schaefer"] .reco { margin-top: 16px; }
+}
+/* Raumwechsel und Arbeitsstände bleiben kompakt über den Schritten. */
+html[data-design="schaefer"] #raumLink { grid-template-columns: 32px minmax(0, 1fr) auto; padding: 8px 12px 8px 8px; margin: 10px 0 6px; border-radius: 9px; }
+html[data-design="schaefer"] #raumLink .ic { width: 32px; height: 32px; }
+html[data-design="schaefer"] #raumLink span span { display: none; }
+html[data-design="schaefer"] .angefangen-button{padding:2px 0 8px}
+html[data-design="schaefer"] #panel>.reco{display:none}
+html[data-design="schaefer"] .ds-nav{margin-top:8px}
+/* Solange unten links der Hinweis „Speicherung & Datenschutz“ steht (zugang-hinweis.js), bleibt die Ansichtsleiste frei. */
+html.mit-speicher-hinweis[data-design="schaefer"] .stage-col .vstrip { padding-bottom: 38px; }
