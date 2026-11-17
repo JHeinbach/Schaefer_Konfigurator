@@ -39,6 +39,9 @@ window.RK_CONFIG = { internal: true, local: false };
   };
   window.__rkFailLoad = function () { window.__rkFail('load'); };
   window.__rkOk = function () { window.__rkReady = true; document.documentElement.classList.remove('rk-failed'); var el = document.getElementById('rkFail'); if (el) el.hidden = true; };
+  /* Ansicht vor dem ersten Zeichnen (77-design.js): Standard „Schritt für Schritt“ (data-design="schaefer");
+     ?design=klassisch bzw. die Wahl im Footer („Alles untereinander“) bleibt auf diesem Gerät gemerkt */
+  try { var dm = /[?&]design=(schaefer|klassisch)\b/.exec(location.search), ds = dm ? dm[1] : localStorage.getItem('rk-design'); if (dm) localStorage.setItem('rk-design', ds); if (ds !== 'klassisch') document.documentElement.dataset.design = 'schaefer'; } catch (e) { document.documentElement.dataset.design = 'schaefer'; }
   if (/[?&]embed=1\b/.test(location.search) || (window.RK_CONFIG && window.RK_CONFIG.embed)) document.documentElement.classList.add('embed');   // ohne Aufblitzen der eigenen Kopfzeile
   if (!gl) window.__rkFail('webgl'); else setTimeout(function () { window.__rkFail('load'); }, 25000);
   window.addEventListener('error', function () { if (!window.__rkReady && window.__rkWebGL) window.__rkFail('load'); });

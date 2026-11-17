@@ -252,8 +252,8 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
    die Spiegelung im Foto wirkt wie ein weicher Bodenschatten */
 .pdw-img img[src*="/fotos/rack-"], .cur-model .cm-img img[src*="/fotos/rack-"] { mix-blend-mode: multiply; }
 
-/* Eine Gestaltung für alle Konfiguratoren: die frühere Schrittanzeige der Zweitgestaltung bleibt ausgeblendet. */
-.sprog { display: none; }
+/* Die Schrittanzeige gehört ausschließlich zur Ansicht „Schritt für Schritt“ (Rack). */
+html:not([data-design="schaefer"]) .sprog { display: none; }
 
 /* Einstieg in den Raumplaner – Konfigurator und Rack gleich: Zeichen, Text, Pfeil; Rückweg als Textlink darunter */
 .raum-link { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 12px 0 16px; padding: 12px 14px 12px 12px; border-radius: var(--r-md, 12px); background: var(--surface, #fff); box-shadow: inset 0 0 0 1px var(--line-2, #d5dadf); color: var(--ink, #15191e); text-decoration: none; font-size: 14px; transition: box-shadow .2s; }

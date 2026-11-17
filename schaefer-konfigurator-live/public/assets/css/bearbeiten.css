@@ -20,7 +20,7 @@
 html.eb-an body { padding-top: var(--eb-h); }
 html.eb-an .cbar { top: var(--eb-h); }
 html.eb-an .stage-col { top: calc(var(--cbar-h) + 8px + var(--eb-h)); height: calc(100dvh - var(--cbar-h) - 24px - var(--eb-h)); }
-html.eb-an .sprog, html.eb-an .pw-filter { top: calc(var(--cbar-h) + var(--eb-h)); }
+html.eb-an .sprog, html.eb-an .pw-filter, html.eb-an .ds-nav { top: calc(var(--cbar-h) + var(--eb-h)); }
 html.eb-an .cat { scroll-margin-top: calc(var(--cbar-h) + 64px + var(--eb-h)); }
 #ebRoot { font-family: var(--font, 'Open Sans', system-ui, sans-serif); font-size: 13px; line-height: 1.4; color: #15191E; -webkit-font-smoothing: antialiased; }
 #ebRoot [hidden] { display: none !important; }
