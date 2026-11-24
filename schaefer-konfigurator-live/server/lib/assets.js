@@ -4,7 +4,7 @@
    Inhalt
      1. Datei annehmen: Typ prüfen, Bilder neu kodieren, GLB optimieren
      2. Varianten speichern (web, ultra, bild) und in der Datenbank vermerken
-     3. Ausliefern über /media/<id>/<variante> mit Rechteprüfung
+     3. Ausliefern über /media/<id>/<variante> mit Rechteprüfung; Originaldatei für Mitarbeiter herunterladen
      4. Liste und Ausgabeformat (Verzeichnis in der Datenbank: server/lib/data/assetService.js)
 
    Sicherheit
@@ -21,6 +21,7 @@ import { HttpError } from './http.js';
 import { audit } from './data/system.js';
 import { isSurfaceImage } from './data/surfaceService.js';
 import * as assetsDb from './data/assetService.js';
+import { ASSET_KIND } from './data/codes.js';
 import { assetIsPublished } from './data/catalogService.js';
 import { pimBildFreigegeben } from './data/pimService.js';
 import { putObject, getObjectStream, UPLOAD_TYPES } from './storage.js';
@@ -102,6 +103,19 @@ export async function serveAsset(req, res, user, id, variant) {
   const cache = staff ? 'private, max-age=3600' : 'public, max-age=86400';
   if (obj.notModified) { res.writeHead(304, { ETag: obj.etag, 'Cache-Control': cache }); res.end(); return; }
   res.writeHead(200, { 'Content-Type': v.mime, ...(obj.size ? { 'Content-Length': obj.size } : {}), ETag: obj.etag, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cross-Origin-Resource-Policy': 'same-origin' });
+  if (req.method === 'HEAD') { obj.stream.destroy?.(); res.end(); return; }
+  obj.stream.pipe(res);
+  await new Promise((resolve, reject) => { res.on('finish', resolve); res.on('close', resolve); obj.stream.on('error', reject); });
+}
+
+/** Originaldatei eines Modells so herunterladen, wie sie hochgeladen wurde (nur Mitarbeiter, Prüfung im Aufrufer) */
+export async function serveOriginal(req, res, id) {
+  const a = /^[a-z0-9]{8,20}$/.test(id) ? await assetsDb.findById(id) : null;
+  if (!a || ASSET_KIND.api(a.kind) !== 'modell') throw new HttpError(404, 'Dieses 3D-Modell gibt es nicht.', { code: 'datei_fehlt' });
+  const obj = await getObjectStream(a.storage_key);
+  if (!obj) throw new HttpError(404, 'Die Originaldatei ist nicht mehr im Speicher.', { hinweis: 'Bitte das Modell erneut hochladen.', code: 'original_fehlt' });
+  const name = /\.glb$/i.test(a.name) ? a.name : `${a.name}.glb`;
+  res.writeHead(200, { 'Content-Type': 'model/gltf-binary', ...(obj.size ? { 'Content-Length': obj.size } : {}), 'Content-Disposition': `attachment; filename="${name.replace(/[^\w.\-]+/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name)}`, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
   if (req.method === 'HEAD') { obj.stream.destroy?.(); res.end(); return; }
   obj.stream.pipe(res);
   await new Promise((resolve, reject) => { res.on('finish', resolve); res.on('close', resolve); obj.stream.on('error', reject); });

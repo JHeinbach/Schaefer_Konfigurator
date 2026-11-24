@@ -6,6 +6,7 @@
      2. Geometrie bleibt exakt (Begrenzungsrahmen und alle Eckpunkte identisch)
      3. Namen von Bauteilen und Materialien bleiben erhalten (für Zuordnungen)
      4. Entwurfs-Modelle sind nur für Mitarbeiter abrufbar; nach Veröffentlichung für alle (hinter dem Zugangsschutz)
+        Originaldatei: Mitarbeiter laden sie unverändert herunter, Kunden nie
      5. Unerlaubte Dateitypen und kaputte Dateien werden mit Erklärung abgelehnt
      6. Bilder werden neu kodiert (WebP, ohne Metadaten)
    ===================================================================== */
@@ -59,6 +60,19 @@ test('Entwurfs-Modelle sind für Kunden nicht abrufbar', async () => {
   await registerCustomer(kunde, { firma: 'X', name: 'Y', email: 'y@example.org', passwort: strongPw(), einwilligung: true });
   const r = await kunde.get(`/media/${asset.id}/web`, { raw: true });
   assert.equal(r.status, 404);
+});
+
+test('Mitarbeiter laden das Original unverändert herunter, Kunden nicht', async () => {
+  const r = await admin.get(`/api/intern/medien/${asset.id}/original`, { raw: true });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'model/gltf-binary');
+  assert.match(r.headers.get('content-disposition'), /^attachment; filename="testschrank\.glb"/);
+  assert.ok(Buffer.from(await r.arrayBuffer()).equals(Buffer.from(await makeTestGlb())), 'Originaldatei verändert');
+  assert.equal((await admin.get('/api/intern/medien/gibtsnicht123/original', { raw: true })).status, 404);
+  const kunde = await unlocked(srv.base);
+  await registerCustomer(kunde, { firma: 'X', name: 'Z', email: 'z@example.org', passwort: strongPw(), einwilligung: true });
+  const k = await kunde.get(`/api/intern/medien/${asset.id}/original`, { raw: true });
+  assert.notEqual(k.status, 200);
 });
 
 test('Falscher Dateityp und kaputtes GLB werden verständlich abgelehnt', async () => {

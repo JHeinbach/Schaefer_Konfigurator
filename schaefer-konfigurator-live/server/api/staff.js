@@ -46,7 +46,7 @@ import * as customers from '../lib/data/customerService.js';
 import * as profiles from '../lib/data/profileService.js';
 import * as assetsDb from '../lib/data/assetService.js';
 import { sampleTest } from '../lib/data/ruleEngineService.js';
-import { ingestAsset, listAssets, assetOut, newUploadName } from '../lib/assets.js';
+import { ingestAsset, listAssets, assetOut, newUploadName, serveOriginal } from '../lib/assets.js';
 import { storageMode, handleBlobUploadToken, getObjectBuffer, deleteObject, UPLOAD_TYPES } from '../lib/storage.js';
 import { combinationCount } from '../../shared/engine.js';
 import { aiModelContext } from '../lib/ai-model-context.js';
@@ -581,6 +581,11 @@ export function registerStaff(r) {
     const a = await assetsDb.findById(params.id);
     if (!a) fail(404, 'Diese Datei gibt es nicht.', { code: 'datei_fehlt' });
     sendJson(res, 200, { item: assetOut(a) });
+  });
+  /* Originaldatei eines 3D-Modells herunterladen, genau wie sie hochgeladen wurde */
+  r.get('/api/intern/medien/:id/original', async (req, res, { user, params }) => {
+    requireStaff(user);
+    await serveOriginal(req, res, params.id);
   });
   /* lokal: Datei direkt im Anfragekörper (bis 150 MB) */
   r.post('/api/intern/medien', async (req, res, { user, query }) => {
