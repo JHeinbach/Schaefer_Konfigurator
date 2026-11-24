@@ -17,7 +17,7 @@ export function umriss(gruppe) {
   const out = [];
   gruppe.updateMatrixWorld(true);
   gruppe.traverse(o => {
-    if (!o.isMesh || !o.visible) return;
+    if (!o.isMesh || !o.visible || o.userData.noFit) return;
     for (let p = o; p && p !== gruppe; p = p.parent) if (p.userData.beispiel) return;   // Bestückung liegt innen
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const b = o.geometry.boundingBox;

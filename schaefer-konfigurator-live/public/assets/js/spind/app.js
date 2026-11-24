@@ -14,13 +14,14 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { createProductStage } from '/assets/js/product-stage.js';
-import { createStageFloat, floatHeight } from '/assets/js/stage-float.js';
+import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/assets/js/kit.js';
 import { evaluate, charById, nameOf } from '/shared/engine.js';
 import { COLORS } from '/shared/surface-library.js';
 import { bausatzLaden, aufbauen } from './bausatz.js';
 import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
+import { createVorschau } from './vorschau.js';
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -108,12 +109,12 @@ function adresseLesen() {
 const titelText = () => `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm`;
 const dateiname = endung => `SCHAEFER_Kleiderspind-BA26_${code() || 'Konfiguration'}${endung}`;
 // Werte für den 3D-Aufbau (Merkmal-IDs des Produkts → Bausatz)
-const aufbauWerte = () => ({
-  breite: S.werte.abteilbreite === '400' ? 400 : 300,
-  anzahl: Math.min(4, Math.max(2, Number(S.werte['anzahl-abteile']) || 3)),
-  unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(S.werte.unterbau) ? S.werte.unterbau : 'bodenstehend',
-  fach: S.werte.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
-  gehaeuse: S.werte.gehaeusefarbe || '7035', tuer: S.werte.tuerfarbe || '7035', inhalt: UI.inhalt,
+const aufbauWerte = (w = S.werte) => ({
+  breite: w.abteilbreite === '400' ? 400 : 300,
+  anzahl: Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3)),
+  unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
+  fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
+  gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt: UI.inhalt,
 });
 
 /* ---------- 3. 3D-Bühne ---------- */
@@ -150,9 +151,9 @@ const punkteFuer = offen => (R.punkte ? (offen ? R.punkte.offen : R.punkte.zu) :
 /** Ränder der Bühne: gleichmäßig, unten die Werkzeugleiste, mit Bemaßung mehr Platz */
 function raender() {
   const w = $('#stageWrap'), b = $('#pillTools'), W = w.clientWidth || 1, H = $('#stage').clientHeight || 1;
-  const m = Math.max(16, Math.min(W, H) * 0.055), q = UI.masse ? Math.max(92, W * 0.14) : m, v = UI.masse ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
+  const m = Math.max(16, Math.min(W, H) * 0.055), mass = UI.masse && Float?.state !== 'schwebt', q = mass ? Math.max(92, W * 0.14) : m, v = mass ? Math.max(30, H * 0.07) : m;   // q/v: Rand quer/oben (Bemaßung braucht Platz)
   const leiste = b && b.offsetParent && b.style.visibility !== 'hidden' ? b.offsetHeight + (parseFloat(getComputedStyle(b).bottom) || 0) : 0;
-  return { links: Math.min(0.3, q / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.42, (leiste + (UI.masse ? 34 : Math.max(14, m * 0.8))) / H) };
+  return { links: Math.min(0.3, q / W), rechts: Math.min(0.3, q / W), oben: Math.min(0.3, v / H), unten: Math.min(0.42, (leiste + (mass ? 34 : Math.max(14, m * 0.8))) / H) };
 }
 function posieren(dir, { offen = S.tueren, aspect = null, ra = null } = {}) {
   const p = punkteFuer(offen); if (!p) return null;
@@ -172,7 +173,6 @@ function rahmenMerken() { R.letzte = { punkte: punkteFuer(S.tueren), ra: raender
 /** Neu einpassen: gleiche Blickrichtung, gleicher eigener Zoom, Spind mittig */
 function rahmen(dur = 600) {
   if (!Stage || !R.punkte || ersterAufbau) return;
-  if (Float && Float.enabled && Float.state && Float.state !== 'docked' && Float.state !== 'full') return;
   const z = Stage.ziel, dir = z.position.clone().sub(z.target), dist = dir.length(); if (dist < 1e-4) return;
   let zoom = 1;
   if (R.letzte && R.letzte.punkte) zoom = dist / pose(R.letzte.punkte, dir, { fov: Stage.camera.fov, aspect: R.letzte.aspect, raender: R.letzte.ra }).dist;
@@ -204,9 +204,9 @@ async function umbauen() {
   S.masse = gruppe.userData.masse; S.gruppe = gruppe; R.punkte = punkte;
   if (ersterAufbau) {
     ersterAufbau = false;
-    Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken();
+    Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
   } else rahmen(700);
-  if (S.tueren) Stage.doors('all', true);
+  if (S.tueren) Stage.doors('all', true); else if (R.offen) R.offen = Stage.Doors.list.some(x => x.target > 0.5);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
   Float?.check();
@@ -219,27 +219,55 @@ const inhaltNachladen = () => S.bausatz?.inhaltLaden().then(() => {
 });
 let bauTimer = 0;
 const bauPlanen = () => { clearTimeout(bauTimer); bauTimer = setTimeout(() => { bauTimer = 0; neuAufbauen(); }, 40); };
+/* Hinweis nach dem Laden: wie sich das Modell bedienen lässt (verschwindet von selbst oder beim ersten Anfassen) */
+let hinweisUhr = 0;
+function drehHinweis(an) {
+  const h = $('#drehHinweis'); clearTimeout(hinweisUhr);
+  if (!an) { h.classList.remove('an'); return; }
+  const touch = matchMedia('(hover: none)').matches;
+  $('b', h).textContent = touch ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
+  $('small', h).textContent = touch ? 'Zwei Finger: zoomen · Punkte antippen: Türen öffnen' : 'Mausrad: zoomen · Punkte anklicken: Türen öffnen';
+  hinweisUhr = setTimeout(() => { h.classList.add('an'); hinweisUhr = setTimeout(() => h.classList.remove('an'), 3200); }, 750);
+}
 function ansichtenZeichnen() {
   $('#ansichten').innerHTML = ANSICHTEN.map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
 }
 function zeigeAnsicht(id) {
   ansicht = id; S.tueren = id === 'open';
-  Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' }); rahmenMerken(); tuerKnopf();
+  Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' }); rahmenMerken(); tuerKnopf(); if (UI.masse) masseZeichnen(true);
   $$('#ansichten .pt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shot === id)));
 }
 function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed', String(S.tueren)); $('span', b).textContent = S.tueren ? 'Türen schließen' : 'Türen öffnen'; }
-// Bemaßung: Breite, Höhe, Tiefe außen (wie im allgemeinen Konfigurator)
+/* Bemaßung: außen immer Breite, Höhe, Tiefe; dazu Abteilbreite, Unterbau und Korpus. Mit offenen Türen zusätzlich die
+   lichten Fachhöhen und die lichte Breite im ersten Abteil (Werte aus dem CAD-Modell). */
 function masseZeichnen(neu = false) {
   if (!Stage) return;
-  if (!UI.masse) { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
+  if (!UI.masse || Float?.state === 'schwebt' || Float?.state === 'geparkt') { Stage.Dims.show(false, neu); if (neu) Stage.Dims.clear(); return; }
   Stage.Dims.clear();
-  const b = Stage.contentBox, g = S.gruppe; if (!b || b.isEmpty() || !g) return;
-  const d = g.userData.dims || {}, V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const x0 = b.min.x, x1 = b.max.x, zf = b.max.z, zb = b.min.z;
-  const mm = v => `${Number(v).toLocaleString('de-DE')} mm`;
-  Stage.Dims.dim(V(x0, 0.002, zf), V(x1, 0.002, zf), V(0, 0, 0.2), mm(d.w));
-  Stage.Dims.dim(V(x0, 0, zf), V(x0, b.max.y, zf), V(-0.2, 0, 0), mm(d.h));
-  Stage.Dims.dim(V(x1, 0.002, zf), V(x1, 0.002, zb), V(0.2, 0, 0), mm(d.d));
+  const g = S.gruppe; if (!g) return;
+  const d = g.userData.dims, m = g.userData.mass, V = (x, y, z) => new THREE.Vector3(x, y, z), offen = Stage.Doors.list.some(t => t.target > 0.5);
+  const x0 = -d.w / 2000, x1 = d.w / 2000, hoch = d.h / 1000, zb = m.hinten, zf = m.vorn, zk = m.korpusVorn;
+  const mm = v => `${Math.round(v).toLocaleString('de-DE')} mm`, dim = Stage.Dims.dim;
+  const vor = offen ? Math.max(zf, zk + 0.3) : zf, eng = $('#stage').clientWidth < 520;   // vor den offenen Türen; kleines Fenster: nur das Wichtigste
+  const frontal = ansicht === 'front' || ansicht === 'open', seitlich = ansicht === 'side';   // Maße, die in dieser Blickrichtung auf der Kante stehen, weglassen
+  if (!seitlich) dim(V(x0, 0.002, vor), V(x1, 0.002, vor), V(0, 0, 0.16), mm(d.w));
+  dim(V(x0, 0, seitlich ? zf : zk), V(x0, hoch, seitlich ? zf : zk), seitlich ? V(0, 0, 0.18) : V(m.unterbau && !eng ? -0.22 : -0.14, 0, 0), mm(d.h), '', 0.42);
+  if (!frontal) dim(V(x1, 0.002, zf), V(x1, 0.002, zb), V(offen ? 0.34 : m.unterbau ? 0.3 : 0.18, 0, 0), mm(d.d));
+  if (!seitlich) dim(V(x0, hoch, zk), V(x0 + m.abteil / 1000, hoch, zk), V(0, 0.08, 0), `Abteil ${mm(m.abteil)}`);
+  if (m.unterbau && !seitlich) {
+    if (!eng) dim(V(x0, m.unterbau / 1000, zk), V(x0, hoch, zk), V(-0.07, 0, 0), `Korpus ${mm(m.korpus)}`, 'innen', 0.76);
+    if (m.bank) {
+      dim(V(x1, 0, zf), V(x1, m.bank.hoehe / 1000, zf), V(0.09, 0, 0), `${eng ? 'Sitz' : 'Sitzhöhe'} ${mm(m.bank.hoehe)}`, 'innen');
+      if (!eng && !frontal) dim(V(x1, m.bank.hoehe / 1000, m.bank.von), V(x1, m.bank.hoehe / 1000, zf), V(0.05, 0.05, 0), `Sitztiefe ${mm(m.bank.tiefe)}`, 'innen', 0.4);
+    } else dim(V(x1, 0, zk), V(x1, m.unterbau / 1000, zk), V(0.09, 0, 0), `${m.name} ${mm(m.unterbau)}`, 'innen');
+  }
+  if (offen) {
+    const xl = x0 + 0.019, xr = x0 + m.abteil / 1000 - 0.019, zi = zk - 0.04, xv = xr - 0.035;
+    for (const f of m.faecher) dim(V(xv, f.von, zi), V(xv, f.bis, zi), V(0, 0, 0.012), `${f.name} ${mm((f.bis - f.von) * 1000)}`, 'innen', f.bis - f.von < 0.4 ? 0.72 : 0.36);
+    if (!eng) dim(V(xl, m.faecher[0].von + 0.03, zi), V(xr, m.faecher[0].von + 0.03, zi), V(0, 0, 0.012), `licht ${mm(m.abteil - 38)}`, 'innen');
+  } else if (!eng && !seitlich) {
+    const t = m.tueren[0], xt = x1 - m.abteil / 1000 + 0.022; dim(V(xt, t.von, zk + 0.022), V(xt, t.bis, zk + 0.022), V(0, 0, 0.012), `Tür ${mm((t.bis - t.von) * 1000)}`, 'innen', 0.24);
+  }
   Stage.Dims.show(true, neu); Stage.invalidate();
 }
 /* Menü „Szene“: klappt innerhalb des 3D-Fensters über der Werkzeugleiste auf. Zwei Reiter: Darstellung (Hintergrund,
@@ -269,6 +297,13 @@ function szeneOffen(an, mitTaste = false) {
   if (!auf && drin) b.focus({ preventScroll: true });
   if (auf && !reduziert()) el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
+/** Einzelne Tür umschalten (Knopf oder Klick auf die Tür) */
+function tuerUmschalten(id) {
+  const d = Stage.Doors.list.find(x => x.id === id); if (!d) return;
+  Stage.Doors.toggle(d); Stage.renderer.shadowMap.needsUpdate = true; Stage.invalidate(true);
+  S.tueren = Stage.Doors.list.every(x => x.target > 0.5); tuerKnopf(); if (UI.masse) masseZeichnen(true);
+  Stage.Doors.list.some(x => x.target > 0.5) ? (R.offen = true) : (R.offen = false);
+}
 function umgebungSetzen(k) { UI.umgebung = k; LS.set('ks-umgebung', k); Stage.setEnvironment(k); if (k !== 'studio' && ansicht !== 'hero') zeigeAnsicht('hero'); szeneZeichnen(); }
 function buehneStarten() {
   Stage = createProductStage({ host: $('#stage'), labelHost: $('#stageLabels'), GFX, getApp: () => APP, adapter: { shotPose } });
@@ -276,7 +311,11 @@ function buehneStarten() {
   Stage.setEnvironment(UMGEBUNGEN.some(u => u.k === UI.umgebung) ? UI.umgebung : 'studio');
   ansichtenZeichnen();
   $('#ansichten').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (b) zeigeAnsicht(b.dataset.shot); });
-  $('#tuerKnopf').addEventListener('click', () => { S.tueren = !S.tueren; Stage.doors('all', S.tueren); tuerKnopf(); rahmen(800); });
+  $('#tuerKnopf').addEventListener('click', () => { S.tueren = !S.tueren; Stage.doors('all', S.tueren); tuerKnopf(); rahmen(800); if (UI.masse) masseZeichnen(true); });
+  $('#stageWrap').addEventListener('pointerdown', () => drehHinweis(false)); $('#stage').addEventListener('wheel', () => drehHinweis(false), { passive: true });
+  Stage.onHotspot(h => tuerUmschalten(h.anim));
+  Stage.onPick(h => { if (h && h.info && h.info.anim) tuerUmschalten(h.info.anim); });
+  Stage.onHover?.(h => Stage.hoverHotspot(h && h.info ? h.info.anim : null));
   // Fenster, Spaltenbreite, Vollbild: sofort neu einpassen
   let groesse = ''; new ResizeObserver(() => { const g = $('#stage').clientWidth + 'x' + $('#stage').clientHeight; if (g === groesse) return; groesse = g; if (rendert) { groesseGeaendert = true; return; } Stage.resize(); rahmen(0); masseZeichnen(); }).observe($('#stage'));
   $('#szeneKnopf').addEventListener('click', e => szeneOffen(undefined, e.detail === 0));
@@ -295,21 +334,35 @@ function buehneStarten() {
     const w = $('#stageWrap'); if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen?.().catch(() => {});
   });
   document.addEventListener('fullscreenchange', () => setTimeout(() => Stage.resize(), 60));
-  // Telefon: Beim Scrollen löst sich die Bühne als kleines Fenster (verschiebbar, an den Rand legbar, groß anzeigbar)
-  Float = createStageFloat({
-    wrap: $('#stageWrap'), col: $('.stage-col'), panel: $('#auswahl'), tab: $('#floatTab'), ctl: $('#floatCtl'), close: $('#stageClose'), stage: $('#stage'), shadow: $('.stage-shadow'),
+  // Hinweisleisten über dem Kopf (z. B. lokale Testdatenbank) mitrechnen, damit die Bühne ganz ins Fenster passt
+  const versatz = () => document.documentElement.style.setProperty('--versatz', Math.max(0, Math.round($('.arbeit').getBoundingClientRect().top + scrollY - $('#kopf').offsetHeight)) + 'px');
+  versatz(); new ResizeObserver(versatz).observe(document.body);
+  // Telefon: Beim Scrollen löst sich die Bühne als kleines Fenster (fenster.js)
+  Float = createFenster({
+    wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
     // beim Ausfüllen der Anfrage (Schrittansicht) bleibt der Platz für das Formular frei
-    allowed: () => !!S.bausatz && !(S.schritte[S.schritt]?.id === 'anfrage' && !listeAn()),
-    topInset: () => $('#cbar').getBoundingClientRect().bottom,
-    setZoom: (z, ms) => Stage.setViewZoom(z, ms),
-    onChange(st) {
-      Stage.controls.touchScroll = st === 'docked';
-      if (UI.masse) Stage.Dims.show(st === 'docked' || st === 'full', true);   // im kleinen Fenster ohne Maßzahlen
-      if (st === 'full' || st === 'docked') { Stage.resize(); rahmen(0); }
+    erlaubt: () => !!S.bausatz && !(S.schritte[S.schritt]?.id === 'anfrage' && !listeAn()),
+    onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); if (z === 'schwebt') szeneOffen(false); },
+  });
+}
+
+/* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
+const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen' };
+function vorschauStarten() {
+  createVorschau({
+    stage: () => Stage,
+    darf: () => !!S.gruppe && !rendert && !sendet && !bauLaeuft,
+    bauen: werte => { try { return aufbauen(S.bausatz, aufbauWerte(werte)); } catch { return null; } },
+    inhalt(cid, vid) {
+      const ch = charById(S.def, cid); if (!ch) return null;
+      const erlaubt = S.ev.state[cid]?.allowed, frei = !erlaubt || erlaubt.map(String).includes(String(vid));
+      const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
+      if (!frei) return null;   // Begründung steht am „i“
+      const werte = evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values, ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
+      return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
     },
   });
-  const oben = () => document.documentElement.style.setProperty('--oben', Math.round($('.arbeit').getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle($('.arbeit')).paddingTop)) + 'px');
-  oben(); addEventListener('resize', () => { oben(); Float?.check(); }, { passive: true }); new ResizeObserver(oben).observe(document.body);
 }
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
@@ -461,7 +514,7 @@ function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
   return ['SCHÄFER Betriebseinrichtungen – Kleiderspind BA26', '', titelText(), `Konfigurationscode: ${code()}`,
     S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams(S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]))}`,
-    '', 'Die Beispielbestückung (Jacke, Helm, Stiefel, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
+    '', 'Die Beispielbestückung (Jacke, Helm, Arbeitsschuhe, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
 }
 
 /* ---------- 5. Schritte und Auswahl ---------- */
@@ -499,7 +552,7 @@ function merkmalHtml(ch) {
   if (istFarbe(ch)) {
     const knoepfe = ch.values.map(v => {
       const c = COLORS[String(v.id)], h = c.hex.replace('#', ''), hell = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150;
-      return `<button type="button" role="radio" class="farbe${c.metallic ? ' metall' : ''}" style="--c:${esc(c.hex)};--haken:${hell ? '#1A1A1A' : '#FFFFFF'}" data-m="${esc(ch.id)}" data-v="${esc(v.id)}" aria-checked="${String(v.id) === String(aktuell)}"${frei(v) ? '' : ' aria-disabled="true"'} aria-label="${esc(v.name)}" title="${esc(v.name)}">${info(v)}</button>`;
+      return `<button type="button" role="radio" class="farbe${c.metallic ? ' metall' : ''}" style="--c:${esc(c.hex)};--haken:${hell ? '#1A1A1A' : '#FFFFFF'}" data-m="${esc(ch.id)}" data-v="${esc(v.id)}" aria-checked="${String(v.id) === String(aktuell)}"${frei(v) ? '' : ' aria-disabled="true"'} aria-label="${esc(v.name)}">${info(v)}</button>`;
     }).join('');
     return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="farben" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div>${TEXT.farbwirkung[aktuell] ? `<p class="farb-hilfe">${esc(TEXT.farbwirkung[aktuell])}</p>` : ''}</div>`;
   }
@@ -540,7 +593,7 @@ function zeichnen({ neu = false, fokus = null } = {}) {
   }
   const jetzt = S.schritte[S.schritt]?.id;
   document.documentElement.dataset.schritt = listeAn() ? '' : jetzt;
-  for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.leiste [data-akt="${akt}"]`); if (b) { if (!listeAn() && jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
+  for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.kopf-r [data-akt="${akt}"]`); if (b) { if (!listeAn() && jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
   bildAktualisieren();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
   Float?.check();
@@ -549,13 +602,13 @@ function schrittWechseln(i) {
   if (sendet) return;
   i = Math.max(0, Math.min(S.schritte.length - 1, i));
   S.schritt = i;
-  if (listeAn()) { if (S.schritte[i].id === 'anfrage') codeRegistrieren(); $(`[data-schritt="${S.schritte[i].id}"]`)?.scrollIntoView({ behavior: reduziert() ? 'auto' : 'smooth', block: 'start' }); return; }
+  if (listeAn()) { if (S.schritte[i].id === 'anfrage') codeRegistrieren(); const el = $(`.abschnitt[data-schritt="${S.schritte[i].id}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('#kopf').offsetHeight - (Float?.hoehe || 0) - 14, behavior: reduziert() ? 'auto' : 'smooth' }); return; }
   zeichnen({ neu: true });
   // Kopf der Auswahl in Sicht bringen
-  // Telefon: unter das kleine 3D-Fenster (beim Formular direkt unter die Leiste), sonst nur zurück nach oben, falls weiter unten
-  const schmal = !!Float?.enabled, fenster = schmal && S.schritte[i].id !== 'anfrage' ? floatHeight({ vw: innerWidth, vh: innerHeight, width: $('#stageWrap').offsetWidth, top: $('#cbar').offsetHeight }) + 8 : 0;
+  // Telefon: unter das kleine 3D-Fenster (beim Formular direkt unter die Kopfleiste), sonst nur zurück nach oben
+  const schmal = !!Float?.enabled, fenster = schmal ? Float.hoehe : 0;
   // gemessen am Inhalt – die Schrittleiste selbst haftet und hat beim Scrollen keine feste Lage
-  const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - $('#cbar').offsetHeight - fenster - 12);
+  const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - $('#kopf').offsetHeight - fenster - 8);
   if (schmal ? Math.abs(window.scrollY - top) > 8 : window.scrollY > top) window.scrollTo({ top, behavior: reduziert() ? 'auto' : 'smooth' });
   if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
 }
@@ -832,13 +885,14 @@ async function start() {
   try { buehneStarten(); }
   catch (e) { console.error(e); fehlerSeite('Die 3D-Darstellung konnte nicht gestartet werden. Bitte laden Sie die Seite neu.'); return; }
   try {
-    S.bausatz = await bausatzLaden(p => { const b = $('#ladeBalken'); if (b) b.style.width = Math.round(p * 100) + '%'; });
+    S.bausatz = await bausatzLaden();
     await neuAufbauen();
+    vorschauStarten();
     if (UI.inhalt) inhaltNachladen();
   } catch (e) {
     console.error(e);
     $('#ladeText').textContent = 'Das 3D-Modell konnte nicht geladen werden. Ihre Auswahl funktioniert trotzdem – bitte die Seite später neu laden.';
-    $('.kreis')?.remove();
+    $('.lader-balken')?.remove();
   }
 }
 start();
