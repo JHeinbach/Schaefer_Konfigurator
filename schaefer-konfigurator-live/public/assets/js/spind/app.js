@@ -204,7 +204,7 @@ async function umbauen() {
   S.masse = gruppe.userData.masse; S.gruppe = gruppe; R.punkte = punkte;
   if (ersterAufbau) {
     ersterAufbau = false;
-    Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken();
+    Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
   } else rahmen(700);
   if (S.tueren) Stage.doors('all', true); else if (R.offen) R.offen = Stage.Doors.list.some(x => x.target > 0.5);
   masseZeichnen(true);
@@ -219,6 +219,16 @@ const inhaltNachladen = () => S.bausatz?.inhaltLaden().then(() => {
 });
 let bauTimer = 0;
 const bauPlanen = () => { clearTimeout(bauTimer); bauTimer = setTimeout(() => { bauTimer = 0; neuAufbauen(); }, 40); };
+/* Hinweis nach dem Laden: wie sich das Modell bedienen lässt (verschwindet von selbst oder beim ersten Anfassen) */
+let hinweisUhr = 0;
+function drehHinweis(an) {
+  const h = $('#drehHinweis'); clearTimeout(hinweisUhr);
+  if (!an) { h.classList.remove('an'); return; }
+  const touch = matchMedia('(hover: none)').matches;
+  $('b', h).textContent = touch ? 'Waagrecht ziehen zum Drehen' : 'Klicken und ziehen Sie zum Drehen';
+  $('small', h).textContent = touch ? 'Zwei Finger: zoomen · Punkte antippen: Türen öffnen' : 'Mausrad: zoomen · Punkte anklicken: Türen öffnen';
+  hinweisUhr = setTimeout(() => { h.classList.add('an'); hinweisUhr = setTimeout(() => h.classList.remove('an'), 3200); }, 750);
+}
 function ansichtenZeichnen() {
   $('#ansichten').innerHTML = ANSICHTEN.map(([id, name, icon]) => `<button class="pt" type="button" data-shot="${id}" aria-pressed="${id === ansicht}" aria-label="${name}" title="${name}">${ICON[icon]}<span>${name}</span></button>`).join('');
 }
@@ -302,6 +312,7 @@ function buehneStarten() {
   ansichtenZeichnen();
   $('#ansichten').addEventListener('click', e => { const b = e.target.closest('[data-shot]'); if (b) zeigeAnsicht(b.dataset.shot); });
   $('#tuerKnopf').addEventListener('click', () => { S.tueren = !S.tueren; Stage.doors('all', S.tueren); tuerKnopf(); rahmen(800); if (UI.masse) masseZeichnen(true); });
+  $('#stageWrap').addEventListener('pointerdown', () => drehHinweis(false)); $('#stage').addEventListener('wheel', () => drehHinweis(false), { passive: true });
   Stage.onHotspot(h => tuerUmschalten(h.anim));
   Stage.onPick(h => { if (h && h.info && h.info.anim) tuerUmschalten(h.info.anim); });
   Stage.onHover?.(h => Stage.hoverHotspot(h && h.info ? h.info.anim : null));
@@ -323,6 +334,9 @@ function buehneStarten() {
     const w = $('#stageWrap'); if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen?.().catch(() => {});
   });
   document.addEventListener('fullscreenchange', () => setTimeout(() => Stage.resize(), 60));
+  // Hinweisleisten über dem Kopf (z. B. lokale Testdatenbank) mitrechnen, damit die Bühne ganz ins Fenster passt
+  const versatz = () => document.documentElement.style.setProperty('--versatz', Math.max(0, Math.round($('.arbeit').getBoundingClientRect().top + scrollY - $('#kopf').offsetHeight)) + 'px');
+  versatz(); new ResizeObserver(versatz).observe(document.body);
   // Telefon: Beim Scrollen löst sich die Bühne als kleines Fenster (fenster.js)
   Float = createFenster({
     wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
@@ -832,11 +846,6 @@ function bedienungBinden() {
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); });
   document.addEventListener('submit', e => { if (e.target.id === 'anfrage') { e.preventDefault(); senden(); } });
-  // Kopfleiste schmal: weitere Aktionen als kleines Menü
-  const mehr = $('#kopfMehr'), menue = $('#kopfMenue'), menueOffen = an => { menue.classList.toggle('offen', an); mehr.setAttribute('aria-expanded', String(an)); };
-  mehr.addEventListener('click', () => menueOffen(!menue.classList.contains('offen')));
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#kopfMenue, #kopfMehr')) menueOffen(false); });
-  menue.addEventListener('click', () => menueOffen(false));
   // Pfeiltasten in Auswahlgruppen (Radiogruppe)
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { listeOffen(false); szeneOffen(false); }
@@ -876,14 +885,14 @@ async function start() {
   try { buehneStarten(); }
   catch (e) { console.error(e); fehlerSeite('Die 3D-Darstellung konnte nicht gestartet werden. Bitte laden Sie die Seite neu.'); return; }
   try {
-    S.bausatz = await bausatzLaden(p => { const b = $('#ladeBalken'); if (b) b.style.width = Math.round(p * 100) + '%'; });
+    S.bausatz = await bausatzLaden();
     await neuAufbauen();
     vorschauStarten();
     if (UI.inhalt) inhaltNachladen();
   } catch (e) {
     console.error(e);
     $('#ladeText').textContent = 'Das 3D-Modell konnte nicht geladen werden. Ihre Auswahl funktioniert trotzdem – bitte die Seite später neu laden.';
-    $('.kreis')?.remove();
+    $('.lader-balken')?.remove();
   }
 }
 start();

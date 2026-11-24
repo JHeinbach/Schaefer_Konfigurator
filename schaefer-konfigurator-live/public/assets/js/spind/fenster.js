@@ -14,14 +14,15 @@ const ABSTAND = 10, EASE = 'cubic-bezier(.22,.8,.24,1)';
  *   erlaubt: () => boolean, onWechsel?: (zustand: string) => void }} o
  */
 export function createFenster({ wrap, spalte, slot, kopf, ctl, lasche, schliessen, erlaubt, onWechsel = () => {} }) {
-  const mq = matchMedia('(max-width: 920px)'), ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mq = matchMedia('(max-width: 759px)')   // ab Tablet stehen 3D-Ansicht und Auswahl nebeneinander
+    , ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let zustand = 'angedockt', kante = 'oben', vorGross = 'angedockt';
 
   /* ---------- 1. Maße ---------- */
   const oben = () => kopf.getBoundingClientRect().bottom;
   function mass() {
     const rand = parseFloat(getComputedStyle(spalte.parentElement).paddingLeft) || 16, platz = innerWidth - 2 * rand;
-    const flach = innerHeight < 500, w = flach ? Math.min(260, platz * 0.4) : Math.min(platz, 420), h = flach ? Math.min(170, innerHeight * 0.48) : Math.round(Math.max(150, Math.min(230, w * 0.56, innerHeight * 0.3)));
+    const flach = innerHeight < 500, w = flach ? Math.min(260, platz * 0.4) : platz, h = flach ? Math.min(170, innerHeight * 0.48) : Math.round(Math.max(150, Math.min(300, w * 0.56, innerHeight * 0.3)));
     const y = kante === 'oben' ? oben() + ABSTAND : innerHeight - h - 84;
     return { w: Math.round(w), h: Math.round(h), x: Math.round(innerWidth - rand - w), y: Math.round(y) };
   }

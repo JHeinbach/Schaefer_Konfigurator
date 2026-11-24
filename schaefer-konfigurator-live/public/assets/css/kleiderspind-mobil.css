@@ -11,7 +11,7 @@
 .buehne-spalte.schwebt > .stage-slot { display: block; height: var(--slot-h); }
 /* ein Fenster: runde Ecken, feine Linie, weicher Schatten – sonst nichts außen herum */
 .stage-wrap.schwebt { position: fixed !important; left: var(--fx); top: var(--fy); z-index: 45; width: var(--fw); height: var(--fh); min-height: 0; border-radius: 18px; box-shadow: 0 0 0 1px rgba(15,23,32,.07), 0 6px 16px -4px rgba(15,23,32,.14), 0 22px 44px -18px rgba(15,23,32,.34); will-change: transform; }
-.stage-wrap.schwebt :is(.pill-tools, .szene, .hp-layer) { display: none; }
+.stage-wrap.schwebt :is(.pill-tools, .szene, .hp-layer, .dreh-hinweis) { display: none; }
 .stage-wrap.weg { opacity: 0; pointer-events: none; transition: opacity .22s; }
 .stage-wrap.schwebt #stageLabels { display: none; }
 .stage-wrap.schwebt .fenster-ctl { position: absolute; inset: 0 0 auto; z-index: 6; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 8px; pointer-events: none; }
@@ -35,26 +35,16 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
 .stage-close { position: fixed; z-index: 81; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: var(--r-pill); background: #fff; color: var(--ink); font-weight: 600; font-size: var(--fs-md); box-shadow: 0 0 0 1px rgba(15,23,32,.06), var(--sh-md); }
 .stage-close svg { width: 18px; height: 18px; }
 
-@media (max-width: 920px) {
+@media (max-width: 759px) {
   /* ---------- 2. Kopfleiste ---------- */
-  :root { --kopf-h: 62px; }
-  .kopf { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 0 max(var(--rand), env(safe-area-inset-right)) 0 max(var(--rand), env(safe-area-inset-left)); }
-  .logo img { height: 32px; }
-  .kopf-r [data-akt="zusammenfassung"] { display: none; }
-  .kopf-r .btn { height: 40px; padding: 0 18px; font-size: var(--fs-md); }
-  .kopf-mehr { display: inline-flex !important; width: 40px; padding: 0; justify-content: center; }
-  .kopf-mehr svg { width: 22px; height: 22px; }
-  .kopf-mitte { position: absolute; right: var(--rand); top: calc(100% + 8px); display: none; width: min(260px, calc(100vw - 32px)); padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 24px 50px -20px rgba(15,23,32,.4); }
-  .kopf-mitte.offen { display: grid; justify-content: stretch; justify-items: stretch; animation: rein .2s var(--ease); }
-  .kopf-mitte .lk, .kopf-mitte .lk:not(.kopf-tel) { width: auto; height: 46px; padding: 0 14px; justify-content: flex-start; border-radius: 10px; }
-  .kopf-mitte .lk span, .kopf-mitte .lk:not(.kopf-tel) span { display: inline; }
-  .kopf-tel { margin: 0; font-weight: 400; }
+  :root { --kopf-o: 56px; --kopf-u: 54px; }
+  .logo img { height: 33px; }
+  .kopf-unten .btn { height: 40px; padding: 0 18px; font-size: var(--fs-md); }
 
   /* ---------- 3. Bühne und Auswahl ---------- */
   .arbeit { grid-template-columns: minmax(0, 1fr); }
   .buehne-spalte { position: static; height: auto; min-height: 0; padding: 12px 0 0; }
   .stage-wrap:not(.schwebt):not(.stage-full) { height: min(52vh, 460px); min-height: 320px; border-radius: 18px; }
-  .buehne-hinweis { display: none; }
   .pill-tools { bottom: 10px; }
   .auswahl { padding-top: 18px; min-height: 0; }
   .titel { font-size: 26px; }
@@ -66,10 +56,10 @@ html.stage-locked, html.stage-locked body { overflow: hidden; overscroll-behavio
   .ds-row { grid-template-columns: 36px minmax(0, 1fr) 36px; }
   .ds-arr { width: 36px; }
 }
-@media (max-width: 400px) { .btn .lang { display: none; } .btn .kurz { display: inline; } }
-@media (max-width: 360px) { .logo img { height: 27px; } .kopf { gap: 4px; } .kopf-r { gap: 4px; } }
+@media (max-width: 600px) { .kopf-r [data-akt="zusammenfassung"], .logo-trenner, .logo-wort { display: none; } }
+@media (max-width: 430px) { .kopf-tel small { display: none; } .kopf-tel { gap: 8px; font-size: var(--fs-sm); } .kopf-tel svg { width: 18px; height: 18px; } }
+@media (max-width: 350px) { .btn .lang { display: none; } .btn .kurz { display: inline; } .kopf-tel span { display: none; } .logo img { height: 30px; } }
 @media (max-width: 380px) { .ds-cur { font-size: var(--fs-md); gap: 5px; padding: 0 4px; } .ds-arr svg { width: 22px; } }
-@media (max-height: 500px) and (max-width: 920px) { .stage-wrap:not(.schwebt):not(.stage-full) { height: 78vh; min-height: 260px; } }
 
 /* ---------- 4. Telefon: App-Gefühl ---------- */
 html { touch-action: manipulation; }
