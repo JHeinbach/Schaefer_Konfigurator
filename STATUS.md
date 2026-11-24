@@ -1,3 +1,11 @@
+<!-- claude:gesamt-ueberarbeitung-20261113:start -->
+## Eine Gestaltung, Mitarbeiterbereich neu geordnet, SAP-Plan und Produktblatt, Bearbeiten-Modus Betriebseinrichtung – 13.11.2026, Claude Code
+
+- **Auftrag (Jakob):** Mitarbeiterbereich einheitlich (Abstände, Piktogramme, offizielle SCHÄFER-Schrift überall), eigene Auswahlmenüs statt macOS/Windows, keine Tastenkürzel, echtes IS-1-Foto, Fade/Überschriften-Fehler beheben, Namen „Werkstattlicht“ weg; Plan für SAP als Konfiguratorgrundlage mit IS-1-Benennung und automatischen Produktblättern; Betriebseinrichtung auf Rack-Stand.
+- **Umsetzung:** `public/assets/js/auswahl.js`, `intern.css` neu (Abstandsskala), Open Sans überall, Rack-Ansicht „Schritt für Schritt“ (früher „SCHÄFER Linie“) als Standard, „Alles untereinander“ per Footer (17.11.2026), `shared/produktfotos.js`; `docs/SAP-KONFIGURATOR-GRUNDLAGE.md`, `shared/sap-stammdaten.js`, `server/lib/produktblatt.js` (Knopf „Produktblatt“ in Rack-Vorgängen); `konfigurator/76-bearbeiten.js` (Bearbeiten-Modus Betriebseinrichtung). Regeln dazu in `AGENTS.md` („Oberfläche gestalten“).
+- **Stand:** Branch `feat/gesamt-ueberarbeitung` (baut auf PR #75 auf), Pull Request offen, noch nicht live. Offen: SAP-Annahmen (KMAT-Nummer, Präfix, Materialnummer = ANTEROS-Nummer) mit der SAP-Seite klären; Produktblatt-Inhalt mit der Produktion abstimmen.
+<!-- claude:gesamt-ueberarbeitung-20261113:end -->
+
 <!-- claude:anteros-echt-bilder-20261112:start -->
 ## IT-Racks: nur ANTEROS-Daten, Bilder aus BMEcat, Bildergalerie – 12.11.2026, Claude Code
 
@@ -29,11 +37,3 @@
 - **Umsetzung:** siehe `schaefer-konfigurator-live/docs/ANTEROS-IMPORT.md`, Abschnitt „Kurz: Daten einspielen“. Migration 0017, `npm run anteros`.
 - **Stand:** PR #67, am 12.11.2026 nach `main` gemergt (live); Migration 0017 läuft beim ersten Aufruf.
 <!-- claude:pim-einspielen-20261110:end -->
-
-<!-- claude:raumplaner-feinschliff-20261102:start -->
-## Raumplaner-Bedienung, SCHÄFER-Design, PIM-Anbindung – 02.11.2026 (Europe/Berlin), Claude Code
-
-- **Auftrag (Jakob):** Konfigurator nach den vielen Änderungen optimieren, SCHÄFER-Design-Ansicht verbessern, Raumplaner stark verbessern (wann wird gescrollt, wie funktioniert was), Produktplaner/-ersteller darauf abstimmen, PIM-Anbindung vorbereiten, keine Fehler.
-- **Umsetzung:** Raumplaner ohne Seitenscrollen auf allen Breiten, feste Zurück/Weiter-Leiste, Schritt-Haken, Bedienhilfe „?“ je Ansicht, Kamera-Einpassung, „Wand füllen“ verzeiht ungenaue Klicks, Produktwahl mit Bildern (ohne 3D-Modell nicht wählbar). Rack SCHÄFER-Design: 3D-Fläche auf dem Handy volle Breite. Raum-Einstieg in Konfigurator/Rack vereinheitlicht und nur bei 3D-Modell; Produkt-Assistent meldet fehlende Raumplaner-Fähigkeit. Datenschutz-Hinweis verschwindet nach „Verstanden“. PIM: Leser BMEcat/CSV, Zuordnung mit Feldhoheit, `npm run pim`, Konzept aus PR #58 mit Stand (`docs/PIM-SAP-IMPORT.md` Abschnitt 11).
-- **Branch:** `feat/raumplaner-feinschliff`.
-<!-- claude:raumplaner-feinschliff-20261102:end -->

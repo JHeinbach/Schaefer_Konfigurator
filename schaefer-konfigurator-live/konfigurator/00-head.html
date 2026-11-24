@@ -34,7 +34,7 @@
 </script>
 <style>
 /* ===================================================================
-   SCHÄFER Konfigurator – Designsystem „Werkstattlicht“
+   SCHÄFER Konfigurator – Designsystem (einheitlich für alle Konfiguratoren)
    -------------------------------------------------------------------
    Eine einzige Gestaltungsebene. Alle Bausteine verwenden dieselben Grundwerte:
      • Schrift: Open Sans wie auf schaefer-it-systems.de (400 Text · 500 Bedienung · 600 Überschrift/Preis, großer Titel 400),
@@ -1241,6 +1241,21 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .sp-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 6px 14px; }
   .sp-in { max-height: calc(100cqw - 2 * var(--pt-inset, 10px) - var(--pt-h, 44px) - 2 * var(--pt-pad, 6px)); }   /* oben derselbe Abstand wie unten und seitlich */
 }
+
+/* Anordnung und Bearbeiten – was auch ohne Bearbeiten-Modus gebraucht wird (wie rack/src/02-bearbeiten.css):
+   eigene Hinweise des Produkts (definition.anordnung), Einstiegsknopf für Mitarbeiter mit Produktrechten.
+   Der Bearbeiten-Modus selbst bringt seine Gestaltung mit (public/assets/css/bearbeiten.css, nur für Mitarbeiter). */
+.eb-baustein { margin-top: 14px; }
+.eb-baustein b { display: block; margin-bottom: 2px; font-weight: 600; }
+.eb-baustein span { white-space: pre-line; overflow-wrap: anywhere; }
+.eb-produktbild { margin: 4px 0 14px; }
+#ebStart { position: fixed; right: 20px; bottom: 20px; z-index: 44; display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: var(--r-pill); color: #fff; background: #14181D; box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 14px 34px -12px rgba(10,14,20,.6); font: 600 var(--fs-base)/1 var(--font); cursor: pointer; transition: transform var(--t2) var(--ease), box-shadow var(--t2) var(--ease), background-color var(--t1); }
+#ebStart:hover { background: #232A32; transform: translateY(-1px); }
+#ebStart:active { transform: scale(.97); }
+#ebStart[hidden] { display: none; }
+#ebStart svg { color: #9D8BFF; }
+.embed #ebStart, .editor-preview #ebStart { display: none; }
+@media (max-width: 720px) { #ebStart { right: 12px; bottom: 84px; padding: 0 14px; } #ebStart span { display: none; } }
 </style>
 <link rel="stylesheet" href="/assets/css/mobile.css">
 <link rel="stylesheet" href="/assets/css/kundensicht.css">
@@ -1270,8 +1285,8 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   <button class="cb hide-s" data-act="saveNow" title="In „Meine Konfigurationen“ speichern"><span class="save" id="saveState" data-s="saved" aria-live="polite"><svg class="i" data-ic="bookmark"></svg><span class="lbl">Speichern</span><i class="dot"></i></span></button>
   <button class="cb hide-s" data-act="code" title="Konfigurationscode erstellen"><svg class="i" data-ic="share"></svg><span class="lbl">Teilen</span></button>
   <span class="sep"></span>
-  <button class="cb icon hide-s" id="undoBtn" title="Rückgängig (⌘Z)" aria-label="Rückgängig"><svg class="i" data-ic="undo"></svg></button>
-  <button class="cb icon hide-s" id="redoBtn" title="Wiederholen (⇧⌘Z)" aria-label="Wiederholen"><svg class="i" data-ic="redo"></svg></button>
+  <button class="cb icon hide-s" id="undoBtn" title="Rückgängig" aria-label="Rückgängig"><svg class="i" data-ic="undo"></svg></button>
+  <button class="cb icon hide-s" id="redoBtn" title="Wiederholen" aria-label="Wiederholen"><svg class="i" data-ic="redo"></svg></button>
   <div class="spacer"></div>
   <div class="cb-price"><b class="num" id="priceV">–</b><small id="priceNote">Angebot durch SCHÄFER</small></div>
   <button class="btn grey" id="sumBtn">Zusammenfassung</button>

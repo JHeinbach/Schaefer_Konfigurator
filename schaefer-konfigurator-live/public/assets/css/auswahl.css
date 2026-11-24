@@ -1,0 +1,79 @@
+/* =====================================================================
+   Einheitliches Auswahlmenü (zu /assets/js/auswahl.js)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. Unsichtbares Original-<select> (trägt weiter Wert und Ereignisse)
+     2. Knopf: sieht aus wie ein Eingabefeld, Pfeil rechts, Platzhalter grau
+     3. Größen je Umgebung: Formularfeld, Werkzeugleiste, Tabelle, Konfiguratoren
+     4. Liste: schwebende Karte mit Suchfeld, Gruppen, Haken am gewählten Eintrag
+
+   Farben kommen aus den Grundwerten der Seite (--panel, --line-2, --ink, --brand …),
+   damit das Menü im Mitarbeiterbereich (hell/dunkel), im Portal und in den
+   Konfiguratoren gleich aussieht und trotzdem zur Umgebung passt.
+   ===================================================================== */
+
+/* ---------- 1. Original ---------- */
+select.aw-nativ { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; opacity: 0 !important; pointer-events: none !important; clip-path: inset(50%) !important; overflow: hidden !important; }
+
+/* ---------- 2. Knopf ---------- */
+.aw-knopf {
+  --aw-h: 40px;
+  position: relative; display: inline-flex; align-items: center; gap: 10px; width: auto; max-width: 100%; min-width: 0;
+  min-height: var(--aw-h); height: auto; padding: 0 38px 0 12px; margin: 0;
+  border: 1px solid var(--line-2, #D5DADF); border-radius: var(--r, 10px);
+  background: var(--panel, #fff); color: var(--ink, #15191E);
+  font: inherit; font-size: var(--fs-base, 14px); font-weight: 400; line-height: 1.3; letter-spacing: inherit;
+  text-align: left; white-space: nowrap; cursor: pointer; box-shadow: none;
+  -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+  transition: border-color .16s, box-shadow .16s, background-color .16s;
+}
+.aw-knopf .aw-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.aw-knopf.aw-leer .aw-text { color: var(--ink-3, #69727C); }
+.aw-knopf .aw-pfeil { position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; fill: none; stroke: var(--ink-3, #69727C); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .22s cubic-bezier(.22,1,.36,1), stroke .16s; pointer-events: none; }
+.aw-knopf:hover:not(:disabled) { border-color: var(--ink-4, #9AA2AB); }
+.aw-knopf:hover:not(:disabled) .aw-pfeil { stroke: var(--ink, #15191E); }
+.aw-knopf:focus-visible, .aw-knopf.aw-offen { outline: none; border-color: var(--brand, #009FE3); box-shadow: 0 0 0 3px var(--brand-ring, rgba(0,159,227,.26)); }
+.aw-knopf.aw-offen .aw-pfeil { transform: rotate(180deg); stroke: var(--brand-ink, #0072A8); }
+.aw-knopf:disabled { opacity: .55; cursor: not-allowed; background: var(--fill-3, #F7F8FA); }
+.aw-knopf[aria-invalid="true"] { border-color: var(--err, #C23A30); }
+.aw-knopf[hidden] { display: none !important; }
+
+/* ---------- 3. Größen je Umgebung ---------- */
+.field .aw-knopf, .aw-knopf.input, .aw-knopf.block { display: flex; width: 100%; --aw-h: 42px; }
+.vtable .aw-knopf, table .aw-knopf { display: flex; width: 100%; --aw-h: 36px; font-size: var(--fs-md, 13px); border-radius: 8px; }
+.aw-knopf.sm { --aw-h: 32px; font-size: var(--fs-md, 13px); padding-left: 10px; padding-right: 32px; }
+.aw-knopf.sm .aw-pfeil { right: 9px; width: 14px; height: 14px; margin-top: -7px; }
+
+/* ---------- 4. Liste ---------- */
+.aw-liste {
+  position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 180px; max-height: 360px; overflow: hidden;
+  padding: 6px; border-radius: var(--r-lg, 14px); border: 1px solid var(--line, #E6E9EC);
+  background: var(--panel, #fff); color: var(--ink, #15191E);
+  box-shadow: 0 2px 6px rgba(15,23,32,.08), 0 22px 52px -14px rgba(15,23,32,.32);
+  font-family: var(--font, 'Open Sans', system-ui, sans-serif); font-size: var(--fs-base, 14px); line-height: 1.35;
+  transform-origin: top center; animation: awAuf .18s cubic-bezier(.22,1,.36,1);
+}
+.aw-liste.aw-oben { transform-origin: bottom center; }
+.aw-liste:focus { outline: none; }
+@keyframes awAuf { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.aw-liste.aw-oben { animation-name: awAufOben; }
+@keyframes awAufOben { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+.aw-eintraege { overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 1px; scrollbar-width: thin; }
+.aw-suche { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 0 10px; min-height: 36px; border-radius: var(--r, 10px); background: var(--fill-3, #F7F8FA); border: 1px solid var(--line, #E6E9EC); color: var(--ink-3, #69727C); }
+.aw-suche svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.aw-suche input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink, #15191E); font: inherit; padding: 0; min-height: 34px; }
+.aw-suche:focus-within { border-color: var(--brand, #009FE3); }
+.aw-gruppe { padding: 10px 10px 4px; font-size: var(--fs-xs, 11px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4, #9AA2AB); }
+.aw-eintrag { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 7px 10px; border-radius: 8px; cursor: pointer; user-select: none; }
+.aw-eintrag > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aw-eintrag.aw-leer > span { color: var(--ink-3, #69727C); }
+.aw-eintrag .aw-haken { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--brand-ink, #0072A8); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.aw-eintrag.aw-aktiv { background: var(--fill, #F0F2F5); }
+.aw-eintrag.aw-gewaehlt { color: var(--brand-ink, #0072A8); font-weight: 600; }
+.aw-eintrag.aw-gewaehlt .aw-haken { opacity: 1; }
+.aw-eintrag[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.aw-nichts { padding: 14px 10px; color: var(--ink-3, #69727C); text-align: center; }
+@media (pointer: coarse) { .aw-eintrag { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .aw-liste { animation: none; } .aw-knopf .aw-pfeil { transition: none; } }
+/* Werkzeugleisten (Mitarbeiterbereich): so breit wie der Inhalt, nicht über die ganze Zeile */
+:is(.toolbar, .zbar, .prod-tools-r, .list-tools, .setrow) > .aw-knopf { display: inline-flex; width: auto; flex: 0 1 auto; min-width: 180px; }

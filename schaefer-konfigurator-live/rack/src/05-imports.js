@@ -8,6 +8,7 @@
    Alle Bausteine rack/src/NN-*.js ergeben zusammen EIN Modul (server/lib/rack.js).
    ===================================================================== */
 import * as THREE from 'three';
+import '/assets/js/auswahl.js';   // einheitliche Auswahlmenüs statt der eingebauten von macOS/Windows
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';

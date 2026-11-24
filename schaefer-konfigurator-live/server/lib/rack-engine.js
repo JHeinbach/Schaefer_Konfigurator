@@ -10,6 +10,7 @@
      3. rackDefinitions(): Startdefinitionen der sechs Grundmodelle (Erstbefüllung, tools/rack)
      4. checkRackDefinition(def): Prüfung einer Rack-Produktdefinition (Befunde wie shared/product-check.js)
      5. rackVariante(model, code, maße): Gibt es eine Ausführung des Grundmodells mit genau dieser Bestellnummer? (PIM-Abgleich)
+     6. rackMasse(values): Nenn- und Außenmaße, Aufstellung, Ausstattung eines gespeicherten Rack-Stands (Produktblatt, server/lib/produktblatt.js)
 
    „Dem Browser wird nichts geglaubt“: Beim Speichern rechnet ruleEngineService.evaluateConfiguration()
    für Produkte mit engine: 'rack' hiermit neu. Der Kontext enthält keine Netz-, Datei- oder Prozesszugriffe.
@@ -25,7 +26,8 @@ const { extendedNumber } = ProductEngine;
 const SRC = path.join(ROOT, 'rack', 'src');
 const PARTS = ['10-catalog.js', '11-products.js', '12-rules.js', '13-produkte.js', '20-engine.js'];
 const EXPORTS = ['registerExternalProducts', 'installProducts', 'normalize', 'bom', 'checkReport', 'rackSummary', 'rackCanonical', 'rackDefinition', 'productOf', 'articleNumber',
-  'configTitle', 'configTitleShort', 'PX_KINDS', 'COOLING', 'MODELS', 'MODEL_ORDER', 'SERIES', 'COLORS', 'PORTFOLIO', 'PUBLIC_PRICES', 'P', 'BASE_STATE', 'portfolioFor', 'artKey', 'DEVICES', 'productsFor', 'DOORS'];
+  'configTitle', 'configTitleShort', 'PX_KINDS', 'COOLING', 'MODELS', 'MODEL_ORDER', 'SERIES', 'COLORS', 'PORTFOLIO', 'PUBLIC_PRICES', 'P', 'BASE_STATE', 'portfolioFor', 'artKey', 'DEVICES', 'productsFor', 'DOORS',
+  'outerDims', 'rackHeightMm', 'BASES', 'LOCKS', 'modelEquipment'];
 
 /* 1. Laden (einmal je Prozess) */
 /** @type {Record<string, any> | null} */
@@ -183,4 +185,35 @@ export function rackUntergruppen() {
   const out = {};
   for (const p of load().P) if (p.cat && p.sub && !p.pim && !(out[p.cat] ||= []).includes(p.sub)) out[p.cat].push(p.sub);
   return out;
+}
+
+/* 6. Maße und Ausstattung für das Produktblatt */
+/**
+ * Maße eines gespeicherten (schon normalisierten) Rack-Stands, z. B. quotes.ui_config_state.values. Rechnet nicht neu und ändert nichts.
+ * Nennmaße wie in den Bestelltabellen; Außenmaße mit Zuschlägen laut Katalog (Tür +6, Seitenwand +4,5, Dach +10,5 mm).
+ * @param {Record<string, any> | null | undefined} values
+ */
+export function rackMasse(values) {
+  const R = load();
+  const s = { ...JSON.parse(JSON.stringify(R.BASE_STATE)), ...(values && typeof values === 'object' ? JSON.parse(JSON.stringify(values)) : {}) };
+  if (!R.MODELS[s.model]) return null;
+  s.series = R.MODELS[s.model].series;
+  const S = R.SERIES[s.series], a = R.outerDims(s), b = R.BASES[s.base] || { name: String(s.base || ''), h: 0 }, c = R.COLORS[s.color] || { ral: String(s.color || ''), name: '', hex: '#C5C7C4' };
+  const tuer = (/** @type {string} */ k) => (R.DOORS[k] || {}).name || String(k || '');
+  let bestellnummer = '';
+  try { bestellnummer = R.articleNumber(s); } catch { bestellnummer = ''; }
+  return {
+    modell: s.model, modellName: R.MODELS[s.model].name, serie: S.name, serieKurz: S.short, familie: S.family,
+    breite: Number(s.width), hoeheMm: Number(R.rackHeightMm(s)), tiefe: Number(s.depth), he: Number(s.he),
+    aussen: { breite: Math.round(a.w * 10) / 10, hoehe: Math.round(a.h * 10) / 10, tiefe: Math.round(a.d * 10) / 10 },
+    rahmen: { breite: Math.round(a.frameW * 10) / 10, hoehe: Math.round(a.frameH * 10) / 10, tiefe: Math.round(a.frameD * 10) / 10 },
+    aufstellung: { code: String(s.base || ''), name: b.name, hoehe: Number(b.h) || 0 },
+    farbe: { code: String(s.color || ''), ral: c.ral, name: c.name, hex: c.hex },
+    tuerVorne: tuer(s.doorFront), tuerHinten: s.cooling === 'backCooler' ? 'BackCooler' : tuer(s.doorRear), teilung: s.doorStyle === 'double' ? 'zweiflügelig' : 'einflügelig',
+    seitenwaende: s.sides === 'none' ? 'ohne' : s.sides === 'bay' ? 'angereiht' : 'beidseitig', dach: s.roof === 'closed' ? 'geschlossen' : s.roof === 'closedRaised' ? 'geschlossen, erhöht' : 'mit Kabeleinführung',
+    kuehlung: (R.COOLING[s.cooling] || {}).name || String(s.cooling || ''), schloss: (R.LOCKS[s.lock] || {}).name || String(s.lock || ''),
+    schutzart: S.ip || '', traglastKg: S.loadKg || null, rahmenabstandVorne: S.frameOffset || null, material: S.material || '', lieferung: S.delivery || '',
+    zweifluegelig: s.doorStyle === 'double', ohneSeitenwaende: s.sides === 'none', rollen: s.base === 'castors', sockel: /^plinth/.test(String(s.base || '')), belueftet: s.doorFront === 'perf',
+    ausstattung: /** @type {string[]} */ (R.modelEquipment(s) || []).map(String), bestellnummer, anordnung: { jeReihe: Number(s.racksPerRow) || 1, reihen: Number(s.rows) || 1 },
+  };
 }

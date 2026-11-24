@@ -3,12 +3,13 @@
    ---------------------------------------------------------------------
    Inhalt
      1. three.js und Zusatzmodule (Steuerung, Nachbearbeitung, Shader)
-     2. Regel-Engine und Baukasten-Metadaten (/shared)
+     2. Regel-Engine und Baukasten-Metadaten (/shared), Anordnung des Produkts (anordnung.js), Produktbild (produktfotos.js)
      3. 3D-Baukästen und GLB-Lader (buildModel, setGlbOptions) und Material-Bausteine
    Die Bausteine 05–79 werden von tools/build-konfigurator.mjs zu EINEM Modul
    in public/konfigurator.html zusammengesetzt (Reihenfolge = Dateiname).
    ===================================================================== */
 import { TEXTURES } from '/shared/surface-library.js';
+import '/assets/js/auswahl.js';   // einheitliche Auswahlmenüs statt der eingebauten von macOS/Windows
 import { loadSurfaceLibrary } from '/assets/js/surface-library.js';
 import { draftRecovery } from '/assets/js/draft-recovery.js';
 import { requestJson } from '/assets/js/request.js';
@@ -43,6 +44,8 @@ import { createProductDrawer, productPhotos } from '/assets/js/product-drawer.js
 import { snapSliderHtml, initSnapSliders } from '/assets/js/snap-slider.js';
 
 import { createCharacteristicRenderer } from '/assets/js/characteristic-renderer.js';
+import { createAnordnung } from '/assets/js/anordnung.js';   // Anordnung des Produkts: Reihenfolge, Bezeichnungen, Ausblenden
+import { produktBild } from '/shared/produktfotos.js';
 
 import { raumVerbindung, raumMomentaufnahme } from '/assets/js/raum-uebergabe.js';
 

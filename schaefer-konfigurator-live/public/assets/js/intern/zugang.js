@@ -37,9 +37,8 @@ export async function render(el, params = {}) {
     acts: `<button class="btn primary" id="neu">${icon('plus', 's')} Code erstellen</button>` })
     + (r.schutzAktiv ? '' : `<div class="note warn" style="margin-bottom:20px">${icon('warn')}<span>Der Zugangsschutz ist in dieser Umgebung ausgeschaltet – die Seite ist ohnehin für alle offen, Codes werden hier nicht benötigt.</span></div>`)
     + tabsHtml(REITER)
-    + `<div class="tabpanel" data-panel="codes" role="tabpanel">${offen.length ? area('key', 'Offen und laufend', 'Codes, die noch eingelöst werden können, und laufende Zugänge.', table(offen), { flat: true, acts: `<span class="badge blau">${offen.length}</span>` })
-    : `<section class="card">${emptyState('key', 'Keine offenen Codes', 'Mit „Code erstellen“ legen Sie einen neuen an.')}</section>`}
-      <div style="margin-top:16px">${helpBox('So funktioniert es', 'Code erstellen → Code oder Link weitergeben (z. B. per E-Mail oder Messenger) → die Person öffnet den Link und klickt „Vorschau starten“. Ab diesem Moment läuft die Zeit; unten links sieht sie die Restzeit. Danach ist der Code verbraucht. „Widerrufen“ beendet einen laufenden Zugang sofort (Schnittstellen sofort, bereits geöffnete Seiten spätestens nach Ablauf). Der Code selbst wird nur beim Erstellen angezeigt – geht er verloren, einfach einen neuen erstellen.')}</div></div>
+    + `<div class="tabpanel" data-panel="codes" role="tabpanel">${helpBox('Wie funktioniert ein Zugangscode?', 'Code erstellen → Code oder Link weitergeben (z. B. per E-Mail oder Messenger) → die Person öffnet den Link und klickt „Vorschau starten“. Ab diesem Moment läuft die Zeit; unten links sieht sie die Restzeit. Danach ist der Code verbraucht. „Widerrufen“ beendet einen laufenden Zugang sofort (Schnittstellen sofort, bereits geöffnete Seiten spätestens nach Ablauf). Der Code selbst wird nur beim Erstellen angezeigt – geht er verloren, einfach einen neuen erstellen.')}${offen.length ? area('key', 'Offen und laufend', 'Codes, die noch eingelöst werden können, und laufende Zugänge.', table(offen), { flat: true, acts: `<span class="badge blau">${offen.length}</span>` })
+    : `<section class="card">${emptyState('key', 'Keine offenen Codes', 'Mit „Code erstellen“ legen Sie einen neuen an.')}</section>`}</div>
     <div class="tabpanel" data-panel="konten" role="tabpanel" hidden>${r.konten.length ? area('users', 'Konten aus Zugangscodes', 'Kunden- und Mitarbeiterkonten, die während eines Code-Zugangs angelegt wurden.', accounts(r.konten, r.items), { flat: true })
     : `<section class="card">${emptyState('users', 'Noch keine Konten', 'Registriert sich jemand während eines Code-Zugangs als Kunde oder beantragt ein Mitarbeiterkonto, erscheint es hier.')}</section>`}</div>
     <div class="tabpanel" data-panel="passwort" role="tabpanel" hidden>${passwordSection(r)}</div>
@@ -99,7 +98,7 @@ function passwordSection(r) {
   return area('shield', 'Zugänge mit Entwicklerpasswort', `Letzte 30 Tage. Ein Browser bleibt nach Eingabe des Entwicklerpassworts ${r.passwortTage || 3} Tag${r.passwortTage === 1 ? '' : 'e'} drin, danach wird das Passwort erneut abgefragt.`,
     list.length ? `<div class="tscroll"><table class="vtable"><thead><tr><th>Zeitpunkt</th><th>Ergebnis</th><th>Netzadresse</th><th>Gerät</th><th>Gültig</th></tr></thead><tbody>${rows}</tbody></table></div>` : emptyState('shield', 'Keine Zugänge', 'In den letzten 30 Tagen hat sich niemand mit dem Entwicklerpasswort angemeldet.'),
     { flat: true, acts: `<span class="badge gruen">${ok} Zugänge</span><span class="badge ${bad ? 'rot' : 'grau'}">${bad} Fehlversuche</span>` })
-    + `<div style="margin-top:16px">${helpBox('Unbekannte Zugänge?', 'Taucht eine Netzadresse oder ein Gerät auf, das niemandem aus dem Team gehört, das Entwicklerpasswort in Vercel (ZUGANG_PASSWORT) ändern und den Schlüssel ZUGANG_SCHLUESSEL neu setzen – damit sind alle bisherigen Zugänge sofort beendet. Für Gäste besser Einmal-Codes verwenden.')}</div>`;
+    + `<div style="margin-top:16px">${helpBox('Was tun bei unbekannten Zugängen?', 'Taucht eine Netzadresse oder ein Gerät auf, das niemandem aus dem Team gehört, das Entwicklerpasswort in Vercel (ZUGANG_PASSWORT) ändern und den Schlüssel ZUGANG_SCHLUESSEL neu setzen – damit sind alle bisherigen Zugänge sofort beendet. Für Gäste besser Einmal-Codes verwenden.')}</div>`;
 }
 
 /* ---------- 1. Anlegen ---------- */
@@ -134,7 +133,7 @@ function showCodes(codes) {
         <div style="display:flex;gap:8px;margin-top:6px"><input class="small" value="${esc(c.link)}" readonly aria-label="Direktlink"><button class="btn ghost sm" data-cp="${esc(c.link)}" title="Link kopieren">${icon('copy', 's')} Link</button></div></div>`).join('')}`,
     foot: `${codes.length > 1 ? `<button class="btn ghost" data-cp="${esc(all)}">${icon('copy', 's')} Alle kopieren</button>` : `<button class="btn ghost" data-cp="${esc(msg(c0))}">${icon('copy', 's')} Nachricht kopieren</button><a class="btn ghost" href="mailto:?subject=${encodeURIComponent('Vorschau SCHÄFER Konfigurator')}&body=${encodeURIComponent(msg(c0))}">${icon('mail', 's')} E-Mail</a>`}<button class="btn primary" data-close>Fertig</button>` });
   $$('[data-cp]', d.el).forEach(b => b.onclick = async () => {
-    try { await navigator.clipboard.writeText(b.dataset.cp); toast('Kopiert.', { kind: 'ok' }); } catch { toast('Bitte markieren und mit Strg/Cmd+C kopieren.'); }
+    try { await navigator.clipboard.writeText(b.dataset.cp); toast('Kopiert.', { kind: 'ok' }); } catch { toast('Kopieren nicht möglich – bitte den Text markieren und kopieren.'); }
   });
 }
 

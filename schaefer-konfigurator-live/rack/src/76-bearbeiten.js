@@ -85,7 +85,7 @@ const Bearbeiten = (() => {
     if (ed || laedt) return;
     if (!darf()) { toast('Zum Bearbeiten bitte als Mitarbeiter mit Produktrechten anmelden.', { kind: 'err' }); return; }
     laedt = true; closeOverlays(); Shell.summary.close(); if (App.view !== 'config') showView('config');
-    // Schrittführung „SCHÄFER Linie“ zeigt immer nur einen Abschnitt – zum Anordnen braucht es alle untereinander
+    // Ansicht „Schritt für Schritt“ zeigt immer nur einen Abschnitt – zum Anordnen braucht es alle untereinander
     if (Design.steps) { designVorher = 'schaefer'; Design.set('klassisch'); }
     try {
       const { createEditor } = await import('/assets/js/bearbeiten/editor.js');

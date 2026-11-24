@@ -38,7 +38,7 @@ export async function render(el) {
   const library = (await api('/api/intern/medien?art=modell')).items || [];
   el.innerHTML = pageHead({ title: 'Produkt mit KI importieren', crumbs: '<a href="/intern/produkte">Produkte</a> ›',
     lead: 'GLB hier hochladen, dasselbe Modell und Ihre Vorgaben an die KI geben. Die KI liefert eine Textdatei mit Auswahlmöglichkeiten, Regeln, Maßen, Farben und Bewegungen.' })
-    + helpBox('So geht es', '1. GLB hochladen oder auswählen. 2. Modellbezogenen Prompt kopieren und zusammen mit dem Modell und Ihren Vorgaben an die KI geben. 3. Deren JSON-Antwort hier einfügen oder als Datei auswählen. 4. Prüfen und als Entwurf anlegen. Bewegliche Teile müssen im GLB getrennt vorliegen. Zusätzliche Formen benötigen zusätzliche Modelle; vorhandene Teile können vervielfältigt werden.')
+    + helpBox('Wie funktioniert der KI-Import?', '1. GLB hochladen oder auswählen. 2. Modellbezogenen Prompt kopieren und zusammen mit dem Modell und Ihren Vorgaben an die KI geben. 3. Deren JSON-Antwort hier einfügen oder als Datei auswählen. 4. Prüfen und als Entwurf anlegen. Bewegliche Teile müssen im GLB getrennt vorliegen. Zusätzliche Formen benötigen zusätzliche Modelle; vorhandene Teile können vervielfältigt werden.')
     + `<div class="ki-steps">
       <section class="card box"><h2><span class="ki-n">1</span> Modell und Prompt für Ihr KI-Werkzeug</h2>
         <div class="field"><label for="workflow">Ablauf</label><select id="workflow"><option value="regeln">Eigenes GLB + Regeldatei der KI</option><option value="paket">Vollständiges KI-Paket oder vorhandener Baukasten</option></select></div>

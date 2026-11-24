@@ -1,19 +1,20 @@
 /* =====================================================================
-   DESIGNSPRACHE – „Werkstattlicht“ (Standard) oder „SCHÄFER Linie“ (wie schaefer-it-systems.de)
-   Die SCHÄFER Linie ist eine zweite Gestaltungsebene über derselben Oberfläche (Stil: 01-schaefer-linie.css):
-   Open Sans, weiche 9-px-Rundungen, feine graue Rahmen, blaue Pillen-Knöpfe und die Schrittführung des
-   Edge-Konfigurators der Website („02 / 09 Maße & Farbe ⌄“ zwischen langen Pfeilen, darunter die Fortschrittslinie).
-   Es gibt keine zweite Logik: Abschnitte, Auswahl, Kameraführung und Zusammenfassung bleiben dieselben,
-   im Schrittmodus ist nur jeweils ein Abschnitt sichtbar (App.step).
-   Umschalten unten in der Konfigurationsspalte und in der Fußzeile; die Wahl bleibt auf diesem Gerät
-   (localStorage 'rk-design'), ?design=schaefer bzw. ?design=klassisch in der Adresse setzt sie ebenfalls
-   (die Startprüfung in 00-head.html wendet sie vor dem ersten Zeichnen an).
+   ANSICHT – „Schritt für Schritt“ (Standard) oder „Alles untereinander“
+   ---------------------------------------------------------------------
+   „Schritt für Schritt“ (data-design="schaefer", Stil: 01-schaefer-linie.css) folgt der Schrittführung der
+   SCHÄFER-Website („02 / 09 Maße & Farbe ⌄“ zwischen langen Pfeilen, darunter die Fortschrittslinie): Es ist
+   immer nur ein Abschnitt sichtbar, unten geht es mit „Weiter“ zum nächsten.
+   „Alles untereinander“ zeigt alle Abschnitte zum Durchscrollen – wie der Konfigurator Betriebseinrichtung.
+   Beide Ansichten nutzen dieselbe Schrift (Open Sans), dieselben Bedienelemente und dieselbe Logik:
+   Abschnitte, Auswahl, Kameraführung und Zusammenfassung bleiben gleich (App.step wählt den Schritt).
+   Umschalten nur unten im Footer; die Wahl bleibt auf diesem Gerät (localStorage 'rk-design'),
+   ?design=schaefer bzw. ?design=klassisch in der Adresse setzt sie ebenfalls (Startprüfung in 00-head.html).
    Inhalt
      1. Texte und Zeichen  2. Gerüst  3. Bedienung  4. Schritt wechseln  5. Abgleich mit App.step  6. Umschalten
    ===================================================================== */
 const Design = (() => {
   const root = document.documentElement;
-  const NAMES = { klassisch: 'Werkstattlicht', schaefer: 'SCHÄFER Linie' };
+  const NAMES = { klassisch: 'Alles untereinander', schaefer: 'Schritt für Schritt' };
   let ready = false, opening = false;
   const stepsOn = () => root.dataset.design === 'schaefer';
   const cats = () => $$('#pbody > .cat');
@@ -47,7 +48,7 @@ const Design = (() => {
     next: '<svg class="ds-long" viewBox="0 0 32 12" aria-hidden="true"><path d="M1 6h30m-5-5 5 5-5 5"/></svg>',
   };
 
-  /* ---------- 2. Gerüst: Schrittführung unter dem Titel, Blättern unter dem Abschnitt, Umschalter ganz unten ---------- */
+  /* ---------- 2. Gerüst: Schrittführung unter dem Titel, Blättern unter dem Abschnitt, Umschalter im Footer ---------- */
   function build() {
     const body = $('#pbody'); if (!body || $('#dsNav')) return;
     // direkt unter dem Titel: Vorlagen und Suche gehören zum ersten Schritt und stehen darunter
@@ -58,8 +59,9 @@ const Design = (() => {
       <div class="ds-segs" id="dsSegs"></div>
       <div class="ds-menu" id="dsMenu" role="menu" aria-label="Alle Schritte" hidden></div></nav>`);
     body.insertAdjacentHTML('afterend', '<div class="ds-pager" id="dsPager"></div>');
-    $('#panel').insertAdjacentHTML('beforeend', '<div class="ds-switch-wrap"><button class="ds-switch" data-ds="toggle" id="dsSwitch"></button></div>');
     const nav = $('.lfoot nav'); if (nav) nav.insertAdjacentHTML('beforeend', '<button class="ds-foot" data-ds="toggle" id="dsFoot"></button>');
+    // „Schritt für Schritt“ ist eine feste Arbeitsfläche ohne Seiten-Scrollen: dieselbe Fußzeile kompakt ans Ende der Auswahlspalte
+    if (nav) $('#panel').insertAdjacentHTML('beforeend', `<footer class="ds-fuss" aria-label="Fußzeile"><nav aria-label="Rechtliches und Bereiche">${nav.innerHTML.replace(' id="dsFoot"', '')}</nav><span>${esc($('.lfoot .lf-copy')?.textContent || '')}</span></footer>`);
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) { menu(false); $('#dsCur').focus(); } });
     // Suche liegt im ersten Schritt: der Such-Knopf der Leiste führt dorthin, bevor er das Feld ansteuert
@@ -144,8 +146,7 @@ const Design = (() => {
   }
   function label() {
     const other = stepsOn() ? 'klassisch' : 'schaefer';
-    const s = $('#dsSwitch'); if (s) s.innerHTML = `${icon('sliders', 's')}<span>Designsprache: <b>${NAMES[stepsOn() ? 'schaefer' : 'klassisch']}</b></span><span class="ds-sw-to">Zu ${NAMES[other]} wechseln</span>`;
-    const f = $('#dsFoot'); if (f) f.textContent = `Designsprache: ${NAMES[other]}`;
+    for (const f of document.querySelectorAll('.ds-foot')) { f.textContent = `Ansicht: ${NAMES[other]}`; f.title = `Zur Ansicht „${NAMES[other]}“ wechseln (jetzt: ${NAMES[stepsOn() ? 'schaefer' : 'klassisch']})`; }
     $('meta[name="theme-color"]')?.setAttribute('content', stepsOn() ? '#FFFFFF' : '#F5F7F9');
   }
 
@@ -162,7 +163,7 @@ const Design = (() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     // Bühne hat eine andere Fläche: Leinwand und Bildausschnitt neu einpassen
     requestAnimationFrame(() => { try { Stage.resize(); } catch (e) {} Shell.spy.reset(); });
-    toast(`Designsprache „${NAMES[mode]}“`, { ms: 2200 });
+    toast(`Ansicht „${NAMES[mode]}“`, { ms: 2200 });
   }
   function init() { build(); ready = true; if (stepsOn()) App.step = 0; label(); sync(); }
   return { init, sync, set, get steps() { return stepsOn(); } };

@@ -37,7 +37,7 @@ export async function kiStarten(app) {
   d.innerHTML = `<div class="kopf"><h2>Grundriss hochladen</h2><button data-zu aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="koerper" id="kiKoerper"><label class="ablage" id="kiAblage"><input type="file" accept="image/*" hidden id="kiDatei">
     <svg class="i" viewBox="0 0 24 24" style="width:40px;height:40px;color:var(--brand)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15V9h5v3h5v3"/></svg>
-    <b>Grundriss hierher ziehen oder auswählen</b><span>Foto, Skizze, Scan oder Plan als Bild · auch Einfügen mit ⌘V</span>
+    <b>Grundriss hierher ziehen oder auswählen</b><span>Foto, Skizze, Scan oder Plan als Bild</span>
     <span class="klein">${kiDa ? 'Die KI liest Ecken, Wandlängen, Türen und Pfeiler. Sie prüfen das Ergebnis, bevor es übernommen wird.' : 'Sie zeichnen den Raum mit wenigen Klicks auf dem Bild nach.'}</span></label></div>
   <div class="fuss" id="kiFuss"></div>`;
   d.showModal();

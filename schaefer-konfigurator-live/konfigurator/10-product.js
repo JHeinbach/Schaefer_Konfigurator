@@ -12,7 +12,7 @@
      4. Stückliste und Preise
      5. Nummern, Titel, Kennwerte, Maße
      6. Prüfbericht
-     7. Abschnitte (Kategorien als Karten)
+     7. Abschnitte (Kategorien als Karten; Anordnung des Produkts über syncSections() in 74-ui-options.js)
      8. Teilen: Auswahl kompakt im Link
      9. Lokale Sicherung im Browser (Gäste)
    ===================================================================== */
@@ -162,16 +162,20 @@ function checkReport(values = App.state) {
 
 /* ---------- Abschnitte (Kategorien wie Porsche: Karten) ---------- */
 let ACC = [];
-const SEC_TITLE = {}, SEC_VIEW = {};
+// ACC_GRUND/SEC_TITLE_GRUND: Abschnitte, wie die Produktdefinition sie vorgibt; ACC/SEC_TITLE: wie sie gezeigt werden
+// (Reihenfolge, Titel und Ausblenden aus der Anordnung, syncSections() in 74-ui-options.js)
+let ACC_GRUND = [];
+const SEC_TITLE = {}, SEC_VIEW = {}, SEC_TITLE_GRUND = {};
 const VIEW_GUESS = [[/ma(ss|ß)e|abmess|groesse|größe|grund|modell|typ|serie|baureihe/i, 'hero'], [/farb/i, 'hero'], [/t(ü|ue)r|front|verschluss|schloss/i, 'front'], [/innen|ausstattung|einrichtung|fach|schub|zubeh/i, 'open'], [/aufbau|portal|platte/i, 'hero'], [/unterbau|sockel|gestell/i, 'side']];
 function buildSections() {
   const groups = (DEF.groups && DEF.groups.length ? DEF.groups : [{ id: '_alle', name: 'Ausstattung' }]).map(g => ({ id: g.id, name: g.name, view: g.view }));
   const used = new Set((DEF.characteristics || []).map(c => c.group));
-  ACC = groups.filter(g => g.id === '_alle' || used.has(g.id));
-  if ((DEF.characteristics || []).some(c => !groups.some(g => g.id === c.group)) && !ACC.some(g => g.id === '_alle')) ACC.push({ id: '_rest', name: 'Weitere Optionen' });
-  for (const g of ACC) { SEC_TITLE[g.id] = g.name; SEC_VIEW[g.id] = g.view || (VIEW_GUESS.find(([re]) => re.test(g.id + ' ' + g.name)) || [0, 'hero'])[1]; }
+  ACC_GRUND = groups.filter(g => g.id === '_alle' || used.has(g.id));
+  if ((DEF.characteristics || []).some(c => !groups.some(g => g.id === c.group)) && !ACC_GRUND.some(g => g.id === '_alle')) ACC_GRUND.push({ id: '_rest', name: 'Weitere Optionen' });
+  for (const g of ACC_GRUND) { SEC_TITLE_GRUND[g.id] = g.name; SEC_VIEW[g.id] = g.view || (VIEW_GUESS.find(([re]) => re.test(g.id + ' ' + g.name)) || [0, 'hero'])[1]; }
+  syncSections();
 }
-const charsOfSec = id => (DEF.characteristics || []).filter(c => id === '_alle' ? true : id === '_rest' ? !ACC.some(g => g.id === c.group) : c.group === id);
+const charsOfSec = id => (DEF.characteristics || []).filter(c => id === '_alle' ? true : id === '_rest' ? !ACC_GRUND.some(g => g.id === c.group) : c.group === id);
 
 /* ---------- Teilen: Auswahl kompakt im Link ---------- */
 const packState = (values, productId = P.id) => packSelection(values, productId);

@@ -360,6 +360,7 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     anwenden: k => { if (k.produktId !== P.id) throw new Error('Der Raum gehört zu einem anderen Produkt.'); startWith(k.werte, { name: k.name }); },
   });
   showView('config');
+  Bearbeiten.init();   // Mitarbeiter mit Produktrechten: Konfigurator direkt hier einrichten (76-bearbeiten.js)
   window.addEventListener('beforeunload', e => { saveSoon(); if (App.saved && App.saved.dirty && P.user) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveSoon(); });
   window.__rkOk && window.__rkOk();

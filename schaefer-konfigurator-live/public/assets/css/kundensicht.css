@@ -252,7 +252,7 @@ html.dev-dragging, html.dev-dragging * { cursor: grabbing !important; -webkit-us
    die Spiegelung im Foto wirkt wie ein weicher Bodenschatten */
 .pdw-img img[src*="/fotos/rack-"], .cur-model .cm-img img[src*="/fotos/rack-"] { mix-blend-mode: multiply; }
 
-/* Die Schrittanzeige gehört ausschließlich zur SCHÄFER Linie. */
+/* Die Schrittanzeige gehört ausschließlich zur Ansicht „Schritt für Schritt“ (Rack). */
 html:not([data-design="schaefer"]) .sprog { display: none; }
 
 /* Einstieg in den Raumplaner – Konfigurator und Rack gleich: Zeichen, Text, Pfeil; Rückweg als Textlink darunter */

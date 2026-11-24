@@ -1,5 +1,5 @@
 /* ===================================================================
-   SCHÄFER Konfigurator – Designsprache „SCHÄFER Linie“ (Alternative zu „Werkstattlicht“)
+   SCHÄFER Konfigurator – Ansicht „Schritt für Schritt“ (Standard; Alternative „Alles untereinander“ = Grundgestaltung)
    -------------------------------------------------------------------
    Maße und Farben vom Edge-Konfigurator auf schaefer-it-systems.de abgenommen:
      • Open Sans: Titel und Text 300, Bezeichnungen 600, Laufweite +0,3 px; Text fast schwarz
@@ -11,18 +11,19 @@
    Alles gilt nur unter html[data-design="schaefer"]; Steuerung in 77-design.js.
    Wird von server/lib/rack.js nach dem Grund-Stil aus 00-head.html in den Seitenkopf gesetzt.
    Inhalt
-     1. Umschalter (beide Designsprachen)  2. Grundwerte  3. Basis, Kopfzeile, Leiste  4. Knöpfe
+     1. Umschalter im Footer (beide Ansichten)  2. Grundwerte  3. Basis, Kopfzeile, Leiste  4. Knöpfe
      5. Bühne  6. Spalte, Vorlagen, Suche  7. Schrittführung  8. Abschnitt und Gruppen  9. Auswahlbausteine
      10. Blättern  11. Zusammenfassung, Überlagerungen, Fußzeile  12. Responsiv, Bewegung
    =================================================================== */
 
-/* ---------- 1. Umschalter (beide Designsprachen) ---------- */
-.ds-anchor, .ds-nav, .ds-pager { display: none; }
-.ds-switch-wrap { display: flex; justify-content: center; margin: 36px 0 0; }
-.ds-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 12px; border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); color: var(--ink-3); font-size: var(--fs-sm); transition: box-shadow var(--t1) var(--ease), color var(--t1) var(--ease); }
-.ds-switch b { font-weight: 600; color: var(--ink-2); }
-.ds-switch .ds-sw-to { padding-left: 8px; border-left: 1px solid var(--hair-2); color: var(--brand-ink); font-weight: 600; }
-.ds-switch:hover { box-shadow: inset 0 0 0 1px var(--hair-3); color: var(--ink-2); }
+/* ---------- 1. Umschalter im Footer (beide Ansichten) ---------- */
+.ds-anchor, .ds-nav, .ds-pager, .ds-fuss, .ds-lead { display: none; }
+/* Kompakte Fußzeile am Ende der Auswahlspalte (nur „Schritt für Schritt“): Links wie im Seitenfuß und der Umschalter */
+[data-design="schaefer"] .ds-fuss { display: grid; justify-items: center; gap: 8px; margin: 32px 0 0; padding: 18px 0 6px; border-top: 1px solid var(--line, #E6E9EC); text-align: center; font-size: var(--fs-sm, 12px); color: var(--ink-3, #69727C); }
+[data-design="schaefer"] .ds-fuss nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+[data-design="schaefer"] .ds-fuss a { color: var(--ink-2, #434B54); text-decoration: none; }
+[data-design="schaefer"] .ds-fuss a:hover, [data-design="schaefer"] .ds-fuss .ds-foot:hover { color: var(--brand-ink, #0072A8); }
+[data-design="schaefer"] .ds-fuss .ds-foot { color: var(--brand-ink, #0072A8); font-weight: 600; }
 .ds-foot { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; transition: color var(--t1); }
 .ds-foot:hover { color: var(--brand-ink); }
 
@@ -119,7 +120,7 @@
 /* Vorlagen, Preisschalter und Suche gehören zum ersten Schritt – danach zählt nur der jeweilige Abschnitt */
 [data-design="schaefer"]:not(.ds-first) :is(.reco, .ptog, .qsearch, .sres) { display: none; }
 
-/* Die Fortschrittslinie von Werkstattlicht ersetzt hier die Schrittführung */
+/* Die Fortschrittslinie der Ansicht „Alles untereinander“ ersetzt hier die Schrittführung */
 [data-design="schaefer"] .sprog { display: none; }
 
 /* ---------- 7. Schrittführung: „02 / 09 Name ⌄“ zwischen langen Pfeilen, darunter die Fortschrittslinie ---------- */
@@ -170,7 +171,7 @@ svg.ds-long { width: 30px; height: 12px; flex: none; fill: none; stroke: current
 [data-design="schaefer"] .cat-h { padding: 34px 0 0; border-radius: 0; pointer-events: none; }
 [data-design="schaefer"] .cat-h h2 { font-size: clamp(26px, 2vw, 32px); font-weight: 300; line-height: 1.2; letter-spacing: .01em; }
 [data-design="schaefer"] .cat-h h2::before, [data-design="schaefer"] .cat-h :is(.n, .flag, .chev) { display: none; }
-.ds-lead { margin: 12px 0 0; max-width: 64ch; font-size: 18px; font-weight: 300; line-height: 1.45; color: var(--ink); }
+[data-design="schaefer"] .ds-lead { display: block; margin: 12px 0 0; max-width: 64ch; font-size: 18px; font-weight: 300; line-height: 1.45; color: var(--ink); }
 /* Kurzfassung der Auswahl als ruhige Zeile unter der Einleitung */
 [data-design="schaefer"] .cat-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 14px 0 0; padding: 0; font-size: var(--fs-md); font-weight: 400; line-height: 1.5; color: var(--ink-2); }
 [data-design="schaefer"] .cat-sum:empty { display: none; }
@@ -268,9 +269,6 @@ svg.ds-long { width: 30px; height: 12px; flex: none; fill: none; stroke: current
 [data-design="schaefer"] .ds-next svg { transition: transform var(--t2) var(--ease); }
 [data-design="schaefer"] .ds-next:hover svg { transform: translateX(3px); }
 [data-design="schaefer"] .to-sum .btn, [data-design="schaefer"] .p-foot .btn { height: 46px; padding: 0 26px; }
-[data-design="schaefer"] .ds-switch { box-shadow: inset 0 0 0 1px var(--line-2); }
-[data-design="schaefer"] .ds-switch:hover { box-shadow: inset 0 0 0 1px var(--edge); }
-
 /* ---------- 11. Zusammenfassung, Überlagerungen, Fußzeile ---------- */
 [data-design="schaefer"] .sumsec { border-top: 1px solid var(--line); margin-top: 72px; }
 [data-design="schaefer"] .sumsec .sum-hero { background: var(--bg-stage); box-shadow: none; }
@@ -294,7 +292,7 @@ svg.ds-long { width: 30px; height: 12px; flex: none; fill: none; stroke: current
   .ds-cur { font-size: var(--fs-base); padding: 0 10px; gap: 8px; }
   .ds-menu { left: 0; right: 0; }
   [data-design="schaefer"] .cat-h { padding-top: 26px; }
-  .ds-lead { font-size: 16px; }
+  [data-design="schaefer"] .ds-lead { font-size: 16px; }
   [data-design="schaefer"] :is(.chp, .seg button) { min-width: 80px; padding: 0 20px; }
   [data-design="schaefer"] .ds-pager { padding: 16px 0; }
   .ds-back span { display: none; }
@@ -312,6 +310,8 @@ html[data-design="schaefer"] { height: 100%; overflow: hidden; }
 [data-design="schaefer"] .cfg { height: calc(100dvh - var(--gh-h) - var(--cbar-h)); min-height: 0; padding-top: 12px; padding-bottom: 12px; overflow: hidden; align-items: stretch; }
 [data-design="schaefer"] .stage-col { position: relative; top: auto; height: 100%; min-height: 0; max-height: none; }
 [data-design="schaefer"] #panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 20px 0; scrollbar-gutter: stable; }
+/* Die feste Arbeitsfläche scrollt nicht bis zum Seitenfuß: an seiner Stelle steht die kompakte Fußzeile (.ds-fuss)
+   am Ende der Auswahlspalte – gleiche Links, gleicher Umschalter der Ansicht */
 [data-design="schaefer"] :is(#pSum, #legalFoot, #panel > .p-foot, #panel > .to-sum) { display: none; }
 [data-design="schaefer"] .ds-nav { position: sticky; top: 0; }
 [data-design="schaefer"] .ds-pager { position: static; }

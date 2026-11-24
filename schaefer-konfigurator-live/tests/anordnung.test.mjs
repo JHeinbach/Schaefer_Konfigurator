@@ -9,6 +9,8 @@
         – Ausgeblendetes fehlt für Kunden, bleibt im Bearbeiten-Modus; die gewählte Option verschwindet nie
      5. Server: Entwurf speichern bereinigt die Anordnung, Veröffentlichen liefert sie an den Konfigurator,
         der ANTEROS-Abgleich erhält sie; ohne Recht „produkte“ kein Speichern
+     6. Betriebseinrichtung: dieselbe Anordnung für ein Produkt des Konfigurators Betriebseinrichtung (Bereich „betrieb“) –
+        Entwurf, Veröffentlichen, Produktbild in der Produktübersicht
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -157,4 +159,34 @@ test('Produktbild: nur eigene Adressen bleiben, sonst entfällt das Feld', async
   assert.equal(anordnungBereinigen({ produktbild: '/media/abc123def/bild' }).produktbild, '/media/abc123def/bild');
   assert.equal(anordnungBereinigen({ produktbild: 'https://example.org/x.png' }), null);
   assert.equal(anordnungBereinigen({ produktbild: '/media/../x/bild', reihenfolge: ['size'] }).produktbild, undefined);
+});
+
+/* ---------- 6. Betriebseinrichtung ---------- */
+test('Betriebseinrichtung: Anordnung im Entwurf, nach dem Veröffentlichen im Konfigurator und in der Übersicht', async () => {
+  const BID = 'spind';   // Startprodukt „Kleiderspind“ (live), Bereich betrieb – ohne Kopfzeile X-Bereich
+  const r = (await admin.get(`/api/intern/produkte/${BID}`)).j;
+  assert.ok(r.definition && r.darfBearbeiten, 'Produkt der Betriebseinrichtung ist für die Verwaltung bearbeitbar');
+  const gruppe = r.definition.characteristics[0], wert = gruppe.values[0];
+  const anordnung = {
+    v: 1, fremd: 1, produktbild: '/media/abc123def/bild', reihenfolge: [r.definition.groups.at(-1).id],
+    abschnitte: { [gruppe.group]: { titel: 'Zuerst das Wichtigste', reihenfolge: ['b:t1', gruppe.id], bausteine: { t1: { titel: 'Tipp', text: 'Gut zu wissen' } },
+      gruppen: { [gruppe.id]: { titel: 'Eigener Name', hinweis: 'Hinweis unter der Gruppe', optionen: { [`${gruppe.id}=${wert.id}`]: { titel: 'Umbenannt', text: 'Für das Info-Blatt', bild: 'https://fremd.example/x.png' } } } } } },
+  };
+  const s = await admin.put(`/api/intern/produkte/${BID}`, { definition: { ...r.definition, anordnung }, expectedRevision: r.revision });
+  assert.equal(s.status, 200, s.text);
+  const e = (await admin.get(`/api/intern/produkte/${BID}`)).j;
+  assert.equal(e.definition._draft, true);
+  assert.equal(e.definition.anordnung.fremd, undefined, 'unbekannte Felder fallen weg');
+  assert.deepEqual(e.definition.anordnung.abschnitte[gruppe.group].gruppen[gruppe.id].optionen, { [`${gruppe.id}=${wert.id}`]: { titel: 'Umbenannt', text: 'Für das Info-Blatt' } }, 'fremdes Bild entfällt');
+  assert.equal((await admin.get(`/api/produkt/${BID}`)).j.definition.anordnung, undefined, 'Kunden sehen den Entwurf noch nicht');
+  const v = await admin.post(`/api/intern/produkte/${BID}/veroeffentlichen`, { notiz: 'Anordnung Betriebseinrichtung', expectedRevision: e.revision });
+  assert.equal(v.status, 200, v.text);
+  const gast = await unlocked(srv.base);
+  const live = (await gast.get(`/api/produkt/${BID}`)).j.definition;
+  assert.equal(live.anordnung.abschnitte[gruppe.group].titel, 'Zuerst das Wichtigste');
+  assert.equal(live.anordnung.abschnitte[gruppe.group].bausteine.t1.text, 'Gut zu wissen');
+  // Übersicht der Produktpflege (der Kundenkatalog zeigt standardmäßig nur echte Produkte; Startprodukte sind Beispieldaten)
+  const item = (await admin.get('/api/intern/produkte')).j.items.find(p => p.id === BID);
+  assert.equal(item.image, '/media/abc123def/bild', 'Produktbild aus dem Bearbeiten-Modus steht in der Produktübersicht vorn');
+  assert.equal(item.imageArt, 'gewaehlt');
 });

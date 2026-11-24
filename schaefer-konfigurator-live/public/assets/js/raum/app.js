@@ -508,7 +508,7 @@ function panelAufstellen() {
   <button class="aktion" data-aktion="einzeln"><span class="ic">${ICON.einzel}</span><span><b>Einzelnen Produkt setzen</b><span>Erscheint in der Raummitte und lässt sich frei ziehen.</span></span></button>
   <button class="aktion" data-aktion="automatisch"><span class="ic">${ICON.auto}</span><span><b>Raum automatisch füllen</b><span>Alle freien Wände mit Produkten ${R.kennVon(v.typen, aktiv.id)} belegen – Türen, Pfeiler und Ecken werden beachtet.</span></span></button>
   ${v.elemente.length ? `<div class="knoepfe" style="margin-top:16px"><button class="knopf zart" data-aktion="alleWaehlen">${ICON.reihe}Alle auswählen</button><button class="knopf zart gefahr" data-aktion="alleWeg">${ICON.weg}Alle entfernen</button></div>` : ''}
-  <div class="tipps"><b>Bedienung:</b> Klick wählt, <kbd>⇧</kbd> + Klick wählt mehrere, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. <kbd>R</kbd> dreht, <kbd>⌘</kbd><kbd>D</kbd> verlängert die Reihe, <kbd>Entf</kbd> entfernt, Pfeiltasten schieben (mit <kbd>⇧</kbd> in 10-cm-Schritten). Produkte rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>`;
+  <div class="tipps"><b>Bedienung:</b> Klick wählt ein Produkt, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. Drehen, Verlängern und Entfernen über die Leiste am gewählten Produkt. Produkte rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>`;
 }
 function panelUebersicht() {
   const v = V(), z = R.zusammenfassung(v.elemente, v.typen), g = R.raumGeometrie(P.raum);
@@ -550,7 +550,7 @@ function auswahlLeiste() {
   const nr = els.length === 1 ? ui.nummern.get(els[0].id) : null;
   el.innerHTML = `<span class="info"><b>${els.length === 1 ? `Produkt ${R.kennVon(v.typen, els[0].typ)}` : `${els.length} Produkte`}</b><small>${nr ? `Abteile ${nr[0]}–${nr[1]}` : abt ? `${abt} Abteile` : R.typName(R.artVon(v.typen,els[0].typ))}</small></span>
     <select data-aktion="zuweisen" aria-label="Produktausführung">${typen.size > 1 ? '<option value="">Gemischt …</option>' : ''}${v.typen.map(t => `<option value="${t.id}" ${typen.size === 1 && typen.has(t.id) ? 'selected' : ''}>${R.kennVon(v.typen, t.id)} · ${esc(R.typName(t))}</option>`).join('')}</select>
-    <button data-aktion="produktBearbeiten">${ICON.stift}Konfigurieren</button><span class="trenn"></span><button data-aktion="drehen" title="Drehen (R)">${ICON.drehen}Drehen</button><button data-aktion="duplizieren" title="Reihe verlängern (⌘D)">${ICON.kopie}Verlängern</button>
+    <button data-aktion="produktBearbeiten">${ICON.stift}Konfigurieren</button><span class="trenn"></span><button data-aktion="drehen" title="Drehen">${ICON.drehen}Drehen</button><button data-aktion="duplizieren" title="Reihe verlängern">${ICON.kopie}Verlängern</button>
     <button data-aktion="reihe" title="Ganze Reihe wählen">${ICON.reihe}Reihe</button><span class="trenn"></span><button class="weg" data-aktion="loeschen" title="Entfernen (Entf)">${ICON.weg}</button>`;
   el.hidden = false;
 }

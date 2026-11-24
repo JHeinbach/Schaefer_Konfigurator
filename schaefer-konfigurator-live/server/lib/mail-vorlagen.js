@@ -26,7 +26,8 @@ import { MAIL_LOGO_CID } from './mail-logo.js';
    1. Grundgerüst
    --------------------------------------------------------------------- */
 const C = { brand: '#009FE3', brandInk: '#0079AD', ink: '#1D1D1B', ink2: '#4A4D52', ink3: '#6B6F75', line: '#E6E7EA', bg: '#F6F7F8', fill: '#F6F7F8', warnSoft: '#FBF1DE', warn: '#9A6412' };
-const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+// Hausschrift Open Sans, wo installiert; E-Mail-Programme laden keine Webschriften – dann die Systemschrift
+const FONT = "'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 /** HTML maskieren @param {unknown} s */
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 const p = html => `<p style="margin:0 0 16px;font:15px/1.6 ${FONT};color:${C.ink2}">${html}</p>`;
