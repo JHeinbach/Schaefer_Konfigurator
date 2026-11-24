@@ -29,7 +29,7 @@ test('Schalter Datenquelle: Standard echte Daten, umschaltbar auf generiert', as
   const gast = await unlocked(B);
   assert.equal((await admin.get('/api/intern/kundensicht')).j.datenquelle, 'echt');
   assert.deepEqual(await ids(gast, 'rack'), ['rack-is1-anteros']);
-  assert.deepEqual(await ids(gast, 'betrieb'), ['it-racks'], 'ohne echtes Produkt der Betriebseinrichtung nur der Verweis auf IT-Racks');
+  assert.deepEqual((await ids(gast, 'betrieb')).sort(), ['it-racks', 'kleiderspind-ba26'], 'echte Produkte der Betriebseinrichtung (Kleiderspind BA26) und der Verweis auf IT-Racks');
   assert.equal((await admin.put('/api/intern/kundensicht', { datenquelle: 'generiert' })).status, 200);
   assert.ok((await ids(gast, 'betrieb')).includes('spind'));
   assert.equal((await ids(gast, 'rack')).length, 6); assert.ok(!(await ids(gast, 'rack')).includes('rack-is1-anteros'));
