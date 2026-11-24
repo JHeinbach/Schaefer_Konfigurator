@@ -95,7 +95,7 @@ async function mailsSenden({ req, titel, v, je, z, geo, befunde, vorgaenge, kont
     const an = [...new Set([sicht.vertriebEmail, erstes.vertrieb && erstes.vertrieb.email].filter(Boolean))];
     if (!an.length) return;
     const adr = k.anschrift || {};
-    await notify({ to: an.join(', '), ...mails.roomRequestToSales({ projekt: titel, variante: v.name, vorgaenge: nummern, zeilen, summe, kommentar, page: origin ? `${origin}/raum` : '/raum',
+    await notify({ to: an.join(', '), replyTo: email, ...mails.roomRequestToSales({ projekt: titel, variante: v.name, vorgaenge: nummern, zeilen, summe, kommentar, page: origin ? `${origin}/raum` : '/raum',
       hinweise: befunde.map(b => b.text),
       kontakt: [['Firma', kontakt?.unternehmen || k.firma || kunde?.firma || ''], ['Name', name], ['E-Mail', email], ['Telefon', kontakt?.telefon || k.telefon || ''], ['Ort', [kontakt?.plz || k.plz || adr.plz, kontakt?.ort || k.ort || adr.ort].filter(Boolean).join(' ')], ['Kundennummer', k.kundennummer || kunde?.kundennummer || '']] }),
       attachments: await pdfs(true) });

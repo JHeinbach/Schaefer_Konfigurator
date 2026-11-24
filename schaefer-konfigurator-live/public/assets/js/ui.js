@@ -160,7 +160,7 @@ export function headerHtml({ sub = 'Konfigurator', left = '' } = {}) {
       ? `<a class="hbtn" href="/portal">${icon('user')}<span class="hide-sm">${esc(u.firma || u.name)}</span></a>`
       : `<a class="hbtn" href="/intern">${icon('shield')}<span class="hide-sm">Mitarbeiterbereich</span></a>`)
     : `<button class="hbtn" data-login>${icon('user')}<span class="hide-sm">Anmelden</span></button>`;
-  return `<header class="hdr"><div class="hdr-l">${left || `<a class="hbtn" href="/">${icon('grid')}<span class="hide-sm">Konfigurator</span></a>`}</div>${logoHtml(sub)}<div class="hdr-r">${right}</div></header>`;
+  return `<header class="hdr"><div class="hdr-l">${left || `<a class="hbtn" href="/konfigurator">${icon('grid')}<span class="hide-sm">Konfigurator</span></a>`}</div>${logoHtml(sub)}<div class="hdr-r">${right}</div></header>`;
 }
 export function footerHtml() {
   return `<footer class="ftr"><div>© ${new Date().getFullYear()} SCHÄFER WERKE Gruppe · SCHÄFER Ausstattungssysteme GmbH, Industriestr. 41, 57518 Betzdorf</div><nav style="display:flex;gap:20px;flex-wrap:wrap"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_blank" rel="noopener">Impressum</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_blank" rel="noopener">Kontakt</a></nav></footer>`;

@@ -501,7 +501,9 @@ export function registerAuth(r) {
     r.get('/api/dev/postausgang/:id', async (req, res, { params }) => {
       const m = outbox.find(x => String(x.id) === params.id);
       if (!m) fail(404, 'Diese E-Mail ist nicht (mehr) im Postausgang.', { code: 'nicht_gefunden' });
-      sendHtml(res, mailLogoInline(m.html));
+      // eingebettete Bilder (cid:) aus den Anhängen direkt anzeigen
+      const html = (m.files || []).filter(f => f.cid).reduce((h, f) => h.split(`cid:${f.cid}`).join(`data:${f.contentType};base64,${f.content.toString('base64')}`), m.html);
+      sendHtml(res, mailLogoInline(html));
     });
     r.get('/api/dev/postausgang/:id/anhang/:i', async (req, res, { params }) => {
       const f = (outbox.find(x => String(x.id) === params.id)?.files || [])[Number(params.i)];

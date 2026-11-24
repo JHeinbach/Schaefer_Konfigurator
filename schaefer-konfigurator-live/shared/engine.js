@@ -468,22 +468,30 @@ export function bomTotals(bom, quantity = 1) {
 /* ---------------------------------------------------------------------
    Nummern: Typenschlüssel, Basisartikel, Endproduktnummer
    --------------------------------------------------------------------- */
+/** Merkmale, die in die Konfigurationsnummer eingehen (sichtbar, nicht nur Darstellung, Freitext nur auf Wunsch) */
+function numberChars(def, state) {
+  return [...(def.characteristics || [])].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    .filter(ch => !(state && state[ch.id] && state[ch.id].hidden) && !(ch.type === 'text' && !ch.affectsNumber) && ch.affectsNumber !== false && !ch.scene);
+}
 export function canonicalString(def, values, state) {
-  const parts = [];
-  for (const ch of [...(def.characteristics || [])].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
-    if (state && state[ch.id] && state[ch.id].hidden) continue;
-    if (ch.type === 'text' && !ch.affectsNumber) continue;
-    if (ch.affectsNumber === false || ch.scene) continue;
-    parts.push(ch.id + '=' + str(values[ch.id]));
-  }
-  return (def.id || 'produkt') + '|' + parts.join(';');
+  return (def.id || 'produkt') + '|' + numberChars(def, state).map(ch => ch.id + '=' + str(values[ch.id])).join(';');
+}
+/* Katalogartikel nur, wenn die Artikelzeile die Auswahl eindeutig festlegt: Jedes nummernwirksame Merkmal mit mehr als
+   einem Wert steht mit genau einem Wert in der Zeile. Passt eine Zeile auf mehrere Ausführungen (z. B. ein einziger
+   Grundartikel für alle Breiten und Farben), bekommt jede Ausführung ihre eigene Konfigurationsnummer. */
+function rowFixesSelection(def, values, state) {
+  const pos = mainPosition(def), row = pos ? findRow(pos, values) : null;
+  if (!row) return false;
+  const v = row.v || {};
+  const fixed = k => { const w = v[k]; return w !== undefined && w !== null && w !== '' && w !== '*' && (!Array.isArray(w) || w.length === 1); };
+  return numberChars(def, state).every(ch => fixed(ch.id) || (ch.type === 'choice' || !ch.type ? (ch.values || []).length <= 1 : false));
 }
 export function computeNumbers(def, values, state, bom) {
   const canonical = canonicalString(def, values, state);
   const main = bom.lines.find(l => l.role === 'main') || null;
   const base = main ? (main.sap || main.shop || '') : '';
   const prefix = ((def.numbering && def.numbering.prefix) || def.id || 'P').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'P';
-  const onlyMain = bom.lines.length === 1 && main && main.qty === 1 && !bom.lines[0].missing;
+  const onlyMain = bom.lines.length === 1 && main && main.qty === 1 && !bom.lines[0].missing && rowFixesSelection(def, values, state);
   const h = sha256Bytes(canonical);
   // 40 Bit → 8 Zeichen Crockford-Base32 + Prüfzeichen (Damm-Verfahren, nur Buchstaben/Ziffern – SAP- und telefontauglich)
   let n = 0n; for (let i = 0; i < 5; i++) n = (n << 8n) | BigInt(h[i]);

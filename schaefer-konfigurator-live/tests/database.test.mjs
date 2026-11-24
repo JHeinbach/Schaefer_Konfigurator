@@ -84,7 +84,8 @@ test('Erstbefüllung: alle Startprodukte mit Startzustand; Katalog-Projektion en
   const sample = await q.all('SELECT sap_material_nr, shop_article_nr, base_price FROM components ORDER BY sku LIMIT 50');
   for (const c of sample) assert.equal(c.base_price === null ? null : Number(c.base_price), pairs.get(`${c.sap_material_nr}|${c.shop_article_nr}`));
   // Nur Materialien sichtbarer Produkte sind aktiv
-  const active = await q.one("SELECT count(*) FILTER (WHERE is_active)::int AS a, count(*) FILTER (WHERE is_active AND NOT (specs -> 'products' ? 'spind'))::int AS falsch FROM components");
+  const live = seeds.filter(x => x.status === 'live').map(x => x.def.id);
+  const active = await q.one("SELECT count(*) FILTER (WHERE is_active)::int AS a, count(*) FILTER (WHERE is_active AND NOT (specs -> 'products' ?| $1::text[]))::int AS falsch FROM components", live);
   assert.ok(active.a > 0); assert.equal(active.falsch, 0);
   // Datenqualität: mehrfach vergebene SAP-Nummern werden sichtbar gemacht, nicht verschluckt
   const sapCount = new Map();

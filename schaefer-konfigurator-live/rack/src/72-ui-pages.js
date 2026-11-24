@@ -65,7 +65,7 @@ function renderCatalog() {
     <button class="lnk page-back" data-go="config">${icon('left', 's')} Zurück zu ${esc(productName(s))}</button>
     <header class="pw-h"><h1>Produkte</h1><p>Wählen Sie ein Rack. Höheneinheiten, Breite, Tiefe und Ausstattung stellen Sie im nächsten Schritt im Konfigurator ein.</p>${JOURNEY}</header>
     <div class="pw-grid">${products.map(card).join('')}</div>
-    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>. Betriebs- und Büroeinrichtung finden Sie im <a href="/">SCHÄFER Konfigurator</a>.</p>
+    <p class="pw-help">Fragen zur Auswahl? Beratung unter <a href="tel:${esc(BRAND.phone.replace(/[^+\d]/g, ''))}">${esc(BRAND.phone)}</a> oder <button class="lnk" data-act="request">unverbindlich anfragen</button>. Betriebs- und Büroeinrichtung finden Sie im <a href="/konfigurator">SCHÄFER Konfigurator</a>.</p>
   </div>`;
 }
 // Der Weg des Kunden – überall gleich benannt: Produkt wählen → ausstatten → prüfen → anfragen

@@ -67,14 +67,15 @@ export const pageText = (origin, kind) => `${origin.replace(/^https?:\/\//, '').
    3. Senden
    --------------------------------------------------------------------- */
 /**
- * @param {{ to: string, subject: string, html: string, text: string, art: string, attachments?: Array<{ filename: string, content: Buffer, contentType: string }> }} mail art = Zweck fürs Protokoll
+ * @param {{ to: string, subject: string, html: string, text: string, art: string, replyTo?: string, attachments?: Array<{ filename: string, content: Buffer, contentType: string, cid?: string }> }} mail
+ *   art = Zweck fürs Protokoll; replyTo = Antwortadresse dieser E-Mail (z. B. der anfragende Kunde), sonst MAIL_ANTWORT_AN
  * @returns {Promise<void>}
  */
-export async function sendMail({ to, subject, html, text, art, attachments: files = [] }) {
+export async function sendMail({ to, subject, html, text, art, replyTo = '', attachments: files = [] }) {
   subject = String(subject).replace(/[\r\n\t]+/g, ' ').slice(0, 200);   // Namen landen im Betreff: nie Kopfzeilen einschleusen
   const mode = mailMode();
   if (mode === 'aus') throw new HttpError(503, 'Der E-Mail-Versand ist auf dieser Seite noch nicht eingerichtet.', { hinweis: 'Bitte später erneut versuchen oder Ihre Ansprechperson bei SCHÄFER kontaktieren.', code: 'mail_aus' });
-  if (mode === 'postausgang') { keep({ to, subject, html, text, art, files }); return; }
+  if (mode === 'postausgang') { keep({ to, subject, html, text, art, files, replyTo }); return; }
   const problems = mailProblems();
   if (problems.length) {
     console.error('E-Mail-Versand falsch eingerichtet:', problems.join(' '));
@@ -84,7 +85,8 @@ export async function sendMail({ to, subject, html, text, art, attachments: file
     const t = await smtp();
     // Offizielles Logo als eingebettetes Bild (cid:) – erscheint ohne Nachladen aus dem Internet
     const attachments = [...(html.includes(`cid:${MAIL_LOGO_CID}`) ? [mailLogoAttachment()] : []), ...files];
-    await t.sendMail({ from: config.mail.from, to, subject, html, text, attachments, replyTo: config.mail.replyTo || undefined,
+    const antwort = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(replyTo) ? replyTo : config.mail.replyTo;
+    await t.sendMail({ from: config.mail.from, to, subject, html, text, attachments, replyTo: antwort || undefined,
       headers: { 'Auto-Submitted': 'auto-generated', 'X-Auto-Response-Suppress': 'All' } });
   } catch (e) {
     console.error(`E-Mail „${art}“ an ${to} nicht gesendet:`, e && e.message);

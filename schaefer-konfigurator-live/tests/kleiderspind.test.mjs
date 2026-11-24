@@ -1,0 +1,109 @@
+/* =====================================================================
+   SCHÄFER Konfigurator Live – Test: Kleiderspind BA26 (Startseite)
+   ---------------------------------------------------------------------
+   Inhalt
+     1. 3D-Bausatz: alle Teile vorhanden, Türen maßhaltig (300/400 mm, durchgehend/halb), Sitzbank kürzbar,
+        Gehäuse- und Türwerkstoff getrennt (Farben unabhängig wählbar)
+     2. Konfigurationscode: jede Ausführung bekommt ihre eigene Nummer, auch wenn es nur einen Grundartikel gibt;
+        echte Katalogartikel behalten ihre Artikelnummer
+     3. Regel 400 mm → höchstens 3 Abteile
+     4. Kunden landen aus dem allgemeinen Konfigurator auf der eigenen Seite, Mitarbeiter nicht
+     5. Anfrage: Vorgang, E-Mails mit Bild der Konfiguration, Konfigurationscode, „Antworten“ an den Kunden
+   ===================================================================== */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MeshoptDecoder } from 'meshoptimizer';
+import { evaluate } from '../shared/engine.js';
+import { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff, lastMail } from './helpers.mjs';
+
+const def = JSON.parse(fs.readFileSync(new URL('../data/seed/products/11-kleiderspind-ba26.json', import.meta.url), 'utf8'));
+
+const srv = await startServer();
+test.after(() => srv.close());
+const admin = await unlocked(srv.base);
+const pw = strongPw();
+await registerStaff(admin, { name: 'Admin', email: TEST_ADMIN, passwort: pw });
+await admin.post('/api/auth/mitarbeiter', { email: TEST_ADMIN, passwort: pw });
+
+/* 1. Bausatz */
+test('3D-Bausatz enthält alle Teile, Türen sind maßhaltig, die Sitzbank lässt sich kürzen', async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const doc = await io.read(fileURLToPath(new URL('../public/assets/modelle/ba26-bausatz.glb', import.meta.url)));
+  const teile = Object.fromEntries(doc.getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
+  for (const t of ['boden', 'deckel', 'rueckwand']) for (const lage of ['links', 'mitte', 'rechts']) {
+    assert.ok(teile[`${t}-${lage}`], `${t}-${lage} fehlt`);
+    assert.equal(typeof teile[`${t}-${lage}`].dehnung, 'number', `${t}-${lage}: Ebene zum Verbreitern fehlt`);
+  }
+  for (const t of ['seite-links', 'seite-rechts', 'mittelwand', 'kabeltuelle', 'fachboden', 'kleiderstange', 'stangenhalter-links', 'stangenhalter-rechts', 'haken', 'sitzbank', 'fuss']) assert.ok(teile[t], t + ' fehlt');
+  assert.equal(teile['tuer-300'].breite, 0.256); assert.equal(teile['tuer-400'].breite, 0.356);
+  assert.equal(teile['tuer-300'].hoehe, teile['tuer-400'].hoehe);
+  // zwei halbe Türen + 16 mm Fuge = eine durchgehende Tür
+  assert.ok(Math.abs(teile['tuer-300-halb'].hoehe * 2 + 0.016 - teile['tuer-300'].hoehe) < 0.001);
+  assert.ok(teile.sitzbank.spiel > 0.31, 'Sitzbank muss sich auf 600 mm kürzen lassen');
+  assert.equal(teile.fuss.hoehe, 0.15);
+  const werkstoffe = doc.getRoot().listMaterials().map(m => m.getName());
+  for (const w of ['gehaeuse', 'tuer', 'zink', 'buche']) assert.ok(werkstoffe.includes(w), `Werkstoff ${w} fehlt`);
+});
+
+/* 2. Konfigurationscode */
+test('Jede Ausführung bekommt ihren eigenen Konfigurationscode – Katalogartikel behalten die Artikelnummer', () => {
+  const a = evaluate(def, {}), b = evaluate(def, { 'anzahl-abteile': '4' }), c = evaluate(def, { tuerfarbe: '5010' });
+  assert.equal(a.numbers.isCatalogItem, false);
+  assert.match(a.numbers.endNumber, /^KLEID-[0-9A-Z]{8}-[0-9A-Z]$/);
+  assert.notEqual(a.numbers.endNumber, b.numbers.endNumber);
+  assert.notEqual(a.numbers.endNumber, c.numbers.endNumber);
+  // Eine Artikelzeile, die die Auswahl eindeutig festlegt, ist weiterhin ein Katalogartikel
+  const fest = { ...def, rules: [], characteristics: def.characteristics.slice(0, 1),
+    positions: [{ ...def.positions[0], keys: ['abteilbreite'], rows: [{ v: { abteilbreite: '300' }, sap: 'A300', price: null }, { v: { abteilbreite: '400' }, sap: 'A400', price: null }] }] };
+  const k = evaluate(fest, { abteilbreite: '400' });
+  assert.equal(k.numbers.isCatalogItem, true); assert.equal(k.numbers.endNumber, 'A400');
+});
+
+/* 3. Regel */
+test('400 mm breite Abteile gibt es höchstens dreimal nebeneinander', () => {
+  const ev = evaluate(def, { abteilbreite: '400', 'anzahl-abteile': '4' }, { pinned: ['abteilbreite'] });
+  assert.equal(ev.values.abteilbreite, '400');
+  assert.notEqual(ev.values['anzahl-abteile'], '4');
+  assert.deepEqual([...ev.state['anzahl-abteile'].allowed].sort(), ['2', '3']);
+});
+
+/* 4.–5. Server */
+test('Kunden werden zur eigenen Seite geleitet, Mitarbeiter bleiben im allgemeinen Konfigurator', async () => {
+  const gast = await unlocked(srv.base);
+  const g = await gast.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
+  assert.equal(g.status, 200, g.text);
+  assert.equal(g.j.definition.externalUrl, '/kleiderspind');
+  assert.equal(g.j.definition.characteristics.length, 6);
+  const m = await admin.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
+  assert.equal(m.j.definition.externalUrl, undefined);
+});
+
+test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode und Antwort an den Kunden', async () => {
+  assert.equal((await admin.put('/api/intern/kundensicht', { vertriebEmail: 'vertrieb@schaefer.example' })).status, 200);
+  const gast = await unlocked(srv.base);
+  const values = { abteilbreite: '400', 'anzahl-abteile': '3', unterbau: 'sitzbank', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '5010' };
+  const nr = await gast.post('/api/nummer', { productId: 'kleiderspind-ba26', values });
+  assert.equal(nr.status, 200); assert.equal(nr.j.nummer, evaluate(def, values).numbers.endNumber);
+  const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const r = await gast.post('/api/anfrage', { productId: 'kleiderspind-ba26', values, title: 'Kleiderspind BA26 · 3 Abteile à 400 mm', quantity: 2, thumb: bild,
+    kontakt: { name: 'Klara Kunde', email: 'klara@example.org', unternehmen: 'Muster GmbH' }, einwilligung: true });
+  assert.equal(r.status, 200, r.text); assert.match(r.j.vorgang, /^K\d{2}-\d{5}$/); assert.equal(r.j.nummer, nr.j.nummer);
+
+  const kunde = await lastMail('klara@example.org', 'anfrage-bestaetigung');
+  assert.ok(kunde, 'Eingangsbestätigung fehlt');
+  assert.match(kunde.text, new RegExp(`Konfigurationscode: ${nr.j.nummer}`));
+  assert.match(kunde.html, /cid:konfiguration/);
+  assert.ok(kunde.files.some(f => f.cid === 'konfiguration' && f.contentType === 'image/png'));
+
+  const vertrieb = await lastMail('vertrieb@schaefer.example', 'anfrage-vertrieb');
+  assert.ok(vertrieb, 'E-Mail an den Vertrieb fehlt');
+  assert.equal(vertrieb.replyTo, 'klara@example.org');
+  assert.match(vertrieb.text, /Abteilbreite: 400 mm/); assert.match(vertrieb.text, /Türfarbe: Enzianblau \(RAL 5010\)/);
+  assert.match(vertrieb.html, /Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden/);
+  assert.ok(vertrieb.files.some(f => f.filename.endsWith('.pdf')) && vertrieb.files.some(f => f.filename.endsWith('.xlsx')));
+});

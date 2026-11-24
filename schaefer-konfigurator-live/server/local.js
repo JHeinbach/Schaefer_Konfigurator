@@ -6,7 +6,7 @@
         Die lokale Datenbank wird beim Start NICHT mehr ersetzt (kein Reset): Online-Daten holt nur
         ein ausdrückliches „npm run daten:holen“ – die bisherige lokale Datenbank bleibt dabei als
         datierte Sicherung erhalten (tools/daten-holen.mjs). Alter Ablauf auf Wunsch: KOPIE_BEIM_START=1.
-     2. Seitenadressen wie auf Vercel (/, /konfigurator, /portal, /intern/…, /zugang, /rack)
+     2. Seitenadressen wie auf Vercel (/ = Kleiderspind BA26, /konfigurator, /portal, /intern/…, /zugang, /rack)
      3. Zugangsschutz für Seiten (wie die Vercel-Middleware), Schnittstellen über server/app.js;
         Hinweisleiste oben auf jeder Seite: welche Daten lokal zu sehen sind
 
@@ -46,7 +46,8 @@ if (!fs.existsSync(path.join(PUBLIC, 'vendor', 'blob-client.js'))) console.warn(
    2. Seitenadressen (entspricht vercel.json)
    --------------------------------------------------------------------- */
 function pageFor(pathname) {
-  if (pathname === '/' || pathname === '/konfigurator') return '/konfigurator.html';
+  if (pathname === '/' || pathname === '/kleiderspind') return '/kleiderspind.html';
+  if (pathname === '/konfigurator') return '/konfigurator.html';
   if (pathname === '/portal') return '/portal.html';
   if (pathname === '/raum') return '/raum.html';
   if (pathname === '/zugang') return '/zugang.html';
