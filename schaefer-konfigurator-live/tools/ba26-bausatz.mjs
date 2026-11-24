@@ -215,6 +215,11 @@ add('haken', um(inAbteil(hakenIm[1], 0), -bounds(inAbteil(hakenIm[1], 0)).mitte[
 const tuer0 = tueren.find(t => Math.abs(bounds(t).mitte[0] - mitteAbteil(0)) < 0.1), tb = bounds(tuer0);
 const schloss0 = schloesser.find(s => bounds(s).mitte[0] < mitteAbteil(0) + BREITE / 2);
 const schlossLinks = bounds(schloss0).mitte[0] < tb.mitte[0];
+// Drehachse des Schlosses: Mitte des Knaufs (Teil 1), senkrecht zur Tür – Knauf und Riegel drehen beim Öffnen gemeinsam
+const schlossKnoten = byName(/^KL BA26 SPS Drehverschluss/, true).find(n => bounds(bake(n, matStd)).mitte[0] < mitteAbteil(0) + BREITE / 2);
+const knauf = schlossKnoten.listChildren().find(c => /Teil 1/.test(c.getName()));
+if (!knauf) throw new Error('Knauf des Schlosses (Teil 1) fehlt');
+const achse = bounds(bake(knauf, matStd)).mitte;
 const mitteY = tb.mitte[1];
 function tuerVariante(breit, halb) {
   let t = [clone(tuer0[0])];
@@ -253,13 +258,18 @@ function tuerVariante(breit, halb) {
   // Drehpunkt: Bandseite, Innenseite der Tür; y relativ zur Türmitte (Aufbau setzt die Höhe)
   const b = bounds(t), drehX = schlossLinks ? b.max[0] : b.min[0], drehZ = b.min[2];
   const dy = -b.mitte[1];
-  return { geo: [...um(t, -drehX, dy, -drehZ), ...um(s, -drehX, dy, -drehZ)], breite: r4(b.groesse[0]), hoehe: r4(b.groesse[1]), mitteX: r4(b.mitte[0] - drehX), unterkante: r4(b.min[1]), z: r4(drehZ) };
+  // Schloss als eigenes Teil (siehe „schloss“): hier nur die Lage seiner Achse relativ zum Drehpunkt der Tür
+  const sb = bounds(s), sx = achse[0] + (sb.mitte[0] - bounds(schloss0).mitte[0]);
+  return { geo: um(t, -drehX, dy, -drehZ), breite: r4(b.groesse[0]), hoehe: r4(b.groesse[1]), mitteX: r4(b.mitte[0] - drehX), unterkante: r4(b.min[1]), z: r4(drehZ),
+    schloss: [r4(sx - drehX), r4(achse[1] + dy), 0] };
 }
 const SPALT_HALB = 0.016;                                            // Fuge zwischen zwei halben Türen (Zwischenboden 25 mm dahinter)
 for (const [name, breit, halb] of [['tuer-300', false, false], ['tuer-400', true, false], ['tuer-300-halb', false, true], ['tuer-400-halb', true, true]]) {
   const v = tuerVariante(breit, halb);
-  add(name, v.geo, { breite: v.breite, hoehe: v.hoehe, mitteX: v.mitteX, unterkante: v.unterkante, z: v.z, band: schlossLinks ? 'rechts' : 'links' });
+  add(name, v.geo, { breite: v.breite, hoehe: v.hoehe, mitteX: v.mitteX, unterkante: v.unterkante, z: v.z, band: schlossLinks ? 'rechts' : 'links', schloss: v.schloss });
 }
+// Schloss (Knauf, Gehäuse, Riegel) um seine Achse; z relativ zur Innenseite der Tür wie die Türen selbst
+add('schloss', um(schloss0, -achse[0], -achse[1], -tb.min[2]), { achse: 'z' });
 
 // 4d Sitzbank: als Ganzes; Verbreitern in der Mitte (Latten und Traversen sind dort eben)
 { const g = gap(bank, 'x', -0.45, 0.45);

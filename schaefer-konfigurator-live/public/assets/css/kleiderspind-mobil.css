@@ -1,0 +1,52 @@
+/* ===================================================================
+   Kleiderspind BA26 – Telefon und schmale Fenster
+   -------------------------------------------------------------------
+   Wird NACH kleiderspind.css und dem gemeinsamen mobile.css eingebunden. mobile.css bringt die schwebende
+   3D-Ansicht (wie im allgemeinen Konfigurator): Beim Scrollen in die Auswahl löst sich die Bühne als kleines
+   Fenster, lässt sich verschieben, an den Rand legen und groß anzeigen (stage-float.js).
+   Inhalt
+     1. Werte, die mobile.css erwartet  2. Kopf und Leiste  3. Bühne und schwebendes Fenster  4. Auswahl
+   =================================================================== */
+
+/* ---------- 1. Werte für mobile.css ---------- */
+:root {
+  --r-lg: 18px; --gut: var(--rand); --cbar-h: var(--leiste-h);
+  --glass-strong: #FFFFFF; --glass-blur: none; --hair: rgba(21,33,46,.10);
+  --sh-sm: 0 1px 2px rgba(0,0,0,.08); --pt-r: 28px; --pt-pad: 6px;
+}
+/* Die Leiste ist weiß: die Ecken unter der Leiste (beim schwebenden Fenster) ebenfalls */
+.cbar::after { background: radial-gradient(circle at 100% 100%, transparent calc(var(--r-surface) - .5px), #FFFFFF var(--r-surface)) left top / var(--r-surface) var(--r-surface) no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--r-surface) - .5px), #FFFFFF var(--r-surface)) right top / var(--r-surface) var(--r-surface) no-repeat; }
+.stage-slot { border-radius: 24px; }
+
+@media (max-width: 920px) {
+  /* ---------- 2. Kopf und Leiste ---------- */
+  :root { --kopf-h: 60px; --leiste-h: 60px; }
+  .logo img { height: 32px; }
+  .logo-trenner, .logo-wort, .kopf-tel span { display: none; }
+  .kopf-tel { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .preis, .leiste [data-akt="zusammenfassung"] { display: none !important; }
+  .leiste .btn { height: 40px; padding: 0 16px; font-size: var(--fs-md); }
+
+  /* ---------- 3. Bühne ---------- */
+  .arbeit { grid-template-columns: minmax(0, 1fr); padding-top: 12px; }
+  .buehne-spalte { position: static; height: auto; min-height: 0; }
+  .stage-wrap { height: min(56vh, 480px); min-height: 300px; }
+  .buehne-hinweis { display: none; }
+  .pill-tools { bottom: 10px; }
+  .pt { height: 36px; padding: 0 11px; font-size: var(--fs-sm); }
+  #szeneKnopf span, #tuerKnopf span { display: none; }
+  #szeneKnopf, #tuerKnopf, .pt.nur-icon { width: 36px; padding: 0; justify-content: center; }
+  .szene, .ladeliste { bottom: 62px; max-height: calc(100% - 76px); overflow: auto; }
+
+  /* ---------- 4. Auswahl ---------- */
+  .auswahl { grid-row: 2; padding-top: 18px; }
+  .titel { font-size: 28px; }
+  .unter { font-size: var(--fs-base); }
+  /* Schrittführung scrollt mit: oben schwebt beim Scrollen die 3D-Ansicht */
+  [data-design="schaefer"] .schritte { position: static; margin-top: 18px; }
+}
+@media (max-width: 560px) {
+  .stage-wrap { height: 46vh; }
+  .pt[data-shot="side"] { display: none; }
+  .ds-cur { font-size: var(--fs-base); padding: 0 10px; }
+}
