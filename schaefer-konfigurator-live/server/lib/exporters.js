@@ -37,7 +37,8 @@ export function exportPacket({ quote: c, statusCode, sourceCode, items, characte
     merkmale: characteristics.map(m => ({ gruppe: m.group_name, merkmal: m.char_key, sapMerkmal: m.sap_characteristic, bezeichnung: m.characteristic_name, wert: m.value_key, wertBezeichnung: m.value_name, code: m.value_code })),
     stueckliste: items.map(l => ({ position: l.position_nr, rolle: l.item_role === 'MAIN' ? 'main' : 'option', gruppe: l.item_group, material: l.sap_material_nr_snapshot || l.shop_article_nr_snapshot || '',
       materialQuelle: l.sap_material_nr_snapshot ? 'SAS' : (l.shop_article_nr_snapshot ? 'Shop' : ''), sapMaterial: l.sap_material_nr_snapshot || '', shopArtikel: l.shop_article_nr_snapshot || '', artikelschluessel: l.sku_snapshot || '',
-      bezeichnung: l.description, menge: l.quantity, mengeJeEinheit: l.quantity_per_unit, listenpreis: money(l.unit_price_snapshot), rabattProzent: Number(l.discount_percent),
+      // Grundartikel ohne eigenen Text (Platzhalter aus der Datenbank): Titel des Vorgangs bzw. Produktname
+      bezeichnung: l.description === '(ohne Bezeichnung)' && l.item_role === 'MAIN' ? (c.title || s.productName || c.product_id) : l.description, menge: l.quantity, mengeJeEinheit: l.quantity_per_unit, listenpreis: money(l.unit_price_snapshot), rabattProzent: Number(l.discount_percent),
       einzelpreis: money(l.net_unit_price), gesamtpreis: money(l.line_total_net), aufAnfrage: l.price_on_request, ohneArtikel: l.is_material_missing })),
     preise: { waehrung: c.currency, listenpreis: money(c.subtotal_net), rabatt: money(c.discount_total), netto: money(c.total_net), brutto: money(c.total_gross), mwst: Number(c.vat_rate), vollstaendig: c.prices_complete,
       kundenrabatt: Number(c.discount_percent) / 100, hinweis: c.prices_complete ? 'Unverbindliche Preise netto zzgl. USt.' : 'Mindestens eine Position ohne Preis – Gesamtpreis auf Anfrage.' },

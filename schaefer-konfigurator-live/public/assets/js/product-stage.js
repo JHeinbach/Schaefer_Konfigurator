@@ -224,12 +224,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
     function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, fadeMaterial(mat)); l.renderOrder = 20; l.userData.noContactShadow = true; dimGroup.add(l); return l; }
     function arrow(p, dir) { const m = new THREE.Mesh(arrowGeo, fadeMaterial(M.dimMesh)); m.position.copy(p).addScaledVector(dir, -mm(17)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.renderOrder = 21; dimGroup.add(m); }
     // Maßkette a→b, versetzt um off (Vektor), mit Hilfslinien
-    function dim(a, b, off, text, cls) {
+    function dim(a, b, off, text, cls, lage = 0.5) {   // lage: Stelle der Maßzahl auf der Linie (0…1)
       const A = a.clone().add(off), B = b.clone().add(off);
       line([a, A.clone().addScaledVector(off.clone().normalize(), mm(30))]); line([b, B.clone().addScaledVector(off.clone().normalize(), mm(30))]);
       line([A, B]);
       const d = B.clone().sub(A).normalize(); arrow(A, d.clone().negate()); arrow(B, d);
-      label(text, A.clone().lerp(B, 0.5), cls);
+      label(text, A.clone().lerp(B, lage), cls);
     }
     function clear() { while (dimGroup.children.length) { const c = dimGroup.children[0]; dimGroup.remove(c); if (c.geometry && c.geometry !== arrowGeo) c.geometry.dispose(); } while (swingGroup.children.length) { const c = swingGroup.children[0]; swingGroup.remove(c); c.geometry && c.geometry.dispose(); } }
     function swings() { adapter.drawSwings?.({ Doors, swingGroup, M }); }
@@ -955,7 +955,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const fog = new THREE.Fog(BG.studio.clone(), 20, 60); scene.fog = fog;
   function updateFog() {
     const near = controls.maxDistance + reach * 0.9;
-    fog.color.copy(scene.background && scene.background.isColor ? scene.background : BG.studio);
+    fog.color.copy(BG[envName] || BG.studio);   // nicht scene.background: das ist während freigestellter Renderings schwarz
     fog.near = near; fog.far = near + Math.max(8, reach * 3.2);
   }
   function setEnvironment(name) {
@@ -1216,6 +1216,17 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Der vom Nutzer gewählte Zoom und die Verschiebung bleiben im Verhältnis zum Inhalt erhalten –
     // die Kamera springt nach einer Änderung nie auf einen engen Standardausschnitt zurück.
     setViewZoom, get viewZoom() { return zoomAnim ? zoomAnim.to : camera.zoom; },
+    /** Kamera zu einer fertigen Pose { position, target } (Seiten mit eigener Rahmung, z. B. Kleiderspind) */
+    moveTo(p, dur = 700) {
+      prevFit = null;
+      const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
+      if (p.position.distanceTo(base) < 1e-3 && p.target.distanceTo(t) < 1e-3) return;
+      wheelMotion.reset(); controls.stopMotion();
+      if (!dur || !live || reduceMotion()) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; return; }
+      tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: p.position.clone(), t0: controls.target.clone(), t1: p.target.clone() }; invalidate();
+    },
+    /** Ziel der laufenden Kamerafahrt bzw. aktuelle Kamera */
+    get ziel() { return { position: (tween ? tween.p1 : camera.position).clone(), target: (tween ? tween.t1 : controls.target).clone() }; },
     reframe(dur = 700) {
       const b = contentBox(); if (b.isEmpty()) return;
       const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target, dir = base.clone().sub(t);

@@ -90,10 +90,11 @@ test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode un
   const nr = await gast.post('/api/nummer', { productId: 'kleiderspind-ba26', values });
   assert.equal(nr.status, 200); assert.equal(nr.j.nummer, evaluate(def, values).numbers.endNumber);
   const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  const r = await gast.post('/api/anfrage', { productId: 'kleiderspind-ba26', values, title: 'Kleiderspind BA26 · 3 Abteile à 400 mm', quantity: 2, thumb: bild,
+  const r = await gast.post('/api/anfrage', { productId: 'kleiderspind-ba26', values, title: 'Kleiderspind BA26 · 3 Abteile à 400 mm', quantity: 2, thumb: bild, bilder: [{ titel: 'Front', bild }, { titel: 'kein Bild', bild: 'http://fremd.example/x.png' }],
     kontakt: { name: 'Klara Kunde', email: 'klara@example.org', unternehmen: 'Muster GmbH' }, einwilligung: true });
   assert.equal(r.status, 200, r.text); assert.match(r.j.vorgang, /^K\d{2}-\d{5}$/); assert.equal(r.j.nummer, nr.j.nummer);
 
+  assert.equal(r.j.bestaetigung, true);
   const kunde = await lastMail('klara@example.org', 'anfrage-bestaetigung');
   assert.ok(kunde, 'Eingangsbestätigung fehlt');
   assert.match(kunde.text, new RegExp(`Konfigurationscode: ${nr.j.nummer}`));
@@ -103,7 +104,16 @@ test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode un
   const vertrieb = await lastMail('vertrieb@schaefer.example', 'anfrage-vertrieb');
   assert.ok(vertrieb, 'E-Mail an den Vertrieb fehlt');
   assert.equal(vertrieb.replyTo, 'klara@example.org');
+  // Typenschlüssel (intern: Produkt und Ausführung) in beiden E-Mails
+  const typ = evaluate(def, values).numbers.typeKey;
+  assert.ok(typ.includes('400') && typ.includes('5010'));
+  assert.ok(vertrieb.text.includes(`Typenschlüssel: ${typ}`) && vertrieb.html.includes(typ) && kunde.text.includes(`Typenschlüssel: ${typ}`));
   assert.match(vertrieb.text, /Abteilbreite: 400 mm/); assert.match(vertrieb.text, /Türfarbe: Enzianblau \(RAL 5010\)/);
   assert.match(vertrieb.html, /Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden/);
   assert.ok(vertrieb.files.some(f => f.filename.endsWith('.pdf')) && vertrieb.files.some(f => f.filename.endsWith('.xlsx')));
+
+  // dieselbe Anfrage noch einmal (gleiche anfrageId): derselbe Vorgang, kein zweiter
+  const doppelt = { productId: 'kleiderspind-ba26', values, quantity: 1, anfrageId: '0f8fad5b-d9cb-469f-a165-70867728950e', kontakt: { name: 'Dora Doppelt', email: 'dora@example.org' }, einwilligung: true };
+  const d1 = await gast.post('/api/anfrage', doppelt), d2 = await gast.post('/api/anfrage', doppelt);
+  assert.equal(d1.status, 200, d1.text); assert.equal(d2.j.vorgang, d1.j.vorgang);
 });
