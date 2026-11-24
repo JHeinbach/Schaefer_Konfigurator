@@ -221,7 +221,9 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .farbe.metall { background: linear-gradient(135deg, #E3E5E6, var(--c) 45%, #9FA3A5); }
 .farbe[aria-disabled="true"] { opacity: .35; cursor: default; }
 .farbe .opt-i { top: -6px; right: -6px; }
-.weiter { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: flex-end; margin-top: 14px; padding: 14px 0 18px; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 34%); }
+/* nur der Knopf nimmt Klicks an – Felder unter dem Verlauf bleiben bedienbar */
+.weiter .btn { pointer-events: auto; }
+.weiter { pointer-events: none; position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: flex-end; margin-top: 14px; padding: 14px 0 18px; background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 34%); }
 [data-design="liste"] .weiter { display: none; }
 
 /* ---------- 9. Zusammenfassung ---------- */
