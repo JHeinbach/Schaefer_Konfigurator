@@ -109,7 +109,7 @@ function teil(B, name, farben, { x = 0, y = 0, z = 0, um = 0, symmetrisch = fals
 
 /* ---------- Beispielbestückung ----------
    Gummistiefel und Arbeitshandschuhe: echte Scans (Poly Haven, CC0). Arbeitsjacke (Stoffsimulation) und Schutzhelm:
-   eigene Modelle aus tools/ba26-jacke.py. Im Modell mit Fächern übereinander ohne Jacke (zu niedrig). */
+   eigene Modelle aus tools/ba26-jacke.py. Bei zwei Fächern übereinander eine Nummer kleiner. */
 function klon(node) { const c = node.clone(true); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return c; }
 /** Stiefelpaar, Spitzen nach vorn, nebeneinander auf dem Boden des Abteils (Breite w in m) */
 function stiefel(B, w) {
@@ -146,7 +146,7 @@ function helm(B, i) {
   const farbe = HELMFARBEN[i % HELMFARBEN.length];
   if (!helmMat.has(farbe)) helmMat.set(farbe, new THREE.MeshPhysicalMaterial({ name: 'Schutzhelm ABS', color: farbe, roughness: 0.38, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.8, side: THREE.DoubleSide }));
   helmMat.get('band') || helmMat.set('band', new THREE.MeshStandardMaterial({ name: 'Helmband', color: '#1B1D1F', roughness: 0.7 }));
-  const g = klon(q); g.name = 'Schutzhelm'; g.position.set(0, 0, 0);
+  const g = klon(q); g.name = 'Schutzhelm'; g.position.set(0, 0, 0); g.scale.setScalar(0.9);   // etwa 21 × 28 cm
   g.traverse(o => { if (o.isMesh) o.material = helmMat.get(/band/i.test(o.name + (o.parent ? o.parent.name : '')) ? 'band' : farbe); });
   return g;
 }
@@ -195,15 +195,16 @@ export function aufbauen(B, a) {
     return g;
   };
   const fachY = (fach.min[1] + fach.max[1]) / 2;
+  const FACH_DICKE = fach.max[1] - fach.min[1], STANGE_ABSTAND = fach.min[1] - stangeY, DECKE = B.teile['deckel-mitte'].extras.min[1] + 0.03;
+  const ZWISCHEN_Y = 0.883, stangeHalb = [ZWISCHEN_Y - FACH_DICKE / 2, DECKE].map(d => d - STANGE_ABSTAND);   // unten, oben
   for (let i = 0; i < n; i++) {
     if (!halb) {
       korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0));
     } else {
-      // Zwischenboden auf halber Höhe, darüber und darunter je eine Kleiderstange
-      const zb = 0.883;
-      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: zb - fachY, um: plus, werkstoff: 'gehaeuse' }));
-      // Stangen unterhalb der oberen Lochfelder der Türen, sonst schimmern sie durch die Lochung
-      korpus.add(kleiderstange(mitte(i), 1.44 - stangeY), kleiderstange(mitte(i), 0.62 - stangeY));
+      // Zwischenboden auf halber Höhe, je Fach eine Kleiderstange
+      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus, werkstoff: 'gehaeuse' }));
+      // Stange je Fach so dicht unter der Decke wie im CAD unter dem Hutboden
+      for (const y of stangeHalb) korpus.add(kleiderstange(mitte(i), y - stangeY));
     }
   }
 
@@ -241,14 +242,24 @@ export function aufbauen(B, a) {
   if (a.inhalt !== false) {
     const inhalt = new THREE.Group(); inhalt.name = 'Beispielbestückung'; inhalt.userData.detail = true; inhalt.userData.beispiel = true;
     const boden = (B.teile['boden-mitte'].extras.max || [0, 0.07])[1];
-    const ablage = halb ? 0.883 + 0.0125 : fach.max[1];   // Hutboden bzw. Zwischenboden
+    const ablage = halb ? ZWISCHEN_Y + FACH_DICKE / 2 : fach.max[1];   // Hutboden bzw. Zwischenboden
     const setzen = (o, x, y, z, dreh = 0) => { if (o) { o.position.set(x, y, z); o.rotation.y = dreh; inhalt.add(o); } };
+    const drehHelm = i => (i % 3 === 2 ? -0.28 : 0.24);
     for (let i = 0; i < n; i++) {
       const x = mitte(i), art = i % 3;
-      if (!halb) setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x, HAKEN_Y, -0.006);
-      if (art !== 1 || halb) setzen(stiefel(B, w), x, boden, 0.04);
-      if (art === 1) setzen(handschuhe(B), x + 0.01, ablage, 0.02, -0.25);
-      else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, art === 2 ? -0.4 : 0.32);
+      if (!halb) {
+        setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x, HAKEN_Y, -0.006);
+        if (art !== 1) setzen(stiefel(B, w), x, boden, 0.04);
+        if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
+      } else {
+        // zwei Fächer: Jacke (Größe passend zur Fachhöhe) abwechselnd oben und unten, dazu Helm, Handschuhe, Stiefel
+        const haken = [HAKEN_Y - stangeY + stangeHalb[1], HAKEN_Y - stangeY + stangeHalb[0]];   // oben, unten
+        const j = jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2); if (j) j.scale.multiplyScalar(0.9);
+        setzen(j, x, art === 1 ? haken[1] : haken[0], -0.006);
+        if (art === 1) setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i));
+        else if (art === 0) setzen(stiefel(B, w), x, boden, 0.04);
+        else { setzen(helm(B, 1), x, boden, 0.03, drehHelm(i)); }
+      }
     }
     korpus.add(inhalt);
   }

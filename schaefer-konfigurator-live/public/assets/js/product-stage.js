@@ -1216,6 +1216,17 @@ export function createProductStage({ host = document.getElementById('stage'), la
     // Der vom Nutzer gewählte Zoom und die Verschiebung bleiben im Verhältnis zum Inhalt erhalten –
     // die Kamera springt nach einer Änderung nie auf einen engen Standardausschnitt zurück.
     setViewZoom, get viewZoom() { return zoomAnim ? zoomAnim.to : camera.zoom; },
+    /** Kamera zu einer fertigen Pose { position, target } (Seiten mit eigener Rahmung, z. B. Kleiderspind) */
+    moveTo(p, dur = 700) {
+      prevFit = null;
+      const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target;
+      if (p.position.distanceTo(base) < 1e-3 && p.target.distanceTo(t) < 1e-3) return;
+      wheelMotion.reset(); controls.stopMotion();
+      if (!dur || !live || reduceMotion()) { tween = null; camera.position.copy(p.position); controls.target.copy(p.target); controls.sync(); invalidate(true); camMoving = true; return; }
+      tween = { t: 0, dur: dur / 1000, p0: camera.position.clone(), p1: p.position.clone(), t0: controls.target.clone(), t1: p.target.clone() }; invalidate();
+    },
+    /** Ziel der laufenden Kamerafahrt bzw. aktuelle Kamera */
+    get ziel() { return { position: (tween ? tween.p1 : camera.position).clone(), target: (tween ? tween.t1 : controls.target).clone() }; },
     reframe(dur = 700) {
       const b = contentBox(); if (b.isEmpty()) return;
       const base = tween ? tween.p1 : camera.position, t = tween ? tween.t1 : controls.target, dir = base.clone().sub(t);

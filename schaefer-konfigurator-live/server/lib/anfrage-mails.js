@@ -16,6 +16,7 @@ import * as catalog from './data/catalogService.js';
 import * as kundensicht from './data/kundensicht.js';
 import { exportPacket, toXlsx } from './exporters.js';
 import { angebotPdf } from './pdf-angebot.js';
+import { produkttext } from './produkttexte.js';
 import { notify, publicOrigin, pageText } from './mail.js';
 import * as mails from './mail-vorlagen.js';
 
@@ -31,8 +32,10 @@ const eur = v => Number(v).toLocaleString('de-DE', { style: 'currency', currency
 /**
  * @param {any} c gespeicherter Vorgang (QuoteRow)
  * @param {{ req: import('node:http').IncomingMessage, kontakt?: { name?: string, email?: string } | null, bilder?: Array<{ titel: string, bild: string }> }} o bilder: weitere Ansichten für die Angebotsunterlagen
+ * @returns {Promise<{ kunde: boolean }>} kunde: Bestätigung an den Kunden wurde versendet
  */
 export async function sendRequestMails(c, { req, kontakt = null, bilder = [] }) {
+  let kundeOk = false;
   try {
     const p = exportPacket(await quotes.exportData(c));
     const row = await catalog.productRow(c.product_id);
@@ -54,14 +57,15 @@ export async function sendRequestMails(c, { req, kontakt = null, bilder = [] }) 
     const bild = bildDatei ? bildDatei.cid : '';
 
     /* Kunde */
-    const pdfKunde = await angebotPdf(p, { image: c.thumbnail, bilder, preise: sichtbar, bereich });
-    if (email) await notify({ to: email, ...mails.requestReceived({ name, nummer: c.quote_number, produkt: p.produkt.name, titel, menge: p.vorgang.menge, auswahl, preis: preis(sichtbar),
+    const beschreibung = produkttext(c.product_id);
+    const pdfKunde = await angebotPdf(p, { image: c.thumbnail, bilder, beschreibung, preise: sichtbar, bereich });
+    if (email) kundeOk = await notify({ to: email, ...mails.requestReceived({ name, nummer: c.quote_number, produkt: p.produkt.name, titel, menge: p.vorgang.menge, auswahl, preis: preis(sichtbar),
       kontakt: p.vertrieb ? p.vertrieb.name : 'Ihr persönlicher Ansprechpartner', telefon: PHONE, code, typ, bild }), attachments: [{ filename: file, content: pdfKunde, contentType: 'application/pdf' }, ...(bildDatei ? [bildDatei] : [])] });
 
     /* Vertrieb */
     const an = [...new Set([sicht.vertriebEmail, p.vertrieb && p.vertrieb.email].filter(Boolean))];
-    if (!an.length) return;
-    const pdfIntern = sichtbar ? pdfKunde : await angebotPdf(p, { image: c.thumbnail, bilder, preise: true, bereich });
+    if (!an.length) return { kunde: kundeOk };
+    const pdfIntern = sichtbar ? pdfKunde : await angebotPdf(p, { image: c.thumbnail, bilder, beschreibung, preise: true, bereich });
     const adr = kunde.anschrift || {};
     const ort = [kunde.plz || adr.plz, kunde.ort || adr.ort].filter(Boolean).join(' ');
     let page = '';
@@ -74,4 +78,5 @@ export async function sendRequestMails(c, { req, kontakt = null, bilder = [] }) 
   } catch (e) {
     console.error('E-Mails zur Anfrage', c && c.quote_number, e);
   }
+  return { kunde: kundeOk };
 }

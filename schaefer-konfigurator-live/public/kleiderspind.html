@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kleiderspind BA26 konfigurieren – SCHÄFER Betriebseinrichtungen</title>
-<meta name="description" content="Kleiderspind BA26 von SCHÄFER in 3D konfigurieren: Abteilbreite, Anzahl der Abteile, Fachhöhe, Unterbau und Farben wählen und unverbindlich anfragen.">
+<title>Kleiderspind BA26 in 3D konfigurieren – SCHÄFER</title>
+<meta name="description" content="Kleiderspind BA26 von SCHÄFER Betriebseinrichtungen in 3D konfigurieren: Abteile, Unterbau und Farben auf Ihren Raum abstimmen und unverbindlich anfragen.">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/schaefer-zeichen-32.png">
 <link rel="apple-touch-icon" href="/assets/img/schaefer-zeichen-180.png">
 <meta name="theme-color" content="#FFFFFF">
@@ -15,9 +15,9 @@
 <link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/modelle/ba26-bausatz.glb?v=4" as="fetch" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
-<link rel="stylesheet" href="/assets/css/kleiderspind.css?v=3">
+<link rel="stylesheet" href="/assets/css/kleiderspind.css?v=4">
 <link rel="stylesheet" href="/assets/css/mobile.css">
-<link rel="stylesheet" href="/assets/css/kleiderspind-mobil.css?v=2">
+<link rel="stylesheet" href="/assets/css/kleiderspind-mobil.css?v=3">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 <script>
 /* Ansicht vor dem ersten Bild festlegen (kein Umspringen): ?ansicht=liste|schritte, sonst gespeicherte Wahl */
@@ -30,7 +30,7 @@
 })();
 </script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
-<script type="module" src="/assets/js/spind/app.js?v=3"></script>
+<script type="module" src="/assets/js/spind/app.js?v=4"></script>
 </head>
 <body>
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
@@ -52,7 +52,7 @@
   <div class="leiste-r">
     <div class="preis"><small>Angebot durch SCHÄFER</small><b>Auf Anfrage</b></div>
     <button class="btn rand" type="button" data-akt="zusammenfassung">Zusammenfassung</button>
-    <button class="btn voll" type="button" data-akt="anfragen">Unverbindlich anfragen</button>
+    <button class="btn voll" type="button" data-akt="anfragen"><span class="lang">Unverbindlich anfragen</span><span class="kurz">Anfragen</span></button>
   </div>
 </div>
 
@@ -64,17 +64,15 @@
       <div id="stage"></div>
       <div id="stageLabels"></div>
       <div class="lader" id="stageLoader" role="status"><div><i class="kreis"></i><span id="ladeText">3D-Modell wird geladen …</span><span class="balken"><i id="ladeBalken"></i></span></div></div>
-      <div class="szene" id="szene" hidden></div>
-      <div class="ladeliste" id="ladeliste" hidden></div>
       <div class="pill-tools" id="pillTools" role="toolbar" aria-label="Ansicht">
-        <button class="pt" type="button" id="szeneKnopf" aria-expanded="false" aria-controls="szene" title="Hintergrund, Maße, Darstellungsqualität"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Szene</span></button>
+        <button class="pt" type="button" id="szeneKnopf" aria-expanded="false" aria-controls="szene" title="Hintergrund, Bemaßung, Qualität und Herunterladen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Szene</span></button>
         <span class="pt-trenner" aria-hidden="true"></span>
         <div class="pt-gruppe" id="ansichten"></div>
         <span class="pt-trenner" aria-hidden="true"></span>
         <button class="pt" type="button" id="tuerKnopf" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h9v18M15 21h4M5 21H3M15 3l4 2v14l-4 2"/></svg><span>Türen öffnen</span></button>
-        <button class="pt nur-icon" type="button" id="ladeKnopf" aria-expanded="false" aria-controls="ladeliste" aria-label="Bilder und 3D-Modell herunterladen" title="Bilder und 3D-Modell herunterladen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
         <button class="pt nur-icon" type="button" id="vollbild" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
+      <div class="szene" id="szene" hidden></div>
       <div class="float-ctl" id="floatCtl"><button class="fc-btn fc-full" type="button" data-float="full" aria-label="3D-Ansicht groß anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="fc-grip" data-float="grip" role="button" aria-label="Fenster verschieben (ziehen)"><i></i></div><button class="fc-btn fc-park" type="button" data-float="park" aria-label="Fenster an den Rand legen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
     </div>
     <button class="stage-close" id="stageClose" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Zur Auswahl</button>
@@ -85,7 +83,7 @@
   <section class="auswahl" id="auswahl" aria-label="Kleiderspind konfigurieren">
     <p class="marke">SCHÄFER Betriebseinrichtungen</p>
     <h1 class="titel">Kleiderspind BA26</h1>
-    <p class="unter" id="kurztext">Garderobenschrank mit S-Lochung in den Türen – Abteile, Unterbau und Farben nach Wunsch.</p>
+    <p class="unter" id="kurztext">Ihr Garderobenschrank, in 3D abgestimmt auf Raum und Nutzung.</p>
 
     <nav class="schritte" id="schritte" aria-label="Schritte"></nav>
     <div id="inhalt" class="inhalt" aria-live="polite"></div>
@@ -107,12 +105,12 @@
         <a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
         <a href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_blank" rel="noopener">Kontakt</a>
       </nav>
+      <div class="fuss-speicher" data-speicher-hinweis></div>
       <p class="fuss-klein">© SCHÄFER Betriebseinrichtungen · Abbildungen können vom Lieferumfang abweichen; die Beispielbestückung gehört nicht zum Lieferumfang.</p>
     </footer>
   </section>
 </main>
 
-<dialog class="anfrage" id="anfrageDialog" aria-labelledby="anfrageTitel"></dialog>
 <div class="toast-ort" id="toasts" role="status" aria-live="polite"></div>
 <div class="arbeitet" id="arbeitet" hidden><div><i class="kreis"></i><b id="arbeitetText">Bild wird berechnet …</b><span class="balken"><i id="arbeitetBalken"></i></span></div></div>
 

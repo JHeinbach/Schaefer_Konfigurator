@@ -159,7 +159,7 @@ export async function jpegOf(src, maxW, grund = '#ffffff') {
   try {
     const { default: sharp } = await import('sharp');
     const buf = typeof src === 'string' ? Buffer.from(src.replace(/^data:image\/\w+;base64,/, ''), 'base64') : src;
-    const { data, info } = await sharp(buf).flatten({ background: grund }).resize({ width: maxW, withoutEnlargement: true }).jpeg({ quality: 90, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer({ resolveWithObject: true });
+    const { data, info } = await sharp(buf, { limitInputPixels: 40_000_000 }).flatten({ background: grund }).resize({ width: maxW, withoutEnlargement: true }).jpeg({ quality: 90, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer({ resolveWithObject: true });
     return { data, width: info.width, height: info.height };
   } catch { return null; }
 }
@@ -170,7 +170,8 @@ async function produktJpeg(src) {
   try {
     const { default: sharp } = await import('sharp');
     const buf = typeof src === 'string' ? Buffer.from(src.replace(/^data:image\/\w+;base64,/, ''), 'base64') : src;
-    const flach = await sharp(buf).flatten({ background: C.fill }).png().toBuffer();
+    // höchstens 24 Megapixel annehmen und vor der Randanalyse verkleinern (kleine Datei kann riesige Abmessungen haben)
+    const flach = await sharp(buf, { limitInputPixels: 24_000_000 }).resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true }).flatten({ background: C.fill }).png().toBuffer();
     // Farbe der Bildecke = Hintergrund; weicht sie vom Grund der Seite ab, bleibt das Bild unverändert (z. B. Raumbild)
     const { data: e } = await sharp(flach).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
     const ruhig = [...e.subarray(0, 3)].every(v => v > 225);
@@ -182,10 +183,10 @@ async function produktJpeg(src) {
 
 /**
  * @param {ReturnType<typeof import('./exporters.js').exportPacket>} p
- * @param {{ image?: string | Buffer | null, bilder?: Array<{ titel: string, bild: string | Buffer }>, preise?: boolean, bereich?: 'betrieb' | 'rack' }} [opts]
+ * @param {{ image?: string | Buffer | null, bilder?: Array<{ titel: string, bild: string | Buffer }>, beschreibung?: string, preise?: boolean, bereich?: 'betrieb' | 'rack' }} [opts]
  * @returns {Promise<Buffer>}
  */
-export async function angebotPdf(p, { image = null, bilder = [], preise = true, bereich = 'betrieb' } = {}) {
+export async function angebotPdf(p, { image = null, bilder = [], beschreibung = '', preise = true, bereich = 'betrieb' } = {}) {
   const B = BRAND[bereich] || BRAND.betrieb;
   const doc = createDoc({ schrift: hausschrift(), titel: `Angebotsunterlagen ${p.vorgang.nummer}` });
   const M = 50, R = PAGE_W - M, CW = R - M, BOTTOM = PAGE_H - 74;
@@ -219,7 +220,8 @@ export async function angebotPdf(p, { image = null, bilder = [], preise = true, 
 
   /* ---------- Seite 1: Bild, Titel, Eckdaten ---------- */
   header(true);
-  if (heldImg) { bildIn(heldImg, M, y, CW, 262, 20, held.grund); y += 262 + 24; } else y += 12;
+  const heldH = beschreibung ? 232 : 262;
+  if (heldImg) { bildIn(heldImg, M, y, CW, heldH, 20, held.grund); y += heldH + 22; } else y += 12;
   const name = p.produkt.name, titel = p.vorgang.titel && p.vorgang.titel !== name ? p.vorgang.titel : '';
   // „Kleiderspind BA26 · 3 Abteile à 400 mm“ → Produkt groß, Ausführung darunter
   const zusatz = titel.startsWith(name) ? titel.slice(name.length).replace(/^[\s·–-]+/, '') : titel;
@@ -249,6 +251,7 @@ export async function angebotPdf(p, { image = null, bilder = [], preise = true, 
   y += kh;
 
   /* ---------- Ihre Ausführung ---------- */
+  if (beschreibung) { y += 18; for (const l of doc.wrap(beschreibung, CW, 9.5, 'regular')) { ensure(14); T(M, y, l, { size: 9.5, color: C.ink2 }); y += 14.5; } y -= 6; }
   const rows = p.merkmale.filter(m => m.wertBezeichnung !== '' && m.wertBezeichnung !== null);
   if (rows.length) {
     section('Ihre Ausführung');

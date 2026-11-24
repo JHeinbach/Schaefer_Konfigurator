@@ -28,6 +28,9 @@ import { sendRequestMails } from '../lib/anfrage-mails.js';
 /** Produkte mit eigener Konfigurator-Seite (public/<seite>.html) */
 const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26': '/kleiderspind' });
 
+/** Zuletzt angenommene Anfragen (ID des Browsers + E-Mail → Antwort), Schutz vor doppelten Vorgängen @type {Map<string, Promise<object>>} */
+const ANFRAGEN = new Map();
+
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
 
@@ -98,19 +101,29 @@ export function registerPublic(r) {
     const k = b.kontakt || {};
     if (!clip(k.name, 120) || !validEmail(k.email)) fail(400, 'Bitte Ihren Namen und eine gültige E-Mail-Adresse angeben.', { hinweis: 'Wir brauchen beides, um Ihnen antworten zu können.', code: 'kontakt_fehlt' });
     if (!b.einwilligung) fail(400, 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.', { code: 'einwilligung' });
+    // Wiederholung derselben Anfrage (Verbindung abgebrochen, erneut gesendet): denselben Vorgang zurückgeben statt doppelt anzulegen.
+    // Merkt sich die laufende Serverinstanz 30 Minuten – ohne Datenbankfeld, daher als Schutz im Normalfall, nicht als Garantie.
+    const anfrageId = /^[A-Za-z0-9-]{16,64}$/.test(String(b.anfrageId || '')) ? `${b.anfrageId}|${String(k.email).trim().toLowerCase()}` : '';
+    if (anfrageId && ANFRAGEN.has(anfrageId)) { sendJson(res, 200, await ANFRAGEN.get(anfrageId)); return; }
     const ipKey = 'anfrage:' + clientIp(req);
     await takeAttempt(ipKey);   // höchstens 6 Anfragen je 15 Minuten und Adresse (atomar gezählt)
     const kontakt = { name: clip(k.name, 120), unternehmen: clip(k.unternehmen, 160), email: clip(k.email, 160).toLowerCase(), telefon: clip(k.telefon, 60), plz: clip(k.plz, 10), ort: clip(k.ort, 80) };
     const customer = user && user.kind === 'kunde' ? user : null;
-    const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
-      customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
-      actor: customer || { kind: 'gast', id: null, name: kontakt.name } });
-    // Weitere Ansichten nur für die Angebotsunterlagen dieser Anfrage (werden nicht gespeichert)
-    const bilder = (Array.isArray(b.bilder) ? b.bilder : []).slice(0, 4)
-      .filter(x => x && typeof x.bild === 'string' && x.bild.length <= 220_000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.bild))
-      .map(x => ({ titel: clip(x.titel, 60), bild: x.bild }));
-    await sendRequestMails(c, { req, kontakt, bilder });
-    sendJson(res, 200, { ok: true, vorgang: c.quote_number, nummer: c.product_number });
+    const anlegen = async () => {
+      const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
+        customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
+        actor: customer || { kind: 'gast', id: null, name: kontakt.name } });
+      // Weitere Ansichten nur für die Angebotsunterlagen dieser Anfrage (werden nicht gespeichert)
+      const bilder = (Array.isArray(b.bilder) ? b.bilder : []).slice(0, 4)
+        .filter(x => x && typeof x.bild === 'string' && x.bild.length <= 220_000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.bild))
+        .map(x => ({ titel: clip(x.titel, 60), bild: x.bild }));
+      const gesendet = await sendRequestMails(c, { req, kontakt, bilder });
+      return { ok: true, vorgang: c.quote_number, nummer: c.product_number, bestaetigung: gesendet.kunde };
+    };
+    if (anfrageId && ANFRAGEN.has(anfrageId)) { sendJson(res, 200, await ANFRAGEN.get(anfrageId)); return; }
+    const lauf = anlegen();
+    if (anfrageId) { ANFRAGEN.set(anfrageId, lauf); lauf.catch(() => ANFRAGEN.delete(anfrageId)); setTimeout(() => ANFRAGEN.delete(anfrageId), 30 * 60_000).unref?.(); }
+    sendJson(res, 200, await lauf);
   });
 
   /* ---------------------------------------------------------------
