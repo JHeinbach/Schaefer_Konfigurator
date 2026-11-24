@@ -308,7 +308,7 @@ function buehneStarten() {
       if (st === 'full' || st === 'docked') { Stage.resize(); rahmen(0); }
     },
   });
-  const oben = () => document.documentElement.style.setProperty('--oben', Math.round($('.arbeit').getBoundingClientRect().top + scrollY) + 'px');
+  const oben = () => document.documentElement.style.setProperty('--oben', Math.round($('.arbeit').getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle($('.arbeit')).paddingTop)) + 'px');
   oben(); addEventListener('resize', () => { oben(); Float?.check(); }, { passive: true }); new ResizeObserver(oben).observe(document.body);
 }
 
