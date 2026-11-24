@@ -955,7 +955,7 @@ export function createProductStage({ host = document.getElementById('stage'), la
   const fog = new THREE.Fog(BG.studio.clone(), 20, 60); scene.fog = fog;
   function updateFog() {
     const near = controls.maxDistance + reach * 0.9;
-    fog.color.copy(scene.background && scene.background.isColor ? scene.background : BG.studio);
+    fog.color.copy(BG[envName] || BG.studio);   // nicht scene.background: das ist während freigestellter Renderings schwarz
     fog.near = near; fog.far = near + Math.max(8, reach * 3.2);
   }
   function setEnvironment(name) {

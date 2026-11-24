@@ -92,7 +92,7 @@ export function registerPublic(r) {
      3. Unverbindliche Anfrage ohne Konto
      --------------------------------------------------------------- */
   r.post('/api/anfrage', async (req, res, { user }) => {
-    const b = await readJson(req, 600 * 1024);
+    const b = await readJson(req, 1024 * 1024);
     if (b.website) fail(400, 'Anfrage abgelehnt.', { code: 'spam' });     // Honigtopf-Feld
     const rp = await catalog.productRow(String(b.productId || ''));
     const k = b.kontakt || {};
@@ -105,7 +105,11 @@ export function registerPublic(r) {
     const c = await quotes.save({ productId: b.productId, values: b.values, title: b.title, quantity: b.quantity, kommentar: b.kommentar, thumb: b.thumb,
       customerId: customer ? customer.id : null, ownerId: customer ? customer.ownerId : null, shared: !!customer, status: 'uebermittelt', source: customer ? 'kunde' : 'gast', kontakt,
       actor: customer || { kind: 'gast', id: null, name: kontakt.name } });
-    await sendRequestMails(c, { req, kontakt });
+    // Weitere Ansichten nur für die Angebotsunterlagen dieser Anfrage (werden nicht gespeichert)
+    const bilder = (Array.isArray(b.bilder) ? b.bilder : []).slice(0, 4)
+      .filter(x => x && typeof x.bild === 'string' && x.bild.length <= 220_000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x.bild))
+      .map(x => ({ titel: clip(x.titel, 60), bild: x.bild }));
+    await sendRequestMails(c, { req, kontakt, bilder });
     sendJson(res, 200, { ok: true, vorgang: c.quote_number, nummer: c.product_number });
   });
 

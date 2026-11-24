@@ -2,11 +2,11 @@
    SCHÄFER Konfigurator Live – Angebotsunterlagen als PDF (ohne Zusatzbibliothek)
    ---------------------------------------------------------------------
    Inhalt
-     1. Kleiner PDF-Schreiber: A4, Schriften Helvetica/Helvetica-Bold (WinAnsi, Umlaute und €), JPEG-Bilder,
+     1. Kleiner PDF-Schreiber: A4, Hausschrift Open Sans (pdf-schrift.js) oder Helvetica (WinAnsi, Umlaute und €), JPEG-Bilder,
         Linien, Flächen, Pfade (gestrichelt, gefüllt), Kreise, gedrehter Text, Zeilenumbruch nach Schriftbreiten, Seitenumbruch;
         exportiert (createDoc, wrap, widthOf, jpegOf) für weitere Unterlagen wie das Produktblatt (server/lib/produktblatt.js)
-     2. angebotPdf(packet, { image, preise, bereich }): Kopf mit Logo, Rendering der Konfiguration, Eckdaten,
-        Ihre Auswahl (Merkmale), Positionen mit Preisen oder „auf Anfrage“, So geht es weiter, Fußzeile
+     2. angebotPdf(packet, { image, bilder, preise, bereich }): Kopf mit Logo, Rendering mittig auf ruhigem Grund, Eckdaten,
+        Kontakt, Ihre Ausführung, weitere Ansichten, Positionen mit Preisen oder „auf Anfrage“, Typenschlüssel, Ablauf, Fußzeile
    Datenquelle ist immer das Exportpaket aus den gespeicherten Belegdaten (exporters.exportPacket) – keine eigenen
    Summen. preise = false blendet alle Beträge aus (Einstellung „Preise im Konfigurator anzeigen“, Kundenfassung).
    ===================================================================== */
@@ -14,6 +14,7 @@ import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './config.js';
+import { hausschrift } from './pdf-schrift.js';
 
 /* ---------------------------------------------------------------------
    1. PDF-Schreiber
@@ -40,14 +41,28 @@ const pdfStr = bytes => '(' + bytes.map(b => b === 0x28 || b === 0x29 || b === 0
 const rgb = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 
 export const PAGE_W = 595.28, PAGE_H = 841.89;
-export function createDoc() {
+/** @param {{ schrift?: ReturnType<typeof hausschrift>, titel?: string }} [o] schrift: Hausschrift einbetten (sonst Helvetica) */
+export function createDoc({ schrift = null, titel = '' } = {}) {
   const pages = [], images = [];
+  const gewicht = (bold, weight) => weight || (bold ? 'bold' : 'regular');
+  const FONT = { regular: 'F1', bold: 'F2', light: schrift ? 'F3' : 'F1' };
+  const breite = (s, size, g = 'regular') => (schrift ? ansi(s).reduce((a, c) => a + (schrift[g].breiten[c - 32] || 0), 0) * size / 1000 : widthOf(s, size, g === 'bold'));
   let cur = null;
   const page = () => { cur = []; pages.push(cur); return cur; };
   const y = v => (PAGE_H - v).toFixed(2);
   return {
     page,
-    text(x, top, s, { size = 10, bold = false, color = '#15191E' } = {}) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(color)} rg ${x.toFixed(2)} ${y(top + size * 0.8)} Td ${pdfStr(ansi(s))} Tj ET`); },
+    /** Textbreite in der Schrift dieses Dokuments @param {string} s @param {number} size @param {'light' | 'regular' | 'bold'} [g] */
+    w: breite,
+    /** Zeilenumbruch in der Schrift dieses Dokuments */
+    wrap: (s, width, size, g = 'regular') => wrap(s, width, size, g === 'bold', breite, g),
+    /** Rechteck mit runden Ecken (gefüllt) */
+    round(x, top, w, h, rad, fill) {
+      const k = 0.5523 * rad, X = v => v.toFixed(2), Y = v => y(v), b = top + h, e = x + w;
+      cur.push(`q ${rgb(fill)} rg ${X(x + rad)} ${Y(top)} m ${X(e - rad)} ${Y(top)} l ${X(e - rad + k)} ${Y(top)} ${X(e)} ${Y(top + rad - k)} ${X(e)} ${Y(top + rad)} c ${X(e)} ${Y(b - rad)} l ${X(e)} ${Y(b - rad + k)} ${X(e - rad + k)} ${Y(b)} ${X(e - rad)} ${Y(b)} c `
+        + `${X(x + rad)} ${Y(b)} l ${X(x + rad - k)} ${Y(b)} ${X(x)} ${Y(b - rad + k)} ${X(x)} ${Y(b - rad)} c ${X(x)} ${Y(top + rad)} l ${X(x)} ${Y(top + rad - k)} ${X(x + rad - k)} ${Y(top)} ${X(x + rad)} ${Y(top)} c f Q`);
+    },
+    text(x, top, s, { size = 10, bold = false, weight = '', color = '#15191E', spacing = 0 } = {}) { cur.push(`BT /${FONT[gewicht(bold, weight)]} ${size} Tf ${spacing ? `${spacing} Tc ` : '0 Tc '}${rgb(color)} rg ${x.toFixed(2)} ${y(top + size * 0.8)} Td ${pdfStr(ansi(s))} Tj ET`); },
     /** Text um 90° gegen den Uhrzeigersinn gedreht; (x, top) = Grundlinie am Textanfang (unten) */
     textUp(x, top, s, { size = 10, bold = false, color = '#15191E' } = {}) { cur.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(color)} rg 0 1 -1 0 ${x.toFixed(2)} ${y(top)} Tm ${pdfStr(ansi(s))} Tj ET`); },
     /** Linienzug [[x, top], …]; stroke/fill als Farbe, dash z. B. [3, 2], close schließt den Zug */
@@ -78,10 +93,16 @@ export function createDoc() {
       const objs = [];   // Index = Objektnummer − 1
       const add = body => { objs.push(body); return objs.length; };
       const catalog = add(null), pagesObj = add(null);
-      const f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-      const f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      const einbetten = t => {
+        const z = zlib.deflateSync(t.data), datei = add({ dict: `<< /Length ${z.length} /Length1 ${t.data.length} /Filter /FlateDecode >>`, data: z });
+        const beschr = add(`<< /Type /FontDescriptor /FontName /SKPDFA+${t.name} /Flags 32 /FontBBox [${t.bbox.join(' ')}] /ItalicAngle 0 /Ascent ${t.auf} /Descent ${t.ab} /CapHeight 714 /StemV 80 /FontFile2 ${datei} 0 R >>`);
+        return add(`<< /Type /Font /Subtype /TrueType /BaseFont /SKPDFA+${t.name} /FirstChar 32 /LastChar 255 /Widths [${t.breiten.join(' ')}] /FontDescriptor ${beschr} 0 R /Encoding /WinAnsiEncoding >>`);
+      };
+      const f1 = schrift ? einbetten(schrift.regular) : add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      const f2 = schrift ? einbetten(schrift.bold) : add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      const f3 = schrift ? einbetten(schrift.light) : f1;
       const imgRefs = images.map(img => ({ name: img.name, id: add({ dict: `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.length} >>`, data: img.data }) }));
-      const res = `<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${imgRefs.map(r => `/${r.name} ${r.id} 0 R`).join(' ')} >> >>`;
+      const res = `<< /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R /F3 ${f3} 0 R >> /XObject << ${imgRefs.map(r => `/${r.name} ${r.id} 0 R`).join(' ')} >> >>`;
       const kids = pages.map(ops => {
         const data = zlib.deflateSync(Buffer.from(ops.join('\n'), 'latin1'));
         const content = add({ dict: `<< /Length ${data.length} /Filter /FlateDecode >>`, data });
@@ -97,23 +118,23 @@ export function createDoc() {
         const tail = Buffer.from('endobj\n', 'latin1');
         offsets.push(pos); parts.push(head, body, tail); pos += head.length + body.length + tail.length;
       });
-      const xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info << /Producer (SCHAEFER Konfigurator) >> >>\nstartxref\n${pos}\n%%EOF\n`;
+      const xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R /Info << /Producer (SCHAEFER Konfigurator)${titel ? ` /Title ${pdfStr(ansi(titel))}` : ''} >> >>\nstartxref\n${pos}\n%%EOF\n`;
       parts.push(Buffer.from(xref, 'latin1'));
       return Buffer.concat(parts);
     },
   };
 }
-/** Text in Zeilen umbrechen (an Leerzeichen, sehr lange Wörter hart) */
-export function wrap(s, width, size, bold = false) {
-  const out = [];
+/** Text in Zeilen umbrechen (an Leerzeichen, sehr lange Wörter hart); breite/g: Schrift eines Dokuments (doc.wrap) */
+export function wrap(s, width, size, bold = false, breite = /** @type {any} */ (null), g = 'regular') {
+  const W = t => (breite ? breite(t, size, g) : widthOf(t, size, bold)), out = [];
   for (const para of String(s ?? '').split(/\n/)) {
     let line = '';
     for (const word of para.split(/\s+/).filter(Boolean)) {
       const next = line ? line + ' ' + word : word;
-      if (widthOf(next, size, bold) <= width) { line = next; continue; }
+      if (W(next) <= width) { line = next; continue; }
       if (line) out.push(line);
       line = word;
-      while (widthOf(line, size, bold) > width && line.length > 1) { let n = line.length - 1; while (n > 1 && widthOf(line.slice(0, n), size, bold) > width) n--; out.push(line.slice(0, n)); line = line.slice(n); }
+      while (W(line) > width && line.length > 1) { let n = line.length - 1; while (n > 1 && W(line.slice(0, n)) > width) n--; out.push(line.slice(0, n)); line = line.slice(n); }
     }
     out.push(line);
   }
@@ -123,152 +144,203 @@ export function wrap(s, width, size, bold = false) {
 /* ---------------------------------------------------------------------
    2. Angebotsunterlagen
    --------------------------------------------------------------------- */
-const C = { brand: '#009FE3', brandInk: '#0072A8', ink: '#15191E', ink2: '#434B54', ink3: '#69727C', hair: '#E6E9EC', fill: '#F5F7F9', soft: '#EAF6FD' };
+const C = { brand: '#009FE3', brandInk: '#0072A8', ink: '#15191E', ink2: '#434B54', ink3: '#737B84', hair: '#E1E5E9', fill: '#F4F5F6', soft: '#EAF6FD' };
 const BRAND = {
   betrieb: { name: 'SCHÄFER Betriebseinrichtungen', logo: 'public/assets/img/schaefer-betriebseinrichtungen-logo.png', phone: '+49 2741 283-770' },
   rack: { name: 'SCHÄFER IT-Systems', logo: 'public/assets/img/schaefer-it-systems-logo.png', phone: '+49 2741 283-770' },
 };
 const eur = v => (v === null || v === undefined ? 'auf Anfrage' : Number(v).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }));
-const date = s => new Date(s || Date.now()).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const date = s => new Date(s || Date.now()).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 
 /** JPEG für das PDF: beliebiges Bild (Buffer oder data:-Adresse) → RGB-JPEG auf weißem Grund
-    @param {Buffer | string | null | undefined} src @param {number} maxW */
-export async function jpegOf(src, maxW) {
+    @param {Buffer | string | null | undefined} src @param {number} maxW @param {string} [grund] */
+export async function jpegOf(src, maxW, grund = '#ffffff') {
   if (!src) return null;
   try {
     const { default: sharp } = await import('sharp');
     const buf = typeof src === 'string' ? Buffer.from(src.replace(/^data:image\/\w+;base64,/, ''), 'base64') : src;
-    const { data, info } = await sharp(buf).flatten({ background: '#ffffff' }).resize({ width: maxW, withoutEnlargement: true }).jpeg({ quality: 88, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer({ resolveWithObject: true });
+    const { data, info } = await sharp(buf).flatten({ background: grund }).resize({ width: maxW, withoutEnlargement: true }).jpeg({ quality: 90, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer({ resolveWithObject: true });
     return { data, width: info.width, height: info.height };
+  } catch { return null; }
+}
+/** Produktbild mittig setzen: gleichfarbigen Rand abschneiden (ältere Vorschaubilder stehen oft außermittig) und auf ruhigen Grund
+    @param {Buffer | string | null | undefined} src */
+async function produktJpeg(src) {
+  if (!src) return null;
+  try {
+    const { default: sharp } = await import('sharp');
+    const buf = typeof src === 'string' ? Buffer.from(src.replace(/^data:image\/\w+;base64,/, ''), 'base64') : src;
+    const flach = await sharp(buf).flatten({ background: C.fill }).png().toBuffer();
+    // Farbe der Bildecke = Hintergrund; weicht sie vom Grund der Seite ab, bleibt das Bild unverändert (z. B. Raumbild)
+    const { data: e } = await sharp(flach).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+    const ruhig = [...e.subarray(0, 3)].every(v => v > 225);
+    const zu = ruhig ? await sharp(flach).trim({ threshold: 14 }).png().toBuffer().catch(() => flach) : flach;
+    const { data, info } = await sharp(zu).resize({ width: 1500, withoutEnlargement: true }).jpeg({ quality: 91, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height, grund: ruhig ? '#' + [...e.subarray(0, 3)].map(v => v.toString(16).padStart(2, '0')).join('') : C.fill };
   } catch { return null; }
 }
 
 /**
  * @param {ReturnType<typeof import('./exporters.js').exportPacket>} p
- * @param {{ image?: string | Buffer | null, preise?: boolean, bereich?: 'betrieb' | 'rack' }} [opts]
+ * @param {{ image?: string | Buffer | null, bilder?: Array<{ titel: string, bild: string | Buffer }>, preise?: boolean, bereich?: 'betrieb' | 'rack' }} [opts]
  * @returns {Promise<Buffer>}
  */
-export async function angebotPdf(p, { image = null, preise = true, bereich = 'betrieb' } = {}) {
+export async function angebotPdf(p, { image = null, bilder = [], preise = true, bereich = 'betrieb' } = {}) {
   const B = BRAND[bereich] || BRAND.betrieb;
-  const doc = createDoc();
-  const M = 48, R = PAGE_W - M, CW = R - M, BOTTOM = PAGE_H - 70;
-  const logo = await jpegOf(fs.existsSync(path.join(ROOT, B.logo)) ? fs.readFileSync(path.join(ROOT, B.logo)) : null, 600);
+  const doc = createDoc({ schrift: hausschrift(), titel: `Angebotsunterlagen ${p.vorgang.nummer}` });
+  const M = 50, R = PAGE_W - M, CW = R - M, BOTTOM = PAGE_H - 74;
+  const logo = await jpegOf(fs.existsSync(path.join(ROOT, B.logo)) ? fs.readFileSync(path.join(ROOT, B.logo)) : null, 700);
   const logoImg = logo ? doc.addImage(logo) : null;
-  const render = await jpegOf(image, 1400);
-  const renderImg = render ? doc.addImage(render) : null;
-  let y = 0;
+  const held = await produktJpeg(image);
+  const heldImg = held ? doc.addImage(held) : null;
+  const weitere = [];
+  for (const b of bilder.slice(0, 4)) { const j = await produktJpeg(b.bild); if (j) weitere.push({ titel: b.titel, img: doc.addImage(j), grund: j.grund }); }
+  let y = 0, kopfY = 0;   // kopfY: Anfang der Seite (dort kein Abstand vor der Überschrift)
+  const T = (x, top, s, o = {}) => doc.text(x, top, s, o);
+  const rechts = (x, top, s, o = {}) => doc.text(x - doc.w(s, o.size || 10, o.weight || (o.bold ? 'bold' : 'regular')), top, s, o);
+  const label = (x, top, s, color = C.ink3) => T(x, top, s.toUpperCase(), { size: 6.8, bold: true, color, spacing: 0.75 });
+  const bildIn = (img, x, top, w, h, rand, grund = C.fill) => {
+    doc.round(x, top, w, h, 8, grund);
+    const s = Math.min((w - 2 * rand) / img.width, (h - 2 * rand) / img.height), iw = img.width * s, ih = img.height * s;
+    doc.image(img, x + (w - iw) / 2, top + (h - ih) / 2, iw, ih);
+  };
 
-  const header = (first) => {
+  const header = first => {
     doc.page();
-    doc.rect(0, 0, PAGE_W, 5, C.brand);
-    if (logoImg) { const h = first ? 34 : 24; doc.image(logoImg, M, first ? 34 : 26, h * logoImg.width / logoImg.height, h); }
-    else doc.text(M, first ? 40 : 30, B.name, { size: 14, bold: true, color: C.brand });
-    const t = first ? 'Angebotsunterlagen' : `Angebotsunterlagen · ${p.vorgang.nummer}`;
-    doc.text(R - widthOf(t, first ? 9 : 8, true), first ? 36 : 30, t, { size: first ? 9 : 8, bold: true, color: C.brandInk });
-    if (first) { const d = `Stand ${date(p.erstellt)}`; doc.text(R - widthOf(d, 8.5), 50, d, { size: 8.5, color: C.ink3 }); }
-    y = first ? 92 : 70;
+    const lh = first ? 30 : 22;
+    if (logoImg) doc.image(logoImg, M, 34, lh * logoImg.width / logoImg.height, lh);
+    else T(M, 38, B.name, { size: 14, bold: true, color: C.brand });
+    if (first) { rechts(R, 36, 'Angebotsunterlagen', { size: 10.5, color: C.ink }); rechts(R, 52, `Stand ${date(p.erstellt)}`, { size: 8.5, color: C.ink3 }); }
+    else { rechts(R, 36, p.vorgang.nummer, { size: 9, bold: true, color: C.ink }); rechts(R, 48, p.vorgang.titel || p.produkt.name, { size: 8, color: C.ink3 }); }
+    y = first ? 88 : 86; if (!first) kopfY = y;
   };
-  const footer = () => {
-    doc.line(M, PAGE_H - 52, R, PAGE_H - 52);
-    doc.text(M, PAGE_H - 44, `${B.name} · Beratung ${B.phone}`, { size: 7.5, color: C.ink3 });
-    doc.text(M, PAGE_H - 34, 'Unverbindliche Konfiguration – das verbindliche Angebot erhalten Sie von unserem Vertrieb.', { size: 7.5, color: C.ink3 });
-  };
-  const ensure = h => { if (y + h > BOTTOM) { footer(); header(false); } };
-  const section = (title, need = 48) => { ensure(need); y += 10; doc.text(M, y, title.toUpperCase(), { size: 8, bold: true, color: C.brandInk }); y += 14; doc.line(M, y, R, y, C.hair, 0.8); y += 8; };
+  const ensure = h => { if (y + h > BOTTOM) header(false); };
+  const section = (title, need = 60) => { ensure(need + 40); y += y === kopfY ? 4 : 22; T(M, y, title, { size: 15, weight: 'light', color: C.ink }); y += 28; };
 
-  /* Kopf und Titel */
+  /* ---------- Seite 1: Bild, Titel, Eckdaten ---------- */
   header(true);
-  doc.text(M, y, p.produkt.name, { size: 22, bold: true }); y += 30;
-  for (const l of wrap(p.vorgang.titel && p.vorgang.titel !== p.produkt.name ? p.vorgang.titel : 'Ihre Konfiguration', CW, 11)) { doc.text(M, y, l, { size: 11, color: C.ink2 }); y += 15; }
-  y += 10;
+  if (heldImg) { bildIn(heldImg, M, y, CW, 262, 20, held.grund); y += 262 + 24; } else y += 12;
+  const name = p.produkt.name, titel = p.vorgang.titel && p.vorgang.titel !== name ? p.vorgang.titel : '';
+  // „Kleiderspind BA26 · 3 Abteile à 400 mm“ → Produkt groß, Ausführung darunter
+  const zusatz = titel.startsWith(name) ? titel.slice(name.length).replace(/^[\s·–-]+/, '') : titel;
+  for (const l of doc.wrap(name, CW, 27, 'light')) { T(M, y, l, { size: 27, weight: 'light', color: C.ink }); y += 34; }
+  for (const l of doc.wrap(zusatz || 'Ihre Konfiguration', CW, 12.5, 'light')) { T(M, y, l, { size: 12.5, weight: 'light', color: C.ink2 }); y += 18; }
+  y += 14;
+  const eck = [['Vorgang', p.vorgang.nummer], ['Datum', date(p.vorgang.uebermitteltAm || p.vorgang.erstelltAm || p.erstellt)], ['Stückzahl', String(p.vorgang.menge || 1)],
+    [p.nummern.katalogartikel ? 'Artikelnummer' : 'Konfigurationscode', p.nummern.endproduktnummer]].filter(([, v]) => v);
+  const ew = [0.24, 0.2, 0.17, 0.39];
+  doc.line(M, y, R, y, C.hair, 0.8); doc.line(M, y + 46, R, y + 46, C.hair, 0.8);
+  let ex = M;
+  eck.forEach(([k, v], i) => { label(ex, y + 12, k); T(ex, y + 24, v, { size: 11, bold: true, color: C.ink }); ex += CW * ew[i]; });
+  y += 46 + 18;
 
-  /* Rendering links, Eckdaten rechts */
-  const boxH = 210, imgW = renderImg ? 300 : 0;
-  if (renderImg) {
-    doc.rect(M, y, imgW, boxH, C.fill);
-    const s = Math.min((imgW - 16) / renderImg.width, (boxH - 16) / renderImg.height), w = renderImg.width * s, h = renderImg.height * s;
-    doc.image(renderImg, M + (imgW - w) / 2, y + (boxH - h) / 2, w, h);
-  }
-  const fx = M + (renderImg ? imgW + 22 : 0), fw = R - fx;
-  const facts = [['Vorgang', p.vorgang.nummer], ['Datum', date(p.vorgang.uebermitteltAm || p.vorgang.erstelltAm || p.erstellt)], ['Stückzahl', String(p.vorgang.menge || 1)],
-    ['Endproduktnummer', p.nummern.endproduktnummer], ['Typenschlüssel', p.nummern.typenschluessel],
-    ['Firma', p.kunde && (p.kunde.firma || p.kunde.unternehmen) || ''], ['Ansprechpartner', p.kunde && (p.kunde.ansprechpartner || p.kunde.name) || ''],
-    ['Ihr Kontakt bei SCHÄFER', p.vertrieb ? p.vertrieb.name : 'Vertriebsteam']].filter(([, v]) => v);
-  let fy = y + 4;
-  if (renderImg) for (const [k, v] of facts) {
-    doc.text(fx, fy, k, { size: 8, color: C.ink3 }); fy += 11;
-    for (const l of wrap(v, fw, 10, true).slice(0, 2)) { doc.text(fx, fy, l, { size: 10, bold: true }); fy += 13; }
-    fy += 5;
-  } else {
-    // ohne Rendering: Eckdaten in drei Spalten statt einer langen Liste
-    const cw = (CW - 40) / 3;
-    for (let i = 0; i < facts.length; i += 3) {
-      const row = facts.slice(i, i + 3), ls = row.map(([, v]) => wrap(v, cw, 10, true).slice(0, 2));
-      row.forEach(([k], j) => { const x = M + j * (cw + 20); doc.text(x, fy, k, { size: 8, color: C.ink3 }); ls[j].forEach((l, n) => doc.text(x, fy + 11 + n * 13, l, { size: 10, bold: true })); });
-      fy += 11 + Math.max(...ls.map(l => l.length)) * 13 + 8;
-    }
-  }
-  y = Math.max(y + (renderImg ? boxH : 0), fy) + 14;
+  /* Anfragende Seite und Ansprechperson */
+  const k = /** @type {Record<string, any>} */ (p.kunde || {}), adr = k.anschrift || {};
+  const kunde = [k.firma || k.unternehmen, k.ansprechpartner || k.name, adr.strasse, [k.plz || adr.plz, k.ort || adr.ort].filter(Boolean).join(' '), k.telefon, k.email].filter(Boolean).map(String);
+  const kontakt = [p.vertrieb ? p.vertrieb.name : 'Ihr Vertriebsteam', B.name, `Beratung ${B.phone}`, p.vertrieb && p.vertrieb.email].filter(Boolean).map(String);
+  const kw = (CW - 14) / 2, zeilen = Math.max(Math.min(kunde.length, 5), kontakt.length, 3), kh = 34 + zeilen * 14;
+  ensure(kh);
+  [['Angefragt von', kunde.slice(0, 5)], ['Ihr Kontakt bei SCHÄFER', kontakt]].forEach(([t, ls], i) => {
+    const x = M + i * (kw + 14);
+    doc.round(x, y, kw, kh, 8, i ? C.soft : C.fill);
+    label(x + 16, y + 14, String(t), i ? C.brandInk : C.ink3);
+    /** @type {string[]} */ (ls).forEach((l, j) => T(x + 16, y + 28 + j * 14, doc.wrap(l, kw - 32, 9.5, j ? 'regular' : 'bold')[0] || '', { size: 9.5, bold: !j, color: j ? C.ink2 : C.ink }));
+  });
+  y += kh;
 
-  /* Ihre Auswahl */
-  if (p.merkmale.length) {
-    section('Ihre Auswahl');
-    const half = (CW - 20) / 2;
-    const rows = p.merkmale.filter(m => m.wertBezeichnung !== '' && m.wertBezeichnung !== null);
+  /* ---------- Ihre Ausführung ---------- */
+  const rows = p.merkmale.filter(m => m.wertBezeichnung !== '' && m.wertBezeichnung !== null);
+  if (rows.length) {
+    section('Ihre Ausführung');
+    const half = (CW - 28) / 2;
+    doc.line(M, y, M + half, y, C.hair, 0.8); if (rows.length > 1) doc.line(M + half + 28, y, R, y, C.hair, 0.8);
     for (let i = 0; i < rows.length; i += 2) {
       const pair = rows.slice(i, i + 2);
-      const lines = pair.map(m => wrap(String(m.wertBezeichnung), half - 4, 9.5, true));
-      const h = 12 + Math.max(...lines.map(l => l.length)) * 12 + 6;
+      const lines = pair.map(m => doc.wrap(String(m.wertBezeichnung), half * 0.56, 9.5, 'bold'));
+      const links = pair.map(m => doc.wrap(m.bezeichnung || m.merkmal, half * 0.4, 9, 'regular'));
+      const h = 12 + Math.max(...lines.map(l => l.length), ...links.map(l => l.length)) * 13;
       ensure(h);
-      pair.forEach((m, k) => {
-        const x = M + k * (half + 20);
-        doc.text(x, y, m.bezeichnung || m.merkmal, { size: 8, color: C.ink3 });
-        lines[k].forEach((l, j) => doc.text(x, y + 12 + j * 12, l, { size: 9.5, bold: true }));
+      pair.forEach((m, j) => {
+        const x = M + j * (half + 28);
+        links[j].forEach((l, n) => T(x, y + 8 + n * 13, l, { size: 9, color: C.ink3 }));
+        lines[j].forEach((l, n) => rechts(x + half, y + 8 + n * 13, l, { size: 9.5, bold: true, color: C.ink }));
+        doc.line(x, y + h, x + half, y + h, C.hair, 0.6);
       });
       y += h;
     }
   }
 
-  /* Positionen */
-  section('Positionen');
-  const col = { pos: M, txt: M + 30, mat: R - 230, qty: R - 140, sum: R };
-  const th = (s, x, right) => doc.text(right ? x - widthOf(s, 7.5, true) : x, y, s, { size: 7.5, bold: true, color: C.ink3 });
-  th('Pos.', col.pos); th('Bezeichnung', col.txt); th('Material', col.mat); th('Menge', col.qty + 30, true); th(preise ? 'Gesamt netto' : '', col.sum, true);
-  y += 14; doc.line(M, y - 3, R, y - 3);
-  for (const l of p.stueckliste) {
-    const t = wrap(l.bezeichnung, col.mat - col.txt - 14, 9, l.rolle === 'main');
-    const h = Math.max(1, t.length) * 12 + 7;
-    ensure(h);
-    doc.text(col.pos, y, String(l.position), { size: 9, color: C.ink3 });
-    t.forEach((s, j) => doc.text(col.txt, y + j * 12, s, { size: 9, bold: l.rolle === 'main' }));
-    doc.text(col.mat, y, l.material || '–', { size: 8.5, color: C.ink2 });
-    const q = String(l.menge); doc.text(col.qty + 30 - widthOf(q, 9), y, q, { size: 9 });
-    if (preise) { const s = eur(l.gesamtpreis); doc.text(col.sum - widthOf(s, 9), y, s, { size: 9 }); }
-    y += h; doc.line(M, y - 4, R, y - 4, '#EEF0F2', 0.5);
-  }
-  /* Summe */
-  ensure(70); y += 6;
-  doc.rect(M, y, CW, preise && p.preise.vollstaendig ? 58 : 44, C.soft);
-  if (preise && p.preise.vollstaendig) {
-    const rows = [['Summe netto', eur(p.preise.netto)], [`zzgl. MwSt. ${Math.round((p.preise.mwst || 0) * 100)} %`, eur((p.preise.brutto ?? 0) - (p.preise.netto ?? 0))]];
-    rows.forEach(([k, v], i) => { doc.text(M + 14, y + 10 + i * 13, k, { size: 9, color: C.ink2 }); doc.text(R - 14 - widthOf(v, 9), y + 10 + i * 13, v, { size: 9, color: C.ink2 }); });
-    const b = eur(p.preise.brutto); doc.text(M + 14, y + 38, 'Gesamt brutto', { size: 10.5, bold: true }); doc.text(R - 14 - widthOf(b, 13, true), y + 36, b, { size: 13, bold: true });
-    y += 70;
-  } else {
-    doc.text(M + 14, y + 11, 'Gesamtpreis: auf Anfrage', { size: 11, bold: true });
-    doc.text(M + 14, y + 27, 'Ihr persönliches Angebot mit Preisen, Lieferzeit und Montage erstellt unser Vertrieb.', { size: 8.5, color: C.ink2 });
-    y += 56;
+  /* ---------- Weitere Ansichten ---------- */
+  if (weitere.length) {
+    const n = weitere.length, w = (CW - 14 * (Math.min(n, 2) - 1)) / Math.min(n, 2), h = n === 1 ? 250 : 222;
+    section('Ansichten', h + 20);
+    weitere.forEach((b, i) => {
+      if (i && i % 2 === 0) { y += h + 30; ensure(h + 20); }
+      const x = M + (i % 2) * (w + 14);
+      bildIn(b.img, x, y, w, h, 16, b.grund);
+      T(x, y + h + 7, b.titel, { size: 8, color: C.ink3 });
+    });
+    y += h + 18;
   }
 
-  /* So geht es weiter */
-  if (p.vorgang.kommentar) { section('Ihre Nachricht an uns'); for (const l of wrap(p.vorgang.kommentar, CW, 9.5)) { ensure(13); doc.text(M, y, l, { size: 9.5, color: C.ink2 }); y += 13; } y += 6; }
-  section('So geht es weiter', 48 + 3 * 22);
-  const steps = ['Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.', 'Ihr persönlicher Ansprechpartner meldet sich innerhalb von zwei Werktagen.', 'Sie erhalten ein verbindliches Angebot mit Lieferzeit – auf Wunsch inklusive Montage.'];
-  steps.forEach((s, i) => {
-    ensure(20);
-    doc.rect(M, y - 1, 16, 16, C.brand); const n = String(i + 1); doc.text(M + 8 - widthOf(n, 9, true) / 2, y + 2.5, n, { size: 9, bold: true, color: '#FFFFFF' });
-    doc.text(M + 26, y + 2, s, { size: 9.5, color: C.ink2 }); y += 22;
+  /* ---------- Positionen ---------- */
+  section('Positionen', 70);
+  const col = { pos: M, txt: M + 32, mat: preise ? R - 235 : R - 170, qty: preise ? R - 96 : R, sum: R };
+  const kopf = () => {
+    label(col.pos, y, 'Pos.'); label(col.txt, y, 'Bezeichnung'); label(col.mat, y, 'Material');
+    const r = (x, s) => { const b = doc.w(s.toUpperCase(), 6.8, 'bold') + s.length * 0.75; label(x - b, y, s); };
+    r(col.qty, 'Menge'); if (preise) r(col.sum, 'Gesamt netto');
+    y += 14; doc.line(M, y, R, y, C.ink, 0.8);
+  };
+  kopf();
+  for (const l of p.stueckliste) {
+    const t = doc.wrap(l.bezeichnung, col.mat - col.txt - 16, 9.5, l.rolle === 'main' ? 'bold' : 'regular');
+    const h = Math.max(1, t.length) * 13 + 14;
+    if (y + h > BOTTOM) { header(false); kopf(); }
+    T(col.pos, y + 9, String(l.position), { size: 9, color: C.ink3 });
+    t.forEach((s, j) => T(col.txt, y + 9 + j * 13, s, { size: 9.5, bold: l.rolle === 'main', color: C.ink }));
+    T(col.mat, y + 9, doc.wrap(l.material || '–', (preise ? 110 : 130), 8.5, 'regular')[0], { size: 8.5, color: C.ink2 });
+    rechts(col.qty, y + 9, String(l.menge), { size: 9.5, color: C.ink });
+    if (preise) rechts(col.sum, y + 9, eur(l.gesamtpreis), { size: 9.5, color: C.ink });
+    y += h; doc.line(M, y, R, y, C.hair, 0.6);
+  }
+  const mitPreis = preise && p.preise.vollstaendig, bh = mitPreis ? 88 : 60;
+  ensure(bh + 20); y += 16;
+  doc.round(M, y, CW, bh, 8, C.soft);
+  if (mitPreis) {
+    [['Summe netto', eur(p.preise.netto)], [`zzgl. MwSt. ${Math.round((p.preise.mwst || 0) * 100)} %`, eur((p.preise.brutto ?? 0) - (p.preise.netto ?? 0))]]
+      .forEach(([a, v], i) => { T(M + 18, y + 15 + i * 16, a, { size: 9.5, color: C.ink2 }); rechts(R - 18, y + 15 + i * 16, v, { size: 9.5, color: C.ink2 }); });
+    doc.line(M + 18, y + 51, R - 18, y + 51, '#C5E5F6', 0.8);
+    T(M + 18, y + 62, 'Gesamt brutto', { size: 11, bold: true, color: C.ink }); rechts(R - 18, y + 60, eur(p.preise.brutto), { size: 14, bold: true, color: C.ink });
+  } else {
+    T(M + 18, y + 15, 'Preis auf Anfrage', { size: 12, bold: true, color: C.ink });
+    T(M + 18, y + 34, 'Ihr persönliches Angebot mit Preisen, Lieferzeit und auf Wunsch Montage erstellt unser Vertrieb.', { size: 9, color: C.ink2 });
+  }
+  y += bh;
+  // Typenschlüssel: Produkt und Ausführung in einer Zeile – für Rückfragen und die Auftragsbearbeitung
+  if (p.nummern.typenschluessel) { ensure(34); y += 14; label(M, y + 1.5, 'Typenschlüssel'); T(M + 82, y, p.nummern.typenschluessel, { size: 9, bold: true, color: C.ink2 }); y += 12; }
+
+  /* ---------- Nachricht und Ablauf ---------- */
+  if (p.vorgang.kommentar) { section('Ihre Nachricht an uns', 20); for (const l of doc.wrap(p.vorgang.kommentar, CW, 10, 'regular')) { ensure(15); T(M, y, l, { size: 10, color: C.ink2 }); y += 15; } }
+  section('So geht es weiter', 80);
+  const steps = [['Prüfung', 'Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.'], ['Persönlicher Kontakt', 'Ihr Ansprechpartner meldet sich innerhalb von zwei Werktagen.'], ['Verbindliches Angebot', 'Sie erhalten Ihr Angebot mit Lieferzeit – auf Wunsch mit Montage.']];
+  const sw = (CW - 36) / 3;
+  doc.line(M + 11, y + 11, M + 2 * (sw + 18) + 11, y + 11, '#BFE3F6', 1);
+  steps.forEach(([t, s], i) => {
+    const x = M + i * (sw + 18), n = String(i + 1);
+    doc.circle(x + 11, y + 11, 11, { stroke: '', fill: C.brand }); T(x + 11 - doc.w(n, 10, 'bold') / 2, y + 6.2, n, { size: 10, bold: true, color: '#FFFFFF' });
+    T(x, y + 32, t, { size: 10, bold: true, color: C.ink });
+    doc.wrap(s, sw - 6, 9, 'regular').forEach((l, j) => T(x, y + 47 + j * 13, l, { size: 9, color: C.ink2 }));
   });
-  footer();
+
+  /* ---------- Fußzeile auf jeder Seite ---------- */
+  for (let i = 0, n = doc.pageCount; i < n; i++) {
+    doc.setPage(i);
+    doc.line(M, PAGE_H - 52, R, PAGE_H - 52, C.hair, 0.8);
+    T(M, PAGE_H - 42, B.name, { size: 7.5, bold: true, color: C.ink2 });
+    T(M, PAGE_H - 31, `Beratung ${B.phone}`, { size: 7.5, color: C.ink3 });
+    rechts(R, PAGE_H - 42, `Seite ${i + 1} von ${n}`, { size: 7.5, color: C.ink2 });
+    rechts(R, PAGE_H - 31, 'Unverbindliche Konfiguration – verbindlich ist das Angebot unseres Vertriebs. Abbildungen ähnlich.', { size: 7.5, color: C.ink3 });
+  }
   return doc.build();
 }

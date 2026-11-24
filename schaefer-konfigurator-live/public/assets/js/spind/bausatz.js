@@ -7,7 +7,7 @@
    Verbreitert wird nur an den mitgelieferten Ebenen (dort ist das Blech eben) – Löcher und Kanten bleiben exakt.
    Inhalt
      1. Bausatz laden  2. Materialien (Pulverbeschichtung nach RAL, verzinkt, Buche)  3. Teile platzieren
-     Beispielbestückung (Stiefel, Handschuhe, Helm)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
+     Beispielbestückung (Jacke, Helm, Stiefel, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
      Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
    ===================================================================== */
 import * as THREE from 'three';
@@ -18,9 +18,9 @@ import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
-const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=1';   // Poly Haven, CC0 (tools/ba26-inhalt.mjs)
+const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=2';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
 let laden = null;
-/** Bausatz einmal laden: Name → { teile: [{ geo, mat }], extras }; dazu die Beispielbestückung (inhalt), falls ladbar */
+/** Bausatz einmal laden: Name → { teile: [{ geo, mat }], extras }; inhaltLaden() holt die Beispielbestückung nach */
 export function bausatzLaden(onProgress) {
   laden ||= (async () => {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -32,14 +32,15 @@ export function bausatzLaden(onProgress) {
       node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; liste.push({ geo: o.geometry, mat: o.material.name }); } });
       out.teile[node.name] = { liste, extras: node.userData || {} };
     }
-    try {
-      const inh = await loader.loadAsync(URL_INHALT);
-      out.inhalt = {};
+    // Beispielbestückung erst nach dem Spind laden – sie darf das erste Bild nicht aufhalten
+    out.inhaltLaden = () => out.inhaltVersprechen ||= loader.loadAsync(URL_INHALT).then(inh => {
+      const alle = {};
       for (const node of inh.scene.children) {
         node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; o.castShadow = true; o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 8; } });
-        out.inhalt[node.name] = node;
+        alle[node.name] = node;
       }
-    } catch (e) { console.warn('Beispielbestückung nicht geladen', e); }
+      out.inhalt = alle;
+    }).catch(e => { out.inhaltVersprechen = null; console.warn('Beispielbestückung nicht geladen', e); });
     return out;
   })();
   return laden;
@@ -107,8 +108,8 @@ function teil(B, name, farben, { x = 0, y = 0, z = 0, um = 0, symmetrisch = fals
 }
 
 /* ---------- Beispielbestückung ----------
-   Gummistiefel und Arbeitshandschuhe: echte Scans (Poly Haven, CC0). Schutzhelm: als ein Körper nachgebildet
-   (ovale Schale, Schirm vorn, Mittelgrat, umlaufende Krempe) in glänzendem ABS – etwa 20 × 24 × 13,5 cm. */
+   Gummistiefel und Arbeitshandschuhe: echte Scans (Poly Haven, CC0). Arbeitsjacke (Stoffsimulation) und Schutzhelm:
+   eigene Modelle aus tools/ba26-jacke.py. Im Modell mit Fächern übereinander ohne Jacke (zu niedrig). */
 function klon(node) { const c = node.clone(true); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return c; }
 /** Stiefelpaar, Spitzen nach vorn, nebeneinander auf dem Boden des Abteils (Breite w in m) */
 function stiefel(B, w) {
@@ -137,46 +138,29 @@ function handschuhe(B) {
   g.scale.setScalar(f);
   return g;
 }
-const HELMFARBEN = ['#ECEAE4', '#EDB800', '#E2E4E5'];
+const HELMFARBEN = ['#F1F0EC', '#F2B600'];
 const helmMat = new Map();
-let helmGeo = null;
-/** Schutzhelm: eine geschlossene Schale (Drehkörper, oval), Schirm vorn und Mittelgrat in die Form eingearbeitet */
-function helmGeometrie() {
-  // Profil von der Krone bis zur Krempenlippe (r = Abstand zur Achse, y = Höhe), Maße in Metern
-  const P = [];
-  for (let k = 0; k <= 40; k++) { const a = (k / 40) * Math.PI / 2; P.push([Math.sin(a) * 0.1, 0.036 + Math.cos(a) * 0.11 * (1 - 0.06 * Math.sin(a))]); }
-  P.push([0.104, 0.03], [0.112, 0.022], [0.117, 0.017], [0.118, 0.012], [0.113, 0.011], [0.106, 0.016]);
-  const geo = new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), 160);
-  const pos = geo.attributes.position, v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const r = Math.hypot(v.x, v.z), phi = Math.atan2(v.x, v.z);           // phi = 0: vorn (+z)
-    let nr = r, ny = v.y;
-    // Schirm: vorn zieht die Krempe weit heraus und neigt sich leicht nach unten
-    const vorn = Math.pow(Math.max(0, Math.cos(phi)), 3.2), krempe = THREE.MathUtils.smoothstep(0.034 - v.y, 0, 0.02);
-    nr += 0.03 * vorn * krempe; ny -= 0.008 * vorn * krempe;
-    // seitlich und hinten schmale, leicht gewölbte Krempe
-    nr += 0.004 * (1 - vorn) * krempe;
-    // Mittelgrat von vorn nach hinten über die Krone
-    const quer = Math.abs(v.x), grat = Math.exp(-Math.pow(quer / 0.007, 2)) * THREE.MathUtils.smoothstep(v.y, 0.06, 0.1);
-    nr += 0.0045 * grat; ny += 0.004 * grat * (r < 0.02 ? 1 : 0.6);
-    const f = r > 1e-6 ? nr / r : 1;
-    pos.setXYZ(i, v.x * f, ny, v.z * f * 1.17);
-  }
-  geo.computeVertexNormals(); geo.userData.shared = true;
-  return geo;
-}
-function helm(i) {
-  helmGeo ||= helmGeometrie();
+/** Schutzhelm in glänzendem ABS; Innenausstattung dunkel */
+function helm(B, i) {
+  const q = B.inhalt && B.inhalt.helm; if (!q) return null;
   const farbe = HELMFARBEN[i % HELMFARBEN.length];
-  if (!helmMat.has(farbe)) helmMat.set(farbe, new THREE.MeshPhysicalMaterial({ name: 'Schutzhelm ABS', color: farbe, roughness: 0.46, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.75, side: THREE.DoubleSide }));
-  const m = new THREE.Mesh(helmGeo, helmMat.get(farbe)); m.castShadow = true; m.receiveShadow = true;
-  const g = new THREE.Group(); g.name = 'Schutzhelm'; g.add(m);
+  if (!helmMat.has(farbe)) helmMat.set(farbe, new THREE.MeshPhysicalMaterial({ name: 'Schutzhelm ABS', color: farbe, roughness: 0.38, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.8, side: THREE.DoubleSide }));
+  helmMat.get('band') || helmMat.set('band', new THREE.MeshStandardMaterial({ name: 'Helmband', color: '#1B1D1F', roughness: 0.7 }));
+  const g = klon(q); g.name = 'Schutzhelm'; g.position.set(0, 0, 0);
+  g.traverse(o => { if (o.isMesh) o.material = helmMat.get(/band/i.test(o.name + (o.parent ? o.parent.name : '')) ? 'band' : farbe); });
+  return g;
+}
+/** Arbeitsjacke am Aufhänger: Nullpunkt = Haken, fällt etwa 75 cm; Breite w des Abteils in m */
+function jacke(B, art, w, gespiegelt) {
+  const q = B.inhalt && B.inhalt['jacke-' + art]; if (!q) return null;
+  const g = klon(q); g.name = 'Arbeitsjacke'; g.position.set(0, 0, 0);
+  g.scale.set((gespiegelt ? -1 : 1) * (w > 0.35 ? 1.18 : 1), 1, 1);
   return g;
 }
 
 /* ---------- 4. Aufbau ---------- */
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
+const HAKEN_Y = 1.336;   // Aufhänger der Jacke am mittleren Haken
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100);
 /**
  * @param {{ teile: Record<string, any>, extras: any }} B geladener Bausatz
@@ -253,16 +237,18 @@ export function aufbauen(B, a) {
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
   korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle)/.test(o.name)) o.userData.detail = true; });
 
-  // Beispielbestückung (abschaltbar): je Abteil abwechselnd Stiefel, Handschuhe, Schutzhelm
+  // Beispielbestückung (abschaltbar): je Abteil abwechselnd Jacke, Helm oder Handschuhe, Stiefel
   if (a.inhalt !== false) {
     const inhalt = new THREE.Group(); inhalt.name = 'Beispielbestückung'; inhalt.userData.detail = true; inhalt.userData.beispiel = true;
     const boden = (B.teile['boden-mitte'].extras.max || [0, 0.07])[1];
     const ablage = halb ? 0.883 + 0.0125 : fach.max[1];   // Hutboden bzw. Zwischenboden
+    const setzen = (o, x, y, z, dreh = 0) => { if (o) { o.position.set(x, y, z); o.rotation.y = dreh; inhalt.add(o); } };
     for (let i = 0; i < n; i++) {
       const x = mitte(i), art = i % 3;
-      if (art !== 2) { const st = stiefel(B, w); if (st) { st.position.set(x, boden, 0.02); inhalt.add(st); } }
-      if (art === 0 || art === 2) { const h = helm(i); h.position.set(x + (art === 2 ? -0.01 : 0.005), ablage, 0.02); h.rotation.y = art === 2 ? -0.35 : 0.25; inhalt.add(h); }
-      if (art >= 1) { const hs = handschuhe(B); if (hs) { hs.position.set(x + (art === 2 ? 0.0 : 0.01), art === 2 && !halb ? boden : ablage, art === 2 ? 0.1 : -0.05); hs.rotation.y = art === 2 ? 0.6 : -0.2; inhalt.add(hs); } }
+      if (!halb) setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x, HAKEN_Y, -0.006);
+      if (art !== 1 || halb) setzen(stiefel(B, w), x, boden, 0.04);
+      if (art === 1) setzen(handschuhe(B), x + 0.01, ablage, 0.02, -0.25);
+      else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, art === 2 ? -0.4 : 0.32);
     }
     korpus.add(inhalt);
   }
@@ -291,8 +277,13 @@ export function aufbauen(B, a) {
   root.traverse(o => { if (/^(seite-|sitzbank|fuss|Sockel)/.test(o.name)) box.expandByObject(o); });
   root.userData.dims = { w: Math.round(W * 1000), h: Math.round(box.max.y * 1000), d: Math.round((box.max.z - box.min.z) * 1000) };
   root.userData.anims = anims;
-  // Innenansicht fast frontal, leicht von links oben: die Türen stehen nach 100° als schmale Kanten und verdecken kein Abteil
-  root.userData.views = [{ id: 'innen', name: 'Innenraum', open: true, dir: [-0.2, 0.14, 1] }];
+  // Innenansicht aus der Richtung der offenen Türen (100°, Band rechts): sie stehen als schmale Kanten und verdecken kein Abteil
+  root.userData.views = [{ id: 'innen', name: 'Innenraum', open: true, dir: [0.05 * richtung, 0.1, 1] },
+    // Ansichten nur für die Bildermappe
+    { id: 'offen', name: 'Perspektive offen', open: true, dir: [-0.42 * richtung, 0.2, 1] },
+    { id: 'schloss', name: 'Schloss', target: [mitte(1) - tv.mitteX + (tv.schloss ? tv.schloss[0] : 0), y0 + lagen.at(-1).y, 0.25], span: 0.42, dir: [0.55, 0.16, 1] },
+    { id: 'ablage', name: 'Innenraum nah', open: true, target: [mitte(1), y0 + (halb ? 1.0 : 1.28), 0.02], span: 0.86, dir: [0.02 * richtung, 0.08, 1] },
+  ];
   root.userData.masse = { breite: root.userData.dims.w, hoehe: root.userData.dims.h, tiefe: root.userData.dims.d };
   return root;
 }

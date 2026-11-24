@@ -151,6 +151,7 @@ async function neuAufbauen() {
   try { gruppe = aufbauen(S.bausatz, aufbauWerte()); }
   catch (e) { console.error(e); toast('Diese Ausführung kann nicht dargestellt werden.', 'fehler'); return; }
   await Stage.prepare(gruppe);
+  await renderKette;   // laufendes Rendering erst fertigstellen
   if (nr !== bauNr) { Stage.disposeGroup(gruppe); return; }
   Stage.setContent(gruppe);
   S.masse = gruppe.userData.masse; S.gruppe = gruppe;
@@ -163,6 +164,7 @@ async function neuAufbauen() {
   zusammenfassungAktualisieren();
   Float?.check();
 }
+const inhaltNachladen = () => S.bausatz?.inhaltLaden().then(() => { if (UI.inhalt) neuAufbauen(); });
 let bauTimer = 0;
 const bauPlanen = () => { clearTimeout(bauTimer); bauTimer = setTimeout(neuAufbauen, 40); };
 function ansichtenZeichnen() {
@@ -171,7 +173,10 @@ function ansichtenZeichnen() {
 function zeigeAnsicht(id) {
   ansicht = id; Stage.applyShot(id, { dur: reduziert() ? 0 : 'auto' });
   S.tueren = id === 'open'; tuerKnopf();
-  $$('#ansichten .pt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shot === id)));
+  $$('#ansichten .pt').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.shot === id));
+    if (b.dataset.shot === id) { const g = b.parentElement; g.scrollTo({ left: b.offsetLeft - g.offsetLeft - (g.clientWidth - b.offsetWidth) / 2, behavior: reduziert() ? 'auto' : 'smooth' }); }
+  });
 }
 function tuerKnopf() { const b = $('#tuerKnopf'); b.setAttribute('aria-pressed', String(S.tueren)); $('span', b).textContent = S.tueren ? 'Türen schließen' : 'Türen öffnen'; }
 // Bemaßung: Breite, Höhe, Tiefe außen (wie im allgemeinen Konfigurator)
@@ -194,7 +199,7 @@ function szeneZeichnen() {
   $('#szene').innerHTML = `<div class="sz-kopf"><b>Szene anpassen</b><button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div>
     <div class="sz-reihe"><span class="sz-l">Hintergrund</span><div class="sz-bgs">${UMGEBUNGEN.map(u => `<button type="button" class="sz-bg" data-umgebung="${u.k}" aria-pressed="${UI.umgebung === u.k}"><i style="background:${u.bg}"></i><span>${u.t}</span></button>`).join('')}</div></div>
     <div class="sz-raster">
-      <div class="sz-reihe"><span class="sz-l">Maße</span>${seg('masse', [[0, 'Aus'], [1, 'An']], UI.masse ? 1 : 0)}</div>
+      <div class="sz-reihe"><span class="sz-l">Bemaßung</span>${seg('masse', [[0, 'Aus'], [1, 'An']], UI.masse ? 1 : 0)}</div>
       <div class="sz-reihe"><span class="sz-l">Beispielbestückung</span>${seg('inhalt', [[0, 'Aus'], [1, 'An']], UI.inhalt ? 1 : 0)}</div>
       <div class="sz-reihe breit"><span class="sz-l">Darstellungsqualität</span>${seg('qualitaet', Object.entries(QUALITAET), GFX.quality.level)}</div>
     </div>`;
@@ -202,7 +207,8 @@ function szeneZeichnen() {
 function popover(id, knopf, an) {
   const el = $(id), b = $(knopf), auf = an ?? el.hidden;
   for (const [p, k] of [['#szene', '#szeneKnopf'], ['#ladeliste', '#ladeKnopf']]) if (p !== id && !$(p).hidden) { $(p).hidden = true; $(k).setAttribute('aria-expanded', 'false'); }
-  if (auf) { if (id === '#szene') szeneZeichnen(); else ladelisteZeichnen(); }
+  // schmal: Blatt von unten über der ganzen Seite, sonst Fenster in der Bühne (auch im Vollbild)
+  if (auf) { (matchMedia('(max-width: 920px)').matches ? document.body : $('#stageWrap')).append(el); if (id === '#szene') szeneZeichnen(); else ladelisteZeichnen(); }
   el.hidden = !auf; b.setAttribute('aria-expanded', String(auf));
   if (auf && !reduziert()) el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
@@ -221,7 +227,7 @@ function buehneStarten() {
     if (t.hasAttribute('data-szene-zu')) { popover('#szene', '#szeneKnopf', false); return; }
     if (t.dataset.umgebung) umgebungSetzen(t.dataset.umgebung);
     else if (t.dataset.masse !== undefined) { UI.masse = t.dataset.masse === '1'; masseZeichnen(); szeneZeichnen(); }
-    else if (t.dataset.inhalt !== undefined) { UI.inhalt = t.dataset.inhalt === '1'; LS.set('ks-inhalt', UI.inhalt ? '1' : '0'); bauPlanen(); szeneZeichnen(); }
+    else if (t.dataset.inhalt !== undefined) { UI.inhalt = t.dataset.inhalt === '1'; LS.set('ks-inhalt', UI.inhalt ? '1' : '0'); if (UI.inhalt) inhaltNachladen(); else bauPlanen(); szeneZeichnen(); }
     else if (t.dataset.qualitaet) { GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); toast(`Darstellungsqualität: ${QUALITAET[t.dataset.qualitaet]}${t.dataset.qualitaet === 'standard' ? ' – schont ältere Grafikkarten' : t.dataset.qualitaet === 'ultra' ? ' – maximale Detailtiefe' : ''}`); }
   });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#szene, #szeneKnopf, #ladeliste, #ladeKnopf')) { popover('#szene', '#szeneKnopf', false); popover('#ladeliste', '#ladeKnopf', false); } });
@@ -252,7 +258,7 @@ function ladelisteZeichnen() {
     <div role="menu" class="ll">
       ${e('png4k', ICON.bild, 'Bild in 4K', 'Aktueller Blickwinkel, 3840 × 2160 Pixel')}
       ${e('png8k', ICON.bild, 'Bild in 8K', 'Für Druck und große Formate, 7680 × 4320 Pixel')}
-      ${e('mappe', ICON.mappe, 'Bildermappe', 'Sechs Ansichten in hoher Auflösung als ZIP')}
+      ${e('mappe', ICON.mappe, 'Bildermappe', 'Elf Ansichten, Details und Raumbilder als ZIP')}
       ${e('glb', ICON.wuerfel, '3D-Modell (GLB)', 'Vereinfacht, für Planung und Präsentation')}
       ${e('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell für iPhone und iPad', istIOS() ? 'Spind maßstabsgetreu in den Raum stellen' : 'USDZ-Datei für die Ansicht in AR')}
     </div>`;
@@ -298,13 +304,13 @@ let renderKette = Promise.resolve();
 const nacheinander = fn => { const job = renderKette.then(fn); renderKette = job.catch(() => {}); return job; };
 /* Produktbild für Zusammenfassung, Anfrage, E-Mail und Angebotsunterlagen: Perspektive, freigestellt (unabhängig vom
    gewählten Hintergrund), Türen geschlossen, mittig mit gleichmäßigem Rand */
-function produktbild(w, h, { samples = 12 } = {}) {
+function produktbild(w, h, { samples = 12, shot = 'hero', qualitaet = 0.9 } = {}) {
   return nacheinander(async () => {
     const offen = Stage.Doors.list.map(d => [d, d.target, d.ang]);
-    Stage.setDoors('closed', true, true);
+    Stage.setDoors(Stage.shotDoors(shot) || 'closed', true, true);
     try {
-      const roh = await Stage.renderBlob(Math.round(w * 1.5), Math.round(h * 1.5), { pose: Stage.shotPose('hero', w / h), samples, transparent: true });
-      return await zentriert(roh, w, h, { rand: 0.07 });
+      const roh = await Stage.renderBlob(Math.round(w * 1.5), Math.round(h * 1.5), { pose: Stage.shotPose(shot, w / h), samples, transparent: true });
+      return await zentriert(roh, w, h, { rand: 0.07, qualitaet });
     } finally {
       for (const [d, t, a] of offen) { d.target = t; d.ang = a; d.anim.value = a; d.set(a); }
       Stage.invalidate();
@@ -335,26 +341,26 @@ async function laden(art) {
     const zip = await arbeiten('Bildermappe wird erstellt …', fortschritt => nacheinander(async () => {
       const { zipSync } = await import('three/addons/libs/fflate.module.js');
       const offen = Stage.Doors.list.map(d => [d, d.target, d.ang]);
-      const BILDER = [['hero', '01_Perspektive'], ['front', '02_Front'], ['open', '03_Innenraum'], ['side', '04_Seite'], ['top', '05_Von-oben'], ['back', '06_Rueckseite']];
-      const dateien = {}, studio = UI.umgebung === 'studio', leiste = $('#pillTools');
-      // Studio: freigestellt und exakt mittig auf ruhigem Grund · Raum: ganzes Bild, Spind in der Bildmitte
+      // frei = freigestellt, exakt mittig auf ruhigem Grund · nah = Detail, füllt das Bild · raum = ganzes Bild im Raum
+      const raum = UI.umgebung === 'studio' ? 'umkleide' : UI.umgebung;
+      const BILDER = [['hero', 'Perspektive', 'frei'], ['v-offen', 'Perspektive-offen', 'frei'], ['front', 'Front', 'frei'], ['open', 'Innenraum', 'frei'], ['side', 'Seite', 'frei'],
+        ['top', 'Von-oben', 'frei'], ['back', 'Rueckseite', 'frei'], ['v-schloss', 'Detail-Schloss', 'nah'], ['v-ablage', 'Detail-Innenraum', 'nah'],
+        ['hero', 'Raum-Perspektive', 'raum'], ['open', 'Raum-Innenraum', 'raum']].filter(([id]) => Stage.shots[id]);
+      const dateien = {}, leiste = $('#pillTools');
       leiste.style.visibility = 'hidden';   // die Werkzeugleiste verschiebt sonst den Bildausschnitt
       try {
-        for (const [k, [id, name]] of BILDER.entries()) {
-          if (!Stage.shots[id]) continue;
+        for (const [k, [id, name, art]] of BILDER.entries()) {
           Stage.setDoors(Stage.shotDoors(id) || 'closed', true, true);
-          const p = q => fortschritt((k + q) / BILDER.length);
-          if (studio) {
-            const roh = await Stage.renderBlob(3200, 2400, { pose: Stage.shotPose(id, 4 / 3), samples: 32, transparent: true, onProgress: p });
-            const bild = await zentriert(roh, 2560, 1920, { rand: 0.07, typ: 'png' });
-            dateien[`${name}.png`] = new Uint8Array(await bild.arrayBuffer());
-          } else {
-            const roh = await Stage.renderBlob(2560, 1920, { pose: Stage.shotPose(id, 4 / 3), samples: 32, onProgress: p });
-            dateien[`${name}.png`] = new Uint8Array(await roh.arrayBuffer());
-          }
+          const p = q => fortschritt((k + q) / BILDER.length), soll = art === 'raum' ? raum : 'studio';
+          if (Stage.env !== soll) Stage.setEnvironment(soll);
+          const pose = Stage.shotPose(id, 4 / 3);
+          const roh = art === 'frei' ? await Stage.renderBlob(3200, 2400, { pose, samples: 32, transparent: true, onProgress: p }) : await Stage.renderBlob(2560, 1920, { pose, samples: 32, onProgress: p });
+          const bild = art === 'frei' ? await zentriert(roh, 2560, 1920, { rand: 0.07, typ: 'png' }) : roh;
+          dateien[`${zwei(k + 1)}_${name}.png`] = new Uint8Array(await bild.arrayBuffer());
         }
       } finally {
         leiste.style.visibility = '';
+        Stage.setEnvironment(UI.umgebung);
         for (const [d, t, a] of offen) { d.target = t; d.ang = a; d.anim.value = a; d.set(a); }
         Stage.invalidate();
       }
@@ -384,10 +390,10 @@ async function laden(art) {
   }
 }
 function beschreibung() {
-  const zeilen = S.def.characteristics.filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
-  return ['SCHÄFER Betriebseinrichtungen – Kleiderspind BA26', '', titelText(), `Konfigurationscode: ${code()}`, `Typenschlüssel: ${typ()}`,
+  const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
+  return ['SCHÄFER Betriebseinrichtungen – Kleiderspind BA26', '', titelText(), `Konfigurationscode: ${code()}`,
     S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, '', `Konfiguration öffnen: ${location.origin}/?code=${code()}`,
-    '', 'Die Beispielbestückung (Stiefel, Handschuhe, Helm) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
+    '', 'Die Beispielbestückung (Jacke, Helm, Stiefel, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
 }
 
 /* ---------- 5. Schritte und Auswahl ---------- */
@@ -509,13 +515,10 @@ function zusammenfassungHtml() {
       <figure class="zus-bild"><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure>
       <div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div>
       <dl class="zus-liste">${zeilen}</dl>
-      <div class="codes">
-        <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button></div>
-        <div class="code-feld"><small>Typenschlüssel</small><b class="typ" id="zusTyp">${esc(typ())}</b></div>
-      </div>
+      <div class="codes"><div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button></div></div>
       <p class="code-hinweis">Mit dem Konfigurationscode öffnen Sie diese Ausführung jederzeit wieder („Code eingeben“) – auch unser Vertrieb findet sie damit sofort.</p>
     </div>
-    <div class="zus-laden"><span class="zl-t">Herunterladen</span><div class="zl-reihe">${ld('mappe', ICON.mappe, 'Bildermappe')}${ld('png4k', ICON.bild, 'Bild 4K')}${ld('glb', ICON.wuerfel, '3D-Modell')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell')}</div></div>
+    <div class="zus-laden"><span class="zl-t">Herunterladen</span><div class="zl-reihe">${ld('mappe', ICON.mappe, 'Bildermappe')}${ld('png4k', ICON.bild, 'Bild in 4K')}${ld('png8k', ICON.bild, 'Bild in 8K')}${ld('glb', ICON.wuerfel, '3D-Modell')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell')}</div></div>
     <div class="zus-aktion"><button class="btn voll breit gross" type="button" data-akt="anfragen">${ICON.anfrage} Unverbindlich anfragen</button><small>Kostenlos und unverbindlich – Sie erhalten ein Angebot für genau diese Ausführung.</small></div>`;
 }
 let bildTimer = 0, bildNr = 0;
@@ -531,7 +534,6 @@ function zusammenfassungAktualisieren() {
   if ($('#zusCode')) codeRegistrieren();
   if ($('#zusMasse')) $('#zusMasse').textContent = masseText();
   if ($('#zusCode')) $('#zusCode').textContent = code();
-  if ($('#zusTyp')) $('#zusTyp').textContent = typ();
   if ($('#anfrageCode')) $('#anfrageCode').textContent = code();
   bildAktualisieren();
 }
@@ -553,7 +555,7 @@ function anfrageHtml() {
       <p>Eine Bestätigung mit Ihrer Konfiguration und den Angebotsunterlagen ist per E-Mail an <b>${esc(S.gesendet.email)}</b> unterwegs. Unser Vertrieb meldet sich mit einem unverbindlichen Angebot.</p>
       <div class="af-knoepfe"><button class="btn rand" type="button" data-af="neu">Weitere Konfiguration anfragen</button><button class="btn voll" type="button" data-af="zu">Fertig</button></div></div>`;
   }
-  const f = S.formular, zeilen = S.def.characteristics.filter(sichtbar).map(ch => `<li><span>${esc(ch.name)}</span><b>${esc(anzeigeWert(ch, S.werte[ch.id]))}</b></li>`).join('');
+  const f = S.formular, zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `<li><span>${esc(ch.name)}</span><b>${esc(anzeigeWert(ch, S.werte[ch.id]))}</b></li>`).join('');
   return `<form class="af" id="anfrage" novalidate>
     <header class="af-kopf"><div><p class="marke">Unverbindliche Anfrage</p><h2 id="anfrageTitel">${esc(titelText())}</h2></div><button class="sz-zu" type="button" data-af="zu" aria-label="Schließen">${ICON.x}</button></header>
     <div class="af-raster">
@@ -615,10 +617,14 @@ async function senden() {
   try {
     let bild = '';
     try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
+    const bilder = [];
+    for (const [shot, titel] of [['front', 'Front'], ['open', UI.inhalt ? 'Innenraum mit Beispielbestückung' : 'Innenraum']]) {
+      try { const b = await produktbild(900, 900, { samples: 14, shot, qualitaet: 0.86 }); if (b.length <= 220000) bilder.push({ titel, bild: b }); } catch { /* ohne diese Ansicht */ }
+    }
     const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/);
     const istPlz = /^\d{4,5}$/.test(plz || '');
     const r = await api('/api/anfrage', { method: 'POST', body: {
-      productId: PRODUKT, values: S.werte, title: titelText(), quantity: Math.max(1, Math.min(999, Number(d.menge) || 1)), kommentar: String(d.kommentar || '').trim(), thumb: bild,
+      productId: PRODUKT, values: S.werte, title: titelText(), quantity: Math.max(1, Math.min(999, Number(d.menge) || 1)), kommentar: String(d.kommentar || '').trim(), thumb: bild, bilder,
       kontakt: { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() },
       einwilligung: true, website: $('#fWeb').value } });
     S.gesendet = { vorgang: r.vorgang, email: d.email.trim(), code: r.nummer || code() };
@@ -745,6 +751,7 @@ async function start() {
   try {
     S.bausatz = await bausatzLaden(p => { const b = $('#ladeBalken'); if (b) b.style.width = Math.round(p * 100) + '%'; });
     await neuAufbauen();
+    if (UI.inhalt) inhaltNachladen();
   } catch (e) {
     console.error(e);
     $('#ladeText').textContent = 'Das 3D-Modell konnte nicht geladen werden. Ihre Auswahl funktioniert trotzdem – bitte die Seite später neu laden.';
