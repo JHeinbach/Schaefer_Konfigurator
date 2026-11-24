@@ -1,3 +1,11 @@
+<!-- claude:kleiderspind-feinschliff-20261124:start -->
+## Kleiderspind BA26: Szene, Downloads, E-Mails und Angebotsunterlagen – 24.11.2026, Claude Code
+
+- **Auftrag (Jakob):** Menü für Maße, Umgebung und Qualität zurück; Handy-Vorschaufenster; Zusammenfassung und Anfrage trennen; gesperrte Felder mit „i“; „Alles untereinander“ mit Boxen; 3D-/AR-/4K-/8K-/Bildermappen-Downloads; realistische Beispielbestückung, Schloss dreht mit; E-Mails und Unterlagen hochwertig, interner Typenschlüssel in der E-Mail.
+- **Umsetzung:** `public/assets/js/spind/`, `tools/ba26-jacke.py` (Jacke als Stoffsimulation), `tools/ba26-inhalt.mjs`, `server/lib/pdf-angebot.js` + `pdf-schrift.js` (Open Sans im PDF), `mail-vorlagen.js` Abschnitt 6.
+- **Stand:** Branch `feat/kleiderspind-feinschliff`, Pull Request offen, noch nicht live.
+<!-- claude:kleiderspind-feinschliff-20261124:end -->
+
 <!-- claude:gesamt-ueberarbeitung-20261113:start -->
 ## Eine Gestaltung, Mitarbeiterbereich neu geordnet, SAP-Plan und Produktblatt, Bearbeiten-Modus Betriebseinrichtung – 13.11.2026, Claude Code
 
@@ -30,10 +38,3 @@
 - **Stand:** PR #68, am 12.11.2026 nach `main` gemergt (live).
 <!-- claude:intern-rework-20261110:end -->
 
-<!-- claude:pim-einspielen-20261110:start -->
-## ANTEROS-Daten in einem Schritt einspielen – 10.11.2026 (Europe/Berlin), Claude Code
-
-- **Auftrag (Jakob):** Exporte einspielen, Grundprodukte und Zubehör stehen fest; neue Exporte ziehen Preise und entfallene Ausführungen von selbst nach; Zubehör in Konfigurationsgruppen; KI darf verwalten.
-- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/ANTEROS-IMPORT.md`, Abschnitt „Kurz: Daten einspielen“. Migration 0017, `npm run anteros`.
-- **Stand:** PR #67, am 12.11.2026 nach `main` gemergt (live); Migration 0017 läuft beim ersten Aufruf.
-<!-- claude:pim-einspielen-20261110:end -->

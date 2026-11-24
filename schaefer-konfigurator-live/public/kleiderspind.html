@@ -13,9 +13,11 @@
 <meta property="og:description" content="Abteile, Unterbau und Farben wählen und den Kleiderspind in 3D ansehen – unverbindlich anfragen.">
 <!-- Kleiderspind BA26: schlanker Einzelprodukt-Konfigurator (Startseite). Alle Laufzeitdateien vom eigenen Server. -->
 <link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/modelle/ba26-bausatz.glb?v=3" as="fetch" crossorigin>
+<link rel="preload" href="/assets/modelle/ba26-bausatz.glb?v=4" as="fetch" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
-<link rel="stylesheet" href="/assets/css/kleiderspind.css?v=1">
+<link rel="stylesheet" href="/assets/css/kleiderspind.css?v=3">
+<link rel="stylesheet" href="/assets/css/mobile.css">
+<link rel="stylesheet" href="/assets/css/kleiderspind-mobil.css?v=2">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 <script>
 /* Ansicht vor dem ersten Bild festlegen (kein Umspringen): ?ansicht=liste|schritte, sonst gespeicherte Wahl */
@@ -28,7 +30,7 @@
 })();
 </script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
-<script type="module" src="/assets/js/spind/app.js?v=1"></script>
+<script type="module" src="/assets/js/spind/app.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
@@ -41,11 +43,11 @@
   <a class="kopf-tel" href="tel:+492741283770"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Beratung <b>+49 2741 283-770</b></span></a>
 </header>
 
-<div class="leiste" role="region" aria-label="Konfiguration">
+<div class="leiste cbar" id="cbar" role="region" aria-label="Konfiguration">
   <div class="leiste-l">
-    <button class="lk" type="button" data-akt="teilen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Teilen</span></button>
-    <button class="lk" type="button" data-akt="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span>Code eingeben</span></button>
-    <button class="lk" type="button" data-akt="neu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Neu beginnen</span></button>
+    <button class="lk" type="button" data-akt="teilen" title="Link zu dieser Konfiguration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Teilen</span></button>
+    <button class="lk" type="button" data-akt="code" title="Gespeicherte Konfiguration öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span>Code eingeben</span></button>
+    <button class="lk" type="button" data-akt="neu" title="Mit der Grundausführung neu beginnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Neu beginnen</span></button>
   </div>
   <div class="leiste-r">
     <div class="preis"><small>Angebot durch SCHÄFER</small><b>Auf Anfrage</b></div>
@@ -55,18 +57,28 @@
 </div>
 
 <main class="arbeit">
-  <section class="buehne-spalte" aria-label="3D-Ansicht">
+  <section class="stage-col buehne-spalte" aria-label="3D-Ansicht">
+    <div class="stage-slot" aria-hidden="true">3D-Ansicht im Fenster</div>
+    <div class="stage-shadow" aria-hidden="true"></div>
     <div class="stage-wrap" id="stageWrap">
       <div id="stage"></div>
       <div id="stageLabels"></div>
       <div class="lader" id="stageLoader" role="status"><div><i class="kreis"></i><span id="ladeText">3D-Modell wird geladen …</span><span class="balken"><i id="ladeBalken"></i></span></div></div>
-      <div class="pill-tools" role="toolbar" aria-label="Ansicht">
+      <div class="szene" id="szene" hidden></div>
+      <div class="ladeliste" id="ladeliste" hidden></div>
+      <div class="pill-tools" id="pillTools" role="toolbar" aria-label="Ansicht">
+        <button class="pt" type="button" id="szeneKnopf" aria-expanded="false" aria-controls="szene" title="Hintergrund, Maße, Darstellungsqualität"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Szene</span></button>
+        <span class="pt-trenner" aria-hidden="true"></span>
         <div class="pt-gruppe" id="ansichten"></div>
         <span class="pt-trenner" aria-hidden="true"></span>
         <button class="pt" type="button" id="tuerKnopf" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h9v18M15 21h4M5 21H3M15 3l4 2v14l-4 2"/></svg><span>Türen öffnen</span></button>
-        <button class="pt nur-icon" type="button" id="vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="pt nur-icon" type="button" id="ladeKnopf" aria-expanded="false" aria-controls="ladeliste" aria-label="Bilder und 3D-Modell herunterladen" title="Bilder und 3D-Modell herunterladen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+        <button class="pt nur-icon" type="button" id="vollbild" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
+      <div class="float-ctl" id="floatCtl"><button class="fc-btn fc-full" type="button" data-float="full" aria-label="3D-Ansicht groß anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="fc-grip" data-float="grip" role="button" aria-label="Fenster verschieben (ziehen)"><i></i></div><button class="fc-btn fc-park" type="button" data-float="park" aria-label="Fenster an den Rand legen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
     </div>
+    <button class="stage-close" id="stageClose" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Zur Auswahl</button>
+    <button class="float-tab" id="floatTab" type="button" aria-label="3D-Ansicht wieder einblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
     <p class="buehne-hinweis">Ziehen zum Drehen · Zwei Finger oder Mausrad zum Zoomen</p>
   </section>
 
@@ -90,12 +102,19 @@
         <a href="/portal">Kundenportal</a>
         <a href="/intern">Mitarbeiterbereich</a>
       </nav>
-      <p class="fuss-klein">© SCHÄFER Betriebseinrichtungen · Abbildungen können vom Lieferumfang abweichen.</p>
+      <nav class="fuss-links klein" aria-label="Rechtliches">
+        <a href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_blank" rel="noopener">Impressum</a>
+        <a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a>
+        <a href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_blank" rel="noopener">Kontakt</a>
+      </nav>
+      <p class="fuss-klein">© SCHÄFER Betriebseinrichtungen · Abbildungen können vom Lieferumfang abweichen; die Beispielbestückung gehört nicht zum Lieferumfang.</p>
     </footer>
   </section>
 </main>
 
+<dialog class="anfrage" id="anfrageDialog" aria-labelledby="anfrageTitel"></dialog>
 <div class="toast-ort" id="toasts" role="status" aria-live="polite"></div>
+<div class="arbeitet" id="arbeitet" hidden><div><i class="kreis"></i><b id="arbeitetText">Bild wird berechnet …</b><span class="balken"><i id="arbeitetBalken"></i></span></div></div>
 
 <div class="fehler-seite" id="fehlerSeite" hidden>
   <div>
