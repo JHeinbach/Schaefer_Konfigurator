@@ -256,7 +256,7 @@ function toggleMeMenu() {
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
     <span class="lbl">Darstellung</span><div class="seg-mini" role="group" aria-label="Darstellung">${[['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'System']].map(([k, n]) => `<button type="button" data-theme-set="${k}" aria-pressed="${themeChoice() === k}">${n}</button>`).join('')}</div>${BEREICH === 'rack'
       ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a>${hasArea('betrieb') ? `<a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>` : ''}`
-      : `<a role="menuitem" href="/" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
+      : `<a role="menuitem" href="/konfigurator" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
   const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), out: () => leaveAndLogout() };
@@ -288,7 +288,7 @@ function renderLogin(tab = 'login') {
       <button class="btn primary lg block" style="margin-top:8px">${reg ? 'Konto beantragen' : 'Anmelden'}</button>
       <p class="small muted" style="margin-top:18px">${reg ? 'Nach dem Absenden erhalten Sie einen 6-stelligen Code per E-Mail. Die Verwaltung sieht Ihre Anfrage danach unter „Team & Freischaltung“.' : 'Noch kein Konto? Oben „Konto beantragen“ wählen.'}</p>
       <p class="small" style="margin-top:8px">Code per E-Mail erhalten? <button type="button" class="lnk" id="codeIn">Code aus E-Mail eingeben</button></p>
-      <p class="small" style="margin-top:8px"><a href="/">Zum Konfigurator</a> · <a href="/portal">Kundenportal</a></p>
+      <p class="small" style="margin-top:8px"><a href="/konfigurator">Zum Konfigurator</a> · <a href="/portal">Kundenportal</a></p>
     </form>`);
   $$('[data-tab]').forEach(b => b.onclick = () => renderLogin(b.dataset.tab));
   if (!reg) $('#forgot').onclick = () => forgotPassword({ bereich: 'mitarbeiter', email: $('#u').value.trim() });

@@ -9,6 +9,7 @@ export const DEFAULT_COLORS = {
   '3000': { name: 'Feuerrot', hex: '#A72920' }, '3003': { name: 'Rubinrot', hex: '#9B1B24' }, '3020': { name: 'Verkehrsrot', hex: '#C1121C' },
   '5010': { name: 'Enzianblau', hex: '#0E4C92' }, '5012': { name: 'Lichtblau', hex: '#3B83BD' }, '5015': { name: 'Himmelblau', hex: '#1E6FB0' },
   '6011': { name: 'Resedagrün', hex: '#587F40' }, '6018': { name: 'Gelbgrün', hex: '#57A639' }, '6016': { name: 'Türkisgrün', hex: '#00694C' }, '6024': { name: 'Verkehrsgrün', hex: '#008754' },
+  '6027': { name: 'Lichtgrün', hex: '#7EBAB5' },
   '7016': { name: 'Anthrazitgrau', hex: '#3A3E41' }, '7021': { name: 'Schwarzgrau', hex: '#2F3234' }, '7035': { name: 'Lichtgrau', hex: '#CDCFCC' },
   '7012': { name: 'Basaltgrau', hex: '#575D5E' }, '7024': { name: 'Graphitgrau', hex: '#45494E' }, '9003': { name: 'Signalweiß', hex: '#ECECE7' },
   '9005': { name: 'Tiefschwarz', hex: '#0E0E10' }, '9006': { name: 'Weißaluminium', hex: '#C4C7C8', metallic: true }, '9007': { name: 'Graualuminium', hex: '#8F8F8C', metallic: true },

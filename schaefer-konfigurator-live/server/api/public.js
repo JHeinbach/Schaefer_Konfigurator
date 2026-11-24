@@ -25,6 +25,9 @@ import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
 import { sendRequestMails } from '../lib/anfrage-mails.js';
 
+/** Produkte mit eigener Konfigurator-Seite (public/<seite>.html) */
+const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26': '/kleiderspind' });
+
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
 
@@ -59,6 +62,9 @@ export function registerPublic(r) {
     }
     else if (user && user.kind === 'staff' && canArea(user, p.area)) def = await catalog.draftDefinition(p.id);
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { hinweis: 'Es wird gerade überarbeitet. Bitte später erneut versuchen.', code: 'nicht_veroeffentlicht' });
+    // Produkte mit eigener Seite (schlanker Einzelkonfigurator): Kunden landen dort statt in der allgemeinen Ansicht;
+    // Mitarbeiter bleiben (Bearbeiten-Modus, Vorschau). Die eigene Seite liest dieselben Daten und ignoriert den Verweis.
+    if (EIGENE_SEITE[p.id] && !(user && user.kind === 'staff')) def = { ...def, externalUrl: EIGENE_SEITE[p.id] };
     const discount = user && user.kind === 'kunde' ? (user.rabatt || 0) / 100 : 0;
     // Entwurfsvorschau (nur Mitarbeiter, Produkt-Assistent) zeigt immer die Preise – dort werden Preistabellen geprüft
     const preiseSichtbar = query.get('entwurf') === '1' || kundensicht.preiseSichtbar(await kundensicht.read(), p.id);

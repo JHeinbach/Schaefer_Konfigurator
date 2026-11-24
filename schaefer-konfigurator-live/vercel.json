@@ -15,7 +15,7 @@
     { "source": "/media/:pfad*", "destination": "/api?__pfad=media/:pfad*" },
     { "source": "/rack", "destination": "/api?__pfad=rack" },
     { "source": "/rack/:pfad*", "destination": "/api?__pfad=rack/:pfad*" },
-    { "source": "/", "destination": "/konfigurator" },
+    { "source": "/", "destination": "/kleiderspind" },
     { "source": "/intern/:pfad+", "destination": "/intern" }
   ],
   "headers": [

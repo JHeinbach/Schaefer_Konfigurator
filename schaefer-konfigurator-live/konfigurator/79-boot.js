@@ -311,7 +311,8 @@ function topBar(html) { const el = document.createElement('div'); el.className =
     toast(e.status === 404 ? 'Dieses Produkt ist derzeit nicht verfügbar – bitte wählen Sie ein anderes.' : errText(e), { kind: 'err', ms: 7000 });
     exposeDebug(); return;
   }
-  if (DEF.externalUrl) { location.replace(DEF.externalUrl); return; }
+  // Produkt mit eigener Seite: dorthin – eine gespeicherte Auswahl (Vorgang) geht als Merkmal=Wert in der Adresse mit
+  if (DEF.externalUrl) { const v = storedItem && storedItem.values ? '?' + new URLSearchParams(Object.entries(storedItem.values).map(([k, x]) => [k, String(x)])).toString() : ''; location.replace(DEF.externalUrl + (DEF.externalUrl.includes('?') ? v.replace('?', '&') : v)); return; }
   if (!P.preview) LS.set(LAST_PRODUCT, P.id);
   if (P.preview) topBar(`<svg class="i s" data-ic="eye"></svg> Vorschau des Entwurfs – nicht öffentlich sichtbar. <a href="/intern/produkte/${esc(P.id)}">Zurück zum Produkt-Assistenten</a>`);
   // Startwerte: gespeicherter Vorgang > geteilter Link > Endproduktnummer > alter Link > Vorlage > zuletzt im Browser > Voreinstellung

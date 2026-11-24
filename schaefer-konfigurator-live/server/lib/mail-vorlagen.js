@@ -70,11 +70,12 @@ function layout(o) {
     <tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid ${C.line};border-radius:14px;border-top:4px solid ${C.brand};padding:32px 32px 12px">
       <h1 style="margin:0 0 18px;font:700 22px/1.3 ${FONT};color:${C.ink}">${esc(o.title)}</h1>
       ${o.body.map(p).join('\n      ')}
+      ${o.bild ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px"><tr><td bgcolor="#F5F5F5" style="background:#F5F5F5;border-radius:10px;padding:8px;text-align:center"><img src="cid:${esc(o.bild)}" width="480" alt="${esc(o.bildText || 'Ihre Konfiguration')}" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;border:0;outline:none;text-decoration:none"></td></tr></table>` : ''}
       ${code}${steps}${note}${warn}
       ${(o.after || []).map(p).join('\n      ')}
     </td></tr>
     <tr><td style="padding:20px 8px 0;font:12px/1.6 ${FONT};color:${C.ink3}">
-      ${esc(o.reason)}<br>Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.<br>
+      ${esc(o.reason)}<br>${o.antwort ? esc(o.antwort) : 'Diese E-Mail wurde automatisch versendet. Bitte antworten Sie nicht darauf.'}<br>
       <span style="color:${C.ink2}">SCHÄFER Konfigurator</span>
     </td></tr>
   </table>
@@ -241,10 +242,11 @@ const factTable = rows => `<table role="presentation" width="100%" cellpadding="
         <tr><td style="padding:8px 0;border-bottom:1px solid ${C.line};font:13px/1.5 ${FONT};color:${C.ink3};width:42%">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid ${C.line};font:600 13px/1.5 ${FONT};color:${C.ink}">${esc(v)}</td></tr>`).join('')}</table>`;
 /**
  * Eingangsbestätigung an den Kunden: was angekommen ist, was als Nächstes passiert, Unterlagen im Anhang
- * @param {{ name: string, nummer: string, produkt: string, titel: string, menge: number, auswahl: Array<[string, string]>, preis: string, kontakt: string, telefon: string }} o
+ * Optional: code (Konfigurationscode bzw. Artikelnummer, mit Bezeichnung) und bild (Content-ID des eingebetteten Bildes)
+ * @param {{ name: string, nummer: string, produkt: string, titel: string, menge: number, auswahl: Array<[string, string]>, preis: string, kontakt: string, telefon: string, code?: [string, string] | null, bild?: string }} o
  */
-export function requestReceived({ name, nummer, produkt, titel, menge, auswahl, preis, kontakt, telefon }) {
-  const rows = [['Vorgang', nummer], ['Produkt', produkt], ['Bezeichnung', titel !== produkt ? titel : ''], ['Stückzahl', String(menge || 1)], ...auswahl.slice(0, 8), ['Preis', preis]];
+export function requestReceived({ name, nummer, produkt, titel, menge, auswahl, preis, kontakt, telefon, code = null, bild = '' }) {
+  const rows = [['Vorgang', nummer], ['Produkt', produkt], ['Bezeichnung', titel !== produkt ? titel : ''], ...(code ? [code] : []), ['Stückzahl', String(menge || 1)], ...auswahl.slice(0, 8), ['Preis', preis]];
   return { art: 'anfrage-bestaetigung', subject: `Ihre Anfrage ${nummer} bei SCHÄFER – ${produkt}`, text: plain([
     helloText(name), '', `vielen Dank für Ihre Anfrage. Ihre Konfiguration „${titel}“ ist bei uns eingegangen und liegt unserem Vertrieb vor.`, '',
     ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
@@ -252,6 +254,7 @@ export function requestReceived({ name, nummer, produkt, titel, menge, auswahl, 
     'Im Anhang finden Sie Ihre Angebotsunterlagen (PDF) mit allen Details.', `Fragen vorab? Beratung: ${telefon}`]),
   html: layout({ preheader: `Vorgang ${nummer}: Ihre Konfiguration liegt unserem Vertrieb vor.`, title: 'Vielen Dank – Ihre Anfrage ist eingegangen',
     reason: 'Sie erhalten diese E-Mail, weil Sie im SCHÄFER Konfigurator eine Anfrage gesendet haben.',
+    bild, bildText: titel,
     body: [hello(name), `Ihre Konfiguration <b>„${esc(titel)}“</b> ist bei uns eingegangen und liegt unserem Vertrieb vor. Die vollständigen Angebotsunterlagen finden Sie als PDF im Anhang.`, `<b style="color:${C.ink}">So geht es weiter</b>`],
     steps: ['Wir prüfen Ihre Konfiguration technisch und klären offene Punkte.', `${esc(kontakt)} meldet sich <b>innerhalb von zwei Werktagen</b> bei Ihnen.`, 'Sie erhalten ein verbindliches Angebot mit Lieferzeit – auf Wunsch inklusive Montage.'],
     note: factTable(rows),
@@ -259,18 +262,20 @@ export function requestReceived({ name, nummer, produkt, titel, menge, auswahl, 
 }
 /**
  * Neue Anfrage an den Vertrieb: Kontakt, Konfiguration, Unterlagen (PDF + Excel) im Anhang
- * @param {{ nummer: string, produkt: string, titel: string, menge: number, kontakt: Array<[string, string]>, auswahl: Array<[string, string]>, preis: string, kommentar: string, page: string }} o
+ * @param {{ nummer: string, produkt: string, titel: string, menge: number, kontakt: Array<[string, string]>, auswahl: Array<[string, string]>, preis: string, kommentar: string, page: string, code?: [string, string] | null, bild?: string }} o
  */
-export function requestToSales({ nummer, produkt, titel, menge, kontakt, auswahl, preis, kommentar, page }) {
+export function requestToSales({ nummer, produkt, titel, menge, kontakt, auswahl, preis, kommentar, page, code = null, bild = '' }) {
   const firma = (kontakt.find(([k]) => k === 'Firma') || [])[1] || (kontakt.find(([k]) => k === 'Name') || [])[1] || 'Neuer Kontakt';
   return { art: 'anfrage-vertrieb', subject: `Neue Anfrage ${nummer}: ${produkt} – ${firma}`, text: plain([
     'Guten Tag,', '', `über den Konfigurator ist eine neue Anfrage eingegangen (${nummer}).`, '', ...kontakt.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), '',
-    `Produkt: ${produkt}`, `Bezeichnung: ${titel}`, `Stückzahl: ${menge || 1}`, `Preis: ${preis}`, ...auswahl.map(([k, v]) => `${k}: ${v}`), '',
+    `Produkt: ${produkt}`, `Bezeichnung: ${titel}`, ...(code ? [`${code[0]}: ${code[1]}`] : []), `Stückzahl: ${menge || 1}`, `Preis: ${preis}`, ...auswahl.map(([k, v]) => `${k}: ${v}`), '',
     kommentar ? `Nachricht des Kunden: ${kommentar}` : null, '', `Bearbeiten: ${page} → „Konfigurationen“ (Vorgang ${nummer}). Unterlagen (PDF, Excel) im Anhang.`]),
   html: layout({ preheader: `${firma} – ${produkt}, ${menge || 1} Stück`, title: `Neue Anfrage ${nummer}`,
     reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
+    antwort: 'Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden.',
     body: ['Guten Tag,', `über den Konfigurator ist eine neue Anfrage eingegangen. Bitte innerhalb von zwei Werktagen Kontakt aufnehmen – der Kunde hat diese Zusage in seiner Eingangsbestätigung erhalten.`],
-    note: factTable([...kontakt, ['Produkt', produkt], ['Bezeichnung', titel], ['Stückzahl', String(menge || 1)], ['Preis', preis], ...auswahl]),
+    bild, bildText: titel,
+    note: factTable([...kontakt, ['Produkt', produkt], ['Bezeichnung', titel], ...(code ? [code] : []), ['Stückzahl', String(menge || 1)], ['Preis', preis], ...auswahl]),
     warn: kommentar ? `<b>Nachricht des Kunden:</b><br>${esc(kommentar)}` : '',
     after: [`Bearbeiten: ${pageB(page)} → <b>„Konfigurationen“</b>, Vorgang <b>${esc(nummer)}</b>. Angebotsunterlagen (PDF) und Stückliste (Excel) hängen an.`] }) };
 }
@@ -310,6 +315,7 @@ export function roomRequestToSales({ projekt, variante, vorgaenge, kontakt, zeil
     `Raumplan ansehen: ${page} → „Projekte“ → „${projekt}“. Vorgänge bearbeiten: Mitarbeiterbereich → „Konfigurationen“. Unterlagen je Spindart (PDF) im Anhang.`]),
   html: layout({ preheader: `${firma} – ${projekt}`, title: 'Neue Raumanfrage',
     reason: 'Sie erhalten diese E-Mail, weil dieses Postfach im Mitarbeiterbereich für neue Anfragen eingetragen ist.',
+    antwort: 'Mit „Antworten“ schreiben Sie direkt an den anfragenden Kunden.',
     body: ['Guten Tag,', `über den Raumplaner ist eine neue Raumanfrage eingegangen. Je Spindart wurde ein Vorgang angelegt. Bitte innerhalb von zwei Werktagen Kontakt aufnehmen – der Kunde hat diese Zusage erhalten.`],
     note: factTable([...kontakt, ['Raumplanung', projekt], ['Variante', variante], ['Vorgänge', vorgaenge.join(', ')], ...zeilen, ...summe]),
     warn: [prueft ? esc(prueft) : '', kommentar ? `<b>Nachricht des Kunden:</b><br>${esc(kommentar)}` : ''].filter(Boolean).join('<br><br>'),
