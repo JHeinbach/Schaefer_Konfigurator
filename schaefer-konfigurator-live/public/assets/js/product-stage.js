@@ -224,12 +224,12 @@ export function createProductStage({ host = document.getElementById('stage'), la
     function line(pts, mat = M.dimLine) { const g = new THREE.BufferGeometry().setFromPoints(pts); const l = new THREE.Line(g, fadeMaterial(mat)); l.renderOrder = 20; l.userData.noContactShadow = true; dimGroup.add(l); return l; }
     function arrow(p, dir) { const m = new THREE.Mesh(arrowGeo, fadeMaterial(M.dimMesh)); m.position.copy(p).addScaledVector(dir, -mm(17)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); m.renderOrder = 21; dimGroup.add(m); }
     // Maßkette a→b, versetzt um off (Vektor), mit Hilfslinien
-    function dim(a, b, off, text, cls) {
+    function dim(a, b, off, text, cls, lage = 0.5) {   // lage: Stelle der Maßzahl auf der Linie (0…1)
       const A = a.clone().add(off), B = b.clone().add(off);
       line([a, A.clone().addScaledVector(off.clone().normalize(), mm(30))]); line([b, B.clone().addScaledVector(off.clone().normalize(), mm(30))]);
       line([A, B]);
       const d = B.clone().sub(A).normalize(); arrow(A, d.clone().negate()); arrow(B, d);
-      label(text, A.clone().lerp(B, 0.5), cls);
+      label(text, A.clone().lerp(B, lage), cls);
     }
     function clear() { while (dimGroup.children.length) { const c = dimGroup.children[0]; dimGroup.remove(c); if (c.geometry && c.geometry !== arrowGeo) c.geometry.dispose(); } while (swingGroup.children.length) { const c = swingGroup.children[0]; swingGroup.remove(c); c.geometry && c.geometry.dispose(); } }
     function swings() { adapter.drawSwings?.({ Doors, swingGroup, M }); }

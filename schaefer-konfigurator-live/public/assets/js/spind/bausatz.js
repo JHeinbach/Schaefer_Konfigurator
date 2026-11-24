@@ -7,18 +7,19 @@
    Verbreitert wird nur an den mitgelieferten Ebenen (dort ist das Blech eben) – Löcher und Kanten bleiben exakt.
    Inhalt
      1. Bausatz laden  2. Materialien (Pulverbeschichtung nach RAL, verzinkt, Buche)  3. Teile platzieren
-     Beispielbestückung (Jacke, Helm, Stiefel, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
+     Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
      Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
-const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=2';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
+const URL_INHALT = '/assets/modelle/ba26-inhalt.glb?v=4';   // Poly Haven (CC0) und eigene Modelle (tools/ba26-inhalt.mjs)
 let laden = null;
 /** Bausatz einmal laden: Name → { teile: [{ geo, mat }], extras }; inhaltLaden() holt die Beispielbestückung nach */
 export function bausatzLaden(onProgress) {
@@ -32,6 +33,8 @@ export function bausatzLaden(onProgress) {
       node.traverse(o => { if (o.isMesh) { o.geometry.userData.shared = true; liste.push({ geo: o.geometry, mat: o.material.name }); } });
       out.teile[node.name] = { liste, extras: node.userData || {} };
     }
+    // Bodenblende: feste Lochung herausschneiden, aufbauen() setzt je Abteil eine mittige ein
+    for (const n of ['boden-links', 'boden-mitte', 'boden-rechts']) out.teile[n].liste[0] = { ...out.teile[n].liste[0], geo: fensterAusschneiden(out.teile[n].liste[0].geo) };
     // Beispielbestückung erst nach dem Spind laden – sie darf das erste Bild nicht aufhalten
     out.inhaltLaden = () => out.inhaltVersprechen ||= loader.loadAsync(URL_INHALT).then(inh => {
       const alle = {};
@@ -108,26 +111,11 @@ function teil(B, name, farben, { x = 0, y = 0, z = 0, um = 0, symmetrisch = fals
 }
 
 /* ---------- Beispielbestückung ----------
-   Gummistiefel und Arbeitshandschuhe: echte Scans (Poly Haven, CC0). Arbeitsjacke (Stoffsimulation) und Schutzhelm:
-   eigene Modelle aus tools/ba26-jacke.py. Bei zwei Fächern übereinander eine Nummer kleiner. */
+   Arbeitshandschuhe: echter Scan (Poly Haven, CC0). Arbeitsjacke auf Kleiderbügel (Stoffsimulation), Arbeitsschuhe und
+   Schutzhelm: eigene Modelle aus tools/ba26-jacke.py und tools/ba26-schuhe.py. Bei zwei Fächern eine Nummer kleiner. */
 function klon(node) { const c = node.clone(true); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return c; }
-/** Stiefelpaar, Spitzen nach vorn, nebeneinander auf dem Boden des Abteils (Breite w in m) */
-function stiefel(B, w) {
-  const q = B.inhalt && B.inhalt.stiefel; if (!q) return null;
-  const g = new THREE.Group(); g.name = 'Gummistiefel';
-  const einzeln = q.children.length >= 2 ? q.children : [q];
-  einzeln.slice(0, 2).forEach((b, k) => {
-    const s = klon(b), h = new THREE.Group(); h.add(s);
-    const bx = new THREE.Box3().setFromObject(s), size = bx.getSize(new THREE.Vector3());
-    if (size.x > size.z) s.rotation.y = -Math.PI / 2;            // Längsachse nach vorn
-    const b2 = new THREE.Box3().setFromObject(h), c = b2.getCenter(new THREE.Vector3());
-    s.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
-    const breite = Math.min(0.12, (w - 0.06) / 2);
-    h.position.x = (k ? 1 : -1) * breite * 0.55; h.rotation.y = (k ? -1 : 1) * 0.06;
-    g.add(h);
-  });
-  return g;
-}
+/** Arbeitsschuhe als Paar, Spitzen nach vorn, auf dem Boden des Abteils */
+function schuhe(B) { const q = B.inhalt && B.inhalt.schuhe; if (!q) return null; const g = klon(q); g.name = 'Arbeitsschuhe'; g.position.set(0, 0, 0); return g; }
 /** Handschuhpaar flach abgelegt, Mitte auf (0, 0, 0) */
 function handschuhe(B) {
   const q = B.inhalt && B.inhalt.handschuhe; if (!q) return null;
@@ -150,17 +138,20 @@ function helm(B, i) {
   g.traverse(o => { if (o.isMesh) o.material = helmMat.get(/band/i.test(o.name + (o.parent ? o.parent.name : '')) ? 'band' : farbe); });
   return g;
 }
-/** Arbeitsjacke am Aufhänger: Nullpunkt = Haken, fällt etwa 75 cm; Breite w des Abteils in m */
-function jacke(B, art, w, gespiegelt) {
+/** Arbeitsjacke auf dem Kleiderbügel; Nullpunkt = Nacken, der Haken liegt HAKEN_HOCH darüber auf der Stange */
+const HAKEN_HOCH = 0.0745;
+const buegelMat = new THREE.MeshStandardMaterial({ name: 'Kleiderbügel', color: '#1C1E21', roughness: 0.55 });
+function jacke(B, art, w, gespiegelt, groesse = 1) {
   const q = B.inhalt && B.inhalt['jacke-' + art]; if (!q) return null;
-  const g = klon(q); g.name = 'Arbeitsjacke'; g.position.set(0, 0, 0);
-  g.scale.set((gespiegelt ? -1 : 1) * (w > 0.35 ? 1.18 : 1), 1, 1);
+  const g = new THREE.Group(); g.name = 'Arbeitsjacke';
+  for (const n of [q, B.inhalt.buegel, B.inhalt.haken]) if (n) { const k = klon(n); k.position.set(0, 0, 0); if (n !== q) k.traverse(o => { if (o.isMesh) o.material = /haken/.test(n.name) ? M.steel : buegelMat; }); g.add(k); }
+  g.scale.set((gespiegelt ? -1 : 1) * groesse, groesse, groesse);
   return g;
 }
 
 /* ---------- 4. Aufbau ---------- */
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
-const HAKEN_Y = 1.336;   // Aufhänger der Jacke am mittleren Haken
+const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100);
 /**
  * @param {{ teile: Record<string, any>, extras: any }} B geladener Bausatz
@@ -179,6 +170,7 @@ export function aufbauen(B, a) {
   for (let i = 0; i < n; i++) {
     const lage = i === 0 ? 'links' : i === n - 1 ? 'rechts' : 'mitte';
     for (const t of ['boden', 'deckel', 'rueckwand']) korpus.add(teil(B, `${t}-${lage}`, farben, { x: mitte(i), um: plus }));
+    const luft = new THREE.Mesh(lochblech(w, lochspalten(w)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
   }
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
   for (let i = 1; i < n; i++) korpus.add(teil(B, 'mittelwand', farben, { x: -W / 2 + w * i }), teil(B, 'kabeltuelle', farben, { x: -W / 2 + w * i }));
@@ -209,7 +201,7 @@ export function aufbauen(B, a) {
   }
 
   // Türen: Drehpunkt an der Bandseite, öffnen nach außen
-  const anims = {};
+  const anims = {}, hotspots = [];
   const variante = `tuer-${a.breite}${halb ? '-halb' : ''}`;
   const tv = B.teile[variante].extras, voll = B.teile[`tuer-${a.breite}`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
@@ -228,6 +220,12 @@ export function aufbauen(B, a) {
       pivot.add(schloss);
       korpus.add(pivot);
       const id = `tuer${i + 1}${l.n}`;
+      // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
+      const knopfY = halb ? 0 : 0.2, dicke = tv.max[2], hoehe = tv.hoehe, breit = tv.breite;
+      const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(tv.mitteX, 0, dicke / 2);
+      treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; pivot.add(treffer);
+      hotspots.push({ anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
+        { anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, -0.004), n: new THREE.Vector3(0, 0, -1), whenOpen: true });
       anims[id] = { label: pivot.name, value: 0, door: true, group: 'tueren', groupLabel: 'Türen', set: v => {
         schloss.rotation.z = -richtung * weich(anteil(v, 0, 0.22)) * Math.PI / 2;
         pivot.rotation.y = richtung * weich(anteil(v, 0.16, 1)) * TUER_WINKEL;
@@ -238,27 +236,24 @@ export function aufbauen(B, a) {
   // Innenleben, Kabeltüllen: im abgespeckten 3D-Export nicht enthalten
   korpus.traverse(o => { if (/^(fachboden|kleiderstange|stangenhalter|haken|kabeltuelle)/.test(o.name)) o.userData.detail = true; });
 
-  // Beispielbestückung (abschaltbar): je Abteil abwechselnd Jacke, Helm oder Handschuhe, Stiefel
+  // Beispielbestückung (abschaltbar): je Abteil Jacke und Schuhe, dazu Helm oder Handschuhe
   if (a.inhalt !== false) {
     const inhalt = new THREE.Group(); inhalt.name = 'Beispielbestückung'; inhalt.userData.detail = true; inhalt.userData.beispiel = true;
     const boden = (B.teile['boden-mitte'].extras.max || [0, 0.07])[1];
     const ablage = halb ? ZWISCHEN_Y + FACH_DICKE / 2 : fach.max[1];   // Hutboden bzw. Zwischenboden
     const setzen = (o, x, y, z, dreh = 0) => { if (o) { o.position.set(x, y, z); o.rotation.y = dreh; inhalt.add(o); } };
-    const drehHelm = i => (i % 3 === 2 ? -0.28 : 0.24);
+    const drehHelm = i => (i % 3 === 2 ? -0.28 : 0.24), stangeZ = -0.0116;
     for (let i = 0; i < n; i++) {
-      const x = mitte(i), art = i % 3;
+      const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014;   // Bügelhaken neben dem mittleren Garderobenhaken
       if (!halb) {
-        setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x, HAKEN_Y, -0.006);
-        if (art !== 1) setzen(stiefel(B, w), x, boden, 0.04);
+        setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
+        setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
         if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
       } else {
-        // zwei Fächer: Jacke (Größe passend zur Fachhöhe) abwechselnd oben und unten, dazu Helm, Handschuhe, Stiefel
-        const haken = [HAKEN_Y - stangeY + stangeHalb[1], HAKEN_Y - stangeY + stangeHalb[0]];   // oben, unten
-        const j = jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2); if (j) j.scale.multiplyScalar(0.9);
-        setzen(j, x, art === 1 ? haken[1] : haken[0], -0.006);
-        if (art === 1) setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i));
-        else if (art === 0) setzen(stiefel(B, w), x, boden, 0.04);
-        else { setzen(helm(B, 1), x, boden, 0.03, drehHelm(i)); }
+        // zwei Fächer: Jacke eine Nummer kleiner abwechselnd oben und unten, dazu Helm, Handschuhe, Schuhe
+        const gr = 0.88, j = jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2, gr);
+        setzen(j, x + versatz, stangeHalb[art === 1 ? 0 : 1] - HAKEN_HOCH * gr, stangeZ);
+        if (art === 1) { setzen(helm(B, 0), x, ablage, 0.03, drehHelm(i)); } else setzen(schuhe(B), x, boden, 0.03, 0.03);
       }
     }
     korpus.add(inhalt);
@@ -287,7 +282,16 @@ export function aufbauen(B, a) {
   root.updateMatrixWorld(true);
   root.traverse(o => { if (/^(seite-|sitzbank|fuss|Sockel)/.test(o.name)) box.expandByObject(o); });
   root.userData.dims = { w: Math.round(W * 1000), h: Math.round(box.max.y * 1000), d: Math.round((box.max.z - box.min.z) * 1000) };
-  root.userData.anims = anims;
+  const fb = boxVorn => Math.round(boxVorn * 10000) / 10000;
+  root.userData.mass = {
+    abteil: a.breite, korpus: 1750, unterbau: Math.round(y0 * 1000), name: { fuesse: 'Füße', sockel: 'Sockel', sitzbank: 'Sitzbank' }[a.unterbau] || '',
+    hinten: fb(box.min.z), vorn: fb(box.max.z), korpusVorn: 0.2478,
+    bank: a.unterbau === 'sitzbank' ? { hoehe: Math.round((y0 + bank.max[1]) * 1000), von: 0.2478, tiefe: Math.round((bank.max[2] - 0.2478) * 1000) } : null,
+    // lichte Höhen: Bodenblech, Unter-/Oberkante Fachboden, Deckelblech
+    faecher: (halb ? [['Fach unten', 0.0698, ZWISCHEN_Y - FACH_DICKE / 2], ['Fach oben', ZWISCHEN_Y + FACH_DICKE / 2, 1.75]] : [['Fachhöhe', 0.0698, fach.min[1]], ['Hutfach', fach.max[1], 1.75]]).map(([name, von, bis]) => ({ name, von: y0 + von, bis: y0 + bis })),
+    tueren: lagen.map(l => ({ von: y0 + l.y - tv.hoehe / 2, bis: y0 + l.y + tv.hoehe / 2 })),
+  };
+  root.userData.anims = anims; root.userData.hotspots = hotspots;
   // Innenansicht aus der Richtung der offenen Türen (100°, Band rechts): sie stehen als schmale Kanten und verdecken kein Abteil
   root.userData.views = [{ id: 'innen', name: 'Innenraum', open: true, dir: [0.05 * richtung, 0.1, 1] },
     // Ansichten nur für die Bildermappe

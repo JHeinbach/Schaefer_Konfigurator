@@ -2,16 +2,15 @@
    SCHÄFER Konfigurator Live – Beispielbestückung für den Kleiderspind BA26
    ---------------------------------------------------------------------
    Fasst die Beispielbestückung zu einer kompakten Datei zusammen: public/assets/modelle/ba26-inhalt.glb
-     • Poly Haven (polyhaven.com, Lizenz CC0 – frei nutzbar, ohne Namensnennung):
-       rubber_boots (Gummistiefel, saubere Fassung) → Knoten „stiefel“, garden_gloves_01 (Arbeitshandschuhe) → „handschuhe“
-     • eigene Modelle aus tools/ba26-jacke.py: Arbeitsjacke (Stoffsimulation) → „jacke-warn“ und „jacke-dunkel“, Schutzhelm → „helm“
+     • Poly Haven (polyhaven.com, Lizenz CC0 – frei nutzbar, ohne Namensnennung): garden_gloves_01 (Arbeitshandschuhe) → „handschuhe“
+     • eigene Modelle: tools/ba26-jacke.py (Arbeitsjacke auf Kleiderbügel als Stoffsimulation → „jacke-warn“, „jacke-dunkel“,
+       „buegel“, „haken“; Schutzhelm → „helm“), tools/ba26-schuhe.py (Arbeitsschuhe → „schuhe“)
    Die Stoffe der Jacke (Farbflächen, Reflexstreifen, Nähte, Reißverschluss, Taschen) zeichnet dieses Werkzeug auf den Schnitt.
    Texturen als WebP, Geometrie verlustfrei verdichtet (meshopt).
    Inhalt
-     1. Aufruf  2. Quellen lesen und aufräumen  3. Jackenstoff zeichnen  4. Jacke und Helm übernehmen  5. Verkleinern und schreiben
-   Aufruf: node tools/ba26-inhalt.mjs <ordner-mit-polyhaven-gltf> <ordner-aus-ba26-jacke.py> [ziel.glb]
-     Erwartet <ordner>/rubber_boots/rubber_boots_1k.gltf und <ordner>/garden_gloves_01/garden_gloves_01_1k.gltf
-     (Download: https://polyhaven.com/a/rubber_boots, https://polyhaven.com/a/garden_gloves_01, Format glTF 1k)
+     1. Aufruf  2. Quellen lesen und aufräumen  3. Jackenstoff zeichnen  4. Jacke, Helm und Schuhe übernehmen  5. Verkleinern und schreiben
+   Aufruf: node tools/ba26-inhalt.mjs <ordner-mit-polyhaven-gltf> <ordner-aus-ba26-jacke.py> <ordner-aus-ba26-schuhe.py> [ziel.glb]
+     Erwartet <ordner>/garden_gloves_01/garden_gloves_01_1k.gltf (Download: https://polyhaven.com/a/garden_gloves_01, glTF 1k)
    ===================================================================== */
 import path from 'node:path';
 import fs from 'node:fs';
@@ -22,24 +21,18 @@ import { dedup, prune, weld, reorder, textureCompress, mergeDocuments, unpartiti
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 
 /* ---------- 1. Aufruf ---------- */
-const [quelle, eigen, ziel = 'public/assets/modelle/ba26-inhalt.glb'] = process.argv.slice(2);
-if (!quelle || !eigen) { console.error('Aufruf: node tools/ba26-inhalt.mjs <polyhaven-ordner> <jacke-ordner> [ziel.glb]'); process.exit(1); }
+const [quelle, eigen, schuhe, ziel = 'public/assets/modelle/ba26-inhalt.glb'] = process.argv.slice(2);
+if (!quelle || !eigen || !schuhe) { console.error('Aufruf: node tools/ba26-inhalt.mjs <polyhaven-ordner> <jacke-ordner> <schuhe-ordner> [ziel.glb]'); process.exit(1); }
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 
 /* ---------- 2. Quellen ---------- */
-const doc = await io.read(path.join(quelle, 'rubber_boots', 'rubber_boots_1k.gltf'));
-const handschuhe = await io.read(path.join(quelle, 'garden_gloves_01', 'garden_gloves_01_1k.gltf'));
-// nur die sauberen Stiefel (die Fassung „dirty“ entfällt)
-for (const n of doc.getRoot().listNodes()) if (/dirt/i.test(n.getName())) n.dispose();
+const doc = await io.read(path.join(quelle, 'garden_gloves_01', 'garden_gloves_01_1k.gltf'));
 const root = doc.getRoot(), szene = root.listScenes()[0];
-const stiefel = doc.createNode('stiefel');
-for (const n of [...szene.listChildren()]) { szene.removeChild(n); stiefel.addChild(n); }
-szene.addChild(stiefel);
-function uebernehmen(quellDoc) { mergeDocuments(doc, quellDoc); const s = root.listScenes().at(-1), k = [...s.listChildren()]; k.forEach(n => s.removeChild(n)); s.dispose(); return k; }
 const hs = doc.createNode('handschuhe');
-for (const n of uebernehmen(handschuhe)) hs.addChild(n);
+for (const n of [...szene.listChildren()]) { szene.removeChild(n); hs.addChild(n); }
 szene.addChild(hs);
+function uebernehmen(quellDoc) { mergeDocuments(doc, quellDoc); const s = root.listScenes().at(-1), k = [...s.listChildren()]; k.forEach(n => s.removeChild(n)); s.dispose(); return k; }
 
 /* ---------- 3. Jackenstoff zeichnen (Schnitt in Metern → Bild; links Vorderteil, rechts Rückenteil) ---------- */
 const BW = 2560, BH = 931, PX = BW / 2 / 1.1;
@@ -98,9 +91,9 @@ async function glanz(v) {
   return sharp(Buffer.from(m)).removeAlpha().resize(BW / 2).webp({ quality: 80 }).toBuffer();
 }
 
-/* ---------- 4. Jacke und Helm übernehmen ---------- */
+/* ---------- 4. Jacke, Helm und Schuhe übernehmen ---------- */
 for (const n of uebernehmen(await io.read(path.join(eigen, 'eigen.glb')))) {
-  if (n.getName() === 'helm') { szene.addChild(n); continue; }
+  if (['helm', 'buegel', 'haken'].includes(n.getName())) { szene.addChild(n); continue; }
   if (n.getName() !== 'jacke') { n.dispose(); continue; }
   const basis = n.getMesh();
   const futter = doc.createMaterial('futter').setBaseColorFactor([0.02, 0.023, 0.028, 1]).setRoughnessFactor(0.85).setMetallicFactor(0).setDoubleSided(true);
@@ -114,13 +107,39 @@ for (const n of uebernehmen(await io.read(path.join(eigen, 'eigen.glb')))) {
   }
   n.dispose();
 }
+/* ---------- Schuhe: Werkstoffe mit feiner Oberflächenstruktur (kachelbar, 4 cm) ---------- */
+async function struktur(art) {
+  const n = 512, h = new Float32Array(n * n), zufall = (i => () => { i = (i * 1664525 + 1013904223) >>> 0; return i / 4294967296; })(7);
+  if (art === 'leder') {
+    // Ledernarbung: Zellen mit weichen Furchen
+    const p = Array.from({ length: 620 }, () => [zufall() * n, zufall() * n]), gitter = new Map(), g = 32;
+    p.forEach(q => { const k = `${Math.floor(q[0] / g)},${Math.floor(q[1] / g)}`; (gitter.get(k) || gitter.set(k, []).get(k)).push(q); });
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let a = 1e9, b = 1e9; const cx = Math.floor(x / g), cy = Math.floor(y / g), m = n / g;
+      for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) for (const q of gitter.get(`${(cx + ox + m) % m},${(cy + oy + m) % m}`) || []) { let dx = Math.abs(q[0] - x), dy = Math.abs(q[1] - y); dx = Math.min(dx, n - dx); dy = Math.min(dy, n - dy); const d = dx * dx + dy * dy; if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+      h[y * n + x] = Math.min(1, (Math.sqrt(b) - Math.sqrt(a)) / 7) * 1.2 + zufall() * 0.08;
+    }
+  } else for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) h[y * n + x] = art === 'textil' ? 0.5 + 0.5 * Math.sin(x * Math.PI / 8) * Math.sin(y * Math.PI / 8) : zufall() * 0.5 + 0.5 * Math.sin(x * 0.7 + zufall()) * 0.1;
+  const px = Buffer.alloc(n * n * 3), kraft = art === 'leder' ? 1.5 : art === 'textil' ? 2 : 0.9;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = (h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]) * kraft, dy = (h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]) * kraft, l = Math.hypot(dx, dy, 1);
+    px[(y * n + x) * 3] = 127.5 - dx / l * 127.5; px[(y * n + x) * 3 + 1] = 127.5 + dy / l * 127.5; px[(y * n + x) * 3 + 2] = 127.5 + 127.5 / l;
+  }
+  return sharp(px, { raw: { width: n, height: n, channels: 3 } }).webp({ quality: 82 }).toBuffer();
+}
+const STRUKTUR = { leder: 'leder', kappe: 'rau', sohle: 'rau', textil: 'textil' }, gemacht = {}, heller = new Set();   // heller: im Spindinneren soll das Leder erkennbar bleiben
+for (const n of uebernehmen(await io.read(path.join(schuhe, 'schuhe.glb')))) {
+  szene.addChild(n);
+  n.traverse(k => { for (const p of k.getMesh()?.listPrimitives() || []) { const m = p.getMaterial(), a = STRUKTUR[m.getName()]; if (!heller.has(m) && !/oese|akzent|innen/.test(m.getName())) { heller.add(m); const c = m.getBaseColorFactor(); m.setBaseColorFactor([c[0] * 2.1, c[1] * 2.1, c[2] * 2.05, 1]); } if (a) gemacht[a] = gemacht[a] || { mats: new Set() }, gemacht[a].mats.add(m); } });
+}
+for (const [art, g] of Object.entries(gemacht)) { const t = doc.createTexture('schuh-' + art).setImage(await struktur(art)).setMimeType('image/webp'); for (const m of g.mats) m.setNormalTexture(t).setNormalScale(art === 'leder' ? 0.55 : 0.7); }
 root.setDefaultScene(szene);
 
 /* ---------- 5. Verkleinern und schreiben ---------- */
 await doc.transform(prune(), dedup(), unpartition(), weld(), reorder({ encoder: MeshoptEncoder, target: 'performance' }),
-  textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 86, pattern: /^(?!jacke)/ }));
+  textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 86, pattern: /^(?!jacke|schuh)/ }));
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
-doc.getRoot().getAsset().copyright = 'Gummistiefel, Handschuhe: Poly Haven (polyhaven.com), CC0 · Jacke, Helm: SCHÄFER Konfigurator';
+doc.getRoot().getAsset().copyright = 'Handschuhe: Poly Haven (polyhaven.com), CC0 · Jacke, Schuhe, Helm: SCHÄFER Konfigurator';
 fs.mkdirSync(path.dirname(ziel), { recursive: true });
 await io.write(ziel, doc);
 console.log('geschrieben:', ziel, (fs.statSync(ziel).size / 1048576).toFixed(2), 'MB', root.listNodes().map(n => n.getName()).join(', '));

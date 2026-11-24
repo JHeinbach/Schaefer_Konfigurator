@@ -2,14 +2,14 @@
 # SCHÄFER Konfigurator Live – Arbeitsjacke und Schutzhelm für die Beispielbestückung (Kleiderspind BA26)
 # ---------------------------------------------------------------------
 # Eigene Modelle ohne fremde Vorlagen: Die Jacke wird als Schnitt (Vorder- und Rückenteil) genäht und in Blender
-# als Stoff simuliert – sie hängt am Haken und fällt zwischen den Seitenwänden eines 300-mm-Abteils in Falten.
+# als Stoff simuliert – ordentlich auf einem Kleiderbügel, schräg zwischen den Seitenwänden eines 300-mm-Abteils.
 # Der Helm ist eine Schale mit Schirm, Regenrinne und drei Längsrippen.
 # Inhalt
 #   1. Schnitt der Jacke  2. Stoffsimulation  3. Verschattung backen  4. Schutzhelm  5. Schreiben
 # Aufruf: Blender -b --python tools/ba26-jacke.py -- <zielordner>      (danach: node tools/ba26-inhalt.mjs …)
 # =====================================================================
 import bpy, bmesh, math, sys, os
-from mathutils import Vector, geometry
+from mathutils import Vector, Matrix, geometry
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 os.makedirs(ZIEL, exist_ok=True)
@@ -54,8 +54,8 @@ m0 = len(punkte); punkte += mitte
 kanten = [(i, (i + 1) % len(poly)) for i in range(len(poly))] + [(m0 + k, m0 + k + 1) for k in range(len(mitte) - 1)] + [(0, m0)]
 v2, _, f2, *_ = geometry.delaunay_2d_cdt(punkte, kanten, [list(range(len(poly)))], 1, 1e-6)
 v2 = [Vector(v) for v in v2]
-# Vorn ist der Reißverschluss oben ein Stück offen: Punkte auf der Mittellinie gibt es dort links und rechts getrennt
-OFFEN_BIS = -.24
+# Reißverschluss geschlossen, nur der Kragen steht vorn einen Spalt offen: dort gibt es die Punkte links und rechts getrennt
+OFFEN_BIS = -.015
 # Randpunkte an Nähten teilen sich Vorder- und Rückenteil; Saum, Ärmelenden und Kragenkante bleiben offen
 NR = len(poly)
 art = {}
@@ -83,31 +83,43 @@ for f in f2:
         fl.smooth = True
         for l, k in zip(fl.loops, folge): l[uvl].uv = uv(v2[k], seite)
 bm.normal_update()
-pin = [hinten[i].index for i, p in enumerate(v2) if abs(p.x) < .02 and -.012 < p.y < .012]
+# Halt: Schulternaht liegt auf dem Bügel (fest), Kragen und Schulterpartie behalten weitgehend ihre Form
+SCHULTER = (Vector((.088, 0)), Vector((.196, -.0395)))
+def zur_naht(p):
+    q = Vector((abs(p.x), p.y)); a, b_ = SCHULTER; t = max(0, min(1, (q - a).dot(b_ - a) / (b_ - a).length_squared)); return (q - (a + (b_ - a) * t)).length
+halt = {}
+for i, p in enumerate(v2):
+    d_ = zur_naht(p); g_ = 1. if d_ < .006 else .30 * max(0, 1 - d_ / .05)
+    if p.y > -.004 and abs(p.x) < .1: g_ = max(g_, .55)
+    if g_ > .01:
+        for v_ in {vorn[i].index, spalt[i].index, hinten[i].index}: halt[v_] = max(halt.get(v_, 0), g_)
+WINKEL = math.radians(56)                       # Bügel steht schräg im Abteil, die Vorderseite bleibt gut sichtbar
+bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(WINKEL, 3, 'Z'))
 bm.to_mesh(me); bm.free()
 jacke = bpy.data.objects.new('jacke', me); sc.collection.objects.link(jacke)
-vg = jacke.vertex_groups.new(name='pin'); vg.add(pin, 1, 'REPLACE')
-print('Jacke: Punkte', len(me.vertices), 'Flächen', len(me.polygons), 'Aufhänger', len(pin))
+vg = jacke.vertex_groups.new(name='pin')
+for k_, g_ in halt.items(): vg.add([k_], g_, 'REPLACE')
+print('Jacke: Punkte', len(me.vertices), 'Flächen', len(me.polygons), 'gehalten', len(halt))
 
-# ---------- 2. Stoffsimulation: hängt am Haken, Seitenwände schieben sich auf Abteilbreite zusammen ----------
+# ---------- 2. Stoffsimulation: hängt auf dem Bügel, Seitenwände schieben sich auf Abteilbreite zusammen ----------
 def wand(name, x0, x1, dreh, frames):
     bpy.ops.mesh.primitive_plane_add(size=2.4, location=(x0, 0, -.3), rotation=(0, dreh, 0))
     o = bpy.context.object; o.name = name
     o.keyframe_insert('location', frame=20); o.location.x = x1; o.keyframe_insert('location', frame=frames)
     m = o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .004; o.collision.cloth_friction = 3
     return o
-wl = wand('wl', -.62, -.128, math.pi / 2, 110); wr = wand('wr', .62, .128, -math.pi / 2, 110)
+wl = wand('wl', -.46, -.1265, math.pi / 2, 110); wr = wand('wr', .46, .1265, -math.pi / 2, 110)
 # Rückwand und Tür begrenzen die Tiefe – so bleiben beide Ärmel seitlich am Körper
 def platte(name, y0, y1, dreh):
     o = wand(name, 0, 0, 0, 110); o.animation_data_clear(); o.rotation_euler = (dreh, 0, 0); o.location = (0, y0, -.3)
     o.keyframe_insert('location', frame=10); o.location.y = y1; o.keyframe_insert('location', frame=90); return o
-ph, pv = platte('ph', .30, .125, math.pi / 2), platte('pv', -.30, -.125, -math.pi / 2)
+ph, pv = platte('ph', .60, .232, math.pi / 2), platte('pv', -.60, -.205, -math.pi / 2)
 mod = jacke.modifiers.new('stoff', 'CLOTH'); s = mod.settings
 s.quality = 14; s.mass = .35; s.air_damping = 4
-s.tension_stiffness = s.compression_stiffness = 90; s.shear_stiffness = 30; s.bending_stiffness = 4.5
+s.tension_stiffness = s.compression_stiffness = 90; s.shear_stiffness = 30; s.bending_stiffness = 6.5
 s.tension_damping = s.compression_damping = 12; s.shear_damping = 8; s.bending_damping = 2
 s.vertex_group_mass = 'pin'; s.pin_stiffness = 1
-s.use_pressure = True; s.uniform_pressure_force = .35; s.use_pressure_volume = False
+s.use_pressure = True; s.uniform_pressure_force = .55; s.use_pressure_volume = False
 c = mod.collision_settings; c.collision_quality = 6; c.distance_min = .003; c.use_self_collision = True; c.self_distance_min = .0035; c.self_friction = 6
 mod.point_cache.frame_start = 1; mod.point_cache.frame_end = 190
 sc.frame_start, sc.frame_end = 1, 190
@@ -139,6 +151,23 @@ dz = jacke.modifiers.new('d', 'DECIMATE'); dz.ratio = .11
 for n in ('k', 'd'): bpy.ops.object.modifier_apply(modifier=n)
 for pl in jacke.data.polygons: pl.use_smooth = True
 print('Jacke: Dreiecke', len(jacke.data.polygons))
+
+# ---------- Kleiderbügel: schlanke Schulterbögen und Haken um die Stange (Nullpunkt = Nacken) ----------
+def rohr(punkte, rad, name, mat, seg=3):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_resolution = seg; cu.resolution_u = 6; cu.use_fill_caps = True; cu.bevel_depth = 1
+    sp = cu.splines.new('NURBS'); sp.points.add(len(punkte) - 1); sp.use_endpoint_u = True; sp.order_u = 4
+    for q, (p, ra) in zip(sp.points, zip(punkte, rad)): q.co = (*p, 1); q.radius = ra
+    o_ = bpy.data.objects.new(name, cu); sc.collection.objects.link(o_); me_ = bpy.data.meshes.new_from_object(o_.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o_)
+    o_ = bpy.data.objects.new(name, me_); sc.collection.objects.link(o_); me_.materials.clear(); me_.materials.append(mat)
+    for p_ in me_.polygons: p_.use_smooth = True
+    return o_
+BM, HM = bpy.data.materials.new('buegel'), bpy.data.materials.new('haken')
+bogen = [(-.199, -.068), (-.185, -.0595), (-.15, -.0455), (-.10, -.026), (-.05, -.004), (0, .006), (.05, -.004), (.10, -.026), (.15, -.0455), (.185, -.0595), (.199, -.068)]
+buegel = rohr([(x_, 0, z_) for x_, z_ in bogen], [.005, .0072, .0075, .007, .0065, .0065, .0065, .007, .0075, .0072, .005], 'buegel', BM)
+R0 = .0125; mz = .0712
+hk = [(0, 0, .002), (0, 0, .030), (0, 0, .050)] + [(math.sin(a_) * R0, 0, mz - math.cos(a_) * R0) for a_ in [math.radians(g_) for g_ in (-8, -50, -95, -140, -180, -220, -258)]]
+hakenteil = rohr(hk, [.0017] * len(hk), 'haken', HM, 2)
+for o_ in (buegel, hakenteil): o_.data.transform(Matrix.Rotation(WINKEL, 4, 'Z'))
 
 # ---------- 4. Schutzhelm ----------
 def helm():

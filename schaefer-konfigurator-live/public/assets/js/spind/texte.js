@@ -26,6 +26,11 @@ export const TEXT = {
     durchgehend: 'ganze Höhe, mit Hutboden', halb: 'zwei Fächer übereinander',
     bodenstehend: 'direkt auf dem Boden', fuesse: 'auf Stellfüßen', sockel: 'geschlossen zum Boden', sitzbank: 'mit Buchenlatten',
   },
+  werthilfe: {
+    300: 'Nutzt die Wandfläche kompakt, bis zu vier Abteile nebeneinander.', 400: 'Spürbar mehr Platz für Jacken und Ausrüstung.',
+    durchgehend: 'Ganze Höhe für lange Kleidung, oben ein Hutboden.', halb: 'Zwei getrennte Fächer übereinander: doppelt so viele Plätze auf derselben Stellfläche.',
+    bodenstehend: 'Steht direkt auf dem Boden.', fuesse: 'Bodenfreiheit zum Wischen unter dem Spind.', sockel: 'Geschlossener Abschluss zum Boden.', sitzbank: 'Angebaute Bank mit Buchenlatten zum Umziehen.',
+  },
   farbwirkung: {
     7035: 'Hell, sachlich und vielseitig kombinierbar', 7016: 'Zurückhaltend dunkel mit klarem Kontrast', 9006: 'Kühler Silberton mit metallischem Schimmer',
     9016: 'Klar und offen für helle Umkleideräume', 7021: 'Tiefes Grau mit ruhiger, markanter Wirkung', 5010: 'Kräftiges Blau für klare Akzente',
