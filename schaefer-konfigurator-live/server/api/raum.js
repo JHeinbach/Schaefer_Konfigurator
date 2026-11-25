@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Ist die KI-Auswertung eingerichtet?     GET  /api/raum/ki
-     2. Grundriss-Bild per KI auswerten          POST /api/raum/grundriss   { bild, breitePx, hoehePx }
+     2. Grundriss-Bild per KI auswerten          POST /api/raum/grundriss   { bild, korrektur?, vorher? }
         – gedrosselt je Netzadresse (12 Auswertungen in 15 Minuten), Bild bis 3 MB (der Browser verkleinert vorher)
      3. Raumprojekte im Konto (Kunde: eigene; Mitarbeiter Betriebseinrichtungen: wie bei Konfigurationen)
         GET /api/raum/projekte · GET/PUT/DELETE /api/raum/projekte/:id · POST /api/raum/projekte

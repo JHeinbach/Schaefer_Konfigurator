@@ -115,10 +115,13 @@ export const config = {
     replyTo: String(env.MAIL_ANTWORT_AN || '').trim(),
   },
 
-  /* Raumplaner: Grundriss-Bild per KI auswerten (Claude). Ohne Schlüssel bietet der Raumplaner nur das Nachzeichnen von Hand an. */
+  /* Raumplaner: Grundriss per KI lesen (Gemini). Ohne Schlüssel bietet der Raumplaner nur das Nachzeichnen von Hand an. */
   raumKi: {
-    key: String(env.ANTHROPIC_API_KEY || '').trim(),
-    model: String(env.RAUM_KI_MODELL || 'claude-opus-5-5').trim(),
+    key: String(env.GEMINI_API_KEY || '').trim(),
+    // Wunschmodell zuerst, danach Ersatz, falls ein Modell nicht verfügbar oder ausgelastet ist
+    modelle: [...new Set([String(env.RAUM_KI_MODELL || '').trim().replace(/^models\//, ''), 'gemini-4-carbon', 'gemini-4-neon', 'gemini-3.8-flash'].filter(x => /^gemini-[\w.-]+$/.test(x)))],
+    // andere Adresse nur lokal (Prüfung mit Nachbau)
+    url: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(env.RAUM_KI_URL || '') && !env.VERCEL ? String(env.RAUM_KI_URL) : 'https://generativelanguage.googleapis.com/v1beta',
   },
 
   /* SAP-Anbindung über REST/OData (server/lib/sap-rest.js, docs/SAP-REST-ANBINDUNG.md). Standard: aus. */

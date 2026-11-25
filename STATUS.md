@@ -1,3 +1,11 @@
+<!-- claude:raumplaner-grundriss-20261125:start -->
+## Raumplaner mit Zwischenwänden und Grundriss-Erkennung, Kleiderspind-Feinschliff – 25.11.2026, Claude Code
+
+- **Auftrag (Jakob):** 3D-Fenster mit Schatten abheben, gute Funktionen des alten Konfigurators übernehmen, Direktlink zum Raumplaner; Raumplaner gründlich überarbeiten (Zwischenwände, genaue Türen, schöner), Grundriss hochladen und per Gemini zum 3D-Raum machen.
+- **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 16; Gemini statt Claude (`GEMINI_API_KEY`, `server/lib/raum-ki.js`), Umrechnung `shared/grundriss-ki.js`, Editor `werkzeuge2d.js`/`panel-raum.js`, 3D `bau3d.js`, PDF per pdf.js. Kleiderspind: `spind/extras.js` (Merken, Rückgängig, Schnell starten, Im Raum aufstellen).
+- **Stand:** Branch `feat/raumplaner-grundriss`, Pull Request offen, noch nicht live. Offen: `GEMINI_API_KEY` in Vercel und `.env.local` eintragen; Erkennung bisher nur gegen einen Nachbau der Schnittstelle geprüft, nicht mit echtem Gemini.
+<!-- claude:raumplaner-grundriss-20261125:end -->
+
 <!-- claude:kleiderspind-feinschliff-20261124:start -->
 ## Kleiderspind BA26: Szene, Downloads, E-Mails und Angebotsunterlagen – 24.11.2026, Claude Code
 
@@ -29,12 +37,3 @@
 - **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 17. Anordnung als Feld der Produktdefinition (`definition.anordnung`), Entwurf → Veröffentlichen wie bisher. Angeschlossen ist der Rack-Konfigurator; Betriebseinrichtung noch nicht.
 - **Stand:** PR #69, am 12.11.2026 mit #67–#73 nach `main` gemergt (live).
 <!-- claude:konfigurator-direkt-bearbeiten-20261112:end -->
-
-<!-- claude:intern-rework-20261110:start -->
-## Mitarbeiterbereich: neue Gestaltung, ANTEROS-Seite mit Reitern und Zuordnen per Ziehen – 10.11.2026, Claude Code
-
-- **Auftrag (Jakob):** Mitarbeiterbereich übersichtlicher, Farben mit klarer Abstufung, Zubehör leicht zuordnen (Drag-and-drop, Boxen je Bereich), spürbare Rückmeldungen.
-- **Umsetzung:** `public/assets/css/intern.css` (Grundwerte hell/dunkel, Abschnitt 6), Darstellung im Konto-Menü, `public/assets/js/intern/pim-import.js` neu.
-- **Stand:** PR #68, am 12.11.2026 nach `main` gemergt (live).
-<!-- claude:intern-rework-20261110:end -->
-

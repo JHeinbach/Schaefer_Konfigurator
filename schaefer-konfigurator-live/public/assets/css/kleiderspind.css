@@ -62,7 +62,15 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .lk { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink); font-size: var(--fs-md); white-space: nowrap; transition: background-color var(--t1); }
 .lk svg { width: 18px; height: 18px; color: var(--ink-2); }
 .lk:hover { background: var(--fill); }
-@media (max-width: 900px) { .lk { width: 40px; padding: 0; justify-content: center; } .lk span { display: none; } .kopf-l { margin-left: -10px; } }
+.lk:disabled { opacity: .35; cursor: default; background: none; }
+.lk.nur-icon { width: 40px; padding: 0; justify-content: center; } .lk.nur-icon > span:not(.zahl) { display: none; }
+.lk-trenner { width: 1px; height: 20px; margin: 0 6px; background: var(--line-2); }
+.merk-knopf { position: relative; } .merk-knopf .zahl { position: absolute; top: 3px; right: 2px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--brand); color: #fff; font-size: 10px; font-weight: 600; line-height: 1; }
+.kopf-wege { display: flex; align-items: center; gap: 18px; }
+.kopf-raum { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px 0 14px; border-radius: var(--r-pill); color: var(--ink); font-size: var(--fs-md); text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow var(--t1), background-color var(--t1); }
+.kopf-raum svg { color: var(--brand); } .kopf-raum:hover { background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+@media (max-width: 1180px) { .lk { width: 40px; padding: 0; justify-content: center; } .lk > span:not(.zahl) { display: none; } .kopf-l { margin-left: -10px; } }
+@media (max-width: 900px) { .kopf-wege { gap: 8px; } .kopf-raum { width: 40px; padding: 0; justify-content: center; } .kopf-raum span { display: none; } }
 
 /* ---------- 4. Knöpfe ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 42px; padding: 0 22px; border: 0; border-radius: var(--r-pill); font-size: var(--fs-base); font-weight: 400; white-space: nowrap; text-decoration: none; transition: background-color var(--t1), box-shadow var(--t1), transform var(--t2) var(--ease), opacity var(--t1); }
@@ -82,8 +90,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* ---------- 5. Arbeitsfläche und Bühne ---------- */
 .arbeit { display: grid; grid-template-columns: minmax(0, 1fr) var(--spalte-w); column-gap: clamp(24px, 3vw, 56px); padding: 0 var(--rand); max-width: 2000px; margin: 0 auto; }
 /* Die 3D-Ansicht steht fest neben der Auswahl; gescrollt wird nur rechts, erst am Ende kommt die Fußzeile */
-.buehne-spalte { position: sticky; top: var(--kopf-h); align-self: start; height: var(--sicht); min-height: 420px; padding: 18px 0; }
-.stage-wrap { container: buehne / inline-size; position: relative; height: 100%; overflow: hidden; border-radius: 14px; background: var(--fill); isolation: isolate; }
+.buehne-spalte { position: sticky; top: var(--kopf-h); align-self: start; height: var(--sicht); min-height: 420px; padding: 18px 0 30px; }
+.stage-wrap { container: buehne / inline-size; position: relative; height: 100%; overflow: hidden; border-radius: 14px; background: var(--fill); isolation: isolate; box-shadow: 0 0 0 1px rgba(21,33,46,.06), 0 2px 6px rgba(15,23,32,.05), 0 22px 48px -20px rgba(15,23,32,.32); transition: box-shadow var(--t3) var(--ease); }
+/* feine Lichtkante oben: das Fenster hebt sich von der Seite ab, ohne einen Rahmen zu zeigen */
+.stage-wrap::after { content: ''; position: absolute; inset: 0; z-index: 7; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(21,33,46,.05), inset 0 1px 0 rgba(255,255,255,.7); }
+.stage-wrap:fullscreen::after, .stage-wrap.stage-full::after { display: none; }
 #stage { position: absolute; inset: 0; }
 #stage canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; outline: none; }
 #stageLabels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
@@ -143,6 +154,18 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .unter { margin: 6px 0 0; color: var(--ink-2); font-weight: 300; font-size: var(--fs-base); line-height: 1.5; }
 html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { display: none; }
 .inhalt { min-height: 200px; }
+
+/* Vorlagen und Weg in den Raumplaner */
+.vorlagen { margin: 18px 0 26px; } .vorlagen-zeile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.vorlage { display: grid; gap: 1px; padding: 6px 6px 10px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); text-align: left; transition: box-shadow var(--t1), transform var(--t2) var(--ease); }
+.vorlage:hover { box-shadow: inset 0 0 0 1px var(--brand), var(--sh-md); } .vorlage[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--brand); }
+.vorlage-bild { display: block; aspect-ratio: 4 / 3; margin-bottom: 7px; border-radius: 8px; overflow: hidden; background: #EEF0F1; } .vorlage-bild img { width: 100%; height: 100%; object-fit: cover; animation: lader .4s var(--ease); }
+.vorlage b { padding: 0 6px; font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; } .vorlage small { padding: 0 6px; color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.35; }
+.raum-karte { display: grid; grid-template-columns: 46px minmax(0, 1fr) 20px; gap: 14px; align-items: center; margin: 20px 0 6px; padding: 14px 16px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); text-decoration: none; transition: box-shadow var(--t1); }
+.raum-karte:hover { box-shadow: inset 0 0 0 1px var(--brand), var(--sh-md); } .raum-karte > svg { color: var(--brand); } .rk-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); }
+.raum-karte b { display: block; font-size: var(--fs-base); font-weight: 600; } .raum-karte small { display: block; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.4; }
+.merk { display: grid; gap: 8px; max-height: 50vh; overflow-y: auto; } .merk-zeile { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); } .merk-zeile > button:first-child { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px; border: 0; background: none; text-align: left; } .merk-zeile:hover { box-shadow: inset 0 0 0 1px var(--brand); }
+.merk-zeile img, .merk-zeile i { width: 76px; height: 57px; border-radius: 6px; background: #EEF0F1; object-fit: cover; } .merk-zeile b { display: block; font-size: var(--fs-sm); font-weight: 600; } .merk-zeile small { color: var(--ink-3); font-size: var(--fs-xs); } .merk-weg { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; color: var(--ink-3); } .merk-weg:hover { background: var(--fill); } .merk-weg svg { width: 16px; height: 16px; }
 
 /* ---------- 7. Schrittführung ---------- */
 .schritte { display: none; }

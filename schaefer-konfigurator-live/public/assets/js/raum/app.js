@@ -7,7 +7,7 @@
      3. Auswahl, Ziehen mit Fangen, Ablegen aus der Liste, Hover-Hinweis
      4. Aktionen: Drehen, Duplizieren (Reihe verlängern), Löschen, Produktausführung zuweisen, Wand füllen,
         Doppelreihe, Raum automatisch füllen, breitere/schmalere Abteile als neue Variante
-     5. Planungsschritte: Raum, Produkte, Aufstellen, Übersicht
+     5. Planungsschritte: Raum (Spalte und Werkzeuge in panel-raum.js), Produkte, Aufstellen, Übersicht
      6. Varianten und Projekte (Leiste unten, Projektliste links, Datei); Kundenkonto: Speichern mit Versionsprüfung,
         Projekte „Im Konto“ und „Auf diesem Gerät“, Anmelden, Raumanfrage (anfrage.js)
      7. Ansichten, Werkzeuge, Drucken/Exporte, Tastatur, Start
@@ -20,7 +20,10 @@ import { createPlan2D, druckSvg, fmtM } from './plan2d.js';
 import * as S from './speicher.js';
 import { produktKonfiguration, produktUebernehmen } from '/shared/raum-produkte.js';
 import { produktOeffnen, uebergabeLesen, uebergabeEntfernen } from '../raum-uebergabe.js';
+import * as B from '/shared/raum-bearbeiten.js';
+import { raeumeErkennen } from '/shared/raum-raeume.js';
 import { kiStarten } from './ki.js';
+import { panelRaum as raumSpalte, werkzeugLeiste, werkzeugBand, startAuswahl } from './panel-raum.js';
 import { grundrissDialog } from './grundriss-import.js';
 import { anmelden, anfrage } from './anfrage.js';
 
@@ -58,7 +61,7 @@ let P = projekte.find(p => p.id === S.aktivLaden()) || projekte[0] || S.neuesPro
 if (!projekte.length) P.varianten[0].typen = [];
 const verlauf = S.createVerlauf();
 const ui = { schritt: 'raum', ansicht: '3d', auswahl: new Set(), hover: null, modus: 'auswahl', raumAuswahl: null, linien: [], vorschau: null, artAktiv: null, artOffen: null,
-  optionen: { masse: true, nummern: true, tueren: true }, ausrichtung: 'start', anzahlInsel: 5, ablageTyp: null, befunde: [], gaenge: new Map(), nummern: new Map(), hintergrund: null, zeichnen: null };
+  optionen: { masse: true, nummern: true, tueren: true }, ausrichtung: 'start', anzahlInsel: 5, ablageTyp: null, werkzeug: 'waehlen', werkzeugOpt: { wandart: 'wand', dicke: 115 }, vorlagenOffen: false, ansichtPlanung: '3d', befunde: [], gaenge: new Map(), nummern: new Map(), hintergrund: null, zeichnen: null };
 const V = () => P.varianten.find(v => v.id === P.aktiv) || P.varianten[0];
 // Angemeldete Person, die im Konto speichern darf (Kunde oder Mitarbeiter Betriebseinrichtungen), und Raumprojekte im Konto
 let nutzer = null, kontoProjekte = [];
@@ -173,12 +176,12 @@ function aktualisieren({ panel = true } = {}) {
   if (panel) panelZeigen();
 }
 const planZustand = () => ({ raum: P.raum, elemente: V().elemente, typen: V().typen, auswahl: ui.auswahl, hover: ui.hover, befunde: ui.befunde, gaenge: ui.gaenge, nummern: ui.nummern,
-  modus: ui.modus, raumAuswahl: ui.raumAuswahl, linien: ui.linien, vorschau: ui.vorschau, optionen: { ...ui.optionen, gang: V().gang } });
+  modus: ui.modus, werkzeug: ui.werkzeug, werkzeugOpt: ui.werkzeugOpt, raumAuswahl: ui.raumAuswahl, linien: ui.linien, vorschau: ui.vorschau, optionen: { ...ui.optionen, gang: V().gang } });
 let ladeTimer = 0;
 function ladeAnzeige(an) { clearTimeout(ladeTimer); if (an) ladeTimer = setTimeout(() => $('laden').classList.add('an'), 350); else $('laden').classList.remove('an'); }
 function kopf() {
   const z = R.zusammenfassung(V().elemente, V().typen), f = ui.befunde.filter(b => b.schwere === 'fehler').length, h = ui.befunde.length - f;
-  $('zahlen').innerHTML = `<span class="chip"><b class="num">${z.spinde}</b> Produkte</span>${z.abteile ? `<span class="chip"><b class="num">${z.abteile}</b> Abteile</span>` : ''}`
+  $('zahlen').innerHTML = `<span class="chip"><b class="num">${z.spinde}</b> ${z.spinde === 1 ? 'Produkt' : 'Produkte'}</span>${z.abteile ? `<span class="chip"><b class="num">${z.abteile}</b> Abteile</span>` : ''}`
     + (f ? `<button class="chip err" data-aktion="zuUebersicht">${ICON.warn}${f} geht so nicht</button>` : '')
     + (h ? `<button class="chip warn" data-aktion="zuUebersicht">${h} Hinweis${h > 1 ? 'e' : ''}</button>` : '')
     + (!f && !h && z.spinde ? `<span class="chip ok">${ICON.ok}Alles passt</span>` : '');
@@ -190,7 +193,7 @@ const hilfeStand = { offen: matchMedia('(min-width: 901px)').matches && (() => {
 function hilfeText() {
   const t = touchGeraet;
   if (ui.modus === 'wand') return ['Wand füllen', 'Wand im Grundriss antippen bzw. anklicken.', 'Abbrechen mit Esc oder „Abbrechen“ oben.'];
-  if (ui.modus === 'raum') return ['Raumform bearbeiten', 'Ecken ziehen – rasten rechtwinklig ein.', '+ fügt eine Ecke ein, Doppelklick auf eine Ecke entfernt sie, ◆ wölbt eine Wand.', 'Maßzahl anklicken, um die Länge genau einzutragen.'];
+  if (ui.modus === 'raum' && ui.ansicht !== '3d') return ['Grundriss bearbeiten', 'Links ein Werkzeug wählen und im Plan klicken.', 'Wände, Türen und Ecken anklicken und ziehen; Maße anklicken und genau eintragen.', t ? 'Zwei Finger zoomen.' : 'Mausrad zoomt, auf freier Fläche ziehen verschiebt den Plan.'];
   if (ui.ansicht === 'plan' || ui.ansicht === 'beides') return ['Grundriss', t ? 'Produkt antippen wählt, ziehen verschiebt.' : 'Klick wählt ein Produkt, Ziehen verschiebt es – es rastet an Wänden und Nachbarn ein.',
     t ? 'Mit einem Finger auf freier Fläche verschieben, mit zwei Fingern zoomen.' : 'Auf freier Fläche ziehen: Rahmen um mehrere Produkte. Ansicht verschieben: rechte Maustaste oder Leertaste + Ziehen.', t ? '' : 'Mausrad zoomt. Doppelklick wählt die ganze Reihe.'];
   if (ui.ansicht === 'seite') return ['Seitenansicht', t ? 'Produkt antippen wählt, seitlich ziehen verschiebt.' : 'Klick wählt, seitlich ziehen verschiebt ein Produkt entlang der Wand.', 'Oben rechts die Blickrichtung wählen.'];
@@ -226,10 +229,10 @@ const app = {
     const t = $('tipp');
     if (!id || !ev) { t.hidden = true; return; }
     const v = V(), e = v.elemente.find(x => x.id === id); if (!e) { t.hidden = true; return; }
-    const typ = R.artVon(v.typen, e.typ), nr = ui.nummern.get(id), w = typ.werte;
+    const typ = R.artVon(v.typen, e.typ), nr = ui.nummern.get(id), w = typ.werte, f = R.typFarben(typ);
     const verschluss = OPT.verschluss.find(([k]) => k === w.verschluss)?.[1] || '';
     const bef = ui.befunde.filter(b => b.ids.includes(id)).map(b => b.text);
-    t.innerHTML = `<b>Produkt ${R.kennVon(v.typen, e.typ)} · ${esc(R.typName(typ))}</b>${nr ? `Abteile Nr. ${nr[0]}–${nr[1]}<br>` : ''}${typ.produktId && typ.produktId !== 'spind' ? `${mInput(R.typMasse(typ).breite)} × ${mInput(R.typMasse(typ).tiefe)} m` : `<span class="sw" style="background:${ral(w.korpus)}"></span>${esc(ralName(w.korpus))} · <span class="sw" style="background:${ral(w.tuer)}"></span>${esc(ralName(w.tuer))}<br>${esc(verschluss)}`}${bef.length ? '<br>⚠ ' + esc(bef[0]) : ''}`;
+    t.innerHTML = `<b>Produkt ${R.kennVon(v.typen, e.typ)} · ${esc(R.typName(typ))}</b>${nr ? `Abteile Nr. ${nr[0]}–${nr[1]}<br>` : ''}${typ.produktId && !['spind', 'kleiderspind-ba26'].includes(typ.produktId) ? `${mInput(R.typMasse(typ).breite)} × ${mInput(R.typMasse(typ).tiefe)} m` : `<span class="sw" style="background:${ral(f.korpus)}"></span>${esc(ralName(f.korpus))} · <span class="sw" style="background:${ral(f.tuer)}"></span>${esc(ralName(f.tuer))}${verschluss ? '<br>' + esc(verschluss) : ''}`}${bef.length ? '<br>⚠ ' + esc(bef[0]) : ''}`;
     t.hidden = false;
     const x = Math.min(innerWidth - t.offsetWidth - 12, ev.clientX + 16), y = Math.min(innerHeight - t.offsetHeight - 12, ev.clientY + 16);
     t.style.left = x + 'px'; t.style.top = y + 'px';
@@ -270,7 +273,15 @@ const app = {
   raumZugStart() { verlauf.merken(P); },
   raumZugEnde() { speichern(); aktualisieren(); },
   raumAendern(fn, { live = false } = {}) { if (!live) verlauf.merken(P); fn(P.raum); delete P.raum.vorlage; if (live) aktualisierenBald(); else { speichern(); aktualisieren(); } },
-  wandLaengeFragen(i) { const g = R.raumGeometrie(P.raum); frage(`Länge Wand ${i + 1}`, mInput(g.wande[i].laenge), 'm').then(t => { const L = zahl(t) * 1000; if (L > 200) aendern(p => wandLaengeSetzen(p.raum, i, L)); }); },
+  hinweis(t) { toast(t); },
+  planRaender() { const schmal = innerWidth <= 900, raum = ui.modus === 'raum'; return schmal ? { links: 46, rechts: 46, oben: 60, unten: raum ? 92 : 84 } : { links: raum ? 150 : 64, rechts: 64, oben: 112, unten: 104 }; },
+  wandLaengeFragen(i) { const g = R.raumGeometrie(P.raum); frage(`Länge Wand ${i + 1}`, mInput(g.wande[i].laenge), 'm').then(t => { const L = zahl(t) * 1000; if (L > 200) aendern(p => B.wandLaengeSetzen(p.raum, i, L)); }); },
+  massFragen(d) {
+    const ra = ui.raumAuswahl, r = P.raum; if (!ra) return;
+    if (d.oemass) { const o = r.oeffnungen.find(x => x.id === ra.id), a = B.oeffnungAbstaende(r, o); frage({ links: 'Abstand links', rechts: 'Abstand rechts', breite: 'Breite' }[d.oemass], mInput(d.oemass === 'breite' ? o.breite : a[d.oemass]), 'm').then(t => { const v = zahl(t) * 1000; if (v >= 0) aendern(p => B.oeffnungSetzen(p.raum, p.raum.oeffnungen.find(x => x.id === ra.id), d.oemass, v)); }); return; }
+    if (d.wandlaenge) { const w = r.innenwaende.find(x => x.id === ra.id); frage('Länge der Wand', mInput(Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y)), 'm').then(t => { const L = zahl(t) * 1000; if (L > 100) aendern(p => B.innenwandLaenge(p.raum, ra.id, L)); }); return; }
+    const a = B.wandAbstaende(r, ra.id).find(x => x.seite === Number(d.abstand)); if (a) frage('Abstand zur nächsten Wand', mInput(a.abstand), 'm').then(t => { const v = zahl(t) * 1000; if (v >= 0) aendern(p => B.wandAbstandSetzen(p.raum, ra.id, a.seite, v)); });
+  },
   wandGewaehlt(i) { wandFuellen(i); },
   wandVerfehlt() { toast('Bitte auf eine Wand klicken – oder „Abbrechen“ oben.'); },
   setModus(m) { modus(m); },
@@ -300,7 +311,7 @@ function loeschen() {
   const n = ui.auswahl.size; if (!n) return;
   aendern((_, v) => { v.elemente = v.elemente.filter(e => !ui.auswahl.has(e.id)); }, { panel: false });
   ui.auswahl.clear(); aktualisieren();
-  toast(`${n} Spind${n > 1 ? 'e' : ''} entfernt.`, { text: 'Rückgängig', fn: rueckgaengig });
+  toast(`${n} Produkt${n > 1 ? 'e' : ''} entfernt.`, { text: 'Rückgängig', fn: rueckgaengig });
 }
 function artZuweisen(typ) {
   const v = V(), alt = v.elemente, nachher = alt.map(e => (ui.auswahl.has(e.id) ? { ...e, typ } : e));
@@ -326,7 +337,7 @@ function wandFuellen(i) {
   modus('auswahl');
   if (!neu.length) { toast('An dieser Wand ist kein Platz mehr für diese Produktausführung.'); return; }
   aendern((_, v) => v.elemente.push(...neu)); ui.auswahl = new Set(neu.map(e => e.id)); aktualisieren({ panel: false });
-  toast(`${neu.length} Produkte an Wand ${i + 1} aufgestellt (${neu.length * R.typMasse(R.artVon(v.typen, typ)).abteile} Abteile).`);
+  toast(`${neu.length} Produkte an ${R.wandName(P.raum, i)} aufgestellt (${neu.length * R.typMasse(R.artVon(v.typen, typ)).abteile} Abteile).`);
 }
 function inselSetzen() {
   if(!V().typen.length){produktWaehlen();return;}
@@ -349,31 +360,42 @@ function einzelnSetzen(typ = ui.artAktiv) {
   const e = { id: R.neueId(), typ, x: frei.x, y: frei.y, rot: 0 };
   aendern((_, v) => v.elemente.push(e)); ui.auswahl = new Set([e.id]); aktualisieren({ panel: false });
 }
+/** Freie Wände füllen; bei mehreren Räumen erst fragen, in welchem */
 function automatisch() {
   if (!V().typen.length) { produktWaehlen(); return; }
-  const v = V(), typ = ui.artAktiv || v.typen[0].id, g = R.raumGeometrie(P.raum);
-  const waende = g.wande.filter(w => !w.bogen).sort((a, b) => b.laenge - a.laenge);
-  const neu = [];
-  for (const w of waende) for (const e of R.wandFuellen(P.raum, w.i, typ, v.typen, { ausrichtung: 'mitte' })) if (passt(e, [...v.elemente, ...neu], v.typen)) neu.push(e);
-  if (!neu.length) { toast('Es ist kein freier Wandplatz mehr übrig.'); return; }
-  aendern((_, v) => v.elemente.push(...neu)); ui.auswahl = new Set(neu.map(e => e.id)); aktualisieren();
-  toast(`${neu.length} Produkte an allen freien Wänden aufgestellt.`, { text: 'Rückgängig', fn: rueckgaengig });
+  const rr = raeumeErkennen(P.raum);
+  if (rr.length < 2) { automatischIn(null); return; }
+  raumListe(rr, 'Welchen Raum füllen?', i => automatischIn(rr[i]));
 }
-
-function wandLaengeSetzen(raum, i, L) {
-  const g = R.raumGeometrie(raum), w = g.wande[i], d = L - w.laenge, n = raum.punkte.length;
-  // Gegenüberliegende Wand (entgegengesetzte Richtung) suchen: alle Ecken dazwischen wandern mit
-  let j = -1; for (let k = 1; k < n; k++) { const x = g.wande[(i + k) % n]; if (!x.bogen && x.dir.x * w.dir.x + x.dir.y * w.dir.y < -0.99) { j = (i + k) % n; break; } }
-  const bis = j < 0 ? 1 : (j - i + n) % n;
-  for (let k = 1; k <= bis; k++) { const p = raum.punkte[(i + k) % n]; p.x = Math.round(p.x + w.dir.x * d); p.y = Math.round(p.y + w.dir.y * d); }
-  delete raum.vorlage;
+function automatischIn(zone) {
+  const v = V(), typ = ui.artAktiv || v.typen[0].id, m = R.typMasse(R.artVon(v.typen, typ)), neu = [];
+  const fehler = els => R.pruefen(P.raum, els, v.typen, { gang: v.gang }).befunde.filter(b => b.schwere === 'fehler').length;
+  let stand = fehler(v.elemente);
+  for (const w of R.aufstellWaende(P.raum)) for (const e of R.wandFuellen(P.raum, w.ref, typ, v.typen, { ausrichtung: 'mitte' })) {
+    if (zone && !R.imPolygon(R.stellflaeche(e, m).mitte, zone.poly)) continue;
+    if (!passt(e, [...v.elemente, ...neu], v.typen)) continue;
+    // nichts aufstellen, was einen Gang zustellt
+    const f = fehler([...v.elemente, ...neu, e]); if (f > stand) continue;
+    neu.push(e); stand = f;
+  }
+  if (!neu.length) { toast('Hier ist kein freier Wandplatz mehr übrig.'); return; }
+  aendern((_, v) => v.elemente.push(...neu)); ui.auswahl.clear(); aktualisieren();
+  toast(`${neu.length} Produkte${zone?.name ? ` in „${zone.name}“` : ''} aufgestellt.`, { text: 'Rückgängig', fn: rueckgaengig });
 }
 
 /* ---------------------------------------------------------------------
    5. Planungsschritte
    --------------------------------------------------------------------- */
-const SCHRITTE = [['raum', 'Raum'], ['spinde', 'Produkte'], ['aufstellen', 'Aufstellen'], ['uebersicht', 'Übersicht']];
-function schritt(s) { ui.schritt = s; if (s !== 'raum' && ui.modus === 'raum') modus('auswahl'); panelZeigen(); $('inhalt').scrollTop = 0; }
+const SCHRITTE = [['raum', 'Grundriss'], ['spinde', 'Produkte'], ['aufstellen', 'Aufstellen'], ['uebersicht', 'Übersicht']];
+function schritt(s) {
+  const vorher = ui.schritt; ui.schritt = s;
+  if (s === 'raum') { if (vorher !== 'raum') ui.ansichtPlanung = ui.ansicht; raumModus(); }
+  else if (ui.modus === 'raum') { ui.werkzeug = 'waehlen'; ui.raumAuswahl = null; ui.modus = 'auswahl'; ansicht(ui.ansichtPlanung === 'beides' && !breit() ? '3d' : ui.ansichtPlanung || '3d'); aktualisieren(); }
+  panelZeigen(); $('inhalt').scrollTop = 0;
+}
+const breit = () => innerWidth > 1280;
+/** Schritt „Raum“: Plan zum Bearbeiten, auf breiten Bildschirmen daneben der 3D-Raum */
+function raumModus() { ui.auswahl.clear(); ui.modus = 'raum'; ansicht(breit() ? 'beides' : 'plan'); aktualisieren(); }
 /** Ein Schritt gilt als erledigt, sobald es dort etwas gibt (Produkte gewählt, Produkte aufgestellt) */
 function schrittErledigt(s) {
   const v = V();
@@ -403,27 +425,9 @@ function fussZeigen() {
 function umrissBild(raum, w = 88, h = 56) {
   const g = R.raumGeometrie(raum), b = g.box, s = Math.min((w - 10) / (b.x1 - b.x0), (h - 10) / (b.y1 - b.y0)), ox = (w - (b.x1 - b.x0) * s) / 2 - b.x0 * s, oy = (h - (b.y1 - b.y0) * s) / 2 - b.y0 * s;
   const pts = g.umriss.map(p => `${(p.x * s + ox).toFixed(1)},${(p.y * s + oy).toFixed(1)}`).join(' ');
-  return `<svg class="vorschau" viewBox="0 0 ${w} ${h}"><polygon points="${pts}" fill="#fff" stroke="#434B54" stroke-width="1.6" stroke-linejoin="round"/>${(raum.pfeiler || []).map(p => `<rect x="${(p.x * s + ox - 2.5).toFixed(1)}" y="${(p.y * s + oy - 2.5).toFixed(1)}" width="5" height="5" rx="${p.form === 'rund' ? 2.5 : 0.5}" fill="#5F6770"/>`).join('')}</svg>`;
+  return `<svg class="vorschau" viewBox="0 0 ${w} ${h}"><polygon points="${pts}" fill="#fff" stroke="#434B54" stroke-width="1.6" stroke-linejoin="round"/>${(raum.innenwaende || []).map(w => `<line x1="${(w.a.x * s + ox).toFixed(1)}" y1="${(w.a.y * s + oy).toFixed(1)}" x2="${(w.b.x * s + ox).toFixed(1)}" y2="${(w.b.y * s + oy).toFixed(1)}" stroke="#434B54" stroke-width="1.1"/>`).join('')}${(raum.pfeiler || []).map(p => `<rect x="${(p.x * s + ox - 2.5).toFixed(1)}" y="${(p.y * s + oy - 2.5).toFixed(1)}" width="5" height="5" rx="${p.form === 'rund' ? 2.5 : 0.5}" fill="#5F6770"/>`).join('')}</svg>`;
 }
-function feld(name, wert, attr, einheit = 'm') { return `<label class="feld"><span>${esc(name)}</span><span class="eingabe"><input inputmode="decimal" value="${esc(wert)}" ${attr}><span class="einheit">${einheit}</span></span></label>`; }
-function panelRaum() {
-  const r = P.raum, g = R.raumGeometrie(r), vorlage = R.VORLAGEN.find(v => v.id === r.vorlage);
-  const ra = ui.raumAuswahl, pf = ra?.art === 'pfeiler' && r.pfeiler.find(p => p.id === ra.id), oe = ra?.art === 'oeffnung' && r.oeffnungen.find(o => o.id === ra.id);
-  return `<h2>Ihr Raum</h2><p class="lead">Form wählen und Maße eintragen – oder einen vorhandenen Grundriss hochladen.</p>
-  <button class="ki-karte" data-aktion="ki"><span class="ic">${ICON.ki}</span><span><b>Grundriss hochladen</b><span>Foto, Skizze oder Plan – erkennen und Maße prüfen.</span></span></button>
-  <button class="knopf zart voll" data-aktion="grundrissKi">KI-Prompt &amp; JSON-Import</button><h3>Raumform</h3><div class="rp-raster">${R.VORLAGEN.map(v => `<button class="karte" data-aktion="vorlage" data-id="${v.id}" aria-pressed="${r.vorlage === v.id}">${umrissBild(v.bauen(Object.fromEntries(v.params.map(([k, , d]) => [k, d]))))}<span class="t">${esc(v.name)}</span></button>`).join('')}</div>
-  ${vorlage ? `<h3>Maße</h3><div class="felder">${vorlage.params.map(([k, n]) => feld(n, mInput(r.vorlageWerte?.[k] ?? 0), `data-param="${k}"`)).join('')}${feld('Raumhöhe', mInput(r.hoehe), 'data-hoehe')}</div>`
-    : `<h3>Maße</h3><p class="klein" style="margin-top:0">Eigene Form mit ${r.punkte.length} Ecken. Wandlängen im Grundriss anklicken, um sie genau einzutragen.</p><div class="felder" style="margin-top:10px">${feld('Raumhöhe', mInput(r.hoehe), 'data-hoehe')}</div>`}
-  <p class="klein">Fläche ${(g.flaeche / 1e6).toFixed(1).replace('.', ',')} m² · ${g.wande.length} Wände</p>
-  <h3>Form anpassen</h3>
-  <button class="knopf voll ${ui.modus === 'raum' ? 'primaer' : ''}" data-aktion="raumModus">${ICON.stift}${ui.modus === 'raum' ? 'Fertig bearbeitet' : 'Ecken, Wände und Rundungen bearbeiten'}</button>
-  <div class="knoepfe zwei" style="margin-top:8px"><button class="knopf zart" data-aktion="pfeilerNeu">${ICON.plus}Pfeiler</button><button class="knopf zart" data-aktion="pfeilerNeu" data-rund="1">${ICON.plus}Runde Stütze</button><button class="knopf zart" data-aktion="oeffnungNeu" data-art="tuer">${ICON.plus}Tür</button><button class="knopf zart" data-aktion="oeffnungNeu" data-art="fenster">${ICON.plus}Fenster</button></div>
-  ${pf ? `<div class="bearbeiten"><div class="feldname"><b>${pf.form === 'rund' ? 'Runde Stütze' : 'Pfeiler'}</b></div><div class="felder">${feld(pf.form === 'rund' ? 'Durchmesser' : 'Breite', mInput(pf.b), 'data-pf="b"')}${pf.form === 'rund' ? '' : feld('Tiefe', mInput(pf.t), 'data-pf="t"')}</div><div class="knoepfe" style="margin-top:10px"><button class="knopf klein gefahr" data-aktion="raumTeilWeg">${ICON.weg}Entfernen</button></div><p class="klein">Im Grundriss an die richtige Stelle ziehen.</p></div>` : ''}
-  ${oe ? `<div class="bearbeiten"><div class="feldname"><b>${oe.art === 'tuer' ? 'Tür' : oe.art === 'fenster' ? 'Fenster' : 'Durchgang'} in Wand ${oe.wand + 1}</b></div><div class="felder">${feld('Breite', mInput(oe.breite), 'data-oe="breite"')}${feld('Mitte ab Wandanfang', mInput(oe.pos), 'data-oe="pos"')}${feld('Höhe', mInput(oe.hoehe || (oe.art === 'fenster' ? 1200 : 2100)), 'data-oe="hoehe"')}${oe.art === 'fenster' ? feld('Brüstung', mInput(oe.bruestung ?? 900), 'data-oe="bruestung"') : ''}</div>
-    ${oe.art === 'tuer' ? `<div class="wahl" style="margin-top:10px"><button data-aktion="anschlag" aria-pressed="${oe.anschlag !== 'rechts'}">Anschlag links</button><button data-aktion="anschlag" data-rechts="1" aria-pressed="${oe.anschlag === 'rechts'}">Anschlag rechts</button></div>` : ''}
-    <div class="knoepfe" style="margin-top:10px"><button class="knopf klein gefahr" data-aktion="raumTeilWeg">${ICON.weg}Entfernen</button></div><p class="klein">Im Grundriss entlang der Wand ziehen.</p></div>` : ''}
-  ${ui.modus === 'raum' ? `<div class="tipps"><b>So geht's:</b> Ecken ziehen (rastet rechtwinklig ein) · <b>+</b> fügt eine Ecke ein · Doppelklick auf eine Ecke entfernt sie · <b>◆</b> wölbt eine Wand zur Rundung · Maßzahl anklicken für die genaue Länge.</div>` : ''}`;
-}
+const panelRaum = () => raumSpalte({ raum: P.raum, ui, umrissBild, hatBild: !!ui.hintergrund, ICON });
 function spindBild(werte) {
   const m = R.spindMasse(werte), W = m.breite, sock = werte.unterbau === 'sockel' ? 100 : 420, H = 2140, KH = 1700, y0 = H - sock - KH, cw = m.abteilbreite;
   let s = `<svg viewBox="-60 0 ${W + 120} ${H}" preserveAspectRatio="xMidYMax meet"><rect x="0" y="${y0}" width="${W}" height="${KH}" rx="8" fill="${ral(werte.korpus)}" stroke="rgba(0,0,0,.25)" stroke-width="8"/>`;
@@ -434,6 +438,7 @@ function spindBild(werte) {
 }
 function produktBild(t) {
   if (!t.produktId || t.produktId === 'spind') return spindBild(t.werte);
+  if (t.produktId === 'kleiderspind-ba26') return spindBild({ abteile: t.werte['anzahl-abteile'], abteilbreite: t.werte.abteilbreite, unterbau: t.werte.unterbau === 'sitzbank' ? 'sitzbank' : 'sockel', korpus: t.werte.gehaeusefarbe, tuer: t.werte.tuerfarbe });
   return `<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="15" y="8" width="50" height="84" rx="3" fill="#d8dfe4" stroke="#697786" stroke-width="2"/><path d="M20 20h40M20 30h40M20 40h40M20 50h40M20 60h40M20 70h40M20 80h40" stroke="#697786"/></svg>`;
 }
 function panelProdukte() {
@@ -505,8 +510,8 @@ function panelAufstellen() {
   <div class="wahl" style="margin:8px 0 4px"><button data-aktion="ausrichtung" data-v="start" aria-pressed="${ui.ausrichtung === 'start'}">Ab Wandanfang</button><button data-aktion="ausrichtung" data-v="mitte" aria-pressed="${ui.ausrichtung === 'mitte'}">Mittig</button><button data-aktion="ausrichtung" data-v="ende" aria-pressed="${ui.ausrichtung === 'ende'}">Bis Wandende</button></div>
   <button class="aktion" data-aktion="insel"><span class="ic">${ICON.insel}</span><span><b>Doppelreihe Rücken an Rücken</b><span>${ui.anzahlInsel} Produkte je Seite, frei im Raum – ideal mit Sitzbank.</span></span></button>
   <div class="wahl" style="margin:8px 0 4px">${[3, 4, 5, 6, 8].map(n => `<button data-aktion="inselAnzahl" data-v="${n}" aria-pressed="${ui.anzahlInsel === n}">${n} je Seite</button>`).join('')}</div>
-  <button class="aktion" data-aktion="einzeln"><span class="ic">${ICON.einzel}</span><span><b>Einzelnen Produkt setzen</b><span>Erscheint in der Raummitte und lässt sich frei ziehen.</span></span></button>
-  <button class="aktion" data-aktion="automatisch"><span class="ic">${ICON.auto}</span><span><b>Raum automatisch füllen</b><span>Alle freien Wände mit Produkten ${R.kennVon(v.typen, aktiv.id)} belegen – Türen, Pfeiler und Ecken werden beachtet.</span></span></button>
+  <button class="aktion" data-aktion="einzeln"><span class="ic">${ICON.einzel}</span><span><b>Einzelnes Produkt setzen</b><span>Erscheint in der Raummitte und lässt sich frei ziehen.</span></span></button>
+  <button class="aktion" data-aktion="automatisch"><span class="ic">${ICON.auto}</span><span><b>Raum automatisch füllen</b><span>Freie Wände mit Produkten ${R.kennVon(v.typen, aktiv.id)} belegen – Türen, Pfeiler und Gänge bleiben frei.</span></span></button>
   ${v.elemente.length ? `<div class="knoepfe" style="margin-top:16px"><button class="knopf zart" data-aktion="alleWaehlen">${ICON.reihe}Alle auswählen</button><button class="knopf zart gefahr" data-aktion="alleWeg">${ICON.weg}Alle entfernen</button></div>` : ''}
   <div class="tipps"><b>Bedienung:</b> Klick wählt ein Produkt, Rahmen ziehen wählt einen Bereich, Doppelklick wählt die ganze Reihe. Drehen, Verlängern und Entfernen über die Leiste am gewählten Produkt. Produkte rasten an Wänden, Nachbarn und Rücken an Rücken ein.</div>`;
 }
@@ -516,7 +521,7 @@ function panelUebersicht() {
   return `<h2>Übersicht</h2><p class="lead">${esc(P.name)} · ${esc(v.name)}</p>
   <div class="kennzahlen"><div><b>${z.spinde}</b><span>Produkte</span></div>${z.abteile ? `<div><b>${z.abteile}</b><span>Abteile</span></div>` : ''}<div><b>${(g.flaeche / 1e6).toFixed(0)}</b><span>m² Raum</span></div></div>
   <h3>Produkte</h3><table class="liste"><tr><th></th><th>Produktausführung</th><th class="r">Stück</th><th class="r">Abteile</th></tr>
-  ${z.je.map(x => `<tr><td><span class="kb" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${ral(x.werte.tuer)};color:#fff;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)">${x.kenn}</span></td><td>${esc(x.name)}<div class="klein" style="margin:0">${esc(x.produktId === 'spind' ? ralName(x.werte.korpus) + ' / ' + ralName(x.werte.tuer) : x.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen')}</div></td><td class="r">${x.anzahl}</td><td class="r">${x.abteile}</td></tr>`).join('')}
+  ${z.je.map(x => `<tr><td><span class="kb" style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${ral(R.typFarben(x).tuer)};color:#fff;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)">${x.kenn}</span></td><td>${esc(x.name)}<div class="klein" style="margin:0">${esc(['spind', 'kleiderspind-ba26'].includes(x.produktId) ? ralName(R.typFarben(x).korpus) + ' / ' + ralName(R.typFarben(x).tuer) : x.bereich === 'rack' ? 'IT-Systems' : 'Betriebseinrichtungen')}</div></td><td class="r">${x.anzahl}</td><td class="r">${x.abteile}</td></tr>`).join('')}
   <tr><td></td><td><b>Gesamt</b></td><td class="r"><b>${z.spinde}</b></td><td class="r"><b>${z.abteile}</b></td></tr></table>
   <h3>Prüfung <span class="klein" style="margin:0;font-weight:400">${befunde.length ? `${befunde.length} Punkt${befunde.length > 1 ? 'e' : ''}` : ''}</span></h3>
   ${befunde.length ? `<div class="befunde">${befunde.map((b, i) => `<button class="befund ${b.schwere}" data-aktion="befund" data-i="${i}">${b.schwere === 'fehler' ? ICON.warn : ICON.warn}<span><span class="t">${esc(b.text)}</span><small>${b.ids.map(id => { const e = v.elemente.find(x => x.id === id); const nr = ui.nummern.get(id); return e ? `Produkt ${R.kennVon(v.typen, e.typ)}${nr ? ` (Abteile ${nr[0]}–${nr[1]})` : ''}` : ''; }).join(', ')} – anzeigen</small></span></button>`).join('')}</div>` : `<div class="alles-gut">${ICON.ok}Alles passt: keine Überschneidungen, Türen frei, genug Platz vor den Produkten.</div>`}
@@ -635,22 +640,40 @@ function ansicht(a) {
     if (a === '3d' || a === 'beides') szene.setAnsicht('3d'); else if (a === 'seite') szene.setAnsicht('seite', szene.seite);
     if (a === 'plan' || a === 'beides') plan.einpassen();
   });
-  werkzeuge(); hilfeZeigen();
+  if (ui.schritt !== 'raum') ui.ansichtPlanung = a;
+  werkzeuge(); werkzeugeZeigen(); hilfeZeigen();
 }
 function werkzeuge() {
   const a = ui.ansicht, w = $('werkzeuge');
   const plan2d = `<div class="rp-seg">${[['masse', 'Maße'], ['nummern', 'Nummern'], ['tueren', 'Türaufschlag']].map(([k, n]) => `<button data-aktion="option" data-k="${k}" aria-pressed="${ui.optionen[k]}">${n}</button>`).join('')}</div>`;
-  if (a === '3d') w.innerHTML = `<div class="rp-seg"><button data-aktion="kamera" data-k="uebersicht">Übersicht</button><button data-aktion="kamera" data-k="oben">Von oben</button><button data-aktion="kamera" data-k="auge">Augenhöhe</button></div>`;
+  const e = szene.einst, raeume = raeumeErkennen(P.raum);
+  const drei = `<div class="rp-seg" role="group" aria-label="Wandhöhe">${[['ganz', 'Wände ganz'], ['halb', 'Halb'], ['flach', 'Flach']].map(([k, n]) => `<button data-aktion="wandhoehe" data-k="${k}" aria-pressed="${e.wandhoehe === k}">${n}</button>`).join('')}</div>`;
+  if (a === '3d') w.innerHTML = `<div class="rp-seg"><button data-aktion="kamera" data-k="uebersicht">Übersicht</button><button data-aktion="kamera" data-k="oben">Von oben</button><button data-aktion="betreten">${raeume.length > 1 ? 'Raum betreten' : 'Augenhöhe'}</button></div>${drei}<div class="rp-seg"><button data-aktion="tueren3d" aria-pressed="${e.tuerenOffen}">Türen offen</button></div>`;
+  else if (a === 'beides') w.innerHTML = drei;
   else if (a === 'seite') w.innerHTML = `<div class="rp-seg">${SEITEN.map((n, i) => `<button data-aktion="seite" data-k="${i}" aria-pressed="${szene.seite === i}">${n}</button>`).join('')}</div>`;
+  else if (ui.modus === 'raum') w.innerHTML = '<div class="rp-seg"><button data-aktion="einpassen">Einpassen</button></div>';
   else w.innerHTML = plan2d + `<div class="rp-seg"><button data-aktion="einpassen">Einpassen</button></div>`;
 }
+/** Werkzeugleiste und Hinweisband am Grundriss (nur im Schritt „Raum“, wenn der Plan zu sehen ist) */
+function werkzeugeZeigen() {
+  werkzeuge();
+  const an = ui.modus === 'raum' && ['plan', 'beides'].includes(ui.ansicht), l = $('werkzeugleiste');
+  l.hidden = !an; $('buehne').dataset.raum = an ? '1' : ''; if (an) l.innerHTML = werkzeugLeiste(ui);
+  if (ui.modus === 'wand') return;
+  const band = $('modusband'), t = an ? werkzeugBand(ui) : ''; band.hidden = !t; band.classList.toggle('werkzeug', !!t); if (t) band.innerHTML = t;
+}
+function werkzeugWaehlen(w) {
+  const std = { tuer: 'tuer:dreh', einbau: 'einbau:treppe' }[w] || w;
+  if (!['plan', 'beides'].includes(ui.ansicht)) ansicht(breit() ? 'beides' : 'plan');
+  ui.werkzeug = std; plan.werkzeuge.abbrechen(); if (std !== 'waehlen') ui.raumAuswahl = null;
+  werkzeugeZeigen(); panelZeigen(); plan.render(planZustand());
+}
 function modus(m) {
-  ui.modus = m; ui.raumAuswahl = m === 'raum' ? ui.raumAuswahl : null;
-  const band = $('modusband');
-  if (m === 'wand') { band.innerHTML = `<span>Wand anklicken, die mit Produkten ${R.kennVon(V().typen, ui.artAktiv)} gefüllt werden soll</span><button data-aktion="modusEnde">Abbrechen</button>`; band.hidden = false; if (ui.ansicht === '3d' || ui.ansicht === 'seite') ansicht('plan'); }
-  else if (m === 'raum') { band.innerHTML = `<span>Raumform bearbeiten – Ecken ziehen, + einfügen, ◆ wölben</span><button data-aktion="modusEnde">Fertig</button>`; band.hidden = false; if (ui.ansicht === '3d' || ui.ansicht === 'seite') ansicht('plan'); }
+  ui.modus = m === 'auswahl' && ui.schritt === 'raum' ? 'raum' : m; ui.raumAuswahl = null;
+  const band = $('modusband'); band.classList.remove('werkzeug');
+  if (m === 'wand') { band.innerHTML = `<span class="text">Wandseite anklicken, die mit Produkten ${R.kennVon(V().typen, ui.artAktiv)} gefüllt werden soll</span><button class="fertig" data-aktion="modusEnde">Abbrechen</button>`; band.hidden = false; if (ui.ansicht === '3d' || ui.ansicht === 'seite') ansicht('plan'); }
   else band.hidden = true;
-  aktualisieren();
+  werkzeugeZeigen(); aktualisieren();
 }
 // Der Kontostand (Version) gehört nicht zum Verlauf – sonst käme nach Rückgängig eine veraltete Version zum Server
 function rueckgaengig() { const s = verlauf.rueckgaengig(P); if (s) { s.konto = P.konto; P = s; aktualisieren(); speichern(); } }
@@ -670,12 +693,20 @@ document.addEventListener('click', ev => {
   const d = b.dataset, v = V();
   const A = {
     weiter: () => schritt(d.zu), zuUebersicht: () => schritt('uebersicht'), ki: () => kiStarten(kiApp), grundrissKi: () => grundrissDialog(kiApp),
-    vorlage: () => { const alt = P.raum; aendern(p => { p.raum = { ...R.raumAusVorlage(d.id), hoehe: alt.hoehe, name: alt.name }; }); szene.einpassen(); plan.einpassen(); },
-    raumModus: () => modus(ui.modus === 'raum' ? 'auswahl' : 'raum'),
-    pfeilerNeu: () => { const g = R.raumGeometrie(P.raum), id = R.neueId('p'); aendern(p => p.raum.pfeiler.push({ id, form: d.rund ? 'rund' : 'rechteck', x: Math.round((g.box.x0 + g.box.x1) / 2), y: Math.round((g.box.y0 + g.box.y1) / 2), b: 400, t: 400, rot: 0 })); ui.raumAuswahl = { art: 'pfeiler', id }; if (ui.modus !== 'raum') modus('raum'); else panelZeigen(); },
-    oeffnungNeu: () => { const g = R.raumGeometrie(P.raum), w = g.wande.filter(x => !x.bogen).sort((a, b) => b.laenge - a.laenge)[0], id = R.neueId('o'); aendern(p => p.raum.oeffnungen.push({ id, art: d.art, wand: w.i, pos: Math.round(w.laenge / 2), breite: d.art === 'tuer' ? 1010 : 1500, anschlag: 'links' })); ui.raumAuswahl = { art: 'oeffnung', id }; if (ui.modus !== 'raum') modus('raum'); else panelZeigen(); },
-    raumTeilWeg: () => { const ra = ui.raumAuswahl; aendern(p => { p.raum.pfeiler = p.raum.pfeiler.filter(x => x.id !== ra.id); p.raum.oeffnungen = p.raum.oeffnungen.filter(x => x.id !== ra.id); }); ui.raumAuswahl = null; panelZeigen(); },
-    anschlag: () => aendern(p => { p.raum.oeffnungen.find(o => o.id === ui.raumAuswahl.id).anschlag = d.rechts ? 'rechts' : 'links'; }),
+    vorlage: () => { const alt = P.raum; ui.raumAuswahl = null; ui.vorlagenOffen = true; aendern(p => { p.raum = { ...R.raumAusVorlage(d.id), hoehe: alt.hoehe, name: alt.name, ...(alt.boden ? { boden: alt.boden } : {}), ...(alt.wandfarbe ? { wandfarbe: alt.wandfarbe } : {}) }; }); szene.einpassen(); plan.einpassen(); },
+    werkzeug: () => werkzeugWaehlen(d.w), wandart: () => { ui.werkzeugOpt.wandart = d.v; if (d.v === 'glas') ui.werkzeugOpt.dicke = 100; werkzeugeZeigen(); }, wanddicke: () => { ui.werkzeugOpt.dicke = Number(d.v); werkzeugeZeigen(); },
+    raumAuswahlAus: () => app.raumWaehle(null), raumWaehlen: () => app.raumWaehle({ art: 'raum', i: Number(d.i) }),
+    raumTeilWeg: () => { const ra = ui.raumAuswahl; ui.raumAuswahl = null; aendern(p => { const r = p.raum; if (ra.art === 'innenwand') B.innenwandEntfernen(r, ra.id); r.pfeiler = r.pfeiler.filter(x => !(ra.art === 'pfeiler' && x.id === ra.id)); r.oeffnungen = r.oeffnungen.filter(x => !(ra.art === 'oeffnung' && x.id === ra.id)); r.objekte = (r.objekte || []).filter(x => !(ra.art === 'objekt' && x.id === ra.id)); }); toast('Entfernt.', { text: 'Rückgängig', fn: rueckgaengig }); },
+    oeffnungTyp: () => oeffnungAendern((r, o) => { const alt = R.TUERARTEN[R.tuerTyp(o)], neu = R.TUERARTEN[d.v]; o.typ = d.v; if (o.hoehe === alt.hoehe || !o.hoehe) o.hoehe = Math.min(neu.hoehe, r.hoehe); B.oeffnungSetzen(r, o, 'breite', neu.breite); }),
+    oeffnungBreite: () => oeffnungAendern((r, o) => B.oeffnungSetzen(r, o, 'breite', Number(d.v))), oeffnungMitte: () => oeffnungAendern((r, o) => { const a = B.oeffnungAbstaende(r, o); o.pos = Math.round(a.laenge / 2); }),
+    anschlag: () => oeffnungAendern((r, o) => { o.anschlag = d.v; }), richtung: () => oeffnungAendern((r, o) => { o.richtung = d.v; }),
+    oeffnungInWand: () => { const ref = /^\d+$/.test(d.wand) ? Number(d.wand) : d.wand, w = R.wandVon(R.raumGeometrie(P.raum), ref), frei = R.freieAbschnitte(P.raum, typeof ref === 'number' ? ref : ref + ':+').sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0] || [0, w.laenge], t = (frei[0] + frei[1]) / 2; let id = null; aendern(p => { const v = B.oeffnungVorschlag(p.raum, { x: w.a.x + w.dir.x * t + w.n.x, y: w.a.y + w.dir.y * t + w.n.y }, { art: d.art }); if (v) id = B.oeffnungNeu(p.raum, v).id; }); if (id) app.raumWaehle({ art: 'oeffnung', id }); else toast('In dieser Wand ist dafür kein Platz.'); },
+    innenwandArt: () => aendern(p => { const w = p.raum.innenwaende.find(x => x.id === ui.raumAuswahl.id); w.art = d.v; if (d.v === 'halbhoch') w.hoehe ||= 1100; else delete w.hoehe; }), innenwandDicke: () => aendern(p => { p.raum.innenwaende.find(x => x.id === ui.raumAuswahl.id).dicke = Number(d.v); }),
+    raumName: () => raumSetzen({ name: d.v }), raumBoden: () => raumSetzen({ boden: d.v }), boden: () => aendern(p => { p.raum.boden = d.v; }), wandfarbe: () => aendern(p => { p.raum.wandfarbe = d.v; }),
+    objektDrehen: () => aendern(p => { const o = p.raum.objekte.find(x => x.id === ui.raumAuswahl.id), f = R.stellflaeche(o, { breite: o.b, tiefe: o.t }), ax = R.achsen(o.rot + 90); o.rot = (o.rot + 90) % 360; o.x = Math.round(f.mitte.x - ax.v.x * o.t / 2); o.y = Math.round(f.mitte.y - ax.v.y * o.t / 2); }),
+    begehen: () => betreten(Number(d.i)), betreten: () => { const rr = raeumeErkennen(P.raum); if (rr.length < 2) betreten(0); else raumListe(rr); },
+    wandhoehe: () => { szene.einstellung('wandhoehe', d.k); werkzeuge(); }, tueren3d: () => { szene.einstellung('tuerenOffen', !szene.einst.tuerenOffen); werkzeuge(); },
+    bildWeg: () => { ui.hintergrund = null; S.bildSpeichern(P.id, null); plan.setHintergrund(null); panelZeigen(); },
     artOeffnen: () => { ui.artOffen = ui.artOffen === d.id ? null : d.id; ui.artAktiv = d.id; panelZeigen(); },
     artNeu: produktWaehlen, produktBearbeiten: () => produktBearbeiten(d.id),
     artWeg: () => { const n = v.elemente.filter(e => e.typ === d.id).length; if(n){toast('Diese Ausführung wird noch im Raum verwendet.');return;} const rest = v.typen.find(t => t.id !== d.id); aendern((_, v) => { v.typen = v.typen.filter(t => t.id !== d.id); v.elemente = v.elemente.filter(e => e.typ !== d.id); }); ui.artOffen = null; ui.artAktiv = rest.id; panelZeigen(); if (n) toast(`Produktausführung und ${n} Produkte entfernt.`, { text: 'Rückgängig', fn: rueckgaengig }); },
@@ -720,7 +751,7 @@ document.addEventListener('click', ev => {
         projekteZeigen(true, false);
       });
     },
-    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Neue Raumplanung'); q.varianten[0].typen=[];q.ablage='gespeichert'; projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); if (nutzer) await insKonto(q); }); },
+    projektNeu: () => { frage('Name des neuen Raums', 'Umkleide', '').then(async n => { if (!n) return; const q = S.neuesProjekt(n.trim().slice(0, 80) || 'Neue Raumplanung'); q.varianten[0].typen=[];q.ablage='gespeichert'; projekte.unshift(q); projektOeffnen(q); projekteZeigen(false); schritt('raum'); start0(); if (nutzer) await insKonto(q); }); },
     kontoOeffnen: () => { kontoProjektOeffnen(d.kid); projekteZeigen(false); },
     insKonto: async () => { await insKonto(projekte.find(p => p.id === d.id)); projekteZeigen(true, false); },
     anmelden: () => anmeldenAblauf(),
@@ -735,13 +766,33 @@ document.addEventListener('change', ev => {
   if (t.matches('select[data-aktion="zuweisen"]') && t.value) artZuweisen(t.value);
   if (t.matches('input[data-param]')) { const werte = { ...P.raum.vorlageWerte, [t.dataset.param]: zahl(t.value) * 1000 }; const alt = P.raum; aendern(p => { p.raum = { ...R.raumAusVorlage(alt.vorlage, werte), hoehe: alt.hoehe, name: alt.name, pfeiler: alt.vorlage === 'pfeiler' ? R.raumAusVorlage(alt.vorlage, werte).pfeiler : alt.pfeiler }; }); }
   if (t.matches('input[data-hoehe]')) aendern(p => { p.raum.hoehe = Math.max(2000, Math.round(zahl(t.value) * 1000)) || 3000; });
-  if (t.matches('input[data-pf]')) aendern(p => { const pf = p.raum.pfeiler.find(x => x.id === ui.raumAuswahl.id); const w = Math.max(50, Math.round(zahl(t.value) * 1000)); pf[t.dataset.pf] = w; if (pf.form === 'rund') pf.t = pf.b; });
-  if (t.matches('input[data-oe]')) aendern(p => { p.raum.oeffnungen.find(x => x.id === ui.raumAuswahl.id)[t.dataset.oe] = Math.max(t.dataset.oe === 'bruestung' ? 0 : 100, Math.round(zahl(t.value) * 1000)); });
+  if (t.matches('input[data-pf]')) aendern(p => { const pf = p.raum.pfeiler.find(x => x.id === ui.raumAuswahl.id), k = t.dataset.pf; if (k === 'rot') { pf.rot = Math.round(zahl(t.value)) % 360 || 0; return; } pf[k] = Math.max(50, Math.round(zahl(t.value) * 1000)) || 400; if (pf.form === 'rund') pf.t = pf.b; });
+  if (t.matches('input[data-oe]')) oeffnungAendern((r, o) => { const k = t.dataset.oe, v = Math.round(zahl(t.value) * 1000); if (!Number.isFinite(v)) return; if (['breite', 'links', 'rechts'].includes(k)) B.oeffnungSetzen(r, o, k, Math.max(0, v)); else if (k === 'hoehe') o.hoehe = Math.max(300, Math.min(v, r.hoehe - R.oeffnungUnten(o))); else o.bruestung = Math.max(0, Math.min(v, r.hoehe - 300)); });
+  if (t.matches('input[data-iw]')) aendern(p => { const w = p.raum.innenwaende.find(x => x.id === ui.raumAuswahl.id), k = t.dataset.iw, v = zahl(t.value); if (!(v >= 0)) return; if (k === 'laenge') B.innenwandLaenge(p.raum, w.id, v * 1000); else if (k === 'hoehe') w.hoehe = Math.max(200, Math.min(p.raum.hoehe, Math.round(v * 1000))); else if (k === 'dicke') w.dicke = Math.max(40, Math.min(800, Math.round(v * 10))); else B.wandAbstandSetzen(p.raum, w.id, Number(t.dataset.seite), v * 1000); });
+  if (t.matches('input[data-aw]')) aendern(p => { const v = zahl(t.value); if (t.dataset.aw === 'laenge') { if (v > 0.2) B.wandLaengeSetzen(p.raum, ui.raumAuswahl.i, v * 1000); } else if (v >= 5) p.raum.wandstaerke = Math.min(1000, Math.round(v * 10)); });
+  if (t.matches('input[data-ob]')) aendern(p => { const o = p.raum.objekte.find(x => x.id === ui.raumAuswahl.id), v = Math.round(zahl(t.value) * 1000); if (v >= 50) o[t.dataset.ob] = Math.min(50000, v); });
+  if (t.matches('input[data-obname]')) aendern(p => { const o = p.raum.objekte.find(x => x.id === ui.raumAuswahl.id); if (t.value.trim()) o.name = t.value.trim().slice(0, 60); else delete o.name; });
+  if (t.matches('input[data-rname]')) raumSetzen({ name: t.value.trim().slice(0, 60) });
 });
+document.addEventListener('input', ev => { if (ev.target.matches('input[data-deckkraft]') && ui.hintergrund) { ui.hintergrund.deckkraft = Number(ev.target.value) / 100; plan.setHintergrund(ui.hintergrund); } });
+document.addEventListener('toggle', ev => { if (ev.target.matches?.('.rp-vorlagen')) ui.vorlagenOffen = ev.target.open; }, true);
+function oeffnungAendern(fn) { aendern(p => { const o = p.raum.oeffnungen.find(x => x.id === ui.raumAuswahl?.id); if (o) fn(p.raum, o); }); }
+/** Name oder Belag eines erkannten Raums: hängt an einem Punkt in seiner Mitte, damit er Umbauten übersteht */
+function raumSetzen(w) {
+  const i = ui.raumAuswahl?.i, z = raeumeErkennen(P.raum)[i]; if (!z) return;
+  aendern(p => { const l = (p.raum.raeume ||= []); let e = z.id && l.find(x => x.id === z.id); if (!e) { e = { id: R.neueId('r'), name: '', x: Math.round(z.mitte.x), y: Math.round(z.mitte.y) }; l.push(e); } Object.assign(e, w); });
+}
+function betreten(i) { const z = raeumeErkennen(P.raum)[i]; if (!z) return; if (ui.ansicht !== '3d') ansicht('3d'); szene.einstellung('wandhoehe', 'ganz'); werkzeuge(); setTimeout(() => szene.begehen(z.mitte, z.poly), 60); }
+function raumListe(rr, titel = 'Raum betreten', fn = betreten) {
+  const d = $('dialog'); d.className = 'rp-dialog';
+  d.innerHTML = `<div class="kopf"><h2>${esc(titel)}</h2><button data-zu aria-label="Schließen">${ICON.zu}</button></div><div class="koerper"><div class="rp-raumliste">${rr.map((z, i) => `<button type="button" data-i="${i}"><span>${esc(z.name) || `Raum ${i + 1}`}</span><b>${(z.flaeche / 1e6).toFixed(1).replace('.', ',')} m²</b></button>`).join('')}</div></div>`;
+  d.querySelector('[data-zu]').onclick = () => d.close(); d.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { d.close(); fn(Number(b.dataset.i)); }; }); d.showModal();
+}
 // Produktausführung aus der Liste in die Ansicht ziehen
 document.addEventListener('dragstart', ev => { const a = ev.target.closest?.('.art[data-id]'); if (!a) return; ui.ablageTyp = a.dataset.id; ev.dataTransfer.setData('text/plain', 'spind'); ev.dataTransfer.effectAllowed = 'copy'; });
 document.addEventListener('dragend', () => { if (ui.ablageTyp) { ui.ablageTyp = null; ui.vorschau = null; szene.setVorschau(null); plan.render(planZustand()); } });
 $('schritte').addEventListener('click', ev => { const b = ev.target.closest('[data-schritt]'); if (b) schritt(b.dataset.schritt); });
+$('werkzeugleiste').addEventListener('keydown', ev => { if (!['ArrowDown', 'ArrowUp'].includes(ev.key)) return; const l = [...$('werkzeugleiste').querySelectorAll('button')], i = l.indexOf(document.activeElement); if (i >= 0) { ev.preventDefault(); l[(i + (ev.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); } });
 $('ansichten').addEventListener('click', ev => { const b = ev.target.closest('[data-ansicht]'); if (b) ansicht(b.dataset.ansicht); });
 $('btnUndo').onclick = rueckgaengig; $('btnRedo').onclick = wiederholen; $('btnPdf').onclick = drucken;
 $('btnAnfrage').onclick = anfrageStarten; $('btnKonto').onclick = () => (nutzer ? projekteZeigen(true) : anmeldenAblauf());
@@ -755,8 +806,8 @@ addEventListener('keydown', ev => {
   if (cmd && k.toLowerCase() === 'y') { ev.preventDefault(); wiederholen(); return; }
   if (cmd && k.toLowerCase() === 'd') { ev.preventDefault(); duplizieren(); return; }
   if (cmd && k.toLowerCase() === 'a') { ev.preventDefault(); app.waehleViele(V().elemente.map(e => e.id), false); return; }
-  if (k === 'Escape') { if (ui.modus !== 'auswahl') modus('auswahl'); else if (!$('projekte').hidden) projekteZeigen(false); else app.waehleViele([], false); return; }
-  if (k === 'Delete' || k === 'Backspace') { if (ui.auswahl.size) { ev.preventDefault(); loeschen(); } return; }
+  if (k === 'Escape') { if (ui.modus === 'raum') { if (!plan.werkzeuge.abbrechen()) { if (ui.werkzeug !== 'waehlen') werkzeugWaehlen('waehlen'); else app.raumWaehle(null); } } else if (ui.modus !== 'auswahl') modus('auswahl'); else if (!$('projekte').hidden) projekteZeigen(false); else app.waehleViele([], false); return; }
+  if (k === 'Delete' || k === 'Backspace') { if (ui.modus === 'raum' && ['innenwand', 'oeffnung', 'pfeiler', 'objekt'].includes(ui.raumAuswahl?.art)) { ev.preventDefault(); document.querySelector('#inhalt [data-aktion="raumTeilWeg"]')?.click(); return; } if (ui.auswahl.size) { ev.preventDefault(); loeschen(); } return; }
   if (k === 'r' || k === 'R') { drehen(ev.shiftKey ? -90 : 90); return; }
   if (['1', '2', '3', '4'].includes(k)) { ansicht(['3d', 'seite', 'plan', 'beides'][Number(k) - 1]); return; }
   const pfeil = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
@@ -780,14 +831,22 @@ function frageJa(titel, text) {
   });
 }
 
+/** Planvorlage verkleinert auf diesem Gerät merken (der Speicher des Browsers ist klein) */
+function bildMerken(id, bild) {
+  if (!bild) { S.bildSpeichern(id, null); return; }
+  const img = new Image(); img.onload = () => { const f = Math.min(1, 1300 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * f); c.height = Math.round(img.height * f); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); S.bildSpeichern(id, { ...bild, url: c.toDataURL('image/jpeg', 0.72) }); }; img.src = bild.url;
+}
 /* Schnittstelle für den Grundriss-Import (ki.js) */
 const kiApp = {
   get plan() { return plan; }, toast, frage, esc,
-  raumUebernehmen(raum, bild) {
-    aendern(p => { p.raum = { ...raum, name: raum.name || p.raum.name }; });
-    ui.hintergrund = bild; S.bildSpeichern(P.id, bild); plan.setHintergrund(bild);
-    raumSchluessel = ''; aktualisieren(); szene.einpassen(); ansicht('plan'); plan.einpassen(); schritt('raum');
+  raumUebernehmen(raum, bild, in3d = false) {
+    ui.raumAuswahl = null; ui.werkzeug = 'waehlen';
+    aendern(p => { p.raum = { pfeiler: [], oeffnungen: [], innenwaende: [], objekte: [], raeume: [], ...raum, name: raum.name || p.raum.name }; });
+    ui.hintergrund = bild; bildMerken(P.id, bild); plan.setHintergrund(bild);
+    raumSchluessel = ''; ui.schritt = 'raum'; ui.modus = 'raum'; aktualisieren(); ansicht(in3d && !breit() ? '3d' : breit() ? 'beides' : 'plan'); requestAnimationFrame(() => { szene.einpassen(); plan.einpassen(); }); panelZeigen();
   },
+  auffrischen() { raumSchluessel = ''; plan.setHintergrund(ui.hintergrund); werkzeugeZeigen(); aktualisieren(); plan.einpassen(); },
+  jsonImport() { $('dialog').close(); grundrissDialog(kiApp); },
   ansichtPlan() { ansicht('plan'); },
   set nachzeichnen(fn) { app.nachzeichnen = fn; }, set nachzeichnenHover(fn) { app.nachzeichnenHover = fn; },
 };
@@ -822,7 +881,17 @@ async function start() {
     ui.schritt = 'spinde'; history.replaceState(null, '', location.pathname);
   }
   ui.hintergrund = S.bildLaden(P.id);
-  rueckkehrUebernehmen(); aktualisieren(); ansicht('3d'); speichern();
+  const kommtZurueck = new URLSearchParams(location.search).has('uebernahme');
+  rueckkehrUebernehmen();
+  if (ui.schritt === 'raum') { ui.modus = 'raum'; aktualisieren(); ansicht(breit() ? 'beides' : 'plan'); } else { aktualisieren(); ansicht('3d'); }
+  speichern();
+  if (!kommtZurueck && !pid && frisch()) start0();
+}
+/** Noch nichts geplant: Startauswahl zeigen */
+const frisch = () => !P.konto && !(P.raum.innenwaende || []).length && P.raum.vorlage === 'rechteck' && !P.varianten.some(v => v.elemente.length) && P.ablage !== 'gespeichert';
+function start0() {
+  startAuswahl({ dialog: $('dialog'), umrissBild, hatProjekte: projekte.some(p => p !== P && p.ablage === 'gespeichert') || !!nutzer, hochladen: f => kiStarten(kiApp, f), projekte: () => projekteZeigen(true),
+    vorlage: id => { if (P.raum.vorlage !== id) { aendern(p => { p.raum = { ...R.raumAusVorlage(id), hoehe: p.raum.hoehe, name: p.raum.name }; }); } szene.einpassen(); plan.einpassen(); } });
 }
 if (bereich === 'rack') { const logo = document.querySelector('.gh-logo'); logo.href = '/rack'; logo.querySelector('img').src = '/assets/img/schaefer-it-systems-logo.png'; logo.querySelector('img').alt = 'SCHÄFER IT-Systems'; }
 $('btnSpeichern').onclick = async () => { const name = await frage('Raumplanung speichern',P.name,'');if(!name?.trim())return;P.name=name.trim().slice(0,80);P.ablage='gespeichert';speichernSofort();if(nutzer){if(P.konto)await kontoSync();else await insKonto(P);}aktualisieren();toast('Raumplanung unter ihrem Namen gespeichert.'); };
