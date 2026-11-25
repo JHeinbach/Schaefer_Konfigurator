@@ -12,6 +12,9 @@
 import { q, tx } from '../db.js';
 import { HttpError } from '../http.js';
 import { produktKonfiguration } from '../../../shared/raum-produkte.js';
+import { TUERARTEN } from '../../../shared/raumplan.js';
+import { EINBAUTEN, BOEDEN, WANDFARBEN } from '../../../shared/raum-einbauten.js';
+import { WANDARTEN } from '../../../shared/grundriss-ki.js';
 import { can } from '../permissions.js';
 
 /** @typedef {import('./database.types.js').Row<'room_projects'>} RoomRow */
@@ -34,7 +37,14 @@ export function bereinigen(raw) {
   const raum = {
     name: text(r.name, 80), hoehe: zahl(r.hoehe, 2000, 10000, 3000), wandstaerke: zahl(r.wandstaerke, 50, 1000, 240), punkte,
     pfeiler: arr(r.pfeiler, 100).map(p => ({ id: kennung(p?.id), form: p?.form === 'rund' ? 'rund' : 'rechteck', x: zahl(p?.x), y: zahl(p?.y), b: zahl(p?.b, 50, 5000, 400), t: zahl(p?.t, 50, 5000, 400), rot: zahl(p?.rot, -360, 360) })),
-    oeffnungen: arr(r.oeffnungen, 100).map(o => ({ id: kennung(o?.id), art: ['tuer', 'fenster', 'durchgang'].includes(o?.art) ? o.art : 'tuer', wand: Math.max(0, Math.round(zahl(o?.wand, 0, 299))), pos: zahl(o?.pos, 0, 1e6), breite: zahl(o?.breite, 100, 20000, 1000), anschlag: o?.anschlag === 'rechts' ? 'rechts' : 'links', richtung: o?.richtung === 'aussen' ? 'aussen' : 'innen', hoehe: zahl(o?.hoehe, 100, r.hoehe || 3000, o?.art === 'fenster' ? 1200 : 2100), bruestung: zahl(o?.bruestung, 0, r.hoehe || 3000, o?.art === 'fenster' ? 900 : 0) })),
+    oeffnungen: arr(r.oeffnungen, 200).map(o => ({ id: kennung(o?.id), art: ['tuer', 'fenster', 'durchgang'].includes(o?.art) ? o.art : 'tuer', ...(TUERARTEN[o?.typ] ? { typ: o.typ } : {}),
+      // Nummer = Außenwand, Kennung = Zwischenwand
+      wand: typeof o?.wand === 'string' && !/^\d+$/.test(o.wand) ? kennung(o.wand) : Math.max(0, Math.round(zahl(o?.wand, 0, 299))),
+      pos: zahl(o?.pos, 0, 1e6), breite: zahl(o?.breite, 100, 20000, 1000), anschlag: o?.anschlag === 'rechts' ? 'rechts' : 'links', richtung: o?.richtung === 'aussen' ? 'aussen' : 'innen', hoehe: zahl(o?.hoehe, 100, r.hoehe || 3000, o?.art === 'fenster' ? 1200 : 2100), bruestung: zahl(o?.bruestung, 0, r.hoehe || 3000, o?.art === 'fenster' ? 900 : 0) })),
+    innenwaende: arr(r.innenwaende, 300).map(w => ({ id: kennung(w?.id), a: { x: zahl(w?.a?.x), y: zahl(w?.a?.y) }, b: { x: zahl(w?.b?.x), y: zahl(w?.b?.y) }, dicke: zahl(w?.dicke, 40, 800, 115), art: WANDARTEN.includes(w?.art) ? w.art : 'wand', ...(Number(w?.hoehe) ? { hoehe: zahl(w.hoehe, 200, 10000) } : {}) })),
+    objekte: arr(r.objekte, 200).filter(o => EINBAUTEN[o?.art]).map(o => ({ id: kennung(o.id), art: o.art, ...(o.name ? { name: text(o.name, 60) } : {}), x: zahl(o.x), y: zahl(o.y), rot: zahl(o.rot, -720, 720), b: zahl(o.b, 50, 50000, 1000), t: zahl(o.t, 50, 50000, 500), h: zahl(o.h, 0, 10000, 0) })),
+    raeume: arr(r.raeume, 100).map(x => ({ id: kennung(x?.id), name: text(x?.name, 60), x: zahl(x?.x), y: zahl(x?.y), ...(BOEDEN[x?.boden] ? { boden: x.boden } : {}) })),
+    ...(BOEDEN[r.boden] ? { boden: r.boden } : {}), ...(WANDFARBEN[r.wandfarbe] ? { wandfarbe: r.wandfarbe } : {}),
     ...(r.plan ? { plan: { papier: ['A4', 'A3', 'A2', 'A1', 'A0'].includes(r.plan.papier) ? r.plan.papier : 'A4', ausrichtung: r.plan.ausrichtung === 'hoch' ? 'hoch' : 'quer', massstab: zahl(r.plan.massstab, 1, 10000, 100) } } : {}),
     hinweise: arr(r.hinweise, 50).map(h => text(h, 300)),
     ...(typeof r.vorlage === 'string' ? { vorlage: kennung(r.vorlage) } : {}),
