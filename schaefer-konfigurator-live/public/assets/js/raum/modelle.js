@@ -85,7 +85,12 @@ export function spindVorlage(typ) {
       // Holz der Sitzbank kommt aus der Oberflächenbibliothek; ohne Server gelten die eingebauten Standardtexturen
       try { await loadSurfaceLibrary(); } catch { /* Standardtexturen */ }
       let g;
-      if (typ.produktId) {
+      if (typ.produktId === 'kleiderspind-ba26') {
+        // Kleiderspind BA26: dieselben CAD-Teile wie auf der Startseite, ohne Innenleben (viele Spinde auf einmal)
+        const { bausatzLaden, aufbauen, auswahlAus } = await import('../spind/bausatz.js');
+        g = aufbauen(await bausatzLaden(), auswahlAus(typ.werte, false));
+        const weg = []; g.traverse(o => { if (o.userData.detail) weg.push(o); }); weg.forEach(o => o.removeFromParent());
+      } else if (typ.produktId) {
         const { definition } = await requestJson('/api/produkt/' + encodeURIComponent(typ.produktId) + '?bereich=' + (typ.bereich || 'betrieb') + (typ.produktVersion ? '&version=' + typ.produktVersion : ''));
         g = await buildModel(definition, typ.werte, { example: false });
       } else g = BUILD.locker(lockerParams(typ.werte));

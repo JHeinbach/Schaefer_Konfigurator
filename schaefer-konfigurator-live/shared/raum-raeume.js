@@ -16,6 +16,15 @@ const VERLAENGERN = 130;      // Wandenden etwas verlängern, damit sie ihr Gege
 function strecken(geo) {
   const out = geo.segmente.map(s => ({ a: s.a, b: s.b, h: 0 }));
   for (const w of geo.innen) out.push({ a: { x: w.a.x - w.dir.x * VERLAENGERN, y: w.a.y - w.dir.y * VERLAENGERN }, b: { x: w.b.x + w.dir.x * VERLAENGERN, y: w.b.y + w.dir.y * VERLAENGERN }, h: w.dicke / 2 });
+  // Enden, die ihr Gegenüber um Haaresbreite verfehlen (z. B. an einer Außenecke), mit einem kurzen Stück verbinden
+  for (const w of geo.innen) for (const p of [w.a, w.b]) {
+    let best = null;
+    for (const s of [...geo.segmente, ...geo.innen.filter(x => x.id !== w.id)]) {
+      const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, u = Math.max(0, Math.min(1, ((p.x - s.a.x) * dx + (p.y - s.a.y) * dy) / (dx * dx + dy * dy || 1))), q = { x: s.a.x + dx * u, y: s.a.y + dy * u }, d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d > 5 && d < w.dicke / 2 + 70 && (!best || d < best.d)) best = { d, q };
+    }
+    if (best) out.push({ a: p, b: best.q, h: w.dicke / 2 });
+  }
   return out;
 }
 function netz(liste) {

@@ -100,3 +100,12 @@ test('Server: Anfrage, Ersatzmodell, Fehler – der Schlüssel steht nur im Kopf
     await assert.rejects(grundrissAuswerten({ bild: 'data:text/html;base64,AAAA' }), f => f.code === 'bild_ungueltig');
   } finally { srv.close(); }
 });
+
+/* Speichern: ein erkannter Grundriss übersteht die Bereinigung des Servers unverändert */
+test('Erkannter Grundriss bleibt beim Speichern im Konto vollständig', async () => {
+  const { bereinigen } = await import('../server/lib/data/roomService.js');
+  const { raum } = raumAusErkennung(testplan(), BILD);
+  Object.assign(raum, { boden: 'estrich', wandfarbe: 'sand' }); raum.raeume[0].boden = 'holz'; raum.innenwaende[0].art = 'halbhoch'; raum.innenwaende[0].hoehe = 1100;
+  const d = bereinigen({ raum, varianten: [{ id: 'v1', name: 'A', typen: [], elemente: [] }], aktiv: 'v1' }).raum;
+  for (const k of ['punkte', 'innenwaende', 'oeffnungen', 'pfeiler', 'objekte', 'raeume', 'boden', 'wandfarbe', 'hoehe', 'wandstaerke']) assert.deepEqual(d[k], raum[k], k);
+});

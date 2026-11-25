@@ -241,6 +241,8 @@ export function spindMasse(werte = {}) {
 }
 /** Maße und Name einer vollständigen Produktkonfiguration; alte Spindpläne bleiben lesbar. */
 export function typMasse(typ) { return typ?.masse ? { ...typ.masse, abteile: typ.masse.abteile || 0, korpusTiefe: typ.masse.korpusTiefe || typ.masse.tiefe } : spindMasse(typ?.werte); }
+/** Farben (RAL) einer Ausführung, unabhängig davon, wie das Produkt seine Merkmale nennt */
+export const typFarben = typ => { const w = typ?.werte || {}; return { korpus: w.korpus || w.gehaeusefarbe || '7035', tuer: w.tuer || w.tuerfarbe || '7035' }; };
 export const typName = typ => typ?.name || spindName(typ?.werte);
 export const KENNBUCHSTABEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 /** Kurze, verständliche Bezeichnung einer Spindart */

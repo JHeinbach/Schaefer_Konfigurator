@@ -134,6 +134,8 @@ function ausrichten({ kontur, waende, masse, t, gerade }) {
   // Fluchten: fast gleich liegende Linien derselben Sorte zusammenlegen (Außenkontur und Zwischenwände getrennt)
   const buendeln = (V, linien, sorte, tol) => { const l = linien.filter(sorte).sort((p, q) => V.wert(p.v) - V.wert(q.v)); for (let i = 1; i < l.length; i++) if (Math.abs(V.wert(l[i].v) - V.wert(l[i - 1].v)) < tol) V.verbinden(l[i].v, l[i - 1].v); };
   for (const [V, l] of [[X, linienX], [Y, linienY]]) { buendeln(V, l, x => !x.innen, 70); buendeln(V, l, x => x.innen, 75); }
+  // Eine Zwischenwand, die eine Außenkante in gleicher Flucht fortsetzt, liegt genau auf deren Linie
+  for (const [V, l] of /** @type {[any, any[]][]} */ ([[X, linienX], [Y, linienY]])) for (const i of l.filter(x => x.innen)) { const k = l.filter(x => !x.innen && Math.abs(V.wert(x.v) - V.wert(i.v)) < 60 && (Math.abs(x.von - i.bis) < 350 || Math.abs(x.bis - i.von) < 350)).sort((p, q) => Math.abs(V.wert(p.v) - V.wert(i.v)) - Math.abs(V.wert(q.v) - V.wert(i.v)))[0]; if (k) V.verbinden(k.v, i.v); }
   // Wandenden anschließen: an Außenkontur oder andere Zwischenwand, die das Ende trifft (sonst bleibt es frei stehen)
   const FANG = 380;
   inn.forEach(k => {
@@ -282,6 +284,7 @@ export function raumAusErkennung(roh, { breite, hoehe, gerade = true, mmProPx = 
   const geoAlt = raumGeometrie(alt);
   const x0 = Math.min(...sauber.map(p => p.x)), y0 = Math.min(...sauber.map(p => p.y)), v = p => ({ x: Math.round(p.x - x0), y: Math.round(p.y - y0) });
   const W = (x, y) => { const p = P(x, y); return v({ x: g.warp.x(p.x), y: g.warp.y(p.y) }); };
+  /** @type {any} */
   const raum = { name: 'Grundriss', hoehe: Math.round(e.raumhoehe_mm || 3000), wandstaerke: t, punkte: sauber.map(v),
     innenwaende: g.waende.map(w => ({ id: w.id, a: v(w.a), b: v(w.b), dicke: Math.round(w.dicke), art: w.art || 'wand' })).filter(w => len(w.a, w.b) > 150), oeffnungen: [], pfeiler: [], objekte: [], raeume: [] };
   // schräge Zwischenwände geometrisch anschließen (sie haben keine gemeinsame Linie)
@@ -325,5 +328,5 @@ export function raumAusErkennung(roh, { breite, hoehe, gerade = true, mmProPx = 
   if (ms.quelle === 'tueren') hinweise.unshift('Ohne Maßangaben im Plan wurde der Maßstab aus üblichen Türbreiten geschätzt. Bitte eine Wandlänge prüfen.');
   return { raum, bild: { x: -x0, y: -y0, breite: breite * ms.s, hoehe: hoehe * ms.s, rot: -grad },
     bericht: { massstab: ms.quelle, mmProPx: ms.s, sicher: ms.sicher, masseGelesen: e.masse.length, masseGenutzt: g.masse.genutzt, abweichung: Math.round(g.masse.max), drehung: grad, raeume: erkannt.length,
-      waende: raum.punkte.length, innenwaende: raum.innenwaende.length, tueren: raum.oeffnungen.filter(o => o.art !== 'fenster').length, fenster: raum.oeffnungen.filter(o => o.art === 'fenster').length, hinweise: [...new Set(hinweise)] } };
+      waende: raum.punkte.length, innenwaende: raum.innenwaende.length, tueren: raum.oeffnungen.filter(o => o.art === 'tuer').length, fenster: raum.oeffnungen.filter(o => o.art === 'fenster').length, hinweise: [...new Set(hinweise)] } };
 }

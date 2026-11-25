@@ -9,7 +9,7 @@
    Zwei Ansichten derselben Inhalte: „Schritt für Schritt“ (Standard) und „Alles untereinander“ – Umschalter im Fuß.
    Inhalt
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene, Maße,
-     schwebendes Fenster, Rahmung)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl  6. Zusammenfassung
+     schwebendes Fenster, Rahmung; Rückgängig, Merkliste, Vorlagen und Raumplaner: extras.js)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl  6. Zusammenfassung
      7. Anfrage (fünfter Schritt)  8. Leiste, Dialoge, Ansicht  9. Start
    ===================================================================== */
 import * as THREE from 'three';
@@ -18,10 +18,11 @@ import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/assets/js/kit.js';
 import { evaluate, charById, nameOf } from '/shared/engine.js';
 import { COLORS } from '/shared/surface-library.js';
-import { bausatzLaden, aufbauen } from './bausatz.js';
+import { bausatzLaden, aufbauen, auswahlAus } from './bausatz.js';
 import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
+import { createExtras } from './extras.js';
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -99,6 +100,7 @@ function adresseSchreiben() {
   const q = new URLSearchParams(location.search);
   for (const ch of S.def.characteristics) q.set(ch.id, S.werte[ch.id]);
   q.delete('code');
+  Extras.merken(S.werte);
   history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash);
 }
 function adresseLesen() {
@@ -109,13 +111,7 @@ function adresseLesen() {
 const titelText = () => `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm`;
 const dateiname = endung => `SCHAEFER_Kleiderspind-BA26_${code() || 'Konfiguration'}${endung}`;
 // Werte für den 3D-Aufbau (Merkmal-IDs des Produkts → Bausatz)
-const aufbauWerte = (w = S.werte) => ({
-  breite: w.abteilbreite === '400' ? 400 : 300,
-  anzahl: Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3)),
-  unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
-  fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
-  gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt: UI.inhalt,
-});
+const aufbauWerte = (w = S.werte) => auswahlAus(w, UI.inhalt);
 
 /* ---------- 3. 3D-Bühne ---------- */
 const GFX = (() => {
@@ -346,10 +342,18 @@ function buehneStarten() {
   });
 }
 
+/* Rückgängig, Merkliste, Vorlagen, Raumplaner (extras.js) */
+const Extras = createExtras({
+  esc, toast, dialog: (html, f) => dialog(html, f), werte: () => S.werte, titel: () => titelText(), masse: () => S.masse, def: () => S.def,
+  setzen(w) { if (sendet) return; auswerten(w); S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen(); },
+  bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = Vorschau.rechnen(evaluate(S.def, w).values, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
+  fertig: async () => { await aufbauFertig(); while (rendert || sendet) await new Promise(r => setTimeout(r, 80)); },
+});
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
 const AUSSCHNITT = { unterbau: 'unten', fachhoehe: 'innen' };
+let Vorschau = null;
 function vorschauStarten() {
-  createVorschau({
+  Vorschau = createVorschau({
     stage: () => Stage,
     darf: () => !!S.gruppe && !rendert && !sendet && !bauLaeuft,
     bauen: werte => { try { return aufbauen(S.bausatz, aufbauWerte(werte)); } catch { return null; } },
@@ -569,7 +573,8 @@ function abschnittHtml(s, i, neu = false) {
     ? `<div class="karte-kopf"><span class="nr">${zwei(i + 1)}</span><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2><span class="karte-wahl">${esc(auswahlText(s))}</span></div>`
     : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
   const lead = LEAD[s.id] && !(s.id === 'anfrage' && S.gesendet) ? `<p class="lead">${esc(LEAD[s.id])}</p>` : '';
-  const body = s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.merkmale.filter(sichtbar).map(merkmalHtml).join('');
+  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum ? Extras.raumHtml() : '') + Extras.vorlagenHtml() : '';
+  const body = vorlagen + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
   const naechster = S.schritte[i + 1];
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
   return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${lead}${body}${weiter}</section>`;
@@ -647,6 +652,7 @@ function zusammenfassungHtml() {
         <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
     </div>
     <p class="zus-bruecke">Bilder, Bildermappe, 3D- und AR-Modell finden Sie im 3D-Fenster unter <button type="button" data-akt="downloads">Szene › Herunterladen</button></p>
+    ${Extras.raumHtml()}
     ${argumente()}`;
 }
 let bildTimer = 0, bildNr = 0;
@@ -777,7 +783,7 @@ function dialog(html, onSubmit) {
 }
 async function teilen() {
   adresseSchreiben();
-  const url = location.href;
+  const u = new URL(location.href); u.searchParams.delete('raum'); const url = u.href;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: titelText(), url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast('Link zu Ihrer Konfiguration kopiert.'); }
   catch { dialog(`<h2>Link zu Ihrer Konfiguration</h2><p>Bitte kopieren:</p><input readonly value="${esc(url)}" class="eingabe"><div class="knoepfe"><button class="btn voll" value="ok">Fertig</button></div>`); }
@@ -833,8 +839,14 @@ function bedienungBinden() {
     if (af === 'neu') { S.gesendet = null; S.formular.kommentar = ''; S.formular.menge = 1; zeichnen(); schrittWechseln(0); return; }
     const m = e.target.closest('[data-menge]');
     if (m) { const i = $('#fMenge'); i.value = Math.max(1, Math.min(999, (Number(i.value) || 1) + Number(m.dataset.menge))); formularLesen(); return; }
+    const vl = e.target.closest('[data-vorlage]'); if (vl) { Extras.vorlage(Number(vl.dataset.vorlage)); return; }
     const akt = e.target.closest('[data-akt]')?.dataset.akt;
-    if (akt === 'teilen') teilen();
+    if (akt === 'raum') { e.preventDefault(); Extras.raum(); }
+    else if (akt === 'rueck') Extras.zurueck();
+    else if (akt === 'vor') Extras.vor();
+    else if (akt === 'merken') Extras.speichern();
+    else if (akt === 'merkliste') Extras.liste();
+    else if (akt === 'teilen') teilen();
     else if (akt === 'code') codeDialog();
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); toast('Neue Konfiguration begonnen.'); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
@@ -877,9 +889,11 @@ async function start() {
   schritteBilden();
   // Start: Code aus der Adresse, sonst Werte aus der Adresse, sonst 3 Abteile wie im CAD-Modell
   const q = new URLSearchParams(location.search);
-  let start = adresseLesen();
+  // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
+  let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
   if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
   auswerten(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
+  Extras.merken(S.werte);
   if (Object.keys(start).length) adresseSchreiben();
   zeichnen();
   try { buehneStarten(); }
@@ -887,7 +901,7 @@ async function start() {
   try {
     S.bausatz = await bausatzLaden();
     await neuAufbauen();
-    vorschauStarten();
+    vorschauStarten(); Extras.vorlagenBilder();
     if (UI.inhalt) inhaltNachladen();
   } catch (e) {
     console.error(e);
