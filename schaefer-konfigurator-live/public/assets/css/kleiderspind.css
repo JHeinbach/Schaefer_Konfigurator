@@ -546,6 +546,17 @@ dialog.dlg:has(#kiText) { width: min(560px, calc(100vw - 32px)); }
 .il-wandmass input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 0 4px var(--brand-ring); }
 .il-ganz { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: var(--fill); }
 .il-ganz .il-l { margin: 0; }
+/* Sonderausführung auf Anfrage: Anzahl der Abteile, Breite je Abteil, Schloss, freie Wünsche */
+.il-anzahl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 44px; padding: 4px 10px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); }
+.il-anzahl b { font-size: var(--fs-md); font-weight: 600; }
+.il-anzahl .il-h { background: #fff; } .il-anzahl .il-h button { width: 34px; } .il-anzahl .il-h button:disabled { opacity: .35; pointer-events: none; }
+.il-anzahl output { min-width: 34px; height: 100%; display: grid; place-items: center; border-inline: 1px solid var(--line); font: 600 var(--fs-md) var(--font); font-variant-numeric: tabular-nums; }
+.il-anzahl small { margin-left: auto; color: var(--ink-3); font-size: var(--fs-xs); }
+.il-breite { max-width: 300px; }
+.il-farbe.ohne { grid-template-columns: minmax(0, 1fr); } .il-farbe.ohne .il-fl { left: 10px; } .il-farbe.ohne select { grid-column: 1; }
+.il-wunsch { display: grid; gap: 6px; } .il-wunsch b { font-size: var(--fs-sm); font-weight: 600; } .il-wunsch b small { display: block; color: var(--ink-3); font-size: var(--fs-xs); font-weight: 400; }
+.il-wunsch textarea { min-height: 72px; resize: vertical; font-size: var(--fs-md); }
+.sonder-hinweis { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); }
 .il-svg .il-wand { stroke: var(--brand-ink); stroke-width: 10; stroke-linecap: round; }
 .il-svg .il-dach { stroke: var(--ink-2); stroke-width: 10; stroke-linecap: round; }
 .il-svg .il-tuerfarbe { stroke: rgba(0,0,0,.18); stroke-width: 3; }

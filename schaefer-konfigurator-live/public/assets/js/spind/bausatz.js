@@ -154,13 +154,15 @@ function jacke(B, art, w, gespiegelt, groesse = 1) {
 /* ---------- 4. Aufbau ---------- */
 /** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen(); w._innen = frei eingeteiltes Innenleben (Kurzform) */
 export const auswahlAus = (w = {}, inhalt = false) => {
-  const anzahl = Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3));
+  const innen = w._innen ? innenAusKurz(w._innen) : null;
+  // Sonderausführung: die Abteile der Einteilung zählen (auf Anfrage 1–6), sonst das Merkmal (2–4)
+  const anzahl = innen ? innen.abteile.length : Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3));
   return {
     breite: w.abteilbreite === '400' ? 400 : 300, anzahl,
     unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
     fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
     gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
-    innen: w._innen ? innenAusKurz(w._innen, anzahl) : null,
+    innen,
   };
 };
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
@@ -175,21 +177,26 @@ export function aufbauen(B, a) {
   const sx = a.innen || {};
   const farben = { gehaeuse: sx.korpus || a.gehaeuse, tuer: sx.tuerfarbe || a.tuer };
   const farbenUnterbau = { ...farben, gehaeuse: sx.sockel || farben.gehaeuse };
-  const w = a.breite / 1000, n = a.anzahl, W = w * n, plus = w - B.extras.abteilbreite;
+  // Abteilbreiten: je Abteil eigene (Sonderausführung) oder alle wie gewählt
+  const n = a.anzahl, breiten = Array.from({ length: n }, (_, i) => a.innen?.abteile?.[i]?.breite || a.breite);
+  const ws = breiten.map(b => b / 1000), W = ws.reduce((s, x) => s + x, 0);
+  const links = i => -W / 2 + ws.slice(0, i).reduce((s, x) => s + x, 0);   // linke Kante von Abteil i
+  const plusVon = i => ws[i] - B.extras.abteilbreite;
   const bank = B.teile.sitzbank.extras;
   const y0 = a.unterbau === 'sitzbank' ? bank.hoehe : (UNTERBAU_HOEHE[a.unterbau] || 0);
   const root = new THREE.Group(); root.name = 'Kleiderspind BA26';
   const korpus = new THREE.Group(); korpus.name = 'Korpus'; korpus.position.y = y0; root.add(korpus);
-  const mitte = i => -W / 2 + w * (i + 0.5);
+  const mitte = i => links(i) + ws[i] / 2;
 
   // Boden, Deckel, Rückwand aus Abteilstücken; Seiten- und Mittelwände, Kabeltüllen
   for (let i = 0; i < n; i++) {
     const lage = i === 0 ? 'links' : i === n - 1 ? 'rechts' : 'mitte';
-    for (const t of ['boden', 'deckel', 'rueckwand']) korpus.add(teil(B, `${t}-${lage}`, farben, { x: mitte(i), um: plus }));
+    const w = ws[i];
+    for (const t of ['boden', 'deckel', 'rueckwand']) korpus.add(teil(B, `${t}-${lage}`, farben, { x: mitte(i), um: plusVon(i) }));
     const luft = new THREE.Mesh(lochblech(w, lochspalten(w)), material('gehaeuse', farben)); luft.name = 'Sockellüftung'; luft.position.x = mitte(i); luft.castShadow = true; luft.receiveShadow = true; korpus.add(luft);
   }
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
-  for (let i = 1; i < n; i++) korpus.add(teil(B, 'mittelwand', farben, { x: -W / 2 + w * i }), teil(B, 'kabeltuelle', farben, { x: -W / 2 + w * i }));
+  for (let i = 1; i < n; i++) korpus.add(teil(B, 'mittelwand', farben, { x: links(i) }), teil(B, 'kabeltuelle', farben, { x: links(i) }));
 
   // Innenleben je Abteil (frei eingeteilt: je Abteil eigene Türen)
   const frei = a.innen?.abteile || null, halb = a.fach === 'halb';
@@ -198,7 +205,8 @@ export function aufbauen(B, a) {
   const fach = B.teile.fachboden.extras, stange = B.teile.kleiderstange.extras;
   const stangeY = (stange.min[1] + stange.max[1]) / 2;
   const haken = B.teile.haken.extras.abstaende || [-0.06, 0, 0.06];
-  const kleiderstange = (x, dy) => {
+  const kleiderstange = (x, dy, i) => {
+    const plus = plusVon(i), w = ws[i];
     const g = new THREE.Group(); g.position.set(x, dy, 0);
     g.add(teil(B, 'kleiderstange', farben, { um: plus }), teil(B, 'stangenhalter-links', farben, { x: -plus / 2 }), teil(B, 'stangenhalter-rechts', farben, { x: plus / 2 }));
     for (const hx of haken) g.add(teil(B, 'haken', farben, { x: hx * (w / B.extras.abteilbreite) }));
@@ -212,7 +220,7 @@ export function aufbauen(B, a) {
     return m;
   };
   const stangeMat = B.teile.kleiderstange.liste[0]?.mat || 'schwarz';
-  const geteilteStange = (x, y) => {
+  const geteilteStange = (x, y, w) => {
     const g = new THREE.Group(); g.name = 'kleiderstange-geteilt';
     const lang = w / 2 - 0.019 - 0.006;
     for (const s of [-1, 1]) {
@@ -226,31 +234,32 @@ export function aufbauen(B, a) {
   const FACH_DICKE = fach.max[1] - fach.min[1], STANGE_ABSTAND = fach.min[1] - stangeY, DECKE = B.teile['deckel-mitte'].extras.min[1] + 0.03;
   const ZWISCHEN_Y = 0.883, stangeHalb = [ZWISCHEN_Y - FACH_DICKE / 2, DECKE].map(d => d - STANGE_ABSTAND);   // unten, oben
   for (let i = 0; i < n; i++) {
+    const plus = plusVon(i);
     if (frei) {
       const wd = frei[i].wand;
       for (const t of frei[i].teile) {
         if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
-        else if (wd && t.h > wd.von - 20 && t.h < wd.bis + 60) korpus.add(geteilteStange(mitte(i), innenY(t.h)));   // Trennwand im Weg: je Seite eine kurze Stange
-        else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY));
+        else if (wd && t.h > wd.von - 20 && t.h < wd.bis + 60) korpus.add(geteilteStange(mitte(i), innenY(t.h), ws[i]));   // Trennwand im Weg: je Seite eine kurze Stange
+        else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY, i));
       }
       if (wd) korpus.add(trennwand(mitte(i), innenY(wd.von), innenY(wd.bis)));
     } else if (!halb) {
-      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0));
+      korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0, i));
     } else {
       // Zwischenboden auf halber Höhe, je Fach eine Kleiderstange
       korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: ZWISCHEN_Y - fachY, um: plus, werkstoff: 'gehaeuse' }));
       // Stange je Fach so dicht unter der Decke wie im CAD unter dem Hutboden
-      for (const y of stangeHalb) korpus.add(kleiderstange(mitte(i), y - stangeY));
+      for (const y of stangeHalb) korpus.add(kleiderstange(mitte(i), y - stangeY, i));
     }
   }
 
   // Türen: Drehpunkt an der Bandseite, öffnen nach außen
   const anims = {}, hotspots = [];
-  const voll = B.teile[`tuer-${a.breite}`].extras, geteilt = B.teile[`tuer-${a.breite}-halb`].extras;
+  const voll = B.teile[`tuer-${a.breite}`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
   const tuerVon = i => {
-    const h = halbIn(i), tv = h ? geteilt : voll;
-    return { variante: `tuer-${a.breite}${h ? '-halb' : ''}`, tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
+    const h = halbIn(i), b = breiten[i], tv = B.teile[`tuer-${b}${h ? '-halb' : ''}`].extras;
+    return { variante: `tuer-${b}${h ? '-halb' : ''}`, tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
   };
   const tv = voll, richtung = voll.band === 'rechts' ? 1 : -1;
   // Öffnen in zwei Zügen wie von Hand: erst das Schloss eine Vierteldrehung, dann schwenkt die Tür auf
@@ -296,7 +305,7 @@ export function aufbauen(B, a) {
        Schuhe auf den Boden bzw. die unterste freie Ablage, Helm oben, Handschuhe auf eine weitere Ablage – nichts ragt in Jacken oder Böden. */
     const JACKE = 767, SCHUH = 180, HELM = 200, HAND = 110;   // Fallhöhe der Jacke ab Stangenmitte bzw. nötige Höhe über der Ablage
     function bestuecken(ab, i, x, art, versatz) {
-      const t = ab.teile, wd = ab.wand, saeume = [];
+      const t = ab.teile, wd = ab.wand, saeume = [], w = ws[i];
       const geteilt = h => wd && h > wd.von - 20 && h < wd.bis + 60;
       t.forEach((st, k) => {
         if (st.art !== 'stange') return;
@@ -326,7 +335,7 @@ export function aufbauen(B, a) {
       if (noch) { if (art === 1) setzen(helm(B, i + 1), x, y(noch), 0.03, drehHelm(i + 1)); else setzen(handschuhe(B), x, y(noch), 0.02, -0.15); }
     }
     for (let i = 0; i < n; i++) {
-      const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014;   // Bügelhaken neben dem mittleren Garderobenhaken
+      const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014, w = ws[i];   // Bügelhaken neben dem mittleren Garderobenhaken
       if (frei) { bestuecken(frei[i], i, x, art, versatz);
       } else if (!halb) {
         setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
@@ -344,12 +353,16 @@ export function aufbauen(B, a) {
 
   // Unterbau
   if (a.unterbau === 'sitzbank') {
-    const um = W - 0.9;
+    // Länger als eine Bank dehnen kann (Sonderausführung, z. B. 4 × 400 mm): mehrere gleich lange Bänke nebeneinander
+    const grund = bank.max[0] - bank.min[0], stuecke = Math.max(1, Math.ceil((W - grund) * 1.02 / bank.spiel - 1e-9));
+    const lang = W / stuecke, um = lang - grund;
     if (Math.abs(um) * 1.02 > bank.spiel) throw new Error('Diese Breite passt nicht zur Sitzbank.');
-    root.add(teil(B, 'sitzbank', farbenUnterbau, { y: y0, um, symmetrisch: true }));
+    for (let k = 0; k < stuecke; k++) root.add(teil(B, 'sitzbank', farbenUnterbau, { x: -W / 2 + lang * (k + 0.5), y: y0, um, symmetrisch: true }));
   } else if (a.unterbau === 'fuesse') {
     const fx = W / 2 - 0.0235, fz = 0.215, xs = [-fx, fx];
-    if (W > 1.0) for (let i = 1; i < n; i++) { const x = -W / 2 + w * i; if (Math.abs(x) < 0.25) xs.push(x); }
+    // Stützfüße an Mittelwänden: nahe der Mitte, bei langen Sonderausführungen etwa alle 80 cm
+    let zuletzt = -W / 2;
+    if (W > 1.0) for (let i = 1; i < n; i++) { const x = links(i); if (Math.abs(x) < 0.25 || (W > 1.6 && x - zuletzt > 0.75 && W / 2 - x > 0.4)) { xs.push(x); zuletzt = x; } }
     for (const x of xs) for (const z of [-fz, fz]) root.add(teil(B, 'fuss', farbenUnterbau, { x, y: y0, z }));
   } else if (a.unterbau === 'sockel') {
     // Sockel 100 mm, Blende vorn 25 mm zurückgesetzt, in Gehäusefarbe
@@ -375,7 +388,7 @@ export function aufbauen(B, a) {
   root.userData.dims = { w: Math.round(W * 1000), h: Math.round(box.max.y * 1000), d: Math.round((box.max.z - box.min.z) * 1000) };
   const fb = boxVorn => Math.round(boxVorn * 10000) / 10000;
   root.userData.mass = {
-    abteil: a.breite, korpus: 1750, unterbau: Math.round(y0 * 1000), name: { fuesse: 'Füße', sockel: 'Sockel', sitzbank: 'Sitzbank' }[a.unterbau] || '',
+    abteil: breiten[0], abteilRechts: breiten[n - 1], korpus: 1750, unterbau: Math.round(y0 * 1000), name: { fuesse: 'Füße', sockel: 'Sockel', sitzbank: 'Sitzbank' }[a.unterbau] || '',
     hinten: fb(box.min.z), vorn: fb(box.max.z), korpusVorn: 0.2478,
     bank: a.unterbau === 'sitzbank' ? { hoehe: Math.round((y0 + bank.max[1]) * 1000), von: 0.2478, tiefe: Math.round((bank.max[2] - 0.2478) * 1000) } : null,
     // lichte Höhen: Bodenblech, Unter-/Oberkante Fachboden, Deckelblech (frei eingeteilt: Fächer zwischen den Böden im ersten Abteil)

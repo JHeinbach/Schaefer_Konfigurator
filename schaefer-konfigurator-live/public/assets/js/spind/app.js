@@ -24,7 +24,7 @@ import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
-import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen } from '/shared/spind-innen.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/shared/spind-innen.js';
 import { createInnenUI } from './innen-ui.js';
 import { createSpindKi } from './ki.js';
 
@@ -101,14 +101,20 @@ function auswerten(eingabe, pinned) {
   return ev;
 }
 /* Frei eingeteiltes Innenleben (S.innen, /shared/spind-innen.js): in Adresse, Merkliste und Verlauf als „_innen“ (Kurzform) */
-const anzahlJetzt = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abteile']) || 3));
+// Ohne Anfrage zählt das Merkmal (2–4 Abteile); in der Sonderausführung die Einteilung (auf Anfrage 1–6, Breite je Abteil)
+const merkmalAnzahl = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abteile']) || 3));
+const anzahlJetzt = () => (S.innen ? S.innen.abteile.length : merkmalAnzahl());
 const zustand = (w = S.werte) => (S.innen ? { ...w, _innen: innenKurz(S.innen) } : { ...w });
-const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe);
+const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe, S.werte['anzahl-abteile']);
+/** Anzahlen, die das Produkt ohne Anfrage zulässt (Regel-Engine, z. B. 400 mm nur 2–3) */
+const anzahlenErlaubt = () => (S.ev?.state?.['anzahl-abteile']?.allowed || charById(S.def, 'anzahl-abteile')?.values.map(v => v.id) || []).map(Number);
+/** Breite gleich dem Merkmal = keine eigene Breite (sonst gälte ein Standardspind als Sonderausführung) */
+function breitenAngleichen(innen) { const b = Number(S.werte.abteilbreite) || 300; innen?.abteile.forEach(a => { if (a.breite === b) a.breite = 0; }); return innen; }
 /** Werte samt Innenleben übernehmen (Merkliste, Verlauf, Adresse) */
 function alleSetzen(w = {}) {
   const { _innen, ...rest } = w;
   auswerten(rest);
-  S.innen = _innen ? innenAusKurz(_innen, anzahlJetzt()) : null;
+  S.innen = _innen ? innenAusKurz(_innen) : null;
 }
 /** Türen aller Abteile gleich → Merkmal „Fachhöhe“ passend halten (Typenschlüssel, Anfrage) */
 function fachAngleichen() {
@@ -131,7 +137,11 @@ function adresseLesen() {
   if (q.has('innen')) out._innen = q.get('innen');
   return out;
 }
-const titelText = () => `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm${sonder() ? ' · Sonderausführung' : ''}`;
+const titelText = () => {
+  if (!sonder()) return `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm`;
+  const b = innenBreiten(S.innen, S.werte.abteilbreite), n = b.length;
+  return `Kleiderspind BA26 · ${n} ${n === 1 ? 'Abteil' : 'Abteile'}${new Set(b).size === 1 ? ` à ${b[0]} mm` : ` (${b.join(' + ')} mm)`} · Sonderausführung`;
+};
 const dateiname = endung => `SCHAEFER_Kleiderspind-BA26_${code() || 'Konfiguration'}${endung}`;
 // Werte für den 3D-Aufbau (Merkmal-IDs des Produkts → Bausatz)
 const aufbauWerte = (w = zustand()) => auswahlAus(w, UI.inhalt);
@@ -285,7 +295,7 @@ function masseZeichnen(neu = false) {
     for (const f of m.faecher) dim(V(xv, f.von, zi), V(xv, f.bis, zi), V(0, 0, 0.012), `${f.name} ${mm((f.bis - f.von) * 1000)}`, 'innen', f.bis - f.von < 0.4 ? 0.72 : 0.36);
     if (!eng) dim(V(xl, m.faecher[0].von + 0.03, zi), V(xr, m.faecher[0].von + 0.03, zi), V(0, 0, 0.012), `licht ${mm(m.abteil - 38)}`, 'innen');
   } else if (!eng && !seitlich) {
-    const t = m.tueren[0], xt = x1 - m.abteil / 1000 + 0.022; dim(V(xt, t.von, zk + 0.022), V(xt, t.bis, zk + 0.022), V(0, 0, 0.012), `Tür ${mm((t.bis - t.von) * 1000)}`, 'innen', 0.24);
+    const t = m.tueren[0], xt = x1 - (m.abteilRechts || m.abteil) / 1000 + 0.022; dim(V(xt, t.von, zk + 0.022), V(xt, t.bis, zk + 0.022), V(0, 0, 0.012), `Tür ${mm((t.bis - t.von) * 1000)}`, 'innen', 0.24);
   }
   Stage.Dims.show(true, neu); Stage.invalidate();
 }
@@ -413,7 +423,7 @@ function merkenSonder() { if (S.innen && sonder()) { S.innenMerk = S.innen; LS.s
 function innenSetzen(innen, { still = false } = {}) {
   if (sendet) return;
   if (still) { S.innen = innen; bauPlanen(); return; }   // während des Ziehens: nur 3D
-  S.innen = innen ? innenBereinigen(innen, anzahlJetzt()) : null;
+  S.innen = innen ? breitenAngleichen(innenBereinigen(innen)) : null;
   merkenSonder();
   fachAngleichen(); S.gesendet = null; adresseSchreiben(); bauPlanen();
   const el = $('.il'); if (!el) { zeichnen(); return; }
@@ -425,10 +435,20 @@ const Innen = createInnenUI({
   esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
   farben: () => ({ korpus: S.werte.gehaeusefarbe, tuer: S.werte.tuerfarbe }),
   setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
+  standardAnzahl: anzahlenErlaubt,
+  // Anzahl ändern: neue Abteile wie das letzte; geht die Zahl auch ohne Anfrage, folgt das Merkmal
+  abteile(n) {
+    if (!S.innen) return;
+    const innen = innenBereinigen(S.innen, n);
+    if (anzahlenErlaubt().includes(innen.abteile.length) && String(innen.abteile.length) !== String(S.werte['anzahl-abteile'])) auswerten({ ...S.werte, 'anzahl-abteile': String(innen.abteile.length) }, ['anzahl-abteile']);
+    innenSetzen(innen);
+  },
   standard() { merkenSonder(); innenSetzen(null); },
   frei() {
-    const m = S.innenMerk || innenAusKurz(LS.get(MERK) || '', anzahlJetzt());
-    innenSetzen(m ? innenBereinigen(m, anzahlJetzt()) : innenBereinigen(standardInnen(anzahlJetzt(), S.werte.fachhoehe), anzahlJetzt()));
+    // gemerkte Einteilung zurückholen; ihre Abteilzahl bleibt nur, wenn sie ohne Anfrage gar nicht ginge
+    const m = S.innenMerk || innenAusKurz(LS.get(MERK) || '');
+    const n = m && !anzahlenErlaubt().includes(m.abteile.length) ? m.abteile.length : merkmalAnzahl();
+    innenSetzen(m ? innenBereinigen(m, n) : innenBereinigen(standardInnen(n, S.werte.fachhoehe), n));
   },
 });
 const Ki = createSpindKi({
@@ -439,7 +459,7 @@ const Ki = createSpindKi({
     // Die KI liefert den ganzen neuen Stand (Merkmale und Sonderausführung); die Regel-Engine prüft die Merkmale
     const neu = r.werte || {};
     auswerten(modus === 'neu' ? neu : { ...S.werte, ...neu }, Object.keys(neu));
-    S.innen = r.innen ? innenBereinigen(r.innen, anzahlJetzt()) : null;
+    S.innen = r.innen ? breitenAngleichen(innenBereinigen(r.innen)) : null;
     merkenSonder(); fachAngleichen(); S.kiBenutzt = true;
     if (skizze) S.skizze = skizze; else if (modus === 'neu') S.skizze = '';
     S.gesendet = null; adresseSchreiben(); bauPlanen();
@@ -600,7 +620,7 @@ async function laden(art) {
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
   return ['SCHÄFER Betriebseinrichtungen – Kleiderspind BA26', '', titelText(), `Konfigurationscode: ${code()}`,
-    S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(sonder() ? ['', ...innenText(S.innen).split('\n')] : []), '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams([...S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]), ...(S.innen ? [['innen', innenKurz(S.innen)]] : [])])}`,
+    S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(sonder() ? ['', ...innenText(S.innen, S.werte.abteilbreite).split('\n')] : []), '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams([...S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]), ...(S.innen ? [['innen', innenKurz(S.innen)]] : [])])}`,
     '', 'Die Beispielbestückung (Jacke, Helm, Arbeitsschuhe, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
 }
 
@@ -658,7 +678,12 @@ function abschnittHtml(s, i, neu = false) {
     : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
   const lead = LEAD[s.id] && !(s.id === 'anfrage' && S.gesendet) ? `<p class="lead">${esc(LEAD[s.id])}</p>` : '';
   const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
-  const body = vorlagen + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.id === 'innenleben' ? Innen.html() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
+  // Abteile und Breiten der Sonderausführung weichen vom Merkmal ab: hier sagen, wo sie eingestellt werden
+  const bs = S.innen ? innenBreiten(S.innen, S.werte.abteilbreite) : [];
+  const abweichend = s.id === 'masse' && S.innen && (bs.length !== Number(S.werte['anzahl-abteile']) || bs.some(b => b !== Number(S.werte.abteilbreite)));
+  const si = S.schritte.findIndex(x => x.id === 'innenleben');
+  const sonderHinweis = abweichend ? `<p class="il-text klein sonder-hinweis">Sonderausführung auf Anfrage: ${bs.length} ${bs.length === 1 ? 'Abteil' : 'Abteile'}, ${bs.reduce((x, y) => x + y, 0).toLocaleString('de-DE')} mm breit.${si >= 0 ? ` <button type="button" class="il-link" data-geh="${si}">Unter „Sonderausführung“ ändern</button>` : ''}</p>` : '';
+  const body = vorlagen + sonderHinweis + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.id === 'innenleben' ? Innen.html() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
   const naechster = S.schritte[i + 1];
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
   return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${lead}${body}${weiter}</section>`;
@@ -719,7 +744,8 @@ function waehlen(cid, vid) {
   // Frei eingeteiltes Innenleben folgt Anzahl der Abteile und Fachhöhe (Türen aller Abteile)
   if (S.innen) {
     if (cid === 'fachhoehe') S.innen.abteile.forEach(a => { a.tuer = vid === 'halb' ? 'zwei' : 'eine'; });
-    S.innen = innenBereinigen(S.innen, anzahlJetzt());
+    if (cid === 'abteilbreite') S.innen.abteile.forEach(a => { a.breite = 0; });
+    S.innen = innenBereinigen(S.innen, cid === 'anzahl-abteile' ? merkmalAnzahl() : anzahlJetzt());
   }
   const geaendert = S.def.characteristics.filter(c => c.id !== cid && String(vorher[c.id]) !== String(S.werte[c.id]));
   if (geaendert.length) toast(geaendert.map(c => `${c.name}: ${anzeigeWert(c, S.werte[c.id])}`).join(' · ') + ' – passend zu Ihrer Wahl angepasst.');
@@ -737,7 +763,7 @@ function zusammenfassungHtml() {
   const zeilen = S.schritte.flatMap((s, si) => s.merkmale.filter(sichtbar).map(ch => `<div><dt>${esc(ch.name)}</dt><dd><span>${istFarbe(ch) ? `<i class="punkt" style="--c:${esc(COLORS[String(S.werte[ch.id])].hex)}"></i>` : ''}${esc(anzeigeWert(ch, S.werte[ch.id])).replace(/ (\(.*\))$/, ' <span class="zus-ral">$1</span>')}</span><button type="button" data-geh="${si}" aria-label="${esc(ch.name)} ändern">Ändern</button></dd></div>`)).join('');
   const si = S.schritte.findIndex(x => x.id === 'innenleben');
   const innenZeile = si < 0 && !sonder() ? '' : `<div><dt>Ausführung</dt><dd><span>${sonder() ? 'Sonderausführung' : 'Standard'}</span>${si < 0 ? `<button type="button" data-akt="sonder-weg" aria-label="Sonderausführung auf Standard zurücksetzen">Standard</button>` : `<button type="button" data-geh="${si}" aria-label="Sonderausführung ändern">Ändern</button>`}</dd></div>`;
-  const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
+  const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen, S.werte.abteilbreite).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
       <dl class="zus-liste">${zeilen}${innenZeile}</dl>${innenListe}
@@ -834,7 +860,7 @@ async function senden() {
   if (!d.einwilligung) melden($('[name="einwilligung"]'), 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.');
   if (fehler) { fehler.focus(); return; }
   // Ausführung und Angaben dieses Moments: Bilder, Vorgang und Nummer gehören zusammen
-  const werte = { ...S.werte }, titel = titelText(), key = schluessel(), innen = sonder() ? innenText(S.innen) : '', skizze = S.skizze;
+  const werte = { ...S.werte }, titel = titelText(), key = schluessel(), innen = sonder() ? innenText(S.innen, S.werte.abteilbreite) : '', skizze = S.skizze;
   const stand = JSON.stringify([zustand(), d, menge, !!skizze]);
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
   sendet = true;
