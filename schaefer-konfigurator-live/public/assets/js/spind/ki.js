@@ -10,8 +10,8 @@ import { dateiAlsBild, verkleinert } from '/assets/js/bild-datei.js';
 
 const HOCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
 const BEISPIELE = {
-  neu: ['3 Abteile à 400 mm, je zwei Fachböden oben für Helm und Handschuhe, darunter eine Kleiderstange, Türen blau', 'Schwarz-Weiß-Trennung mit Trennwand in jedem Abteil, Schrägdach, Sockel schwarz', '4 schmale Abteile mit je zwei Türen auf Sitzbank, Gehäuse anthrazit'],
-  aendern: ['Mittleres Abteil: oben Tür rot, unten Tür gelb', 'Im linken Abteil zwei zusätzliche Fachböden für Schuhe', 'Schrägdach drauf und Sockel in Tiefschwarz'],
+  neu: ['3 Abteile à 400 mm, je zwei Fachböden oben für Helm und Handschuhe, darunter eine Kleiderstange, Türen blau', 'Schwarz-Weiß-Trennung mit Trennwand in jedem Abteil, Schrägdach, Sockel schwarz', '5 Abteile auf Sitzbank, außen je 400 mm, innen 300 mm mit zwei Türen, Münzpfandschloss', '4 schmale Abteile mit je zwei Türen auf Sitzbank, Gehäuse anthrazit'],
+  aendern: ['Mittleres Abteil: oben Tür rot, unten Tür gelb', 'Im linken Abteil zwei zusätzliche Fachböden für Schuhe', 'Ein Abteil mehr, rechts 400 mm breit, mit Schublade unten', 'Schrägdach drauf, Zylinderschlösser und Namensschilder an den Türen'],
 };
 
 /**
@@ -27,7 +27,7 @@ export function createSpindKi(o) {
     const beispiele = () => `${BEISPIELE[modus].map((b, i) => `<button type="button" class="chip" data-beispiel="${i}">${o.esc(b.split(',')[0])}</button>`).join('')}`;
     const d = o.dialog(`<h2>Spind mit KI</h2>
       <div class="seg ki-modus" role="group" aria-label="Was soll die KI tun?" style="--n:2;--i:${modus === 'aendern' ? 1 : 0}"><i aria-hidden="true"></i><button type="button" data-ki-modus="neu" aria-pressed="${modus === 'neu'}">Neuen Spind erstellen</button><button type="button" data-ki-modus="aendern" aria-pressed="${modus === 'aendern'}">Aktuellen ändern</button></div>
-      <p id="kiErkl">${modus === 'neu' ? 'Die KI baut aus Beschreibung, Skizze, Foto oder Zeichnung einen neuen Kleiderspind BA26.' : 'Die KI ändert nur, was Sie nennen – alles andere am aktuellen Spind bleibt, wie es ist.'}</p>
+      <p id="kiErkl">${modus === 'neu' ? 'Die KI baut aus Beschreibung, Skizze, Foto oder Zeichnung einen neuen Kleiderspind BA26 – auch über das Standardprogramm hinaus, so wie auf Anfrage.' : 'Die KI ändert nur, was Sie nennen – alles andere am aktuellen Spind bleibt, wie es ist.'}</p>
       <div class="feld"><label for="kiText">Ihr Wunsch <small>optional, wenn Sie eine Datei hochladen</small></label>
         <textarea id="kiText" class="eingabe" rows="4" maxlength="2000" placeholder="z. B. ${o.esc(BEISPIELE[modus][0])}"></textarea>
         <div class="ki-beispiele">${beispiele()}</div></div>
@@ -74,7 +74,7 @@ export function createSpindKi(o) {
         modus = mk.dataset.kiModus;
         const seg = d.querySelector('.ki-modus'); seg.style.setProperty('--i', modus === 'aendern' ? '1' : '0');
         seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === mk)));
-        d.querySelector('#kiErkl').textContent = modus === 'neu' ? 'Die KI baut aus Beschreibung, Skizze, Foto oder Zeichnung einen neuen Kleiderspind BA26.' : 'Die KI ändert nur, was Sie nennen – alles andere am aktuellen Spind bleibt, wie es ist.';
+        d.querySelector('#kiErkl').textContent = modus === 'neu' ? 'Die KI baut aus Beschreibung, Skizze, Foto oder Zeichnung einen neuen Kleiderspind BA26 – auch über das Standardprogramm hinaus, so wie auf Anfrage.' : 'Die KI ändert nur, was Sie nennen – alles andere am aktuellen Spind bleibt, wie es ist.';
         d.querySelector('#kiText').placeholder = 'z. B. ' + BEISPIELE[modus][0]; d.querySelector('.ki-beispiele').innerHTML = beispiele();
         d.querySelector('#kiLos').textContent = modus === 'neu' ? 'Spind erstellen' : 'Änderungen übernehmen';
         return;
