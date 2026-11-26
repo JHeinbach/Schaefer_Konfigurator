@@ -4,7 +4,7 @@
    Strenger als die allgemeine Richtlinie (server/lib/http.js CSP): keine Inline-Skripte außer der Importmap
    (per Prüfsumme erlaubt), Verbindungen nur zum eigenen Server. Eingeschleustes HTML kann so kein Skript ausführen
    und keine Daten an fremde Server schicken.
-   Dieselbe Zeichenkette steht in vercel.json (Kopfzeilen für /, /kleiderspind, /betriebseinrichtung …);
+   Dieselbe Zeichenkette steht in vercel.json (Kopfzeilen für /, /kleiderspind, /betriebseinrichtung);
    tests/sicherheit-betriebseinrichtung.test.mjs prüft, dass beide übereinstimmen und die Prüfsumme zur Seite passt.
    Inhalt: importmapHash(html) · seitenCsp(html) · SEITE (Pfad der Seite)
    ===================================================================== */

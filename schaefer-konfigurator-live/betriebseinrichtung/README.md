@@ -17,7 +17,7 @@ Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen 
 | `server/api.js` | Schnittstelle `/api/spind/ki` (in `server/app.js` eingebunden) |
 | `server/ki.js` | KI-Auswertung (Gemini): Spind-Code, Antwortschema, Änderungen anwenden und prüfen |
 
-Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/` und `gemeinsam/` nach `public/betriebseinrichtung/` (erzeugt, nicht im Repository). Der lokale Server liest direkt aus diesem Ordner.
+Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/css` und `gemeinsam/` nach `public/betriebseinrichtung/` und die Seite als `public/kleiderspind.html` (beides erzeugt, nicht im Repository). Der lokale Server liest direkt aus diesem Ordner.
 
 ## Was er mitbenutzt (Fundament – Änderungen dort auch hier prüfen)
 
