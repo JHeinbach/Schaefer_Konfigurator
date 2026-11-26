@@ -142,4 +142,3 @@ Was Vercel heute zusätzlich übernimmt, muss auf dem eigenen Server **davor** s
 **Wichtige Falle beim Umzug:** Hinter einem Reverse-Proxy sieht der Node-Server bei jeder Anfrage nur die Adresse des Proxys. Die App vertraut den Kopfzeilen `X-Forwarded-For`/`X-Real-IP` heute nur auf Vercel (`server/lib/auth.js` `clientIp`). Ohne Anpassung würden Vorfilter und Drosseln **alle Besucher als einen einzigen** zählen und nach wenigen Anfragen alle aussperren. Beim Umzug braucht es deshalb eine Einstellung „vertrauenswürdiger Proxy“: Nur dann wird die Adresse aus der Kopfzeile des eigenen Proxys gelesen, und der Proxy muss diese Kopfzeile selbst setzen und eingehende überschreiben.
 
 Außerdem ist `server/local.js` heute ein Entwicklungsserver: Er zeigt die Hinweisleiste „Lokale Testdatenbank“ und nutzt ohne `DATABASE_URL` die lokale PGlite-Datenbank. Für den Betrieb braucht es einen Produktionsmodus ohne Hinweisleiste, mit der echten Datenbank.
-
