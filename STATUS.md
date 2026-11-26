@@ -1,9 +1,17 @@
+<!-- claude:spind-sonderanfrage-20261126:start -->
+## Kleiderspind: Innenleben frei einteilen und Spind per KI – 26.11.2026, Claude Code
+
+- **Auftrag (Jakob):** Besondere Anfragen konfigurierbar machen – frei wählen, wo welche Böden im Spind sind; per KI aus Zeichnung, Text o. Ä. den gewünschten Spind auf Basis des Grundmodells erstellen, danach weiter bearbeitbar.
+- **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 18; Schritt „Innenleben“ (`spind/innen-ui.js`, Datenform `shared/spind-innen.js`, 3D in `bausatz.js`), KI `spind/ki.js` + `server/lib/spind-ki.js` (`/api/spind/ki`), Gemini-Zugang zusammengefasst in `server/lib/gemini.js`. Anfrage trägt „Sonderausführung“ und die Einteilung im Klartext, auf Wunsch die Skizze als Bild.
+- **Stand:** Branch `feat/spind-sonderanfrage`, Pull Request offen, noch nicht live. Mit echtem Gemini lokal geprüft (Text und Skizze, rund 1 Cent je Auswertung).
+<!-- claude:spind-sonderanfrage-20261126:end -->
+
 <!-- claude:raumplaner-grundriss-20261125:start -->
 ## Raumplaner mit Zwischenwänden und Grundriss-Erkennung, Kleiderspind-Feinschliff – 25.11.2026, Claude Code
 
 - **Auftrag (Jakob):** 3D-Fenster mit Schatten abheben, gute Funktionen des alten Konfigurators übernehmen, Direktlink zum Raumplaner; Raumplaner gründlich überarbeiten (Zwischenwände, genaue Türen, schöner), Grundriss hochladen und per Gemini zum 3D-Raum machen.
 - **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 16; Gemini statt Claude (`GEMINI_API_KEY`, `server/lib/raum-ki.js`), Umrechnung `shared/grundriss-ki.js`, Editor `werkzeuge2d.js`/`panel-raum.js`, 3D `bau3d.js`, PDF per pdf.js. Kleiderspind: `spind/extras.js` (Merken, Rückgängig, Schnell starten, Im Raum aufstellen).
-- **Stand:** Branch `feat/raumplaner-grundriss`, Pull Request offen, noch nicht live. Offen: `GEMINI_API_KEY` in Vercel und `.env.local` eintragen; Erkennung bisher nur gegen einen Nachbau der Schnittstelle geprüft, nicht mit echtem Gemini.
+- **Stand:** PR #79, am 26.11.2026 nach `main` gemergt (live). Modell nach Messung `gemini-4-hydrogen` (rund 4 Cent je Plan, Budget 10 €/Monat); `GEMINI_API_KEY` in Vercel und lokal eingetragen. Offen: Test mit echten Kundenplänen auf der Live-Seite.
 <!-- claude:raumplaner-grundriss-20261125:end -->
 
 <!-- claude:kleiderspind-feinschliff-20261124:start -->
@@ -30,10 +38,3 @@
 - **Stand:** PRs #71–#73, am 12.11.2026 nach `main` gemergt (live). Offen: PDF-Pfad bei ANTEROS (404 unter `IM/bigweb`), Vollexport aller Schränke und Zubehörartikel als BMEcat, Bilder je Schrank-Ausführung.
 <!-- claude:anteros-echt-bilder-20261112:end -->
 
-<!-- claude:konfigurator-direkt-bearbeiten-20261112:start -->
-## Konfigurator direkt in der Kundenansicht bearbeiten (IT-Racks) – 12.11.2026, Claude Code
-
-- **Auftrag (Jakob):** Wie bei Shopify: Abschnitte und Auswahlmöglichkeiten direkt im Konfigurator anordnen und ändern statt in einer eigenen Pflegemaske; schönes Verschieben; eigener Bereich für 3D und Ähnliches.
-- **Umsetzung:** siehe `schaefer-konfigurator-live/docs/BEDIENUNG.md` Abschnitt 17. Anordnung als Feld der Produktdefinition (`definition.anordnung`), Entwurf → Veröffentlichen wie bisher. Angeschlossen ist der Rack-Konfigurator; Betriebseinrichtung noch nicht.
-- **Stand:** PR #69, am 12.11.2026 mit #67–#73 nach `main` gemergt (live).
-<!-- claude:konfigurator-direkt-bearbeiten-20261112:end -->

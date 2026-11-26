@@ -80,7 +80,7 @@ export function createExtras(o) {
   function raum() {
     try {
       const m = o.masse(); if (!m) throw new Error('Das 3D-Modell wird noch aufgebaut. Bitte kurz warten.');
-      const w = { ...o.werte() }, bank = w.unterbau === 'sitzbank', def = o.def();
+      const { _innen, ...w } = o.werte(), bank = w.unterbau === 'sitzbank', def = o.def();   // Innenleben bleibt im Konfigurator (der Raumplaner zeigt Spinde ohne Innenleben)
       const konfiguration = produktKonfiguration({ produktId: def.id, bereich: 'betrieb', name: o.titel(), produktVersion: def._version, werte: w,
         masse: { breite: m.breite, hoehe: m.hoehe, tiefe: m.tiefe, korpusTiefe: bank ? 500 : m.tiefe, abteile: Number(w['anzahl-abteile']) || 0, abteilbreite: Number(w.abteilbreite) || 0, sitzbank: bank, bankTiefe: bank ? Math.max(0, m.tiefe - 500) : 0 } });
       const id = uebergabeSpeichern({ ...paket, konfiguration, fertig: true }, paket ? raumId : undefined);
@@ -89,5 +89,5 @@ export function createExtras(o) {
   }
   anzahl();
   return { merken, zurueck: () => gehen(stapel, vor), vor: () => gehen(vor, stapel), speichern, liste, vorlagenHtml, vorlagenBilder, raumHtml, raum, ausRaum: paket,
-    vorlage(i) { const v = VORLAGEN[i]; if (v) { o.setzen({ ...o.werte(), ...v.werte }); o.toast(`Vorlage „${v.name}“ übernommen.`); } } };
+    vorlage(i) { const v = VORLAGEN[i]; if (v) { const { _innen, ...w } = o.werte(); o.setzen({ ...w, ...v.werte }); o.toast(`Vorlage „${v.name}“ übernommen.`); } } };
 }
