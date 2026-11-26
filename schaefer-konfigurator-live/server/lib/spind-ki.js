@@ -16,7 +16,7 @@
 import { HttpError } from './http.js';
 import { geminiJson, kiEingerichtet } from './gemini.js';
 import { evaluate } from '../../shared/engine.js';
-import { INNEN, RAL, BREITEN, SCHLOESSER, abteileZahl, standardAbteil, standardInnen, innenBereinigen, innenAusKurz, istStandard } from '../../shared/spind-innen.js';
+import { INNEN, RAL, BREITEN, SCHLOESSER, abteileZahl, tuerenWechseln, standardInnen, innenBereinigen, innenAusKurz, istStandard } from '../../shared/spind-innen.js';
 import { COLORS } from '../../shared/surface-library.js';
 
 const MERKMALE = ['abteilbreite', 'anzahl-abteile', 'unterbau', 'fachhoehe', 'gehaeusefarbe', 'tuerfarbe'];
@@ -80,15 +80,18 @@ Wissen (so ist es üblich):
 - Skizze ohne Maße: Höhen aus den Proportionen zur Korpushöhe (außen 1750 mm) schätzen. Maße in cm in mm umrechnen.
 - einbau ersetzt die Einbauten des Abteils vollständig – gib alle gewünschten Böden und Stangen an. nr 0 = gilt für alle Abteile.
 - Was der Konfigurator nicht zeigen kann, der Vertrieb aber oft möglich macht (Schubladen, Glastüren, Spiegel, Namensschilder, Lüftungsschlitze, andere Höhe oder Tiefe, drei Türen übereinander, Breiten außer 300/400 …): kurz und sachlich in wunsch schreiben (ganzer Text; bisherige Wünsche behalten, wenn sie weiter gelten). Nicht in offen.
+- wunsch und offen liest der Kunde und der Vertrieb: Abteile als „Abteil 1“ usw. benennen (1 = links), nie die Kürzel des Spind-Codes (A1, T2, B1370 …).
 - offen nur für Unklares oder Geschätztes (z. B. „Höhen aus der Skizze geschätzt“).`;
 
 /* 4. Änderungen anwenden */
 /** "B1370 S1300" → Teile */
 const einbauLesen = (/** @type {string} */ s) => String(s || '').toUpperCase().match(/[BS]\s*\d{2,4}/g)?.map(t => ({ art: t[0] === 'B' ? 'boden' : 'stange', h: Number(t.slice(1).trim()) })) || [];
+/** Kürzel des Spind-Codes in Klartext (falls die KI sie doch benutzt): „A1 und A6“ → „Abteil 1 und Abteil 6“ */
+export const klartext = (/** @type {unknown} */ t) => String(t ?? '').replace(/(?<!DIN\s?)\bA([1-9])\b/g, 'Abteil $1');
 const ral = (/** @type {unknown} */ v) => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); return RAL.includes(c) ? c : null; };
 /** @param {any} d Antwort der KI @param {{ werte: Record<string, string>, innen: any }} aus Ausgangsstand @param {any} def */
 export function aenderungenAnwenden(d, aus, def) {
-  const offen = (Array.isArray(d?.offen) ? d.offen : []).map((/** @type {unknown} */ h) => String(h).trim().slice(0, 240)).filter(Boolean);
+  const offen = (Array.isArray(d?.offen) ? d.offen : []).map((/** @type {unknown} */ h) => klartext(h).trim().slice(0, 240)).filter(Boolean);
   /** @type {Record<string, string>} */
   const w = { ...aus.werte };
   for (const [feld, c] of [['breite', 'abteilbreite'], ['anzahl', 'anzahl-abteile'], ['unterbau', 'unterbau']]) if (d?.[feld] && werteVon(def, c).includes(String(d[feld]))) w[c] = String(d[feld]);
@@ -109,7 +112,7 @@ export function aenderungenAnwenden(d, aus, def) {
   if (d?.sockel !== undefined) innen.sockel = ral(d.sockel) || '';
   if (typeof d?.dach === 'boolean') innen.dach = d.dach;
   if (typeof d?.schloss === 'string') innen.schloss = SCHLOESSER[d.schloss] ? d.schloss : '';
-  if (typeof d?.wunsch === 'string') innen.wunsch = d.wunsch;
+  if (typeof d?.wunsch === 'string') innen.wunsch = klartext(d.wunsch);
   // Merkmale: die Regeln des Produkts gelten (z. B. 400 mm nur 2–3 Abteile). Geht die Anzahl ohne Anfrage nicht, bleibt das
   // Merkmal bei der nächstgelegenen erlaubten – der Spind selbst behält seine Abteile als Sonderausführung.
   if (werteVon(def, 'anzahl-abteile').includes(String(wunschAnzahl))) w['anzahl-abteile'] = String(wunschAnzahl);
@@ -128,9 +131,8 @@ export function aenderungenAnwenden(d, aus, def) {
     if (!ziele.length) { offen.push(`Abteil ${x?.nr} gibt es bei ${anzahl} Abteilen nicht.`); continue; }
     for (const i of ziele) {
       const a = ab[i];
-      // andere Türzahl ohne eigene Einbauten: die übliche Einteilung dafür (zwei Türen → je Fach eine Stange)
-      if ((x.tueren === 'eine' || x.tueren === 'zwei') && x.tueren !== a.tuer && typeof x.einbau !== 'string') a.teile = standardAbteil(x.tueren === 'zwei' ? 'halb' : 'durchgehend').teile;
-      if (x.tueren === 'eine' || x.tueren === 'zwei') a.tuer = x.tueren;
+      // andere Türzahl: übliche Einteilung dafür, solange das Abteil keine eigene hat (einbau unten ersetzt sie ohnehin)
+      if (x.tueren === 'eine' || x.tueren === 'zwei') tuerenWechseln(a, x.tueren);
       if (x.breite && BREITEN.includes(Number(x.breite))) a.breite = Number(x.breite);
       if (typeof x.einbau === 'string') a.teile = einbauLesen(x.einbau);
       if (typeof x.wand === 'string') { const m = /(\d{1,4})\s*-\s*(\d{1,4})/.exec(x.wand); a.wand = m ? { von: Number(m[1]), bis: Number(m[2]) } : null; }
@@ -179,5 +181,5 @@ export async function spindAuswerten(eingabe, def) {
   const d = await geminiJson(teile, spindSchema(def), { zweck: 'Spind-KI', selbst });
   if (!d || d.ok === false) throw new HttpError(422, 'Daraus ließ sich kein Spindwunsch ablesen.', { hinweis: 'Bitte genauer beschreiben, z. B. „3 Abteile, je zwei Fachböden oben und eine Kleiderstange“, oder eine deutlichere Zeichnung wählen.', code: 'ki_kein_spind' });
   const r = aenderungenAnwenden(d, aus, def);
-  return { ...r, zusammenfassung: String(d.info || '').trim().slice(0, 300), hinweise: r.offen };
+  return { ...r, zusammenfassung: klartext(d.info).trim().slice(0, 300), hinweise: r.offen };
 }

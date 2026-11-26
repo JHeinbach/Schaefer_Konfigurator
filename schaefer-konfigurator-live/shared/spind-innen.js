@@ -48,6 +48,16 @@ export function standardAbteil(fach = 'durchgehend') {
     ? { tuer: 'zwei', breite: 0, teile: [{ art: 'stange', h: INNEN.stangeUnten }, { art: 'boden', h: INNEN.trenn, fest: true }, { art: 'stange', h: INNEN.stangeOben }], wand: null, farben: ['', ''] }
     : { tuer: 'eine', breite: 0, teile: [{ art: 'stange', h: INNEN.stange }, { art: 'boden', h: INNEN.hutboden }], wand: null, farben: [''] };
 }
+/** Türzahl wechseln: Hat das Abteil noch die übliche Einteilung (oder ist leer), bekommt es die übliche der neuen Türzahl;
+    eine eigene Einteilung bleibt, wie sie ist (der feste Trennboden kommt bzw. geht beim Bereinigen). */
+export function tuerenWechseln(a, tuer) {
+  if (!a || a.tuer === tuer) return a;
+  const eigen = t => JSON.stringify((t || []).filter(x => !x.fest).map(x => [x.art, runden(Number(x.h))]).sort());
+  const ueblich = eigen(standardAbteil(a.tuer === 'zwei' ? 'halb' : 'durchgehend').teile);
+  if (!a.teile?.some(x => !x.fest) || eigen(a.teile) === ueblich) a.teile = standardAbteil(tuer === 'zwei' ? 'halb' : 'durchgehend').teile;
+  a.tuer = tuer;
+  return a;
+}
 export const standardInnen = (anzahl, fach) => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, () => standardAbteil(fach)), dach: false, sockel: '', korpus: '', tuerfarbe: '', schloss: '', wunsch: '' });
 const wunschText = v => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, INNEN.wunschMax);
 
@@ -136,7 +146,8 @@ export function innenHinweise(innen) {
       if (naechster && naechster.h - x.h < 60) sagen(`${ARTEN[x.art]} bei ${x.h} mm und ${ARTEN[naechster.art]} bei ${naechster.h} mm liegen sehr dicht beieinander.`);
       if (x.art === 'stange') {
         const platzOben = (oben ? oben.h - INNEN.dicke / 2 : INNEN.hoehe) - x.h;
-        if (platzOben < 40) sagen(`Über der Kleiderstange bei ${x.h} mm ist kein Platz für Bügelhaken (mind. 4 cm).`);
+        // Serie (CAD): obere Stange bei zwei Türen 25 mm unter dem Deckel – das reicht für Bügelhaken
+        if (platzOben < 20) sagen(`Über der Kleiderstange bei ${x.h} mm ist kein Platz für Bügelhaken (mind. 2 cm).`);
         const platzUnten = x.h - (unten ? unten.h + INNEN.dicke / 2 : 0);
         if (platzUnten < 600) sagen(`Unter der Kleiderstange bei ${x.h} mm sind nur ${Math.round(platzUnten)} mm frei – für Jacken sollten es mindestens 600 mm sein.`);
       }

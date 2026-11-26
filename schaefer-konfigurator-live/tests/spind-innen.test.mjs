@@ -62,6 +62,7 @@ test('Innenleben: Hinweise bei engen Abständen, Klartext für den Vertrieb', ()
   const h = innenHinweise(eng).map(x => x.text).join(' ');
   assert.match(h, /sehr dicht/); assert.match(h, /Bügelhaken/); assert.match(h, /600 mm/);
   assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'durchgehend'), 2)), [], 'Standard ohne Hinweise');
+  assert.deepEqual(innenHinweise(innenBereinigen(standardInnen(2, 'halb'), 2)), [], 'Standard mit zwei Türen ohne Hinweise');
   const t = innenText(innenBereinigen(standardInnen(3, 'halb'), 3));
   assert.match(t, /^Sonderausführung \(Höhen/); assert.match(t, /Alle 3 Abteile: Zwei Türen – Kleiderstange 1600 mm, Trennboden 813 mm, Kleiderstange 745 mm/);
   assert.match(innenText(innenBereinigen({ abteile: [{ tuer: 'eine', teile: [] }, { tuer: 'zwei', teile: [] }] }, 2)), /Abteil 1: Eine Tür – ohne Einbauten\nAbteil 2: Zwei Türen – Trennboden 813 mm/);
@@ -126,6 +127,21 @@ test('Auf Anfrage: mehr Abteile, Breite je Abteil, Schloss und freie Wünsche �
   // Zurück auf eine Anzahl, die das Merkmal kann: Merkmal folgt, ohne Weiteres keine Sonderausführung
   const z = aenderungenAnwenden({ ok: true, anzahl: 2, offen: [] }, aus, DEF);
   assert.equal(z.werte['anzahl-abteile'], '2'); assert.equal(z.innen, null);
+});
+
+test('Türzahl wechseln: übliche Einteilung folgt, eigene bleibt; Kürzel werden Klartext', async () => {
+  const { tuerenWechseln } = await import('../shared/spind-innen.js');
+  const ein = innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(ein), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [745, 813, 1600]);
+  const zwei = innenBereinigen(standardInnen(1, 'halb'), 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(zwei), 'eine')] }, 1).abteile[0].teile.map(t => t.h), [1300, 1370]);
+  const eigen = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 400 }, { art: 'stange', h: 1500 }] }] }, 1).abteile[0];
+  assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(eigen), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [400, 813, 1500], 'eigene Einteilung bleibt');
+  const { klartext, aenderungenAnwenden } = await import('../server/lib/spind-ki.js');
+  assert.equal(klartext('Spiegel in A1 und A6, Papier DIN A4'), 'Spiegel in Abteil 1 und Abteil 6, Papier DIN A4');
+  const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const r = aenderungenAnwenden({ ok: true, wunsch: 'Spiegel in A1', offen: ['A3 geschätzt'] }, { werte, innen: innenBereinigen(standardInnen(3, 'durchgehend'), 3) }, DEF);
+  assert.equal(r.innen.wunsch, 'Spiegel in Abteil 1'); assert.deepEqual(r.offen, ['Abteil 3 geschätzt']);
 });
 
 /* 5. Server */

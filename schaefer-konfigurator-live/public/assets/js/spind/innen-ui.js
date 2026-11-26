@@ -9,7 +9,7 @@
    Inhalt
      1. Zeichnung des Abteils (SVG)  2. Bedienfeld  3. Ereignisse (Klicks, Eingaben, Ziehen)
    ===================================================================== */
-import { INNEN, ARTEN, TUEREN, BREITEN, SCHLOESSER, innenBereinigen, innenHinweise, innenBreiten } from '/shared/spind-innen.js';
+import { INNEN, ARTEN, TUEREN, BREITEN, SCHLOESSER, innenBereinigen, innenHinweise, innenBreiten, tuerenWechseln } from '/shared/spind-innen.js';
 import { COLORS } from '/shared/surface-library.js';
 
 const KI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
@@ -142,7 +142,7 @@ export function createInnenUI(o) {
       a.wand = a.wand ? null : { von: 0, bis: b ? b.h - INNEN.dicke : 1340 };
     });
     else if (d.ilAbteil !== undefined) { aktiv = Number(d.ilAbteil); gewaehlt = -1; o.setzen(o.innen()); }
-    else if (d.ilTuer) aendern(a => { a.tuer = d.ilTuer; });
+    else if (d.ilTuer) aendern(a => { tuerenWechseln(a, d.ilTuer); });
     else if (d.ilWeg !== undefined) { gewaehlt = -1; aendern(a => { a.teile.splice(Number(d.ilWeg), 1); }); }
     else if (d.ilNeu) aendern(a => { a.teile.push({ art: d.ilNeu, h: freieHoehe(a, d.ilNeu) }); gewaehlt = -1; });
     else if (d.ilSchritt) { const k = Number(t.closest('[data-il-zeile]').dataset.ilZeile); aendern(a => { a.teile[k].h += Number(d.ilSchritt); }); }
