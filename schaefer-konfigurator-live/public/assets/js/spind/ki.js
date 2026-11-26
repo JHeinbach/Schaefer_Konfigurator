@@ -1,44 +1,51 @@
 /* =====================================================================
    Kleiderspind BA26 – Spind per KI aus Zeichnung, Foto, PDF oder Text (POST /api/spind/ki)
    ---------------------------------------------------------------------
-   Die KI bildet den Wunsch auf das Grundmodell ab (Maße, Unterbau, Farben, Innenleben je Abteil); das Ergebnis landet
-   direkt im Konfigurator und bleibt dort frei bearbeitbar. Die hochgeladene Datei geht nur zum Lesen an Google und wird
+   „Neu erstellen“: die KI geht vom Grundmodell aus. „Aktuellen ändern“: sie bekommt den jetzigen Spind und ändert nur,
+   was verlangt ist – der Rest bleibt. Das Ergebnis landet direkt im Konfigurator und bleibt dort frei bearbeitbar. Die hochgeladene Datei geht nur zum Lesen an Google und wird
    nicht gespeichert; eine verkleinerte Fassung hängt der Konfigurator auf Wunsch an die Anfrage (für den Vertrieb).
-   Inhalt: createSpindKi → pruefen() (eingerichtet?), oeffnen() (Dialog: Text, Datei, Senden, Übernehmen), da()
+   Inhalt: createSpindKi → pruefen() (eingerichtet?), oeffnen() (Dialog: neu/ändern, Text, Datei, Senden, Übernehmen), da()
    ===================================================================== */
 import { dateiAlsBild, verkleinert } from '/assets/js/bild-datei.js';
 
 const HOCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
-const BEISPIELE = ['3 Abteile à 400 mm, je zwei Fachböden oben für Helm und Handschuhe, darunter eine Kleiderstange, Türen blau', 'Schwarz-weiß-Trennung: 2 Abteile, links nur Kleiderstange, rechts fünf Fachböden', '4 schmale Abteile mit je zwei Türen auf Sitzbank, Gehäuse anthrazit'];
+const BEISPIELE = {
+  neu: ['3 Abteile à 400 mm, je zwei Fachböden oben für Helm und Handschuhe, darunter eine Kleiderstange, Türen blau', 'Schwarz-Weiß-Trennung mit Trennwand in jedem Abteil, Schrägdach, Sockel schwarz', '4 schmale Abteile mit je zwei Türen auf Sitzbank, Gehäuse anthrazit'],
+  aendern: ['Mittleres Abteil: oben Tür rot, unten Tür gelb', 'Im linken Abteil zwei zusätzliche Fachböden für Schuhe', 'Schrägdach drauf und Sockel in Tiefschwarz'],
+};
 
 /**
  * @param {{ esc: (s: any) => string, dialog: (html: string, f?: Function) => HTMLDialogElement, api: Function, toast: Function,
- *   werte: () => Record<string, string>, anwenden: (ergebnis: any, skizze: string) => void }} o
+ *   stand: () => { werte: Record<string, string>, innen: string }, modus: () => 'neu' | 'aendern',
+ *   anwenden: (ergebnis: any, skizze: string, modus: string) => void }} o
  */
 export function createSpindKi(o) {
   let da = null;
   const pruefen = async () => { if (da === null) { try { da = !!(await o.api('/api/spind/ki')).ki; } catch { da = null; } } return da; };
   function oeffnen() {
-    let bild = null;
-    const d = o.dialog(`<h2>Spind mit KI erstellen</h2>
-      <p>Beschreiben Sie Ihren Wunsch oder laden Sie eine Skizze, ein Foto oder eine Zeichnung hoch. Die KI stellt daraus einen Kleiderspind BA26 zusammen – danach können Sie alles anpassen.</p>
+    let bild = null, modus = o.modus();
+    const beispiele = () => `${BEISPIELE[modus].map((b, i) => `<button type="button" class="chip" data-beispiel="${i}">${o.esc(b.split(',')[0])}</button>`).join('')}`;
+    const d = o.dialog(`<h2>Spind mit KI</h2>
+      <div class="seg ki-modus" role="group" aria-label="Was soll die KI tun?" style="--n:2;--i:${modus === 'aendern' ? 1 : 0}"><i aria-hidden="true"></i><button type="button" data-ki-modus="neu" aria-pressed="${modus === 'neu'}">Neuen Spind erstellen</button><button type="button" data-ki-modus="aendern" aria-pressed="${modus === 'aendern'}">Aktuellen ändern</button></div>
+      <p id="kiErkl">${modus === 'neu' ? 'Die KI baut aus Beschreibung, Skizze, Foto oder Zeichnung einen neuen Kleiderspind BA26.' : 'Die KI ändert nur, was Sie nennen – alles andere am aktuellen Spind bleibt, wie es ist.'}</p>
       <div class="feld"><label for="kiText">Ihr Wunsch <small>optional, wenn Sie eine Datei hochladen</small></label>
-        <textarea id="kiText" class="eingabe" rows="4" maxlength="2000" placeholder="z. B. ${o.esc(BEISPIELE[0])}"></textarea>
-        <div class="ki-beispiele">${BEISPIELE.map((b, i) => `<button type="button" class="chip" data-beispiel="${i}">${o.esc(b.split(',')[0])}</button>`).join('')}</div></div>
+        <textarea id="kiText" class="eingabe" rows="4" maxlength="2000" placeholder="z. B. ${o.esc(BEISPIELE[modus][0])}"></textarea>
+        <div class="ki-beispiele">${beispiele()}</div></div>
       <label class="ki-datei" id="kiZone"><input type="file" id="kiDatei" accept="image/*,application/pdf" hidden>
         <span class="ki-datei-leer">${HOCH}<b>Datei wählen oder hierher ziehen</b><small>Skizze, Foto, Scan oder PDF (erste Seite)</small></span>
         <span class="ki-datei-voll" hidden><img alt="Ihre Datei"><span><b id="kiName"></b><button type="button" class="il-link" data-ki-weg>Andere Datei</button></span></span></label>
       <label class="wahl ki-anhang"><input type="checkbox" id="kiAnhang" checked><span>Datei bei einer Anfrage für unseren Vertrieb mitschicken</span></label>
       <p class="ki-status" id="kiStatus" role="status" aria-live="polite"></p>
       <p class="ki-recht">Text und Datei gehen zum Auswerten an Google (Gemini). Wir speichern sie nicht – außer Sie schicken die Datei mit Ihrer Anfrage an uns.</p>
-      <div class="knoepfe"><button class="btn rand" type="button" data-schliessen>Abbrechen</button><button class="btn voll" type="submit" id="kiLos">Spind erstellen</button></div>`, async dlg => {
+      <div class="knoepfe"><button class="btn rand" type="button" data-schliessen>Abbrechen</button><button class="btn voll" type="submit" id="kiLos">${modus === 'neu' ? 'Spind erstellen' : 'Änderungen übernehmen'}</button></div>`, async dlg => {
       const text = dlg.querySelector('#kiText').value.trim(), status = dlg.querySelector('#kiStatus'), los = dlg.querySelector('#kiLos');
       if (!text && !bild) { status.textContent = 'Bitte beschreiben Sie Ihren Wunsch oder wählen Sie eine Datei.'; status.className = 'ki-status fehler'; dlg.querySelector('#kiText').focus(); return false; }
-      los.disabled = true; status.className = 'ki-status laeuft'; status.textContent = 'Die KI liest Ihren Wunsch und stellt den Spind zusammen …';
+      los.disabled = true; status.className = 'ki-status laeuft'; status.textContent = modus === 'neu' ? 'Die KI liest Ihren Wunsch und stellt den Spind zusammen …' : 'Die KI liest Ihren Wunsch und ändert den Spind …';
       try {
-        const r = await o.api('/api/spind/ki', { method: 'POST', body: { text, bild: bild?.url || '', werte: o.werte() } });
+        const stand = o.stand();
+        const r = await o.api('/api/spind/ki', { method: 'POST', body: { modus, text, bild: bild?.url || '', werte: stand.werte, innen: stand.innen } });
         const skizze = bild && dlg.querySelector('#kiAnhang').checked ? await verkleinert(bild.url).catch(() => '') : '';
-        o.anwenden(r, skizze);
+        o.anwenden(r, skizze, modus);
         return true;
       } catch (e) {
         status.className = 'ki-status fehler'; status.textContent = (e.message || 'Das hat nicht geklappt.') + (e.hinweis ? ' ' + e.hinweis : '');
@@ -61,7 +68,17 @@ export function createSpindKi(o) {
     zone.addEventListener('dragleave', () => zone.classList.remove('ueber'));
     zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('ueber'); nehmen(e.dataTransfer.files[0]); });
     d.addEventListener('click', e => {
-      const b = e.target.closest('[data-beispiel]'); if (b) { d.querySelector('#kiText').value = BEISPIELE[Number(b.dataset.beispiel)]; return; }
+      const b = e.target.closest('[data-beispiel]'); if (b) { d.querySelector('#kiText').value = BEISPIELE[modus][Number(b.dataset.beispiel)]; return; }
+      const mk = e.target.closest('[data-ki-modus]');
+      if (mk) {
+        modus = mk.dataset.kiModus;
+        const seg = d.querySelector('.ki-modus'); seg.style.setProperty('--i', modus === 'aendern' ? '1' : '0');
+        seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === mk)));
+        d.querySelector('#kiErkl').textContent = modus === 'neu' ? 'Die KI baut aus Beschreibung, Skizze, Foto oder Zeichnung einen neuen Kleiderspind BA26.' : 'Die KI ändert nur, was Sie nennen – alles andere am aktuellen Spind bleibt, wie es ist.';
+        d.querySelector('#kiText').placeholder = 'z. B. ' + BEISPIELE[modus][0]; d.querySelector('.ki-beispiele').innerHTML = beispiele();
+        d.querySelector('#kiLos').textContent = modus === 'neu' ? 'Spind erstellen' : 'Änderungen übernehmen';
+        return;
+      }
       if (e.target.closest('[data-ki-weg]')) { e.preventDefault(); bild = null; input.value = ''; input.click(); }
     });
     setTimeout(() => d.querySelector('#kiText').focus(), 50);

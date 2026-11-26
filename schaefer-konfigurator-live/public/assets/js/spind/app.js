@@ -24,7 +24,7 @@ import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
-import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard } from '/shared/spind-innen.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen } from '/shared/spind-innen.js';
 import { createInnenUI } from './innen-ui.js';
 import { createSpindKi } from './ki.js';
 
@@ -393,38 +393,64 @@ function vorschauStarten() {
 }
 
 /* Schritt „Innenleben“ (innen-ui.js) und Spind per KI (ki.js) */
+/* Kunden- und Vertriebsansicht (Umschalter im Fuß): Kunden sehen die schlanke Auswahl; die Vertriebsansicht ergänzt den
+   Schritt „Sonderausführung“ und die KI. Eine Sonderausführung aus einem geteilten Link bleibt auch in der Kundenansicht sichtbar. */
+const vertrieb = () => document.documentElement.dataset.modus === 'vertrieb';
+function modusSetzen(m) {
+  const id = S.schritte[S.schritt]?.id;
+  document.documentElement.dataset.modus = m === 'vertrieb' ? 'vertrieb' : 'kunde';
+  LS.set('ks-modus', vertrieb() ? 'vertrieb' : 'kunde');
+  schritteBilden();
+  const i = S.schritte.findIndex(x => x.id === id);
+  S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
+  zeichnen(); toast(vertrieb() ? 'Vertriebsansicht: Sonderausführung und KI sind eingeblendet.' : 'Kundenansicht: schlanke Auswahl.');
+}
+
+/* Schritt „Sonderausführung“ (innen-ui.js) und Spind per KI (ki.js).
+   Zurück auf „Standard“ merkt sich die eigene Einteilung (auch über Neuladen), „Frei einteilen“ holt sie wieder. */
+const MERK = 'ks-sonder-merk';
+function merkenSonder() { if (S.innen && sonder()) { S.innenMerk = S.innen; LS.set(MERK, innenKurz(S.innen)); } }
 function innenSetzen(innen, { still = false } = {}) {
   if (sendet) return;
   if (still) { S.innen = innen; bauPlanen(); return; }   // während des Ziehens: nur 3D
   S.innen = innen ? innenBereinigen(innen, anzahlJetzt()) : null;
+  merkenSonder();
   fachAngleichen(); S.gesendet = null; adresseSchreiben(); bauPlanen();
   const el = $('.il'); if (!el) { zeichnen(); return; }
-  const fokus = document.activeElement?.closest('.il') ? (document.activeElement.dataset.ilH !== undefined ? `[data-il-h="${document.activeElement.dataset.ilH}"]` : null) : null;
+  const a = document.activeElement, fokus = a?.closest('.il') ? (a.dataset.ilH !== undefined ? `[data-il-h="${a.dataset.ilH}"]` : a.dataset.ilWand ? `[data-il-wand="${a.dataset.ilWand}"]` : a.dataset.ilFarbe ? `[data-il-farbe="${a.dataset.ilFarbe}"]` : null) : null;
   el.outerHTML = Innen.html();
   if (fokus) $(fokus)?.focus({ preventScroll: true });
 }
 const Innen = createInnenUI({
   esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
+  farben: () => ({ korpus: S.werte.gehaeusefarbe, tuer: S.werte.tuerfarbe }),
   setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
+  standard() { merkenSonder(); innenSetzen(null); },
+  frei() {
+    const m = S.innenMerk || innenAusKurz(LS.get(MERK) || '', anzahlJetzt());
+    innenSetzen(m ? innenBereinigen(m, anzahlJetzt()) : innenBereinigen(standardInnen(anzahlJetzt(), S.werte.fachhoehe), anzahlJetzt()));
+  },
 });
 const Ki = createSpindKi({
-  esc, toast, api, dialog: (html, f) => dialog(html, f), werte: () => S.werte,
-  anwenden(r, skizze) {
+  esc, toast, api, dialog: (html, f) => dialog(html, f),
+  stand: () => ({ werte: S.werte, innen: S.innen ? innenKurz(S.innen) : '' }),
+  modus: () => (S.innen || S.kiBenutzt ? 'aendern' : 'neu'),
+  anwenden(r, skizze, modus) {
+    // Die KI liefert den ganzen neuen Stand (Merkmale und Sonderausführung); die Regel-Engine prüft die Merkmale
     const neu = r.werte || {};
-    auswerten({ ...S.werte, ...neu }, Object.keys(neu));
-    if (r.innen) S.innen = innenBereinigen(r.innen, anzahlJetzt());
-    else if (S.innen) S.innen = innenBereinigen(S.innen, anzahlJetzt());
-    fachAngleichen();
-    if (skizze) S.skizze = skizze;
+    auswerten(modus === 'neu' ? neu : { ...S.werte, ...neu }, Object.keys(neu));
+    S.innen = r.innen ? innenBereinigen(r.innen, anzahlJetzt()) : null;
+    merkenSonder(); fachAngleichen(); S.kiBenutzt = true;
+    if (skizze) S.skizze = skizze; else if (modus === 'neu') S.skizze = '';
     S.gesendet = null; adresseSchreiben(); bauPlanen();
     const ziel = S.schritte.findIndex(x => x.id === (r.innen ? 'innenleben' : 'zusammenfassung'));
     zeichnen(); schrittWechseln(ziel);
     const hinweise = (r.hinweise || []).filter(Boolean);
-    if (hinweise.length) dialog(`<h2>Ihr Spind ist erstellt</h2>${r.zusammenfassung ? `<p>${esc(r.zusammenfassung)}</p>` : ''}<p><b>Bitte beachten:</b></p><ul class="ki-hinweise">${hinweise.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p>Alles lässt sich jetzt noch anpassen. Was das Grundmodell nicht kann, nennen Sie uns gern in der Anfrage – unser Vertrieb prüft Sonderwünsche.</p><div class="knoepfe"><button class="btn voll" value="ok">Weiter bearbeiten</button></div>`);
-    else toast(r.zusammenfassung || 'Spind erstellt – Sie können ihn jetzt anpassen.');
+    if (hinweise.length) dialog(`<h2>${modus === 'neu' ? 'Spind erstellt' : 'Spind geändert'}</h2>${r.zusammenfassung ? `<p>${esc(r.zusammenfassung)}</p>` : ''}<p><b>Bitte beachten:</b></p><ul class="ki-hinweise">${hinweise.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p>Alles lässt sich jetzt noch anpassen. Was der Bausatz nicht kann, gehört als Sonderwunsch in die Anfrage.</p><div class="knoepfe"><button class="btn voll" value="ok">Weiter bearbeiten</button></div>`);
+    else toast(r.zusammenfassung || (modus === 'neu' ? 'Spind erstellt.' : 'Spind geändert.'));
   },
 });
-const kiKarte = () => (Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen</b><small>Skizze, Foto, PDF oder Beschreibung – die KI stellt den Spind zusammen, Sie passen ihn an.</small></span></button>`);
+const kiKarte = () => (!vertrieb() || Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen.</small></span></button>`);
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
 const istIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -584,13 +610,13 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   S.schritte = [...gruppen.map(g => ({ id: g.id, name: g.name, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : []),
-    { id: 'innenleben', name: 'Innenleben', merkmale: [] },
+    ...(vertrieb() ? [{ id: 'innenleben', name: 'Sonderausführung', merkmale: [] }] : []),
     { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 const listeAn = () => document.documentElement.dataset.design === 'liste';
 const zwei = n => String(n).padStart(2, '0');
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden); }
-const auswahlText = schritt => (schritt.id === 'innenleben' ? (S.innen ? 'Frei eingeteilt' : 'Standard') : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · '));
+const auswahlText = schritt => (schritt.id === 'innenleben' ? (sonder() ? 'Sonderausführung' : 'Standard') : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · '));
 const anzeigeWert = (ch, v) => ch.id === 'anzahl-abteile' ? `${v} Abteile` : nameOf(ch, v);
 // Erklärung für nicht wählbare Werte: Regeltext, sonst aus der Regel abgeleitet (kein „Geht nicht“)
 function grund(ch, vid) {
@@ -710,7 +736,7 @@ const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
 function zusammenfassungHtml() {
   const zeilen = S.schritte.flatMap((s, si) => s.merkmale.filter(sichtbar).map(ch => `<div><dt>${esc(ch.name)}</dt><dd><span>${istFarbe(ch) ? `<i class="punkt" style="--c:${esc(COLORS[String(S.werte[ch.id])].hex)}"></i>` : ''}${esc(anzeigeWert(ch, S.werte[ch.id])).replace(/ (\(.*\))$/, ' <span class="zus-ral">$1</span>')}</span><button type="button" data-geh="${si}" aria-label="${esc(ch.name)} ändern">Ändern</button></dd></div>`)).join('');
   const si = S.schritte.findIndex(x => x.id === 'innenleben');
-  const innenZeile = si < 0 ? '' : `<div><dt>Innenleben</dt><dd><span>${sonder() ? 'Frei eingeteilt (Sonderausführung)' : 'Standard'}</span><button type="button" data-geh="${si}" aria-label="Innenleben ändern">Ändern</button></dd></div>`;
+  const innenZeile = si < 0 && !sonder() ? '' : `<div><dt>Ausführung</dt><dd><span>${sonder() ? 'Sonderausführung' : 'Standard'}</span>${si < 0 ? `<button type="button" data-akt="sonder-weg" aria-label="Sonderausführung auf Standard zurücksetzen">Standard</button>` : `<button type="button" data-geh="${si}" aria-label="Sonderausführung ändern">Ändern</button>`}</dd></div>`;
   const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
@@ -924,10 +950,12 @@ function bedienungBinden() {
     else if (akt === 'teilen') teilen();
     else if (akt === 'code') codeDialog();
     else if (akt === 'ki') Ki.oeffnen();
+    else if (akt === 'sonder-weg') { merkenSonder(); innenSetzen(null); toast('Standardausführung – die Sonderausführung ist gemerkt.'); }
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); toast('Neue Konfiguration begonnen.'); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).then(() => toast('Konfigurationscode kopiert.'), () => {});
+    const md = e.target.closest('[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
     const an = e.target.closest('[data-ansicht]');
     if (an) ansichtSetzen(an.dataset.ansicht);
   });

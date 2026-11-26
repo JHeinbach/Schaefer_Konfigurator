@@ -1,77 +1,133 @@
 /* =====================================================================
-   SCHÄFER Konfigurator Live – Kleiderspind BA26 per KI aus Zeichnung, Foto oder Text
+   SCHÄFER Konfigurator Live – Kleiderspind BA26 per KI aus Zeichnung, Foto oder Text (Vertriebsansicht)
    ---------------------------------------------------------------------
-   Die KI liest den Wunsch der Person und bildet ihn auf das Grundmodell ab: Merkmale nur mit Werten aus der
-   veröffentlichten Produktdefinition, Innenleben nur mit Teilen des Bausatzes (Fachboden, Kleiderstange, eine oder
-   zwei Türen je Abteil). Bereinigt wird danach ohne KI (shared/spind-innen.js); was nicht passt, steht in hinweise.
+   Sparsam und genau: Die KI bekommt den Ausgangsstand als kurzen Spind-Code und antwortet NUR mit den Änderungen
+   (alle Felder optional). „Neu“ = Ausgangsstand ist das Grundmodell, „Ändern“ = der aktuelle Spind; Unerwähntes bleibt.
+   Zusammengeführt, geprüft und bereinigt wird hier ohne KI (Produktdefinition, Regel-Engine, shared/spind-innen.js);
+   was nicht umsetzbar ist, steht in offen.
    Inhalt
-     1. Antwortschema aus der Produktdefinition  2. Anweisung  3. spindAuswerten({ text, bild, werte }, def)
+     1. Spind-Code (Ausgangsstand für die KI)  2. Antwortschema (nur Änderungen)  3. Anweisung
+     4. Änderungen anwenden  5. spindAuswerten({ modus, text, bild, werte, innen }, def)
    Kein SQL, keine Speicherung: Bild und Text gehen nur an die Gemini API (server/lib/gemini.js) und werden danach verworfen.
    ===================================================================== */
 import { HttpError } from './http.js';
 import { geminiJson, kiEingerichtet } from './gemini.js';
-import { INNEN, innenBereinigen } from '../../shared/spind-innen.js';
+import { evaluate } from '../../shared/engine.js';
+import { INNEN, RAL, standardInnen, innenBereinigen, innenAusKurz, istStandard } from '../../shared/spind-innen.js';
+import { COLORS } from '../../shared/surface-library.js';
 
-const OFFEN = 'offen';
 const MERKMALE = ['abteilbreite', 'anzahl-abteile', 'unterbau', 'fachhoehe', 'gehaeusefarbe', 'tuerfarbe'];
-const feld = (/** @type {string} */ c) => c.replace(/-/g, '_');
+const werteVon = (/** @type {any} */ def, /** @type {string} */ c) => ((def?.characteristics || []).find((/** @type {any} */ x) => x.id === c)?.values || []).map((/** @type {any} */ v) => String(v.id));
 
-/* 1. Schema: je Merkmal die Werte des Produkts (plus „offen“, wenn der Wunsch dazu nichts sagt) */
+/* 1. Spind-Code: eine Zeile Grunddaten, je Abteil eine Zeile (T1/T2 Türen, B/S Höhe, * = fester Trennboden, W von-bis, F Türfarben unten,oben) */
+/** @param {Record<string, string>} w @param {any} innen */
+export function spindCode(w, innen) {
+  const kopf = `breite=${w.abteilbreite} anzahl=${w['anzahl-abteile']} unterbau=${w.unterbau} korpus=${innen.korpus || w.gehaeusefarbe} tuer=${innen.tuerfarbe || w.tuerfarbe} sockel=${innen.sockel || '-'} dach=${innen.dach ? 'ja' : 'nein'}`;
+  const abteile = innen.abteile.map((/** @type {any} */ a, /** @type {number} */ i) => [`A${i + 1}: T${a.tuer === 'zwei' ? 2 : 1}`,
+    a.teile.map((/** @type {any} */ t) => (t.art === 'boden' ? 'B' : 'S') + t.h + (t.fest ? '*' : '')).join(' ') || 'leer',
+    ...(a.wand ? [`W${a.wand.von}-${a.wand.bis}`] : []), ...(a.farben.some(Boolean) ? ['F' + a.farben.map((/** @type {string} */ c) => c || '-').join(',')] : [])].join(' | '));
+  return [kopf, ...abteile].join('\n');
+}
+
+/* 2. Schema: nur Änderungen; Pflicht sind nur ok, info, offen */
 /** @param {any} def */
 export function spindSchema(def) {
-  /** @type {Record<string, any>} */
-  const merkmale = {};
-  for (const c of MERKMALE) {
-    const ch = (def?.characteristics || []).find((/** @type {any} */ x) => x.id === c); if (!ch) continue;
-    merkmale[feld(c)] = { type: 'string', enum: [...ch.values.map((/** @type {any} */ v) => String(v.id)), OFFEN] };
-  }
-  const teil = { type: 'object', properties: { art: { type: 'string', enum: ['fachboden', 'kleiderstange'] }, hoehe_mm: { type: 'number' } }, required: ['art', 'hoehe_mm'] };
-  const abteil = { type: 'object', properties: { tueren: { type: 'string', enum: ['eine', 'zwei'] }, teile: { type: 'array', items: teil } }, required: ['tueren', 'teile'] };
+  const e = (/** @type {string} */ c) => ({ type: 'string', enum: werteVon(def, c) });
   return {
     type: 'object',
     properties: {
-      erkannt: { type: 'boolean', description: 'true, wenn ein Spind, Schrank oder dessen Einteilung beschrieben oder gezeichnet ist' },
-      ...merkmale,
-      innenleben_angegeben: { type: 'boolean', description: 'true, wenn Böden, Stangen oder Türen je Abteil vorgegeben sind' },
-      gleiche_abteile: { type: 'boolean', description: 'true: das erste Abteil gilt für alle' },
-      abteile: { type: 'array', items: abteil, description: 'von links nach rechts' },
-      zusammenfassung: { type: 'string', description: 'ein Satz auf Deutsch, was gebaut wurde' },
-      hinweise: { type: 'array', items: { type: 'string' }, description: 'kurz auf Deutsch: was nicht ging oder geschätzt ist' },
+      ok: { type: 'boolean', description: 'false, wenn kein Spindwunsch erkennbar ist' },
+      breite: e('abteilbreite'), anzahl: e('anzahl-abteile'), unterbau: e('unterbau'),
+      korpus: { type: 'string', description: 'RAL, 4 Ziffern' }, tuer: { type: 'string', description: 'RAL für alle Türen' },
+      sockel: { type: 'string', description: 'RAL für Sockel/Füße/Bankgestell, "" = wie Korpus' }, dach: { type: 'boolean' },
+      abteile: { type: 'array', items: { type: 'object', properties: {
+        nr: { type: 'integer', description: '1 = links, 0 = alle Abteile' },
+        tueren: { type: 'string', enum: ['eine', 'zwei'] },
+        einbau: { type: 'string', description: 'ersetzt alle Böden/Stangen, z. B. "B1370 S1300", "" = leer' },
+        wand: { type: 'string', description: 'Trennwand "von-bis" mm, "" = keine' },
+        farben: { type: 'string', description: 'Türfarben "unten,oben" bzw. eine RAL, "" = wie alle Türen' },
+      }, required: ['nr'] } },
+      info: { type: 'string', description: 'ein kurzer Satz: was geändert wurde' },
+      offen: { type: 'array', items: { type: 'string' }, description: 'kurz: nicht umsetzbar oder geschätzt' },
     },
-    required: ['erkannt', ...Object.keys(merkmale), 'innenleben_angegeben', 'gleiche_abteile', 'abteile', 'zusammenfassung', 'hinweise'],
+    required: ['ok', 'info', 'offen'],
   };
 }
 
-/* 2. Anweisung */
-/** @param {any} def @param {Record<string, string>} werte */
-function anweisung(def, werte) {
-  const merkmale = MERKMALE.map(c => (def?.characteristics || []).find((/** @type {any} */ x) => x.id === c)).filter(Boolean)
-    .map((/** @type {any} */ ch) => `- ${feld(ch.id)} (${ch.name}): ${ch.values.map((/** @type {any} */ v) => `${v.id} = ${v.name}`).join('; ')}. Jetzt gewählt: ${werte[ch.id] ?? '–'}`).join('\n');
-  const regeln = (def?.rules || []).map((/** @type {any} */ r) => r.message && r.message.length > 14 ? `- ${r.message}` : '').filter(Boolean);
-  return `Du stellst einen SCHÄFER Kleiderspind BA26 nach dem Wunsch einer Person zusammen. Der Wunsch kommt als Text, Skizze, Zeichnung, Foto oder PDF. Bilde ihn so genau wie möglich auf das Grundmodell ab – nur mit den Bauteilen unten. Die Person bearbeitet das Ergebnis danach selbst weiter.
+/* 3. Anweisung */
+const ANWEISUNG = `Du übersetzt Kundenwünsche (Text, Skizze, Foto, PDF) in Änderungen an einem SCHÄFER Kleiderspind BA26.
+Gib NUR Felder aus, die sich gegenüber dem AUSGANGSSTAND ändern. Alles Unerwähnte bleibt, wie es ist – nichts erfinden.
 
-Grundmodell: Stahlspind, Korpushöhe 1750 mm, Tiefe 500 mm, 2 bis 4 Abteile nebeneinander, je Abteil eine Tür oder zwei Türen übereinander.
-Merkmale (Wert-ID = Bedeutung). Nimm genau eine Wert-ID; sagt der Wunsch nichts dazu, nimm „${OFFEN}“ (dann bleibt die jetzige Wahl):
-${merkmale}
-- Bei 400 mm Abteilbreite gibt es nur 2 oder 3 Abteile.${regeln.length ? '\n' + regeln.join('\n') : ''}
-Farben: nimm die nächstliegende RAL-Farbe aus der Liste (z. B. „blau“ → Enzianblau, „anthrazit“ → 7016, „weiß“ → 9016). Mehr als 4 Abteile: 4 nehmen und in hinweise sagen, dass dafür zwei Spinde nebeneinander nötig sind. Breiten über 300 mm je Abteil → 400.
+Spind-Code: breite = Abteilbreite mm, anzahl = Abteile nebeneinander, korpus/tuer/sockel = RAL, dach = Schrägdach.
+Je Abteil (A1 = links): T1/T2 = eine Tür oder zwei Türen übereinander; B = Fachboden, S = Kleiderstange (Höhe der Mitte in mm über dem Innenboden, 0–${INNEN.hoehe}); B${INNEN.trenn}* = fester Trennboden bei T2 (entsteht automatisch, nie angeben); W = Trennwand mittig von-bis; F = Türfarben unten,oben.
 
-Innenleben je Abteil (nur wenn der Wunsch Böden, Stangen, Fächer oder Türen vorgibt, sonst innenleben_angegeben=false und abteile leer):
-- Höhen in mm von der Oberkante des Innenbodens bis zur MITTE des Teils; lichte Innenhöhe ${INNEN.hoehe} mm. Erlaubt ${INNEN.min} bis ${INNEN.max} mm.
-- art „fachboden“ = Boden (Hutboden, Ablage, Fach), „kleiderstange“ = Stange mit Garderobenhaken.
-- Standard eine Tür: Hutboden ${INNEN.hutboden} mm, Kleiderstange ${INNEN.stange} mm. Standard zwei Türen: Trennboden ${INNEN.trenn} mm (entsteht automatisch, NICHT angeben), Stangen ${INNEN.stangeUnten} mm und ${INNEN.stangeOben} mm.
-- Eine Kleiderstange sitzt etwa ${INNEN.stangeAbstand + INNEN.dicke / 2} mm unter der Mitte des Bodens darüber. Lange Jacken brauchen rund 1000 mm unter der Stange, kurze 760 mm; Helm- oder Schuhfächer etwa 250–350 mm.
-- Stehen in einer Zeichnung keine Maße, schätze die Höhen aus den Proportionen zur ganzen Innenhöhe. Stehen Maße da, nimm sie (Angaben in cm in mm umrechnen).
-- Sind alle Abteile gleich, gleiche_abteile=true und nur ein Abteil angeben. Sonst jedes Abteil von links nach rechts.
-Nichts erfinden, was nicht verlangt ist. Was nicht mit dem Grundmodell geht (z. B. Schubladen, Glastüren, Spiegel, andere Höhen oder Tiefen), kurz in hinweise nennen – das prüft der Vertrieb als Sonderwunsch.
-Ist kein Spind- oder Schrankwunsch zu erkennen: erkannt=false.`;
+Wissen (so ist es üblich):
+- T1: Hutboden B${INNEN.hutboden}, Kleiderstange S${INNEN.stange} darunter. T2: Stangen S${INNEN.stangeUnten} und S${INNEN.stangeOben}.
+- Stange ca. 70 mm unter dem Boden darüber. Lange Jacken brauchen 800 mm unter der Stange, kurze 700.
+- Fächer für Helm, Handschuhe, Wäsche: 250–350 mm Abstand; Schuhfach unten etwa 350 mm.
+- Schwarz-Weiß-Trennung (Straßen- und Arbeitskleidung) = Trennwand mittig, meist vom Boden bis unter den Hutboden (W0-1340).
+- Schrägdach: verhindert Ablagen auf dem Spind. 400 mm Abteilbreite nur mit 2 oder 3 Abteilen.
+- Farben (RAL): ${Object.entries(COLORS).map(([c, x]) => `${c} ${x.name}`).join(', ')}. Nächstliegende nehmen (blau → 5010, rot → 3020, gelb → 1023, grün → 6024, weiß → 9016, schwarz → 9005, anthrazit → 7016).
+- Skizze ohne Maße: Höhen aus den Proportionen zur Korpushöhe (außen 1750 mm) schätzen. Maße in cm in mm umrechnen.
+- einbau ersetzt die Einbauten des Abteils vollständig – gib alle gewünschten Böden und Stangen an. nr 0 = gilt für alle Abteile.
+Nicht mit dem Bausatz machbar (Schubladen, Glastüren, Spiegel, andere Maße, mehr als 4 Abteile …): kurz in offen nennen; der Vertrieb prüft das.`;
+
+/* 4. Änderungen anwenden */
+/** "B1370 S1300" → Teile */
+const einbauLesen = (/** @type {string} */ s) => String(s || '').toUpperCase().match(/[BS]\s*\d{2,4}/g)?.map(t => ({ art: t[0] === 'B' ? 'boden' : 'stange', h: Number(t.slice(1).trim()) })) || [];
+const ral = (/** @type {unknown} */ v) => { const c = String(v ?? '').replace(/^RAL\s*/i, '').trim(); return RAL.includes(c) ? c : null; };
+/** @param {any} d Antwort der KI @param {{ werte: Record<string, string>, innen: any }} aus Ausgangsstand @param {any} def */
+export function aenderungenAnwenden(d, aus, def) {
+  const offen = (Array.isArray(d?.offen) ? d.offen : []).map((/** @type {unknown} */ h) => String(h).trim().slice(0, 240)).filter(Boolean);
+  /** @type {Record<string, string>} */
+  const w = { ...aus.werte };
+  for (const [feld, c] of [['breite', 'abteilbreite'], ['anzahl', 'anzahl-abteile'], ['unterbau', 'unterbau']]) if (d?.[feld] && werteVon(def, c).includes(String(d[feld]))) w[c] = String(d[feld]);
+  const innen = structuredClone(aus.innen);
+  // Farben: aus der Produktliste als Merkmal, sonst als Sonderfarbe
+  for (const [feld, c, sonder] of [['korpus', 'gehaeusefarbe', 'korpus'], ['tuer', 'tuerfarbe', 'tuerfarbe']]) {
+    if (d?.[feld] === undefined) continue;
+    const r = ral(d[feld]);
+    if (!r) { offen.push(`Farbe ${d[feld]} gibt es nicht in der Farbkarte – bitte mit dem Vertrieb klären.`); continue; }
+    if (werteVon(def, c).includes(r)) { w[c] = r; innen[sonder] = ''; } else innen[sonder] = r;
+    if (feld === 'tuer') innen.abteile.forEach((/** @type {any} */ a) => { a.farben = []; });
+  }
+  if (d?.sockel !== undefined) innen.sockel = ral(d.sockel) || '';
+  if (typeof d?.dach === 'boolean') innen.dach = d.dach;
+  // Regeln des Produkts (z. B. 400 mm nur 2–3 Abteile) gelten auch hier; muss die Anzahl weichen, die nächstgelegene erlaubte
+  const pins = Object.keys(w).filter(k => w[k] !== aus.werte[k]);
+  let ev = evaluate(def, w, { pinned: pins });
+  const erlaubt = ev.state?.['anzahl-abteile']?.allowed, wunsch = Number(w['anzahl-abteile']);
+  if (Array.isArray(erlaubt) && erlaubt.length && !erlaubt.map(String).includes(String(wunsch))) {
+    const best = [...erlaubt].map(Number).sort((a, b) => Math.abs(a - wunsch) - Math.abs(b - wunsch) || b - a)[0];
+    ev = evaluate(def, { ...w, 'anzahl-abteile': String(best) }, { pinned: [...pins, 'anzahl-abteile'] });
+    offen.push(`${wunsch} Abteile gehen mit dieser Breite nicht – es sind ${best} geworden.`);
+  }
+  const werte = /** @type {Record<string, string>} */ (Object.fromEntries(MERKMALE.filter(c => ev.values[c] !== undefined).map(c => [c, String(ev.values[c])])));
+  const anzahl = Number(werte['anzahl-abteile']) || innen.abteile.length;
+  let ab = innenBereinigen(innen, anzahl).abteile;
+  for (const x of Array.isArray(d?.abteile) ? d.abteile.slice(0, 10) : []) {
+    const nr = Number(x?.nr), ziele = nr === 0 ? ab.map((_, i) => i) : nr >= 1 && nr <= anzahl ? [nr - 1] : [];
+    if (!ziele.length) { offen.push(`Abteil ${x?.nr} gibt es bei ${anzahl} Abteilen nicht.`); continue; }
+    for (const i of ziele) {
+      const a = ab[i];
+      if (x.tueren === 'eine' || x.tueren === 'zwei') a.tuer = x.tueren;
+      if (typeof x.einbau === 'string') a.teile = einbauLesen(x.einbau);
+      if (typeof x.wand === 'string') { const m = /(\d{1,4})\s*-\s*(\d{1,4})/.exec(x.wand); a.wand = m ? { von: Number(m[1]), bis: Number(m[2]) } : null; }
+      if (typeof x.farben === 'string') a.farben = x.farben.split(/[,;/ ]+/).filter(Boolean).map(c => ral(c) || '');
+    }
+  }
+  const fertig = innenBereinigen({ ...innen, abteile: ab }, anzahl);
+  // Türen aller Abteile gleich → Merkmal „Fachhöhe“ passend
+  const t = new Set(fertig.abteile.map(a => a.tuer));
+  if (t.size === 1 && werteVon(def, 'fachhoehe').includes(t.has('zwei') ? 'halb' : 'durchgehend')) werte.fachhoehe = t.has('zwei') ? 'halb' : 'durchgehend';
+  return { werte, innen: istStandard(fertig, werte.fachhoehe) ? null : fertig, offen: offen.slice(0, 6) };
 }
 
-/* 3. Auswerten */
+/* 5. Auswerten */
 const ARTEN = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const selbst = 'Bitte erneut versuchen oder den Spind selbst zusammenstellen.';
 /**
- * @param {{ text?: unknown, bild?: unknown, werte?: unknown }} eingabe  bild = Daten-URL (der Browser wandelt PDF vorher in ein Bild)
+ * @param {{ modus?: unknown, text?: unknown, bild?: unknown, werte?: unknown, innen?: unknown }} eingabe  modus 'neu' | 'aendern'; innen = Kurzform (shared/spind-innen.js)
  * @param {any} def veröffentlichte Produktdefinition „kleiderspind-ba26“
  */
 export async function spindAuswerten(eingabe, def) {
@@ -82,35 +138,24 @@ export async function spindAuswerten(eingabe, def) {
   if (roh && (!m || !ARTEN.has(m[1]))) throw new HttpError(400, 'Die Datei konnte nicht gelesen werden.', { hinweis: 'Bitte ein Bild (JPG, PNG, WebP) oder ein PDF wählen.', code: 'bild_ungueltig' });
   if (m && m[2].length > 4_200_000) throw new HttpError(413, 'Die Datei ist zu groß.', { hinweis: 'Bitte ein kleineres Bild (unter 3 MB) wählen.', code: 'bild_zu_gross' });
   if (!text && !m) throw new HttpError(400, 'Bitte beschreiben Sie Ihren Wunsch oder laden Sie eine Zeichnung hoch.', { code: 'eingabe_fehlt' });
-  /** @type {Record<string, string>} */
-  const jetzt = {};
+
+  // Ausgangsstand: Grundmodell (neu) oder der aktuelle Spind (ändern), immer über die Regel-Engine
+  const neu = eingabe?.modus !== 'aendern';
   const w = /** @type {Record<string, unknown>} */ (eingabe?.werte && typeof eingabe.werte === 'object' ? eingabe.werte : {});
-  for (const c of MERKMALE) if (typeof w[c] === 'string') jetzt[c] = String(w[c]).slice(0, 20);
-
-  const teile = [{ text: anweisung(def, jetzt) }];
-  if (m) teile.push(/** @type {any} */ ({ inlineData: { mimeType: m[1], data: m[2] } }));
-  teile.push({ text: text ? `Wunsch der Person:\n„${text}“` : 'Die Person hat nur die Datei geschickt – lies den Wunsch daraus.' });
-  const a = await geminiJson(teile, spindSchema(def), { zweck: 'Spind-KI', selbst });
-  if (!a || a.erkannt === false) throw new HttpError(422, 'Daraus ließ sich kein Spind ablesen.', { hinweis: 'Bitte genauer beschreiben, z. B. „3 Abteile, je zwei Fachböden oben und eine Kleiderstange“, oder eine deutlichere Zeichnung wählen.', code: 'ki_kein_spind' });
-
-  // Merkmale: nur gültige Werte, „offen“ = jetzige Wahl behalten
   /** @type {Record<string, string>} */
-  const werte = {};
-  for (const c of MERKMALE) {
-    const v = String(a[feld(c)] ?? OFFEN), ch = (def?.characteristics || []).find((/** @type {any} */ x) => x.id === c);
-    if (v !== OFFEN && ch?.values.some((/** @type {any} */ x) => String(x.id) === v)) werte[c] = v;
-  }
-  const anzahl = Math.min(4, Math.max(2, Number(werte['anzahl-abteile'] || jetzt['anzahl-abteile']) || 3));
-  const liste = Array.isArray(a.abteile) ? a.abteile.slice(0, 8) : [];
-  let innen = null;
-  if (a.innenleben_angegeben && liste.length) {
-    const abteile = (a.gleiche_abteile ? [liste[0]] : liste).map((/** @type {any} */ x) => ({
-      tuer: x?.tueren === 'zwei' ? 'zwei' : 'eine',
-      teile: (Array.isArray(x?.teile) ? x.teile : []).map((/** @type {any} */ t) => ({ art: t?.art === 'kleiderstange' ? 'stange' : 'boden', h: Number(t?.hoehe_mm) })),
-    }));
-    // gleiche Abteile oder zu wenige angegeben: das letzte gilt für die übrigen
-    innen = innenBereinigen({ abteile }, anzahl);
-  }
-  const hinweise = (Array.isArray(a.hinweise) ? a.hinweise : []).map((/** @type {unknown} */ h) => String(h).trim().slice(0, 240)).filter(Boolean).slice(0, 6);
-  return { werte, innen, zusammenfassung: String(a.zusammenfassung || '').trim().slice(0, 300), hinweise };
+  const roheWerte = {};
+  if (!neu) for (const c of MERKMALE) if (typeof w[c] === 'string') roheWerte[c] = String(w[c]).slice(0, 20);
+  const ev = evaluate(def, neu ? { 'anzahl-abteile': '3' } : roheWerte);
+  const werte = /** @type {Record<string, string>} */ (Object.fromEntries(MERKMALE.filter(c => ev.values[c] !== undefined).map(c => [c, String(ev.values[c])])));
+  const anzahl = Number(werte['anzahl-abteile']) || 3;
+  const innen = (!neu && innenAusKurz(String(eingabe?.innen || ''), anzahl)) || innenBereinigen(standardInnen(anzahl, werte.fachhoehe), anzahl);
+  const aus = { werte, innen };
+
+  const teile = [{ text: `${ANWEISUNG}\n\nAUSGANGSSTAND (${neu ? 'Grundmodell – der Kunde will einen neuen Spind' : 'aktueller Spind – nur ändern, was verlangt ist'}):\n${spindCode(werte, innen)}` }];
+  if (m) teile.push(/** @type {any} */ ({ inlineData: { mimeType: m[1], data: m[2] } }));
+  teile.push({ text: text ? `WUNSCH:\n${text}` : 'WUNSCH: siehe Datei.' });
+  const d = await geminiJson(teile, spindSchema(def), { zweck: 'Spind-KI', selbst });
+  if (!d || d.ok === false) throw new HttpError(422, 'Daraus ließ sich kein Spindwunsch ablesen.', { hinweis: 'Bitte genauer beschreiben, z. B. „3 Abteile, je zwei Fachböden oben und eine Kleiderstange“, oder eine deutlichere Zeichnung wählen.', code: 'ki_kein_spind' });
+  const r = aenderungenAnwenden(d, aus, def);
+  return { ...r, zusammenfassung: String(d.info || '').trim().slice(0, 300), hinweise: r.offen };
 }
