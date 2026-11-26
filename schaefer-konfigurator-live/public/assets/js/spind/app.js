@@ -9,7 +9,8 @@
    Zwei Ansichten derselben Inhalte: „Schritt für Schritt“ (Standard) und „Alles untereinander“ – Umschalter im Fuß.
    Inhalt
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene, Maße,
-     schwebendes Fenster, Rahmung; Rückgängig, Merkliste, Vorlagen und Raumplaner: extras.js)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl  6. Zusammenfassung
+     schwebendes Fenster, Rahmung; Rückgängig, Merkliste, Vorlagen und Raumplaner: extras.js)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl
+     (Schritt „Innenleben“: frei einteilen innen-ui.js, Spind per KI ki.js)  6. Zusammenfassung
      7. Anfrage (fünfter Schritt)  8. Leiste, Dialoge, Ansicht  9. Start
    ===================================================================== */
 import * as THREE from 'three';
@@ -23,6 +24,9 @@ import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard } from '/shared/spind-innen.js';
+import { createInnenUI } from './innen-ui.js';
+import { createSpindKi } from './ki.js';
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -89,29 +93,48 @@ async function api(url, opt = {}) {
 function speichern(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
 /* ---------- 2. Zustand und Adresse ---------- */
-const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null };
+const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, skizze: '' };
 const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
   return ev;
 }
+/* Frei eingeteiltes Innenleben (S.innen, /shared/spind-innen.js): in Adresse, Merkliste und Verlauf als „_innen“ (Kurzform) */
+const anzahlJetzt = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abteile']) || 3));
+const zustand = (w = S.werte) => (S.innen ? { ...w, _innen: innenKurz(S.innen) } : { ...w });
+const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe);
+/** Werte samt Innenleben übernehmen (Merkliste, Verlauf, Adresse) */
+function alleSetzen(w = {}) {
+  const { _innen, ...rest } = w;
+  auswerten(rest);
+  S.innen = _innen ? innenAusKurz(_innen, anzahlJetzt()) : null;
+}
+/** Türen aller Abteile gleich → Merkmal „Fachhöhe“ passend halten (Typenschlüssel, Anfrage) */
+function fachAngleichen() {
+  if (!S.innen) return;
+  const t = new Set(S.innen.abteile.map(a => a.tuer)); if (t.size !== 1) return;
+  const soll = t.has('zwei') ? 'halb' : 'durchgehend';
+  if (S.werte.fachhoehe !== soll && charById(S.def, 'fachhoehe')?.values.some(v => String(v.id) === soll)) auswerten({ ...S.werte, fachhoehe: soll }, ['fachhoehe']);
+}
 function adresseSchreiben() {
   const q = new URLSearchParams(location.search);
   for (const ch of S.def.characteristics) q.set(ch.id, S.werte[ch.id]);
   q.delete('code');
-  Extras.merken(S.werte);
+  if (S.innen) q.set('innen', innenKurz(S.innen)); else q.delete('innen');
+  Extras.merken(zustand());
   history.replaceState(null, '', location.pathname + '?' + q.toString() + location.hash);
 }
 function adresseLesen() {
   const q = new URLSearchParams(location.search), out = {};
   for (const ch of S.def.characteristics) if (q.has(ch.id)) out[ch.id] = q.get(ch.id);
+  if (q.has('innen')) out._innen = q.get('innen');
   return out;
 }
-const titelText = () => `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm`;
+const titelText = () => `Kleiderspind BA26 · ${S.werte['anzahl-abteile']} Abteile à ${S.werte.abteilbreite} mm${sonder() ? ' · Sonderausführung' : ''}`;
 const dateiname = endung => `SCHAEFER_Kleiderspind-BA26_${code() || 'Konfiguration'}${endung}`;
 // Werte für den 3D-Aufbau (Merkmal-IDs des Produkts → Bausatz)
-const aufbauWerte = (w = S.werte) => auswahlAus(w, UI.inhalt);
+const aufbauWerte = (w = zustand()) => auswahlAus(w, UI.inhalt);
 
 /* ---------- 3. 3D-Bühne ---------- */
 const GFX = (() => {
@@ -344,9 +367,9 @@ function buehneStarten() {
 
 /* Rückgängig, Merkliste, Vorlagen, Raumplaner (extras.js) */
 const Extras = createExtras({
-  esc, toast, dialog: (html, f) => dialog(html, f), werte: () => S.werte, titel: () => titelText(), masse: () => S.masse, def: () => S.def,
-  setzen(w) { if (sendet) return; auswerten(w); S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen(); },
-  bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = Vorschau.rechnen(evaluate(S.def, w).values, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
+  esc, toast, dialog: (html, f) => dialog(html, f), werte: () => zustand(), titel: () => titelText(), masse: () => S.masse, def: () => S.def,
+  setzen(w) { if (sendet) return; alleSetzen(w); S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen(); },
+  bild: async w => { if (!Vorschau) throw new Error('noch nicht bereit'); const c = Vorschau.rechnen({ ...evaluate(S.def, w).values, ...(w._innen ? { _innen: w._innen } : {}) }, 'ganz'), k = document.createElement('canvas'); k.width = 260; k.height = 195; k.getContext('2d').drawImage(c, 0, 0, 260, 195); return k.toDataURL('image/jpeg', 0.82); },
   fertig: async () => { await aufbauFertig(); while (rendert || sendet) await new Promise(r => setTimeout(r, 80)); },
 });
 /* Vorschaublase: aktuelle Konfiguration mit der überstrichenen Auswahl (vorschau.js) */
@@ -362,12 +385,46 @@ function vorschauStarten() {
       const erlaubt = S.ev.state[cid]?.allowed, frei = !erlaubt || erlaubt.map(String).includes(String(vid));
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
-      const werte = evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values, ausschnitt = AUSSCHNITT[cid] || 'ganz';
+      const werte = zustand(evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values), ausschnitt = AUSSCHNITT[cid] || 'ganz';
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
     },
   });
 }
+
+/* Schritt „Innenleben“ (innen-ui.js) und Spind per KI (ki.js) */
+function innenSetzen(innen, { still = false } = {}) {
+  if (sendet) return;
+  if (still) { S.innen = innen; bauPlanen(); return; }   // während des Ziehens: nur 3D
+  S.innen = innen ? innenBereinigen(innen, anzahlJetzt()) : null;
+  fachAngleichen(); S.gesendet = null; adresseSchreiben(); bauPlanen();
+  const el = $('.il'); if (!el) { zeichnen(); return; }
+  const fokus = document.activeElement?.closest('.il') ? (document.activeElement.dataset.ilH !== undefined ? `[data-il-h="${document.activeElement.dataset.ilH}"]` : null) : null;
+  el.outerHTML = Innen.html();
+  if (fokus) $(fokus)?.focus({ preventScroll: true });
+}
+const Innen = createInnenUI({
+  esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
+  setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
+});
+const Ki = createSpindKi({
+  esc, toast, api, dialog: (html, f) => dialog(html, f), werte: () => S.werte,
+  anwenden(r, skizze) {
+    const neu = r.werte || {};
+    auswerten({ ...S.werte, ...neu }, Object.keys(neu));
+    if (r.innen) S.innen = innenBereinigen(r.innen, anzahlJetzt());
+    else if (S.innen) S.innen = innenBereinigen(S.innen, anzahlJetzt());
+    fachAngleichen();
+    if (skizze) S.skizze = skizze;
+    S.gesendet = null; adresseSchreiben(); bauPlanen();
+    const ziel = S.schritte.findIndex(x => x.id === (r.innen ? 'innenleben' : 'zusammenfassung'));
+    zeichnen(); schrittWechseln(ziel);
+    const hinweise = (r.hinweise || []).filter(Boolean);
+    if (hinweise.length) dialog(`<h2>Ihr Spind ist erstellt</h2>${r.zusammenfassung ? `<p>${esc(r.zusammenfassung)}</p>` : ''}<p><b>Bitte beachten:</b></p><ul class="ki-hinweise">${hinweise.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p>Alles lässt sich jetzt noch anpassen. Was das Grundmodell nicht kann, nennen Sie uns gern in der Anfrage – unser Vertrieb prüft Sonderwünsche.</p><div class="knoepfe"><button class="btn voll" value="ok">Weiter bearbeiten</button></div>`);
+    else toast(r.zusammenfassung || 'Spind erstellt – Sie können ihn jetzt anpassen.');
+  },
+});
+const kiKarte = () => (Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen</b><small>Skizze, Foto, PDF oder Beschreibung – die KI stellt den Spind zusammen, Sie passen ihn an.</small></span></button>`);
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
 const istIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -517,7 +574,7 @@ async function laden(art) {
 function beschreibung() {
   const zeilen = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => `${ch.name}: ${anzeigeWert(ch, S.werte[ch.id])}`);
   return ['SCHÄFER Betriebseinrichtungen – Kleiderspind BA26', '', titelText(), `Konfigurationscode: ${code()}`,
-    S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams(S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]))}`,
+    S.masse ? `Außenmaße (B × H × T): ca. ${S.masse.breite} × ${S.masse.hoehe} × ${S.masse.tiefe} mm` : '', '', ...zeilen, ...(sonder() ? ['', ...innenText(S.innen).split('\n')] : []), '', `Konfiguration öffnen: ${location.origin}/?${new URLSearchParams([...S.def.characteristics.map(ch => [ch.id, S.werte[ch.id]]), ...(S.innen ? [['innen', innenKurz(S.innen)]] : [])])}`,
     '', 'Die Beispielbestückung (Jacke, Helm, Arbeitsschuhe, Handschuhe) dient nur der Darstellung.'].filter(z => z !== null).join('\r\n');
 }
 
@@ -527,12 +584,13 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   S.schritte = [...gruppen.map(g => ({ id: g.id, name: g.name, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : []),
+    { id: 'innenleben', name: 'Innenleben', merkmale: [] },
     { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 const listeAn = () => document.documentElement.dataset.design === 'liste';
 const zwei = n => String(n).padStart(2, '0');
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden); }
-const auswahlText = schritt => schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
+const auswahlText = schritt => (schritt.id === 'innenleben' ? (S.innen ? 'Frei eingeteilt' : 'Standard') : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · '));
 const anzeigeWert = (ch, v) => ch.id === 'anzahl-abteile' ? `${v} Abteile` : nameOf(ch, v);
 // Erklärung für nicht wählbare Werte: Regeltext, sonst aus der Regel abgeleitet (kein „Geht nicht“)
 function grund(ch, vid) {
@@ -573,8 +631,8 @@ function abschnittHtml(s, i, neu = false) {
     ? `<div class="karte-kopf"><span class="nr">${zwei(i + 1)}</span><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2><span class="karte-wahl">${esc(auswahlText(s))}</span></div>`
     : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
   const lead = LEAD[s.id] && !(s.id === 'anfrage' && S.gesendet) ? `<p class="lead">${esc(LEAD[s.id])}</p>` : '';
-  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum ? Extras.raumHtml() : '') + Extras.vorlagenHtml() : '';
-  const body = vorlagen + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
+  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
+  const body = vorlagen + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.id === 'innenleben' ? Innen.html() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
   const naechster = S.schritte[i + 1];
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
   return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${lead}${body}${weiter}</section>`;
@@ -615,7 +673,8 @@ function schrittWechseln(i) {
   // gemessen am Inhalt – die Schrittleiste selbst haftet und hat beim Scrollen keine feste Lage
   const nav = $('#schritte'), top = Math.max(0, $('#inhalt').getBoundingClientRect().top - nav.offsetHeight + window.scrollY - $('#kopf').offsetHeight - fenster - 8);
   if (schmal ? Math.abs(window.scrollY - top) > 8 : window.scrollY > top) window.scrollTo({ top, behavior: reduziert() ? 'auto' : 'smooth' });
-  if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
+  if (['zusammenfassung', 'anfrage'].includes(S.schritte[i].id)) { codeRegistrieren(); if (Stage && ansicht === 'open') zeigeAnsicht('hero'); else if (S.tueren) { S.tueren = false; Stage?.doors('all', false); tuerKnopf(); } }
+  if (S.schritte[i].id === 'innenleben' && Stage && S.gruppe && ansicht !== 'open') zeigeAnsicht('open');   // Innenleben bei offenen Türen zeigen
 }
 function waehlen(cid, vid) {
   if (sendet) return;
@@ -631,6 +690,11 @@ function waehlen(cid, vid) {
     const best = [...erlaubt].sort((a, b) => Math.abs(a - alt) - Math.abs(b - alt) || b - a)[0];
     if (best !== undefined && String(best) !== String(S.werte[c.id])) { pins.push(c.id); auswerten({ ...S.werte, [c.id]: best }, pins); }
   }
+  // Frei eingeteiltes Innenleben folgt Anzahl der Abteile und Fachhöhe (Türen aller Abteile)
+  if (S.innen) {
+    if (cid === 'fachhoehe') S.innen.abteile.forEach(a => { a.tuer = vid === 'halb' ? 'zwei' : 'eine'; });
+    S.innen = innenBereinigen(S.innen, anzahlJetzt());
+  }
   const geaendert = S.def.characteristics.filter(c => c.id !== cid && String(vorher[c.id]) !== String(S.werte[c.id]));
   if (geaendert.length) toast(geaendert.map(c => `${c.name}: ${anzeigeWert(c, S.werte[c.id])}`).join(' · ') + ' – passend zu Ihrer Wahl angepasst.');
   adresseSchreiben(); zeichnen({ fokus: { m: cid, v: vid } }); bauPlanen();
@@ -645,9 +709,12 @@ const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
 function zusammenfassungHtml() {
   const zeilen = S.schritte.flatMap((s, si) => s.merkmale.filter(sichtbar).map(ch => `<div><dt>${esc(ch.name)}</dt><dd><span>${istFarbe(ch) ? `<i class="punkt" style="--c:${esc(COLORS[String(S.werte[ch.id])].hex)}"></i>` : ''}${esc(anzeigeWert(ch, S.werte[ch.id])).replace(/ (\(.*\))$/, ' <span class="zus-ral">$1</span>')}</span><button type="button" data-geh="${si}" aria-label="${esc(ch.name)} ändern">Ändern</button></dd></div>`)).join('');
+  const si = S.schritte.findIndex(x => x.id === 'innenleben');
+  const innenZeile = si < 0 ? '' : `<div><dt>Innenleben</dt><dd><span>${sonder() ? 'Frei eingeteilt (Sonderausführung)' : 'Standard'}</span><button type="button" data-geh="${si}" aria-label="Innenleben ändern">Ändern</button></dd></div>`;
+  const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
-      <dl class="zus-liste">${zeilen}</dl>
+      <dl class="zus-liste">${zeilen}${innenZeile}</dl>${innenListe}
       <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
         <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
     </div>
@@ -690,7 +757,7 @@ function anfrageHtml() {
       <ol class="af-ablauf">${TEXT.anfrage.ablauf.map(([t, x]) => `<li><b>${esc(t)}</b>${esc(x)}</li>`).join('')}</ol>
       <button class="btn rand" type="button" data-af="neu">${ICON.zurueck} Weitere Konfiguration anfragen</button></div>`;
   }
-  const f = S.formular, kurz = S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · ');
+  const f = S.formular, kurz = [...S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])), ...(sonder() ? ['Innenleben frei eingeteilt'] : [])].join(' · ');
   return `<form class="af" id="anfrage" novalidate>
     <div class="af-konf">
       <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
@@ -741,8 +808,8 @@ async function senden() {
   if (!d.einwilligung) melden($('[name="einwilligung"]'), 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.');
   if (fehler) { fehler.focus(); return; }
   // Ausführung und Angaben dieses Moments: Bilder, Vorgang und Nummer gehören zusammen
-  const werte = { ...S.werte }, titel = titelText(), key = schluessel();
-  const stand = JSON.stringify([werte, d, menge]);
+  const werte = { ...S.werte }, titel = titelText(), key = schluessel(), innen = sonder() ? innenText(S.innen) : '', skizze = S.skizze;
+  const stand = JSON.stringify([zustand(), d, menge, !!skizze]);
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
   sendet = true;
   let r = null;
@@ -756,10 +823,11 @@ async function senden() {
         p(shot === 'front' ? 0.6 : 0.8);
       }
     }
+    if (skizze && skizze.length <= 220000) bilder.push({ titel: 'Vorlage des Kunden (KI-Upload)', bild: skizze });
     const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
     r = await api('/api/anfrage', { method: 'POST', body: {
       productId: PRODUKT, values: werte, title: titel, quantity: menge, anfrageId, thumb: bild, bilder,
-      kommentar: [d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n'),
+      kommentar: [innen, d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n'),
       kontakt: { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() },
       einwilligung: true, website } });
     p(1);
@@ -797,7 +865,7 @@ function codeDialog() {
     try {
       const r = await api('/api/nummer/' + encodeURIComponent(nr));
       if (r.productId !== PRODUKT) { feldFehler(input, 'Dieser Code gehört zu einem anderen Produkt.'); return false; }
-      auswerten(r.values); adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen(); toast('Konfiguration geöffnet.');
+      auswerten(r.values); S.innen = null; S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen(); toast('Konfiguration geöffnet.');
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
@@ -825,6 +893,13 @@ function bedienungBinden() {
     t.style.setProperty('--dx', dx + 'px');
   };
   document.addEventListener('pointerover', tippHalten); document.addEventListener('focusin', tippHalten);
+  // Schritt „Innenleben“: Klicks, Eingaben (beim Bestätigen), Ziehen in der Zeichnung
+  document.addEventListener('click', e => { if (e.target.closest('.il') && Innen.klick(e)) e.stopImmediatePropagation(); }, true);
+  document.addEventListener('change', e => { if (e.target.closest('.il')) Innen.eingabe(e); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.il [data-il-h]')) { e.preventDefault(); Innen.eingabe(e); } });
+  document.addEventListener('pointerdown', e => { if (e.target.closest('[data-il-svg]')) Innen.runter(e); });
+  document.addEventListener('pointermove', e => Innen.ziehen(e));
+  document.addEventListener('pointerup', e => Innen.hoch(e)); document.addEventListener('pointercancel', e => Innen.hoch(e));
   document.addEventListener('click', e => {
     if (e.target.closest('.opt-i')) { e.preventDefault(); e.target.closest('.opt-i').focus(); return; }   // „i“ zeigt nur die Begründung
     const opt = e.target.closest('[data-m][data-v]');
@@ -848,7 +923,8 @@ function bedienungBinden() {
     else if (akt === 'merkliste') Extras.liste();
     else if (akt === 'teilen') teilen();
     else if (akt === 'code') codeDialog();
-    else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); toast('Neue Konfiguration begonnen.'); }
+    else if (akt === 'ki') Ki.oeffnen();
+    else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); toast('Neue Konfiguration begonnen.'); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).then(() => toast('Konfigurationscode kopiert.'), () => {});
@@ -877,7 +953,7 @@ function bedienungBinden() {
 
 /* ---------- 9. Start ---------- */
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, innenSetzen: (i, o) => innenSetzen(i, o), Innen: () => Innen, Ki: () => Ki, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
@@ -891,9 +967,10 @@ async function start() {
   const q = new URLSearchParams(location.search);
   // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
   let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
+  Ki.pruefen().then(da => { if (da !== null) zeichnen(); });
   if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
-  auswerten(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
-  Extras.merken(S.werte);
+  alleSetzen(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
+  Extras.merken(zustand());
   if (Object.keys(start).length) adresseSchreiben();
   zeichnen();
   try { buehneStarten(); }

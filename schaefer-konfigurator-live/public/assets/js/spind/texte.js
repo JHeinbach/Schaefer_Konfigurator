@@ -11,6 +11,7 @@ export const TEXT = {
     masse: 'Planen Sie Stellfläche und Stauraum je Person: Breite, Anzahl der Abteile und ob jedes Abteil durchgehend oder in zwei Fächer geteilt ist.',
     ausstattung: 'Entscheiden Sie, wie der Spind in Ihrem Umkleideraum steht – passend zu Boden, Reinigung und täglichem Umziehen.',
     farbe: 'Kombinieren Sie Gehäuse und Türen passend zu Ihrer Architektur – einheitlich ruhig oder mit gezieltem Kontrast.',
+    innenleben: 'Teilen Sie jedes Abteil selbst ein: Fachböden und Kleiderstangen auf Ihrer Wunschhöhe, eine oder zwei Türen. Oder beschreiben Sie Ihren Wunsch – die KI stellt den Spind zusammen.',
     zusammenfassung: 'Prüfen Sie Ihre Ausführung, bevor Sie anfragen. Jede Angabe lässt sich hier noch ändern.',
     anfrage: 'Nennen Sie uns Ihre Kontaktdaten und die gewünschte Stückzahl. Sie erhalten ein unverbindliches Angebot für genau diese Ausführung.',
   },
