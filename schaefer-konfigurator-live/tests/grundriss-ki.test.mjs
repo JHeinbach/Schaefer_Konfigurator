@@ -85,7 +85,7 @@ test('Server: Anfrage, Ersatzmodell, Fehler – der Schlüssel steht nur im Kopf
     const bild = 'data:image/png;base64,iVBORw0KGgo=';
     const e = await grundrissAuswerten({ bild });
     assert.equal(e.innenwaende.length, 2); assert.equal(raumAusErkennung(e, BILD).raum.oeffnungen.length, 4);
-    assert.match(anfragen[0].url, /^\/models\/gemini-3.8-flash:generateContent$/); assert.equal(anfragen[0].key, 'test-schluessel');
+    assert.match(anfragen[0].url, /^\/models\/gemini-4-hydrogen:generateContent$/); assert.equal(anfragen[0].key, 'test-schluessel');
     assert.equal(anfragen[0].body.contents[0].parts[1].inlineData.mimeType, 'image/png'); assert.ok(anfragen[0].body.generationConfig.responseJsonSchema);
     // Kosten begrenzt: wenig Denken, Obergrenze für die Ausgabe
     assert.equal(anfragen[0].body.generationConfig.thinkingConfig.thinkingLevel, 'LOW'); assert.ok(anfragen[0].body.generationConfig.maxOutputTokens <= 12000);
@@ -93,7 +93,7 @@ test('Server: Anfrage, Ersatzmodell, Fehler – der Schlüssel steht nur im Kopf
     const gut = antwort; anfragen.length = 0;
     antwort = n => (n === 1 ? { status: 404, body: {} } : n === 2 ? { status: 400, body: { error: { message: 'schema' } } } : gut());
     await grundrissAuswerten({ bild, korrektur: 'Im Flur fehlt eine Wand', vorher: e });
-    assert.deepEqual(anfragen.map(a => /models\/([^:]+)/.exec(a.url)[1]), ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-4-hydrogen']);
+    assert.deepEqual(anfragen.map(a => /models\/([^:]+)/.exec(a.url)[1]), ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.8-flash']);
     assert.equal(anfragen[2].body.generationConfig.responseJsonSchema, undefined); assert.equal(anfragen[2].body.generationConfig.thinkingConfig, undefined); assert.match(anfragen[2].body.contents[0].parts[2].text, /Flur fehlt eine Wand/);
     for (const [status, body, code] of [[403, {}, 'ki_zugang'], [429, {}, 'ki_ausgelastet'], [500, {}, 'ki_fehler'], [200, { candidates: [{ content: { parts: [{ text: 'kein json' }] } }] }, 'ki_antwort'], [200, { candidates: [{ content: { parts: [{ text: '{"erkannt":false}' }] } }] }, 'ki_kein_raum']]) {
       antwort = () => ({ status, body });

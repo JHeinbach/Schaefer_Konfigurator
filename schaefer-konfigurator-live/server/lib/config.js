@@ -119,8 +119,9 @@ export const config = {
   raumKi: {
     key: String(env.GEMINI_API_KEY || '').trim(),
     // Wunschmodell zuerst, danach Ersatz, falls ein Modell nicht verfügbar oder ausgelastet ist.
-    // Nur günstige Modelle (Budget rund 10 € im Monat bei etwa 10 Plänen am Tag); kein Ersatz ist teurer als das Standardmodell.
-    modelle: [...new Set([String(env.RAUM_KI_MODELL || '').trim().replace(/^models\//, ''), 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'].filter(x => /^gemini-[\w.-]+$/.test(x)))],
+    // Budget rund 10 € im Monat bei etwa 10 Plänen am Tag. Gemessen am Testplan (Nov. 2026): gemini-4-hydrogen erkennt alles
+    // für rund 4 Cent je Plan; die Ersatzmodelle sind günstiger, übersehen aber eher Tore und Durchgänge.
+    modelle: [...new Set([String(env.RAUM_KI_MODELL || '').trim().replace(/^models\//, ''), 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter(x => /^gemini-[\w.-]+$/.test(x)))],
     // andere Adresse nur lokal (Prüfung mit Nachbau)
     url: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(env.RAUM_KI_URL || '') && !env.VERCEL ? String(env.RAUM_KI_URL) : 'https://generativelanguage.googleapis.com/v1beta',
   },
