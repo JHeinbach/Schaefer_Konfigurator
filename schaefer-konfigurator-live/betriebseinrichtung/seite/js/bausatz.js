@@ -9,7 +9,7 @@
      1. Bausatz laden  2. Materialien (Pulverbeschichtung nach RAL, verzinkt, Buche)  3. Teile platzieren
      Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
      Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
-   Frei eingeteiltes Innenleben (Sonderanfrage, /shared/spind-innen.js): je Abteil eigene Türen, Fachböden und Kleiderstangen auf beliebiger Höhe.
+   Frei eingeteiltes Innenleben (Sonderanfrage, betriebseinrichtung/gemeinsam/spind-innen.js): je Abteil eigene Türen, Fachböden und Kleiderstangen auf beliebiger Höhe.
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -17,7 +17,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
-import { INNEN, innenAusKurz } from '/shared/spind-innen.js';
+import { INNEN, innenAusKurz } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';

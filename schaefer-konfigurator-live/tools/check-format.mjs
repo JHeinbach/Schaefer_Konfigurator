@@ -25,7 +25,7 @@ const SKIP_ROOT = new Set(['data/pglite', 'data/uploads']);
 const GENERATED = new Set(['public/konfigurator.html', 'public/version.json']);
 const EXT = new Set(['.js', '.mjs', '.ts', '.html', '.css', '.json', '.md', '.yml', '.sql']);
 // Dateien, die einen Kopfkommentar mit Inhaltsverzeichnis haben müssen
-const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
+const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator|betriebseinrichtung)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
 
 /* 1. Dateien sammeln */
 function files(dir = ROOT, rel = '') {
@@ -33,7 +33,7 @@ function files(dir = ROOT, rel = '') {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(e.name) || SKIP_ROOT.has(rel ? `${rel}/${e.name}` : e.name) || e.name.startsWith('.') && e.name !== '.github') continue;
     const r = rel ? `${rel}/${e.name}` : e.name;
-    if (e.isDirectory()) { if (r !== 'public/shared') out.push(...files(path.join(dir, e.name), r)); }
+    if (e.isDirectory()) { if (r !== 'public/shared' && r !== 'public/betriebseinrichtung') out.push(...files(path.join(dir, e.name), r)); }
     else if (EXT.has(path.extname(e.name)) && !GENERATED.has(r) && e.name !== 'package-lock.json') out.push(r);
   }
   return out;

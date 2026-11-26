@@ -1,5 +1,5 @@
 /* =====================================================================
-   Tests Kleiderspind: Sonderausführung (shared/spind-innen.js) und Spind per KI (server/lib/spind-ki.js)
+   Tests Kleiderspind: Sonderausführung (betriebseinrichtung/gemeinsam/spind-innen.js) und Spind per KI (betriebseinrichtung/server/ki.js)
    Inhalt
      1. Standard, Bereinigen, Trennboden bei zwei Türen  2. Kurzform mit Extras (Trennwand, Türfarben, Schrägdach, Sonderfarben)
      3. Hinweise und Klartext  4. KI: Spind-Code und Änderungen anwenden (neu / ändern)  5. Server mit Nachbau der Gemini-Schnittstelle
@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
-import { INNEN, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard } from '../shared/spind-innen.js';
+import { INNEN, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
 
 // Nachbau der Gemini-Schnittstelle auf festem Port – vor jedem Import setzen, sonst läse config.js den echten Schlüssel aus .env.local
 const PORT = 59871;
@@ -72,7 +72,7 @@ test('Innenleben: Hinweise bei engen Abständen, Klartext für den Vertrieb', ()
 
 /* 4. KI: Spind-Code und Änderungen (ohne Netz) */
 test('KI: Spind-Code ist knapp; Änderungen gelten nur für Genanntes, Farben außerhalb der Liste werden Sonderfarben', async () => {
-  const { spindCode, aenderungenAnwenden } = await import('../server/lib/spind-ki.js');
+  const { spindCode, aenderungenAnwenden } = await import('../betriebseinrichtung/server/ki.js');
   const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
   const innen = innenBereinigen({ ...standardInnen(3, 'durchgehend'), abteile: [{ tuer: 'eine', teile: [{ art: 'stange', h: 1300 }, { art: 'boden', h: 1370 }], wand: { von: 0, bis: 1250 } }, standardInnen(1, 'halb').abteile[0], { tuer: 'eine', teile: [] }] }, 3);
   const code = spindCode(werte, innen);
@@ -113,7 +113,7 @@ test('Auf Anfrage: mehr Abteile, Breite je Abteil, Schloss und freie Wünsche �
   assert.match(t, /5 Abteile, Korpusbreite 1\.600 mm/); assert.match(t, /Abteil 1: Eine Tür, 400 mm breit/);
   assert.match(t, /Münzpfandschloss/); assert.match(t, /Weitere Wünsche: Schubladen unten! & Spiegel_innen-links/);
   // KI: ein Abteil mehr, rechts 400 mm, Schloss und Wunsch – nichts davon wird abgelehnt
-  const { aenderungenAnwenden, spindCode } = await import('../server/lib/spind-ki.js');
+  const { aenderungenAnwenden, spindCode } = await import('../betriebseinrichtung/server/ki.js');
   const werte = { abteilbreite: '300', 'anzahl-abteile': '4', unterbau: 'sitzbank', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
   const aus = { werte, innen: innenBereinigen(standardInnen(4, 'durchgehend'), 4) };
   const r = aenderungenAnwenden({ ok: true, anzahl: 5, schloss: 'zylinder', wunsch: 'Schublade unten im rechten Abteil', abteile: [{ nr: 5, breite: '400' }], info: '', offen: [] }, aus, DEF);
@@ -130,14 +130,14 @@ test('Auf Anfrage: mehr Abteile, Breite je Abteil, Schloss und freie Wünsche �
 });
 
 test('Türzahl wechseln: übliche Einteilung folgt, eigene bleibt; Kürzel werden Klartext', async () => {
-  const { tuerenWechseln } = await import('../shared/spind-innen.js');
+  const { tuerenWechseln } = await import('../betriebseinrichtung/gemeinsam/spind-innen.js');
   const ein = innenBereinigen(standardInnen(1, 'durchgehend'), 1).abteile[0];
   assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(ein), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [745, 813, 1600]);
   const zwei = innenBereinigen(standardInnen(1, 'halb'), 1).abteile[0];
   assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(zwei), 'eine')] }, 1).abteile[0].teile.map(t => t.h), [1300, 1370]);
   const eigen = innenBereinigen({ abteile: [{ tuer: 'eine', teile: [{ art: 'boden', h: 400 }, { art: 'stange', h: 1500 }] }] }, 1).abteile[0];
   assert.deepEqual(innenBereinigen({ abteile: [tuerenWechseln(structuredClone(eigen), 'zwei')] }, 1).abteile[0].teile.map(t => t.h), [400, 813, 1500], 'eigene Einteilung bleibt');
-  const { klartext, aenderungenAnwenden } = await import('../server/lib/spind-ki.js');
+  const { klartext, aenderungenAnwenden } = await import('../betriebseinrichtung/server/ki.js');
   assert.equal(klartext('Spiegel in A1 und A6, Papier DIN A4'), 'Spiegel in Abteil 1 und Abteil 6, Papier DIN A4');
   const werte = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
   const r = aenderungenAnwenden({ ok: true, wunsch: 'Spiegel in A1', offen: ['A3 geschätzt'] }, { werte, innen: innenBereinigen(standardInnen(3, 'durchgehend'), 3) }, DEF);
@@ -151,7 +151,7 @@ test('Server: Spind per KI – Ausgangsstand neu oder aktuell, Antwort nur Ände
   await new Promise(r => srv.listen(PORT, '127.0.0.1', r));
   const ki = a => ({ status: 200, body: { candidates: [{ content: { parts: [{ text: JSON.stringify(a) }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } } });
   try {
-    const { spindAuswerten, spindSchema } = await import('../server/lib/spind-ki.js');
+    const { spindAuswerten, spindSchema } = await import('../betriebseinrichtung/server/ki.js');
     const schema = spindSchema(DEF);
     assert.deepEqual(schema.required, ['ok', 'info', 'offen'], 'alles andere optional');
     assert.equal(schema.properties.anzahl.type, 'integer');

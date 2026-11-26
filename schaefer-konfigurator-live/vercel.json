@@ -8,7 +8,7 @@
   "trailingSlash": false,
   "regions": ["fra1"],
   "functions": {
-    "api/index.js": { "maxDuration": 300, "includeFiles": "{rack/**,data/seed/**,data/ki-import/**,shared/**,supabase/migrations/**,supabase/legacy/**,server/certs/**,server/fonts/**,public/assets/img/schaefer-*-logo.png,node_modules/draco3dgltf/*.wasm}" }
+    "api/index.js": { "maxDuration": 300, "includeFiles": "{rack/**,betriebseinrichtung/server/**,betriebseinrichtung/gemeinsam/**,data/seed/**,data/ki-import/**,shared/**,supabase/migrations/**,supabase/legacy/**,server/certs/**,server/fonts/**,public/assets/img/schaefer-*-logo.png,node_modules/draco3dgltf/*.wasm}" }
   },
   "rewrites": [
     { "source": "/api/:pfad*", "destination": "/api?__pfad=api/:pfad*" },
@@ -16,6 +16,7 @@
     { "source": "/rack", "destination": "/api?__pfad=rack" },
     { "source": "/rack/:pfad*", "destination": "/api?__pfad=rack/:pfad*" },
     { "source": "/", "destination": "/kleiderspind" },
+    { "source": "/betriebseinrichtung", "destination": "/kleiderspind" },
     { "source": "/intern/:pfad+", "destination": "/intern" }
   ],
   "headers": [
@@ -32,6 +33,18 @@
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://*.blob.vercel-storage.com https://vercel.com; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-KA/zsLaTuvGhzsxWFGDiC7udS111oQdegymZtI7sWIM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" }]
+    },
+    {
+      "source": "/kleiderspind",
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-KA/zsLaTuvGhzsxWFGDiC7udS111oQdegymZtI7sWIM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" }]
+    },
+    {
+      "source": "/betriebseinrichtung",
+      "headers": [{ "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'sha256-KA/zsLaTuvGhzsxWFGDiC7udS111oQdegymZtI7sWIM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" }]
     },
     {
       "source": "/(.*)\\.(html|js|css|json)",

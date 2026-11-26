@@ -11,7 +11,7 @@
      • halbe Türen werden im glatten Mittelfeld gekürzt, Lochfelder und Schloss bleiben unverändert
      • Füße aus Fußrohr und Verstellgleiter der Sitzbank
    Verbreitert wird nur an Ebenen ohne Eckpunkte (dort ist die Fläche eben) – Löcher, Kanten und Biegungen
-   behalten ihre Form. Die Laufzeit (public/assets/js/spind/bausatz.js) dehnt an den mitgelieferten Ebenen.
+   behalten ihre Form. Die Laufzeit (betriebseinrichtung/seite/js/bausatz.js) dehnt an den mitgelieferten Ebenen.
    Inhalt
      1. Aufruf  2. Geometrie-Helfer (Einbrennen, Schneiden, Verschieben, Lücken)  3. Teile sammeln
      4. Ableitungen (Abteilstücke, Türen, Füße)  5. Ausgabe als GLB (Y oben, Vorderseite +Z, Meter)

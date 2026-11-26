@@ -87,7 +87,7 @@ export function spindVorlage(typ) {
       let g;
       if (typ.produktId === 'kleiderspind-ba26') {
         // Kleiderspind BA26: dieselben CAD-Teile wie auf der Startseite, ohne Innenleben (viele Spinde auf einmal)
-        const { bausatzLaden, aufbauen, auswahlAus } = await import('../spind/bausatz.js');
+        const { bausatzLaden, aufbauen, auswahlAus } = await import('/betriebseinrichtung/js/bausatz.js');
         g = aufbauen(await bausatzLaden(), auswahlAus(typ.werte, false));
         const weg = []; g.traverse(o => { if (o.userData.detail) weg.push(o); }); weg.forEach(o => o.removeFromParent());
       } else if (typ.produktId) {

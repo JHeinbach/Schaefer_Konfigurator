@@ -4,12 +4,12 @@
    Je Abteil: eine oder zwei Türen (jede Tür in eigener Farbe), Fachböden, Kleiderstangen, Trennwand über einen Bereich.
    Für den ganzen Spind: Anzahl der Abteile (auf Anfrage 1–6), Schrägdach, Sonderfarben für Korpus, Türen und Unterbau, Schlossart
    und freie Wünsche für den Vertrieb. Je Abteil zusätzlich die Breite (300/400 mm, auch gemischt). Höhen in der Ansicht des Abteils ziehen
-   (Raster 25 mm) oder auf den Millimeter eintragen; die 3D-Bühne folgt sofort. Datenmodell: /shared/spind-innen.js.
+   (Raster 25 mm) oder auf den Millimeter eintragen; die 3D-Bühne folgt sofort. Datenmodell: betriebseinrichtung/gemeinsam/spind-innen.js.
    Zurück auf „Standard“ und wieder „Frei einteilen“ stellt die letzte eigene Einteilung wieder her (merkt app.js).
    Inhalt
      1. Zeichnung des Abteils (SVG)  2. Bedienfeld  3. Ereignisse (Klicks, Eingaben, Ziehen)
    ===================================================================== */
-import { INNEN, ARTEN, TUEREN, BREITEN, SCHLOESSER, innenBereinigen, innenHinweise, innenBreiten, tuerenWechseln } from '/shared/spind-innen.js';
+import { INNEN, ARTEN, TUEREN, BREITEN, SCHLOESSER, innenBereinigen, innenHinweise, innenBreiten, tuerenWechseln } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { COLORS } from '/shared/surface-library.js';
 
 const KI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
@@ -61,7 +61,8 @@ export function createInnenUI(o) {
   const schalter = (name, text, an) => `<button type="button" class="schalter il-schalter" role="switch" aria-checked="${an}" data-il="${name}"><span>${text}</span><i aria-hidden="true"></i></button>`;
   function html() {
     const innen = o.innen(), esc = o.esc;
-    const kiKarte = `<button type="button" class="il-ki" data-il="ki"${o.kiDa() === false ? ' hidden' : ''}><span class="il-ki-ic">${KI}</span><span><b>Mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen am aktuellen.</small></span></button>`;
+    // KI nur für angemeldete Mitarbeiter (kostet je Aufruf); sonst ein schlichter Hinweis ohne Verweis
+    const kiKarte = o.kiDa() === false ? '<p class="il-text klein">Spind mit KI: nach der Anmeldung im Mitarbeiterbereich verfügbar.</p>' : `<button type="button" class="il-ki" data-il="ki"><span class="il-ki-ic">${KI}</span><span><b>Mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen am aktuellen.</small></span></button>`;
     const modus = `<div class="seg il-modus" role="group" aria-label="Ausführung" style="--n:2;--i:${innen ? 1 : 0}"><i aria-hidden="true"></i><button type="button" data-il="standard" aria-pressed="${!innen}">Standard</button><button type="button" data-il="frei" aria-pressed="${!!innen}">Frei einteilen</button></div>`;
     if (!innen) {
       const text = o.fach() === 'halb' ? 'Zwei Fächer übereinander, je mit Kleiderstange und Garderobenhaken.' : 'Hutboden oben, darunter Kleiderstange mit drei Garderobenhaken – ganze Höhe für lange Kleidung.';
