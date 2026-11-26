@@ -118,8 +118,9 @@ export const config = {
   /* Raumplaner: Grundriss per KI lesen (Gemini). Ohne Schlüssel bietet der Raumplaner nur das Nachzeichnen von Hand an. */
   raumKi: {
     key: String(env.GEMINI_API_KEY || '').trim(),
-    // Wunschmodell zuerst, danach Ersatz, falls ein Modell nicht verfügbar oder ausgelastet ist
-    modelle: [...new Set([String(env.RAUM_KI_MODELL || '').trim().replace(/^models\//, ''), 'gemini-4-carbon', 'gemini-4-neon', 'gemini-3.8-flash'].filter(x => /^gemini-[\w.-]+$/.test(x)))],
+    // Wunschmodell zuerst, danach Ersatz, falls ein Modell nicht verfügbar oder ausgelastet ist.
+    // Nur günstige Modelle (Budget rund 10 € im Monat bei etwa 10 Plänen am Tag); kein Ersatz ist teurer als das Standardmodell.
+    modelle: [...new Set([String(env.RAUM_KI_MODELL || '').trim().replace(/^models\//, ''), 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'].filter(x => /^gemini-[\w.-]+$/.test(x)))],
     // andere Adresse nur lokal (Prüfung mit Nachbau)
     url: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(env.RAUM_KI_URL || '') && !env.VERCEL ? String(env.RAUM_KI_URL) : 'https://generativelanguage.googleapis.com/v1beta',
   },

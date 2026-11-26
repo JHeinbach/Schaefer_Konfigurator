@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Inhalt
      1. Antwortschema und Anweisung (Wände, Öffnungen, Maße als Lagen 0–1000; gerechnet wird danach in shared/grundriss-ki.js)
-     2. Anfrage an Gemini: Modell mit Ersatzmodellen, feste Gesamtzeit, verständliche Fehler
+     2. Anfrage an Gemini: Modell mit Ersatzmodellen, feste Gesamtzeit, verständliche Fehler, Verbrauch im Protokoll
      3. grundrissAuswerten(): Datei prüfen, auswerten, Antwort auf den vereinbarten Umfang kürzen
    Kein SQL, keine Speicherung: Die Datei geht nur an die Gemini API und wird danach verworfen.
    Ohne GEMINI_API_KEY meldet die Funktion „nicht eingerichtet“ (der Raumplaner bietet dann das Nachzeichnen von Hand an).
@@ -47,13 +47,16 @@ Vorgehen:
 Maße, die nicht im Plan stehen, sind null – nichts erfinden. Ist kein Grundriss zu sehen: erkannt=false und leere Listen.
 Prüfe am Ende: Schließt jede Zwischenwand an? Ist jeder Raum über eine Tür oder einen Durchgang erreichbar? Passen die Maßzahlen zu den Längenverhältnissen?`;
 
-/* 2. Anfrage */
-const ZEIT_GESAMT = 230_000;
-/** @param {string} modell @param {any[]} teile @param {boolean} mitSchema @param {AbortSignal} signal */
-const senden = (modell, teile, mitSchema, signal) => fetch(`${config.raumKi.url}/models/${encodeURIComponent(modell)}:generateContent`, {
+/* 2. Anfrage
+   Kosten: Bezahlt werden vor allem die ausgegebenen Tokens, Denken eingeschlossen. Deshalb wenig Denken (LOW) und eine Obergrenze;
+   die Rechnung danach (Maßstab, Winkel, Anschlüsse) macht der Planer selbst. Das Bild in hoher Auflösung kostet nur rund 1100 Tokens Eingabe. */
+const ZEIT_GESAMT = 230_000, HOECHSTENS_AUSGABE = 12_000;
+/** @param {string} modell @param {any[]} teile @param {boolean} voll  false = ohne Schema und Zusatzeinstellungen (falls das Modell sie ablehnt) @param {AbortSignal} signal */
+const senden = (modell, teile, voll, signal) => fetch(`${config.raumKi.url}/models/${encodeURIComponent(modell)}:generateContent`, {
   method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.raumKi.key },
   body: JSON.stringify({ contents: [{ role: 'user', parts: teile }],
-    generationConfig: { responseMimeType: 'application/json', ...(mitSchema ? { responseJsonSchema: SCHEMA } : {}), maxOutputTokens: 48000, thinkingConfig: { thinkingLevel: 'HIGH' }, mediaResolution: 'MEDIA_RESOLUTION_HIGH' } }),
+    generationConfig: { responseMimeType: 'application/json', maxOutputTokens: HOECHSTENS_AUSGABE,
+      ...(voll ? { responseJsonSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'LOW' }, mediaResolution: 'MEDIA_RESOLUTION_HIGH' } : {}) } }),
 });
 const selbst = 'Bitte erneut versuchen oder den Raum selbst nachzeichnen.';
 /** Antworttext der KI; probiert bei nicht verfügbarem Modell das nächste @param {any[]} teile */
@@ -61,9 +64,9 @@ async function fragen(teile) {
   const ende = AbortSignal.timeout(ZEIT_GESAMT);
   let letzter = 0;
   for (const modell of config.raumKi.modelle) {
-    for (const mitSchema of [true, false]) {
+    for (const voll of [true, false]) {
       /** @type {Response} */ let r;
-      try { r = await senden(modell, teile, mitSchema, ende); }
+      try { r = await senden(modell, teile, voll, ende); }
       catch (e) {
         if (ende.aborted) throw new HttpError(504, 'Die Auswertung hat zu lange gedauert.', { hinweis: 'Bitte einen kleineren Ausschnitt des Plans hochladen oder den Raum selbst nachzeichnen.', code: 'ki_zeit' });
         throw new HttpError(502, 'Die KI ist gerade nicht erreichbar.', { hinweis: selbst, code: 'ki_fehler' });
@@ -73,6 +76,9 @@ async function fragen(teile) {
         const d = await r.json().catch(() => null);
         if (d?.promptFeedback?.blockReason) throw new HttpError(422, 'Die KI konnte diese Datei nicht auswerten.', { hinweis: 'Bitte den Raum selbst nachzeichnen.', code: 'ki_abgelehnt' });
         const k = d?.candidates?.[0], text = (k?.content?.parts || []).filter((/** @type {any} */ p) => !p.thought).map((/** @type {any} */ p) => p.text || '').join('');
+        // Verbrauch je Auswertung (für die Kostenkontrolle im Vercel-Protokoll), ohne Inhalt
+        const u = d?.usageMetadata || {};
+        console.info('Grundriss-KI:', modell, `ein ${u.promptTokenCount ?? '?'}`, `aus ${(u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0)} (davon Denken ${u.thoughtsTokenCount ?? 0})`, k?.finishReason || '');
         if (text) return text;
         throw new HttpError(502, 'Die Antwort der KI war unvollständig.', { hinweis: selbst, code: 'ki_antwort' });
       }
@@ -80,7 +86,7 @@ async function fragen(teile) {
       // Nur Status und Modell protokollieren – nie Schlüssel oder Bild
       console.error('Grundriss-KI:', modell, r.status, grund.replace(/key[=:]\S+/gi, 'key=…').slice(0, 200));
       if (schluessel) throw new HttpError(503, 'Der Zugang zur KI ist ungültig.', { hinweis: 'Bitte die Technik informieren (GEMINI_API_KEY prüfen). Bis dahin den Raum selbst nachzeichnen.', code: 'ki_zugang' });
-      if (r.status === 400 && mitSchema) continue;      // Schema oder Einstellung nicht unterstützt: einmal ohne Schema
+      if (r.status === 400 && voll) continue;           // Schema oder Einstellung nicht unterstützt: einmal ohne
       break;                                             // 404, 429, 5xx: nächstes Modell
     }
   }
