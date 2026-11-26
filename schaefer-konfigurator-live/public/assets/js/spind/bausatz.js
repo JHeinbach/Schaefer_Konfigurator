@@ -9,6 +9,7 @@
      1. Bausatz laden  2. Materialien (Pulverbeschichtung nach RAL, verzinkt, Buche)  3. Teile platzieren
      Beispielbestückung (Jacke auf Bügel, Helm, Arbeitsschuhe, Handschuhe)  4. aufbauen(auswahl) → THREE.Group mit Türbewegungen (userData.anims),
      Maßen (userData.dims) und Kennzeichnung der Details (userData.detail – fehlen im abgespeckten 3D-Export)
+   Frei eingeteiltes Innenleben (Sonderanfrage, /shared/spind-innen.js): je Abteil eigene Türen, Fachböden und Kleiderstangen auf beliebiger Höhe.
    ===================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,6 +17,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { fensterAusschneiden, lochblech, lochspalten } from './sockellueftung.js';
 import { powder, woodMaterial, M, defineMaterials } from '/assets/js/kit.js';
+import { INNEN, innenAusKurz } from '/shared/spind-innen.js';
 
 /* ---------- 1. Bausatz laden ---------- */
 const URL_BAUSATZ = '/assets/modelle/ba26-bausatz.glb?v=4';
@@ -150,14 +152,17 @@ function jacke(B, art, w, gespiegelt, groesse = 1) {
 }
 
 /* ---------- 4. Aufbau ---------- */
-/** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen() */
-export const auswahlAus = (w = {}, inhalt = false) => ({
-  breite: w.abteilbreite === '400' ? 400 : 300,
-  anzahl: Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3)),
-  unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
-  fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
-  gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
-});
+/** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen(); w._innen = frei eingeteiltes Innenleben (Kurzform) */
+export const auswahlAus = (w = {}, inhalt = false) => {
+  const anzahl = Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3));
+  return {
+    breite: w.abteilbreite === '400' ? 400 : 300, anzahl,
+    unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
+    fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
+    gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
+    innen: w._innen ? innenAusKurz(w._innen, anzahl) : null,
+  };
+};
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100);
@@ -183,8 +188,10 @@ export function aufbauen(B, a) {
   korpus.add(teil(B, 'seite-links', farben, { x: -W / 2 }), teil(B, 'seite-rechts', farben, { x: W / 2 }));
   for (let i = 1; i < n; i++) korpus.add(teil(B, 'mittelwand', farben, { x: -W / 2 + w * i }), teil(B, 'kabeltuelle', farben, { x: -W / 2 + w * i }));
 
-  // Innenleben je Abteil
-  const halb = a.fach === 'halb';
+  // Innenleben je Abteil (frei eingeteilt: je Abteil eigene Türen)
+  const frei = a.innen?.abteile || null, halb = a.fach === 'halb';
+  const halbIn = i => (frei ? frei[i].tuer === 'zwei' : halb);
+  const innenY = h => (INNEN.boden + h) / 1000;
   const fach = B.teile.fachboden.extras, stange = B.teile.kleiderstange.extras;
   const stangeY = (stange.min[1] + stange.max[1]) / 2;
   const haken = B.teile.haken.extras.abstaende || [-0.06, 0, 0.06];
@@ -198,7 +205,12 @@ export function aufbauen(B, a) {
   const FACH_DICKE = fach.max[1] - fach.min[1], STANGE_ABSTAND = fach.min[1] - stangeY, DECKE = B.teile['deckel-mitte'].extras.min[1] + 0.03;
   const ZWISCHEN_Y = 0.883, stangeHalb = [ZWISCHEN_Y - FACH_DICKE / 2, DECKE].map(d => d - STANGE_ABSTAND);   // unten, oben
   for (let i = 0; i < n; i++) {
-    if (!halb) {
+    if (frei) {
+      for (const t of frei[i].teile) {
+        if (t.art === 'boden') korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), y: innenY(t.h) - fachY, um: plus, werkstoff: t.fest ? 'gehaeuse' : null }));
+        else korpus.add(kleiderstange(mitte(i), innenY(t.h) - stangeY));
+      }
+    } else if (!halb) {
       korpus.add(teil(B, 'fachboden', farben, { x: mitte(i), um: plus }), kleiderstange(mitte(i), 0));
     } else {
       // Zwischenboden auf halber Höhe, je Fach eine Kleiderstange
@@ -210,14 +222,17 @@ export function aufbauen(B, a) {
 
   // Türen: Drehpunkt an der Bandseite, öffnen nach außen
   const anims = {}, hotspots = [];
-  const variante = `tuer-${a.breite}${halb ? '-halb' : ''}`;
-  const tv = B.teile[variante].extras, voll = B.teile[`tuer-${a.breite}`].extras;
+  const voll = B.teile[`tuer-${a.breite}`].extras, geteilt = B.teile[`tuer-${a.breite}-halb`].extras;
   const unten = voll.unterkante, oben = voll.unterkante + voll.hoehe;
-  const lagen = halb ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }];
-  const richtung = tv.band === 'rechts' ? 1 : -1;
+  const tuerVon = i => {
+    const h = halbIn(i), tv = h ? geteilt : voll;
+    return { variante: `tuer-${a.breite}${h ? '-halb' : ''}`, tv, halbI: h, lagen: h ? [{ y: unten + tv.hoehe / 2, n: 'unten' }, { y: oben - tv.hoehe / 2, n: 'oben' }] : [{ y: unten + voll.hoehe / 2, n: '' }] };
+  };
+  const tv = voll, richtung = voll.band === 'rechts' ? 1 : -1;
   // Öffnen in zwei Zügen wie von Hand: erst das Schloss eine Vierteldrehung, dann schwenkt die Tür auf
   const weich = t => t * t * (3 - 2 * t), anteil = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
   for (let i = 0; i < n; i++) {
+    const { variante, tv, halbI, lagen } = tuerVon(i);
     for (const l of lagen) {
       const pivot = new THREE.Group(); pivot.name = `Tür ${i + 1}${l.n ? ' ' + l.n : ''}`;
       pivot.position.set(mitte(i) - tv.mitteX, l.y, tv.z);
@@ -229,7 +244,7 @@ export function aufbauen(B, a) {
       korpus.add(pivot);
       const id = `tuer${i + 1}${l.n}`;
       // Knopf zum Öffnen außen auf der Tür, zum Schließen innen auf der geöffneten Tür; ein Klick auf die Tür wirkt genauso
-      const knopfY = halb ? 0 : 0.2, dicke = tv.max[2], hoehe = tv.hoehe, breit = tv.breite;
+      const knopfY = halbI ? 0 : 0.2, dicke = tv.max[2], hoehe = tv.hoehe, breit = tv.breite;
       const treffer = new THREE.Mesh(new THREE.BoxGeometry(breit, hoehe, dicke), TREFFER); treffer.position.set(tv.mitteX, 0, dicke / 2);
       treffer.layers.set(1); treffer.name = 'Trefferkörper'; treffer.userData = { keep: true, noFit: true, pick: { anim: id, label: pivot.name }, dispose: true, detail: true, treffer: true }; pivot.add(treffer);
       hotspots.push({ anim: id, label: pivot.name, obj: pivot, at: new THREE.Vector3(tv.mitteX, knopfY, dicke + 0.004), n: new THREE.Vector3(0, 0, 1) },
@@ -253,7 +268,25 @@ export function aufbauen(B, a) {
     const drehHelm = i => (i % 3 === 2 ? -0.28 : 0.24), stangeZ = -0.0116;
     for (let i = 0; i < n; i++) {
       const x = mitte(i), art = i % 3, versatz = art === 2 ? -0.014 : 0.014;   // Bügelhaken neben dem mittleren Garderobenhaken
-      if (!halb) {
+      if (frei) {
+        // Jacke an jede Stange mit genug Platz darunter (Größe nach Platz), Schuhe auf den Boden, wenn frei; Helm oder Handschuhe auf den obersten Boden
+        const t = frei[i].teile, unterkanten = [];
+        let jacken = 0;
+        t.forEach((s, k) => {
+          if (s.art !== 'stange') return;
+          const unter = [...t.slice(0, k)].reverse().find(y => y.art === 'boden'), platz = (s.h - (unter ? unter.h + INNEN.dicke / 2 : 0)) / 1000;
+          const gr = platz >= 1.0 ? 1 : platz >= 0.76 ? 0.88 : 0; if (!gr) return;
+          setzen(jacke(B, (art + jacken) % 2 ? 'dunkel' : 'warn', w, art === 2, gr), x + versatz, innenY(s.h) - HAKEN_HOCH * gr, stangeZ);
+          unterkanten.push(s.h - 1000 * gr * 0.95); jacken++;
+        });
+        const erster = t[0];
+        if ((!erster || erster.h > 300) && unterkanten.every(u => u > 260)) setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
+        const oben = [...t].reverse().find(y => y.art === 'boden'), ueber = oben ? t.find(y => y.h > oben.h) : null;
+        if (oben && (ueber ? ueber.h - oben.h : INNEN.hoehe - oben.h) > 260) {
+          const y = innenY(oben.h) + FACH_DICKE / 2;
+          if (art === 1) setzen(handschuhe(B), x, y, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, y, 0.03, drehHelm(i));
+        }
+      } else if (!halb) {
         setzen(jacke(B, art === 1 ? 'dunkel' : 'warn', w, art === 2), x + versatz, stangeY - HAKEN_HOCH, stangeZ);
         setzen(schuhe(B), x, boden, 0.03, art === 1 ? -0.05 : 0.04);
         if (art === 1) setzen(handschuhe(B), x, ablage, 0.02, -0.15); else setzen(helm(B, i ? 1 : 0), x, ablage, 0.03, drehHelm(i));
@@ -295,11 +328,12 @@ export function aufbauen(B, a) {
     abteil: a.breite, korpus: 1750, unterbau: Math.round(y0 * 1000), name: { fuesse: 'Füße', sockel: 'Sockel', sitzbank: 'Sitzbank' }[a.unterbau] || '',
     hinten: fb(box.min.z), vorn: fb(box.max.z), korpusVorn: 0.2478,
     bank: a.unterbau === 'sitzbank' ? { hoehe: Math.round((y0 + bank.max[1]) * 1000), von: 0.2478, tiefe: Math.round((bank.max[2] - 0.2478) * 1000) } : null,
-    // lichte Höhen: Bodenblech, Unter-/Oberkante Fachboden, Deckelblech
-    faecher: (halb ? [['Fach unten', 0.0698, ZWISCHEN_Y - FACH_DICKE / 2], ['Fach oben', ZWISCHEN_Y + FACH_DICKE / 2, 1.75]] : [['Fachhöhe', 0.0698, fach.min[1]], ['Hutfach', fach.max[1], 1.75]]).map(([name, von, bis]) => ({ name, von: y0 + von, bis: y0 + bis })),
-    tueren: lagen.map(l => ({ von: y0 + l.y - tv.hoehe / 2, bis: y0 + l.y + tv.hoehe / 2 })),
+    // lichte Höhen: Bodenblech, Unter-/Oberkante Fachboden, Deckelblech (frei eingeteilt: Fächer zwischen den Böden im ersten Abteil)
+    faecher: (frei ? lichteFaecher(frei[0].teile, innenY, FACH_DICKE) : halb ? [['Fach unten', 0.0698, ZWISCHEN_Y - FACH_DICKE / 2], ['Fach oben', ZWISCHEN_Y + FACH_DICKE / 2, 1.75]] : [['Fachhöhe', 0.0698, fach.min[1]], ['Hutfach', fach.max[1], 1.75]]).map(([name, von, bis]) => ({ name, von: y0 + von, bis: y0 + bis })),
+    tueren: (() => { const { tv: t, lagen: l } = tuerVon(n - 1); return l.map(x => ({ von: y0 + x.y - t.hoehe / 2, bis: y0 + x.y + t.hoehe / 2 })); })(),
   };
   root.userData.anims = anims; root.userData.hotspots = hotspots;
+  const lagen = tuerVon(1).lagen;
   // Innenansicht aus der Richtung der offenen Türen (100°, Band rechts): sie stehen als schmale Kanten und verdecken kein Abteil
   root.userData.views = [{ id: 'innen', name: 'Innenraum', open: true, dir: [0.05 * richtung, 0.1, 1] },
     // Ansichten nur für die Bildermappe
@@ -309,4 +343,11 @@ export function aufbauen(B, a) {
   ];
   root.userData.masse = { breite: root.userData.dims.w, hoehe: root.userData.dims.h, tiefe: root.userData.dims.d };
   return root;
+}
+/** Fächer zwischen den Böden eines frei eingeteilten Abteils: [[Name, von, bis]] in Metern über Korpusunterkante */
+function lichteFaecher(teile, innenY, dicke) {
+  const grenzen = [0.0698, ...teile.filter(t => t.art === 'boden').flatMap(t => [innenY(t.h) - dicke / 2, innenY(t.h) + dicke / 2]), 1.75];
+  const out = [];
+  for (let k = 0; k < grenzen.length; k += 2) out.push([`Fach ${out.length + 1}`, grenzen[k], grenzen[k + 1]]);
+  return out.length > 1 ? out : [['Innenhöhe', grenzen[0], grenzen[1]]];
 }
