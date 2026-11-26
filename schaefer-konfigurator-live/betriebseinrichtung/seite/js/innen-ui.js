@@ -74,7 +74,7 @@ export function createInnenUI(o) {
     const abteile = innen.abteile.map((a, i) => {
       const b = breiten[i], x0 = x; x += b;
       const tueren = (a.tuer === 'zwei' ? [[0, 0.5], [0.5, 1]] : [[0, 1]]).map(([v, bis], k) =>
-        `<rect class="ue-tuer" x="${x0 + 14}" y="${30 + (1 - bis) * (H2 - 60) + (k ? 0 : 6)}" width="${b - 28}" height="${(bis - v) * (H2 - 60) - 6}" rx="10" style="fill:${hex(a.farben[a.tuer === 'zwei' ? 1 - k : 0] || tuerStd)}"/>`).join('');
+        `<rect class="ue-tuer" x="${x0 + 14}" y="${30 + (1 - bis) * (H2 - 60) + (k ? 0 : 6)}" width="${b - 28}" height="${(bis - v) * (H2 - 60) - 6}" rx="10" style="fill:${hex(a.farben[k] || tuerStd)}"/>`).join('');
       const wand = a.wand ? `<path class="ue-wand" d="M${x0 + b / 2} ${30 + (H2 - 60) * (1 - a.wand.bis / INNEN.hoehe)}V${30 + (H2 - 60) * (1 - a.wand.von / INNEN.hoehe)}"/>` : '';
       return `<g class="ue-abteil${i === aktiv ? ' an' : ''}" data-il-abteil="${i}" role="button" tabindex="0" aria-label="Abteil ${i + 1}${i === aktiv ? ' (gewählt)' : ''}">
         <rect class="ue-korpus" x="${x0 + 4}" y="0" width="${b - 8}" height="${H2}" rx="14" style="fill:${korpus}"/>${tueren}${wand}
