@@ -1,3 +1,11 @@
+<!-- claude:sonder-code-vertrieb-20261126:start -->
+## Kleiderspind: Vertrieb mit Passwort, Code der Sonderausführung, Sonderausführung neu gestaltet – 26.11.2026, Claude Code
+
+- **Auftrag (Jakob):** nur „Schritt für Schritt“; Vertriebsansicht nur mit Entwicklerpasswort (Vertrieb weiß, was möglich ist); Trennwände immer nur bis zum Fachboden; Fehler mit „Vertriebsansicht“-Popups beheben (Änderungen gingen nicht); Code für Sonderkonfigurationen zum Speichern und Weitergeben; Kunden sehen Sonderausführungen mit Warnung und können sie ändern; Sonderausführung hochwertig und aufgeräumt gestalten.
+- **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 18; `betriebseinrichtung/server/vertrieb.js` (`/api/vertrieb`), `seite/js/innen-ui.js` (Karten), `gemeinsam/spind-innen.js` (`faecher`, Trennwand rastet ins Fach), Migration `0019_sonderkonfigurationen.sql` + `catalogService.registerSonderCode/lookupSonderCode`, `server/api/public.js` (`/api/nummer` mit `innen`). Ursache der Popups: Klick-Handler fand `<html data-modus>` als „Knopf“.
+- **Stand:** Branch `feat/sonder-code-vertrieb`, Pull Request offen, noch nicht live. Migration 0019 (neue Tabelle, nur ergänzend) läuft beim ersten Aufruf der neuen Version automatisch.
+<!-- claude:sonder-code-vertrieb-20261126:end -->
+
 <!-- claude:spind-vertrieb-20261126:start -->
 ## Kleiderspind: Kunden-/Vertriebsansicht, Sonderausführung erweitert, KI neu/ändern – 26.11.2026, Claude Code
 
@@ -31,12 +39,3 @@
 - **Umsetzung:** `public/assets/js/spind/` (`rahmen.js` exakte Zentrierung, `texte.js` Verkaufstexte von Gemini Neon), Anfrage als fünfter Schritt, Szenenmenü mit Downloads im 3D-Fenster; `tools/ba26-jacke.py` (Jacke als Stoffsimulation), `tools/ba26-inhalt.mjs`; `server/lib/pdf-angebot.js` + `pdf-schrift.js` + `produkttexte.js`, `mail-vorlagen.js` Abschnitt 6. Fehlersuche von ChatGPT (AgentHub #20) eingearbeitet. Zweite Runde: feste Kopfleiste und 3D-Ansicht, Footer, Türknöpfe, schwebendes Fenster neu (`fenster.js`), Vorschaublase (`vorschau.js`), Maße mit Fachhöhen, Sockellüftung, Jacke am Bügel, Arbeitsschuhe (`tools/ba26-schuhe.py`), Einwilligungsfenster für alle Seiten (`zugang-hinweis.js`).
 - **Stand:** PR #78, am 24.11.2026 nach `main` gemergt (live). Offen: AR auf echtem iPhone, E-Mails in Outlook und Firefox noch nicht geprüft.
 <!-- claude:kleiderspind-feinschliff-20261124:end -->
-
-<!-- claude:gesamt-ueberarbeitung-20261113:start -->
-## Eine Gestaltung, Mitarbeiterbereich neu geordnet, SAP-Plan und Produktblatt, Bearbeiten-Modus Betriebseinrichtung – 13.11.2026, Claude Code
-
-- **Auftrag (Jakob):** Mitarbeiterbereich einheitlich (Abstände, Piktogramme, offizielle SCHÄFER-Schrift überall), eigene Auswahlmenüs statt macOS/Windows, keine Tastenkürzel, echtes IS-1-Foto, Fade/Überschriften-Fehler beheben, Namen „Werkstattlicht“ weg; Plan für SAP als Konfiguratorgrundlage mit IS-1-Benennung und automatischen Produktblättern; Betriebseinrichtung auf Rack-Stand.
-- **Umsetzung:** `public/assets/js/auswahl.js`, `intern.css` neu (Abstandsskala), Open Sans überall, Rack-Ansicht „Schritt für Schritt“ (früher „SCHÄFER Linie“) als Standard, „Alles untereinander“ per Footer (17.11.2026), `shared/produktfotos.js`; `docs/SAP-KONFIGURATOR-GRUNDLAGE.md`, `shared/sap-stammdaten.js`, `server/lib/produktblatt.js` (Knopf „Produktblatt“ in Rack-Vorgängen); `konfigurator/76-bearbeiten.js` (Bearbeiten-Modus Betriebseinrichtung). Regeln dazu in `AGENTS.md` („Oberfläche gestalten“).
-- **Stand:** Branch `feat/gesamt-ueberarbeitung` (baut auf PR #75 auf), Pull Request offen, noch nicht live. Offen: SAP-Annahmen (KMAT-Nummer, Präfix, Materialnummer = ANTEROS-Nummer) mit der SAP-Seite klären; Produktblatt-Inhalt mit der Produktion abstimmen.
-<!-- claude:gesamt-ueberarbeitung-20261113:end -->
-

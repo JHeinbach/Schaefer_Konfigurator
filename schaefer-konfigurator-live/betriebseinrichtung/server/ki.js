@@ -52,7 +52,7 @@ export function spindSchema(def) {
         tueren: { type: 'string', enum: ['eine', 'zwei'] },
         breite: { type: 'string', enum: BREITEN.map(String), description: 'Breite nur dieses Abteils' },
         einbau: { type: 'string', description: 'ersetzt alle Böden/Stangen, z. B. "B1370 S1300", "" = leer' },
-        wand: { type: 'string', description: 'Trennwand "von-bis" mm, "" = keine' },
+        wand: { type: 'string', description: 'Trennwand: eine Höhe im gewünschten Fach in mm, z. B. "0" = unterstes Fach; "" = keine' },
         farben: { type: 'string', description: 'Türfarben "unten,oben" bzw. eine RAL, "" = wie alle Türen' },
       }, required: ['nr'] } },
       info: { type: 'string', description: 'ein kurzer Satz: was geändert wurde' },
@@ -67,13 +67,13 @@ const ANWEISUNG = `Du übersetzt Kundenwünsche (Text, Skizze, Foto, PDF) in Än
 Gib NUR Felder aus, die sich gegenüber dem AUSGANGSSTAND ändern. Alles Unerwähnte bleibt, wie es ist – nichts erfinden.
 
 Spind-Code: breite = Abteilbreite mm, anzahl = Abteile nebeneinander, korpus/tuer/sockel = RAL, dach = Schrägdach, schloss = Schlossart (fehlt = Standard), wunsch = weitere Wünsche.
-Je Abteil (A1 = links): T1/T2 = eine Tür oder zwei Türen übereinander; N = eigene Breite des Abteils (fehlt = breite); B = Fachboden, S = Kleiderstange (Höhe der Mitte in mm über dem Innenboden, 0–${INNEN.hoehe}); B${INNEN.trenn}* = fester Trennboden bei T2 (entsteht automatisch, nie angeben); W = Trennwand mittig von-bis; F = Türfarben unten,oben.
+Je Abteil (A1 = links): T1/T2 = eine Tür oder zwei Türen übereinander; N = eigene Breite des Abteils (fehlt = breite); B = Fachboden, S = Kleiderstange (Höhe der Mitte in mm über dem Innenboden, 0–${INNEN.hoehe}); B${INNEN.trenn}* = fester Trennboden bei T2 (entsteht automatisch, nie angeben); W = Trennwand mittig (füllt immer genau ein Fach: vom Boden bzw. Fachboden bis unter den nächsten Fachboden); F = Türfarben unten,oben.
 
 Wissen (so ist es üblich):
 - T1: Hutboden B${INNEN.hutboden}, Kleiderstange S${INNEN.stange} darunter. T2: Stangen S${INNEN.stangeUnten} und S${INNEN.stangeOben}.
 - Stange ca. 70 mm unter dem Boden darüber. Lange Jacken brauchen 800 mm unter der Stange, kurze 700.
 - Fächer für Helm, Handschuhe, Wäsche: 250–350 mm Abstand; Schuhfach unten etwa 350 mm.
-- Schwarz-Weiß-Trennung (Straßen- und Arbeitskleidung) = Trennwand mittig, meist vom Boden bis unter den Hutboden (W0-1340).
+- Schwarz-Weiß-Trennung (Straßen- und Arbeitskleidung) = Trennwand mittig im untersten Fach bis unter den Hutboden (wand "0"). Eine Trennwand geht nie durch einen Fachboden.
 - Schrägdach: verhindert Ablagen auf dem Spind.
 - Auf Anfrage geht mehr als im Standardprogramm – setze es um, statt es abzulehnen: ${INNEN.abteileMin}–${INNEN.abteileMax} Abteile, 400 mm auch bei 4 und mehr Abteilen, Abteile verschieden breit (300/400 je Abteil), Schloss: ${Object.entries(SCHLOESSER).map(([k, t]) => `${k} = ${t}`).join(', ')}.
 - Farben (RAL): ${Object.entries(COLORS).map(([c, x]) => `${c} ${x.name}`).join(', ')}. Nächstliegende nehmen (blau → 5010, rot → 3020, gelb → 1023, grün → 6024, weiß → 9016, schwarz → 9005, anthrazit → 7016).
@@ -135,7 +135,8 @@ export function aenderungenAnwenden(d, aus, def) {
       if (x.tueren === 'eine' || x.tueren === 'zwei') tuerenWechseln(a, x.tueren);
       if (x.breite && BREITEN.includes(Number(x.breite))) a.breite = Number(x.breite);
       if (typeof x.einbau === 'string') a.teile = einbauLesen(x.einbau);
-      if (typeof x.wand === 'string') { const m = /(\d{1,4})\s*-\s*(\d{1,4})/.exec(x.wand); a.wand = m ? { von: Number(m[1]), bis: Number(m[2]) } : null; }
+      // eine Höhe (oder „von-bis“) im gewünschten Fach genügt; das Fach bestimmt bereinigen (Trennwand bis zum Fachboden)
+      if (typeof x.wand === 'string') { const m = /(\d{1,4})/.exec(x.wand); a.wand = m ? { von: Number(m[1]), bis: Number(m[1]) } : null; }
       if (typeof x.farben === 'string') a.farben = x.farben.split(/[,;/ ]+/).filter(Boolean).map(c => ral(c) || '');
     }
   }

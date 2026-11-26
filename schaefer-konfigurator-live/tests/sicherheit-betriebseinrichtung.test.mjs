@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 // KI ohne echten Schlüssel und ohne Netz – vor jedem Import setzen (config.js liest sonst .env.local)
 Object.assign(process.env, { GEMINI_API_KEY: 'test-schluessel', RAUM_KI_URL: 'http://127.0.0.1:9' });
-const { startServer, unlocked, strongPw, TEST_ADMIN, registerStaff, lastMail } = await import('./helpers.mjs');
+const { startServer, unlocked, strongPw, TEST_ADMIN, TEST_GATE_PASSWORD, registerStaff, lastMail } = await import('./helpers.mjs');
 const { seitenCsp, importmapHash, SEITE } = await import('../betriebseinrichtung/server/csp.js');
 const { vorfilter, netzSchluessel, zuruecksetzen, GRENZEN } = await import('../server/lib/vorfilter.js');
 const { innenAusKurz } = await import('../betriebseinrichtung/gemeinsam/spind-innen.js');
@@ -79,13 +79,45 @@ test('Vorfilter: Grenzen je Adresse, IPv6 als ganzes /64-Netz', () => {
 });
 
 /* 3. KI */
-test('KI kostet Geld: nur angemeldete Mitarbeiter, Gäste sehen sie nicht einmal', async () => {
+test('KI kostet Geld: nur Vertrieb (Passwort) oder angemeldete Mitarbeiter, Gäste sehen sie nicht einmal', async () => {
   assert.equal((await gast.get('/api/spind/ki')).j.ki, false);
   const r = await gast.post('/api/spind/ki', { modus: 'neu', text: '3 Abteile' });
-  assert.equal(r.status, 401);
+  assert.equal(r.status, 401); assert.equal(r.j.code, 'nur_vertrieb');
   assert.equal((await staff.get('/api/spind/ki')).j.ki, true);
   // Mitarbeiter ohne Eingabe: geprüft wird vor jedem KI-Aufruf
   assert.equal((await staff.post('/api/spind/ki', { modus: 'neu' })).j.code, 'eingabe_fehlt');
+});
+
+test('Vertriebsansicht nur mit Passwort: eigenes Cookie, Zugangs-Cookie gilt nicht, Kundenansicht beendet sie', async () => {
+  const c = await unlocked(B);
+  assert.equal((await c.get('/api/vertrieb')).j.aktiv, false);
+  // Zugangs-Cookie (Entwicklerpasswort, auch aus Einmal-Codes für Kunden) als Vertriebs-Cookie ausgeben: zählt nicht
+  const zugang = [...c.jar.values()][0];
+  assert.equal((await c.get('/api/vertrieb', { headers: { cookie: [...c.jar].map(([k, v]) => `${k}=${v}`).join('; ') + `; skl_vertrieb=${zugang}` } })).j.aktiv, false);
+  assert.equal((await c.get('/api/vertrieb', { headers: { cookie: [...c.jar].map(([k, v]) => `${k}=${v}`).join('; ') + `; skl_vertrieb=9999999999999.abc` } })).j.aktiv, false, 'gefälschte Signatur');
+  const falsch = await c.post('/api/vertrieb', { passwort: 'falsch' });
+  assert.equal(falsch.status, 401); assert.equal(falsch.j.code, 'passwort_falsch');
+  assert.equal((await c.post('/api/vertrieb', { passwort: TEST_GATE_PASSWORD })).status, 200);
+  assert.equal((await c.get('/api/vertrieb')).j.aktiv, true);
+  assert.equal((await c.get('/api/spind/ki')).j.ki, true, 'KI im freigeschalteten Vertrieb');
+  assert.equal((await c.post('/api/spind/ki', { modus: 'neu' })).j.code, 'eingabe_fehlt', 'KI-Aufruf erlaubt (geprüft vor Gemini)');
+  assert.equal((await c.del('/api/vertrieb')).status, 200);
+  assert.equal((await c.get('/api/vertrieb')).j.aktiv, false);
+  assert.equal((await c.post('/api/spind/ki', { modus: 'neu', text: 'x' })).status, 401);
+});
+test('Code der Sonderausführung: gleiche Ausführung → gleicher Code, öffnet Werte und Einteilung; Standard bekommt keinen', async () => {
+  const c = await unlocked(B);
+  const innen = 'e-s1300-b1370_e-b650-s1300-b1370-w0.637_e-s1300-b1370';
+  const r = await c.post('/api/nummer', { productId: 'kleiderspind-ba26', values: werte, innen });
+  assert.equal(r.status, 200); assert.equal(r.j.sonder, true); assert.match(r.j.nummer, /^KLEID-S-[0-9A-Z]{8}-[0-9A-Z]$/);
+  assert.equal((await c.post('/api/nummer', { productId: 'kleiderspind-ba26', values: werte, innen })).j.nummer, r.j.nummer, 'derselbe Code');
+  const auf = await c.get('/api/nummer/' + r.j.nummer.toLowerCase());
+  assert.equal(auf.status, 200); assert.equal(auf.j.innen, innen); assert.equal(auf.j.values.unterbau, 'sockel'); assert.equal(auf.j.sonder, true);
+  // Standard-Einteilung oder Müll: normaler Konfigurationscode
+  for (const x of ['e-s1300-b1370_e-s1300-b1370_e-s1300-b1370', '<script>', 'e'.repeat(5000)]) {
+    const n = await c.post('/api/nummer', { productId: 'kleiderspind-ba26', values: werte, innen: x });
+    assert.equal(n.status, 200); assert.equal(n.j.sonder, undefined); assert.doesNotMatch(n.j.nummer, /-S-/);
+  }
 });
 
 /* 4. Fremde Seiten, Pfad- und Formattricks */
