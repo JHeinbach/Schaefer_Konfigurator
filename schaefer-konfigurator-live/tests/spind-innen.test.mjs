@@ -1,14 +1,14 @@
 /* =====================================================================
    Tests Kleiderspind: Sonderausführung (betriebseinrichtung/gemeinsam/spind-innen.js) und Spind per KI (betriebseinrichtung/server/ki.js)
    Inhalt
-     1. Standard, Bereinigen, Trennboden bei zwei Türen  2. Kurzform mit Extras (Trennwand, Türfarben, Schrägdach, Sonderfarben)
+     1. Standard, Bereinigen, Trennboden bei zwei Türen, Muster fortsetzen, verknüpfte Abteile  2. Kurzform mit Extras (Trennwand, Türfarben, Schrägdach, Sonderfarben)
      3. Hinweise und Klartext  4. KI: Spind-Code und Änderungen anwenden (neu / ändern)  5. Server mit Nachbau der Gemini-Schnittstelle
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
-import { INNEN, standardInnen, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
+import { INNEN, standardInnen, standardAbteil, innenBereinigen, innenKurz, innenAusKurz, innenHinweise, innenText, istStandard, musterNaechstes, gruppeAngleichen } from '../betriebseinrichtung/gemeinsam/spind-innen.js';
 
 // Nachbau der Gemini-Schnittstelle auf festem Port – vor jedem Import setzen, sonst läse config.js den echten Schlüssel aus .env.local
 const PORT = 59871;
@@ -36,6 +36,38 @@ test('Innenleben: Grenzen, Raster, Reihenfolge, Trennboden, Anzahl der Abteile',
   assert.equal(innenBereinigen(null, 2).abteile.length, 2);
   // Wechsel auf eine Tür: der feste Trennboden fällt weg
   assert.equal(innenBereinigen({ abteile: [{ ...b.abteile[0], tuer: 'eine' }] }, 1).abteile[0].teile.some(t => t.fest), false);
+});
+
+test('Innenleben: neue Abteile setzen ein begonnenes Muster fort (Jakob, 26.11.2026)', () => {
+  const A = standardAbteil('halb'), B = standardAbteil();
+  const reihe = (abteile, n) => innenBereinigen({ abteile }, n).abteile.map(a => (a.tuer === 'zwei' ? 'A' : 'B')).join('');
+  assert.equal(reihe([A, B], 6), 'ABABAB', 'zwei verschiedene Abteile: im Wechsel');
+  assert.equal(reihe([A, B, A], 5), 'ABABA');
+  assert.equal(reihe([A, A, B, A, A], 6), 'AABAAB', 'Muster aus drei Abteilen');
+  assert.equal(reihe([A], 3), 'AAA');
+  assert.equal(reihe([A, A, B], 4), 'AABB', 'ohne erkennbares Muster: wie das letzte');
+  assert.equal(musterNaechstes([]).tuer, 'eine');
+});
+test('Innenleben: verknüpfte Abteile bleiben gleich, Gruppen in der Kurzform, nicht im Code', () => {
+  const A = standardAbteil('halb'), B = standardAbteil();
+  const g = innenBereinigen({ abteile: [{ ...A, gruppe: 4 }, B, { ...B, gruppe: 4 }, { ...B, gruppe: 2 }] }, 4);
+  assert.deepEqual(g.abteile.map(a => a.gruppe), [1, 0, 1, 0], 'nach erstem Auftreten nummeriert, Einzelne fallen weg');
+  assert.deepEqual({ ...g.abteile[2] }, { ...g.abteile[0] }, 'alle Mitglieder wie das erste');
+  assert.equal(innenKurz(g), 'z-s745-s1600-g1_e-s1300-b1370_z-s745-s1600-g1_e-s1300-b1370');
+  assert.equal(innenKurz(g, { gruppen: false }), 'z-s745-s1600_e-s1300-b1370_z-s745-s1600_e-s1300-b1370');
+  assert.deepEqual(innenAusKurz(innenKurz(g)), g);
+  // Änderung an einem Mitglied gilt für alle
+  const x = structuredClone(g); x.abteile[2].teile.push({ art: 'boden', h: 300 });
+  const y = innenBereinigen(gruppeAngleichen(x, 2), 4);
+  assert.ok(y.abteile[0].teile.some(t => t.h === 300) && y.abteile[2].teile.some(t => t.h === 300));
+  // das Muster nimmt die Gruppe mit
+  assert.deepEqual(innenBereinigen(g, 6).abteile.map(a => a.gruppe), [1, 0, 1, 0, 1, 0]);
+  // Standard bleibt Standard, auch wenn Abteile verknüpft sind
+  const s = innenBereinigen(standardInnen(3, 'durchgehend'), 3); s.abteile.forEach(a => { a.gruppe = 1; });
+  assert.ok(istStandard(innenBereinigen(s), 'durchgehend', 3));
+  // Klartext fasst gleiche Abteile zusammen
+  assert.match(innenText(g, 300), /Abteile 1, 3: Zwei Türen/);
+  assert.match(innenText(g, 300), /Abteile 2, 4: Eine Tür/);
 });
 
 /* 2. Kurzform */

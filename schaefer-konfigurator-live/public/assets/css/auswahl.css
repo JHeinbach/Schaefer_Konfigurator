@@ -5,7 +5,7 @@
      1. Unsichtbares Original-<select> (trägt weiter Wert und Ereignisse)
      2. Knopf: sieht aus wie ein Eingabefeld, Pfeil rechts, Platzhalter grau
      3. Größen je Umgebung: Formularfeld, Werkzeugleiste, Tabelle, Konfiguratoren
-     4. Liste: schwebende Karte mit Suchfeld, Gruppen, Haken am gewählten Eintrag
+     4. Liste: schwebende Karte mit Suchfeld, Gruppen, Haken am gewählten Eintrag; Farbpunkt (data-farbe)
 
    Farben kommen aus den Grundwerten der Seite (--panel, --line-2, --ink, --brand …),
    damit das Menü im Mitarbeiterbereich (hell/dunkel), im Portal und in den
@@ -77,3 +77,6 @@ select.aw-nativ { position: absolute !important; width: 1px !important; height: 
 @media (prefers-reduced-motion: reduce) { .aw-liste { animation: none; } .aw-knopf .aw-pfeil { transition: none; } }
 /* Werkzeugleisten (Mitarbeiterbereich): so breit wie der Inhalt, nicht über die ganze Zeile */
 :is(.toolbar, .zbar, .prod-tools-r, .list-tools, .setrow) > .aw-knopf { display: inline-flex; width: auto; flex: 0 1 auto; min-width: 180px; }
+/* Farbpunkt (Farbwahl über <option data-farbe>) in Knopf und Liste */
+.aw-farbe { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+.aw-farbe[hidden] { display: none; }
