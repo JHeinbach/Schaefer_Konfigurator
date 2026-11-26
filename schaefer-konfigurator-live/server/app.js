@@ -4,7 +4,8 @@
    Inhalt
      1. Router aufbauen (alle Schnittstellen registrieren)
      2. handleApi(req, res): eine Anfrage an /api/… oder /media/… beantworten
-        2a Startprüfung (fehlende Einstellungen → verständliche 503-Meldung)
+        2a Startprüfung (fehlende Einstellungen → verständliche 503-Meldung);
+           Vorfilter gegen Anfragefluten je Netzadresse, im Speicher und VOR jeder Datenbank (server/lib/vorfilter.js)
         2b Entwickler-Zugangsschutz (Gate) – zweite Verteidigungslinie hinter der Middleware.
            Signatur und Ablauf werden VOR jedem Datenbankzugriff geprüft: Anfragen ohne gültigen
            Zugang kosten die Datenbank nichts (Schutz der Verfügbarkeit bei Angriffen).
@@ -22,7 +23,9 @@ import { createRouter, sendJson, sendError, securityHeaders, HttpError } from '.
 import { config, configProblems } from './lib/config.js';
 import { openDb, dbUnavailable } from './lib/db.js';
 import { ensureSeed } from './lib/data/catalogService.js';
-import { currentUser } from './lib/auth.js';
+import { currentUser, clientIp } from './lib/auth.js';
+import { vorfilter } from './lib/vorfilter.js';
+import { leeren as kurzspeicherLeeren } from './lib/kurzspeicher.js';
 import { serveAsset } from './lib/assets.js';
 import { isRackPath, serveRack } from './lib/rack.js';
 import { registerAuth } from './api/auth.js';
@@ -100,6 +103,11 @@ export async function handleApi(req, res) {
     const problems = configProblems();
     if (problems.length) throw new HttpError(503, 'Die Umgebung ist noch nicht vollständig eingerichtet.', { hinweis: problems.join(' '), code: 'einrichtung' });
     if (pathname === '/api/status' && ['GET', 'HEAD'].includes(req.method)) { statusRoute(req, res); return; }
+    // Vorfilter: Fluten aus einer Adresse kosten die Datenbank nichts (abschaltbar nur für automatische Tests)
+    if (process.env.VORFILTER_AUS !== '1') {
+      const warten = vorfilter(clientIp(req), !['GET', 'HEAD'].includes(req.method));
+      if (warten) { res.setHeader('Retry-After', String(warten)); throw new HttpError(429, 'Gerade kommen sehr viele Anfragen von Ihrem Anschluss.', { hinweis: `Bitte in ${warten} Sekunden erneut versuchen.`, code: 'zu_viele' }); }
+    }
 
     // 2b Zugangsschutz: zuerst ohne Datenbank (Signatur/Ablauf), erst danach Datenbank öffnen
     const open = GATE_OPEN.has(pathname);
@@ -134,7 +142,10 @@ export async function handleApi(req, res) {
     const m = router.match(req.method, pathname);
     if (!m) throw new HttpError(404, 'Diese Schnittstelle gibt es nicht.', { code: 'unbekannt' });
     if (m.wrongMethod) throw new HttpError(405, 'Diese Aktion ist hier nicht erlaubt.', { code: 'methode' });
+    // Ändert ein Mitarbeiter etwas (Produkt veröffentlichen, Status, Kundensicht …), sehen Gäste es sofort: Kurzspeicher leeren
+    if (user?.kind === 'staff' && !['GET', 'HEAD'].includes(req.method)) kurzspeicherLeeren();
     await m.route.handler(req, res, { user, params: m.params, query: url.searchParams });
+    if (user?.kind === 'staff' && !['GET', 'HEAD'].includes(req.method)) kurzspeicherLeeren();
   } catch (err) {
     const e = dbUnavailable(err) ? new HttpError(503, 'Der Dienst ist gerade stark ausgelastet oder kurz nicht erreichbar.', { hinweis: 'Bitte in einer Minute erneut versuchen. Ihre bisherigen Eingaben bleiben im Browser erhalten.', code: 'nicht_verfuegbar' }) : err;
     if (!(err instanceof HttpError) || err.status >= 500) console.error(new Date().toISOString(), req.method, pathname, err);

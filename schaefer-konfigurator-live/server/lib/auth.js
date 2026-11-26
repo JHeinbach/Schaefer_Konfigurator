@@ -70,7 +70,9 @@ export function passwordProblem(pw, email = '') {
   return '';
 }
 export const normEmail = e => String(e || '').trim().toLowerCase();
-export const validEmail = e => /^[^@\s<>"']{1,64}@[^@\s<>"']+\.[a-z]{2,}$/i.test(String(e || '')) && String(e).length <= 160;
+// Nur übliche Adresszeichen: keine Kommas, Semikolons, Klammern oder Anführungszeichen – an denen könnte ein Mail-Parser
+// weitere Empfänger „finden“ (vgl. Nodemailer-Hinweise GHSA-8c8m-p3m8-cjg8, GHSA-m943-m63m-w62w, GHSA-85x2-q946-cp5h)
+export const validEmail = e => /^[A-Za-z0-9.!#$%&*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[a-z]{2,}$/i.test(String(e || '')) && String(e).length <= 160;
 
 /* ---------------------------------------------------------------------
    3. Sitzungen

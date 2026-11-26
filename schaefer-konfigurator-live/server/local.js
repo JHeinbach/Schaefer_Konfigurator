@@ -26,6 +26,7 @@ import { handleApi, gateOk } from './app.js';
 import { isRackPath } from './lib/rack.js';
 import { buildKonfigurator, needsBuild } from '../tools/build-konfigurator.mjs';
 import { holeDaten, readStand } from '../tools/daten-holen.mjs';
+import { seitenCsp } from '../betriebseinrichtung/server/csp.js';
 
 const PUBLIC = path.join(ROOT, 'public');
 const SHARED = path.join(ROOT, 'shared');
@@ -74,6 +75,7 @@ function serveHtmlWithHinweis(req, res, page, opts) {
   const embedded = /[?&]editorVorschau=1/.test(req.url || '');
   const html = fs.readFileSync(file, 'utf8').replace(/<body[^>]*>/i, m => embedded ? m : m + hinweis());
   securityHeaders(res, { ...opts, html: true });
+  if (page.startsWith(BE_URL)) res.setHeader('Content-Security-Policy', seitenCsp(html));   // wie vercel.json
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(req.method === 'HEAD' ? undefined : html);
   return true;

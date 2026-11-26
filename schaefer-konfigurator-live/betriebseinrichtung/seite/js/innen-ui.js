@@ -61,7 +61,8 @@ export function createInnenUI(o) {
   const schalter = (name, text, an) => `<button type="button" class="schalter il-schalter" role="switch" aria-checked="${an}" data-il="${name}"><span>${text}</span><i aria-hidden="true"></i></button>`;
   function html() {
     const innen = o.innen(), esc = o.esc;
-    const kiKarte = `<button type="button" class="il-ki" data-il="ki"${o.kiDa() === false ? ' hidden' : ''}><span class="il-ki-ic">${KI}</span><span><b>Mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen am aktuellen.</small></span></button>`;
+    // KI nur für angemeldete Mitarbeiter (kostet je Aufruf); sonst ein schlichter Hinweis ohne Verweis
+    const kiKarte = o.kiDa() === false ? '<p class="il-text klein">Spind mit KI: nach der Anmeldung im Mitarbeiterbereich verfügbar.</p>' : `<button type="button" class="il-ki" data-il="ki"><span class="il-ki-ic">${KI}</span><span><b>Mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen am aktuellen.</small></span></button>`;
     const modus = `<div class="seg il-modus" role="group" aria-label="Ausführung" style="--n:2;--i:${innen ? 1 : 0}"><i aria-hidden="true"></i><button type="button" data-il="standard" aria-pressed="${!innen}">Standard</button><button type="button" data-il="frei" aria-pressed="${!!innen}">Frei einteilen</button></div>`;
     if (!innen) {
       const text = o.fach() === 'halb' ? 'Zwei Fächer übereinander, je mit Kleiderstange und Garderobenhaken.' : 'Hutboden oben, darunter Kleiderstange mit drei Garderobenhaken – ganze Höhe für lange Kleidung.';
