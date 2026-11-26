@@ -6,7 +6,9 @@
    (/shared/engine.js); die 3D-Ansicht setzt bausatz.js aus echten CAD-Teilen zusammen, angezeigt von der gemeinsamen
    Bühne (product-stage.js). Die Anfrage geht über /api/anfrage: Vorgang im Mitarbeiterbereich, E-Mail an den Vertrieb
    und Eingangsbestätigung an den Kunden.
-   Zwei Ansichten derselben Inhalte: „Schritt für Schritt“ (Standard) und „Alles untereinander“ – Umschalter im Fuß.
+   Zwei Ansichten derselben Inhalte: „Schritt für Schritt“ (Standard) und „Alles untereinander“.
+   Schneller Start: das erste Bild entsteht in einfacher Qualität, gut eine Sekunde später schaltet die Bühne auf die gewählte
+   Qualität (meist „Hoch“) – der Spind ist sofort da und wird dann sichtbar feiner.
    Inhalt
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene, Maße,
      schwebendes Fenster, Rahmung; Rückgängig, Merkliste, Vorlagen und Raumplaner: extras.js)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl
@@ -27,6 +29,7 @@ import { createExtras } from './extras.js';
 import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { createInnenUI } from './innen-ui.js';
 import { createSpindKi } from './ki.js';
+import { auswahlAufruesten } from '/assets/js/auswahl.js';   // einheitliche Auswahlmenüs statt der eingebauten von macOS/Windows
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -94,7 +97,8 @@ function speichern(blob, name) { const a = document.createElement('a'); a.href =
 
 /* ---------- 2. Zustand und Adresse ---------- */
 const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, skizze: '' };
-const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
+const QUALITAETEN = ['standard', 'high', 'ultra'];
+const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: QUALITAETEN.includes(LS.get('ks-qualitaet')) ? LS.get('ks-qualitaet') : 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
   S.ev = ev; S.werte = { ...ev.values };
@@ -150,7 +154,7 @@ const aufbauWerte = (w = zustand()) => auswahlAus(w, UI.inhalt);
 const GFX = (() => {
   const M = {}; let aniso = 8;
   return {
-    quality: { level: ['standard', 'high', 'ultra'].includes(UI.qualitaet) ? UI.qualitaet : 'high' }, M,
+    quality: { level: 'standard' }, M,   // Schnellstart: erst einfach, dann die gewählte Qualität (qualitaetNachziehen)
     init(r) { aniso = r.capabilities.getMaxAnisotropy(); initKit(r); kitMaterials(); },
     defineMaterials() {
       M.dimLine = new THREE.LineBasicMaterial({ color: '#009FE3', depthTest: false, transparent: true });
@@ -233,12 +237,25 @@ async function umbauen() {
   S.masse = gruppe.userData.masse; S.gruppe = gruppe; R.punkte = punkte;
   if (ersterAufbau) {
     ersterAufbau = false;
-    Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true);
+    Stage.applyShot('hero', { dur: 0 }); Stage.setMode('3d'); Stage.ready(); rahmenMerken(); drehHinweis(true); qualitaetNachziehen();
   } else rahmen(700);
   if (S.tueren) Stage.doors('all', true); else if (R.offen) R.offen = Stage.Doors.list.some(x => x.target > 0.5);
   masseZeichnen(true);
   zusammenfassungAktualisieren();
   Float?.check();
+}
+/* Schneller Start: Das erste Bild rechnet die Bühne in einfacher Qualität (Pixeldichte 1, ohne Umgebungsverdeckung, kleine
+   Schattenkarte) – so steht der Spind sofort da. Gut eine Sekunde später (Beispielbestückung möglichst schon geladen) schaltet
+   sie auf die gewählte Qualität; das Standbild blendet weich über. Wählt jemand vorher selbst, gilt seine Wahl. */
+let qualitaetGewaehlt = false;
+function qualitaetNachziehen() {
+  if (GFX.quality.level === UI.qualitaet) return;
+  setTimeout(async () => {
+    await Promise.race([S.bausatz?.inhaltVersprechen || Promise.resolve(), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
+    await aufbauFertig();
+    if (qualitaetGewaehlt || !Stage || GFX.quality.level === UI.qualitaet) return;
+    GFX.quality.level = UI.qualitaet; Stage.applyQuality(); bildAktualisieren();
+  }, 1100);
 }
 const inhaltNachladen = () => S.bausatz?.inhaltLaden().then(() => {
   if (!UI.inhalt) return;
@@ -310,7 +327,7 @@ function szeneZeichnen() {
     ? `<div class="ll">${ld('mappe', ICON.mappe, 'Bildermappe', 'Elf Ansichten als ZIP')}${ld('png4k', ICON.bild, 'Bild in 4K', 'Aktueller Blickwinkel')}${ld('png8k', ICON.bild, 'Bild in 8K', 'Für Druck und Großformat')}${ld('glb', ICON.wuerfel, '3D-Modell', 'GLB, vereinfacht')}${ld('usdz', ICON.ar, istIOS() ? 'In AR ansehen' : 'AR-Modell', istIOS() ? 'Im Raum aufstellen' : 'Für iPhone und iPad')}</div>`
     : `<div class="sz-gruppe"><div class="sz-l"><span>Hintergrund</span><b>${u.t}</b></div><div class="sz-bgs">${UMGEBUNGEN.map(x => `<button type="button" class="sz-bg" data-umgebung="${x.k}" aria-pressed="${UI.umgebung === x.k}" aria-label="${x.t}" title="${x.t}"><i style="background:${x.bg}"></i></button>`).join('')}</div></div>
       ${schalter('masse', 'Bemaßung', UI.masse)}${schalter('inhalt', 'Beispielbestückung', UI.inhalt)}
-      <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), GFX.quality.level, 'Darstellungsqualität')}</div>`;
+      <div class="sz-zeile"><span>Qualität</span>${seg('qualitaet', Object.entries(QUALITAET), UI.qualitaet, 'Darstellungsqualität')}</div>`;
   // Neu zeichnen, ohne den Tastaturfokus zu verlieren
   const akt = document.activeElement, merk = akt && akt.closest('#szene') ? ['tab', 'umgebung', 'qualitaet', 'masse', 'inhalt'].map(k => [k, akt.dataset[k]]).find(([, v]) => v !== undefined) : null;
   $('#szene').innerHTML = `<div class="sz-kopf">${seg('tab', [['darstellung', 'Darstellung'], ['laden', 'Herunterladen']], tab, 'Bereich')}<button type="button" class="sz-zu" data-szene-zu aria-label="Schließen">${ICON.x}</button></div><div class="sz-inhalt">${inhalt}</div>`;
@@ -355,7 +372,7 @@ function buehneStarten() {
     else if (t.dataset.umgebung) umgebungSetzen(t.dataset.umgebung);
     else if (t.dataset.masse !== undefined) { UI.masse = t.dataset.masse === '1'; masseZeichnen(); rahmen(500); szeneZeichnen(); }
     else if (t.dataset.inhalt !== undefined) { UI.inhalt = t.dataset.inhalt === '1'; LS.set('ks-inhalt', UI.inhalt ? '1' : '0'); if (UI.inhalt) inhaltNachladen(); else bauPlanen(); szeneZeichnen(); }
-    else if (t.dataset.qualitaet) { GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); toast(`Darstellungsqualität: ${QUALITAET[t.dataset.qualitaet]}${t.dataset.qualitaet === 'standard' ? ' – schont ältere Grafikkarten' : t.dataset.qualitaet === 'ultra' ? ' – maximale Detailtiefe' : ''}`); }
+    else if (t.dataset.qualitaet) { qualitaetGewaehlt = true; GFX.quality.level = UI.qualitaet = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); toast(`Darstellungsqualität: ${QUALITAET[t.dataset.qualitaet]}${t.dataset.qualitaet === 'standard' ? ' – schont ältere Grafikkarten' : t.dataset.qualitaet === 'ultra' ? ' – maximale Detailtiefe' : ''}`); }
   });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#szene, #szeneKnopf')) szeneOffen(false); });
   $('#vollbild').addEventListener('click', () => {
@@ -408,7 +425,9 @@ function vorschauStarten() {
 const vertrieb = () => document.documentElement.dataset.modus === 'vertrieb';
 /** Raumplaner nur in der Vertriebsansicht: Kunden planen keine Räume (Kopfzeile ohne Verweis) */
 const RAUM_KNOPF = '<a class="kopf-raum" href="/raum" title="Grundriss hochladen und Räume planen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M11 4v7M11 15v5M11 11h4M19 11h2"/></svg><span>Raumplaner</span></a>';
-function kopfWege() { $('.kopf-raum')?.remove(); if (vertrieb()) $('.kopf-wege')?.insertAdjacentHTML('afterbegin', RAUM_KNOPF); }
+/** Dezente Marke im Kopf, solange die Vertriebsansicht läuft (Klick beendet sie) */
+const VERTRIEB_MARKE = '<button type="button" class="vertrieb-marke" data-modus-wahl="kunde" title="Vertriebsansicht beenden"><i aria-hidden="true"></i>Vertrieb<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>';
+function kopfWege() { $('.kopf-raum')?.remove(); $('.vertrieb-marke')?.remove(); if (vertrieb()) $('.kopf-wege')?.insertAdjacentHTML('afterbegin', VERTRIEB_MARKE + RAUM_KNOPF); }
 /** Ansicht setzen (nur nach Prüfung durch den Server, siehe modusWahl); still = ohne Hinweis (beim Laden) */
 function modusSetzen(m, { still = false } = {}) {
   const id = S.schritte[S.schritt]?.id;
@@ -419,8 +438,8 @@ function modusSetzen(m, { still = false } = {}) {
   S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
   zeichnen(); if (!still) toast(vertrieb() ? 'Vertriebsansicht freigeschaltet.' : 'Kundenansicht.');
 }
-/* Umschalter im Fuß: in die Vertriebsansicht nur mit dem Entwicklerpasswort (Server prüft, setzt ein eigenes Cookie);
-   zurück zur Kundenansicht beendet die Freischaltung – das nächste Umschalten fragt wieder */
+/* Kleiner Knopf „Vertrieb“ unten im Fuß: in die Vertriebsansicht nur mit dem Entwicklerpasswort (Server prüft, setzt ein eigenes
+   Cookie); „Vertrieb ×“ im Kopf bzw. „Vertriebsansicht beenden“ im Fuß beendet die Freischaltung – das nächste Umschalten fragt wieder */
 async function modusWahl(m) {
   if (m === (vertrieb() ? 'vertrieb' : 'kunde')) return;
   if (m === 'kunde') { await api('/api/vertrieb', { method: 'DELETE' }).catch(() => {}); modusSetzen('kunde'); return; }
@@ -445,15 +464,26 @@ function innenSetzen(innen, { still = false } = {}) {
   S.innen = innen ? breitenAngleichen(innenBereinigen(innen)) : null;
   merkenSonder();
   fachAngleichen(); S.gesendet = null; adresseSchreiben(); bauPlanen();
+  innenZeichnen();
+}
+/** Nur das Bedienfeld der Sonderausführung neu zeichnen; der Tastaturfokus bleibt auf demselben Bedienelement
+    (bei Auswahlmenüs auf dem Knopf aus auswahl.js) */
+const FOKUS_MERKMALE = ['data-il-h', 'data-il-farbe', 'data-il-schloss', 'data-il-tab', 'data-il-tuer', 'data-il-breite', 'data-il-wandfach', 'data-il-neu', 'data-il-abteil', 'data-il'];
+function innenZeichnen() {
   const el = $('.il'); if (!el) { zeichnen(); return; }
-  const a = document.activeElement, fokus = a?.closest('.il') ? (a.dataset.ilH !== undefined ? `[data-il-h="${a.dataset.ilH}"]` : a.dataset.ilWand ? `[data-il-wand="${a.dataset.ilWand}"]` : a.dataset.ilFarbe ? `[data-il-farbe="${a.dataset.ilFarbe}"]` : null) : null;
+  let a = document.activeElement;
+  if (a?.classList.contains('aw-knopf') && a.previousElementSibling?.tagName === 'SELECT') a = a.previousElementSibling;
+  const merkmal = a?.closest('.il') ? FOKUS_MERKMALE.find(k => a.hasAttribute(k)) : null;
+  const ziel = merkmal ? `${a.tagName.toLowerCase()}[${merkmal}="${CSS.escape(a.getAttribute(merkmal))}"]` : null;
   el.outerHTML = Innen.html();
-  if (fokus) $(fokus)?.focus({ preventScroll: true });
+  const neu = $('.il'); auswahlAufruesten(neu);
+  const z = ziel && $(ziel, neu); if (!z) return;
+  (z.tagName === 'SELECT' && z.nextElementSibling?.classList.contains('aw-knopf') ? z.nextElementSibling : z).focus({ preventScroll: true });
 }
 const Innen = createInnenUI({
   esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
   farben: () => ({ korpus: S.werte.gehaeusefarbe, tuer: S.werte.tuerfarbe }),
-  setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
+  setzen: (i, o) => innenSetzen(i, o), zeichnen: () => innenZeichnen(), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
   standardAnzahl: anzahlenErlaubt, vertrieb,
   // Anzahl ändern: neue Abteile wie das letzte; geht die Zahl auch ohne Anfrage, folgt das Merkmal
   abteile(n) {
@@ -489,7 +519,8 @@ const Ki = createSpindKi({
     else toast(r.zusammenfassung || (modus === 'neu' ? 'Spind erstellt.' : 'Spind geändert.'));
   },
 });
-const kiKarte = () => (!vertrieb() || Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen.</small></span></button>`);
+// Vertrieb: dezenter KI-Knopf über der Auswahl (kein Kasten – eine schmale Pille mit feinem Verlauf)
+const kiKarte = () => (!vertrieb() || Ki.da() === false ? '' : `<div class="ki-zeile"><button type="button" class="ki-pill" data-akt="ki" title="Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Mit KI erstellen</span></button></div>`);
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
 const istIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -694,8 +725,8 @@ function abschnittHtml(s, i, neu = false) {
   const liste = listeAn();
   const kopf = liste
     ? `<div class="karte-kopf"><span class="nr">${zwei(i + 1)}</span><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2><span class="karte-wahl">${esc(auswahlText(s))}</span></div>`
-    : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
-  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum && vertrieb() ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
+    : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2>${i === 0 && s.merkmale.length ? kiKarte() : ''}</div>`;
+  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum && vertrieb() ? Extras.raumHtml() : '') + (liste ? kiKarte() : '') + Extras.vorlagenHtml() : '';
   // Abteile und Breiten der Sonderausführung weichen vom Merkmal ab: hier sagen, wo sie eingestellt werden
   const bs = S.innen ? innenBreiten(S.innen, S.werte.abteilbreite) : [];
   const abweichend = s.id === 'masse' && S.innen && (bs.length !== Number(S.werte['anzahl-abteile']) || bs.some(b => b !== Number(S.werte.abteilbreite)));
@@ -973,6 +1004,7 @@ function bedienungBinden() {
   document.addEventListener('click', e => { if (e.target.closest('.il') && Innen.klick(e)) e.stopImmediatePropagation(); }, true);
   document.addEventListener('change', e => { if (e.target.closest('.il')) Innen.eingabe(e); });
   document.addEventListener('keydown', e => {
+    if (e.target.closest?.('.il') && Innen.taste(e)) return;
     if (e.key === 'Enter' && e.target.matches?.('.il [data-il-h]')) { e.preventDefault(); Innen.eingabe(e); }
     // Abteil in der Übersicht per Tastatur wählen (SVG-Gruppe mit role="button")
     else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.il-ue [data-il-abteil]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
@@ -1034,7 +1066,7 @@ function bedienungBinden() {
 
 /* ---------- 9. Start ---------- */
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, innenSetzen: (i, o) => innenSetzen(i, o), Innen: () => Innen, Ki: () => Ki, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, GFX, modus: m => modusSetzen(m), innenSetzen: (i, o) => innenSetzen(i, o), Innen: () => Innen, Ki: () => Ki, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }

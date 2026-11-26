@@ -121,7 +121,7 @@ export function registerPublic(r) {
     const innen = MIT_SONDER.has(def.id) && typeof b.innen === 'string' && b.innen ? innenAusKurz(b.innen.slice(0, 4000)) : null;
     if (innen) innen.abteile.forEach(a => { if (a.breite === Number(ev.values.abteilbreite)) a.breite = 0; });
     if (innen && !istStandard(innen, String(ev.values.fachhoehe), ev.values['anzahl-abteile'])) {
-      sendJson(res, 200, { nummer: await catalog.registerSonderCode(def, ev, innenKurz(innen), nummer), basis: nummer, typenschluessel: ev.numbers.typeKey, sonder: true });
+      sendJson(res, 200, { nummer: await catalog.registerSonderCode(def, ev, innenKurz(innen, { gruppen: false }), nummer), basis: nummer, typenschluessel: ev.numbers.typeKey, sonder: true });
       return;
     }
     sendJson(res, 200, { nummer, typenschluessel: ev.numbers.typeKey });
