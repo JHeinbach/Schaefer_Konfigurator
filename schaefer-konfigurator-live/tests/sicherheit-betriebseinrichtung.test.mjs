@@ -41,6 +41,8 @@ test('Seite: strenge CSP überall gleich, nur die Importmap als Inline-Skript, k
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/, 'keine Inline-Skripte erlaubt');
   assert.match(csp, /connect-src 'self' data: blob:;/, 'Daten gehen nur an den eigenen Server');
   const vercel = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  // Vercel lehnt das Deployment ab, wenn includeFiles länger als 256 Zeichen ist (steht nicht im öffentlichen Schema)
+  for (const [f, c] of Object.entries(vercel.functions || {})) assert.ok(!c.includeFiles || c.includeFiles.length <= 256, `${f}: includeFiles ${c.includeFiles.length} Zeichen`);
   for (const src of ['/', '/kleiderspind', '/betriebseinrichtung']) {
     const r = vercel.headers.find(h => h.source === src);
     assert.equal(r?.headers.find(x => x.key === 'Content-Security-Policy')?.value, csp, `vercel.json ${src}`);

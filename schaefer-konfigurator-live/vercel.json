@@ -8,7 +8,7 @@
   "trailingSlash": false,
   "regions": ["fra1"],
   "functions": {
-    "api/index.js": { "maxDuration": 300, "includeFiles": "{rack/**,betriebseinrichtung/server/**,betriebseinrichtung/gemeinsam/**,data/seed/**,data/ki-import/**,shared/**,supabase/migrations/**,supabase/legacy/**,server/certs/**,server/fonts/**,public/assets/img/schaefer-*-logo.png,node_modules/draco3dgltf/*.wasm}" }
+    "api/index.js": { "maxDuration": 300, "includeFiles": "{rack/**,betriebseinrichtung/**,data/seed/**,data/ki-import/**,shared/**,supabase/migrations/**,supabase/legacy/**,server/certs/**,server/fonts/**,public/assets/img/schaefer-*-logo.png,node_modules/draco3dgltf/*.wasm}" }
   },
   "rewrites": [
     { "source": "/api/:pfad*", "destination": "/api?__pfad=api/:pfad*" },

@@ -17,7 +17,7 @@ Der Konfigurator ist mehrschichtig abgesichert. Jede Schicht fängt etwas andere
    - Fehlermeldungen ohne interne Details
 5. **Kostenrisiken:** Die KI nutzen nur angemeldete Mitarbeiter, mit einem Gesamtdeckel. Anfrage-E-Mails sind je Empfängeradresse gedeckelt.
 
-**Was das nicht leisten kann:** Gegen einen großen verteilten Angriff aus tausenden Adressen hilft nur der Schutz der Plattform davor. Das sind Einstellungen im Vercel-Dashboard, siehe Abschnitt 5. Kein System ist „bombensicher“. Ziel und Stand sind: Kein bekannter Angriffsweg führt zu Datenabfluss, Absturz oder unkontrollierten Kosten.
+**Was das nicht leisten kann:** Gegen einen großen verteilten Angriff aus tausenden Adressen hilft nur der Schutz vor dem Server: heute Vercel, später der DDoS-Schutz bei rease plus Reverse-Proxy, siehe Abschnitte 5 und 7. Kein System ist „bombensicher“. Ziel und Stand sind: Kein bekannter Angriffsweg führt zu Datenabfluss, Absturz oder unkontrollierten Kosten.
 
 ## 2. Was eingebaut ist
 
@@ -106,7 +106,7 @@ Alle 392 Tests des Projekts laufen grün (`npm test`), dazu `npm run typecheck`,
 
 | Risiko | Warum | Was zu tun ist |
 |---|---|---|
-| **Großer verteilter Angriff (DDoS) aus vielen Adressen** | Der Vorfilter zählt je Adresse und je Server-Instanz. Tausende Adressen umgehen ihn, und jeder Aufruf der Schnittstellen startet eine Vercel-Funktion. | **Jakob im Vercel-Dashboard** (Firewall): Rate-Limit-Regel für `/api/*` (z. B. 100 Aufrufe je 10 s und Adresse); bei einem Angriff „Attack Challenge Mode“ einschalten; Bot-Schutz aktivieren; unter „Spend Management“ eine Kostengrenze für Funktionen setzen. Statische Seiten fängt das CDN ohnehin ab. |
+| **Großer verteilter Angriff (DDoS) aus vielen Adressen** | Der Vorfilter zählt je Adresse und je Server-Instanz. Tausende Adressen umgehen ihn. | Solange es auf Vercel läuft: Firewall-Regel für `/api/*` und Kostengrenze im Vercel-Dashboard. Auf dem eigenen Server bei rease: siehe Abschnitt 7. |
 | KI-Kosten bei gestohlenem Mitarbeiterkonto | Der Deckel liegt bei 200 je 15 Minuten (rund 1 Cent je Aufruf). | **Jakob in Google Cloud:** Budget-Warnung und Tageskontingent für den Gemini-Schlüssel setzen. |
 | Bots im Anfrageformular | Honigtopf und Drosseln stoppen Massen, aber nicht jeden einzelnen Bot. | Bei Bedarf Vercel BotID oder ein unsichtbares Captcha ergänzen (Entscheidung Datenschutz/Komfort). |
 | Einbettung in die große Website | `frame-ancestors 'self'` verbietet das Einbetten per iframe auf einer anderen Domain. | Soll der Konfigurator per iframe auf `schaefer-betriebseinrichtungen.com` laufen, muss diese Domain in CSP und `X-Frame-Options` freigegeben werden. Bei einem Link oder einer Subdomain bleibt alles, wie es ist. |
@@ -124,3 +124,21 @@ Alle 392 Tests des Projekts laufen grün (`npm test`), dazu `npm run typecheck`,
 - [ ] Testanfrage über die Live-Seite, Eingang beim Vertrieb prüfen
 - [ ] Bei Einbettung per iframe: Domain freigeben (Abschnitt 5)
 - [ ] `npm audit` vor jedem Release
+
+## 7. Später auf dem eigenen Server bei rease
+
+Der Konfigurator soll später nicht auf Vercel laufen, sondern auf einem eigenen Server bei rease. **Alle Schutzmaßnahmen aus Abschnitt 2 stecken in der Anwendung selbst** und ziehen mit um: Vorfilter, Drosseln, KI nur für Mitarbeiter, Eingabeprüfung, E-Mail-Schutz und Kurzspeicher. Auch die strenge CSP setzt der Node-Server schon selbst (`server/local.js`), nicht nur `vercel.json`.
+
+Was Vercel heute zusätzlich übernimmt, muss auf dem eigenen Server **davor** stehen:
+
+| Heute (Vercel) | Eigener Server |
+|---|---|
+| CDN liefert die Seite aus, fängt Fluten auf statische Dateien ab | Reverse-Proxy (z. B. nginx oder Caddy) liefert `public/` direkt aus, mit Zwischenspeicher |
+| Netz-DDoS-Schutz der Plattform | **DDoS-Schutz des Rechenzentrums von rease** (bei rease erfragen: Filterung auf Netzebene, Kapazität); bei Bedarf ein vorgeschalteter Dienst |
+| Firewall-Regeln | Im Proxy: Rate-Limit je Adresse für `/api/*` (nginx `limit_req`), Verbindungslimit (`limit_conn`), kurze Zeitlimits für langsame Verbindungen (Slowloris), maximale Anfragegröße 5 MB |
+| HTTPS und Zertifikate | Im Proxy (z. B. Let's Encrypt), HTTP auf HTTPS umleiten; in der App `SECURE_COOKIES=1` setzen (sonst fehlen HSTS und sichere Cookies) |
+| Kostengrenze für Funktionen | entfällt (eigene Hardware); dafür Auslastung und Speicher überwachen, Prozess bei Absturz automatisch neu starten (z. B. systemd) |
+
+**Wichtige Falle beim Umzug:** Hinter einem Reverse-Proxy sieht der Node-Server bei jeder Anfrage nur die Adresse des Proxys. Die App vertraut den Kopfzeilen `X-Forwarded-For`/`X-Real-IP` heute nur auf Vercel (`server/lib/auth.js` `clientIp`). Ohne Anpassung würden Vorfilter und Drosseln **alle Besucher als einen einzigen** zählen und nach wenigen Anfragen alle aussperren. Beim Umzug braucht es deshalb eine Einstellung „vertrauenswürdiger Proxy“: Nur dann wird die Adresse aus der Kopfzeile des eigenen Proxys gelesen, und der Proxy muss diese Kopfzeile selbst setzen und eingehende überschreiben.
+
+Außerdem ist `server/local.js` heute ein Entwicklungsserver: Er zeigt die Hinweisleiste „Lokale Testdatenbank“ und nutzt ohne `DATABASE_URL` die lokale PGlite-Datenbank. Für den Betrieb braucht es einen Produktionsmodus ohne Hinweisleiste, mit der echten Datenbank.
