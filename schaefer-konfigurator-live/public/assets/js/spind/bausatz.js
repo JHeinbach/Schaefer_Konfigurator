@@ -150,6 +150,14 @@ function jacke(B, art, w, gespiegelt, groesse = 1) {
 }
 
 /* ---------- 4. Aufbau ---------- */
+/** Merkmale des Produkts „kleiderspind-ba26“ → Auswahl für aufbauen() */
+export const auswahlAus = (w = {}, inhalt = false) => ({
+  breite: w.abteilbreite === '400' ? 400 : 300,
+  anzahl: Math.min(4, Math.max(2, Number(w['anzahl-abteile']) || 3)),
+  unterbau: ['bodenstehend', 'fuesse', 'sockel', 'sitzbank'].includes(w.unterbau) ? w.unterbau : 'bodenstehend',
+  fach: w.fachhoehe === 'halb' ? 'halb' : 'durchgehend',
+  gehaeuse: w.gehaeusefarbe || '7035', tuer: w.tuerfarbe || '7035', inhalt,
+});
 export const UNTERBAU_HOEHE = { bodenstehend: 0, sockel: 0.1, fuesse: 0.15 };
 const TREFFER = new THREE.MeshBasicMaterial({ name: 'Trefferkörper', visible: false });
 const SOCKEL = 0.1, TUER_WINKEL = THREE.MathUtils.degToRad(100);

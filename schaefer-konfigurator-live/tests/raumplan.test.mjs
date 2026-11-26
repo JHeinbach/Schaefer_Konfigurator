@@ -109,3 +109,25 @@ test('Zusammenfassung und Nummerierung', () => {
   const alle = [...nr.values()].flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)).sort((a, b) => a - b);
   assert.deepEqual(alle, Array.from({ length: 17 }, (_, i) => i + 1));
 });
+
+test('Grundriss bearbeiten: Zwischenwände und Öffnungen folgen der Kontur', async () => {
+  const B = await import('../shared/raum-bearbeiten.js');
+  const r = R.raumAusVorlage('rechteck', { B: 8000, T: 6000 });
+  const w = B.innenwandNeu(r, { x: 5000, y: 0 }, { x: 5000, y: 6000 }), q = B.innenwandNeu(r, { x: 5000, y: 3000 }, { x: 8000, y: 3000 });
+  B.oeffnungNeu(r, B.oeffnungVorschlag(r, { x: 6500, y: 3040 }, { art: 'tuer' }));
+  const tuer = r.oeffnungen[0], mitteVorher = R.oeffnungenGeometrie(r)[0].mitte;
+  B.aussenwandVerschieben(r, 1, -1000);                       // rechte Wand 1 m nach außen
+  assert.equal(r.punkte[1].x, 9000); assert.equal(q.b.x, 9000); assert.equal(w.b.y, 6000);
+  assert.deepEqual(R.oeffnungenGeometrie(r)[0].mitte, mitteVorher); assert.equal(tuer.wand, 2);
+  B.innenwandVerschieben(r, w.id, -500, 0);                   // Querwand hängt an der verschobenen Wand
+  assert.equal(q.a.x, 4500);
+  B.eckeEinfuegen(r, 0); assert.equal(tuer.wand, 3, 'Öffnung zählt die neue Ecke mit');
+  B.eckeEntfernen(r, 1); assert.equal(tuer.wand, 2);
+  const a = B.wandAbstaende(r, q.id); assert.equal(Math.round(a[0].abstand + a[1].abstand + 115), 6000);
+  B.wandAbstandSetzen(r, q.id, a[0].seite, 2000); assert.equal(Math.round(B.wandAbstaende(r, q.id)[0].abstand), 2000);
+  B.innenwandEntfernen(r, q.id); assert.equal(r.oeffnungen.length, 1);
+  // Produkt vor einer Zwischenwand: rastet auf ihrer Seite ein, hindurch wird gemeldet
+  const f = R.fangen({ raum: r, elemente: [], typen: T }, { x: 4700, y: 2000, rot: 0, typ: 'a' });
+  assert.ok(Math.abs(f.x - 4557.5) < 0.1 && f.rot === 270);
+  assert.ok(R.pruefen(r, [{ id: 'x', typ: 'a', x: 4500, y: 2000, rot: 0 }], T).befunde.some(b => b.art === 'wand'));
+});

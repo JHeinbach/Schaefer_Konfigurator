@@ -11,14 +11,15 @@
 <link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
 <link rel="stylesheet" href="/assets/css/raum.css">
-<meta name="theme-color" content="#F5F7F9">
+<link rel="stylesheet" href="/assets/css/raum-plan.css">
+<meta name="theme-color" content="#FFFFFF">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
 </head>
 <body>
 <header class="gh">
   <button class="gh-menu" id="btnProjekte" type="button" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Projekte</span></button>
-  <a class="gh-logo" href="/konfigurator?p=spind" title="Zum Konfigurator"><span class="gh-word"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195"></span><span>Raumplaner</span></a>
+  <a class="gh-logo" href="/" title="Zum Konfigurator"><span class="gh-word"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="SCHÄFER Betriebseinrichtungen" width="983" height="195"></span><span>Raumplaner</span></a>
   <div class="gh-r">
     <button id="btnUndo" type="button" title="Rückgängig" aria-label="Rückgängig" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button id="btnRedo" type="button" title="Wiederholen" aria-label="Wiederholen" disabled><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
@@ -49,6 +50,7 @@
       </div>
       <div class="rp-werkzeuge" id="werkzeuge"></div>
     </div>
+    <div class="rp-werkzeugleiste" id="werkzeugleiste" role="toolbar" aria-label="Werkzeuge für den Grundriss" aria-orientation="vertical" hidden></div>
     <div class="rp-modus" id="modusband" hidden></div>
     <div class="rp-auswahl" id="auswahlLeiste" hidden></div>
     <nav class="rp-varianten" id="varianten" aria-label="Varianten"></nav>
@@ -59,7 +61,7 @@
   </section>
   <aside class="rp-panel" aria-label="Planung">
     <nav class="rp-schritte" id="schritte" role="tablist">
-      <button role="tab" data-schritt="raum"><b>1</b>Raum</button>
+      <button role="tab" data-schritt="raum"><b>1</b>Grundriss</button>
       <button role="tab" data-schritt="spinde"><b>2</b>Produkte</button>
       <button role="tab" data-schritt="aufstellen"><b>3</b>Aufstellen</button>
       <button role="tab" data-schritt="uebersicht"><b>4</b>Übersicht</button>

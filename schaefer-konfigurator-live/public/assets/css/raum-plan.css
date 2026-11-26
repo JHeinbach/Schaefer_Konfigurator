@@ -1,0 +1,139 @@
+/* ===================================================================
+   SCHÄFER Raumplaner – Grundriss-Editor, Startauswahl, Erkennung (wird nach raum.css eingebunden)
+   Inhalt
+     1. Angleichung an die SCHÄFER-Linie (Kopf, Bühne, Knöpfe)  2. Grundriss (Wände, Öffnungen, Räume, Einbauten)
+     3. Werkzeugleiste und Band  4. Spalte „Grundriss“ und Eigenschaften  5. Startauswahl  6. Erkennung prüfen  7. Schmale Bildschirme
+   =================================================================== */
+
+/* ---------- 1. SCHÄFER-Linie wie Kleiderspind und IT-Racks ---------- */
+:root { --bg: #FFFFFF; --bg-stage: #F1F3F5; --ink: #1A1A1A; --ink-2: #4D4D4D; --ink-3: #6E6E6E; --line: #E6E6E6; --line-2: #D6D6D6; --r-lg: 14px; --sh-fenster: 0 0 0 1px rgba(21,33,46,.06), 0 2px 6px rgba(15,23,32,.05), 0 18px 44px -18px rgba(15,23,32,.26); }
+body { letter-spacing: .01em; }
+.gh { background: #fff; box-shadow: 0 1px 0 var(--line); margin-bottom: 14px; }
+.gh-menu, .gh-r .gh-text { font-weight: 400; }
+.gh-r button, .gh-menu { border-radius: var(--r-pill); }
+.gh-r .gh-cta { border-radius: var(--r-pill); background: var(--brand); font-weight: 400; box-shadow: none; padding: 0 22px; }
+.gh-r .gh-cta:hover:not(:disabled) { background: var(--brand-ink); }
+.rp-buehne { box-shadow: var(--sh-fenster); }
+.rp-panel { box-shadow: var(--sh-fenster); }
+.rp-inhalt h2 { font-weight: 300; font-size: 24px; letter-spacing: .01em; }
+.rp-dialog .kopf h2, .rp-drawer header h2 { font-weight: 300; }
+.knopf { border-radius: var(--r-pill); font-weight: 400; }
+.knopf.primaer { background: var(--brand); box-shadow: none; }
+.knopf.primaer:hover:not(:disabled) { background: var(--brand-ink); }
+.knopf.zart { background: #fff; border-color: var(--line-2); }
+.knopf.zart:hover:not(:disabled) { background: var(--fill-3); }
+.knopf.gefahr:hover:not(:disabled) { background: var(--err-soft); border-color: transparent; }
+.rp-seg { background: rgba(255,255,255,.94); border-radius: var(--r-pill); box-shadow: 0 0 0 1px rgba(21,33,46,.06), var(--sh-sm); }
+.rp-seg button { border-radius: var(--r-pill); font-weight: 400; }
+.rp-seg button[aria-selected="true"], .rp-seg button[aria-pressed="true"] { background: var(--brand); color: #fff; box-shadow: none; }
+.rp-schritte button { font-weight: 400; }
+.rp-schritte button[aria-selected="true"] { font-weight: 600; }
+.wahl button { border-radius: 9px; font-weight: 400; }
+.wahl button[aria-pressed="true"] { background: #F5F5F5; color: var(--ink); font-weight: 600; border-color: var(--brand); }
+.knoepfe.fussreihe, .fussreihe { margin-top: 18px; }
+.textknopf { padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.feld .eingabe.achtung input { border-color: var(--warn); background: var(--warn-soft); }
+.feld input.ohne { padding-right: 12px; }
+.feldname { gap: 12px; } .feldname span { text-align: right; }
+
+/* ---------- 2. Grundriss ---------- */
+.rp-v2d { background: #F6F7F8; background-image: radial-gradient(rgba(21,33,46,.13) .8px, transparent 1px); background-size: 22px 22px; }
+.rp-wand { stroke: #3A424B; }
+.rp-aussenwand { stroke: transparent; cursor: move; }
+.rp-aussenwand:hover { stroke: rgba(0,159,227,.45); } .rp-aussenwand.sel { stroke: var(--brand); }
+.rp-boden { fill: #fff; pointer-events: none; }
+.rp-raum { fill: transparent; }
+[data-modus="raum"] .rp-raum { cursor: grab; } .rp-raum.sel { fill: var(--brand-soft); }
+.rp-innenwand { stroke: #3A424B; stroke-linecap: butt; pointer-events: none; }
+.rp-innenwand.leicht { stroke: #77818A; } .rp-innenwand.glas { stroke: #4F95B8; } .rp-innenwand.halbhoch { stroke: #77818A; }
+.rp-innenwand-kern { stroke: #fff; pointer-events: none; } .rp-innenwand.glas + .rp-innenwand-kern { stroke: #DDF0FA; }
+.rp-innenwand.sel { stroke: var(--brand); }
+.rp-innenwand-treffer { stroke: transparent; cursor: move; } .rp-innenwand-treffer:hover { stroke: rgba(0,159,227,.35); }
+.rp-luecke { fill: #fff; }
+.leibung { stroke: #3A424B; stroke-width: 10; }
+.rp-tuer line, .rp-tuer path { stroke: #59636C; }
+.rp-tuer .blatt { stroke-width: 34; stroke-linecap: butt; } .rp-tuer path { stroke-width: 8; stroke-dasharray: none; fill: rgba(0,159,227,.045); }
+.rp-tuer .leibung, .rp-durchgang .leibung, .rp-fenster .leibung { stroke: #3A424B; stroke-width: 10; stroke-dasharray: none; }
+.strich { stroke: #9AA2AB !important; stroke-width: 8 !important; stroke-dasharray: 60 40; }
+.rp-fenster .glas { fill: #E3F2FA; } .rp-fenster line { stroke: #59636C; stroke-width: 9; } .rp-fenster .mitte { stroke: #4F95B8; stroke-width: 12; }
+[data-modus="raum"] :is(.rp-tuer, .rp-fenster, .rp-durchgang, .rp-einbau, .rp-pfeiler) { cursor: move; }
+:is(.rp-tuer, .rp-fenster, .rp-durchgang):hover .treffer { fill: rgba(0,159,227,.14); }
+[data-modus="auswahl"] .treffer { fill: transparent !important; }
+:is(.rp-tuer, .rp-fenster, .rp-durchgang).sel .treffer { fill: rgba(0,159,227,.2); }
+:is(.rp-tuer, .rp-fenster, .rp-durchgang).sel :is(line, path) { stroke: var(--brand); }
+.rp-pfeiler { fill: #3A424B; stroke: none; } .rp-pfeiler.sel { fill: var(--brand); stroke: none; }
+.rp-einbau :is(.flaeche, ellipse, circle) { fill: #fff; stroke: #8C959D; stroke-width: 10; } .rp-einbau :is(line, path) { stroke: #A9B1B8; stroke-width: 8; fill: none; } .rp-einbau text { fill: #69727C; paint-order: stroke; stroke: #fff; stroke-width: 40; }
+.rp-einbau.sperrflaeche .flaeche { fill: rgba(217,154,43,.1); stroke: #D99A2B; stroke-dasharray: 60 40; } .rp-einbau.sperrflaeche line { stroke: rgba(217,154,43,.5); }
+.rp-einbau.sel .flaeche { stroke: var(--brand); stroke-width: 24; fill: var(--brand-soft); }
+.rp-raumname { pointer-events: none; }
+.rp-raumname text { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 50; stroke-linejoin: round; }
+.rp-raumname .m2 { fill: #69727C; font-weight: 400; } .rp-raumname.leer text:first-child { fill: var(--brand-ink); font-weight: 400; }
+.rp-raumname.leer .m2:first-child { fill: #69727C; }
+[data-modus="raum"] .rp-spind { opacity: .42; pointer-events: none; }
+:is([data-abstand], [data-wandlaenge], [data-oemass]) { cursor: pointer; } :is([data-abstand], [data-wandlaenge], [data-oemass]):hover text { text-decoration: underline; }
+.rp-mass.fest line { stroke-dasharray: none; }
+.rp-plan[data-werkzeug]:not([data-werkzeug=""]):not([data-werkzeug="waehlen"]), .rp-plan[data-werkzeug]:not([data-werkzeug=""]):not([data-werkzeug="waehlen"]) * { cursor: crosshair !important; }
+.rp-werkzeugebene { pointer-events: none; }
+.rp-werkzeugebene .neu { stroke: var(--brand); opacity: .85; } .rp-werkzeugebene .hilfe { stroke: var(--brand); } .rp-werkzeugebene .mass { stroke: var(--err); }
+.rp-werkzeugebene circle { fill: #fff; stroke: var(--brand); } .rp-werkzeugebene circle.fest { fill: var(--brand); } .rp-werkzeugebene .kontur { fill: rgba(0,159,227,.2); stroke: var(--brand); }
+.rp-werkzeugebene > g > rect { fill: var(--ink); } .rp-werkzeugebene > g > text { fill: #fff; font-weight: 600; }
+.rp-werkzeugebene .geist { opacity: .75; } .rp-werkzeugebene .geist :is(.blatt, .leibung, path) { stroke: var(--brand); } .rp-werkzeugebene .geist .flaeche { stroke: var(--brand); fill: var(--brand-soft); }
+
+/* ---------- 3. Werkzeuge ---------- */
+.rp-werkzeugleiste { position: absolute; z-index: 7; left: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 2px; padding: 6px; border-radius: 18px; background: rgba(255,255,255,.97); box-shadow: 0 0 0 1px rgba(21,33,46,.06), var(--sh-md); max-height: calc(100% - 190px); overflow-y: auto; scrollbar-width: none; }
+.rp-buehne:has(.rp-flaechen[data-ansicht="beides"]) .rp-werkzeugleiste { left: calc(50% + 14px); }
+.rp-werkzeugleiste button { display: grid; justify-items: center; align-content: center; gap: 3px; width: 66px; min-height: 52px; padding: 5px 2px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); font-size: 11px; line-height: 1.2; transition: background-color var(--t1), color var(--t1); }
+.rp-werkzeugleiste button:hover { background: var(--fill); color: var(--ink); }
+.rp-werkzeugleiste button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.rp-modus.werkzeug { top: auto; bottom: 64px; flex-wrap: wrap; justify-content: center; gap: 8px 12px; padding: 10px 10px 10px 18px; border-radius: 18px; background: rgba(255,255,255,.98); color: var(--ink); box-shadow: 0 0 0 1px rgba(21,33,46,.06), var(--sh-lg); width: max-content; max-width: min(680px, calc(100% - 28px)); }
+.rp-buehne:has(.rp-flaechen[data-ansicht="beides"]) .rp-modus.werkzeug { left: 75%; max-width: calc(50% - 28px); }
+.rp-modus .text { flex: 1 1 220px; font-size: var(--fs-md); line-height: 1.4; }
+.rp-modus.werkzeug .unter { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; } .rp-modus.werkzeug .unter i { width: 1px; margin: 4px 4px; background: var(--line-2); }
+.rp-modus.werkzeug button { background: var(--fill); color: var(--ink); } .rp-modus.werkzeug button:hover { background: var(--fill-2); }
+.rp-modus.werkzeug button[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--brand); font-weight: 600; }
+.rp-modus.werkzeug .fertig { background: var(--brand); color: #fff; } .rp-modus.werkzeug .fertig:hover { background: var(--brand-ink); }
+.rp-buehne[data-raum="1"] .rp-hilfe { display: none; }
+
+/* ---------- 4. Spalte ---------- */
+.rp-zahlreihe { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0 4px; color: var(--ink-3); font-size: var(--fs-md); } .rp-zahlreihe b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-eig-kopf { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; margin: 0 0 8px -8px; } .rp-eig-kopf h2 { margin: 0; font-size: 21px; } .rp-eig-kopf p { margin: 0; color: var(--ink-3); font-size: var(--fs-sm); }
+.rp-eig-kopf .zurueck { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; } .rp-eig-kopf .zurueck:hover { background: var(--fill); }
+.rp-raumliste { display: grid; gap: 4px; } .rp-raumliste button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; font-size: var(--fs-md); } .rp-raumliste button:hover { border-color: var(--brand); }
+.rp-raumliste button:not(:has(.punkt)) { grid-template-columns: minmax(0, 1fr) auto; } .rp-raumliste em { color: var(--ink-3); font-style: normal; } .rp-raumliste b { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; } .rp-raumliste .punkt { width: 18px; height: 18px; border-radius: 5px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.muster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .muster button { display: grid; gap: 6px; padding: 5px 5px 8px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: var(--fs-sm); text-align: center; } .muster button[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 .5px var(--brand); font-weight: 600; }
+.muster i { height: 38px; border-radius: 6px; background: var(--c); }
+.muster i.fliese { background: linear-gradient(#A9A59C 1.5px, transparent 1.5px) 0 0 / 14px 14px, linear-gradient(90deg, #A9A59C 1.5px, transparent 1.5px) 0 0 / 14px 14px, var(--c); }
+.muster i.holz { background: repeating-linear-gradient(0deg, transparent 0 8px, rgba(90,55,25,.35) 8px 9px), var(--c); }
+.rp-wandfarben { display: flex; gap: 10px; margin-top: 14px; } .rp-wandfarben button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); } .rp-wandfarben button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 2px #fff, 0 0 0 4px var(--brand); }
+.rp-vorlagen { margin-top: 22px; border-top: 1px solid var(--line); } .rp-vorlagen summary { padding: 14px 0; font-size: var(--fs-base); font-weight: 600; cursor: pointer; } .rp-vorlagen summary::marker { color: var(--ink-4); }
+.rp-vorlagebild { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--fill-3); font-size: var(--fs-sm); color: var(--ink-2); } .rp-vorlagebild input { width: 100%; height: 22px; margin: 0; appearance: none; -webkit-appearance: none; background: none; } .rp-vorlagebild input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--line-2); } .rp-vorlagebild input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-2); } .rp-vorlagebild input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px #fff, var(--sh-sm); } .rp-vorlagebild input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--brand); }
+.vorschlaege { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .vorschlaege button { height: 30px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--fill); font-size: var(--fs-sm); } .vorschlaege button:hover { background: var(--brand-soft); color: var(--brand-ink); }
+
+/* ---------- 5. Startauswahl ---------- */
+.rp-dialog.start { width: min(720px, calc(100% - 24px)); } .rp-dialog.start .kopf { align-items: flex-start; padding: 26px 28px 6px; } .rp-dialog.start .kopf h2 { font-size: 26px; } .rp-dialog.start .kopf p { margin: 2px 0 0; color: var(--ink-3); } .rp-dialog.start .koerper { padding: 14px 28px 26px; }
+.start-hoch { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; align-items: center; padding: 26px 24px; border: 1.5px dashed var(--brand); border-radius: 14px; background: var(--brand-soft); cursor: pointer; transition: background-color var(--t1), box-shadow var(--t1); }
+.start-hoch:hover, .start-hoch.drueber { background: var(--brand-soft-2); box-shadow: var(--sh-md); } .start-hoch .ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; color: var(--brand); } .start-hoch .ic svg { width: 28px; height: 28px; }
+.start-hoch b { display: block; font-size: 18px; font-weight: 600; } .start-hoch span span, .start-hoch > span > span { color: var(--ink-2); font-size: var(--fs-md); } .start-hoch em { position: absolute; top: 12px; right: 14px; padding: 2px 10px; border-radius: var(--r-pill); background: var(--brand); color: #fff; font-size: 11px; font-style: normal; }
+.start-zeile { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; } .start-form { display: grid; gap: 8px; padding: 14px 10px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; text-align: center; font-size: var(--fs-md); transition: border-color var(--t1), box-shadow var(--t1); } .start-form:hover { border-color: var(--brand); box-shadow: var(--sh-sm); } .start-form svg { width: 100%; height: 62px; }
+.start-fuss { margin: 16px 0 0; color: var(--ink-3); font-size: var(--fs-md); } .start-fuss button { padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 600; }
+
+/* ---------- 6. Erkennung ---------- */
+.rp-dialog .klein { color: var(--ink-3); font-size: var(--fs-sm); margin: 10px 0 0; }
+.ablage svg.gross { width: 44px; height: 44px; color: var(--brand); stroke-width: 1.2; }
+.ki-tipp { text-align: center; } .ki-bild.einzeln { display: grid; place-items: center; min-height: 260px; } .ki-bild.einzeln img { width: auto; max-width: 100%; max-height: 58vh; } .ki-bild #kiDrehen { position: absolute; right: 10px; bottom: 10px; background: #fff; }
+.ki-status span b { display: block; font-weight: 600; } .ki-status span small { color: var(--ink-3); } .ki-status .spin { width: 22px; height: 22px; flex: none; }
+.ki-seiten { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .ki-seiten button { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: var(--fs-sm); } .ki-seiten button:hover { border-color: var(--brand); } .ki-seiten .bild { display: grid; place-items: center; height: 130px; background: var(--fill-3); border-radius: 6px; overflow: hidden; } .ki-seiten canvas { max-width: 100%; max-height: 100%; }
+.ki-raster { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 22px; } .rp-dialog.breit { width: min(1120px, calc(100% - 24px)); }
+.ki-links { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; } .ki-reiter { justify-self: start; background: var(--fill); box-shadow: none; } .ki-flaeche { position: relative; min-height: min(56vh, 520px); border-radius: 12px; background: #F6F7F8; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.ki-flaeche svg { position: absolute; inset: 0; width: 100%; height: 100%; } .ki-ueber image { opacity: .75; } .ki-ueber polygon { fill: rgba(0,159,227,.08); stroke: var(--brand); } .ki-ueber line { stroke: rgba(0,159,227,.75); } .ki-ueber .tuer { stroke: #D9822B; } .ki-ueber .fenster { stroke: #17885A; } .ki-ueber .durchgang { stroke: #8A5AC2; }
+.ki-rechts .rp-zahlreihe { margin-top: 0; } .ki-schalter { display: flex; gap: 10px; align-items: center; margin: 14px 0 0; font-size: var(--fs-md); cursor: pointer; } .ki-schalter input { accent-color: var(--brand); width: 18px; height: 18px; }
+.melden p { margin: 4px 0 0; color: var(--ink-2); font-size: var(--fs-sm); } #kiKorrektur { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); } #kiKorrektur textarea { min-height: 58px; font: inherit; } #kiKorrektur .knopf { margin-top: 8px; }
+
+/* ---------- 7. Schmale Bildschirme ---------- */
+@media (max-width: 900px) {
+  .rp-werkzeugleiste { top: auto; bottom: 52px; left: 8px; right: 8px; transform: none; grid-auto-flow: column; grid-auto-columns: minmax(54px, 1fr); max-height: none; overflow-x: auto; padding: 4px; } .rp-werkzeugleiste button { width: auto; min-height: 46px; font-size: 10px; } .rp-werkzeugleiste svg.i { width: 18px; height: 18px; }
+  .rp-modus.werkzeug, .rp-buehne:has(.rp-flaechen[data-ansicht="beides"]) .rp-modus.werkzeug { top: 8px; bottom: auto; left: 8px; right: 8px; width: auto; max-width: none; transform: none; padding: 8px 8px 8px 12px; } .rp-modus.werkzeug .text { font-size: var(--fs-sm); } .rp-modus.werkzeug .unter { flex-wrap: nowrap; overflow-x: auto; }
+  .rp-buehne[data-raum="1"]:has(.rp-modus.werkzeug:not([hidden])) .rp-oben { display: none; }
+  .ki-raster { grid-template-columns: 1fr; } .ki-flaeche { min-height: 260px; height: 38vh; } .start-zeile { grid-template-columns: repeat(2, 1fr); } .gh { margin-bottom: 8px; }
+}
+@media (max-width: 600px) { .start-hoch em { display: none; } .rp-dialog .fuss { flex-wrap: wrap; } .rp-dialog .fuss .knopf { flex: 1 1 auto; } .rp-dialog.breit .feldname { flex-direction: column; } .start-hoch { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 22px 16px 18px; } .start-hoch .ic { width: 44px; height: 44px; } .rp-dialog.start .kopf { padding: 18px 18px 4px; } .rp-dialog.start .koerper { padding: 12px 18px 18px; } .muster { grid-template-columns: repeat(2, 1fr); } .rp-buehne[data-raum="1"] .rp-varianten { visibility: hidden; } .rp-werkzeugleiste { bottom: 8px; } .rp-buehne[data-raum="1"] .rp-hilfe-knopf { display: none; } }

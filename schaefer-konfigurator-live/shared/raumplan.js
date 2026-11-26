@@ -7,15 +7,17 @@
    Inhalt
      1. Grundwerte und Vektorhilfen
      2. Raumvorlagen (Rechteck, L, U, T, Schräge, Rundung, abgerundete Ecke, Trapez, Pfeiler, Nische)
-     3. Raumgeometrie: Wände (gerade und Bogen), Umriss, Fläche, Punkt im Raum, Öffnungen
+     3. Raumgeometrie: Außenwände (gerade und Bogen), Zwischenwände mit zwei Seiten, Umriss, Fläche, Punkt im Raum,
+        Öffnungen (Türen, Tore, Fenster, Durchgänge) in Außen- und Zwischenwänden
      4. Spindarten: Maße wie der 3D-Baukasten (lockerLayout), Bezeichnung, Kennbuchstabe
      5. Stellfläche eines Elements (Ecken, Mittelpunkt, Vorderkante)
      6. Fangen: Wand (dreht automatisch mit dem Rücken zur Wand), Nachbar, Rücken an Rücken, Raster
      7. Reihen erkennen, nach Maßänderung neu packen, Wand füllen, Doppelreihe (Insel)
-     8. Prüfungen: Überschneidung, Wand, Pfeiler, Tür, Raumhöhe, freier Gang vor der Front
+     8. Prüfungen: Überschneidung, Wand, Pfeiler, Einbauten, Tür, Raumhöhe, freier Gang vor der Front
      9. Zusammenfassung: Abteile, Stückliste, Nummerierung, Maßketten
    ===================================================================== */
 import { lockerLayout } from './model-dimensions.js';
+import { einbau } from './raum-einbauten.js';
 
 /* ---------------------------------------------------------------------
    1. Grundwerte und Vektorhilfen
@@ -49,7 +51,7 @@ const gleicheRichtung = (a, b, tol = 1) => { const d = Math.abs(norm(a) - norm(b
 const P = (x, y, b) => (b ? { x, y, b } : { x, y });
 const tuerUnten = (wand, pos, breite = 1010) => [{ id: neueId('o'), art: 'tuer', wand, pos, breite, anschlag: 'links' }];
 /** @param {{ punkte: any[], pfeiler?: any[], oeffnungen?: any[] }} r */
-const raum = (r, vorlage) => ({ name: 'Umkleide', hoehe: 3000, wandstaerke: 240, pfeiler: [], oeffnungen: [], vorlage, ...r });
+const raum = (r, vorlage) => ({ name: 'Umkleide', hoehe: 3000, wandstaerke: 240, pfeiler: [], oeffnungen: [], innenwaende: [], objekte: [], raeume: [], vorlage, ...r });
 
 export const VORLAGEN = [
   { id: 'rechteck', name: 'Rechteck', params: [['B', 'Breite', 8000], ['T', 'Tiefe', 6000]],
@@ -128,7 +130,33 @@ export function raumGeometrie(r) {
   const flaeche = Math.abs(rohFlaeche(umriss));
   const xs = umriss.map(p => p.x), ys = umriss.map(p => p.y);
   const box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
-  return { wande, umriss, segmente, flaeche, box, ori };
+  const zwischen = innenwandGeometrie(r);
+  // Alles, woran ein Produkt mit dem Rücken stehen kann: Innenseite der Außenwände und beide Seiten jeder Zwischenwand
+  const wandflaechen = [...segmente, ...zwischen.flatMap(w => w.seiten)];
+  return { wande, umriss, segmente, innen: zwischen, wandflaechen, flaeche, box, ori };
+}
+/** Zwischenwände: Achse a → b, Dicke; n zeigt auf die Seite „+“. Jede Seite ist eine eigene Wandfläche (wand = „id:+“ bzw. „id:-“). */
+export function innenwandGeometrie(r) {
+  return (r.innenwaende || []).flatMap(w => {
+    const d = sub(w.b, w.a), L = len(d); if (L < 1) return [];
+    const dir = mul(d, 1 / L), n = { x: -dir.y, y: dir.x }, dicke = w.dicke || 115, h = dicke / 2;
+    const ecke = (p, s) => add(p, mul(n, s * h));
+    const seite = s => ({ a: ecke(w.a, s), b: ecke(w.b, s), laenge: L, sehne: L, dir, n: mul(n, s), wand: `${w.id}:${s > 0 ? '+' : '-'}`, i: `${w.id}:${s > 0 ? '+' : '-'}`, bogen: false, innenwand: w.id });
+    return [{ ...w, i: w.id, dicke, laenge: L, sehne: L, dir, n, bogen: false, punkte: [w.a, w.b],
+      poly: [ecke(w.a, 1), ecke(w.b, 1), ecke(w.b, -1), ecke(w.a, -1)], seiten: [seite(1), seite(-1)] }];
+  });
+}
+/** Wand zu einem Verweis: Nummer = Außenwand, „id“ = Zwischenwand (Achse), „id:+“/„id:-“ = eine Seite davon */
+export function wandVon(geo, ref) {
+  if (typeof ref === 'number') return geo.wande[ref];
+  const [id, s] = String(ref).split(':'), w = geo.innen.find(x => x.id === id);
+  return w && s ? w.seiten[s === '+' ? 0 : 1] : w;
+}
+/** Bezeichnung einer Wand für die Oberfläche */
+export function wandName(r, ref) {
+  if (typeof ref === 'number') return `Wand ${ref + 1}`;
+  const i = (r.innenwaende || []).findIndex(w => w.id === String(ref).split(':')[0]);
+  return i < 0 ? 'Wand' : `Zwischenwand ${i + 1}`;
 }
 /** Punkt im Polygon (Strahlverfahren) */
 export function imPolygon(p, poly) {
@@ -156,14 +184,49 @@ export function punktAufWand(w, pos) {
   return { p: w.b, dir: w.dir, n: w.n };
 }
 function normaleZu(dir, w) { const n1 = { x: -dir.y, y: dir.x }; return dot(n1, w.n) >= 0 ? n1 : { x: dir.y, y: -dir.x }; }
-/** Öffnungen (Tür, Fenster, Durchgang) mit Endpunkten und Schwenkbereich */
+/** Öffnungen mit Endpunkten. Die Wand liegt entlang n zwischen „von“ und „bis“ (Außenwand: −Dicke … 0, Zwischenwand: ±Dicke/2). */
 export function oeffnungenGeometrie(r, geo = raumGeometrie(r)) {
   return (r.oeffnungen || []).map(o => {
-    const w = geo.wande[o.wand]; if (!w) return null;
-    const pos = clamp(o.pos, o.breite / 2, w.laenge - o.breite / 2);
+    const w = wandVon(geo, o.wand); if (!w) return null;
+    const pos = clamp(o.pos, o.breite / 2, Math.max(o.breite / 2, w.laenge - o.breite / 2));
     const m = punktAufWand(w, pos), a = add(m.p, mul(m.dir, -o.breite / 2)), b = add(m.p, mul(m.dir, o.breite / 2));
-    return { ...o, pos, mitte: m.p, a, b, dir: m.dir, n: m.n };
+    const innen = typeof o.wand !== 'number', t = innen ? w.dicke : (r.wandstaerke || 240);
+    return { ...o, pos, mitte: m.p, a, b, dir: m.dir, n: m.n, innen, dicke: t, von: innen ? -t / 2 : -t, bis: innen ? t / 2 : 0, wandLaenge: w.laenge };
   }).filter(Boolean);
+}
+/** Türarten mit Anzeigenamen und üblichen Maßen (mm) */
+export const TUERARTEN = {
+  dreh: { name: 'Drehtür', breite: 1010, hoehe: 2100 }, doppel: { name: 'Doppeltür', breite: 2010, hoehe: 2100 },
+  schiebe: { name: 'Schiebetür', breite: 1200, hoehe: 2100 }, tor: { name: 'Tor', breite: 3500, hoehe: 3000 },
+};
+export const tuerTyp = o => (TUERARTEN[o.typ] ? o.typ : 'dreh');
+export const oeffnungName = o => (o.art === 'tuer' ? TUERARTEN[tuerTyp(o)].name : o.art === 'fenster' ? 'Fenster' : 'Durchgang');
+export const oeffnungHoehe = o => o.hoehe || (o.art === 'fenster' ? 1200 : o.art === 'tuer' ? TUERARTEN[tuerTyp(o)].hoehe : 2100);
+export const oeffnungUnten = o => (o.art === 'fenster' ? o.bruestung ?? 900 : 0);
+/** Flächen, die vor einer Öffnung frei bleiben müssen: Schwenkbereich der Tür und ein Durchgangsstreifen je begehbarer Seite */
+export function freiflaechen(o) {
+  if (o.art === 'fenster') return [];
+  const typ = o.art === 'tuer' ? tuerTyp(o) : '', auf = o.richtung === 'aussen' ? -1 : 1;
+  const schwenk = typ === 'dreh' ? o.breite : typ === 'doppel' ? o.breite / 2 : 0, gang = 600;
+  return (o.innen ? [1, -1] : [1]).map(s => {
+    const basis = s > 0 ? o.bis : -o.von, tiefe = Math.max(s === auf ? schwenk : 0, gang), n = mul(o.n, s);
+    const a = add(o.a, mul(n, basis)), b = add(o.b, mul(n, basis));
+    return [a, b, add(b, mul(n, tiefe)), add(a, mul(n, tiefe))];
+  });
+}
+/** Konvexes Vieleck auf einen Streifen vor einer Wandfläche zuschneiden; Ergebnis: belegter Abschnitt entlang der Wand */
+function anstoss(w, poly, tiefe = 30) {
+  let pts = poly.map(p => { const r = sub(p, w.a); return { t: dot(r, w.dir), d: dot(r, w.n) }; });
+  for (const [grenze, s] of [[0, 1], [tiefe, -1]]) {
+    const out = [];
+    pts.forEach((p, k) => {
+      const q = pts[(k + 1) % pts.length], pi = s * (p.d - grenze) >= -0.01, qi = s * (q.d - grenze) >= -0.01;
+      if (pi) out.push(p);
+      if (pi !== qi) { const u = (grenze - p.d) / (q.d - p.d); out.push({ t: p.t + (q.t - p.t) * u, d: grenze }); }
+    });
+    pts = out; if (!pts.length) return null;
+  }
+  const t = pts.map(p => p.t); return [Math.min(...t), Math.max(...t)];
 }
 
 /* ---------------------------------------------------------------------
@@ -178,6 +241,8 @@ export function spindMasse(werte = {}) {
 }
 /** Maße und Name einer vollständigen Produktkonfiguration; alte Spindpläne bleiben lesbar. */
 export function typMasse(typ) { return typ?.masse ? { ...typ.masse, abteile: typ.masse.abteile || 0, korpusTiefe: typ.masse.korpusTiefe || typ.masse.tiefe } : spindMasse(typ?.werte); }
+/** Farben (RAL) einer Ausführung, unabhängig davon, wie das Produkt seine Merkmale nennt */
+export const typFarben = typ => { const w = typ?.werte || {}; return { korpus: w.korpus || w.gehaeusefarbe || '7035', tuer: w.tuer || w.tuerfarbe || '7035' }; };
 export const typName = typ => typ?.name || spindName(typ?.werte);
 export const KENNBUCHSTABEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 /** Kurze, verständliche Bezeichnung einer Spindart */
@@ -213,13 +278,14 @@ export function fangen(ctx, kand, opt = {}) {
   const hw = m.breite / 2, drehen = opt.drehen !== false;
   let best = null;
   /* a) Wand: Rücken an die Wand, Front ins Rauminnere */
-  for (const s of geo.segmente) {
+  for (const s of geo.wandflaechen) {
     if (s.bogen || s.laenge < m.breite * 0.5) continue;
     const rot = rotFuerFront(s.n), passend = gleicheRichtung(rot, kand.rot);
     if (!drehen && !passend) continue;
     // Maßgeblich ist die Mitte der Stellfläche: an der Wand läge sie eine halbe Tiefe vor der Wand.
     // Steht der Spind noch quer, reicht es, ihn mit der Seite an die Wand zu bringen.
     const c = stellflaeche(kand, m).mitte, rel = sub(c, s.a), dist = dot(rel, s.n), t = dot(rel, s.dir);
+    if (s.innenwand && dist < 0) continue;      // die andere Seite der Zwischenwand ist zuständig
     const abw = Math.abs(dist - m.tiefe / 2), grenze = T + (passend ? 0 : Math.max(0, (m.breite - m.tiefe) / 2));
     // in Ecken gewinnt die Wand, zu der der Spind schon passt
     const d = abw + (passend ? 0 : 60);
@@ -303,13 +369,17 @@ export function reihenNeuPacken(elemente, typenAlt, typenNeu, nachher = elemente
   }
   return nachher.map(e => neu.get(e.id));
 }
-/** Freie Abschnitte einer Wand (ohne Türen/Durchgänge, mit Abstand zur Zarge) */
-export function freieAbschnitte(raum, wandIndex, { abstandTuer = 100 } = {}) {
-  const geo = raumGeometrie(raum), w = geo.wande[wandIndex]; if (!w || w.bogen) return [];
-  const sperren = (raum.oeffnungen || []).filter(o => o.wand === wandIndex && o.art !== 'fenster')
-    .map(o => [o.pos - o.breite / 2 - abstandTuer, o.pos + o.breite / 2 + abstandTuer]).sort((a, b) => a[0] - b[0]);
+/** Freie Abschnitte einer Wandfläche (ohne Türen und Durchgänge samt Zarge, ohne anstoßende Zwischenwände) */
+export function freieAbschnitte(raum, wand, { abstandTuer = 100 } = {}) {
+  const geo = raumGeometrie(raum), w = wandVon(geo, wand); if (!w || w.bogen) return [];
+  const basis = typeof wand === 'number' ? wand : String(wand).split(':')[0];
+  const sperren = (raum.oeffnungen || []).filter(o => o.wand === basis && o.art !== 'fenster')
+    .map(o => [o.pos - o.breite / 2 - abstandTuer, o.pos + o.breite / 2 + abstandTuer]);
+  for (const x of geo.innen) { if (x.id === basis) continue; const s = anstoss(w, x.poly); if (s && s[1] - s[0] > 1) sperren.push(s); }
+  // Teile einer Zwischenwand, die außerhalb des Raums oder in der Außenwand liegen, gibt es nicht
+  sperren.sort((a, b) => a[0] - b[0]);
   const out = []; let von = 0;
-  for (const [a, b] of sperren) { if (a > von) out.push([von, a]); von = Math.max(von, b); }
+  for (const [a, b] of sperren) { if (a > von) out.push([von, Math.min(a, w.laenge)]); von = Math.max(von, b); }
   if (von < w.laenge) out.push([von, w.laenge]);
   return out.filter(([a, b]) => b - a > 0);
 }
@@ -318,7 +388,7 @@ export function freieAbschnitte(raum, wandIndex, { abstandTuer = 100 } = {}) {
  * @returns {any[]} neue Elemente (ohne die bestehenden)
  */
 export function wandFuellen(raum, wandIndex, typ, typen, { ausrichtung = 'start', anzahl = Infinity, abstandEcke = 0 } = {}) {
-  const geo = raumGeometrie(raum), w = geo.wande[wandIndex]; if (!w || w.bogen) return [];
+  const geo = raumGeometrie(raum), w = wandVon(geo, wandIndex); if (!w || w.bogen) return [];
   const m = typMasse(artVon(typen, typ)), rot = rotFuerFront(w.n), out = [];
   // Innenecken: an einer Nachbarwand, die ins Rauminnere ragt, braucht der Spind Platz für die Tiefe der Nachbarreihe nicht – Abstand frei wählbar
   for (const [a0, b0] of freieAbschnitte(raum, wandIndex)) {
@@ -331,6 +401,11 @@ export function wandFuellen(raum, wandIndex, typ, typen, { ausrichtung = 'start'
     }
   }
   return out;
+}
+/** Alle Wandflächen, an denen sich Produkte aufreihen lassen (längste zuerst) */
+export function aufstellWaende(raum) {
+  const geo = raumGeometrie(raum);
+  return [...geo.wande.filter(w => !w.bogen).map(w => ({ ref: w.i, laenge: w.laenge })), ...geo.innen.flatMap(w => w.seiten.map(s => ({ ref: s.wand, laenge: s.laenge })))].sort((a, b) => b.laenge - a.laenge);
 }
 /** Reihe ab einem Punkt in Richtung der Breite (frei im Raum) */
 export function reiheAb(start, rot, typ, typen, anzahl) {
@@ -394,29 +469,30 @@ function strahl(p, d, hindernisse) {
 export function pruefen(raum, elemente, typen, { gang = STANDARD_GANG } = {}) {
   const geo = raumGeometrie(raum), befunde = [], gaenge = new Map();
   const fl = elemente.map(e => ({ e, m: typMasse(artVon(typen, e.typ)), f: flaecheVon(e, typen) }));
-  const oeffnungen=oeffnungenGeometrie(raum,geo);
+  const oeffnungen=oeffnungenGeometrie(raum,geo), objekte = (raum.objekte || []).map(o => ({ o, ecken: stellflaeche(o, { breite: o.b, tiefe: o.t }).ecken }));
   const tueren = oeffnungen.filter(o => o.art === 'tuer' || o.art === 'durchgang');
   fl.forEach(({ e, m, f }, i) => {
     // Wand / außerhalb
     const aussen = f.ecken.some(p => !imPolygon(p, geo.umriss) && geo.segmente.every(s => abstandStrecke(p, s.a, s.b) > EPS));
-    const wandSchnitt = geo.segmente.some(s => ueberlappen(f.ecken, [s.a, s.b], EPS));
+    const wandSchnitt = geo.segmente.some(s => ueberlappen(f.ecken, [s.a, s.b], EPS)) || geo.innen.some(w => ueberlappen(f.ecken, w.poly, EPS));
     if (aussen || wandSchnitt) befunde.push({ art: 'wand', schwere: 'fehler', ids: [e.id], text: 'Steht in der Wand oder außerhalb des Raums.' });
     for (const p of raum.pfeiler || []) {
       const trifft = p.form === 'rund' ? kreisTrifftPoly(p, p.b / 2, f.ecken) : ueberlappen(f.ecken, pfeilerPoly(p));
       if (trifft) befunde.push({ art: 'pfeiler', schwere: 'fehler', ids: [e.id], text: 'Stößt an einen Pfeiler.' });
     }
-    for (const t of tueren) {
-      // Schwenkbereich der Tür: Quadrat Türbreite × Türbreite ins Rauminnere
-      const tiefe = t.art === 'durchgang' || t.richtung === 'aussen' ? 100 : t.breite;
-      const sw = [t.a, t.b, add(t.b, mul(t.n, tiefe)), add(t.a, mul(t.n, tiefe))];
-      if (ueberlappen(f.ecken, sw)) befunde.push({ art: 'tuer', schwere: 'fehler', ids: [e.id], text: t.art === 'durchgang' ? 'Versperrt einen Durchgang.' : 'Versperrt eine Tür.' });
+    for (const o of objekte) {
+      if (!ueberlappen(f.ecken, o.ecken)) continue;
+      const name = einbau(o.o.art).name;
+      befunde.push({ art: 'objekt', schwere: einbau(o.o.art).weich ? 'hinweis' : 'fehler', ids: [e.id], text: einbau(o.o.art).weich ? `Steht vor „${o.o.name || name}“. Zugang prüfen.` : `Steht auf „${o.o.name || name}“.` });
     }
-    for(const fens of oeffnungen.filter(o=>o.art==='fenster')){const sill=fens.bruestung??900;if(m.hoehe>sill && ueberlappen(f.ecken,[fens.a,fens.b,add(fens.b,mul(fens.n,100)),add(fens.a,mul(fens.n,100))]))befunde.push({art:'fenster',schwere:'hinweis',ids:[e.id],text:'Steht vor einem Fenster. Öffnung und Zugang zum Fenster prüfen.'});}
+    for (const t of tueren) if (freiflaechen(t).some(sw => ueberlappen(f.ecken, sw))) befunde.push({ art: 'tuer', schwere: 'fehler', ids: [e.id], text: t.art === 'durchgang' ? 'Versperrt einen Durchgang.' : tuerTyp(t) === 'tor' ? 'Versperrt ein Tor.' : 'Versperrt eine Tür.' });
+    for(const fens of oeffnungen.filter(o=>o.art==='fenster')){const sill=fens.bruestung??900;if(m.hoehe>sill && (fens.innen ? [1,-1] : [1]).some(sd=>{const b=sd>0?fens.bis:-fens.von,n=mul(fens.n,sd);return ueberlappen(f.ecken,[add(fens.a,mul(n,b)),add(fens.b,mul(n,b)),add(fens.b,mul(n,b+100)),add(fens.a,mul(n,b+100))]);}))befunde.push({art:'fenster',schwere:'hinweis',ids:[e.id],text:'Steht vor einem Fenster. Öffnung und Zugang zum Fenster prüfen.'});}
     if (m.hoehe > (raum.hoehe || 3000)) befunde.push({ art: 'hoehe', schwere: 'fehler', ids: [e.id], text: `Höher als der Raum (${m.hoehe} mm).` });
     for (let j = i + 1; j < fl.length; j++) if (ueberlappen(f.ecken, fl[j].f.ecken)) befunde.push({ art: 'kollision', schwere: 'fehler', ids: [e.id, fl[j].e.id], text: 'Zwei Produkte überschneiden sich.' });
   });
   // Freier Gang vor der Front: drei Strahlen je Element, kürzester zählt
-  const hind = [{ poly: geo.umriss }, ...(raum.pfeiler || []).map(p => p.form === 'rund' ? { kreis: true, c: p, r: p.b / 2 } : { poly: pfeilerPoly(p) })];
+  const hind = [{ poly: geo.umriss }, ...(raum.pfeiler || []).map(p => p.form === 'rund' ? { kreis: true, c: p, r: p.b / 2 } : { poly: pfeilerPoly(p) }),
+    ...geo.innen.map(w => ({ poly: w.poly })), ...objekte.filter(x => !einbau(x.o.art).flach).map(x => ({ poly: x.ecken }))];
   fl.forEach(({ e, f }) => {
     const andere = [...hind, ...fl.filter(x => x.e.id !== e.id).map(x => ({ poly: x.f.ecken }))];
     let frei = Infinity, beiA = null;

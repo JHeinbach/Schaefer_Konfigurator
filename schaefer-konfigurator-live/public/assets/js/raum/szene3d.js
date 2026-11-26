@@ -4,7 +4,8 @@
    Grundriss (mm, x/y) ↔ Szene (m): x → x, y → z, Höhe → y. Die Bühne zeichnet nur bei Bedarf.
    Inhalt
      1. Renderer, Licht (Studio-Umgebung wie der Konfigurator), Kameras, Steuerung
-     2. Raum: Boden, Wände mit Tür- und Fensteröffnungen, Pfeiler; vordere Wände blenden sich aus
+     2. Raum aus bau3d.js (Wände, Türen, Fenster, Zwischenwände, Einbauten); vordere Wände senken sich ab,
+        Wandhöhe ganz/halb/flach, Türen offen/zu
      3. Spinde als Instanzen je Spindart (modelle.js), Auswahl-, Hover- und Befundrahmen
      4. Ansichten und Kamerafahrten: 3D, Seite (vier Richtungen), Draufsicht, Einpassen
      5. Bedienung: Klick wählt, Ziehen verschiebt (mit Fangen über die App), Shift-Ziehen = Rahmenauswahl,
@@ -12,12 +13,12 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { raumGeometrie, oeffnungenGeometrie, typMasse, artVon, stellflaeche, KORPUS_TIEFE } from '/shared/raumplan.js';
+import { typMasse, artVon, stellflaeche } from '/shared/raumplan.js';
+import { bauRaum } from './bau3d.js';
 import { spindVorlage, vorlagenSchluessel } from './modelle.js';
 import { initKit, defineMaterials } from '../kit.js';
 
 const M = v => v / 1000;
-const TUER_HOEHE = 2100, FENSTER_UNTEN = 1000, FENSTER_OBEN = 2300;
 
 export function createSzene3D(host, app) {
   /* ---------- 1. Renderer, Licht, Kameras ---------- */
@@ -29,17 +30,17 @@ export function createSzene3D(host, app) {
   host.prepend(renderer.domElement);
   initKit(renderer); defineMaterials();
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#E3E7EB');
+  scene.background = new THREE.Color('#E6EAED');
   // Studio-Umgebung: helle Softboxen für ruhige Reflexe auf dem Pulverlack
   {
     const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
     s.add(new THREE.Mesh(new THREE.BoxGeometry(20, 10, 20), new THREE.MeshBasicMaterial({ color: '#8f9294', side: THREE.BackSide })));
     const box = (w, h, x, y, z, rx, ry, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); s.add(m); };
     box(8, 8, 0, 4.9, 0, Math.PI / 2, 0, 3.2); box(6, 4, -9.5, 3, 0, 0, Math.PI / 2, 1.6); box(6, 4, 9.5, 3, 2, 0, -Math.PI / 2, 1.1); box(10, 3, 0, 2, 9.5, 0, Math.PI, 1.3);
-    scene.environment = pm.fromScene(s, 0.04).texture; scene.environmentIntensity = 0.9; pm.dispose();
+    scene.environment = pm.fromScene(s, 0.04).texture; scene.environmentIntensity = 0.62; pm.dispose();
   }
-  scene.add(new THREE.HemisphereLight('#ffffff', '#c9c4bc', 0.9));
-  const sonne = new THREE.DirectionalLight('#ffffff', 1.6);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#dcd8d0', 1.05));
+  const sonne = new THREE.DirectionalLight('#FFF8EF', 1.55);
   sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048); sonne.shadow.bias = -0.0004; sonne.shadow.normalBias = 0.02;
   scene.add(sonne, sonne.target);
   const persp = new THREE.PerspectiveCamera(36, 1, 0.05, 400);
@@ -57,81 +58,19 @@ export function createSzene3D(host, app) {
 
   /* ---------- 2. Raum ---------- */
   const raumGruppe = new THREE.Group(); scene.add(raumGruppe);
-  const matWand = new THREE.MeshStandardMaterial({ color: '#F7F6F3', roughness: 0.92 });
-  const matWandKante = new THREE.MeshStandardMaterial({ color: '#5F676F', roughness: 0.8 });
-  const matPfeiler = new THREE.MeshStandardMaterial({ color: '#D9DBDC', roughness: 0.85 });
-  const matBoden = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.78, map: bodenTextur() });
-  const matGlas = new THREE.MeshStandardMaterial({ color: '#BFD8E6', roughness: 0.05, metalness: 0, transparent: true, opacity: 0.35 });
-  const matTuer = new THREE.MeshStandardMaterial({ color: '#B8BDC2', roughness: 0.55, metalness: 0.2 });
-  let waende = [], raumBox = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(8, 3, 6)), raumHoehe = 3000;
-  function bodenTextur() {
-    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-    g.fillStyle = '#D9D5CD'; g.fillRect(0, 0, 512, 512);
-    // Fliesen 50 × 50 cm mit feiner Fuge, leicht unruhig wie Feinsteinzeug
-    for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${120 + Math.random() * 60},${118 + Math.random() * 60},${112 + Math.random() * 60},.05)`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
-    g.strokeStyle = 'rgba(120,118,112,.55)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set(2, 2);
-    return t;
-  }
-  function leeren(g) { for (const o of [...g.children]) { g.remove(o); o.traverse(x => { if (x.geometry && !x.geometry.userData.geteilt) x.geometry.dispose(); }); } }
-  function quader(mat, x0, x1, y0, y1, t0, t1, w) {
-    // Quader entlang einer Wand: x = Lauf (mm), y = Höhe, t = nach außen (mm)
-    const g = new THREE.BoxGeometry(M(x1 - x0), M(y1 - y0), M(t1 - t0));
-    // Wände werfen keinen Schatten (sonst läge der Raum im Dunkeln), Spinde schon
-    const m = new THREE.Mesh(g, mat); m.receiveShadow = true;
-    const mx = (x0 + x1) / 2, mt = (t0 + t1) / 2;
-    m.position.set(M(w.a.x + w.dir.x * mx - w.n.x * mt), M((y0 + y1) / 2), M(w.a.y + w.dir.y * mx - w.n.y * mt));
-    m.rotation.y = -Math.atan2(w.dir.y, w.dir.x);
-    return m;
-  }
+  let waende = [], schriften = [], raumBox = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(8, 3, 6)), raumHoehe = 3000, raumStand = null;
+  const einst = { wandhoehe: 'ganz', tuerenOffen: true, namen: true };
+  function leeren(g) { for (const o of [...g.children]) { g.remove(o); o.traverse(x => { if (x.geometry && !x.geometry.userData.geteilt) x.geometry.dispose(); if (x.userData.einmal) { x.material.map?.dispose(); x.material.dispose(); } }); } }
+  const umgebung = new THREE.Mesh(new THREE.CircleGeometry(90, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#DDE1E4', roughness: 1, envMapIntensity: 0.4 })); umgebung.receiveShadow = true; scene.add(umgebung);
   function setRaum(raum) {
-    leeren(raumGruppe); waende = [];
-    const geo = raumGeometrie(raum), oe = oeffnungenGeometrie(raum, geo), H = raumHoehe = raum.hoehe || 3000, t = raum.wandstaerke || 240;
-    // Boden
-    const shape = new THREE.Shape(geo.umriss.map(p => new THREE.Vector2(M(p.x), M(p.y))));
-    const fg = new THREE.ShapeGeometry(shape); fg.rotateX(Math.PI / 2);
-    const uv = fg.attributes.uv, pos = fg.attributes.position; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i), pos.getZ(i));
-    const boden = new THREE.Mesh(fg, matBoden); boden.receiveShadow = true; boden.name = 'Boden'; raumGruppe.add(boden);
-    const umgebung = new THREE.Mesh(new THREE.CircleGeometry(80, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#DADDE0', roughness: 1 }));
-    umgebung.position.set(M((geo.box.x0 + geo.box.x1) / 2), -0.004, M((geo.box.y0 + geo.box.y1) / 2)); umgebung.receiveShadow = true; raumGruppe.add(umgebung);
-    // Wände je Teilstrecke, mit Öffnungen; jede Wand ist eine eigene Gruppe (blendet sich aus, wenn sie vor der Kamera steht)
-    const wandOffset = new Map();
-    geo.segmente.forEach((s, si) => {
-      const offset=wandOffset.get(s.wand)||0;wandOffset.set(s.wand,offset+s.laenge);
-      const g = new THREE.Group(); g.userData.n = new THREE.Vector3(s.n.x, 0, s.n.y); g.userData.mitte = new THREE.Vector3(M((s.a.x + s.b.x) / 2), 0, M((s.a.y + s.b.y) / 2));
-      const w = { a: s.a, dir: s.dir, n: s.n };
-      // Außenecken schließen: die Wand, die dort endet, läuft um die Wandstärke weiter (Innenecken nicht – sonst ragte sie in den Raum)
-      const naechste = geo.segmente[(si + 1) % geo.segmente.length], aussenEcke = naechste.dir.x * s.n.x + naechste.dir.y * s.n.y > 1e-6;
-      const ext = 0, extEnde = aussenEcke ? (s.bogen ? 40 : t) : 0;
-      const auf = oe.filter(o => o.wand === s.wand).map(o => ({ o, a: Math.max(0,o.pos - o.breite / 2-offset), b: Math.min(s.laenge,o.pos + o.breite / 2-offset) })).filter(o=>o.b>o.a).sort((p, q) => p.a - q.a);
-      let x = -ext;
-      for (const { o, a, b } of auf) {
-        if (a > x) g.add(quader(matWand, x, a, 0, H, 0, t, w));
-        if (o.art === 'fenster') {
-          const unten = o.bruestung ?? FENSTER_UNTEN, oben = Math.min(H, unten + (o.hoehe || FENSTER_OBEN - FENSTER_UNTEN));
-          if (unten > 0) g.add(quader(matWand, a, b, 0, unten, 0, t, w));
-          if (oben < H) g.add(quader(matWand, a, b, oben, H, 0, t, w));
-          g.add(quader(matGlas, a, b, unten, oben, t / 2 - 6, t / 2 + 6, w));
-        } else {
-          const oh = Math.min(H, o.hoehe || TUER_HOEHE); if (oh < H) g.add(quader(matWand, a, b, oh, H, 0, t, w));
-          if (o.art === 'tuer') { const blatt = quader(matTuer, a + 30, b - 30, 0, Math.min(H, o.hoehe || TUER_HOEHE) - 20, t - 10, t + 30, w); g.add(blatt); }
-        }
-        x = b;
-      }
-      g.add(quader(matWand, x, s.laenge + extEnde, 0, H, 0, t, w));
-      // Wandkrone als dunklere Schnittkante (wie im Grundriss)
-      g.add(quader(matWandKante, -ext, s.laenge + extEnde, H, H + 20, -2, t + 2, w));
-      g.traverse(o => { if (o.isMesh) o.userData.wand = true; });
-      raumGruppe.add(g); waende.push(g);
-    });
-    for (const p of raum.pfeiler || []) {
-      const geoP = p.form === 'rund' ? new THREE.CylinderGeometry(M(p.b / 2), M(p.b / 2), M(H), 40) : new THREE.BoxGeometry(M(p.b), M(H), M(p.t));
-      const m = new THREE.Mesh(geoP, matPfeiler); m.position.set(M(p.x), M(H / 2), M(p.y)); m.rotation.y = -(p.rot || 0) * Math.PI / 180; m.castShadow = m.receiveShadow = true;
-      raumGruppe.add(m);
-    }
+    raumStand = raum; leeren(raumGruppe);
+    raumHoehe = raum.hoehe || 3000;
+    const bau = bauRaum(raum, { schnitt: { ganz: Infinity, halb: 1200, flach: 120 }[einst.wandhoehe], tuerenOffen: einst.tuerenOffen, namen: einst.namen }), { geo } = bau, H = raumHoehe;
+    raumGruppe.add(bau.gruppe); waende = bau.waende; schriften = bau.schriften;
+    umgebung.position.set(M((geo.box.x0 + geo.box.x1) / 2), -0.012, M((geo.box.y0 + geo.box.y1) / 2));
     raumBox = new THREE.Box3(new THREE.Vector3(M(geo.box.x0), 0, M(geo.box.y0)), new THREE.Vector3(M(geo.box.x1), M(H), M(geo.box.y1)));
     const c = raumBox.getCenter(new THREE.Vector3()), r = raumBox.getSize(new THREE.Vector3()).length() / 2 + 1;
-    sonne.position.set(c.x - r * 0.45, r * 1.6, c.z + r * 0.8); sonne.target.position.copy(c);
+    sonne.position.set(c.x - r * 0.5, r * 1.9, c.z + r * 0.55); sonne.target.position.copy(c);
     Object.assign(sonne.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: r * 4 }); sonne.shadow.camera.updateProjectionMatrix();
     neu();
   }
@@ -205,12 +144,23 @@ export function createSzene3D(host, app) {
     Object.assign(ortho, { left: -s * a, right: s * a, top: s, bottom: -s }); ortho.updateProjectionMatrix();
   }
   function einpassen(sanft = true) {
+    if (persp.fov !== 36) { persp.fov = 36; persp.updateProjectionMatrix(); }
     const c = raumBox.getCenter(new THREE.Vector3()), size = raumBox.getSize(new THREE.Vector3());
     if (ansicht === '3d') {
-      // Raum als Kugel in den kleineren Öffnungswinkel einpassen – gleich gut bei breiten, hohen und schmalen Flächen („Beides“, Handy)
-      const radius = size.length() / 2, vfov = persp.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * persp.aspect);
-      const abstand = Math.min(85, radius / Math.sin(Math.min(vfov, hfov) / 2) * 0.92), ziel = c.clone().setY(Math.min(0.6, size.y * 0.2));
-      const pos = ziel.clone().add(new THREE.Vector3(0.38, 0.72, 0.9).normalize().multiplyScalar(abstand));
+      // Alle acht Ecken des Raums müssen in die freie Fläche passen – gleich gut bei breiten, schmalen und kleinen Fenstern
+      const dir = new THREE.Vector3(0.36, 0.86, 0.8).normalize(), probe = persp.clone(), ziel = c.clone().setY(size.y * 0.3), h = host.clientHeight || 1;
+      const oben = Math.min(0.2, 70 / h), unten = Math.min(0.2, 64 / h), eck = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? raumBox.max.x + 0.3 : raumBox.min.x - 0.3, i & 2 ? raumBox.max.y : 0, i & 4 ? raumBox.max.z + 0.3 : raumBox.min.z - 0.3));
+      let abstand = size.length() * 1.6;
+      for (let k = 0; k < 14; k++) {
+        probe.position.copy(ziel).addScaledVector(dir, abstand); probe.lookAt(ziel); probe.updateMatrixWorld(); probe.updateProjectionMatrix();
+        const e = eck.map(p => p.clone().project(probe)), xs = e.map(p => p.x), ys = e.map(p => p.y), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2 - (unten - oben);
+        const f = Math.max((Math.max(...xs) - Math.min(...xs)) / 2 / 0.93, (Math.max(...ys) - Math.min(...ys)) / 2 / (0.97 - oben - unten));
+        // Ziel in der Bildebene nachführen, Abstand an den Füllgrad anpassen
+        const r = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0), u = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1), halb = abstand * Math.tan(persp.fov * Math.PI / 360);
+        ziel.addScaledVector(r, mx * halb * persp.aspect * 0.9).addScaledVector(u, my * halb * 0.9);
+        abstand = Math.min(88, abstand * (1 + (f - 1) * 0.8));
+      }
+      const pos = ziel.clone().addScaledVector(dir, abstand);
       kamerafahrt(pos, ziel, sanft);
     } else {
       const top = ansicht === 'oben';
@@ -234,22 +184,38 @@ export function createSzene3D(host, app) {
     controls.enabled = a === '3d'; orthoControls.enabled = a !== '3d';
     einpassen(a === '3d');
   }
+  /** Auf Augenhöhe in einen Raum stellen: in Richtung der längsten freien Sicht, möglichst weit hinten */
+  function begehen(p, poly) {
+    const hind = [...(raumStand?.pfeiler || []).map(x => ({ x: x.x, y: x.y, r: Math.max(x.b, x.t) * 0.7 })), ...(raumStand?.objekte || []).filter(o => (o.h || 0) > 1200).map(o => { const m = stellflaeche(o, { breite: o.b, tiefe: o.t }).mitte; return { x: m.x, y: m.y, r: Math.max(o.b, o.t) * 0.5 }; })];
+    const sicht = (w, start = p) => {
+      const d = { x: Math.cos(w), y: Math.sin(w) }; let best = 30000;
+      poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length], ex = b.x - a.x, ey = b.y - a.y, den = d.x * ey - d.y * ex; if (Math.abs(den) < 1e-9) return; const t = ((a.x - start.x) * ey - (a.y - start.y) * ex) / den, u = ((a.x - start.x) * d.y - (a.y - start.y) * d.x) / den; if (t > 1 && u >= 0 && u <= 1 && t < best) best = t; });
+      for (const h of hind) { const t = (h.x - start.x) * d.x + (h.y - start.y) * d.y, q = Math.abs((h.x - start.x) * d.y - (h.y - start.y) * d.x); if (t > 0 && q < h.r && t - h.r < best) best = Math.max(0, t - h.r); }
+      return best;
+    };
+    let wahl = null;
+    for (let i = 0; i < 24; i++) { const w = i * Math.PI / 12 + 0.13, vor = sicht(w), hinten = sicht(w + Math.PI), g = vor + Math.min(hinten, 4000); if (!wahl || g > wahl.g) wahl = { g, w, vor, hinten }; }
+    const d = { x: Math.cos(wahl.w), y: Math.sin(wahl.w) }, zurueck = Math.max(0, Math.min(wahl.hinten - 450, 5000));
+    persp.fov = 62; persp.updateProjectionMatrix();
+    kamerafahrt(new THREE.Vector3(M(p.x - d.x * zurueck), 1.62, M(p.y - d.y * zurueck)), new THREE.Vector3(M(p.x - d.x * (zurueck - 1200)), 1.5, M(p.y - d.y * (zurueck - 1200))), true);
+  }
   function kameraVorgabe(art) {
     const c = raumBox.getCenter(new THREE.Vector3()), size = raumBox.getSize(new THREE.Vector3()), r = Math.max(size.x, size.z) * 0.5 + 1.2;
+    if (persp.fov !== 36) { persp.fov = 36; persp.updateProjectionMatrix(); }
     if (art === 'oben') kamerafahrt(new THREE.Vector3(c.x, r * 2.6 + 3, c.z + 0.6), c.clone(), true);
-    else if (art === 'auge') kamerafahrt(new THREE.Vector3(c.x, 1.65, raumBox.max.z - 0.6), new THREE.Vector3(c.x, 1.2, c.z), true);
     else einpassen(true);
   }
   // Vordere Wände: zwischen Kamera und Raum stehende Wände werden ausgeblendet (Puppenhaus-Ansicht)
   function waendeAusblenden() {
     const cam = camera.position, blick = new THREE.Vector3(); camera.getWorldDirection(blick);
+    for (const s of schriften) { const an = cam.y > 2.4 && ansicht !== 'seite'; if (s.visible !== an) { s.visible = an; dirty = true; } }
     for (const g of waende) {
       let weg;
       if (ansicht === 'oben') weg = false;
       else if (ansicht === 'seite') weg = g.userData.n.dot(blick) > 0.3;
-      else weg = g.userData.n.dot(new THREE.Vector3().subVectors(cam, g.userData.mitte).setY(0)) < 0;
-      const ziel = weg ? 0.06 : 1;
-      if (Math.abs(g.scale.y - ziel) > 0.002) { g.scale.y += (ziel - g.scale.y) * 0.25; dirty = true; } else g.scale.y = ziel;
+      else if (cam.y > M(raumHoehe) * 1.05) weg = einst.wandhoehe === 'ganz' && g.userData.n.x * blick.x + g.userData.n.z * blick.z > 0.1 * Math.hypot(blick.x, blick.z);
+      else weg = einst.wandhoehe === 'ganz' && g.userData.n.dot(new THREE.Vector3().subVectors(cam, g.userData.mitte).setY(0)) < 0;
+      const { voll, stumpf } = g.userData; if (voll.visible === weg) { voll.visible = !weg; stumpf.visible = weg; dirty = true; }
     }
   }
   function zeichnen() {
@@ -280,7 +246,7 @@ export function createSzene3D(host, app) {
     for (const e of stand.elemente) {
       const m = typMasse(artVon(stand.typen, e.typ));
       const inv = matrix(e).invert(), r = ray.ray.clone().applyMatrix4(inv);
-      const box = new THREE.Box3(new THREE.Vector3(-M(m.breite / 2), 0, -M(KORPUS_TIEFE / 2)), new THREE.Vector3(M(m.breite / 2), M(m.hoehe), M(m.tiefe - KORPUS_TIEFE / 2)));
+      const box = new THREE.Box3(new THREE.Vector3(-M(m.breite / 2), 0, 0), new THREE.Vector3(M(m.breite / 2), M(m.hoehe), M(m.tiefe)));
       const p = r.intersectBox(box, new THREE.Vector3());
       if (p) { const d = p.distanceTo(r.origin); if (!best || d < best.d) best = { d, id: e.id }; }
     }
@@ -349,7 +315,8 @@ export function createSzene3D(host, app) {
   host.addEventListener('drop', ev => { if (!app.ablageArt()) return; ev.preventDefault(); const p = bodenPunkt(ev); app.ablegen(p); });
 
   return {
-    setRaum, setElemente, setAnsicht, einpassen, kameraVorgabe, groesse,
+    setRaum, setElemente, begehen,
+    einstellung(k, v) { if (einst[k] === v) return; einst[k] = v; if (raumStand) setRaum(raumStand); }, get einst() { return { ...einst }; }, setAnsicht, einpassen, kameraVorgabe, groesse,
     get ansicht() { return ansicht; }, get seite() { return seite; },
     setAuswahl(ids) { auswahl = new Set(ids); rahmen(); },
     setBefunde(ids) { befundIds = new Set(ids); rahmen(); },
