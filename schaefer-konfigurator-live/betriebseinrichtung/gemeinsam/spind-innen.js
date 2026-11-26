@@ -61,7 +61,20 @@ export function tuerenWechseln(a, tuer) {
 export const standardInnen = (anzahl, fach) => ({ abteile: Array.from({ length: abteileZahl(anzahl) }, () => standardAbteil(fach)), dach: false, sockel: '', korpus: '', tuerfarbe: '', schloss: '', wunsch: '' });
 const wunschText = v => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, INNEN.wunschMax);
 
-/* 3. Bereinigen: Arten, Grenzen, Reihenfolge; bei zwei Türen genau ein fester Trennboden */
+/* 3. Bereinigen: Arten, Grenzen, Reihenfolge; bei zwei Türen genau ein fester Trennboden; Trennwand rastet in ihr Fach */
+/** Fächer eines Abteils von unten nach oben: [{ von, bis }] in mm (Oberkante Boden darunter bis Unterkante Boden darüber, ganze mm innerhalb) */
+export function faecher(teile) {
+  const grenzen = (teile || []).filter(t => t.art === 'boden').map(t => Number(t.h)).sort((x, y) => x - y);
+  const out = []; let unten = 0;
+  for (const h of grenzen) { out.push({ von: Math.ceil(unten), bis: Math.floor(h - INNEN.dicke / 2) }); unten = h + INNEN.dicke / 2; }
+  out.push({ von: Math.ceil(unten), bis: INNEN.hoehe });
+  return out.filter(f => f.bis - f.von >= 100);
+}
+/** Fach, in dem die Höhe h liegt (sonst das nächstgelegene) – null, wenn es keines gibt */
+const fachUm = (teile, h) => {
+  const f = faecher(teile); if (!f.length) return null;
+  return f.find(x => h >= x.von - 1 && h < x.bis) || [...f].sort((x, y) => Math.abs(x.von - h) - Math.abs(y.von - h))[0];
+};
 /** @param {any} roh @param {number} [anzahl] Anzahl der Abteile (ohne Angabe: so viele, wie roh hat) */
 export function innenBereinigen(roh, anzahl) {
   const quelle = Array.isArray(roh?.abteile) ? roh.abteile : [];
@@ -80,11 +93,9 @@ export function innenBereinigen(roh, anzahl) {
       teile.push({ art: 'boden', h: INNEN.trenn, fest: true });
     }
     teile.sort((x, y) => x.h - y.h);
+    // Trennwand füllt immer genau ein Fach: vom Boden bzw. einem Fachboden bis unter den nächsten Fachboden darüber
     let wand = null;
-    if (a?.wand && Number.isFinite(zahl(a.wand.von)) && Number.isFinite(zahl(a.wand.bis))) {
-      const [v, b] = [zahl(a.wand.von), zahl(a.wand.bis)].map(x => Math.min(INNEN.hoehe, Math.max(0, runden(x)))).sort((x, y) => x - y);
-      if (b - v >= 100) wand = { von: v, bis: b };
-    }
+    if (a?.wand && Number.isFinite(zahl(a.wand.von))) wand = fachUm(teile, Math.min(INNEN.hoehe, Math.max(0, zahl(a.wand.von))));
     const n = tuer === 'zwei' ? 2 : 1, f = Array.isArray(a?.farben) ? a.farben : [];
     const breite = BREITEN.includes(Number(a?.breite)) ? Number(a.breite) : 0;
     abteile.push({ tuer, breite, teile, wand, farben: Array.from({ length: n }, (_, k) => farbe(f[k] ?? (n === 2 && f.length === 1 ? f[0] : ''))) });

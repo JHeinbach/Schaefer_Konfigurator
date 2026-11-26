@@ -85,7 +85,7 @@ function toast(text, art = '') {
   $('#toasts').append(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, art === 'fehler' ? 6500 : 3400);
 }
 async function api(url, opt = {}) {
-  const r = await fetch(url, { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'Accept': 'application/json', ...(opt.body ? { 'Content-Type': 'application/json', 'X-SKP': '1' } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const r = await fetch(url, { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'Accept': 'application/json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}), ...(opt.method && opt.method !== 'GET' ? { 'X-SKP': '1' } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined });
   let d = {}; try { d = await r.json(); } catch { /* keine Daten */ }
   if (!r.ok) { const e = new Error(d.fehler || 'Die Anfrage ist fehlgeschlagen.'); e.hinweis = d.hinweis || ''; e.code = d.code || ''; e.status = r.status; throw e; }
   return d;
@@ -409,15 +409,30 @@ const vertrieb = () => document.documentElement.dataset.modus === 'vertrieb';
 /** Raumplaner nur in der Vertriebsansicht: Kunden planen keine Räume (Kopfzeile ohne Verweis) */
 const RAUM_KNOPF = '<a class="kopf-raum" href="/raum" title="Grundriss hochladen und Räume planen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M11 4v7M11 15v5M11 11h4M19 11h2"/></svg><span>Raumplaner</span></a>';
 function kopfWege() { $('.kopf-raum')?.remove(); if (vertrieb()) $('.kopf-wege')?.insertAdjacentHTML('afterbegin', RAUM_KNOPF); }
-function modusSetzen(m) {
+/** Ansicht setzen (nur nach Prüfung durch den Server, siehe modusWahl); still = ohne Hinweis (beim Laden) */
+function modusSetzen(m, { still = false } = {}) {
   const id = S.schritte[S.schritt]?.id;
   document.documentElement.dataset.modus = m === 'vertrieb' ? 'vertrieb' : 'kunde';
-  LS.set('ks-modus', vertrieb() ? 'vertrieb' : 'kunde');
-  kopfWege(); if (vertrieb() && Ki.da() === null) Ki.pruefen().then(() => zeichnen());
+  Ki.zuruecksetzen(); kopfWege(); if (vertrieb()) Ki.pruefen().then(() => zeichnen());
   schritteBilden();
   const i = S.schritte.findIndex(x => x.id === id);
   S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
-  zeichnen(); toast(vertrieb() ? 'Vertriebsansicht: Sonderausführung und KI sind eingeblendet.' : 'Kundenansicht: schlanke Auswahl.');
+  zeichnen(); if (!still) toast(vertrieb() ? 'Vertriebsansicht freigeschaltet.' : 'Kundenansicht.');
+}
+/* Umschalter im Fuß: in die Vertriebsansicht nur mit dem Entwicklerpasswort (Server prüft, setzt ein eigenes Cookie);
+   zurück zur Kundenansicht beendet die Freischaltung – das nächste Umschalten fragt wieder */
+async function modusWahl(m) {
+  if (m === (vertrieb() ? 'vertrieb' : 'kunde')) return;
+  if (m === 'kunde') { await api('/api/vertrieb', { method: 'DELETE' }).catch(() => {}); modusSetzen('kunde'); return; }
+  dialog(`<h2>Vertriebsansicht</h2><p>Bitte das Passwort eingeben.</p>
+    <div class="feld"><label for="vPw">Passwort</label><input id="vPw" class="eingabe" type="password" required autocomplete="current-password"></div>
+    <p class="ki-status" id="vStatus" role="status" aria-live="polite"></p>
+    <div class="knoepfe"><button class="btn rand" type="button" data-schliessen>Abbrechen</button><button class="btn voll" type="submit">Freischalten</button></div>`, async d => {
+    const pw = $('#vPw', d), st = $('#vStatus', d);
+    try { await api('/api/vertrieb', { method: 'POST', body: { passwort: pw.value } }); modusSetzen('vertrieb'); return true; }
+    catch (e) { st.className = 'ki-status fehler'; st.textContent = e.message + (e.hinweis ? ' ' + e.hinweis : ''); pw.select(); return false; }
+  });
+  setTimeout(() => $('#vPw')?.focus(), 50);
 }
 
 /* Schritt „Sonderausführung“ (innen-ui.js) und Spind per KI (ki.js).
@@ -439,7 +454,7 @@ const Innen = createInnenUI({
   esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
   farben: () => ({ korpus: S.werte.gehaeusefarbe, tuer: S.werte.tuerfarbe }),
   setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
-  standardAnzahl: anzahlenErlaubt,
+  standardAnzahl: anzahlenErlaubt, vertrieb,
   // Anzahl ändern: neue Abteile wie das letzte; geht die Zahl auch ohne Anfrage, folgt das Merkmal
   abteile(n) {
     if (!S.innen) return;
@@ -634,7 +649,7 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   S.schritte = [...gruppen.map(g => ({ id: g.id, name: g.name, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : []),
-    ...(vertrieb() ? [{ id: 'innenleben', name: 'Sonderausführung', merkmale: [] }] : []),
+    ...(vertrieb() || S.sonderGesehen ? [{ id: 'innenleben', name: 'Sonderausführung', merkmale: [] }] : []),
     { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
 const listeAn = () => document.documentElement.dataset.design === 'liste';
@@ -700,6 +715,8 @@ function navHtml() {
 }
 function zeichnen({ neu = false, fokus = null } = {}) {
   if (!S.def) return;
+  // Kunden sehen den Schritt „Sonderausführung“, sobald eine im Spiel ist (Link, Code, Merkliste) – er bleibt dann sichtbar
+  if (sonder() && !S.sonderGesehen) { S.sonderGesehen = true; const id = S.schritte[S.schritt]?.id; schritteBilden(); S.schritt = Math.max(0, S.schritte.findIndex(x => x.id === id)); }
   const scroll = window.scrollY;
   if (listeAn()) {
     $('#schritte').innerHTML = '';
@@ -758,8 +775,11 @@ function waehlen(cid, vid) {
 /* ---------- 6. Zusammenfassung ---------- */
 const masseText = () => S.masse ? `ca. ${S.masse.breite.toLocaleString('de-DE')} × ${S.masse.hoehe.toLocaleString('de-DE')} × ${S.masse.tiefe.toLocaleString('de-DE')} mm` : '';
 // Konfigurationscode: die beim Server vergebene Nummer (gleich wie in E-Mail und Vorgang), bis dahin die berechnete
-const schluessel = () => JSON.stringify(S.werte);
-const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
+// Sonderausführung: eigener Code mit Werten UND Einteilung (Server, special_configurations) – bis er da ist, kein Platzhalter-Code
+const schluessel = () => JSON.stringify([S.werte, sonder() ? innenKurz(S.innen) : '']);
+const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : sonder() ? '' : (S.ev && S.ev.numbers && S.ev.numbers.configuredNumber)) || '';
+const codeAnzeige = () => code() || 'wird vergeben …';
+const SONDER_WARNUNG = '<p class="sonder-warnung" role="note"><b>Sonderausführung</b> – weicht vom Standardprogramm ab. Ob sie so gefertigt werden kann, prüft unser Vertrieb mit Ihrer Anfrage.</p>';
 // Typenschlüssel: Produkt und Ausführung im Klartext der SAP-Codes (intern, z. B. „KLEID 400 3 SITZBA HALB 7035 3020“)
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
 function zusammenfassungHtml() {
@@ -769,9 +789,9 @@ function zusammenfassungHtml() {
   const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen, S.werte.abteilbreite).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
-      <dl class="zus-liste">${zeilen}${innenZeile}</dl>${innenListe}
-      <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
-        <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
+      <dl class="zus-liste">${zeilen}${innenZeile}</dl>${innenListe}${sonder() && !vertrieb() ? SONDER_WARNUNG : ''}
+      <div class="code-feld"><small>${sonder() ? 'Code der Sonderausführung' : 'Konfigurationscode'}</small><b id="zusCode">${esc(codeAnzeige())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Code kopieren">${ICON.kopie}</button>
+        <p class="code-hinweis">${sonder() ? 'Enthält die ganze Sonderausführung – zum Speichern, Weitergeben und unter „Code eingeben“ wieder öffnen.' : 'Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.'}</p></div>
     </div>
     <p class="zus-bruecke">Bilder, Bildermappe, 3D- und AR-Modell finden Sie im 3D-Fenster unter <button type="button" data-akt="downloads">Szene › Herunterladen</button></p>
     ${vertrieb() ? Extras.raumHtml() : ''}
@@ -789,8 +809,8 @@ function bildAktualisieren() {
 function zusammenfassungAktualisieren() {
   if ($('#zusCode') || $('#anfrageCode')) codeRegistrieren();
   if ($('#zusMasse')) $('#zusMasse').textContent = masseText();
-  if ($('#zusCode')) $('#zusCode').textContent = code();
-  if ($('#anfrageCode')) $('#anfrageCode').textContent = code();
+  if ($('#zusCode')) $('#zusCode').textContent = codeAnzeige();
+  if ($('#anfrageCode')) $('#anfrageCode').textContent = codeAnzeige();
   bildAktualisieren();
 }
 let registriert = '';
@@ -798,7 +818,7 @@ function codeRegistrieren() {
   const key = schluessel(); if (registriert === key) return;
   registriert = key;
   // Nummer beim Server vergeben lassen, damit „Code eingeben“ sie später wiederfindet
-  api('/api/nummer', { method: 'POST', body: { productId: PRODUKT, values: S.werte } })
+  api('/api/nummer', { method: 'POST', body: { productId: PRODUKT, values: S.werte, ...(sonder() ? { innen: innenKurz(S.innen) } : {}) } })
     .then(r => { if (r && r.nummer) { S.nummer = { key, nr: r.nummer }; zusammenfassungAktualisieren(); } })
     .catch(() => { registriert = ''; });
 }
@@ -808,7 +828,7 @@ function anfrageHtml() {
   if (S.gesendet) {
     return `<div class="af-danke"><div class="haken">${ICON.haken}</div><h3 id="anfrageTitel" tabindex="-1">${esc(TEXT.anfrage.danke_titel)}</h3>
       <p>${esc(S.gesendet.mail ? TEXT.anfrage.danke_text : TEXT.anfrage.danke_ohne_mail)}</p>
-      <dl class="af-beleg"><div><dt>Vorgang</dt><dd>${esc(S.gesendet.vorgang)}</dd></div><div><dt>Konfigurationscode</dt><dd>${esc(S.gesendet.code)}</dd></div><div><dt>${S.gesendet.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(S.gesendet.email)}</dd></div></dl>
+      <dl class="af-beleg"><div><dt>Vorgang</dt><dd>${esc(S.gesendet.vorgang)}</dd></div><div><dt>${/-S-/.test(S.gesendet.code) ? 'Code der Sonderausführung' : 'Konfigurationscode'}</dt><dd>${esc(S.gesendet.code)}</dd></div><div><dt>${S.gesendet.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(S.gesendet.email)}</dd></div></dl>
       <ol class="af-ablauf">${TEXT.anfrage.ablauf.map(([t, x]) => `<li><b>${esc(t)}</b>${esc(x)}</li>`).join('')}</ol>
       <button class="btn rand" type="button" data-af="neu">${ICON.zurueck} Weitere Konfiguration anfragen</button></div>`;
   }
@@ -816,8 +836,8 @@ function anfrageHtml() {
   return `<form class="af" id="anfrage" novalidate>
     <div class="af-konf">
       <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
-      <div><b>${esc(titelText())}</b><p>${esc(kurz)}</p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
-    </div>
+      <div><b>${esc(titelText())}</b><p>${esc(kurz)}</p><p class="af-code">${sonder() ? 'Code der Sonderausführung' : 'Konfigurationscode'} <b id="anfrageCode">${esc(codeAnzeige())}</b></p></div>
+    </div>${sonder() && !vertrieb() ? SONDER_WARNUNG : ''}
     <h3 class="af-teil">Ihr Bedarf</h3>
     <div class="felder">
       <div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>
@@ -879,19 +899,22 @@ async function senden() {
       }
     }
     if (skizze && skizze.length <= 220000) bilder.push({ titel: 'Vorlage des Kunden (KI-Upload)', bild: skizze });
+    // Sonderausführung: Code sicher vergeben, damit der Vertrieb sie mit einem Klick öffnen kann
+    if (sonder() && !code()) { try { const n = await api('/api/nummer', { method: 'POST', body: { productId: PRODUKT, values: werte, innen: innenKurz(S.innen) } }); if (n.nummer) S.nummer = { key, nr: n.nummer }; } catch { /* Anfrage geht trotzdem raus, mit Klartext */ } }
+    const sonderCode = sonder() ? code() : '';
     const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
     r = await api('/api/anfrage', { method: 'POST', body: {
       productId: PRODUKT, values: werte, title: titel, quantity: menge, anfrageId, thumb: bild, bilder,
-      kommentar: [innen, d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n'),
+      kommentar: [sonderCode ? `Code der Sonderausführung: ${sonderCode}` : '', innen, d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n'),
       kontakt: { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() },
       einwilligung: true, website } });
     p(1);
   });
   sendet = false;
   if (!r) return;   // Meldung kam schon
-  S.gesendet = { vorgang: r.vorgang, email: d.email.trim(), code: r.nummer || code(), mail: r.bestaetigung !== false };
+  S.gesendet = { vorgang: r.vorgang, email: d.email.trim(), code: (sonder() && code()) || r.nummer || code(), mail: r.bestaetigung !== false };
   anfrageStand = '';
-  if (r.nummer) S.nummer = { key, nr: r.nummer };
+  if (r.nummer && !sonder()) S.nummer = { key, nr: r.nummer };
   zeichnen(); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); $('#anfrageTitel')?.focus({ preventScroll: true });
 }
 
@@ -920,14 +943,12 @@ function codeDialog() {
     try {
       const r = await api('/api/nummer/' + encodeURIComponent(nr));
       if (r.productId !== PRODUKT) { feldFehler(input, 'Dieser Code gehört zu einem anderen Produkt.'); return false; }
-      auswerten(r.values); S.innen = null; S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen(); toast('Konfiguration geöffnet.');
+      auswerten(r.values); S.innen = r.innen ? innenAusKurz(r.innen) : null; S.skizze = '';
+      if (S.innen) { S.nummer = { key: schluessel(), nr: r.nummer }; merkenSonder(); }
+      schritteBilden(); adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen();
+      toast(S.innen ? 'Sonderausführung geöffnet.' : 'Konfiguration geöffnet.');
     } catch (e) { feldFehler(input, e.message); return false; }
   });
-}
-function ansichtSetzen(a) {
-  document.documentElement.dataset.design = a === 'liste' ? 'liste' : 'schaefer';
-  LS.set('ks-ansicht', a === 'liste' ? 'liste' : 'schaefer');
-  zeichnen();
 }
 function listeOffen(an) {
   const cur = $('#dsCur'); if (!cur) return;
@@ -951,7 +972,11 @@ function bedienungBinden() {
   // Schritt „Innenleben“: Klicks, Eingaben (beim Bestätigen), Ziehen in der Zeichnung
   document.addEventListener('click', e => { if (e.target.closest('.il') && Innen.klick(e)) e.stopImmediatePropagation(); }, true);
   document.addEventListener('change', e => { if (e.target.closest('.il')) Innen.eingabe(e); });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.il [data-il-h]')) { e.preventDefault(); Innen.eingabe(e); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches?.('.il [data-il-h]')) { e.preventDefault(); Innen.eingabe(e); }
+    // Abteil in der Übersicht per Tastatur wählen (SVG-Gruppe mit role="button")
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.il-ue [data-il-abteil]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
   document.addEventListener('pointerdown', e => { if (e.target.closest('[data-il-svg]')) Innen.runter(e); });
   document.addEventListener('pointermove', e => Innen.ziehen(e));
   document.addEventListener('pointerup', e => Innen.hoch(e)); document.addEventListener('pointercancel', e => Innen.hoch(e));
@@ -983,10 +1008,9 @@ function bedienungBinden() {
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); toast('Neue Konfiguration begonnen.'); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
-    else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).then(() => toast('Konfigurationscode kopiert.'), () => {});
-    const md = e.target.closest('[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
-    const an = e.target.closest('[data-ansicht]');
-    if (an) ansichtSetzen(an.dataset.ansicht);
+    else if (akt === 'code-kopieren' && code()) navigator.clipboard?.writeText(code()).then(() => toast(sonder() ? 'Code der Sonderausführung kopiert.' : 'Konfigurationscode kopiert.'), () => {});
+    // eigenes Attribut: <html data-modus> darf hier nie als Knopf gelten (sonst schaltete jeder Klick die Ansicht neu)
+    const md = e.target.closest('button[data-modus-wahl]'); if (md) { modusWahl(md.dataset.modusWahl); return; }
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); });
@@ -1024,12 +1048,13 @@ async function start() {
   const q = new URLSearchParams(location.search);
   // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
   let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
-  if (vertrieb()) Ki.pruefen().then(da => { if (da !== null) zeichnen(); });   // Kundenansicht fragt die KI gar nicht erst an
-  if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
+  if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = { ...r.values, ...(r.innen ? { _innen: r.innen } : {}) }; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
   alleSetzen(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
   Extras.merken(zustand());
   if (Object.keys(start).length) adresseSchreiben();
   zeichnen();
+  // Vertrieb in diesem Browser noch freigeschaltet (Cookie, 12 Stunden)? Dann gleich in der Vertriebsansicht weiter
+  api('/api/vertrieb').then(v => { if (v.aktiv) modusSetzen('vertrieb', { still: true }); }).catch(() => {});
   try { buehneStarten(); }
   catch (e) { console.error(e); fehlerSeite('Die 3D-Darstellung konnte nicht gestartet werden. Bitte laden Sie die Seite neu.'); return; }
   try {

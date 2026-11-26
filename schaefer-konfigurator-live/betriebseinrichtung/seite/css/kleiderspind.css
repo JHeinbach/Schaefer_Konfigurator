@@ -396,7 +396,7 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .fa button { display: grid; justify-items: center; gap: 10px; padding: 14px 10px 12px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); transition: box-shadow var(--t1), color var(--t1); }
 .fa svg { width: 48px; height: 34px; stroke-width: 1.4; }
 .fa button:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
-[data-modus="kunde"] .fa [data-modus="kunde"], [data-modus="vertrieb"] .fa [data-modus="vertrieb"],
+[data-modus="kunde"] .fa [data-modus-wahl="kunde"], [data-modus="vertrieb"] .fa [data-modus-wahl="vertrieb"],
 [data-design="schaefer"] .fa [data-ansicht="schaefer"], [data-design="liste"] .fa [data-ansicht="liste"] { box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand-ink); font-weight: 600; }
 .fuss-klein { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; max-width: 2000px; margin: 0 auto; padding: 18px var(--rand) 26px; border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: var(--fs-xs); }
 @media (max-width: 1200px) { .fuss-innen { grid-template-columns: 1fr 1fr; } }
@@ -557,6 +557,53 @@ dialog.dlg:has(#kiText) { width: min(560px, calc(100vw - 32px)); }
 .il-wunsch { display: grid; gap: 6px; } .il-wunsch b { font-size: var(--fs-sm); font-weight: 600; } .il-wunsch b small { display: block; color: var(--ink-3); font-size: var(--fs-xs); font-weight: 400; }
 .il-wunsch textarea { min-height: 72px; resize: vertical; font-size: var(--fs-md); }
 .sonder-hinweis { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); }
+/* ---------- Sonderausführung in Karten (innen-ui.js, 26.11.2026) ----------
+   Übersicht „Ihr Spind“ · gewähltes Abteil · ganzer Spind · Wünsche. Zeilen mit Beschriftung links, Bedienung rechts. */
+.il { gap: 14px; }
+.il-modus { max-width: 340px; }
+.il-karte { display: grid; gap: 14px; padding: 16px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.il-kk { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.il-kk h3 { margin: 0; font-size: var(--fs-base); font-weight: 600; letter-spacing: -.005em; }
+.il-kmeta { color: var(--ink-3); font-size: var(--fs-xs); }
+.il-ue-rahmen { display: grid; place-items: center; padding: 14px 10px 4px; border-radius: 12px; background: var(--fill); }
+.il-ue { display: block; width: 100%; max-width: 520px; height: auto; max-height: 200px; overflow: visible; }
+.il-ue .ue-abteil { cursor: pointer; outline: none; }
+.il-ue .ue-korpus { stroke: rgba(0,0,0,.16); stroke-width: 8; }
+.il-ue .ue-tuer { stroke: rgba(0,0,0,.14); stroke-width: 6; }
+.il-ue .ue-wand { stroke: rgba(255,255,255,.9); stroke-width: 22; stroke-linecap: round; stroke-dasharray: 2 46; }
+.il-ue .ue-dach { fill: var(--ink-4); }
+.il-ue text { fill: var(--ink-3); font: 600 130px var(--font); text-anchor: middle; }
+.il-ue .ue-abteil:hover .ue-korpus { stroke: var(--brand); }
+.il-ue .ue-abteil.an .ue-korpus { stroke: var(--brand); stroke-width: 30; }
+.il-ue .ue-abteil.an text { fill: var(--brand-ink); }
+.il-ue .ue-abteil:focus-visible .ue-korpus { stroke: var(--brand); stroke-width: 30; }
+.il-anzahl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 0; padding: 0; background: none; box-shadow: none; color: var(--ink-2); font-size: var(--fs-sm); }
+.il-anzahl b { display: none; }
+.il-marke { padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: var(--fs-xs); font-style: normal; font-weight: 600; }
+.il-navi { display: inline-flex; gap: 4px; }
+.il-pfeil { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--ink-2); font-size: 20px; line-height: 1; }
+.il-pfeil:hover { background: var(--brand-soft); color: var(--ink); }
+.il-abteil-karte .il-feld { grid-template-columns: minmax(110px, 30%) minmax(0, 1fr); gap: 18px; }
+.il-abteil-karte .il-zeichnung { top: calc(var(--kopf-h) + 76px); background: var(--fill); }
+.il-z { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 40px; }
+.il-zt { color: var(--ink-2); font-size: var(--fs-sm); }
+.il-zi { min-width: 0; }
+.il-seg { max-width: 260px; }
+.il-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-w { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink-2); font-size: var(--fs-sm); transition: background-color var(--t1), box-shadow var(--t1); }
+.chip-w:hover { background: var(--brand-soft); color: var(--ink); }
+.chip-w[aria-pressed="true"] { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--ink); font-weight: 600; }
+.il-gruppe { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.il-gt { font-size: var(--fs-sm); font-weight: 600; } .il-gt small { margin-left: 6px; color: var(--ink-3); font-weight: 400; }
+.il-farben.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.il-karte .il-schalter { min-height: 40px; border-top: 0; font-size: var(--fs-sm); }
+.il-wunsch-feld { min-height: 84px; resize: vertical; font-size: var(--fs-md); }
+.il-ki { box-shadow: inset 0 0 0 1px var(--line); }
+.il-warnung { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px 14px; border-radius: 12px; background: var(--warn-soft); color: var(--warn); }
+.il-warnung svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.il-warnung p { margin: 0; font-size: var(--fs-sm); line-height: 1.45; } .il-warnung b { display: block; margin-bottom: 2px; }
+.sonder-warnung { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: var(--fs-sm); line-height: 1.45; }
+@media (max-width: 560px) { .il-farben.zwei { grid-template-columns: 1fr; } .il-z { grid-template-columns: 1fr; gap: 6px; } .il-abteil-karte .il-feld { grid-template-columns: 1fr; } .il-karte { padding: 14px 12px; } }
 .il-svg .il-wand { stroke: var(--brand-ink); stroke-width: 10; stroke-linecap: round; }
 .il-svg .il-dach { stroke: var(--ink-2); stroke-width: 10; stroke-linecap: round; }
 .il-svg .il-tuerfarbe { stroke: rgba(0,0,0,.18); stroke-width: 3; }
