@@ -1,9 +1,19 @@
+<!-- claude:spind-vertrieb-20261126:start -->
+## Kleiderspind: Kunden-/Vertriebsansicht, Sonderausführung erweitert, KI neu/ändern – 26.11.2026, Claude Code
+
+- **Auftrag (Jakob):** Schlanke Kundenansicht als Standard, KI und Sonderausführung nur in der Vertriebsansicht (Umschalter im Fuß); frei eingeteilte Ausführung beim Wechsel auf Standard nicht verlieren; Trennwand für einen Bereich, Schrägdach, jede Tür eigene Farbe, Sockelfarbe; neues Schuhmodell von Antigravity; sinnvolle Bestückung; KI wahlweise neuer Spind oder nur Änderungen am aktuellen, sparsam und genau.
+- **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 18; `shared/spind-innen.js` (Trennwand, Türfarben, Extras, Kurzform), `spind/bausatz.js` (Trennwand, geteilte Stange, Schrägdach, Bestückungsplaner), `spind/innen-ui.js`, `spind/ki.js`, `server/lib/spind-ki.js` (Spind-Code, Antwort nur mit Änderungen), `tools/ba26-schuhe-tauschen.mjs`.
+- **Nachtrag (Jakob): freizügiger wie auf Anfrage.** Sonderausführung mit 1–6 Abteilen, Breite je Abteil (300/400, gemischt, 400 mm auch bei 4+), Schlossart und freien Wünschen für den Vertrieb; mehrere Sitzbänke bei langen Spinden. Die KI setzt das um, statt es abzulehnen, und schreibt Nicht-Darstellbares (Schubladen, Spiegel …) als Wunsch in die Anfrage. Dateien wie oben, Tests in `tests/spind-innen.test.mjs`.
+- **Nachtrag (Jakob): abschotten und absichern.** Eigener Ordner `betriebseinrichtung/` (README), keine Links zu anderen Bereichen, Kundenansicht ohne Raumplaner und Beschreibungstexte; Sicherheit gehärtet (Vorfilter, strenge CSP, KI nur für Mitarbeiter, Drosseln je E-Mail und Code, Nodemailer 10.6.1) und mit Last- und Angriffstests geprüft – Bericht `docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md`. Offen bei Jakob: Vercel-Firewall/Kostengrenze, Gemini-Budget.
+- **Stand:** Branch `feat/spind-vertrieb`, Pull Request offen, noch nicht live. KI mit echtem Gemini geprüft (neu 0,6 Cent, ändern 0,5 Cent).
+<!-- claude:spind-vertrieb-20261126:end -->
+
 <!-- claude:spind-sonderanfrage-20261126:start -->
 ## Kleiderspind: Innenleben frei einteilen und Spind per KI – 26.11.2026, Claude Code
 
 - **Auftrag (Jakob):** Besondere Anfragen konfigurierbar machen – frei wählen, wo welche Böden im Spind sind; per KI aus Zeichnung, Text o. Ä. den gewünschten Spind auf Basis des Grundmodells erstellen, danach weiter bearbeitbar.
 - **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 18; Schritt „Innenleben“ (`spind/innen-ui.js`, Datenform `shared/spind-innen.js`, 3D in `bausatz.js`), KI `spind/ki.js` + `server/lib/spind-ki.js` (`/api/spind/ki`), Gemini-Zugang zusammengefasst in `server/lib/gemini.js`. Anfrage trägt „Sonderausführung“ und die Einteilung im Klartext, auf Wunsch die Skizze als Bild.
-- **Stand:** Branch `feat/spind-sonderanfrage`, Pull Request offen, noch nicht live. Mit echtem Gemini lokal geprüft (Text und Skizze, rund 1 Cent je Auswertung).
+- **Stand:** PR #80, am 26.11.2026 nach `main` gemergt (live). Danach weiterentwickelt in `feat/spind-vertrieb` (siehe oben).
 <!-- claude:spind-sonderanfrage-20261126:end -->
 
 <!-- claude:raumplaner-grundriss-20261125:start -->
@@ -29,12 +39,4 @@
 - **Umsetzung:** `public/assets/js/auswahl.js`, `intern.css` neu (Abstandsskala), Open Sans überall, Rack-Ansicht „Schritt für Schritt“ (früher „SCHÄFER Linie“) als Standard, „Alles untereinander“ per Footer (17.11.2026), `shared/produktfotos.js`; `docs/SAP-KONFIGURATOR-GRUNDLAGE.md`, `shared/sap-stammdaten.js`, `server/lib/produktblatt.js` (Knopf „Produktblatt“ in Rack-Vorgängen); `konfigurator/76-bearbeiten.js` (Bearbeiten-Modus Betriebseinrichtung). Regeln dazu in `AGENTS.md` („Oberfläche gestalten“).
 - **Stand:** Branch `feat/gesamt-ueberarbeitung` (baut auf PR #75 auf), Pull Request offen, noch nicht live. Offen: SAP-Annahmen (KMAT-Nummer, Präfix, Materialnummer = ANTEROS-Nummer) mit der SAP-Seite klären; Produktblatt-Inhalt mit der Produktion abstimmen.
 <!-- claude:gesamt-ueberarbeitung-20261113:end -->
-
-<!-- claude:anteros-echt-bilder-20261112:start -->
-## IT-Racks: nur ANTEROS-Daten, Bilder aus BMEcat, Bildergalerie – 12.11.2026, Claude Code
-
-- **Auftrag (Jakob):** Bilder aus ANTEROS übernehmen; im echten IS-1 nur zeigen, was importiert ist (Zubehör wie Sockel, Rollen als Auswahl); Bilder im Bearbeiten-Modus hochladen (auch ZIP/Ordner), in einer Galerie auswählen und Optionen, Zubehör und Produktbild zuordnen.
-- **Umsetzung:** `docs/ANTEROS-IMPORT.md` (Bilder und Dokumente, Nur Importiertes), `docs/BEDIENUNG.md` Abschnitt 17 (Bilder). Migration 0018 `pim_product_assets` (Herkunft, Kopie im eigenen Speicher), `server/lib/pim-medien.js`, `public/assets/js/bearbeiten/galerie.js`, `anterosOption()` in `rack/src/13-produkte.js`.
-- **Stand:** PRs #71–#73, am 12.11.2026 nach `main` gemergt (live). Offen: PDF-Pfad bei ANTEROS (404 unter `IM/bigweb`), Vollexport aller Schränke und Zubehörartikel als BMEcat, Bilder je Schrank-Ausführung.
-<!-- claude:anteros-echt-bilder-20261112:end -->
 

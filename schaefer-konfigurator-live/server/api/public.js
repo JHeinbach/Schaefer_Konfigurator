@@ -15,7 +15,8 @@
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { config } from '../lib/config.js';
-import { requireCustomer, requireStaff, requireArea, canArea, clientIp, takeAttempt, validEmail } from '../lib/auth.js';
+import { requireCustomer, requireStaff, requireArea, canArea, clientIp, validEmail } from '../lib/auth.js';
+import * as sicherheit from '../lib/data/securityService.js';
 import { library as surfaceLibrary } from '../lib/data/surfaceService.js';
 import * as catalog from '../lib/data/catalogService.js';
 import * as quotes from '../lib/data/quoteService.js';
@@ -24,6 +25,7 @@ import { withActor } from '../lib/data/trashService.js';
 import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
 import { sendRequestMails } from '../lib/anfrage-mails.js';
+import { merken } from '../lib/kurzspeicher.js';
 
 /** Produkte mit eigener Konfigurator-Seite (public/<seite>.html) */
 const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26': '/kleiderspind' });
@@ -32,6 +34,14 @@ const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26
 const ANFRAGEN = new Map();
 
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+/** Drossel für öffentliche Vorgänge (atomar in der Datenbank, je 15 Minuten) – mit passender Meldung statt „Passwort vergessen?“
+ * @param {import('../lib/data/securityService.js').ThrottleKey[]} keys @param {string} was */
+async function drossel(keys, was) {
+  const bis = await sicherheit.takeAttempt(keys);
+  if (bis) fail(429, `Gerade kommen sehr viele ${was}.`, { hinweis: `Bitte ab ${bis.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr erneut versuchen oder uns anrufen: +49 2741 283-770.`, code: 'gedrosselt' });
+}
+/** Format eines Konfigurationscodes (z. B. KLEID-F5JF5M6P-6 oder eine SAP-Materialnummer); anderes gar nicht erst in der Datenbank suchen */
+const CODE_FORM = /^[A-Z0-9][A-Z0-9-]{3,79}$/;
 /** Rack-Bereich: Mitarbeiter- oder Kundenkonto (bzw. ausdrücklich für Gäste freigegeben) – wie server/lib/rack.js */
 
 export function registerPublic(r) {
@@ -52,6 +62,12 @@ export function registerPublic(r) {
     sendJson(res, 200, { items });
   });
   r.get('/api/produkt/:id', async (req, res, { user, params, query }) => {
+    // Gäste (häufigster Fall, z. B. jeder Aufruf der Startseite): fertige Antwort kurz aus dem Speicher statt aus der Datenbank
+    if (!user && !query.has('entwurf') && !query.has('version')) {
+      const bereich = catalog.normArea(query.get('bereich') || req.headers['x-bereich']);
+      sendJson(res, 200, await merken(`produkt:${clip(params.id, 80)}:${bereich}`, () => produktFuerGast(params.id, bereich)));
+      return;
+    }
     const p = await catalog.productRow(params.id);
     if (!p) fail(404, 'Dieses Produkt gibt es nicht.', { hinweis: 'Bitte zur Startseite zurückkehren.', code: 'produkt_fehlt' });
     // Jeder Konfigurator öffnet nur Produkte seines Bereichs
@@ -74,10 +90,23 @@ export function registerPublic(r) {
     sendJson(res, 200, { definition: preiseSichtbar ? def : kundensicht.ohnePreise(def), priceList: {}, discount, preview: !!def._draft, texte: {}, preiseSichtbar });
   });
 
+  /** Antwort für Gäste ohne Konto (wird zwischengespeichert; Fehler werden nicht gespeichert) @param {string} id @param {string} bereich */
+  async function produktFuerGast(id, bereich) {
+    const p = await catalog.productRow(id);
+    if (!p || catalog.normArea(p.area) !== bereich) fail(404, 'Dieses Produkt gibt es in diesem Konfigurator nicht.', { hinweis: 'Bitte zur Startseite zurückkehren.', code: 'produkt_fehlt' });
+    let def = catalog.isLive(p) ? await catalog.publishedDefinition(p.id) : null;
+    if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { hinweis: 'Es wird gerade überarbeitet. Bitte später erneut versuchen.', code: 'nicht_veroeffentlicht' });
+    if (EIGENE_SEITE[p.id]) def = { ...def, externalUrl: EIGENE_SEITE[p.id] };
+    const preiseSichtbar = kundensicht.preiseSichtbar(await kundensicht.read(), p.id);
+    return { definition: preiseSichtbar ? def : kundensicht.ohnePreise(def), priceList: {}, discount: 0, preview: false, texte: {}, preiseSichtbar };
+  }
+
   /* ---------------------------------------------------------------
      2. Endproduktnummer
      --------------------------------------------------------------- */
   r.post('/api/nummer', async (req, res, { user }) => {
+    // legt bei neuen Ausführungen eine Zeile an: je Adresse höchstens 120 in 15 Minuten (echte Nutzer brauchen ein paar)
+    await drossel([{ key: 'nummer:' + clientIp(req), max: 120 }], 'Konfigurationen von Ihrem Anschluss');
     const b = await readJson(req, 64 * 1024);
     const p = await catalog.productRow(String(b.productId || ''));
     const def = p && (catalog.isLive(p) ? await catalog.publishedDefinition(p.id) : (user && user.kind === 'staff' ? await catalog.draftDefinition(p.id) : null));
@@ -86,7 +115,8 @@ export function registerPublic(r) {
     sendJson(res, 200, { nummer: await catalog.registerProductNumber(def, ev), typenschluessel: ev.numbers.typeKey });
   });
   r.get('/api/nummer/:nr', async (req, res, { params }) => {
-    const found = await catalog.lookupProductNumber(clip(params.nr, 80).toUpperCase());
+    const nr = clip(params.nr, 80).toUpperCase();
+    const found = CODE_FORM.test(nr) ? await catalog.lookupProductNumber(nr) : null;
     if (!found) fail(404, 'Diese Nummer ist nicht bekannt.', { hinweis: 'Bitte die Schreibweise prüfen (Format z. B. KS-1A2B3C4D-X). Die Prüfziffer am Ende erkennt Tippfehler.', code: 'nummer_unbekannt' });
     sendJson(res, 200, found);
   });
@@ -105,8 +135,9 @@ export function registerPublic(r) {
     // Merkt sich die laufende Serverinstanz 30 Minuten – ohne Datenbankfeld, daher als Schutz im Normalfall, nicht als Garantie.
     const anfrageId = /^[A-Za-z0-9-]{16,64}$/.test(String(b.anfrageId || '')) ? `${b.anfrageId}|${String(k.email).trim().toLowerCase()}` : '';
     if (anfrageId && ANFRAGEN.has(anfrageId)) { sendJson(res, 200, await ANFRAGEN.get(anfrageId)); return; }
-    const ipKey = 'anfrage:' + clientIp(req);
-    await takeAttempt(ipKey);   // höchstens 6 Anfragen je 15 Minuten und Adresse (atomar gezählt)
+    // je 15 Minuten: 6 je Adresse, 3 je E-Mail-Adresse (niemand soll fremde Postfächer mit Bestätigungen fluten können),
+    // 300 insgesamt (Deckel bei Angriffen aus vielen Adressen; echte Anfragen liegen weit darunter)
+    await drossel(['anfrage:' + clientIp(req), { key: 'anfrage-mail:' + String(k.email).trim().toLowerCase(), max: 3 }, { key: 'anfrage:alle', max: 300 }], 'Anfragen');
     const kontakt = { name: clip(k.name, 120), unternehmen: clip(k.unternehmen, 160), email: clip(k.email, 160).toLowerCase(), telefon: clip(k.telefon, 60), plz: clip(k.plz, 10), ort: clip(k.ort, 80) };
     const customer = user && user.kind === 'kunde' ? user : null;
     const anlegen = async () => {

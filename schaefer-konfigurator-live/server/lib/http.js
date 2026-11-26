@@ -66,7 +66,9 @@ export function readBody(req, limit = 1024 * 1024) {
   }
   return new Promise((resolve, reject) => {
     const chunks = []; let size = 0;
-    req.on('data', c => { size += c.length; if (size > limit) { reject(tooLarge(limit)); req.destroy(); return; } chunks.push(c); });
+    // Zu groß: nichts mehr annehmen und anhalten; die Antwort 413 schließt danach die Verbindung (Connection: close in sendError)
+    const daten = c => { size += c.length; if (size > limit) { req.off('data', daten); req.pause(); chunks.length = 0; reject(tooLarge(limit)); return; } chunks.push(c); };
+    req.on('data', daten);
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
@@ -114,7 +116,7 @@ export function sendError(res, err) {
     ? { fehler: 'Auf dem Server ist ein unerwarteter Fehler aufgetreten.', hinweis: 'Bitte in einer Minute erneut versuchen. Wenn es wieder passiert, Fehlercode und Referenz an das Entwicklungsteam melden.', code: 'intern' }
     : { fehler: err.message, hinweis: err.hinweis || defaults[status] || 'Bitte erneut versuchen. Bleibt der Fehler bestehen, den Fehlercode an das Entwicklungsteam melden.', code: err.code || `http_${status}`, details: err.details };
   if (reference) { body.referenz = reference; body.hinweis += ` Referenz: ${reference}.`; console.error(`Serverfehler ${reference} (${body.code})`, err); }
-  if (!res.headersSent) sendJson(res, status, body); else res.end();
+  if (!res.headersSent) sendJson(res, status, body, status === 413 ? { Connection: 'close' } : {}); else res.end();
 }
 /** @param {import('node:http').ServerResponse} res @param {Buffer} buf @param {{ type?: string, name?: string, inline?: boolean, cache?: string }} [opts] */
 export function sendFile(res, buf, { type = 'application/octet-stream', name = undefined, inline = false, cache = 'no-store' } = {}) {
