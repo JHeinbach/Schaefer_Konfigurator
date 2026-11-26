@@ -2,6 +2,7 @@
 node_modules/
 public/konfigurator.html
 public/shared/
+public/betriebseinrichtung/
 public/vendor/blob-client.js
 public/version.json
 .vercel/

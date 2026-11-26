@@ -14,7 +14,7 @@
    Inhalt
      1. Maße  2. Standard  3. Bereinigen  4. Kurzform für Adresse, Merkliste und KI  5. Hinweise  6. Klartext für Anfrage und Vertrieb
    ===================================================================== */
-import { COLORS } from './surface-library.js';
+import { COLORS } from '../../shared/surface-library.js';
 
 /* 1. Maße in mm über dem Innenboden (Bodenblech oben 69,8 mm über Korpusunterkante) */
 export const INNEN = {

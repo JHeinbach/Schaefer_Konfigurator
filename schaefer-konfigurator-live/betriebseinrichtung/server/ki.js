@@ -6,17 +6,17 @@
    Freizügig wie eine Anfrage beim Vertrieb: Was das Standardprogramm nicht hat, aber auf Anfrage geht (1–6 Abteile, 400 mm bei
    vier Abteilen, gemischte Breiten, andere Schlösser), wird zur Sonderausführung statt abgelehnt; was der Bausatz nicht zeigen
    kann (Schubladen, Spiegel, andere Höhe …), landet als Wunsch in der Anfrage an den Vertrieb. offen nur für Unklares.
-   Zusammengeführt, geprüft und bereinigt wird hier ohne KI (Produktdefinition, Regel-Engine, shared/spind-innen.js);
+   Zusammengeführt, geprüft und bereinigt wird hier ohne KI (Produktdefinition, Regel-Engine, betriebseinrichtung/gemeinsam/spind-innen.js);
    was nicht umsetzbar ist, steht in offen.
    Inhalt
      1. Spind-Code (Ausgangsstand für die KI)  2. Antwortschema (nur Änderungen)  3. Anweisung
      4. Änderungen anwenden  5. spindAuswerten({ modus, text, bild, werte, innen }, def)
    Kein SQL, keine Speicherung: Bild und Text gehen nur an die Gemini API (server/lib/gemini.js) und werden danach verworfen.
    ===================================================================== */
-import { HttpError } from './http.js';
-import { geminiJson, kiEingerichtet } from './gemini.js';
+import { HttpError } from '../../server/lib/http.js';
+import { geminiJson, kiEingerichtet } from '../../server/lib/gemini.js';
 import { evaluate } from '../../shared/engine.js';
-import { INNEN, RAL, BREITEN, SCHLOESSER, abteileZahl, tuerenWechseln, standardInnen, innenBereinigen, innenAusKurz, istStandard } from '../../shared/spind-innen.js';
+import { INNEN, RAL, BREITEN, SCHLOESSER, abteileZahl, tuerenWechseln, standardInnen, innenBereinigen, innenAusKurz, istStandard } from '../gemeinsam/spind-innen.js';
 import { COLORS } from '../../shared/surface-library.js';
 
 const MERKMALE = ['abteilbreite', 'anzahl-abteile', 'unterbau', 'fachhoehe', 'gehaeusefarbe', 'tuerfarbe'];
@@ -151,7 +151,7 @@ export function aenderungenAnwenden(d, aus, def) {
 const ARTEN = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const selbst = 'Bitte erneut versuchen oder den Spind selbst zusammenstellen.';
 /**
- * @param {{ modus?: unknown, text?: unknown, bild?: unknown, werte?: unknown, innen?: unknown }} eingabe  modus 'neu' | 'aendern'; innen = Kurzform (shared/spind-innen.js)
+ * @param {{ modus?: unknown, text?: unknown, bild?: unknown, werte?: unknown, innen?: unknown }} eingabe  modus 'neu' | 'aendern'; innen = Kurzform (betriebseinrichtung/gemeinsam/spind-innen.js)
  * @param {any} def veröffentlichte Produktdefinition „kleiderspind-ba26“
  */
 export async function spindAuswerten(eingabe, def) {

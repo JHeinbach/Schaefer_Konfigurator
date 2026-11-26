@@ -7,12 +7,12 @@
         – gedrosselt je Netzadresse (12 Auswertungen in 15 Minuten), Bild bis 3 MB (der Browser verkleinert vorher)
    Produktdaten über den Katalogdienst (server/lib/data/) – hier steht kein SQL.
    ===================================================================== */
-import { sendJson, readJson, HttpError, fail } from '../lib/http.js';
-import { clientIp } from '../lib/auth.js';
-import { takeAttempt } from '../lib/data/securityService.js';
-import * as catalog from '../lib/data/catalogService.js';
-import { kiEingerichtet } from '../lib/gemini.js';
-import { spindAuswerten } from '../lib/spind-ki.js';
+import { sendJson, readJson, HttpError, fail } from '../../server/lib/http.js';
+import { clientIp } from '../../server/lib/auth.js';
+import { takeAttempt } from '../../server/lib/data/securityService.js';
+import * as catalog from '../../server/lib/data/catalogService.js';
+import { kiEingerichtet } from '../../server/lib/gemini.js';
+import { spindAuswerten } from './ki.js';
 
 const PRODUKT = 'kleiderspind-ba26';
 

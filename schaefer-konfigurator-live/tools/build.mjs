@@ -4,6 +4,7 @@
    Inhalt
      1. Konfigurator-Seite aus konfigurator/*.js zusammensetzen → public/konfigurator.html
      2. Gemeinsame Module (shared/) für den Browser bereitstellen → public/shared/
+        Konfigurator Betriebseinrichtung (betriebseinrichtung/seite + gemeinsam) → public/betriebseinrichtung/
      3. Upload-Baustein von Vercel Blob für den Browser bündeln → public/vendor/blob-client.js
      4. Versionsinfo schreiben → public/version.json (Commit, Zeit, Auslöser)
      5. Formatprüfung (tools/check-format.mjs) – Build bricht bei Fehlern ab
@@ -33,6 +34,11 @@ buildKonfigurator();
 const out = path.join(ROOT, 'public', 'shared');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'shared')).filter(f => f.endsWith('.js'))) fs.copyFileSync(path.join(ROOT, 'shared', f), path.join(out, f));
+// Eigener Ordner des produktreifen Konfigurators: Seite und Datenform statisch vom CDN (README im Ordner)
+const be = path.join(ROOT, 'public', 'betriebseinrichtung');
+fs.rmSync(be, { recursive: true, force: true });
+fs.cpSync(path.join(ROOT, 'betriebseinrichtung', 'seite'), be, { recursive: true });
+fs.cpSync(path.join(ROOT, 'betriebseinrichtung', 'gemeinsam'), path.join(be, 'gemeinsam'), { recursive: true });
 
 /* 3. Blob-Upload für den Browser (nur der Client-Teil, ohne Geheimnisse) */
 const { build } = await import('esbuild');

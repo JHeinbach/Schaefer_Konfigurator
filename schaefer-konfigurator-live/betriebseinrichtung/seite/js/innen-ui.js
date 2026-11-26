@@ -4,12 +4,12 @@
    Je Abteil: eine oder zwei Türen (jede Tür in eigener Farbe), Fachböden, Kleiderstangen, Trennwand über einen Bereich.
    Für den ganzen Spind: Anzahl der Abteile (auf Anfrage 1–6), Schrägdach, Sonderfarben für Korpus, Türen und Unterbau, Schlossart
    und freie Wünsche für den Vertrieb. Je Abteil zusätzlich die Breite (300/400 mm, auch gemischt). Höhen in der Ansicht des Abteils ziehen
-   (Raster 25 mm) oder auf den Millimeter eintragen; die 3D-Bühne folgt sofort. Datenmodell: /shared/spind-innen.js.
+   (Raster 25 mm) oder auf den Millimeter eintragen; die 3D-Bühne folgt sofort. Datenmodell: betriebseinrichtung/gemeinsam/spind-innen.js.
    Zurück auf „Standard“ und wieder „Frei einteilen“ stellt die letzte eigene Einteilung wieder her (merkt app.js).
    Inhalt
      1. Zeichnung des Abteils (SVG)  2. Bedienfeld  3. Ereignisse (Klicks, Eingaben, Ziehen)
    ===================================================================== */
-import { INNEN, ARTEN, TUEREN, BREITEN, SCHLOESSER, innenBereinigen, innenHinweise, innenBreiten, tuerenWechseln } from '/shared/spind-innen.js';
+import { INNEN, ARTEN, TUEREN, BREITEN, SCHLOESSER, innenBereinigen, innenHinweise, innenBreiten, tuerenWechseln } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { COLORS } from '/shared/surface-library.js';
 
 const KI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';

@@ -6,7 +6,8 @@
         Die lokale Datenbank wird beim Start NICHT mehr ersetzt (kein Reset): Online-Daten holt nur
         ein ausdrückliches „npm run daten:holen“ – die bisherige lokale Datenbank bleibt dabei als
         datierte Sicherung erhalten (tools/daten-holen.mjs). Alter Ablauf auf Wunsch: KOPIE_BEIM_START=1.
-     2. Seitenadressen wie auf Vercel (/ = Kleiderspind BA26, /konfigurator, /portal, /intern/…, /zugang, /rack)
+     2. Seitenadressen wie auf Vercel (/ = Konfigurator Betriebseinrichtung/Kleiderspind BA26, /konfigurator, /portal, /intern/…, /zugang, /rack);
+        /betriebseinrichtung/… kommt lokal direkt aus dem Ordner betriebseinrichtung/ (auf Vercel kopiert der Build es nach public/)
      3. Zugangsschutz für Seiten (wie die Vercel-Middleware), Schnittstellen über server/app.js;
         Hinweisleiste oben auf jeder Seite: welche Daten lokal zu sehen sind
 
@@ -28,6 +29,8 @@ import { holeDaten, readStand } from '../tools/daten-holen.mjs';
 
 const PUBLIC = path.join(ROOT, 'public');
 const SHARED = path.join(ROOT, 'shared');
+const BE = path.join(ROOT, 'betriebseinrichtung');
+const BE_URL = '/betriebseinrichtung/';
 
 /* ---------------------------------------------------------------------
    1. Start
@@ -46,7 +49,7 @@ if (!fs.existsSync(path.join(PUBLIC, 'vendor', 'blob-client.js'))) console.warn(
    2. Seitenadressen (entspricht vercel.json)
    --------------------------------------------------------------------- */
 function pageFor(pathname) {
-  if (pathname === '/' || pathname === '/kleiderspind') return '/kleiderspind.html';
+  if (pathname === '/' || pathname === '/kleiderspind' || pathname === '/betriebseinrichtung' || pathname === BE_URL || pathname === BE_URL + 'index.html') return BE_URL + 'index.html';
   if (pathname === '/konfigurator') return '/konfigurator.html';
   if (pathname === '/portal') return '/portal.html';
   if (pathname === '/raum') return '/raum.html';
@@ -65,7 +68,7 @@ function hinweis() {
   return box('#7a5af8', `Lokale Kopie der Online-Daten (Stand ${zeit}) – Änderungen bleiben auf diesem Rechner. Ein neuer Abgleich (npm run daten:holen) legt den bisherigen Stand vorher als Sicherung ab.`);
 }
 function serveHtmlWithHinweis(req, res, page, opts) {
-  const file = path.join(PUBLIC, page);
+  const file = page.startsWith(BE_URL) ? path.join(BE, 'seite', page.slice(BE_URL.length)) : path.join(PUBLIC, page);
   if (!fs.existsSync(file)) return false;
   // Eingebettete Vorschau im Mitarbeiterbereich ohne zweite Hinweisleiste (die Seite darum zeigt sie schon)
   const embedded = /[?&]editorVorschau=1/.test(req.url || '');
@@ -95,6 +98,8 @@ const server = http.createServer(async (req, res) => {
     if (pageFor(pathname) === '/konfigurator.html' && needsBuild()) buildKonfigurator({ quiet: true });
     if (pageFor(pathname) && serveHtmlWithHinweis(req, res, pageFor(pathname), opts)) return;
     if (pathname.startsWith('/shared/') && serveStatic(req, res, SHARED, pathname.slice(7), opts)) return;
+    if (pathname.startsWith(BE_URL + 'gemeinsam/') && serveStatic(req, res, path.join(BE, 'gemeinsam'), pathname.slice(BE_URL.length + 9), opts)) return;
+    if (pathname.startsWith(BE_URL) && serveStatic(req, res, path.join(BE, 'seite'), pathname.slice(BE_URL.length - 1), opts)) return;
     if (serveStatic(req, res, PUBLIC, pageFor(pathname) || pathname, opts)) return;
     securityHeaders(res, { ...opts, html: true }); res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end('<!doctype html><meta charset="utf-8"><title>Nicht gefunden</title><body style="font:16px system-ui;padding:48px"><h1>Seite nicht gefunden</h1><p>Diese Adresse gibt es nicht. <a href="/">Zum Konfigurator</a></p>');

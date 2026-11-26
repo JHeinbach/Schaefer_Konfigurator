@@ -24,7 +24,7 @@ import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
-import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/shared/spind-innen.js';
+import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { createInnenUI } from './innen-ui.js';
 import { createSpindKi } from './ki.js';
 
@@ -55,7 +55,7 @@ const ICON = {
   seite: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="8" height="17" rx="1"/><path d="M8 7.5H5M8 16.5H5"/></svg>',
   anfrage: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>',
 };
-const LEAD = TEXT.schritte, ZUSATZ = TEXT.werte;
+const ZUSATZ = TEXT.werte;
 // Piktogramme der Auswahl: schlichte Strichzeichnungen des Spinds
 function piktogramm(cid, vid, werte) {
   const n = cid === 'anzahl-abteile' ? Number(vid) : Number(werte['anzahl-abteile']) || 3;
@@ -100,7 +100,7 @@ function auswerten(eingabe, pinned) {
   S.ev = ev; S.werte = { ...ev.values };
   return ev;
 }
-/* Frei eingeteiltes Innenleben (S.innen, /shared/spind-innen.js): in Adresse, Merkliste und Verlauf als „_innen“ (Kurzform) */
+/* Frei eingeteiltes Innenleben (S.innen, betriebseinrichtung/gemeinsam/spind-innen.js): in Adresse, Merkliste und Verlauf als „_innen“ (Kurzform) */
 // Ohne Anfrage zählt das Merkmal (2–4 Abteile); in der Sonderausführung die Einteilung (auf Anfrage 1–6, Breite je Abteil)
 const merkmalAnzahl = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abteile']) || 3));
 const anzahlJetzt = () => (S.innen ? S.innen.abteile.length : merkmalAnzahl());
@@ -406,10 +406,14 @@ function vorschauStarten() {
 /* Kunden- und Vertriebsansicht (Umschalter im Fuß): Kunden sehen die schlanke Auswahl; die Vertriebsansicht ergänzt den
    Schritt „Sonderausführung“ und die KI. Eine Sonderausführung aus einem geteilten Link bleibt auch in der Kundenansicht sichtbar. */
 const vertrieb = () => document.documentElement.dataset.modus === 'vertrieb';
+/** Raumplaner nur in der Vertriebsansicht: Kunden planen keine Räume (Kopfzeile ohne Verweis) */
+const RAUM_KNOPF = '<a class="kopf-raum" href="/raum" title="Grundriss hochladen und Räume planen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M11 4v7M11 15v5M11 11h4M19 11h2"/></svg><span>Raumplaner</span></a>';
+function kopfWege() { $('.kopf-raum')?.remove(); if (vertrieb()) $('.kopf-wege')?.insertAdjacentHTML('afterbegin', RAUM_KNOPF); }
 function modusSetzen(m) {
   const id = S.schritte[S.schritt]?.id;
   document.documentElement.dataset.modus = m === 'vertrieb' ? 'vertrieb' : 'kunde';
   LS.set('ks-modus', vertrieb() ? 'vertrieb' : 'kunde');
+  kopfWege(); if (vertrieb() && Ki.da() === null) Ki.pruefen().then(() => zeichnen());
   schritteBilden();
   const i = S.schritte.findIndex(x => x.id === id);
   S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
@@ -653,7 +657,7 @@ function grund(ch, vid) {
 const argumente = () => `<ul class="argumente">${TEXT.argumente.map(a => `<li>${ICON.haken}<span><b>${esc(a.titel)}</b>${esc(a.text)}</span></li>`).join('')}</ul>`;
 function merkmalHtml(ch) {
   const st = S.ev.state[ch.id] || {}, erlaubt = st.allowed ? new Set(st.allowed) : null, aktuell = S.werte[ch.id];
-  const kopf = `<div class="gruppe-kopf"><h3 id="m-${esc(ch.id)}">${esc(ch.name)}</h3><span class="gewaehlt">${esc(anzeigeWert(ch, aktuell))}</span></div>${TEXT.merkmale[ch.id] ? `<p class="gruppe-hilfe">${esc(TEXT.merkmale[ch.id])}</p>` : ''}`;
+  const kopf = `<div class="gruppe-kopf"><h3 id="m-${esc(ch.id)}">${esc(ch.name)}</h3><span class="gewaehlt">${esc(anzeigeWert(ch, aktuell))}</span></div>`;
   const frei = v => !erlaubt || erlaubt.has(String(v.id));
   // Nicht wählbar: grau, ohne Wirkung; die Begründung steht hinter dem „i“ im Feld
   const info = v => frei(v) ? '' : `<span class="opt-i" tabindex="0" role="note" aria-label="${esc(grund(ch, v.id))}">i<span class="opt-tip" role="tooltip">${esc(grund(ch, v.id))}</span></span>`;
@@ -662,7 +666,7 @@ function merkmalHtml(ch) {
       const c = COLORS[String(v.id)], h = c.hex.replace('#', ''), hell = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 > 150;
       return `<button type="button" role="radio" class="farbe${c.metallic ? ' metall' : ''}" style="--c:${esc(c.hex)};--haken:${hell ? '#1A1A1A' : '#FFFFFF'}" data-m="${esc(ch.id)}" data-v="${esc(v.id)}" aria-checked="${String(v.id) === String(aktuell)}"${frei(v) ? '' : ' aria-disabled="true"'} aria-label="${esc(v.name)}">${info(v)}</button>`;
     }).join('');
-    return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="farben" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div>${TEXT.farbwirkung[aktuell] ? `<p class="farb-hilfe">${esc(TEXT.farbwirkung[aktuell])}</p>` : ''}</div>`;
+    return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="farben" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
   }
   const bild = mitPiktogramm(ch);
   const knoepfe = (ch.values || []).map(v => {
@@ -676,8 +680,7 @@ function abschnittHtml(s, i, neu = false) {
   const kopf = liste
     ? `<div class="karte-kopf"><span class="nr">${zwei(i + 1)}</span><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2><span class="karte-wahl">${esc(auswahlText(s))}</span></div>`
     : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
-  const lead = LEAD[s.id] && !(s.id === 'anfrage' && S.gesendet) ? `<p class="lead">${esc(LEAD[s.id])}</p>` : '';
-  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
+  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum && vertrieb() ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
   // Abteile und Breiten der Sonderausführung weichen vom Merkmal ab: hier sagen, wo sie eingestellt werden
   const bs = S.innen ? innenBreiten(S.innen, S.werte.abteilbreite) : [];
   const abweichend = s.id === 'masse' && S.innen && (bs.length !== Number(S.werte['anzahl-abteile']) || bs.some(b => b !== Number(S.werte.abteilbreite)));
@@ -686,7 +689,7 @@ function abschnittHtml(s, i, neu = false) {
   const body = vorlagen + sonderHinweis + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.id === 'innenleben' ? Innen.html() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
   const naechster = S.schritte[i + 1];
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
-  return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${lead}${body}${weiter}</section>`;
+  return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${body}${weiter}</section>`;
 }
 function navHtml() {
   const s = S.schritte[S.schritt], n = S.schritte.length;
@@ -771,7 +774,7 @@ function zusammenfassungHtml() {
         <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
     </div>
     <p class="zus-bruecke">Bilder, Bildermappe, 3D- und AR-Modell finden Sie im 3D-Fenster unter <button type="button" data-akt="downloads">Szene › Herunterladen</button></p>
-    ${Extras.raumHtml()}
+    ${vertrieb() ? Extras.raumHtml() : ''}
     ${argumente()}`;
 }
 let bildTimer = 0, bildNr = 0;
@@ -968,7 +971,7 @@ function bedienungBinden() {
     if (m) { const i = $('#fMenge'); i.value = Math.max(1, Math.min(999, (Number(i.value) || 1) + Number(m.dataset.menge))); formularLesen(); return; }
     const vl = e.target.closest('[data-vorlage]'); if (vl) { Extras.vorlage(Number(vl.dataset.vorlage)); return; }
     const akt = e.target.closest('[data-akt]')?.dataset.akt;
-    if (akt === 'raum') { e.preventDefault(); Extras.raum(); }
+    if (akt === 'raum') { e.preventDefault(); if (vertrieb()) Extras.raum(); }
     else if (akt === 'rueck') Extras.zurueck();
     else if (akt === 'vor') Extras.vor();
     else if (akt === 'merken') Extras.speichern();
@@ -1016,12 +1019,12 @@ async function start() {
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind BA26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
   S.def = def;
-  schritteBilden();
+  schritteBilden(); kopfWege();
   // Start: Code aus der Adresse, sonst Werte aus der Adresse, sonst 3 Abteile wie im CAD-Modell
   const q = new URLSearchParams(location.search);
   // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
   let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
-  Ki.pruefen().then(da => { if (da !== null) zeichnen(); });
+  if (vertrieb()) Ki.pruefen().then(da => { if (da !== null) zeichnen(); });   // Kundenansicht fragt die KI gar nicht erst an
   if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
   alleSetzen(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
   Extras.merken(zustand());
