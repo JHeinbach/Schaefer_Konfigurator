@@ -102,8 +102,11 @@ function serveWelt(req, res, pathname, opts) {
   }
   const von = m[1] ? Number(m[1]) : Math.max(0, groesse - Number(m[2]));
   const bis = m[1] && m[2] ? Math.min(Number(m[2]), groesse - 1) : groesse - 1;
+  if (!(m[1] || m[2]) || von > bis || von >= groesse) {   // nicht erfüllbar → 416 statt widersprüchlicher Teilantwort
+    res.writeHead(416, { 'Content-Range': `bytes */${groesse}` }); res.end(); return true;
+  }
   res.writeHead(206, { 'Content-Type': 'video/mp4', 'Content-Length': bis - von + 1, 'Content-Range': `bytes ${von}-${bis}/${groesse}`, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600' });
-  if (req.method === 'HEAD') res.end(); else fs.createReadStream(datei, { start: von, end: bis }).pipe(res);
+  if (req.method === 'HEAD') res.end(); else { const strom = fs.createReadStream(datei, { start: von, end: bis }); strom.on('error', () => res.destroy()); res.on('close', () => strom.destroy()); strom.pipe(res); }
   return true;
 }
 

@@ -13,11 +13,10 @@
 <meta property="og:description" content="Eine Welt voller SCHÄFER-Produkte: entdecken, wo sie zum Einsatz kommen, und direkt konfigurieren.">
 <meta property="og:image" content="/welt/medien/uebersicht-1600.webp">
 <link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/welt/medien/uebersicht-2560.webp" as="image">
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
-<link rel="stylesheet" href="/welt/css/welt.css?v=1">
+<link rel="stylesheet" href="/welt/css/welt.css?v=2">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
-<script type="module" src="/welt/js/welt.js?v=1"></script>
+<script type="module" src="/welt/js/welt.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -73,7 +72,7 @@
 
       <div class="unten" id="unten">
         <nav class="bezirke" id="bezirkeNav" aria-label="Bereiche der Welt"></nav>
-        <button class="finder-knopf" type="button" id="finderKnopf" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Produkt finden</span></button>
+        <button class="finder-knopf" type="button" id="finderKnopf" aria-haspopup="dialog" aria-label="Produkt finden: wo kommt welches Produkt zum Einsatz?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Produkt finden</span></button>
       </div>
 
       <div class="lader" id="lader" role="status"><div class="lader-in"><img src="/welt/bilder/schaefer-logo.png" alt="" width="200" height="40"><div class="lader-balken"><i id="laderBalken"></i></div><span>Produktwelt wird geladen …</span></div></div>
@@ -134,16 +133,16 @@
   <div class="fuss-klein"><span>© SCHÄFER WERKE</span><span>SSI SCHÄFER und SCHÄFER SHOP sind eigenständige Unternehmen.</span></div>
 </footer>
 
-<div class="finder" id="finder" role="dialog" aria-modal="true" aria-labelledby="finderTitel" hidden>
+<dialog class="finder" id="finder" aria-labelledby="finderTitel">
   <div class="finder-fenster">
     <div class="finder-kopf">
       <h2 id="finderTitel">Wo kommt welches Produkt zum Einsatz?</h2>
       <button class="rund" type="button" id="finderZu" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <label class="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="finderSuche" type="search" placeholder="Produkt oder Branche suchen, z. B. Spind, Rack, KEG" autocomplete="off"></label>
+    <label class="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="finderSuche" type="search" aria-label="Produkt oder Branche suchen" placeholder="Produkt oder Branche suchen, z. B. Spind, Rack, KEG" autocomplete="off"></label>
     <div class="finder-liste" id="finderListe"></div>
   </div>
-</div>
+</dialog>
 
 <noscript><p class="ohne-js">Die Produktwelt braucht JavaScript. Direkt zu den Konfiguratoren: <a href="/kleiderspind">Kleiderspind</a> · <a href="/rack">IT-Racks</a></p></noscript>
 </body>

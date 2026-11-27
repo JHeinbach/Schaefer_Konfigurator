@@ -121,8 +121,8 @@ ANSICHTEN = {
     'uebersicht':    {'ziel': (40, 190, 0), 'azimut': 6, 'neigung': 23, 'entfernung': 2600, 'brennweite': 40},
     'werk':          {'ziel': (-775, -122, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
     'betrieb':       {'ziel': (-128, -168, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
-    'rechenzentrum': {'ziel': (62, 536, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 92, 'brennweite': 40},
-    'brauerei':      {'ziel': (-570, 620, 4), 'azimut': 14, 'neigung': 48, 'entfernung': 128, 'brennweite': 40},
+    'rechenzentrum': {'ziel': (64, 518, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
+    'brauerei':      {'ziel': (-568, 590, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 168, 'brennweite': 40},
     'chemie':        {'ziel': (900, 586, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
     'stadt':         {'ziel': (560, -62, 8), 'azimut': 14, 'neigung': 45, 'entfernung': 285, 'brennweite': 40},
 }
@@ -137,7 +137,7 @@ ANKER = {
         ('werk', {'bezirk': 'werk', 'dz': 30}), ('betrieb', {'bezirk': 'betrieb', 'dz': 22}),
         ('rechenzentrum', {'bezirk': 'rechenzentrum', 'dz': 22}), ('brauerei', {'bezirk': 'brauerei', 'dz': 26}),
         ('chemie', {'bezirk': 'chemie', 'dz': 34}), ('stadt', {'bezirk': 'stadt', 'dz': 40}),
-        ('logistik', {'bezirk': 'logistik', 'dz': 48}), ('windpark', {'objekte': 'wind1__*', 'dz': -40}),
+        ('logistik', {'objekte': 'i_logistik', 'dz': 4}), ('windpark', {'objekte': 'wind1__*', 'dz': -40}),
     ],
     'werk': [
         ('fassade', {'objekte': 'werk_verwaltung', 'dz': 2}),

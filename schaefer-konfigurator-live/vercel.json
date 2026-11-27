@@ -52,7 +52,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
-      "source": "/welt/medien/(.*)",
+      "source": "/welt/medien/(.*)\\.(mp4|webp|avif)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {
