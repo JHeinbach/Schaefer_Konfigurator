@@ -48,4 +48,4 @@ Das Prüfskript kontrolliert die Sammlungen, das metrische Maßsystem, die tats�
 
 ## Übergabe
 
-Repository `JHeinbach/Schaefer_Konfigurator`, lokaler Checkout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `feat/produktwelt`, Basis `b2f459ee4d1f`. Die drei neuen Paketdateien liegen lokal und uncommittet vor. Dieser Bericht enthält den Übergabestand für die bestehende Obsidian-Projektnotiz „SCHÄFER Konfigurator“. Die redaktionelle Übernahme durch die Koordination ist offen.
+Repository `JHeinbach/Schaefer_Konfigurator`, lokaler Checkout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `feat/produktwelt`, Basis `b2f459ee4d1f`. Die drei neuen Paketdateien liegen lokal und uncommittet vor.
