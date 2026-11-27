@@ -237,7 +237,9 @@ def qualitaet(art, vorschau):
     if ENTWURF and not vorschau:
         r.resolution_x, r.resolution_y, SC.cycles.samples = 1280, 720, 16
     elif vorschau:
-        r.resolution_x, r.resolution_y, SC.cycles.samples = 1280, 720, 24
+        # WELT_VORSCHAU="1920x1080x96" für ein schärferes Probebild
+        b, h, sp = (int(v) for v in os.environ.get('WELT_VORSCHAU', '1280x720x24').split('x'))
+        r.resolution_x, r.resolution_y, SC.cycles.samples = b, h, sp
     elif art == 'standbild':
         r.resolution_x, r.resolution_y, SC.cycles.samples = 3840, 2160, 384
     elif art == 'fahrt':
