@@ -30,3 +30,4 @@ welt/blender/**/*.blend1
 welt/.render/
 public/welt/
 welt/blender/__pycache__/
+welt/blender/assets/*/vorschau/
