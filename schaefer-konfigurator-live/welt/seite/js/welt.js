@@ -121,7 +121,7 @@ function hotspots(ansicht) {
     }
   }
   for (const p of punkteIn(ansicht)) {
-    for (const [b, ankerId] of p.orte) {
+    for (const [b, ankerId, beschriftung] of p.orte) {
       if (b !== ansicht) continue;
       const a = ankerVon(ansicht, ankerId);
       if (!a || !a.sichtbar) continue;
@@ -132,7 +132,7 @@ function hotspots(ansicht) {
       setze(el, a);
       el.setAttribute('aria-expanded', String(S.offen === p.id));
       el.setAttribute('aria-controls', 'tafel');
-      el.innerHTML = `<i>${p.art === 'produkt' ? ICON.plus : ICON.info}</i>${esc(p.name)}`;
+      el.innerHTML = `<i>${p.art === 'produkt' ? ICON.plus : ICON.info}</i>${esc(beschriftung || p.name)}`;
       el.addEventListener('click', () => { S.ausloeser = el; if (S.offen === p.id) tafelZu(); else tafelAuf(p.id, { fokus: true }); });
       punkteEl.append(el);
     }
@@ -237,7 +237,7 @@ function tafelAuf(id, { still = false, fokus = false } = {}) {
   const p = PUNKTE[id];
   if (!p) return;
   S.offen = id;
-  const andere = p.orte.filter(([b]) => b !== S.ansicht);
+  const andere = [...new Set(p.orte.map(([b]) => b))].filter(b => b !== S.ansicht).map(b => [b]);
   const beratung = ['betriebseinrichtungen', 'it'].includes(p.einheit);
   const konfig = p.konfigurator && innen(p.konfigurator.url);
   const web = aussen(p.website);
@@ -342,7 +342,7 @@ function finderListe(suche = '') {
     return `<div class="finder-gruppe"><h3>${esc(titel)}</h3>${treffer.map(p => {
       const bild = innen(p.bild);
       return `<div class="finder-eintrag"><span class="mini${p.bild_frei ? ' frei' : ''}">${bild ? `<img src="${esc(bild)}" alt="" loading="lazy">` : ''}</span>
-        <span><b>${esc(p.name)}</b><span class="chips">${p.orte.map(([b]) => `<button type="button" data-geh="${esc(b)}" data-punkt="${esc(p.id)}" aria-label="${esc(p.name)} in ${esc(name(b))} zeigen">${ICON.ort}${esc(name(b))}</button>`).join('')}</span></span></div>`;
+        <span><b>${esc(p.name)}</b><span class="chips">${[...new Set(p.orte.map(([b]) => b))].map(b => [b]).map(([b]) => `<button type="button" data-geh="${esc(b)}" data-punkt="${esc(p.id)}" aria-label="${esc(p.name)} in ${esc(name(b))} zeigen">${ICON.ort}${esc(name(b))}</button>`).join('')}</span></span></div>`;
     }).join('')}</div>`;
   }).join('');
   $('#finderListe').innerHTML = html || '<p class="finder-leer">Nichts gefunden. Versuchen Sie z. B. „Spind“, „Rack“ oder „Brauerei“.</p>';
