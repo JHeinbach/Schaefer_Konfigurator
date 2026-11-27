@@ -509,7 +509,18 @@ def echte_kopie(name, ort, dreh_grad, coll, praefix):
     wurzel.rotation_euler = (0, 0, math.radians(dreh_grad))
     coll.objects.link(wurzel)
     zuordnung = {}
-    for o in c.all_objects:
+    # Alle Objekte der Sammlung plus Ziele von Abhängigkeiten (z. B. Seilaugen, die nicht in der Sammlung hängen)
+    objekte = list(c.all_objects)
+    i = 0
+    while i < len(objekte):
+        o = objekte[i]
+        for con in o.constraints:
+            for attr in ('target', 'pole_target'):
+                t = getattr(con, attr, None)
+                if t is not None and t not in objekte:
+                    objekte.append(t)
+        i += 1
+    for o in objekte:
         n = o.copy()
         n.name = f'{praefix}__{o.name}'
         zuordnung[o] = n
