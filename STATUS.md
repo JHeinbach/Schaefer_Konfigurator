@@ -3,7 +3,7 @@
 
 - **Auftrag (Jakob):** Eigene 3D-Welt wie die Weidmüller-Landschaft, aber besser: alle Produkte der SCHÄFER-Gruppe (Betriebseinrichtungen, IT-Systems, KEG, IBC, Lochbleche, EMW Stahl; kurz SSI SCHÄFER und SCHÄFER SHOP), passende Animationen, gestochen scharfe (vorgerenderte) Bilder, Hotspots mit Weg in die Konfiguratoren, gebrandete Lkw; Konfiguratoren bleiben unverändert, alle Seiten verlinken die Welt; SCHÄFER-Gestaltung.
 - **Umsetzung:** Ordner `schaefer-konfigurator-live/welt/` (README dort): Blender-Skripte (Landkarte, Szene, Rendern, Hotspots), 3D-Bausteine von Antigravity (Lkw, Werk, Rechenzentrum, Brauerei/Chemie, Kundenbetrieb mit Spinden, Stadt/Natur), Medien-Pipeline und Verlinkung aller Seiten von Codex (#38, #39), Seite mit Fahrten, 4K-Standbildern, Infotafeln, Produktfinder. Lokal `/welt` über `server/local.js`, Build kopiert nach `public/welt/`.
-- **Stand:** Branch `feat/produktwelt`, noch nicht live. Endrender läuft lokal (Blender, mehrere Stunden), danach Medien einchecken und Pull Request.
+- **Stand:** Branch `feat/produktwelt`, noch nicht live. Stadt verdichtet und belebt (Stadion, Konzert, Hafen, Flughafen, Klinik, Schule, Sporthalle mit Spinden, Schwimmbad, Lochblech-Wohnhaus, Designbauten, Marktplatz), See und Meer, Übersicht diagonal; alle Hotspots sichtbar. Bausteine von Codex werden auf dem Mac gebaut (Blender stürzt in der Codex-Sandbox ab). Offen: Endrender mit 24 fps, Medien einchecken, Pull Request.
 <!-- claude:produktwelt-20261127:end -->
 
 <!-- claude:spind-vertrieb-20261126:start -->
