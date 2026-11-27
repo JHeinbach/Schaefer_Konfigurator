@@ -71,6 +71,7 @@ WINDPARK = [(-560, 1080), (-260, 1120), (-860, 1060), (1250, 1180), (1550, 1080)
             (1750, 1500)]
 # See im Nordosten (Ellipse: Mitte, Halbachsen) – offener Horizont mit Wasser wie an der Küste
 SEE = ((1700.0, 1500.0), 1400.0, 850.0)
+KUESTE_Y = 1900.0   # Nordküste: dahinter offenes Wasser bis zum Horizont
 
 
 # ---------- 4. Linien-Hilfen ----------
@@ -170,7 +171,7 @@ def huegel_maske(x, y):
     d = math.sqrt(dx * dx + dy * dy)
     (sx, sy), srx, sry = SEE
     sd = math.hypot((x - sx) / srx, (y - sy) / sry)
-    return _smooth(0.86, 1.32, d) * _smooth(1.08, 1.75, sd)      # zum See hin flache Küstenebene
+    return _smooth(0.86, 1.32, d) * _smooth(1.08, 1.75, sd) * (1 - _smooth(KUESTE_Y - 700, KUESTE_Y - 100, y))   # flach zu See und Küste
 
 
 def hoehe(x, y, rauschen=None):
@@ -210,6 +211,11 @@ def hoehe(x, y, rauschen=None):
         k = _smooth(0.97, 1.14, sd)
         strand = 0.6 + (sd - 1.0) * 30.0
         h = min(h, (-7.0 * (1 - _smooth(0.9, 1.0, sd)) + (-1.0) * _smooth(0.9, 1.0, sd)) * (1 - k) + max(strand, min(h, 4.0)) * k) if sd < 1.0 else h * k + min(h, 0.8 + (sd - 1.0) * 20) * (1 - k)
+    # Offenes Meer im Norden: die Hügel fallen zur Küste ab, Wasser bis zum Horizont
+    kueste = KUESTE_Y + rauschen(x / 600.0 - 5, 3.3) * 140
+    if y > kueste - 260:
+        k = _smooth(kueste - 260, kueste + 40, y)
+        h = h * (1 - k) + min(h, -7.0) * k if y > kueste else h * (1 - 0.85 * k) + 0.6 * k
     # Hafenbecken
     for (x0, y0, x1, y1) in BECKEN:
         ex = max(0.0, x0 - x, x - x1)

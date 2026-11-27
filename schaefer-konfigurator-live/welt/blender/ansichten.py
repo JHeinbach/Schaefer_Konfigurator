@@ -176,7 +176,7 @@ BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35,
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
-    'uebersicht':    {'ziel': (0, 210, 0), 'azimut': 6, 'neigung': 28, 'entfernung': 2150, 'brennweite': 40},
+    'uebersicht':    {'ziel': (170, 380, 0), 'azimut': -14, 'neigung': 21, 'entfernung': 2150, 'brennweite': 38},
     'werk':          {'ziel': (-635, -62, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
     'betrieb':       {'ziel': (-338, -73, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
     'rechenzentrum': {'ziel': (-276, 383, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},

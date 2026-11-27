@@ -323,6 +323,8 @@ def baue_gelaende(coll, mat):
             sd = math.hypot((x - sx) / srx, (y - sy) / sry)
             if 0.9 < sd < 1.08:
                 u = max(u, 1.0 - K._smooth(1.02, 1.07, sd))
+            if z < 1.6 and y > K.KUESTE_Y - 500:
+                u = max(u, 1.0 - K._smooth(0.6, 1.6, z))
             ufer.append(u)
     faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
     me = bpy.data.meshes.new('gelaende')
@@ -380,6 +382,11 @@ def baue_landschaft():
                     (sx - srx * 1.25, sy + 9000, K.WASSER_Z)], [], [(0, 1, 2, 3)])
     me.materials.append(wasser)
     neues_objekt('see', me, coll)
+    me = bpy.data.meshes.new('meer')
+    me.from_pydata([(-9000, K.KUESTE_Y - 200, K.WASSER_Z), (9000, K.KUESTE_Y - 200, K.WASSER_Z), (9000, 12000, K.WASSER_Z),
+                    (-9000, 12000, K.WASSER_Z)], [], [(0, 1, 2, 3)])
+    me.materials.append(wasser)
+    neues_objekt('meer', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
         me = bpy.data.meshes.new(f'becken_{i}')
         me.from_pydata([(x0 - 4, y0 - 20, K.WASSER_Z), (x1 + 4, y0 - 20, K.WASSER_Z), (x1 + 4, y1 + 2, K.WASSER_Z), (x0 - 4, y1 + 2, K.WASSER_Z)], [], [(0, 1, 2, 3)])
