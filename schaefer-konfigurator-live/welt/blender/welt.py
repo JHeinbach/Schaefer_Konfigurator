@@ -230,7 +230,61 @@ def material_wiese():
         ufer.inputs['B'].default_value = farbe('#d8cba6')
     nt.links.new(wald.outputs['Result'], ufer.inputs['A'])
     nt.links.new(ufer_attr.outputs['Fac'], ufer.inputs['Factor'])
-    nt.links.new(ufer.outputs['Result'], p.inputs['Base Color'])
+    # Stadtboden: dichte Viertel bekommen gepflasterte Höfe und Plätze, Kies, dazwischen Gartenflecken
+    stadt_aus = ufer.outputs['Result']
+    st_attr = knoten(nt, 'ShaderNodeAttribute', -900, -2100, attribute_name='stadt')
+    hell = foto(nt, 'concrete_pavement', 'diff', -900, -2400)
+    kopf = foto(nt, 'cobblestone_floor_08', 'diff', -900, -2700)
+    kies = foto(nt, 'gravel_ground_01', 'diff', -900, -3000)
+    if hell and kopf and kies:
+        geo2 = knoten(nt, 'ShaderNodeNewGeometry', -1400, -2900)
+        hof = knoten(nt, 'ShaderNodeTexVoronoi', -1150, -2900)     # je Hof eine Belagsart
+        hof.inputs['Scale'].default_value = 0.035
+        nt.links.new(geo2.outputs['Position'], hof.inputs['Vector'])
+        hsep = knoten(nt, 'ShaderNodeSeparateColor', -1000, -2900)
+        nt.links.new(hof.outputs['Color'], hsep.inputs['Color'])
+        w1 = knoten(nt, 'ShaderNodeMath', -800, -2850, operation='GREATER_THAN')
+        w1.inputs[1].default_value = 0.45
+        nt.links.new(hsep.outputs[0], w1.inputs[0])
+        w2 = knoten(nt, 'ShaderNodeMath', -800, -3000, operation='GREATER_THAN')
+        w2.inputs[1].default_value = 0.8
+        nt.links.new(hsep.outputs[0], w2.inputs[0])
+        b1 = knoten(nt, 'ShaderNodeMix', -600, -2500, data_type='RGBA')
+        nt.links.new(w1.outputs[0], b1.inputs['Factor'])
+        nt.links.new(hell.outputs['Color'], b1.inputs['A'])
+        nt.links.new(kopf.outputs['Color'], b1.inputs['B'])
+        b2 = knoten(nt, 'ShaderNodeMix', -450, -2600, data_type='RGBA')
+        nt.links.new(w2.outputs[0], b2.inputs['Factor'])
+        nt.links.new(b1.outputs['Result'], b2.inputs['A'])
+        nt.links.new(kies.outputs['Color'], b2.inputs['B'])
+        grau = knoten(nt, 'ShaderNodeHueSaturation', -300, -2600)
+        grau.inputs['Saturation'].default_value = 0.45
+        grau.inputs['Value'].default_value = 0.82
+        nt.links.new(b2.outputs['Result'], grau.inputs['Color'])
+        # Gartenflecken: Rauschen entscheidet, wo trotz Stadt Grün bleibt (Innenhofgärten, Beete)
+        garten = knoten(nt, 'ShaderNodeTexVoronoi', -1150, -3300)    # Parzellen: je Zelle Garten oder Pflaster
+        garten.inputs['Scale'].default_value = 0.055
+        garten.inputs['Randomness'].default_value = 0.7
+        nt.links.new(geo2.outputs['Position'], garten.inputs['Vector'])
+        gsep = knoten(nt, 'ShaderNodeSeparateColor', -1000, -3300)
+        nt.links.new(garten.outputs['Color'], gsep.inputs['Color'])
+        gstufe = knoten(nt, 'ShaderNodeMath', -850, -3300, operation='LESS_THAN')
+        gstufe.inputs[1].default_value = 0.55                          # 55 % Pflaster, 45 % Garten
+        nt.links.new(gsep.outputs[1], gstufe.inputs[0])
+        anteil = knoten(nt, 'ShaderNodeMath', -650, -3200, operation='MULTIPLY')
+        nt.links.new(st_attr.outputs['Fac'], anteil.inputs[0])
+        nt.links.new(gstufe.outputs[0], anteil.inputs[1])
+        smix = knoten(nt, 'ShaderNodeMix', 100, 100, data_type='RGBA')
+        nt.links.new(anteil.outputs[0], smix.inputs['Factor'])
+        nt.links.new(ufer.outputs['Result'], smix.inputs['A'])
+        nt.links.new(grau.outputs['Color'], smix.inputs['B'])
+        stadt_aus = smix.outputs['Result']
+        # Pflaster ist glatter als Rasen
+        rau = knoten(nt, 'ShaderNodeMapRange', 100, -150)
+        rau.inputs['To Min'].default_value, rau.inputs['To Max'].default_value = 0.92, 0.7
+        nt.links.new(anteil.outputs[0], rau.inputs['Value'])
+        nt.links.new(rau.outputs['Result'], p.inputs['Roughness'])
+    nt.links.new(stadt_aus, p.inputs['Base Color'])
     nm = foto_normal(nt, 'leafy_grass', -400, -1800, 0.7)
     if nm:
         nt.links.new(nm.outputs['Normal'], p.inputs['Normal'])
@@ -442,7 +496,7 @@ X0, X1, Y0, Y1 = -3400, 3600, -1700, 3200
 def baue_gelaende(coll, mat):
     schritt = 24.0 if SCHNELL else 11.0
     nx, ny = int((X1 - X0) / schritt) + 1, int((Y1 - Y0) / schritt) + 1
-    verts, wald, ufer = [], [], []
+    verts, wald, ufer, stadt = [], [], [], []
     for j in range(ny):
         y = Y0 + j * schritt
         for i in range(nx):
@@ -458,11 +512,17 @@ def baue_gelaende(coll, mat):
             if z < 1.6 and y > K.KUESTE_Y - 500:
                 u = max(u, 1.0 - K._smooth(0.6, 1.6, z))
             ufer.append(u)
+            dz = max(w_ * math.exp(-((x - zx) ** 2 + (y - zy) ** 2) / (r_ * r_)) for (zx, zy, r_, w_) in A.ZENTREN)
+            st = K._smooth(0.6, 0.86, dz) * (1.0 - K._smooth(0.04, 0.18, K.huegel_maske(x, y))) * (1.0 - u)
+            if K.fluss_abstand(x, y) < 45 or K.im_see(x, y, 80):
+                st = 0.0
+            stadt.append(st)
     faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
     me = bpy.data.meshes.new('gelaende')
     me.from_pydata(verts, [], faces)
     me.attributes.new('wald', 'FLOAT', 'POINT').data.foreach_set('value', wald)
     me.attributes.new('ufer', 'FLOAT', 'POINT').data.foreach_set('value', ufer)
+    me.attributes.new('stadt', 'FLOAT', 'POINT').data.foreach_set('value', stadt)
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     me.materials.append(mat)
     o = neues_objekt('gelaende', me, coll)
@@ -868,6 +928,32 @@ def bestuecke_bezirke():
         raster.setdefault((int(cx // 25), int(cy // 25)), []).append((cx, cy))
         instanz(name, (cx, cy, H(cx, cy) - 0.15), math.degrees(w), coll)
 
+    hof_coll = sammlung('innenhoefe')
+
+    def hof_beleben(cx, cy, w, breite, tiefe, r):
+        """Hinter dem Haus (Hofseite): Hofbaum, Büsche, Hecke, geparktes Auto, Fahrräder – nie in Gebäuden."""
+        hx, hy = -math.sin(w), math.cos(w)            # lokale +Y = weg von der Straße
+        ux, uy = math.cos(w), math.sin(w)
+        for _ in range(r.choice((1, 2, 2, 3))):
+            a = r.uniform(-breite / 2 + 1.5, breite / 2 - 1.5)
+            b = tiefe / 2 + r.uniform(3.5, 11.0)
+            x, y = cx + ux * a + hx * b, cy + uy * a + hy * b
+            if (int(x // 2), int(y // 2)) in belegt or (int(x // zelle), int(y // zelle)) in gesperrt or strassennah(x, y, 5.0):
+                continue
+            wahl = r.random()
+            if wahl < 0.45:
+                typ, sk, dr = r.choice(['baum_buche_1', 'baum_buche_2', 'baum_buche_3', 'baum_strasse_1']), r.uniform(0.55, 0.8), r.uniform(0, 360)
+            elif wahl < 0.65:
+                typ, sk, dr = r.choice(['busch_1', 'busch_2', 'busch_3']), 1.0, r.uniform(0, 360)
+            elif wahl < 0.85:
+                typ, sk, dr = f'pkw_{r.randint(1, 4)}', 1.0, math.degrees(w) + r.choice((0, 180))
+            elif wahl < 0.93:
+                typ, sk, dr = 'hecke', r.uniform(0.6, 1.0), math.degrees(w)
+            else:
+                typ, sk, dr = 'stadtmoebel', 1.0, math.degrees(w)
+            instanz(typ, (x, y, H(x, y) - 0.1), dr, hof_coll, sk)
+            belegt.add((int(x // 2), int(y // 2)))
+
     if real:
         rnd_r = random.Random(91)
         zahl = {'altbau': 0, 'reihe': 0, 'efh': 0, 'neubau': 0}
@@ -906,6 +992,8 @@ def bestuecke_bezirke():
                     if platz_frei(cx, cy, dreh, breite, tiefe, vorne - 0.6):
                         setze(name, cx, cy, dreh, breite, tiefe)
                         zahl[art] += 1
+                        if art in ('altbau', 'neubau', 'reihe'):
+                            hof_beleben(cx, cy, dreh, breite, tiefe, rnd_r)
                         t += breite + (0.0 if art == 'altbau' else rnd_r.uniform(1.0, 4.0) if art != 'efh' else 0.5)
                     else:
                         t += 3.0
