@@ -95,10 +95,10 @@ BESTUECKUNG = {
            (-110, -115), (-180, -120), (-15, 52), (40, 52)])]
       + [('brunnen', -8, 0, 0, {'id': 'brunnen'}),
          ('marktstand_reihe', -12, 15, 0, {'id': 'markt1'}), ('marktstand_reihe', -12, -15, 180, {'id': 'markt2'}),
-         ('cafe_terrasse', 24, 2, 90, {'id': 'cafe1'}), ('cafe_terrasse', -40, 2, -90, {'id': 'cafe2'}),
+         ('cafe_terrasse', 24, 2, 90, {'id': 'cafe1'}), ('cafe_terrasse', 24, -12, 90, {'id': 'cafe3'}), ('cafe_terrasse', 24, 16, 90, {'id': 'cafe4'}), ('cafe_terrasse', -40, 2, -90, {'id': 'cafe2'}),
          ('spielplatz', -165, -40, 0, {'id': 'spielplatz'}), ('baustelle', 215, -22, 0, {'id': 'baustelle'})]
       + [('stadtmoebel', -160 + i * 48, 44, 0 if i % 2 else 180, {'id': f'moebel{i}'}) for i in range(8)]
-      + [(f'mensch_{1 + i % 6}', -55 + (i * 37) % 95, -22 + (i * 17) % 46, i * 67, {'id': f'leute{i}'}) for i in range(40)]
+      + [(f'mensch_{1 + i % 6}', -55 + (i * 37) % 95, -22 + (i * 17) % 46, i * 67, {'id': f'leute{i}'}) for i in range(64)]
       + [(f'mensch_{1 + i % 6}', -170 + (i * 53) % 380, 40 + (i * 7) % 8, i * 41, {'id': f'flanierer{i}'}) for i in range(30)]
       + [(f'pkw_{1 + i % 4}', 130 + (i % 8) * 3.0, -100 - (i // 8) * 10, 0, {'id': f'pkw{i}'}) for i in range(16)],
     'stadion': [
