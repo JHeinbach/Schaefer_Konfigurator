@@ -108,10 +108,10 @@ def material_wiese():
     nt.links.new(geo.outputs['Position'], fein.inputs['Vector'])
     rampe = knoten(nt, 'ShaderNodeValToRGB', -900, 200)
     el = rampe.color_ramp.elements
-    el[0].position, el[0].color = 0.32, farbe('#56762f')
-    el[1].position, el[1].color = 0.68, farbe('#86a24a')
+    el[0].position, el[0].color = 0.32, farbe('#4a8128')
+    el[1].position, el[1].color = 0.68, farbe('#78a83c')
     e2 = el.new(0.5)
-    e2.color = farbe('#6c8a39')
+    e2.color = farbe('#5f9632')
     nt.links.new(grob.outputs['Fac'], rampe.inputs['Fac'])
     # Felder und Wiesen als Flickenteppich (Voronoi-Zellen, je Zelle eigene Farbe), nur im Tal
     vor = knoten(nt, 'ShaderNodeTexVoronoi', -1150, 500)
@@ -121,8 +121,8 @@ def material_wiese():
     feld = knoten(nt, 'ShaderNodeValToRGB', -900, 500)
     feld.color_ramp.interpolation = 'CONSTANT'
     fe = feld.color_ramp.elements
-    fe[0].position, fe[0].color = 0.0, farbe('#6f8f3c')
-    fe[1].position, fe[1].color = 0.82, farbe('#a8a265')
+    fe[0].position, fe[0].color = 0.0, farbe('#62943a')
+    fe[1].position, fe[1].color = 0.82, farbe('#c9be7a')
     for pos, hx in ((0.22, '#87a24c'), (0.42, '#5f8034'), (0.58, '#9bb05a'), (0.72, '#7a9a43'), (0.9, '#8c9a55')):
         e = fe.new(pos)
         e.color = farbe(hx)
@@ -153,12 +153,12 @@ def material_wiese():
     # Wald-Maske (Hänge dunkler, Waldboden) und Uferzone
     attr = knoten(nt, 'ShaderNodeAttribute', -900, -250, attribute_name='wald')
     wald = knoten(nt, 'ShaderNodeMix', -650, 100, data_type='RGBA', blend_type='MIX')
-    wald.inputs['B'].default_value = farbe('#3b4b25')
+    wald.inputs['B'].default_value = farbe('#43592a')
     nt.links.new(tal.outputs['Result'], wald.inputs['A'])
     nt.links.new(attr.outputs['Fac'], wald.inputs['Factor'])
     ufer_attr = knoten(nt, 'ShaderNodeAttribute', -900, -420, attribute_name='ufer')
     ufer = knoten(nt, 'ShaderNodeMix', -420, 100, data_type='RGBA', blend_type='MIX')
-    ufer.inputs['B'].default_value = farbe('#7d725a')
+    ufer.inputs['B'].default_value = farbe('#d8cba6')
     nt.links.new(wald.outputs['Result'], ufer.inputs['A'])
     nt.links.new(ufer_attr.outputs['Fac'], ufer.inputs['Factor'])
     detail = knoten(nt, 'ShaderNodeMix', -220, 100, data_type='RGBA', blend_type='OVERLAY')
@@ -304,7 +304,7 @@ def material_beton(name='welt_beton', hell='#b4b2ab', dunkel='#9c9a94', fuge=6.0
 
 
 # ---------- 3. Gelände, Fluss, Straßen, Grundstücke ----------
-X0, X1, Y0, Y1 = -3400, 3400, -1700, 2800
+X0, X1, Y0, Y1 = -3400, 3600, -1700, 3200
 
 
 def baue_gelaende(coll, mat):
@@ -318,7 +318,12 @@ def baue_gelaende(coll, mat):
             z = H(x, y)
             verts.append((x, y, z))
             wald.append(min(1.0, K.huegel_maske(x, y) * 1.4))
-            ufer.append(1.0 - K._smooth(K.FLUSS_BREITE / 2 + 2, K.FLUSS_BREITE / 2 + 14, K.fluss_abstand(x, y)) if 120 < y < 420 else 0.0)
+            u = 1.0 - K._smooth(K.FLUSS_BREITE / 2 + 2, K.FLUSS_BREITE / 2 + 14, K.fluss_abstand(x, y)) if 40 < y < 380 else 0.0
+            (sx, sy), srx, sry = K.SEE
+            sd = math.hypot((x - sx) / srx, (y - sy) / sry)
+            if 0.9 < sd < 1.08:
+                u = max(u, 1.0 - K._smooth(1.02, 1.07, sd))
+            ufer.append(u)
     faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
     me = bpy.data.meshes.new('gelaende')
     me.from_pydata(verts, [], faces)
@@ -369,6 +374,12 @@ def baue_landschaft():
     baue_gelaende(coll, material_wiese())
     wasser = material_wasser()
     band('fluss', K.FLUSS, K.FLUSS_BREITE + 12, 0.0, wasser, coll, 10.0, hoehe_fn=lambda x, y: K.WASSER_Z)
+    (sx, sy), srx, sry = K.SEE
+    me = bpy.data.meshes.new('see')
+    me.from_pydata([(sx - srx * 1.25, sy - sry * 1.2, K.WASSER_Z), (sx + 9000, sy - sry * 1.2, K.WASSER_Z), (sx + 9000, sy + 9000, K.WASSER_Z),
+                    (sx - srx * 1.25, sy + 9000, K.WASSER_Z)], [], [(0, 1, 2, 3)])
+    me.materials.append(wasser)
+    neues_objekt('see', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
         me = bpy.data.meshes.new(f'becken_{i}')
         me.from_pydata([(x0 - 4, y0 - 20, K.WASSER_Z), (x1 + 4, y0 - 20, K.WASSER_Z), (x1 + 4, y1 + 2, K.WASSER_Z), (x0 - 4, y1 + 2, K.WASSER_Z)], [], [(0, 1, 2, 3)])
@@ -594,7 +605,7 @@ def bestuecke_bezirke():
                     x, y = zx + u * ca - v * sa, zy + u * sa + v * ca
                     d = zw * math.exp(-((x - zx) ** 2 + (y - zy) ** 2) / (zr * zr))
                     herr = max(range(len(A.ZENTREN)), key=lambda q: A.ZENTREN[q][3] * math.exp(-((x - A.ZENTREN[q][0]) ** 2 + (y - A.ZENTREN[q][1]) ** 2) / (A.ZENTREN[q][2] ** 2)))
-                    ok = (herr == zi and d > 0.3 and y > K.Linie(K.STRASSEN['autobahn'][0], 40.0).an(max(0.0, x + 3400))[0][1] + 30 and not K.im_bezirk(x, y, 6) and not K.im_becken(x, y, 25) and K.fluss_abstand(x, y) > 40
+                    ok = (herr == zi and d > 0.3 and not K.im_see(x, y, 70) and y > K.Linie(K.STRASSEN['autobahn'][0], 40.0).an(max(0.0, x + 3400))[0][1] + 30 and not K.im_bezirk(x, y, 6) and not K.im_becken(x, y, 25) and K.fluss_abstand(x, y) > 40
                           and K.huegel_maske(x, y) < 0.3 and K.strassen_abstand(x, y) > -2)
                     if ok:
                         lauf.append((x, y))
@@ -651,11 +662,19 @@ def bestuecke_bezirke():
                 if i % (4 if gross else 3) or rnd.random() > d * 1.2 + 0.15:
                     continue
                 abst = 17.0 if gross else 11.5
+                if not gross and rnd.random() < 0.55:
+                    # Hinterhaus in zweiter Reihe
+                    qx, qy = sx - math.sin(w) * seite * (abst + 21), sy + math.cos(w) * seite * (abst + 21)
+                    if ((int(qx // zelle), int(qy // zelle)) not in gesperrt and not K.im_bezirk(qx, qy, 10) and not K.im_see(qx, qy, 70)
+                            and not K.im_becken(qx, qy, 25) and K.huegel_maske(qx, qy) < 0.36 and not strassennah(qx, qy, 10.5) and frei(qx, qy, 13)):
+                        raster.setdefault((int(qx // 25), int(qy // 25)), []).append((qx, qy))
+                        instanz(typ_fuer(d, False), (qx, qy, H(qx, qy) - 0.2), math.degrees(w) + (0 if seite > 0 else 180) + 90 * rnd.randint(0, 1), coll)
+                        anzahl += 1
                 px, py = sx - math.sin(w) * seite * abst, sy + math.cos(w) * seite * abst
                 if (int(px // zelle), int(py // zelle)) in gesperrt:
                     grund['gesperrt'] = grund.get('gesperrt', 0) + 1
                     continue
-                if K.im_bezirk(px, py, 10) or K.im_becken(px, py, 25):
+                if K.im_bezirk(px, py, 10) or K.im_becken(px, py, 25) or K.im_see(px, py, 70):
                     grund['bezirk'] = grund.get('bezirk', 0) + 1
                     continue
                 if K.huegel_maske(px, py) > 0.36:
@@ -682,9 +701,9 @@ def bestuecke_bezirke():
             px, py = x + rnd.uniform(-5, 5), y + rnd.uniform(-5, 5)
             x += 12.0
             d = dichte(px, py)
-            if rnd.random() > d * 0.6 + 0.06:
+            if rnd.random() > d * 0.95 + 0.08:
                 continue
-            if (int(px // zelle), int(py // zelle)) in gesperrt or K.im_bezirk(px, py, 16) or K.im_becken(px, py, 30):
+            if (int(px // zelle), int(py // zelle)) in gesperrt or K.im_bezirk(px, py, 16) or K.im_becken(px, py, 30) or K.im_see(px, py, 70):
                 continue
             if K.huegel_maske(px, py) > 0.34 or rauschen(px / 230.0 + 21, py / 230.0 - 8) > 0.5:   # Hänge und Parks frei
                 continue
@@ -704,8 +723,47 @@ def bestuecke_bezirke():
             anzahl += 1
         y += 12.0
     print(f'  Gebäude in Stadt und Dörfern: {anzahl}')
-    # Details: Straßenbäume und parkende Autos an den Wohnstraßen, Alleen an Haupt- und Nordstraße
+    # Details: Gartenbäume rund um die Häuser (die Stadt soll grün wirken)
     gruen = sammlung('strassengruen')
+    rnd3 = random.Random(41)
+    garten = 0
+    for liste in list(raster.values()):
+        for (hx, hy) in list(liste):
+            for _ in range(rnd3.choice((2, 3, 3, 4))):
+                a = rnd3.uniform(0, math.tau)
+                r = rnd3.uniform(10.0, 15.0)
+                tx, ty = hx + math.cos(a) * r, hy + math.sin(a) * r
+                if (int(tx // zelle), int(ty // zelle)) in gesperrt or strassennah(tx, ty, 5.5) or not frei(tx, ty, 8.5):
+                    continue
+                if K.im_bezirk(tx, ty, 3) or K.im_see(tx, ty, 60) or K.im_becken(tx, ty, 10):
+                    continue
+                typ = rnd3.choice(['baum_buche_1', 'baum_buche_2', 'baum_buche_3', 'baum_strasse_1', 'baum_strasse_2', 'busch_1', 'busch_2'])
+                instanz(typ, (tx, ty, H(tx, ty) - 0.2), rnd3.uniform(0, 360), gruen, rnd3.uniform(0.6, 0.95) if typ.startswith('baum_buche') else 1.0)
+                garten += 1
+    print(f'  Gartenbäume: {garten}')
+    # Freie Rasenflächen zwischen den Häusern: lockere Baumgruppen (Rauschfeld), nie in Häuser oder auf Straßen
+    frei_b = 0
+    gy = -420.0
+    while gy < 900:
+        gx = -1450.0
+        while gx < 1700:
+            tx, ty = gx + rnd3.uniform(-4, 4), gy + rnd3.uniform(-4, 4)
+            gx += 11.0
+            if dichte(tx, ty) < 0.22 or K.huegel_maske(tx, ty) > 0.36:
+                continue
+            gruppe = rauschen(tx / 70.0 + 3, ty / 70.0 - 9)
+            if rnd3.random() > (0.55 if gruppe > 0.15 else 0.12):
+                continue
+            if (int(tx // zelle), int(ty // zelle)) in gesperrt or strassennah(tx, ty, 6.0) or not frei(tx, ty, 9.5):
+                continue
+            if K.im_bezirk(tx, ty, 4) or K.im_see(tx, ty, 60) or K.im_becken(tx, ty, 12):
+                continue
+            typ = rnd3.choice(['baum_buche_1', 'baum_buche_2', 'baum_buche_3', 'baum_buche_1', 'baum_strasse_1', 'baum_strasse_2', 'baum_fichte_2'])
+            instanz(typ, (tx, ty, H(tx, ty) - 0.2), rnd3.uniform(0, 360), gruen, rnd3.uniform(0.65, 1.0))
+            frei_b += 1
+        gy += 11.0
+    print(f'  Bäume auf freien Flächen: {frei_b}')
+    # Details: Straßenbäume und parkende Autos an den Wohnstraßen, Alleen an Haupt- und Nordstraße
     rnd2 = random.Random(31)
     zahl_b = zahl_a = 0
     for zelle_pkte in strassenpunkte.values():
@@ -754,6 +812,60 @@ def bestuecke_bezirke():
         best = min(range(0, int(lin.L), 4), key=lambda s: K.fluss_abstand(*lin.an(s)[0]))
         (x, y), w = lin.an(best)
         instanz('bruecke', (x, y, 0.0), math.degrees(w) - 90, coll)
+
+
+def umrisse_2d(coll):
+    """Grundrisse (x0, y0, x1, y1) aller Objekte einer Bezirkssammlung in Weltkoordinaten."""
+    out = []
+    bpy.context.view_layer.update()
+
+    def punkte(c, m):
+        for o in c.all_objects:
+            if o.type == 'MESH':
+                for co in o.bound_box:
+                    yield m @ o.matrix_world @ Vector(co)
+            elif o.type == 'EMPTY' and o.instance_type == 'COLLECTION' and o.instance_collection:
+                yield from punkte(o.instance_collection, m @ o.matrix_world)
+    for o in coll.all_objects:
+        pk = []
+        if o.type == 'MESH':
+            pk = [o.matrix_world @ Vector(co) for co in o.bound_box]
+        elif o.type == 'EMPTY' and o.instance_type == 'COLLECTION' and o.instance_collection:
+            pk = list(punkte(o.instance_collection, o.matrix_world))
+        if pk:
+            out.append((min(p.x for p in pk), min(p.y for p in pk), max(p.x for p in pk), max(p.y for p in pk)))
+    return out
+
+
+def bezirksgruen():
+    """Freie Rasenflächen innerhalb der Bezirke mit Bäumen und Büschen füllen (wie eine belebte, grüne Stadt)."""
+    rnd = random.Random(53)
+    gruen = sammlung('bezirksgruen')
+    anzahl = 0
+    for kenn, dichte_b in A.BEZIRKSGRUEN.items():
+        coll = bpy.data.collections.get('bezirk_' + kenn)
+        if not coll:
+            continue
+        boxen = [b for b in umrisse_2d(coll) if (b[2] - b[0]) * (b[3] - b[1]) > 4]
+        (mx, my), (hx, hy) = K.BEZIRKE[kenn]['mitte'], K.BEZIRKE[kenn]['halb']
+        flaechen = [(mx + a, my + b, mx + c, my + d) for (a, b, c, d, _) in A.FLAECHEN.get(kenn, [])]
+        y = my - hy + 4
+        while y < my + hy - 4:
+            x = mx - hx + 4
+            while x < mx + hx - 4:
+                tx, ty = x + rnd.uniform(-3, 3), y + rnd.uniform(-3, 3)
+                x += 9.0
+                if rnd.random() > dichte_b * (1.0 if rauschen(tx / 60.0, ty / 60.0 + 7) > -0.1 else 0.35):
+                    continue
+                if any(b[0] - 4 < tx < b[2] + 4 and b[1] - 4 < ty < b[3] + 4 for b in boxen):
+                    continue
+                if any(f[0] - 2 < tx < f[2] + 2 and f[1] - 2 < ty < f[3] + 2 for f in flaechen):
+                    continue
+                typ = rnd.choice(['baum_buche_1', 'baum_buche_2', 'baum_buche_3', 'baum_strasse_1', 'busch_1', 'busch_2', 'busch_3'])
+                instanz(typ, (tx, ty, K.bezirk_hoehe(kenn) - 0.1), rnd.uniform(0, 360), gruen, rnd.uniform(0.6, 0.95) if typ.startswith('baum_buche') else 1.0)
+                anzahl += 1
+            y += 9.0
+    print(f'  Bezirksgrün: {anzahl}')
 
 
 # ---------- 5b. Bahn ----------
@@ -894,18 +1006,24 @@ def baue_wald():
         while x < X1:
             px, py = x + rnd.uniform(-3, 3), y + rnd.uniform(-3, 3)
             x += abstand
-            if (int(px // zelle), int(py // zelle)) in gesperrt or K.im_bezirk(px, py, 22) or K.im_becken(px, py, 25):
+            if (int(px // zelle), int(py // zelle)) in gesperrt or K.im_bezirk(px, py, 22) or K.im_becken(px, py, 25) or K.im_see(px, py, 60):
                 continue
             if any(abs(px - sx) < 50 and abs(py - sy) < 45 for (_, sx, sy, _) in A.STADTBILD):
                 continue
             if any(math.hypot(px - wx, py - wy) < 35 for wx, wy in K.WINDPARK):
                 continue
             if max(w * math.exp(-((px - zx) ** 2 + (py - zy) ** 2) / (r * r)) for (zx, zy, r, w) in A.ZENTREN) > 0.25 and K.huegel_maske(px, py) < 0.32:
-                if rauschen(px / 230.0 + 21, py / 230.0 - 8) < 0.5 and rnd.random() > 0.04:   # bebaut: nur Straßengrün; Parks bleiben grün
+                if rauschen(px / 230.0 + 21, py / 230.0 - 8) < 0.5:
+                    continue                  # bebaut: Grün kommt als Garten-, Straßen- und Flächenbäume (ohne Überschneidung)
+                elif rnd.random() > 0.55:     # Parks: dichte Baumgruppen
                     continue
+                else:
+                    p_park = True
             m = K.huegel_maske(px, py)
             hain = rauschen(px / 170.0 + 40, py / 170.0)
-            p = 0.92 * K._smooth(0.12, 0.45, m) + (0.75 if hain > 0.32 else 0.0) * (1 - m)
+            p = 0.92 * K._smooth(0.12, 0.45, m) + (0.75 if hain > 0.32 else 0.07) * (1 - m)
+            if locals().get('p_park'):
+                p, p_park = 1.0, False
             # Lichtungen am Hang
             if m > 0.3 and rauschen(px / 300.0 - 7, py / 300.0 + 3) > 0.38:
                 p *= 0.15
@@ -983,12 +1101,12 @@ def baue_licht():
             setattr(sky, attr, wert)
     nt.links.new(sky.outputs['Color'], bg.inputs['Color'])
     bg.inputs['Strength'].default_value = A.HIMMEL_STAERKE
-    welt.mist_settings.start = 350
+    welt.mist_settings.start = 700
     welt.mist_settings.depth = 6500
     welt.mist_settings.falloff = 'QUADRATIC'
     sonne = bpy.data.lights.new('sonne', 'SUN')
     sonne.energy = A.SONNE_STAERKE
-    sonne.angle = math.radians(0.8)
+    sonne.angle = math.radians(2.2)
     sonne.color = (1.0, 0.955, 0.9)
     o = neues_objekt('sonne', sonne, sc.collection)
     # Sonne von Südwesten (hinter der Kamera links), Schatten fallen nach Nordosten
@@ -1072,6 +1190,7 @@ def main():
     baue_landschaft()
     print('Produktwelt: Bezirke …')
     bestuecke_bezirke()
+    bezirksgruen()
     print('Produktwelt: Bahn …')
     baue_bahn()
     print('Produktwelt: Wald …')

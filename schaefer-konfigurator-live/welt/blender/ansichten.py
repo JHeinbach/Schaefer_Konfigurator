@@ -10,13 +10,13 @@
 # =====================================================================
 
 # ---------- 1. Licht ----------
-SONNE_HOEHE = 36.0        # Grad über dem Horizont
+SONNE_HOEHE = 47.0        # Grad über dem Horizont
 SONNE_DREHUNG = 212.0     # Richtung zur Sonne (0 = Norden, im Uhrzeigersinn) – Südwesten
-SONNE_STAERKE = 4.2
-HIMMEL_STAERKE = 0.32
-BELICHTUNG = 0.0
-DUNST = 0.34
-DUNST_FARBE = '#cddbe7'
+SONNE_STAERKE = 3.1
+HIMMEL_STAERKE = 0.6
+BELICHTUNG = 0.08
+DUNST = 0.3
+DUNST_FARBE = '#dfe8f0'
 
 # ---------- 2. Bestückung ----------
 BESTUECKUNG = {
@@ -164,7 +164,9 @@ ZENTREN = [(40, -60, 680, 1.0), (-600, -40, 500, 0.95), (700, -60, 520, 0.95), (
            (-950, 120, 440, 0.75), (950, 200, 440, 0.75), (60, 580, 380, 0.75)]
 ZENTREN_DREHUNG = [2, -4, 5, 8, -6, 10, -8, 3]
 FUELLHAEUSER = ['wohnhaus_1', 'wohnhaus_2', 'wohnhaus_3', 'wohnhaus_4', 'mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5', 'reihenhaus_zeile']
-MENSCHEN = 160   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
+MENSCHEN = 160
+# Anteil der freien Rasenfläche je Bezirk, der mit Bäumen und Büschen bepflanzt wird
+BEZIRKSGRUEN = {'stadt': 0.42, 'stadion': 0.3, 'brauerei': 0.35, 'chemie': 0.25, 'betrieb': 0.3, 'rechenzentrum': 0.3}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
