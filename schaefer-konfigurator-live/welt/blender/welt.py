@@ -1140,7 +1140,7 @@ def bezirksbebauung():
             if plaetze >= hoechstens:
                 break
             t = rnd.choice(typen)
-            dreh = rnd.choice((0, 0, 0, 90, -90))
+            dreh = 0 if t.startswith('altbau') else rnd.choice((0, 0, 0, 90, -90))
             g = maße[t]
             if dreh:
                 g = (-g[3], g[0], -g[1], g[2]) if dreh == 90 else (g[1], -g[2], g[3], -g[0])
@@ -1430,7 +1430,7 @@ VEREDELUNG = [
     (('ziegel_band', 'klinker'), 'brick_wall_003', 0.35),
     (('ziegel', 'terracotta'), 'clay_roof_tiles', 0.5),
     (('sandwich', 'trapez', 'stahlblech', 'falz'), 'box_profile_metal_sheet', 0.9),
-    (('kies', 'bitumen', 'flachdach'), 'gravel_ground_01', 0.6),
+    (('kies', 'bitumen', 'flachdach'), 'bitumen', 0.8),
     (('putz', 'kalk', 'sockel', 'weiss_arch', 'kalkstein', 'salbei', 'ocker', 'creme'), 'painted_plaster_wall', 1.0),
     (('beton', 'stufe'), 'concrete_floor_01', 0.6),
     (('asphalt',), 'asphalt_02', 0.7),
