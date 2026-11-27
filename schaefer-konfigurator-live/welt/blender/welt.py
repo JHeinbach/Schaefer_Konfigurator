@@ -384,7 +384,7 @@ def baue_landschaft():
     neues_objekt('see', me, coll)
     me = bpy.data.meshes.new('meer')
     wz = K.WASSER_Z - 0.03     # minimal tiefer als der See, damit sich die Flächen nicht überlagern
-    me.from_pydata([(-80000, K.KUESTE_Y - 200, wz), (80000, K.KUESTE_Y - 200, wz), (80000, 80000, wz), (-80000, 80000, wz)], [], [(0, 1, 2, 3)])
+    me.from_pydata([(-80000, K.KUESTE_Y - 300, wz), (80000, K.KUESTE_Y - 300, wz), (80000, 80000, wz), (-80000, 80000, wz)], [], [(0, 1, 2, 3)])
     me.materials.append(wasser)
     neues_objekt('meer', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
