@@ -19,7 +19,6 @@
    Katalog-Projektion neu auf. Angebote behalten „ihre“ Version.
    ===================================================================== */
 import fs from 'node:fs';
-import crypto from 'node:crypto';
 import path from 'node:path';
 import { q, tx } from '../db.js';
 import { HttpError } from '../http.js';
@@ -445,34 +444,6 @@ export async function registerProductNumber(def, ev) {
     candidate = extendedNumber(prefix, n.canonical, bytes);
   }
   throw new HttpError(409, 'Für diese Auswahl konnte keine eindeutige Nummer vergeben werden.', { hinweis: 'Bitte erneut speichern. Bleibt der Fehler, das Entwicklungsteam informieren.', code: 'nummer_kollision' });
-}
-/**
- * Sonderkonfiguration unter eigenem Code speichern (z. B. KLEID-S-7K3M9Q2P-4): gleiche Ausführung → derselbe Code.
- * layout = bereinigte Kurzform der Sonderausführung (vom Aufrufer geprüft); baseNumber = Konfigurationscode der Merkmale.
- * @param {ProductDefinition} def @param {import('./domain.types.js').Evaluation} ev @param {string} layout @param {string} baseNumber @returns {Promise<string>}
- */
-export async function registerSonderCode(def, ev, layout, baseNumber) {
-  const n = ev.numbers, inhalt = `sonder|${def.id}|${n.canonical}|${layout}`;
-  const hash = crypto.createHash('sha256').update(inhalt).digest('hex');
-  const known = await q.one('SELECT code FROM special_configurations WHERE product_id = $1 AND content_hash = $2', def.id, hash);
-  if (known) return known.code;
-  const prefix = n.configuredNumber.split('-')[0] + '-S';
-  for (const bytes of [5, 10, 15]) {
-    const code = extendedNumber(prefix, inhalt, bytes);
-    const ins = await q.run('INSERT INTO special_configurations(code, product_id, base_number, option_values, layout, content_hash) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING',
-      code, def.id, String(baseNumber || '').slice(0, 80), JSON.stringify(ev.values), layout, hash);
-    if (ins) return code;
-    // gleichzeitig angelegt (gleiche Ausführung) oder Code schon vergeben (anderer Inhalt) → längerer Code
-    const da = await q.one('SELECT code FROM special_configurations WHERE product_id = $1 AND content_hash = $2', def.id, hash);
-    if (da) return da.code;
-  }
-  throw new HttpError(409, 'Für diese Sonderausführung konnte kein eindeutiger Code vergeben werden.', { hinweis: 'Bitte erneut versuchen.', code: 'sondercode_kollision' });
-}
-/** Code einer Sonderkonfiguration nachschlagen (Tippfehler O/0, I/L/1 toleriert) @param {string} nr */
-export async function lookupSonderCode(nr) {
-  const row = await q.one('SELECT * FROM special_configurations WHERE code = $1 OR code = $2', nr, nr.replace(/O/g, '0').replace(/[IL]/g, '1'));
-  if (!row) return null;
-  return { nummer: row.code, productId: row.product_id, values: row.option_values, innen: row.layout, basis: row.base_number, sonder: true };
 }
 /** Nummer nachschlagen (Tippfehler O/0, I/L/1 werden toleriert) @param {string} nr */
 export async function lookupProductNumber(nr) {

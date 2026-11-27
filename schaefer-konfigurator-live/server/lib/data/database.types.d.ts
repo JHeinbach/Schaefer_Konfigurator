@@ -119,8 +119,6 @@ export interface Tables {
     component_id: Uuid | null; material_text: string; list_price: Numeric | null; weight_kg: Numeric | null; note: string;
   };
   product_numbers: { product_number: string; product_id: string; canonical_key: string; base_material: string; type_key: string; created_at: Timestamp };
-  /** Sonderkonfigurationen unter eigenem Code (Migration 0019); layout = Kurzform der Sonderausführung */
-  special_configurations: { code: string; product_id: string; base_number: string; option_values: Record<string, string>; layout: string; content_hash: string; created_at: Timestamp };
   quotes: {
     id: Uuid; quote_number: string; version: number; title: string; product_id: string; product_version: number | null;
     customer_id: Uuid | null; sales_user_id: Uuid | null; status: QuoteStatus; ui_config_state: UiConfigState;

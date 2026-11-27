@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCHÄFER Produktwelt – wo unsere Produkte zum Einsatz kommen</title>
+<meta name="description" content="Entdecken Sie in der SCHÄFER Produktwelt, wo Kleiderspinde, IT-Racks, Edelstahl-KEGs und -IBCs, Lochbleche und Stahl der SCHÄFER-Gruppe zum Einsatz kommen – und konfigurieren Sie Ihr Produkt direkt.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/schaefer-zeichen-32.png">
+<link rel="apple-touch-icon" href="/assets/img/schaefer-zeichen-180.png">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SCHÄFER Produktwelt">
+<meta property="og:description" content="Eine Welt voller SCHÄFER-Produkte: entdecken, wo sie zum Einsatz kommen, und direkt konfigurieren.">
+<meta property="og:image" content="/welt/medien/uebersicht-1600.webp">
+<link rel="preload" href="/vendor/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/vendor/fonts/open-sans.css">
+<link rel="stylesheet" href="/welt/css/welt.css?v=2">
+<script src="/assets/js/zugang-hinweis.js" defer></script>
+<script type="module" src="/welt/js/welt.js?v=2"></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="kopf">
+  <div class="kopf-innen">
+    <a class="logo" href="/welt" aria-label="SCHÄFER Produktwelt – Startseite">
+      <img src="/welt/bilder/schaefer-logo.png" alt="SCHÄFER" width="160" height="32">
+      <span class="logo-trenner" aria-hidden="true"></span><span class="logo-wort">Produktwelt</span>
+    </a>
+    <nav class="kopf-nav" aria-label="Hauptnavigation">
+      <a href="#welt" aria-current="page">Welt</a>
+      <a href="#bereiche">Geschäftsbereiche</a>
+      <a href="#konfigurieren">Konfigurieren</a>
+    </nav>
+    <div class="kopf-r">
+      <a class="kopf-tel" href="tel:+492741283770" title="Beratung +49 2741 283-770"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><small>Beratung</small>+49 2741 283-770</span></a>
+      <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div class="menue" id="menue" hidden>
+    <a href="#welt">Welt</a><a href="#bereiche">Geschäftsbereiche</a><a href="#konfigurieren">Konfigurieren</a>
+    <a href="/kleiderspind">Kleiderspind konfigurieren</a><a href="/rack">IT-Rack konfigurieren</a>
+    <a href="tel:+492741283770">Beratung +49 2741 283-770</a>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="welt" id="welt" aria-label="SCHÄFER Produktwelt">
+    <div class="buehne" id="buehne">
+      <div class="rahmen" id="rahmen"><div class="leinwand" id="leinwand">
+        <div class="medien" id="medien" aria-hidden="true">
+          <img class="bild" id="bildA" alt="" decoding="async">
+          <img class="bild" id="bildB" alt="" decoding="async">
+          <video class="film" id="filmA" muted playsinline preload="auto" disablepictureinpicture></video>
+          <video class="film" id="filmB" muted playsinline preload="auto" disablepictureinpicture></video>
+        </div>
+        <div class="punkte" id="punkte"></div>
+      </div></div>
+
+      <div class="oben" id="oben">
+        <button class="rund" type="button" id="zurUebersicht" title="Zur Übersicht" aria-label="Zur Übersicht" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/></svg></button>
+        <div class="pfad" id="pfad" aria-live="polite"><span class="pfad-start">SCHÄFER Produktwelt</span></div>
+      </div>
+
+      <div class="intro" id="intro">
+        <p class="vorzeile">SCHÄFER Produktwelt</p>
+        <h1>Wo unsere Produkte<br>zum Einsatz kommen</h1>
+        <p>Fliegen Sie in die Bereiche, entdecken Sie Spinde, Racks, KEGs, IBCs, Lochbleche und Stahl im Einsatz – und konfigurieren Sie direkt.</p>
+      </div>
+
+      <div class="bezirk-karte" id="bezirkKarte" hidden></div>
+
+      <div class="unten" id="unten">
+        <nav class="bezirke" id="bezirkeNav" aria-label="Bereiche der Welt"></nav>
+        <button class="finder-knopf" type="button" id="finderKnopf" aria-haspopup="dialog" aria-label="Produkt finden: wo kommt welches Produkt zum Einsatz?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Produkt finden</span></button>
+      </div>
+
+      <div class="lader" id="lader" role="status"><div class="lader-in"><img src="/welt/bilder/schaefer-logo.png" alt="" width="200" height="40"><div class="lader-balken"><i id="laderBalken"></i></div><span>Produktwelt wird geladen …</span></div></div>
+      <div class="ziehen-hinweis" id="ziehenHinweis" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Zum Umsehen wischen</div>
+    </div>
+
+    <aside class="tafel" id="tafel" aria-labelledby="tafelTitel" hidden>
+      <button class="tafel-zu rund" type="button" id="tafelZu" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="tafel-innen" id="tafelInnen"></div>
+    </aside>
+  </section>
+
+  <section class="abschnitt" id="bereiche" aria-labelledby="bereicheTitel">
+    <div class="abschnitt-innen">
+      <p class="vorzeile">Die SCHÄFER-Gruppe</p>
+      <h2 id="bereicheTitel">Sechs Geschäftsbereiche. Eine Welt.</h2>
+      <p class="einleitung" id="gruppeSatz"></p>
+      <div class="karten" id="bereicheKarten"></div>
+    </div>
+  </section>
+
+  <section class="abschnitt grau" id="konfigurieren" aria-labelledby="konfigTitel">
+    <div class="abschnitt-innen">
+      <p class="vorzeile">Online konfigurieren</p>
+      <h2 id="konfigTitel">Gesehen, was passt? Jetzt zusammenstellen.</h2>
+      <div class="konfig-karten">
+        <a class="konfig-karte" href="/kleiderspind">
+          <span class="konfig-bild frei"><img src="/assets/img/fotos/spind-sitzbank.webp" alt="Kleiderspind mit Sitzbank" loading="lazy" width="231" height="451"></span>
+          <span class="konfig-text"><small>SCHÄFER Betriebseinrichtungen</small><b>Kleiderspind BA26</b><span>Abteile, Unterbau und Farben wählen, in 3D ansehen und unverbindlich anfragen.</span><span class="pfeil-link">Kleiderspind konfigurieren</span></span>
+        </a>
+        <a class="konfig-karte" href="/rack">
+          <span class="konfig-bild frei"><img src="/assets/img/fotos/rack-server.webp" alt="Serverrack IS-1" loading="lazy" width="559" height="1040"></span>
+          <span class="konfig-text"><small>SCHÄFER IT-Systems</small><b>IT-Racks IS-1</b><span>Server-, Netzwerk-, Colocation- und IP54-Racks in Maß, Ausstattung und Zubehör zusammenstellen.</span><span class="pfeil-link">Rack konfigurieren</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="abschnitt" id="familie" aria-labelledby="familieTitel">
+    <div class="abschnitt-innen schmal">
+      <p class="vorzeile">Ebenfalls mit dem Namen SCHÄFER</p>
+      <h2 id="familieTitel">Eigenständige Unternehmen</h2>
+      <div class="familie" id="familieListe"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="fuss">
+  <div class="fuss-innen">
+    <div class="fuss-marke">
+      <img src="/welt/bilder/schaefer-logo.png" alt="SCHÄFER" width="180" height="36" loading="lazy">
+      <p>Die Produktwelt zeigt typische Einsatzorte. Abbildungen sind Visualisierungen und können vom Lieferumfang abweichen.</p>
+    </div>
+    <nav aria-label="Konfiguratoren"><h2>Konfiguratoren</h2><a href="/kleiderspind">Kleiderspind BA26</a><a href="/rack">IT-Racks</a></nav>
+    <nav aria-label="Rechtliches"><h2>Rechtliches</h2>
+      <a href="https://www.schaefer-werke.de/de/impressum/" target="_blank" rel="noopener">Impressum</a><a href="https://www.schaefer-werke.de/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a><a href="https://www.schaefer-werke.de/de/kontakt/" target="_blank" rel="noopener">Kontakt</a><button type="button" data-einwilligung>Cookie-Einstellungen</button></nav>
+  </div>
+  <div class="fuss-klein"><span>© SCHÄFER WERKE</span><span>SSI SCHÄFER und SCHÄFER SHOP sind eigenständige Unternehmen.</span></div>
+</footer>
+
+<dialog class="finder" id="finder" aria-labelledby="finderTitel">
+  <div class="finder-fenster">
+    <div class="finder-kopf">
+      <h2 id="finderTitel">Wo kommt welches Produkt zum Einsatz?</h2>
+      <button class="rund" type="button" id="finderZu" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <label class="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="finderSuche" type="search" aria-label="Produkt oder Branche suchen" placeholder="Produkt oder Branche suchen, z. B. Spind, Rack, KEG" autocomplete="off"></label>
+    <div class="finder-liste" id="finderListe"></div>
+  </div>
+</dialog>
+
+<noscript><p class="ohne-js">Die Produktwelt braucht JavaScript. Direkt zu den Konfiguratoren: <a href="/kleiderspind">Kleiderspind</a> · <a href="/rack">IT-Racks</a></p></noscript>
+</body>
+</html>

@@ -1,0 +1,209 @@
+{
+ "erzeugt_mit": "welt/blender/rendern.py",
+ "ansichten": {
+  "uebersicht": {
+   "werk": {
+    "x": 0.1193,
+    "y": 0.6111,
+    "sichtbar": true
+   },
+   "betrieb": {
+    "x": 0.44,
+    "y": 0.6127,
+    "sichtbar": true
+   },
+   "rechenzentrum": {
+    "x": 0.4942,
+    "y": 0.3968,
+    "sichtbar": true
+   },
+   "brauerei": {
+    "x": 0.2521,
+    "y": 0.3899,
+    "sichtbar": true
+   },
+   "chemie": {
+    "x": 0.7997,
+    "y": 0.3586,
+    "sichtbar": true
+   },
+   "stadt": {
+    "x": 0.751,
+    "y": 0.5319,
+    "sichtbar": true
+   },
+   "logistik": {
+    "x": 0.1269,
+    "y": 0.6908,
+    "sichtbar": true
+   },
+   "windpark": {
+    "x": 0.4323,
+    "y": 0.1077,
+    "sichtbar": true
+   }
+  },
+  "werk": {
+   "fassade": {
+    "x": 0.3347,
+    "y": 0.7973,
+    "sichtbar": true
+   },
+   "coils": {
+    "x": 0.7395,
+    "y": 0.2597,
+    "sichtbar": true
+   },
+   "zuschnitte": {
+    "x": 0.869,
+    "y": 0.2291,
+    "sichtbar": true
+   },
+   "keg": {
+    "x": 0.6186,
+    "y": 0.6518,
+    "sichtbar": true
+   },
+   "ibc": {
+    "x": 0.7287,
+    "y": 0.6206,
+    "sichtbar": true
+   },
+   "versand": {
+    "x": 0.5318,
+    "y": 0.3718,
+    "sichtbar": true
+   }
+  },
+  "betrieb": {
+   "umkleide": {
+    "x": 0.2931,
+    "y": 0.581,
+    "sichtbar": true
+   },
+   "werkstatt": {
+    "x": 0.3957,
+    "y": 0.4483,
+    "sichtbar": true
+   },
+   "umweltschrank": {
+    "x": 0.5119,
+    "y": 0.4096,
+    "sichtbar": true
+   },
+   "montage": {
+    "x": 0.4641,
+    "y": 0.5164,
+    "sichtbar": true
+   },
+   "technikraum": {
+    "x": 0.8056,
+    "y": 0.1831,
+    "sichtbar": true
+   },
+   "buero": {
+    "x": 0.3073,
+    "y": 0.7096,
+    "sichtbar": true
+   },
+   "microdc": {
+    "x": 0.9227,
+    "y": 0.2048,
+    "sichtbar": true
+   }
+  },
+  "rechenzentrum": {
+   "rackreihe": {
+    "x": 0.2817,
+    "y": 0.2997,
+    "sichtbar": true
+   },
+   "colocation": {
+    "x": 0.5019,
+    "y": 0.2543,
+    "sichtbar": true
+   },
+   "kaltgang": {
+    "x": 0.3538,
+    "y": 0.2798,
+    "sichtbar": true
+   },
+   "dlc": {
+    "x": 0.2084,
+    "y": 0.32,
+    "sichtbar": true
+   },
+   "leitwarte": {
+    "x": 0.4248,
+    "y": 0.2601,
+    "sichtbar": true
+   },
+   "netzraum": {
+    "x": 0.5988,
+    "y": 0.2343,
+    "sichtbar": true
+   },
+   "edge": {
+    "x": 0.7932,
+    "y": 0.773,
+    "sichtbar": true
+   }
+  },
+  "brauerei": {
+   "keglager": {
+    "x": 0.4988,
+    "y": 0.2704,
+    "sichtbar": true
+   },
+   "biergarten": {
+    "x": 0.2327,
+    "y": 0.8674,
+    "sichtbar": true
+   },
+   "lkw": {
+    "x": 0.871,
+    "y": 0.5748,
+    "sichtbar": true
+   }
+  },
+  "chemie": {
+   "ibclager": {
+    "x": 0.6849,
+    "y": 0.6439,
+    "sichtbar": true
+   },
+   "gefahrstoff": {
+    "x": 0.2337,
+    "y": 0.597,
+    "sichtbar": true
+   },
+   "ip54": {
+    "x": 0.4638,
+    "y": 0.4419,
+    "sichtbar": true
+   }
+  },
+  "stadt": {
+   "klinik": {
+    "x": 0.3037,
+    "y": 0.4859,
+    "sichtbar": true
+   },
+   "buero": {
+    "x": 0.5988,
+    "y": 0.276,
+    "sichtbar": true
+   },
+   "serverraum": {
+    "x": 0.6389,
+    "y": 0.2318,
+    "sichtbar": true
+   },
+   "shop": {
+    "x": 0.7777,
+    "y": 0.1408,
+    "sichtbar": true
+   }
+  }
+ }
+}

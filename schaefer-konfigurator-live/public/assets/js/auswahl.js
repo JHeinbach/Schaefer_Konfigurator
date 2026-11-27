@@ -8,8 +8,7 @@
      2. Abgleich: Wert, Optionen, gesperrt/ausgeblendet werden laufend übernommen
         (Beobachter, value/selectedIndex am Element, change-Ereignisse)
      3. Liste: öffnet unter dem Knopf (oder darüber, wenn unten kein Platz ist), Gruppen,
-        gesperrte Einträge, Suchfeld ab 12 Einträgen, Bedienung mit Maus, Touch und Pfeiltasten;
-        <option data-farbe="#RRGGBB"> zeigt einen Farbpunkt in Liste und Knopf (Farbwahl)
+        gesperrte Einträge, Suchfeld ab 12 Einträgen, Bedienung mit Maus, Touch und Pfeiltasten
      4. Start: alle vorhandenen und künftig eingefügten <select> automatisch
 
    Eingebunden im Mitarbeiterbereich, Kundenportal, Raumplaner und beiden Konfiguratoren.
@@ -26,8 +25,6 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const PFEIL = '<svg class="aw-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
 const HAKEN = '<svg class="aw-haken" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 const LUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
-// Farbpunkt nur für echte Farbangaben (#RGB … #RRGGBBAA) – nie beliebiger Text im Stil
-const farbeVon = o => { const f = o?.dataset?.farbe || ''; return /^#[0-9a-f]{3,8}$/i.test(f) ? f : ''; };
 
 function ladeCss() {
   if (document.querySelector(`link[href="${CSS_HREF}"]`)) return;
@@ -49,7 +46,7 @@ function aufruesten(sel) {
   knopf.id = `${id}-k`;
   knopf.setAttribute('aria-haspopup', 'listbox');
   knopf.setAttribute('aria-expanded', 'false');
-  knopf.innerHTML = `<i class="aw-farbe" hidden></i><span class="aw-text"></span>${PFEIL}`;
+  knopf.innerHTML = `<span class="aw-text"></span>${PFEIL}`;
   // Beschriftung übernehmen: <label for>, aria-label oder title
   const lab = sel.id ? document.querySelector(`label[for="${CSS.escape(sel.id)}"]`) : null;
   if (lab) { if (!lab.id) lab.id = `${id}-l`; knopf.setAttribute('aria-labelledby', `${lab.id} ${knopf.id}`); }
@@ -92,8 +89,6 @@ function abgleichen(ctl) {
   const o = sel.options[sel.selectedIndex];
   const leer = !o || o.value === '';
   knopf.querySelector('.aw-text').textContent = o ? (o.label || o.textContent).trim() : '';
-  const punkt = knopf.querySelector('.aw-farbe'), farbe = farbeVon(o);
-  punkt.hidden = !farbe; punkt.style.background = farbe;
   knopf.classList.toggle('aw-leer', leer && !!o);
   knopf.disabled = sel.disabled;
   // Größe, Ränder und Sichtbarkeit wie das ursprüngliche Feld (Klassen und Inline-Stil)
@@ -174,7 +169,7 @@ function zeichneListe() {
     const i = sichtbar.length;
     const gewaehlt = x.o.selected;
     sichtbar.push(x);
-    html += `<div class="aw-eintrag${gewaehlt ? ' aw-gewaehlt' : ''}${x.o.value === '' ? ' aw-leer' : ''}" role="option" id="${offen.liste.id}-${i}" data-i="${i}" aria-selected="${gewaehlt}"${x.aus ? ' aria-disabled="true"' : ''}>${farbeVon(x.o) ? `<i class="aw-farbe" style="background:${farbeVon(x.o)}"></i>` : ''}<span>${esc(text)}</span>${HAKEN}</div>`;
+    html += `<div class="aw-eintrag${gewaehlt ? ' aw-gewaehlt' : ''}${x.o.value === '' ? ' aw-leer' : ''}" role="option" id="${offen.liste.id}-${i}" data-i="${i}" aria-selected="${gewaehlt}"${x.aus ? ' aria-disabled="true"' : ''}><span>${esc(text)}</span>${HAKEN}</div>`;
   }
   offen.sichtbar = sichtbar;
   offen.liste.querySelector('.aw-eintraege').innerHTML = html || '<div class="aw-nichts">Keine Treffer</div>';

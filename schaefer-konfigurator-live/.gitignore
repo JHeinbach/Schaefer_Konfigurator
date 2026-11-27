@@ -23,3 +23,10 @@ data/test-*/
 !.env.example
 
 .DS_Store
+
+# Produktwelt: Blender-Dateien und Einzelbilder werden aus den Skripten erzeugt
+welt/blender/**/*.blend
+welt/blender/**/*.blend1
+welt/.render/
+public/welt/
+welt/blender/__pycache__/

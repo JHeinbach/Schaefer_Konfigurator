@@ -1,10 +1,10 @@
-<!-- claude:sonder-code-vertrieb-20261126:start -->
-## Kleiderspind: Vertrieb mit Passwort, Code der Sonderausführung, Sonderausführung neu gestaltet – 26.11.2026, Claude Code
+<!-- claude:produktwelt-20261127:start -->
+## SCHÄFER Produktwelt `/welt` (neues Projekt) – 27.11.2026, Claude Code mit Antigravity und Codex
 
-- **Auftrag (Jakob):** nur „Schritt für Schritt“; Vertriebsansicht nur mit Entwicklerpasswort (Vertrieb weiß, was möglich ist); Trennwände immer nur bis zum Fachboden; Fehler mit „Vertriebsansicht“-Popups beheben (Änderungen gingen nicht); Code für Sonderkonfigurationen zum Speichern und Weitergeben; Kunden sehen Sonderausführungen mit Warnung und können sie ändern; Sonderausführung hochwertig und aufgeräumt gestalten.
-- **Umsetzung:** `docs/BEDIENUNG.md` Abschnitt 18; `betriebseinrichtung/server/vertrieb.js` (`/api/vertrieb`), `seite/js/innen-ui.js` (Karten), `gemeinsam/spind-innen.js` (`faecher`, Trennwand rastet ins Fach), Migration `0019_sonderkonfigurationen.sql` + `catalogService.registerSonderCode/lookupSonderCode`, `server/api/public.js` (`/api/nummer` mit `innen`). Ursache der Popups: Klick-Handler fand `<html data-modus>` als „Knopf“.
-- **Stand:** Branch `feat/sonder-code-vertrieb`, Pull Request offen, noch nicht live. Migration 0019 (neue Tabelle, nur ergänzend) läuft beim ersten Aufruf der neuen Version automatisch.
-<!-- claude:sonder-code-vertrieb-20261126:end -->
+- **Auftrag (Jakob):** Eigene 3D-Welt wie die Weidmüller-Landschaft, aber besser: alle Produkte der SCHÄFER-Gruppe (Betriebseinrichtungen, IT-Systems, KEG, IBC, Lochbleche, EMW Stahl; kurz SSI SCHÄFER und SCHÄFER SHOP), passende Animationen, gestochen scharfe (vorgerenderte) Bilder, Hotspots mit Weg in die Konfiguratoren, gebrandete Lkw; Konfiguratoren bleiben unverändert, alle Seiten verlinken die Welt; SCHÄFER-Gestaltung.
+- **Umsetzung:** Ordner `schaefer-konfigurator-live/welt/` (README dort): Blender-Skripte (Landkarte, Szene, Rendern, Hotspots), 3D-Bausteine von Antigravity (Lkw, Werk, Rechenzentrum, Brauerei/Chemie, Kundenbetrieb mit Spinden, Stadt/Natur), Medien-Pipeline und Verlinkung aller Seiten von Codex (#38, #39), Seite mit Fahrten, 4K-Standbildern, Infotafeln, Produktfinder. Lokal `/welt` über `server/local.js`, Build kopiert nach `public/welt/`.
+- **Stand:** Branch `feat/produktwelt`, noch nicht live. Endrender läuft lokal (Blender, mehrere Stunden), danach Medien einchecken und Pull Request.
+<!-- claude:produktwelt-20261127:end -->
 
 <!-- claude:spind-vertrieb-20261126:start -->
 ## Kleiderspind: Kunden-/Vertriebsansicht, Sonderausführung erweitert, KI neu/ändern – 26.11.2026, Claude Code
@@ -39,3 +39,4 @@
 - **Umsetzung:** `public/assets/js/spind/` (`rahmen.js` exakte Zentrierung, `texte.js` Verkaufstexte von Gemini Neon), Anfrage als fünfter Schritt, Szenenmenü mit Downloads im 3D-Fenster; `tools/ba26-jacke.py` (Jacke als Stoffsimulation), `tools/ba26-inhalt.mjs`; `server/lib/pdf-angebot.js` + `pdf-schrift.js` + `produkttexte.js`, `mail-vorlagen.js` Abschnitt 6. Fehlersuche von ChatGPT (AgentHub #20) eingearbeitet. Zweite Runde: feste Kopfleiste und 3D-Ansicht, Footer, Türknöpfe, schwebendes Fenster neu (`fenster.js`), Vorschaublase (`vorschau.js`), Maße mit Fachhöhen, Sockellüftung, Jacke am Bügel, Arbeitsschuhe (`tools/ba26-schuhe.py`), Einwilligungsfenster für alle Seiten (`zugang-hinweis.js`).
 - **Stand:** PR #78, am 24.11.2026 nach `main` gemergt (live). Offen: AR auf echtem iPhone, E-Mails in Outlook und Firefox noch nicht geprüft.
 <!-- claude:kleiderspind-feinschliff-20261124:end -->
+

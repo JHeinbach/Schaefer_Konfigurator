@@ -83,5 +83,5 @@ export function createSpindKi(o) {
     });
     setTimeout(() => d.querySelector('#kiText').focus(), 50);
   }
-  return { oeffnen, pruefen, da: () => da, zuruecksetzen: () => { da = null; } };
+  return { oeffnen, pruefen, da: () => da };
 }

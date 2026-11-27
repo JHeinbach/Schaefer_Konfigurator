@@ -154,6 +154,9 @@ svg.i.l { width: 24px; height: 24px; }
 .gh-r .count { position: absolute; right: 2px; top: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-pill); background: var(--brand-ink); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
 .gh-r .gh-acc { width: auto; max-width: 260px; display: inline-flex; gap: 8px; padding: 0 14px 0 10px; font-size: var(--fs-md); font-weight: 500; white-space: nowrap; }
 .gh-r .gh-acc .lbl { overflow: hidden; text-overflow: ellipsis; }
+.gh-r .gh-welt { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border-radius: var(--r-pill); color: var(--ink); font-size: var(--fs-md); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color var(--t1) var(--ease); }
+.gh-r .gh-welt svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; color: var(--brand-ink); }
+.gh-r .gh-welt:hover { background: rgba(21,33,46,.055); }
 .gh-r .gh-acc[data-in="1"] { background: var(--brand-soft); color: var(--brand-ink); }
 
 .cbar { position: sticky; top: 0; z-index: 40; isolation: isolate; height: var(--cbar-h); display: flex; align-items: center; gap: 6px; padding: 0 var(--gut); }
@@ -1119,7 +1122,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 /* ---------- 15. Responsiv ---------- */
 @media (min-width: 1700px) { .cfg, .sumsec { column-gap: 44px; } }
 @media (max-width: 1500px) { .cb .lbl-opt { display: none; } }
-@media (max-width: 1280px) { .gh-logo > span:not(.gh-word) { display: none; } .gh-r .gh-acc { width: 40px; padding: 0; justify-content: center; } .gh-r .gh-acc .lbl { display: none; } }
+@media (max-width: 1280px) { .gh-r .gh-welt { width: 40px; padding: 0; justify-content: center; } .gh-r .gh-welt .lbl { display: none; } .gh-logo > span:not(.gh-word) { display: none; } .gh-r .gh-acc { width: 40px; padding: 0; justify-content: center; } .gh-r .gh-acc .lbl { display: none; } }
 @media (max-width: 1199px) and (min-width: 921px) {
   :root { --panel-w: 380px; --gut: 24px; }
   .cfg, .sumsec { column-gap: 24px; }
@@ -1471,7 +1474,7 @@ body.paged .site-foot { display: none; }
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="dialog" aria-controls="productDrawer"><span class="gm-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Produkte</button>
   <a class="gh-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-it-systems-logo.png" alt="" width="983" height="195"></span><span>Rack-Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche"><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Konto" aria-label="Konto"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Konto</span></button></nav>
+  <nav class="gh-r" aria-label="Bereiche"><a class="gh-welt" href="/welt" title="SCHÄFER Produktwelt: sehen, wo unsere Produkte zum Einsatz kommen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span class="lbl">Produktwelt</span></a><button data-go="projects" id="projBtn" title="Projekte" aria-label="Projekte"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount">0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Konto" aria-label="Konto"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Konto</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
   <button class="cb icon" data-act="changeModel" title="Modell wechseln" aria-label="Modell wechseln"><svg class="i" data-ic="back"></svg><span class="lbl">Modell</span></button>
@@ -1538,7 +1541,7 @@ body.paged .site-foot { display: none; }
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produkte"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-it-systems-logo.png" alt="" width="983" height="195"></span></a><nav aria-label="Rechtliches"><a href="/rack/intern">Mitarbeiterbereich</a><a href="/raum?bereich=rack">Raumplaner</a><a href="/konfigurator">Konfigurator Betriebseinrichtung</a><a data-legal="imprint" href="https://www.schaefer-it-systems.de/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-it-systems.de/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-it-systems.de/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER IT-Systems · Rack-Konfigurator · interne Vorschau</span></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="#" data-go="config" aria-label="SCHÄFER IT-Systems – Rack-Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-it-systems-logo.png" alt="" width="983" height="195"></span></a><nav aria-label="Rechtliches"><a href="/welt">SCHÄFER Produktwelt</a><a href="/rack/intern">Mitarbeiterbereich</a><a href="/raum?bereich=rack">Raumplaner</a><a href="/konfigurator">Konfigurator Betriebseinrichtung</a><a data-legal="imprint" href="https://www.schaefer-it-systems.de/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-it-systems.de/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-it-systems.de/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER IT-Systems · Rack-Konfigurator · interne Vorschau</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>
