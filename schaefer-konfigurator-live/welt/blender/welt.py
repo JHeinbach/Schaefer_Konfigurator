@@ -573,7 +573,8 @@ def bestuecke_bezirke():
                     u, v = (t, k * abstand) if achse == 0 else (k * abstand, t)
                     x, y = zx + u * ca - v * sa, zy + u * sa + v * ca
                     d = zw * math.exp(-((x - zx) ** 2 + (y - zy) ** 2) / (zr * zr))
-                    ok = (d > 0.42 and y > K.Linie(K.STRASSEN['autobahn'][0], 40.0).an(max(0.0, x + 3400))[0][1] + 30 and not K.im_bezirk(x, y, 6) and not K.im_becken(x, y, 25) and K.fluss_abstand(x, y) > 40
+                    herr = max(range(len(A.ZENTREN)), key=lambda q: A.ZENTREN[q][3] * math.exp(-((x - A.ZENTREN[q][0]) ** 2 + (y - A.ZENTREN[q][1]) ** 2) / (A.ZENTREN[q][2] ** 2)))
+                    ok = (herr == zi and d > 0.3 and y > K.Linie(K.STRASSEN['autobahn'][0], 40.0).an(max(0.0, x + 3400))[0][1] + 30 and not K.im_bezirk(x, y, 6) and not K.im_becken(x, y, 25) and K.fluss_abstand(x, y) > 40
                           and K.huegel_maske(x, y) < 0.3 and K.strassen_abstand(x, y) > -2)
                     if ok:
                         lauf.append((x, y))
@@ -677,7 +678,7 @@ def bestuecke_bezirke():
             typ = typ_fuer(d, gross)
             raster.setdefault((int(px // 25), int(py // 25)), []).append((px, py))
             # Ausrichtung am Straßenraster des nächstgelegenen Zentrums
-            zi = min(range(len(A.ZENTREN)), key=lambda i: (px - A.ZENTREN[i][0]) ** 2 + (py - A.ZENTREN[i][1]) ** 2)
+            zi = max(range(len(A.ZENTREN)), key=lambda q: A.ZENTREN[q][3] * math.exp(-((px - A.ZENTREN[q][0]) ** 2 + (py - A.ZENTREN[q][1]) ** 2) / (A.ZENTREN[q][2] ** 2)))
             ausrichtung = (A.ZENTREN_DREHUNG[zi] if zi < len(A.ZENTREN_DREHUNG) else 0) + 90 * rnd.randint(0, 3)
             instanz(typ, (px, py, H(px, py) - 0.2), ausrichtung + rnd.uniform(-3, 3), coll)
             anzahl += 1
