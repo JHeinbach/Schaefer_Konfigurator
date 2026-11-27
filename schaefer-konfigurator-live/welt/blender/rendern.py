@@ -190,7 +190,7 @@ def kamera():
         SC.collection.objects.link(cam)
         cam.data.sensor_width = 36
         cam.data.clip_start = 1.0
-        cam.data.clip_end = 12000
+        cam.data.clip_end = 120000
     SC.camera = cam
     return cam
 

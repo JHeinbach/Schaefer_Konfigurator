@@ -3,58 +3,58 @@
  "ansichten": {
   "uebersicht": {
    "werk": {
-    "x": 0.145,
-    "y": 0.6392,
-    "sichtbar": true
+    "x": 0.0198,
+    "y": 0.555,
+    "sichtbar": false
    },
    "betrieb": {
-    "x": 0.3215,
-    "y": 0.6405,
+    "x": 0.1575,
+    "y": 0.5978,
     "sichtbar": true
    },
    "rechenzentrum": {
-    "x": 0.3546,
-    "y": 0.4218,
+    "x": 0.2965,
+    "y": 0.4473,
     "sichtbar": true
    },
    "brauerei": {
-    "x": 0.2155,
-    "y": 0.426,
+    "x": 0.1804,
+    "y": 0.4235,
     "sichtbar": true
    },
    "chemie": {
-    "x": 0.6773,
-    "y": 0.3903,
+    "x": 0.6079,
+    "y": 0.4884,
     "sichtbar": true
    },
    "stadt": {
-    "x": 0.5398,
-    "y": 0.5922,
+    "x": 0.361,
+    "y": 0.6106,
     "sichtbar": true
    },
    "logistik": {
-    "x": 1.0146,
-    "y": 0.6541,
-    "sichtbar": false
+    "x": 0.8328,
+    "y": 0.8098,
+    "sichtbar": true
    },
    "windpark": {
-    "x": 0.512,
-    "y": 0.053,
+    "x": 0.2,
+    "y": 0.1435,
     "sichtbar": true
    },
    "hafen": {
-    "x": 0.5227,
-    "y": 0.4209,
+    "x": 0.4423,
+    "y": 0.479,
     "sichtbar": true
    },
    "stadion": {
-    "x": 0.8158,
-    "y": 0.5799,
+    "x": 0.6468,
+    "y": 0.6789,
     "sichtbar": true
    },
    "flughafen": {
-    "x": 0.4316,
-    "y": 0.2282,
+    "x": 0.4325,
+    "y": 0.3059,
     "sichtbar": true
    }
   },

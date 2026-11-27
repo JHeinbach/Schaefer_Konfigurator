@@ -16,7 +16,7 @@ SONNE_STAERKE = 3.1
 HIMMEL_STAERKE = 0.6
 BELICHTUNG = 0.08
 DUNST = 0.3
-DUNST_FARBE = '#dfe8f0'
+DUNST_FARBE = '#d3e2ef'
 
 # ---------- 2. Bestückung ----------
 BESTUECKUNG = {

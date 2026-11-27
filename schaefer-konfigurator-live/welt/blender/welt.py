@@ -384,7 +384,7 @@ def baue_landschaft():
     neues_objekt('see', me, coll)
     me = bpy.data.meshes.new('meer')
     wz = K.WASSER_Z - 0.03     # minimal tiefer als der See, damit sich die Flächen nicht überlagern
-    me.from_pydata([(-9000, K.KUESTE_Y - 200, wz), (9000, K.KUESTE_Y - 200, wz), (9000, 12000, wz), (-9000, 12000, wz)], [], [(0, 1, 2, 3)])
+    me.from_pydata([(-80000, K.KUESTE_Y - 200, wz), (80000, K.KUESTE_Y - 200, wz), (80000, 80000, wz), (-80000, 80000, wz)], [], [(0, 1, 2, 3)])
     me.materials.append(wasser)
     neues_objekt('meer', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
@@ -1186,7 +1186,7 @@ def baue_kameras():
         cam.lens = a['brennweite']
         cam.sensor_width = 36
         cam.clip_start = 1.0
-        cam.clip_end = 12000
+        cam.clip_end = 120000
         o = neues_objekt('kam_' + kenn, cam, coll)
         o.location, o.rotation_euler = kamera_pose(a['ziel'], a['azimut'], a['neigung'], a['entfernung'])
         if kenn == 'uebersicht':
