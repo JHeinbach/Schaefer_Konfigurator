@@ -47,7 +47,9 @@ BESTUECKUNG = {
         ('container_rz', 40, -30, 0, {'id': 'cont1'}),
         ('micro_dc', 24, -31, 0, {'id': 'microdc'}),
         ('transporter', -22, -30, 90, {'id': 'van'}),
-    ] + [(f'pkw_{1 + i % 4}', -48 + i * 3.0, -38, 0, {'id': f'pkw{i}'}) for i in range(8)],
+    ] + [(f'pkw_{1 + i % 4}', -52 + i * 3.0, -40, 0, {'id': f'pkw{i}'}) for i in range(14)]
+      + [(f'baum_buche_{1 + i % 3}', x, y, i * 61, {'id': f'baum{i}', 'skala': 0.75}) for i, (x, y) in enumerate(
+          [(-52, -10), (-52, 10), (-52, 30), (52, 10), (52, 30), (-20, 40), (20, 40), (45, -10), (-40, -22)])],
     'brauerei': [
         ('brauerei', 0, 12, 0, {'echt': True, 'id': 'brauerei'}),
         ('biergarten', -20, -24, 0, {'id': 'biergarten'}),
@@ -63,26 +65,30 @@ BESTUECKUNG = {
         ('lkw_sattelzug_it', -62, -58, 90, {'id': 'lkw1'}),
     ],
     'stadt': [
-        ('klinik', -158, 85, 0, {'echt': True, 'id': 'klinik'}),
-        ('kirche', -60, 100, 0, {'id': 'kirche'}),
-        ('rathaus', 20, 95, 0, {'id': 'rathaus'}),
-        ('wohnhaus_lochblech', 100, 85, 0, {'echt': True, 'id': 'wohnhaus'}),
-        ('buero_1', 180, 95, 0, {'echt': True, 'id': 'buero1'}),
-        ('schule', -170, -10, 0, {'id': 'schule'}),
-        ('buero_3', 115, 0, 0, {'id': 'buero3'}),
-        ('mfh_2', 195, -5, 0, {'id': 'mfh'}),
-        ('sporthalle', -170, -88, 0, {'echt': True, 'id': 'sporthalle'}),
-        ('schwimmbad', -60, -95, 0, {'echt': True, 'id': 'schwimmbad'}),
-        ('freibad', 70, -90, 0, {'id': 'freibad'}),
-        ('parkhaus_lochblech', 185, -92, 0, {'echt': True, 'id': 'parkhaus'}),
-        ('mfh_2', -205, 122, 0, {'id': 'mfh_n1'}), ('mfh_4', 205, 0, 90, {'id': 'mfh_o1'}), ('mfh_1', 205, -40, 90, {'id': 'mfh_o2'}),
-        ('mfh_3', -215, -55, 90, {'id': 'mfh_w1'}), ('buero_2', 82, -28, 0, {'id': 'buero_s'}), ('mfh_5', -10, -128, 0, {'id': 'mfh_s1'}),
-        ('kita', -60, -40, 0, {'id': 'kita'}), ('hotel', 75, 122, 0, {'id': 'hotel'}), ('mfh_1', 120, 125, 0, {'id': 'mfh_n2'}),
-    ] + [(f'baum_strasse_{1 + i % 2}', -215 + i * 15, 52, i * 37, {'id': f'allee{i}'}) for i in range(30) if abs(-215 + i * 15 + 115) > 10 and abs(-215 + i * 15 - 150) > 10]
+        ('klinik', -120, 72, 0, {'echt': True, 'id': 'klinik'}),
+        ('kirche', -55, 82, 0, {'id': 'kirche'}),
+        ('rathaus', 0, 76, 0, {'id': 'rathaus'}),
+        ('wohnhaus_lochblech', 62, 72, 0, {'echt': True, 'id': 'wohnhaus'}),
+        ('buero_1', 125, 76, 0, {'echt': True, 'id': 'buero1'}),
+        ('hotel', 172, 100, 0, {'id': 'hotel'}), ('mfh_2', -160, 102, 0, {'id': 'mfh_n1'}), ('mfh_1', 110, 108, 0, {'id': 'mfh_n2'}),
+        ('mfh_3', 176, 56, 0, {'id': 'mfh_f2'}), ('mfh_5', -90, 102, 0, {'id': 'mfh_f3'}), ('mfh_5', 25, 106, 0, {'id': 'mfh_f4'}),
+        ('schule', -150, 0, 0, {'id': 'schule'}),
+        ('buero_3', 85, 5, 0, {'id': 'buero3'}),
+        ('mfh_4', 152, 5, 90, {'id': 'mfh_o1'}),
+        ('mfh_5', -92, 5, 90, {'id': 'mfh_f1'}),
+        ('sporthalle', -150, -76, 0, {'echt': True, 'id': 'sporthalle'}),
+        ('schwimmbad', -72, -80, 0, {'echt': True, 'id': 'schwimmbad'}),
+        ('freibad', 55, -78, 0, {'id': 'freibad'}),
+        ('parkhaus_lochblech', 160, -75, 0, {'echt': True, 'id': 'parkhaus'}),
+        ('buero_2', 90, -27, 0, {'id': 'buero_s'}),
+        ('kita', -20, -46, 0, {'id': 'kita'}),
+        ('reihenhaus_zeile', -35, -112, 0, {'id': 'reihe1'}),
+    ] + [(f'baum_strasse_{1 + i % 2}', -175 + i * 14, 31, i * 37, {'id': f'allee{i}'}) for i in range(26)]
       + [(f'baum_buche_{1 + i % 3}', x, y, i * 53, {'id': f'park{i}', 'skala': 0.7}) for i, (x, y) in enumerate(
-          [(-30, -22), (50, -22), (-30, 18), (50, 18), (10, -26), (-215, -130), (215, -130), (-215, 130), (220, 40), (140, -135)])]
-      + [(f'mensch_{1 + i % 6}', -30 + (i % 8) * 10, -18 + (i // 8) * 9, i * 67, {'id': f'leute{i}'}) for i in range(32)]
-      + [(f'pkw_{1 + i % 4}', 160 + (i % 8) * 3.0, -126 - (i // 8) * 10, 0, {'id': f'pkw{i}'}) for i in range(16)],
+          [(-45, -18), (30, -18), (-45, 16), (30, 16), (-8, 0), (-190, -40), (200, -110), (-190, 60), (205, 30), (100, -112),
+           (-110, -115), (-180, -120), (210, -40), (-15, 52), (40, 52)])]
+      + [(f'mensch_{1 + i % 6}', -50 + (i % 8) * 11, -18 + (i // 8) * 9, i * 67, {'id': f'leute{i}'}) for i in range(32)]
+      + [(f'pkw_{1 + i % 4}', 130 + (i % 8) * 3.0, -100 - (i // 8) * 10, 0, {'id': f'pkw{i}'}) for i in range(16)],
     'stadion': [
         ('stadion', -80, 0, 0, {'echt': True, 'id': 'stadion'}),
         ('konzert', 125, -10, 0, {'echt': True, 'id': 'konzert'}),
@@ -108,13 +114,18 @@ BESTUECKUNG = {
 # Gestaltete Flächen je Bezirk: (x0, y0, x1, y1, Stoff) relativ zur Bezirksmitte; Stoff: pflaster, beton, asphalt, rasen
 FLAECHEN = {
     'stadt': [
-        (-225, 32, 225, 48, 'pflaster'),           # Promenade
-        (-122, -140, -108, 140, 'pflaster'),       # Querweg West
-        (143, -140, 157, 140, 'pflaster'),         # Querweg Ost
-        (-45, -35, 65, 28, 'pflaster'),            # Marktplatz
-        (-195, 52, -125, 68, 'asphalt'),           # Vorfahrt Klinik
-        (-5, 60, 45, 80, 'pflaster'),              # Rathausplatz
-        (150, -140, 225, -112, 'asphalt'),         # Parkplatz am Parkhaus
+        (-180, 38, 220, 50, 'pflaster'),           # Promenade
+        (-124, -120, -112, 38, 'pflaster'),        # Querweg West
+        (112, -120, 124, 38, 'pflaster'),          # Querweg Ost
+        (-60, -25, 40, 25, 'pflaster'),            # Marktplatz
+        (-22, 52, 22, 62, 'pflaster'),             # Rathausplatz
+        (128, -122, 180, -94, 'asphalt'),          # Parkplatz am Parkhaus
+    ],
+    'rechenzentrum': [
+        (-36, -16, 40, 30, 'beton'),               # Vorfeld ums Gebäude
+        (-55, -44, -5, -28, 'asphalt'),            # Parkplatz
+        (5, -44, 16, -16, 'asphalt'),              # Zufahrt
+        (18, -44, 52, -22, 'beton'),               # Edge-/Containerfläche
     ],
     'stadion': [
         (-210, -110, 210, -62, 'asphalt'),         # Parkplatz
@@ -164,7 +175,7 @@ ANSICHTEN = {
     'brauerei':      {'ziel': (-558, 392, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
     'chemie':        {'ziel': (390, 391, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
     'hafen':         {'ziel': (60, 318, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
-    'stadt':         {'ziel': (40, -58, 8), 'azimut': 12, 'neigung': 44, 'entfernung': 440, 'brennweite': 40},
+    'stadt':         {'ziel': (45, -64, 8), 'azimut': 12, 'neigung': 46, 'entfernung': 400, 'brennweite': 40},
     'stadion':       {'ziel': (520, -78, 6), 'azimut': 12, 'neigung': 42, 'entfernung': 400, 'brennweite': 40},
     'flughafen':     {'ziel': (-100, 760, 82), 'azimut': 8, 'neigung': 36, 'entfernung': 620, 'brennweite': 40},
 }
@@ -179,7 +190,7 @@ ANKER = {
         ('werk', {'bezirk': 'werk', 'dz': 30}), ('betrieb', {'bezirk': 'betrieb', 'dz': 22}),
         ('rechenzentrum', {'bezirk': 'rechenzentrum', 'dz': 22}), ('brauerei', {'bezirk': 'brauerei', 'dz': 26}),
         ('chemie', {'bezirk': 'chemie', 'dz': 34}), ('stadt', {'bezirk': 'stadt', 'dz': 40}),
-        ('logistik', {'objekte': 'i_logistik', 'dz': 4}), ('windpark', {'objekte': 'wind1__*', 'dz': -40}),
+        ('logistik', {'bezirk': 'logistik', 'dz': 40}), ('windpark', {'objekte': 'wind2__*', 'dz': -75}),
         ('hafen', {'bezirk': 'hafen', 'dz': 30}), ('stadion', {'bezirk': 'stadion', 'dz': 36}),
         ('flughafen', {'bezirk': 'flughafen', 'dz': 24}),
     ],
