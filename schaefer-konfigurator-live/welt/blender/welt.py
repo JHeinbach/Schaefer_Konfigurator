@@ -545,7 +545,7 @@ def bestuecke_bezirke():
     rnd = random.Random(7)
     zelle = 10.0
     gesperrt = set()
-    for pkte, breite in [(v[0], v[1]) for v in K.STRASSEN.values()] + [(K.FLUSS, K.FLUSS_BREITE + 40)]:
+    for pkte, breite in [(v[0], v[1]) for v in K.STRASSEN.values()] + [(K.FLUSS, K.FLUSS_BREITE + 40), (K.BAHN, 16)]:
         lin = K.Linie(pkte, 4.0)
         r = int(math.ceil((breite / 2 + 9) / zelle))
         for (x, y) in lin.p:
@@ -556,6 +556,7 @@ def bestuecke_bezirke():
     # Wohnstraßen: Raster je Siedlungszentrum (eigene Drehung), nur wo bebaut wird
     m_ws = einfaches_material('welt_wohnstrasse', '#56595c', 0.85)
     strassenpunkte = {}
+    fronten = []
     ws_coll = sammlung('wohnstrassen')
     teile = 0
     for zi, (zx, zy, zr, zw) in enumerate(A.ZENTREN):
@@ -564,6 +565,7 @@ def bestuecke_bezirke():
         abstand = 72.0
         n = int(zr / abstand)
         for achse in (0, 1):
+            winkel = dreh + (0 if achse == 0 else math.pi / 2)
             for k in range(-n, n + 1):
                 lauf = []
                 t = -zr
@@ -571,7 +573,8 @@ def bestuecke_bezirke():
                     u, v = (t, k * abstand) if achse == 0 else (k * abstand, t)
                     x, y = zx + u * ca - v * sa, zy + u * sa + v * ca
                     d = zw * math.exp(-((x - zx) ** 2 + (y - zy) ** 2) / (zr * zr))
-                    ok = (d > 0.42 and y > K.Linie(K.STRASSEN['autobahn'][0], 40.0).an(max(0.0, x + 3400))[0][1] + 30 and not K.im_bezirk(x, y, 6) and not K.im_becken(x, y, 25) and K.fluss_abstand(x, y) > 40
+                    herr = max(range(len(A.ZENTREN)), key=lambda q: A.ZENTREN[q][3] * math.exp(-((x - A.ZENTREN[q][0]) ** 2 + (y - A.ZENTREN[q][1]) ** 2) / (A.ZENTREN[q][2] ** 2)))
+                    ok = (herr == zi and d > 0.3 and y > K.Linie(K.STRASSEN['autobahn'][0], 40.0).an(max(0.0, x + 3400))[0][1] + 30 and not K.im_bezirk(x, y, 6) and not K.im_becken(x, y, 25) and K.fluss_abstand(x, y) > 40
                           and K.huegel_maske(x, y) < 0.3 and K.strassen_abstand(x, y) > -2)
                     if ok:
                         lauf.append((x, y))
@@ -579,6 +582,7 @@ def bestuecke_bezirke():
                         band(f'wohnstrasse_{zi}_{achse}_{k}_{teile}', lauf, 7.0, 0.14, m_ws, ws_coll, 6.0)
                         for (lx, ly) in lauf:
                             strassenpunkte.setdefault((int(lx // 20), int(ly // 20)), []).append((lx, ly))
+                        fronten.append((lauf, winkel))
                         teile += 1
                     if not ok:
                         lauf = []
@@ -608,6 +612,49 @@ def bestuecke_bezirke():
         return max(w * math.exp(-((x - zx) ** 2 + (y - zy) ** 2) / (r * r)) for (zx, zy, r, w) in A.ZENTREN)
 
     anzahl = 0
+
+    def typ_fuer(d, gross):
+        if gross:
+            return rnd.choice(['mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5', 'mfh_2', 'mfh_4', 'buero_2', 'buero_3', 'hotel'])
+        if d > 0.3 and rnd.random() < 0.35:
+            return rnd.choice(['mfh_3', 'mfh_5', 'reihenhaus_zeile', 'wohnhaus_3'])
+        return f'wohnhaus_{rnd.randint(1, 4)}'
+
+    # 1. Blockrand: Häuser in einer Flucht an beiden Seiten jeder Wohnstraße, Front zur Straße
+    grund = {}
+    for lauf, w in fronten:
+        for i in range(1, len(lauf) - 1):
+            sx, sy = lauf[i]
+            for seite in (-1, 1):
+                d = dichte(sx, sy)
+                gross = d > 0.6 and rnd.random() < 0.65
+                if i % (4 if gross else 3) or rnd.random() > d * 1.2 + 0.15:
+                    continue
+                abst = 17.0 if gross else 11.5
+                px, py = sx - math.sin(w) * seite * abst, sy + math.cos(w) * seite * abst
+                if (int(px // zelle), int(py // zelle)) in gesperrt:
+                    grund['gesperrt'] = grund.get('gesperrt', 0) + 1
+                    continue
+                if K.im_bezirk(px, py, 10) or K.im_becken(px, py, 25):
+                    grund['bezirk'] = grund.get('bezirk', 0) + 1
+                    continue
+                if K.huegel_maske(px, py) > 0.36:
+                    grund['hang'] = grund.get('hang', 0) + 1
+                    continue
+                if strassennah(px, py, abst - 1.5):
+                    grund['strasse'] = grund.get('strasse', 0) + 1
+                    continue
+                if any(abs(px - qx) < 45 and abs(py - qy) < 40 for (_, qx, qy, _) in A.STADTBILD):
+                    continue
+                if not frei(px, py, 23 if gross else 13):
+                    grund['frei'] = grund.get('frei', 0) + 1
+                    continue
+                raster.setdefault((int(px // 25), int(py // 25)), []).append((px, py))
+                ausrichtung = math.degrees(w) + (0 if seite > 0 else 180)
+                instanz(typ_fuer(d, gross), (px, py, H(px, py) - 0.2), ausrichtung, coll)
+                anzahl += 1
+    print(f'  Blockrand: {anzahl}, abgelehnt: {grund}, Straßen: {len(fronten)}, Punkte: {sum(len(l) for l, _ in fronten)}')
+    # 2. Rest locker auffüllen (Dörfer, Hinterhöfe)
     y = -430.0
     while y < 980:
         x = -1550.0
@@ -615,11 +662,11 @@ def bestuecke_bezirke():
             px, py = x + rnd.uniform(-5, 5), y + rnd.uniform(-5, 5)
             x += 12.0
             d = dichte(px, py)
-            if rnd.random() > d * 1.1 + 0.06:
+            if rnd.random() > d * 0.6 + 0.06:
                 continue
             if (int(px // zelle), int(py // zelle)) in gesperrt or K.im_bezirk(px, py, 16) or K.im_becken(px, py, 30):
                 continue
-            if K.huegel_maske(px, py) > 0.32 or rauschen(px / 230.0 + 21, py / 230.0 - 8) > 0.42:   # Hänge und Parks frei
+            if K.huegel_maske(px, py) > 0.34 or rauschen(px / 230.0 + 21, py / 230.0 - 8) > 0.5:   # Hänge und Parks frei
                 continue
             if any(abs(px - sx) < 45 and abs(py - sy) < 40 for (_, sx, sy, _) in A.STADTBILD):
                 continue
@@ -628,20 +675,42 @@ def bestuecke_bezirke():
                 continue
             if not frei(px, py, 24 if gross else 15):
                 continue
-            if gross:
-                typ = rnd.choice(['mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5', 'mfh_2', 'mfh_4', 'buero_2', 'buero_3', 'hotel'])
-            elif d > 0.3 and rnd.random() < 0.35:
-                typ = rnd.choice(['mfh_3', 'mfh_5', 'reihenhaus_zeile', 'wohnhaus_3'])
-            else:
-                typ = f'wohnhaus_{rnd.randint(1, 4)}'
+            typ = typ_fuer(d, gross)
             raster.setdefault((int(px // 25), int(py // 25)), []).append((px, py))
             # Ausrichtung am Straßenraster des nächstgelegenen Zentrums
-            zi = min(range(len(A.ZENTREN)), key=lambda i: (px - A.ZENTREN[i][0]) ** 2 + (py - A.ZENTREN[i][1]) ** 2)
+            zi = max(range(len(A.ZENTREN)), key=lambda q: A.ZENTREN[q][3] * math.exp(-((px - A.ZENTREN[q][0]) ** 2 + (py - A.ZENTREN[q][1]) ** 2) / (A.ZENTREN[q][2] ** 2)))
             ausrichtung = (A.ZENTREN_DREHUNG[zi] if zi < len(A.ZENTREN_DREHUNG) else 0) + 90 * rnd.randint(0, 3)
             instanz(typ, (px, py, H(px, py) - 0.2), ausrichtung + rnd.uniform(-3, 3), coll)
             anzahl += 1
         y += 12.0
     print(f'  Gebäude in Stadt und Dörfern: {anzahl}')
+    # Details: Straßenbäume und parkende Autos an den Wohnstraßen, Alleen an Haupt- und Nordstraße
+    gruen = sammlung('strassengruen')
+    rnd2 = random.Random(31)
+    zahl_b = zahl_a = 0
+    for zelle_pkte in strassenpunkte.values():
+        for i, (sx, sy) in enumerate(zelle_pkte):
+            if i % 3:
+                continue
+            seite = rnd2.choice((-1, 1))
+            wx, wy = sx + seite * rnd2.uniform(5.2, 6.0), sy + rnd2.uniform(-2, 2)
+            r = rnd2.random()
+            if r < 0.28 and frei(wx, wy, 7):
+                instanz(f'baum_strasse_{rnd2.randint(1, 2)}', (wx, wy, H(wx, wy) - 0.2), rnd2.uniform(0, 360), gruen, rnd2.uniform(0.75, 1.0))
+                zahl_b += 1
+            elif r < 0.55 and frei(wx, wy, 6):
+                instanz(f'pkw_{rnd2.randint(1, 4)}', (wx - seite * 1.6, wy, H(wx, wy) + 0.1), rnd2.choice((0, 180)) + rnd2.uniform(-3, 3), gruen)
+                zahl_a += 1
+    for name in ('hauptstrasse', 'nordstrasse'):
+        lin = K.Linie(K.STRASSEN[name][0], 5.0)
+        for i in range(int(lin.L / 16)):
+            for seite in (-1, 1):
+                (wx, wy), _ = lin.quer(i * 16.0, seite * (K.STRASSEN[name][1] / 2 + 3.2))
+                if K.huegel_maske(wx, wy) > 0.3 or K.im_bezirk(wx, wy, 2) or K.fluss_abstand(wx, wy) < 25 or not frei(wx, wy, 6):
+                    continue
+                instanz(f'baum_strasse_{1 + (i + (seite > 0)) % 2}', (wx, wy, H(wx, wy) - 0.2), i * 41.0, gruen)
+                zahl_b += 1
+    print(f'  Straßenbäume: {zahl_b}, parkende Autos: {zahl_a}')
     # Innenstadt und Gewerbe
     coll = sammlung('stadtbild')
     for name, x, y, dreh in A.STADTBILD:
@@ -665,6 +734,87 @@ def bestuecke_bezirke():
         best = min(range(0, int(lin.L), 4), key=lambda s: K.fluss_abstand(*lin.an(s)[0]))
         (x, y), w = lin.an(best)
         instanz('bruecke', (x, y, 0.0), math.degrees(w) - 90, coll)
+
+
+# ---------- 5b. Bahn ----------
+def zug_modell(name, wagen, farbe, band, laenge=25.0, ladung=None):
+    """Einfacher Zug: Wagenkästen mit gerundetem Dach, Fensterband, Drehgestellen. Länge entlang −Y (vorn)."""
+    if name in _geladen:
+        return _geladen[name]
+    c = bpy.data.collections.new(name)
+    BIB.children.link(c)
+    lack = einfaches_material(f'zug_{farbe}', farbe, 0.35)
+    streif = einfaches_material(f'zug_band_{band}', band, 0.4)
+    glas = einfaches_material('zug_glas', '#1d2a33', 0.08)
+    dunkel = einfaches_material('zug_unten', '#2c2f33', 0.7)
+    for i in range(wagen):
+        y0 = -i * (laenge + 0.8)
+        teile = [((2.85, laenge, 2.9), (0, y0 - laenge / 2, 1.55 + 1.45), lack, 0.35),
+                 ((2.9, laenge - 1.0, 0.75), (0, y0 - laenge / 2, 3.05), glas, 0.05),
+                 ((2.92, laenge - 0.6, 0.18), (0, y0 - laenge / 2, 2.45), streif, 0.02),
+                 ((2.4, laenge - 3, 0.9), (0, y0 - laenge / 2, 0.9), dunkel, 0.1)]
+        if ladung == 'container':
+            teile = [((2.6, laenge - 1, 0.5), (0, y0 - laenge / 2, 1.2), dunkel, 0.05),
+                     ((2.45, laenge - 3, 2.6), (0, y0 - laenge / 2, 2.75), einfaches_material(f'cont_{i}', ['#c0392b', '#2e6da4', '#e8e8e4', '#3d8b5a', '#d9a400'][i % 5], 0.5), 0.05)]
+        elif ladung == 'coils':
+            teile = [((2.6, laenge - 1, 0.6), (0, y0 - laenge / 2, 1.25), dunkel, 0.05)]
+            for k in range(4):
+                bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.8, depth=1.3, location=(0, y0 - 3 - k * (laenge - 6) / 3, 2.35), rotation=(0, math.radians(90), 0))
+                o = bpy.context.active_object
+                o.name = f'{name}_coil_{i}_{k}'
+                o.data.materials.append(einfaches_material('zug_coil', '#b9bec2', 0.3, 1.0))
+                for x in o.users_collection:
+                    x.objects.unlink(o)
+                c.objects.link(o)
+        for j, (gr, ort, mat, fase) in enumerate(teile):
+            bpy.ops.mesh.primitive_cube_add(size=1, location=ort)
+            o = bpy.context.active_object
+            o.name = f'{name}_{i}_{j}'
+            o.scale = gr
+            bpy.ops.object.transform_apply(scale=True)
+            if fase:
+                m = o.modifiers.new('fase', 'BEVEL')
+                m.width, m.segments = fase, 3
+            o.data.materials.append(mat)
+            for x in o.users_collection:
+                x.objects.unlink(o)
+            c.objects.link(o)
+    _geladen[name] = c
+    return c
+
+
+def baue_bahn():
+    coll = sammlung('bahn')
+    schotter = einfaches_material('welt_schotter', '#827b72', 0.95)
+    stahl = einfaches_material('welt_schiene', '#9aa0a6', 0.25, 1.0)
+    band('bahn_schotter', K.BAHN, 11.0, 0.32, schotter, coll, 5.0)
+    for gleis in (-2.25, 2.25):
+        for schiene in (-0.72, 0.72):
+            lin = K.Linie(K.BAHN, 5.0)
+            pkte = [lin.quer(sv, gleis + schiene)[0] for sv in [i * 5.0 for i in range(int(lin.L / 5.0))]]
+            band(f'bahn_schiene_{gleis}_{schiene}', pkte, 0.12, 0.52, stahl, coll, 5.0)
+    # Oberleitungsmasten
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.14, depth=7.5, location=(0, 0, 3.75))
+    mast = bpy.context.active_object
+    mast.name = 'bahn_mast'
+    mast.data.materials.append(einfaches_material('welt_mast', '#8a8f94', 0.5, 0.6))
+    for x in mast.users_collection:
+        x.objects.unlink(mast)
+    lin = K.Linie(K.BAHN, 5.0)
+    for i in range(int(lin.L / 60)):
+        (px, py), w = lin.quer(i * 60.0, 5.6)
+        m = mast.copy()
+        m.location = (px, py, H(px, py) + 0.3)
+        coll.objects.link(m)
+    # Regionalzug am Bahnhof, Güterzüge am Hafen
+    for name, x_ziel, versatz, wagen, farbe, bandf, ladung in (('zug_regional', 470, -2.25, 3, '#e9ecef', '#2b5f8a', None),
+                                                                ('zug_container', 720, 2.25, 7, '#5a5f66', '#5a5f66', 'container'),
+                                                                ('zug_coils', 980, -2.25, 6, '#5a5f66', '#5a5f66', 'coils')):
+        c = zug_modell(name, wagen, farbe, bandf, 18.0 if ladung else 25.0, ladung)
+        s0 = min(range(0, int(lin.L), 3), key=lambda sv: abs(lin.an(sv)[0][0] - x_ziel))
+        (px, py), w = lin.quer(s0, versatz)
+        instanz(name, (px, py, H(px, py) + 0.55), math.degrees(w) + 90, coll)
+    print('  Bahn: Strecke, Masten, 3 Züge')
 
 
 # ---------- 6. Wald ----------
@@ -713,6 +863,7 @@ def baue_wald():
                     gesperrt.add((cx + i, cy + j))
     for name, (pkte, breite, _) in K.STRASSEN.items():
         sperre_linie(pkte, breite / 2 + 7)
+    sperre_linie(K.BAHN, 12)
     sperre_linie(K.FLUSS, K.FLUSS_BREITE / 2 + 14)
     rnd = random.Random(11)
     pts, typ, skala, dreh = [], [], [], []
@@ -730,7 +881,7 @@ def baue_wald():
             if any(math.hypot(px - wx, py - wy) < 35 for wx, wy in K.WINDPARK):
                 continue
             if max(w * math.exp(-((px - zx) ** 2 + (py - zy) ** 2) / (r * r)) for (zx, zy, r, w) in A.ZENTREN) > 0.25 and K.huegel_maske(px, py) < 0.32:
-                if rauschen(px / 230.0 + 21, py / 230.0 - 8) < 0.42 and rnd.random() > 0.04:   # bebaut: nur Straßengrün; Parks bleiben grün
+                if rauschen(px / 230.0 + 21, py / 230.0 - 8) < 0.5 and rnd.random() > 0.04:   # bebaut: nur Straßengrün; Parks bleiben grün
                     continue
             m = K.huegel_maske(px, py)
             hain = rauschen(px / 170.0 + 40, py / 170.0)
@@ -901,6 +1052,8 @@ def main():
     baue_landschaft()
     print('Produktwelt: Bezirke …')
     bestuecke_bezirke()
+    print('Produktwelt: Bahn …')
+    baue_bahn()
     print('Produktwelt: Wald …')
     baue_wald()
     print('Produktwelt: Verkehr …')

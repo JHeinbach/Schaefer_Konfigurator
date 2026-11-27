@@ -138,35 +138,32 @@ WOHNGEBIETE = [
 
 # Innenstadt und Gewerbe: (Sammlung, x, y, Drehung°) in Weltkoordinaten
 STADTBILD = [
-    # Gewerbegebiet West (an der Autobahnauffahrt)
-    ('fabrik', -540, -320, 0), ('fabrik', -540, -375, 180), ('buero_3', -470, -335, 90), ('logistik', -700, -340, 0),
-    # Gewerbegebiet Ost
-    ('fabrik', 120, -320, 0), ('fabrik', 120, -372, 180), ('buero_2', 40, -330, 0), ('supermarkt', 560, -300, 0),
-    ('tankstelle', 700, -300, 0), ('hotel', 850, 30, 0), ('feuerwehr', 380, -280, 0),
-    # Bahnhof am Fluss
-    ('bahnhof', 470, 205, 0),
+    # Gewerbe an der Autobahn
+    ('fabrik', -560, -262, 0), ('logistik', -820, -258, 0), ('buero_3', -380, -262, 90), ('feuerwehr', -240, -272, 0),
+    ('supermarkt', 170, -278, 0), ('tankstelle', 330, -274, 0), ('fabrik', 960, -250, 0), ('buero_2', 1040, -180, 0),
+    # Bahnhof zwischen Hauptstraße und Gleisen
+    ('bahnhof', 0, 133, 0),
     # Höfe und Weiler am Hang
-    ('wohnhaus_1', -1420, 260, 20), ('wohnhaus_2', -1385, 300, 10), ('wohnhaus_4', 1500, 60, -15), ('wohnhaus_1', 1540, 100, 5),
+    ('wohnhaus_1', -1180, 300, 20), ('wohnhaus_2', -1150, 330, 10), ('wohnhaus_4', 1180, 80, -15), ('wohnhaus_1', 1215, 115, 5),
 ]
-# Siedlungszentren (x, y, Radius, Dichte 0…1): Innenstadt, Altstadt West, Nordufer, Dorf Nord, Ost
-ZENTREN = [(560, -40, 700, 1.0), (-500, 20, 520, 0.85), (150, 230, 420, 0.75), (-120, 720, 380, 0.7), (1400, -20, 480, 0.75),
-           (-1250, -120, 420, 0.6), (650, 720, 300, 0.6)]
-ZENTREN_DREHUNG = [4, -8, 3, 12, -5, 10, -3]
+ZENTREN = [(40, -60, 680, 1.0), (-600, -40, 500, 0.95), (700, -60, 520, 0.95), (-250, 440, 480, 0.9), (430, 440, 470, 0.9),
+           (-950, 120, 440, 0.75), (950, 200, 440, 0.75), (60, 580, 380, 0.75)]
+ZENTREN_DREHUNG = [2, -4, 5, 8, -6, 10, -8, 3]
 FUELLHAEUSER = ['wohnhaus_1', 'wohnhaus_2', 'wohnhaus_3', 'wohnhaus_4', 'mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5', 'reihenhaus_zeile']
 MENSCHEN = 160   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
-    'uebersicht':    {'ziel': (120, 330, 0), 'azimut': 6, 'neigung': 25, 'entfernung': 3050, 'brennweite': 38},
-    'werk':          {'ziel': (-775, -122, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
-    'betrieb':       {'ziel': (-128, -168, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
-    'rechenzentrum': {'ziel': (64, 518, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
-    'brauerei':      {'ziel': (-568, 602, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
-    'chemie':        {'ziel': (1100, 611, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
-    'hafen':         {'ziel': (730, 425, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
-    'stadt':         {'ziel': (600, -78, 8), 'azimut': 12, 'neigung': 44, 'entfernung': 440, 'brennweite': 40},
-    'stadion':       {'ziel': (1080, -128, 6), 'azimut': 12, 'neigung': 42, 'entfernung': 400, 'brennweite': 40},
-    'flughafen':     {'ziel': (-250, 1030, 94), 'azimut': 8, 'neigung': 36, 'entfernung': 620, 'brennweite': 40},
+    'uebersicht':    {'ziel': (0, 210, 0), 'azimut': 6, 'neigung': 28, 'entfernung': 2150, 'brennweite': 40},
+    'werk':          {'ziel': (-635, -62, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
+    'betrieb':       {'ziel': (-338, -73, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
+    'rechenzentrum': {'ziel': (-276, 383, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
+    'brauerei':      {'ziel': (-558, 392, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
+    'chemie':        {'ziel': (390, 391, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
+    'hafen':         {'ziel': (60, 318, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
+    'stadt':         {'ziel': (40, -58, 8), 'azimut': 12, 'neigung': 44, 'entfernung': 440, 'brennweite': 40},
+    'stadion':       {'ziel': (520, -78, 6), 'azimut': 12, 'neigung': 42, 'entfernung': 400, 'brennweite': 40},
+    'flughafen':     {'ziel': (-100, 760, 82), 'azimut': 8, 'neigung': 36, 'entfernung': 620, 'brennweite': 40},
 }
 
 # ---------- 5. Hotspots (Anker) ----------

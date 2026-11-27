@@ -26,46 +26,48 @@ def _smooth(a, b, x):
 
 
 # ---------- 3. Fluss, Straßen, Bezirke ----------
-FLUSS = [(-2900, 120), (-1800, 160), (-1150, 330), (-700, 300), (-350, 170), (0, 200), (300, 330), (560, 352),
-         (900, 352), (1250, 300), (1600, 200), (2200, 300), (2900, 260)]
+FLUSS = [(-2500, 120), (-1400, 170), (-900, 230), (-600, 215), (-300, 195), (0, 212), (300, 215), (600, 195),
+         (900, 220), (1400, 170), (2500, 240)]
 FLUSS_BREITE = 34.0
 # Hafenbecken: Rechteck (x0, y0, x1, y1) am Nordufer, Wasser bis zur Kaikante y1
-BECKEN = [(555, 340, 905, 400)]
+BECKEN = [(-120, 222, 240, 295)]
 
 # Straßen: Name → (Punkte, Breite, Fahrspuren [(Versatz quer, Richtung +1/-1, Tempo m/s)])
 STRASSEN = {
-    'autobahn': ([(-3400, -660), (-2000, -530), (-900, -425), (0, -445), (900, -405), (2000, -470), (3400, -610)], 26.0,
+    'autobahn': ([(-2600, -470), (-1500, -390), (-700, -335), (0, -350), (700, -335), (1500, -385), (2600, -465)], 26.0,
                  [(-8.6, 1, 27.0), (-4.6, 1, 31.0), (4.6, -1, 31.0), (8.6, -1, 27.0)]),
-    'hauptstrasse': ([(-3100, -200), (-1800, -120), (-1100, 40), (-700, 40), (-350, -30), (0, -10), (350, 90), (700, 130),
-                      (1100, 60), (1700, -20), (3100, 40)], 10.0,
+    'hauptstrasse': ([(-2600, 40), (-1400, 70), (-800, 100), (-400, 110), (0, 114), (400, 110), (800, 100), (1400, 60),
+                      (2600, 90)], 10.0,
                      [(-2.3, 1, 15.0), (2.3, -1, 15.0)]),
-    'nordstrasse': ([(-3100, 520), (-1700, 560), (-1000, 690), (-560, 480), (-200, 420), (150, 425), (420, 540), (760, 560),
-                     (950, 515), (1250, 480), (1700, 520), (3100, 600)], 9.0,
+    'nordstrasse': ([(-2600, 560), (-1300, 525), (-700, 505), (-300, 500), (100, 505), (500, 500), (900, 520), (1400, 560),
+                     (2600, 620)], 9.0,
                     [(-2.2, 1, 14.0), (2.2, -1, 14.0)]),
-    'west': ([(-420, -1500), (-400, -560), (-380, -200), (-430, 40), (-460, 300), (-420, 470), (-480, 800), (-1050, 900),
-              (-1500, 1400), (-1900, 2600)], 9.0,
+    'west': ([(-440, -1200), (-440, -335), (-445, -60), (-440, 110), (-440, 212), (-440, 330), (-440, 500), (-480, 600),
+              (-950, 640), (-1300, 1200), (-1600, 2200)], 9.0,
              [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
-    'ost': ([(260, -1500), (250, -560), (230, -200), (290, 90), (330, 300), (300, 440), (400, 820), (620, 900), (820, 1300),
-             (950, 2600)], 9.0,
+    'ost': ([(288, -1200), (288, -335), (288, -60), (288, 110), (270, 212), (265, 330), (265, 500), (300, 600), (760, 630),
+             (1000, 1200), (1200, 2200)], 9.0,
             [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
-    'flughafenstrasse': ([(-560, 812), (-430, 880), (-300, 905)], 8.0, []),
+    'flughafenstrasse': ([(-470, 600), (-300, 628), (-150, 640)], 8.0, []),
 }
+# Bahnstrecke durchs Tal (zweigleisig) zwischen Hauptstraße und Fluss, Bahnhof bei x ≈ 0
+BAHN = [(-2600, 40), (-1400, 95), (-800, 145), (-400, 152), (0, 152), (400, 152), (800, 145), (1400, 110), (2600, 150)]
 STRASSE_KREUZUNGEN = []  # Kreuzungsflächen ergeben sich durch überlappende Bänder
 
-# Bezirke: Kennung → Mitte, Grundstück (halbe Breite x, halbe Tiefe y), Belag, optional Plateauhöhe
+# Bezirke: Kennung → Mitte, Grundstück (halbe Breite x, halbe Tiefe y), Belag, optional Plateauhöhe – dicht an dicht
 BEZIRKE = {
-    'werk':          {'mitte': (-760, -120), 'halb': (125, 82), 'dreh': 0, 'belag': 'beton'},
-    'betrieb':       {'mitte': (-120, -175), 'halb': (72, 62), 'dreh': 0, 'belag': None},
-    'rechenzentrum': {'mitte': (60, 525), 'halb': (56, 44), 'dreh': 0, 'belag': 'beton'},
-    'brauerei':      {'mitte': (-570, 610), 'halb': (82, 70), 'dreh': 0, 'belag': None},
-    'chemie':        {'mitte': (1100, 600), 'halb': (95, 80), 'dreh': 0, 'belag': None},
-    'hafen':         {'mitte': (730, 445), 'halb': (175, 55), 'dreh': 0, 'belag': 'beton'},
-    'stadt':         {'mitte': (600, -80), 'halb': (230, 140), 'dreh': 0, 'belag': None},
-    'stadion':       {'mitte': (1080, -130), 'halb': (210, 110), 'dreh': 0, 'belag': None},
-    'logistik':      {'mitte': (1120, -340), 'halb': (90, 55), 'dreh': 0, 'belag': 'beton'},
-    'flughafen':     {'mitte': (-250, 1060), 'halb': (720, 140), 'dreh': 0, 'belag': None, 'hoehe': 92.0},
+    'werk':          {'mitte': (-620, -60), 'halb': (125, 82), 'dreh': 0, 'belag': 'beton'},
+    'betrieb':       {'mitte': (-330, -80), 'halb': (72, 62), 'dreh': 0, 'belag': None},
+    'stadt':         {'mitte': (40, -60), 'halb': (230, 140), 'dreh': 0, 'belag': None},
+    'stadion':       {'mitte': (520, -80), 'halb': (210, 110), 'dreh': 0, 'belag': None},
+    'logistik':      {'mitte': (790, -250), 'halb': (90, 55), 'dreh': 0, 'belag': 'beton'},
+    'brauerei':      {'mitte': (-560, 400), 'halb': (82, 70), 'dreh': 0, 'belag': None},
+    'rechenzentrum': {'mitte': (-280, 390), 'halb': (56, 44), 'dreh': 0, 'belag': 'beton'},
+    'hafen':         {'mitte': (60, 340), 'halb': (175, 45), 'dreh': 0, 'belag': 'beton'},
+    'chemie':        {'mitte': (390, 380), 'halb': (95, 80), 'dreh': 0, 'belag': None},
+    'flughafen':     {'mitte': (-100, 790), 'halb': (720, 140), 'dreh': 0, 'belag': None, 'hoehe': 80.0},
 }
-WINDPARK = [(-380, 1400), (-60, 1470), (260, 1420), (580, 1500), (900, 1380), (-700, 1450)]
+WINDPARK = [(-520, 1060), (-200, 1110), (120, 1080), (440, 1130), (760, 1050), (-840, 1100)]
 
 
 # ---------- 4. Linien-Hilfen ----------
@@ -161,7 +163,7 @@ def fluss_abstand(x, y):
 # ---------- 2. Gelände ----------
 def huegel_maske(x, y):
     """0 im flachen Tal, 1 an den Hängen. Tal elliptisch, nach Norden weiter offen (Windpark-Hügel)."""
-    dx, dy = x / 1300.0, (y - 140) / (840.0 if y < 140 else 820.0)
+    dx, dy = x / 1150.0, (y - 150) / (600.0 if y < 150 else 560.0)
     d = math.sqrt(dx * dx + dy * dy)
     return _smooth(0.86, 1.32, d)
 
@@ -191,7 +193,7 @@ def hoehe(x, y, rauschen=None):
         k = _smooth(0, 30, max(0.0, sd))
         h = h * k + min(h, 0.3 + h * 0.25) * (1 - k) if m < 0.3 else h * (0.6 + 0.4 * k)
     # Flussbett
-    fd = fluss_abstand(x, y) if 0 < y < 500 else 999.0
+    fd = fluss_abstand(x, y) if 40 < y < 380 else 999.0
     if fd < 70:
         bett = -4.2 + 3.5 * _smooth(FLUSS_BREITE / 2 - 4, FLUSS_BREITE / 2 + 26, fd)
         k = _smooth(FLUSS_BREITE / 2, 70, fd)
