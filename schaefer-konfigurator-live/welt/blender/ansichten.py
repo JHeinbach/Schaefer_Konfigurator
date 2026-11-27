@@ -155,18 +155,24 @@ STADTBILD = [
     # Gewerbe an der Autobahn
     ('fabrik', -560, -262, 0), ('logistik', -820, -258, 0), ('buero_3', -380, -262, 90), ('feuerwehr', -240, -272, 0),
     ('supermarkt', 170, -278, 0), ('tankstelle', 330, -274, 0), ('fabrik', 960, -250, 0), ('buero_2', 1040, -180, 0),
+    # Seeviertel: Skyline am Ufer
+    ('turm_dreh', 900, 705, 0), ('turm_glas_1', 965, 660, 0), ('turm_glas_2', 1035, 695, 0), ('wohnturm_balkon', 838, 655, 0),
+    ('kulturzentrum', 1115, 700, -8), ('pavillon_glas', 990, 738, 0), ('bueroriegel_design', 790, 592, 0),
+    ('wohnturm_balkon', 1180, 640, 15), ('turm_glas_1', 720, 715, 0),
     # Bahnhof zwischen Hauptstraße und Gleisen
     ('bahnhof', 0, 133, 0),
     # Höfe und Weiler am Hang
     ('wohnhaus_1', -1180, 300, 20), ('wohnhaus_2', -1150, 330, 10), ('wohnhaus_4', 1180, 80, -15), ('wohnhaus_1', 1215, 115, 5),
 ]
-ZENTREN = [(40, -60, 680, 1.0), (-600, -40, 500, 0.95), (700, -60, 520, 0.95), (-250, 440, 480, 0.9), (430, 440, 470, 0.9),
+ZENTREN = [(40, -60, 680, 1.0), (980, 640, 320, 0.85), (-600, -40, 500, 0.95), (700, -60, 520, 0.95), (-250, 440, 480, 0.9), (430, 440, 470, 0.9),
            (-950, 120, 440, 0.75), (950, 200, 440, 0.75), (60, 580, 380, 0.75)]
-ZENTREN_DREHUNG = [2, -4, 5, 8, -6, 10, -8, 3]
+ZENTREN_DREHUNG = [2, -6, -4, 5, 8, -6, 10, -8, 3]
 FUELLHAEUSER = ['wohnhaus_1', 'wohnhaus_2', 'wohnhaus_3', 'wohnhaus_4', 'mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5', 'reihenhaus_zeile']
 MENSCHEN = 160
 # Anteil der freien Rasenfläche je Bezirk, der mit Bäumen und Büschen bepflanzt wird
-BEZIRKSGRUEN = {'stadt': 0.42, 'stadion': 0.3, 'brauerei': 0.35, 'chemie': 0.25, 'betrieb': 0.3, 'rechenzentrum': 0.3}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
+# Bogenbrücken über den Fluss: (x, y, Drehung°) – Deck 3 m über dem Wasser
+BRUECKEN_DESIGN = [(420, 208, 0), (-200, 200, 0)]
+BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35, 'betrieb': 0.45, 'rechenzentrum': 0.4}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {

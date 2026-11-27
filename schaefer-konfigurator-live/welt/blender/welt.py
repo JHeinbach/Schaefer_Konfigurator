@@ -683,7 +683,7 @@ def bestuecke_bezirke():
                 if strassennah(px, py, abst - 1.5):
                     grund['strasse'] = grund.get('strasse', 0) + 1
                     continue
-                if any(abs(px - qx) < 45 and abs(py - qy) < 40 for (_, qx, qy, _) in A.STADTBILD):
+                if any(abs(px - qx) < 58 and abs(py - qy) < 48 for (_, qx, qy, _) in A.STADTBILD):
                     continue
                 if not frei(px, py, 23 if gross else 13):
                     grund['frei'] = grund.get('frei', 0) + 1
@@ -707,7 +707,7 @@ def bestuecke_bezirke():
                 continue
             if K.huegel_maske(px, py) > 0.34 or rauschen(px / 230.0 + 21, py / 230.0 - 8) > 0.5:   # Hänge und Parks frei
                 continue
-            if any(abs(px - sx) < 45 and abs(py - sy) < 40 for (_, sx, sy, _) in A.STADTBILD):
+            if any(abs(px - sx) < 58 and abs(py - sy) < 48 for (_, sx, sy, _) in A.STADTBILD):
                 continue
             gross = d > 0.55 and rnd.random() < 0.75
             if strassennah(px, py, 15.0 if gross else 10.5):
@@ -752,7 +752,7 @@ def bestuecke_bezirke():
             if dichte(tx, ty) < 0.22 or K.huegel_maske(tx, ty) > 0.36:
                 continue
             gruppe = rauschen(tx / 70.0 + 3, ty / 70.0 - 9)
-            if rnd3.random() > (0.55 if gruppe > 0.15 else 0.12):
+            if rnd3.random() > (0.75 if gruppe > 0.1 else 0.22):
                 continue
             if (int(tx // zelle), int(ty // zelle)) in gesperrt or strassennah(tx, ty, 6.0) or not frei(tx, ty, 9.5):
                 continue
@@ -793,6 +793,9 @@ def bestuecke_bezirke():
     coll = sammlung('stadtbild')
     for name, x, y, dreh in A.STADTBILD:
         instanz(name, (x, y, H(x, y) + 0.05), dreh, coll)
+    # Weiße Bogenbrücken über den Fluss
+    for (x, y, dreh) in getattr(A, 'BRUECKEN_DESIGN', []):
+        instanz('bogenbruecke', (x, y, K.WASSER_Z + 3.0), dreh, coll)
     # Menschen auf den Grundstücken (Maßstab und Leben), nur auf freien Flächen nahe dem Rand
     coll = sammlung('menschen')
     rnd = random.Random(23)
