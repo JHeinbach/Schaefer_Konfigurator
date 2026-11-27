@@ -33,14 +33,14 @@
     "sichtbar": true
    },
    "logistik": {
-    "x": -0.0217,
-    "y": 0.7432,
+    "x": 1.0146,
+    "y": 0.6541,
     "sichtbar": false
    },
    "windpark": {
-    "x": 0.3847,
-    "y": 0.0233,
-    "sichtbar": false
+    "x": 0.512,
+    "y": 0.053,
+    "sichtbar": true
    },
    "hafen": {
     "x": 0.5227,
@@ -200,43 +200,43 @@
   },
   "stadt": {
    "klinik": {
-    "x": 0.1325,
-    "y": 0.3942,
+    "x": 0.1539,
+    "y": 0.3447,
     "sichtbar": true
    },
    "sporthalle": {
-    "x": 0.0506,
-    "y": 1.0667,
-    "sichtbar": false
+    "x": 0.0929,
+    "y": 0.9441,
+    "sichtbar": true
    },
    "schwimmbad": {
-    "x": 0.3557,
-    "y": 0.9756,
-    "sichtbar": false
+    "x": 0.361,
+    "y": 0.8656,
+    "sichtbar": true
    },
    "wohnhaus": {
-    "x": 0.6776,
-    "y": 0.1845,
+    "x": 0.6558,
+    "y": 0.1491,
     "sichtbar": true
    },
    "parkhaus": {
-    "x": 1.0643,
-    "y": 0.651,
+    "x": 0.9964,
+    "y": 0.5794,
     "sichtbar": false
    },
    "buero": {
-    "x": 0.821,
-    "y": 0.1522,
+    "x": 0.7901,
+    "y": 0.1175,
     "sichtbar": true
    },
    "serverraum": {
-    "x": 0.843,
-    "y": 0.1288,
+    "x": 0.811,
+    "y": 0.0952,
     "sichtbar": true
    },
    "shop": {
-    "x": 0.7869,
-    "y": 0.3442,
+    "x": 0.7519,
+    "y": 0.3005,
     "sichtbar": true
    }
   },
