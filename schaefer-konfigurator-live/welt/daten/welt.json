@@ -91,12 +91,14 @@
       ]
     },
     {
-      "id": "brauerei",
-      "name": "Brauerei & Getränke",
-      "titel": "Wo KEGs zu Hause sind",
-      "satz": "Von der Abfüllung über das Leergutlager bis zum Ausschank: Edelstahl-KEGs von SCHÄFER sind viele Jahre im Umlauf.",
+      "id": "hafen",
+      "name": "Hafen",
+      "titel": "Stahl und Container auf dem Wasser",
+      "satz": "Im Binnenhafen werden Coils, Container und Edelstahl-IBCs umgeschlagen. An den Kränen schützen IP54-Schränke die Technik.",
       "einheiten": [
-        "keg"
+        "emw",
+        "ibc",
+        "it"
       ]
     },
     {
@@ -111,13 +113,46 @@
       ]
     },
     {
+      "id": "brauerei",
+      "name": "Brauerei & Getränke",
+      "titel": "Wo KEGs zu Hause sind",
+      "satz": "Von der Abfüllung über das Leergutlager bis zum Ausschank: Edelstahl-KEGs von SCHÄFER sind viele Jahre im Umlauf.",
+      "einheiten": [
+        "keg"
+      ]
+    },
+    {
       "id": "stadt",
-      "name": "Klinik, Büro & Schule",
-      "titel": "Mitten in der Stadt",
-      "satz": "Garderoben für das Klinikpersonal, Netzwerkschränke im Bürogebäude, Büromöbel für den Arbeitsplatz.",
+      "name": "Innenstadt",
+      "titel": "Klinik, Schule, Bad und Wohnen",
+      "satz": "Garderoben in Klinik, Sporthalle und Hallenbad, Netzwerkschränke im Bürohaus und Lochblech-Balkone am neuen Wohnhaus – mitten in der Stadt.",
       "einheiten": [
         "betriebseinrichtungen",
-        "it"
+        "it",
+        "lochbleche"
+      ]
+    },
+    {
+      "id": "stadion",
+      "name": "Stadion & Konzert",
+      "titel": "Wo die Stadt feiert",
+      "satz": "Mannschaftskabinen mit Kleiderspinden, Netzwerktechnik unter der Tribüne, eine Fassade aus Lochblech – und frisch gezapftes Bier aus KEGs beim Konzert nebenan.",
+      "einheiten": [
+        "betriebseinrichtungen",
+        "it",
+        "lochbleche",
+        "keg"
+      ]
+    },
+    {
+      "id": "flughafen",
+      "name": "Flughafen",
+      "titel": "Regionalflughafen auf dem Höhenrücken",
+      "satz": "Personalumkleiden, Serverräume für die Abfertigung und Lochblech als Sonnenschutz am Terminal.",
+      "einheiten": [
+        "betriebseinrichtungen",
+        "it",
+        "lochbleche"
       ]
     }
   ],
@@ -130,8 +165,8 @@
       "satz": "Kleiderspinde mit flexiblen Abteilbreiten, mehreren Türausführungen und passenden Untergestellen – auf Wunsch mit Sitzbank, auf Füßen oder Sockel.",
       "einsatz": [
         "Umkleide in der Produktion",
-        "Personalumkleide in Klinik und Pflege",
-        "Sozialräume in Werkstatt und Lager"
+        "Personalumkleide in Klinik und Flughafen",
+        "Sporthalle, Hallenbad und Stadion"
       ],
       "bild": "/assets/img/fotos/spind-sitzbank.webp",
       "bild_frei": true,
@@ -147,7 +182,28 @@
         ],
         [
           "stadt",
-          "klinik"
+          "klinik",
+          "Spinde in der Klinik"
+        ],
+        [
+          "stadt",
+          "sporthalle",
+          "Spinde in der Sporthalle"
+        ],
+        [
+          "stadt",
+          "schwimmbad",
+          "Spinde im Hallenbad"
+        ],
+        [
+          "stadion",
+          "kabine",
+          "Spinde in der Kabine"
+        ],
+        [
+          "flughafen",
+          "personal",
+          "Spinde fürs Personal"
         ]
       ]
     },
@@ -262,6 +318,11 @@
         [
           "rechenzentrum",
           "rackreihe"
+        ],
+        [
+          "flughafen",
+          "server",
+          "Serverraum Terminal"
         ]
       ]
     },
@@ -315,6 +376,11 @@
         [
           "rechenzentrum",
           "netzraum"
+        ],
+        [
+          "stadion",
+          "technik",
+          "Netzwerkrack Stadion"
         ]
       ]
     },
@@ -344,6 +410,11 @@
         [
           "chemie",
           "ip54"
+        ],
+        [
+          "hafen",
+          "kran",
+          "Schutzschrank am Kran"
         ]
       ]
     },
@@ -459,6 +530,11 @@
         [
           "werk",
           "keg"
+        ],
+        [
+          "stadion",
+          "kiosk",
+          "KEGs am Kiosk"
         ]
       ]
     },
@@ -470,7 +546,7 @@
       "satz": "Mobiles, autarkes Zapfsystem für frisch gezapfte Getränke – auch dort, wo es keine feste Zapfanlage gibt.",
       "einsatz": [
         "Biergarten",
-        "Veranstaltungen",
+        "Konzerte und Festivals",
         "Catering"
       ],
       "bild": "/welt/medien/produkte/keg.webp",
@@ -479,6 +555,11 @@
         [
           "brauerei",
           "biergarten"
+        ],
+        [
+          "stadion",
+          "konzert",
+          "Zapfsystem beim Konzert"
         ]
       ]
     },
@@ -503,6 +584,11 @@
         [
           "werk",
           "ibc"
+        ],
+        [
+          "hafen",
+          "lager",
+          "IBC im Hafenlager"
         ]
       ]
     },
@@ -523,6 +609,26 @@
         [
           "werk",
           "fassade"
+        ],
+        [
+          "stadt",
+          "wohnhaus",
+          "Lochblech-Balkone"
+        ],
+        [
+          "stadt",
+          "parkhaus",
+          "Lochblech-Fassade"
+        ],
+        [
+          "stadion",
+          "fassade",
+          "Lochblech-Fassade"
+        ],
+        [
+          "flughafen",
+          "terminal",
+          "Lochblech-Sonnenschutz"
         ]
       ]
     },
@@ -543,6 +649,11 @@
         [
           "werk",
           "coils"
+        ],
+        [
+          "hafen",
+          "coils",
+          "Coils im Hafen"
         ]
       ]
     },
@@ -583,6 +694,11 @@
         [
           "brauerei",
           "lkw"
+        ],
+        [
+          "hafen",
+          "schiff",
+          "Stahl per Schiff"
         ]
       ]
     },
