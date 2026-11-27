@@ -38,6 +38,9 @@ RENDER = os.path.join(WELT, '.render')
 FAHRT_S = 3.0
 FAHRT_BILDER = int(FAHRT_S * K.FPS)
 SC = bpy.context.scene
+_neu = W.pbr.bilder_neu_verknuepfen()      # Fotomaterialien auf diesem Gerät finden (assets/polyhaven/)
+if _neu:
+    print(f'  Fotomaterialien neu verknüpft: {_neu}')
 
 
 def ease(t):
@@ -47,7 +50,8 @@ def ease(t):
 
 # ---------- 1. Bewegung ----------
 _LINIEN = {k: K.Linie(v[0]) for k, v in K.STRASSEN.items()}
-_FZ = {f['name']: f for f in K.fahrzeuge()}
+_LINIEN['bahn'] = K.Linie(K.BAHN)
+_FZ = {f['name']: f for f in K.fahrzeuge() + K.zuege()}
 STRASSEN_Z = {'autobahn': 0.22, 'hauptstrasse': 0.18, 'nordstrasse': 0.18}
 
 
@@ -68,7 +72,8 @@ def setze_bewegung(bilder, zeit_von_bild):
             lin = _LINIEN[fz['strasse']]
             for f in rng:
                 x, y, w, sichtbar = K.fahrzeug_lage(fz, lin, zeit_von_bild(f))
-                o.location = (x, y, W.strassen_hoehe(x, y) + STRASSEN_Z.get(fz['strasse'], 0.2))
+                z = W.H(x, y) + 0.55 if fz['strasse'] == 'bahn' else W.strassen_hoehe(x, y) + STRASSEN_Z.get(fz['strasse'], 0.2)
+                o.location = (x, y, z)
                 # Baustein-Front zeigt nach −Y; Fahrtrichtung w (0 = +X) → Drehung w + 90°
                 o.rotation_euler = (0, 0, w + math.pi / 2)
                 o.hide_render = not sichtbar

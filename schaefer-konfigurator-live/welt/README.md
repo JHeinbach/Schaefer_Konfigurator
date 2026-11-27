@@ -14,7 +14,7 @@ Die Konfiguratoren selbst bleiben unverändert; sie verlinken nur auf `/welt`.
 | `daten/quellen-schaefer.json` | Recherche der offiziellen Websites (Quelle für Texte, nicht ausgeliefert) |
 | `medien/` | **Erzeugt** von `werkzeuge/medien.mjs`: Standbilder (WebP/AVIF), Fahrten und Schleifen (MP4, 2560 und 1280 breit), `medien.json` |
 | `blender/` | Szene als Skripte: `karte.py` (Gelände, Fluss, Straßen, Bezirke, Verkehr), `ansichten.py` (Licht, Bestückung, Kameras, Hotspot-Anker), `welt.py` (Szene bauen), `rendern.py` (Bilder, Fahrten, Hotspots), `SPEC.md` (Vertrag für Bausteine) |
-| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt`, `stadt2`, `freizeit`, `stadion`, `hafen`, `flughafen`, `design`, `stadtleben` |
+| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt`, `stadt2`, `freizeit`, `stadion`, `hafen`, `flughafen`, `design`, `stadtleben`, `realhaus` (fotorealistische Gebäude), `realbaum` (Laubbäume), `realwald` (Nadelbäume aus Poly Haven) |
 | `werkzeuge/medien.mjs` | Renderbilder → weboptimierte Bilder/Videos + Manifest (Test: `tests/welt-medien.test.mjs`) |
 
 `.blend`-Dateien und Einzelbilder (`welt/.render/`) sind nicht eingecheckt – sie entstehen jederzeit neu aus den Skripten.
@@ -49,3 +49,13 @@ Texte, Produkte, Einsatzorte und Links stehen in `daten/welt.json`. Ein Einsatzo
 ## Ausliefern
 
 `npm run build` kopiert `seite/`, `daten/welt.json`, `daten/anker.json` und `medien/` nach `public/welt/` (Vercel: Adresse `/welt`). Lokal liefert `server/local.js` die Welt direkt aus diesem Ordner, Videos mit Range-Anfragen.
+
+## Fotomaterialien und Himmel (Poly Haven, CC0)
+
+Böden, Straßen, Dächer, Fassaden, der Himmel (HDRI) und die Nadelbäume nutzen echte Fototexturen und Scans von Poly Haven (Lizenz CC0, keine Namensnennung nötig). Die Dateien (rund 1 GB) sind nicht eingecheckt; auf jedem Gerät einmal laden:
+
+```bash
+python3 welt/blender/assets/polyhaven/holen.py
+```
+
+Danach `assets/realwald/realwald.py` im Ordner bauen. Materialien entstehen über `assets/polyhaven/pbr.py`; `rendern.py` verknüpft die Bilder beim Start neu, falls der Ordner auf einem anderen Gerät liegt.
