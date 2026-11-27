@@ -58,7 +58,7 @@ STRASSE_KREUZUNGEN = []  # Kreuzungsflächen ergeben sich durch überlappende B�
 BEZIRKE = {
     'werk':          {'mitte': (-620, -60), 'halb': (125, 82), 'dreh': 0, 'belag': 'beton'},
     'betrieb':       {'mitte': (-330, -80), 'halb': (72, 62), 'dreh': 0, 'belag': None},
-    'stadt':         {'mitte': (40, -60), 'halb': (230, 140), 'dreh': 0, 'belag': None},
+    'stadt':         {'mitte': (40, -60), 'halb': (220, 125), 'dreh': 0, 'belag': None},
     'stadion':       {'mitte': (520, -80), 'halb': (210, 110), 'dreh': 0, 'belag': None},
     'logistik':      {'mitte': (790, -250), 'halb': (90, 55), 'dreh': 0, 'belag': 'beton'},
     'brauerei':      {'mitte': (-560, 400), 'halb': (82, 70), 'dreh': 0, 'belag': None},
