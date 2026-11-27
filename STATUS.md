@@ -1,3 +1,11 @@
+<!-- claude:produktwelt-20261127:start -->
+## SCHÄFER Produktwelt `/welt` (neues Projekt) – 27.11.2026, Claude Code mit Antigravity und Codex
+
+- **Auftrag (Jakob):** Eigene 3D-Welt wie die Weidmüller-Landschaft, aber besser: alle Produkte der SCHÄFER-Gruppe (Betriebseinrichtungen, IT-Systems, KEG, IBC, Lochbleche, EMW Stahl; kurz SSI SCHÄFER und SCHÄFER SHOP), passende Animationen, gestochen scharfe (vorgerenderte) Bilder, Hotspots mit Weg in die Konfiguratoren, gebrandete Lkw; Konfiguratoren bleiben unverändert, alle Seiten verlinken die Welt; SCHÄFER-Gestaltung.
+- **Umsetzung:** Ordner `schaefer-konfigurator-live/welt/` (README dort): Blender-Skripte (Landkarte, Szene, Rendern, Hotspots), 3D-Bausteine von Antigravity (Lkw, Werk, Rechenzentrum, Brauerei/Chemie, Kundenbetrieb mit Spinden, Stadt/Natur), Medien-Pipeline und Verlinkung aller Seiten von Codex (#38, #39), Seite mit Fahrten, 4K-Standbildern, Infotafeln, Produktfinder. Lokal `/welt` über `server/local.js`, Build kopiert nach `public/welt/`.
+- **Stand:** Branch `feat/produktwelt`, noch nicht live. Endrender läuft lokal (Blender, mehrere Stunden), danach Medien einchecken und Pull Request.
+<!-- claude:produktwelt-20261127:end -->
+
 <!-- claude:spind-vertrieb-20261126:start -->
 ## Kleiderspind: Kunden-/Vertriebsansicht, Sonderausführung erweitert, KI neu/ändern – 26.11.2026, Claude Code
 
@@ -31,12 +39,4 @@
 - **Umsetzung:** `public/assets/js/spind/` (`rahmen.js` exakte Zentrierung, `texte.js` Verkaufstexte von Gemini Neon), Anfrage als fünfter Schritt, Szenenmenü mit Downloads im 3D-Fenster; `tools/ba26-jacke.py` (Jacke als Stoffsimulation), `tools/ba26-inhalt.mjs`; `server/lib/pdf-angebot.js` + `pdf-schrift.js` + `produkttexte.js`, `mail-vorlagen.js` Abschnitt 6. Fehlersuche von ChatGPT (AgentHub #20) eingearbeitet. Zweite Runde: feste Kopfleiste und 3D-Ansicht, Footer, Türknöpfe, schwebendes Fenster neu (`fenster.js`), Vorschaublase (`vorschau.js`), Maße mit Fachhöhen, Sockellüftung, Jacke am Bügel, Arbeitsschuhe (`tools/ba26-schuhe.py`), Einwilligungsfenster für alle Seiten (`zugang-hinweis.js`).
 - **Stand:** PR #78, am 24.11.2026 nach `main` gemergt (live). Offen: AR auf echtem iPhone, E-Mails in Outlook und Firefox noch nicht geprüft.
 <!-- claude:kleiderspind-feinschliff-20261124:end -->
-
-<!-- claude:gesamt-ueberarbeitung-20261113:start -->
-## Eine Gestaltung, Mitarbeiterbereich neu geordnet, SAP-Plan und Produktblatt, Bearbeiten-Modus Betriebseinrichtung – 13.11.2026, Claude Code
-
-- **Auftrag (Jakob):** Mitarbeiterbereich einheitlich (Abstände, Piktogramme, offizielle SCHÄFER-Schrift überall), eigene Auswahlmenüs statt macOS/Windows, keine Tastenkürzel, echtes IS-1-Foto, Fade/Überschriften-Fehler beheben, Namen „Werkstattlicht“ weg; Plan für SAP als Konfiguratorgrundlage mit IS-1-Benennung und automatischen Produktblättern; Betriebseinrichtung auf Rack-Stand.
-- **Umsetzung:** `public/assets/js/auswahl.js`, `intern.css` neu (Abstandsskala), Open Sans überall, Rack-Ansicht „Schritt für Schritt“ (früher „SCHÄFER Linie“) als Standard, „Alles untereinander“ per Footer (17.11.2026), `shared/produktfotos.js`; `docs/SAP-KONFIGURATOR-GRUNDLAGE.md`, `shared/sap-stammdaten.js`, `server/lib/produktblatt.js` (Knopf „Produktblatt“ in Rack-Vorgängen); `konfigurator/76-bearbeiten.js` (Bearbeiten-Modus Betriebseinrichtung). Regeln dazu in `AGENTS.md` („Oberfläche gestalten“).
-- **Stand:** Branch `feat/gesamt-ueberarbeitung` (baut auf PR #75 auf), Pull Request offen, noch nicht live. Offen: SAP-Annahmen (KMAT-Nummer, Präfix, Materialnummer = ANTEROS-Nummer) mit der SAP-Seite klären; Produktblatt-Inhalt mit der Produktion abstimmen.
-<!-- claude:gesamt-ueberarbeitung-20261113:end -->
 
