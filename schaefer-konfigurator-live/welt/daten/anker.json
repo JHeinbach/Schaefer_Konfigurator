@@ -3,43 +3,58 @@
  "ansichten": {
   "uebersicht": {
    "werk": {
-    "x": 0.1193,
-    "y": 0.6111,
+    "x": 0.145,
+    "y": 0.6392,
     "sichtbar": true
    },
    "betrieb": {
-    "x": 0.44,
-    "y": 0.6127,
+    "x": 0.3215,
+    "y": 0.6405,
     "sichtbar": true
    },
    "rechenzentrum": {
-    "x": 0.4942,
-    "y": 0.3968,
+    "x": 0.3546,
+    "y": 0.4218,
     "sichtbar": true
    },
    "brauerei": {
-    "x": 0.2521,
-    "y": 0.3899,
+    "x": 0.2155,
+    "y": 0.426,
     "sichtbar": true
    },
    "chemie": {
-    "x": 0.7997,
-    "y": 0.3586,
+    "x": 0.6773,
+    "y": 0.3903,
     "sichtbar": true
    },
    "stadt": {
-    "x": 0.751,
-    "y": 0.5319,
+    "x": 0.5398,
+    "y": 0.5922,
     "sichtbar": true
    },
    "logistik": {
-    "x": 0.1269,
-    "y": 0.6908,
-    "sichtbar": true
+    "x": -0.0217,
+    "y": 0.7432,
+    "sichtbar": false
    },
    "windpark": {
-    "x": 0.4323,
-    "y": 0.1077,
+    "x": 0.3847,
+    "y": 0.0233,
+    "sichtbar": false
+   },
+   "hafen": {
+    "x": 0.5227,
+    "y": 0.4209,
+    "sichtbar": true
+   },
+   "stadion": {
+    "x": 0.8158,
+    "y": 0.5799,
+    "sichtbar": true
+   },
+   "flughafen": {
+    "x": 0.4316,
+    "y": 0.2282,
     "sichtbar": true
    }
   },
@@ -151,18 +166,18 @@
   },
   "brauerei": {
    "keglager": {
-    "x": 0.4988,
-    "y": 0.2704,
+    "x": 0.52,
+    "y": 0.3334,
     "sichtbar": true
    },
    "biergarten": {
-    "x": 0.2327,
-    "y": 0.8674,
+    "x": 0.3432,
+    "y": 0.7176,
     "sichtbar": true
    },
    "lkw": {
-    "x": 0.871,
-    "y": 0.5748,
+    "x": 0.7954,
+    "y": 0.5446,
     "sichtbar": true
    }
   },
@@ -185,23 +200,109 @@
   },
   "stadt": {
    "klinik": {
-    "x": 0.3037,
-    "y": 0.4859,
+    "x": 0.1325,
+    "y": 0.3942,
     "sichtbar": true
    },
+   "sporthalle": {
+    "x": 0.0506,
+    "y": 1.0667,
+    "sichtbar": false
+   },
+   "schwimmbad": {
+    "x": 0.3557,
+    "y": 0.9756,
+    "sichtbar": false
+   },
+   "wohnhaus": {
+    "x": 0.6776,
+    "y": 0.1845,
+    "sichtbar": true
+   },
+   "parkhaus": {
+    "x": 1.0643,
+    "y": 0.651,
+    "sichtbar": false
+   },
    "buero": {
-    "x": 0.5988,
-    "y": 0.276,
+    "x": 0.821,
+    "y": 0.1522,
     "sichtbar": true
    },
    "serverraum": {
-    "x": 0.6389,
-    "y": 0.2318,
+    "x": 0.843,
+    "y": 0.1288,
     "sichtbar": true
    },
    "shop": {
-    "x": 0.7777,
-    "y": 0.1408,
+    "x": 0.7869,
+    "y": 0.3442,
+    "sichtbar": true
+   }
+  },
+  "stadion": {
+   "kabine": {
+    "x": 0.2113,
+    "y": 0.8615,
+    "sichtbar": true
+   },
+   "technik": {
+    "x": 0.3048,
+    "y": 0.8232,
+    "sichtbar": true
+   },
+   "kiosk": {
+    "x": 0.383,
+    "y": 0.8107,
+    "sichtbar": true
+   },
+   "fassade": {
+    "x": 0.268,
+    "y": 0.4869,
+    "sichtbar": true
+   },
+   "konzert": {
+    "x": 0.8006,
+    "y": 0.6329,
+    "sichtbar": true
+   }
+  },
+  "hafen": {
+   "kran": {
+    "x": 0.3296,
+    "y": 0.6114,
+    "sichtbar": true
+   },
+   "coils": {
+    "x": 0.9058,
+    "y": 0.3592,
+    "sichtbar": true
+   },
+   "schiff": {
+    "x": 0.9296,
+    "y": 0.6275,
+    "sichtbar": true
+   },
+   "lager": {
+    "x": 0.1277,
+    "y": 0.3539,
+    "sichtbar": true
+   }
+  },
+  "flughafen": {
+   "personal": {
+    "x": 0.4496,
+    "y": 0.73,
+    "sichtbar": true
+   },
+   "server": {
+    "x": 0.5998,
+    "y": 0.7061,
+    "sichtbar": true
+   },
+   "terminal": {
+    "x": 0.5419,
+    "y": 0.7871,
     "sichtbar": true
    }
   }

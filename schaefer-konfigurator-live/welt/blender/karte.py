@@ -62,7 +62,7 @@ BEZIRKE = {
     'stadion':       {'mitte': (520, -80), 'halb': (210, 110), 'dreh': 0, 'belag': None},
     'logistik':      {'mitte': (790, -250), 'halb': (90, 55), 'dreh': 0, 'belag': 'beton'},
     'brauerei':      {'mitte': (-560, 400), 'halb': (82, 70), 'dreh': 0, 'belag': None},
-    'rechenzentrum': {'mitte': (-280, 390), 'halb': (56, 44), 'dreh': 0, 'belag': 'beton'},
+    'rechenzentrum': {'mitte': (-280, 390), 'halb': (56, 44), 'dreh': 0, 'belag': None},
     'hafen':         {'mitte': (60, 340), 'halb': (175, 45), 'dreh': 0, 'belag': 'beton'},
     'chemie':        {'mitte': (390, 380), 'halb': (95, 80), 'dreh': 0, 'belag': None},
     'flughafen':     {'mitte': (-100, 790), 'halb': (720, 140), 'dreh': 0, 'belag': None, 'hoehe': 80.0},

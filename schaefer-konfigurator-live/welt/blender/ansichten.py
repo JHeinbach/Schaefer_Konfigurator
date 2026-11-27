@@ -47,7 +47,9 @@ BESTUECKUNG = {
         ('container_rz', 40, -30, 0, {'id': 'cont1'}),
         ('micro_dc', 24, -31, 0, {'id': 'microdc'}),
         ('transporter', -22, -30, 90, {'id': 'van'}),
-    ] + [(f'pkw_{1 + i % 4}', -48 + i * 3.0, -38, 0, {'id': f'pkw{i}'}) for i in range(8)],
+    ] + [(f'pkw_{1 + i % 4}', -52 + i * 3.0, -40, 0, {'id': f'pkw{i}'}) for i in range(14)]
+      + [(f'baum_buche_{1 + i % 3}', x, y, i * 61, {'id': f'baum{i}', 'skala': 0.75}) for i, (x, y) in enumerate(
+          [(-52, -10), (-52, 10), (-52, 30), (52, 10), (52, 30), (-20, 40), (20, 40), (45, -10), (-40, -22)])],
     'brauerei': [
         ('brauerei', 0, 12, 0, {'echt': True, 'id': 'brauerei'}),
         ('biergarten', -20, -24, 0, {'id': 'biergarten'}),
@@ -116,6 +118,12 @@ FLAECHEN = {
         (-5, 60, 45, 80, 'pflaster'),              # Rathausplatz
         (150, -140, 225, -112, 'asphalt'),         # Parkplatz am Parkhaus
     ],
+    'rechenzentrum': [
+        (-36, -16, 40, 30, 'beton'),               # Vorfeld ums Gebäude
+        (-55, -44, -5, -28, 'asphalt'),            # Parkplatz
+        (5, -44, 16, -16, 'asphalt'),              # Zufahrt
+        (18, -44, 52, -22, 'beton'),               # Edge-/Containerfläche
+    ],
     'stadion': [
         (-210, -110, 210, -62, 'asphalt'),         # Parkplatz
         (30, -60, 210, 60, 'rasen'),               # Festwiese
@@ -164,7 +172,7 @@ ANSICHTEN = {
     'brauerei':      {'ziel': (-558, 392, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
     'chemie':        {'ziel': (390, 391, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
     'hafen':         {'ziel': (60, 318, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
-    'stadt':         {'ziel': (40, -58, 8), 'azimut': 12, 'neigung': 44, 'entfernung': 440, 'brennweite': 40},
+    'stadt':         {'ziel': (40, -78, 8), 'azimut': 12, 'neigung': 46, 'entfernung': 470, 'brennweite': 40},
     'stadion':       {'ziel': (520, -78, 6), 'azimut': 12, 'neigung': 42, 'entfernung': 400, 'brennweite': 40},
     'flughafen':     {'ziel': (-100, 760, 82), 'azimut': 8, 'neigung': 36, 'entfernung': 620, 'brennweite': 40},
 }
@@ -179,7 +187,7 @@ ANKER = {
         ('werk', {'bezirk': 'werk', 'dz': 30}), ('betrieb', {'bezirk': 'betrieb', 'dz': 22}),
         ('rechenzentrum', {'bezirk': 'rechenzentrum', 'dz': 22}), ('brauerei', {'bezirk': 'brauerei', 'dz': 26}),
         ('chemie', {'bezirk': 'chemie', 'dz': 34}), ('stadt', {'bezirk': 'stadt', 'dz': 40}),
-        ('logistik', {'objekte': 'i_logistik', 'dz': 4}), ('windpark', {'objekte': 'wind1__*', 'dz': -40}),
+        ('logistik', {'bezirk': 'logistik', 'dz': 40}), ('windpark', {'objekte': 'wind2__*', 'dz': -75}),
         ('hafen', {'bezirk': 'hafen', 'dz': 30}), ('stadion', {'bezirk': 'stadion', 'dz': 36}),
         ('flughafen', {'bezirk': 'flughafen', 'dz': 24}),
     ],
