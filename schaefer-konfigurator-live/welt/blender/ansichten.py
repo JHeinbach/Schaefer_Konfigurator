@@ -200,14 +200,14 @@ BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35,
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
-    'uebersicht':    {'ziel': (170, 380, 0), 'azimut': -14, 'neigung': 21, 'entfernung': 2150, 'brennweite': 38},
+    'uebersicht':    {'ziel': (40, 190, 0), 'azimut': 40, 'neigung': 26, 'entfernung': 2050, 'brennweite': 34},
     'werk':          {'ziel': (-635, -62, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
     'betrieb':       {'ziel': (-338, -73, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
     'rechenzentrum': {'ziel': (-276, 383, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
     'brauerei':      {'ziel': (-558, 392, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
     'chemie':        {'ziel': (390, 391, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
     'hafen':         {'ziel': (60, 318, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
-    'stadt':         {'ziel': (45, -64, 8), 'azimut': 12, 'neigung': 46, 'entfernung': 400, 'brennweite': 40},
+    'stadt':         {'ziel': (40, -88, 8), 'azimut': 10, 'neigung': 48, 'entfernung': 470, 'brennweite': 40},
     'stadion':       {'ziel': (520, -78, 6), 'azimut': 12, 'neigung': 42, 'entfernung': 400, 'brennweite': 40},
     'flughafen':     {'ziel': (-100, 760, 82), 'azimut': 8, 'neigung': 36, 'entfernung': 620, 'brennweite': 40},
 }
@@ -222,7 +222,7 @@ ANKER = {
         ('werk', {'bezirk': 'werk', 'dz': 30}), ('betrieb', {'bezirk': 'betrieb', 'dz': 22}),
         ('rechenzentrum', {'bezirk': 'rechenzentrum', 'dz': 22}), ('brauerei', {'bezirk': 'brauerei', 'dz': 26}),
         ('chemie', {'bezirk': 'chemie', 'dz': 34}), ('stadt', {'bezirk': 'stadt', 'dz': 40}),
-        ('logistik', {'bezirk': 'logistik', 'dz': 40}), ('windpark', {'objekte': 'wind2__*', 'dz': -75}),
+        ('logistik', {'bezirk': 'logistik', 'dz': 40}), ('windpark', {'objekte': 'wind1__*', 'dz': -75}),
         ('hafen', {'bezirk': 'hafen', 'dz': 30}), ('stadion', {'bezirk': 'stadion', 'dz': 36}),
         ('flughafen', {'bezirk': 'flughafen', 'dz': 24}),
     ],

@@ -42,4 +42,3 @@ Der erste Lauf prüft die erzeugten Sammlungen im Speicher, ersetzt `design.blen
 ## Übergabestand
 
 Repository `JHeinbach/Schaefer_Konfigurator`, Checkout `/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme`, Branch `feat/produktwelt`, Basis `b2f459ee4d1fd426ef1bf6b81dea84ae85a64089`. Generator, Prüfskript und Bericht liegen als lokale, uncommittete Dateien im Auftragsordner.
-
