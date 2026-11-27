@@ -1,0 +1,622 @@
+{
+  "stand": "2026-11-27",
+  "quelle": "Offizielle Websites der Geschäftsbereiche, Recherche in welt/daten/quellen-schaefer.json",
+  "gruppe": {
+    "name": "SCHÄFER WERKE",
+    "url": "https://www.schaefer-werke.de/de/",
+    "satz": "Familienunternehmen der Stahlverarbeitung aus Neunkirchen im Siegerland, gegründet 1937 – mit sechs Geschäftsbereichen und mehr als 1.200 Mitarbeitenden in Deutschland, Österreich, Tschechien und den USA."
+  },
+  "einheiten": {
+    "betriebseinrichtungen": {
+      "name": "SCHÄFER Büro- und Betriebseinrichtungen",
+      "kurz": "Betriebseinrichtungen",
+      "url": "https://www.schaefer-betriebseinrichtungen.com/de/",
+      "satz": "Schränke, Kleiderspinde, Arbeitstische und Büromöbel aus Stahl für Industrie, Handwerk und Gewerbe."
+    },
+    "it": {
+      "name": "SCHÄFER IT-Systems",
+      "kurz": "IT-Systems",
+      "url": "https://www.schaefer-it-systems.de/de/",
+      "satz": "Rechenzentrums-Infrastruktur der Marke iQdata: Racks, Kühlung, Stromverteilung, Monitoring und Edge-Rechenzentren."
+    },
+    "keg": {
+      "name": "SCHÄFER Container Systems KEG",
+      "kurz": "KEG",
+      "url": "https://www.keg.schaefer-container-systems.de/de/",
+      "satz": "Mehrweg-KEGs aus Edelstahl für Bier und andere Getränke, dazu Zapftechnik und Services rund um das KEG."
+    },
+    "ibc": {
+      "name": "SCHÄFER Container Systems IBC",
+      "kurz": "IBC",
+      "url": "https://www.ibc.schaefer-container-systems.de/de/",
+      "satz": "Industriecontainer und Sonderbehälter aus Edelstahl für Flüssigkeiten, Pasten und Schüttgüter."
+    },
+    "lochbleche": {
+      "name": "SCHÄFER Lochbleche",
+      "kurz": "Lochbleche",
+      "url": "https://www.schaefer-lochbleche.de/de/",
+      "satz": "Lochbleche nach Maß und vom Lager in vielen Werkstoffen – bis zum einbaufertigen Teil."
+    },
+    "emw": {
+      "name": "EMW Stahl-Service-Center",
+      "kurz": "EMW Stahl",
+      "url": "https://www.emw-stahlservice.de/de/",
+      "satz": "Stahl-Service-Center für Flachstahl: Coils, Spaltband, Zuschnitte, Ronden und Stahlhandel."
+    }
+  },
+  "geschwister": [
+    {
+      "id": "ssi",
+      "name": "SSI SCHÄFER",
+      "url": "https://www.ssi-schaefer.com/de-de",
+      "satz": "Eigenständiges Familienunternehmen mit Sitz in Neunkirchen für Intralogistik: Lagersysteme, Kommissionierung, Fördertechnik, automatische Lager und Software."
+    },
+    {
+      "id": "shop",
+      "name": "SCHÄFER SHOP",
+      "url": "https://www.schaefer-shop.de/",
+      "satz": "Eigenständiger B2B-Versandhändler und Komplettausstatter für Lager, Betrieb und Büro."
+    }
+  ],
+  "bezirke": [
+    {
+      "id": "werk",
+      "name": "SCHÄFER WERKE",
+      "titel": "Stahl, Lochbleche, KEGs und IBCs",
+      "satz": "Seit 1937 verarbeitet SCHÄFER Stahl. Auf dem Werkgelände sehen Sie, was daraus entsteht: Stahl-Service, Lochbleche, KEGs und IBCs.",
+      "einheiten": [
+        "emw",
+        "lochbleche",
+        "keg",
+        "ibc"
+      ]
+    },
+    {
+      "id": "betrieb",
+      "name": "Produktion & Werkstatt",
+      "titel": "Ein Betrieb, komplett ausgestattet",
+      "satz": "Umkleide, Werkstatt, Montage und Technikraum: So kommen SCHÄFER Betriebseinrichtungen und IT-Systems in einem mittelständischen Betrieb zusammen.",
+      "einheiten": [
+        "betriebseinrichtungen",
+        "it"
+      ]
+    },
+    {
+      "id": "rechenzentrum",
+      "name": "Rechenzentrum",
+      "titel": "Infrastruktur für Rechenzentren",
+      "satz": "Racks, Einhausung, Kühlung und Überwachung aus einer Hand – vom einzelnen Serverschrank bis zur ganzen Rackreihe.",
+      "einheiten": [
+        "it"
+      ]
+    },
+    {
+      "id": "brauerei",
+      "name": "Brauerei & Getränke",
+      "titel": "Wo KEGs zu Hause sind",
+      "satz": "Von der Abfüllung über das Leergutlager bis zum Ausschank: Edelstahl-KEGs von SCHÄFER sind viele Jahre im Umlauf.",
+      "einheiten": [
+        "keg"
+      ]
+    },
+    {
+      "id": "chemie",
+      "name": "Chemie & Pharma",
+      "titel": "Sicher lagern und befördern",
+      "satz": "Edelstahl-IBCs für empfindliche Medien, Umweltschränke für Gefahrstoffe und Schutzschränke für die Technik.",
+      "einheiten": [
+        "ibc",
+        "betriebseinrichtungen",
+        "it"
+      ]
+    },
+    {
+      "id": "stadt",
+      "name": "Klinik, Büro & Schule",
+      "titel": "Mitten in der Stadt",
+      "satz": "Garderoben für das Klinikpersonal, Netzwerkschränke im Bürogebäude, Büromöbel für den Arbeitsplatz.",
+      "einheiten": [
+        "betriebseinrichtungen",
+        "it"
+      ]
+    }
+  ],
+  "punkte": [
+    {
+      "id": "kleiderspind",
+      "art": "produkt",
+      "einheit": "betriebseinrichtungen",
+      "name": "Kleiderspind BA26",
+      "satz": "Kleiderspinde mit flexiblen Abteilbreiten, mehreren Türausführungen und passenden Untergestellen – auf Wunsch mit Sitzbank, auf Füßen oder Sockel.",
+      "einsatz": [
+        "Umkleide in der Produktion",
+        "Personalumkleide in Klinik und Pflege",
+        "Sozialräume in Werkstatt und Lager"
+      ],
+      "bild": "/assets/img/fotos/spind-sitzbank.webp",
+      "bild_frei": true,
+      "konfigurator": {
+        "url": "/kleiderspind",
+        "text": "Kleiderspind konfigurieren"
+      },
+      "website": "https://www.schaefer-betriebseinrichtungen.com/de/betrieb/",
+      "orte": [
+        [
+          "betrieb",
+          "umkleide"
+        ],
+        [
+          "stadt",
+          "klinik"
+        ]
+      ]
+    },
+    {
+      "id": "schraenke",
+      "art": "produkt",
+      "einheit": "betriebseinrichtungen",
+      "name": "Material- und Funktionsschränke",
+      "satz": "Stahlschränke der Serien MS und FS für Werkzeug, Material und Dokumente – mit Vollblech- oder Sichtfenstertüren, Profilböden, Lochplattenwänden und Schubladen.",
+      "einsatz": [
+        "Werkstatt",
+        "Lager",
+        "Instandhaltung"
+      ],
+      "bild": "/assets/produkte/fs-material.jpg",
+      "website": "https://www.schaefer-betriebseinrichtungen.com/de/betrieb/",
+      "orte": [
+        [
+          "betrieb",
+          "werkstatt"
+        ]
+      ]
+    },
+    {
+      "id": "arbeitstisch",
+      "art": "produkt",
+      "einheit": "betriebseinrichtungen",
+      "name": "Arbeitstische AST 31",
+      "satz": "Ergonomische Arbeitstische mit manuell oder elektrisch höhenverstellbarem Gestell, auf Wunsch mit Rahmenportal für Energie und Werkzeug.",
+      "einsatz": [
+        "Montage",
+        "Werkstatt",
+        "Prüfplatz"
+      ],
+      "bild": "/assets/img/fotos/welt-betrieb.webp",
+      "website": "https://www.schaefer-betriebseinrichtungen.com/de/betrieb/",
+      "orte": [
+        [
+          "betrieb",
+          "montage"
+        ]
+      ]
+    },
+    {
+      "id": "umweltschrank",
+      "art": "produkt",
+      "einheit": "betriebseinrichtungen",
+      "name": "Umweltschränke",
+      "satz": "Normgerechte Schränke zur Lagerung von Gefahrstoffen mit belüfteten Türen und Auffangwannen, optional mit T30-Sicherheitsfach.",
+      "einsatz": [
+        "Werkstatt",
+        "Labor und Technikum",
+        "Gefahrstofflager"
+      ],
+      "bild": "/assets/img/fotos/umweltschrank.webp",
+      "bild_frei": true,
+      "website": "https://www.schaefer-betriebseinrichtungen.com/de/betrieb/",
+      "orte": [
+        [
+          "betrieb",
+          "umweltschrank"
+        ],
+        [
+          "chemie",
+          "gefahrstoff"
+        ]
+      ]
+    },
+    {
+      "id": "buero",
+      "art": "produkt",
+      "einheit": "betriebseinrichtungen",
+      "name": "Büroeinrichtung",
+      "satz": "Bürocontainer, Registraturschränke und höhenverstellbare Arbeitsplätze mit Stahlblechkorpus – robust und für viele Jahre gebaut.",
+      "einsatz": [
+        "Büro und Verwaltung",
+        "Meisterbüro",
+        "Empfang"
+      ],
+      "bild": "/assets/produkte/buero-container.jpg",
+      "website": "https://www.schaefer-betriebseinrichtungen.com/de/buero/",
+      "orte": [
+        [
+          "betrieb",
+          "buero"
+        ],
+        [
+          "stadt",
+          "buero"
+        ]
+      ]
+    },
+    {
+      "id": "serverrack",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Serverrack IS-1",
+      "satz": "Das Serverrack der iQdata-Reihe für Rechenzentrum und Serverraum – in vielen Breiten, Höhen und Tiefen, mit perforierten Türen für den Luftstrom.",
+      "einsatz": [
+        "Rechenzentrum",
+        "Serverraum",
+        "Colocation"
+      ],
+      "bild": "/assets/img/fotos/rack-server.webp",
+      "bild_frei": true,
+      "konfigurator": {
+        "url": "/rack?p=rack-is1server",
+        "text": "Serverrack konfigurieren"
+      },
+      "website": "https://www.schaefer-it-systems.de/de/angebot/rack/",
+      "orte": [
+        [
+          "rechenzentrum",
+          "rackreihe"
+        ]
+      ]
+    },
+    {
+      "id": "colocation",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Colocation-Rack IS-1",
+      "satz": "Mehrere getrennt verschließbare Abteile in einem Rack – für Rechenzentren, die Fläche an verschiedene Kunden vermieten.",
+      "einsatz": [
+        "Colocation-Rechenzentrum",
+        "Rechenzentrum mit mehreren Mietern"
+      ],
+      "bild": "/assets/img/fotos/rack-colocation.webp",
+      "bild_frei": true,
+      "konfigurator": {
+        "url": "/rack?p=rack-is1colo",
+        "text": "Colocation-Rack konfigurieren"
+      },
+      "website": "https://www.schaefer-it-systems.de/de/angebot/rack/",
+      "orte": [
+        [
+          "rechenzentrum",
+          "colocation"
+        ]
+      ]
+    },
+    {
+      "id": "netzwerkrack",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Netzwerkrack IS-1",
+      "satz": "19-Zoll-Schrank für Patchfelder, Switches und Netzwerktechnik – mit Glastür und durchdachter Kabelführung.",
+      "einsatz": [
+        "Bürogebäude",
+        "Schule und Verwaltung",
+        "Technikraum"
+      ],
+      "bild": "/assets/img/fotos/rack-netzwerk.webp",
+      "bild_frei": true,
+      "konfigurator": {
+        "url": "/rack?p=rack-is1network",
+        "text": "Netzwerkrack konfigurieren"
+      },
+      "website": "https://www.schaefer-it-systems.de/de/netzwerktechnik/netzwerkschraenke/",
+      "orte": [
+        [
+          "stadt",
+          "serverraum"
+        ],
+        [
+          "rechenzentrum",
+          "netzraum"
+        ]
+      ]
+    },
+    {
+      "id": "ip54",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Schutzschrank IS-1 IP54",
+      "satz": "Geschlossener, abgedichteter Schrank, der IT-Technik in rauer Umgebung vor Staub und Spritzwasser schützt.",
+      "einsatz": [
+        "Produktion und Fertigung",
+        "Chemie und Lebensmittel",
+        "Lager und Logistik"
+      ],
+      "bild": "/assets/img/fotos/rack-ip54.webp",
+      "bild_frei": true,
+      "konfigurator": {
+        "url": "/rack?p=rack-is1ip54",
+        "text": "Schutzschrank konfigurieren"
+      },
+      "website": "https://www.schaefer-it-systems.de/de/angebot/rack/",
+      "orte": [
+        [
+          "betrieb",
+          "technikraum"
+        ],
+        [
+          "chemie",
+          "ip54"
+        ]
+      ]
+    },
+    {
+      "id": "einhausung",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Einhausung und Luftkühlung",
+      "satz": "Gangdach, Schiebetüren und Seitenkühler trennen kalte und warme Luft – die Racks bekommen genau die Kühlung, die sie brauchen.",
+      "einsatz": [
+        "Rechenzentrum",
+        "Serverraum mit mehreren Racks"
+      ],
+      "bild": "/assets/img/fotos/welt-it-2.webp",
+      "website": "https://www.schaefer-it-systems.de/de/angebot/cooling/luft-luft/",
+      "orte": [
+        [
+          "rechenzentrum",
+          "kaltgang"
+        ]
+      ]
+    },
+    {
+      "id": "wasserkuehlung",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Wasserkühlung bis Direct Liquid Cooling",
+      "satz": "SideCooler, BackCooler und InRack-DLC-Systeme führen die Wärme mit Wasser ab – auch bei sehr hoher Leistungsdichte im Rack.",
+      "einsatz": [
+        "Hochleistungsrechnen",
+        "KI-Rechenzentrum",
+        "Rechenzentrum mit Abwärmenutzung"
+      ],
+      "bild": "/assets/img/fotos/welt-it.webp",
+      "website": "https://www.schaefer-it-systems.de/de/angebot/cooling/",
+      "orte": [
+        [
+          "rechenzentrum",
+          "dlc"
+        ]
+      ]
+    },
+    {
+      "id": "monitoring",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Stromverteilung und Monitoring",
+      "satz": "Rack-PDUs der Reihen xFlex und EasyNet sowie Überwachung vom einzelnen Rack bis zur gesamten Infrastruktur.",
+      "einsatz": [
+        "Rechenzentrum",
+        "Leitwarte",
+        "Serverraum"
+      ],
+      "bild": "/assets/img/fotos/rack-server-offen.webp",
+      "website": "https://www.schaefer-it-systems.de/de/angebot/monitoring/",
+      "orte": [
+        [
+          "rechenzentrum",
+          "leitwarte"
+        ]
+      ]
+    },
+    {
+      "id": "microdc",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Micro- und Mini-Data-Center",
+      "satz": "Vormontierte, komplett ausgestattete IT-Infrastruktur mit Kühlung, USV und Stromverteilung – dort, wo die Daten entstehen.",
+      "einsatz": [
+        "Fertigung (Edge)",
+        "Windpark und Energie",
+        "Filiale und Campus"
+      ],
+      "bild": "/assets/img/fotos/rack-ip54-offen.webp",
+      "konfigurator": {
+        "url": "/rack",
+        "text": "Rack konfigurieren"
+      },
+      "website": "https://www.schaefer-it-systems.de/de/edge-computing/",
+      "orte": [
+        [
+          "betrieb",
+          "microdc"
+        ],
+        [
+          "rechenzentrum",
+          "edge"
+        ],
+        [
+          "uebersicht",
+          "windpark"
+        ]
+      ]
+    },
+    {
+      "id": "keg",
+      "art": "produkt",
+      "einheit": "keg",
+      "name": "Mehrweg-KEGs aus Edelstahl",
+      "satz": "ECO KEG, SUDEX und PLUS KEG: Edelstahl-KEGs von 5 bis 58 Litern, die viele Jahre im Mehrweg-Kreislauf bleiben.",
+      "einsatz": [
+        "Brauerei",
+        "Getränkeabfüller",
+        "Gastronomie und Veranstaltungen"
+      ],
+      "bild": "/welt/medien/produkte/keg.webp",
+      "website": "https://www.keg.schaefer-container-systems.de/de/",
+      "orte": [
+        [
+          "brauerei",
+          "keglager"
+        ],
+        [
+          "werk",
+          "keg"
+        ]
+      ]
+    },
+    {
+      "id": "draft2go",
+      "art": "produkt",
+      "einheit": "keg",
+      "name": "Zapfsystem draft2go+",
+      "satz": "Mobiles, autarkes Zapfsystem für frisch gezapfte Getränke – auch dort, wo es keine feste Zapfanlage gibt.",
+      "einsatz": [
+        "Biergarten",
+        "Veranstaltungen",
+        "Catering"
+      ],
+      "bild": "/welt/medien/produkte/keg.webp",
+      "website": "https://www.keg.schaefer-container-systems.de/de/angebot/draft2goplus/",
+      "orte": [
+        [
+          "brauerei",
+          "biergarten"
+        ]
+      ]
+    },
+    {
+      "id": "ibc",
+      "art": "produkt",
+      "einheit": "ibc",
+      "name": "Edelstahl-IBC",
+      "satz": "Kranbare, unterfahrbare und stapelbare Industriecontainer – vom Tank-Container BTA bis zum Leichtbau-IBC SCHÄFER Cube.",
+      "einsatz": [
+        "Chemie und Pharma",
+        "Lebensmittel und Kosmetik",
+        "Farben und Lacke"
+      ],
+      "bild": "/welt/medien/produkte/ibc.webp",
+      "website": "https://www.ibc.schaefer-container-systems.de/de/produkte/edelstahl-ibc-fuer-fluessigkeiten-pasten-und-schuettgueter/",
+      "orte": [
+        [
+          "chemie",
+          "ibclager"
+        ],
+        [
+          "werk",
+          "ibc"
+        ]
+      ]
+    },
+    {
+      "id": "lochblech",
+      "art": "produkt",
+      "einheit": "lochbleche",
+      "name": "Lochbleche",
+      "satz": "Lochbleche nach DIN 24041, individuell oder vom Lager – aus Stahl, Edelstahl oder Aluminium und bis zum einbaufertigen Teil bearbeitet.",
+      "einsatz": [
+        "Fassade und Sonnenschutz",
+        "Schallschutz",
+        "Maschinen- und Fahrzeugbau"
+      ],
+      "bild": "/assets/produkte/lochblech.jpg",
+      "website": "https://www.schaefer-lochbleche.de/de/lochbleche/",
+      "orte": [
+        [
+          "werk",
+          "fassade"
+        ]
+      ]
+    },
+    {
+      "id": "coils",
+      "art": "produkt",
+      "einheit": "emw",
+      "name": "Coils und Spaltband",
+      "satz": "Stahl-Coils und auf Breite gespaltene Bänder in allen marktgängigen Flachstahlgüten.",
+      "einsatz": [
+        "Automobil- und Zulieferindustrie",
+        "Maschinenbau",
+        "Schrank- und Gehäusebau"
+      ],
+      "bild": "/welt/medien/produkte/coil.webp",
+      "website": "https://www.emw-stahlservice.de/de/angebot/spaltbaender/",
+      "orte": [
+        [
+          "werk",
+          "coils"
+        ]
+      ]
+    },
+    {
+      "id": "zuschnitte",
+      "art": "produkt",
+      "einheit": "emw",
+      "name": "Tafeln, Zuschnitte und Ronden",
+      "satz": "Bleche auf Maß, Zuschnitte und Ronden aus Stahl, Edelstahl und Aluminium – auch per Laser-Blanking.",
+      "einsatz": [
+        "Fahrzeugbau",
+        "Hausgeräte",
+        "Elektroindustrie"
+      ],
+      "bild": "/welt/medien/produkte/blechpaket.webp",
+      "website": "https://www.emw-stahlservice.de/de/angebot/tafeln-und-zuschnitte/",
+      "orte": [
+        [
+          "werk",
+          "zuschnitte"
+        ]
+      ]
+    },
+    {
+      "id": "unterwegs",
+      "art": "info",
+      "einheit": null,
+      "name": "SCHÄFER unterwegs",
+      "satz": "Vom Werk direkt zum Kunden: Racks, Schränke, KEGs und IBCs gehen von hier aus auf die Reise.",
+      "einsatz": [],
+      "bild": "/welt/medien/produkte/lkw.webp",
+      "website": "https://www.schaefer-werke.de/de/",
+      "orte": [
+        [
+          "werk",
+          "versand"
+        ],
+        [
+          "brauerei",
+          "lkw"
+        ]
+      ]
+    },
+    {
+      "id": "ssi",
+      "art": "geschwister",
+      "einheit": null,
+      "name": "SSI SCHÄFER",
+      "satz": "Lagersysteme, Kommissionierung, Fördertechnik und automatische Lager kommen vom eigenständigen Schwesterunternehmen SSI SCHÄFER.",
+      "einsatz": [],
+      "bild": null,
+      "website": "https://www.ssi-schaefer.com/de-de",
+      "orte": [
+        [
+          "uebersicht",
+          "logistik"
+        ]
+      ]
+    },
+    {
+      "id": "shop",
+      "art": "geschwister",
+      "einheit": null,
+      "name": "SCHÄFER SHOP",
+      "satz": "Büro- und Betriebsbedarf zum Bestellen liefert der eigenständige B2B-Versandhändler SCHÄFER SHOP.",
+      "einsatz": [],
+      "bild": null,
+      "website": "https://www.schaefer-shop.de/",
+      "orte": [
+        [
+          "stadt",
+          "shop"
+        ]
+      ]
+    }
+  ]
+}

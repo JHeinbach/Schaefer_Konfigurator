@@ -1,6 +1,6 @@
 # Konfigurator Betriebseinrichtung (produktreif)
 
-Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen produktreif wird – heute mit dem Kleiderspind BA26. Alles, was nur zu ihm gehört, liegt hier. Andere Bereiche (Raumplaner, IT-Racks, Kundenportal, Mitarbeiterbereich, allgemeiner Konfigurator) sind davon abgesetzt: Die Seite verlinkt sie nicht, sie sind nur per Direktlink erreichbar. Einzige Ausnahme ist der Raumplaner in der **Vertriebsansicht**.
+Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen produktreif wird – heute mit dem Kleiderspind BA26. Alles, was nur zu ihm gehört, liegt hier. Andere Bereiche (Raumplaner, IT-Racks, Kundenportal, Mitarbeiterbereich, allgemeiner Konfigurator) sind davon abgesetzt: Die Seite verlinkt sie nicht, sie sind nur per Direktlink erreichbar. Ausnahmen: der Raumplaner in der **Vertriebsansicht** und die **SCHÄFER Produktwelt** (`/welt`, Kopf und Fuß), die wiederum auf alle Konfiguratoren führt.
 
 ## Adressen
 
@@ -28,7 +28,7 @@ Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/c
 
 ## Regeln
 
-- Keine Links zu anderen Bereichen in Kundenansicht und Fuß; Raumplaner und KI nur in der Vertriebsansicht (`html[data-modus="vertrieb"]`).
+- Keine Links zu anderen Bereichen in Kundenansicht und Fuß außer zur Produktwelt `/welt`; Raumplaner und KI nur in der Vertriebsansicht (`html[data-modus="vertrieb"]`).
 - Ruhige Oberfläche: keine Beschreibungssätze unter Schritten, Merkmalen und Farben; Preise auf Anfrage.
 - Sicherheit: siehe `docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md` – jede neue Schnittstelle bekommt Größenlimit, Drosselung und Eingabeprüfung, bevor sie live geht.
 - Bedienung: `docs/BEDIENUNG.md` Abschnitt 18.

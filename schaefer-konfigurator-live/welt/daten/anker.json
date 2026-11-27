@@ -1,0 +1,169 @@
+{
+ "erzeugt_mit": "welt/blender/rendern.py",
+ "ansichten": {
+  "uebersicht": {
+   "werk": {
+    "x": 0.1193,
+    "y": 0.6111,
+    "sichtbar": true
+   },
+   "betrieb": {
+    "x": 0.44,
+    "y": 0.6127,
+    "sichtbar": true
+   },
+   "rechenzentrum": {
+    "x": 0.4942,
+    "y": 0.3968,
+    "sichtbar": true
+   },
+   "brauerei": {
+    "x": 0.2521,
+    "y": 0.3899,
+    "sichtbar": true
+   },
+   "chemie": {
+    "x": 0.7997,
+    "y": 0.3586,
+    "sichtbar": true
+   },
+   "stadt": {
+    "x": 0.751,
+    "y": 0.5319,
+    "sichtbar": true
+   },
+   "logistik": {
+    "x": 1.1384,
+    "y": 0.5773,
+    "sichtbar": false
+   },
+   "windpark": {
+    "x": 0.4323,
+    "y": 0.1077,
+    "sichtbar": true
+   }
+  },
+  "werk": {
+   "fassade": {
+    "x": 0.3717,
+    "y": 0.8756,
+    "sichtbar": true
+   },
+   "coils": {
+    "x": 0.6849,
+    "y": 0.2872,
+    "sichtbar": true
+   },
+   "zuschnitte": {
+    "x": 0.7868,
+    "y": 0.2561,
+    "sichtbar": true
+   },
+   "keg": {
+    "x": 0.6979,
+    "y": 0.8477,
+    "sichtbar": true
+   },
+   "ibc": {
+    "x": 0.8641,
+    "y": 0.7804,
+    "sichtbar": true
+   },
+   "versand": {
+    "x": 0.4692,
+    "y": 0.4429,
+    "sichtbar": true
+   }
+  },
+  "betrieb": {
+   "umkleide": {
+    "x": 0.2885,
+    "y": 0.6285,
+    "sichtbar": true
+   },
+   "werkstatt": {
+    "x": 0.3694,
+    "y": 0.5254,
+    "sichtbar": true
+   },
+   "umweltschrank": {
+    "x": 0.4599,
+    "y": 0.498,
+    "sichtbar": true
+   },
+   "montage": {
+    "x": 0.4202,
+    "y": 0.5819,
+    "sichtbar": true
+   },
+   "technikraum": {
+    "x": 0.7025,
+    "y": 0.3167,
+    "sichtbar": true
+   },
+   "buero": {
+    "x": 0.296,
+    "y": 0.7317,
+    "sichtbar": true
+   },
+   "microdc": {
+    "x": 0.7941,
+    "y": 0.3404,
+    "sichtbar": true
+   }
+  },
+  "rechenzentrum": {
+   "rackreihe": {
+    "x": 0.3823,
+    "y": 0.4567,
+    "sichtbar": true
+   },
+   "netzraum": {
+    "x": 0.6218,
+    "y": 0.4168,
+    "sichtbar": true
+   },
+   "edge": {
+    "x": 0.8468,
+    "y": 1.0026,
+    "sichtbar": false
+   }
+  },
+  "brauerei": {
+   "keglager": {
+    "x": 0.5441,
+    "y": 0.4653,
+    "sichtbar": true
+   },
+   "biergarten": {
+    "x": 0.3165,
+    "y": 1.0756,
+    "sichtbar": false
+   },
+   "lkw": {
+    "x": 0.9185,
+    "y": 0.7504,
+    "sichtbar": true
+   }
+  },
+  "chemie": {
+   "ibclager": {
+    "x": 0.6104,
+    "y": 0.5486,
+    "sichtbar": true
+   }
+  },
+  "stadt": {
+   "serverraum": {
+    "x": 0.6137,
+    "y": 0.2627,
+    "sichtbar": true
+   },
+   "shop": {
+    "x": 0.761,
+    "y": 0.1738,
+    "sichtbar": true
+   }
+  }
+ }
+}

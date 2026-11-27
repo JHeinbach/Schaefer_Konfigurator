@@ -8,6 +8,7 @@
         datierte Sicherung erhalten (tools/daten-holen.mjs). Alter Ablauf auf Wunsch: KOPIE_BEIM_START=1.
      2. Seitenadressen wie auf Vercel (/ = Konfigurator Betriebseinrichtung/Kleiderspind BA26, /konfigurator, /portal, /intern/…, /zugang, /rack);
         /betriebseinrichtung/… kommt lokal direkt aus dem Ordner betriebseinrichtung/ (auf Vercel kopiert der Build es nach public/)
+        /welt/… (SCHÄFER Produktwelt) kommt lokal direkt aus welt/seite, welt/daten und welt/medien – Videos mit Range-Anfragen
      3. Zugangsschutz für Seiten (wie die Vercel-Middleware), Schnittstellen über server/app.js;
         Hinweisleiste oben auf jeder Seite: welche Daten lokal zu sehen sind
 
@@ -32,6 +33,7 @@ const PUBLIC = path.join(ROOT, 'public');
 const SHARED = path.join(ROOT, 'shared');
 const BE = path.join(ROOT, 'betriebseinrichtung');
 const BE_URL = '/betriebseinrichtung/';
+const WELT = path.join(ROOT, 'welt');
 
 /* ---------------------------------------------------------------------
    1. Start
@@ -69,7 +71,7 @@ function hinweis() {
   return box('#7a5af8', `Lokale Kopie der Online-Daten (Stand ${zeit}) – Änderungen bleiben auf diesem Rechner. Ein neuer Abgleich (npm run daten:holen) legt den bisherigen Stand vorher als Sicherung ab.`);
 }
 function serveHtmlWithHinweis(req, res, page, opts) {
-  const file = page.startsWith(BE_URL) ? path.join(BE, 'seite', page.slice(BE_URL.length)) : path.join(PUBLIC, page);
+  const file = page.startsWith(BE_URL) ? path.join(BE, 'seite', page.slice(BE_URL.length)) : page.startsWith('/welt/') ? path.join(WELT, 'seite', page.slice(6)) : path.join(PUBLIC, page);
   if (!fs.existsSync(file)) return false;
   // Eingebettete Vorschau im Mitarbeiterbereich ohne zweite Hinweisleiste (die Seite darum zeigt sie schon)
   const embedded = /[?&]editorVorschau=1/.test(req.url || '');
@@ -78,6 +80,30 @@ function serveHtmlWithHinweis(req, res, page, opts) {
   if (page.startsWith(BE_URL)) res.setHeader('Content-Security-Policy', seitenCsp(html));   // wie vercel.json
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(req.method === 'HEAD' ? undefined : html);
+  return true;
+}
+
+/* Produktwelt: Seite, Daten, Medien; Videos in Teilstücken (Range), damit Springen und Schleifen wie auf dem CDN funktionieren */
+function serveWelt(req, res, pathname, opts) {
+  if (pathname === '/welt' || pathname === '/welt/') return serveHtmlWithHinweis(req, res, '/welt/index.html', opts);
+  const rest = pathname.slice('/welt'.length);
+  const [ordner, wurzel] = rest.startsWith('/daten/') ? ['/daten', path.join(WELT, 'daten')] : rest.startsWith('/medien/') ? ['/medien', path.join(WELT, 'medien')] : ['', path.join(WELT, 'seite')];
+  const rel = rest.slice(ordner.length);
+  if (path.extname(rel) !== '.mp4') return serveStatic(req, res, wurzel, rel, opts);
+  const datei = path.resolve(wurzel, '.' + path.posix.normalize('/' + decodeURIComponent(rel)));
+  if (!datei.startsWith(wurzel + path.sep) || !fs.existsSync(datei)) return false;
+  const groesse = fs.statSync(datei).size;
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+  securityHeaders(res, opts);
+  if (!m) {
+    res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': groesse, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600' });
+    if (req.method === 'HEAD') res.end(); else fs.createReadStream(datei).pipe(res);
+    return true;
+  }
+  const von = m[1] ? Number(m[1]) : Math.max(0, groesse - Number(m[2]));
+  const bis = m[1] && m[2] ? Math.min(Number(m[2]), groesse - 1) : groesse - 1;
+  res.writeHead(206, { 'Content-Type': 'video/mp4', 'Content-Length': bis - von + 1, 'Content-Range': `bytes ${von}-${bis}/${groesse}`, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600' });
+  if (req.method === 'HEAD') res.end(); else fs.createReadStream(datei, { start: von, end: bis }).pipe(res);
   return true;
 }
 
@@ -99,6 +125,7 @@ const server = http.createServer(async (req, res) => {
     if (isRackPath(pathname)) { await handleApi(req, res); return; }
     if (pageFor(pathname) === '/konfigurator.html' && needsBuild()) buildKonfigurator({ quiet: true });
     if (pageFor(pathname) && serveHtmlWithHinweis(req, res, pageFor(pathname), opts)) return;
+    if ((pathname === '/welt' || pathname.startsWith('/welt/')) && serveWelt(req, res, pathname, opts)) return;
     if (pathname.startsWith('/shared/') && serveStatic(req, res, SHARED, pathname.slice(7), opts)) return;
     if (pathname.startsWith(BE_URL + 'gemeinsam/') && serveStatic(req, res, path.join(BE, 'gemeinsam'), pathname.slice(BE_URL.length + 9), opts)) return;
     if (pathname.startsWith(BE_URL) && serveStatic(req, res, path.join(BE, 'seite'), pathname.slice(BE_URL.length - 1), opts)) return;

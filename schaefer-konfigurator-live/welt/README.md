@@ -1,0 +1,51 @@
+# SCHÄFER Produktwelt (`/welt`)
+
+Eigenständiges Projekt: eine vorgerenderte 3D-Landschaft im Siegerland, in der alle Geschäftsbereiche der SCHÄFER-Gruppe zu sehen sind – Betriebseinrichtungen, IT-Systems, Container Systems (KEG, IBC), Lochbleche, EMW Stahl-Service-Center, dazu eine kurze Erwähnung von SSI SCHÄFER und SCHÄFER SHOP. Besucher fliegen in Bereiche (Werk, Produktion & Werkstatt, Rechenzentrum, Brauerei, Chemie, Stadt), klicken Produkte an und kommen direkt in den passenden Konfigurator (Kleiderspind `/kleiderspind`, IT-Racks `/rack?p=…`) oder auf die Website des Geschäftsbereichs.
+
+Die Konfiguratoren selbst bleiben unverändert; sie verlinken nur auf `/welt`.
+
+## Aufbau
+
+| Pfad | Was |
+|---|---|
+| `seite/` | Die Seite: `index.html`, `css/welt.css` (SCHÄFER-Linie wie die Konfiguratoren), `js/welt.js` (Navigation, Hotspots, Tafel, Produktfinder), `js/spieler.js` (nahtlose Fahrten und Schleifen), `bilder/` |
+| `daten/welt.json` | Inhalte: Geschäftsbereiche, Bereiche der Welt, Produkte mit Einsatzorten, Konfigurator- und Website-Links |
+| `daten/anker.json` | **Erzeugt** von `rendern.py anker`: Lage jedes Hotspots in jeder Ansicht (0…1) |
+| `daten/quellen-schaefer.json` | Recherche der offiziellen Websites (Quelle für Texte, nicht ausgeliefert) |
+| `medien/` | **Erzeugt** von `werkzeuge/medien.mjs`: Standbilder (WebP/AVIF), Fahrten und Schleifen (MP4, 2560 und 1280 breit), `medien.json` |
+| `blender/` | Szene als Skripte: `karte.py` (Gelände, Fluss, Straßen, Bezirke, Verkehr), `ansichten.py` (Licht, Bestückung, Kameras, Hotspot-Anker), `welt.py` (Szene bauen), `rendern.py` (Bilder, Fahrten, Hotspots), `SPEC.md` (Vertrag für Bausteine) |
+| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt` |
+| `werkzeuge/medien.mjs` | Renderbilder → weboptimierte Bilder/Videos + Manifest (Test: `tests/welt-medien.test.mjs`) |
+
+`.blend`-Dateien und Einzelbilder (`welt/.render/`) sind nicht eingecheckt – sie entstehen jederzeit neu aus den Skripten.
+
+## Neu erzeugen
+
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+# 1. Bausteine (nur wenn ein Skript geändert wurde)
+$B -b --factory-startup --python welt/blender/assets/lkw/lkw.py        # usw. für werk, rechenzentrum, branchen, betrieb, stadt
+# 2. Gesamtszene
+$B -b --factory-startup --python welt/blender/welt.py
+# 3. Hotspots, Bilder, Fahrten, Schleifen (Cycles, GPU)
+$B -b welt/blender/welt.blend --python welt/blender/rendern.py -- alles
+# 4. Weboptimieren
+node welt/werkzeuge/medien.mjs
+```
+
+Einzeln: `rendern.py -- standbild werk`, `-- schleife uebersicht`, `-- fahrt rechenzentrum`, `-- anker`; Probe in klein: `--vorschau`.
+
+## Wie die Bewegung nahtlos wird
+
+- Alles Bewegte (Lkw, Autos, Windräder, Lüfter) ist periodisch in 12 s (`karte.SCHLEIFE_S`). Fahrzeuge fahren in Mustern, deren Länge Tempo × 12 s ist.
+- Hinfahrt endet zur Zeit 0 → erstes Bild der Bezirksschleife ist das letzte Bild der Fahrt (harter Schnitt, unsichtbar).
+- Rückfahrt endet bei 3 s → die Übersichtsschleife startet dort (`spieler.js`, `FAHRT_S`).
+- Beim Heranfliegen hebt sich das Dach der Gebäude ab und blendet aus (Aufschnitt), beim Wegfliegen kommt es zurück.
+
+## Inhalte pflegen
+
+Texte, Produkte, Einsatzorte und Links stehen in `daten/welt.json`. Ein Einsatzort ist `[Bereich, Anker]`; den Anker legt `blender/ansichten.py` (`ANKER`) über Objektnamen fest. Neuer Hotspot: Anker ergänzen → `rendern.py -- anker` → Eintrag in `welt.json`.
+
+## Ausliefern
+
+`npm run build` kopiert `seite/`, `daten/welt.json`, `daten/anker.json` und `medien/` nach `public/welt/` (Vercel: Adresse `/welt`). Lokal liefert `server/local.js` die Welt direkt aus diesem Ordner, Videos mit Range-Anfragen.

@@ -25,7 +25,7 @@ const SKIP_ROOT = new Set(['data/pglite', 'data/uploads']);
 const GENERATED = new Set(['public/konfigurator.html', 'public/version.json']);
 const EXT = new Set(['.js', '.mjs', '.ts', '.html', '.css', '.json', '.md', '.yml', '.sql']);
 // Dateien, die einen Kopfkommentar mit Inhaltsverzeichnis haben müssen
-const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator|betriebseinrichtung)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
+const NEEDS_TOC = f => /^(server|shared|tools|api|tests|public\/assets\/js|konfigurator|betriebseinrichtung|welt\/seite|welt\/werkzeuge)\/.*\.(m?js)$/.test(f) || f === 'middleware.js';
 
 /* 1. Dateien sammeln */
 function files(dir = ROOT, rel = '') {
