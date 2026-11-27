@@ -847,6 +847,65 @@ def umrisse_2d(coll):
     return out
 
 
+def grundriss(name):
+    """Grundriss (x0, y0, x1, y1) einer Baustein-Sammlung in ihren eigenen Koordinaten."""
+    c = lade(name)
+    pk = [o.matrix_world @ Vector(co) for o in c.all_objects if o.type == 'MESH' for co in o.bound_box]
+    if not pk:
+        return (-5, -5, 5, 5)
+    return (min(p.x for p in pk), min(p.y for p in pk), max(p.x for p in pk), max(p.y for p in pk))
+
+
+def bezirksbebauung():
+    """Lücken innerhalb der Bezirke mit Gebäuden schließen (Blockrand an Wegen und Plätzen, Front zur Kamera)."""
+    rnd = random.Random(67)
+    anzahl = 0
+    for kenn, (typen, hoechstens, abstand) in getattr(A, 'BEZIRKSBEBAUUNG', {}).items():
+        coll = bpy.data.collections.get('bezirk_' + kenn)
+        if not coll:
+            continue
+        typen = [t for t in typen if t in _geladen or baustein_datei(t)]
+        if not typen:
+            continue
+        maße = {t: grundriss(t) for t in typen}
+        boxen = [b for b in umrisse_2d(coll) if (b[2] - b[0]) * (b[3] - b[1]) > 4]
+        (mx, my), (hx, hy) = K.BEZIRKE[kenn]['mitte'], K.BEZIRKE[kenn]['halb']
+        flaechen = [(mx + a, my + b, mx + c, my + d) for (a, b, c, d, _) in A.FLAECHEN.get(kenn, [])]
+        # Kandidaten: zuerst nah an Wegen/Plätzen (Blockrand), dann der Rest
+        kand = []
+        y = my - hy + 8
+        while y < my + hy - 8:
+            x = mx - hx + 8
+            while x < mx + hx - 8:
+                naehe = min([min(abs(x - f[0]), abs(x - f[2]), abs(y - f[1]), abs(y - f[3])) for f in flaechen] + [99])
+                kand.append((naehe + rnd.uniform(0, 12), x, y))
+                x += 4.0
+            y += 4.0
+        kand.sort()
+        plaetze = 0
+        for _, x, y in kand:
+            if plaetze >= hoechstens:
+                break
+            t = rnd.choice(typen)
+            dreh = rnd.choice((0, 0, 0, 90, -90))
+            g = maße[t]
+            if dreh:
+                g = (-g[3], g[0], -g[1], g[2]) if dreh == 90 else (g[1], -g[2], g[3], -g[0])
+            b = (x + g[0], y + g[1], x + g[2], y + g[3])
+            if b[0] < mx - hx + 4 or b[2] > mx + hx - 4 or b[1] < my - hy + 4 or b[3] > my + hy - 4:
+                continue
+            if any(b[0] - abstand < o[2] and o[0] < b[2] + abstand and b[1] - abstand < o[3] and o[1] < b[3] + abstand for o in boxen):
+                continue
+            if any(b[0] - 2 < f[2] and f[0] < b[2] + 2 and b[1] - 2 < f[3] and f[1] < b[3] + 2 for f in flaechen):
+                continue
+            instanz(t, (x, y, K.bezirk_hoehe(kenn) + 0.02), dreh, coll, 1.0, f'{kenn}_fuell{plaetze}')
+            boxen.append(b)
+            plaetze += 1
+        anzahl += plaetze
+        print(f'  Bezirksbebauung {kenn}: {plaetze}')
+    return anzahl
+
+
 def bezirksgruen():
     """Freie Rasenflächen innerhalb der Bezirke mit Bäumen und Büschen füllen (wie eine belebte, grüne Stadt)."""
     rnd = random.Random(53)
@@ -1203,6 +1262,7 @@ def main():
     baue_landschaft()
     print('Produktwelt: Bezirke …')
     bestuecke_bezirke()
+    bezirksbebauung()
     bezirksgruen()
     print('Produktwelt: Bahn …')
     baue_bahn()

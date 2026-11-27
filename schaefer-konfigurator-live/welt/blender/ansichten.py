@@ -28,13 +28,19 @@ BESTUECKUNG = {
         ('lkw_sattelzug_it', -1.5, 12, 90, {'id': 'lkw1'}),
         ('lkw_sattelzug_be', -1.5, 26, 90, {'id': 'lkw2'}),
         ('lkw_sattelzug_werke', 112, 32, 0, {'id': 'lkw3'}),
-    ] + [('keg_palette', -2 + (i % 10) * 1.5, -30 - (i // 10) * 1.3, 0, {'id': f'kegp{i}'}) for i in range(50)]
-      + [('ibc_stapel', 26 + (i % 8) * 1.5, -30 - (i // 8) * 1.4, 0, {'id': f'ibc{i}'}) for i in range(40)]
-      + [('coil', 64 + (i % 8) * 2.3, -8 - (i // 8) * 2.6, 90, {'id': f'coil{i}'}) for i in range(32)]
-      + [('blechpaket', 64 + (i % 6) * 3.2, -32 - (i // 6) * 1.8, 0, {'id': f'blech{i}'}) for i in range(18)]
-      + [('gabelstapler', x, y, r, {'id': f'stapler{i}'}) for i, (x, y, r) in enumerate([(16, -24, 80), (52, -20, 200), (40, -50, 20)])]
-      + [('lkw_sattelzug_it', 20 + i * 5, -64, 180, {'id': f'park{i}'}) for i in range(3)]
-      + [(f'pkw_{1 + i % 4}', -112 + i * 3.0, -78, 0, {'id': f'pkw{i}'}) for i in range(12)],
+        ('stahl_service', 106, -37, 90, {'id': 'stahl2'}),
+    ] + [('keg_palette', -32 + (i % 16) * 1.5, -28 - (i // 16) * 1.3, 0, {'id': f'kegp{i}'}) for i in range(160)]
+      + [('keg_palette', -32 + (i % 16) * 1.5, -28 - (i // 16) * 1.3, 0, {'id': f'kegq{i}', 'z': 0.30 + 1.42}) for i in range(64)]
+      + [('ibc_stapel', 4 + (i % 20) * 1.5, -28 - (i // 20) * 1.4, 0, {'id': f'ibc{i}'}) for i in range(200)]
+      + [('coil', 44 + (i % 15) * 2.3, -8 - (i // 15) * 2.6, 90, {'id': f'coil{i}'}) for i in range(120)]
+      + [('blechpaket', 44 + (i % 11) * 3.2, -34 - (i // 11) * 1.8, 0, {'id': f'blech{i}'}) for i in range(66)]
+      + [('gabelstapler', x, y, r, {'id': f'stapler{i}'}) for i, (x, y, r) in enumerate(
+          [(16, -24, 80), (52, -20, 200), (40, -50, 20), (-12, -46, 120), (-30, -22, 270), (70, -48, 300), (84, -20, 160)])]
+      + [((('lkw_sattelzug_it', 'lkw_sattelzug_werke', 'lkw_sattelzug_be', 'lkw_keg')[i % 4]), -24 + i * 5.2, -68, 180, {'id': f'park{i}'}) for i in range(16)]
+      + [((('lkw_sattelzug_werke', 'lkw_sattelzug_it')[i % 2]), -96 + i * 6.5, 62, 0, {'id': f'rampe{i}'}) for i in range(12)]
+      + [((('lkw_sattelzug_werke', 'lkw_keg')[i % 2]), 34 + i * 6.5, 62, 0, {'id': f'rampe_s{i}'}) for i in range(10)]
+      + [(f'pkw_{1 + i % 4}', -112 + (i % 14) * 3.0, -78 + (i // 14) * 5.5, 0 if i // 14 == 0 else 180, {'id': f'pkw{i}'}) for i in range(28)]
+      + [(f'mensch_{1 + i % 6}', -70 + (i * 37) % 150, -55 + (i * 23) % 40, i * 59, {'id': f'mensch{i}'}) for i in range(14)],
     'betrieb': [
         ('fabrik', 0, 12, 0, {'echt': True, 'id': 'fabrik'}),
         ('micro_dc', 44, 18, 90, {'echt': True, 'id': 'microdc'}),
@@ -103,6 +109,13 @@ BESTUECKUNG = {
     ],
     'flughafen': [
         ('flughafen', 0, 40, 0, {'echt': True, 'id': 'fh'}),
+        ('flugzeug_regional', -84, -93, 0, {'id': 'flieger_a01'}),
+        ('flugzeug_regional', -6, -93, 0, {'id': 'flieger_a03'}),
+        ('vorfeldfahrzeuge', -100, -90, 0, {'id': 'vorfeld_a01'}),
+        ('vorfeldfahrzeuge', 20, -97, 9, {'id': 'vorfeld_a03'}),
+        ('flugzeug_regional', -330, -31, 90, {'id': 'rollend'}),
+        ('flugzeug_business', -580, 40, 90, {'id': 'startbereit'}),
+        ('flugzeug_business', -160, -55, 30, {'id': 'vorfeld_jet'}),
     ],
     'logistik': [
         ('logistik', 0, 0, 0, {'id': 'logistik'}),
@@ -172,6 +185,11 @@ MENSCHEN = 160
 # Anteil der freien Rasenfläche je Bezirk, der mit Bäumen und Büschen bepflanzt wird
 # Bogenbrücken über den Fluss: (x, y, Drehung°) – Deck 3 m über dem Wasser
 BRUECKEN_DESIGN = [(420, 208, 0), (-200, 200, 0)]
+# Lücken in Bezirken mit Gebäuden schließen: Bezirk → (Bausteine, höchstens, Mindestabstand m)
+BEZIRKSBEBAUUNG = {
+    'stadt': (['geschaeftshaus_1', 'geschaeftshaus_2', 'geschaeftshaus_3', 'eckhaus', 'mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5',
+               'buero_2', 'hotel', 'reihenhaus_zeile'], 80, 3.0),
+}
 BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35, 'betrieb': 0.45, 'rechenzentrum': 0.4}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
