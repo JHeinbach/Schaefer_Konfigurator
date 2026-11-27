@@ -113,6 +113,7 @@ function hervorheben(id) {
 
 /* ---------- 4. Navigation ---------- */
 function adresse(ersetzen) {
+  if (location.hash && !location.hash.startsWith('#/') && ersetzen) return;
   const h = S.ansicht === 'uebersicht' && !S.offen ? '#/' : `#/${S.ansicht}${S.offen ? '/' + S.offen : ''}`;
   if (location.hash !== h) history[ersetzen ? 'replaceState' : 'pushState'](null, '', h);
   document.title = S.ansicht === 'uebersicht' ? 'SCHÄFER Produktwelt – wo unsere Produkte zum Einsatz kommen' : `${name(S.ansicht)} – SCHÄFER Produktwelt`;
@@ -157,12 +158,17 @@ function mittig(punkt) {
 }
 
 function ausAdresse() {
+  if (!location.hash.startsWith('#/')) return [S.ansicht, S.offen];   // Sprungmarken wie #bereiche gehören der Seite
   const [ziel = 'uebersicht', punkt = null] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   const z = BEZIRKE[ziel] ? ziel : (PUNKTE[ziel] ? (PUNKTE[ziel].orte[0] || ['uebersicht'])[0] : 'uebersicht');
   const p = PUNKTE[punkt] ? punkt : (PUNKTE[ziel] ? ziel : null);
   return [z, p];
 }
-addEventListener('popstate', () => { const [z, p] = ausAdresse(); fliegen(z, p, { ohneAdresse: true }); });
+addEventListener('popstate', () => {
+  if (!location.hash.startsWith('#/') && location.hash) return;
+  const [z, p] = ausAdresse();
+  fliegen(z, p, { ohneAdresse: true });
+});
 
 function pfad() {
   const el = $('#pfad');
