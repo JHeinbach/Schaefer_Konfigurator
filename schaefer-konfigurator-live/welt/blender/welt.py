@@ -1039,9 +1039,12 @@ def baue_wald():
                 p *= 0.15
             if rnd.random() > p:
                 continue
+            hz = H(px, py)
+            if hz < 0.9:                      # unter Wasser oder am Strand: keine Bäume
+                continue
             nadel = m > 0.35 and rnd.random() < 0.72 or (m <= 0.35 and rnd.random() < 0.2)
             t = (3 if nadel else 0) + rnd.randint(0, 2)
-            pts.append((px, py, H(px, py) - 0.3))
+            pts.append((px, py, hz - 0.3))
             typ.append(t)
             skala.append(rnd.uniform(0.78, 1.22))
             dreh.append(rnd.uniform(0, math.tau))
