@@ -10,10 +10,12 @@
 # =====================================================================
 
 # ---------- 1. Licht ----------
-SONNE_HOEHE = 47.0        # Grad über dem Horizont
+SONNE_HOEHE = 47.9        # Grad über dem Horizont (= Sonnenstand im Himmels-HDRI)
 SONNE_DREHUNG = 212.0     # Richtung zur Sonne (0 = Norden, im Uhrzeigersinn) – Südwesten
 SONNE_STAERKE = 3.1
-HIMMEL_STAERKE = 0.6
+HIMMEL_STAERKE = 1.0
+HIMMEL_HDRI = 'kloofendal_48d_partly_cloudy_puresky'   # Poly Haven (assets/polyhaven/holen.py)
+HIMMEL_KAPPE = 40.0       # Sonnenscheibe im HDRI kappen (die Lampe macht die Schatten)
 BELICHTUNG = 0.08
 DUNST = 0.3
 DUNST_FARBE = '#d3e2ef'
@@ -193,8 +195,8 @@ MENSCHEN = 160
 BRUECKEN_DESIGN = [(420, 208, 0), (-200, 200, 0)]
 # Lücken in Bezirken mit Gebäuden schließen: Bezirk → (Bausteine, höchstens, Mindestabstand m)
 BEZIRKSBEBAUUNG = {
-    'stadt': (['geschaeftshaus_1', 'geschaeftshaus_2', 'geschaeftshaus_3', 'eckhaus', 'mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5',
-               'buero_2', 'hotel', 'reihenhaus_zeile'], 80, 3.0),
+    'stadt': ([f'altbau_{i}' for i in range(1, 11)] + ['neubau_1', 'neubau_2', 'buero_glas_1', 'buero_glas_2']
+              + ['geschaeftshaus_1', 'geschaeftshaus_2', 'geschaeftshaus_3', 'eckhaus', 'buero_2', 'hotel'], 90, 2.0),
 }
 BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35, 'betrieb': 0.45, 'rechenzentrum': 0.4}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 

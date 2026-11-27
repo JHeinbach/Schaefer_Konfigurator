@@ -277,6 +277,33 @@ def fahrzeuge():
     return out
 
 
+# Züge auf der Bahnstrecke: je Gleis ein Zug pro Musterlänge (tempo × Schleife), Wagen einzeln am Gleis geführt
+ZUEGE = [
+    {'versatz': -2.25, 'richtung': 1, 'tempo': 42.0, 'ab': 0.0, 'wagen': [('zw_personen', 25.0)] * 6},
+    {'versatz': 2.25, 'richtung': -1, 'tempo': 30.0, 'ab': 90.0,
+     'wagen': [('zw_lok', 19.0)] + [('zw_container', 18.0), ('zw_container', 18.0), ('zw_coils', 18.0)] * 4},
+]
+
+
+def zuege():
+    """Alle Zugwagen als Fahrzeuge (strasse = 'bahn'); Ursprung je Wagen am hinteren Ende, Wagen zeigt nach vorn."""
+    out = []
+    L = Linie(BAHN).L
+    for g, z in enumerate(ZUEGE):
+        P = z['tempo'] * SCHLEIFE_S
+        n = int(math.ceil(L / P))
+        for k in range(n):
+            vorne = k * P + z['ab']
+            lauf = 0.0
+            for j, (sammlung, laenge) in enumerate(z['wagen']):
+                lauf += laenge
+                out.append({'name': f'zug_{g}_{k:02d}_{j:02d}', 'sammlung': sammlung, 'strasse': 'bahn', 'spur': g,
+                            's0': vorne - lauf, 'tempo': z['tempo'], 'versatz': z['versatz'], 'richtung': z['richtung'],
+                            'kreis': n * P, 'L': L})
+                lauf += 0.8
+    return out
+
+
 def fahrzeug_lage(fz, linie, zeit):
     """Lage (x, y, Winkel, sichtbar) eines Fahrzeugs zur Zeit in Sekunden."""
     s = (fz['s0'] + fz['tempo'] * zeit) % fz['kreis']

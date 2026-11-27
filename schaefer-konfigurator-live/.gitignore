@@ -31,3 +31,7 @@ welt/.render/
 public/welt/
 welt/blender/__pycache__/
 welt/blender/assets/*/vorschau/
+
+# Poly-Haven-Downloads (holen.py lädt sie je Gerät)
+welt/blender/assets/polyhaven/*/
+welt/blender/assets/realbaum/texturen/
