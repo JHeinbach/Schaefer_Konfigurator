@@ -520,6 +520,15 @@ def echte_kopie(name, ort, dreh_grad, coll, praefix):
         else:
             neu.parent = wurzel
             neu.matrix_parent_inverse = Matrix.Identity(4)
+        # Abhängigkeiten (z. B. Kranseile „Stretch To“, Hooks) auf die Kopien umbiegen, nicht auf die Bibliothek
+        for c in neu.constraints:
+            for attr in ('target', 'pole_target'):
+                if getattr(c, attr, None) in zuordnung:
+                    setattr(c, attr, zuordnung[getattr(c, attr)])
+        for m in neu.modifiers:
+            for attr in ('object', 'target', 'mirror_object', 'offset_object', 'start_cap', 'end_cap'):
+                if getattr(m, attr, None) in zuordnung:
+                    setattr(m, attr, zuordnung[getattr(m, attr)])
     return wurzel
 
 
