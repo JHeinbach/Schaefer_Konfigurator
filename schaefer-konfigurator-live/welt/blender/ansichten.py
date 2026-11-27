@@ -66,7 +66,7 @@ BESTUECKUNG = {
         ('klinik', -158, 85, 0, {'echt': True, 'id': 'klinik'}),
         ('kirche', -60, 100, 0, {'id': 'kirche'}),
         ('rathaus', 20, 95, 0, {'id': 'rathaus'}),
-        ('wohnhaus_lochblech', 100, 95, 0, {'echt': True, 'id': 'wohnhaus'}),
+        ('wohnhaus_lochblech', 100, 85, 0, {'echt': True, 'id': 'wohnhaus'}),
         ('buero_1', 180, 95, 0, {'echt': True, 'id': 'buero1'}),
         ('schule', -170, -10, 0, {'id': 'schule'}),
         ('buero_3', 115, 0, 0, {'id': 'buero3'}),
@@ -75,6 +75,9 @@ BESTUECKUNG = {
         ('schwimmbad', -60, -95, 0, {'echt': True, 'id': 'schwimmbad'}),
         ('freibad', 70, -90, 0, {'id': 'freibad'}),
         ('parkhaus_lochblech', 185, -92, 0, {'echt': True, 'id': 'parkhaus'}),
+        ('mfh_2', -205, 122, 0, {'id': 'mfh_n1'}), ('mfh_4', 205, 0, 90, {'id': 'mfh_o1'}), ('mfh_1', 205, -40, 90, {'id': 'mfh_o2'}),
+        ('mfh_3', -215, -55, 90, {'id': 'mfh_w1'}), ('buero_2', 82, -28, 0, {'id': 'buero_s'}), ('mfh_5', -10, -128, 0, {'id': 'mfh_s1'}),
+        ('kita', -60, -40, 0, {'id': 'kita'}), ('hotel', 75, 122, 0, {'id': 'hotel'}), ('mfh_1', 120, 125, 0, {'id': 'mfh_n2'}),
     ] + [(f'baum_strasse_{1 + i % 2}', -215 + i * 15, 52, i * 37, {'id': f'allee{i}'}) for i in range(30) if abs(-215 + i * 15 + 115) > 10 and abs(-215 + i * 15 - 150) > 10]
       + [(f'baum_buche_{1 + i % 3}', x, y, i * 53, {'id': f'park{i}', 'skala': 0.7}) for i, (x, y) in enumerate(
           [(-30, -22), (50, -22), (-30, 18), (50, 18), (10, -26), (-215, -130), (215, -130), (-215, 130), (220, 40), (140, -135)])]
