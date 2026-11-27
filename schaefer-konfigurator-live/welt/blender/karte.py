@@ -45,8 +45,8 @@ STRASSEN = {
     'west': ([(-440, -1200), (-440, -335), (-445, -60), (-440, 110), (-440, 212), (-440, 330), (-440, 500), (-480, 600),
               (-950, 640), (-1300, 1200), (-1600, 2200)], 9.0,
              [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
-    'ost': ([(288, -1200), (288, -335), (288, -60), (288, 110), (270, 212), (265, 330), (265, 500), (300, 600), (760, 630),
-             (1000, 1200), (1200, 2200)], 9.0,
+    'ost': ([(288, -1200), (288, -335), (288, -60), (288, 110), (270, 212), (265, 330), (265, 500), (300, 600), (700, 662),
+             (1150, 615), (1700, 568), (2600, 610)], 9.0,
             [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
     'flughafenstrasse': ([(-470, 600), (-300, 628), (-150, 640)], 8.0, []),
 }
@@ -67,7 +67,11 @@ BEZIRKE = {
     'chemie':        {'mitte': (390, 380), 'halb': (95, 80), 'dreh': 0, 'belag': None},
     'flughafen':     {'mitte': (-100, 790), 'halb': (720, 140), 'dreh': 0, 'belag': None, 'hoehe': 80.0},
 }
-WINDPARK = [(-520, 1060), (-200, 1110), (120, 1080), (440, 1130), (760, 1050), (-840, 1100)]
+WINDPARK = [(-560, 1080), (-260, 1120), (-860, 1060), (1250, 1180), (1550, 1080), (1850, 1200), (1450, 1380), (2050, 1350),
+            (1750, 1500)]
+# See im Nordosten (Ellipse: Mitte, Halbachsen) – offener Horizont mit Wasser wie an der Küste
+SEE = ((1700.0, 1500.0), 1400.0, 850.0)
+KUESTE_Y = 1900.0   # Nordküste: dahinter offenes Wasser bis zum Horizont
 
 
 # ---------- 4. Linien-Hilfen ----------
@@ -165,7 +169,9 @@ def huegel_maske(x, y):
     """0 im flachen Tal, 1 an den Hängen. Tal elliptisch, nach Norden weiter offen (Windpark-Hügel)."""
     dx, dy = x / 1150.0, (y - 150) / (600.0 if y < 150 else 560.0)
     d = math.sqrt(dx * dx + dy * dy)
-    return _smooth(0.86, 1.32, d)
+    (sx, sy), srx, sry = SEE
+    sd = math.hypot((x - sx) / srx, (y - sy) / sry)
+    return _smooth(0.86, 1.32, d) * _smooth(1.08, 1.75, sd) * (1 - _smooth(KUESTE_Y - 700, KUESTE_Y - 100, y))   # flach zu See und Küste
 
 
 def hoehe(x, y, rauschen=None):
@@ -198,6 +204,18 @@ def hoehe(x, y, rauschen=None):
         bett = -4.2 + 3.5 * _smooth(FLUSS_BREITE / 2 - 4, FLUSS_BREITE / 2 + 26, fd)
         k = _smooth(FLUSS_BREITE / 2, 70, fd)
         h = min(h, bett * (1 - k) + h * k)
+    # See: Seegrund unter Wasser, flacher Strand am Ufer
+    (sx, sy), srx, sry = SEE
+    sd = math.hypot((x - sx) / srx, (y - sy) / sry)
+    if sd < 1.14:
+        k = _smooth(0.97, 1.14, sd)
+        strand = 0.6 + (sd - 1.0) * 30.0
+        h = min(h, (-7.0 * (1 - _smooth(0.9, 1.0, sd)) + (-1.0) * _smooth(0.9, 1.0, sd)) * (1 - k) + max(strand, min(h, 4.0)) * k) if sd < 1.0 else h * k + min(h, 0.8 + (sd - 1.0) * 20) * (1 - k)
+    # Offenes Meer im Norden: die Hügel fallen zur Küste ab, Wasser bis zum Horizont
+    kueste = KUESTE_Y + rauschen(x / 600.0 - 5, 3.3) * 140
+    if y > kueste - 260:
+        k = _smooth(kueste - 260, kueste + 40, y)
+        h = h * (1 - k) + min(h, -7.0) * k if y > kueste else h * (1 - 0.85 * k) + 0.6 * k
     # Hafenbecken
     for (x0, y0, x1, y1) in BECKEN:
         ex = max(0.0, x0 - x, x - x1)
@@ -206,6 +224,11 @@ def hoehe(x, y, rauschen=None):
         if e < 6:
             h = min(h, -4.2 + 4.45 * _smooth(0, 6, e))
     return h
+
+
+def im_see(x, y, rand=0.0):
+    (sx, sy), srx, sry = SEE
+    return math.hypot((x - sx) / (srx + rand), (y - sy) / (sry + rand)) < 1.0
 
 
 def im_becken(x, y, rand=0.0):
@@ -223,10 +246,10 @@ VERKEHR_MUSTER = {
     ('autobahn', 1): [('pkw_3', 30), ('pkw_1', 120), ('transporter', 210), ('pkw_2', 300)],
     ('autobahn', 2): [('pkw_4', 20), ('pkw_2', 110), ('pkw_1', 200), ('pkw_3', 290)],
     ('autobahn', 3): [('lkw_sattelzug_be', 0), ('pkw_1', 80), ('lkw_sattelzug_werke', 170), ('pkw_3', 260)],
-    ('hauptstrasse', 0): [('transporter', 0), ('pkw_3', 60), ('pkw_1', 115)],
-    ('hauptstrasse', 1): [('pkw_2', 10), ('lkw_keg', 80), ('pkw_4', 140)],
+    ('hauptstrasse', 0): [('transporter', 0), ('pkw_3', 60), ('bus', 88), ('pkw_1', 115)],
+    ('hauptstrasse', 1): [('pkw_2', 10), ('bus', 42), ('lkw_keg', 80), ('pkw_4', 140)],
     ('nordstrasse', 0): [('pkw_1', 0), ('lkw_sattelzug_it', 70)],
-    ('nordstrasse', 1): [('pkw_4', 30), ('pkw_2', 110)],
+    ('nordstrasse', 1): [('pkw_4', 30), ('bus', 70), ('pkw_2', 110)],
     ('west', 0): [('lkw_sattelzug_werke', 0), ('pkw_3', 90)],
     ('west', 1): [('pkw_1', 40), ('transporter', 120)],
     ('ost', 0): [('pkw_2', 10), ('lkw_keg', 100)],

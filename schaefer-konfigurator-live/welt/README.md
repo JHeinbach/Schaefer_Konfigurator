@@ -14,7 +14,7 @@ Die Konfiguratoren selbst bleiben unverändert; sie verlinken nur auf `/welt`.
 | `daten/quellen-schaefer.json` | Recherche der offiziellen Websites (Quelle für Texte, nicht ausgeliefert) |
 | `medien/` | **Erzeugt** von `werkzeuge/medien.mjs`: Standbilder (WebP/AVIF), Fahrten und Schleifen (MP4, 2560 und 1280 breit), `medien.json` |
 | `blender/` | Szene als Skripte: `karte.py` (Gelände, Fluss, Straßen, Bezirke, Verkehr), `ansichten.py` (Licht, Bestückung, Kameras, Hotspot-Anker), `welt.py` (Szene bauen), `rendern.py` (Bilder, Fahrten, Hotspots), `SPEC.md` (Vertrag für Bausteine) |
-| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt` |
+| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt`, `stadt2`, `freizeit`, `stadion`, `hafen`, `flughafen`, `design`, `stadtleben` |
 | `werkzeuge/medien.mjs` | Renderbilder → weboptimierte Bilder/Videos + Manifest (Test: `tests/welt-medien.test.mjs`) |
 
 `.blend`-Dateien und Einzelbilder (`welt/.render/`) sind nicht eingecheckt – sie entstehen jederzeit neu aus den Skripten.
@@ -24,7 +24,7 @@ Die Konfiguratoren selbst bleiben unverändert; sie verlinken nur auf `/welt`.
 ```bash
 B=/Applications/Blender.app/Contents/MacOS/Blender
 # 1. Bausteine (nur wenn ein Skript geändert wurde)
-$B -b --factory-startup --python welt/blender/assets/lkw/lkw.py        # usw. für werk, rechenzentrum, branchen, betrieb, stadt
+$B -b --factory-startup --python welt/blender/assets/lkw/lkw.py        # usw. für alle Ordner unter assets/ (im jeweiligen Ordner starten)
 # 2. Gesamtszene
 $B -b --factory-startup --python welt/blender/welt.py
 # 3. Hotspots, Bilder, Fahrten, Schleifen (Cycles, GPU)
