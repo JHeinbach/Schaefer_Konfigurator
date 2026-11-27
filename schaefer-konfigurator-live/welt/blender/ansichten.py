@@ -50,9 +50,11 @@ BESTUECKUNG = {
     ] + [(f'pkw_{1 + i % 4}', -48 + i * 3.0, -38, 0, {'id': f'pkw{i}'}) for i in range(8)],
     'brauerei': [
         ('brauerei', 0, 12, 0, {'echt': True, 'id': 'brauerei'}),
-        ('biergarten', -40, -48, 0, {'id': 'biergarten'}),
-        ('lkw_keg', 50, -44, 90, {'id': 'lkw1'}),
-    ],
+        ('biergarten', -20, -24, 0, {'id': 'biergarten'}),
+        ('lkw_keg', 34, -24, 90, {'id': 'lkw1'}),
+    ] + [(f'baum_buche_{1 + i % 3}', x, y, i * 47, {'id': f'baum{i}', 'skala': 0.8}) for i, (x, y) in enumerate(
+        [(-46, -20), (-44, -34), (-4, -36), (8, -34), (-52, 2), (-52, 24), (48, 40), (52, 10)])]
+      + [(f'mensch_{1 + i % 6}', -28 + (i % 4) * 4.5, -26 - (i // 4) * 3.5, i * 71, {'id': f'gast{i}'}) for i in range(8)],
     'chemie': [
         ('chemiepark', 0, 12, 0, {'echt': True, 'id': 'chemie'}),
         ('umweltschrank', -34.2, 12 - 3.0, 0, {'id': 'umwelt1'}),
@@ -122,7 +124,7 @@ ANSICHTEN = {
     'werk':          {'ziel': (-775, -122, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
     'betrieb':       {'ziel': (-128, -168, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
     'rechenzentrum': {'ziel': (64, 518, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
-    'brauerei':      {'ziel': (-568, 590, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 168, 'brennweite': 40},
+    'brauerei':      {'ziel': (-568, 602, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
     'chemie':        {'ziel': (900, 586, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
     'stadt':         {'ziel': (560, -62, 8), 'azimut': 14, 'neigung': 45, 'entfernung': 285, 'brennweite': 40},
 }

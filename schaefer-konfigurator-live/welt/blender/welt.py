@@ -30,7 +30,7 @@ import karte as K          # noqa: E402
 import ansichten as A      # noqa: E402
 
 ASSETS = os.path.join(HIER, 'assets')
-ZIEL = os.path.join(HIER, 'welt.blend')
+ZIEL = os.environ.get('WELT_ZIEL') or os.path.join(HIER, 'welt.blend')
 SCHNELL = os.environ.get('WELT_SCHNELL') == '1'   # Testlauf: weniger Bäume, gröberes Gelände
 
 
