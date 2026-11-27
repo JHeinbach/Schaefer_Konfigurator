@@ -49,13 +49,13 @@ STRASSE_KREUZUNGEN = []  # Kreuzungsflächen ergeben sich durch überlappende B�
 
 # Bezirke: Kennung → Mitte, Grundstück (halbe Breite x, halbe Tiefe y), Drehung (Grad)
 BEZIRKE = {
-    'werk':          {'mitte': (-760, -120), 'halb': (150, 108), 'dreh': 0},
-    'betrieb':       {'mitte': (-120, -175), 'halb': (72, 62), 'dreh': 0},
-    'rechenzentrum': {'mitte': (60, 525), 'halb': (78, 66), 'dreh': 0},
-    'brauerei':      {'mitte': (-570, 610), 'halb': (82, 70), 'dreh': 0},
-    'chemie':        {'mitte': (900, 575), 'halb': (95, 80), 'dreh': 0},
-    'stadt':         {'mitte': (560, -60), 'halb': (165, 110), 'dreh': 0},
-    'logistik':      {'mitte': (1300, -285), 'halb': (90, 60), 'dreh': 0},
+    'werk':          {'mitte': (-760, -120), 'halb': (125, 82), 'dreh': 0, 'belag': 'beton'},
+    'betrieb':       {'mitte': (-120, -175), 'halb': (72, 62), 'dreh': 0, 'belag': None},
+    'rechenzentrum': {'mitte': (60, 525), 'halb': (56, 44), 'dreh': 0, 'belag': 'beton'},
+    'brauerei':      {'mitte': (-570, 610), 'halb': (82, 70), 'dreh': 0, 'belag': None},
+    'chemie':        {'mitte': (900, 575), 'halb': (95, 80), 'dreh': 0, 'belag': None},
+    'stadt':         {'mitte': (560, -60), 'halb': (130, 90), 'dreh': 0, 'belag': None},
+    'logistik':      {'mitte': (1120, -330), 'halb': (90, 60), 'dreh': 0, 'belag': 'beton'},
 }
 WINDPARK = [(-380, 1250), (-60, 1330), (260, 1290), (580, 1360), (900, 1250), (-700, 1330)]
 

@@ -101,7 +101,7 @@ export class Spieler {
     const lauf = ++this.lauf;
     const abgebrochen = () => lauf !== this.lauf;
     const fahrten = this.ruhig ? [] : folge.fahrten.filter(n => this.hatVideo(n));
-    if (!fahrten.length || !this.hatVideo(folge.schleife)) {
+    if (!fahrten.length) {
       if (folge.fahrten.length && !this.ruhig) await this.bildFlug(folge.schleife);
       return this.schleifeZeigen(folge.schleife, folge.start || 0, lauf);
     }
@@ -119,11 +119,18 @@ export class Spieler {
       // Während die Fahrt läuft, das Nächste in die freie Ebene laden
       const naechste = fahrten[i + 1];
       const frei = this.frei('video');
+      const alsBild = !naechste && !this.hatVideo(folge.schleife);
       const vorbereitung = naechste ? this.laden(frei, naechste, 0).catch(() => null)
-        : this.laden(frei, folge.schleife, folge.start || 0).catch(() => null);
+        : alsBild ? this.bildLaden(folge.schleife).catch(() => null)
+          : this.laden(frei, folge.schleife, folge.start || 0).catch(() => null);
       await new Promise(r => { if (v.ended) r(); else v.addEventListener('ended', r, { once: true }); });
       if (abgebrochen()) return;
-      await vorbereitung;
+      const bild = await vorbereitung;
+      if (alsBild) {
+        // Bezirk: letztes Bild der Fahrt = Standbild (gleicher Zeitpunkt), nur schärfer → kurze Blende
+        if (bild) this.zeige(bild, false);
+        return;
+      }
       if (!naechste) {
         const s = frei.dataset.name === folge.schleife ? frei : null;
         if (!s) return this.schleifeZeigen(folge.schleife, folge.start || 0, lauf);
@@ -152,6 +159,17 @@ export class Spieler {
   standbildHinterlegen(name) {
     const b = this.frei('bild');
     if (b && b.dataset.name !== name) { b.dataset.name = name; b.src = this.bildUrl(name); }
+  }
+
+  bildLaden(name) {
+    return new Promise((r, f) => {
+      const b = this.frei('bild');
+      if (b.dataset.name === name && b.complete && b.naturalWidth) { r(b); return; }
+      b.dataset.name = name;
+      b.onload = () => (b.decode ? b.decode().catch(() => null) : Promise.resolve()).then(() => r(b));
+      b.onerror = () => f(new Error('Bild fehlt: ' + name));
+      b.src = this.bildUrl(name);
+    });
   }
 
   bildZeigen(name) {

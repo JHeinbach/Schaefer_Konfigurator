@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------
 # Aufruf:  Blender -b welt/blender/welt.blend --python welt/blender/rendern.py -- <auftrag> [<name>] [--vorschau]
 #   standbild <ansicht>      → welt/.render/standbild/<ansicht>.png   (3840 × 2160)
-#   schleife <ansicht>       → welt/.render/schleife/<ansicht>/0001…  (2560 × 1440, SCHLEIFE_BILDER Bilder, nahtlos)
+#   schleife <ansicht>       → welt/.render/schleife/<ansicht>/0001…  (2560 × 1440, SCHLEIFE_BILDER Bilder, nahtlos; „alles“ nur für die Übersicht)
 #   fahrt <bezirk>           → welt/.render/fahrt/<bezirk>-hin/…  und  …/<bezirk>-zurueck/…
 #   anker                    → welt/daten/anker.json (Hotspot-Lagen in jeder Ansicht, 0…1)
 #   alles                    → alles oben, nacheinander
@@ -235,8 +235,11 @@ def qualitaet(art, vorschau):
         r.resolution_x, r.resolution_y, SC.cycles.samples = 1280, 720, 24
     elif art == 'standbild':
         r.resolution_x, r.resolution_y, SC.cycles.samples = 3840, 2160, 384
+    elif art == 'fahrt':
+        # Fahrten sind in Bewegung: Full HD genügt, startet schneller; das Ziel ist ein 4K-Standbild
+        r.resolution_x, r.resolution_y, SC.cycles.samples = 1920, 1080, int(os.environ.get('WELT_SAMPLES', '64'))
     else:
-        r.resolution_x, r.resolution_y, SC.cycles.samples = 2560, 1440, 96
+        r.resolution_x, r.resolution_y, SC.cycles.samples = 2560, 1440, int(os.environ.get('WELT_SAMPLES', '64'))
     r.resolution_percentage = 100
     SC.cycles.adaptive_threshold = 0.01 if art == 'standbild' else 0.03
     SC.cycles.use_adaptive_sampling = True
@@ -387,9 +390,11 @@ def main():
         anker()
     elif auftrag == 'alles':
         anker()
+        # Bezirke enden auf einem 4K-Standbild (schärfer als jedes Video); lebendig ist die Übersicht
         for ansicht in A.ANSICHTEN:
             standbild(ansicht, vorschau)
-            schleife(ansicht, vorschau)
+        schleife('uebersicht', vorschau)
+        for ansicht in A.ANSICHTEN:
             if ansicht != 'uebersicht':
                 fahrt(ansicht, vorschau)
     else:

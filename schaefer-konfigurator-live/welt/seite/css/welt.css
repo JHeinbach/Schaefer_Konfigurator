@@ -114,7 +114,7 @@ h1, h2 { margin: 0; font-weight: 300; letter-spacing: .01em; line-height: 1.15; 
 .pfad button:hover { color: var(--brand-ink); text-decoration: underline; }
 .pfad b { font-weight: 600; }
 .pfad .trenn { color: var(--ink-4); }
-.intro { position: absolute; z-index: 4; left: var(--rand); top: 84px; max-width: 440px; padding: 24px 26px; border-radius: 14px; background: var(--glas); box-shadow: var(--sh-lg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: opacity var(--t3), transform var(--t3) var(--ease); }
+.intro { position: absolute; z-index: 4; left: var(--rand); bottom: 84px; max-width: 420px; padding: 22px 24px; border-radius: 14px; background: var(--glas); box-shadow: var(--sh-lg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: opacity var(--t3), transform var(--t3) var(--ease); }
 .intro h1 { font-size: clamp(26px, 2.6vw, 36px); }
 .intro p:last-child { margin: 12px 0 0; color: var(--ink-2); font-size: var(--fs-md); }
 .welt:not(.start) .intro { opacity: 0; transform: translateY(-8px); pointer-events: none; }
@@ -139,7 +139,7 @@ h1, h2 { margin: 0; font-weight: 300; letter-spacing: .01em; line-height: 1.15; 
 @keyframes karte-auf { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- 8. Tafel ---------- */
-.tafel { position: absolute; z-index: 20; right: var(--rand); top: 18px; bottom: 18px; width: min(440px, calc(100% - 2 * var(--rand))); border-radius: 16px; background: #fff; box-shadow: var(--sh-lg); overflow: hidden; animation: tafel-auf .42s var(--ease) both; }
+.tafel { position: absolute; z-index: 20; right: var(--rand); top: 18px; bottom: 80px; width: min(440px, calc(100% - 2 * var(--rand))); border-radius: 16px; background: #fff; box-shadow: var(--sh-lg); overflow: hidden; animation: tafel-auf .42s var(--ease) both; }
 .tafel.zu-geht { animation: tafel-ab .26s ease-in both; }
 .tafel-innen { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 .tafel-zu { position: absolute; z-index: 2; right: 14px; top: 14px; }

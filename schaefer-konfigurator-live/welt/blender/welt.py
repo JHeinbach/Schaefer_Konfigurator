@@ -135,19 +135,19 @@ def material_wiese():
     nt.links.new(geo.outputs['Position'], kante.inputs['Vector'])
     rain = knoten(nt, 'ShaderNodeMapRange', -900, 800)
     rain.inputs['From Min'].default_value = 0.0
-    rain.inputs['From Max'].default_value = 0.005
+    rain.inputs['From Max'].default_value = 0.0015
     rain.inputs['To Min'].default_value = 0.0
     rain.inputs['To Max'].default_value = 1.0
     nt.links.new(kante.outputs['Distance'], rain.inputs['Value'])
     feldmix = knoten(nt, 'ShaderNodeMix', -700, 500, data_type='RGBA')
-    feldmix.inputs['B'].default_value = farbe('#5a7832')
+    feldmix.inputs['B'].default_value = farbe('#66843a')
     nt.links.new(feld.outputs['Color'], feldmix.inputs['A'])
     inv = knoten(nt, 'ShaderNodeMath', -700, 800, operation='SUBTRACT')
     inv.inputs[0].default_value = 1.0
     nt.links.new(rain.outputs['Result'], inv.inputs[1])
     nt.links.new(inv.outputs[0], feldmix.inputs['Factor'])
     tal = knoten(nt, 'ShaderNodeMix', -560, 300, data_type='RGBA')
-    tal.inputs['Factor'].default_value = 0.5
+    tal.inputs['Factor'].default_value = 0.22
     nt.links.new(rampe.outputs['Color'], tal.inputs['A'])
     nt.links.new(feldmix.outputs['Result'], tal.inputs['B'])
     # Wald-Maske (Hänge dunkler, Waldboden) und Uferzone
@@ -257,22 +257,49 @@ def material_strasse(name, linien):
     return m
 
 
-def material_beton():
-    m = bpy.data.materials.new('welt_beton')
+def material_beton(name='welt_beton', hell='#b4b2ab', dunkel='#9c9a94', fuge=6.0):
+    """Betonplatten mit Fugenraster (Weltkoordinaten) und leichter Fleckigkeit."""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     p = principled(m)
     p.inputs['Roughness'].default_value = 0.88
-    geo = knoten(nt, 'ShaderNodeNewGeometry', -900, 0)
-    n = knoten(nt, 'ShaderNodeTexNoise', -700, 0)
-    n.inputs['Scale'].default_value = 0.05
+    geo = knoten(nt, 'ShaderNodeNewGeometry', -1300, 0)
+    n = knoten(nt, 'ShaderNodeTexNoise', -1000, 200)
+    n.inputs['Scale'].default_value = 0.04
     n.inputs['Detail'].default_value = 6
     nt.links.new(geo.outputs['Position'], n.inputs['Vector'])
-    r = knoten(nt, 'ShaderNodeValToRGB', -450, 0)
-    r.color_ramp.elements[0].color = farbe('#a9a7a0')
-    r.color_ramp.elements[1].color = farbe('#c4c2bb')
+    r = knoten(nt, 'ShaderNodeValToRGB', -750, 200)
+    r.color_ramp.elements[0].color = farbe(dunkel)
+    r.color_ramp.elements[1].color = farbe(hell)
     nt.links.new(n.outputs['Fac'], r.inputs['Fac'])
-    nt.links.new(r.outputs['Color'], p.inputs['Base Color'])
+    sep = knoten(nt, 'ShaderNodeSeparateXYZ', -1100, -200)
+    nt.links.new(geo.outputs['Position'], sep.inputs['Vector'])
+    fugen = None
+    for i, achse in enumerate(('X', 'Y')):
+        d = knoten(nt, 'ShaderNodeMath', -900, -150 - i * 150, operation='DIVIDE')
+        d.inputs[1].default_value = fuge
+        nt.links.new(sep.outputs[achse], d.inputs[0])
+        f = knoten(nt, 'ShaderNodeMath', -750, -150 - i * 150, operation='FRACT')
+        nt.links.new(d.outputs[0], f.inputs[0])
+        lt = knoten(nt, 'ShaderNodeMath', -600, -150 - i * 150, operation='LESS_THAN')
+        lt.inputs[1].default_value = 0.012 * 6.0 / fuge
+        nt.links.new(f.outputs[0], lt.inputs[0])
+        if fugen is None:
+            fugen = lt
+        else:
+            mx = knoten(nt, 'ShaderNodeMath', -450, -220, operation='MAXIMUM')
+            nt.links.new(fugen.outputs[0], mx.inputs[0])
+            nt.links.new(lt.outputs[0], mx.inputs[1])
+            fugen = mx
+    mix = knoten(nt, 'ShaderNodeMix', -300, 100, data_type='RGBA')
+    mix.inputs['B'].default_value = farbe('#6f6e6a')
+    nt.links.new(r.outputs['Color'], mix.inputs['A'])
+    nt.links.new(fugen.outputs[0], mix.inputs['Factor'])
+    nt.links.new(mix.outputs['Result'], p.inputs['Base Color'])
     return m
 
 
@@ -349,7 +376,10 @@ def baue_landschaft():
         band('strasse_' + name, pkte, breite, z, m_ab if name == 'autobahn' else m_st, coll, hoehe_fn=strassen_hoehe)
         band('bankett_' + name, pkte, breite + 4, z - 0.06, einfaches_material('welt_bankett', '#8f8c80', 0.95), coll, hoehe_fn=strassen_hoehe)
     beton = material_beton()
+    pflaster = material_beton('welt_pflaster', '#c8c3b8', '#b5afa3', 1.2)
     for kenn, b in K.BEZIRKE.items():
+        if not b.get('belag'):
+            continue
         (mx, my), (hx, hy) = b['mitte'], b['halb']
         bpy.ops.mesh.primitive_cube_add(size=1, location=(mx, my, 0.12))
         o = bpy.context.active_object
@@ -358,10 +388,25 @@ def baue_landschaft():
         bpy.ops.object.transform_apply(scale=True)
         bev = o.modifiers.new('fase', 'BEVEL')
         bev.width, bev.segments = 0.3, 2
-        o.data.materials.append(beton)
+        o.data.materials.append(pflaster if b['belag'] == 'pflaster' else beton)
         for c in o.users_collection:
             c.objects.unlink(o)
         coll.objects.link(o)
+    # Gestaltete Flächen: Plätze, Wege, Vorfahrten, Parkplätze (A.FLAECHEN, relativ zur Bezirksmitte)
+    stoffe = {'pflaster': pflaster, 'beton': beton, 'asphalt': einfaches_material('welt_asphalt', '#4b4e51', 0.8),
+              'rasen': einfaches_material('welt_rasen', '#6b8c3a', 0.95)}
+    for kenn, liste in getattr(A, 'FLAECHEN', {}).items():
+        (mx, my) = K.BEZIRKE[kenn]['mitte']
+        for i, (x0, y0, x1, y1, stoff) in enumerate(liste):
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(mx + (x0 + x1) / 2, my + (y0 + y1) / 2, 0.27 + i * 0.002))
+            o = bpy.context.active_object
+            o.name = f'flaeche_{kenn}_{i}'
+            o.scale = (abs(x1 - x0), abs(y1 - y0), 0.1)
+            bpy.ops.object.transform_apply(scale=True)
+            o.data.materials.append(stoffe[stoff])
+            for c in o.users_collection:
+                c.objects.unlink(o)
+            coll.objects.link(o)
 
 
 # ---------- 4. Bausteine laden ----------
@@ -502,6 +547,18 @@ def bestuecke_bezirke():
             ausrichtung = round(rauschen(x / 180.0, y / 180.0 + 5) * 2) * 90 + rauschen(x / 90.0 - 3, y / 90.0) * 25
             instanz(f'wohnhaus_{rnd.randint(1, 4)}', (x, y, H(x, y) - 0.2), ausrichtung + rnd.uniform(-5, 5), coll)
     print(f'  Wohnhäuser: {len(gesetzt)}')
+    # Innenstadt und Gewerbe
+    coll = sammlung('stadtbild')
+    for name, x, y, dreh in A.STADTBILD:
+        instanz(name, (x, y, H(x, y) + 0.05), dreh, coll)
+    # Menschen auf den Grundstücken (Maßstab und Leben), nur auf freien Flächen nahe dem Rand
+    coll = sammlung('menschen')
+    rnd = random.Random(23)
+    for i in range(A.MENSCHEN):
+        kenn = rnd.choice([k for k in K.BEZIRKE if k != 'logistik'])
+        (mx, my), (hx, hy) = K.BEZIRKE[kenn]['mitte'], K.BEZIRKE[kenn]['halb']
+        x, y = mx + rnd.uniform(-hx, hx) * 0.92, my - hy + rnd.uniform(3, 14)
+        instanz(f'mensch_{rnd.randint(1, 6)}', (x, y, 0.3), rnd.uniform(0, 360), coll)
     # Windpark auf den Hügeln
     coll = sammlung('windpark')
     for i, (x, y) in enumerate(K.WINDPARK):

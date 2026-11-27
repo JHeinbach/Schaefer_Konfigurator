@@ -45,7 +45,10 @@
   .msg .who { font-size: .8rem; color: var(--ink-3); margin-bottom: 4px; }
   .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 36px; }
   .legend div { font-size: .86rem; color: var(--ink-2); display: grid; gap: 4px; }
+  .portal-welt svg { color: var(--brand-ink); }
+  @media (max-width: 900px) { .portal-welt span { display: none; } }
   @media (max-width: 860px) { .login-card { grid-template-columns: 1fr; } .login-card .side, .login-card form { padding: 24px; } .item { grid-template-columns: 1fr; } .item .acts { justify-content: flex-start; max-width: none; } }
+  @media (max-width: 400px) { .hdr .logo-img { height: 30px; } .hdr .hbtn { padding-inline: 8px; } }
 </style>
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 </head>
@@ -260,7 +263,11 @@ async function showMessages(id) {
     catch (e) { toast(errText(e), { kind: 'err' }); }
   };
 }
-function shell(inner) { $('#app').innerHTML = `${headerHtml({ sub: 'Kundenportal' })}<main>${inner}</main>${footerHtml()}`; bindHeader(); }
+function shell(inner) {
+  const rightLinks = `<a class="hbtn portal-welt" href="/welt" title="SCHÄFER Produktwelt" aria-label="SCHÄFER Produktwelt">${icon('globe')}<span>Produktwelt</span></a>`;
+  $('#app').innerHTML = `${headerHtml({ sub: 'Kundenportal', rightLinks })}<main>${inner}</main>${footerHtml('<a href="/welt">SCHÄFER Produktwelt</a>')}`;
+  bindHeader();
+}
 </script>
 </body>
 </html>

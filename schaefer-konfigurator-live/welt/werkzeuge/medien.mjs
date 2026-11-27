@@ -188,7 +188,7 @@ async function videoErzeugen(teil, anzahl, ordner) {
       '-i', path.join(teil.quelle.replaceAll('%', '%%'), '%04d.png'), '-vf', filter.join(','),
       '-frames:v', String(anzahl), '-fps_mode', 'passthrough', '-an', '-c:v', 'libx264', '-profile:v', 'high',
       '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1',
-      '-crf', '20', '-preset', 'slow', '-g', '15', '-keyint_min', '15', '-sc_threshold', '0',
+      '-crf', String(Number(process.env.WELT_CRF) || 22), '-preset', 'slow', '-g', '15', '-keyint_min', '15', '-sc_threshold', '0',
       '-movie_timescale', '30000', '-movflags', '+faststart', path.join(ordner, datei)]);
   }
   // Aus dem fertigen großen Video lesen, einschließlich seiner Farbumwandlung.

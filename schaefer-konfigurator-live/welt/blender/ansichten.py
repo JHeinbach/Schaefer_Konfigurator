@@ -21,16 +21,20 @@ DUNST_FARBE = '#cddbe7'
 # ---------- 2. Bestückung ----------
 BESTUECKUNG = {
     'werk': [
-        ('werk_halle', -60, 35, 0, {'echt': True, 'id': 'halle'}),
-        ('stahl_service', 85, 45, 0, {'echt': True, 'id': 'stahl'}),
-        ('verwaltung_lochblech', -55, -62, 0, {'id': 'verwaltung'}),
-        ('werk_aussen', -128, -88, 0),
-        ('lkw_sattelzug_it', -5, 18, 90, {'id': 'lkw1'}),
-        ('lkw_sattelzug_be', -5, 32, 90, {'id': 'lkw2'}),
-        ('lkw_sattelzug_werke', 132, 45, 0, {'id': 'lkw3'}),
-    ] + [('keg_palette', 22 + (i % 6) * 1.6, -70 - (i // 6) * 1.2, 0, {'id': f'kegp{i}'}) for i in range(24)]
-      + [('ibc_stapel', 70 + (i % 5) * 1.6, -72 - (i // 5) * 1.4, 0, {'id': f'ibc{i}'}) for i in range(15)]
-      + [('coil', 128 + (i % 3) * 2.2, -5 - (i // 3) * 2.4, 90, {'id': f'coil{i}'}) for i in range(9)],
+        ('werk_halle', -55, 25, 0, {'echt': True, 'id': 'halle'}),
+        ('stahl_service', 68, 30, 0, {'echt': True, 'id': 'stahl'}),
+        ('verwaltung_lochblech', -60, -50, 0, {'id': 'verwaltung'}),
+        ('werk_aussen', -112, -66, 0),
+        ('lkw_sattelzug_it', -1.5, 12, 90, {'id': 'lkw1'}),
+        ('lkw_sattelzug_be', -1.5, 26, 90, {'id': 'lkw2'}),
+        ('lkw_sattelzug_werke', 112, 32, 0, {'id': 'lkw3'}),
+    ] + [('keg_palette', -2 + (i % 10) * 1.5, -30 - (i // 10) * 1.3, 0, {'id': f'kegp{i}'}) for i in range(50)]
+      + [('ibc_stapel', 26 + (i % 8) * 1.5, -30 - (i // 8) * 1.4, 0, {'id': f'ibc{i}'}) for i in range(40)]
+      + [('coil', 64 + (i % 8) * 2.3, -8 - (i // 8) * 2.6, 90, {'id': f'coil{i}'}) for i in range(32)]
+      + [('blechpaket', 64 + (i % 6) * 3.2, -32 - (i // 6) * 1.8, 0, {'id': f'blech{i}'}) for i in range(18)]
+      + [('gabelstapler', x, y, r, {'id': f'stapler{i}'}) for i, (x, y, r) in enumerate([(16, -24, 80), (52, -20, 200), (40, -50, 20)])]
+      + [('lkw_sattelzug_it', 20 + i * 5, -64, 180, {'id': f'park{i}'}) for i in range(3)]
+      + [(f'pkw_{1 + i % 4}', -112 + i * 3.0, -78, 0, {'id': f'pkw{i}'}) for i in range(12)],
     'betrieb': [
         ('fabrik', 0, 12, 0, {'echt': True, 'id': 'fabrik'}),
         ('micro_dc', 44, 18, 90, {'echt': True, 'id': 'microdc'}),
@@ -38,11 +42,12 @@ BESTUECKUNG = {
         ('transporter', 20, -38, 0, {'id': 'van'}),
     ] + [(f'pkw_{1 + i % 4}', -40 + i * 3.0, -46, 0, {'id': f'pkw{i}'}) for i in range(14)],
     'rechenzentrum': [
-        ('rz_gebaeude', 0, 12, 0, {'echt': True, 'id': 'rz'}),
-        ('container_rz', 52, -36, 0, {'id': 'cont1'}),
-        ('micro_dc', 30, -40, 0, {'id': 'microdc'}),
-        ('transporter', -30, -40, 90, {'id': 'van'}),
-    ] + [(f'pkw_{1 + i % 4}', -58 + i * 3.0, -48, 0, {'id': f'pkw{i}'}) for i in range(10)],
+        ('rz_gebaeude', 0, 8, 0, {'echt': True, 'id': 'rz'}),
+    ] + [('rack_colocation', 7.4, 8 - 1.6 + i * 0.82, 90, {'id': f'colo{i}', 'z': 0.62}) for i in range(5)] + [
+        ('container_rz', 40, -30, 0, {'id': 'cont1'}),
+        ('micro_dc', 24, -31, 0, {'id': 'microdc'}),
+        ('transporter', -22, -30, 90, {'id': 'van'}),
+    ] + [(f'pkw_{1 + i % 4}', -48 + i * 3.0, -38, 0, {'id': f'pkw{i}'}) for i in range(8)],
     'brauerei': [
         ('brauerei', 0, 12, 0, {'echt': True, 'id': 'brauerei'}),
         ('biergarten', -40, -48, 0, {'id': 'biergarten'}),
@@ -50,15 +55,21 @@ BESTUECKUNG = {
     ],
     'chemie': [
         ('chemiepark', 0, 12, 0, {'echt': True, 'id': 'chemie'}),
+        ('umweltschrank', -34.2, 12 - 3.0, 0, {'id': 'umwelt1'}),
+        ('umweltschrank', -32.9, 12 - 3.0, 0, {'id': 'umwelt2'}),
+        ('rack_ip54', -3.6, 12 + 8.0, 90, {'id': 'ip54'}),
         ('lkw_sattelzug_it', -62, -58, 90, {'id': 'lkw1'}),
     ],
     'stadt': [
-        ('klinik', -90, 40, 0, {'echt': True, 'id': 'klinik'}),
-        ('buero_1', 40, 48, 0, {'echt': True, 'id': 'buero1'}),
-        ('buero_2', 100, 55, 0, {'id': 'buero2'}),
-        ('buero_3', 70, -45, 0, {'id': 'buero3'}),
-        ('schule', -85, -62, 0, {'id': 'schule'}),
-    ],
+        ('klinik', -62, 28, 0, {'echt': True, 'id': 'klinik'}),
+        ('buero_1', 42, 34, 0, {'echt': True, 'id': 'buero1'}),
+        ('buero_2', 92, 40, 0, {'id': 'buero2'}),
+        ('buero_3', 62, -38, 0, {'id': 'buero3'}),
+        ('schule', -58, -52, 0, {'id': 'schule'}),
+    ] + [(f'baum_strasse_{1 + i % 2}', -112 + i * 16, -78, i * 37, {'id': f'baum{i}'}) for i in range(15)]
+      + [(f'baum_strasse_{1 + i % 2}', -118 + i * 13, 10, i * 41, {'id': f'allee{i}'}) for i in range(19) if abs(-118 + i * 13) > 12]
+      + [(f'baum_buche_{1 + i % 3}', x, y, i * 53, {'id': f'park{i}', 'skala': 0.65}) for i, (x, y) in enumerate([(-24, -46), (30, -46), (-24, -22), (30, -20), (-110, -40), (115, -30)])]
+      + [(f'pkw_{1 + i % 4}', 95 + (i % 10) * 3.0, -66 - (i // 10) * 12, 0 if i < 10 else 180, {'id': f'pkw{i}'}) for i in range(18)],
     'logistik': [
         ('logistik', 0, 0, 0, {'id': 'logistik'}),
         ('lkw_sattelzug_it', -30, -45, 0, {'id': 'lkw1'}),
@@ -66,25 +77,54 @@ BESTUECKUNG = {
     ],
 }
 
+# Gestaltete Flächen je Bezirk: (x0, y0, x1, y1, Stoff) relativ zur Bezirksmitte; Stoff: pflaster, beton, asphalt, rasen
+FLAECHEN = {
+    'stadt': [
+        (-125, -8, 125, 6, 'pflaster'),            # Promenade
+        (-6, -88, 8, 88, 'pflaster'),              # Querweg
+        (-30, -40, 36, 2, 'pflaster'),             # Platz
+        (-98, -8, -26, 13, 'asphalt'),             # Vorfahrt Klinik / Notaufnahme
+        (24, 6, 62, 24, 'pflaster'), (76, 6, 108, 31, 'pflaster'),
+        (38, -62, 88, -46, 'pflaster'), (-88, -80, -28, -64, 'pflaster'),
+        (92, -88, 126, -60, 'asphalt'),            # Parkplatz
+    ],
+}
+
 # ---------- 3. Wohngebiete ----------
 WOHNGEBIETE = [
     (-1330, -330, -960, 20),
-    (760, -260, 1150, 150),
+    (930, -260, 1180, 160),
     (-300, 640, -60, 900),
     (1060, 380, 1400, 660),
-    (-20, -390, 200, -60),
+    (-20, -230, 200, -70),
     (-260, 30, 160, 140),
+    (-1150, 380, -820, 620),
 ]
+
+# Innenstadt und Gewerbe: (Sammlung, x, y, Drehung°) in Weltkoordinaten
+STADTBILD = [
+    # Innenstadt östlich der Klinik
+    ('buero_2', 770, -10, 0), ('buero_3', 780, -95, 90), ('buero_1', 845, -20, 0), ('buero_2', 850, -105, 180),
+    ('buero_3', 760, -190, 0), ('schule', 860, -200, 0), ('buero_2', 915, -60, 90), ('wohnhaus_3', 905, 35, 0),
+    ('wohnhaus_3', 935, 0, 90), ('buero_3', 700, 80, 0),
+    # Gewerbegebiet West (an der Autobahnauffahrt)
+    ('fabrik', -540, -320, 0), ('fabrik', -540, -375, 180), ('buero_3', -470, -335, 90), ('logistik', -700, -340, 0),
+    # Gewerbegebiet Ost
+    ('fabrik', 120, -320, 0), ('fabrik', 120, -372, 180), ('buero_2', 40, -330, 0),
+    # Höfe und Weiler am Hang
+    ('wohnhaus_1', -1420, 260, 20), ('wohnhaus_2', -1385, 300, 10), ('wohnhaus_4', 1500, 60, -15), ('wohnhaus_1', 1540, 100, 5),
+]
+MENSCHEN = 70   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
     'uebersicht':    {'ziel': (40, 190, 0), 'azimut': 6, 'neigung': 23, 'entfernung': 2600, 'brennweite': 40},
-    'werk':          {'ziel': (-760, -110, 4), 'azimut': 18, 'neigung': 44, 'entfernung': 330, 'brennweite': 40},
-    'betrieb':       {'ziel': (-120, -163, 2), 'azimut': 12, 'neigung': 52, 'entfernung': 150, 'brennweite': 40},
-    'rechenzentrum': {'ziel': (60, 533, 2), 'azimut': 10, 'neigung': 52, 'entfernung': 150, 'brennweite': 40},
-    'brauerei':      {'ziel': (-570, 615, 4), 'azimut': 16, 'neigung': 46, 'entfernung': 190, 'brennweite': 40},
-    'chemie':        {'ziel': (900, 580, 4), 'azimut': 4, 'neigung': 46, 'entfernung': 220, 'brennweite': 40},
-    'stadt':         {'ziel': (560, -50, 6), 'azimut': 14, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
+    'werk':          {'ziel': (-775, -122, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
+    'betrieb':       {'ziel': (-128, -168, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
+    'rechenzentrum': {'ziel': (62, 536, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 92, 'brennweite': 40},
+    'brauerei':      {'ziel': (-570, 620, 4), 'azimut': 14, 'neigung': 48, 'entfernung': 128, 'brennweite': 40},
+    'chemie':        {'ziel': (900, 586, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
+    'stadt':         {'ziel': (560, -62, 8), 'azimut': 14, 'neigung': 45, 'entfernung': 285, 'brennweite': 40},
 }
 
 # ---------- 5. Hotspots (Anker) ----------
@@ -118,10 +158,10 @@ ANKER = {
     ],
     'rechenzentrum': [
         ('rackreihe', {'objekte': 'rechenzentrum_rz__rz_rack_p2*'}),
-        ('colocation', {'objekte': 'rechenzentrum_rz__*colo*'}),
-        ('kaltgang', {'objekte': 'rechenzentrum_rz__*kaltgang*'}),
-        ('dlc', {'objekte': 'rechenzentrum_rz__*dlc*'}),
-        ('leitwarte', {'objekte': 'rechenzentrum_rz__*leitwarte*'}),
+        ('colocation', {'objekte': 'rechenzentrum_colo*', 'dz': 1.2}),
+        ('kaltgang', {'objekte': 'rechenzentrum_rz__rz_rack_p3*'}),
+        ('dlc', {'objekte': 'rechenzentrum_rz__rz_rack_p1*'}),
+        ('leitwarte', {'objekte': 'rechenzentrum_rz__rz_rack_p4*'}),
         ('netzraum', {'objekte': 'rechenzentrum_rz__rz_net*'}),
         ('edge', {'objekte': 'rechenzentrum_microdc', 'dz': 3}),
     ],
@@ -132,12 +172,12 @@ ANKER = {
     ],
     'chemie': [
         ('ibclager', {'objekte': 'chemie_chemie__freilager_ibc_stapel*'}),
-        ('gefahrstoff', {'objekte': 'chemie_chemie__*umweltschrank*'}),
-        ('ip54', {'objekte': 'chemie_chemie__*rack_ip54*'}),
+        ('gefahrstoff', {'objekte': 'chemie_umwelt*', 'dz': 1.0}),
+        ('ip54', {'objekte': 'chemie_ip54', 'dz': 1.0}),
     ],
     'stadt': [
-        ('klinik', {'objekte': 'stadt_klinik__*umkleide*'}),
-        ('buero', {'objekte': 'stadt_buero1__*schreibtisch*'}),
+        ('klinik', {'objekte': 'stadt_klinik__klinik_spind*'}),
+        ('buero', {'objekte': 'stadt_buero1__buero_1_tisch*'}),
         ('serverraum', {'objekte': 'stadt_buero1__buero_rack*'}),
         ('shop', {'objekte': 'stadt_buero2', 'dz': 2}),
     ],
