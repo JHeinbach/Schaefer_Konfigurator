@@ -63,15 +63,38 @@ BESTUECKUNG = {
         ('lkw_sattelzug_it', -62, -58, 90, {'id': 'lkw1'}),
     ],
     'stadt': [
-        ('klinik', -62, 28, 0, {'echt': True, 'id': 'klinik'}),
-        ('buero_1', 42, 34, 0, {'echt': True, 'id': 'buero1'}),
-        ('buero_2', 92, 40, 0, {'id': 'buero2'}),
-        ('buero_3', 62, -38, 0, {'id': 'buero3'}),
-        ('schule', -58, -52, 0, {'id': 'schule'}),
-    ] + [(f'baum_strasse_{1 + i % 2}', -112 + i * 16, -78, i * 37, {'id': f'baum{i}'}) for i in range(15)]
-      + [(f'baum_strasse_{1 + i % 2}', -118 + i * 13, 10, i * 41, {'id': f'allee{i}'}) for i in range(19) if abs(-118 + i * 13) > 12]
-      + [(f'baum_buche_{1 + i % 3}', x, y, i * 53, {'id': f'park{i}', 'skala': 0.65}) for i, (x, y) in enumerate([(-24, -46), (30, -46), (-24, -22), (30, -20), (-110, -40), (115, -30)])]
-      + [(f'pkw_{1 + i % 4}', 95 + (i % 10) * 3.0, -66 - (i // 10) * 12, 0 if i < 10 else 180, {'id': f'pkw{i}'}) for i in range(18)],
+        ('klinik', -158, 85, 0, {'echt': True, 'id': 'klinik'}),
+        ('kirche', -60, 100, 0, {'id': 'kirche'}),
+        ('rathaus', 20, 95, 0, {'id': 'rathaus'}),
+        ('wohnhaus_lochblech', 100, 95, 0, {'echt': True, 'id': 'wohnhaus'}),
+        ('buero_1', 180, 95, 0, {'echt': True, 'id': 'buero1'}),
+        ('schule', -170, -10, 0, {'id': 'schule'}),
+        ('buero_3', 115, 0, 0, {'id': 'buero3'}),
+        ('mfh_2', 195, -5, 0, {'id': 'mfh'}),
+        ('sporthalle', -170, -88, 0, {'echt': True, 'id': 'sporthalle'}),
+        ('schwimmbad', -60, -95, 0, {'echt': True, 'id': 'schwimmbad'}),
+        ('freibad', 70, -90, 0, {'id': 'freibad'}),
+        ('parkhaus_lochblech', 185, -92, 0, {'echt': True, 'id': 'parkhaus'}),
+    ] + [(f'baum_strasse_{1 + i % 2}', -215 + i * 15, 52, i * 37, {'id': f'allee{i}'}) for i in range(30) if abs(-215 + i * 15 + 115) > 10 and abs(-215 + i * 15 - 150) > 10]
+      + [(f'baum_buche_{1 + i % 3}', x, y, i * 53, {'id': f'park{i}', 'skala': 0.7}) for i, (x, y) in enumerate(
+          [(-30, -22), (50, -22), (-30, 18), (50, 18), (10, -26), (-215, -130), (215, -130), (-215, 130), (220, 40), (140, -135)])]
+      + [(f'mensch_{1 + i % 6}', -30 + (i % 8) * 10, -18 + (i // 8) * 9, i * 67, {'id': f'leute{i}'}) for i in range(32)]
+      + [(f'pkw_{1 + i % 4}', 160 + (i % 8) * 3.0, -126 - (i // 8) * 10, 0, {'id': f'pkw{i}'}) for i in range(16)],
+    'stadion': [
+        ('stadion', -80, 0, 0, {'echt': True, 'id': 'stadion'}),
+        ('konzert', 125, -10, 0, {'echt': True, 'id': 'konzert'}),
+    ] + [(f'pkw_{1 + i % 4}', -190 + (i % 20) * 3.0, -100 - (i // 20) * 9, 0, {'id': f'pkw{i}'}) for i in range(40)]
+      + [(f'baum_strasse_{1 + i % 2}', -205 + i * 18, -78, i * 31, {'id': f'baum{i}'}) for i in range(23)],
+    'hafen': [
+        ('hafen_kai', 0, -45, 0, {'echt': True, 'id': 'kai'}),
+        ('binnenschiff', -40, -71, 0, {'id': 'schiff', 'z': -1.4}),
+        ('coilschiff', 110, -73, 0, {'id': 'coilschiff', 'z': -1.4}),
+        ('lkw_sattelzug_werke', -150, 30, 90, {'id': 'lkw1'}),
+        ('lkw_sattelzug_it', -150, 15, 90, {'id': 'lkw2'}),
+    ],
+    'flughafen': [
+        ('flughafen', 0, 40, 0, {'echt': True, 'id': 'fh'}),
+    ],
     'logistik': [
         ('logistik', 0, 0, 0, {'id': 'logistik'}),
         ('lkw_sattelzug_it', -30, -45, 0, {'id': 'lkw1'}),
@@ -82,51 +105,68 @@ BESTUECKUNG = {
 # Gestaltete Flächen je Bezirk: (x0, y0, x1, y1, Stoff) relativ zur Bezirksmitte; Stoff: pflaster, beton, asphalt, rasen
 FLAECHEN = {
     'stadt': [
-        (-125, -8, 125, 6, 'pflaster'),            # Promenade
-        (-6, -88, 8, 88, 'pflaster'),              # Querweg
-        (-30, -40, 36, 2, 'pflaster'),             # Platz
-        (-98, -8, -26, 13, 'asphalt'),             # Vorfahrt Klinik / Notaufnahme
-        (24, 6, 62, 24, 'pflaster'), (76, 6, 108, 31, 'pflaster'),
-        (38, -62, 88, -46, 'pflaster'), (-88, -80, -28, -64, 'pflaster'),
-        (92, -88, 126, -60, 'asphalt'),            # Parkplatz
+        (-225, 32, 225, 48, 'pflaster'),           # Promenade
+        (-122, -140, -108, 140, 'pflaster'),       # Querweg West
+        (143, -140, 157, 140, 'pflaster'),         # Querweg Ost
+        (-45, -35, 65, 28, 'pflaster'),            # Marktplatz
+        (-195, 52, -125, 68, 'asphalt'),           # Vorfahrt Klinik
+        (-5, 60, 45, 80, 'pflaster'),              # Rathausplatz
+        (150, -140, 225, -112, 'asphalt'),         # Parkplatz am Parkhaus
+    ],
+    'stadion': [
+        (-210, -110, 210, -62, 'asphalt'),         # Parkplatz
+        (30, -60, 210, 60, 'rasen'),               # Festwiese
     ],
 }
 
 # ---------- 3. Wohngebiete ----------
 WOHNGEBIETE = [
     (-1330, -330, -960, 20),
-    (930, -260, 1180, 160),
+    (880, 85, 1300, 270),
     (-300, 640, -60, 900),
-    (1060, 380, 1400, 660),
+    (1250, 330, 1500, 640),
     (-20, -230, 200, -70),
     (-260, 30, 160, 140),
     (-1150, 380, -820, 620),
+    (380, 225, 560, 310),
+    (-1150, 70, -700, 200),
+    (130, 600, 280, 820),
+    (420, 640, 720, 860),
+    (1320, -260, 1650, 120),
+    (-600, -260, -440, -120),
 ]
 
 # Innenstadt und Gewerbe: (Sammlung, x, y, Drehung°) in Weltkoordinaten
 STADTBILD = [
-    # Innenstadt östlich der Klinik
-    ('buero_2', 770, -10, 0), ('buero_3', 780, -95, 90), ('buero_1', 845, -20, 0), ('buero_2', 850, -105, 180),
-    ('buero_3', 760, -190, 0), ('schule', 860, -200, 0), ('buero_2', 915, -60, 90), ('wohnhaus_3', 905, 35, 0),
-    ('wohnhaus_3', 935, 0, 90), ('buero_3', 700, 80, 0),
     # Gewerbegebiet West (an der Autobahnauffahrt)
     ('fabrik', -540, -320, 0), ('fabrik', -540, -375, 180), ('buero_3', -470, -335, 90), ('logistik', -700, -340, 0),
     # Gewerbegebiet Ost
-    ('fabrik', 120, -320, 0), ('fabrik', 120, -372, 180), ('buero_2', 40, -330, 0),
+    ('fabrik', 120, -320, 0), ('fabrik', 120, -372, 180), ('buero_2', 40, -330, 0), ('supermarkt', 560, -300, 0),
+    ('tankstelle', 700, -300, 0), ('hotel', 850, 30, 0), ('feuerwehr', 380, -280, 0),
+    # Bahnhof am Fluss
+    ('bahnhof', 470, 205, 0),
     # Höfe und Weiler am Hang
     ('wohnhaus_1', -1420, 260, 20), ('wohnhaus_2', -1385, 300, 10), ('wohnhaus_4', 1500, 60, -15), ('wohnhaus_1', 1540, 100, 5),
 ]
-MENSCHEN = 70   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
+# Siedlungszentren (x, y, Radius, Dichte 0…1): Innenstadt, Altstadt West, Nordufer, Dorf Nord, Ost
+ZENTREN = [(560, -40, 700, 1.0), (-500, 20, 520, 0.85), (150, 230, 420, 0.75), (-120, 720, 380, 0.7), (1400, -20, 480, 0.75),
+           (-1250, -120, 420, 0.6), (650, 720, 300, 0.6)]
+ZENTREN_DREHUNG = [4, -8, 3, 12, -5, 10, -3]
+FUELLHAEUSER = ['wohnhaus_1', 'wohnhaus_2', 'wohnhaus_3', 'wohnhaus_4', 'mfh_1', 'mfh_2', 'mfh_3', 'mfh_4', 'mfh_5', 'reihenhaus_zeile']
+MENSCHEN = 160   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
-    'uebersicht':    {'ziel': (40, 190, 0), 'azimut': 6, 'neigung': 23, 'entfernung': 2600, 'brennweite': 40},
+    'uebersicht':    {'ziel': (120, 330, 0), 'azimut': 6, 'neigung': 25, 'entfernung': 3050, 'brennweite': 38},
     'werk':          {'ziel': (-775, -122, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
     'betrieb':       {'ziel': (-128, -168, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
     'rechenzentrum': {'ziel': (64, 518, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
     'brauerei':      {'ziel': (-568, 602, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
-    'chemie':        {'ziel': (900, 586, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
-    'stadt':         {'ziel': (560, -62, 8), 'azimut': 14, 'neigung': 45, 'entfernung': 285, 'brennweite': 40},
+    'chemie':        {'ziel': (1100, 611, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
+    'hafen':         {'ziel': (730, 425, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40},
+    'stadt':         {'ziel': (600, -78, 8), 'azimut': 12, 'neigung': 44, 'entfernung': 440, 'brennweite': 40},
+    'stadion':       {'ziel': (1080, -128, 6), 'azimut': 12, 'neigung': 42, 'entfernung': 400, 'brennweite': 40},
+    'flughafen':     {'ziel': (-250, 1030, 94), 'azimut': 8, 'neigung': 36, 'entfernung': 620, 'brennweite': 40},
 }
 
 # ---------- 5. Hotspots (Anker) ----------
@@ -140,6 +180,8 @@ ANKER = {
         ('rechenzentrum', {'bezirk': 'rechenzentrum', 'dz': 22}), ('brauerei', {'bezirk': 'brauerei', 'dz': 26}),
         ('chemie', {'bezirk': 'chemie', 'dz': 34}), ('stadt', {'bezirk': 'stadt', 'dz': 40}),
         ('logistik', {'objekte': 'i_logistik', 'dz': 4}), ('windpark', {'objekte': 'wind1__*', 'dz': -40}),
+        ('hafen', {'bezirk': 'hafen', 'dz': 30}), ('stadion', {'bezirk': 'stadion', 'dz': 36}),
+        ('flughafen', {'bezirk': 'flughafen', 'dz': 24}),
     ],
     'werk': [
         ('fassade', {'objekte': 'werk_verwaltung', 'dz': 2}),
@@ -179,8 +221,30 @@ ANKER = {
     ],
     'stadt': [
         ('klinik', {'objekte': 'stadt_klinik__klinik_spind*'}),
+        ('sporthalle', {'objekte': 'stadt_sporthalle__*spind*'}),
+        ('schwimmbad', {'objekte': 'stadt_schwimmbad__*spind*'}),
+        ('wohnhaus', {'objekte': 'stadt_wohnhaus__*', 'dz': 2}),
+        ('parkhaus', {'objekte': 'stadt_parkhaus__*', 'dz': 2}),
         ('buero', {'objekte': 'stadt_buero1__buero_1_tisch*'}),
         ('serverraum', {'objekte': 'stadt_buero1__buero_rack*'}),
-        ('shop', {'objekte': 'stadt_buero2', 'dz': 2}),
+        ('shop', {'objekte': 'stadt_buero3', 'dz': 2}),
+    ],
+    'stadion': [
+        ('kabine', {'objekte': 'stadion_stadion__*spind*'}),
+        ('technik', {'objekte': 'stadion_stadion__*rack*'}),
+        ('kiosk', {'objekte': 'stadion_stadion__*keg*'}),
+        ('fassade', {'objekte': 'stadion_stadion__*lochblech*', 'dz': 1}),
+        ('konzert', {'objekte': 'stadion_konzert__*zapf*'}),
+    ],
+    'hafen': [
+        ('kran', {'objekte': 'hafen_kai__*rack_ip54*'}),
+        ('coils', {'objekte': 'hafen_kai__*coil*'}),
+        ('schiff', {'objekte': 'hafen_coilschiff', 'dz': 2}),
+        ('lager', {'objekte': 'hafen_kai__*lagerhalle*', 'dz': 1}),
+    ],
+    'flughafen': [
+        ('personal', {'objekte': 'flughafen_fh__*spind*'}),
+        ('server', {'objekte': 'flughafen_fh__*rack*'}),
+        ('terminal', {'objekte': 'flughafen_fh__*lochblech*', 'dz': 1}),
     ],
 }

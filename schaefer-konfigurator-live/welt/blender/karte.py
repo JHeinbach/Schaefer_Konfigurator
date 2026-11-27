@@ -15,7 +15,7 @@
 import math
 
 # ---------- 1. Grundwerte ----------
-FPS = 30
+FPS = 24
 SCHLEIFE_S = 12.0                      # alles Bewegte wiederholt sich exakt nach dieser Zeit
 SCHLEIFE_BILDER = int(FPS * SCHLEIFE_S)
 
@@ -26,9 +26,11 @@ def _smooth(a, b, x):
 
 
 # ---------- 3. Fluss, Straßen, Bezirke ----------
-FLUSS = [(-2900, 120), (-1800, 160), (-1150, 330), (-700, 300), (-350, 170), (0, 200), (300, 330), (650, 360),
-         (1000, 240), (1500, 180), (2200, 300), (2900, 260)]
+FLUSS = [(-2900, 120), (-1800, 160), (-1150, 330), (-700, 300), (-350, 170), (0, 200), (300, 330), (560, 352),
+         (900, 352), (1250, 300), (1600, 200), (2200, 300), (2900, 260)]
 FLUSS_BREITE = 34.0
+# Hafenbecken: Rechteck (x0, y0, x1, y1) am Nordufer, Wasser bis zur Kaikante y1
+BECKEN = [(555, 340, 905, 400)]
 
 # Straßen: Name → (Punkte, Breite, Fahrspuren [(Versatz quer, Richtung +1/-1, Tempo m/s)])
 STRASSEN = {
@@ -37,27 +39,33 @@ STRASSEN = {
     'hauptstrasse': ([(-3100, -200), (-1800, -120), (-1100, 40), (-700, 40), (-350, -30), (0, -10), (350, 90), (700, 130),
                       (1100, 60), (1700, -20), (3100, 40)], 10.0,
                      [(-2.3, 1, 15.0), (2.3, -1, 15.0)]),
-    'nordstrasse': ([(-3100, 520), (-1700, 560), (-1000, 690), (-560, 480), (-200, 420), (150, 425), (500, 520), (900, 440),
-                     (1500, 520), (3100, 600)], 9.0,
+    'nordstrasse': ([(-3100, 520), (-1700, 560), (-1000, 690), (-560, 480), (-200, 420), (150, 425), (420, 540), (760, 560),
+                     (950, 515), (1250, 480), (1700, 520), (3100, 600)], 9.0,
                     [(-2.2, 1, 14.0), (2.2, -1, 14.0)]),
-    'west': ([(-420, -1500), (-400, -560), (-380, -200), (-430, 40), (-460, 300), (-420, 470), (-480, 900), (-640, 2400)], 9.0,
+    'west': ([(-420, -1500), (-400, -560), (-380, -200), (-430, 40), (-460, 300), (-420, 470), (-480, 800), (-1050, 900),
+              (-1500, 1400), (-1900, 2600)], 9.0,
              [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
-    'ost': ([(260, -1500), (250, -560), (230, -200), (290, 90), (330, 300), (300, 440), (380, 900), (560, 2400)], 9.0,
+    'ost': ([(260, -1500), (250, -560), (230, -200), (290, 90), (330, 300), (300, 440), (400, 820), (620, 900), (820, 1300),
+             (950, 2600)], 9.0,
             [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
+    'flughafenstrasse': ([(-560, 812), (-430, 880), (-300, 905)], 8.0, []),
 }
 STRASSE_KREUZUNGEN = []  # Kreuzungsflächen ergeben sich durch überlappende Bänder
 
-# Bezirke: Kennung → Mitte, Grundstück (halbe Breite x, halbe Tiefe y), Drehung (Grad)
+# Bezirke: Kennung → Mitte, Grundstück (halbe Breite x, halbe Tiefe y), Belag, optional Plateauhöhe
 BEZIRKE = {
     'werk':          {'mitte': (-760, -120), 'halb': (125, 82), 'dreh': 0, 'belag': 'beton'},
     'betrieb':       {'mitte': (-120, -175), 'halb': (72, 62), 'dreh': 0, 'belag': None},
     'rechenzentrum': {'mitte': (60, 525), 'halb': (56, 44), 'dreh': 0, 'belag': 'beton'},
     'brauerei':      {'mitte': (-570, 610), 'halb': (82, 70), 'dreh': 0, 'belag': None},
-    'chemie':        {'mitte': (900, 575), 'halb': (95, 80), 'dreh': 0, 'belag': None},
-    'stadt':         {'mitte': (560, -60), 'halb': (130, 90), 'dreh': 0, 'belag': None},
-    'logistik':      {'mitte': (1120, -330), 'halb': (90, 60), 'dreh': 0, 'belag': 'beton'},
+    'chemie':        {'mitte': (1100, 600), 'halb': (95, 80), 'dreh': 0, 'belag': None},
+    'hafen':         {'mitte': (730, 445), 'halb': (175, 55), 'dreh': 0, 'belag': 'beton'},
+    'stadt':         {'mitte': (600, -80), 'halb': (230, 140), 'dreh': 0, 'belag': None},
+    'stadion':       {'mitte': (1080, -130), 'halb': (210, 110), 'dreh': 0, 'belag': None},
+    'logistik':      {'mitte': (1120, -340), 'halb': (90, 55), 'dreh': 0, 'belag': 'beton'},
+    'flughafen':     {'mitte': (-250, 1060), 'halb': (720, 140), 'dreh': 0, 'belag': None, 'hoehe': 92.0},
 }
-WINDPARK = [(-380, 1250), (-60, 1330), (260, 1290), (580, 1360), (900, 1250), (-700, 1330)]
+WINDPARK = [(-380, 1400), (-60, 1470), (260, 1420), (580, 1500), (900, 1380), (-700, 1450)]
 
 
 # ---------- 4. Linien-Hilfen ----------
@@ -130,6 +138,10 @@ _FLUSS_DICHT = glatt(FLUSS, 20.0)
 _STRASSEN_DICHT = {k: glatt(v[0], 20.0) for k, v in STRASSEN.items()}
 
 
+def bezirk_hoehe(kenn):
+    return BEZIRKE[kenn].get('hoehe', 0.0) + 0.30
+
+
 def im_bezirk(x, y, rand=0.0):
     for b in BEZIRKE.values():
         (mx, my), (hx, hy) = b['mitte'], b['halb']
@@ -160,7 +172,7 @@ def hoehe(x, y, rauschen=None):
         def rauschen(a, b):
             return math.sin(a * 1.7 + math.cos(b * 1.3)) * 0.5 + math.sin(b * 2.3 - a * 0.7) * 0.5
     m = huegel_maske(x, y)
-    welle = rauschen(x / 260.0, y / 260.0) * 1.6
+    welle = rauschen(x / 260.0, y / 260.0) * 1.6 + rauschen(x / 520.0 + 11, y / 520.0 - 4) * 7.0
     berg = (rauschen(x / 900.0 + 3.1, y / 900.0 - 1.7) * 0.5 + 0.65) * 210 + rauschen(x / 260.0 + 9, y / 260.0) * 26
     h = welle * (1 - m) + berg * m
     # Bezirke eben (Grundstück plus Böschung)
@@ -169,9 +181,10 @@ def hoehe(x, y, rauschen=None):
         ex = max(0.0, abs(x - mx) - hx)
         ey = max(0.0, abs(y - my) - hy)
         e = math.hypot(ex, ey)
-        if e < 60:
-            k = _smooth(0, 60, e)
-            h = 0.25 * (1 - k) + h * k
+        rand = 140.0 if b.get('hoehe') else 80.0
+        if e < rand:
+            k = _smooth(0, rand, e)
+            h = (b.get('hoehe', 0.0) + 0.25) * (1 - k) + h * k
     # Straßen leicht eingeebnet
     sd = strassen_abstand(x, y)
     if sd < 30:
@@ -183,7 +196,18 @@ def hoehe(x, y, rauschen=None):
         bett = -4.2 + 3.5 * _smooth(FLUSS_BREITE / 2 - 4, FLUSS_BREITE / 2 + 26, fd)
         k = _smooth(FLUSS_BREITE / 2, 70, fd)
         h = min(h, bett * (1 - k) + h * k)
+    # Hafenbecken
+    for (x0, y0, x1, y1) in BECKEN:
+        ex = max(0.0, x0 - x, x - x1)
+        ey = max(0.0, y0 - y, y - y1)
+        e = math.hypot(ex, ey)
+        if e < 6:
+            h = min(h, -4.2 + 4.45 * _smooth(0, 6, e))
     return h
+
+
+def im_becken(x, y, rand=0.0):
+    return any(x0 - rand < x < x1 + rand and y0 - rand < y < y1 + rand for (x0, y0, x1, y1) in BECKEN)
 
 
 WASSER_Z = -1.4
