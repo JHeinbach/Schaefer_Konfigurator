@@ -209,7 +209,8 @@ function mittig(punkt) {
   const a = ort ? ankerVon(S.ansicht, ort) : null;
   const ziel = Math.max(0, (a ? a.x : 0.5) * S.lein.lw - S.lein.W / 2);
   if (a && Math.abs(rahmen.scrollLeft + S.lein.W / 2 - a.x * S.lein.lw) < S.lein.W * 0.3) return;   // schon im Blick
-  rahmen.scrollTo({ left: ziel, behavior: S.gestartet ? scrollArt() : 'auto' });
+  // erst im nächsten Bild – sonst bricht das gleichzeitige Einblenden der Tafel das sanfte Scrollen ab
+  setTimeout(() => rahmen.scrollTo({ left: ziel, behavior: S.gestartet ? scrollArt() : 'auto' }), 60);
 }
 
 addEventListener('popstate', () => {
