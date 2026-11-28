@@ -36,3 +36,6 @@ welt/blender/assets/*/vorschau/
 welt/blender/assets/polyhaven/*/
 welt/blender/assets/realbaum/texturen/
 welt/blender/assets/*/_cache/
+**/__pycache__/
+# Sketchfab-Originale (groß, Lizenz und Herkunft in assets/sketchfab/QUELLEN.md)
+welt/blender/assets/sketchfab/quellen/

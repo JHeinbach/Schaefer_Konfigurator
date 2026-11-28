@@ -6,12 +6,14 @@
 #   2. Gelände: Höhe an jeder Stelle (Tal, Siegerländer Hügel, Flussbett)
 #   3. Fluss, Straßen, Bezirke (Grundstücke) als Linien und Rechtecke
 #   4. Linien-Hilfen: Länge, Punkt und Richtung an Stelle s, Abstand
+#   3b. Ausbau 11/2026: Ufer-Allee mit Kreisverkehr, Schrägseilbrücke, Autobahnüberführungen, Kai
 #   5. Verkehr: Fahrzeuge je Fahrspur, nahtlos periodisch in SCHLEIFE_S
 #
 # Achsen: X Osten, Y Norden, Z oben, Meter. Die Übersicht blickt von Süden nach Norden.
 # Wird von welt.py (Szene bauen) und rendern.py (Bilder/Fahrten) gemeinsam benutzt,
 # damit Verkehr und Gelände in jeder Ansicht exakt gleich sind.
 # =====================================================================
+import bisect
 import math
 
 # ---------- 1. Grundwerte ----------
@@ -144,6 +146,105 @@ def abstand_linie(x, y, pkte):
     return math.sqrt(best)
 
 
+# ---------- 3b. Ausbau 11/2026: Ufer-Allee, Ufer-Quartier, Flussvillen, Autobahnüberführungen ----------
+# Die Allee hat zwei getrennte Richtungsfahrbahnen (je 8 m, zwei Spuren) mit 6 m Mittelstreifen. Jede Fahrbahn ist
+# eine eigene Einbahnlinie, so umrunden die Autos die Mittelinsel des Kreisverkehrs richtig (gegen den Uhrzeigersinn).
+# Im Süden laufen beide Linien wie West- und Oststraße aus dem Bild, im Norden münden sie in die Oststraße.
+ALLEE_X = 900.0                         # Achse der Allee (Nord-Süd)
+ALLEE_ACHSE = 7.0                       # Abstand Fahrbahnachse ↔ Alleeachse
+ALLEE_NORD_Y = 596.0                    # bis hier Mittelstreifen, danach Einmündung in die Oststraße
+KREISEL = (900.0, 380.0, 18.5)          # Kreisverkehr im Ufer-Quartier: Mitte x, y, Fahrradius (Baustein Ø 48 m)
+ALLEE_BRUECKE = (900.0, 220.0, 56.0)    # Schrägseilbrücke: Mitte x, y, halbe Länge
+ALLEE_BRUECKE_DREH = 0.0
+BRUECKE_DECK = 1.2 + 0.2                # Fahrbahnoberkante auf Flussbrücken (strassen_hoehe + Spuraufschlag)
+UEBERFUEHRUNG_H = 7.0                   # Fahrbahn über der Autobahn (lichte Höhe ≈ 5,3 m unter dem Hohlkasten)
+
+
+def _y_auf(pkte, x):
+    lin = Linie(pkte, 4.0)
+    return min((lin.an(s)[0] for s in range(0, int(lin.L), 2)), key=lambda p: abs(p[0] - x))[1]
+
+
+def _ost_spur(versatz, ab_x):
+    """Punkte der Oststraße östlich von ab_x, quer versetzt (Spurmitte), in Fahrtrichtung Osten."""
+    lin = Linie(STRASSEN['ost'][0], 6.0)
+    s0 = next(s for s in range(0, int(lin.L), 2) if lin.an(s)[0][1] > 600 and lin.an(s)[0][0] > ab_x)
+    return [lin.quer(float(s), versatz)[0] for s in list(range(s0, int(lin.L), 40)) + [lin.L]]
+
+
+def _allee_linie(richtung):
+    """Fahrbahnlinie in Fahrtrichtung. richtung +1: nordwärts (östliche Fahrbahn), −1: südwärts (westliche)."""
+    x = ALLEE_X + ALLEE_ACHSE * richtung
+    kx, ky, r = KREISEL
+    dx = x - kx
+    dy = math.sqrt(r * r - dx * dx)
+    if richtung > 0:
+        a0, a1 = math.atan2(-dy, dx), math.atan2(dy, dx)
+    else:
+        a0, a1 = math.atan2(dy, dx), math.atan2(-dy, dx) + math.tau
+    bogen = [(kx + r * math.cos(a0 + (a1 - a0) * k / 14), ky + r * math.sin(a0 + (a1 - a0) * k / 14)) for k in range(15)]
+    sued = [(x, y) for y in (-1200.0, -700.0, -420.0, -347.0, -280.0, -100.0, 60.0, 93.0, 130.0, 220.0, 300.0, ky - dy - 24)]
+    nord = [(x, ky + dy + 24), (x, 470.0), (x, 520.0), (x, 560.0), (x, 590.0)]
+    if richtung > 0:
+        band = sued + bogen + nord + [(x + 6.0, 618.0)]
+        return band + _ost_spur(-2.2, x + 22.0), len(band)
+    zufahrt = list(reversed(_ost_spur(2.2, x + 30.0)))
+    band = [(x + 8.0, 624.0)] + list(reversed(nord)) + bogen + list(reversed(sued))
+    return zufahrt + band, len(zufahrt)
+
+
+_an, _n_an = _allee_linie(1)
+_as, _n_as = _allee_linie(-1)
+STRASSEN['allee_n'] = (_an, 8.0, [(-1.9, 1, 14.0), (1.9, 1, 15.0)])
+STRASSEN['allee_s'] = (_as, 8.0, [(-1.9, 1, 14.0), (1.9, 1, 15.0)])
+# Quartierstraße (ohne Durchgangsverkehr, Parkstreifen): West-Arm, Ost-Arm weiter als Anliegerstraße der Flussvillen
+STRASSEN['quartier_west'] = ([(690.0, 381.0), (780.0, 380.5), (877.0, 380.0)], 9.0, [])
+STRASSEN['quartier_ost'] = ([(923.0, 380.0), (1000.0, 380.0), (1090.0, 379.0), (1118.0, 360.0), (1132.0, 326.0),
+                             (1160.0, 312.0), (1300.0, 312.0), (1440.0, 314.0)], 8.0, [])
+# Nur diese Punkte bekommen ein Fahrbahnband (der Rest liegt auf der Oststraße)
+BAND_PKTE = {'allee_n': _an[:_n_an], 'allee_s': _as[_n_as:]}
+ALLEE_KREUZUNGEN_Y = [_y_auf(STRASSEN['hauptstrasse'][0], ALLEE_X), _y_auf(STRASSEN['nordstrasse'][0], ALLEE_X)]
+
+
+def _kreuzung_mit_autobahn(name):
+    lin = Linie(STRASSEN[name][0], 4.0)
+    ab = glatt(STRASSEN['autobahn'][0], 10.0)
+    s = min(range(0, int(min(lin.L, 1400)), 2), key=lambda q: abstand_linie(*lin.an(q)[0], ab))
+    return lin.an(s)[0]
+
+
+# Überführungen: Straße → Kreuzungspunkte mit der Autobahn (dort liegt die Fahrbahn UEBERFUEHRUNG_H höher)
+UEBERFUEHRUNGEN = {'west': [_kreuzung_mit_autobahn('west')], 'ost': [_kreuzung_mit_autobahn('ost')],
+                   'allee': [(ALLEE_X, _kreuzung_mit_autobahn('allee_n')[1])]}
+
+
+def strassen_hoehe_extra(basis, x, y, strasse):
+    """Höhe einer bestimmten Straße: Rampen der Flussbrücke (Allee) und der Autobahnüberführungen."""
+    allee = strasse.startswith('allee')
+    if allee:
+        bx, by, bl = ALLEE_BRUECKE
+        d = abs(y - by)
+        if abs(x - bx) < 16 and d < bl + 24:
+            k = _smooth(bl, bl + 24, d)
+            basis = 1.2 * (1 - k) + basis * k
+    for (xc, yc) in UEBERFUEHRUNGEN.get('allee' if allee else strasse, ()):
+        d = math.hypot(x - xc, y - yc)
+        if d < 150:
+            basis += UEBERFUEHRUNG_H * (1 - _smooth(30, 150, d))
+    return basis
+
+
+# Flussufer mit senkrechter Kaimauer (x-Bereiche am Nordufer, Gelände: hoehe()) und Fußgängerbrücke (x, y, Drehung°)
+KAI_NORD = [(440.0, 1430.0)]          # von der Bogenbrücke (x 420) bis hinter die Flussvillen
+KAI_ABSTAND = FLUSS_BREITE / 2 + 1.5     # Kaikante ab Flussachse (Wasserband reicht darunter)
+FUSSGAENGERBRUECKE = (1060.0, 204.0, -5.7)
+# Parkstreifen: (Straße, ab s, bis s, Seite −1 rechts/+1 links, Abstand m)
+PARKSTREIFEN = [('quartier_west', 12, 175, -1, 6.5), ('quartier_west', 12, 175, 1, 6.5),
+                ('quartier_ost', 12, 165, -1, 6.5), ('quartier_ost', 12, 165, 1, 6.5)]
+BEZIRKE['quartier'] = {'mitte': (900, 370), 'halb': (200, 130), 'dreh': 0, 'belag': None}
+BEZIRKE['flussvillen'] = {'mitte': (1270, 275), 'halb': (155, 56), 'dreh': 0, 'belag': None}   # inkl. Anliegerstraße
+
+
 _FLUSS_DICHT = glatt(FLUSS, 20.0)
 _STRASSEN_DICHT = {k: glatt(v[0], 20.0) for k, v in STRASSEN.items()}
 
@@ -166,6 +267,21 @@ def strassen_abstand(x, y):
 
 def fluss_abstand(x, y):
     return abstand_linie(x, y, _FLUSS_DICHT)
+
+
+_FLUSS_X = [p[0] for p in _FLUSS_DICHT]
+
+
+def fluss_y(x):
+    """y der Flussachse bei x (Fluss läuft von West nach Ost, x steigt monoton)."""
+    i = min(max(1, bisect.bisect_left(_FLUSS_X, x)), len(_FLUSS_X) - 1)
+    (ax, ay), (bx, by) = _FLUSS_DICHT[i - 1], _FLUSS_DICHT[i]
+    return ay + (by - ay) * (x - ax) / ((bx - ax) or 1e-9)
+
+
+def am_kai(x, y):
+    """Nordufer mit senkrechter Kaimauer (Ufer-Quartier, Flussvillen)."""
+    return y > fluss_y(x) and any(a <= x <= b for a, b in KAI_NORD)
 
 
 # ---------- 2. Gelände ----------
@@ -202,12 +318,19 @@ def hoehe(x, y, rauschen=None):
     if sd < 30:
         k = _smooth(0, 30, max(0.0, sd))
         h = h * k + min(h, 0.3 + h * 0.25) * (1 - k) if m < 0.3 else h * (0.6 + 0.4 * k)
-    # Flussbett
+    # Flussbett (am Nordufer des Ufer-Quartiers senkrechter Kai statt flacher Böschung)
     fd = fluss_abstand(x, y) if 40 < y < 380 else 999.0
     if fd < 70:
-        bett = -4.2 + 3.5 * _smooth(FLUSS_BREITE / 2 - 4, FLUSS_BREITE / 2 + 26, fd)
-        k = _smooth(FLUSS_BREITE / 2, 70, fd)
-        h = min(h, bett * (1 - k) + h * k)
+        if am_kai(x, y):
+            if fd < KAI_ABSTAND:
+                h = min(h, -4.2)
+            else:   # Promenade eben auf Kaihöhe, dahinter sanft ins Gelände
+                k = _smooth(KAI_ABSTAND + 22, 70, fd)
+                h = 0.25 * (1 - k) + h * k
+        else:
+            bett = -4.2 + 3.5 * _smooth(FLUSS_BREITE / 2 - 4, FLUSS_BREITE / 2 + 26, fd)
+            k = _smooth(FLUSS_BREITE / 2, 70, fd)
+            h = min(h, bett * (1 - k) + h * k)
     # See: Seegrund unter Wasser, flacher Strand am Ufer (ohne scharfe Kanten)
     (sx, sy), srx, sry = SEE
     sd = math.hypot((x - sx) / srx, (y - sy) / sry)
@@ -274,6 +397,10 @@ VERKEHR_MUSTER = {
     ('ost', 1): [('lkw_sattelzug_be', 20), ('pkw_4', 95)],
     ('villenstrasse', 0): [('auto_coupe', 15), ('pkw_2', 65)],
     ('villenstrasse', 1): [('pkw_3', 35), ('pkw_1', 78)],
+    ('allee_n', 0): [('pkw_1', 0), ('pkw_3', 60), ('bus', 115)],
+    ('allee_n', 1): [('pkw_2', 20), ('auto_coupe', 90)],
+    ('allee_s', 0): [('pkw_4', 10), ('transporter', 70), ('pkw_1', 125)],
+    ('allee_s', 1): [('pkw_3', 35), ('pkw_2', 110)],
 }
 
 
@@ -325,7 +452,8 @@ def zuege():
     return out
 
 
-_STADT_PHASEN = {'hauptstrasse': 0.0, 'nordstrasse': 0.0, 'west': math.pi, 'ost': math.pi}
+_STADT_PHASEN = {'hauptstrasse': 0.0, 'nordstrasse': 0.0, 'west': math.pi, 'ost': math.pi,
+                 'allee_n': math.pi, 'allee_s': math.pi}
 
 
 def _effektive_zeit(strasse, zeit):

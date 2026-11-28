@@ -7,7 +7,7 @@
 # Inhalt
 #   1. Pfade, Hilfen
 #   2. Materialien (Wiese, Wasser, Asphalt mit Markierung, Beton)
-#   3. Gelände, Fluss, Straßen, Grundstücke
+#   3. Gelände, Fluss, Straßen, Grundstücke (Ufer-Quartier, Allee und Brücken: quartier.py, Wasser: wasser.py)
 #   4. Bausteine laden (assets/<name>/<name>.blend) – fehlt einer: Platzhalter
 #   5. Bezirke bestücken (Gebäude, Produkte, Fahrzeuge auf dem Hof)
 #   6. Wald und Bäume (Geometry Nodes, Instanzen)
@@ -30,6 +30,11 @@ import karte as K          # noqa: E402
 import ansichten as A      # noqa: E402
 sys.path.insert(0, os.path.join(HIER, 'assets', 'polyhaven'))
 import pbr                 # noqa: E402  Fotomaterialien (Poly Haven, CC0)
+import quartier            # noqa: E402  Ufer-Quartier, Allee, Brücken, Kai (Ausbau 11/2026)
+try:
+    import wasser as wasser_mod   # noqa: E402  fließendes Wasser (Flow-Map, nahtlos in SCHLEIFE_S)
+except ImportError:
+    wasser_mod = None
 
 ASSETS = os.path.join(HIER, 'assets')
 ZIEL = os.environ.get('WELT_ZIEL') or os.path.join(HIER, 'welt.blend')
@@ -556,18 +561,22 @@ def band(name, pkte, breite, z_auf, mat, coll, schritt=4.0, hoehe_fn=None, uv_v_
     return neues_objekt(name, me, coll)
 
 
-def strassen_hoehe(x, y):
+def strassen_hoehe(x, y, strasse=None):
+    """Fahrbahnhöhe. Mit Straßenname zusätzlich Rampen von Allee-Brücke und Autobahnüberführungen (karte.py)."""
     # über dem Fluss: Brückendeck
     if K.fluss_abstand(x, y) < K.FLUSS_BREITE / 2 + 18:
-        return 1.2
-    return max(H(x, y), 0.0)
+        basis = 1.2
+    else:
+        basis = max(H(x, y), 0.0)
+    return K.strassen_hoehe_extra(basis, x, y, strasse) if strasse else basis
 
 
 def baue_landschaft():
     coll = sammlung('landschaft')
     baue_gelaende(coll, material_wiese())
-    wasser = material_wasser()
-    band('fluss', K.FLUSS, K.FLUSS_BREITE + 12, 0.0, wasser, coll, 10.0, hoehe_fn=lambda x, y: K.WASSER_Z)
+    wasser = wasser_mod.see_material() if wasser_mod else material_wasser()
+    fluss = wasser_mod.fluss_material(breite=K.FLUSS_BREITE + 12) if wasser_mod else wasser
+    band('fluss', K.FLUSS, K.FLUSS_BREITE + 12, 0.0, fluss, coll, 10.0, hoehe_fn=lambda x, y: K.WASSER_Z)
     (sx, sy), srx, sry = K.SEE
     me = bpy.data.meshes.new('see')
     me.from_pydata([(sx - srx * 1.25, sy - sry * 1.2, K.WASSER_Z), (sx + 9000, sy - sry * 1.2, K.WASSER_Z), (sx + 9000, K.KUESTE_Y - 210, K.WASSER_Z),
@@ -590,8 +599,10 @@ def baue_landschaft():
     m_st = material_strasse('welt_strasse', [(0.06, 0.02, False), (0.94, 0.02, False), (0.5, 0.016, True)])
     for name, (pkte, breite, _) in K.STRASSEN.items():
         z = {'autobahn': 0.22, 'hauptstrasse': 0.18, 'nordstrasse': 0.18}.get(name, 0.2)
-        band('strasse_' + name, pkte, breite, z, m_ab if name == 'autobahn' else m_st, coll, hoehe_fn=strassen_hoehe)
-        band('bankett_' + name, pkte, breite + 4, z - 0.06, pbr.material('gravel_ground_01', 'welt_bankett', farbe='#b8b4a8', ersatz='#8f8c80'), coll, hoehe_fn=strassen_hoehe)
+        pkte = getattr(K, 'BAND_PKTE', {}).get(name, pkte)      # Allee: nur eigener Abschnitt, Rest liegt auf der Oststraße
+        hf = (lambda x, y, n=name: strassen_hoehe(x, y, n))
+        band('strasse_' + name, pkte, breite, z, m_ab if name == 'autobahn' else m_st, coll, hoehe_fn=hf)
+        band('bankett_' + name, pkte, breite + 4, z - 0.06, pbr.material('gravel_ground_01', 'welt_bankett', farbe='#b8b4a8', ersatz='#8f8c80'), coll, hoehe_fn=hf)
     beton = material_beton()
     pflaster = material_beton('welt_pflaster', '#c8c3b8', '#b5afa3', 1000.0, 'concrete_pavement')
     for kenn, b in K.BEZIRKE.items():
@@ -1754,7 +1765,7 @@ def baue_ampeln_und_strassenleben():
                 if any(math.hypot(cx - kx, cy - ky) < 13.0 for (kx, ky) in K.KREUZUNGEN):
                     continue
                 (px, py), w = lin.quer(s - schritt, seite * vers)
-                z = strassen_hoehe(px, py) + 0.14
+                z = strassen_hoehe(px, py, sname) + 0.14
                 dreh = math.degrees(w) + (0.0 if seite > 0 else 180.0)
                 instanz('strassenlaterne_modern', (px, py, z), dreh, coll, 1.0, f'laterne_{sname}_{laternen_n}')
                 seite = -seite
@@ -1985,6 +1996,8 @@ def main():
     bestuecke_bezirke()
     bezirksbebauung()
     bezirksgruen()
+    print('Produktwelt: Ufer-Quartier, Allee, Brücken …')
+    quartier.baue(sys.modules[__name__])
     print('Produktwelt: Bahn …')
     baue_bahn()
     print('Produktwelt: Wald & Gras …')

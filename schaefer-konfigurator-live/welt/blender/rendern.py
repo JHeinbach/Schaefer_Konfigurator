@@ -145,7 +145,7 @@ def setze_bewegung(bilder, zeit_von_bild):
             lin = _LINIEN[fz['strasse']]
             for f in rng:
                 x, y, w, sichtbar = K.fahrzeug_lage(fz, lin, zeit_von_bild(f))
-                z = W.H(x, y) + 0.55 if fz['strasse'] == 'bahn' else W.strassen_hoehe(x, y) + STRASSEN_Z.get(fz['strasse'], 0.2)
+                z = W.H(x, y) + 0.55 if fz['strasse'] == 'bahn' else W.strassen_hoehe(x, y, fz['strasse']) + STRASSEN_Z.get(fz['strasse'], 0.2)
                 o.location = (x, y, z)
                 # Baustein-Front zeigt nach −Y; Fahrtrichtung w (0 = +X) → Drehung w + 90°
                 o.rotation_euler = (0, 0, w + math.pi / 2)
