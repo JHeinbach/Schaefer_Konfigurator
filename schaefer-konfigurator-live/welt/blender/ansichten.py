@@ -321,3 +321,41 @@ ANKER = {
         ('terminal', {'objekte': 'flughafen_fh__*lochblech*', 'dz': 1}),
     ],
 }
+
+# ---------- 2b. Ausbau 11/2026: Ufer-Quartier und Flussvillen (Lage in karte.py, Bauwerke in quartier.py) ----------
+# Flussvillen, Mitte (1270, 275): Villen bei dy −15, Anliegerstraße bei dy ≈ +37
+# Ufer-Quartier, Mitte (900, 370): Hochhausgruppe am Nordufer beiderseits der Ufer-Allee, Kreisverkehr bei (0, 10)
+_VILLEN_FLUSS = [  # (Sammlung, dx, Drehung°, Auto 1, Auto 2) – Einfahrt zur Anliegerstraße im Norden, Pool zum Fluss
+    ('sf_villa_a', -130, 180, 'pkw_3', 'auto_coupe'), ('sf_villa_d', -90, 0, 'pkw_1', None),
+    ('sf_villa_c', -50, 180, 'auto_coupe', 'pkw_4'), ('sf_villa_e', -8, 180, 'pkw_2', None),
+    ('sf_villa_b', 36, 0, 'pkw_3', 'pkw_1'), ('sf_villa_a', 78, 180, 'pkw_4', None), ('sf_villa_d', 120, 0, 'auto_coupe', 'pkw_3'),
+]
+BESTUECKUNG['quartier'] = [
+    ('zk_turm_helix', -65, -70, 0, {'id': 'helix'}),
+    ('sf_wohnanlage', -65, -18, 90, {'id': 'wohnen_sw'}),
+    ('sf_buero_quadrat', -155, -40, 0, {'id': 'buero_w'}),
+    ('zk_turm_klinge', 45, -65, 0, {'id': 'klinge'}),
+    ('zk_podium', 140, -40, 0, {'id': 'podium'}),
+    ('sf_wohnanlage', -50, 70, 0, {'id': 'wohnen_nw'}),
+    ('sf_buero_quadrat', -125, 60, 0, {'id': 'buero_nw'}),
+    ('zk_turm_garten', 50, 70, 0, {'id': 'garten'}),
+    ('sf_buero_quadrat', 110, 70, 0, {'id': 'buero_no'}),
+    ('sf_wohnanlage', 165, 110, 90, {'id': 'wohnen_no'}),
+] + [('zk_ladesaeule', 67 + i * 3.6, -16, 0, {'id': f'laden{i}'}) for i in range(6)] \
+  + [('stadtmoebel', -190 + i * 40, -112, 0, {'id': f'bank{i}'}) for i in range(10) if abs(-190 + i * 40) > 20] \
+  + [(f'mensch_{1 + i % 6}', -195 + (i * 29) % 390, -122 + (i * 13) % 20, i * 61, {'id': f'promenade{i}'}) for i in range(48)] \
+  + [(f'mensch_{1 + i % 6}', 100 + (i * 7) % 80, -82 + (i * 5) % 8, i * 83, {'id': f'platz{i}'}) for i in range(12)]
+BESTUECKUNG['flussvillen'] = [e for i, (s, dx, dr, a1, a2) in enumerate(_VILLEN_FLUSS) for e in (
+    [(s, dx, -15, dr, {'id': f'villa{i}'}), (a1, dx - 4, 20, 180, {'id': f'auto{i}a'})]
+    + ([(a2, dx + 3, 20, 180, {'id': f'auto{i}b'})] if a2 else []))] \
+  + [(f'mensch_{1 + i % 6}', -140 + i * 40, 12, i * 97, {'id': f'nachbar{i}'}) for i in range(7)]
+FLAECHEN['quartier'] = [
+    (-150, -15, -105, 5, 'pflaster'),             # Platz vor dem Bürohaus West
+    (64, -22, 92, -8, 'pflaster'),                # Platz an den Ladesäulen
+    (95, -92, 185, -72, 'pflaster'),              # Vorplatz Sockelgebäude zum Fluss
+]
+FLAECHEN['flussvillen'] = [(dx - 8, 3, dx + 7, 34, 'pflaster') for (_, dx, *_r) in _VILLEN_FLUSS]   # Einfahrten bis zur Straße
+BEZIRKSGRUEN['quartier'] = 0.45
+BEZIRKSGRUEN['flussvillen'] = 0.35
+ANSICHTEN['quartier'] = {'ziel': (965, 330, 48), 'azimut': 18, 'neigung': 27, 'entfernung': 760, 'brennweite': 35}
+ANSICHTEN['flussvillen'] = {'ziel': (1270, 262, 3), 'azimut': 8, 'neigung': 40, 'entfernung': 260, 'brennweite': 40}

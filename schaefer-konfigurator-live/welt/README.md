@@ -14,7 +14,8 @@ Die Konfiguratoren selbst bleiben unverändert; sie verlinken nur auf `/welt`.
 | `daten/quellen-schaefer.json` | Recherche der offiziellen Websites (Quelle für Texte, nicht ausgeliefert) |
 | `medien/` | **Erzeugt** von `werkzeuge/medien.mjs`: Standbilder (WebP/AVIF), Fahrten und Schleifen (MP4, 2560 und 1280 breit), `medien.json` |
 | `blender/` | Szene als Skripte: `karte.py` (Gelände, Fluss, Straßen, Bezirke, Verkehr), `ansichten.py` (Licht, Bestückung, Kameras, Hotspot-Anker), `welt.py` (Szene bauen), `rendern.py` (Bilder, Fahrten, Hotspots), `SPEC.md` (Vertrag für Bausteine) |
-| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt`, `stadt2`, `freizeit`, `stadion`, `hafen`, `flughafen`, `design`, `stadtleben`, `realhaus` (fotorealistische Gebäude), `realbaum` (Laubbäume), `realwald` (Nadelbäume aus Poly Haven) |
+| `blender/assets/<name>/` | Bausteine (je ein Skript → `.blend`): `lkw`, `werk`, `rechenzentrum`, `branchen`, `betrieb`, `stadt`, `stadt2`, `freizeit`, `stadion`, `hafen`, `flughafen`, `design`, `stadtleben`, `realhaus` (fotorealistische Gebäude), `realbaum` (Laubbäume), `realwald` (Nadelbäume aus Poly Haven), `realgras`, `realauto`, `modernhaus`, `villen`, `architektur`, `ampel`, `produkte_real` (echte SCHÄFER-Produkte), `zukunft` (Türme, Brücken, Kreisverkehr, Überführungen, Leuchten, Ladesäulen), `sketchfab` (heruntergeladene Modelle, s. u.) |
+| `blender/quartier.py`, `blender/wasser.py` | Ufer-Quartier mit Allee, Kreisverkehr, Schrägseil- und Fußgängerbrücke, Kai, Überführungen; fließendes Wasser (Flow-Map) |
 | `werkzeuge/medien.mjs` | Renderbilder → weboptimierte Bilder/Videos + Manifest (Test: `tests/welt-medien.test.mjs`) |
 
 `.blend`-Dateien und Einzelbilder (`welt/.render/`) sind nicht eingecheckt – sie entstehen jederzeit neu aus den Skripten.
@@ -59,3 +60,11 @@ python3 welt/blender/assets/polyhaven/holen.py
 ```
 
 Danach `assets/realwald/realwald.py` im Ordner bauen. Materialien entstehen über `assets/polyhaven/pbr.py`; `rendern.py` verknüpft die Bilder beim Start neu, falls der Ordner auf einem anderen Gerät liegt.
+
+## Sketchfab-Modelle (CC BY 4.0)
+
+Einzelne Gebäude (Bürohaus, Wohnanlage, Villen) stammen von Sketchfab. Die GLB-Dateien liegen in `blender/assets/sketchfab/quellen/` und sind **nicht eingecheckt** (20–70 MB je Datei); Herkunft, Urheber und Lizenz stehen in `blender/assets/sketchfab/QUELLEN.md`. Auf einem neuen Gerät dort laden und ablegen, dann `assets/sketchfab/sketchfab.py` bauen. Die Urheber sind im Fuß der Seite genannt (Pflicht bei CC BY). Neues Modell: Datei in `quellen/`, Eintrag in `MODELLE` (Maßstab prüfen), bei Lizenz „Sketchfab Standard“ nur nach Rücksprache verwenden.
+
+## Fließendes Wasser
+
+`blender/wasser.py`: Der Fluss nutzt eine Flow-Map mit zwei versetzten Phasen, die sich überblenden. Die Periode teilt 12 s, die Zeit kommt über einen Treiber `frame / 24` – Schleifen bleiben nahtlos. See, Meer und Hafenbecken bekommen windgetriebene Wellen.
