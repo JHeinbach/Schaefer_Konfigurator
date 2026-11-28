@@ -359,3 +359,23 @@ BEZIRKSGRUEN['quartier'] = 0.45
 BEZIRKSGRUEN['flussvillen'] = 0.35
 ANSICHTEN['quartier'] = {'ziel': (965, 330, 48), 'azimut': 18, 'neigung': 27, 'entfernung': 760, 'brennweite': 35}
 ANSICHTEN['flussvillen'] = {'ziel': (1270, 262, 3), 'azimut': 8, 'neigung': 40, 'entfernung': 260, 'brennweite': 40}
+# SCHÄFER-Produkte im Ufer-Quartier und an den Flussvillen (Hotspots unten in ANKER)
+BESTUECKUNG['quartier'] += [
+    ('rack_ip54', 90, -14, 0, {'id': 'ladetechnik'}),       # Schutzschrank für die Ladesäulen
+    ('micro_dc', -120, -78, 0, {'id': 'edge'}),              # Edge-Rechenzentrum hinter dem Bürohaus West
+    ('biergarten', 125, -84, 0, {'id': 'biergarten'}),       # Ausschank auf dem Vorplatz zum Fluss
+] + [(f'mensch_{1 + i % 6}', 117 + (i % 4) * 4.5, -86 + (i // 4) * 3.5, i * 53, {'id': f'gast{i}'}) for i in range(8)]
+BESTUECKUNG['flussvillen'] += [
+    ('prod_nt_box_real', -8 + 4, -9, 180, {'id': 'netzwerkbox'}),    # Netzwerk-Box im Technikraum der Villa E (im Haus)
+] + [('prod_lochblech_gehaeuse', dx + 9.5, 4.5, 90, {'id': f'waermepumpe{i}'})   # Wärmepumpe in Lochblech-Verkleidung
+     for i, (_, dx, *_r) in enumerate(_VILLEN_FLUSS)]
+ANKER['uebersicht'] += [('quartier', {'bezirk': 'quartier', 'dz': 70}), ('flussvillen', {'bezirk': 'flussvillen', 'dz': 16})]
+ANKER['quartier'] = [
+    ('ladepark', {'objekte': 'quartier_ladetechnik', 'dz': 1.0}),
+    ('edge', {'objekte': 'quartier_edge', 'dz': 3}),
+    ('biergarten', {'objekte': 'quartier_biergarten', 'dz': 3}),
+]
+ANKER['flussvillen'] = [
+    ('netzwerkbox', {'objekte': 'flussvillen_netzwerkbox*', 'dz': 0.8}),
+    ('waermepumpe', {'objekte': 'flussvillen_waermepumpe1*', 'dz': 1.0}),
+]

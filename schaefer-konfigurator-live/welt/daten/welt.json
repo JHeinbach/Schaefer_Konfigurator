@@ -1,5 +1,5 @@
 {
-  "stand": "2026-11-27",
+  "stand": "2026-11-28",
   "quelle": "Offizielle Websites der Geschäftsbereiche, Recherche in welt/daten/quellen-schaefer.json",
   "gruppe": {
     "name": "SCHÄFER WERKE",
@@ -93,6 +93,16 @@
       ]
     },
     {
+      "id": "flussvillen",
+      "name": "Villen am Fluss",
+      "titel": "Wohnen direkt am Wasser",
+      "satz": "Moderne Villen mit Pool zum Fluss und dem Auto in der Einfahrt. Im Technikraum läuft das Heimnetz in der Netzwerk-Box, draußen verkleidet Lochblech die Wärmepumpe.",
+      "einheiten": [
+        "it",
+        "lochbleche"
+      ]
+    },
+    {
       "id": "rechenzentrum",
       "name": "Rechenzentrum",
       "titel": "Infrastruktur für Rechenzentren",
@@ -141,6 +151,16 @@
         "betriebseinrichtungen",
         "it",
         "lochbleche"
+      ]
+    },
+    {
+      "id": "quartier",
+      "name": "Ufer-Quartier",
+      "titel": "Das neue Viertel am Fluss",
+      "satz": "Wohn- und Bürotürme an der Allee, ein Ladepark für Elektroautos und eine Promenade am Wasser – auch hier arbeitet SCHÄFER-Technik im Hintergrund.",
+      "einheiten": [
+        "it",
+        "keg"
       ]
     },
     {
@@ -438,6 +458,11 @@
           "rechenzentrum",
           "netzraum",
           "Netzwerkraum im RZ"
+        ],
+        [
+          "flussvillen",
+          "netzwerkbox",
+          "Netzwerk-Box in der Flussvilla"
         ]
       ]
     },
@@ -472,6 +497,11 @@
           "hafen",
           "kran",
           "Schutzschrank am Kran"
+        ],
+        [
+          "quartier",
+          "ladepark",
+          "Schutzschrank am Ladepark"
         ]
       ]
     },
@@ -563,6 +593,11 @@
         [
           "uebersicht",
           "windpark"
+        ],
+        [
+          "quartier",
+          "edge",
+          "Edge-Rechenzentrum im Quartier"
         ]
       ]
     },
@@ -617,6 +652,11 @@
           "stadion",
           "konzert",
           "Zapfsystem beim Konzert"
+        ],
+        [
+          "quartier",
+          "biergarten",
+          "Ausschank an der Promenade"
         ]
       ]
     },
@@ -701,6 +741,11 @@
           "flughafen",
           "terminal",
           "Lochblech-Sonnenschutz"
+        ],
+        [
+          "flussvillen",
+          "waermepumpe",
+          "Lochblech an der Wärmepumpe"
         ]
       ]
     },
