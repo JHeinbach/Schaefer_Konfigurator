@@ -523,7 +523,7 @@ STADTBILD = [e for e in STADTBILD if e[0] != 'bahnhof'] + [('bahnhof', 150, 133,
 _WEG = ((-250, 440), (430, 440), (60, 580), (40, -60))
 ZENTREN_DREHUNG = [d for z, d in zip(ZENTREN, ZENTREN_DREHUNG) if z[:2] not in _WEG]
 ZENTREN = [z for z in ZENTREN if z[:2] not in _WEG]
-ANSICHTEN['stadt'] = {'ziel': (40, 372, 8), 'azimut': 10, 'neigung': 27, 'entfernung': 600, 'brennweite': 36}
+ANSICHTEN['stadt'] = {'ziel': (12, 372, 8), 'azimut': 10, 'neigung': 27, 'entfernung': 640, 'brennweite': 36}
 ANSICHTEN['hafen'] = {'ziel': (-860, 338, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40}
 ANSICHTEN['chemie'] = {'ziel': (-930, -49, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40}
 ANSICHTEN['rechenzentrum'] = {'ziel': (444, 443, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40}
