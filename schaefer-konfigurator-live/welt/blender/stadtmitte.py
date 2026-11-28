@@ -19,6 +19,8 @@ ALLEEN = {   # Straße → (Baumabstand m, Abstand zur Achse m, Leuchten ja/nein
     'gewerbe': (15.0, 7.4, False),
     'wohnweg_sued': (22.0, 5.4, False), 'wohnweg_mitte': (22.0, 5.4, False), 'wohnweg_nord': (22.0, 5.4, False),
     'wohnweg_quer': (16.0, 5.4, True),
+    'gewerbe_boulevard': (12.0, 8.0, True), 'gewerbe_nord': (14.0, 6.8, False), 'seeweg': (16.0, 5.6, True),
+    'villenweg_west': (16.0, 5.6, True),
 }
 
 
@@ -39,7 +41,8 @@ _BOXEN = []
 
 
 def _boxen(W):
-    for name in ('bezirk_stadt', 'bezirk_altstadt', 'bezirk_wohnpark', 'bezirk_sportpark', 'bezirk_rechenzentrum'):
+    for name in ('bezirk_stadt', 'bezirk_altstadt', 'bezirk_wohnpark', 'bezirk_sportpark', 'bezirk_rechenzentrum',
+                 'bezirk_gewerbepark', 'bezirk_seevillen', 'bezirk_villen_west', 'bezirk_flussvillen', 'bezirk_quartier'):
         c = W.bpy.data.collections.get(name)
         if c:
             _BOXEN.extend(b for b in W.umrisse_2d(c) if (b[2] - b[0]) * (b[3] - b[1]) > 6)
@@ -145,13 +148,14 @@ def auwald(W, coll):
                 W.instanz(typ, (px, py, W.H(px, py) - 0.2), rnd.uniform(0, 360), coll, rnd.uniform(0.8, 1.1))
                 n += 1
         s += 11.0
-    # Feldgehölze in der Küstenebene: Baumgruppen und Hecken zwischen Autobahn, Allee und Strand
+    # Feldgehölze: Baumgruppen auf den freien Talwiesen
     m = 0
-    for g in range(70):
-        gx, gy = rnd.uniform(380, 1900), rnd.uniform(-1250, 60)
-        if K.kuesten_abstand(gx, gy) < 90 or K.im_bezirk(gx, gy, 30) or K.strassen_abstand(gx, gy) < 25:
+    for g in range(700):   # Talwiesen ohne Bebauung (früher gestreute Siedlungen)
+        gx, gy = rnd.uniform(-1150, 1550), rnd.uniform(-330, 700)
+        if (K.im_bezirk(gx, gy, 30) or K.strassen_abstand(gx, gy) < 22 or K.huegel_maske(gx, gy) > 0.3
+                or K.im_see(gx, gy, 40) or K.fluss_abstand(gx, gy) < 50 or 560 < gy < 960 and -830 < gx < 640):
             continue
-        for _ in range(rnd.randint(6, 18)):
+        for _ in range(rnd.randint(8, 24)):
             px, py = gx + rnd.gauss(0, 16), gy + rnd.gauss(0, 12)
             if (K.strassen_abstand(px, py) < 7.0 or K.im_see(px, py, 20.0) or abstand_bahn(px, py) < 9.0
                     or K.fluss_abstand(px, py) < K.FLUSS_BREITE / 2 + 10):

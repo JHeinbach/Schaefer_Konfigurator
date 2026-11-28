@@ -37,7 +37,33 @@ MODELLE = {
     'sf_villa_c': ('modern_luxury_villa_house_building_with_pool-2.glb', 4.3, 0, 'Villa am Hang mit Pool (Datei im falschen Maßstab)'),
     'sf_villa_d': ('modern_luxury_villa_house_building_home.glb', 1.0, 0, 'Villa mit Pool und Natursteinwänden'),
     'sf_villa_e': ('modern_luxury_villa_house_building_home-2.glb', 1.0, 0, 'Villa, Kubus mit dunklen Glasbändern'),
+    # Ausbau 11/2026 (Gestaltung grau/anthrazit): Datei über die Sketchfab-Kennung gefunden (uid:…), Maßstab nach Prüfung
+    'sf_villa_f': ('uid:6757208506d941da8c6ed1758c7b7c8a', 1.0, 0, 'Villa mit Pool, Naturstein und Glas'),
+    'sf_villa_g': ('uid:38c9a917bae042edbb54c62a2562c188', 1.0, 0, 'Villa L-Form mit Pool'),
+    'sf_villa_h': ('uid:1dff9af9099d4a76ae95bd9d30ef71d2', 1.0, 0, 'Villa mit Terrassen'),
+    'sf_villa_i': ('uid:488e91752da84e45809d56492a8464b6', 1.0, 0, 'Villa, gestaffelte Kuben'),
+    'sf_villa_j': ('uid:10eaf594aa1a457cab216ec646b58910', 1.0, 0, 'Villa mit Natursteinwand und Pool'),
+    'sf_villa_k': ('uid:8b4197c57f214cd9b069165ff2bb4bb3', 1.0, 0, 'Villa aus Sichtbeton mit langem Pool'),
+    'sf_haus_beton': ('uid:e1569f887f254c49ba18d83a952cb1dc', 1.0, 0, 'Glas-Beton-Haus mit Pool (Hillside Retreat)'),
+    'sf_buero_design': ('uid:3f54b8d7a7064b0da523c49187efcf60', 1.0, 0, 'Designbüro mit weißem Band und Glasfront'),
+    'sf_buero_galerie': ('uid:5546323923cf4b539071809d87a3e3b8', 1.0, 0, 'Galerie-/Bürobau, Glas und Holz'),
+    'sf_buero_schwarz': ('uid:b9771e5fed0e4b08abd96fd9aae7d379', 1.0, 0, 'Bürohaus, schwarzes Glas'),
+    'sf_buero_atlanta': ('uid:d96380fb001345cca9a9be121f3e43d5', 1.0, 0, 'Bürohaus mit Rasterfassade'),
+    'sf_buero_turm': ('uid:4480869188b64658aa8c69ed31a730df', 1.0, 0, 'Mittelhoher Büro-/Wohnturm, weiß'),
+    'sf_autohaus_a': ('uid:71626d177d04404d84593f8ae5e27ba6', 1.0, 0, 'Autohaus mit Glas-Schauraum'),
+    'sf_autohaus_b': ('uid:e39bf6c02eea478182acbc761af7a91f', 1.0, 0, 'Autohaus, langer Schauraum'),
 }
+
+
+def datei_finden(datei):
+    """Dateiname oder uid:… (dann die GLB in quellen/, deren Herkunft auf diese Sketchfab-Kennung zeigt)."""
+    if not datei.startswith('uid:'):
+        return os.path.join(QUELLEN, datei)
+    uid = datei[4:]
+    for f in sorted(os.listdir(QUELLEN)) if os.path.isdir(QUELLEN) else []:
+        if f.lower().endswith('.glb') and uid in glb_herkunft(os.path.join(QUELLEN, f)).get('source', ''):
+            return os.path.join(QUELLEN, f)
+    return os.path.join(QUELLEN, datei)
 
 
 # Materialien der Modelle, die gegen Fotomaterialien getauscht werden (Materialname → Erzeuger)
@@ -56,7 +82,7 @@ def glb_herkunft(pfad):
 
 
 def einlesen(name, datei, skala, dreh):
-    pfad = os.path.join(QUELLEN, datei)
+    pfad = datei_finden(datei)
     if not os.path.exists(pfad):
         print(f'  fehlt: {datei}')
         return None
@@ -125,9 +151,9 @@ def quellen_md():
               'Bei **CC BY 4.0** muss die Welt-Seite die Urheber nennen (Abschnitt „3D-Modelle“ im Fuß).', '',
               '| Sammlung | Datei | Titel | Urheber | Lizenz | Quelle |', '|---|---|---|---|---|---|']
     for name, (datei, *_rest) in MODELLE.items():
-        pfad = os.path.join(QUELLEN, datei)
+        pfad = datei_finden(datei)
         h = glb_herkunft(pfad) if os.path.exists(pfad) else {}
-        zeilen.append(f'| `{name}` | `{datei}` | {h.get("title", "")} | {h.get("author", "")} | {h.get("license", "")} | {h.get("source", "")} |')
+        zeilen.append(f'| `{name}` | `{os.path.basename(pfad)}` | {h.get("title", "")} | {h.get("author", "")} | {h.get("license", "")} | {h.get("source", "")} |')
     return '\n'.join(zeilen) + '\n'
 
 
