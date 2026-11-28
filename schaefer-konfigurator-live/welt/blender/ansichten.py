@@ -523,8 +523,6 @@ STADTBILD = [e for e in STADTBILD if e[0] != 'bahnhof'] + [('bahnhof', 150, 133,
 _WEG = ((-250, 440), (430, 440), (60, 580), (40, -60))
 ZENTREN_DREHUNG = [d for z, d in zip(ZENTREN, ZENTREN_DREHUNG) if z[:2] not in _WEG]
 ZENTREN = [z for z in ZENTREN if z[:2] not in _WEG]
-# Übersicht seit der Flussmündung (11/2026): von Südosten über Meer und Mündung auf die Stadt, Stadt in der Bildmitte
-ANSICHTEN['uebersicht'] = {'ziel': (350, -10, 0), 'azimut': -30, 'neigung': 30, 'entfernung': 2700, 'brennweite': 28}
 ANSICHTEN['stadt'] = {'ziel': (12, 372, 8), 'azimut': 10, 'neigung': 27, 'entfernung': 640, 'brennweite': 36}
 ANSICHTEN['hafen'] = {'ziel': (-860, 338, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40}
 ANSICHTEN['chemie'] = {'ziel': (-930, -49, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40}
@@ -561,3 +559,68 @@ def _wohnpark():
 
 BESTUECKUNG['wohnpark'] = _wohnpark()
 BEZIRKSGRUEN['wohnpark'] = 0.3
+
+
+# ---------- 2d. Neue Viertel und Gestaltung grau/anthrazit (11/2026) ----------
+# Alte gestreute Siedlungen (rote Ziegeldächer) entfallen; stattdessen geplante Viertel. Platzhalter-Zentrum ohne Gewicht,
+# damit die Streu-Logik in welt.py eine nicht leere Liste hat.
+ZENTREN = [(0, -5000, 10, 0.0)]
+ZENTREN_DREHUNG = [0]
+STADTBILD = [e for e in STADTBILD if not (e[0] in ('fabrik', 'buero_2') and e[1] > 900) and e[0] not in ('wohnhaus_1', 'wohnhaus_2', 'wohnhaus_4')]
+# Gewerbepark (1090, −95): Autohaus an der Allee, Glas-Bürohäuser beidseits des Boulevards, Parkplätze dazwischen
+BESTUECKUNG['gewerbepark'] = [
+    ('sk_autohaus', -112, 58, -90, {'id': 'autohaus'}),
+    ('sk_buero_d', -95, -62, 0, {'id': 'buero_d'}), ('sk_buero_c', -22, -60, 0, {'id': 'buero_c'}),
+    ('sk_buero_a', 50, -58, 0, {'id': 'buero_a'}), ('sk_buero_b', 118, -62, 0, {'id': 'buero_b'}),
+    ('sf_buero_quadrat', 2, 62, 180, {'id': 'buero_quadrat'}), ('buero_glas_2', 72, 56, 180, {'id': 'buero_glas'}),
+    ('modern_buero_1', 140, 58, 180, {'id': 'buero_holz'}),
+] + [(f'baum_strasse_{1 + k % 2}', x, y, k * 37, {'id': f'gp_baum{k}'})
+     for k, (x, y) in enumerate([(-60, 100), (-30, 100), (20, 100), (110, 100), (150, 100), (-150, -110), (-60, -110),
+                                 (10, -110), (85, -110), (150, -110), (-160, 0), (160, 30), (160, -30)])]
+BESTUECKUNG['gewerbepark'] += [('sk_buero_c', -48, 72, 0, {'id': 'buero_c2'})]
+# Parkplätze mit Autos (Süden) und Ausstellungsautos vor dem Autohaus (Westen)
+import random as _r  # noqa: E402
+_rp = _r.Random(91)
+for _row, _yy in enumerate((-100.0, -116.0)):
+    for _i in range(90):
+        _xx = -152 + _i * 3.4
+        if _rp.random() < 0.72:
+            BESTUECKUNG['gewerbepark'].append((f'pkw_{_rp.randint(1, 4)}', _xx, _yy, 90 + 180 * _row + _rp.uniform(-3, 3), {'id': f'gp_auto{_row}_{_i}'}))
+for _i in range(10):
+    for _c, _xx in enumerate((-150.0, -158.0)):
+        BESTUECKUNG['gewerbepark'].append((['auto_coupe', 'pkw_1', 'pkw_3', 'pkw_4'][(_i + _c) % 4], _xx, 30 + _i * 5.6, 0, {'id': f'gp_schau{_c}_{_i}'}))
+FLAECHEN['gewerbepark'] = [(-162, 24, -146, 88, 'pflaster'), (-75, 20, -40, 100, 'asphalt'), (24, 20, 52, 100, 'asphalt'), (95, 20, 125, 100, 'asphalt'),
+                           (-160, -125, 160, -90, 'asphalt'), (-150, -40, 160, -15, 'pflaster')]
+BEZIRKSGRUEN['gewerbepark'] = 0.35
+# Villen: Architektenvillen dicht an dicht am Weg, Gärten mit Pool und Bäumen nach hinten
+_VILLEN_TYPEN = ['sf_villa_a', 'sf_villa_d', 'modern_efh_1', 'sf_villa_b', 'sf_villa_e', 'modern_efh_2', 'sf_villa_c',
+                 'sf_villa_a', 'sf_villa_e', 'sf_villa_d']
+
+
+def _villenreihen(kenn, xs, abstand, seed):
+    out = []
+    for k, x in enumerate(xs):
+        for r, (dy, dreh) in enumerate(((abstand, 0), (-abstand, 180))):
+            typ = _VILLEN_TYPEN[(k * 2 + r + seed) % len(_VILLEN_TYPEN)]
+            out.append((typ, x, dy, dreh, {'id': f'{kenn}_{k}_{r}'}))
+            out.append((f'baum_buche_{1 + (k + r) % 3}', x + 18, dy + (26 if dy > 0 else -26), k * 41 + r * 13,
+                        {'id': f'{kenn}_b{k}_{r}', 'skala': 0.8}))
+            out.append((f'busch_{1 + (k + r) % 3}', x - 17, dy + (24 if dy > 0 else -24), k * 29, {'id': f'{kenn}_h{k}_{r}'}))
+    return out
+
+
+BESTUECKUNG['seevillen'] = [(n, x, y + 15, d, o) for (n, x, y, d, o) in _villenreihen('sv', [-150 + 43 * k for k in range(8)], 34, 0)]
+BESTUECKUNG['seevillen'] += [(_VILLEN_TYPEN[(k * 3 + 1) % len(_VILLEN_TYPEN)], x, -86, 0, {'id': f'sv_q{k}'})
+                             for k, x in enumerate([-140 + 44 * k for k in range(7)])]
+FLAECHEN['seevillen'] = []
+BEZIRKSGRUEN['seevillen'] = 0.6
+BESTUECKUNG['villen_west'] = _villenreihen('vw', [-205 + 43 * k for k in range(10)], 32, 3)
+BEZIRKSGRUEN['villen_west'] = 0.6
+STADTBILD = [e for e in STADTBILD if not (e[0] in ('fabrik', 'logistik') and e[2] < -200 and e[1] < -500)]
+ANSICHTEN['villen_west'] = {'ziel': (-760, -240, 4), 'azimut': 18, 'neigung': 36, 'entfernung': 420, 'brennweite': 38}
+# Wohnpark: jedes dritte Haus ein moderner Kubus (Flachdach, grau) statt Satteldach
+BESTUECKUNG['wohnpark'] = [(('modern_efh_1' if (i // 6) % 2 == 0 else 'modern_efh_2') if (i % 3 == 1 and str(o.get('id', '')).startswith('efh')) else t, dx, dy, d, o)
+                           for i, (t, dx, dy, d, o) in enumerate(BESTUECKUNG['wohnpark'])]
+ANSICHTEN['gewerbepark'] = {'ziel': (1075, -80, 8), 'azimut': 28, 'neigung': 34, 'entfernung': 430, 'brennweite': 38}
+ANSICHTEN['seevillen'] = {'ziel': (1350, 450, 4), 'azimut': 20, 'neigung': 36, 'entfernung': 380, 'brennweite': 38}
+

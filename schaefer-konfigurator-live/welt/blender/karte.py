@@ -7,10 +7,10 @@
 #   3. Fluss, Straßen, Bezirke (Grundstücke) als Linien und Rechtecke
 #   4. Linien-Hilfen: Länge, Punkt und Richtung an Stelle s, Abstand
 #   3b. Ausbau 11/2026: Ufer-Allee mit Kreisverkehr, Schrägseilbrücke, Autobahnüberführungen, Kai
-#   3c. Stadtmitte am Nordufer; 3d. Flussmündung: Kurve nach Süden, Südmeer mit Strand (kuesten_abstand)
+#   3c. Stadtmitte am Nordufer; 3d. Flussmündung: Kurve nach Norden ins offene Meer
 #   5. Verkehr: Fahrzeuge je Fahrspur, nahtlos periodisch in SCHLEIFE_S
 #
-# Achsen: X Osten, Y Norden, Z oben, Meter. Die Übersicht blickt von Südosten über die Mündung nach Nordwesten.
+# Achsen: X Osten, Y Norden, Z oben, Meter. Die Übersicht blickt von Südwesten nach Nordosten zum Meer.
 # Wird von welt.py (Szene bauen) und rendern.py (Bilder/Fahrten) gemeinsam benutzt,
 # damit Verkehr und Gelände in jeder Ansicht exakt gleich sind.
 # =====================================================================
@@ -173,10 +173,8 @@ def _ost_spur(versatz, ab_x):
     return [lin.quer(float(s), versatz)[0] for s in list(range(s0, int(lin.L), 40)) + [lin.L]]
 
 
-# Südlich der Autobahn biegt die Allee nach Südwesten ab und läuft als Küstenstraße am Strand entlang aus dem Bild
-# (Achse von Süden nach Norden; ab y −347 gerade auf ALLEE_X)
-ALLEE_SUED = [(400.0, -1650.0), (455.0, -1300.0), (515.0, -1050.0), (585.0, -870.0), (675.0, -735.0), (770.0, -630.0),
-              (850.0, -540.0), (893.0, -460.0), (ALLEE_X, -400.0)]
+# Allee-Achse im Süden (gerade auf ALLEE_X, wie Weststraße und Oststraße aus dem Bild)
+ALLEE_SUED = [(ALLEE_X, -1200.0), (ALLEE_X, -700.0), (ALLEE_X, -420.0)]
 
 
 def _versetzt(pkte, v):
@@ -312,40 +310,30 @@ for _n, _p in WOHNWEGE.items():
     STRASSEN[_n] = (_p, 6.0, [])
 
 
-# ---------- 3d. Flussmündung ins Meer (Ausbau 11/2026) ----------
-# Hinter den Flussvillen schwenkt der Fluss in einer weiten Kurve nach Süden, unterquert Bahn, Hauptstraße und Autobahn
-# und mündet im Südosten ins Meer. Die Übersicht blickt seitdem von Südosten über die Mündung auf die Stadt.
-FLUSS = [p for p in FLUSS if p[0] <= 900] + [(1150, 200), (1400, 176), (1505, 128), (1548, 30), (1522, -85), (1445, -195),
-                                             (1330, -300), (1215, -400), (1110, -520), (1064, -608), (1047, -648), (1036, -684)]   # endet kurz hinter der Küstenlinie
-# Küste des Südmeers von Südwesten nach Osten; das Meer liegt rechts der Laufrichtung (Südosten)
-MEER_KUESTE = [(560, -3200), (610, -1700), (660, -1160), (760, -880), (905, -712), (1015, -645), (1110, -628),
-               (1240, -610), (1500, -566), (2000, -620), (2800, -712), (4000, -820), (9000, -900), (80000, -900)]
-_KUESTE_DICHT = glatt(MEER_KUESTE[:-1], 30.0) + [MEER_KUESTE[-1]]
-
-
-_KUESTE_GROB = _KUESTE_DICHT[:-1:8] + [_KUESTE_DICHT[-2], _KUESTE_DICHT[-1]]
-
-
-def _seitenabstand(x, y, pkte):
-    best, seite = 1e18, 1.0
-    for i in range(len(pkte) - 1):
-        ax, ay = pkte[i]
-        bx, by = pkte[i + 1]
-        dx, dy = bx - ax, by - ay
-        L2 = dx * dx + dy * dy or 1e-9
-        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
-        d = (x - ax - dx * t) ** 2 + (y - ay - dy * t) ** 2
-        if d < best:
-            best, seite = d, (1.0 if dx * (y - ay) - dy * (x - ax) > 0 else -1.0)
-    return seite * math.sqrt(best)
+# ---------- 3d. Flussmündung ins offene Meer (Ausbau 11/2026) ----------
+# Der Fluss läuft durch die Stadt vor den Hochhäusern des Ufer-Quartiers her, schwenkt hinter den Flussvillen in einer
+# weiten Kurve nach Norden, unterquert Ost- und Nordstraße (weiße Designbrücke) und mündet ins offene Meer.
+FLUSS = [p for p in FLUSS if p[0] <= 900] + [(1150, 200), (1400, 176), (1495, 210), (1556, 292), (1586, 392), (1598, 492),
+                                             (1604, 580), (1610, 664)]   # endet an der Uferlinie des Meeres
+MUENDUNG_BRUECKE_Y = 572.0      # Ost- und Nordstraße laufen hier dicht nebeneinander über den Fluss
 
 
 def kuesten_abstand(x, y):
-    """Abstand zur Südküste mit Vorzeichen: positiv an Land, negativ im Meer. Weit weg (> 1000 m): grob genähert."""
-    if x < -400 or y > 400:
-        return 9999.0
-    grob = _seitenabstand(x, y, _KUESTE_GROB)
-    return grob if abs(grob) > 1000 else _seitenabstand(x, y, _KUESTE_DICHT)
+    """Früher Südmeer (verworfen 11/2026): keine Küste mehr im Süden."""
+    return 9999.0
+
+
+# ---------- 3e. Neue Viertel (Gestaltung grau/anthrazit, 11/2026; Bebauung in ansichten.py 2d) ----------
+# Gewerbepark an der Allee (Glas-Bürohäuser, Autohaus), Villenviertel am See zwischen Flussvillen und Mündungslauf
+BEZIRKE['gewerbepark'] = {'mitte': (1090, -95), 'halb': (165, 135), 'dreh': 0, 'belag': None}
+BEZIRKE['seevillen'] = {'mitte': (1350, 440), 'halb': (180, 100), 'dreh': 0, 'belag': None}
+STRASSEN['gewerbe_boulevard'] = ([(916.0, -95.0), (1000.0, -95.0), (1100.0, -95.0), (1200.0, -95.0), (1252.0, -95.0)], 10.0, [])
+STRASSEN['gewerbe_nord'] = ([(1126.0, -90.0), (1126.0, -20.0), (1126.0, 40.0), (1126.0, 76.0)], 8.0, [])
+BEZIRKE['villen_west'] = {'mitte': (-760, -240), 'halb': (230, 70), 'dreh': 0, 'belag': None}
+STRASSEN['villenweg_west'] = ([(-446.0, -240.0), (-520.0, -238.0), (-640.0, -242.0), (-760.0, -238.0), (-880.0, -242.0),
+                               (-992.0, -240.0)], 6.5, [])
+STRASSEN['seeweg'] = ([(1178.0, 318.0), (1180.0, 380.0), (1196.0, 446.0), (1240.0, 455.0), (1350.0, 455.0), (1460.0, 455.0),
+                       (1528.0, 455.0)], 6.5, [])
 
 
 _FLUSS_DICHT = glatt(FLUSS, 20.0)
@@ -374,12 +362,12 @@ def fluss_abstand(x, y):
 
 _I_OST = max(range(len(_FLUSS_DICHT)), key=lambda i: _FLUSS_DICHT[i][0])
 _FLUSS_OBEN = _FLUSS_DICHT[:_I_OST + 1]          # West-Ost-Lauf bis zur Kurve (x steigt monoton)
-_FLUSS_SUED = _FLUSS_DICHT[_I_OST - 12:]          # Kurve und Lauf zur Mündung
+_FLUSS_SUED = [p for p in _FLUSS_DICHT if p[0] > 1380]   # Kurve und Lauf zur Mündung (nach Norden)
 _FLUSS_X = [p[0] for p in _FLUSS_OBEN]
 
 
 def fluss_sued_abstand(x, y):
-    if x < 400 or y > 800:      # dort ohnehin > 600 m entfernt (stetig für Gelände und Hügel)
+    if x < 800 or y > 1400 or y < -500:      # dort ohnehin > 560 m entfernt (stetig für Gelände und Hügel)
         return 9999.0
     return abstand_linie(x, y, _FLUSS_SUED)
 
@@ -404,8 +392,8 @@ def huegel_maske(x, y):
     (sx, sy), srx, sry = SEE
     sd = math.hypot((x - sx) / srx, (y - sy) / sry)
     m = _smooth(0.86, 1.32, d) * _smooth(1.08, 1.75, sd) * (1 - _smooth(KUESTE_Y - 700, KUESTE_Y - 100, y))   # flach zu See und Küste
-    if m > 0 and x > -400 and y < 800:   # Flussebene zur Mündung und Küstenebene im Südosten
-        m *= _smooth(170, 560, fluss_sued_abstand(x, y)) * _smooth(220, 900, kuesten_abstand(x, y))
+    if m > 0 and x > 800:   # Flussebene am Mündungslauf
+        m *= _smooth(170, 560, fluss_sued_abstand(x, y))
     return m
 
 
@@ -433,18 +421,12 @@ def hoehe(x, y, rauschen=None):
     if sd < 30:
         k = _smooth(0, 30, max(0.0, sd))
         h = h * k + min(h, 0.3 + h * 0.25) * (1 - k) if m < 0.3 else h * (0.6 + 0.4 * k)
-    # Südmeer: Meeresgrund, flacher Sandstrand, Küstenebene ohne Senken unter dem Wasserspiegel
-    kd = kuesten_abstand(x, y)
-    if kd < 420:
-        strand = -1.25 + 1.75 * _smooth(-8, 70, kd) - 6.0 * (1.0 - _smooth(-55, -3, kd))
-        k = _smooth(70, 420, kd)
-        h = strand * (1.0 - k) + max(h, 0.5) * k
     fsd = fluss_sued_abstand(x, y)
-    if fsd < 600 and kd > 40:   # Flussebene eben, ohne Mulden unter dem Wasserspiegel (nur an Land)
-        k = max(_smooth(320, 600, fsd), 1.0 - _smooth(40, 120, kd))
+    if fsd < 600:   # Flussebene eben, ohne Mulden unter dem Wasserspiegel
+        k = _smooth(320, 600, fsd)
         h = max(h, 0.45 * (1.0 - k) + h * k)
     # Flussbett (am Nordufer des Ufer-Quartiers senkrechter Kai statt flacher Böschung)
-    fd = fluss_abstand(x, y) if (40 < y < 380 or (x > 900 and -800 < y < 380)) else 999.0
+    fd = fluss_abstand(x, y) if (40 < y < 380 or (x > 1300 and 100 < y < 720)) else 999.0
     if fd < 70:
         if am_kai(x, y):
             if fd < KAI_ABSTAND:
@@ -481,9 +463,8 @@ def hoehe(x, y, rauschen=None):
 
 
 def im_see(x, y, rand=0.0):
-    """Im See, im Südmeer oder am Strand (rand: Abstand zum Ufer, der noch dazuzählt)."""
     (sx, sy), srx, sry = SEE
-    return math.hypot((x - sx) / (srx + rand), (y - sy) / (sry + rand)) < 1.0 or kuesten_abstand(x, y) < rand + 30.0
+    return math.hypot((x - sx) / (srx + rand), (y - sy) / (sry + rand)) < 1.0
 
 
 def im_becken(x, y, rand=0.0):

@@ -3,14 +3,16 @@ SCHÄFER Produktwelt – Baustein „stadtkern“: Gebäude der neuen Stadtmitte
 
 Inhalt
   1. Hilfen (aus zukunft.py), Umriss gegen den Uhrzeigersinn, Kanten mit Außennormale
-  2. Materialien: Lochblech (Silber, Bronze, Anthrazit), Putz, Dachschiefer, Tartan, Kunstrasen
+  2. Materialien: Lochblech (Silber, Anthrazit), Putz und Fassaden in Grautönen, Sichtbeton, Kiesdach, Schiefer
   3. Stadthäuser mit Lochblechfassade: Glas-Erdgeschoss mit Läden, Geschossbänder, Lochblech-Schiebeläden,
-     Staffelgeschoss, Gründach (sk_block_a … sk_block_e)
-  4. SCHÄFER-Pavillon am Ufer mit geschwungenem Lochblechband, Gründach und Schriftzug (sk_pavillon),
+     Staffelgeschoss, graues Kiesdach (sk_block_a … sk_block_e, sk_haus_a … sk_haus_e)
+  4. SCHÄFER-Pavillon am Ufer mit geschwungenem Lochblechband, Kiesdach und Schriftzug (sk_pavillon),
      Ring-Skulptur (sk_ring) und Sitzstufen-Platz (sk_ringplatz)
   5. Sportplatz mit roter Laufbahn, Flutlicht und Tribüne (sk_sportplatz)
-  6. Einfamilienhäuser mit dunklem Satteldach und Solardach (sk_efh_1 … sk_efh_4)
-  7. Altstadthäuser, giebelständig, farbiger Putz (sk_altstadt_1 … sk_altstadt_5)
+  6. Einfamilienhäuser grau mit dunklem Satteldach und Solardach (sk_efh_1 … sk_efh_4)
+  7. Altstadthäuser, giebelständig, Putz in Grautönen, Schiefer (sk_altstadt_1 … sk_altstadt_6)
+  7b. Weiße Brücken: Stabbogen (sk_bogenbruecke), Mittelbogen (sk_bruecke_mittelbogen), Pylon (sk_bruecke_pylon)
+  7c. Glas-Bürohäuser mittelhoch (sk_buero_a … sk_buero_d), Autohaus mit weißem Flügeldach (sk_autohaus)
   8. Prüfen, Vorschau (nur _hilfe), Speichern
 Vertrag (SPEC.md): je Baustein eine Sammlung, Boden Z = 0, Front −Y, Meter.
 
@@ -133,7 +135,13 @@ def materialien():
         'putz_weiss': pbr.material('painted_plaster_wall', 'sk_putz_weiss', farbe='#f1eee8', farb_anteil=0.9, ersatz='#eeebe5'),
         'putz_sand': pbr.material('beige_wall_001', 'sk_putz_sand', farbe='#e4d8c4', farb_anteil=0.75, ersatz='#ddd2bf'),
         'putz_grau': pbr.material('grey_plaster', 'sk_putz_grau', farbe='#d5d4d0', farb_anteil=0.7, ersatz='#cfcdc8'),
-        'anthrazit': Z.einfach('sk_anthrazit', '#33373b', 0.5, 0.2),
+        'anthrazit': Z.einfach('sk_anthrazit', '#2c3034', 0.45, 0.25),
+        'fassade_grau': pbr.material('grey_plaster', 'sk_fassade_grau', farbe='#a9adb0', farb_anteil=0.85, ersatz='#a4a8ab'),
+        'fassade_hell': pbr.material('grey_plaster', 'sk_fassade_hell', farbe='#cdd0d2', farb_anteil=0.85, ersatz='#c8cbcd'),
+        'beton_sicht': pbr.material('concrete_panels', 'sk_sichtbeton', farbe='#9a9c9c', farb_anteil=0.6, ersatz='#959797'),
+        'glas_buero': pbr.glas('sk_glas_buero', toenung='#47667a', innen_hell=0.34, licht_anteil=0.16, licht_staerke=0.26),
+        'band_grau': Z.einfach('sk_band_grau', '#868b90', 0.4, 0.3),
+        'dach_kies': pbr.material('gravel_ground_01', 'sk_dach_kies', farbe='#7c7f82', farb_anteil=0.8, ersatz='#76797c'),
         'schiefer': pbr.material('roof_slates_02', 'sk_schiefer', farbe='#4a4f55', farb_anteil=0.85, ersatz='#3d4146'),
         'ziegel_braun': pbr.material('clay_roof_tiles_02', 'sk_ziegel_braun', farbe='#8a5a44', farb_anteil=0.75, ersatz='#7a4a36'),
         'solar': Z.einfach('sk_solar', '#14233a', 0.12, 0.6),
@@ -148,8 +156,8 @@ def materialien():
         'logo': logo_material(),
         'laden_sanft': pbr.glas_warm_laden('sk_ladenglas', staerke=0.28),
         'putz': {k: pbr.material('painted_plaster_wall', f'sk_putz_{k}', farbe=v, farb_anteil=0.85, ersatz=v)
-                 for k, v in {'creme': '#efe3c8', 'ocker': '#d9b97c', 'rosa': '#e3c2b4', 'taube': '#c7ccd2',
-                              'weiss': '#f3f0ea', 'salbei': '#c9d2bd'}.items()},
+                 for k, v in {'grau': '#b4b7b9', 'hellgrau': '#d3d5d6', 'taube': '#c3c7cb', 'dunkel': '#8e9295',
+                              'weiss': '#ecebe8'}.items()},
     })
     return M
 
@@ -239,11 +247,11 @@ def stadthaus(M, name, umriss, geschosse, wand, blech, anteil=0.4, staffel=True,
     objekt(f'{name}_glas', bm_glas, [M['glas']], c)
     objekt(f'{name}_wand', bm_wand, [wand], c, fase=0.03)
     objekt(f'{name}_blech', bm_blech, [blech], c)
-    objekt(f'{name}_gruen', bm_gruen, [M['gruen']], c)
+    objekt(f'{name}_dach', bm_gruen, [M['dach_kies']], c)
     objekt(f'{name}_technik', bm_alu, [M['alu']], c)
     objekt(f'{name}_solar', bm_solar, [M['solar']], c)
     objekt(f'{name}_pfosten', bm_rahmen, [M['alu_dunkel']], c)
-    # Bäumchen und Sträucher auf dem Dach
+    return c   # graues Kiesdach, keine Dachbepflanzung (Gestaltung grau/anthrazit, 11/2026)
     bm_b = bmesh.new()
     for k in range(int(len(U) * 1.5)):
         p = gruen_umriss[k % len(gruen_umriss)]
@@ -259,47 +267,47 @@ def stadthaus(M, name, umriss, geschosse, wand, blech, anteil=0.4, staffel=True,
 
 
 def block_a(M):
-    return stadthaus(M, 'sk_block_a', Z.rrect(46, 24, 2.0), 5, M['putz_weiss'], M['lb_silber'], 0.45, seed=3)
+    return stadthaus(M, 'sk_block_a', Z.rrect(46, 24, 2.0), 5, M['fassade_hell'], M['lb_anthrazit'], 0.25, seed=3)
 
 
 def block_b(M):
     L = [(-21, -21), (21, -21), (21, -5), (-5, -5), (-5, 21), (-21, 21)]
-    return stadthaus(M, 'sk_block_b', L, 6, M['putz_sand'], M['lb_bronze'], 0.4, seed=7)
+    return stadthaus(M, 'sk_block_b', L, 6, M['anthrazit'], M['lb_silber'], 0.25, seed=7)
 
 
 def block_c(M):
-    return stadthaus(M, 'sk_block_c', Z.rrect(30, 22, 5.0), 4, M['anthrazit'], M['lb_bronze'], 0.5, seed=11)
+    return stadthaus(M, 'sk_block_c', Z.rrect(30, 22, 5.0), 4, M['fassade_grau'], M['lb_anthrazit'], 0.3, seed=11)
 
 
 def block_d(M):
-    return stadthaus(M, 'sk_block_d', Z.rrect(62, 17, 1.5), 5, M['putz_weiss'], M['lb_anthrazit'], 0.25, seed=13,
+    return stadthaus(M, 'sk_block_d', Z.rrect(62, 17, 1.5), 5, M['fassade_hell'], M['lb_anthrazit'], 0.18, seed=13,
                      balkone=True)
 
 
 def haus_a(M):
-    return stadthaus(M, 'sk_haus_a', Z.rrect(22, 14, 0.6), 4, M['putz_weiss'], M['lb_silber'], 0.4, staffel=False, seed=21)
+    return stadthaus(M, 'sk_haus_a', Z.rrect(22, 14, 0.6), 4, M['anthrazit'], M['lb_silber'], 0.25, staffel=False, seed=21)
 
 
 def haus_b(M):
-    return stadthaus(M, 'sk_haus_b', Z.rrect(18, 14, 0.6), 5, M['putz_sand'], M['lb_bronze'], 0.45, staffel=False, seed=23)
+    return stadthaus(M, 'sk_haus_b', Z.rrect(18, 14, 0.6), 5, M['fassade_grau'], M['lb_anthrazit'], 0.25, staffel=False, seed=23)
 
 
 def haus_c(M):
-    return stadthaus(M, 'sk_haus_c', Z.rrect(26, 15, 0.6), 4, M['anthrazit'], M['lb_bronze'], 0.4, seed=25)
+    return stadthaus(M, 'sk_haus_c', Z.rrect(26, 15, 0.6), 4, M['beton_sicht'], M['lb_anthrazit'], 0.2, seed=25)
 
 
 def haus_d(M):
-    return stadthaus(M, 'sk_haus_d', Z.rrect(20, 13, 0.6), 3, M['putz_grau'], M['lb_anthrazit'], 0.35, staffel=False,
+    return stadthaus(M, 'sk_haus_d', Z.rrect(20, 13, 0.6), 3, M['fassade_hell'], M['lb_anthrazit'], 0.2, staffel=False,
                      seed=27, balkone=True)
 
 
 def haus_e(M):
-    return stadthaus(M, 'sk_haus_e', Z.rrect(24, 14, 0.6), 6, M['putz_weiss'], M['lb_bronze'], 0.5, seed=29)
+    return stadthaus(M, 'sk_haus_e', Z.rrect(24, 14, 0.6), 6, M['anthrazit'], M['lb_silber'], 0.25, seed=29)
 
 
 def block_e(M):
     U = [(-24, -14), (24, -14), (24, 14), (8, 14), (8, 2), (-8, 2), (-8, 14), (-24, 14)]   # U-Form, Hof nach Norden
-    return stadthaus(M, 'sk_block_e', U, 5, M['putz_grau'], M['lb_silber'], 0.5, seed=17)
+    return stadthaus(M, 'sk_block_e', U, 5, M['anthrazit'], M['lb_silber'], 0.25, seed=17)
 
 
 # ---------- 4. SCHÄFER-Pavillon, Ring-Skulptur, Platz ----------
@@ -327,7 +335,7 @@ def pavillon(M):
         bm_blech.faces.new((unten[i], unten[(i + 1) % n], oben[(i + 1) % n], oben[i]))
     prisma(bm_gruen, Z.versatz_umriss(U, 2.2), 8.3, 8.6, 0)
     rnd = random.Random(5)
-    for k in range(70):
+    for k in range(0):   # keine Dachbepflanzung mehr
         a = rnd.uniform(0, math.tau)
         rr = rnd.uniform(0.2, 0.85)
         x, y = math.cos(a) * (W / 2 - 4) * rr, math.sin(a) * (D / 2 - 3) * rr
@@ -345,8 +353,8 @@ def pavillon(M):
     objekt('sk_pavillon_galerie', bm_innen, [M['holz']], c)
     objekt('sk_pavillon_dach', bm_dach, [M['stahl_weiss']], c, fase=0.08)
     objekt('sk_pavillon_stuetzen', bm_stuetze, [M['stahl_weiss']], c, glatt=True)
-    objekt('sk_pavillon_band', bm_blech, [M['lb_silber']], c)
-    objekt('sk_pavillon_gruendach', bm_gruen, [M['gruen']], c, glatt=True)
+    objekt('sk_pavillon_band', bm_blech, [M['lb_anthrazit']], c)
+    objekt('sk_pavillon_kiesdach', bm_gruen, [M['dach_kies']], c, glatt=True)
     objekt('sk_pavillon_schriftzug', bm_logo, [M['logo']], c)
     return c
 
@@ -610,7 +618,7 @@ def efh(M, name, w, d, wand, first='x', neigung=38, garage=False, holz=False, se
 
 
 def efh_1(M):
-    return efh(M, 'sk_efh_1', 10.5, 9.0, M['putz_weiss'], seed=1)
+    return efh(M, 'sk_efh_1', 10.5, 9.0, M['fassade_hell'], seed=1)
 
 
 def efh_2(M):
@@ -622,7 +630,7 @@ def efh_3(M):
 
 
 def efh_4(M):
-    return efh(M, 'sk_efh_4', 12.5, 9.2, M['putz_sand'], neigung=35, garage=True, holz=True, seed=4)
+    return efh(M, 'sk_efh_4', 12.5, 9.2, M['anthrazit'], neigung=35, garage=True, holz=True, seed=4)
 
 
 # ---------- 7. Altstadthäuser ----------
@@ -666,11 +674,11 @@ def altstadthaus(M, name, w, geschosse, farbe, dach, laden=False, fachwerk=False
 
 
 def altstadt_1(M):
-    return altstadthaus(M, 'sk_altstadt_1', 8.0, 4, M['putz']['creme'], M['schiefer'], laden=True)
+    return altstadthaus(M, 'sk_altstadt_1', 8.0, 4, M['putz']['weiss'], M['schiefer'], laden=True)
 
 
 def altstadt_2(M):
-    return altstadthaus(M, 'sk_altstadt_2', 9.0, 3, M['putz']['ocker'], M['ziegel_braun'], laden=True)
+    return altstadthaus(M, 'sk_altstadt_2', 9.0, 3, M['putz']['grau'], M['schiefer'], laden=True)
 
 
 def altstadt_3(M):
@@ -678,15 +686,15 @@ def altstadt_3(M):
 
 
 def altstadt_4(M):
-    return altstadthaus(M, 'sk_altstadt_4', 8.5, 3, M['putz']['rosa'], M['schiefer'])
+    return altstadthaus(M, 'sk_altstadt_4', 8.5, 3, M['putz']['hellgrau'], M['schiefer'])
 
 
 def altstadt_5(M):
-    return altstadthaus(M, 'sk_altstadt_5', 9.5, 4, M['putz']['taube'], M['ziegel_braun'], laden=True)
+    return altstadthaus(M, 'sk_altstadt_5', 9.5, 4, M['putz']['taube'], M['schiefer'], laden=True)
 
 
 def altstadt_6(M):
-    return altstadthaus(M, 'sk_altstadt_6', 8.0, 3, M['putz']['salbei'], M['schiefer'], fachwerk=True)
+    return altstadthaus(M, 'sk_altstadt_6', 8.0, 3, M['putz']['dunkel'], M['schiefer'], fachwerk=True)
 
 
 # ---------- 7b. Bogenbrücke für die Straße ----------
@@ -727,8 +735,206 @@ def bogenbruecke(M):
     return c
 
 
+# ---------- 7c. Glas-Bürohäuser und Autohaus (Gestaltung grau/anthrazit, 11/2026) ----------
+def _vorhang(bm_glas, bm_pf, bm_band, U, z0, z1, geschoss, raster=1.6):
+    """Ganzglas-Vorhangfassade: Glasprisma, bündige anthrazitfarbene Geschossbänder, feine Pfosten."""
+    prisma(bm_glas, U, z0, z1, 0, deckel=False, boden=False)
+    n = int((z1 - z0) / geschoss + 0.01)
+    for k in range(n + 1):
+        z = z0 + k * geschoss
+        prisma(bm_band, Z.versatz_umriss(U, 0.06), z - 0.32, z + 0.02, 0)
+    for (a, b, L, (ux, uy), (nx, ny)) in kanten(U):
+        m = max(1, round(L / raster))
+        for i in range(m + 1):
+            px, py = a[0] + ux * L * i / m + nx * 0.1, a[1] + uy * L * i / m + ny * 0.1
+            platte(bm_pf, (px, py), 0.09, 0.22, z0, z1, (ux, uy), 0)
+
+
+def buero_glas(M, name, U, geschosse, versatz=None, seed=1):
+    """Mittelhohes Bürohaus: zurückgesetztes, hohes Glas-Erdgeschoss mit Stützen, darüber Ganzglasfassade mit
+    Anthrazit-Bändern; optional zweiter, versetzter Baukörper (Staffelung). Kiesdach, Technik hinter Attika."""
+    c = sammlung(name)
+    rnd = random.Random(seed)
+    bm_glas, bm_pf, bm_band, bm_eg, bm_st, bm_dach, bm_tech, bm_att = (bmesh.new() for _ in range(8))
+    eg, og = 5.2, 3.7
+    koerper = [(U, geschosse)] + ([versatz] if versatz else [])
+    for (V, g) in koerper:
+        top = eg + og * (g - 1)
+        prisma(bm_eg, Z.versatz_umriss(V, -2.2), 0, eg, 0)
+        for (a, b, L, (ux, uy), (nx, ny)) in kanten(V):
+            m = max(1, round(L / 7.2))
+            for i in range(m + 1):
+                px, py = a[0] + ux * L * i / m - nx * 0.6, a[1] + uy * L * i / m - ny * 0.6
+                platte(bm_st, (px, py), 0.6, 0.6, 0, eg, (ux, uy), 0)
+        prisma(bm_band, Z.versatz_umriss(V, 0.06), eg - 0.6, eg, 0)
+        _vorhang(bm_glas, bm_pf, bm_band, V, eg, top, og)
+        prisma(bm_att, Z.versatz_umriss(V, 0.08), top, top + 1.1, 0, deckel=False)
+        prisma(bm_dach, Z.versatz_umriss(V, -0.2), top + 0.2, top + 0.35, 0)
+        sx = [p[0] for p in V]
+        sy = [p[1] for p in V]
+        cx, cy = (min(sx) + max(sx)) / 2, (min(sy) + max(sy)) / 2
+        kasten(bm_tech, (cx + rnd.uniform(-3, 3), cy, top + 1.6), (min(12, (max(sx) - min(sx)) * 0.4), 5.0, 2.6), 0)
+    objekt(f'{name}_glas', bm_glas, [M['glas_buero']], c)
+    objekt(f'{name}_pfosten', bm_pf, [M['alu_dunkel']], c)
+    objekt(f'{name}_baender', bm_band, [M['band_grau']], c, fase=0.02)
+    objekt(f'{name}_eg', bm_eg, [M['laden_sanft']], c)
+    objekt(f'{name}_stuetzen', bm_st, [M['anthrazit']], c)
+    objekt(f'{name}_attika', bm_att, [M['anthrazit']], c)
+    objekt(f'{name}_dach', bm_dach, [M['dach_kies']], c)
+    objekt(f'{name}_technik', bm_tech, [M['alu']], c)
+    return c
+
+
+def buero_a(M):
+    return buero_glas(M, 'sk_buero_a', Z.rrect(44, 20, 1.0), 7, seed=1)
+
+
+def buero_b(M):
+    U = Z.rrect(34, 22, 1.0)
+    V = [(x + 14, y + 9, ) for x, y in Z.rrect(26, 18, 1.0)]
+    return buero_glas(M, 'sk_buero_b', U, 5, versatz=(V, 9), seed=2)
+
+
+def buero_c(M):
+    return buero_glas(M, 'sk_buero_c', Z.rrect(28, 28, 9.0, 6), 8, seed=3)
+
+
+def buero_d(M):
+    L = [(-26, -12), (26, -12), (26, 12), (6, 12), (6, 22), (-26, 22)]
+    return buero_glas(M, 'sk_buero_d', [(x, y - 5) for x, y in L], 6, seed=4)
+
+
+def autohaus(M):
+    """Autohaus 70 × 36 m: gläserner Schauraum mit schwebendem, weißem Flügeldach (vorn weit auskragend, zur
+    Straße aufgeschwungen), anthrazitfarbener Werkstattriegel dahinter, Ausstellungsfläche mit Autos davor."""
+    c = sammlung('sk_autohaus')
+    W, D = 52.0, 26.0
+    bm_glas, bm_dach, bm_st, bm_boden, bm_werk, bm_tor, bm_flaeche, bm_lin, bm_pyl, bm_led = (bmesh.new() for _ in range(10))
+    U = Z.rrect(W, D, 6.0, 6)
+    prisma(bm_boden, Z.versatz_umriss(U, 0.6), 0, 0.3, 0)
+    prisma(bm_glas, U, 0.3, 8.0, 0, deckel=False, boden=False)
+    # Flügeldach: Ellipsenplatte, zur Straße (−Y) und nach Westen ansteigend
+    n = 64
+    aussen = []
+    for k in range(n):
+        a = math.tau * k / n
+        x, y = math.cos(a) * (W / 2 + 7), math.sin(a) * (D / 2 + 5) - 2.5
+        aussen.append((x, y, 8.4 + 0.7 * Z_smooth(D / 2, -D / 2 - 5, y)))
+    unten = [bm_dach.verts.new(v) for v in aussen]
+    oben = [bm_dach.verts.new((x, y, z + 1.1 - 0.7 * Z_smooth(0, W / 2 + 7, abs(x)))) for x, y, z in aussen]
+    bm_dach.faces.new(unten[::-1])
+    bm_dach.faces.new(oben)
+    for k in range(n):
+        bm_dach.faces.new((unten[k], unten[(k + 1) % n], oben[(k + 1) % n], oben[k]))
+    for (x, y) in ((-W / 2 + 4, -D / 2 - 1), (W / 2 - 4, -D / 2 - 1), (-W / 2 + 4, D / 2 - 3), (W / 2 - 4, D / 2 - 3), (0, -D / 2 - 1)):
+        rohr(bm_st, (x, y, 0.3), (x, y, 9.0), 0.35, 0, 12)
+    # Lichtband unter der Dachkante
+    for k in range(n):
+        a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
+        p0 = (math.cos(a0) * (W / 2 + 6.6), math.sin(a0) * (D / 2 + 4.6) - 2.5)
+        p1 = (math.cos(a1) * (W / 2 + 6.6), math.sin(a1) * (D / 2 + 4.6) - 2.5)
+        z0 = aussen[k][2] - 0.05
+        rohr(bm_led, (p0[0], p0[1], z0), (p1[0], p1[1], aussen[(k + 1) % n][2] - 0.05), 0.08, 0, 4)
+    # Werkstatt und Annahme hinten (+Y), anthrazit mit Rolltoren
+    kasten(bm_werk, (4, D / 2 + 9, 3.6), (W - 8, 14, 7.2), 0)
+    for i in range(5):
+        kasten(bm_tor, (-16 + i * 8.4, D / 2 + 16.05, 2.4), (5.6, 0.1, 4.6), 0)
+    # Ausstellungsfläche vorn mit Stellplatzlinien und Pylon
+    kasten(bm_flaeche, (0, -D / 2 - 16, 0.08), (W + 18, 20, 0.16), 0)
+    for i in range(12):
+        x = -W / 2 - 6 + i * 5.6
+        kasten(bm_lin, (x, -D / 2 - 16, 0.17), (0.12, 14, 0.02), 0)
+    kasten(bm_pyl, (W / 2 + 12, -D / 2 - 22, 6.0), (1.4, 2.8, 12.0), 0)
+    objekt('sk_autohaus_glas', bm_glas, [M['laden']], c)
+    objekt('sk_autohaus_dach', bm_dach, [M['stahl_weiss']], c, glatt=False)
+    objekt('sk_autohaus_stuetzen', bm_st, [M['stahl_weiss']], c, glatt=True)
+    objekt('sk_autohaus_boden', bm_boden, [M['pflaster']], c)
+    objekt('sk_autohaus_werkstatt', bm_werk, [M['anthrazit']], c, fase=0.05)
+    objekt('sk_autohaus_tore', bm_tor, [M['alu']], c)
+    objekt('sk_autohaus_flaeche', bm_flaeche, [M['asphalt']], c)
+    objekt('sk_autohaus_linien', bm_lin, [M['markierung']], c)
+    objekt('sk_autohaus_pylon', bm_pyl, [M['anthrazit']], c, fase=0.05)
+    objekt('sk_autohaus_licht', bm_led, [M['led']], c)
+    return c
+
+
+def _deck(M, c, name, B, L):
+    """Weiße Fahrbahnplatte mit schlankem Hohlkasten, Gehwegen, Glasgeländer und Widerlagern (Oberkante Z 0)."""
+    bm_deck, bm_geh, bm_gel, bm_wl, bm_unter = (bmesh.new() for _ in range(5))
+    kasten(bm_deck, (0, 0, -0.45), (B, L, 0.9), 0)
+    kasten(bm_unter, (0, 0, -1.3), (B * 0.55, L - 6, 0.9), 0)          # Hohlkasten, schmaler: schlanke Kante
+    for s in (-1, 1):
+        kasten(bm_geh, (s * (B / 2 - 1.6), 0, 0.12), (3.2, L, 0.24), 0)
+        kasten(bm_gel, (s * (B / 2 - 0.08), 0, 0.8), (0.05, L - 2, 1.1), 0)
+        kasten(bm_wl, (0, s * (L / 2 - 1.5), -2.6), (B + 2, 5.0, 4.6), 0)
+    objekt(f'{name}_deck', bm_deck, [M['stahl_weiss']], c, fase=0.12)
+    objekt(f'{name}_kasten', bm_unter, [M['stahl_weiss']], c, fase=0.2)
+    objekt(f'{name}_gehweg', bm_geh, [M['pflaster']], c)
+    objekt(f'{name}_gelaender', bm_gel, [M['glas_klar']], c)
+    objekt(f'{name}_widerlager', bm_wl, [M['beton']], c)
+
+
+def bruecke_mittelbogen(M):
+    """Breite Designbrücke 30 × 76 m (Längsrichtung Y): ein einziger weißer Bogen im Mittelstreifen, leicht geneigt,
+    Hänger fächerförmig zu beiden Fahrbahnrändern. Für zwei nebeneinander laufende Straßen."""
+    c = sammlung('sk_bruecke_mittelbogen')
+    B, L, stich = 30.0, 76.0, 22.0
+    _deck(M, c, 'sk_bruecke_mittelbogen', B, L)
+    bm_bogen, bm_seil, bm_mitte = bmesh.new(), bmesh.new(), bmesh.new()
+    spann = L / 2 - 3.0
+    kasten(bm_mitte, (0, 0, 0.25), (2.4, L - 4, 0.5), 0)
+
+    def p(t):   # t −1…1; Bogen neigt sich zur Mitte hin leicht nach Osten
+        y = spann * t
+        z = 0.5 + stich * (1 - t * t)
+        return (1.6 * (1 - t * t), y, z)
+    n = 40
+    for k in range(n):
+        a, b = p(-1 + 2 * k / n), p(-1 + 2 * (k + 1) / n)
+        r = 0.9 - 0.35 * (1 - abs(-1 + 2 * (k + 0.5) / n))
+        rohr(bm_bogen, a, b, r, 0, 12)
+    for k in range(1, 16):
+        t = -1 + 2 * k / 16
+        top = p(t)
+        for s in (-1, 1):
+            rohr(bm_seil, (top[0], top[1], top[2] - 0.5), (s * (B / 2 - 3.4), top[1] * 1.08, 0.3), 0.045, 0, 5)
+    objekt('sk_bruecke_mittelbogen_bogen', bm_bogen, [M['stahl_weiss']], c, glatt=True)
+    objekt('sk_bruecke_mittelbogen_seile', bm_seil, [M['seil']], c)
+    objekt('sk_bruecke_mittelbogen_mitte', bm_mitte, [M['stahl_weiss']], c, fase=0.1)
+    return c
+
+
+def bruecke_pylon(M):
+    """Schrägseilbrücke 17 × 72 m (Längsrichtung Y): weißer, nach hinten geneigter Pylon am Südufer,
+    Seile harfenförmig zur Fahrbahnmitte, schlankes weißes Deck."""
+    c = sammlung('sk_bruecke_pylon')
+    B, L = 17.0, 72.0
+    _deck(M, c, 'sk_bruecke_pylon', B, L)
+    bm_py, bm_seil = bmesh.new(), bmesh.new()
+    fuss = (0.0, -L / 2 + 8.0, 0.0)
+    kopf = (0.0, -L / 2 - 4.0, 34.0)       # Neigung vom Fluss weg
+    for k in range(10):
+        t0, t1 = k / 10, (k + 1) / 10
+        a = tuple(fuss[i] + (kopf[i] - fuss[i]) * t0 for i in range(3))
+        b = tuple(fuss[i] + (kopf[i] - fuss[i]) * t1 for i in range(3))
+        rohr(bm_py, a, b, 1.25 - 0.55 * t0, 0, 14)
+    for k in range(1, 10):
+        t = 0.35 + 0.65 * k / 10
+        top = tuple(fuss[i] + (kopf[i] - fuss[i]) * t for i in range(3))
+        for s in (-1, 1):
+            rohr(bm_seil, top, (s * 0.9, fuss[1] + 6 + k * 5.6, 0.4), 0.05, 0, 5)
+    for k in range(1, 5):   # Rückhalteseile
+        t = 0.55 + 0.45 * k / 5
+        top = tuple(fuss[i] + (kopf[i] - fuss[i]) * t for i in range(3))
+        rohr(bm_seil, top, (0, -L / 2 - 1.0 - k * 1.5, 0.2), 0.06, 0, 5)
+    objekt('sk_bruecke_pylon_pylon', bm_py, [M['stahl_weiss']], c, glatt=True)
+    objekt('sk_bruecke_pylon_seile', bm_seil, [M['seil']], c)
+    return c
+
+
 # ---------- 8. Ablauf ----------
-BAUSTEINE = [block_a, block_b, block_c, block_d, block_e, haus_a, haus_b, haus_c, haus_d, haus_e, pavillon, ring, ringplatz, sportplatz, bogenbruecke,
+BAUSTEINE = [block_a, block_b, block_c, block_d, block_e, haus_a, haus_b, haus_c, haus_d, haus_e, pavillon, ring, ringplatz, sportplatz, bogenbruecke, bruecke_mittelbogen, bruecke_pylon,
+             buero_a, buero_b, buero_c, buero_d, autohaus,
              efh_1, efh_2, efh_3, efh_4, altstadt_1, altstadt_2, altstadt_3, altstadt_4, altstadt_5, altstadt_6]
 
 

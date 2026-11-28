@@ -186,7 +186,7 @@ def material_wiese():
     nt.links.new(rain.outputs['Result'], inv.inputs[1])
     nt.links.new(inv.outputs[0], feldmix.inputs['Factor'])
     tal = knoten(nt, 'ShaderNodeMix', -560, 300, data_type='RGBA')
-    tal.inputs['Factor'].default_value = 0.22
+    tal.inputs['Factor'].default_value = 0.5      # Felder deutlich sichtbar (keine kahlen Einheitswiesen)
     nt.links.new(rampe.outputs['Color'], tal.inputs['A'])
     nt.links.new(feldmix.outputs['Result'], tal.inputs['B'])
     # Fotodetail: echter Rasen über den großflächigen Farben (Overlay hält die Grundfarbe)
@@ -497,7 +497,7 @@ def material_beton(name='welt_beton', hell='#b4b2ab', dunkel='#9c9a94', fuge=6.0
 
 
 # ---------- 3. Gelände, Fluss, Straßen, Grundstücke ----------
-X0, X1, Y0, Y1 = -5600, 3600, -1700, 3200   # Westen weiter, seit die Übersicht von Südosten blickt
+X0, X1, Y0, Y1 = -3400, 3600, -1700, 3200
 
 
 def baue_gelaende(coll, mat):
@@ -511,8 +511,7 @@ def baue_gelaende(coll, mat):
             z = H(x, y)
             verts.append((x, y, z))
             wald.append(min(1.0, K.huegel_maske(x, y) * 1.4))
-            u = 1.0 - K._smooth(K.FLUSS_BREITE / 2 + 2, K.FLUSS_BREITE / 2 + 14, K.fluss_abstand(x, y)) if (40 < y < 380 or (x > 900 and -800 < y < 380)) else 0.0
-            u = max(u, 1.0 - K._smooth(45.0, 80.0, K.kuesten_abstand(x, y)))     # Sandstrand am Südmeer
+            u = 1.0 - K._smooth(K.FLUSS_BREITE / 2 + 2, K.FLUSS_BREITE / 2 + 14, K.fluss_abstand(x, y)) if (40 < y < 380 or (x > 1300 and 100 < y < 720)) else 0.0
             (sx, sy), srx, sry = K.SEE
             sd = math.hypot((x - sx) / srx, (y - sy) / sry)
             if 0.9 < sd < 1.08:
@@ -596,15 +595,6 @@ def baue_landschaft():
     me.from_pydata([(-80000, K.KUESTE_Y - 300, wz), (80000, K.KUESTE_Y - 300, wz), (80000, 80000, wz), (-80000, 80000, wz)], [], [(0, 1, 2, 3)])
     me.materials.append(wasser)
     neues_objekt('meer', me, coll)
-    # Südmeer: Fläche ab der Küstenlinie (30 m landeinwärts, dort deckt das Gelände) bis zum Horizont
-    # (Küste läuft in x stetig nach Osten: Streifen je Küstenstück bis weit nach Süden, ohne Überschneidung)
-    kueste = K._versetzt(K._KUESTE_DICHT[:-1], -30.0) + [(80000.0, -930.0)]
-    verts = [(x, y, wz) for x, y in kueste] + [(x, -80000.0, wz) for x, _ in kueste]
-    n = len(kueste)
-    me = bpy.data.meshes.new('meer_sued')
-    me.from_pydata(verts, [], [(i, i + n, i + 1 + n, i + 1) for i in range(n - 1)])
-    me.materials.append(wasser)
-    neues_objekt('meer_sued', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
         me = bpy.data.meshes.new(f'becken_{i}')
         bz = K.WASSER_Z - 0.015    # minimal tiefer als Fluss, verhindert Z-Fighting am Beckenrand
@@ -1208,22 +1198,17 @@ def bestuecke_bezirke():
     coll = sammlung('windpark')
     for i, (x, y) in enumerate(K.WINDPARK):
         echte_kopie('windrad', (x, y, H(x, y)), 200 + i * 7, coll, f'wind{i}')
-    # Brücken an den Flussquerungen
+    # Weiße Designbrücken an den Flussquerungen: Schrägseilbrücke mit geneigtem Pylon (West- und Oststraße),
+    # breite Mittelbogenbrücke für Ost- und Nordstraße am Mündungslauf
     coll = sammlung('bruecken')
     for name in ('west', 'ost'):
         lin = K.Linie(K.STRASSEN[name][0])
         best = min(range(0, int(lin.L), 4), key=lambda s: K.fluss_abstand(*lin.an(s)[0]))
         (x, y), w = lin.an(best)
-        instanz('bruecke', (x, y, 0.0), math.degrees(w) - 90, coll)
-    # Querungen am Mündungslauf: Hauptstraße, Bahn, Autobahn (zwei Brücken nebeneinander je Richtung)
-    for pkte, versaetze, skala in ((K.STRASSEN['hauptstrasse'][0], (0.0,), 1.0), (K.BAHN, (0.0,), 1.0),
-                                   (K.STRASSEN['autobahn'][0], (-7.6, 7.6), 1.2)):   # schräge Querung: länger
-        lin = K.Linie(pkte, 4.0)
-        best = min(range(0, int(lin.L), 2), key=lambda s: K.fluss_sued_abstand(*lin.an(s)[0]))
-        for v in versaetze:
-            (x, y), w = lin.quer(float(best), v)
-            if K.fluss_sued_abstand(x, y) < 10:
-                instanz('bruecke', (x, y, 0.0), math.degrees(w) - 90, coll, skala)
+        instanz('sk_bruecke_pylon', (x, y, 1.36), math.degrees(w) - 90, coll, 1.0, f'bruecke_{name}')
+    by = K.MUENDUNG_BRUECKE_Y
+    bx = min((p for p in K._FLUSS_SUED), key=lambda p: abs(p[1] - by))[0]
+    instanz('sk_bruecke_mittelbogen', (bx, by, 1.36), 90.0, coll, 1.0, 'bruecke_muendung')
 
 
 def umrisse_2d(coll):
@@ -2011,6 +1996,31 @@ def baue_kameras():
 
 
 # ---------- 10. Ablauf ----------
+def daecher_grau():
+    """Gestaltung grau/anthrazit (11/2026): Ziegeldächer aller Bausteine anthrazit, ohne Farbstich."""
+    n = 0
+    for m in bpy.data.materials:
+        nm = m.name.lower()
+        if not m.use_nodes or not any(k in nm for k in ('clay_roof', 'ziegel', 'roof_tiles')):
+            continue
+        nt = m.node_tree
+        p = next((q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'), None)
+        if p is None:
+            continue
+        ein = p.inputs['Base Color']
+        if ein.is_linked:
+            quelle = ein.links[0].from_socket
+            hs = nt.nodes.new('ShaderNodeHueSaturation')
+            hs.inputs['Saturation'].default_value = 0.06
+            hs.inputs['Value'].default_value = 0.42
+            nt.links.new(quelle, hs.inputs['Color'])
+            nt.links.new(hs.outputs['Color'], ein)
+        else:
+            ein.default_value = (0.045, 0.05, 0.056, 1.0)
+        n += 1
+    print(f'  Dächer anthrazit: {n} Materialien')
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     global BIB
@@ -2035,6 +2045,7 @@ def main():
     baue_verkehr()
     baue_ampeln_und_strassenleben()
     materialveredelung()
+    daecher_grau()
     baue_licht()
     baue_kameras()
     # Bibliothek aus der Ansichtsebene nehmen (Instanzen rendern trotzdem)
