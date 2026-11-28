@@ -818,21 +818,21 @@ def autohaus(M):
     aussen = []
     for k in range(n):
         a = math.tau * k / n
-        x, y = math.cos(a) * (W / 2 + 7), math.sin(a) * (D / 2 + 5) - 2.5
-        aussen.append((x, y, 8.4 + 0.7 * Z_smooth(D / 2, -D / 2 - 5, y)))
+        x, y = math.cos(a) * (W / 2 + 3.5), math.sin(a) * (D / 2 + 3.0) - 1.5
+        aussen.append((x, y, 8.2 + 0.4 * Z_smooth(D / 2, -D / 2 - 3, y)))
     unten = [bm_dach.verts.new(v) for v in aussen]
-    oben = [bm_dach.verts.new((x, y, z + 1.1 - 0.7 * Z_smooth(0, W / 2 + 7, abs(x)))) for x, y, z in aussen]
+    oben = [bm_dach.verts.new((x, y, z + 0.8 - 0.45 * Z_smooth(0, W / 2 + 3.5, abs(x)))) for x, y, z in aussen]
     bm_dach.faces.new(unten[::-1])
     bm_dach.faces.new(oben)
     for k in range(n):
         bm_dach.faces.new((unten[k], unten[(k + 1) % n], oben[(k + 1) % n], oben[k]))
-    for (x, y) in ((-W / 2 + 4, -D / 2 - 1), (W / 2 - 4, -D / 2 - 1), (-W / 2 + 4, D / 2 - 3), (W / 2 - 4, D / 2 - 3), (0, -D / 2 - 1)):
-        rohr(bm_st, (x, y, 0.3), (x, y, 9.0), 0.35, 0, 12)
+    for (x, y) in ((-W / 2 + 6, -D / 2 - 1.5), (W / 2 - 6, -D / 2 - 1.5), (0, -D / 2 - 2.5)):
+        rohr(bm_st, (x, y, 0.3), (x, y, 8.4), 0.3, 0, 12)
     # Lichtband unter der Dachkante
     for k in range(n):
         a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
-        p0 = (math.cos(a0) * (W / 2 + 6.6), math.sin(a0) * (D / 2 + 4.6) - 2.5)
-        p1 = (math.cos(a1) * (W / 2 + 6.6), math.sin(a1) * (D / 2 + 4.6) - 2.5)
+        p0 = (math.cos(a0) * (W / 2 + 3.2), math.sin(a0) * (D / 2 + 2.7) - 1.5)
+        p1 = (math.cos(a1) * (W / 2 + 3.2), math.sin(a1) * (D / 2 + 2.7) - 1.5)
         z0 = aussen[k][2] - 0.05
         rohr(bm_led, (p0[0], p0[1], z0), (p1[0], p1[1], aussen[(k + 1) % n][2] - 0.05), 0.08, 0, 4)
     # Werkstatt und Annahme hinten (+Y), anthrazit mit Rolltoren
@@ -845,7 +845,7 @@ def autohaus(M):
         x = -W / 2 - 6 + i * 5.6
         kasten(bm_lin, (x, -D / 2 - 16, 0.17), (0.12, 14, 0.02), 0)
     kasten(bm_pyl, (W / 2 + 12, -D / 2 - 22, 6.0), (1.4, 2.8, 12.0), 0)
-    objekt('sk_autohaus_glas', bm_glas, [M['laden']], c)
+    objekt('sk_autohaus_glas', bm_glas, [M['laden_sanft']], c)
     objekt('sk_autohaus_dach', bm_dach, [M['stahl_weiss']], c, glatt=False)
     objekt('sk_autohaus_stuetzen', bm_st, [M['stahl_weiss']], c, glatt=True)
     objekt('sk_autohaus_boden', bm_boden, [M['pflaster']], c)

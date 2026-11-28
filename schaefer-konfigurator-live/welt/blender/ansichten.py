@@ -591,7 +591,7 @@ for _i in range(10):
         BESTUECKUNG['gewerbepark'].append((['auto_coupe', 'pkw_1', 'pkw_3', 'pkw_4'][(_i + _c) % 4], _xx, 30 + _i * 5.6, 0, {'id': f'gp_schau{_c}_{_i}'}))
 FLAECHEN['gewerbepark'] = [(-162, 24, -146, 88, 'pflaster'), (-75, 20, -40, 100, 'asphalt'), (24, 20, 52, 100, 'asphalt'), (95, 20, 125, 100, 'asphalt'),
                            (-160, -125, 160, -90, 'asphalt'), (-150, -40, 160, -15, 'pflaster')]
-BEZIRKSGRUEN['gewerbepark'] = 0.35
+BEZIRKSGRUEN['gewerbepark'] = 0.75
 # Villen: Architektenvillen dicht an dicht am Weg, Gärten mit Pool und Bäumen nach hinten
 _VILLEN_TYPEN = ['sf_villa_a', 'sf_villa_d', 'modern_efh_1', 'sf_villa_b', 'sf_villa_e', 'modern_efh_2', 'sf_villa_c',
                  'sf_villa_a', 'sf_villa_e', 'sf_villa_d']
