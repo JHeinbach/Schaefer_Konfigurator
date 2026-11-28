@@ -61,6 +61,16 @@
     "x": 0.3008,
     "y": 0.3162,
     "sichtbar": true
+   },
+   "quartier": {
+    "x": 0.6943,
+    "y": 0.2673,
+    "sichtbar": true
+   },
+   "flussvillen": {
+    "x": 0.7981,
+    "y": 0.2673,
+    "sichtbar": true
    }
   },
   "werk": {
@@ -340,6 +350,35 @@
    "terminal": {
     "x": 0.5419,
     "y": 0.7871,
+    "sichtbar": true
+   }
+  },
+  "quartier": {
+   "ladepark": {
+    "x": 0.5189,
+    "y": 0.5535,
+    "sichtbar": true
+   },
+   "edge": {
+    "x": 0.2705,
+    "y": 0.6986,
+    "sichtbar": true
+   },
+   "biergarten": {
+    "x": 0.5907,
+    "y": 0.6062,
+    "sichtbar": true
+   }
+  },
+  "flussvillen": {
+   "netzwerkbox": {
+    "x": 0.4809,
+    "y": 0.4909,
+    "sichtbar": true
+   },
+   "waermepumpe": {
+    "x": 0.1556,
+    "y": 0.4738,
     "sichtbar": true
    }
   }
