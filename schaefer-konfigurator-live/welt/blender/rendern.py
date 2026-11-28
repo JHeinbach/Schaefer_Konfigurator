@@ -52,12 +52,85 @@ def ease(t):
 _LINIEN = {k: K.Linie(v[0]) for k, v in K.STRASSEN.items()}
 _LINIEN['bahn'] = K.Linie(K.BAHN)
 _FZ = {f['name']: f for f in K.fahrzeuge() + K.zuege()}
-STRASSEN_Z = {'autobahn': 0.22, 'hauptstrasse': 0.18, 'nordstrasse': 0.18}
+STRASSEN_Z = {'autobahn': 0.22, 'hauptstrasse': 0.18, 'nordstrasse': 0.18, 'villenstrasse': 0.16}
 
 
 def loesche_animation(o):
     if o.animation_data:
         o.animation_data_clear()
+
+
+def _basis_vec(o, key, wert):
+    v = o.get(key)
+    if v is None:
+        v = list(wert)
+        o[key] = v
+    return list(v)
+
+
+def _animiere_maschine(o, rng, zeit_von_bild):
+    """Nahtlos 12-s-periodische Animation von Produktions- und Abfüllmaschinen."""
+    name = o.name
+    loesche_animation(o)
+    bloc = _basis_vec(o, 'basis_loc', o.location)
+    brot = _basis_vec(o, 'basis_rot', o.rotation_euler)
+    if '__maschine_haspel_dreh_x' in name:
+        for f in rng:
+            o.rotation_euler = (brot[0] + math.tau * 2 * zeit_von_bild(f) / K.SCHLEIFE_S, brot[1], brot[2])
+            o.keyframe_insert('rotation_euler', index=0, frame=f)
+    elif '__maschine_presse_hub_z' in name or '__maschine_abkant_hub_z' in name:
+        z_hub = 0.36 if 'presse' in name else 0.32
+        zyklen = 3 if 'presse' in name else 2
+        for f in rng:
+            ph = math.tau * zyklen * zeit_von_bild(f) / K.SCHLEIFE_S
+            o.location = (bloc[0], bloc[1], bloc[2] - z_hub * 0.5 * (1.0 - math.cos(ph)))
+            o.keyframe_insert('location', index=2, frame=f)
+    elif '__maschine_presse_schieb_x' in name:
+        for f in rng:
+            ph = math.tau * 3 * zeit_von_bild(f) / K.SCHLEIFE_S
+            o.location = (bloc[0] + 0.50 * math.sin(ph), bloc[1], bloc[2])
+            o.keyframe_insert('location', index=0, frame=f)
+    elif '__maschine_rob' in name and name.endswith('_z'):
+        vers = 0.0 if 'rob1' in name else 1.2
+        for f in rng:
+            ph = math.tau * 2 * zeit_von_bild(f) / K.SCHLEIFE_S + vers
+            o.rotation_euler = (brot[0], brot[1], brot[2] + 0.55 * math.sin(ph))
+            o.keyframe_insert('rotation_euler', index=2, frame=f)
+    elif '__maschine_rob' in name and name.endswith('_y'):
+        vers = 0.0 if 'rob1' in name else 1.2
+        for f in rng:
+            ph = math.tau * 4 * zeit_von_bild(f) / K.SCHLEIFE_S + vers
+            o.rotation_euler = (brot[0], brot[1] + 0.25 * math.sin(ph), brot[2])
+            o.keyframe_insert('rotation_euler', index=1, frame=f)
+    elif '__maschine_kran_y' in name:
+        for f in rng:
+            ph = math.tau * zeit_von_bild(f) / K.SCHLEIFE_S
+            o.location = (bloc[0], bloc[1] + 3.6 * math.sin(ph), bloc[2])
+            o.keyframe_insert('location', index=1, frame=f)
+    elif '__maschine_lochblech_band_x_' in name:
+        schritt = 2.75
+        for f in rng:
+            u = (3.0 * zeit_von_bild(f) / K.SCHLEIFE_S) % 1.0
+            o.location = (bloc[0] + schritt * u, bloc[1], bloc[2])
+            o.keyframe_insert('location', index=0, frame=f)
+    elif '__brauerei_fueller_dreh_z' in name:
+        for f in rng:
+            o.rotation_euler = (brot[0], brot[1], brot[2] + math.tau * 2 * zeit_von_bild(f) / K.SCHLEIFE_S)
+            o.keyframe_insert('rotation_euler', index=2, frame=f)
+    elif '__brauerei_keg_band_x_' in name:
+        schritt = 2.2
+        for f in rng:
+            u = (3.0 * zeit_von_bild(f) / K.SCHLEIFE_S) % 1.0
+            o.location = (bloc[0] + schritt * u, bloc[1], bloc[2])
+            o.keyframe_insert('location', index=0, frame=f)
+    if o.animation_data and o.animation_data.action:
+        for fc in o.animation_data.action.fcurves:
+            pts = fc.keyframe_points
+            for i, kp in enumerate(pts):
+                if ('band_x_' in name) and i + 1 < len(pts) and pts[i + 1].co[1] < kp.co[1] - 0.5:
+                    kp.interpolation = 'CONSTANT'
+                else:
+                    kp.interpolation = 'LINEAR'
 
 
 def setze_bewegung(bilder, zeit_von_bild):
@@ -91,10 +164,7 @@ def setze_bewegung(bilder, zeit_von_bild):
                     kp.interpolation = 'CONSTANT' if fc.data_path == 'hide_render' else 'LINEAR'
         elif '__rotor' in o.name or '__luefter' in o.name:
             loesche_animation(o)
-            basis = o.get('basis_rot')
-            if basis is None:
-                o['basis_rot'] = list(o.rotation_euler)
-                basis = o['basis_rot']
+            basis = _basis_vec(o, 'basis_rot', o.rotation_euler)
             achse, umdrehungen = (1, 2) if '__rotor' in o.name else (2, 6)   # je Schleife
             for f in rng:
                 r = list(basis)
@@ -104,6 +174,25 @@ def setze_bewegung(bilder, zeit_von_bild):
             for fc in o.animation_data.action.fcurves:
                 for kp in fc.keyframe_points:
                     kp.interpolation = 'LINEAR'
+        elif o.get('ampel_phase_offset') is not None and any(s in o.name for s in ('ampel_rot', 'ampel_gelb', 'ampel_gruen')):
+            loesche_animation(o)
+            off = float(o['ampel_phase_offset'])
+            for f in rng:
+                st = K.ampel_zustand(zeit_von_bild(f), off)
+                if 'ampel_rot' in o.name:
+                    val = 1.0 if st in ('rot', 'rotgelb') else 0.0
+                elif 'ampel_gelb' in o.name:
+                    val = 1.0 if st in ('gelb', 'rotgelb') else 0.0
+                else:
+                    val = 1.0 if st == 'gruen' else 0.0
+                o['ampel_an'] = val
+                o.keyframe_insert('["ampel_an"]', frame=f)
+            if o.animation_data and o.animation_data.action:
+                for fc in o.animation_data.action.fcurves:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = 'CONSTANT'
+        elif any(s in o.name for s in ('__maschine_', '__brauerei_fueller_', '__brauerei_keg_band_')):
+            _animiere_maschine(o, rng, zeit_von_bild)
 
 
 # ---------- 2. Dächer ----------
@@ -283,7 +372,7 @@ def offen_in(ansicht):
 def standbild(ansicht, vorschau):
     qualitaet('standbild', vorschau)
     SC.frame_set(1)
-    setze_bewegung((1, 1), lambda f: 0.0)
+    setze_bewegung((1, 1), lambda f: 1.0)
     setze_daecher(offen_in(ansicht))
     cam = kamera()
     loesche_animation(cam)

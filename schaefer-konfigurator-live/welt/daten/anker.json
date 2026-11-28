@@ -12,6 +12,11 @@
     "y": 0.679,
     "sichtbar": true
    },
+   "villen": {
+    "x": 0.5389,
+    "y": 0.7215,
+    "sichtbar": true
+   },
    "rechenzentrum": {
     "x": 0.3229,
     "y": 0.5025,
@@ -92,8 +97,8 @@
   },
   "betrieb": {
    "umkleide": {
-    "x": 0.2931,
-    "y": 0.581,
+    "x": 0.2987,
+    "y": 0.5846,
     "sichtbar": true
    },
    "werkstatt": {
@@ -107,13 +112,18 @@
     "sichtbar": true
    },
    "montage": {
-    "x": 0.4641,
-    "y": 0.5164,
+    "x": 0.4638,
+    "y": 0.5046,
     "sichtbar": true
    },
    "technikraum": {
-    "x": 0.8056,
-    "y": 0.1831,
+    "x": 0.8103,
+    "y": 0.1816,
+    "sichtbar": true
+   },
+   "lochblechlinie": {
+    "x": 0.578,
+    "y": 0.237,
     "sichtbar": true
    },
    "buero": {
@@ -124,6 +134,18 @@
    "microdc": {
     "x": 0.9227,
     "y": 0.2048,
+    "sichtbar": true
+   }
+  },
+  "villen": {
+   "netzwerkbox": {
+    "x": 0.5152,
+    "y": 0.2745,
+    "sichtbar": true
+   },
+   "lochblech": {
+    "x": 0.444,
+    "y": 0.3428,
     "sichtbar": true
    }
   },
@@ -170,6 +192,11 @@
     "y": 0.3334,
     "sichtbar": true
    },
+   "ibc": {
+    "x": 0.4425,
+    "y": 0.4268,
+    "sichtbar": true
+   },
    "biergarten": {
     "x": 0.3432,
     "y": 0.7176,
@@ -201,17 +228,27 @@
   "stadt": {
    "klinik": {
     "x": 0.2428,
-    "y": 0.3141,
+    "y": 0.313,
+    "sichtbar": true
+   },
+   "klinik_rz": {
+    "x": 0.2134,
+    "y": 0.3104,
+    "sichtbar": true
+   },
+   "schule": {
+    "x": 0.1801,
+    "y": 0.5125,
     "sichtbar": true
    },
    "sporthalle": {
-    "x": 0.1475,
-    "y": 0.825,
+    "x": 0.1474,
+    "y": 0.8249,
     "sichtbar": true
    },
    "schwimmbad": {
-    "x": 0.3155,
-    "y": 0.7752,
+    "x": 0.3154,
+    "y": 0.7751,
     "sichtbar": true
    },
    "wohnhaus": {
@@ -235,8 +272,8 @@
     "sichtbar": true
    },
    "shop": {
-    "x": 0.6799,
-    "y": 0.2826,
+    "x": 0.6787,
+    "y": 0.295,
     "sichtbar": true
    }
   },

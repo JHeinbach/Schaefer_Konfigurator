@@ -2150,12 +2150,36 @@ def build_rz_gebaeude(
             mb.add_box((26.2 + sx_t, cy_t, z_f1 + 0.46), (0.48, 0.48, 0.10), "gummi_schwarz", bevel=0.02)
             mb.add_box((26.2 + sx_t * 1.15, cy_t, z_f1 + 0.84), (0.10, 0.46, 0.66), "gummi_schwarz", bevel=0.02)
 
-    # Empfangstresen im Flur + Sicherheits-Vereinzelungsschleusen + dezente blaue Flur-Leitlinie
+    # Empfängt-Tresen + Flur-Leitlinie + Lochblech-Sonnenschutzlamellen außen an Süd-Foyerfassade (-Y)
     mb.add_box((-0.9, -12.6, z_f1 + 0.52), (4.6, 0.96, 1.04), "weiss_ral9003", bevel=0.015)
     mb.add_box((-0.9, -13.10, z_f1 + 0.92), (4.5, 0.03, 0.08), "schaefer_blau_licht")
     mb.add_box_bounds(-28.0, 6.8, -12.85, -12.70, z_f1 + 0.002, z_f1 + 0.010, "schaefer_blau")
+    for lbx in (-24.5, -18.5, -12.5, 2.5):
+        for s_v in range(7):
+            mb.add_box((lbx - 1.2 + s_v * 0.40, -hw - 0.16, z_f1 + 2.55), (0.045, 0.035, 3.60), "edelstahl")
+        for s_h in range(6):
+            mb.add_box((lbx, -hw - 0.16, z_f1 + 0.85 + s_h * 0.65), (2.6, 0.035, 0.045), "edelstahl")
 
     mb.finalize("rz_gebaeude_koerper", col)
+
+    # Echte wandhängende SCHÄFER NT Box (`prod_nt_box_real`) im Netzwerkraum!
+    nt_blend = SCRIPT_DIR.parent / "produkte_real" / "produkte_real.blend"
+    if nt_blend.exists():
+        with bpy.data.libraries.load(str(nt_blend), link=False) as (src, dst):
+            dst.collections = ["prod_nt_box_real"] if "prod_nt_box_real" in src.collections else []
+        if dst.collections:
+            imp_nt = dst.collections[0]
+            nt_srcs = [o for o in imp_nt.all_objects if o.type == "MESH"]
+            for ni_box, bx_pos in enumerate((25.2, 26.8), start=1):
+                for s_i, so in enumerate(nt_srcs):
+                    dup = bpy.data.objects.new(f"rz_net_ntbox_{ni_box:02d}_{s_i:02d}", so.data)
+                    dup.location = (bx_pos + so.location.x, 3.65 + so.location.y, z_f1 + 1.15 + so.location.z)
+                    dup.rotation_euler = so.rotation_euler.copy()
+                    dup.scale = so.scale.copy()
+                    link_obj(dup, col)
+            for o in list(imp_nt.objects):
+                bpy.data.objects.remove(o, do_unlink=True)
+            bpy.data.collections.remove(imp_nt)
 
     # H) Rack-Instanzen (`instance_type='COLLECTION'`)
     for name, loc, rot_z in rack_placements:

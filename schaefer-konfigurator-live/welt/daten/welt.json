@@ -75,10 +75,21 @@
       "id": "betrieb",
       "name": "Produktion & Werkstatt",
       "titel": "Ein Betrieb, komplett ausgestattet",
-      "satz": "Umkleide, Werkstatt, Montage und Technikraum: So kommen SCHÄFER Betriebseinrichtungen und IT-Systems in einem mittelständischen Betrieb zusammen.",
+      "satz": "Umkleide, Werkstatt, automatisierte Lochblech-Fertigung und Technikraum: So kommen SCHÄFER Betriebseinrichtungen, Lochbleche und IT-Systems in einem modernen Betrieb zusammen.",
       "einheiten": [
         "betriebseinrichtungen",
+        "lochbleche",
         "it"
+      ]
+    },
+    {
+      "id": "villen",
+      "name": "Designer-Villen",
+      "titel": "Vernetztes Wohnen & Architektur",
+      "satz": "Moderne Architekturvillen mit der Netzwerk-Box im Technikraum und BRONZE-Lochblechelementen als architektonischem Sicht- und Sonnenschutz.",
+      "einheiten": [
+        "it",
+        "lochbleche"
       ]
     },
     {
@@ -189,6 +200,11 @@
           "stadt",
           "sporthalle",
           "Spinde in der Sporthalle"
+        ],
+        [
+          "stadt",
+          "schule",
+          "Schulspinde BA26"
         ],
         [
           "stadt",
@@ -320,6 +336,11 @@
           "rackreihe"
         ],
         [
+          "stadt",
+          "klinik_rz",
+          "Klinik-Rechenzentrum"
+        ],
+        [
           "flughafen",
           "server",
           "Serverraum Terminal"
@@ -381,6 +402,42 @@
           "stadion",
           "technik",
           "Netzwerkrack Stadion"
+        ]
+      ]
+    },
+    {
+      "id": "netzwerkbox",
+      "art": "produkt",
+      "einheit": "it",
+      "name": "Netzwerk-Box NT",
+      "satz": "Kompaktes Wandgehäuse für Heimnetzwerke, Etagenverteiler und smarte Gebäudetechnik – auch zu Hause im Technikraum oder Rechenzentrum.",
+      "einsatz": [
+        "Privathaus & Designer-Villa",
+        "Technikraum im Betrieb",
+        "Netzwerkverteiler"
+      ],
+      "bild": "/assets/img/fotos/rack-nt.webp",
+      "bild_frei": true,
+      "konfigurator": {
+        "url": "/rack?p=rack-nt",
+        "text": "Netzwerk-Box konfigurieren"
+      },
+      "website": "https://www.schaefer-it-systems.de/de/netzwerktechnik/wandgehaeuse/",
+      "orte": [
+        [
+          "villen",
+          "netzwerkbox",
+          "Netzwerk-Box zu Hause"
+        ],
+        [
+          "betrieb",
+          "technikraum",
+          "Technikraum im Betrieb"
+        ],
+        [
+          "rechenzentrum",
+          "netzraum",
+          "Netzwerkraum im RZ"
         ]
       ]
     },
@@ -582,6 +639,11 @@
           "ibclager"
         ],
         [
+          "brauerei",
+          "ibc",
+          "Edelstahl-IBC in der Brauerei"
+        ],
+        [
           "werk",
           "ibc"
         ],
@@ -609,6 +671,16 @@
         [
           "werk",
           "fassade"
+        ],
+        [
+          "betrieb",
+          "lochblechlinie",
+          "Lochblech-Fertigungslinie"
+        ],
+        [
+          "villen",
+          "lochblech",
+          "Lochblech an Designer-Villa"
         ],
         [
           "stadt",

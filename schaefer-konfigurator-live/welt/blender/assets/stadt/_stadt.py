@@ -10,6 +10,8 @@
 #   6. Beton-Straßenbrücke (bruecke: 40 m Spannweite, 2 Fahrspuren + Gehweg)
 # =====================================================================
 import math
+from pathlib import Path
+import bpy
 import bmesh
 from mathutils import Vector, Matrix, Euler
 from _werkzeug import (
@@ -25,6 +27,7 @@ from _werkzeug import (
     loft_ringe_bm,
     zentriere_sammlung_auf_boden,
 )
+from _gebaeude import _lade_sammlung_kompakt_master, _erstelle_netzwerkrack, PRODUKTE_REAL_BLEND, RZ_BLEND
 
 
 # ---------- 1. Hilfen für Wohnhaus-Fenster & Gauben ----------
@@ -411,68 +414,72 @@ def baue_wohnhaus_4(mats):
     return col
 
 
-# ---------- 3. Schule (2-geschossig, Flachdach, Turnhalle) ----------
+# ---------- 3. Schule (2-geschossig, modern mit Lochblech, abnehmbare Dächer, Spinde & Schul-IT) ----------
 def baue_schule(mats):
-    """Schule: 2-geschossiger Klassentrakt (~30×14 m, Flachdach) + verglaster Verbinder + Turnhalle (17×22 m)."""
+    """Schule: 2-geschossiger moderner Klassentrakt (~30×14 m) + Verbinder + Turnhalle (15×22 m), abnehmbare Dächer & BA26-Spinde."""
     col = stelle_sammlung_bereit('schule')
     bm = bmesh.new()
 
     # 1) Klassentrakt (West/Süd: X = -23..+7, Y = -13..+1, 2 Geschosse = 8,2 m)
     kx0, kx1, ky0, ky1 = -23.0, 7.0, -13.0, 1.0
     kh = 8.20
-    # Sockelplatte / Schulhof-Podest
     box_minmax_bm(bm, kx0 - 0.3, kx1 + 0.3, ky0 - 0.3, ky1 + 0.3, 0.0, 0.25, mat_idx=3)
-    # 2 Geschosse mit hellen Brüstungsbändern + breiten Klassenraum-Fensterbändern + warmen Holzpaneelen
+    # Böden EG & OG (sichtbar unter abnehmbarem Dach `dach_schule_trakt`!)
+    box_minmax_bm(bm, kx0 + 0.3, kx1 - 0.3, ky0 + 0.3, ky1 - 0.3, 4.10, 4.24, mat_idx=4)
     for g in range(2):
-        z0 = 0.25 if g == 0 else 4.20
-        z1 = 4.20 if g == 0 else kh
-        z_br = z0 + 1.05
-        z_st = z1 - 0.50
-        # Brüstung & Sturz (heller Putz)
+        z0 = 0.25 if g == 0 else 4.24
+        z1 = 4.10 if g == 0 else kh
+        z_br = z0 + 1.00
+        z_st = z1 - 0.45
         box_minmax_bm(bm, kx0, kx1, ky0, ky1, z0, z_br, mat_idx=0)
         box_minmax_bm(bm, kx0, kx1, ky0, ky1, z_st, z1, mat_idx=0)
-        # Verglaster Kern
         box_minmax_bm(bm, kx0 + 0.28, kx1 - 0.28, ky0 + 0.28, ky1 - 0.28, z_br, z_st, mat_idx=1)
-        # Rhythmus aus warmen Holz-Akzentpfeilern zwischen den Klassenfenstern
         for i in range(9):
             px = kx0 + i * ((kx1 - kx0) / 8.0)
             pw = 1.05 if i in (0, 8) else 0.78
-            m_pfeiler = 0 if i in (0, 8) else 4  # Holz-Akzentpaneele dazwischen
+            m_pfeiler = 0 if i in (0, 8) else 4
             box_minmax_bm(bm, px - pw * 0.5, px + pw * 0.5, ky0, ky0 + 0.36, z_br, z_st, mat_idx=m_pfeiler)
             box_minmax_bm(bm, px - pw * 0.5, px + pw * 0.5, ky1 - 0.36, ky1, z_br, z_st, mat_idx=m_pfeiler)
-        # Stirnseiten West/Ost
         for py in (ky0 + 0.4, -6.0, ky1 - 0.4):
             box_minmax_bm(bm, kx0, kx0 + 0.36, py - 0.5, py + 0.5, z_br, z_st, mat_idx=0)
             box_minmax_bm(bm, kx1 - 0.36, kx1, py - 0.5, py + 0.5, z_br, z_st, mat_idx=0)
-        # Fenstersprossen
         for sx in range(-21, 7, 2):
             box_minmax_bm(bm, sx - 0.04, sx + 0.04, ky0 + 0.22, ky0 + 0.32, z_br, z_st, mat_idx=2)
 
-    # Überdachter Haupteingang (Portikus an -Y)
+    # SCHÄFER-Lochblech-Sonnenschutzlamellen vor dem OG-Klassentrakt
+    for lx in (-19.2, -11.7, -4.2, 3.3):
+        for b_i in range(6):
+            box_minmax_bm(bm, lx - 1.0 + b_i * 0.40, lx - 0.94 + b_i * 0.40, ky0 - 0.18, ky0 - 0.14, 5.20, 7.65, mat_idx=8)
+        for b_z in range(5):
+            box_minmax_bm(bm, lx - 1.05, lx + 1.05, ky0 - 0.18, ky0 - 0.14, 5.25 + b_z * 0.58, 5.31 + b_z * 0.58, mat_idx=8)
+
+    # Innenausbau OG Klassenzimmer & Schul-IT-Serverraum (sichtbar bei abgenommenem Dach)
+    for tx_w in (-14.0, -5.0, 2.0):
+        box_minmax_bm(bm, tx_w - 0.10, tx_w + 0.10, ky0 + 0.35, ky1 - 0.35, 4.24, 7.80, mat_idx=0)
+    for rx_t in (-20.0, -17.0, -11.0, -8.0):
+        for ry_t in (-9.5, -6.5, -3.5):
+            box_minmax_bm(bm, rx_t - 0.70, rx_t + 0.70, ry_t - 0.35, ry_t + 0.35, 4.24, 4.98, mat_idx=4)
+
     box_minmax_bm(bm, -12.5, -3.5, ky0 - 3.2, ky0, 3.85, 4.25, mat_idx=2)
     for sx in (-12.0, -8.0, -4.0):
         zylinder_bm(bm, sx, ky0 - 2.8, 1.95, 0.14, 0.14, 3.90, seg=10, mat_idx=2)
-    # Flachdach + Attika + Kies + Oberlichtband + Solar
-    box_minmax_bm(bm, kx0 - 0.12, kx1 + 0.12, ky0 - 0.12, ky1 + 0.12, kh, kh + 0.55, mat_idx=2)
-    box_minmax_bm(bm, kx0 + 0.4, kx1 - 0.4, ky0 + 0.4, ky1 - 0.4, kh + 0.12, kh + 0.25, mat_idx=5)
-    box_minmax_bm(bm, -17.0, 1.0, -7.2, -4.8, kh + 0.22, kh + 0.85, mat_idx=6)
-    for px in (-20.0, -14.0, -8.0, -2.0, 3.5):
-        quader_bm(bm, px, -2.0, kh + 0.48, 4.2, 1.8, 0.08, mat_idx=7)
 
-    # 2) Verglaster Verbindungsbau zur Turnhalle (X = +7..+10.5, Y = -8..0, H = 4,3 m)
+    # 2) Verglaster Verbindungsbau zur Turnhalle
     box_minmax_bm(bm, 7.0, 10.5, -8.2, 0.0, 0.0, 0.25, mat_idx=3)
     box_minmax_bm(bm, 7.0, 10.5, -8.0, -0.2, 0.25, 3.95, mat_idx=1)
     box_minmax_bm(bm, 6.9, 10.6, -8.3, 0.1, 3.95, 4.45, mat_idx=2)
 
-    # 3) Turnhalle (Ost: X = +10.5..+25.5, Y = -9..+13 -> 15 × 22 m, H = 9,2 m, Flachdach)
+    # 3) Turnhalle (Ost: X = +10.5..+25.5, Y = -9..+13 -> 15 × 22 m, H = 9,2 m, Sportboden + Spinde innen!)
     tx0, tx1, ty0, ty1 = 10.5, 25.5, -9.0, 13.0
     th = 9.20
     box_minmax_bm(bm, tx0 - 0.2, tx1 + 0.2, ty0 - 0.2, ty1 + 0.2, 0.0, 0.25, mat_idx=3)
-    # Unterer robuster Hallenbereich (0,25..5,8 m, hellgraue/weiße Wand mit Lisenen)
-    box_minmax_bm(bm, tx0, tx1, ty0, ty1, 0.25, 5.80, mat_idx=0)
-    # Holz-Akzentstreifen am Halleneingang Süd (-Y)
+    box_minmax_bm(bm, tx0 + 0.3, tx1 - 0.3, ty0 + 0.3, ty1 - 0.3, 0.24, 0.30, mat_idx=4)
+    # Turnhallen-Außenwände (unten 0.25..5.80 m, oben Lichtband bis 8.35 m)
+    box_minmax_bm(bm, tx0, tx0 + 0.32, ty0, ty1, 0.25, 5.80, mat_idx=0)
+    box_minmax_bm(bm, tx1 - 0.32, tx1, ty0, ty1, 0.25, 5.80, mat_idx=0)
+    box_minmax_bm(bm, tx0, tx1, ty0, ty0 + 0.32, 0.25, 5.80, mat_idx=0)
+    box_minmax_bm(bm, tx0, tx1, ty1 - 0.32, ty1, 0.25, 5.80, mat_idx=0)
     box_minmax_bm(bm, tx0 + 1.5, tx1 - 1.5, ty0 - 0.08, ty0 + 0.06, 0.25, 5.80, mat_idx=4)
-    # Umlaufendes oberes Lichtband (Obergaden-Milchglas 5,80..8,35 m — sofort als Turnhalle erkennbar!)
     box_minmax_bm(bm, tx0 + 0.18, tx1 - 0.18, ty0 + 0.18, ty1 - 0.18, 5.80, 8.35, mat_idx=6)
     for py in range(-8, 14, 3):
         box_minmax_bm(bm, tx0 - 0.06, tx0 + 0.22, py - 0.10, py + 0.10, 5.80, 8.35, mat_idx=2)
@@ -480,19 +487,72 @@ def baue_schule(mats):
     for px in (12.5, 16.0, 19.5, 23.0):
         box_minmax_bm(bm, px - 0.10, px + 0.10, ty0 - 0.06, ty0 + 0.22, 5.80, 8.35, mat_idx=2)
         box_minmax_bm(bm, px - 0.10, px + 0.10, ty1 - 0.22, ty1 + 0.06, 5.80, 8.35, mat_idx=2)
-    # Auskragendes Flachdach + Attika + Kies + Dachlüfter auf der Turnhalle
-    box_minmax_bm(bm, tx0 - 0.35, tx1 + 0.35, ty0 - 0.35, ty1 + 0.35, 8.35, th, mat_idx=2)
-    box_minmax_bm(bm, tx0 + 0.35, tx1 - 0.35, ty0 + 0.35, ty1 - 0.35, th - 0.12, th + 0.02, mat_idx=5)
-    for ly in (-3.0, 2.0, 7.0):
-        box_minmax_bm(bm, 16.5, 19.5, ly - 0.9, ly + 0.9, th, th + 0.65, mat_idx=3)
+    # Turnhallen-Spielfeld-Markierung & Trennwand zum Umkleidetrakt (Y = -2.5)
+    box_minmax_bm(bm, tx0 + 0.35, tx1 - 0.35, -2.55, -2.35, 0.28, 3.40, mat_idx=0)
+    box_minmax_bm(bm, 13.0, 23.0, 5.0, 5.14, 0.30, 0.32, mat_idx=0)
 
     neues_mesh_objekt(
         'schule_gebaeude', bm, col,
         materialien=[mats['putz_creme'], mats['glas_fassade'], mats['alu_dunkel'],
                      mats['beton_sicht'], mats['holz_hell'], mats['kies_dach'],
-                     mats['glas_milch'], mats['solar_panel']],
+                     mats['glas_milch'], mats['solar_panel'], mats['alu_silber']],
         bevel=0.025, bevel_seg=1,
     )
+
+    # Echte SCHÄFER BA26-Spinde in der Schulturnhalle-Umkleide + Schul-IT Serverracks im Klassentrakt!
+    sp_sch_m = _lade_sammlung_kompakt_master(
+        PRODUKTE_REAL_BLEND, 'prod_spind_ba26_schule', 'schule_spind_00', col,
+        offsets_x=(0.0,), max_polys=12000,
+    )
+    if sp_sch_m is not None:
+        sp_sch_m.location = Vector((12.5, -8.35, 0.30))
+        sp_sch_m.rotation_euler = Euler((0, 0, math.pi), 'XYZ')
+        idx_s = 1
+        for sx_s in (14.2, 16.0, 17.8, 19.6, 21.4):
+            instanz(f'schule_spind_{idx_s:02d}', sp_sch_m, col, loc=(sx_s, -8.35, 0.30), rot=(0, 0, math.pi))
+            idx_s += 1
+        for sx_s in (13.5, 16.0, 18.5, 21.0):
+            instanz(f'schule_spind_{idx_s:02d}', sp_sch_m, col, loc=(sx_s, -3.20, 0.30), rot=(0, 0, 0.0))
+            idx_s += 1
+
+    sch_rack_m = _lade_sammlung_kompakt_master(RZ_BLEND, 'rack_is1_netzwerk', 'schule_rack_01', col, offsets_x=(0.0,), max_polys=7000)
+    if sch_rack_m is not None:
+        sch_rack_m.location = Vector((3.2, -1.5, 4.24))
+        instanz('schule_rack_02', sch_rack_m, col, loc=(4.2, -1.5, 4.24))
+    else:
+        _erstelle_netzwerkrack('schule_rack_01', col, mats, loc=(3.2, -1.5, 4.24))
+        _erstelle_netzwerkrack('schule_rack_02', col, mats, loc=(4.2, -1.5, 4.24))
+
+    # Abnehmbare Dächer (`dach_schule_trakt` + `dach_schule_halle`, abnehmbar=True)
+    dach_st = leeres_objekt('dach_schule_trakt', col, loc=(-8.0, -6.0, kh), abnehmbar=True)
+    bm_dst = bmesh.new()
+    box_minmax_bm(bm_dst, kx0 - 0.12, kx1 + 0.12, ky0 - 0.12, ky1 + 0.12, kh, kh + 0.55, mat_idx=2)
+    box_minmax_bm(bm_dst, kx0 + 0.4, kx1 - 0.4, ky0 + 0.4, ky1 - 0.4, kh + 0.12, kh + 0.25, mat_idx=5)
+    box_minmax_bm(bm_dst, -17.0, 1.0, -7.2, -4.8, kh + 0.22, kh + 0.85, mat_idx=6)
+    for px in (-20.0, -14.0, -8.0, -2.0, 3.5):
+        quader_bm(bm_dst, px, -2.0, kh + 0.48, 4.2, 1.8, 0.08, mat_idx=7)
+    neues_mesh_objekt(
+        'dach_schule_trakt_decke', bm_dst, col,
+        materialien=[mats['putz_creme'], mats['glas_fassade'], mats['alu_dunkel'],
+                     mats['beton_sicht'], mats['holz_hell'], mats['kies_dach'],
+                     mats['glas_milch'], mats['solar_panel']],
+        parent=dach_st, ursprung_welt=(-8.0, -6.0, kh), bevel=0.02, bevel_seg=1,
+    )
+
+    dach_sh = leeres_objekt('dach_schule_halle', col, loc=(18.0, 2.0, th), abnehmbar=True)
+    bm_dsh = bmesh.new()
+    box_minmax_bm(bm_dsh, tx0 - 0.35, tx1 + 0.35, ty0 - 0.35, ty1 + 0.35, 8.35, th, mat_idx=2)
+    box_minmax_bm(bm_dsh, tx0 + 0.35, tx1 - 0.35, ty0 + 0.35, ty1 - 0.35, th - 0.12, th + 0.02, mat_idx=5)
+    for ly in (-3.0, 2.0, 7.0):
+        box_minmax_bm(bm_dsh, 16.5, 19.5, ly - 0.9, ly + 0.9, th, th + 0.65, mat_idx=3)
+    neues_mesh_objekt(
+        'dach_schule_halle_decke', bm_dsh, col,
+        materialien=[mats['putz_creme'], mats['glas_fassade'], mats['alu_dunkel'],
+                     mats['beton_sicht'], mats['holz_hell'], mats['kies_dach'],
+                     mats['glas_milch'], mats['solar_panel']],
+        parent=dach_sh, ursprung_welt=(18.0, 2.0, th), bevel=0.02, bevel_seg=1,
+    )
+
     zentriere_sammlung_auf_boden(col, x_mitte=True, y_mitte=True)
     return col
 

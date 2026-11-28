@@ -1081,11 +1081,98 @@ def material(key):
         mask.inputs[1].default_value=.346
         links.new(radius.outputs["Value"],mask.inputs[0])
         links.new(mask.outputs[0],bsdf.inputs["Alpha"])
+    if key=="fenster":
+        # Tiefes spiegelndes Fassadenglas mit dezentem warmem Innenlicht (3.2m Raster)
+        bsdf.inputs["Base Color"].default_value=rgb("050a10")
+        bsdf.inputs["Metallic"].default_value=.05
+        bsdf.inputs["Roughness"].default_value=.025
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value=.95
+            bsdf.inputs["Coat Roughness"].default_value=.015
+        geo=nodes.new("ShaderNodeNewGeometry")
+        div=nodes.new("ShaderNodeVectorMath")
+        div.operation="DIVIDE"
+        div.inputs[1].default_value=(3.2,3.2,3.1)
+        links.new(geo.outputs["Position"],div.inputs[0])
+        flr=nodes.new("ShaderNodeVectorMath")
+        flr.operation="FLOOR"
+        links.new(div.outputs[0],flr.inputs[0])
+        wn=nodes.new("ShaderNodeTexWhiteNoise")
+        links.new(flr.outputs[0],wn.inputs["Vector"])
+        thr=nodes.new("ShaderNodeMapRange")
+        thr.inputs["From Min"].default_value=.66
+        thr.inputs["From Max"].default_value=.74
+        thr.inputs["To Min"].default_value=0.0
+        thr.inputs["To Max"].default_value=.45
+        links.new(wn.outputs["Value"],thr.inputs["Value"])
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value=rgb("ffb454")
+            links.new(thr.outputs["Result"],bsdf.inputs["Emission Strength"])
     return m
+
+def _load_real_meshes_freizeit():
+    """Lädt geteilte Echt-Meshes (SKUP-Autos + BA26-Sportspind) für to_blender() unter strenger Sammlungshygiene."""
+    import bpy
+    cars, spind = [], None
+    ra_path = HERE.parent / "realauto" / "realauto.blend"
+    pr_path = HERE.parent / "produkte_real" / "produkte_real.blend"
+    def join_col(blend_p, cname, max_polys):
+        if not blend_p.exists():
+            return None
+        with bpy.data.libraries.load(str(blend_p), link=False) as (src, dst):
+            dst.collections = [cname] if cname in src.collections else []
+        if not dst.collections:
+            return None
+        imp = dst.collections[0]
+        parts = []
+        for s_o in [o for o in imp.all_objects if o.type == "MESH"]:
+            me = s_o.data.copy()
+            for si, sl in enumerate(s_o.material_slots):
+                if sl.link == "OBJECT" and si < len(me.materials):
+                    me.materials[si] = sl.material
+            dup = bpy.data.objects.new(f"_tmp_{cname}", me)
+            dup.location = s_o.location.copy()
+            dup.rotation_euler = s_o.rotation_euler.copy()
+            dup.scale = s_o.scale.copy()
+            bpy.context.scene.collection.objects.link(dup)
+            bpy.ops.object.select_all(action="DESELECT")
+            dup.select_set(True)
+            bpy.context.view_layer.objects.active = dup
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+            parts.append(dup)
+        for o in list(imp.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.collections.remove(imp)
+        if not parts:
+            return None
+        bpy.ops.object.select_all(action="DESELECT")
+        for p in parts:
+            p.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        if len(parts) > 1:
+            bpy.ops.object.join()
+        j = bpy.context.active_object
+        if len(j.data.polygons) > max_polys:
+            m = j.modifiers.new("Dec", "DECIMATE")
+            m.ratio = max_polys / len(j.data.polygons)
+            bpy.ops.object.modifier_apply(modifier="Dec")
+        me_res = j.data
+        me_res.name = f"fz_real_{cname}"
+        bpy.data.objects.remove(j, do_unlink=True)
+        return me_res
+    for cn in ("auto_limousine", "auto_kombi", "auto_suv", "auto_kompakt"):
+        me = join_col(ra_path, cn, 5000)
+        if me is not None:
+            cars.append(me)
+    spind = join_col(pr_path, "prod_spind_ba26_sport", 8000)
+    return cars, spind
 
 def to_blender(assets):
     import bpy
     mats={key:material(key) for key in PALETTE}
+    real_cars, real_spind = _load_real_meshes_freizeit()
+    car_idx = 0
+    bank_idx = 0
     meshes={}
     for s in assets:
         col=bpy.data.collections.new(s.name)
@@ -1099,6 +1186,27 @@ def to_blender(assets):
             obj["abnehmbar"]=True
             roofs[name]=obj
         for p in s.parts:
+            if real_spind is not None and s.name in ("sporthalle", "schwimmbad"):
+                if p.name == "tuer_spind":
+                    continue
+                if p.name == "spind_korpus":
+                    bank_idx += 1
+                    ca, sa = math.cos(p.angle), math.sin(p.angle)
+                    for k_sp in range(6):
+                        dx_sp = -2.45 + k_sp * 0.98
+                        obj = bpy.data.objects.new(f"tuer_spind_real_{bank_idx}_{k_sp}", real_spind)
+                        col.objects.link(obj)
+                        obj.rotation_euler = (0, 0, p.angle)
+                        obj.location = (p.pos[0] + ca * dx_sp, p.pos[1] + sa * dx_sp, p.pos[2])
+                    continue
+            if real_cars and p.name == "auto_parkdeck":
+                data = real_cars[car_idx % len(real_cars)]
+                car_idx += 1
+                obj=bpy.data.objects.new(p.name,data)
+                col.objects.link(obj)
+                obj.rotation_euler=(0,0,p.angle)
+                obj.location=p.pos
+                continue
             if isinstance(p.mesh,str):
                 data=bpy.data.curves.new(p.name,"FONT")
                 data.body=p.mesh

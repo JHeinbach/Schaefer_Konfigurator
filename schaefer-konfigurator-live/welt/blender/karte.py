@@ -49,15 +49,19 @@ STRASSEN = {
              (1150, 615), (1700, 568), (2600, 610)], 9.0,
             [(-2.2, 1, 13.0), (2.2, -1, 13.0)]),
     'flughafenstrasse': ([(-470, 600), (-300, 628), (-150, 640)], 8.0, []),
+    'villenstrasse': ([(-340, -245), (-240, -245), (-145, -245), (-145, -190)], 6.5,
+                      [(-1.8, 1, 8.0), (1.8, -1, 8.0)]),
 }
 # Bahnstrecke durchs Tal (zweigleisig) zwischen Hauptstraße und Fluss, Bahnhof bei x ≈ 0
 BAHN = [(-2600, 40), (-1400, 95), (-800, 145), (-400, 152), (0, 152), (400, 152), (800, 145), (1400, 110), (2600, 150)]
 STRASSE_KREUZUNGEN = []  # Kreuzungsflächen ergeben sich durch überlappende Bänder
+KREUZUNGEN = [(-440.0, 110.0), (288.0, 110.0), (-440.0, 500.0), (265.0, 500.0)]
 
 # Bezirke: Kennung → Mitte, Grundstück (halbe Breite x, halbe Tiefe y), Belag, optional Plateauhöhe – dicht an dicht
 BEZIRKE = {
     'werk':          {'mitte': (-620, -60), 'halb': (125, 82), 'dreh': 0, 'belag': 'beton'},
     'betrieb':       {'mitte': (-330, -80), 'halb': (72, 62), 'dreh': 0, 'belag': None},
+    'villen':        {'mitte': (-240, -245), 'halb': (78, 52), 'dreh': 0, 'belag': None},
     'stadt':         {'mitte': (40, -60), 'halb': (220, 125), 'dreh': 0, 'belag': None},
     'stadion':       {'mitte': (520, -80), 'halb': (210, 110), 'dreh': 0, 'belag': None},
     'logistik':      {'mitte': (790, -250), 'halb': (90, 55), 'dreh': 0, 'belag': 'beton'},
@@ -67,8 +71,8 @@ BEZIRKE = {
     'chemie':        {'mitte': (390, 380), 'halb': (95, 80), 'dreh': 0, 'belag': None},
     'flughafen':     {'mitte': (-100, 790), 'halb': (720, 140), 'dreh': 0, 'belag': None, 'hoehe': 80.0},
 }
-WINDPARK = [(-560, 1080), (-260, 1120), (-860, 1060), (1250, 1180), (1550, 1080), (1850, 1200), (1450, 1380), (2050, 1350),
-            (1750, 1500)]
+WINDPARK = [(-560, 1080), (-260, 1120), (-860, 1060), (-1120, 960), (-420, 1340),
+            (-240, 1560), (-1250, 1240), (-780, 1320), (-100, 1460)]
 # See im Nordosten (Ellipse: Mitte, Halbachsen) – offener Horizont mit Wasser wie an der Küste
 SEE = ((1700.0, 1500.0), 1400.0, 850.0)
 KUESTE_Y = 1900.0   # Nordküste: dahinter offenes Wasser bis zum Horizont
@@ -204,18 +208,20 @@ def hoehe(x, y, rauschen=None):
         bett = -4.2 + 3.5 * _smooth(FLUSS_BREITE / 2 - 4, FLUSS_BREITE / 2 + 26, fd)
         k = _smooth(FLUSS_BREITE / 2, 70, fd)
         h = min(h, bett * (1 - k) + h * k)
-    # See: Seegrund unter Wasser, flacher Strand am Ufer
+    # See: Seegrund unter Wasser, flacher Strand am Ufer (ohne scharfe Kanten)
     (sx, sy), srx, sry = SEE
     sd = math.hypot((x - sx) / srx, (y - sy) / sry)
-    if sd < 1.14:
-        k = _smooth(0.97, 1.14, sd)
-        strand = 0.6 + (sd - 1.0) * 30.0
-        h = min(h, (-7.0 * (1 - _smooth(0.9, 1.0, sd)) + (-1.0) * _smooth(0.9, 1.0, sd)) * (1 - k) + max(strand, min(h, 4.0)) * k) if sd < 1.0 else h * k + min(h, 0.8 + (sd - 1.0) * 20) * (1 - k)
-    # Offenes Meer im Norden: die Hügel fallen zur Küste ab, Wasser bis zum Horizont
+    if sd < 1.18:
+        k = _smooth(0.96, 1.18, sd)
+        tief = -7.0 * (1.0 - _smooth(0.88, 1.0, sd)) + (-0.8) * _smooth(0.88, 1.0, sd)
+        h_see = tief if sd < 1.0 else min(h, 0.7 + (sd - 1.0) * 26.0)
+        h = h_see * (1.0 - k) + h * k
+    # Offenes Meer im Norden: sanfter, stetiger Übergang ohne Kante bis zum Horizont
     kueste = KUESTE_Y + rauschen(x / 600.0 - 5, 3.3) * 140
-    if y > kueste - 260:
-        k = _smooth(kueste - 260, kueste + 40, y)
-        h = h * (1 - k) + min(h, -7.0) * k if y > kueste else h * (1 - 0.85 * k) + 0.6 * k
+    if y > kueste - 340:
+        k_drop = _smooth(kueste - 340, kueste + 120, y)
+        ziel_h = 0.6 - 7.6 * _smooth(kueste - 60, kueste + 90, y)
+        h = h * (1.0 - k_drop) + min(h, ziel_h) * k_drop
     # Hafenbecken
     for (x0, y0, x1, y1) in BECKEN:
         ex = max(0.0, x0 - x, x - x1)
@@ -241,19 +247,33 @@ WASSER_Z = -1.4
 # ---------- 5. Verkehr ----------
 # Muster je Fahrspur: (Fahrzeugsammlung, Abstand ab Musteranfang in m). Musterlänge = Tempo × SCHLEIFE_S,
 # dadurch steht nach genau einer Schleife jedes Fahrzeug dort, wo das gleiche Fahrzeug im nächsten Muster stand.
+def ampel_zustand(zeit, phase_offset=0.0):
+    """Deutscher Ampelphasen-Zyklus (12 s periodisch): gruen, gelb, rot, rotgelb."""
+    t = (zeit + phase_offset) % SCHLEIFE_S
+    if t < 4.5:
+        return 'gruen'
+    if t < 5.5:
+        return 'gelb'
+    if t < 11.2:
+        return 'rot'
+    return 'rotgelb'
+
+
 VERKEHR_MUSTER = {
     ('autobahn', 0): [('lkw_sattelzug_it', 0), ('pkw_2', 70), ('pkw_4', 150), ('pkw_1', 240)],
-    ('autobahn', 1): [('pkw_3', 30), ('pkw_1', 120), ('transporter', 210), ('pkw_2', 300)],
-    ('autobahn', 2): [('pkw_4', 20), ('pkw_2', 110), ('pkw_1', 200), ('pkw_3', 290)],
+    ('autobahn', 1): [('auto_coupe', 20), ('pkw_3', 90), ('transporter', 180), ('pkw_1', 260), ('pkw_2', 320)],
+    ('autobahn', 2): [('pkw_4', 20), ('auto_coupe', 95), ('pkw_2', 175), ('pkw_1', 250), ('pkw_3', 315)],
     ('autobahn', 3): [('lkw_sattelzug_be', 0), ('pkw_1', 80), ('lkw_sattelzug_werke', 170), ('pkw_3', 260)],
-    ('hauptstrasse', 0): [('transporter', 0), ('pkw_3', 60), ('bus', 88), ('pkw_1', 115)],
-    ('hauptstrasse', 1): [('pkw_2', 10), ('bus', 42), ('lkw_keg', 80), ('pkw_4', 140)],
-    ('nordstrasse', 0): [('pkw_1', 0), ('lkw_sattelzug_it', 70)],
-    ('nordstrasse', 1): [('pkw_4', 30), ('bus', 70), ('pkw_2', 110)],
-    ('west', 0): [('lkw_sattelzug_werke', 0), ('pkw_3', 90)],
-    ('west', 1): [('pkw_1', 40), ('transporter', 120)],
-    ('ost', 0): [('pkw_2', 10), ('lkw_keg', 100)],
-    ('ost', 1): [('lkw_sattelzug_be', 20), ('pkw_4', 110)],
+    ('hauptstrasse', 0): [('transporter', 0), ('pkw_3', 48), ('bus', 88), ('pkw_1', 130)],
+    ('hauptstrasse', 1): [('pkw_2', 10), ('bus', 42), ('lkw_keg', 82), ('pkw_4', 136)],
+    ('nordstrasse', 0): [('pkw_1', 0), ('lkw_sattelzug_it', 70), ('pkw_3', 125)],
+    ('nordstrasse', 1): [('pkw_4', 25), ('bus', 70), ('pkw_2', 115)],
+    ('west', 0): [('lkw_sattelzug_werke', 0), ('pkw_3', 65), ('pkw_2', 120)],
+    ('west', 1): [('pkw_1', 35), ('transporter', 95)],
+    ('ost', 0): [('pkw_2', 10), ('lkw_keg', 75), ('pkw_4', 125)],
+    ('ost', 1): [('lkw_sattelzug_be', 20), ('pkw_4', 95)],
+    ('villenstrasse', 0): [('auto_coupe', 15), ('pkw_2', 65)],
+    ('villenstrasse', 1): [('pkw_3', 35), ('pkw_1', 78)],
 }
 
 
@@ -279,8 +299,9 @@ def fahrzeuge():
 
 # Züge auf der Bahnstrecke: je Gleis ein Zug pro Musterlänge (tempo × Schleife), Wagen einzeln am Gleis geführt
 ZUEGE = [
-    {'versatz': -2.25, 'richtung': 1, 'tempo': 42.0, 'ab': 0.0, 'wagen': [('zw_personen', 25.0)] * 6},
-    {'versatz': 2.25, 'richtung': -1, 'tempo': 30.0, 'ab': 90.0,
+    {'versatz': -2.25, 'richtung': 1, 'tempo': 42.0, 'ab': 0.0,
+     'wagen': [('zw_kopf', 25.0)] + [('zw_personen', 25.0)] * 5},
+    {'versatz': 2.25, 'richtung': -1, 'tempo': 30.0, 'ab': 185.0,
      'wagen': [('zw_lok', 19.0)] + [('zw_container', 18.0), ('zw_container', 18.0), ('zw_coils', 18.0)] * 4},
 ]
 
@@ -304,9 +325,22 @@ def zuege():
     return out
 
 
+_STADT_PHASEN = {'hauptstrasse': 0.0, 'nordstrasse': 0.0, 'west': math.pi, 'ost': math.pi}
+
+
+def _effektive_zeit(strasse, zeit):
+    """Nahtlos 12-s-periodische Geschwindigkeitsmodulation an Ampelachsen (monoton vorwärts)."""
+    phi = _STADT_PHASEN.get(strasse)
+    if phi is None:
+        return zeit
+    # t_eff(0) = 0, t_eff(12) = 12, d/dt = 1 + 0.84*cos >= 0.16 (Grünphase zügig, Rotphase Bremsen)
+    return zeit + 1.60 * (math.sin(math.tau * zeit / SCHLEIFE_S + phi) - math.sin(phi))
+
+
 def fahrzeug_lage(fz, linie, zeit):
     """Lage (x, y, Winkel, sichtbar) eines Fahrzeugs zur Zeit in Sekunden."""
-    s = (fz['s0'] + fz['tempo'] * zeit) % fz['kreis']
+    t_eff = _effektive_zeit(fz['strasse'], zeit)
+    s = (fz['s0'] + fz['tempo'] * t_eff) % fz['kreis']
     sichtbar = s <= fz['L']
     if fz['richtung'] < 0:
         s = fz['L'] - s
