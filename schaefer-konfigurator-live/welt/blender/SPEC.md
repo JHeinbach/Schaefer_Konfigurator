@@ -35,7 +35,7 @@ und später von `welt/blender/welt.py` in die Gesamtszene geladen.
 - Wiederholungen innerhalb eines Bausteins: Sammlungs-Instanzen (`instance_type = 'COLLECTION'`) **oder** verknüpfte Duplikate sind beide in Ordnung – Hauptsache, die Daten werden geteilt.
 - Mehrere Sammlungen in einer .blend-Datei, jede für sich am Ursprung (0, 0, 0), Boden Z = 0, vorn −Y.
 - Prüfskript: im eigenen Ordner (`pruefen.py` oder am Ende des Hauptskripts).
-- Ausnahmen (Ausbau 11/2026): Fahrbahn-Bausteine (`zk_schraegseilbruecke`, `zk_fussgaengerbruecke`, `zk_kreisverkehr`, `zk_ueberfuehrung_*`) reichen mit Pfeilern und Widerlagern unter Z = 0. Der Baustein `sketchfab` liest heruntergeladene Modelle aus `quellen/` (nicht eingecheckt, Herkunft und Lizenz in `QUELLEN.md`); sonst gilt weiter: keine Downloads im Skript.
+- Ausnahmen (Ausbau 11/2026): Fahrbahn-Bausteine (`zk_schraegseilbruecke`, `zk_fussgaengerbruecke`, `zk_kreisverkehr`, `zk_ueberfuehrung_*`) reichen mit Pfeilern und Widerlagern unter Z = 0, ebenso `sk_bogenbruecke`; Platzflächen (`sk_ringplatz`, `sk_sportplatz`) liegen 0,2–0,3 m tief im Gelände. Der Baustein `sketchfab` liest heruntergeladene Modelle aus `quellen/` (nicht eingecheckt, Herkunft und Lizenz in `QUELLEN.md`); sonst gilt weiter: keine Downloads im Skript.
 
 ## Ablauf je Auftrag
 

@@ -245,6 +245,55 @@ BEZIRKE['quartier'] = {'mitte': (900, 370), 'halb': (200, 130), 'dreh': 0, 'bela
 BEZIRKE['flussvillen'] = {'mitte': (1270, 275), 'halb': (155, 56), 'dreh': 0, 'belag': None}   # inkl. Anliegerstraße
 
 
+# ---------- 3c. Neue Stadtmitte am Nordufer (Ausbau 11/2026, nach Referenzbildern; Bauten in stadtmitte.py) ----------
+# Bogenbrücke in der Mittelachse → Uferkreisel → Boulevard zur Nordstraße. Die Uferstraße läuft hinter der Promenade
+# von der Weststraße über beide Kreisel bis ins Ufer-Quartier. Straßen ohne Fahrspuren enden an den Kreiseln
+# (kein Durchgangsverkehr über die Mittelinsel); bewegter Verkehr bleibt auf den Hauptstraßen.
+MITTE_X = -30.0
+KREISEL_MITTE = [(MITTE_X, 292.0), (330.0, 376.0)]      # Baustein zk_kreisverkehr, Fahrbahn bis r 24
+_KR = 23.0
+STRASSEN['mittelachse'] = ([(MITTE_X, 113.0), (MITTE_X, 160.0), (MITTE_X, 215.0), (MITTE_X, 292.0 - _KR)], 9.0, [])
+STRASSEN['boulevard'] = ([(MITTE_X, 292.0 + _KR), (MITTE_X, 360.0), (MITTE_X, 430.0), (MITTE_X, 499.0)], 12.0, [])
+STRASSEN['ufer_west'] = ([(-437.0, 274.0), (-380.0, 263.0), (-300.0, 260.0), (-200.0, 263.0), (-110.0, 275.0),
+                          (MITTE_X - _KR, 292.0)], 9.0, [])
+STRASSEN['ufer_mitte'] = ([(MITTE_X + _KR, 292.0), (60.0, 303.0), (160.0, 305.0), (250.0, 310.0), (298.0, 334.0),
+                           (314.0, 358.0)], 9.0, [])
+STRASSEN['ufer_ost'] = ([(353.0, 379.0), (420.0, 388.0), (520.0, 390.0), (620.0, 385.0), (690.0, 381.0)], 9.0, [])
+STRASSEN['gewerbe'] = ([(330.0, 376.0 + _KR), (330.0, 450.0), (331.0, 498.0)], 8.0, [])
+# Gassen der Mitte: teilen die Stadt in Blöcke (Blockrand mit Höfen, ansichten.py) – West: Gasse und Querstraße,
+# Ost: Marktstraße und Nordgasse um den Brunnenplatz
+STRASSEN['west_gasse'] = ([(-160.0, 266.0), (-160.0, 330.0), (-160.0, 420.0), (-160.0, 498.0)], 8.0, [])
+STRASSEN['quer_west'] = ([(-288.0, 390.0), (-200.0, 390.0), (-100.0, 390.0), (-36.0, 390.0)], 8.0, [])
+STRASSEN['markt_ost'] = ([(100.0, 309.0), (100.0, 380.0), (100.0, 450.0), (100.0, 499.0)], 8.0, [])
+STRASSEN['markt_nord'] = ([(-24.0, 425.0), (40.0, 425.0), (180.0, 425.0), (261.0, 425.0)], 8.0, [])
+# Kai und Promenade jetzt am ganzen Nordufer der Stadt; Lücken an Brücken und am Sportpark (x, halbe Breite)
+KAI_NORD = [(-430.0, 1430.0)]
+KAI_LUECKEN = [(-440.0, 14.0), (MITTE_X, 16.0), (270.0, 14.0), (ALLEE_X, 20.0), (FUSSGAENGERBRUECKE[0], 8.0), (452.0, 96.0)]
+PARKSTREIFEN += [('boulevard', 14, 170, -1, 8.6), ('boulevard', 14, 170, 1, 8.6),
+                 ('ufer_west', 30, 300, -1, 6.6), ('ufer_mitte', 70, 240, 1, 6.6)]
+# Bezirke: Stadtmitte rückt ans Nordufer, Altstadt und Sportpark sind eigene ebene Flächen;
+# Hafen und Chemiepark ziehen nach Westen, das Rechenzentrum nach Osten
+BEZIRKE['stadt'] = {'mitte': (40, 380), 'halb': (330, 125), 'dreh': 0, 'belag': None}
+BEZIRKE['altstadt'] = {'mitte': (-365, 355), 'halb': (68, 100), 'dreh': 0, 'belag': None}
+BEZIRKE['sportpark'] = {'mitte': (452, 296), 'halb': (96, 60), 'dreh': 0, 'belag': None}
+BEZIRKE['rechenzentrum'] = {'mitte': (440, 450), 'halb': (56, 44), 'dreh': 0, 'belag': None}
+BEZIRKE['hafen'] = {'mitte': (-860, 360), 'halb': (175, 45), 'dreh': 0, 'belag': 'beton'}
+BEZIRKE['chemie'] = {'mitte': (-930, -60), 'halb': (95, 80), 'dreh': 0, 'belag': None}
+BECKEN = [(-1040, 242, -680, 315)]
+# Wohnpark Süd auf der alten Stadtfläche: drei geschwungene Wohnwege, Querweg zur Hauptstraße, Ringwege an den Enden
+BEZIRKE['wohnpark'] = {'mitte': (40, -60), 'halb': (225, 128), 'dreh': 0, 'belag': None}
+WOHNWEGE = {
+    'wohnweg_sued': [(-182.0, -138.0), (-90.0, -147.0), (0.0, -135.0), (90.0, -147.0), (180.0, -135.0), (262.0, -142.0)],
+    'wohnweg_mitte': [(-182.0, -60.0), (-90.0, -68.0), (0.0, -56.0), (90.0, -68.0), (180.0, -56.0), (262.0, -62.0)],
+    'wohnweg_nord': [(-182.0, 20.0), (-90.0, 12.0), (0.0, 24.0), (90.0, 12.0), (180.0, 24.0), (262.0, 18.0)],
+    'wohnweg_quer': [(40.0, -140.0), (46.0, -62.0), (36.0, 18.0), (40.0, 70.0), (40.0, 112.0)],
+    'wohnweg_west': [(-182.0, -138.0), (-188.0, -60.0), (-182.0, 20.0)],
+    'wohnweg_ost': [(262.0, -142.0), (268.0, -62.0), (262.0, 18.0)],
+}
+for _n, _p in WOHNWEGE.items():
+    STRASSEN[_n] = (_p, 6.0, [])
+
+
 _FLUSS_DICHT = glatt(FLUSS, 20.0)
 _STRASSEN_DICHT = {k: glatt(v[0], 20.0) for k, v in STRASSEN.items()}
 

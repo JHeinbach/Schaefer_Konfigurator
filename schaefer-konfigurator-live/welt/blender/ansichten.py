@@ -9,16 +9,19 @@
 # Optionen: echt=True → volle Kopie (abnehmbares Dach, Türen, Lüfter animierbar), id, skala, z
 # =====================================================================
 
+import math
+
 # ---------- 1. Licht ----------
-SONNE_HOEHE = 32.0        # Grad über dem Horizont (warmes Nachmittagslicht für tiefe architektonische Schatten)
-SONNE_DREHUNG = 225.0     # Richtung zur Sonne (0 = Norden, im Uhrzeigersinn) – Südwesten
-SONNE_STAERKE = 3.4
+SONNE_HOEHE = 17.0        # Grad über dem Horizont (tief stehende Abendsonne wie in den Referenzbildern, 11/2026)
+SONNE_DREHUNG = 128.0     # Richtung zur Sonne (0 = Norden, im Uhrzeigersinn) – Südosten: Südfassaden im Streiflicht
+SONNE_STAERKE = 3.8
+SONNE_FARBE = (1.0, 0.82, 0.62)   # goldenes Licht
 HIMMEL_STAERKE = 1.0
 HIMMEL_HDRI = 'kloofendal_48d_partly_cloudy_puresky'   # Poly Haven (assets/polyhaven/holen.py)
 HIMMEL_KAPPE = 40.0       # Sonnenscheibe im HDRI kappen (die Lampe macht die Schatten)
 BELICHTUNG = 0.04
 DUNST = 0.24
-DUNST_FARBE = '#dce4ec'
+DUNST_FARBE = '#e9dfd0'
 
 # ---------- 2. Bestückung ----------
 BESTUECKUNG = {
@@ -379,3 +382,180 @@ ANKER['flussvillen'] = [
     ('netzwerkbox', {'objekte': 'flussvillen_netzwerkbox*', 'dz': 0.8}),
     ('waermepumpe', {'objekte': 'flussvillen_waermepumpe1*', 'dz': 1.0}),
 ]
+
+# ---------- 2c. Neue Stadtmitte am Nordufer (11/2026, nach Referenzbildern; Lage in karte.py, Straßenraum in stadtmitte.py) ----------
+# Stadtmitte (40, 380): Westquartier mit Klinik, Schule, Parkhaus; Brunnenplatz östlich des Boulevards zwischen
+# Lochblech-Stadthäusern; Pavillon und Ring-Platz am Ufer. Gebäude mit Hotspots bleiben „echt“ (Kennungen wie bisher).
+BESTUECKUNG['stadt'] = [
+    ('klinik', -136, 75, 0, {'echt': True, 'id': 'klinik'}),
+    ('schule', -270, 75, 0, {'echt': True, 'id': 'schule'}),
+    ('parkhaus_lochblech', -270, -35, 0, {'echt': True, 'id': 'parkhaus'}),
+    ('wohnhaus_lochblech', -155, -15, 0, {'echt': True, 'id': 'wohnhaus'}),
+    ('buero_1', -110, -35, 0, {'echt': True, 'id': 'buero1'}),
+    ('sporthalle', 185, -35, 0, {'echt': True, 'id': 'sporthalle'}),
+    ('schwimmbad', 150, 85, 0, {'echt': True, 'id': 'schwimmbad'}),
+    ('buero_3', 44, -35, 0, {'id': 'buero3'}),
+    ('rathaus', -13, 23, 0, {'id': 'rathaus'}),
+    ('sk_pavillon', 45, -112, 0, {'id': 'pavillon'}),
+    ('sk_ringplatz', -30, -114, 0, {'id': 'ringplatz'}),
+    ('sk_ring', -30, -110, 0, {'id': 'ring'}),
+    # Brunnenplatz (−18 … 72 / 330 … 392): Brunnen, Cafés, Markt, Bäume, Bänke
+    ('brunnen', -13, -20, 0, {'id': 'brunnen'}),
+    ('cafe_terrasse', -52, -32, 90, {'id': 'cafe1'}), ('cafe_terrasse', -52, -14, 90, {'id': 'cafe2'}),
+    ('cafe_terrasse', 26, -32, -90, {'id': 'cafe3'}), ('cafe_terrasse', 26, -14, -90, {'id': 'cafe4'}),
+    ('cafe_terrasse', -40, 4, 0, {'id': 'cafe5'}), ('cafe_terrasse', 14, 4, 0, {'id': 'cafe6'}),
+    ('marktstand_reihe', -13, -38, 0, {'id': 'markt1'}),
+] + [(f'baum_strasse_{1 + i % 2}', x, y, i * 37, {'id': f'platzbaum{i}'}) for i, (x, y) in enumerate(
+        [(-54 + 14 * k, -47) for k in range(7)] + [(-55, -2), (28, -2)])] \
+  + [('stadtmoebel', -46 + k * 22, -44, 0, {'id': f'platzbank{k}'}) for k in range(4)] \
+  + [(f'mensch_{1 + i % 6}', -56 + (i * 37) % 86, -48 + (i * 17) % 58, i * 67, {'id': f'leute{i}'}) for i in range(60)] \
+  + [(f'mensch_{1 + i % 6}', -55 + (i * 23) % 150, -132 + (i * 11) % 30, i * 41, {'id': f'ufer{i}'}) for i in range(36)]
+FLAECHEN['stadt'] = [
+    (-58, -50, 32, 12, 'pflaster'),               # Brunnenplatz
+    (-58, -75, 32, -50, 'pflaster'),              # Platzzugang von der Uferstraße (Blick zum Pavillon)
+    (-170, 55, -100, 59, 'pflaster'),             # Klinik-Vorfahrt
+]
+BEZIRKSBEBAUUNG.pop('stadt', None)              # keine zufällig gestreuten Füllhäuser mehr in der Mitte
+BEZIRKSGRUEN['stadt'] = 0.5
+
+# Blockrand: Häuserzeilen entlang jeder Straße der Mitte, Front zur Straße, geschlossene Kanten, grüne Höfe
+FUSS = {'klinik': (61, 32), 'schule': (50, 30), 'parkhaus_lochblech': (60, 32), 'wohnhaus_lochblech': (40, 16),
+        'buero_1': (29, 22), 'sporthalle': (45, 28), 'schwimmbad': (60, 36), 'buero_3': (25, 24), 'rathaus': (40, 25),
+        'sk_pavillon': (80, 40), 'sk_ringplatz': (49, 48), 'kirche': (30, 18),
+        'sk_block_a': (52, 27), 'sk_block_b': (45, 45), 'sk_block_c': (35, 25), 'sk_block_d': (68, 21),
+        'sk_block_e': (51, 31), 'sk_haus_a': (25, 17), 'sk_haus_b': (21, 17), 'sk_haus_c': (29, 18),
+        'sk_haus_d': (23, 16), 'sk_haus_e': (27, 17)}
+BLOCKRAND_TYPEN = ['sk_haus_c', 'sk_haus_b', 'sk_block_c', 'sk_haus_a', 'sk_haus_e', 'sk_block_a', 'sk_haus_d',
+                   'sk_haus_b', 'sk_block_e', 'sk_haus_a', 'sk_haus_c', 'sk_block_d']
+
+
+def _bbox(x, y, w, d, dreh):
+    c, s = math.cos(math.radians(dreh)), math.sin(math.radians(dreh))
+    pk = [(x + a * c - b * s, y + a * s + b * c) for a, b in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))]
+    return (min(p[0] for p in pk), min(p[1] for p in pk), max(p[0] for p in pk), max(p[1] for p in pk)), pk
+
+
+def blockrand(kenn, strassen, rueck=None, seed=0):
+    import karte as K
+    mx, my = K.BEZIRKE[kenn]['mitte']
+    hx, hy = K.BEZIRKE[kenn]['halb']
+    belegt = [(mx + a, my + b, mx + c, my + d) for (a, b, c, d, _) in FLAECHEN.get(kenn, [])]
+    for e in BESTUECKUNG.get(kenn, []):
+        if e[0] in FUSS:
+            w, d = FUSS[e[0]]
+            belegt.append(_bbox(mx + e[1], my + e[2], w, d, e[3])[0])
+    out, i = [], seed
+    for name in strassen:
+        pkte, breite, _ = K.STRASSEN[name]
+        lin = K.Linie(pkte, 2.0)
+        r0 = (rueck or {}).get(name, 4.0)
+        for seite in (1, -1):
+            s = 4.0
+            while s < lin.L - 4.0:
+                gesetzt = False
+                for versuch in range(4):
+                    typ = BLOCKRAND_TYPEN[(i + versuch) % len(BLOCKRAND_TYPEN)]
+                    w, d = FUSS[typ]
+                    (cx, cy), wd = lin.quer(min(s + w / 2, lin.L), seite * (breite / 2 + r0 + d / 2))
+                    dreh = math.degrees(wd) + (0.0 if seite > 0 else 180.0)
+                    bb, pk = _bbox(cx, cy, w, d, dreh)
+                    if not (mx - hx + 2 < bb[0] and bb[2] < mx + hx - 2 and my - hy + 2 < bb[1] and bb[3] < my + hy - 2):
+                        continue
+                    if any(K.strassen_abstand(px, py) < 1.5 for px, py in pk + [(cx, cy)]):
+                        continue
+                    if any(math.hypot(cx - kx, cy - ky) < 24 + max(w, d) / 2 for kx, ky in K.KREISEL_MITTE):
+                        continue
+                    if K.fluss_abstand(cx, cy) < 45 + d / 2:
+                        continue
+                    if any(bb[0] < b[2] + 1.5 and b[0] < bb[2] + 1.5 and bb[1] < b[3] + 1.5 and b[1] < bb[3] + 1.5 for b in belegt):
+                        continue
+                    out.append((typ, cx - mx, cy - my, dreh, {'id': f'rand{len(out)}'}))
+                    belegt.append(bb)
+                    s += w + 1.6
+                    i += versuch + 1
+                    gesetzt = True
+                    break
+                if not gesetzt:
+                    s += 3.0
+    return out
+
+
+BESTUECKUNG['stadt'] += blockrand('stadt', ['boulevard', 'ufer_mitte', 'markt_nord', 'markt_ost', 'ufer_west', 'west_gasse',
+                                            'quer_west', 'nordstrasse', 'ost', 'gewerbe'], {'boulevard': 7.5}, seed=0)
+# Altstadt (−365, 355): Häuserzeile zum Fluss, Zeile an der Uferstraße, Kirchplatz mit Häusern ringsum
+_ALT = ['sk_altstadt_1', 'sk_altstadt_2', 'sk_altstadt_3', 'sk_altstadt_4', 'sk_altstadt_5', 'sk_altstadt_6']
+_ALT_B = {'sk_altstadt_1': 8.0, 'sk_altstadt_2': 9.0, 'sk_altstadt_3': 7.5, 'sk_altstadt_4': 8.5, 'sk_altstadt_5': 9.5,
+          'sk_altstadt_6': 8.0}
+
+
+def _zeile(x0, x1, y, dreh, start, laengs='x'):
+    out, t, i = [], x0, start
+    while True:
+        n = _ALT[(i * 5 + 3) % 6]
+        b = _ALT_B[n] + 0.15
+        if t + b > x1:
+            return out
+        m = t + b / 2
+        out.append((n, m, y, dreh, {'id': f'haus{i}'}) if laengs == 'x' else (n, y, m, dreh, {'id': f'haus{i}'}))
+        t += b
+        i += 1
+
+
+BESTUECKUNG['altstadt'] = (
+    [('kirche', 0, 30, 0, {'id': 'kirche'})]
+    + _zeile(-64, 64, -112, 0, 0)                 # zum Fluss
+    + _zeile(-64, 64, -72, 0, 20)                 # an der Uferstraße
+    + _zeile(-46, 58, -58, 90, 40, 'y')           # Westseite Kirchplatz (Front nach Osten)
+    + _zeile(-46, 58, 58, -90, 60, 'y')           # Ostseite
+    + _zeile(-44, 44, 86, 0, 80)                  # Nordseite
+    + [(f'mensch_{1 + i % 6}', -40 + (i * 29) % 80, -50 + (i * 13) % 60, i * 59, {'id': f'leute{i}'}) for i in range(26)]
+    + [(f'baum_buche_{1 + i % 3}', x, y, i * 41, {'id': f'linde{i}', 'skala': 0.7}) for i, (x, y) in enumerate(
+        [(-30, -40), (30, -40), (-30, 0), (30, 0)])]
+    + [('brunnen', 0, -20, 0, {'id': 'brunnen'})])
+FLAECHEN['altstadt'] = [(-48, -60, 48, 22, 'pflaster'), (-68, -98, 68, -86, 'pflaster'), (-6, -86, 6, -60, 'pflaster')]
+BEZIRKSGRUEN['altstadt'] = 0.1
+BESTUECKUNG['sportpark'] = [('sk_sportplatz', 0, 0, 0, {'id': 'platz'})] + \
+    [(f'mensch_{1 + i % 6}', -40 + i * 7, 4 + (i % 3) * 3, i * 31, {'id': f'spieler{i}'}) for i in range(12)]
+BEZIRKSGRUEN['sportpark'] = 0.0
+BRUECKEN_DESIGN = []                              # Querung jetzt über die Bogenbrücke der Mittelachse (stadtmitte.py)
+STADTBILD = [e for e in STADTBILD if e[0] != 'bahnhof'] + [('bahnhof', 150, 133, 0)]
+# Keine gestreuten Wohnhäuser mehr am Nordufer der Mitte; die alte Stadtfläche im Süden wird Wohnpark (stadtmitte.py)
+_WEG = ((-250, 440), (430, 440), (60, 580), (40, -60))
+ZENTREN_DREHUNG = [d for z, d in zip(ZENTREN, ZENTREN_DREHUNG) if z[:2] not in _WEG]
+ZENTREN = [z for z in ZENTREN if z[:2] not in _WEG]
+ANSICHTEN['stadt'] = {'ziel': (12, 372, 8), 'azimut': 10, 'neigung': 27, 'entfernung': 640, 'brennweite': 36}
+ANSICHTEN['hafen'] = {'ziel': (-860, 338, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40}
+ANSICHTEN['chemie'] = {'ziel': (-930, -49, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40}
+ANSICHTEN['rechenzentrum'] = {'ziel': (444, 443, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40}
+# Wohnpark Süd (40, −60): Einfamilienhäuser beidseits der geschwungenen Wohnwege, Front zum Weg, Gärten dahinter;
+# an der Hauptstraße eine Zeile Stadthäuser
+import karte as _K  # noqa: E402
+
+
+def _wohnpark():
+    mx, my = _K.BEZIRKE['wohnpark']['mitte']
+    out, i = [], 0
+    for name in ('wohnweg_sued', 'wohnweg_mitte', 'wohnweg_nord'):
+        lin = _K.Linie(_K.WOHNWEGE[name], 4.0)
+        s = 16.0
+        while s < lin.L - 14.0:
+            for seite in (1, -1):
+                if name == 'wohnweg_nord' and seite > 0:
+                    continue
+                (x, y), w = lin.quer(s, seite * 13.5)
+                if abs(x - 40.0) < 20.0:        # Querweg frei lassen
+                    continue
+                dreh = math.degrees(w) + (0.0 if seite > 0 else 180.0)
+                typ = f'sk_efh_{1 + (i * 3 + (name == "wohnweg_mitte")) % 4}'
+                out.append((typ, x - mx, y - my, dreh, {'id': f'efh{i}'}))
+                g = (x - math.sin(w) * seite * 17.0 - mx, y + math.cos(w) * seite * 17.0 - my)
+                out.append((f'baum_buche_{1 + i % 3}', g[0] + (i % 3 - 1) * 4.0, g[1], i * 47, {'id': f'garten{i}', 'skala': 0.7}))
+                i += 1
+            s += 19.0
+    for k, x in enumerate((-130.0, -50.0, 125.0, 205.0)):     # Stadthäuser an der Hauptstraße, Front nach Norden
+        out.append(('sk_block_d', x - mx, 76.0 - my, 180.0, {'id': f'zeile{k}'}))
+    return out
+
+
+BESTUECKUNG['wohnpark'] = _wohnpark()
+BEZIRKSGRUEN['wohnpark'] = 0.3

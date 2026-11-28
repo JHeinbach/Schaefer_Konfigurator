@@ -7,7 +7,8 @@
 # Inhalt
 #   1. Pfade, Hilfen
 #   2. Materialien (Wiese, Wasser, Asphalt mit Markierung, Beton)
-#   3. Gelände, Fluss, Straßen, Grundstücke (Ufer-Quartier, Allee und Brücken: quartier.py, Wasser: wasser.py)
+#   3. Gelände, Fluss, Straßen, Grundstücke (Ufer-Quartier, Allee und Brücken: quartier.py, Stadtmitte: stadtmitte.py,
+#      Wasser: wasser.py)
 #   4. Bausteine laden (assets/<name>/<name>.blend) – fehlt einer: Platzhalter
 #   5. Bezirke bestücken (Gebäude, Produkte, Fahrzeuge auf dem Hof)
 #   6. Wald und Bäume (Geometry Nodes, Instanzen)
@@ -31,6 +32,7 @@ import ansichten as A      # noqa: E402
 sys.path.insert(0, os.path.join(HIER, 'assets', 'polyhaven'))
 import pbr                 # noqa: E402  Fotomaterialien (Poly Haven, CC0)
 import quartier            # noqa: E402  Ufer-Quartier, Allee, Brücken, Kai (Ausbau 11/2026)
+import stadtmitte          # noqa: E402  Stadtmitte am Nordufer: Bogenbrücke, Kreisel, Alleen (Ausbau 11/2026)
 try:
     import wasser as wasser_mod   # noqa: E402  fließendes Wasser (Flow-Map, nahtlos in SCHLEIFE_S)
 except ImportError:
@@ -1911,7 +1913,7 @@ def baue_licht():
     sonne = bpy.data.lights.new('sonne', 'SUN')
     sonne.energy = A.SONNE_STAERKE
     sonne.angle = math.radians(2.2)
-    sonne.color = (1.0, 0.955, 0.9)
+    sonne.color = getattr(A, 'SONNE_FARBE', (1.0, 0.955, 0.9))
     o = neues_objekt('sonne', sonne, sc.collection)
     # Sonne von Südwesten (hinter der Kamera links), Schatten fallen nach Nordosten
     az = math.radians(A.SONNE_DREHUNG)
@@ -1998,6 +2000,8 @@ def main():
     bezirksgruen()
     print('Produktwelt: Ufer-Quartier, Allee, Brücken …')
     quartier.baue(sys.modules[__name__])
+    print('Produktwelt: Stadtmitte am Nordufer …')
+    stadtmitte.baue(sys.modules[__name__])
     print('Produktwelt: Bahn …')
     baue_bahn()
     print('Produktwelt: Wald & Gras …')

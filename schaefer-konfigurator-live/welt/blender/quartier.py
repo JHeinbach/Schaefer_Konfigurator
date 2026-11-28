@@ -160,20 +160,25 @@ def promenade(W, coll):
         mitte = [_ufer_nord(x, K.KAI_ABSTAND + 9.5) for x in _schritte(x0, x1, 6.0)]
         W.band(f'promenade_{i}', mitte, 18.0, 0.0, pflaster, coll, 4.0, hoehe_fn=lambda a, b: oben + 0.04)
         for k, (px, py) in enumerate(_ufer_nord(x, K.KAI_ABSTAND + 2.5) for x in _schritte(x0, x1, 24.0)):
-            if abs(px - K.ALLEE_X) < 20 or abs(px - K.FUSSGAENGERBRUECKE[0]) < 8:
+            if _in_luecke(px, 0.0):
                 continue
             W.instanz('zk_leuchte', (px, py, oben + 0.05), 180.0, coll, 1.0, f'kai_leuchte_{i}_{k}')
         # Baumreihe und Bänke zwischen den Leuchten (Bänke nicht im Quartier, dort stehen eigene)
         for k, x in enumerate(_schritte(x0 + 12.0, x1, 24.0)):
             (px, py) = _ufer_nord(x, K.KAI_ABSTAND + 15.0)
-            if abs(px - K.ALLEE_X) < 24 or abs(px - K.FUSSGAENGERBRUECKE[0]) < 12:
+            if _in_luecke(px, 4.0):
                 continue
             W.instanz(f'baum_strasse_{1 + k % 2}', (px, py, oben + 0.05), k * 47.0, coll, 1.0, f'kai_baum_{i}_{k}')
-            if not (700 < px < 1100):
+            if not (700 < px < 1100) and not (-60 < px < 140):   # Quartier und Ring-Platz haben eigene Bänke
                 (bx, by) = _ufer_nord(x + 5.0, K.KAI_ABSTAND + 11.0)
                 W.instanz('stadtmoebel', (bx, by, oben + 0.05), 180.0, coll, 1.0, f'kai_bank_{i}_{k}')
     fx, fy, fdreh = K.FUSSGAENGERBRUECKE
     W.instanz('zk_fussgaengerbruecke', (fx, fy, oben + 0.05), fdreh, coll, 1.0, 'quartier_fussgaengerbruecke')
+
+
+def _in_luecke(x, extra):
+    """Keine Leuchten, Bäume, Bänke an Brücken und am Sportpark (karte.KAI_LUECKEN)."""
+    return any(abs(x - lx) < hb + extra for lx, hb in getattr(K, 'KAI_LUECKEN', [(K.ALLEE_X, 20.0), (K.FUSSGAENGERBRUECKE[0], 8.0)]))
 
 
 def _schritte(a, b, d):
