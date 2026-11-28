@@ -3,7 +3,8 @@
 # ---------------------------------------------------------------------
 # Inhalt
 #   1. Bauwerke: Bogenbrücke der Mittelachse, Uferkreisel
-#   2. Alleen und Leuchten an Boulevard, Uferstraßen und Wohnwegen, Ufergrün am Südufer, Hangwald
+#   2. Alleen und Leuchten an Boulevard, Uferstraßen und Wohnwegen, Ufergrün am Südufer, Hangwald,
+#      Auwald am Mündungslauf (Kurve bis zum Meer)
 #   3. Ablauf (welt.py ruft baue(W) nach dem Ufer-Quartier auf)
 # Lage, Straßen und Bezirke: karte.py (Abschnitt 3c); Gebäude der Bezirke: ansichten.py (Abschnitt 2c);
 # Gebäude-Bausteine: assets/stadtkern/stadtkern.py.
@@ -122,6 +123,55 @@ def hangwald(W, coll):
     print(f'  Hangwald: {n}')
 
 
+def auwald(W, coll):
+    """Mündungslauf: Baumreihen und Gehölzgruppen an beiden Ufern von der Kurve bis zum Strand."""
+    import random
+    rnd = random.Random(83)
+    lin = K.Linie(K._FLUSS_SUED, 4.0)
+    n = 0
+    s = 0.0
+    while s < lin.L:
+        for seite in (-1, 1):
+            for d in (30.0, 38.0, 50.0 + rnd.uniform(0, 30)):
+                if d > 45 and rnd.random() > 0.45:
+                    continue
+                (px, py), _ = lin.quer(s + rnd.uniform(-3, 3), seite * d)
+                if (K.strassen_abstand(px, py) < 7.0 or K.im_see(px, py, 15.0) or K.im_bezirk(px, py, 4.0)
+                        or K.fluss_abstand(px, py) < K.FLUSS_BREITE / 2 + 10 or abs(py - K.fluss_y(min(px, 1540))) < 30 and px < 1430):
+                    continue
+                if abstand_bahn(px, py) < 9.0:
+                    continue
+                typ = rnd.choice(['baum_buche_1', 'baum_buche_2', 'baum_buche_3', 'baum_buche_1', 'busch_1', 'busch_2'])
+                W.instanz(typ, (px, py, W.H(px, py) - 0.2), rnd.uniform(0, 360), coll, rnd.uniform(0.8, 1.1))
+                n += 1
+        s += 11.0
+    # Feldgehölze in der Küstenebene: Baumgruppen und Hecken zwischen Autobahn, Allee und Strand
+    m = 0
+    for g in range(70):
+        gx, gy = rnd.uniform(380, 1900), rnd.uniform(-1250, 60)
+        if K.kuesten_abstand(gx, gy) < 90 or K.im_bezirk(gx, gy, 30) or K.strassen_abstand(gx, gy) < 25:
+            continue
+        for _ in range(rnd.randint(6, 18)):
+            px, py = gx + rnd.gauss(0, 16), gy + rnd.gauss(0, 12)
+            if (K.strassen_abstand(px, py) < 7.0 or K.im_see(px, py, 20.0) or abstand_bahn(px, py) < 9.0
+                    or K.fluss_abstand(px, py) < K.FLUSS_BREITE / 2 + 10):
+                continue
+            typ = rnd.choice(['baum_buche_1', 'baum_buche_2', 'baum_buche_3', 'baum_fichte_2', 'busch_1'])
+            W.instanz(typ, (px, py, W.H(px, py) - 0.2), rnd.uniform(0, 360), coll, rnd.uniform(0.75, 1.1))
+            m += 1
+    print(f'  Auwald Mündung: {n}, Feldgehölze: {m}')
+
+
+_BAHN_DICHT = None
+
+
+def abstand_bahn(x, y):
+    global _BAHN_DICHT
+    if _BAHN_DICHT is None:
+        _BAHN_DICHT = K.glatt(K.BAHN, 10.0)
+    return K.abstand_linie(x, y, _BAHN_DICHT)
+
+
 # ---------- 3. Ablauf ----------
 def baue(W):
     coll = W.sammlung('stadtmitte')
@@ -130,3 +180,4 @@ def baue(W):
     alleen(W, coll)
     ufergruen(W, coll)
     hangwald(W, coll)
+    auwald(W, coll)

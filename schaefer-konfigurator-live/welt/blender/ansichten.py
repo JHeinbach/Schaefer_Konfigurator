@@ -523,6 +523,8 @@ STADTBILD = [e for e in STADTBILD if e[0] != 'bahnhof'] + [('bahnhof', 150, 133,
 _WEG = ((-250, 440), (430, 440), (60, 580), (40, -60))
 ZENTREN_DREHUNG = [d for z, d in zip(ZENTREN, ZENTREN_DREHUNG) if z[:2] not in _WEG]
 ZENTREN = [z for z in ZENTREN if z[:2] not in _WEG]
+# Übersicht seit der Flussmündung (11/2026): von Südosten über Meer und Mündung auf die Stadt, Stadt in der Bildmitte
+ANSICHTEN['uebersicht'] = {'ziel': (350, -10, 0), 'azimut': -30, 'neigung': 30, 'entfernung': 2700, 'brennweite': 28}
 ANSICHTEN['stadt'] = {'ziel': (12, 372, 8), 'azimut': 10, 'neigung': 27, 'entfernung': 640, 'brennweite': 36}
 ANSICHTEN['hafen'] = {'ziel': (-860, 338, 4), 'azimut': 8, 'neigung': 42, 'entfernung': 330, 'brennweite': 40}
 ANSICHTEN['chemie'] = {'ziel': (-930, -49, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40}
