@@ -36,14 +36,16 @@ def mittelstreifen(W, coll):
     sperren = [(K.ALLEE_BRUECKE[1], K.ALLEE_BRUECKE[2] + 6), (ky, 30.0)] + [(yy, 16.0) for yy in K.ALLEE_KREUZUNGEN_Y] \
         + [(yc, 150.0) for (xc, yc) in K.UEBERFUEHRUNGEN.get('allee', [])]
     stuecke = []
-    while y < K.ALLEE_NORD_Y:
-        frei = not any(abs(y - m) < r for m, r in sperren)
+    # Achse: südlich der Autobahn als Küstenstraße geschwungen (karte.ALLEE_SUED), danach gerade auf ALLEE_X
+    achse = K.Linie(getattr(K, 'ALLEE_SUED', [(x, y)]) + [(x, -347.0), (x, K.ALLEE_NORD_Y)], 4.0)
+    for sv in range(0, int(achse.L), 4):
+        (px, py), _ = achse.an(float(sv))
+        frei = not any(abs(py - m) < r for m, r in sperren)
         if frei:
-            stuecke.append(y)
+            stuecke.append((px, py))
         elif stuecke:
             abschnitte.append(stuecke)
             stuecke = []
-        y += 4.0
     if stuecke:
         abschnitte.append(stuecke)
     rasen = _gras(W)
@@ -52,10 +54,10 @@ def mittelstreifen(W, coll):
     for i, st in enumerate(abschnitte):
         if len(st) < 3:
             continue
-        pk = [(x, yy) for yy in st]
+        pk = st
         W.band(f'allee_bord_{i}', pk, 6.4, 0.24, bord, coll, 4.0, hoehe_fn=lambda a, b: W.strassen_hoehe(a, b, 'allee_n'))
         W.band(f'allee_mitte_{i}', pk, 5.6, 0.32, rasen, coll, 4.0, hoehe_fn=lambda a, b: W.strassen_hoehe(a, b, 'allee_n'))
-        for k, yy in enumerate(st[2:-2:4]):           # alle 16 m
+        for k, (x, yy) in enumerate(st[2:-2:4]):      # alle 16 m
             z = W.strassen_hoehe(x, yy, 'allee_n') + 0.32
             if k % 2 == 0:
                 W.instanz(f'baum_strasse_{1 + k // 2 % 2}', (x, yy, z - 0.1), k * 47.0, coll, 0.95, f'allee_baum_{i}_{k}')

@@ -497,7 +497,7 @@ def material_beton(name='welt_beton', hell='#b4b2ab', dunkel='#9c9a94', fuge=6.0
 
 
 # ---------- 3. Gelände, Fluss, Straßen, Grundstücke ----------
-X0, X1, Y0, Y1 = -3400, 3600, -1700, 3200
+X0, X1, Y0, Y1 = -5600, 3600, -1700, 3200   # Westen weiter, seit die Übersicht von Südosten blickt
 
 
 def baue_gelaende(coll, mat):
@@ -511,7 +511,8 @@ def baue_gelaende(coll, mat):
             z = H(x, y)
             verts.append((x, y, z))
             wald.append(min(1.0, K.huegel_maske(x, y) * 1.4))
-            u = 1.0 - K._smooth(K.FLUSS_BREITE / 2 + 2, K.FLUSS_BREITE / 2 + 14, K.fluss_abstand(x, y)) if 40 < y < 380 else 0.0
+            u = 1.0 - K._smooth(K.FLUSS_BREITE / 2 + 2, K.FLUSS_BREITE / 2 + 14, K.fluss_abstand(x, y)) if (40 < y < 380 or (x > 900 and -800 < y < 380)) else 0.0
+            u = max(u, 1.0 - K._smooth(45.0, 80.0, K.kuesten_abstand(x, y)))     # Sandstrand am Südmeer
             (sx, sy), srx, sry = K.SEE
             sd = math.hypot((x - sx) / srx, (y - sy) / sry)
             if 0.9 < sd < 1.08:
@@ -573,6 +574,11 @@ def strassen_hoehe(x, y, strasse=None):
     return K.strassen_hoehe_extra(basis, x, y, strasse) if strasse else basis
 
 
+def bahn_hoehe(x, y):
+    """Gleishöhe: Gelände, über dem Fluss auf Brückenhöhe mit flachen Rampen."""
+    return max(H(x, y), 1.2 - 0.06 * max(0.0, K.fluss_abstand(x, y) - (K.FLUSS_BREITE / 2 + 18)))
+
+
 def baue_landschaft():
     coll = sammlung('landschaft')
     baue_gelaende(coll, material_wiese())
@@ -590,6 +596,15 @@ def baue_landschaft():
     me.from_pydata([(-80000, K.KUESTE_Y - 300, wz), (80000, K.KUESTE_Y - 300, wz), (80000, 80000, wz), (-80000, 80000, wz)], [], [(0, 1, 2, 3)])
     me.materials.append(wasser)
     neues_objekt('meer', me, coll)
+    # Südmeer: Fläche ab der Küstenlinie (30 m landeinwärts, dort deckt das Gelände) bis zum Horizont
+    # (Küste läuft in x stetig nach Osten: Streifen je Küstenstück bis weit nach Süden, ohne Überschneidung)
+    kueste = K._versetzt(K._KUESTE_DICHT[:-1], -30.0) + [(80000.0, -930.0)]
+    verts = [(x, y, wz) for x, y in kueste] + [(x, -80000.0, wz) for x, _ in kueste]
+    n = len(kueste)
+    me = bpy.data.meshes.new('meer_sued')
+    me.from_pydata(verts, [], [(i, i + n, i + 1 + n, i + 1) for i in range(n - 1)])
+    me.materials.append(wasser)
+    neues_objekt('meer_sued', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
         me = bpy.data.meshes.new(f'becken_{i}')
         bz = K.WASSER_Z - 0.015    # minimal tiefer als Fluss, verhindert Z-Fighting am Beckenrand
@@ -1200,6 +1215,15 @@ def bestuecke_bezirke():
         best = min(range(0, int(lin.L), 4), key=lambda s: K.fluss_abstand(*lin.an(s)[0]))
         (x, y), w = lin.an(best)
         instanz('bruecke', (x, y, 0.0), math.degrees(w) - 90, coll)
+    # Querungen am Mündungslauf: Hauptstraße, Bahn, Autobahn (zwei Brücken nebeneinander je Richtung)
+    for pkte, versaetze, skala in ((K.STRASSEN['hauptstrasse'][0], (0.0,), 1.0), (K.BAHN, (0.0,), 1.0),
+                                   (K.STRASSEN['autobahn'][0], (-7.6, 7.6), 1.2)):   # schräge Querung: länger
+        lin = K.Linie(pkte, 4.0)
+        best = min(range(0, int(lin.L), 2), key=lambda s: K.fluss_sued_abstand(*lin.an(s)[0]))
+        for v in versaetze:
+            (x, y), w = lin.quer(float(best), v)
+            if K.fluss_sued_abstand(x, y) < 10:
+                instanz('bruecke', (x, y, 0.0), math.degrees(w) - 90, coll, skala)
 
 
 def umrisse_2d(coll):
@@ -1385,12 +1409,12 @@ def baue_bahn():
     coll = sammlung('bahn')
     schotter = einfaches_material('welt_schotter', '#827b72', 0.95)
     stahl = einfaches_material('welt_schiene', '#9aa0a6', 0.25, 1.0)
-    band('bahn_schotter', K.BAHN, 11.0, 0.32, schotter, coll, 5.0)
+    band('bahn_schotter', K.BAHN, 11.0, 0.32, schotter, coll, 5.0, hoehe_fn=bahn_hoehe)
     for gleis in (-2.25, 2.25):
         for schiene in (-0.72, 0.72):
             lin = K.Linie(K.BAHN, 5.0)
             pkte = [lin.quer(sv, gleis + schiene)[0] for sv in [i * 5.0 for i in range(int(lin.L / 5.0))]]
-            band(f'bahn_schiene_{gleis}_{schiene}', pkte, 0.12, 0.52, stahl, coll, 5.0)
+            band(f'bahn_schiene_{gleis}_{schiene}', pkte, 0.12, 0.52, stahl, coll, 5.0, hoehe_fn=bahn_hoehe)
     # Oberleitungsmasten
     bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.14, depth=7.5, location=(0, 0, 3.75))
     mast = bpy.context.active_object
@@ -1402,7 +1426,7 @@ def baue_bahn():
     for i in range(int(lin.L / 60)):
         (px, py), w = lin.quer(i * 60.0, 5.6)
         m = mast.copy()
-        m.location = (px, py, H(px, py) + 0.3)
+        m.location = (px, py, bahn_hoehe(px, py) + 0.3)
         coll.objects.link(m)
     print('  Bahn: Strecke, Masten (Züge fahren, siehe baue_verkehr)')
 
