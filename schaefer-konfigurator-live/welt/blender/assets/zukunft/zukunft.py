@@ -899,4 +899,5 @@ def main():
     print('Gespeichert', ZIEL)
 
 
-main()
+if __name__ == '__main__':   # als Modul (stadtkern.py) nur die Hilfen laden
+    main()
