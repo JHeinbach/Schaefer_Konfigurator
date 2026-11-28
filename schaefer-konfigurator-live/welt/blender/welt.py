@@ -514,7 +514,7 @@ def baue_gelaende(coll, mat):
             ufer.append(u)
             dz = max(w_ * math.exp(-((x - zx) ** 2 + (y - zy) ** 2) / (r_ * r_)) for (zx, zy, r_, w_) in A.ZENTREN)
             st = K._smooth(0.6, 0.86, dz) * (1.0 - K._smooth(0.04, 0.18, K.huegel_maske(x, y))) * (1.0 - u)
-            if K.fluss_abstand(x, y) < 45 or K.im_see(x, y, 80):
+            if K.fluss_abstand(x, y) < 45 or K.im_see(x, y, 80) or K.im_bezirk(x, y, 22):
                 st = 0.0
             stadt.append(st)
     faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
@@ -581,7 +581,8 @@ def baue_landschaft():
     neues_objekt('meer', me, coll)
     for i, (x0, y0, x1, y1) in enumerate(K.BECKEN):
         me = bpy.data.meshes.new(f'becken_{i}')
-        me.from_pydata([(x0 - 4, y0 - 20, K.WASSER_Z), (x1 + 4, y0 - 20, K.WASSER_Z), (x1 + 4, y1 + 2, K.WASSER_Z), (x0 - 4, y1 + 2, K.WASSER_Z)], [], [(0, 1, 2, 3)])
+        bz = K.WASSER_Z - 0.015    # minimal tiefer als Fluss, verhindert Z-Fighting am Beckenrand
+        me.from_pydata([(x0 - 4, y0 - 20, bz), (x1 + 4, y0 - 20, bz), (x1 + 4, y1 + 2, bz), (x0 - 4, y1 + 2, bz)], [], [(0, 1, 2, 3)])
         me.materials.append(wasser)
         neues_objekt(f'becken_{i}', me, coll)
     m_ab = material_strasse('welt_strasse_autobahn', [(0.03, 0.012, False), (0.97, 0.012, False), (0.47, 0.01, False),
@@ -687,9 +688,14 @@ ERSATZ = {
     'baum_buche_1': 'linde_1', 'baum_buche_2': 'ahorn_1', 'baum_buche_3': 'eiche_1',
     'baum_strasse_1': 'strassenbaum_1', 'baum_strasse_2': 'strassenbaum_2',
     'busch_1': 'busch_1', 'busch_2': 'busch_2', 'busch_3': 'busch_3', 'hecke': 'hecke_10m',
-    'wohnhaus_1': 'efh_1', 'wohnhaus_2': 'efh_2', 'wohnhaus_3': 'efh_3', 'wohnhaus_4': 'efh_4',
-    'mfh_1': 'neubau_3', 'mfh_2': 'neubau_4', 'mfh_3': 'neubau_1', 'mfh_4': 'neubau_2', 'mfh_5': 'neubau_3',
-    'reihenhaus_zeile': 'reihenhaus_1',
+    'wohnhaus_1': 'modern_efh_1', 'wohnhaus_2': 'modern_efh_2', 'wohnhaus_3': 'efh_3', 'wohnhaus_4': 'efh_4',
+    'mfh_1': 'modern_mfh_1', 'mfh_2': 'modern_mfh_2', 'mfh_3': 'modern_mfh_3', 'mfh_4': 'modern_mfh_4', 'mfh_5': 'modern_mfh_2',
+    'reihenhaus_zeile': 'modern_reihe_1',
+    'buero_2': 'modern_buero_1', 'buero_3': 'buero_glas_1',
+    'pkw_1': 'auto_limousine', 'pkw_2': 'auto_kombi', 'pkw_3': 'auto_suv', 'pkw_4': 'auto_kompakt',
+    'transporter': 'auto_transporter', 'bus': 'auto_bus',
+    'zw_kopf': 'zug_ice_kopf', 'zw_personen': 'zug_ice_wagen',
+    'zw_lok': 'zug_gueter_lok', 'zw_container': 'zug_gueter_container', 'zw_coils': 'zug_gueter_coils',
 }
 
 
@@ -777,7 +783,7 @@ def bezirk_ort(kenn, dx, dy, z=None):
 
 
 def realhaus_typen():
-    """Gebäude aus assets/realhaus/realhaus.json nach Rolle: (Name, Breite, Tiefe); None, wenn der Baustein fehlt."""
+    """Gebäude aus realhaus.json + modernhaus.json (~70 % modern, ~30 % Bestand)."""
     import json
     pfad = os.path.join(ASSETS, 'realhaus', 'realhaus.json')
     if not (os.path.exists(pfad) and os.path.exists(os.path.join(ASSETS, 'realhaus', 'realhaus.blend'))):
@@ -795,6 +801,21 @@ def realhaus_typen():
             rollen['reihe'].append(eintrag)
         elif n.startswith('efh'):
             rollen['efh'].append(eintrag)
+    mpfad = os.path.join(ASSETS, 'modernhaus', 'modernhaus.json')
+    if os.path.exists(mpfad) and os.path.exists(os.path.join(ASSETS, 'modernhaus', 'modernhaus.blend')):
+        mod = json.load(open(mpfad, encoding='utf-8'))
+        for e in mod:
+            n, eintrag = e['name'], (e['name'], float(e['breite']), float(e['tiefe']))
+            if n.startswith('modern_mfh'):
+                # Mehrfache Gewichtung → moderner Gesamtcharakter (~70 % modern in Kern & Neubaugebieten)
+                for _ in range(3):
+                    rollen['neubau_anbau' if e.get('anbaubar') else 'neubau_frei'].append(eintrag)
+            elif n.startswith('modern_eckhaus'):
+                rollen['neubau_anbau'].extend([eintrag, eintrag])
+            elif n.startswith('modern_reihe'):
+                rollen['reihe'].extend([eintrag, eintrag, eintrag])
+            elif n.startswith('modern_efh'):
+                rollen['efh'].extend([eintrag, eintrag, eintrag])
     return rollen
 
 
@@ -1132,7 +1153,10 @@ def bestuecke_bezirke():
         for i in range(int(lin.L / 16)):
             for seite in (-1, 1):
                 (wx, wy), _ = lin.quer(i * 16.0, seite * (K.STRASSEN[name][1] / 2 + 3.2))
-                if K.huegel_maske(wx, wy) > 0.3 or K.im_bezirk(wx, wy, 2) or K.fluss_abstand(wx, wy) < 25 or not frei(wx, wy, 6):
+                if (K.huegel_maske(wx, wy) > 0.3 or K.im_bezirk(wx, wy, 2) or K.fluss_abstand(wx, wy) < 28
+                        or K.strassen_abstand(wx, wy) < 2.2
+                        or any(math.hypot(wx - kx, wy - ky) < 18.0 for (kx, ky) in K.KREUZUNGEN)
+                        or not frei(wx, wy, 6)):
                     continue
                 instanz(f'baum_strasse_{1 + (i + (seite > 0)) % 2}', (wx, wy, H(wx, wy) - 0.2), i * 41.0, gruen)
                 zahl_b += 1
@@ -1283,6 +1307,8 @@ def bezirksgruen():
                 tx, ty = x + rnd.uniform(-3, 3), y + rnd.uniform(-3, 3)
                 x += 9.0
                 if rnd.random() > dichte_b * (1.0 if rauschen(tx / 60.0, ty / 60.0 + 7) > -0.1 else 0.35):
+                    continue
+                if K.strassen_abstand(tx, ty) < 4.5:
                     continue
                 if any(b[0] - 4 < tx < b[2] + 4 and b[1] - 4 < ty < b[3] + 4 for b in boxen):
                     continue
@@ -1504,10 +1530,236 @@ ZUGWAGEN = {  # Sammlung → (Farbe, Band, Länge, Ladung)
 def baue_verkehr():
     coll = sammlung('verkehr')
     for name, (farbe_z, band_z, laenge, ladung) in ZUGWAGEN.items():
+        echt = ERSATZ.get(name)
+        if echt and baustein_datei(echt):
+            continue
         zug_modell(name, 1, farbe_z, band_z, laenge, ladung)
     for fz in K.fahrzeuge() + K.zuege():
         e = instanz(fz['sammlung'], (0, 0, 0), 0, coll, objname=fz['name'])
         e['fahrzeug'] = True
+
+
+def baue_gras():
+    """Echtes 3D-Gras & Wiesenblumen (Geometry-Nodes-Streuung aus realgras.blend) auf freien Grünflächen."""
+    arten = ('gras_bueschel_1', 'gras_bueschel_2', 'gras_bueschel_3', 'wiese_blumen_1')
+    if not all(baustein_datei(n) for n in arten):
+        return
+    coll = sammlung('realgras_feld')
+    arten_coll = bpy.data.collections.new('_gras_arten')
+    BIB.children.link(arten_coll)
+    for n in arten:
+        src = lade(n)
+        for o in src.all_objects:
+            if o.type == 'MESH' and o.data is not None:
+                k = bpy.data.objects.new(f'gras_proto_{n}_{o.name}', o.data)
+                arten_coll.objects.link(k)
+
+    # Gebäude-Grundrisse & versiegelte Flächen einmal rastern, damit kein Gras durch Fundamente/Pools sticht
+    gesperrte_boxen = []
+    for cname in ['stadtbild', 'wohngebiete', 'bruecken'] + [
+        f'bezirk_{k}' for k in K.BEZIRKE if k not in ('werk', 'logistik', 'hafen', 'flughafen')
+    ]:
+        c = bpy.data.collections.get(cname)
+        if c:
+            gesperrte_boxen.extend(umrisse_2d(c))
+
+    box_grid = {}
+    z_g = 20.0
+    for (x0, y0, x1, y1) in gesperrte_boxen:
+        for gx in range(int((x0 - 0.5) // z_g), int((x1 + 0.5) // z_g) + 1):
+            for gy in range(int((y0 - 0.5) // z_g), int((y1 + 0.5) // z_g) + 1):
+                box_grid.setdefault((gx, gy), []).append((x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5))
+
+    flaechen_hart = []
+    for kenn, fls in A.FLAECHEN.items():
+        mx, my = K.BEZIRKE[kenn]['mitte']
+        for (a, b, c0, d, stoff) in fls:
+            if stoff != 'rasen':
+                flaechen_hart.append((mx + a - 0.5, my + b - 0.5, mx + c0 + 0.5, my + d + 0.5))
+
+    bahn_dicht = K.glatt(K.BAHN, 4.0)
+    # Straßen, Fluss und Bahntrasse einmalig in ein 5-m-Sperrgitter rastern → O(1) je Graspunkt
+    linie_grid = set()
+    z_l = 5.0
+    for pkte, r_spur in [(K.glatt(v[0], 3.0), v[1] / 2.0 + 2.4) for v in K.STRASSEN.values()] + [
+        (K.glatt(K.FLUSS, 5.0), K.FLUSS_BREITE / 2.0 + 4.0),
+        (bahn_dicht, 6.0),
+    ]:
+        rr = int(math.ceil(r_spur / z_l))
+        for (px, py) in pkte:
+            if not (-1300.0 <= px <= 1300.0 and -660.0 <= py <= 1000.0):
+                continue
+            cx, cy = int(px // z_l), int(py // z_l)
+            for di in range(-rr, rr + 1):
+                for dj in range(-rr, rr + 1):
+                    if (di * z_l) ** 2 + (dj * z_l) ** 2 <= (r_spur + z_l) ** 2:
+                        linie_grid.add((cx + di, cy + dj))
+
+    # Gepflasterte Flächen und versiegelte Bezirke einmal ins 20-m-Boxgrid aufnehmen
+    for (x0, y0, x1, y1) in flaechen_hart:
+        for gx in range(int(x0 // z_g), int(x1 // z_g) + 1):
+            for gy in range(int(y0 // z_g), int(y1 // z_g) + 1):
+                box_grid.setdefault((gx, gy), []).append((x0, y0, x1, y1))
+
+    gesperrte_bez = [K.BEZIRKE[k] for k in ('werk', 'logistik', 'hafen', 'flughafen') if k in K.BEZIRKE]
+    rnd = random.Random(404)
+    pkt_ziel = 35000 if SCHNELL else 150000
+    punkte = []
+    versuche = 0
+    max_versuche = pkt_ziel * 4
+
+    while len(punkte) < pkt_ziel and versuche < max_versuche:
+        versuche += 1
+        u_zone = rnd.random()
+        if u_zone < 0.50:
+            # 50 % im direkten Bezirks- und Nahbereich (Villen, Betrieb, Stadt, RZ, Brauerei)
+            x = rnd.uniform(-700.0, 750.0)
+            y = rnd.uniform(-330.0, 560.0)
+        elif u_zone < 0.80:
+            x = rnd.uniform(-950.0, 1000.0)
+            y = rnd.uniform(-450.0, 740.0)
+        else:
+            x = rnd.uniform(-1250.0, 1250.0)
+            y = rnd.uniform(-620.0, 960.0)
+        if K.im_see(x, y, 8.0) or K.im_becken(x, y, 5.0):
+            continue
+        if (int(x // z_l), int(y // z_l)) in linie_grid:
+            continue
+        if any(abs(x - b['mitte'][0]) < b['halb'][0] + 2 and abs(y - b['mitte'][1]) < b['halb'][1] + 2 for b in gesperrte_bez):
+            continue
+        gx, gy = int(x // z_g), int(y // z_g)
+        if any(x0 <= x <= x1 and y0 <= y <= y1 for (x0, y0, x1, y1) in box_grid.get((gx, gy), ())):
+            continue
+        z = H(x, y)
+        if z <= K.WASSER_Z + 0.45:
+            continue
+        punkte.append((x, y, z))
+
+    me = bpy.data.meshes.new('gras_streu_punkte')
+    me.from_pydata(punkte, [], [])
+    obj = neues_objekt('gras_streufeld', me, coll)
+
+    # Geometry Nodes Modifier: Instanziert realgras-Büschel mit Zufallsrotation und -skalierung
+    mod = obj.modifiers.new('GrasStreuung', 'NODES')
+    ng = bpy.data.node_groups.new('GN_GrasStreuung', 'GeometryNodeTree')
+    ng.interface.new_socket(name='Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    ng.interface.new_socket(name='Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    mod.node_group = ng
+
+    n_in = ng.nodes.new('NodeGroupInput')
+    n_out = ng.nodes.new('NodeGroupOutput')
+    c_info = ng.nodes.new('GeometryNodeCollectionInfo')
+    c_info.inputs['Collection'].default_value = arten_coll
+    c_info.inputs['Separate Children'].default_value = True
+    c_info.inputs['Reset Children'].default_value = True
+
+    inst = ng.nodes.new('GeometryNodeInstanceOnPoints')
+    inst.inputs['Pick Instance'].default_value = True
+
+    rnd_rot = ng.nodes.new('FunctionNodeRandomValue')
+    rnd_rot.data_type = 'FLOAT'
+    rnd_rot.inputs[2].default_value = 0.0
+    rnd_rot.inputs[3].default_value = math.tau
+
+    comb_rot = ng.nodes.new('ShaderNodeCombineXYZ')
+    rnd_sk = ng.nodes.new('FunctionNodeRandomValue')
+    rnd_sk.data_type = 'FLOAT'
+    rnd_sk.inputs[2].default_value = 1.00
+    rnd_sk.inputs[3].default_value = 1.75
+
+    rnd_idx = ng.nodes.new('FunctionNodeRandomValue')
+    rnd_idx.data_type = 'INT'
+    rnd_idx.inputs[4].default_value = 0
+    rnd_idx.inputs[5].default_value = max(0, len(arten_coll.objects) - 1)
+
+    ng.links.new(n_in.outputs['Geometry'], inst.inputs['Points'])
+    ng.links.new(c_info.outputs['Instances'], inst.inputs['Instance'])
+    ng.links.new(rnd_idx.outputs[2], inst.inputs['Instance Index'])
+    ng.links.new(rnd_rot.outputs[1], comb_rot.inputs['Z'])
+    ng.links.new(comb_rot.outputs['Vector'], inst.inputs['Rotation'])
+    ng.links.new(rnd_sk.outputs[1], inst.inputs['Scale'])
+    ng.links.new(inst.outputs['Instances'], n_out.inputs['Geometry'])
+    print(f'  Echtgras (realgras): {len(punkte)} Büschel auf freien Wiesen gestreut')
+
+
+def _ampel_zustand_setzen(wurzel, zeit=0.0):
+    off = float(wurzel.get('ampel_phase_offset', 0.0))
+    st = K.ampel_zustand(zeit, off)
+    rot_on = 1.0 if st in ('rot', 'rotgelb') else 0.0
+    gelb_on = 1.0 if st in ('gelb', 'rotgelb') else 0.0
+    gruen_on = 1.0 if st == 'gruen' else 0.0
+    for c in wurzel.children_recursive:
+        c['ampel_phase_offset'] = off
+        if 'ampel_rot' in c.name:
+            c['ampel_an'] = rot_on
+        elif 'ampel_gelb' in c.name:
+            c['ampel_an'] = gelb_on
+        elif 'ampel_gruen' in c.name:
+            c['ampel_an'] = gruen_on
+
+
+def baue_ampeln_und_strassenleben():
+    """Ampelmasten, Zebrastreifen an Kreuzungen und moderne LED-Straßenlaternen."""
+    has_ampel = baustein_datei('ampel_mast')
+    has_zebra = baustein_datei('zebrastreifen_kreuzung')
+    has_laterne = baustein_datei('strassenlaterne_modern')
+    if not (has_ampel or has_zebra or has_laterne):
+        return
+    coll = sammlung('strassenleben')
+
+    # 1. Ampelanlagen + Zebrastreifen an den 4 Stadtkreuzungen
+    ecken = [
+        # (dx, dy, dreh_grad, phase_offset s): Ost-West = 0.0 s (t=0 Grün), Nord-Süd = 6.0 s (t=0 Rot)
+        (-8.2, 6.8, -90.0, 0.0),    # Ostwärts-Verkehr (Haupt/Nordstraße)
+        (8.2, -6.8, 90.0, 0.0),     # Westwärts-Verkehr
+        (-6.8, -8.2, 0.0, 6.0),     # Nordwärts-Verkehr (West/Ost)
+        (6.8, 8.2, 180.0, 6.0),     # Südwärts-Verkehr
+    ]
+    zebra_offsets = [(-7.5, 0.0, 90.0), (7.5, 0.0, 90.0), (0.0, -7.5, 0.0), (0.0, 7.5, 0.0)]
+    ampel_n = 0
+    for idx, (kx, ky) in enumerate(K.KREUZUNGEN):
+        z0 = strassen_hoehe(kx, ky) + 0.16
+        if has_ampel:
+            for ei, (dx, dy, dreh, phase) in enumerate(ecken):
+                w = echte_kopie('ampel_mast', (kx + dx, ky + dy, z0), dreh, coll, f'ampel_{idx}_{ei}')
+                w['ampel_phase_offset'] = phase
+                _ampel_zustand_setzen(w, 0.0)
+                ampel_n += 1
+        if has_zebra:
+            for zi, (dx, dy, dreh) in enumerate(zebra_offsets):
+                instanz('zebrastreifen_kreuzung', (kx + dx, ky + dy, strassen_hoehe(kx + dx, ky + dy) + 0.21), dreh, coll, 1.0, f'zebra_{idx}_{zi}')
+
+    # Zebrastreifen auch am Villenbezirk-Übergang
+    if has_zebra:
+        instanz('zebrastreifen_kreuzung', (-240.0, -245.0, strassen_hoehe(-240.0, -245.0) + 0.21), 90.0, coll, 0.85, 'zebra_villen')
+
+    # 2. Moderne LED-Straßenlaternen entlang der Stadtachsen und Villenstraße
+    laternen_n = 0
+    if has_laterne:
+        achsen = ('hauptstrasse', 'nordstrasse', 'west', 'ost', 'villenstrasse')
+        for sname in achsen:
+            pkte, breite, _ = K.STRASSEN[sname]
+            lin = K.Linie(pkte, 8.0)
+            schritt = 26.0 if sname == 'villenstrasse' else 36.0
+            vers = breite / 2.0 + 1.15
+            seite = 1
+            s = 12.0
+            while s < lin.L - 12.0:
+                (cx, cy), w = lin.an(s)
+                s += schritt
+                if not (-720.0 <= cx <= 680.0 and -310.0 <= cy <= 620.0):
+                    continue
+                if K.fluss_abstand(cx, cy) < 26.0:
+                    continue
+                if any(math.hypot(cx - kx, cy - ky) < 13.0 for (kx, ky) in K.KREUZUNGEN):
+                    continue
+                (px, py), w = lin.quer(s - schritt, seite * vers)
+                z = strassen_hoehe(px, py) + 0.14
+                dreh = math.degrees(w) + (0.0 if seite > 0 else 180.0)
+                instanz('strassenlaterne_modern', (px, py, z), dreh, coll, 1.0, f'laterne_{sname}_{laternen_n}')
+                seite = -seite
+                laternen_n += 1
+    print(f'  Straßenleben: {ampel_n} Ampelmasten, {laternen_n} moderne Straßenlaternen')
 
 
 # ---------- Materialveredelung: einfache Farbmaterialien der älteren Bausteine → Fototexturen ----------
@@ -1547,11 +1799,43 @@ def materialveredelung():
         if bsdf is None:
             continue
         if 'glas' in name or 'fenster' in name:
-            if 'kirchen' not in name and 'auto' not in name and 'karosserie' not in name:
-                bsdf.inputs['Roughness'].default_value = min(bsdf.inputs['Roughness'].default_value, 0.04)
+            auslassen = (
+                'kirchen', 'auto', 'karosserie', 'v_glas_klar', 'klar', 'tuer', 'kaltgang',
+                'vitrine', 'sudhaus', 'bruecke', 'gelaender', 'vordach', 'dach',
+                'lichtband', 'oberlicht', 'kuehl', 'esg', 'spind', 'rack', 'nt_',
+            )
+            transp = (
+                ('Transmission Weight' in bsdf.inputs and not bsdf.inputs['Transmission Weight'].is_linked
+                 and bsdf.inputs['Transmission Weight'].default_value > 0.25)
+                or ('Alpha' in bsdf.inputs and not bsdf.inputs['Alpha'].is_linked
+                    and bsdf.inputs['Alpha'].default_value < 0.85)
+            )
+            if not any(w in name for w in auslassen) and not transp:
+                bsdf.inputs['Base Color'].default_value = farbe('#050910')
+                bsdf.inputs['Roughness'].default_value = min(bsdf.inputs['Roughness'].default_value, 0.03)
                 if 'Coat Weight' in bsdf.inputs:
-                    bsdf.inputs['Coat Weight'].default_value = 0.5
-                    bsdf.inputs['Coat Roughness'].default_value = 0.02
+                    bsdf.inputs['Coat Weight'].default_value = 0.90
+                    bsdf.inputs['Coat Roughness'].default_value = 0.015
+                if 'Emission Strength' in bsdf.inputs and not bsdf.inputs['Emission Strength'].is_linked:
+                    nt = m.node_tree
+                    geo = nt.nodes.new('ShaderNodeNewGeometry')
+                    div = nt.nodes.new('ShaderNodeVectorMath')
+                    div.operation = 'DIVIDE'
+                    div.inputs[1].default_value = (3.2, 3.2, 3.1)
+                    nt.links.new(geo.outputs['Position'], div.inputs[0])
+                    flr = nt.nodes.new('ShaderNodeVectorMath')
+                    flr.operation = 'FLOOR'
+                    nt.links.new(div.outputs[0], flr.inputs[0])
+                    wn = nt.nodes.new('ShaderNodeTexWhiteNoise')
+                    nt.links.new(flr.outputs[0], wn.inputs['Vector'])
+                    mr = nt.nodes.new('ShaderNodeMapRange')
+                    mr.inputs['From Min'].default_value = 0.70
+                    mr.inputs['From Max'].default_value = 0.78
+                    mr.inputs['To Min'].default_value = 0.0
+                    mr.inputs['To Max'].default_value = 0.48
+                    nt.links.new(wn.outputs['Value'], mr.inputs['Value'])
+                    bsdf.inputs['Emission Color'].default_value = farbe('#ffb658')
+                    nt.links.new(mr.outputs['Result'], bsdf.inputs['Emission Strength'])
             continue
         treffer = next(((k, a) for worte, k, a in VEREDELUNG if any(w in name for w in worte)), None)
         if not treffer or not pbr.vorhanden(treffer[0]):
@@ -1703,10 +1987,12 @@ def main():
     bezirksgruen()
     print('Produktwelt: Bahn …')
     baue_bahn()
-    print('Produktwelt: Wald …')
+    print('Produktwelt: Wald & Gras …')
     baue_wald()
-    print('Produktwelt: Verkehr …')
+    baue_gras()
+    print('Produktwelt: Verkehr & Straßenleben …')
     baue_verkehr()
+    baue_ampeln_und_strassenleben()
     materialveredelung()
     baue_licht()
     baue_kameras()

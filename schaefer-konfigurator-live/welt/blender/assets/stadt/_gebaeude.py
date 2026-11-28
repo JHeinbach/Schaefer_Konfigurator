@@ -9,6 +9,7 @@
 #   5. Logistikzentrum (Hochregallager 60×30×40 m „LOGISTIK“ + Versandhalle 10 Tore + Lkw-Hof)
 # =====================================================================
 import math
+from pathlib import Path
 import bpy
 import bmesh
 from mathutils import Vector, Matrix, Euler
@@ -22,6 +23,59 @@ from _werkzeug import (
     zylinder_bm,
     zentriere_sammlung_auf_boden,
 )
+
+ASSETS_ROOT = Path(__file__).resolve().parents[1]
+PRODUKTE_REAL_BLEND = ASSETS_ROOT / 'produkte_real' / 'produkte_real.blend'
+RZ_BLEND = ASSETS_ROOT / 'rechenzentrum' / 'rechenzentrum.blend'
+
+
+def _lade_sammlung_kompakt_master(blend_pfad, quell_sammlung, ziel_name, ziel_col, offsets_x=(0.0,), max_polys=14000):
+    """Importiert eine Sammlung, dupliziert sie an offsets_x und verschmilzt sie zu EINEM sauberen Master-Mesh."""
+    if not blend_pfad.exists():
+        return None
+    with bpy.data.libraries.load(str(blend_pfad), link=False) as (src, dst):
+        dst.collections = [quell_sammlung] if quell_sammlung in src.collections else []
+    if not dst.collections:
+        return None
+    imp_col = dst.collections[0]
+    src_meshes = [o for o in imp_col.all_objects if o.type == 'MESH']
+    parts = []
+    for ox in offsets_x:
+        for src in src_meshes:
+            me = src.data.copy()
+            for s_idx, slot in enumerate(src.material_slots):
+                if slot.link == 'OBJECT' and s_idx < len(me.materials):
+                    me.materials[s_idx] = slot.material
+            dup = bpy.data.objects.new(f'_tmp_{ziel_name}', me)
+            dup.location = (src.location.x + ox, src.location.y, src.location.z)
+            dup.rotation_euler = src.rotation_euler.copy()
+            dup.scale = src.scale.copy()
+            ziel_col.objects.link(dup)
+            bpy.ops.object.select_all(action='DESELECT')
+            dup.select_set(True)
+            bpy.context.view_layer.objects.active = dup
+            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+            parts.append(dup)
+    for o in list(imp_col.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    bpy.data.collections.remove(imp_col)
+    if not parts:
+        return None
+    bpy.ops.object.select_all(action='DESELECT')
+    for p in parts:
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    master = bpy.context.active_object
+    master.name = ziel_name
+    master.select_set(False)
+    if len(master.data.polygons) > max_polys:
+        dec = master.modifiers.new('Dec', 'DECIMATE')
+        dec.ratio = max_polys / len(master.data.polygons)
+        bpy.context.view_layer.objects.active = master
+        bpy.ops.object.modifier_apply(modifier='Dec')
+    return master
 
 
 # ---------- 1. Gemeinsame wiederverwendbare Möbel-/Technik-Module ----------
@@ -388,10 +442,10 @@ def baue_klinik(mats):
         bevel=0.015, bevel_seg=1,
     )
 
-    # --- C. Notaufnahme-Vordach (Südwestfront -Y) ---
+    # --- C. Notaufnahme-Vordach (Südwestfront -Y, X = -27.5..-5.0, lässt X = -5..+5 frei für Klinik-RZ!) ---
     bm_not = bmesh.new()
     # Vorfahrt-Belag & Bordstein
-    box_minmax_bm(bm_not, -27.5, -2.0, -13.0, -0.5, 0.0, 0.08, mat_idx=5)
+    box_minmax_bm(bm_not, -27.5, -5.0, -13.0, -0.5, 0.0, 0.08, mat_idx=5)
     box_minmax_bm(bm_not, -25.0, -5.0, -2.6, -0.5, 0.08, 0.22, mat_idx=4)
     # Auskragendes weißes Vordach mit roter Notaufnahme-Blende & Glasdachfeld
     box_minmax_bm(bm_not, -24.5, -5.5, -10.8, -0.5, 4.15, 4.75, mat_idx=0)
@@ -481,9 +535,14 @@ def baue_klinik(mats):
         bevel=0.015, bevel_seg=1,
     )
 
-    # --- E. Innenausstattung EG-Flügel: Personalumkleide (Spinde + Bänke) & Schließfachanlage ---
+    # --- E. Innenausstattung EG-Flügel: Personalumkleide (echte SCHÄFER BA26 Spinde) & Schließfachanlage ---
     z_fl = 0.16
-    spind_master = _erstelle_spind_block_master('klinik_spind_00', col, mats, abteile=3, abteil_b=0.40, tiefe=0.50, hoehe=1.80)
+    spind_master = _lade_sammlung_kompakt_master(
+        PRODUKTE_REAL_BLEND, 'prod_spind_ba26_grau', 'klinik_spind_00', col,
+        offsets_x=(0.0,), max_polys=14000,
+    )
+    if spind_master is None:
+        spind_master = _erstelle_spind_block_master('klinik_spind_00', col, mats, abteile=3, abteil_b=0.40, tiefe=0.50, hoehe=1.80)
     spind_master.location = Vector((6.5, -14.85, z_fl))
     spind_master.rotation_euler = Euler((0, 0, math.pi), 'XYZ')  # Türen blicken in den Raum (+Y)
 
@@ -577,6 +636,65 @@ def baue_klinik(mats):
         'dach_klinik_fluegel_decke', bm_dach, col,
         materialien=[mats['putz_weiss'], mats['kies_dach'], mats['alu_silber'], mats['glas_milch']],
         parent=dach_empty, ursprung_welt=(17.5, -8.0, 3.80), bevel=0.025, bevel_seg=1,
+    )
+
+    # --- G. KLINIK-RECHENZENTRUM (X = -5.0..+5.0, Y = -12.5..-0.5, Z = 0..3.8 m) mit abnehmbarem Dach `dach_klinik_rz` ---
+    bm_krz = bmesh.new()
+    rx0, rx1, ry0, ry1 = -5.0, 5.0, -12.5, -0.5
+    box_minmax_bm(bm_krz, rx0 - 0.05, rx1 + 0.05, ry0 - 0.05, ry1 + 0.05, 0.0, 0.14, mat_idx=4)
+    box_minmax_bm(bm_krz, rx0 + 0.24, rx1 - 0.24, ry0 + 0.24, ry1 - 0.12, 0.14, 0.24, mat_idx=3)
+    # Schnittwände West, Süd (-Y mit Sichtfenster zum Kaltgang!), Ost, Nord mit dunkler Schnittkappe
+    box_minmax_bm(bm_krz, rx0, rx0 + 0.26, ry0, ry1, 0.10, 3.60, mat_idx=0)
+    box_minmax_bm(bm_krz, rx1 - 0.26, rx1, ry0, ry1, 0.10, 3.60, mat_idx=0)
+    box_minmax_bm(bm_krz, rx0, rx1, ry1 - 0.22, ry1, 0.10, 3.60, mat_idx=0)
+    box_minmax_bm(bm_krz, rx0, rx1, ry0, ry0 + 0.26, 0.10, 1.15, mat_idx=0)
+    box_minmax_bm(bm_krz, rx0, rx1, ry0, ry0 + 0.26, 2.95, 3.60, mat_idx=0)
+    box_minmax_bm(bm_krz, rx0 + 0.8, rx1 - 0.8, ry0 + 0.08, ry0 + 0.18, 1.15, 2.95, mat_idx=1)
+    box_minmax_bm(bm_krz, rx0, rx1, ry0, ry0 + 0.26, 3.60, 3.64, mat_idx=5)
+    box_minmax_bm(bm_krz, rx0, rx0 + 0.26, ry0, ry1, 3.60, 3.64, mat_idx=5)
+    # Verglaste Kaltgang-Einhausung + blauer IT-Bodenleitstreifen + Überkopfkabelpritsche & Kälterohre + NOC-Pult
+    box_minmax_bm(bm_krz, -0.95, 0.95, -9.6, -2.6, 0.235, 0.25, mat_idx=6)
+    box_minmax_bm(bm_krz, -0.98, 0.98, -9.6, -9.54, 0.24, 2.38, mat_idx=1)
+    box_minmax_bm(bm_krz, -0.98, 0.98, -2.66, -2.6, 0.24, 2.38, mat_idx=1)
+    box_minmax_bm(bm_krz, -0.98, 0.98, -9.6, -2.6, 2.36, 2.42, mat_idx=1)
+    box_minmax_bm(bm_krz, -3.5, 3.5, -10.4, -10.0, 2.55, 2.65, mat_idx=6)
+    box_minmax_bm(bm_krz, -4.3, -2.9, -11.4, -9.8, 0.24, 1.05, mat_idx=0)
+    neues_mesh_objekt(
+        'klinik_rz_bau', bm_krz, col,
+        materialien=[mats['putz_weiss'], mats['glas_klar'], mats['wand_innen'],
+                     mats['boden_klinik'], mats['beton_sicht'], mats['wand_schnitt'], mats['schaefer_blau']],
+        bevel=0.012, bevel_seg=1,
+    )
+
+    # 8 echte SCHÄFER IS-1 Server- & Netzwerkracks aus rechenzentrum.blend
+    rz_srv_m = _lade_sammlung_kompakt_master(RZ_BLEND, 'rack_is1_server', 'klinik_rz_rack_00', col, offsets_x=(0.0,), max_polys=8000)
+    if rz_srv_m is not None:
+        rz_srv_m.location = Vector((-1.65, -8.5, 0.24))
+        rz_srv_m.rotation_euler = Euler((0, 0, -math.pi / 2), 'XYZ')
+        rz_idx = 1
+        for ry_r in (-8.5, -6.9, -5.3, -3.7):
+            for rx_r, rot_r in ((-1.65, -math.pi / 2), (1.65, math.pi / 2)):
+                if rz_idx == 1 and ry_r == -8.5 and rx_r < 0:
+                    continue
+                instanz(f'klinik_rz_rack_{rz_idx:02d}', rz_srv_m, col, loc=(rx_r, ry_r, 0.24), rot=(0, 0, rot_r))
+                rz_idx += 1
+    else:
+        for i, (rx_r, ry_r, rot_r) in enumerate([
+            (-1.65, -8.5, -math.pi / 2), (-1.65, -6.9, -math.pi / 2), (-1.65, -5.3, -math.pi / 2), (-1.65, -3.7, -math.pi / 2),
+            (1.65, -8.5, math.pi / 2), (1.65, -6.9, math.pi / 2), (1.65, -5.3, math.pi / 2), (1.65, -3.7, math.pi / 2),
+        ]):
+            _erstelle_netzwerkrack(f'klinik_rz_rack_{i:02d}', col, mats, loc=(rx_r, ry_r, 0.24), rot_z=rot_r)
+
+    dach_rz_empty = leeres_objekt('dach_klinik_rz', col, loc=(0.0, -6.5, 3.65), abnehmbar=True)
+    bm_drz = bmesh.new()
+    box_minmax_bm(bm_drz, rx0 - 0.10, rx1 + 0.10, ry0 - 0.10, ry1 + 0.05, 3.62, 3.92, mat_idx=0)
+    box_minmax_bm(bm_drz, rx0 + 0.3, rx1 - 0.3, ry0 + 0.3, ry1 - 0.25, 3.90, 4.02, mat_idx=1)
+    box_minmax_bm(bm_drz, -2.6, 2.6, -9.2, -5.0, 4.02, 5.15, mat_idx=2)
+    box_minmax_bm(bm_drz, -2.2, 2.2, -9.25, -9.18, 4.35, 4.55, mat_idx=3)
+    neues_mesh_objekt(
+        'dach_klinik_rz_decke', bm_drz, col,
+        materialien=[mats['putz_weiss'], mats['kies_dach'], mats['alu_silber'], mats['schaefer_blau']],
+        parent=dach_rz_empty, ursprung_welt=(0.0, -6.5, 3.65), bevel=0.02, bevel_seg=1,
     )
 
     zentriere_sammlung_auf_boden(col, x_mitte=True, y_mitte=True)

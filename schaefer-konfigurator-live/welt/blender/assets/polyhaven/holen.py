@@ -52,13 +52,18 @@ LISTE = [
     # Dächer
     ('clay_roof_tiles', 'tex', '2k'), ('clay_roof_tiles_02', 'tex', '2k'), ('clay_roof_tiles_03', 'tex', '2k'),
     ('ceramic_roof_01', 'tex', '2k'), ('bitumen', 'tex', '2k'), ('box_profile_metal_sheet', 'tex', '2k'),
-    # Fassaden
+    # Fassaden & Architektur
     ('beige_wall_001', 'tex', '2k'), ('beige_wall_002', 'tex', '2k'), ('painted_plaster_wall', 'tex', '2k'),
     ('grey_plaster', 'tex', '2k'), ('clay_plaster', 'tex', '2k'), ('brick_wall_001', 'tex', '2k'),
     ('brick_wall_003', 'tex', '2k'), ('red_brick_03', 'tex', '2k'), ('concrete_tile_facade', 'tex', '2k'),
-    ('concrete_panels', 'tex', '2k'),
-    # Bäume
+    ('concrete_panels', 'tex', '2k'), ('oak_wood_planks', 'tex', '2k'), ('slate_driveway', 'tex', '2k'),
+    ('slate_floor', 'tex', '2k'), ('marble_01', 'tex', '2k'), ('roof_slates_02', 'tex', '2k'),
+    # Bäume, echtes 3D-Gras & Pflanzen
     ('fir_tree_01', 'model', '1k'), ('pine_tree_01', 'model', '1k'),
+    ('grass_medium_01', 'model', '1k'), ('grass_medium_02', 'model', '1k'),
+    ('grass_bermuda_01', 'model', '1k'), ('shrub_01', 'model', '1k'),
+    ('shrub_02', 'model', '1k'), ('flower_gazania', 'model', '1k'),
+    ('potted_plant_01', 'model', '1k'),
 ]
 KARTEN = {'Diffuse': 'diff', 'nor_gl': 'nor', 'Rough': 'rough', 'AO': 'ao', 'Displacement': 'disp'}
 

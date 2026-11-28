@@ -260,8 +260,8 @@ def rendere_alle_vorschauen(vorschau_dir, nur_filter=None, samples=48):
         _erstelle_boden(hilfe_col, mat_platz, groesse=600.0)
         _sammlung_einblenden('klinik')
         _setze_abnehmbar_sichtbar('klinik', False)
-        # Kamera ca. 36 m entfernt auf den 25×15 m EG-Flügel (Mitte bei ca. X=+17.5, Y=-8.0)
-        _erstelle_kamera(hilfe_col, pos=(30.0, -34.0, 24.5), ziel=(17.2, -7.8, 1.4), brennweite=42.0)
+        # Kamera ca. 40 m entfernt auf Klinik-RZ (X=0) + 25×15 m EG-Flügel (X=+17.5)
+        _erstelle_kamera(hilfe_col, pos=(20.0, -40.0, 27.0), ziel=(9.5, -7.5, 1.4), brennweite=38.0)
         _rendere_bild(os.path.join(vorschau_dir, '04_klinik_aufschnitt.png'))
         _setze_abnehmbar_sichtbar('klinik', True)
 

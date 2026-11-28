@@ -10,15 +10,15 @@
 # =====================================================================
 
 # ---------- 1. Licht ----------
-SONNE_HOEHE = 47.9        # Grad über dem Horizont (= Sonnenstand im Himmels-HDRI)
-SONNE_DREHUNG = 212.0     # Richtung zur Sonne (0 = Norden, im Uhrzeigersinn) – Südwesten
-SONNE_STAERKE = 3.1
+SONNE_HOEHE = 32.0        # Grad über dem Horizont (warmes Nachmittagslicht für tiefe architektonische Schatten)
+SONNE_DREHUNG = 225.0     # Richtung zur Sonne (0 = Norden, im Uhrzeigersinn) – Südwesten
+SONNE_STAERKE = 3.4
 HIMMEL_STAERKE = 1.0
 HIMMEL_HDRI = 'kloofendal_48d_partly_cloudy_puresky'   # Poly Haven (assets/polyhaven/holen.py)
 HIMMEL_KAPPE = 40.0       # Sonnenscheibe im HDRI kappen (die Lampe macht die Schatten)
-BELICHTUNG = 0.08
-DUNST = 0.3
-DUNST_FARBE = '#d3e2ef'
+BELICHTUNG = 0.04
+DUNST = 0.24
+DUNST_FARBE = '#dce4ec'
 
 # ---------- 2. Bestückung ----------
 BESTUECKUNG = {
@@ -49,6 +49,13 @@ BESTUECKUNG = {
         ('lkw_sattelzug_be', -52, 10, 0, {'id': 'lkw1'}),
         ('transporter', 20, -38, 0, {'id': 'van'}),
     ] + [(f'pkw_{1 + i % 4}', -40 + i * 3.0, -46, 0, {'id': f'pkw{i}'}) for i in range(14)],
+    'villen': [
+        ('villa_horizon', 0, 24, 0, {'echt': True, 'id': 'horizon'}),
+        ('villa_atrium', -44, 24, 0, {'id': 'atrium_nw'}),
+        ('villa_cantilever', 44, 24, 0, {'id': 'cantilever_no'}),
+        ('villa_hang', -36, -24, 180, {'id': 'hang_sw'}),
+        ('villa_pavillon', 36, -24, 180, {'id': 'pavillon_so'}),
+    ] + [(f'mensch_{1 + i % 6}', -32 + i * 16, 4.8 if i % 2 == 0 else -4.8, i * 67, {'id': f'bewohner{i}'}) for i in range(5)],
     'rechenzentrum': [
         ('rz_gebaeude', 0, 8, 0, {'echt': True, 'id': 'rz'}),
     ] + [('rack_colocation', 7.4, 8 - 1.6 + i * 0.82, 90, {'id': f'colo{i}', 'z': 0.62}) for i in range(5)] + [
@@ -80,7 +87,7 @@ BESTUECKUNG = {
         ('buero_1', 125, 76, 0, {'echt': True, 'id': 'buero1'}),
         ('hotel', 172, 100, 0, {'id': 'hotel'}), ('mfh_2', -160, 102, 0, {'id': 'mfh_n1'}), ('mfh_1', 110, 108, 0, {'id': 'mfh_n2'}),
         ('mfh_3', 176, 56, 0, {'id': 'mfh_f2'}), ('mfh_5', -90, 102, 0, {'id': 'mfh_f3'}), ('mfh_5', 25, 106, 0, {'id': 'mfh_f4'}),
-        ('schule', -150, 0, 0, {'id': 'schule'}),
+        ('schule', -150, 0, 0, {'echt': True, 'id': 'schule'}),
         ('buero_3', 85, 5, 0, {'id': 'buero3'}),
         ('mfh_4', 152, 5, 90, {'id': 'mfh_o1'}),
         ('mfh_5', -92, 5, 90, {'id': 'mfh_f1'}),
@@ -152,6 +159,10 @@ FLAECHEN = {
         (-210, -110, 210, -62, 'asphalt'),         # Parkplatz
         (30, -60, 210, 60, 'rasen'),               # Festwiese
     ],
+    'villen': [
+        (-76, -6.5, 76, -3.5, 'pflaster'),         # Gehweg Südseite Villenstraße
+        (-76, 3.5, 76, 6.5, 'pflaster'),           # Gehweg Nordseite Villenstraße
+    ],
 }
 
 # ---------- 3. Wohngebiete ----------
@@ -174,10 +185,14 @@ WOHNGEBIETE = [
 # Innenstadt und Gewerbe: (Sammlung, x, y, Drehung°) in Weltkoordinaten
 STADTBILD = [
     # Gewerbe an der Autobahn
-    ('fabrik', -560, -262, 0), ('logistik', -820, -258, 0), ('buero_3', -380, -262, 90), ('feuerwehr', -240, -272, 0),
+    ('fabrik', -560, -262, 0), ('logistik', -820, -258, 0), ('buero_3', -380, -262, 90), ('feuerwehr', 460, -270, 0),
     ('supermarkt', 170, -278, 0), ('tankstelle', 330, -274, 0), ('fabrik', 960, -250, 0), ('buero_2', 1040, -180, 0),
+    # 3 Architektur-Leuchtturmprojekte
+    ('arch_wellen_museum', 660, 295, -8),
+    ('arch_helix_turm', 920, 680, 0),
+    ('arch_innovations_bruecke', -80, -255, 0),
     # Seeviertel: Skyline am Ufer
-    ('turm_dreh', 900, 705, 0), ('turm_glas_1', 965, 660, 0), ('turm_glas_2', 1035, 695, 0), ('wohnturm_balkon', 838, 655, 0),
+    ('turm_glas_1', 965, 660, 0), ('turm_glas_2', 1035, 695, 0), ('wohnturm_balkon', 838, 655, 0),
     ('kulturzentrum', 1115, 700, -8), ('pavillon_glas', 990, 738, 0), ('bueroriegel_design', 790, 592, 0),
     ('wohnturm_balkon', 1180, 640, 15), ('turm_glas_1', 720, 715, 0),
     # Bahnhof zwischen Hauptstraße und Gleisen
@@ -195,16 +210,20 @@ MENSCHEN = 160
 BRUECKEN_DESIGN = [(420, 208, 0), (-200, 200, 0)]
 # Lücken in Bezirken mit Gebäuden schließen: Bezirk → (Bausteine, höchstens, Mindestabstand m)
 BEZIRKSBEBAUUNG = {
-    'stadt': ([f'altbau_{i}' for i in range(1, 11)] + ['neubau_1', 'neubau_2', 'buero_glas_1', 'buero_glas_2']
-              + ['geschaeftshaus_1', 'geschaeftshaus_2', 'geschaeftshaus_3', 'eckhaus', 'buero_2', 'hotel'], 90, 2.0),
+    'stadt': (['modern_mfh_1', 'modern_mfh_2', 'modern_mfh_3', 'modern_mfh_4',
+               'modern_eckhaus_1', 'modern_buero_1', 'buero_glas_1', 'buero_glas_2',
+               'modern_mfh_2', 'modern_mfh_3', 'modern_buero_1']
+              + [f'altbau_{i}' for i in range(1, 6)]
+              + ['geschaeftshaus_1', 'geschaeftshaus_2', 'hotel'], 90, 2.0),
 }
-BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35, 'betrieb': 0.45, 'rechenzentrum': 0.4}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
+BEZIRKSGRUEN = {'stadt': 0.65, 'stadion': 0.45, 'brauerei': 0.5, 'chemie': 0.35, 'betrieb': 0.45, 'rechenzentrum': 0.4, 'villen': 0.55}   # Menschen auf Plätzen und an Eingängen der Bezirke (zufällig, fester Seed)
 
 # ---------- 4. Ansichten ----------
 ANSICHTEN = {
     'uebersicht':    {'ziel': (40, 190, 0), 'azimut': 40, 'neigung': 26, 'entfernung': 2050, 'brennweite': 34},
     'werk':          {'ziel': (-635, -62, 4), 'azimut': 14, 'neigung': 47, 'entfernung': 265, 'brennweite': 40},
     'betrieb':       {'ziel': (-338, -73, 2), 'azimut': 14, 'neigung': 50, 'entfernung': 112, 'brennweite': 40},
+    'villen':        {'ziel': (-240, -236, 3), 'azimut': 18, 'neigung': 38, 'entfernung': 105, 'brennweite': 42},
     'rechenzentrum': {'ziel': (-276, 383, 1), 'azimut': 12, 'neigung': 54, 'entfernung': 108, 'brennweite': 40},
     'brauerei':      {'ziel': (-558, 392, 4), 'azimut': 14, 'neigung': 50, 'entfernung': 140, 'brennweite': 40},
     'chemie':        {'ziel': (390, 391, 6), 'azimut': 8, 'neigung': 47, 'entfernung': 140, 'brennweite': 40},
@@ -222,6 +241,7 @@ ANSICHTEN = {
 ANKER = {
     'uebersicht': [
         ('werk', {'bezirk': 'werk', 'dz': 30}), ('betrieb', {'bezirk': 'betrieb', 'dz': 22}),
+        ('villen', {'bezirk': 'villen', 'dz': 18}),
         ('rechenzentrum', {'bezirk': 'rechenzentrum', 'dz': 22}), ('brauerei', {'bezirk': 'brauerei', 'dz': 26}),
         ('chemie', {'bezirk': 'chemie', 'dz': 34}), ('stadt', {'bezirk': 'stadt', 'dz': 40}),
         ('logistik', {'bezirk': 'logistik', 'dz': 40}), ('windpark', {'objekte': 'wind1__*', 'dz': -75}),
@@ -237,13 +257,18 @@ ANKER = {
         ('versand', {'objekte': 'werk_lkw[12]', 'dz': 1.0}),
     ],
     'betrieb': [
-        ('umkleide', {'objekte': 'betrieb_fabrik__umkleide_spinde_*korpus*'}),
+        ('umkleide', {'objekte': 'betrieb_fabrik__umkleide_spind*'}),
         ('werkstatt', {'objekte': 'betrieb_fabrik__werkstatt_wzschrank_*korpus*'}),
         ('umweltschrank', {'objekte': 'betrieb_fabrik__werkstatt_umweltschrank_*korpus*'}),
-        ('montage', {'objekte': 'betrieb_fabrik__werkstatt_werkbank_*platte*'}),
-        ('technikraum', {'objekte': 'betrieb_fabrik__technik_rack_*'}),
+        ('montage', {'objekte': 'betrieb_fabrik__werkstatt_ast31*'}),
+        ('technikraum', {'objekte': 'betrieb_fabrik__technik_*'}),
+        ('lochblechlinie', {'objekte': 'betrieb_fabrik__maschine_lochblech_band*', 'dz': 1.2}),
         ('buero', {'objekte': 'betrieb_fabrik__buero_schreibtisch*'}),
         ('microdc', {'objekte': 'betrieb_microdc__*'}),
+    ],
+    'villen': [
+        ('netzwerkbox', {'objekte': 'villen_horizon__villa_nt_box*', 'dz': 0.8}),
+        ('lochblech', {'objekte': 'villen_horizon__villa_lochblech*', 'dz': 1.0}),
     ],
     'rechenzentrum': [
         ('rackreihe', {'objekte': 'rechenzentrum_rz__rz_rack_p2*'}),
@@ -256,6 +281,7 @@ ANKER = {
     ],
     'brauerei': [
         ('keglager', {'objekte': 'brauerei_brauerei__keghalle_pal*'}),
+        ('ibc', {'objekte': 'brauerei_brauerei__brauerei_ibc*'}),
         ('biergarten', {'objekte': 'brauerei_biergarten', 'dz': 3}),
         ('lkw', {'objekte': 'brauerei_lkw1', 'dz': 4.5}),
     ],
@@ -266,6 +292,8 @@ ANKER = {
     ],
     'stadt': [
         ('klinik', {'objekte': 'stadt_klinik__klinik_spind*'}),
+        ('klinik_rz', {'objekte': 'stadt_klinik__klinik_rz_rack*'}),
+        ('schule', {'objekte': 'stadt_schule__schule_spind*'}),
         ('sporthalle', {'objekte': 'stadt_sporthalle__*spind*'}),
         ('schwimmbad', {'objekte': 'stadt_schwimmbad__*spind*'}),
         ('wohnhaus', {'objekte': 'stadt_wohnhaus__*', 'dz': 2}),

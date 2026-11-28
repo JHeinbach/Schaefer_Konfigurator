@@ -38,6 +38,7 @@ LIVE_ROOT = ASSET_DIR.parents[3]
 IMG_DIR = LIVE_ROOT / "public" / "assets" / "img"
 BLEND_PATH = ASSET_DIR / "betrieb.blend"
 VORSCHAU_DIR = ASSET_DIR / "vorschau"
+PRODUKTE_REAL_BLEND = ASSET_DIR.parent / "produkte_real" / "produkte_real.blend"
 
 LOGO_BE_PATH = IMG_DIR / "schaefer-betriebseinrichtungen-logo.png"
 LOGO_ZEICHEN_PATH = IMG_DIR / "schaefer-zeichen-180.png"
@@ -1778,10 +1779,57 @@ def build_forklift(col: bpy.types.Collection, location: tuple[float, float, floa
     return root
 
 
+def append_produkte_real_Protos(names: tuple[str, ...]) -> dict[str, list[bpy.types.Object]]:
+    """Lädt echte detaillierte SCHÄFER CAD-Produkt-Prototypen aus produkte_real.blend."""
+    out: dict[str, list[bpy.types.Object]] = {}
+    if not PRODUKTE_REAL_BLEND.exists():
+        return out
+    with bpy.data.libraries.load(str(PRODUKTE_REAL_BLEND), link=False) as (src, dst):
+        dst.collections = [n for n in names if n in src.collections]
+    for c in dst.collections:
+        out[c.name] = [o for o in c.all_objects if o.type == "MESH"]
+    return out
+
+
+def place_real_proto(objs: list[bpy.types.Object], dst_col: bpy.types.Collection, prefix: str,
+                     loc: tuple[float, float, float], rot_z: float = 0.0, scale: float = 1.0) -> list[bpy.types.Object]:
+    placed = []
+    ca, sa = math.cos(rot_z), math.sin(rot_z)
+    for idx, src in enumerate(objs):
+        dup = bpy.data.objects.new(f"{prefix}_{idx:02d}", src.data)
+        lx, ly, lz = src.location.x * scale, src.location.y * scale, src.location.z * scale
+        dup.location = (loc[0] + ca * lx - sa * ly, loc[1] + sa * lx + ca * ly, loc[2] + lz)
+        dup.rotation_euler = (src.rotation_euler.x, src.rotation_euler.y, src.rotation_euler.z + rot_z)
+        dup.scale = (src.scale.x * scale, src.scale.y * scale, src.scale.z * scale)
+        for s_idx, slot in enumerate(src.material_slots):
+            if slot.link == "OBJECT":
+                dup.material_slots[s_idx].link = "OBJECT"
+                dup.material_slots[s_idx].material = slot.material
+        dst_col.objects.link(dup)
+        placed.append(dup)
+    return placed
+
+
+def cleanup_imported_collections(names: tuple[str, ...]) -> None:
+    """Entfernt temporäre Import-Sammlungen restlos vor pruefen.py."""
+    for name in names:
+        c = bpy.data.collections.get(name)
+        if not c:
+            continue
+        for o in list(c.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.collections.remove(c)
+
+
 def build_fabrik() -> bpy.types.Collection:
     """7. Kundenbetrieb `fabrik` (70 × 40 m Halle, 9 m Traufe + 2-gesch. Bürotrakt + Außenanlage + 5 Zonen + 2 abnehmbare Dächer)."""
     col = get_or_create_collection("fabrik")
     props = build_fabrik_props_prototypes()
+    real_names = (
+        "prod_spind_ba26_blau", "prod_spind_ba26_offen",
+        "prod_ast31_real", "prod_nt_box_real", "prod_lochblech_gehaeuse",
+    )
+    real_protos = append_produkte_real_Protos(real_names)
 
     HX0, HX1 = -35.0, 35.0
     HY0, HY1 = -12.0, 28.0
@@ -1854,16 +1902,7 @@ def build_fabrik() -> bpy.types.Collection:
         location=(HX1 + 1.45, 10.0, 0.04),
     )
 
-    # Bäume (Instanzen)
-    for i, (tx, ty, sc) in enumerate([
-        (-44.0, -26.0, 1.05), (-44.5, -6.0, 0.95), (-44.0, 16.0, 1.10),
-        (44.5, -6.0, 1.00), (44.5, 22.0, 1.05), (-24.0, 32.0, 1.00), (12.0, 32.0, 1.12),
-    ]):
-        t_obj = bpy.data.objects.new(f"baum_{i + 1:02d}", props["mesh_baum"])
-        t_obj.location = (tx, ty, 0.06)
-        t_obj.rotation_euler = (0.0, 0.0, i * 1.1)
-        t_obj.scale = (sc, sc, sc)
-        col.objects.link(t_obj)
+    # (Kugelbäume entfernt – echte Bäume & Vegetation werden stadtweit über realgras/baeume ergänzt)
 
     # --- B. Bodenplatten nach Zonen ---
     bm_fl = bmesh.new()
@@ -2064,11 +2103,16 @@ def build_fabrik() -> bpy.types.Collection:
     finish_mesh("fabrik_innenwaende", bm_iw, col, [MATS["innenwand"], MATS["wandkopf"], MATS["glas_klar"]])
 
     # --- E. ZONE a) UMKLEIDE (14 × 9.6 m, X = -34.8..-20.5, Y = -11.8..-2.2) ---
-    # 4 `spind_reihe`-Instanzen sauber angeordnet (genug Abstand zur Südwand für freien 55°-Einblick!)
-    place_collection_linked("spind_reihe", col, "umkleide_spinde_1", (-31.4, -8.8, Z_BODEN + 0.016), rot_z=0.0)
-    place_collection_linked("spind_reihe", col, "umkleide_spinde_2", (-26.4, -8.8, Z_BODEN + 0.016), rot_z=0.0)
-    place_collection_linked("spind_reihe", col, "umkleide_spinde_3", (-31.4, -5.4, Z_BODEN + 0.016), rot_z=0.0)
-    place_collection_linked("spind_reihe", col, "umkleide_spinde_4", (-26.4, -5.4, Z_BODEN + 0.016), rot_z=0.0)
+    # Echte detaillierte SCHÄFER BA26 Spinde (inkl. offenem Spind mit Sicherheitsweste & Helm!)
+    if "prod_spind_ba26_blau" in real_protos:
+        row_coords = [(-32.2, -8.8), (-27.4, -8.8), (-32.2, -5.4), (-27.4, -5.4)]
+        for r_i, (rx, ry) in enumerate(row_coords):
+            for k in range(4):
+                proto_key = "prod_spind_ba26_offen" if (r_i == 0 and k == 2 and "prod_spind_ba26_offen" in real_protos) else "prod_spind_ba26_blau"
+                place_real_proto(real_protos[proto_key], col, f"umkleide_spind_real_{r_i}_{k}", (rx + k * 0.92, ry, Z_BODEN + 0.016), rot_z=0.0)
+    else:
+        for i, loc in enumerate([(-31.4, -8.8), (-26.4, -8.8), (-31.4, -5.4), (-26.4, -5.4)]):
+            place_collection_linked("spind_reihe", col, f"umkleide_spinde_{i + 1}", (*loc, Z_BODEN + 0.016), rot_z=0.0)
 
     # 2 Schließfachanlagen am Eingang der Umkleide
     place_collection_linked("schliessfach", col, "umkleide_fach_1", (-21.05, -6.5, Z_BODEN + 0.016), rot_z=-math.pi / 2.0)
@@ -2087,9 +2131,13 @@ def build_fabrik() -> bpy.types.Collection:
     finish_mesh("umkleide_waschbereich", bm_wb, col, [MATS["keramik"], MATS["chrom"], MATS["spiegel"], MATS["korpus_innen"], MATS["anthrazit_metall"]])
 
     # --- F. ZONE b) WERKSTATT (21 × 12.6 m, X = -20.5..+0.5, Y = -11.8..+0.8) ---
-    # 4 Werkbänke in Reihe (leicht weiter nördlich Y = -5.4 → voll sichtbar aus 55°!)
-    for i, wx in enumerate([-17.2, -13.6, -10.0, -6.4]):
-        place_collection_linked("werkbank", col, f"werkstatt_werkbank_{i + 1}", (wx, -5.4, Z_BODEN + 0.016), rot_z=0.0)
+    # 4 echte SCHÄFER AST 31 Arbeitstische in Reihe!
+    if "prod_ast31_real" in real_protos:
+        for i, wx in enumerate([-17.2, -13.6, -10.0, -6.4]):
+            place_real_proto(real_protos["prod_ast31_real"], col, f"werkstatt_ast31_{i + 1}", (wx, -5.4, Z_BODEN + 0.016), rot_z=0.0)
+    else:
+        for i, wx in enumerate([-17.2, -13.6, -10.0, -6.4]):
+            place_collection_linked("werkbank", col, f"werkstatt_werkbank_{i + 1}", (wx, -5.4, Z_BODEN + 0.016), rot_z=0.0)
 
     # 3 Werkzeugschränke an der Nordwand
     for i, sx in enumerate([-18.8, -17.6, -16.4]):
@@ -2203,16 +2251,100 @@ def build_fabrik() -> bpy.types.Collection:
     # Gabelstapler im Hauptfahrweg
     build_forklift(col, (7.0, -2.2, Z_BODEN), rot_z=math.radians(-165))
 
-    # Gelber Hallenkran (Nordbereich, blockiert Sicht auf Werkstatt/Umkleide nicht)
+    # --- G2. AUTOMATISIERTE SCHÄFER-LOCHBLECH-FERTIGUNGSLINIE (animiert in rendern.py!) ---
+    # Line entlang Y = +13.5, X = -27..+16: Coil-Haspel → Stanzpresse → Roboter 1 → Abkantpresse → Rollenband mit Lochblechgehäusen → Roboter 2
+    bm_base = bmesh.new()
+    # Gestell Abwickelhaspel (-26.5, 13.5)
+    bm_add_box(bm_base, (2.2, 2.0, 1.45), (-26.5, 13.5, Z_BODEN + 0.72), bevel=0.02, mat_idx=0)
+    # C-Gestell CNC-Lochblech-Stanzpresse (-18.5, 13.5)
+    bm_add_box(bm_base, (5.2, 3.2, 1.05), (-18.5, 13.5, Z_BODEN + 0.52), bevel=0.02, mat_idx=0)
+    bm_add_box(bm_base, (4.8, 2.6, 2.55), (-18.5, 14.1, Z_BODEN + 2.25), bevel=0.03, mat_idx=2)
+    bm_add_box(bm_base, (4.9, 2.7, 0.25), (-18.5, 14.1, Z_BODEN + 3.45), bevel=0.015, mat_idx=1)
+    bm_add_box(bm_base, (0.55, 0.28, 0.45), (-16.2, 11.75, Z_BODEN + 1.55), bevel=0.01, mat_idx=3)
+    # Gestell Abkantpresse (-6.5, 13.5)
+    bm_add_box(bm_base, (4.6, 2.2, 1.05), (-6.5, 13.5, Z_BODEN + 0.52), bevel=0.02, mat_idx=0)
+    bm_add_box(bm_base, (4.4, 1.6, 2.10), (-6.5, 14.0, Z_BODEN + 2.05), bevel=0.025, mat_idx=2)
+    bm_add_box(bm_base, (4.5, 1.7, 0.22), (-6.5, 14.0, Z_BODEN + 3.05), bevel=0.012, mat_idx=1)
+    # Durchgehendes Rollenförderband (X = -2.0..+15.0, Y = 13.5, Z = 0.88 m)
+    bm_add_box(bm_base, (17.2, 1.18, 0.16), (6.5, 13.5, Z_BODEN + 0.80), bevel=0.01, mat_idx=0)
+    for lx in range(-1, 16, 2):
+        bm_add_box(bm_base, (0.10, 1.08, 0.72), (float(lx), 13.5, Z_BODEN + 0.36), mat_idx=0)
+    for rx_idx in range(34):
+        bm_add_cyl(bm_base, radius=0.032, depth=1.06, center=(-1.8 + rx_idx * 0.50, 13.5, Z_BODEN + 0.90), segs=10, mat_idx=4, rot_euler=(math.pi / 2, 0.0, 0.0))
+    # Sockel der 2 Schwenkarmroboter (-12.5, 10.6) und (+16.4, 11.5)
+    for rx, ry in ((-12.5, 10.6), (16.4, 11.5)):
+        bm_add_cyl(bm_base, radius=0.45, depth=0.65, center=(rx, ry, Z_BODEN + 0.32), segs=16, mat_idx=0)
+        bm_add_cyl(bm_base, radius=0.32, depth=0.14, center=(rx, ry, Z_BODEN + 0.68), segs=16, mat_idx=1)
+    finish_mesh(
+        "fabrik_lochblech_linie_gestelle", bm_base, col,
+        [MATS["anthrazit_metall"], MATS["schaefer_blau_akzent"], MATS["fassade_weiss"], MATS["screen_ui"], MATS["alu_silber"]],
+    )
+
+    # Animierbare Maschinengruppen (werden über Namespräfix `maschine_*` von rendern.py im 12s-Takt angetrieben!)
+    bm_h = bmesh.new()
+    bm_add_cyl(bm_h, radius=0.82, depth=1.25, center=(0.0, 0.0, 0.0), segs=24, mat_idx=0)
+    bm_add_cyl(bm_h, radius=0.35, depth=1.35, center=(0.0, 0.0, 0.0), segs=16, mat_idx=1)
+    finish_mesh("maschine_haspel_dreh_x", bm_h, col, [MATS["verzinkt"], MATS["schaefer_blau_akzent"]],
+                location=(-26.5, 13.5, Z_BODEN + 1.55), smooth=True)
+
+    bm_pr = bmesh.new()
+    bm_add_box(bm_pr, (3.6, 1.2, 0.65), (0.0, 0.0, 0.0), bevel=0.02, mat_idx=0)
+    for sx in (-1.2, -0.4, 0.4, 1.2):
+        bm_add_cyl(bm_pr, radius=0.08, depth=0.35, center=(sx, 0.0, -0.45), segs=12, mat_idx=1)
+    finish_mesh("maschine_presse_hub_z", bm_pr, col, [MATS["schaefer_blau_akzent"], MATS["stahl_dunkel"]],
+                location=(-18.5, 13.5, Z_BODEN + 1.95))
+
+    bm_sc = bmesh.new()
+    bm_add_box(bm_sc, (3.2, 1.1, 0.015), (0.0, 0.0, 0.0), mat_idx=0)
+    finish_mesh("maschine_presse_schieb_x", bm_sc, col, [MATS["verzinkt"]], location=(-21.5, 13.5, Z_BODEN + 1.08))
+
+    bm_ab = bmesh.new()
+    bm_add_box(bm_ab, (3.8, 0.45, 0.72), (0.0, 0.0, 0.0), bevel=0.015, mat_idx=0)
+    bm_add_box(bm_ab, (3.6, 0.14, 0.25), (0.0, 0.0, -0.42), bevel=0.01, mat_idx=1)
+    finish_mesh("maschine_abkant_hub_z", bm_ab, col, [MATS["schaefer_blau_akzent"], MATS["stahl_dunkel"]],
+                location=(-6.5, 13.5, Z_BODEN + 1.85))
+
+    # 2 Gelenkarmroboter (`maschine_rob1_arm_z/_y`, `maschine_rob2_arm_z/_y`)
+    for r_i, (rx, ry) in enumerate([(-12.5, 10.6), (16.4, 11.5)], start=1):
+        turret = create_empty(f"maschine_rob{r_i}_arm_z", col, location=(rx, ry, Z_BODEN + 0.75))
+        bm_rt = bmesh.new()
+        bm_add_box(bm_rt, (0.55, 0.55, 0.55), (0.0, 0.0, 0.27), bevel=0.04, mat_idx=0)
+        rt_o = finish_mesh(f"rob{r_i}_turm", bm_rt, col, [MATS["orange_regal"]])
+        rt_o.parent = turret
+
+        arm = create_empty(f"maschine_rob{r_i}_arm_y", col, location=(0.0, 0.0, 0.48), parent=turret)
+        bm_ra = bmesh.new()
+        bm_add_box(bm_ra, (0.24, 0.24, 1.45), (0.0, 0.25, 0.72), bevel=0.03, mat_idx=0, rot_euler=(0.35, 0.0, 0.0))
+        bm_add_box(bm_ra, (0.20, 1.35, 0.20), (0.0, 1.15, 1.32), bevel=0.03, mat_idx=1)
+        bm_add_box(bm_ra, (0.55, 0.35, 0.08), (0.0, 1.85, 1.24), bevel=0.01, mat_idx=2)
+        ra_o = finish_mesh(f"rob{r_i}_ausleger", bm_ra, col, [MATS["orange_regal"], MATS["anthrazit_metall"], MATS["alu_silber"]])
+        ra_o.parent = arm
+
+    # 6 echte `prod_lochblech_gehaeuse` entlang dem Rollenband (`maschine_lochblech_band_x_01..06`)
+    if "prod_lochblech_gehaeuse" in real_protos:
+        for b_i in range(6):
+            bx = -1.2 + b_i * 2.75
+            lb_anc = create_empty(f"maschine_lochblech_band_x_{b_i + 1:02d}", col, location=(bx, 13.5, Z_BODEN + 0.94))
+            placed = place_real_proto(real_protos["prod_lochblech_gehaeuse"], col, f"band_gehaeuse_{b_i + 1:02d}", (0.0, 0.0, 0.0), rot_z=0.0, scale=0.88)
+            for po in placed:
+                po.location = (0.0, 0.0, 0.0)
+                po.parent = lb_anc
+
+    # Animierter Hallenkran (`maschine_kran_y` fährt über Nordbereich der Montagehalle!)
+    kran_anc = create_empty("maschine_kran_y", col, location=(0.0, 19.45, 7.15))
     bm_kr = bmesh.new()
-    bm_add_box(bm_kr, (68.0, 0.55, 0.65), (0.0, 18.8, 7.15), bevel=0.02, mat_idx=0)
-    bm_add_box(bm_kr, (68.0, 0.55, 0.65), (0.0, 20.1, 7.15), bevel=0.02, mat_idx=0)
-    bm_add_box(bm_kr, (2.2, 1.9, 0.55), (-5.0, 19.45, 7.62), bevel=0.02, mat_idx=1)
-    bm_add_box(bm_kr, (0.35, 0.35, 0.45), (-5.0, 19.45, 5.20), bevel=0.02, mat_idx=0)
-    bm_add_cyl(bm_kr, radius=0.02, depth=2.10, center=(-5.0, 19.45, 6.45), segs=8, mat_idx=2)
+    bm_add_box(bm_kr, (68.0, 0.55, 0.65), (0.0, -0.65, 0.0), bevel=0.02, mat_idx=0)
+    bm_add_box(bm_kr, (68.0, 0.55, 0.65), (0.0, 0.65, 0.0), bevel=0.02, mat_idx=0)
+    bm_add_box(bm_kr, (2.2, 1.9, 0.55), (-5.0, 0.0, 0.47), bevel=0.02, mat_idx=1)
+    bm_add_box(bm_kr, (0.35, 0.35, 0.45), (-5.0, 0.0, -1.95), bevel=0.02, mat_idx=0)
+    bm_add_cyl(bm_kr, radius=0.02, depth=2.10, center=(-5.0, 0.0, -0.70), segs=8, mat_idx=2)
+    kr_o = finish_mesh("montage_hallenkran", bm_kr, col, [MATS["gelb_kran"], MATS["anthrazit_metall"], MATS["stahl_dunkel"]])
+    kr_o.parent = kran_anc
+
+    bm_krs = bmesh.new()
     for kx in (HX0 + 0.55, HX1 - 0.55):
-        bm_add_box(bm_kr, (0.36, 38.6, 0.45), (kx, 8.0, 6.60), bevel=0.015, mat_idx=1)
-    finish_mesh("montage_hallenkran", bm_kr, col, [MATS["gelb_kran"], MATS["anthrazit_metall"], MATS["stahl_dunkel"]])
+        bm_add_box(bm_krs, (0.36, 38.6, 0.45), (kx, 8.0, 6.60), bevel=0.015, mat_idx=0)
+    finish_mesh("montage_kranbahn", bm_krs, col, [MATS["anthrazit_metall"]])
 
     # --- H. ZONE d) TECHNIKRAUM (4.6 × 4.6 m, X = 30.0..34.8, Y = 7.6..12.4) ---
     # Pflicht-Objekt 1: `technik_rack_ip54` (lichtgrau 600 × 600 × 2000 mm, geschlossene Tür)
@@ -2263,6 +2395,19 @@ def build_fabrik() -> bpy.types.Collection:
     bm_add_box(bm_tr, (0.18, 0.65, 0.85), (34.48, 9.6, Z_BODEN + 1.45), bevel=0.008, mat_idx=1)
     bm_add_cyl(bm_tr, radius=0.085, depth=0.52, center=(30.45, 8.2, Z_BODEN + 0.28), segs=12, mat_idx=2)
     finish_mesh("technikraum_zubehoer", bm_tr, col, [MATS["verzinkt"], MATS["korpus_lichtgrau"], MATS["rot_kiste"]])
+
+    # Echte SCHÄFER NT Box im Technikraum der Fabrik!
+    if "prod_nt_box_real" in real_protos:
+        place_real_proto(real_protos["prod_nt_box_real"], col, "technik_nt_box_real", (34.15, 11.40, Z_BODEN + 1.05), rot_z=math.pi / 2)
+
+    # SCHÄFER Lochblech-Sonnenschutzfassade am Bürotrakt-OG außen (Südfront Y = BY0 - 0.28)
+    bm_lb = bmesh.new()
+    for lx in (-29.5, -24.5, -16.5, -12.0):
+        for bx in range(7):
+            bm_add_box(bm_lb, (0.04, 0.03, 2.25), (lx - 1.2 + bx * 0.40, BY0 - 0.28, 5.55), mat_idx=0)
+        for bz in range(5):
+            bm_add_box(bm_lb, (2.6, 0.03, 0.04), (lx, BY0 - 0.28, 4.55 + bz * 0.50), mat_idx=0)
+    finish_mesh("buero_lochblech_sonnenschutz", bm_lb, col, [MATS["schaefer_blau_akzent"]])
 
     # --- I. ZONE e) BÜROTRAKT (OG sichtbar beim Dach-Abnehmen) ---
     for i, (dx, dy, rz) in enumerate([
@@ -2364,6 +2509,7 @@ def build_fabrik() -> bpy.types.Collection:
     )
     db_obj.parent = dach_buero
 
+    cleanup_imported_collections(real_names)
     return col
 
 

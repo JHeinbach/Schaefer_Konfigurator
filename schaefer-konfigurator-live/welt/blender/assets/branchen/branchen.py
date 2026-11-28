@@ -2029,14 +2029,14 @@ def build_hall_shell_and_roof(
 # ---------- 7. Sammlung 5: `brauerei` (Brauerei-Gelände ca. 70 × 50 m) ----------
 
 
-def build_brauerei(col, col_keg, col_keg_pal, M, forklift_mesh):
+def build_brauerei(col, col_keg, col_keg_pal, col_ibc, col_ibc_stapel, M, forklift_mesh):
     """
     Sammlung `brauerei` (70 × 50 m, X: -35..+35, Y: -25..+25, Boden Z = 0, Front −Y):
     - Sudhaus (Klinker + große Glasfront nach −Y + 3 sichtbare Kupfer-Sudpfannen)
     - Gär- & Lagertank-Batterie draußen (10 ZKG-Tanks, Ø 3,5 m, H 14 m, Laufsteg oben)
     - 3 schlanke Malzsilos mit Treppe & Förderbrücke
-    - Abfüll-/KEG-Halle mit abnehmbarem `dach_keghalle` (Förderstrecke, KEGs, Palettenlager, Stapler)
-    - Lkw-Rampe & großes KEG-Leergutlager im Hof
+    - Abfüll-/KEG-Halle mit abnehmbarem `dach_keghalle` (Förderstrecke, KEGs, IBCs, Palettenlager, Stapler)
+    - Lkw-Rampe & großes KEG- & SCHÄFER-IBC-Leergutlager im Hof
     """
     # 1. Geländeplatte & Hofzonen (70 × 50 m, exakt auf Z = 0.000)
     bm_g = bmesh.new()
@@ -2403,7 +2403,7 @@ def build_brauerei(col, col_keg, col_keg_pal, M, forklift_mesh):
         bevel=0.012, bevel_seg=1,
     )
 
-    # 28 KEG-Instanzen ordentlich auf der Förderstrecke in der KEG-Halle!
+    # 28 KEG-Instanzen ordentlich auf der Förderstrecke + 8 animierte KEGs + drehender Füllerkopf!
     keg_i = 1
     for kx in [-2.2, -1.3, -0.4, 0.5, 4.5, 5.4, 12.2, 13.1, 14.0, 14.9, 15.8, 16.7, 17.6, 18.5]:
         add_collection_instance(f"keghalle_band_keg_{keg_i:02d}", col_keg, col, location=(kx, 6.2, conv_z))
@@ -2411,6 +2411,20 @@ def build_brauerei(col, col_keg, col_keg_pal, M, forklift_mesh):
     for kx in [-2.2, -1.3, -0.4, 0.5, 1.4, 2.3, 3.2, 4.1, 12.2, 13.1, 14.0, 14.9, 15.8, 16.7]:
         add_collection_instance(f"keghalle_band_keg_{keg_i:02d}", col_keg, col, location=(kx, 3.2, conv_z))
         keg_i += 1
+    # Animierte Durchlauf-KEGs (`brauerei_keg_band_x_*`) & Füllkarussell (`brauerei_fueller_dreh_z`)
+    for idx_ak, akx in enumerate((-2.8, 0.0, 2.8, 5.2, 11.6, 13.8, 16.0, 18.2), start=1):
+        add_collection_instance(f"brauerei_keg_band_x_{idx_ak:02d}", col_keg, col, location=(akx, 3.2, conv_z))
+    bm_fl = bmesh.new()
+    bm_add_cyl(bm_fl, (0.0, 0.0, 0.0), 0.72, 0.14, segments=20, mat_idx=0)
+    for k_f in range(6):
+        ang_f = k_f * math.tau / 6.0
+        bm_add_cyl(bm_fl, (math.cos(ang_f) * 0.55, math.sin(ang_f) * 0.55, -0.24), 0.06, 0.42, segments=10, mat_idx=1)
+    fill_o = bm_to_obj(bm_fl, "brauerei_fueller_dreh_z", col, mats=[M["edelstahl_gedreht"], M["schaefer_blau"]])
+    fill_o.location = (8.5, 3.2, conv_z + 1.05)
+
+    # SCHÄFER Edelstahl-IBC-Container in der KEG-Halle (Hefetanks / Grundstoffe bei X=-3..+3, Y=0.2)
+    for idx_ibc, ix_h in enumerate((-2.5, -0.9, 0.7, 2.3), start=1):
+        add_collection_instance(f"brauerei_ibc_halle_{idx_ibc:02d}", col_ibc, col, location=(ix_h, 0.2, zf))
 
     # KEG-Paletten im Hallenlager (Regale + Boden-Bereitstellungsflächen, alles Instanzen!)
     pal_i = 1
@@ -2485,6 +2499,15 @@ def build_brauerei(col, col_keg, col_keg_pal, M, forklift_mesh):
             if row_k == 2:
                 add_collection_instance(f"hof_leergut_{hof_i:02d}", col_keg_pal, col, location=(px, py, 0.06 + 1.362))
                 hof_i += 1
+
+    # SCHÄFER Edelstahl-IBC-Lager im Hof-Südwest (X: -9.5..-5.0, Y: -22.2..-14.5)
+    ibc_y_i = 1
+    for bx_i in (-9.0, -7.2, -5.6):
+        for by_i in (-21.0, -19.2):
+            add_collection_instance(f"brauerei_ibc_stapel_{ibc_y_i:02d}", col_ibc_stapel, col, location=(bx_i, by_i, 0.06))
+            ibc_y_i += 1
+        add_collection_instance(f"brauerei_ibc_hof_{ibc_y_i:02d}", col_ibc, col, location=(bx_i, -16.8, 0.06))
+        ibc_y_i += 1
 
 
 # ---------- 8. Sammlung 6: `biergarten` (Ausschank vor dem Sudhaus) ----------
@@ -3525,7 +3548,7 @@ def main():
     build_keg_palette(col_keg_pal, col_keg, M)
     build_ibc(col_ibc, M)
     build_ibc_stapel(col_ibc_stapel, col_ibc)
-    build_brauerei(col_brauerei, col_keg, col_keg_pal, M, forklift_mesh)
+    build_brauerei(col_brauerei, col_keg, col_keg_pal, col_ibc, col_ibc_stapel, M, forklift_mesh)
     build_biergarten(col_biergarten, col_keg, M)
     build_chemiepark(col_chemiepark, col_ibc, col_ibc_stapel, M, forklift_mesh)
 
