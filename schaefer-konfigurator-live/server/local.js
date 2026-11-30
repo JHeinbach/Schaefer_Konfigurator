@@ -91,7 +91,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
     // Zugangsschutz: ohne gültiges Cookie nur die Zugangsseite
-    if (pathname !== '/zugang' && !(await gateOk(req))) {
+    if (pathname !== '/zugang' && pathname !== '/zugang.js' && !(await gateOk(req))) {
       if (pathname.endsWith('.html') || !path.extname(pathname)) { serveStatic(req, res, PUBLIC, '/zugang.html', opts); return; }
       securityHeaders(res, opts); res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Zugang erforderlich.'); return;
     }
