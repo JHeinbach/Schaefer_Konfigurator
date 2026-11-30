@@ -22,9 +22,6 @@
 export const GATE_COOKIE_SECURE = '__Host-skl_zugang';
 export const GATE_COOKIE_LOCAL = 'skl_zugang';
 
-/** Mindestlänge von ZUGANG_SCHLUESSEL in Zeichen (Middleware und Server gleich) */
-export const GATE_MIN_KEY = 8;
-
 const enc = new TextEncoder();
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));

@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gateDays, GATE_MIN_KEY } from '../../shared/gate-token.js';
+import { gateDays } from '../../shared/gate-token.js';
 import { sapSettings } from './sap-rest.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -142,7 +142,7 @@ export function configProblems() {
   if (config.gate.active) {
     if (!config.gate.password) out.push('ZUGANG_PASSWORT fehlt: Ohne Entwicklerpasswort bleibt die Seite gesperrt. In Vercel unter Settings → Environment Variables setzen.');
     else if (config.gate.password.length < 12) out.push('ZUGANG_PASSWORT ist zu kurz (mindestens 12 Zeichen).');
-    if (config.gate.secret.length < GATE_MIN_KEY) out.push(`ZUGANG_SCHLUESSEL fehlt oder ist kürzer als ${GATE_MIN_KEY} Zeichen.`);
+    if (config.gate.secret.length < 32) out.push('ZUGANG_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen (zufälliger Wert, z. B. mit „openssl rand -base64 48“ erzeugen).');
   }
   if (ON_VERCEL && !config.databaseUrl) out.push('DATABASE_URL fehlt: Bitte die Verbindungsadresse der Postgres-Datenbank (Supabase) im Vercel-Projekt hinterlegen.');
   if (/\.supabase\.(co|com)\b/.test(config.databaseUrl) && !config.databaseCaCert) out.push('Supabase-Zertifikat fehlt: server/certs/supabase-root-2021-ca.pem ist nicht im Deployment (vercel.json → includeFiles) oder DATABASE_CA_CERT ist leer.');

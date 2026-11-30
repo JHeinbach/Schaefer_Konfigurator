@@ -15,7 +15,7 @@
    server/app.js das Cookie bei jeder Schnittstelle (zweite Verteidigungslinie).
    ===================================================================== */
 import { next, rewrite } from '@vercel/functions';
-import { verifyGateToken, gateTokenFromCookieHeader, gateDays, GATE_MIN_KEY } from './shared/gate-token.js';
+import { verifyGateToken, gateTokenFromCookieHeader, gateDays } from './shared/gate-token.js';
 
 /* 1. Alles außer Zugangsseite, Anmelde-Schnittstelle, Status und der signierten Upload-Bestätigung von Vercel Blob */
 export const config = { matcher: ['/((?!zugang|api/zugang|api/status|api/intern/medien/blob-token|favicon\\.ico).*)'] };
@@ -28,8 +28,8 @@ export default async function middleware(request) {
   // Gleiche Auslegung wie server/lib/config.js: nur ausdrückliches „0/nein/false/aus“ schaltet ab
   if (/^(0|nein|false|aus)$/i.test(String(env.ZUGANG_AKTIV || '').trim())) return next();
   const secret = env.ZUGANG_SCHLUESSEL || '';
-  if (!env.ZUGANG_PASSWORT || secret.length < GATE_MIN_KEY) {
-    return new Response(`Zugangsschutz nicht eingerichtet: Bitte in Vercel ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL (mind. ${GATE_MIN_KEY} Zeichen) setzen und neu veröffentlichen.`, { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX } });
+  if (!env.ZUGANG_PASSWORT || secret.length < 32) {
+    return new Response('Zugangsschutz nicht eingerichtet: Bitte in Vercel ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL (mind. 32 Zeichen) setzen und neu veröffentlichen.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX } });
   }
   if (await verifyGateToken(secret, gateTokenFromCookieHeader(request.headers.get('cookie')), gateDays(env.ZUGANG_TAGE))) return next({ headers: NOINDEX });
   const url = new URL(request.url);

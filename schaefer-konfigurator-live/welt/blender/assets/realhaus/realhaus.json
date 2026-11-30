@@ -1,0 +1,250 @@
+[
+  {
+    "name": "altbau_1",
+    "art": "altbau",
+    "breite": 9.0,
+    "tiefe": 13.6,
+    "hoehe": 21.535,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_2",
+    "art": "altbau",
+    "breite": 10.0,
+    "tiefe": 13.975,
+    "hoehe": 17.764,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_3",
+    "art": "altbau",
+    "breite": 11.0,
+    "tiefe": 13.205,
+    "hoehe": 20.206,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_4",
+    "art": "altbau",
+    "breite": 12.0,
+    "tiefe": 13.6,
+    "hoehe": 17.612,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_5",
+    "art": "altbau",
+    "breite": 13.0,
+    "tiefe": 13.975,
+    "hoehe": 20.684,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_6",
+    "art": "altbau",
+    "breite": 14.0,
+    "tiefe": 13.205,
+    "hoehe": 17.556,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_7",
+    "art": "altbau",
+    "breite": 15.0,
+    "tiefe": 13.6,
+    "hoehe": 20.732,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_8",
+    "art": "altbau",
+    "breite": 16.0,
+    "tiefe": 13.975,
+    "hoehe": 18.244,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_9",
+    "art": "altbau",
+    "breite": 8.0,
+    "tiefe": 13.035,
+    "hoehe": 20.02,
+    "anbaubar": true
+  },
+  {
+    "name": "altbau_10",
+    "art": "altbau",
+    "breite": 18.0,
+    "tiefe": 13.685,
+    "hoehe": 18.455,
+    "anbaubar": true
+  },
+  {
+    "name": "eckhaus_1",
+    "art": "eckhaus",
+    "breite": 18.0,
+    "tiefe": 18.0,
+    "hoehe": 18.435,
+    "anbaubar": true
+  },
+  {
+    "name": "eckhaus_2",
+    "art": "eckhaus",
+    "breite": 18.0,
+    "tiefe": 18.0,
+    "hoehe": 21.535,
+    "anbaubar": true
+  },
+  {
+    "name": "eckhaus_3",
+    "art": "eckhaus",
+    "breite": 18.0,
+    "tiefe": 18.0,
+    "hoehe": 17.048,
+    "anbaubar": true
+  },
+  {
+    "name": "neubau_1",
+    "art": "neubau",
+    "breite": 18.0,
+    "tiefe": 14.36,
+    "hoehe": 14.425,
+    "anbaubar": true
+  },
+  {
+    "name": "neubau_2",
+    "art": "neubau",
+    "breite": 24.0,
+    "tiefe": 15.36,
+    "hoehe": 17.195,
+    "anbaubar": true
+  },
+  {
+    "name": "neubau_3",
+    "art": "neubau",
+    "breite": 22.2,
+    "tiefe": 16.36,
+    "hoehe": 20.605,
+    "anbaubar": false
+  },
+  {
+    "name": "neubau_4",
+    "art": "neubau",
+    "breite": 28.2,
+    "tiefe": 17.36,
+    "hoehe": 14.185,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_1",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 9.868,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_2",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 7.22,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_3",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 8.342,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_4",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 4.58,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_5",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 10.086,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_6",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 10.14,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_7",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 8.418,
+    "anbaubar": false
+  },
+  {
+    "name": "efh_8",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 4.58,
+    "anbaubar": false
+  },
+  {
+    "name": "reihenhaus_1",
+    "art": "reihenhaus",
+    "breite": 30.0,
+    "tiefe": 23.0,
+    "hoehe": 10.006,
+    "anbaubar": false
+  },
+  {
+    "name": "reihenhaus_2",
+    "art": "reihenhaus",
+    "breite": 30.0,
+    "tiefe": 23.0,
+    "hoehe": 6.767,
+    "anbaubar": false
+  },
+  {
+    "name": "buero_glas_1",
+    "art": "buero_glas",
+    "breite": 25.3,
+    "tiefe": 17.645,
+    "hoehe": 28.387,
+    "anbaubar": false
+  },
+  {
+    "name": "buero_glas_2",
+    "art": "buero_glas",
+    "breite": 33.95,
+    "tiefe": 18.845,
+    "hoehe": 38.587,
+    "anbaubar": false
+  },
+  {
+    "name": "halle_1",
+    "art": "halle",
+    "breite": 40.0,
+    "tiefe": 25.0,
+    "hoehe": 8.5,
+    "anbaubar": false
+  },
+  {
+    "name": "halle_2",
+    "art": "halle",
+    "breite": 60.0,
+    "tiefe": 30.0,
+    "hoehe": 10.6,
+    "anbaubar": false
+  }
+]

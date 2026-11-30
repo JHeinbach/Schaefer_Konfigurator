@@ -39,7 +39,7 @@ import { hashPassword, verifyPassword, passwordProblem, normEmail, validEmail, c
   takeAttempt, giveBack, checkThrottle, noteFailure, noteSuccess, readLinkToken, useLinkToken, createLinkCode,
   createSignupCode, readSignupToken, consumeSignupToken, releaseSignupToken, FORGOT_MINUTES, SIGNUP_MINUTES,
   normalizeEmailCode, findEmailCode, verifyEmailCode, resetCodeAttempts, readCodeToken, consumeSignupHash } from '../lib/auth.js';
-import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL, GATE_MIN_KEY } from '../../shared/gate-token.js';
+import { createGateToken, createCodeGateToken, readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../../shared/gate-token.js';
 import { normalizeCode, redeemCode, codeStillValid } from '../lib/access-codes.js';
 import * as twoFactor from '../lib/two-factor.js';
 import { sendMail, notify, publicOrigin, pageText, outbox } from '../lib/mail.js';
@@ -86,7 +86,7 @@ export function registerAuth(r) {
      --------------------------------------------------------------- */
   r.post('/api/zugang', async (req, res) => {
     if (!config.gate.active) { sendJson(res, 200, { ok: true, aus: true }); return; }
-    if (!config.gate.password || config.gate.secret.length < GATE_MIN_KEY) fail(503, 'Der Zugangsschutz ist noch nicht eingerichtet.', { hinweis: 'In Vercel die Variablen ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL setzen und neu veröffentlichen.', code: 'zugang_nicht_eingerichtet' });
+    if (!config.gate.password || config.gate.secret.length < 32) fail(503, 'Der Zugangsschutz ist noch nicht eingerichtet.', { hinweis: 'In Vercel die Variablen ZUGANG_PASSWORT und ZUGANG_SCHLUESSEL setzen und neu veröffentlichen.', code: 'zugang_nicht_eingerichtet' });
     const b = await readJson(req, 4096);
     const ipKey = 'zugang:' + clientIp(req);
     await takeAttempt(ipKey);   // atomar gezählt: auch parallele Anfragen schaffen höchstens 6 Versuche je 15 Minuten
