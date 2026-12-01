@@ -1,17 +1,18 @@
 # Kleiderspind BA26 – 3D-Zubehör: Türmuster, schwarze Unterbauten, Räume
 
 Inhalt: was bereitliegt, wie die Dateien aufgebaut sind, wie sie eingebunden werden und wie man sie neu erzeugt.
-Stand 01.12.2026. **Türmuster und Unterbauten sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Die Räume noch nicht** – die Seite nutzt dafür weiter `room-scenes.js`.
+Stand 01.12.2026. **Türmotive und Unterbau sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Die Räume noch nicht** – die Seite nutzt dafür weiter `room-scenes.js`.
+
+**Grundsatz: nichts erfinden.** Vorlage sind das CAD, die Fotos auf schaefer-betriebseinrichtungen.com (Betrieb → Kleiderspinde: Sockel 2/3/4 Abteile, Füße 3 Abteile, Sitzbank 3 Abteile, 2 Abteile, Sockel 3 Abteile gelocht) und – sobald vorhanden – der Katalog. Was aus Fotos geschätzt ist, steht als Schätzung im Code.
 
 ## 1. Was bereitliegt
 
 | Datei | Inhalt | Größe |
 |---|---|---|
-| `public/assets/modelle/ba26-tuer-glatt.glb` | Türen ohne Lüftung | 0,14 MB |
+| `public/assets/modelle/ba26-tuer-s-lochung.glb` | Lochfeld oben und unten wie im CAD, runde Löcher (Standard, lädt mit dem Bausatz) | 1,04 MB |
 | `public/assets/modelle/ba26-tuer-kiemen.glb` | je 3 breite gepresste Lüftungskiemen oben und unten | 0,37 MB |
-| `public/assets/modelle/ba26-tuer-kiemenfeld.glb` | feine Kiemenfelder wie im bisherigen Spind-Konfigurator | 1,44 MB |
-| `public/assets/modelle/ba26-tuer-lochung.glb` | durchgehende Lochung (senkrechter Lochstreifen) | 2,76 MB |
-| `public/assets/modelle/ba26-unterbau.glb` | `fuss`, `sitzbank`, `sockel` in Schwarz (RAL 9005) | 0,54 MB |
+| `public/assets/modelle/ba26-tuer-lochung.glb` | „gelocht“: senkrechter Lochstreifen | 4,28 MB |
+| `public/assets/modelle/ba26-unterbau.glb` | `sitzbank` in Schwarz (RAL 9005); `fuss` und `sockel` daraus werden nicht mehr genutzt (Füße und Sockel baut `bausatz.js` nach den Fotos) | 0,54 MB |
 | `public/assets/modelle/raeume/ba26-raum-umkleide.glb` | Umkleide | 0,42 MB |
 | `public/assets/modelle/raeume/ba26-raum-werkstatt.glb` | Werkhalle | 0,48 MB |
 | `public/assets/modelle/raeume/ba26-raum-buero.glb` | Personalraum | 0,80 MB |
@@ -29,12 +30,11 @@ Abgeleitet aus den vier echten CAD-Türen des Bausatzes. Außenmaße, Abkantunge
 
 | Muster | Ausführung |
 |---|---|
-| `glatt` | ohne Lüftung |
-| `kiemen` | nach Vorlage (Jakob, 01.12.2026): je Feld 3 Kiemen, Teilung 45 mm, Haube 18 mm hoch, 5 mm Vorstand, Öffnung nach unten; Länge 43 % des Türblatts (110 / 153 mm); oberes Feld 80 mm unter der Oberkante, unteres 120 mm über der Unterkante |
-| `kiemenfeld` | wie `doorStyle: 'schlitze'` im bisherigen Spind-Konfigurator: Felder 70 mm hoch, Breite 14 × ⌊(B − 96) / 14⌋, 74 mm vom Rand; Kieme 12 mm, Teilung 14 mm |
-| `lochung` | Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen 9 bzw. 13 Lochreihen breit (≈ 94 / 138 mm), 200 mm (halbe Tür: 100 mm) von oben und unten |
+| `s-lochung` | Lochfeld aus dem CAD: Mitten und Durchmesser (3–7 mm, nach unten kleiner) aus den CAD-Löchern gelesen, als echte Kreise (24 Segmente) neu gebaut; 192 Löcher (300 mm) bzw. 288 (400 mm) in zwei Feldern |
+| `kiemen` | Foto „2 Abteile“ (Türhöhe als Maßstab): je Feld 3 Kiemen, Teilung 46 mm, Länge 43 % des Türblatts (110 / 153 mm), Haube 16 mm hoch, 7 mm Vorstand, runde Enden, Öffnung nach unten; Mitte der obersten Kieme 80 mm unter der Oberkante, der untersten 118 mm über der Unterkante. Ohne Etikettenfach (das Foto zeigt eins; Jakob: ohne) |
+| `lochung` | Foto „Sockel 3 Abteile gelocht“: Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen 9 bzw. 13 Lochreihen breit (≈ 94 / 138 mm), 150 mm von oben, 210 mm von unten (halbe Tür 75 / 105 mm). Ohne Etikettenfach |
 
-Die bisherige S-Lochung bleibt im Bausatz (`tuer-300` …).
+Die CAD-Türen im Bausatz (`tuer-300` …, Löcher als grobe Vielecke) dienen nur noch als Rückfall, solange die Musterdatei lädt.
 
 **Einbinden** (`betriebseinrichtung/seite/js/bausatz.js`): Musterdatei zusätzlich laden und ihre Knoten wie die Bausatzteile in `B.teile` übernehmen; in `tuerVon(i)` den Namen um das Muster erweitern:
 
@@ -114,6 +114,12 @@ node tools/ba26-zubehoer.mjs packen /tmp/ba26
 
 ## 6. Im Produkt (Merkmal „Türlüftung“)
 
-Merkmal `tuermuster` (SAP-Name `KLEID_TUERLUEFTUNG`, bitte mit dem SAP-Team abstimmen) in der Gruppe „Ausstattung“ hinter „Unterbau“: `s-lochung` (Standard, Türen aus dem Bausatz), `kiemen`, `kiemenfeld`, `lochung`, `glatt`. Codes für den Typenschlüssel: SLOCH, KIEMEN, KIEFLD, LOCHST, GLATT.
+Merkmal `tuermuster` (SAP-Name `KLEID_TUERLUEFTUNG`, bitte mit dem SAP-Team abstimmen) in der Gruppe „Ausstattung“ hinter „Unterbau“: `s-lochung` (Standard), `kiemen`, `lochung` („Gelocht“). Codes für den Typenschlüssel: SLOCH, KIEMEN, GELOCH.
 
-In ein schon veröffentlichtes Produkt übernimmt es `npm run merkmal -- --produkt kleiderspind-ba26 --merkmal tuermuster --nach unterbau` (zeigt nur an) bzw. mit `--ausfuehren` (neue Version, alles andere bleibt). Gegen die Cloud-Datenbank mit `DATABASE_URL=…` davor. Solange das Merkmal fehlt, zeigt die Seite keine Auswahl und baut die S-Lochung.
+In ein schon veröffentlichtes Produkt übernimmt es `npm run merkmal -- --produkt kleiderspind-ba26 --merkmal tuermuster --nach unterbau` (zeigt nur an) bzw. mit `--ausfuehren` (neue Version, alles andere bleibt); ein schon vorhandenes Merkmal ersetzt `--ersetzen`. Gegen die Cloud-Datenbank mit `DATABASE_URL=…` davor. Solange das Merkmal fehlt, zeigt die Seite keine Auswahl und baut die S-Lochung.
+
+## 7. Füße und Sockel (01.12.2026)
+
+- **Füße:** nur an den vier Ecken (Foto „Füße, 3 Abteile“), quadratisch und konisch, schwarz; 100 mm hoch (Schäfer Shop „Pure Kleiderspind … Füße“: H 1850 mm bei 1750 mm Korpus), oben 55 × 55 mm, unten 33 × 33 mm (Proportionen aus dem Foto geschätzt). In `bausatz.js` (`FUSS`), bis Katalogmaße vorliegen.
+- **Sockel:** geschlossener schwarzer Kasten, 100 mm, vorn und seitlich bündig mit dem Korpus (Fotos „Sockel 2/3/4 Abteile“).
+- **Sitzbank:** CAD-Gestell in Schwarz mit Buchenlatten, wie auf dem Foto.

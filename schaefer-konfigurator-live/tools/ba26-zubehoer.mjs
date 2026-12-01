@@ -48,7 +48,7 @@ if (befehl === 'entpacken') {
 /* ---------- 3. Packen und prüfen ---------- */
 if (befehl === 'packen') {
   // Türen je Muster in eine eigene Datei: die Seite lädt nur das gewählte Muster
-  const MUSTER = ['glatt', 'kiemen', 'kiemenfeld', 'lochung'];
+  const MUSTER = ['s-lochung', 'kiemen', 'lochung'];
   const auftraege = [
     ...MUSTER.map(m => ['tuermuster-roh.glb', path.join(MODELLE, `ba26-tuer-${m}.glb`), new RegExp(`^tuer-${m}-`)]),
     ['unterbau-roh.glb', path.join(MODELLE, 'ba26-unterbau.glb')],

@@ -1,13 +1,14 @@
 # =====================================================================
 # SCHÄFER Konfigurator Live – Türmuster für den Kleiderspind BA26
 # ---------------------------------------------------------------------
-# Aus den vier echten CAD-Türen des Bausatzes (300/400 mm, durchgehend/halb, S-Lochung) entstehen Türen mit
-# anderen Lüftungsmustern. Außenmaße, Abkantungen, Schlossloch, Drehpunkt und alle Angaben für den Aufbau
-# (extras wie im Bausatz) bleiben unverändert – getauscht wird nur das Türblatt im Musterbereich:
-#   • glatt        ohne Lüftung
-#   • kiemen       je 3 breite gepresste Lüftungskiemen oben und unten (Haube nach außen, Öffnung nach unten)
-#   • kiemenfeld   feine Kiemenfelder wie im bisherigen Spind-Konfigurator (12 mm, Teilung 14 mm)
-#   • lochung      durchgehende Lochung: senkrechter Lochstreifen fast über die ganze Türhöhe (Rundloch versetzt)
+# Aus den vier echten CAD-Türen des Bausatzes (300/400 mm, durchgehend/halb) entstehen die drei Türmotive, die
+# SCHÄFER zeigt (Fotos schaefer-betriebseinrichtungen.com, Stand 01.12.2026). Außenmaße, Abkantungen, Schlossloch,
+# Drehpunkt und alle Angaben für den Aufbau (extras wie im Bausatz) bleiben unverändert:
+#   • s-lochung    Lochfeld oben und unten genau wie im CAD (gleiche Mitten und Durchmesser), aber echte Kreise –
+#                  im CAD-Export sind die Löcher grobe Vielecke
+#   • kiemen       je 3 gepresste Lüftungskiemen oben und unten (Haube nach außen, Öffnung nach unten, runde Enden),
+#                  vermessen am Foto „Kleiderspind 2 Abteile“; ohne Etikettenfach (Jakob, 01.12.2026)
+#   • lochung      „gelocht“: senkrechter Lochstreifen (Rundloch versetzt), vermessen am Foto „Sockel 3 Abteile gelocht"
 # Alles ist echte Geometrie (Lochwände, Haube, Lippe, Blechdicke), keine Textur – auch im Detailbild und in AR exakt.
 # Inhalt
 #   1. Aufruf und Maße  2. Koordinaten und Hilfen  3. Bereich ausschneiden und füllen  4. Muster (Rundloch, Kieme)
@@ -22,7 +23,7 @@ from mathutils import Vector
 QUELLE, ZIEL = sys.argv[sys.argv.index('--') + 1:][:2]
 VORN, INNEN = 0.019, 0.01845          # Außen- und Innenfläche des Türblatts (glTF z, Meter) – aus dem CAD gemessen
 DICKE = VORN - INNEN
-LOCH_SEG = 16                         # Kreisteilung der Rundlöcher
+LOCH_SEG = 24                         # Kreisteilung der Rundlöcher (rund auch in der Nahansicht)
 EPS = 1e-6
 
 # ---------- 2. Koordinaten und Hilfen ----------
@@ -92,11 +93,13 @@ def ring(bm, cx, cy, z, r, n):
     return vs, [bm.edges.new((vs[k], vs[(k + 1) % n])) for k in range(n)]
 
 def rundloecher(bm, mittelpunkte, d):
-    """Gestanzte Rundlöcher: Ring außen, Ring innen, Lochwand; liefert die Ringkanten für das Füllen"""
+    """Gestanzte Rundlöcher: Ring außen, Ring innen, Lochwand; liefert die Ringkanten für das Füllen.
+    mittelpunkte: (x, y) mit gemeinsamem Durchmesser d oder (x, y, d_eigen) je Loch"""
     ka, ki = [], []
-    for cx, cy in mittelpunkte:
-        va, ea = ring(bm, cx, cy, VORN, d / 2, LOCH_SEG)
-        vi, ei = ring(bm, cx, cy, INNEN, d / 2, LOCH_SEG)
+    for p in mittelpunkte:
+        cx, cy = p[0], p[1]; dd = p[2] if len(p) > 2 else d
+        va, ea = ring(bm, cx, cy, VORN, dd / 2, LOCH_SEG)
+        vi, ei = ring(bm, cx, cy, INNEN, dd / 2, LOCH_SEG)
         for k in range(LOCH_SEG):
             f = bm.faces.new((va[k], va[(k + 1) % LOCH_SEG], vi[(k + 1) % LOCH_SEG], vi[k]))
             f.normal_update()
@@ -115,7 +118,7 @@ def kieme(bm, cx, cy, laenge, hoehe, tiefe, ende, nu=None, nv=6):
     nu = nu or max(8, int(laenge / 0.004))
     us = [-laenge / 2 + laenge * i / nu for i in range(nu + 1)]
     vt, vb = cy + hoehe / 2, cy - hoehe / 2
-    g = lambda u: glatt(min(1.0, (laenge / 2 - abs(u)) / ende))
+    g = lambda u: math.sqrt(max(0.0, 1 - (1 - min(1.0, (laenge / 2 - abs(u)) / ende)) ** 2))   # runde Enden wie beim Pressteil
     f = lambda t: math.sin(t * math.pi / 2)              # 0 oben → 1 an der Lippe
     out = {}
     for lage, z0 in (('a', VORN), ('i', INNEN)):
@@ -178,18 +181,19 @@ def muster_felder(muster, breite, hoehe):
     """Musterbereiche (x0, x1, y0, y1) und Inhalt je Muster; Tür liegt bei x ∈ [−breite, 0], y mittig"""
     mx = -breite / 2
     if muster == 'kiemen':
-        # nach Vorlage (Jakob, 01.12.2026): je Feld 3 breite gepresste Kiemen, mittig; Länge 43 % der Türbreite (129 / 172 mm),
-        # Teilung 45 mm, Haube 18 mm hoch, 5 mm Vorstand; oberes Feld 80 mm unter der Oberkante, unteres 120 mm über der Unterkante
-        n, teil, h, d = 3, 0.045, 0.018, 0.005
+        # Foto „Kleiderspind 2 Abteile“ (Türhöhe 1649 mm als Maßstab): je Feld 3 Kiemen, mittig, Länge 43 % des Türblatts
+        # (110 / 153 mm), Teilung 46 mm; Mitte der obersten Kieme 80 mm unter der Oberkante, der untersten 118 mm über der
+        # Unterkante. Haube 16 mm hoch, 7 mm Vorstand – deutlich wie beim Pressteil
+        n, teil, h, d = 3, 0.046, 0.016, 0.007
         L = round(breite * 0.43, 3)
-        fh = (n - 1) * teil + h
         out = []
-        for s, rand in ((1, 0.08), (-1, 0.12)):
-            yc = s * (hoehe / 2 - rand - fh / 2)
-            kiemen = [(mx, yc + (k - (n - 1) / 2) * teil) for k in range(n)]
-            out.append(((mx - L / 2 - 0.008, mx + L / 2 + 0.008, yc - fh / 2 - 0.008, yc + fh / 2 + 0.008), ('kieme', kiemen, dict(laenge=L, hoehe=h, tiefe=d, ende=0.016))))
+        for s, mitte_rand in ((1, 0.080), (-1, 0.118)):
+            y_aussen = s * (hoehe / 2 - mitte_rand)                       # Mitte der äußersten Kieme
+            kiemen = [(mx, y_aussen - s * k * teil) for k in range(n)]
+            ys = [y for _, y in kiemen]
+            out.append(((mx - L / 2 - 0.008, mx + L / 2 + 0.008, min(ys) - h / 2 - 0.008, max(ys) + h / 2 + 0.008), ('kieme', kiemen, dict(laenge=L, hoehe=h, tiefe=d, ende=0.012))))
         return out
-    if muster == 'kiemenfeld':
+    if muster == 'kiemenfeld_entfallen':
         # wie im bisherigen Spind-Konfigurator: Felder 70 mm hoch, Breite 14 × ⌊(B − 96) / 14⌋, 74 mm vom Türrand; Kieme 12 mm, Teilung 14 mm
         teil = 0.014
         spalten = int((breite * 1000 - 96) // 14); zeilen = 5
@@ -201,21 +205,70 @@ def muster_felder(muster, breite, hoehe):
             out.append(((mx - fw / 2, mx + fw / 2, yc - fh / 2, yc + fh / 2), ('kieme', kiemen, dict(laenge=0.012, hoehe=0.006, tiefe=0.0022, ende=0.0035, nu=8, nv=4))))
         return out
     if muster == 'lochung':
-        # durchgehende Lochung: Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen ≈ 40 % der Türbreite,
-        # 200 mm (halbe Tür: 100 mm) vom oberen und unteren Rand
+        # „gelocht“ (Foto „Sockel 3 Abteile gelocht“): senkrechter Streifen aus Rundlöchern 6 mm, 60° versetzt, Teilung 11 mm,
+        # ≈ 37 % der Türbreite; oben 150 mm, unten 210 mm Abstand zum Rand (halbe Tür: 75 / 105 mm)
         d, t = 0.006, 0.011
         ty = t * math.sqrt(3) / 2
         spalten = 9 if breite < 0.3 else 13
-        rand = 0.2 if hoehe > 1.2 else 0.1
-        zeilen = int((hoehe - 2 * rand) / ty) + 1
+        oben, unten = (0.15, 0.21) if hoehe > 1.2 else (0.075, 0.105)
+        zeilen = int((hoehe - oben - unten) / ty) + 1
         sw, sh = (spalten - 1) * t, (zeilen - 1) * ty
+        y0 = -hoehe / 2 + unten
         pts = []
         for j in range(zeilen):
             versatz = t / 2 if j % 2 else 0
             for i in range(spalten - (1 if j % 2 else 0)):
-                pts.append((mx - sw / 2 + i * t + versatz, -sh / 2 + j * ty))
-        return [((mx - sw / 2 - d, mx + sw / 2 + d, -sh / 2 - d, sh / 2 + d), ('loch', pts, dict(d=d)))]
+                pts.append((mx - sw / 2 + i * t + versatz, y0 + j * ty))
+        return [((mx - sw / 2 - d, mx + sw / 2 + d, y0 - d, y0 + sh + d), ('loch', pts, dict(d=d)))]
     return []
+
+def cad_lochung(bm, breite, hoehe):
+    """S-Lochung aus dem CAD lesen: Außenrand jeder Lochwand (Ecke der Außenfläche mit Kante zur Innenfläche an gleicher
+    Stelle), je Loch gebündelt → Mitte und Durchmesser; danach je Lochfeld ein Bereich. Liefert Felder wie muster_felder()."""
+    felder = rohling_felder(bm, breite, hoehe)
+    drin = lambda x, y: any(x0 + 0.003 < x < x1 - 0.003 and y0 + 0.003 < y < y1 - 0.003 for x0, x1, y0, y1 in felder)
+    pts = []
+    for v in bm.verts:
+        if abs(gz(v) - VORN) > 3e-5 or not drin(gx(v), gy(v)): continue
+        for e in v.link_edges:
+            w = e.other_vert(v)
+            if abs(gz(w) - INNEN) < 3e-5 and abs(gx(w) - gx(v)) < 2e-4 and abs(gy(w) - gy(v)) < 2e-4:
+                pts.append((gx(v), gy(v))); break
+    # bündeln: Punkte eines Lochrands liegen enger als 2,6 mm beieinander, Nachbarlöcher weiter auseinander
+    eltern = list(range(len(pts)))
+    def wurzel(i):
+        while eltern[i] != i: eltern[i] = eltern[eltern[i]]; i = eltern[i]
+        return i
+    raster = {}
+    for i, (x, y) in enumerate(pts): raster.setdefault((round(x / 0.003), round(y / 0.003)), []).append(i)
+    for i, (x, y) in enumerate(pts):
+        kx, ky = round(x / 0.003), round(y / 0.003)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for j in raster.get((kx + dx, ky + dy), []):
+                    if j > i and (pts[j][0] - x) ** 2 + (pts[j][1] - y) ** 2 < 0.0026 ** 2: eltern[wurzel(j)] = wurzel(i)
+    gruppen = {}
+    for i in range(len(pts)): gruppen.setdefault(wurzel(i), []).append(pts[i])
+    loecher = []
+    for g in gruppen.values():
+        if len(g) < 5: continue
+        cx = sum(p[0] for p in g) / len(g); cy = sum(p[1] for p in g) / len(g)
+        r = sum(math.hypot(p[0] - cx, p[1] - cy) for p in g) / len(g)
+        loecher.append((cx, cy, 2 * r))
+    if not loecher: raise RuntimeError('Keine S-Lochung im CAD gefunden')
+    # Lochfelder: nach der Höhe trennen, wo mehr als 30 mm Abstand ist
+    loecher.sort(key=lambda l: l[1])
+    felder_out, feld = [], [loecher[0]]
+    for l in loecher[1:]:
+        if l[1] - feld[-1][1] > 0.03: felder_out.append(feld); feld = [l]
+        else: feld.append(l)
+    felder_out.append(feld)
+    out = []
+    for f in felder_out:
+        rmax = max(l[2] for l in f) / 2 + 0.0015
+        out.append(((min(l[0] for l in f) - rmax, max(l[0] for l in f) + rmax, min(l[1] for l in f) - rmax, max(l[1] for l in f) + rmax), ('loch', f, dict(d=0))))
+    print(f'  S-Lochung: {len(loecher)} Löcher in {len(out)} Feldern, Ø {min(l[2] for l in loecher)*1000:.2f}–{max(l[2] for l in loecher)*1000:.2f} mm')
+    return out
 
 def kanten_schaerfen(bm, winkel=math.radians(35)):
     """Glatt schattieren, harte Kanten ab 35° – und überall, wo eine ebene Blechfläche an eine gewölbte stößt
@@ -234,12 +287,13 @@ def tuer(name, muster):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-6)
     xs = [gx(v) for v in bm.verts]; ys = [gy(v) for v in bm.verts]
     breite, hoehe = -min(xs), max(ys) - min(ys)
+    felder = cad_lochung(bm, breite, hoehe) if muster == 's-lochung' else muster_felder(muster, breite, hoehe)
     # 1. Rohling: Türblatt glatt und dicht (S-Lochung und Nahtstellen entfernt)
     for x0, x1, y0, y1 in rohling_felder(bm, breite, hoehe):
         a, i = ausschneiden(bm, x0, x1, y0, y1)
         fuellen(bm, a, [], True); fuellen(bm, i, [], False)
     # 2. neues Muster einsetzen
-    for (x0, x1, y0, y1), (art, pts, opt) in muster_felder(muster, breite, hoehe):
+    for (x0, x1, y0, y1), (art, pts, opt) in felder:
         a, i = ausschneiden(bm, x0, x1, y0, y1)
         if art == 'loch':
             la, li = rundloecher(bm, pts, opt['d'])
@@ -266,7 +320,7 @@ def tuer(name, muster):
     print(f'{o.name:28s} Ecken {len(neu.vertices):7d}  Flächen {len(neu.polygons):7d}  {breite*1000:.1f} × {hoehe*1000:.1f} mm')
     return o
 
-MUSTER = ['glatt', 'kiemen', 'kiemenfeld', 'lochung']
+MUSTER = ['s-lochung', 'kiemen', 'lochung']
 neue = [tuer(n, m) for m in MUSTER for n in ('tuer-300', 'tuer-400', 'tuer-300-halb', 'tuer-400-halb')]
 for o in quelle.values(): bpy.data.objects.remove(o)
 

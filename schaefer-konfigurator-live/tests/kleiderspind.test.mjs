@@ -125,8 +125,9 @@ test('Türlüftung: jedes Muster hat alle vier Türen mit den Maßen der CAD-Tü
   const basis = Object.fromEntries((await io.read(fileURLToPath(new URL('../public/assets/modelle/ba26-bausatz.glb', import.meta.url)))).getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
   const ch = def.characteristics.find(c => c.id === 'tuermuster');
   assert.ok(ch && ch.sapName, 'Merkmal „tuermuster“ mit SAP-Namen');
-  assert.equal(ch.values[0].id, 's-lochung', 'Standard bleibt die S-Lochung aus dem Bausatz');
-  for (const v of ch.values.slice(1)) {
+  assert.equal(ch.values[0].id, 's-lochung', 'Standard bleibt die S-Lochung');
+  assert.deepEqual(ch.values.map(v => v.id), ['s-lochung', 'kiemen', 'lochung'], 'nur die Türmotive, die SCHÄFER zeigt');
+  for (const v of ch.values) {
     const datei = fileURLToPath(new URL(`../public/assets/modelle/ba26-tuer-${v.id}.glb`, import.meta.url));
     const teile = Object.fromEntries((await io.read(datei)).getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
     for (const t of ['300', '400', '300-halb', '400-halb']) {
@@ -137,6 +138,7 @@ test('Türlüftung: jedes Muster hat alle vier Türen mit den Maßen der CAD-Tü
   }
   const typ = evaluate(def, { abteilbreite: '300', tuermuster: 'kiemen' }).numbers.typeKey;
   assert.match(typ, /\bKIEMEN\b/);
+});
 
 /* 6. Warenkorb: mehrere Ausführungen in einer Anfrage */
 test('Warenkorb: je Ausführung ein Vorgang, EINE Bestätigung und EINE E-Mail an den Vertrieb mit Unterlagen je Ausführung', async () => {
@@ -194,10 +196,10 @@ test('Warenkorb: leer, zu voll oder mit einem ungültigen Produkt – es wird ni
   assert.equal(await lastMail('gerd@example.org', 'anfrage-bestaetigung'), null);
 });
 
-test('Klicks ins Anfrageformular zeichnen die Seite nicht neu (Einwilligung und Eingaben bleiben stehen)', () => {
-  // <html> trägt selbst data-modus (Kunden-/Vertriebsansicht): der Klick-Handler darf nur die Umschalter-Knöpfe auswerten,
-  // sonst landet jeder Klick in modusSetzen() → zeichnen() und der Haken bei der Einwilligung lässt sich nie setzen
+test('Nur Kundenansicht und Schritt für Schritt: kein Moduswechsel, keine Listenansicht, keine KI, kein Raumplaner', () => {
+  // früher fing ein Klick-Handler mit closest('[data-modus]') jeden Klick ab (<html> trägt data-modus) – das darf nie wiederkommen
   const app = fs.readFileSync(new URL('../betriebseinrichtung/seite/js/app.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(app, /closest\('\[data-modus\]'\)/);
-  assert.match(app, /closest\('button\[data-modus\]'\)/);
+  const html = fs.readFileSync(new URL('../betriebseinrichtung/seite/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /closest\('\[data-modus\]'\)|modusSetzen|ansichtSetzen|createSpindKi|createInnenUI|href="\/raum"/);
+  assert.doesNotMatch(html, /data-modus="vertrieb"|data-ansicht=|ki\.js|innen-ui\.js/);
 });

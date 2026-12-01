@@ -53,7 +53,7 @@ export function lochblech(breite, spalten) {
   const halb = HALB + (breite - 0.3) / 2, s = new THREE.Shape();
   s.moveTo(-halb, Y0); s.lineTo(halb, Y0); s.lineTo(halb, Y1); s.lineTo(-halb, Y1); s.closePath();
   for (const x of spalten) for (const y of REIHEN) { const h = new THREE.Path(); h.absarc(x, y, RADIUS, 0, Math.PI * 2, true); s.holes.push(h); }
-  const g = new THREE.ExtrudeGeometry(s, { depth: Z_AUSSEN - Z_INNEN, bevelEnabled: false, curveSegments: 7 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: Z_AUSSEN - Z_INNEN, bevelEnabled: false, curveSegments: 16 });   // genug Segmente: Löcher rund, keine Vielecke
   g.translate(0, 0, Z_INNEN); g.deleteAttribute('uv'); g.userData.shared = true;
   bleche.set(key, g); return g;
 }

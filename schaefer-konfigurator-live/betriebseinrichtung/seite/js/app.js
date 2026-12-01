@@ -24,9 +24,7 @@ import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
 import { createExtras } from './extras.js';
-import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
-import { createInnenUI } from './innen-ui.js';
-import { createSpindKi } from './ki.js';
+import { innenBereinigen, innenKurz, innenText, istStandard, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { createWarenkorb } from './warenkorb.js';
 
 /* ---------- 1. Grundlagen ---------- */
@@ -84,9 +82,8 @@ function piktogramm(cid, vid, werte) {
 function tuerPiktogramm(m) {
   let p = '<rect x="22" y="5" width="20" height="40" rx="1"/><path d="M25.5 25v3" stroke-width="1.6"/>';
   const reihe = (ys, xs, zeichen) => ys.forEach(y => xs.forEach(x => { p += zeichen(x, y); }));
-  if (m === 'kiemen') reihe([10, 13, 16, 34, 37, 40], [28], (x, y) => `<path d="M${x} ${y}h8"/>`);
-  if (m === 'kiemenfeld') reihe([10, 12.5, 15, 35, 37.5, 40], [28, 31.5, 35], (x, y) => `<path d="M${x} ${y}h2" stroke-width="1.2"/>`);
-  if (m === 's-lochung') reihe([10, 13, 16, 34, 37, 40], [29.5, 34.5], (x, y) => `<path d="M${x + 1.2} ${y - 1}c-1.6 0-1.6 1 0 1s1.6 1 0 1" stroke-width="1"/>`);
+  if (m === 'kiemen') reihe([9.5, 12.5, 15.5, 34.5, 37.5, 40.5], [28], (x, y) => `<path d="M${x} ${y}h8"/>`);
+  if (m === 's-lochung') reihe([9.5, 12, 14.5, 35.5, 38, 40.5], [27, 30, 33, 36], (x, y) => `<circle cx="${x}" cy="${y}" r=".75" fill="currentColor" stroke="none"/>`);
   if (m === 'lochung') reihe([10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40], [30, 34], (x, y) => `<circle cx="${x}" cy="${y}" r=".7" fill="currentColor" stroke="none"/>`);
   p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
   return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
@@ -121,22 +118,11 @@ const merkmalAnzahl = () => Math.min(4, Math.max(2, Number(S.werte['anzahl-abtei
 const anzahlJetzt = () => (S.innen ? S.innen.abteile.length : merkmalAnzahl());
 const zustand = (w = S.werte) => (S.innen ? { ...w, _innen: innenKurz(S.innen) } : { ...w });
 const sonder = () => !!S.innen && !istStandard(S.innen, S.werte.fachhoehe, S.werte['anzahl-abteile']);
-/** Anzahlen, die das Produkt ohne Anfrage zulässt (Regel-Engine, z. B. 400 mm nur 2–3) */
-const anzahlenErlaubt = () => (S.ev?.state?.['anzahl-abteile']?.allowed || charById(S.def, 'anzahl-abteile')?.values.map(v => v.id) || []).map(Number);
-/** Breite gleich dem Merkmal = keine eigene Breite (sonst gälte ein Standardspind als Sonderausführung) */
-function breitenAngleichen(innen) { const b = Number(S.werte.abteilbreite) || 300; innen?.abteile.forEach(a => { if (a.breite === b) a.breite = 0; }); return innen; }
-/** Werte samt Innenleben übernehmen (Merkliste, Verlauf, Adresse) */
+/** Werte übernehmen (Merkliste, Verlauf, Adresse). Nur Kundenansicht: eine frühere Sonderausführung („_innen“) wird nicht übernommen. */
 function alleSetzen(w = {}) {
   const { _innen, ...rest } = w;
   auswerten(rest);
-  S.innen = _innen ? innenAusKurz(_innen) : null;
-}
-/** Türen aller Abteile gleich → Merkmal „Fachhöhe“ passend halten (Typenschlüssel, Anfrage) */
-function fachAngleichen() {
-  if (!S.innen) return;
-  const t = new Set(S.innen.abteile.map(a => a.tuer)); if (t.size !== 1) return;
-  const soll = t.has('zwei') ? 'halb' : 'durchgehend';
-  if (S.werte.fachhoehe !== soll && charById(S.def, 'fachhoehe')?.values.some(v => String(v.id) === soll)) auswerten({ ...S.werte, fachhoehe: soll }, ['fachhoehe']);
+  S.innen = null;
 }
 function adresseSchreiben() {
   const q = new URLSearchParams(location.search);
@@ -149,7 +135,6 @@ function adresseSchreiben() {
 function adresseLesen() {
   const q = new URLSearchParams(location.search), out = {};
   for (const ch of S.def.characteristics) if (q.has(ch.id)) out[ch.id] = q.get(ch.id);
-  if (q.has('innen')) out._innen = q.get('innen');
   return out;
 }
 const titelText = () => {
@@ -387,7 +372,7 @@ function buehneStarten() {
   Float = createFenster({
     wrap: $('#stageWrap'), spalte: $('.buehne-spalte'), slot: $('.stage-slot'), kopf: $('#kopf'), ctl: $('#fensterCtl'), lasche: $('#fensterLasche'), schliessen: $('#stageClose'),
     // beim Ausfüllen der Anfrage (Schrittansicht) bleibt der Platz für das Formular frei
-    erlaubt: () => !!S.bausatz && !(S.schritte[S.schritt]?.id === 'anfrage' && !listeAn()),
+    erlaubt: () => !!S.bausatz && S.schritte[S.schritt]?.id !== 'anfrage',
     onWechsel(z) { Stage.controls.touchScroll = z === 'angedockt'; masseZeichnen(true); if (z === 'schwebt') szeneOffen(false); },
   });
 }
@@ -421,77 +406,6 @@ function vorschauStarten() {
 }
 
 /* Schritt „Innenleben“ (innen-ui.js) und Spind per KI (ki.js) */
-/* Kunden- und Vertriebsansicht (Umschalter im Fuß): Kunden sehen die schlanke Auswahl; die Vertriebsansicht ergänzt den
-   Schritt „Sonderausführung“ und die KI. Eine Sonderausführung aus einem geteilten Link bleibt auch in der Kundenansicht sichtbar. */
-const vertrieb = () => document.documentElement.dataset.modus === 'vertrieb';
-/** Raumplaner nur in der Vertriebsansicht: Kunden planen keine Räume (Kopfzeile ohne Verweis) */
-const RAUM_KNOPF = '<a class="kopf-raum" href="/raum" title="Grundriss hochladen und Räume planen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M11 4v7M11 15v5M11 11h4M19 11h2"/></svg><span>Raumplaner</span></a>';
-function kopfWege() { $('.kopf-raum')?.remove(); if (vertrieb()) $('.kopf-wege')?.insertAdjacentHTML('afterbegin', RAUM_KNOPF); }
-function modusSetzen(m) {
-  const id = S.schritte[S.schritt]?.id;
-  document.documentElement.dataset.modus = m === 'vertrieb' ? 'vertrieb' : 'kunde';
-  LS.set('ks-modus', vertrieb() ? 'vertrieb' : 'kunde');
-  kopfWege(); if (vertrieb() && Ki.da() === null) Ki.pruefen().then(() => zeichnen());
-  schritteBilden();
-  const i = S.schritte.findIndex(x => x.id === id);
-  S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
-  zeichnen();
-}
-
-/* Schritt „Sonderausführung“ (innen-ui.js) und Spind per KI (ki.js).
-   Zurück auf „Standard“ merkt sich die eigene Einteilung (auch über Neuladen), „Frei einteilen“ holt sie wieder. */
-const MERK = 'ks-sonder-merk';
-function merkenSonder() { if (S.innen && sonder()) { S.innenMerk = S.innen; LS.set(MERK, innenKurz(S.innen)); } }
-function innenSetzen(innen, { still = false } = {}) {
-  if (sendet) return;
-  if (still) { S.innen = innen; bauPlanen(); return; }   // während des Ziehens: nur 3D
-  S.innen = innen ? breitenAngleichen(innenBereinigen(innen)) : null;
-  merkenSonder();
-  fachAngleichen(); S.gesendet = null; adresseSchreiben(); bauPlanen();
-  const el = $('.il'); if (!el) { zeichnen(); return; }
-  const a = document.activeElement, fokus = a?.closest('.il') ? (a.dataset.ilH !== undefined ? `[data-il-h="${a.dataset.ilH}"]` : a.dataset.ilWand ? `[data-il-wand="${a.dataset.ilWand}"]` : a.dataset.ilFarbe ? `[data-il-farbe="${a.dataset.ilFarbe}"]` : null) : null;
-  el.outerHTML = Innen.html();
-  if (fokus) $(fokus)?.focus({ preventScroll: true });
-}
-const Innen = createInnenUI({
-  esc, innen: () => S.innen, anzahl: anzahlJetzt, breite: () => Number(S.werte.abteilbreite) || 300, fach: () => S.werte.fachhoehe,
-  farben: () => ({ korpus: S.werte.gehaeusefarbe, tuer: S.werte.tuerfarbe }),
-  setzen: (i, o) => innenSetzen(i, o), ki: () => Ki.oeffnen(), kiDa: () => Ki.da(),
-  standardAnzahl: anzahlenErlaubt,
-  // Anzahl ändern: neue Abteile wie das letzte; geht die Zahl auch ohne Anfrage, folgt das Merkmal
-  abteile(n) {
-    if (!S.innen) return;
-    const innen = innenBereinigen(S.innen, n);
-    if (anzahlenErlaubt().includes(innen.abteile.length) && String(innen.abteile.length) !== String(S.werte['anzahl-abteile'])) auswerten({ ...S.werte, 'anzahl-abteile': String(innen.abteile.length) }, ['anzahl-abteile']);
-    innenSetzen(innen);
-  },
-  standard() { merkenSonder(); innenSetzen(null); },
-  frei() {
-    // gemerkte Einteilung zurückholen; ihre Abteilzahl bleibt nur, wenn sie ohne Anfrage gar nicht ginge
-    const m = S.innenMerk || innenAusKurz(LS.get(MERK) || '');
-    const n = m && !anzahlenErlaubt().includes(m.abteile.length) ? m.abteile.length : merkmalAnzahl();
-    innenSetzen(m ? innenBereinigen(m, n) : innenBereinigen(standardInnen(n, S.werte.fachhoehe), n));
-  },
-});
-const Ki = createSpindKi({
-  esc, toast, api, dialog: (html, f) => dialog(html, f),
-  stand: () => ({ werte: S.werte, innen: S.innen ? innenKurz(S.innen) : '' }),
-  modus: () => (S.innen || S.kiBenutzt ? 'aendern' : 'neu'),
-  anwenden(r, skizze, modus) {
-    // Die KI liefert den ganzen neuen Stand (Merkmale und Sonderausführung); die Regel-Engine prüft die Merkmale
-    const neu = r.werte || {};
-    auswerten(modus === 'neu' ? neu : { ...S.werte, ...neu }, Object.keys(neu));
-    S.innen = r.innen ? breitenAngleichen(innenBereinigen(r.innen)) : null;
-    merkenSonder(); fachAngleichen(); S.kiBenutzt = true;
-    if (skizze) S.skizze = skizze; else if (modus === 'neu') S.skizze = '';
-    S.gesendet = null; adresseSchreiben(); bauPlanen();
-    const ziel = S.schritte.findIndex(x => x.id === (r.innen ? 'innenleben' : 'zusammenfassung'));
-    zeichnen(); schrittWechseln(ziel);
-    const hinweise = (r.hinweise || []).filter(Boolean);
-    if (hinweise.length) dialog(`<h2>${modus === 'neu' ? 'Spind erstellt' : 'Spind geändert'}</h2>${r.zusammenfassung ? `<p>${esc(r.zusammenfassung)}</p>` : ''}<p><b>Bitte beachten:</b></p><ul class="ki-hinweise">${hinweise.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p>Alles lässt sich jetzt noch anpassen. Was der Bausatz nicht kann, gehört als Sonderwunsch in die Anfrage.</p><div class="knoepfe"><button class="btn voll" value="ok">Weiter bearbeiten</button></div>`);
-  },
-});
-const kiKarte = () => (!vertrieb() || Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen.</small></span></button>`);
 
 /* ---------- 4. Bilder und 3D-Modell herunterladen ---------- */
 const istIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -651,10 +565,8 @@ function schritteBilden() {
   const ohne = S.def.characteristics.filter(c => !gruppen.some(g => g.id === c.group));
   S.schritte = [...gruppen.map(g => ({ id: g.id, name: g.name, merkmale: S.def.characteristics.filter(c => c.group === g.id) })),
     ...(ohne.length ? [{ id: 'weitere', name: 'Weitere Angaben', merkmale: ohne }] : []),
-    ...(vertrieb() ? [{ id: 'innenleben', name: 'Sonderausführung', merkmale: [] }] : []),
     { id: 'zusammenfassung', name: 'Zusammenfassung', merkmale: [] }, { id: 'anfrage', name: 'Anfrage', merkmale: [] }];
 }
-const listeAn = () => document.documentElement.dataset.design === 'liste';
 const zwei = n => String(n).padStart(2, '0');
 function sichtbar(ch) { const st = S.ev.state[ch.id]; return !(st && st.hidden); }
 const auswahlText = schritt => (schritt.id === 'innenleben' ? (sonder() ? 'Sonderausführung' : 'Standard') : schritt.merkmale.filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])).join(' · '));
@@ -693,20 +605,12 @@ function merkmalHtml(ch) {
   return `<div class="gruppe" data-merkmal="${esc(ch.id)}">${kopf}<div class="optionen" role="radiogroup" aria-labelledby="m-${esc(ch.id)}">${knoepfe}</div></div>`;
 }
 function abschnittHtml(s, i, neu = false) {
-  const liste = listeAn();
-  const kopf = liste
-    ? `<div class="karte-kopf"><span class="nr">${zwei(i + 1)}</span><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2><span class="karte-wahl">${esc(auswahlText(s))}</span></div>`
-    : `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
-  const vorlagen = i === 0 && s.merkmale.length ? (Extras.ausRaum && vertrieb() ? Extras.raumHtml() : '') + kiKarte() + Extras.vorlagenHtml() : '';
-  // Abteile und Breiten der Sonderausführung weichen vom Merkmal ab: hier sagen, wo sie eingestellt werden
-  const bs = S.innen ? innenBreiten(S.innen, S.werte.abteilbreite) : [];
-  const abweichend = s.id === 'masse' && S.innen && (bs.length !== Number(S.werte['anzahl-abteile']) || bs.some(b => b !== Number(S.werte.abteilbreite)));
-  const si = S.schritte.findIndex(x => x.id === 'innenleben');
-  const sonderHinweis = abweichend ? `<p class="il-text klein sonder-hinweis">Sonderausführung auf Anfrage: ${bs.length} ${bs.length === 1 ? 'Abteil' : 'Abteile'}, ${bs.reduce((x, y) => x + y, 0).toLocaleString('de-DE')} mm breit.${si >= 0 ? ` <button type="button" class="il-link" data-geh="${si}">Unter „Sonderausführung“ ändern</button>` : ''}</p>` : '';
-  const body = vorlagen + sonderHinweis + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.id === 'innenleben' ? Innen.html() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
+  const kopf = `<div class="abschnitt-kopf"><h2 id="h-${esc(s.id)}">${esc(s.name)}</h2></div>`;
+  const vorlagen = i === 0 && s.merkmale.length ? Extras.vorlagenHtml() : '';
+  const body = vorlagen + (s.id === 'zusammenfassung' ? zusammenfassungHtml() : s.id === 'anfrage' ? anfrageHtml() : s.merkmale.filter(sichtbar).map(merkmalHtml).join(''));
   const naechster = S.schritte[i + 1];
   const weiter = naechster ? `<div class="weiter"><button class="btn voll" type="button" data-ds="weiter">Weiter: ${esc(naechster.name)} ${ICON.pfeilR}</button></div>` : '';
-  return `<section class="abschnitt${liste ? ' karte' : ''}${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${body}${weiter}</section>`;
+  return `<section class="abschnitt${neu ? ' neu' : ''}" data-schritt="${esc(s.id)}" aria-labelledby="h-${esc(s.id)}">${kopf}${body}${weiter}</section>`;
 }
 function navHtml() {
   const s = S.schritte[S.schritt], n = S.schritte.length;
@@ -718,16 +622,11 @@ function navHtml() {
 function zeichnen({ neu = false, fokus = null } = {}) {
   if (!S.def) return;
   const scroll = window.scrollY;
-  if (listeAn()) {
-    $('#schritte').innerHTML = '';
-    $('#inhalt').innerHTML = S.schritte.map((s, i) => abschnittHtml(s, i)).join('');
-  } else {
-    $('#schritte').innerHTML = navHtml();
-    $('#inhalt').innerHTML = abschnittHtml(S.schritte[S.schritt], S.schritt, neu);
-  }
+  $('#schritte').innerHTML = navHtml();
+  $('#inhalt').innerHTML = abschnittHtml(S.schritte[S.schritt], S.schritt, neu);
   const jetzt = S.schritte[S.schritt]?.id;
-  document.documentElement.dataset.schritt = listeAn() ? '' : jetzt;
-  for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.kopf-r [data-akt="${akt}"]`); if (b) { if (!listeAn() && jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
+  document.documentElement.dataset.schritt = jetzt;
+  for (const [akt, id] of [['zusammenfassung', 'zusammenfassung'], ['anfragen', 'anfrage']]) { const b = $(`.kopf-r [data-akt="${akt}"]`); if (b) { if (jetzt === id) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); } }
   bildAktualisieren();
   if (fokus) { const el = $(`[data-m="${CSS.escape(fokus.m)}"][data-v="${CSS.escape(fokus.v)}"]`); el?.focus({ preventScroll: true }); window.scrollTo(0, scroll); }
   Float?.check();
@@ -736,7 +635,6 @@ function schrittWechseln(i) {
   if (sendet) return;
   i = Math.max(0, Math.min(S.schritte.length - 1, i));
   S.schritt = i;
-  if (listeAn()) { if (S.schritte[i].id === 'anfrage') codeRegistrieren(); const el = $(`.abschnitt[data-schritt="${S.schritte[i].id}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('#kopf').offsetHeight - (Float?.hoehe || 0) - 14, behavior: reduziert() ? 'auto' : 'smooth' }); return; }
   zeichnen({ neu: true });
   // Kopf der Auswahl in Sicht bringen
   // Telefon: unter das kleine 3D-Fenster (beim Formular direkt unter die Kopfleiste), sonst nur zurück nach oben
@@ -779,18 +677,14 @@ const code = () => (S.nummer && S.nummer.key === schluessel() ? S.nummer.nr : (S
 const typ = () => (S.ev && S.ev.numbers && S.ev.numbers.typeKey) || '';
 function zusammenfassungHtml() {
   const zeilen = S.schritte.flatMap((s, si) => s.merkmale.filter(sichtbar).map(ch => `<div><dt>${esc(ch.name)}</dt><dd><span>${istFarbe(ch) ? `<i class="punkt" style="--c:${esc(COLORS[String(S.werte[ch.id])].hex)}"></i>` : ''}${esc(anzeigeWert(ch, S.werte[ch.id])).replace(/ (\(.*\))$/, ' <span class="zus-ral">$1</span>')}</span><button type="button" data-geh="${si}" aria-label="${esc(ch.name)} ändern">Ändern</button></dd></div>`)).join('');
-  const si = S.schritte.findIndex(x => x.id === 'innenleben');
-  const innenZeile = si < 0 && !sonder() ? '' : `<div><dt>Ausführung</dt><dd><span>${sonder() ? 'Sonderausführung' : 'Standard'}</span>${si < 0 ? `<button type="button" data-akt="sonder-weg" aria-label="Sonderausführung auf Standard zurücksetzen">Standard</button>` : `<button type="button" data-geh="${si}" aria-label="Sonderausführung ändern">Ändern</button>`}</dd></div>`;
-  const innenListe = sonder() ? `<p class="zus-innen">${innenText(S.innen, S.werte.abteilbreite).split('\n').slice(1).map(esc).join('<br>')}</p>` : '';
   return `<div class="zus">
       <div class="zus-kopf"><figure><img id="zusBild" alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''}></figure><div class="zus-titel"><b>${esc(titelText())}</b><span id="zusMasse">${esc(masseText())}</span></div></div>
-      <dl class="zus-liste">${zeilen}${innenZeile}</dl>${innenListe}
+      <dl class="zus-liste">${zeilen}</dl>
       <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
         <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
     </div>
     ${korbHtml()}
     <p class="zus-bruecke">Bilder, Bildermappe, 3D- und AR-Modell finden Sie im 3D-Fenster unter <button type="button" data-akt="downloads">Szene › Herunterladen</button></p>
-    ${vertrieb() ? Extras.raumHtml() : ''}
     ${argumente()}`;
 }
 let bildTimer = 0, bildNr = 0;
@@ -1017,11 +911,6 @@ function codeDialog() {
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
-function ansichtSetzen(a) {
-  document.documentElement.dataset.design = a === 'liste' ? 'liste' : 'schaefer';
-  LS.set('ks-ansicht', a === 'liste' ? 'liste' : 'schaefer');
-  zeichnen();
-}
 function listeOffen(an) {
   const cur = $('#dsCur'); if (!cur) return;
   $('.ds-liste')?.remove();
@@ -1041,13 +930,6 @@ function bedienungBinden() {
     t.style.setProperty('--dx', dx + 'px');
   };
   document.addEventListener('pointerover', tippHalten); document.addEventListener('focusin', tippHalten);
-  // Schritt „Innenleben“: Klicks, Eingaben (beim Bestätigen), Ziehen in der Zeichnung
-  document.addEventListener('click', e => { if (e.target.closest('.il') && Innen.klick(e)) e.stopImmediatePropagation(); }, true);
-  document.addEventListener('change', e => { if (e.target.closest('.il')) Innen.eingabe(e); });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('.il [data-il-h]')) { e.preventDefault(); Innen.eingabe(e); } });
-  document.addEventListener('pointerdown', e => { if (e.target.closest('[data-il-svg]')) Innen.runter(e); });
-  document.addEventListener('pointermove', e => Innen.ziehen(e));
-  document.addEventListener('pointerup', e => Innen.hoch(e)); document.addEventListener('pointercancel', e => Innen.hoch(e));
   document.addEventListener('click', e => {
     if (e.target.closest('.opt-i')) { e.preventDefault(); e.target.closest('.opt-i').focus(); return; }   // „i“ zeigt nur die Begründung
     const opt = e.target.closest('[data-m][data-v]');
@@ -1069,8 +951,7 @@ function bedienungBinden() {
     if (m) { const i = $('#fMenge'); i.value = Math.max(1, Math.min(999, (Number(i.value) || 1) + Number(m.dataset.menge))); formularLesen(); return; }
     const vl = e.target.closest('[data-vorlage]'); if (vl) { Extras.vorlage(Number(vl.dataset.vorlage)); return; }
     const akt = e.target.closest('[data-akt]')?.dataset.akt;
-    if (akt === 'raum') { e.preventDefault(); if (vertrieb()) Extras.raum(); }
-    else if (akt === 'rueck') Extras.zurueck();
+    if (akt === 'rueck') Extras.zurueck();
     else if (akt === 'vor') Extras.vor();
     else if (akt === 'merken') Extras.speichern();
     else if (akt === 'merkliste') Extras.liste();
@@ -1080,16 +961,10 @@ function bedienungBinden() {
     else if (akt === 'korb-neu') { S.korbId = null; inKorb(); }
     else if (akt === 'korb-weiter') { formularLesen(); S.korbId = null; S.gesendet = null; zeichnen(); schrittWechseln(0); }
     else if (akt === 'code') codeDialog();
-    else if (akt === 'ki') Ki.oeffnen();
-    else if (akt === 'sonder-weg') { merkenSonder(); innenSetzen(null); }
     else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
-    // nur die Umschalter im Fuß – <html> trägt selbst data-modus und darf nicht jeden Klick abfangen
-    const md = e.target.closest('button[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
-    const an = e.target.closest('[data-ansicht]');
-    if (an) ansichtSetzen(an.dataset.ansicht);
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); });
@@ -1103,18 +978,11 @@ function bedienungBinden() {
     const i = alle.indexOf(opt), j = (i + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1) + alle.length) % alle.length;
     e.preventDefault(); waehlen(alle[j].dataset.m, alle[j].dataset.v);
   });
-  // Ansicht „Alles untereinander“: Schrittzähler folgt dem Scrollen
-  window.addEventListener('scroll', () => {
-    if (!listeAn()) return;
-    const secs = $$('.abschnitt'); let cur = 0;
-    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < window.innerHeight * 0.4) cur = i; });
-    S.schritt = cur;
-  }, { passive: true });
 }
 
 /* ---------- 9. Start ---------- */
 // Prüfhilfe nur lokal (Entwicklung): Zustand, Bühne und Auswahl von außen erreichbar
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, innenSetzen: (i, o) => innenSetzen(i, o), Innen: () => Innen, Ki: () => Ki, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, UI, R, rand: () => rand(punkteFuer(S.tueren), Stage.camera, Stage.controls.target), raender, bau: () => !!(bauTimer || bauLaeuft), get Stage() { return Stage; }, waehlen, zeigeAnsicht, laden, zentriert, exportGruppe, produktbild };
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
@@ -1123,12 +991,11 @@ async function start() {
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind BA26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }
   S.def = def;
-  schritteBilden(); kopfWege();
+  schritteBilden();
   // Start: Code aus der Adresse, sonst Werte aus der Adresse, sonst 3 Abteile wie im CAD-Modell
   const q = new URLSearchParams(location.search);
   // Aus dem Raumplaner zum Bearbeiten geöffnet: dieselbe Ausführung zeigen
   let start = Extras.ausRaum?.konfiguration?.werte || adresseLesen();
-  if (vertrieb()) Ki.pruefen().then(da => { if (da !== null) zeichnen(); });   // Kundenansicht fragt die KI gar nicht erst an
   if (q.get('code')) { try { const r = await api('/api/nummer/' + encodeURIComponent(q.get('code').toUpperCase())); if (r.productId === PRODUKT) start = r.values; else throw new Error(); } catch { setTimeout(() => toast('Dieser Konfigurationscode ist nicht bekannt – Sie sehen die Grundausführung.', 'fehler'), 1200); } }
   alleSetzen(Object.keys(start).length ? start : { 'anzahl-abteile': '3' });
   Extras.merken(zustand());

@@ -216,19 +216,9 @@
           "name": "Lüftungskiemen"
         },
         {
-          "id": "kiemenfeld",
-          "code": "KIEFLD",
-          "name": "Kiemenfeld"
-        },
-        {
           "id": "lochung",
-          "code": "LOCHST",
-          "name": "Lochstreifen"
-        },
-        {
-          "id": "glatt",
-          "code": "GLATT",
-          "name": "Glatt"
+          "code": "GELOCH",
+          "name": "Gelocht"
         }
       ],
       "display": "buttons"
