@@ -24,7 +24,8 @@
     "ki": "node tools/catalog/ki-import.mjs",
     "pim": "node tools/catalog/pim-import.mjs",
     "anteros:rack": "node tools/catalog/anteros-rack.mjs",
-    "anteros": "node tools/anteros.mjs"
+    "anteros": "node tools/anteros.mjs",
+    "mail:vorschau": "node tools/mail-vorschau.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

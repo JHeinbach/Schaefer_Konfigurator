@@ -11,7 +11,7 @@
      1. Grundlagen (Hilfen, Texte, Piktogramme)  2. Zustand und Adresse  3. 3D-Bühne (Ansichten, Türen, Szene, Maße,
      schwebendes Fenster, Rahmung; Rückgängig, Merkliste, Vorlagen und Raumplaner: extras.js)  4. Bilder und 3D-Modell herunterladen  5. Schritte und Auswahl
      (Schritt „Innenleben“: frei einteilen innen-ui.js, Spind per KI ki.js)  6. Zusammenfassung
-     7. Anfrage (fünfter Schritt)  8. Leiste, Dialoge, Ansicht  9. Start
+     7. Anfrage (fünfter Schritt), Warenkorb für mehrere Ausführungen (warenkorb.js)  8. Leiste, Dialoge, Ansicht  9. Start
    ===================================================================== */
 import * as THREE from 'three';
 import { createProductStage } from '/assets/js/product-stage.js';
@@ -27,6 +27,7 @@ import { createExtras } from './extras.js';
 import { innenBereinigen, innenKurz, innenAusKurz, innenText, istStandard, standardInnen, innenBreiten } from '/betriebseinrichtung/gemeinsam/spind-innen.js';
 import { createInnenUI } from './innen-ui.js';
 import { createSpindKi } from './ki.js';
+import { createWarenkorb } from './warenkorb.js';
 
 /* ---------- 1. Grundlagen ---------- */
 const PRODUKT = 'kleiderspind-ba26';
@@ -93,7 +94,9 @@ async function api(url, opt = {}) {
 function speichern(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
 /* ---------- 2. Zustand und Adresse ---------- */
-const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, skizze: '' };
+const S = { def: null, werte: {}, ev: null, schritt: 0, schritte: [], tueren: false, bausatz: null, gesendet: null, bild: '', formular: {}, nummer: null, masse: null, innen: null, skizze: '', korbId: null };
+/* Warenkorb (warenkorb.js): mehrere Ausführungen sammeln und zusammen anfragen; S.korbId = Position, die gerade bearbeitet wird */
+const Korb = createWarenkorb({ esc });
 const UI = { umgebung: LS.get('ks-umgebung') || 'studio', masse: false, inhalt: LS.get('ks-inhalt') !== '0', qualitaet: LS.get('ks-qualitaet') || 'high' };
 function auswerten(eingabe, pinned) {
   const ev = evaluate(S.def, eingabe, pinned ? { pinned } : {});
@@ -770,6 +773,7 @@ function zusammenfassungHtml() {
       <div class="code-feld"><small>Konfigurationscode</small><b id="zusCode">${esc(code())}</b><button class="mini" type="button" data-akt="code-kopieren" aria-label="Konfigurationscode kopieren">${ICON.kopie}</button>
         <p class="code-hinweis">Öffnet diese Ausführung jederzeit wieder – auch unser Vertrieb findet sie damit sofort.</p></div>
     </div>
+    ${korbHtml()}
     <p class="zus-bruecke">Bilder, Bildermappe, 3D- und AR-Modell finden Sie im 3D-Fenster unter <button type="button" data-akt="downloads">Szene › Herunterladen</button></p>
     ${vertrieb() ? Extras.raumHtml() : ''}
     ${argumente()}`;
@@ -800,24 +804,83 @@ function codeRegistrieren() {
     .catch(() => { registriert = ''; });
 }
 
-/* ---------- 7. Anfrage (fünfter Schritt) ---------- */
+/* ---------- 7. Anfrage (fünfter Schritt) und Warenkorb ---------- */
+const kurzText = () => [...S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])), ...(sonder() ? ['Innenleben frei eingeteilt'] : [])].join(' · ');
+const KORB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.2l2.1-8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>';
+const ausf = n => `${n} ${n === 1 ? 'Ausführung' : 'Ausführungen'}`;
+const summeText = () => ` · ${ausf(Korb.anzahl())}, ${Korb.stueck()} Stück`;
+const istAnfrage = () => S.schritte[S.schritt]?.id === 'anfrage';
+/** Hinweis unter Zusammenfassung bzw. Konfiguration: in den Warenkorb legen, bearbeitete Position übernehmen, schon drin */
+function korbHtml() {
+  if (S.gesendet) return '';
+  const n = Korb.anzahl(), bearbeitet = S.korbId && Korb.holen(S.korbId);
+  if (Korb.finden(zustand())) return `<div class="korb-hinweis drin">${ICON.haken}<div><b>Im Warenkorb</b><span>${esc(ausf(n))} im Warenkorb. Konfigurieren Sie den nächsten Spind oder fragen Sie alle zusammen an.</span></div>
+    <div class="korb-hinweis-knoepfe">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">Weiteren Spind konfigurieren</button>' : ''}${istAnfrage() ? '' : '<button class="btn voll" type="button" data-akt="warenkorb">Zum Warenkorb</button>'}</div></div>`;
+  if (bearbeitet) return `<div class="korb-hinweis">${KORB}<div><b>Position im Warenkorb bearbeiten</b><span>Übernehmen Sie Ihre Änderungen – oder legen Sie diese Ausführung als zusätzliche Position ab.</span></div>
+    <div class="korb-hinweis-knoepfe"><button class="btn voll" type="button" data-akt="korb-rein">Änderungen übernehmen</button>${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-neu">Als neue Position</button>' : ''}</div></div>`;
+  if (n >= Korb.MAX) return '';
+  return `<div class="korb-hinweis">${KORB}<div><b>Mehrere Spinde?</b><span>Legen Sie diese Ausführung in den Warenkorb, konfigurieren Sie den nächsten und fragen Sie alle zusammen an.</span></div>
+    <div class="korb-hinweis-knoepfe"><button class="btn rand" type="button" data-akt="korb-rein">In den Warenkorb</button>${n ? '<button class="btn rand" type="button" data-akt="warenkorb">Zum Warenkorb</button>' : ''}</div></div>`;
+}
+/** Schritt „Anfrage“ mit gefülltem Warenkorb: alle Positionen, dazu die aktuelle Ausführung, falls sie noch fehlt */
+function korbTeilHtml() {
+  const n = Korb.anzahl(), bearbeitet = S.korbId && Korb.holen(S.korbId);
+  const aktuell = Korb.finden(zustand()) ? '' : `<div class="korb-aktuell"><img alt="" id="anfrageBild" ${S.bild ? `src="${S.bild}"` : ''}><div><small>${bearbeitet ? 'Geänderte Position' : 'Aktuelle Konfiguration – noch nicht im Warenkorb'}</small><b>${esc(titelText())}</b>
+    <div class="korb-hinweis-knoepfe">${bearbeitet ? `<button class="btn voll" type="button" data-akt="korb-rein">Änderungen übernehmen</button>${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-neu">Als neue Position</button>' : ''}` : n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-rein">Auch in den Warenkorb</button>' : ''}</div></div></div>`;
+  return `<h3 class="af-teil erste">Ihr Warenkorb<span class="korb-summe" id="korbSumme">${esc(summeText())}</span></h3>
+    ${Korb.listeHtml({ bearbeitet: S.korbId, gesperrt: sendet })}${aktuell}
+    <div class="korb-mehr">${n < Korb.MAX ? '<button class="btn rand" type="button" data-akt="korb-weiter">+ Weiteren Spind konfigurieren</button>' : `<small>Höchstens ${Korb.MAX} Ausführungen je Anfrage.</small>`}</div>`;
+}
+const korbSumme = () => { const s = $('#korbSumme'); if (s) s.textContent = summeText(); };
+/** Aktuelle Ausführung in den Warenkorb (bzw. bearbeitete Position übernehmen); Bild klein genug für Speicher und Anfrage */
+let korbLaeuft = false;
+async function inKorb() {
+  if (korbLaeuft || sendet) return;
+  korbLaeuft = true;
+  try {
+    formularLesen();
+    let bild = '';
+    if (Stage && S.gruppe) {
+      try { bild = await produktbild(640, 480, { samples: 10, qualitaet: 0.82 }); if (bild.length > 70000) bild = await produktbild(480, 360, { samples: 8, qualitaet: 0.76 }); } catch { /* ohne Bild */ }
+      if (bild.length > 70000) bild = '';
+    }
+    const p = { zustand: zustand(), titel: titelText(), kurz: kurzText(), code: code(), hinweis: sonder() ? innenText(S.innen, S.werte.abteilbreite) : '', bild };
+    const ok = S.korbId && Korb.holen(S.korbId) ? Korb.ersetzen(S.korbId, p) : Korb.hinzufuegen({ ...p, menge: Number(S.formular.menge) || 1 });
+    if (!ok) { toast(Korb.anzahl() >= Korb.MAX ? `Höchstens ${Korb.MAX} Ausführungen je Anfrage – bitte zuerst diese anfragen.` : 'Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return; }
+    S.korbId = null; S.formular.menge = 1;
+    zeichnen();
+  } finally { korbLaeuft = false; }
+}
+/** Position zum Bearbeiten in den Konfigurator laden */
+function korbBearbeiten(id) {
+  const x = Korb.holen(id); if (!x || sendet) return;
+  formularLesen();
+  alleSetzen(x.zustand); S.korbId = id; S.gesendet = null; adresseSchreiben(); zeichnen(); bauPlanen(); schrittWechseln(0);
+}
+
 function anfrageHtml() {
   if (S.gesendet) {
+    const g = S.gesendet, viele = (g.positionen || []).length > 1;
+    const beleg = viele
+      ? g.positionen.map(p => `<div><dt>${esc(p.vorgang)}</dt><dd>${esc(p.menge)} × ${esc(p.titel)}</dd></div>`).join('')
+      : `<div><dt>Vorgang</dt><dd>${esc(g.vorgang)}</dd></div><div><dt>Konfigurationscode</dt><dd>${esc(g.code)}</dd></div>`;
     return `<div class="af-danke"><div class="haken">${ICON.haken}</div><h3 id="anfrageTitel" tabindex="-1">${esc(TEXT.anfrage.danke_titel)}</h3>
-      <p>${esc(S.gesendet.mail ? TEXT.anfrage.danke_text : TEXT.anfrage.danke_ohne_mail)}</p>
-      <dl class="af-beleg"><div><dt>Vorgang</dt><dd>${esc(S.gesendet.vorgang)}</dd></div><div><dt>Konfigurationscode</dt><dd>${esc(S.gesendet.code)}</dd></div><div><dt>${S.gesendet.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(S.gesendet.email)}</dd></div></dl>
+      <p>${esc(g.mail ? TEXT.anfrage.danke_text : TEXT.anfrage.danke_ohne_mail)}</p>
+      <dl class="af-beleg">${beleg}<div><dt>${g.mail ? 'Bestätigung an' : 'E-Mail'}</dt><dd>${esc(g.email)}</dd></div></dl>
       <ol class="af-ablauf">${TEXT.anfrage.ablauf.map(([t, x]) => `<li><b>${esc(t)}</b>${esc(x)}</li>`).join('')}</ol>
       <button class="btn rand" type="button" data-af="neu">${ICON.zurueck} Weitere Konfiguration anfragen</button></div>`;
   }
-  const f = S.formular, kurz = [...S.schritte.flatMap(s => s.merkmale).filter(sichtbar).map(ch => anzeigeWert(ch, S.werte[ch.id])), ...(sonder() ? ['Innenleben frei eingeteilt'] : [])].join(' · ');
-  return `<form class="af" id="anfrage" novalidate>
-    <div class="af-konf">
+  const f = S.formular, korb = Korb.anzahl() > 0;
+  const oben = korb ? korbTeilHtml() : `<div class="af-konf">
       <figure><img alt="Ihr Kleiderspind" ${S.bild ? `src="${S.bild}"` : ''} id="anfrageBild"></figure>
-      <div><b>${esc(titelText())}</b><p>${esc(kurz)}</p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
-    </div>
+      <div><b>${esc(titelText())}</b><p>${esc(kurzText())}</p><p class="af-code">Konfigurationscode <b id="anfrageCode">${esc(code())}</b></p></div>
+    </div>${korbHtml()}`;
+  const menge = korb ? '' : `<div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>`;
+  return `<form class="af" id="anfrage" novalidate>
+    ${oben}
     <h3 class="af-teil">Ihr Bedarf</h3>
     <div class="felder">
-      <div class="feld"><label for="fMenge">Stückzahl</label><div class="stepper"><button type="button" data-menge="-1" aria-label="Eins weniger">−</button><input id="fMenge" name="menge" type="number" min="1" max="999" inputmode="numeric" value="${esc(f.menge || 1)}"><button type="button" data-menge="1" aria-label="Eins mehr">+</button></div></div>
+      ${menge}
       <div class="feld"><span class="feld-l">Montage</span><label class="wahl"><input type="checkbox" name="montage"${f.montage ? ' checked' : ''}><span>Bitte mit anbieten</span></label></div>
       <div class="feld ganz"><label for="fNotiz">Nachricht <small>optional</small></label><textarea id="fNotiz" name="kommentar" maxlength="1900" rows="3" placeholder="z. B. Liefertermin, Aufstellort, Fragen zur Ausführung">${esc(f.kommentar || '')}</textarea></div>
     </div>
@@ -831,13 +894,13 @@ function anfrageHtml() {
     </div>
     <div class="honig" aria-hidden="true"><label for="fWeb">Webseite</label><input id="fWeb" name="website" tabindex="-1" autocomplete="off"></div>
     <label class="zustimmung"><input type="checkbox" name="einwilligung" required${f.einwilligung ? ' checked' : ''}><span>Ich bin einverstanden, dass SCHÄFER meine Angaben zur Bearbeitung dieser Anfrage speichert und mich dazu kontaktiert. Hinweise in der <a href="${DATENSCHUTZ}" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
-    <div class="senden"><button class="btn voll breit gross" type="submit">${esc(TEXT.anfrage.knopf)}</button><small>${esc(TEXT.anfrage.hinweis)}</small></div>
+    <div class="senden"><button class="btn voll breit gross" type="submit">${esc(korb && Korb.anzahl() > 1 ? `${ausf(Korb.anzahl())} unverbindlich anfragen` : TEXT.anfrage.knopf)}</button><small>${esc(TEXT.anfrage.hinweis)}</small></div>
   </form>`;
 }
 function formularLesen() {
   const f = $('#anfrage'); if (!f) return;
   const d = new FormData(f);
-  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge'), kommentar: d.get('kommentar'), montage: !!d.get('montage'), einwilligung: !!d.get('einwilligung') };
+  S.formular = { name: d.get('name'), email: d.get('email'), unternehmen: d.get('unternehmen'), telefon: d.get('telefon'), ort: d.get('ort'), menge: d.get('menge') ?? S.formular.menge, kommentar: d.get('kommentar'), montage: !!d.get('montage'), einwilligung: !!d.get('einwilligung') };
 }
 function feldFehler(input, text) {
   input.setAttribute('aria-invalid', 'true');
@@ -851,44 +914,62 @@ let sendet = false, anfrageId = '', anfrageStand = '';
 async function senden() {
   const f = $('#anfrage'); if (!f || sendet) return;
   formularLesen();
-  const d = { ...S.formular }, menge = Number(d.menge), website = $('#fWeb').value;
+  const korb = Korb.lesen();
+  const d = { ...S.formular }, menge = korb.length ? 1 : Number(d.menge), website = $('#fWeb').value;
   let fehler = null;
   const melden = (feld, text) => { feldFehler(feld, text); fehler ||= feld; };
-  if (!Number.isInteger(menge) || menge < 1 || menge > 999) melden($('#fMenge'), 'Bitte eine Stückzahl von 1 bis 999 angeben.');
+  if (!korb.length && (!Number.isInteger(menge) || menge < 1 || menge > 999)) melden($('#fMenge'), 'Bitte eine Stückzahl von 1 bis 999 angeben.');
   if (!String(d.name || '').trim()) melden($('#fName'), 'Bitte Ihren Namen angeben.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || '').trim())) melden($('#fMail'), 'Bitte eine gültige E-Mail-Adresse angeben.');
   if (!d.einwilligung) melden($('[name="einwilligung"]'), 'Bitte stimmen Sie der Verarbeitung Ihrer Angaben zu.');
   if (fehler) { fehler.focus(); return; }
   // Ausführung und Angaben dieses Moments: Bilder, Vorgang und Nummer gehören zusammen
   const werte = { ...S.werte }, titel = titelText(), key = schluessel(), innen = sonder() ? innenText(S.innen, S.werte.abteilbreite) : '', skizze = S.skizze;
-  const stand = JSON.stringify([zustand(), d, menge, !!skizze]);
+  const stand = JSON.stringify([zustand(), d, menge, !!skizze, korb.map(x => [x.id, x.menge, x.zeit])]);
   if (anfrageStand !== stand) { anfrageStand = stand; anfrageId = crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2); }   // gleicher Inhalt erneut gesendet = gleiche Anfrage
+  const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
+  const kontakt = { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() };
+  const gemeinsam = [d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n');
   sendet = true;
   let r = null;
-  await arbeiten('Ihre Anfrage wird gesendet …', async p => {
-    let bild = ''; const bilder = [];
-    if (Stage && S.gruppe) {
-      try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
-      p(0.4);
-      for (const [shot, t] of [['front', 'Front'], ['open', UI.inhalt && S.bausatz?.inhalt ? 'Innenraum mit Beispielbestückung' : 'Innenraum']]) {
-        try { const b = await produktbild(900, 900, { samples: 14, shot, qualitaet: 0.86 }); if (b.length <= 220000) bilder.push({ titel: t, bild: b }); } catch { /* ohne diese Ansicht */ }
-        p(shot === 'front' ? 0.6 : 0.8);
+  if (korb.length) {
+    // Warenkorb: alle Positionen in einer Anfrage, Bilder kommen aus dem Warenkorb
+    r = await arbeiten(korb.length > 1 ? `Ihre Anfrage mit ${ausf(korb.length)} wird gesendet …` : 'Ihre Anfrage wird gesendet …', async p => {
+      p(0.3);
+      const antwort = await api('/api/anfrage', { method: 'POST', body: {
+        positionen: korb.map(x => { const { _innen, ...values } = x.zustand; return { productId: PRODUKT, values, title: x.titel, quantity: x.menge, thumb: x.bild || undefined, hinweis: x.hinweis }; }),
+        anfrageId, kommentar: gemeinsam, kontakt, einwilligung: true, website } });
+      p(1); return antwort;
+    });
+  } else {
+    await arbeiten('Ihre Anfrage wird gesendet …', async p => {
+      let bild = ''; const bilder = [];
+      if (Stage && S.gruppe) {
+        try { bild = await produktbild(1200, 900, { samples: 16 }); if (bild.length > 390000) bild = await produktbild(800, 600, { samples: 10 }); } catch { /* ohne Bild */ }
+        p(0.4);
+        for (const [shot, t] of [['front', 'Front'], ['open', UI.inhalt && S.bausatz?.inhalt ? 'Innenraum mit Beispielbestückung' : 'Innenraum']]) {
+          try { const b = await produktbild(900, 900, { samples: 14, shot, qualitaet: 0.86 }); if (b.length <= 220000) bilder.push({ titel: t, bild: b }); } catch { /* ohne diese Ansicht */ }
+          p(shot === 'front' ? 0.6 : 0.8);
+        }
       }
-    }
-    if (skizze && skizze.length <= 220000) bilder.push({ titel: 'Vorlage des Kunden (KI-Upload)', bild: skizze });
-    const [plz, ...ortTeile] = String(d.ort || '').trim().split(/\s+/), istPlz = /^\d{4,5}$/.test(plz || '');
-    r = await api('/api/anfrage', { method: 'POST', body: {
-      productId: PRODUKT, values: werte, title: titel, quantity: menge, anfrageId, thumb: bild, bilder,
-      kommentar: [innen, d.montage ? 'Montage bitte mit anbieten.' : '', String(d.kommentar || '').trim()].filter(Boolean).join('\n'),
-      kontakt: { name: d.name.trim(), email: d.email.trim(), unternehmen: String(d.unternehmen || '').trim(), telefon: String(d.telefon || '').trim(), plz: istPlz ? plz : '', ort: istPlz ? ortTeile.join(' ') : String(d.ort || '').trim() },
-      einwilligung: true, website } });
-    p(1);
-  });
+      if (skizze && skizze.length <= 220000) bilder.push({ titel: 'Vorlage des Kunden (KI-Upload)', bild: skizze });
+      r = await api('/api/anfrage', { method: 'POST', body: {
+        productId: PRODUKT, values: werte, title: titel, quantity: menge, anfrageId, thumb: bild, bilder,
+        kommentar: [innen, gemeinsam].filter(Boolean).join('\n'), kontakt, einwilligung: true, website } });
+      p(1);
+    });
+  }
   sendet = false;
-  if (!r) return;   // Meldung kam schon
-  S.gesendet = { vorgang: r.vorgang, email: d.email.trim(), code: r.nummer || code(), mail: r.bestaetigung !== false };
+  if (!r) { zeichnen(); return; }   // Meldung kam schon
+  if (korb.length) {
+    S.gesendet = { vorgang: r.vorgang, email: kontakt.email, code: r.nummer || korb[0].code, mail: r.bestaetigung !== false,
+      positionen: (r.vorgaenge || []).map((v, i) => ({ vorgang: v.vorgang, titel: korb[i] ? korb[i].titel : '', menge: korb[i] ? korb[i].menge : 1 })) };
+    Korb.leeren(); S.korbId = null;
+  } else {
+    S.gesendet = { vorgang: r.vorgang, email: kontakt.email, code: r.nummer || code(), mail: r.bestaetigung !== false };
+    if (r.nummer) S.nummer = { key, nr: r.nummer };
+  }
   anfrageStand = '';
-  if (r.nummer) S.nummer = { key, nr: r.nummer };
   zeichnen(); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); $('#anfrageTitel')?.focus({ preventScroll: true });
 }
 
@@ -964,6 +1045,11 @@ function bedienungBinden() {
     const ld = e.target.closest('[data-laden]'); if (ld) { laden(ld.dataset.laden); return; }
     const af = e.target.closest('[data-af]')?.dataset.af;
     if (af === 'neu') { S.gesendet = null; S.formular.kommentar = ''; S.formular.menge = 1; zeichnen(); schrittWechseln(0); return; }
+    // Warenkorb im Schritt „Anfrage“: Stückzahl, Bearbeiten, Entfernen
+    const kp = e.target.closest('[data-korb]'), km = e.target.closest('[data-korb-menge]');
+    if (kp && km) { const i = $('[data-korb-eingabe]', kp); i.value = Korb.setzeMenge(kp.dataset.korb, (Number(i.value) || 1) + Number(km.dataset.korbMenge)); korbSumme(); return; }
+    if (kp && e.target.closest('[data-korb-bearbeiten]')) { korbBearbeiten(kp.dataset.korb); return; }
+    if (kp && e.target.closest('[data-korb-weg]')) { formularLesen(); Korb.entfernen(kp.dataset.korb); if (S.korbId === kp.dataset.korb) S.korbId = null; zeichnen(); return; }
     const m = e.target.closest('[data-menge]');
     if (m) { const i = $('#fMenge'); i.value = Math.max(1, Math.min(999, (Number(i.value) || 1) + Number(m.dataset.menge))); formularLesen(); return; }
     const vl = e.target.closest('[data-vorlage]'); if (vl) { Extras.vorlage(Number(vl.dataset.vorlage)); return; }
@@ -974,6 +1060,10 @@ function bedienungBinden() {
     else if (akt === 'merken') Extras.speichern();
     else if (akt === 'merkliste') Extras.liste();
     else if (akt === 'teilen') teilen();
+    else if (akt === 'warenkorb') { formularLesen(); schrittWechseln(S.schritte.findIndex(x => x.id === 'anfrage')); }
+    else if (akt === 'korb-rein') inKorb();
+    else if (akt === 'korb-neu') { S.korbId = null; inKorb(); }
+    else if (akt === 'korb-weiter') { formularLesen(); S.korbId = null; S.gesendet = null; zeichnen(); schrittWechseln(0); }
     else if (akt === 'code') codeDialog();
     else if (akt === 'ki') Ki.oeffnen();
     else if (akt === 'sonder-weg') { merkenSonder(); innenSetzen(null); }
@@ -981,12 +1071,14 @@ function bedienungBinden() {
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
-    const md = e.target.closest('[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
+    // nur die Umschalter im Fuß – <html> trägt selbst data-modus und darf nicht jeden Klick abfangen
+    const md = e.target.closest('button[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
     const an = e.target.closest('[data-ansicht]');
     if (an) ansichtSetzen(an.dataset.ansicht);
   });
   // Anfrageformular (Schritt 5): Eingaben merken, damit sie beim Wechseln der Schritte erhalten bleiben
   document.addEventListener('input', e => { if (e.target.closest('#anfrage')) formularLesen(); });
+  document.addEventListener('change', e => { const i = e.target.closest?.('[data-korb-eingabe]'); if (i) { i.value = Korb.setzeMenge(i.closest('[data-korb]').dataset.korb, i.value); korbSumme(); } });
   document.addEventListener('submit', e => { if (e.target.id === 'anfrage') { e.preventDefault(); senden(); } });
   // Pfeiltasten in Auswahlgruppen (Radiogruppe)
   document.addEventListener('keydown', e => {
@@ -1011,7 +1103,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__ks = { S, U
 function fehlerSeite(text) { if (text) $('#fehlerText').textContent = text; $('#fehlerSeite').hidden = false; }
 async function start() {
   if (!window.__ksWebGL) { fehlerSeite(); return; }
-  bedienungBinden();
+  bedienungBinden(); Korb.zaehler();
   let def;
   try { def = (await api(`/api/produkt/${PRODUKT}?bereich=betrieb`)).definition; }
   catch (e) { fehlerSeite(e.status === 404 ? 'Der Kleiderspind BA26 ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut.' : 'Die Produktdaten konnten nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'); return; }

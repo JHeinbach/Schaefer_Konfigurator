@@ -11,7 +11,7 @@ Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen 
 | Pfad | Was |
 |---|---|
 | `seite/index.html` | Die Seite |
-| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Sonderausführung (`innen-ui.js`), KI im Browser (`ki.js`), Merkliste/Vorlagen (`extras.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
+| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Sonderausführung (`innen-ui.js`), KI im Browser (`ki.js`), Merkliste/Vorlagen (`extras.js`), Warenkorb für mehrere Ausführungen in einer Anfrage (`warenkorb.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
 | `seite/css/` | Gestaltung (Desktop, Telefon) |
 | `gemeinsam/spind-innen.js` | Datenform der Sonderausführung – im Browser **und** auf dem Server |
 | `server/api.js` | Schnittstelle `/api/spind/ki` (in `server/app.js` eingebunden) |

@@ -295,6 +295,57 @@ html[data-schritt]:not([data-schritt="masse"]):not([data-schritt=""]) .unter { d
 .auswahl { container: auswahl / inline-size; }
 .af-teil { margin: 26px 0 14px; padding-top: 22px; border-top: 1px solid var(--line); font-size: var(--fs-md); font-weight: 600; letter-spacing: .04em; }
 .af-konf + .af-teil { margin-top: 0; padding-top: 0; border-top: 0; }
+.af-teil.erste, .korb-hinweis + .af-teil { margin-top: 0; padding-top: 0; border-top: 0; }
+/* Warenkorb (warenkorb.js): Knopf im Kopf, Hinweis „Mehrere Spinde?“, Liste im Schritt „Anfrage“ */
+.korb-knopf { position: relative; gap: 8px; padding: 0 16px 0 14px; }
+.korb-knopf svg { width: 20px; height: 20px; stroke-width: 1.6; color: var(--brand-ink); }
+.korb-knopf .zahl { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; }
+.korb-knopf .zahl[hidden] { display: none; }
+@media (max-width: 1180px) { .korb-wort { display: none; } .korb-knopf { padding: 0 12px; } }
+.korb-hinweis { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 14px; align-items: start; margin: 18px 0 0; padding: 16px 18px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); background: #fff; }
+.korb-hinweis > svg { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); stroke-width: 1.6; }
+.korb-hinweis.drin > svg { background: var(--ok-soft); color: var(--ok); stroke-width: 2; }
+.korb-hinweis b { display: block; font-size: var(--fs-base); font-weight: 600; }
+.korb-hinweis span { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; text-wrap: pretty; }
+.korb-hinweis-knoepfe { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.korb-hinweis-knoepfe .btn { height: 40px; padding: 0 18px; font-size: var(--fs-md); }
+.af .korb-hinweis { margin: -8px 0 26px; }
+.korb-summe { margin-left: 6px; color: var(--ink-3); font-weight: 400; letter-spacing: 0; }
+.korb-liste { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.korb-pos { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 0 16px; align-items: center; padding-right: 16px; border-radius: 14px; background: #F4F5F6; overflow: hidden; transition: box-shadow var(--t1); }
+.korb-pos.bearbeitet { box-shadow: inset 0 0 0 2px var(--brand); }
+.korb-pos figure { margin: 0; align-self: stretch; display: grid; min-height: 96px; }
+.korb-pos figure img { width: 96px; height: 96px; object-fit: contain; align-self: center; }
+.korb-text { min-width: 0; padding: 12px 0; }
+.korb-text small { display: block; color: var(--ink-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.korb-text b { display: block; margin-top: 2px; font-size: var(--fs-md); font-weight: 600; }
+.korb-text p { margin: 3px 0 0; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.45; text-wrap: pretty; }
+.korb-text .korb-code { color: var(--ink-3); font-size: var(--fs-xs); }
+.korb-code span { color: var(--ink); font: 600 var(--fs-xs)/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: nowrap; }
+.korb-tun { display: grid; justify-items: end; gap: 8px; padding: 12px 0; }
+.stepper.klein { width: 118px; height: 38px; }
+.stepper.klein button { width: 36px; font-size: 18px; }
+.stepper.klein input { flex: 1; width: 44px; min-width: 0; padding: 0; border: 0; border-inline: 1px solid var(--line); background: none; font: inherit; font-size: var(--fs-md); font-weight: 600; text-align: center; -moz-appearance: textfield; outline: 0; }
+.korb-knoepfe { display: flex; gap: 14px; }
+.korb-link { padding: 0; border: 0; background: none; color: var(--brand-ink); font-size: var(--fs-sm); font-weight: 600; }
+.korb-link:hover:not(:disabled) { text-decoration: underline; }
+.korb-link.weg { color: var(--ink-3); }
+.korb-link:disabled { opacity: .5; }
+.korb-aktuell { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; align-items: center; margin-top: 10px; padding: 10px 16px 10px 10px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); border: 1px dashed transparent; }
+.korb-aktuell img { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: #F4F5F6; }
+.korb-aktuell small { display: block; color: var(--ink-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.korb-aktuell b { display: block; font-size: var(--fs-md); font-weight: 600; }
+.korb-aktuell .korb-hinweis-knoepfe { margin-top: 6px; }
+.korb-mehr { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.korb-mehr .btn { height: 40px; padding: 0 18px; font-size: var(--fs-md); }
+@media (max-width: 560px) {
+  .korb-pos { grid-template-columns: 76px minmax(0, 1fr); padding-right: 12px; }
+  .korb-pos figure { grid-row: span 2; min-height: 76px; } .korb-pos figure img { width: 76px; height: 76px; }
+  .korb-tun { grid-column: 2; grid-template-columns: auto 1fr; align-items: center; justify-items: start; padding-top: 0; }
+  .korb-knoepfe { justify-self: end; }
+  .korb-hinweis { grid-template-columns: 32px minmax(0, 1fr); padding: 14px; } .korb-hinweis > svg { width: 32px; height: 32px; padding: 6px; }
+  .korb-hinweis-knoepfe { grid-column: 1 / -1; }
+}
 .feld-l { font-size: var(--fs-sm); font-weight: 600; }
 .feld .wahl { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--fs-md); font-weight: 400; cursor: pointer; }
 .feld .wahl input { width: 20px; height: 20px; min-height: 0; padding: 0; box-shadow: none; accent-color: var(--brand); }
