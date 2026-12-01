@@ -36,7 +36,7 @@ Fehlen sie auf einem Gerät: `.env.local` (ADMIN_DATABASE_URL, PORT, ERSTER_ADMI
 
 Übersicht aller Ordner, was davon live ist und was nur lokal liegt: [`ORDNER.md`](ORDNER.md).
 
-- `schaefer-konfigurator-live/`: **das, was live ist** (Vercel-Root, Supabase). Spinde/Betriebseinrichtung unter `/`, IT-Racks unter `/rack`, SCHÄFER Produktwelt unter `/welt` (Ordner `welt/`). Eigene Regeln in `schaefer-konfigurator-live/CLAUDE.md`
+- `schaefer-konfigurator-live/`: **das, was live ist** (Vercel-Root, Supabase). Spinde/Betriebseinrichtung unter `/`, IT-Racks unter `/rack`. Eigene Regeln in `schaefer-konfigurator-live/CLAUDE.md`
 - `archiv/SCHAEFER Konfigurator-Plattform/`: alte lokale Plattform mit CMS (nur noch Quelle für `npm run catalog:import`)
 - `archiv/SCHAEFER Rack-Konfigurator/`: alter eigenständiger Rack-Konfigurator (weiterentwickelt wird in `schaefer-konfigurator-live/rack/`)
 - `tools/geraete-sync/`: Einrichtung des Git-Abgleichs je Gerät

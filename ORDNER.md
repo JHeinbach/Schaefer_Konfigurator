@@ -6,7 +6,7 @@ Stand 27.10.2026. Kurz: **Live ist nur `schaefer-konfigurator-live/`.** Alles an
 
 | Ordner | Was | Live? |
 |---|---|---|
-| `schaefer-konfigurator-live/` | Die App: Konfigurator für Spinde und Betriebseinrichtung (`/`), IT-Racks (`/rack`), SCHÄFER Produktwelt (`/welt`, eigenes Projekt in `welt/`, README dort), Kundenportal, Mitarbeiterbereich (`/intern`, `/rack/intern`). Server, Datenbank-Migrationen, Tests, Doku. | **Ja.** Vercel-Root-Verzeichnis (siehe `schaefer-konfigurator-live/docs/VEROEFFENTLICHEN.md`) |
+| `schaefer-konfigurator-live/` | Die App: Konfigurator für Spinde und Betriebseinrichtung (`/`), IT-Racks (`/rack`), Kundenportal, Mitarbeiterbereich (`/intern`, `/rack/intern`). Server, Datenbank-Migrationen, Tests, Doku. | **Ja.** Vercel-Root-Verzeichnis (siehe `schaefer-konfigurator-live/docs/VEROEFFENTLICHEN.md`) |
 | `archiv/SCHAEFER Konfigurator-Plattform/` | Alte lokale Plattform mit SQLite und CMS (Stand 09.10.2026). Wird nur noch von `npm run catalog:import` als Quelle gelesen. | Nein |
 | `archiv/SCHAEFER Rack-Konfigurator/` | Alter eigenständiger Rack-Konfigurator (Stand 08.10.2026). Seit 26.10. läuft der Rack-Konfigurator in `schaefer-konfigurator-live/rack/` und wird nur dort weiterentwickelt. | Nein |
 | `tools/geraete-sync/` | Richtet auf jedem Gerät den automatischen Git-Abgleich für Claude ein. | Nein |

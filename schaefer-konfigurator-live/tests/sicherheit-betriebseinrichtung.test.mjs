@@ -4,7 +4,8 @@
    Prüft dauerhaft, was docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md verspricht – jeder Angriff hier ist ein echter Aufruf
    gegen den Server (PGlite im Speicher, E-Mails im Postausgang, KI ohne echten Schlüssel).
    Inhalt
-     1. Seite: strenge CSP (gleich in vercel.json und Server, Prüfsumme passt), keine Inline-Skripte, keine Links nach außen
+     1. Seite: strenge CSP (gleich in vercel.json und Server, Prüfsumme passt), keine Inline-Skripte, keine Links nach außen;
+        Zugangsseite ohne Inline-Skript (läuft auch unter der strengen CSP)
      2. Vorfilter: Grenzen, IPv6 als /64, Speicher begrenzt
      3. KI nur für Mitarbeiter
      4. Fremde Seiten (CSRF), Pfad- und Formattricks
@@ -54,6 +55,19 @@ test('Seite: strenge CSP überall gleich, nur die Importmap als Inline-Skript, k
   assert.doesNotMatch(HTML, /href="\/(raum|rack|portal|intern|konfigurator)\b/, 'keine Links zu anderen Bereichen');
   const app = fs.readFileSync(new URL('../betriebseinrichtung/seite/js/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(vertrieb\(\)\) \$\('\.kopf-wege'\)/, 'Raumplaner nur in der Vertriebsansicht');
+});
+test('Zugangsseite läuft auch unter der strengen CSP von / (Middleware zeigt sie dort an)', () => {
+  // Ohne Zugangs-Cookie zeigt die Middleware die Zugangsseite unter „/“ – dort gilt die strenge CSP oben.
+  // Ein Inline-Skript würde blockiert und das Entwicklerpasswort nie abgeschickt (Fehler vom 26.11.2026).
+  const zugang = fs.readFileSync(new URL('../public/zugang.html', import.meta.url), 'utf8');
+  assert.deepEqual([...zugang.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/g)], [], 'kein Inline-Skript in zugang.html');
+  assert.doesNotMatch(zugang, /\son[a-z]+=/i, 'keine Inline-Ereignisse in zugang.html');
+  assert.match(zugang, /<script src="\/zugang\.js"><\/script>/);
+  assert.ok(fs.existsSync(new URL('../public/zugang.js', import.meta.url)));
+  // ohne Cookie erreichbar: Vercel-Middleware nimmt alles unter /zugang aus, der lokale Server /zugang.js
+  const mw = fs.readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
+  assert.match(mw, /\(\?!zugang\|/);
+  assert.match(fs.readFileSync(new URL('../server/local.js', import.meta.url), 'utf8'), /pathname !== '\/zugang\.js'/);
 });
 test('Seite wird mit der strengen CSP ausgeliefert (lokaler Server wie vercel.json)', async () => {
   // der lokale Server setzt sie in server/local.js; hier genügt der Vergleich der Quelle
