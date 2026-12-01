@@ -16,12 +16,12 @@
 <link rel="preload" href="/assets/modelle/ba26-bausatz.glb?v=4" as="fetch" crossorigin>
 <link rel="stylesheet" href="/vendor/fonts/open-sans.css">
 <link rel="stylesheet" href="/assets/css/model-buttons.css">
-<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind.css?v=11">
+<link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind.css?v=12">
 <link rel="stylesheet" href="/betriebseinrichtung/css/kleiderspind-mobil.css?v=9">
 <script src="/assets/js/zugang-hinweis.js" defer></script>
 <script src="/betriebseinrichtung/js/vorab.js"></script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
-<script type="module" src="/betriebseinrichtung/js/app.js?v=10"></script>
+<script type="module" src="/betriebseinrichtung/js/app.js?v=11"></script>
 </head>
 <body data-cookie-ecke="links">
 <a class="skip" href="#auswahl">Zur Auswahl springen</a>
@@ -47,6 +47,7 @@
       <button class="lk nur-icon" type="button" data-akt="neu" title="Mit der Grundausführung neu beginnen" aria-label="Neu beginnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Neu beginnen</span></button>
     </nav>
     <div class="kopf-r">
+      <button class="btn rand korb-knopf" type="button" data-akt="warenkorb" title="Warenkorb" aria-label="Warenkorb, leer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10.2l2.1-8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg><span class="korb-wort">Warenkorb</span><span class="zahl" hidden></span></button>
       <button class="btn rand" type="button" data-akt="zusammenfassung">Zusammenfassung</button>
       <button class="btn voll" type="button" data-akt="anfragen"><span class="lang">Unverbindlich anfragen</span><span class="kurz">Anfragen</span></button>
     </div>

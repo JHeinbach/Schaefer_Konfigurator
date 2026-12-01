@@ -9,6 +9,7 @@
      3. Regel 400 mm → höchstens 3 Abteile
      4. Kunden landen aus dem allgemeinen Konfigurator auf der eigenen Seite, Mitarbeiter nicht
      5. Anfrage: Vorgang, E-Mails mit Bild der Konfiguration, Konfigurationscode, „Antworten“ an den Kunden
+     6. Warenkorb: mehrere Ausführungen in einer Anfrage (je eine ein Vorgang, gemeinsame E-Mails), Grenzen, alle oder keiner
    ===================================================================== */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -136,4 +137,67 @@ test('Türlüftung: jedes Muster hat alle vier Türen mit den Maßen der CAD-Tü
   }
   const typ = evaluate(def, { abteilbreite: '300', tuermuster: 'kiemen' }).numbers.typeKey;
   assert.match(typ, /\bKIEMEN\b/);
+
+/* 6. Warenkorb: mehrere Ausführungen in einer Anfrage */
+test('Warenkorb: je Ausführung ein Vorgang, EINE Bestätigung und EINE E-Mail an den Vertrieb mit Unterlagen je Ausführung', async () => {
+  assert.equal((await admin.put('/api/intern/kundensicht', { vertriebEmail: 'vertrieb@schaefer.example' })).status, 200);
+  const gast = await unlocked(srv.base);
+  const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const a = { abteilbreite: '400', 'anzahl-abteile': '3', unterbau: 'sitzbank', fachhoehe: 'halb', gehaeusefarbe: '7016', tuerfarbe: '5010' };
+  const b = { abteilbreite: '300', 'anzahl-abteile': '4', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '7035' };
+  const r = await gast.post('/api/anfrage', { positionen: [
+    { productId: 'kleiderspind-ba26', values: a, title: 'Spind A', quantity: 4, thumb: bild },
+    { productId: 'kleiderspind-ba26', values: b, title: 'Spind B', quantity: 2, thumb: bild, hinweis: 'Sonderausführung: Abteil 2 mit Trennwand' }],
+    kommentar: 'Montage bitte mit anbieten.', kontakt: { name: 'Wanda Warenkorb', email: 'wanda@example.org', unternehmen: 'Korb & Co. <b>KG</b>' }, einwilligung: true });
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.j.vorgaenge.length, 2);
+  const [v1, v2] = r.j.vorgaenge.map(x => x.vorgang);
+  assert.match(v1, /^K\d{2}-\d{5}$/); assert.notEqual(v1, v2);
+  assert.equal(r.j.vorgaenge[0].nummer, evaluate(def, a).numbers.endNumber);
+  assert.equal(r.j.bestaetigung, true);
+
+  const kunde = await lastMail('wanda@example.org', 'anfrage-bestaetigung');
+  assert.ok(kunde, 'Eingangsbestätigung fehlt');
+  assert.match(kunde.subject, /2 Ausführungen/);
+  assert.ok(kunde.text.includes(v1) && kunde.text.includes(v2) && kunde.html.includes(v1) && kunde.html.includes(v2));
+  assert.ok(kunde.html.includes('cid:konfiguration-1') && kunde.html.includes('cid:konfiguration-2'));
+  assert.equal(kunde.files.filter(f => f.filename.endsWith('.pdf')).length, 2);
+  assert.ok(kunde.files.some(f => f.cid === 'konfiguration-2'));
+  assert.doesNotMatch(kunde.html, /Trennwand/, 'interne Hinweise je Ausführung nur an den Vertrieb');
+
+  const vertrieb = await lastMail('vertrieb@schaefer.example', 'anfrage-vertrieb');
+  assert.equal(vertrieb.replyTo, 'wanda@example.org');
+  assert.match(vertrieb.subject, new RegExp(`${v1} bis ${v2}: 2 Ausführungen`));
+  assert.ok(vertrieb.html.includes('Korb &amp; Co. &lt;b&gt;KG&lt;/b&gt;'), 'Firma maskiert');
+  assert.match(vertrieb.text, /Montage bitte mit anbieten/); assert.match(vertrieb.text, /Abteil 2 mit Trennwand/);
+  assert.ok(vertrieb.text.includes(`Typenschlüssel: ${evaluate(def, b).numbers.typeKey}`));
+  assert.equal(vertrieb.files.filter(f => f.filename.endsWith('.pdf')).length, 2);
+  assert.equal(vertrieb.files.filter(f => f.filename.endsWith('.xlsx')).length, 2);
+
+  // Vorgänge im Mitarbeiterbereich: Position und gemeinsame Nachricht stehen im Kommentar
+  const zwei = (await admin.get('/api/intern/konfigurationen/' + v2)).j.item;
+  assert.equal(zwei.quantity ?? zwei.menge ?? 2, 2);
+  assert.match(zwei.kommentar, /^Warenkorb-Anfrage: Position 2 von 2\nSonderausführung: Abteil 2 mit Trennwand\nMontage bitte mit anbieten\.$/);
+});
+
+test('Warenkorb: leer, zu voll oder mit einem ungültigen Produkt – es wird nichts angelegt', async () => {
+  const gast = await unlocked(srv.base);
+  const kontakt = { name: 'Gerd Grenze', email: 'gerd@example.org' };
+  const w = { abteilbreite: '300', 'anzahl-abteile': '3', unterbau: 'sockel', fachhoehe: 'durchgehend', gehaeusefarbe: '7035', tuerfarbe: '5010' };
+  assert.equal((await gast.post('/api/anfrage', { positionen: [], kontakt, einwilligung: true })).status, 400);
+  const voll = await gast.post('/api/anfrage', { positionen: Array.from({ length: 13 }, () => ({ productId: 'kleiderspind-ba26', values: w, quantity: 1 })), kontakt, einwilligung: true });
+  assert.equal(voll.status, 400); assert.equal(voll.j.code, 'warenkorb_voll');
+  const vorher = (await admin.get('/api/intern/konfigurationen?filter=alle')).j.items.length;
+  const kaputt = await gast.post('/api/anfrage', { positionen: [{ productId: 'kleiderspind-ba26', values: w, quantity: 1 }, { productId: 'gibt-es-nicht', values: {}, quantity: 1 }], kontakt, einwilligung: true });
+  assert.ok(kaputt.status >= 400 && kaputt.status < 500, kaputt.text);
+  assert.equal((await admin.get('/api/intern/konfigurationen?filter=alle')).j.items.length, vorher, 'alle oder keiner');
+  assert.equal(await lastMail('gerd@example.org', 'anfrage-bestaetigung'), null);
+});
+
+test('Klicks ins Anfrageformular zeichnen die Seite nicht neu (Einwilligung und Eingaben bleiben stehen)', () => {
+  // <html> trägt selbst data-modus (Kunden-/Vertriebsansicht): der Klick-Handler darf nur die Umschalter-Knöpfe auswerten,
+  // sonst landet jeder Klick in modusSetzen() → zeichnen() und der Haken bei der Einwilligung lässt sich nie setzen
+  const app = fs.readFileSync(new URL('../betriebseinrichtung/seite/js/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /closest\('\[data-modus\]'\)/);
+  assert.match(app, /closest\('button\[data-modus\]'\)/);
 });
