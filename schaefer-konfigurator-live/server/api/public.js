@@ -11,7 +11,7 @@
      5. Export (JSON, Excel, SAP-CSV, SAP-IDoc)  GET /api/konfigurationen/:id/export
 
    Datenzugriff ausschließlich über server/lib/data/ (catalogService, quoteService, ruleEngineService).
-   :id ist immer die Vorgangsnummer (z. B. K26-00001).
+   :id ist immer die Vorgangsnummer (z. B. K26-4837291, ältere K26-00001).
    ===================================================================== */
 import { readJson, sendJson, sendFile, fail } from '../lib/http.js';
 import { config } from '../lib/config.js';

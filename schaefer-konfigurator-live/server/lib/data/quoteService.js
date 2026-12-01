@@ -17,7 +17,7 @@
    Architekturregeln (AGENTS.md): Speichern NUR über save_quote_atomic – so bleiben
    quotes.ui_config_state (Wiederladen im Konfigurator) und quote_items (SQL/SAP-Stückliste) immer
    gleich. Positionen werden nie geändert; jede inhaltliche Änderung erzeugt eine neue Version.
-   Nach außen heißt ein Vorgang wie bisher „K26-00001“ (quote_number); die UUID bleibt intern.
+   Nach außen heißt ein Vorgang „K26-4837291“ (quote_number, zufällig seit Migration 0019; ältere „K26-00001“); die UUID bleibt intern.
    ===================================================================== */
 import { q, tx } from '../db.js';
 import { HttpError, fail } from '../http.js';

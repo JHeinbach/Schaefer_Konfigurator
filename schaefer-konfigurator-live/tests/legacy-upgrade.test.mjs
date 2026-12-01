@@ -118,5 +118,6 @@ test('Upgrade: Verlauf, Einladungslink zum Vorgang, Medien, Protokoll, Einstellu
   assert.equal((await q.one("SELECT kind FROM assets WHERE id = 'abcdefgh1234'")).kind, 'IMAGE');
   assert.equal((await q.one('SELECT count(*)::int AS n FROM audit_log')).n, 2);
   assert.deepEqual((await q.one("SELECT value FROM settings WHERE key = 'beispiel'")).value, { a: 1 });
-  assert.match((await q.one('SELECT next_quote_number() AS n')).n, /^K\d{2}-\d{5}$/);
+  // seit 0019 zufällig (verrät keine Anzahl); der übernommene Zähler bleibt nur als Verlauf stehen
+  assert.match((await q.one('SELECT next_quote_number() AS n')).n, /^K\d{2}-[1-9]\d{6}$/);
 });

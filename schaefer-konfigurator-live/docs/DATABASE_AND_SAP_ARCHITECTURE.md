@@ -114,7 +114,7 @@ Die Projektionstabellen (`components` bis `variant_table_rows`) sind durch Trigg
 
 | Tabelle | Zweck |
 |---|---|
-| `quotes` | Belegkopf: `quote_number` (K26-00001), `version`, `status`, `ui_config_state`, `calculation_snapshot`, `quantity`, Summen (`subtotal_net`, `discount_total`, `total_net`, `total_gross`), `prices_complete`, SAP-Felder |
+| `quotes` | Belegkopf: `quote_number` (K26-4837291, zufällig seit 0019; ältere K26-00001), `version`, `status`, `ui_config_state`, `calculation_snapshot`, `quantity`, Summen (`subtotal_net`, `discount_total`, `total_net`, `total_gross`), `prices_complete`, SAP-Felder |
 | `quote_items` | Belegpositionen 10, 20, 30 … mit eingefrorenen Preisen (`unit_price_snapshot`), Material-Schnappschüssen und `component_id` |
 | `quote_characteristic_values` | Merkmalsbewertung je Beleg (SAP E1CUVAL) |
 | `quote_events` | Verlauf: Nachrichten, Notizen (`is_internal`), Statuswechsel |
@@ -136,7 +136,7 @@ Die Projektionstabellen (`components` bis `variant_table_rows`) sind durch Trigg
 | `save_quote_atomic(kopf, positionen, merkmale, erwarteteVersion)` | Angebot atomar speichern (Abschnitt 8) |
 | `quote_replace_items(quote, positionen, merkmale)` / `quote_recalculate_totals(quote)` | Bausteine von `save_quote_atomic` (auch vom Upgrade genutzt) |
 | `catalog_sync_projection(produkt)` | Katalog-Projektion aus der veröffentlichten Version neu aufbauen |
-| `next_quote_number()` | Vorgangsnummer `K<JJ>-<5 Stellen>` |
+| `next_quote_number()` | Vorgangsnummer `K<JJ>-<7 Ziffern>`, zufällig (seit 0019; vorher laufend `K<JJ>-<5 Stellen>`) – verrät keine Anzahl, lässt sich nicht weiterzählen |
 | Trigger | `set_updated_at`, `guard_catalog_projection`, `guard_product_version_immutable`, `guard_quote_update`, `guard_quote_children` |
 
 ## 4. Codes (Aufzählungen)

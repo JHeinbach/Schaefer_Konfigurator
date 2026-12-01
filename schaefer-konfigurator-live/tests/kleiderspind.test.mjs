@@ -92,7 +92,7 @@ test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode un
   const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const r = await gast.post('/api/anfrage', { productId: 'kleiderspind-ba26', values, title: 'Kleiderspind BA26 · 3 Abteile à 400 mm', quantity: 2, thumb: bild, bilder: [{ titel: 'Front', bild }, { titel: 'kein Bild', bild: 'http://fremd.example/x.png' }],
     kontakt: { name: 'Klara Kunde', email: 'klara@example.org', unternehmen: 'Muster GmbH' }, einwilligung: true });
-  assert.equal(r.status, 200, r.text); assert.match(r.j.vorgang, /^K\d{2}-\d{5}$/); assert.equal(r.j.nummer, nr.j.nummer);
+  assert.equal(r.status, 200, r.text); assert.match(r.j.vorgang, /^K\d{2}-[1-9]\d{6}$/); assert.equal(r.j.nummer, nr.j.nummer);
 
   assert.equal(r.j.bestaetigung, true);
   const kunde = await lastMail('klara@example.org', 'anfrage-bestaetigung');
