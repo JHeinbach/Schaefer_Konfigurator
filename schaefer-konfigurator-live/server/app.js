@@ -35,6 +35,7 @@ import { registerHelfer } from './api/helfer.js';
 import { registerEntwuerfe } from './api/entwuerfe.js';
 import { registerRaum } from './api/raum.js';
 import { registerSpind } from '../betriebseinrichtung/server/api.js';
+import { registerVertrieb } from '../betriebseinrichtung/server/vertrieb.js';
 import { registerPim } from './api/pim.js';
 import { engineAktualisieren, ensureStartdaten } from './lib/data/pimService.js';
 import { readGateToken, gateTokenFromCookieHeader, GATE_COOKIE_SECURE, GATE_COOKIE_LOCAL } from '../shared/gate-token.js';
@@ -50,6 +51,7 @@ registerStaff(router);
 registerHelfer(router);
 registerRaum(router);
 registerSpind(router);
+registerVertrieb(router);
 registerPim(router);
 registerEntwuerfe(router);
 // Erreichbarkeit ohne Datenbankzugriff (für Überwachung; Anfragen ohne Zugang belasten so nie die Datenbank)

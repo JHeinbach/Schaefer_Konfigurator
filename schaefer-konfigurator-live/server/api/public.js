@@ -26,6 +26,10 @@ import { evaluateConfiguration } from '../lib/data/ruleEngineService.js';
 import { exportPacket, toJson, toSapCsv, toXlsx, toIdocXml } from '../lib/exporters.js';
 import { sendRequestMails } from '../lib/anfrage-mails.js';
 import { merken } from '../lib/kurzspeicher.js';
+import { innenAusKurz, innenKurz, istStandard } from '../../betriebseinrichtung/gemeinsam/spind-innen.js';
+
+/** Produkte mit Sonderausführung (Kurzform in betriebseinrichtung/gemeinsam/spind-innen.js) */
+const MIT_SONDER = new Set(['kleiderspind-ba26']);
 
 /** Produkte mit eigener Konfigurator-Seite (public/<seite>.html) */
 const EIGENE_SEITE = /** @type {Record<string, string>} */ ({ 'kleiderspind-ba26': '/kleiderspind' });
@@ -112,11 +116,19 @@ export function registerPublic(r) {
     const def = p && (catalog.isLive(p) ? await catalog.publishedDefinition(p.id) : (user && user.kind === 'staff' ? await catalog.draftDefinition(p.id) : null));
     if (!def) fail(404, 'Dieses Produkt ist derzeit nicht verfügbar.', { code: 'nicht_veroeffentlicht' });
     const { ev } = evaluateConfiguration(def, b.values);
-    sendJson(res, 200, { nummer: await catalog.registerProductNumber(def, ev), typenschluessel: ev.numbers.typeKey });
+    const nummer = await catalog.registerProductNumber(def, ev);
+    // Sonderausführung dabei? Dann eigener Code, der Werte UND Einteilung enthält (zum Speichern und Weitergeben)
+    const innen = MIT_SONDER.has(def.id) && typeof b.innen === 'string' && b.innen ? innenAusKurz(b.innen.slice(0, 4000)) : null;
+    if (innen) innen.abteile.forEach(a => { if (a.breite === Number(ev.values.abteilbreite)) a.breite = 0; });
+    if (innen && !istStandard(innen, String(ev.values.fachhoehe), ev.values['anzahl-abteile'])) {
+      sendJson(res, 200, { nummer: await catalog.registerSonderCode(def, ev, innenKurz(innen, { gruppen: false }), nummer), basis: nummer, typenschluessel: ev.numbers.typeKey, sonder: true });
+      return;
+    }
+    sendJson(res, 200, { nummer, typenschluessel: ev.numbers.typeKey });
   });
   r.get('/api/nummer/:nr', async (req, res, { params }) => {
     const nr = clip(params.nr, 80).toUpperCase();
-    const found = CODE_FORM.test(nr) ? await catalog.lookupProductNumber(nr) : null;
+    const found = CODE_FORM.test(nr) ? (await catalog.lookupProductNumber(nr)) || (await catalog.lookupSonderCode(nr)) : null;
     if (!found) fail(404, 'Diese Nummer ist nicht bekannt.', { hinweis: 'Bitte die Schreibweise prüfen (Format z. B. KS-1A2B3C4D-X). Die Prüfziffer am Ende erkennt Tippfehler.', code: 'nummer_unbekannt' });
     sendJson(res, 200, found);
   });
