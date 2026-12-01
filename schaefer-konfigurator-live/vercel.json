@@ -13,6 +13,7 @@
   "rewrites": [
     { "source": "/api/:pfad*", "destination": "/api?__pfad=api/:pfad*" },
     { "source": "/media/:pfad*", "destination": "/api?__pfad=media/:pfad*" },
+    { "source": "/welt", "destination": "/welt/index.html" },
     { "source": "/rack", "destination": "/api?__pfad=rack" },
     { "source": "/rack/:pfad*", "destination": "/api?__pfad=rack/:pfad*" },
     { "source": "/", "destination": "/kleiderspind" },
@@ -49,6 +50,10 @@
     {
       "source": "/(.*)\\.(html|js|css|json)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/welt/medien/(.*)\\.(mp4|webp|avif)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {
       "source": "/vendor/(.*)",

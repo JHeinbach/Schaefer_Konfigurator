@@ -1,0 +1,74 @@
+[
+  {
+    "name": "modern_mfh_1",
+    "art": "mfh",
+    "breite": 18.0,
+    "tiefe": 14.0,
+    "hoehe": 17.2,
+    "anbaubar": true
+  },
+  {
+    "name": "modern_mfh_2",
+    "art": "mfh",
+    "breite": 22.0,
+    "tiefe": 15.0,
+    "hoehe": 19.7,
+    "anbaubar": false
+  },
+  {
+    "name": "modern_mfh_3",
+    "art": "mfh",
+    "breite": 20.0,
+    "tiefe": 15.0,
+    "hoehe": 13.5,
+    "anbaubar": false
+  },
+  {
+    "name": "modern_mfh_4",
+    "art": "mfh",
+    "breite": 24.0,
+    "tiefe": 15.0,
+    "hoehe": 18.2,
+    "anbaubar": false
+  },
+  {
+    "name": "modern_eckhaus_1",
+    "art": "eckhaus",
+    "breite": 18.0,
+    "tiefe": 18.0,
+    "hoehe": 20.8,
+    "anbaubar": true
+  },
+  {
+    "name": "modern_reihe_1",
+    "art": "reihenhaus",
+    "breite": 30.0,
+    "tiefe": 23.0,
+    "hoehe": 9.8,
+    "anbaubar": false
+  },
+  {
+    "name": "modern_efh_1",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 7.1,
+    "anbaubar": false
+  },
+  {
+    "name": "modern_efh_2",
+    "art": "efh",
+    "breite": 18.0,
+    "tiefe": 26.0,
+    "hoehe": 9.4,
+    "anbaubar": false
+  },
+  {
+    "name": "modern_buero_1",
+    "art": "buero",
+    "breite": 28.0,
+    "tiefe": 18.0,
+    "hoehe": 22.3,
+    "anbaubar": false
+  }
+]

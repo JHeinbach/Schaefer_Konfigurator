@@ -42,6 +42,7 @@ const P = {
   cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>', door: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M15 12h.5"/>',
   ruler: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>', expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>', box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>', inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/>',
   layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>', table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   log: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 .3c0 1.7-2.5 2-2.5 3.7M12 17v.5"/>', logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
@@ -154,16 +155,16 @@ export const logoImg = (bereich = 'betrieb', cls = 'logo-img') => {
 export function logoHtml(sub = 'Konfigurator') {
   return `<a class="logo" href="/" aria-label="SCHÄFER Betriebseinrichtungen – ${esc(sub)}"><span class="logo-mark">${logoImg()}</span><span class="logo-sub">${esc(sub)}</span></a>`;
 }
-export function headerHtml({ sub = 'Konfigurator', left = '' } = {}) {
+export function headerHtml({ sub = 'Konfigurator', left = '', rightLinks = '' } = {}) {
   const u = session.user;
   const right = u ? (u.kind === 'kunde'
       ? `<a class="hbtn" href="/portal">${icon('user')}<span class="hide-sm">${esc(u.firma || u.name)}</span></a>`
       : `<a class="hbtn" href="/intern">${icon('shield')}<span class="hide-sm">Mitarbeiterbereich</span></a>`)
     : `<button class="hbtn" data-login>${icon('user')}<span class="hide-sm">Anmelden</span></button>`;
-  return `<header class="hdr"><div class="hdr-l">${left || `<a class="hbtn" href="/konfigurator">${icon('grid')}<span class="hide-sm">Konfigurator</span></a>`}</div>${logoHtml(sub)}<div class="hdr-r">${right}</div></header>`;
+  return `<header class="hdr"><div class="hdr-l">${left || `<a class="hbtn" href="/konfigurator">${icon('grid')}<span class="hide-sm">Konfigurator</span></a>`}</div>${logoHtml(sub)}<div class="hdr-r">${rightLinks}${right}</div></header>`;
 }
-export function footerHtml() {
-  return `<footer class="ftr"><div>© ${new Date().getFullYear()} SCHÄFER WERKE Gruppe · SCHÄFER Ausstattungssysteme GmbH, Industriestr. 41, 57518 Betzdorf</div><nav style="display:flex;gap:20px;flex-wrap:wrap"><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_blank" rel="noopener">Impressum</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_blank" rel="noopener">Kontakt</a></nav></footer>`;
+export function footerHtml(links = '') {
+  return `<footer class="ftr"><div>© ${new Date().getFullYear()} SCHÄFER WERKE Gruppe · SCHÄFER Ausstattungssysteme GmbH, Industriestr. 41, 57518 Betzdorf</div><nav style="display:flex;gap:20px;flex-wrap:wrap">${links}<a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_blank" rel="noopener">Impressum</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_blank" rel="noopener">Datenschutz</a><a href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_blank" rel="noopener">Kontakt</a></nav></footer>`;
 }
 export function bindHeader(root = document) {
   const hdr = $('.hdr', root);

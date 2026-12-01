@@ -355,7 +355,7 @@ function buehneStarten() {
     else if (t.dataset.umgebung) umgebungSetzen(t.dataset.umgebung);
     else if (t.dataset.masse !== undefined) { UI.masse = t.dataset.masse === '1'; masseZeichnen(); rahmen(500); szeneZeichnen(); }
     else if (t.dataset.inhalt !== undefined) { UI.inhalt = t.dataset.inhalt === '1'; LS.set('ks-inhalt', UI.inhalt ? '1' : '0'); if (UI.inhalt) inhaltNachladen(); else bauPlanen(); szeneZeichnen(); }
-    else if (t.dataset.qualitaet) { GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); }
+    else if (t.dataset.qualitaet) { GFX.quality.level = t.dataset.qualitaet; LS.set('ks-qualitaet', t.dataset.qualitaet); Stage.applyQuality(); szeneZeichnen(); toast(`Darstellungsqualität: ${QUALITAET[t.dataset.qualitaet]}${t.dataset.qualitaet === 'standard' ? ' – schont ältere Grafikkarten' : t.dataset.qualitaet === 'ultra' ? ' – maximale Detailtiefe' : ''}`); }
   });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#szene, #szeneKnopf')) szeneOffen(false); });
   $('#vollbild').addEventListener('click', () => {
@@ -417,7 +417,7 @@ function modusSetzen(m) {
   schritteBilden();
   const i = S.schritte.findIndex(x => x.id === id);
   S.schritt = i >= 0 ? i : Math.max(0, S.schritte.findIndex(x => x.id === 'zusammenfassung'));
-  zeichnen();
+  zeichnen(); toast(vertrieb() ? 'Vertriebsansicht: Sonderausführung und KI sind eingeblendet.' : 'Kundenansicht: schlanke Auswahl.');
 }
 
 /* Schritt „Sonderausführung“ (innen-ui.js) und Spind per KI (ki.js).
@@ -471,6 +471,7 @@ const Ki = createSpindKi({
     zeichnen(); schrittWechseln(ziel);
     const hinweise = (r.hinweise || []).filter(Boolean);
     if (hinweise.length) dialog(`<h2>${modus === 'neu' ? 'Spind erstellt' : 'Spind geändert'}</h2>${r.zusammenfassung ? `<p>${esc(r.zusammenfassung)}</p>` : ''}<p><b>Bitte beachten:</b></p><ul class="ki-hinweise">${hinweise.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p>Alles lässt sich jetzt noch anpassen. Was der Bausatz nicht kann, gehört als Sonderwunsch in die Anfrage.</p><div class="knoepfe"><button class="btn voll" value="ok">Weiter bearbeiten</button></div>`);
+    else toast(r.zusammenfassung || (modus === 'neu' ? 'Spind erstellt.' : 'Spind geändert.'));
   },
 });
 const kiKarte = () => (!vertrieb() || Ki.da() === false ? '' : `<button type="button" class="il-ki start" data-akt="ki"><span class="il-ki-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span><b>Spind mit KI erstellen oder ändern</b><small>Skizze, Foto, PDF oder Beschreibung – neuer Spind oder nur die genannten Änderungen.</small></span></button>`);
@@ -567,7 +568,7 @@ async function laden(art) {
   if (art === 'png4k' || art === 'png8k') {
     const [w, h] = art === 'png8k' ? [7680, 4320] : [3840, 2160];
     const blob = await arbeiten(`Bild in ${art === 'png8k' ? '8K' : '4K'} wird berechnet …`, p => nacheinander(() => Stage.renderBlob(w, h, { samples: art === 'png8k' ? 32 : 48, pose: posieren(Stage.ziel.position.clone().sub(Stage.ziel.target), { aspect: w / h, ra: { links: 0.07, rechts: 0.07, oben: 0.07, unten: 0.07 } }), onProgress: p })));
-    if (blob) { speichern(blob, dateiname(art === 'png8k' ? '_8K.png' : '_4K.png')); }
+    if (blob) { speichern(blob, dateiname(art === 'png8k' ? '_8K.png' : '_4K.png')); toast('Bild gespeichert.'); }
   } else if (art === 'mappe') {
     const zip = await arbeiten('Bildermappe wird erstellt …', fortschritt => nacheinander(async () => {
       const { zipSync } = await import('three/addons/libs/fflate.module.js');
@@ -597,14 +598,14 @@ async function laden(art) {
       dateien['Konfiguration.txt'] = new TextEncoder().encode(beschreibung());
       return new Blob([zipSync(dateien, { level: 0 })], { type: 'application/zip' });
     }));
-    if (zip) { speichern(zip, dateiname('_Bildermappe.zip')); }
+    if (zip) { speichern(zip, dateiname('_Bildermappe.zip')); toast('Bildermappe gespeichert.'); }
   } else if (art === 'glb') {
     const blob = await arbeiten('3D-Modell wird erstellt …', async () => {
       const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
       const data = await new GLTFExporter().parseAsync(exportGruppe(), { binary: true, onlyVisible: true, maxTextureSize: 1024 });
       return new Blob([data], { type: 'model/gltf-binary' });
     });
-    if (blob) { speichern(blob, dateiname('.glb')); }
+    if (blob) { speichern(blob, dateiname('.glb')); toast('3D-Modell gespeichert.'); }
   } else if (art === 'usdz') {
     const blob = await arbeiten('AR-Modell wird erstellt …', async () => {
       const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
@@ -617,7 +618,7 @@ async function laden(art) {
       if (arAdresse) URL.revokeObjectURL(arAdresse);   // vorheriges AR-Modell freigeben
       const a = document.createElement('a'); a.rel = 'ar'; a.href = arAdresse = URL.createObjectURL(blob); a.download = dateiname('.usdz');
       const img = document.createElement('img'); img.alt = ''; a.append(img); document.body.append(a); a.click(); setTimeout(() => a.remove(), 4000);
-    } else { speichern(blob, dateiname('.usdz')); }
+    } else { speichern(blob, dateiname('.usdz')); toast('AR-Modell gespeichert – auf dem iPhone oder iPad öffnen.'); }
   }
 }
 function beschreibung() {
@@ -749,6 +750,8 @@ function waehlen(cid, vid) {
     if (cid === 'abteilbreite') S.innen.abteile.forEach(a => { a.breite = 0; });
     S.innen = innenBereinigen(S.innen, cid === 'anzahl-abteile' ? merkmalAnzahl() : anzahlJetzt());
   }
+  const geaendert = S.def.characteristics.filter(c => c.id !== cid && String(vorher[c.id]) !== String(S.werte[c.id]));
+  if (geaendert.length) toast(geaendert.map(c => `${c.name}: ${anzeigeWert(c, S.werte[c.id])}`).join(' · ') + ' – passend zu Ihrer Wahl angepasst.');
   adresseSchreiben(); zeichnen({ fokus: { m: cid, v: vid } }); bauPlanen();
 }
 
@@ -905,7 +908,7 @@ async function teilen() {
   adresseSchreiben();
   const u = new URL(location.href); u.searchParams.delete('raum'); const url = u.href;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: titelText(), url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); }
+  try { await navigator.clipboard.writeText(url); toast('Link zu Ihrer Konfiguration kopiert.'); }
   catch { dialog(`<h2>Link zu Ihrer Konfiguration</h2><p>Bitte kopieren:</p><input readonly value="${esc(url)}" class="eingabe"><div class="knoepfe"><button class="btn voll" value="ok">Fertig</button></div>`); }
 }
 function codeDialog() {
@@ -917,7 +920,7 @@ function codeDialog() {
     try {
       const r = await api('/api/nummer/' + encodeURIComponent(nr));
       if (r.productId !== PRODUKT) { feldFehler(input, 'Dieser Code gehört zu einem anderen Produkt.'); return false; }
-      auswerten(r.values); S.innen = null; S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen();
+      auswerten(r.values); S.innen = null; S.skizze = ''; adresseSchreiben(); S.gesendet = null; zeichnen(); bauPlanen(); toast('Konfiguration geöffnet.');
     } catch (e) { feldFehler(input, e.message); return false; }
   });
 }
@@ -976,11 +979,11 @@ function bedienungBinden() {
     else if (akt === 'teilen') teilen();
     else if (akt === 'code') codeDialog();
     else if (akt === 'ki') Ki.oeffnen();
-    else if (akt === 'sonder-weg') { merkenSonder(); innenSetzen(null); }
-    else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); }
+    else if (akt === 'sonder-weg') { merkenSonder(); innenSetzen(null); toast('Standardausführung – die Sonderausführung ist gemerkt.'); }
+    else if (akt === 'neu') { auswerten({ 'anzahl-abteile': '3' }); S.innen = null; S.skizze = ''; S.gesendet = null; S.schritt = 0; adresseSchreiben(); zeichnen(); bauPlanen(); toast('Neue Konfiguration begonnen.'); }
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
-    else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
+    else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).then(() => toast('Konfigurationscode kopiert.'), () => {});
     const md = e.target.closest('[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
     const an = e.target.closest('[data-ansicht]');
     if (an) ansichtSetzen(an.dataset.ansicht);

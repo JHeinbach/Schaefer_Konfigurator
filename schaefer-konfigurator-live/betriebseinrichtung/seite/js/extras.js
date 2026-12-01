@@ -36,7 +36,7 @@ export function createExtras(o) {
     const eintrag = { id: crypto.randomUUID?.() || String(Date.now()), titel: o.titel(), werte: w, zeit: Date.now(), bild: '' };
     try { eintrag.bild = await o.bild(w); } catch { /* ohne Bild */ }
     if (!schreiben([eintrag, ...l])) { o.toast('Der Speicher dieses Browsers ist voll oder gesperrt.', 'fehler'); return; }
-    anzahl();
+    anzahl(); o.toast('Ausführung gemerkt.');
   }
   function liste() {
     const d = o.dialog('<h2>Gemerkte Ausführungen</h2><div class="merk"></div><div class="knoepfe"><button class="btn rand" type="button" data-diese>Aktuelle merken</button><button class="btn voll" value="ok">Schließen</button></div>');
@@ -48,7 +48,7 @@ export function createExtras(o) {
     zeichnen();
     d.addEventListener('click', async e => {
       const auf = e.target.closest('[data-auf]'), weg = e.target.closest('[data-weg]');
-      if (auf) { const x = lesen().find(q => q.id === auf.dataset.auf); if (x) { o.setzen(x.werte); } d.close(); }
+      if (auf) { const x = lesen().find(q => q.id === auf.dataset.auf); if (x) { o.setzen(x.werte); o.toast('Ausführung geöffnet.'); } d.close(); }
       else if (weg) { schreiben(lesen().filter(q => q.id !== weg.dataset.weg)); zeichnen(); anzahl(); }
       else if (e.target.closest('[data-diese]')) { await speichern(); zeichnen(); }
     });
@@ -89,5 +89,5 @@ export function createExtras(o) {
   }
   anzahl();
   return { merken, zurueck: () => gehen(stapel, vor), vor: () => gehen(vor, stapel), speichern, liste, vorlagenHtml, vorlagenBilder, raumHtml, raum, ausRaum: paket,
-    vorlage(i) { const v = VORLAGEN[i]; if (v) { const { _innen, ...w } = o.werte(); o.setzen({ ...w, ...v.werte }); } } };
+    vorlage(i) { const v = VORLAGEN[i]; if (v) { const { _innen, ...w } = o.werte(); o.setzen({ ...w, ...v.werte }); o.toast(`Vorlage „${v.name}“ übernommen.`); } } };
 }
