@@ -129,7 +129,7 @@ svg.i.l { width: 24px; height: 24px; }
 .gh, .cbar, .cfg, .sumsec, .lfoot { width: 100%; max-width: var(--page-max); margin-inline: auto; }
 .gh { position: relative; z-index: 41; height: var(--gh-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--gut); }
 .gh-menu { justify-self: start; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: var(--r-sm); background: none; font-size: var(--fs-md); font-weight: 500; color: var(--ink); transition: background-color var(--t1) var(--ease); }
-.gh-menu:hover, .gh-r button:hover, .gh-welt:hover { background: rgba(21,33,46,.055); }
+.gh-menu:hover, .gh-r button:hover { background: rgba(21,33,46,.055); }
 .gh-logo { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink-3); }
 .gh-logo > span:not(.gh-word) { font: var(--label); letter-spacing: .14em; text-transform: uppercase; padding-left: 16px; border-left: 1px solid var(--hair-2); line-height: 1.6; }
 .gh-word { display: inline-grid; line-height: 1; color: var(--brand); }
@@ -139,8 +139,6 @@ svg.i.l { width: 24px; height: 24px; }
 .gh-r .count { position: absolute; right: 2px; top: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-pill); background: var(--brand-ink); color: #fff; font-size: 10px; font-weight: 600; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
 .gh-r .gh-acc { width: auto; max-width: 260px; display: inline-flex; gap: 8px; padding: 0 14px 0 10px; font-size: var(--fs-md); font-weight: 500; white-space: nowrap; }
 .gh-r .gh-acc .lbl { overflow: hidden; text-overflow: ellipsis; }
-.gh-welt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px 0 10px; border-radius: var(--r-pill); color: var(--ink); font-size: var(--fs-md); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color var(--t1) var(--ease); }
-.gh-welt svg { color: var(--brand-ink); }
 .gh-r .gh-acc[data-in="1"] { background: var(--brand-soft); color: var(--brand-ink); }
 
 .cbar { position: sticky; top: 0; z-index: 40; isolation: isolate; height: var(--cbar-h); display: flex; align-items: center; gap: 6px; padding: 0 var(--gut); }
@@ -1112,7 +1110,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 /* ---------- 15. Responsiv ---------- */
 @media (min-width: 1700px) { .cfg, .sumsec { column-gap: 44px; } }
 @media (max-width: 1500px) { .cb .lbl-opt { display: none; } }
-@media (max-width: 1280px) { .gh-logo > span:not(.gh-word) { display: none; } .gh-r .gh-acc, .gh-welt { width: 40px; padding: 0; justify-content: center; } .gh-r .gh-acc .lbl, .gh-welt .lbl { display: none; } }
+@media (max-width: 1280px) { .gh-logo > span:not(.gh-word) { display: none; } .gh-r .gh-acc { width: 40px; padding: 0; justify-content: center; } .gh-r .gh-acc .lbl { display: none; } }
 @media (max-width: 1199px) and (min-width: 921px) {
   :root { --panel-w: 380px; --gut: 24px; }
   .cfg, .sumsec { column-gap: 24px; }
@@ -1162,7 +1160,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
   .gh-menu { width: 40px; padding: 0; justify-content: center; overflow: hidden; font-size: 0; gap: 0; }
   .gh-word img { height: 34px; }
   .gh-r { gap: 0; }
-  .gh-r button, .gh-r .gh-acc, .gh-welt { width: 36px; height: 38px; }
+  .gh-r button, .gh-r .gh-acc { width: 36px; height: 38px; }
   .gh-r #projBtn { display: none; }
   .cbar { padding-inline: 10px; gap: 4px; }
   .cbar .cb.hide-s { display: none; }
@@ -1280,10 +1278,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <header class="gh" role="banner">
   <button class="gh-menu" id="mainMenu" aria-haspopup="dialog" aria-controls="productDrawer"><span class="gm-ic" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Produkte</button>
   <a class="gh-logo" href="/konfigurator" aria-label="SCHÄFER Betriebseinrichtungen – Konfigurator"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span><span>Konfigurator</span></a>
-  <nav class="gh-r" aria-label="Bereiche">
-    <a class="gh-welt" href="/welt" title="SCHÄFER Produktwelt" aria-label="SCHÄFER Produktwelt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span class="lbl">Produktwelt</span></a>
-    <button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button>
-  </nav>
+  <nav class="gh-r" aria-label="Bereiche"><button data-go="projects" id="projBtn" title="Meine Konfigurationen" aria-label="Meine Konfigurationen"><svg class="i" data-ic="folder"></svg><span class="count" id="projCount" hidden>0</span></button><button class="gh-acc" data-act="account" id="accBtn" title="Anmelden" aria-label="Anmelden"><svg class="i" data-ic="user"></svg><span class="lbl" id="accLbl">Anmelden</span></button></nav>
 </header>
 <div class="cbar" id="cbar">
   <button class="cb icon" data-act="changeModel" title="Zur Produktübersicht" aria-label="Zur Produktübersicht"><svg class="i" data-ic="back"></svg><span class="lbl">Produkte</span></button>
@@ -1354,7 +1349,7 @@ html.intro-content .cat.rv.in { transition-delay: calc(.3s + var(--d, 0s)); }
 <section class="sheet" id="sumSheet" aria-label="Zusammenfassung"></section>
 <section class="page" id="catalogPage" aria-label="Produkte"></section>
 <section class="page" id="projectsPage" aria-label="Projekte"></section>
-<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/konfigurator" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span></a><nav aria-label="Rechtliches"><a href="/welt">SCHÄFER Produktwelt</a><a href="/rack">Rack-Konfigurator</a><a href="/raum">Raumplaner</a><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
+<footer class="lfoot" id="legalFoot"><a class="lf-logo" href="/konfigurator" aria-label="SCHÄFER Betriebseinrichtungen – zur Produktübersicht"><span class="gh-word" aria-hidden="true"><img src="/assets/img/schaefer-betriebseinrichtungen-logo.png" alt="" width="983" height="197"></span></a><nav aria-label="Rechtliches"><a href="/rack">Rack-Konfigurator</a><a href="/raum">Raumplaner</a><a href="/portal">Kundenportal</a><a href="/intern">Mitarbeiterbereich</a><a data-legal="imprint" href="https://www.schaefer-betriebseinrichtungen.com/de/impressum/" target="_top" rel="noopener">Impressum</a><a data-legal="privacy" href="https://www.schaefer-betriebseinrichtungen.com/de/datenschutz/" target="_top" rel="noopener">Datenschutz</a><a data-legal="contact" href="https://www.schaefer-betriebseinrichtungen.com/de/kontakt/" target="_top" rel="noopener">Kontakt</a></nav><span class="lf-copy">SCHÄFER Betriebseinrichtungen · Produktkonfigurator</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="checkDrawer" role="dialog" aria-modal="true" aria-labelledby="chkH"></aside>

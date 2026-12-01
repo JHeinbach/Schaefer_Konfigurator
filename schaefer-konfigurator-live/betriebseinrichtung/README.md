@@ -1,6 +1,6 @@
 # Konfigurator Betriebseinrichtung (produktreif)
 
-Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen produktreif wird – heute mit dem Kleiderspind BA26. Alles, was nur zu ihm gehört, liegt hier. Andere Bereiche (Raumplaner, IT-Racks, Kundenportal, Mitarbeiterbereich, allgemeiner Konfigurator) sind davon abgesetzt: Die Seite verlinkt sie nicht, sie sind nur per Direktlink erreichbar. Ausnahmen: der Raumplaner in der **Vertriebsansicht** und die **SCHÄFER Produktwelt** (`/welt`, Kopf und Fuß), die wiederum auf alle Konfiguratoren führt.
+Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen produktreif wird – heute mit dem Kleiderspind BA26. Alles, was nur zu ihm gehört, liegt hier. Andere Bereiche (Raumplaner, IT-Racks, Kundenportal, Mitarbeiterbereich, allgemeiner Konfigurator) sind davon abgesetzt: Die Seite verlinkt sie nicht, sie sind nur per Direktlink erreichbar. Einzige Ausnahme ist der Raumplaner in der **Vertriebsansicht**.
 
 ## Adressen
 
@@ -11,11 +11,9 @@ Dieser Ordner ist **der** Konfigurator, der für SCHÄFER Betriebseinrichtungen 
 | Pfad | Was |
 |---|---|
 | `seite/index.html` | Die Seite |
-| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Sonderausführung (`innen-ui.js`), KI im Browser (`ki.js`), Merkliste/Vorlagen (`extras.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
+| `seite/js/` | Ablauf und Anfrage (`app.js`), 3D-Aufbau aus dem CAD-Bausatz (`bausatz.js`), Merkliste/Vorlagen (`extras.js`), Warenkorb für mehrere Ausführungen in einer Anfrage (`warenkorb.js`), Texte (`texte.js`), Bildausschnitt, schwebendes Fenster, Vorschau, Bodenlochung |
 | `seite/css/` | Gestaltung (Desktop, Telefon) |
-| `gemeinsam/spind-innen.js` | Datenform der Sonderausführung – im Browser **und** auf dem Server |
-| `server/api.js` | Schnittstelle `/api/spind/ki` (in `server/app.js` eingebunden) |
-| `server/ki.js` | KI-Auswertung (Gemini): Spind-Code, Antwortschema, Änderungen anwenden und prüfen |
+| `gemeinsam/spind-innen.js` | Datenform der früheren Sonderausführung (in der Kundenansicht nicht mehr erreichbar; Anfrage und E-Mails verstehen sie weiter) |
 
 Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/css` und `gemeinsam/` nach `public/betriebseinrichtung/` und die Seite als `public/kleiderspind.html` (beides erzeugt, nicht im Repository). Der lokale Server liest direkt aus diesem Ordner.
 
@@ -25,10 +23,12 @@ Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/c
 - Regel-Engine und Farbkarte: `shared/engine.js`, `shared/surface-library.js`
 - Schnittstellen für Produktdaten, Konfigurationscode und Anfrage: `server/api/public.js` (`/api/produkt`, `/api/nummer`, `/api/anfrage`) samt Datenbank- und Mail-Diensten
 - 3D-Modelle: `public/assets/modelle/ba26-*.glb` (erzeugt mit `tools/ba26-*.mjs`)
+- Türmotive (S-Lochung, Kiemen, gelocht) und Unterbau in Schwarz sind eingebunden; vier Räume liegen bereit, noch nicht eingebunden – `docs/BA26-3D-ZUBEHOER.md`
 
 ## Regeln
 
-- Keine Links zu anderen Bereichen in Kundenansicht und Fuß außer zur Produktwelt `/welt`; Raumplaner und KI nur in der Vertriebsansicht (`html[data-modus="vertrieb"]`).
+- Nur Kundenansicht und „Schritt für Schritt“; keine KI, kein Raumplaner, keine Links zu anderen Bereichen außer zur Produktwelt (Jakob, 01.12.2026).
+- 3D nur nach echten Vorlagen (CAD, SCHÄFER-Fotos, Katalog) – nichts erfinden.
 - Ruhige Oberfläche: keine Beschreibungssätze unter Schritten, Merkmalen und Farben; Preise auf Anfrage.
 - Sicherheit: siehe `docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md` – jede neue Schnittstelle bekommt Größenlimit, Drosselung und Eingabeprüfung, bevor sie live geht.
 - Bedienung: `docs/BEDIENUNG.md` Abschnitt 18.

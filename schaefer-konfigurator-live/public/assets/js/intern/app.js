@@ -7,7 +7,7 @@
         Suche über das Feld in der Seitenleiste, zuletzt geöffnete Seiten (palette.js) – bewusst ohne Tastenkürzel
      3. Navigation ohne Neuladen (go), Schutz vor ungespeicherten Änderungen
      4. Rahmen: linke Leiste mit Suche, Navigation und Konto-Menü (Passwort, Zwei-Faktor,
-        Darstellung, Konfigurator, Bereichswechsel, Produktwelt, Abmelden, Version des laufenden Stands)
+        Darstellung, Konfigurator, Bereichswechsel, Abmelden, Version des laufenden Stands)
      5. Anmelden (mit Zwei-Faktor: Code-Schritt bzw. Pflicht-Einrichtung), Konto beantragen (Passwort zweimal,
         dann 6-stelligen Code aus der E-Mail eingeben), Passwort vergessen (?vergessen=1), Code aus E-Mail eingeben
         (?code=1); früher versendete Links (?bestaetigen=…, ?link=…) funktionieren weiter
@@ -246,7 +246,7 @@ function setTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch { /* oh
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
-/* Konto-Menü: Passwort, Zwei-Faktor, Darstellung, Konfiguratoren, Bereichswechsel, Produktwelt, Abmelden, laufender Stand */
+/* Konto-Menü: Passwort, Zwei-Faktor, Darstellung, Konfigurator, Rack-Konfigurator (versteckter Bereich /rack), Abmelden, laufender Stand */
 let versionText = '';
 function closeMeMenu() { const m = $('.me-menu'); if (m) m.remove(); const b = $('#bMe'); if (b) b.setAttribute('aria-expanded', 'false'); }
 function toggleMeMenu() {
@@ -256,8 +256,7 @@ function toggleMeMenu() {
   m.innerHTML = `<button role="menuitem" data-m="pw">${icon('key', 's')} Passwort ändern</button><button role="menuitem" data-m="2fa">${icon('shield', 's')} Zwei-Faktor-Anmeldung</button>
     <span class="lbl">Darstellung</span><div class="seg-mini" role="group" aria-label="Darstellung">${[['light', 'Hell'], ['dark', 'Dunkel'], ['system', 'System']].map(([k, n]) => `<button type="button" data-theme-set="${k}" aria-pressed="${themeChoice() === k}">${n}</button>`).join('')}</div>${BEREICH === 'rack'
       ? `<a role="menuitem" href="/rack" target="_blank" rel="noopener">${icon('cube', 's')} Rack-Konfigurator öffnen ↗</a>${hasArea('betrieb') ? `<a role="menuitem" href="/intern" data-bereich-fest>${icon('layers', 's')} Zum Bereich Betriebseinrichtung</a>` : ''}`
-      : `<a role="menuitem" href="/konfigurator" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}
-    <a role="menuitem" href="/welt">${icon('globe', 's')} Produktwelt ansehen</a><hr>
+      : `<a role="menuitem" href="/konfigurator" target="_blank" rel="noopener">${icon('cube', 's')} Konfigurator öffnen ↗</a>${hasArea('rack') ? `<a role="menuitem" href="/rack/intern" data-bereich-fest title="Mitarbeiterbereich IT-Racks: Rack-Produkte und Rack-Konfigurationen">${icon('layers', 's')} Zum Bereich IT-Racks</a><a role="menuitem" href="/rack" target="_blank" rel="noopener" title="Interne Vorschau: Rack-Konfigurator von SCHÄFER IT-Systems">${icon('cube', 's')} Rack-Konfigurator (intern) ↗</a>` : ''}`}<hr>
     <button role="menuitem" data-m="out">${icon('logout', 's')} Abmelden</button><span class="ver" id="ver" title="Laufender Stand (Git-Commit, Build-Zeit)">${esc(versionText)}</span>`;
   $('.me').append(m); $('#bMe').setAttribute('aria-expanded', 'true');
   const act = { pw: () => changePassword(), '2fa': () => openTwoFactorDialog(), out: () => leaveAndLogout() };

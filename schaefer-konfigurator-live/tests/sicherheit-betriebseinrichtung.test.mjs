@@ -2,11 +2,12 @@
    Sicherheitstests Konfigurator Betriebseinrichtung (Startseite /, Ordner betriebseinrichtung/)
    ---------------------------------------------------------------------
    Prüft dauerhaft, was docs/SICHERHEIT-BETRIEBSEINRICHTUNG.md verspricht – jeder Angriff hier ist ein echter Aufruf
-   gegen den Server (PGlite im Speicher, E-Mails im Postausgang, KI ohne echten Schlüssel).
+   gegen den Server (PGlite im Speicher, E-Mails im Postausgang).
    Inhalt
-     1. Seite: strenge CSP (gleich in vercel.json und Server, Prüfsumme passt), keine Inline-Skripte, keine Links nach außen
+     1. Seite: strenge CSP (gleich in vercel.json und Server, Prüfsumme passt), keine Inline-Skripte, keine Links nach außen;
+        Zugangsseite ohne Inline-Skript (läuft auch unter der strengen CSP)
      2. Vorfilter: Grenzen, IPv6 als /64, Speicher begrenzt
-     3. KI nur für Mitarbeiter
+     3. KI ist ausgebaut
      4. Fremde Seiten (CSRF), Pfad- und Formattricks
      5. Kaputte und bösartige Eingaben: nie ein Serverfehler, keine Prototyp-Verschmutzung
      6. Drosseln: Konfigurationscode, Anfrage je E-Mail-Adresse, Vorfilter im laufenden Server
@@ -53,7 +54,20 @@ test('Seite: strenge CSP überall gleich, nur die Importmap als Inline-Skript, k
   assert.doesNotMatch(HTML, /\son[a-z]+=/i, 'keine Inline-Ereignisse (onclick=…)');
   assert.doesNotMatch(HTML, /href="\/(raum|rack|portal|intern|konfigurator)\b/, 'keine Links zu anderen Bereichen');
   const app = fs.readFileSync(new URL('../betriebseinrichtung/seite/js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /if \(vertrieb\(\)\) \$\('\.kopf-wege'\)/, 'Raumplaner nur in der Vertriebsansicht');
+  assert.doesNotMatch(app, /\/raum\b|kopf-raum/, 'kein Weg in den Raumplaner (nur Kundenansicht)');
+});
+test('Zugangsseite läuft auch unter der strengen CSP von / (Middleware zeigt sie dort an)', () => {
+  // Ohne Zugangs-Cookie zeigt die Middleware die Zugangsseite unter „/“ – dort gilt die strenge CSP oben.
+  // Ein Inline-Skript würde blockiert und das Entwicklerpasswort nie abgeschickt (Fehler vom 26.11.2026).
+  const zugang = fs.readFileSync(new URL('../public/zugang.html', import.meta.url), 'utf8');
+  assert.deepEqual([...zugang.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/g)], [], 'kein Inline-Skript in zugang.html');
+  assert.doesNotMatch(zugang, /\son[a-z]+=/i, 'keine Inline-Ereignisse in zugang.html');
+  assert.match(zugang, /<script src="\/zugang\.js"><\/script>/);
+  assert.ok(fs.existsSync(new URL('../public/zugang.js', import.meta.url)));
+  // ohne Cookie erreichbar: Vercel-Middleware nimmt alles unter /zugang aus, der lokale Server /zugang.js
+  const mw = fs.readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
+  assert.match(mw, /\(\?!zugang\|/);
+  assert.match(fs.readFileSync(new URL('../server/local.js', import.meta.url), 'utf8'), /pathname !== '\/zugang\.js'/);
 });
 test('Seite wird mit der strengen CSP ausgeliefert (lokaler Server wie vercel.json)', async () => {
   // der lokale Server setzt sie in server/local.js; hier genügt der Vergleich der Quelle
@@ -79,13 +93,9 @@ test('Vorfilter: Grenzen je Adresse, IPv6 als ganzes /64-Netz', () => {
 });
 
 /* 3. KI */
-test('KI kostet Geld: nur angemeldete Mitarbeiter, Gäste sehen sie nicht einmal', async () => {
-  assert.equal((await gast.get('/api/spind/ki')).j.ki, false);
-  const r = await gast.post('/api/spind/ki', { modus: 'neu', text: '3 Abteile' });
-  assert.equal(r.status, 401);
-  assert.equal((await staff.get('/api/spind/ki')).j.ki, true);
-  // Mitarbeiter ohne Eingabe: geprüft wird vor jedem KI-Aufruf
-  assert.equal((await staff.post('/api/spind/ki', { modus: 'neu' })).j.code, 'eingabe_fehlt');
+test('KI ist ausgebaut (Jakob, 01.12.2026): die Schnittstelle gibt es nicht mehr', async () => {
+  assert.equal((await gast.get('/api/spind/ki')).status, 404);
+  assert.equal((await staff.post('/api/spind/ki', { modus: 'neu', text: '3 Abteile' })).status, 404);
 });
 
 /* 4. Fremde Seiten, Pfad- und Formattricks */
@@ -110,7 +120,7 @@ test('Kaputte und bösartige Eingaben: nie ein Serverfehler, keine Prototyp-Vers
     JSON.stringify({ productId: { $ne: 1 }, values: 'x'.repeat(60_000) }), JSON.stringify({ productId: 'kleiderspind-ba26', values: Object.fromEntries(Array.from({ length: 2000 }, (_, i) => ['k' + i, i])) }),
     JSON.stringify({ kontakt: { name: 'A'.repeat(100_000), email: 'a@b.example' }, einwilligung: true, productId: 'kleiderspind-ba26', values: werte, bilder: [{ bild: 'data:image/png;base64,' + 'A'.repeat(300_000) }] }),
     JSON.stringify({ modus: 'aendern', text: '\u0000‮<script>', innen: 'e'.repeat(5000), werte: { abteilbreite: { toString: 1 } } })];
-  for (const p of ['/api/nummer', '/api/anfrage', '/api/spind/ki']) {
+  for (const p of ['/api/nummer', '/api/anfrage']) {
     for (const b of boese) { const r = await roh(p, b); assert.ok(r.status < 500, `${p} ${b.slice(0, 40)} → ${r.status}`); }
     assert.ok((await roh(p, 'x', 'text/plain')).status < 500);
   }

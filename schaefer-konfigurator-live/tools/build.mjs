@@ -6,7 +6,6 @@
      2. Gemeinsame Module (shared/) für den Browser bereitstellen → public/shared/
         Konfigurator Betriebseinrichtung (betriebseinrichtung/seite + gemeinsam) → public/betriebseinrichtung/,
         die Seite selbst als public/kleiderspind.html (Adressen /, /kleiderspind, /betriebseinrichtung – bewährtes Muster auf Vercel)
-        SCHÄFER Produktwelt (welt/seite, welt/daten, welt/medien) → public/welt/ (Adresse /welt)
      3. Upload-Baustein von Vercel Blob für den Browser bündeln → public/vendor/blob-client.js
      4. Versionsinfo schreiben → public/version.json (Commit, Zeit, Auslöser)
      5. Formatprüfung (tools/check-format.mjs) – Build bricht bei Fehlern ab
@@ -42,13 +41,6 @@ fs.rmSync(be, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'betriebseinrichtung', 'seite'), be, { recursive: true, filter: q => path.basename(q) !== 'index.html' });
 fs.copyFileSync(path.join(ROOT, 'betriebseinrichtung', 'seite', 'index.html'), path.join(ROOT, 'public', 'kleiderspind.html'));
 fs.cpSync(path.join(ROOT, 'betriebseinrichtung', 'gemeinsam'), path.join(be, 'gemeinsam'), { recursive: true });
-// Produktwelt: eigenständige Seite, nur statisch (README in welt/)
-const welt = path.join(ROOT, 'public', 'welt');
-fs.rmSync(welt, { recursive: true, force: true });
-fs.cpSync(path.join(ROOT, 'welt', 'seite'), welt, { recursive: true });
-fs.mkdirSync(path.join(welt, 'daten'), { recursive: true });
-for (const f of ['welt.json', 'anker.json']) if (fs.existsSync(path.join(ROOT, 'welt', 'daten', f))) fs.copyFileSync(path.join(ROOT, 'welt', 'daten', f), path.join(welt, 'daten', f));
-if (fs.existsSync(path.join(ROOT, 'welt', 'medien'))) fs.cpSync(path.join(ROOT, 'welt', 'medien'), path.join(welt, 'medien'), { recursive: true });
 
 /* 3. Blob-Upload für den Browser (nur der Client-Teil, ohne Geheimnisse) */
 const { build } = await import('esbuild');

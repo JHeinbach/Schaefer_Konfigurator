@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gateDays } from '../../shared/gate-token.js';
+import { gateDays, GATE_MIN_KEY } from '../../shared/gate-token.js';
 import { sapSettings } from './sap-rest.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -113,6 +113,14 @@ export const config = {
     password: env.SMTP_PASSWORT || '',
     from: String(env.MAIL_ABSENDER || '').trim(),
     replyTo: String(env.MAIL_ANTWORT_AN || '').trim(),
+    /* Microsoft 365 (z. B. schaefer-werke.de): Anmeldung am SMTP-Server per OAuth statt Passwort – Microsoft lässt
+       SMTP mit Passwort nicht mehr zu. App-Registrierung in Entra ID mit „SMTP.SendAsApp“, Postfach = SMTP_BENUTZER.
+       Einrichtung: docs/VEROEFFENTLICHEN.md, Abschnitt „E-Mail über Microsoft 365“. */
+    m365: {
+      tenant: String(env.SMTP_M365_TENANT || '').trim(),
+      clientId: String(env.SMTP_M365_APP_ID || '').trim(),
+      secret: String(env.SMTP_M365_GEHEIMNIS || '').trim(),
+    },
   },
 
   /* Raumplaner: Grundriss per KI lesen (Gemini). Ohne Schlüssel bietet der Raumplaner nur das Nachzeichnen von Hand an. */
@@ -142,7 +150,7 @@ export function configProblems() {
   if (config.gate.active) {
     if (!config.gate.password) out.push('ZUGANG_PASSWORT fehlt: Ohne Entwicklerpasswort bleibt die Seite gesperrt. In Vercel unter Settings → Environment Variables setzen.');
     else if (config.gate.password.length < 12) out.push('ZUGANG_PASSWORT ist zu kurz (mindestens 12 Zeichen).');
-    if (config.gate.secret.length < 32) out.push('ZUGANG_SCHLUESSEL fehlt oder ist kürzer als 32 Zeichen (zufälliger Wert, z. B. mit „openssl rand -base64 48“ erzeugen).');
+    if (config.gate.secret.length < GATE_MIN_KEY) out.push(`ZUGANG_SCHLUESSEL fehlt oder ist kürzer als ${GATE_MIN_KEY} Zeichen.`);
   }
   if (ON_VERCEL && !config.databaseUrl) out.push('DATABASE_URL fehlt: Bitte die Verbindungsadresse der Postgres-Datenbank (Supabase) im Vercel-Projekt hinterlegen.');
   if (/\.supabase\.(co|com)\b/.test(config.databaseUrl) && !config.databaseCaCert) out.push('Supabase-Zertifikat fehlt: server/certs/supabase-root-2021-ca.pem ist nicht im Deployment (vercel.json → includeFiles) oder DATABASE_CA_CERT ist leer.');
@@ -160,6 +168,10 @@ export function mailProblems() {
   }
   if (!m.from) out.push('MAIL_ABSENDER fehlt: z. B. „SCHÄFER Konfigurator <konfigurator@ihre-domain.de>“ (Adresse muss beim SMTP-Anbieter freigegeben sein).');
   if (!Number.isInteger(m.port) || m.port < 1 || m.port > 65535) out.push('SMTP_PORT ist ungültig (üblich: 587 oder 465).');
-  if (m.user && !m.password) out.push('SMTP_PASSWORT fehlt zum SMTP_BENUTZER.');
+  const o = m.m365, oauth = [o.tenant, o.clientId, o.secret].filter(Boolean).length;
+  if (oauth && oauth < 3) out.push('Microsoft 365 unvollständig: SMTP_M365_TENANT, SMTP_M365_APP_ID und SMTP_M365_GEHEIMNIS gehören zusammen.');
+  if (oauth && !/^[\w.-]+$/.test(o.tenant)) out.push('SMTP_M365_TENANT ist ungültig (Verzeichnis-ID aus Entra ID oder die Domain, z. B. schaefer-werke.de).');
+  if (oauth && !m.user) out.push('SMTP_BENUTZER fehlt: das Postfach, das sendet (z. B. jheinbach@schaefer-werke.de).');
+  if (!oauth && m.user && !m.password) out.push('SMTP_PASSWORT fehlt zum SMTP_BENUTZER.');
   return out;
 }
