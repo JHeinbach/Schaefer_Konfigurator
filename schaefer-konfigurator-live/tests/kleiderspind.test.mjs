@@ -117,3 +117,11 @@ test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode un
   const d1 = await gast.post('/api/anfrage', doppelt), d2 = await gast.post('/api/anfrage', doppelt);
   assert.equal(d1.status, 200, d1.text); assert.equal(d2.j.vorgang, d1.j.vorgang);
 });
+
+test('Klicks ins Anfrageformular zeichnen die Seite nicht neu (Einwilligung und Eingaben bleiben stehen)', () => {
+  // <html> trägt selbst data-modus (Kunden-/Vertriebsansicht): der Klick-Handler darf nur die Umschalter-Knöpfe auswerten,
+  // sonst landet jeder Klick in modusSetzen() → zeichnen() und der Haken bei der Einwilligung lässt sich nie setzen
+  const app = fs.readFileSync(new URL('../betriebseinrichtung/seite/js/app.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /closest\('\[data-modus\]'\)/);
+  assert.match(app, /closest\('button\[data-modus\]'\)/);
+});

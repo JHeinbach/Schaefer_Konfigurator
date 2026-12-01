@@ -981,7 +981,8 @@ function bedienungBinden() {
     else if (akt === 'zusammenfassung' || akt === 'anfragen') schrittWechseln(S.schritte.findIndex(x => x.id === (akt === 'anfragen' ? 'anfrage' : 'zusammenfassung')));
     else if (akt === 'downloads') { UI.tab = 'laden'; $('#szene').hidden = true; szeneOffen(true); if (Float?.enabled) window.scrollTo({ top: 0, behavior: reduziert() ? 'auto' : 'smooth' }); }
     else if (akt === 'code-kopieren') navigator.clipboard?.writeText(code()).catch(() => {});
-    const md = e.target.closest('[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
+    // nur die Umschalter im Fuß – <html> trägt selbst data-modus und darf nicht jeden Klick abfangen
+    const md = e.target.closest('button[data-modus]'); if (md) { modusSetzen(md.dataset.modus); return; }
     const an = e.target.closest('[data-ansicht]');
     if (an) ansichtSetzen(an.dataset.ansicht);
   });
