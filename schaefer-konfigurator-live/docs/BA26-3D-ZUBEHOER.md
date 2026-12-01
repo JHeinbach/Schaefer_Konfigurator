@@ -1,0 +1,113 @@
+# Kleiderspind BA26 – 3D-Zubehör: Türmuster, schwarze Unterbauten, Räume
+
+Inhalt: was bereitliegt, wie die Dateien aufgebaut sind, wie sie eingebunden werden und wie man sie neu erzeugt.
+Stand 01.12.2026. **Noch nicht eingebunden** – die Seite nutzt weiter `ba26-bausatz.glb` und `room-scenes.js`.
+
+## 1. Was bereitliegt
+
+| Datei | Inhalt | Größe |
+|---|---|---|
+| `public/assets/modelle/ba26-tuer-glatt.glb` | Türen ohne Lüftung | 0,14 MB |
+| `public/assets/modelle/ba26-tuer-kiemen.glb` | gepresste Lüftungskiemen oben und unten | 0,96 MB |
+| `public/assets/modelle/ba26-tuer-kiemenfeld.glb` | feine Kiemenfelder wie im bisherigen Spind-Konfigurator | 1,44 MB |
+| `public/assets/modelle/ba26-tuer-lochung.glb` | durchgehende Lochung (senkrechter Lochstreifen) | 2,76 MB |
+| `public/assets/modelle/ba26-unterbau.glb` | `fuss`, `sitzbank`, `sockel` in Schwarz (RAL 9005) | 0,54 MB |
+| `public/assets/modelle/raeume/ba26-raum-umkleide.glb` | Umkleide | 0,42 MB |
+| `public/assets/modelle/raeume/ba26-raum-werkstatt.glb` | Werkhalle | 0,48 MB |
+| `public/assets/modelle/raeume/ba26-raum-buero.glb` | Personalraum | 0,80 MB |
+| `public/assets/modelle/raeume/ba26-raum-beton.glb` | Sichtbeton | 0,78 MB |
+
+Alle Dateien: glTF 2.0, Y oben, Vorderseite +Z, Meter, Geometrie mit `EXT_meshopt_compression` (wie der Bausatz, `MeshoptDecoder` ist im Lader schon gesetzt), Texturen als WebP. Geprüft mit dem `GLTFLoader` der Seite.
+
+## 2. Türmuster
+
+Abgeleitet aus den vier echten CAD-Türen des Bausatzes. Außenmaße, Abkantungen, Schlossloch und Drehpunkt sind **identisch** mit `tuer-300`, `tuer-400`, `tuer-300-halb`, `tuer-400-halb` – nur das Türblatt im Musterbereich ist neu (echte Geometrie mit Blechdicke 0,55 mm, Lochwänden, Hauben).
+
+- Knotennamen: `tuer-<muster>-<300|400>[-halb]`, z. B. `tuer-kiemen-400-halb`
+- `extras` wie im Bausatz: `breite`, `hoehe`, `mitteX`, `unterkante`, `z`, `band`, `schloss`, `min`, `max` – dazu `muster`
+- Werkstoff `tuer` (folgt also der gewählten Türfarbe)
+
+| Muster | Ausführung |
+|---|---|
+| `glatt` | ohne Lüftung |
+| `kiemen` | je Feld 7 Kiemen, Teilung 14 mm, Haube 10 mm hoch, 3,8 mm Vorstand, Öffnung nach unten; Länge = Türbreite − 96 mm (160 / 260 mm); Felder 90 mm vom oberen und unteren Türrand |
+| `kiemenfeld` | wie `doorStyle: 'schlitze'` im bisherigen Spind-Konfigurator: Felder 70 mm hoch, Breite 14 × ⌊(B − 96) / 14⌋, 74 mm vom Rand; Kieme 12 mm, Teilung 14 mm |
+| `lochung` | Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen 9 bzw. 13 Lochreihen breit (≈ 94 / 138 mm), 200 mm (halbe Tür: 100 mm) von oben und unten |
+
+Die bisherige S-Lochung bleibt im Bausatz (`tuer-300` …).
+
+**Einbinden** (`betriebseinrichtung/seite/js/bausatz.js`): Musterdatei zusätzlich laden und ihre Knoten wie die Bausatzteile in `B.teile` übernehmen; in `tuerVon(i)` den Namen um das Muster erweitern:
+
+```js
+const variante = muster === 's-lochung' ? `tuer-${b}${h ? '-halb' : ''}` : `tuer-${muster}-${b}${h ? '-halb' : ''}`;
+```
+
+Schloss (`schloss`), Drehpunkt, Öffnen und Trefferkörper funktionieren unverändert, weil die `extras` gleich sind. Für die Auswahl braucht das Produkt `kleiderspind-ba26` ein neues Merkmal (z. B. `tuermuster` mit SAP-Namen) – das ist Teil der Einbindung.
+
+## 3. Unterbauten in Schwarz
+
+| Knoten | Herkunft | `extras` |
+|---|---|---|
+| `fuss` | Fußrohr 30 × 30 mm + Verstellgleiter aus dem CAD | `hoehe` 0,15 (wie im Bausatz) |
+| `sitzbank` | Sitzbankgestell aus dem CAD; Gestell schwarz, Latten `buche` | `dehnung`, `spiel`, `hoehe` (wie im Bausatz) |
+| `sockel` | neu: Blechrahmen 1,5 mm, 100 mm hoch, gerundete Ecken, Abkantung oben/unten 15 mm, Front 25 mm zurückgesetzt, innen vier Stellfüße | `dehnung` 0, `spiel` 0,772, `hoehe` 0,1 |
+
+Schwarz ist der neue Werkstoff **`unterbau`** (RAL 9005, Pulver seidenmatt). Kunststoff, Zink und Stahl der Kleinteile bleiben wie im Bausatz.
+
+**Einbinden:** Datei laden, Knoten in `B.teile` übernehmen (sie ersetzen `fuss` und `sitzbank` gleichen Namens) und in `material()` ergänzen:
+
+```js
+case 'unterbau': return powder('9005');
+```
+
+Sockel wie die Sitzbank symmetrisch dehnen – er ist für 900 mm Korpus gebaut (890 mm breit):
+
+```js
+root.add(teil(B, 'sockel', farben, { um: W - 0.9, symmetrisch: true }));
+```
+
+Damit entfällt die `RoundedBoxGeometry` im Zweig `a.unterbau === 'sockel'`. Kürzen geht bis 600 mm Korpus (Spiel 772 mm), verlängern beliebig.
+
+## 4. Räume
+
+Vier Räume passend zu den Umgebungen der Seite (`umkleide`, `werkstatt`, `buero`, `beton` in `room-scenes.js`). Echte Geometrie mit kachelbaren PBR-Karten (Farbe, Rauheit, Normalen), die `tools/ba26-raeume.py` selbst berechnet; Laminat und Estrich stammen aus `public/assets/materials/rooms` (Poly Haven, CC0).
+
+| Raum | Ausstattung |
+|---|---|
+| Umkleide | Wandfliesen 60 × 30 cm bis 2,10 m mit Aluprofil, Sockelfliese, Bodenfliesen 30 × 30 cm R10; links Garderobenleiste mit 6 Haken, Sitzbank, Handtücher, Trinkflasche, Spiegel, Oberlicht; rechts Türschild, Treteimer, Bogenhanf, Bodenablauf |
+| Werkhalle | Epoxidboden mit gelber Gehwegmarkierung, Sockelanstrich bis 1,20 m, Trapezblech 35/207, Kabelrinne; links Stahlstütze mit Fußplatte und Anfahrschutz, Feuerlöscher mit Schild; rechts Werkbank mit Schubladenschrank, Lochwand mit Werkzeug, Schraubstock |
+| Personalraum | Eichenboden, Sockelleiste, Fenster in der Seitenwand; links Akustikpaneel (Filz + Eichenlamellen), Bistrotisch mit zwei Stühlen, Keramik; rechts Sideboard mit Büchern und Bogenhanf, Wanduhr, Bild im Eichenrahmen |
+| Sichtbeton | Sichtbeton mit Schalungsstößen und Ankerlöchern, geschliffener Estrich; links Stahlfenster, Eichenbank, großer Bogenhanf; rechts schwebendes Regal mit Keramik und Büchern, Betonhocker |
+
+Aufbau jeder Datei:
+
+```
+raum-<name>      extras: wandZ (−0,30 = Vorderfläche der Rückwand), hoehe, spindTiefe, gespeichertFuerSpindbreite (0,9)
+├─ feststehend   Boden und Rückwand (16 m breit), Sockelleiste – bleiben stehen
+├─ links         extras { anker: 'links',  abstand: 0.35 } – Ursprung = rechte Kante der Gruppe
+└─ rechts        extras { anker: 'rechts', abstand: 0.35 } – Ursprung = linke Kante der Gruppe
+```
+
+Ursprung der Datei = Boden unter der Mitte der Spindrückseite; der Spind steht 48 mm vor der Wand (wie heute in `room-scenes.js`: `box.min.z − 0,045`). **Damit jede Spindbreite passt**, die Seitengruppen nach der Spindbreite `W` setzen:
+
+```js
+raum.getObjectByName('links').position.x = -(W / 2 + 0.35);
+raum.getObjectByName('rechts').position.x = W / 2 + 0.35;
+raum.position.set(box.getCenter(v).x, 0, box.min.z + 0.252);   // Mitte des Spinds, Rückwand bei box.min.z − 0,048
+```
+
+Vor dem Spind bleibt der Boden frei (Türen öffnen 100°, die Sitzbank ragt 55 cm vor). Die Räume haben keine Decke und kein eigenes Licht – Licht, Schatten und Nebel kommen weiter von der Bühne (`product-stage.js`). Rück- und Seitenwand sind einseitig (von außen unsichtbar), wie bisher.
+
+## 5. Neu erzeugen
+
+Voraussetzungen: Blender 4.5, `npm install`. Arbeitsordner frei wählbar.
+
+```bash
+node tools/ba26-zubehoer.mjs entpacken /tmp/ba26
+Blender -b --python tools/ba26-tuermuster.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/tuermuster-roh.glb
+Blender -b --python tools/ba26-unterbau.py -- /tmp/ba26/bausatz-roh.glb /tmp/ba26/unterbau-roh.glb
+Blender -b --python tools/ba26-raeume.py -- /tmp/ba26
+node tools/ba26-zubehoer.mjs packen /tmp/ba26
+```
+
+`Blender` = `/Applications/Blender.app/Contents/MacOS/Blender` (Mac) bzw. `blender.exe` (Windows). Nach einem neuen CAD-Export erst `node tools/ba26-bausatz.mjs`, dann diese Schritte. Maße der Muster stehen oben in `tools/ba26-tuermuster.py` (`muster_felder`), die Räume in `tools/ba26-raeume.py` (je Raum eine Funktion). Beim Einbinden `?v=` an den Adressen hochzählen.

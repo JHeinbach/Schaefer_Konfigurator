@@ -25,6 +25,7 @@ Ausgeliefert wird statisch vom CDN: `npm run build` kopiert `seite/js`, `seite/c
 - Regel-Engine und Farbkarte: `shared/engine.js`, `shared/surface-library.js`
 - Schnittstellen für Produktdaten, Konfigurationscode und Anfrage: `server/api/public.js` (`/api/produkt`, `/api/nummer`, `/api/anfrage`) samt Datenbank- und Mail-Diensten
 - 3D-Modelle: `public/assets/modelle/ba26-*.glb` (erzeugt mit `tools/ba26-*.mjs`)
+- Bereitliegend, noch nicht eingebunden: Türmuster (glatt, Kiemen, Kiemenfeld, durchgehende Lochung), Unterbauten in Schwarz und vier Räume – `docs/BA26-3D-ZUBEHOER.md`
 
 ## Regeln
 
