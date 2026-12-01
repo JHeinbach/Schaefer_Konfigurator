@@ -1,14 +1,14 @@
 # Kleiderspind BA26 – 3D-Zubehör: Türmuster, schwarze Unterbauten, Räume
 
 Inhalt: was bereitliegt, wie die Dateien aufgebaut sind, wie sie eingebunden werden und wie man sie neu erzeugt.
-Stand 01.12.2026. **Noch nicht eingebunden** – die Seite nutzt weiter `ba26-bausatz.glb` und `room-scenes.js`.
+Stand 01.12.2026. **Türmuster und Unterbauten sind eingebunden** (Merkmal „Türlüftung“, `bausatz.js`: `musterLaden()`, Werkstoff `unterbau`). **Die Räume noch nicht** – die Seite nutzt dafür weiter `room-scenes.js`.
 
 ## 1. Was bereitliegt
 
 | Datei | Inhalt | Größe |
 |---|---|---|
 | `public/assets/modelle/ba26-tuer-glatt.glb` | Türen ohne Lüftung | 0,14 MB |
-| `public/assets/modelle/ba26-tuer-kiemen.glb` | gepresste Lüftungskiemen oben und unten | 0,96 MB |
+| `public/assets/modelle/ba26-tuer-kiemen.glb` | je 3 breite gepresste Lüftungskiemen oben und unten | 0,37 MB |
 | `public/assets/modelle/ba26-tuer-kiemenfeld.glb` | feine Kiemenfelder wie im bisherigen Spind-Konfigurator | 1,44 MB |
 | `public/assets/modelle/ba26-tuer-lochung.glb` | durchgehende Lochung (senkrechter Lochstreifen) | 2,76 MB |
 | `public/assets/modelle/ba26-unterbau.glb` | `fuss`, `sitzbank`, `sockel` in Schwarz (RAL 9005) | 0,54 MB |
@@ -30,7 +30,7 @@ Abgeleitet aus den vier echten CAD-Türen des Bausatzes. Außenmaße, Abkantunge
 | Muster | Ausführung |
 |---|---|
 | `glatt` | ohne Lüftung |
-| `kiemen` | je Feld 7 Kiemen, Teilung 14 mm, Haube 10 mm hoch, 3,8 mm Vorstand, Öffnung nach unten; Länge = Türbreite − 96 mm (160 / 260 mm); Felder 90 mm vom oberen und unteren Türrand |
+| `kiemen` | nach Vorlage (Jakob, 01.12.2026): je Feld 3 Kiemen, Teilung 45 mm, Haube 18 mm hoch, 5 mm Vorstand, Öffnung nach unten; Länge 43 % des Türblatts (110 / 153 mm); oberes Feld 80 mm unter der Oberkante, unteres 120 mm über der Unterkante |
 | `kiemenfeld` | wie `doorStyle: 'schlitze'` im bisherigen Spind-Konfigurator: Felder 70 mm hoch, Breite 14 × ⌊(B − 96) / 14⌋, 74 mm vom Rand; Kieme 12 mm, Teilung 14 mm |
 | `lochung` | Rundloch 6 mm, 60° versetzt, Teilung 11 mm; Streifen 9 bzw. 13 Lochreihen breit (≈ 94 / 138 mm), 200 mm (halbe Tür: 100 mm) von oben und unten |
 
@@ -111,3 +111,9 @@ node tools/ba26-zubehoer.mjs packen /tmp/ba26
 ```
 
 `Blender` = `/Applications/Blender.app/Contents/MacOS/Blender` (Mac) bzw. `blender.exe` (Windows). Nach einem neuen CAD-Export erst `node tools/ba26-bausatz.mjs`, dann diese Schritte. Maße der Muster stehen oben in `tools/ba26-tuermuster.py` (`muster_felder`), die Räume in `tools/ba26-raeume.py` (je Raum eine Funktion). Beim Einbinden `?v=` an den Adressen hochzählen.
+
+## 6. Im Produkt (Merkmal „Türlüftung“)
+
+Merkmal `tuermuster` (SAP-Name `KLEID_TUERLUEFTUNG`, bitte mit dem SAP-Team abstimmen) in der Gruppe „Ausstattung“ hinter „Unterbau“: `s-lochung` (Standard, Türen aus dem Bausatz), `kiemen`, `kiemenfeld`, `lochung`, `glatt`. Codes für den Typenschlüssel: SLOCH, KIEMEN, KIEFLD, LOCHST, GLATT.
+
+In ein schon veröffentlichtes Produkt übernimmt es `npm run merkmal -- --produkt kleiderspind-ba26 --merkmal tuermuster --nach unterbau` (zeigt nur an) bzw. mit `--ausfuehren` (neue Version, alles andere bleibt). Gegen die Cloud-Datenbank mit `DATABASE_URL=…` davor. Solange das Merkmal fehlt, zeigt die Seite keine Auswahl und baut die S-Lochung.

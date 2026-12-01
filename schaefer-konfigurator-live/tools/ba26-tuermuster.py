@@ -5,7 +5,7 @@
 # anderen Lüftungsmustern. Außenmaße, Abkantungen, Schlossloch, Drehpunkt und alle Angaben für den Aufbau
 # (extras wie im Bausatz) bleiben unverändert – getauscht wird nur das Türblatt im Musterbereich:
 #   • glatt        ohne Lüftung
-#   • kiemen       gepresste Lüftungskiemen oben und unten (Haube nach außen, Öffnung nach unten)
+#   • kiemen       je 3 breite gepresste Lüftungskiemen oben und unten (Haube nach außen, Öffnung nach unten)
 #   • kiemenfeld   feine Kiemenfelder wie im bisherigen Spind-Konfigurator (12 mm, Teilung 14 mm)
 #   • lochung      durchgehende Lochung: senkrechter Lochstreifen fast über die ganze Türhöhe (Rundloch versetzt)
 # Alles ist echte Geometrie (Lochwände, Haube, Lippe, Blechdicke), keine Textur – auch im Detailbild und in AR exakt.
@@ -178,15 +178,16 @@ def muster_felder(muster, breite, hoehe):
     """Musterbereiche (x0, x1, y0, y1) und Inhalt je Muster; Tür liegt bei x ∈ [−breite, 0], y mittig"""
     mx = -breite / 2
     if muster == 'kiemen':
-        # 7 Kiemen je Feld, Teilung 14 mm, Haube 10 mm hoch, 3,8 mm Vorstand; Länge = Türbreite − 2 × 48 mm (wie die bisherigen Felder)
-        n, teil, h, d, rand = 7, 0.014, 0.010, 0.0038, 0.09
-        L = round(breite - 0.096, 3)
+        # nach Vorlage (Jakob, 01.12.2026): je Feld 3 breite gepresste Kiemen, mittig; Länge 43 % der Türbreite (129 / 172 mm),
+        # Teilung 45 mm, Haube 18 mm hoch, 5 mm Vorstand; oberes Feld 80 mm unter der Oberkante, unteres 120 mm über der Unterkante
+        n, teil, h, d = 3, 0.045, 0.018, 0.005
+        L = round(breite * 0.43, 3)
         fh = (n - 1) * teil + h
         out = []
-        for s in (1, -1):
+        for s, rand in ((1, 0.08), (-1, 0.12)):
             yc = s * (hoehe / 2 - rand - fh / 2)
             kiemen = [(mx, yc + (k - (n - 1) / 2) * teil) for k in range(n)]
-            out.append(((mx - L / 2 - 0.006, mx + L / 2 + 0.006, yc - fh / 2 - 0.006, yc + fh / 2 + 0.006), ('kieme', kiemen, dict(laenge=L, hoehe=h, tiefe=d, ende=0.008))))
+            out.append(((mx - L / 2 - 0.008, mx + L / 2 + 0.008, yc - fh / 2 - 0.008, yc + fh / 2 + 0.008), ('kieme', kiemen, dict(laenge=L, hoehe=h, tiefe=d, ende=0.016))))
         return out
     if muster == 'kiemenfeld':
         # wie im bisherigen Spind-Konfigurator: Felder 70 mm hoch, Breite 14 × ⌊(B − 96) / 14⌋, 74 mm vom Türrand; Kieme 12 mm, Teilung 14 mm

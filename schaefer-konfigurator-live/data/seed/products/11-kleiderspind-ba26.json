@@ -199,6 +199,41 @@
       "display": "buttons"
     },
     {
+      "id": "tuermuster",
+      "name": "Türlüftung",
+      "type": "choice",
+      "group": "ausstattung",
+      "sapName": "KLEID_TUERLUEFTUNG",
+      "values": [
+        {
+          "id": "s-lochung",
+          "code": "SLOCH",
+          "name": "S-Lochung"
+        },
+        {
+          "id": "kiemen",
+          "code": "KIEMEN",
+          "name": "Lüftungskiemen"
+        },
+        {
+          "id": "kiemenfeld",
+          "code": "KIEFLD",
+          "name": "Kiemenfeld"
+        },
+        {
+          "id": "lochung",
+          "code": "LOCHST",
+          "name": "Lochstreifen"
+        },
+        {
+          "id": "glatt",
+          "code": "GLATT",
+          "name": "Glatt"
+        }
+      ],
+      "display": "buttons"
+    },
+    {
       "id": "fachhoehe",
       "name": "Fachhöhe",
       "type": "choice",

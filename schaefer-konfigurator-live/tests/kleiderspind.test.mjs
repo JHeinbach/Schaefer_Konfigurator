@@ -78,7 +78,7 @@ test('Kunden werden zur eigenen Seite geleitet, Mitarbeiter bleiben im allgemein
   const g = await gast.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
   assert.equal(g.status, 200, g.text);
   assert.equal(g.j.definition.externalUrl, '/kleiderspind');
-  assert.equal(g.j.definition.characteristics.length, 6);
+  assert.equal(g.j.definition.characteristics.length, 7);
   const m = await admin.get('/api/produkt/kleiderspind-ba26?bereich=betrieb');
   assert.equal(m.j.definition.externalUrl, undefined);
 });
@@ -116,4 +116,24 @@ test('Anfrage vom Kleiderspind: Vorgang, E-Mails mit Bild, Konfigurationscode un
   const doppelt = { productId: 'kleiderspind-ba26', values, quantity: 1, anfrageId: '0f8fad5b-d9cb-469f-a165-70867728950e', kontakt: { name: 'Dora Doppelt', email: 'dora@example.org' }, einwilligung: true };
   const d1 = await gast.post('/api/anfrage', doppelt), d2 = await gast.post('/api/anfrage', doppelt);
   assert.equal(d1.status, 200, d1.text); assert.equal(d2.j.vorgang, d1.j.vorgang);
+});
+
+test('Türlüftung: jedes Muster hat alle vier Türen mit den Maßen der CAD-Türen; Wahl erscheint im Typenschlüssel', async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const basis = Object.fromEntries((await io.read(fileURLToPath(new URL('../public/assets/modelle/ba26-bausatz.glb', import.meta.url)))).getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
+  const ch = def.characteristics.find(c => c.id === 'tuermuster');
+  assert.ok(ch && ch.sapName, 'Merkmal „tuermuster“ mit SAP-Namen');
+  assert.equal(ch.values[0].id, 's-lochung', 'Standard bleibt die S-Lochung aus dem Bausatz');
+  for (const v of ch.values.slice(1)) {
+    const datei = fileURLToPath(new URL(`../public/assets/modelle/ba26-tuer-${v.id}.glb`, import.meta.url));
+    const teile = Object.fromEntries((await io.read(datei)).getRoot().listNodes().map(n => [n.getName(), n.getExtras()]));
+    for (const t of ['300', '400', '300-halb', '400-halb']) {
+      const e = teile[`tuer-${v.id}-${t}`], b = basis[`tuer-${t}`];
+      assert.ok(e, `tuer-${v.id}-${t} fehlt`);
+      for (const k of ['breite', 'hoehe', 'mitteX', 'unterkante', 'z']) assert.ok(Math.abs(e[k] - b[k]) < 1e-6, `tuer-${v.id}-${t}: ${k}`);
+    }
+  }
+  const typ = evaluate(def, { abteilbreite: '300', tuermuster: 'kiemen' }).numbers.typeKey;
+  assert.match(typ, /\bKIEMEN\b/);
 });

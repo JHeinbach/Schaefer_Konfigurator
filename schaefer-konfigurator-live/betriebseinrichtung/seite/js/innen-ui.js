@@ -105,7 +105,7 @@ export function createInnenUI(o) {
       <div class="il-ganz"><div class="il-l">Ganzer Spind</div>
         ${anzahl}
         ${schalter('dach', 'Schrägdach aufgesetzt', !!innen.dach)}
-        <div class="il-farben">${farbWahl('korpus', innen.korpus, `Wie gewählt (RAL ${f.korpus})`, 'Korpus')}${farbWahl('tuerfarbe', innen.tuerfarbe, `Wie gewählt (RAL ${f.tuer})`, 'Alle Türen')}${farbWahl('sockel', innen.sockel, 'Wie Korpus', 'Sockel, Füße, Bankgestell')}${schloss}</div>
+        <div class="il-farben">${farbWahl('korpus', innen.korpus, `Wie gewählt (RAL ${f.korpus})`, 'Korpus')}${farbWahl('tuerfarbe', innen.tuerfarbe, `Wie gewählt (RAL ${f.tuer})`, 'Alle Türen')}${farbWahl('sockel', innen.sockel, 'Schwarz (RAL 9005)', 'Sockel, Füße, Bankgestell')}${schloss}</div>
         ${wunsch}
       </div>
       <p class="il-text klein">Sonderausführung: Auf Anfrage geht mehr als im Standardprogramm – der Vertrieb prüft die Einteilung und bietet sie individuell an.</p>

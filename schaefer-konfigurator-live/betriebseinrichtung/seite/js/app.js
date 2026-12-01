@@ -19,7 +19,7 @@ import { createFenster } from './fenster.js';
 import { initKit, defineMaterials as kitMaterials } from '/assets/js/kit.js';
 import { evaluate, charById, nameOf } from '/shared/engine.js';
 import { COLORS } from '/shared/surface-library.js';
-import { bausatzLaden, aufbauen, auswahlAus } from './bausatz.js';
+import { bausatzLaden, aufbauen, auswahlAus, musterLaden, musterBereit } from './bausatz.js';
 import { umriss, pose, rand } from './rahmen.js';
 import { TEXT } from './texte.js';
 import { createVorschau } from './vorschau.js';
@@ -58,6 +58,7 @@ const ICON = {
 const ZUSATZ = TEXT.werte;
 // Piktogramme der Auswahl: schlichte Strichzeichnungen des Spinds
 function piktogramm(cid, vid, werte) {
+  if (cid === 'tuermuster') return tuerPiktogramm(vid);
   const n = cid === 'anzahl-abteile' ? Number(vid) : Number(werte['anzahl-abteile']) || 3;
   const breit = cid === 'abteilbreite' ? vid === '400' : werte.abteilbreite === '400';
   const halb = cid === 'fachhoehe' ? vid === 'halb' : werte.fachhoehe === 'halb';
@@ -78,8 +79,19 @@ function piktogramm(cid, vid, werte) {
   p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
   return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
 }
+/** Eine Tür mit ihrer Lüftung (Merkmal „tuermuster“) */
+function tuerPiktogramm(m) {
+  let p = '<rect x="22" y="5" width="20" height="40" rx="1"/><path d="M25.5 25v3" stroke-width="1.6"/>';
+  const reihe = (ys, xs, zeichen) => ys.forEach(y => xs.forEach(x => { p += zeichen(x, y); }));
+  if (m === 'kiemen') reihe([10, 13, 16, 34, 37, 40], [28], (x, y) => `<path d="M${x} ${y}h8"/>`);
+  if (m === 'kiemenfeld') reihe([10, 12.5, 15, 35, 37.5, 40], [28, 31.5, 35], (x, y) => `<path d="M${x} ${y}h2" stroke-width="1.2"/>`);
+  if (m === 's-lochung') reihe([10, 13, 16, 34, 37, 40], [29.5, 34.5], (x, y) => `<path d="M${x + 1.2} ${y - 1}c-1.6 0-1.6 1 0 1s1.6 1 0 1" stroke-width="1"/>`);
+  if (m === 'lochung') reihe([10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40], [30, 34], (x, y) => `<circle cx="${x}" cy="${y}" r=".7" fill="currentColor" stroke="none"/>`);
+  p += '<path d="M6 46.5h52" stroke="currentColor" stroke-opacity=".35"/>';
+  return `<svg viewBox="0 0 64 52" aria-hidden="true">${p}</svg>`;
+}
 const istFarbe = ch => (ch.values || []).length > 0 && (ch.values || []).every(v => COLORS[String(v.id)]);
-const mitPiktogramm = ch => ['anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau'].includes(ch.id);
+const mitPiktogramm = ch => ['anzahl-abteile', 'abteilbreite', 'fachhoehe', 'unterbau', 'tuermuster'].includes(ch.id);
 function toast(text, art = '') {
   const t = document.createElement('div'); t.className = 'toast ' + art; t.innerHTML = (art === 'fehler' ? ICON.info : ICON.haken) + `<span>${esc(text)}</span>`;
   $('#toasts').append(t); setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, art === 'fehler' ? 6500 : 3400);
@@ -218,6 +230,8 @@ const aufbauFertig = async () => { while (bauTimer || bauLaeuft) await new Promi
 async function umbauen() {
   if (!Stage || !S.bausatz) return;
   const nr = ++bauNr;
+  await musterLaden(S.bausatz, S.werte.tuermuster);   // gewählte Türlüftung nachladen (S-Lochung steckt im Bausatz)
+  if (nr !== bauNr) return;
   let gruppe;
   try { gruppe = aufbauen(S.bausatz, aufbauWerte()); }
   catch (e) { console.error(e); toast('Diese Ausführung kann nicht dargestellt werden.', 'fehler'); return; }
@@ -395,6 +409,7 @@ function vorschauStarten() {
       const erlaubt = S.ev.state[cid]?.allowed, frei = !erlaubt || erlaubt.map(String).includes(String(vid));
       const titel = `${ch.name}: ${anzeigeWert(ch, vid)}`;
       if (!frei) return null;   // Begründung steht am „i“
+      if (cid === 'tuermuster' && !musterBereit(S.bausatz, vid)) { musterLaden(S.bausatz, vid); return null; }   // erst nach dem Laden zeigen
       const werte = zustand(evaluate(S.def, { ...S.werte, [cid]: vid }, { pinned: [cid] }).values), ausschnitt = AUSSCHNITT[cid] || 'ganz';
       const text = istFarbe(ch) ? TEXT.farbwirkung[vid] : TEXT.werthilfe?.[vid] || TEXT.merkmale[cid] || '';
       return { titel, text: text || '', werte, ausschnitt, schluessel: JSON.stringify([aufbauWerte(werte), ausschnitt, !!S.bausatz.inhalt]) };
