@@ -1,0 +1,6679 @@
+{
+ "familie": "cooling-edge",
+ "bereich": "it-systems",
+ "stand": "2026-12-02",
+ "hersteller": "SCHAEFER IT-Systems",
+ "quellen": [
+  {
+   "id": "Q1",
+   "titel": "IT Cooling Katalog DE, aktuelle Ausgabe (76 S., PDF-Stand 24.09.2026)",
+   "pfad": "produktwissen/quellen/text/it-cooling/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/IT_Cooling_DE.pdf"
+  },
+  {
+   "id": "Q2",
+   "titel": "IT Cooling Katalog DE, aeltere Ausgabe (80 S., PDF vom 17.04.2024, Webarchiv-Stand 18.04.2026)",
+   "pfad": "produktwissen/quellen/text/it-cooling-2026-04/",
+   "url": "https://web.archive.org/web/20260418170618id_/https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/IT_Cooling_DE.pdf"
+  },
+  {
+   "id": "Q3",
+   "titel": "Bedienungsanleitung SideCooler CW (09.09.2022)",
+   "pfad": "produktwissen/quellen/text/it-manual-sidecooler-cw-2022/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/manual-sidecooler_cw-20220909.pdf"
+  },
+  {
+   "id": "Q4",
+   "titel": "Bedienungsanleitung SideCooler DX (2022)",
+   "pfad": "produktwissen/quellen/text/it-manual-sidecooler-dx-2022/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/Manual_Sidecooler_DX_2022_DE.pdf"
+  },
+  {
+   "id": "Q5",
+   "titel": "Quickstartguide SideCooler CW (03.05.2023)",
+   "pfad": "produktwissen/quellen/text/it-quickstart-sidecooler-2023/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/Quickstartguide_Sidecooler_cw_20230503.pdf"
+  },
+  {
+   "id": "Q6",
+   "titel": "Schnellstartanleitung SideCooler CW (04.07.2017)",
+   "pfad": "produktwissen/quellen/text/it-quickstart-sidecooler-2017/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/quickstartguide-sidecooler-cw_20170704de.pdf"
+  },
+  {
+   "id": "Q7",
+   "titel": "Datenblatt SideCooler CW mit vergroesserter Waermeuebertragerflaeche (Stand 02.02.2017, Datei 2019)",
+   "pfad": "produktwissen/quellen/text/it-sidecooler-wue-2019/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/sidecooler-cw-vergroesserter-wue_pdb201906.pdf"
+  },
+  {
+   "id": "Q8",
+   "titel": "Bedienungsanleitung BackCooler passiv",
+   "pfad": "produktwissen/quellen/text/it-backcooler-manual/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Backcooler/Bedienungsanleitung_BackCooler_Passiv_DE.pdf"
+  },
+  {
+   "id": "Q9",
+   "titel": "Factsheet IVU (Inside Ventilation Unit)",
+   "pfad": "produktwissen/quellen/text/it-ivu/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/IVU/Factsheet_IVU_D.pdf"
+  },
+  {
+   "id": "Q10",
+   "titel": "Bedienungsanleitung IVU (Stand 08.07.2024)",
+   "pfad": "produktwissen/quellen/text/it-ivu-manual/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/IVU/Manual_IVU_DE.pdf"
+  },
+  {
+   "id": "Q11",
+   "titel": "Datenblatt InRack DLC Systeme",
+   "pfad": "produktwissen/quellen/text/it-dlc-datenblatt/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/InRackcooler/IT_Datenblatt-DLC-System-D.pdf"
+  },
+  {
+   "id": "Q12",
+   "titel": "Flyer InRack DLC Systeme (28.02.2025)",
+   "pfad": "produktwissen/quellen/text/it-dlc-flyer/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/InRackcooler/IT_Flyer_DLC-Systeme_D_FINAL_28.02.2025.pdf"
+  },
+  {
+   "id": "Q13",
+   "titel": "Bedienungsanleitung InRack DLC (Stand 27.01.2026)",
+   "pfad": "produktwissen/quellen/text/it-dlc-manual/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/InRackcooler/SCHAEFER_IT_Systems_Manual_In-Rack-DLC.pdf"
+  },
+  {
+   "id": "Q14",
+   "titel": "Factsheet Direct Liquid Cooling (Micro DC 44-Server mit Thomas-Krenn)",
+   "pfad": "produktwissen/quellen/text/it-dlc/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Direct_Liquid_Cooling/SCHAEFER_IT-Systems_factsheet_direct_liquid_cooling_DE.pdf"
+  },
+  {
+   "id": "Q15",
+   "titel": "Datenblatt Kaltwassersaetze (R290)",
+   "pfad": "produktwissen/quellen/text/it-kaltwasser/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Kaltwassersaetze/IT_Datenblatt-Kaltwasser-D.pdf"
+  },
+  {
+   "id": "Q16",
+   "titel": "Flyer ProtectaCool Rack (Dr.-Nr. 0238/05.26)",
+   "pfad": "produktwissen/quellen/text/it-protectacool/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/ProtectaCool_Rack/SCHAEFER_IT-Systems_Flyer_PROTECTA_COOL_RACK_DE.pdf"
+  },
+  {
+   "id": "Q17",
+   "titel": "Datenblatt Filterluefter und Austrittsfilter (2019)",
+   "pfad": "produktwissen/quellen/text/it-filterluefter/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Filterluefter/filterluefter-und-austrittsluefter_pdb201905.pdf"
+  },
+  {
+   "id": "Q18",
+   "titel": "Datenblatt Edge Computing (Dr.-Nr. 0090/03.24)",
+   "pfad": "produktwissen/quellen/text/it-edge-datenblatt/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Edge_Computing/Datenblatt_Edge_Computing_DE.pdf"
+  },
+  {
+   "id": "Q19",
+   "titel": "Bedienungsanleitung Edge Rack / Row (38 S., Stand 21.12.2023)",
+   "pfad": "produktwissen/quellen/text/it-edge-row-anleitung/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Edge_Computing/Bedienungsanleitung_Edge_Rack_Row_D.pdf"
+  },
+  {
+   "id": "Q20",
+   "titel": "Edge Uebersichtsbroschuere (Dr.-Nr. 0093/04.26)",
+   "pfad": "produktwissen/quellen/text/it-edge-uebersicht/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/SCHAEFER_IT-Systems_Edge_UEbersichtsbroschuere-DE.pdf"
+  },
+  {
+   "id": "Q21",
+   "titel": "Edge-Filialloesungen (Dr.-Nr. 0141/03.24)",
+   "pfad": "produktwissen/quellen/text/it-edge-filiale/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Edge_Computing/Edge-Filialloesungen-D.pdf"
+  },
+  {
+   "id": "Q22",
+   "titel": "Flyer Edge-Loesungen Holz (Dr.-Nr. 0142/10.23)",
+   "pfad": "produktwissen/quellen/text/it-edge-holz/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Edge_Computing/Flyer_Edge-Loesungen_Holz_DE.pdf"
+  },
+  {
+   "id": "Q23",
+   "titel": "Flyer Edge Computing Gesundheitswesen, Referenz Krankenhaus (Dr.-Nr. 0129/06.24)",
+   "pfad": "produktwissen/quellen/text/it-edge-krankenhaus/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/FLYER_Edge_Computing_im_Gesundheitswesen_Krankenhaus_Erkelenz_DE.pdf"
+  },
+  {
+   "id": "Q24",
+   "titel": "Flyer Edge Computing Logistik (Dr.-Nr. 0082/09.24)",
+   "pfad": "produktwissen/quellen/text/it-edge-logistik/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/FLYER_Edge_Computing_Logistik_DE.pdf"
+  },
+  {
+   "id": "Q25",
+   "titel": "Flyer Edge Computing Unternehmen (Dr.-Nr. 0084/09.24)",
+   "pfad": "produktwissen/quellen/text/it-edge-unternehmen/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/FLYER_Edge_Computing_Unternehmen_DE.pdf"
+  },
+  {
+   "id": "Q26",
+   "titel": "RACK_COOLING_DIGITAL_LIBRARY (data/*.json, sources/drawings, sources/images, OFFENE_MASSE.md, EXAKTHEIT_PRUEFUNG.md) - rekonstruiert, keine CAD-Freigabe",
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/",
+   "url": ""
+  },
+  {
+   "id": "Q27",
+   "titel": "Rechercheberichte B Kuehlung/Edge (Web, Edge-Konfigurator, Gesamtkatalog 12/2021, Zeichnungen aus Handbuechern)",
+   "pfad": "archiv/SCHAEFER Rack-Konfigurator/research/B-kuehlung-edge.md",
+   "url": "https://www.schaefer-it-systems.de/de/edge-computing/edge-konfigurator/"
+  },
+  {
+   "id": "Q28",
+   "titel": "iFlex Rack PDU Datenblatt / xFlex Rack PDU Datenblatt (nur Abgrenzung)",
+   "pfad": "produktwissen/quellen/text/it-iflex/ ; produktwissen/quellen/text/it-xflex-datenblatt/",
+   "url": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Power/IT_Datenblatt_iFlex-PDU_D.pdf (Pfad laut Register it-pdf-power, nicht geprueft)"
+  }
+ ],
+ "farben": [
+  {
+   "id": "ral-7035",
+   "name": "Lichtgrau RAL 7035",
+   "hex": "#c5c7c4",
+   "beleg": "Q1 Bestelltabellen (Spalte RAL 7035), A; Hex aus Edge-Konfigurator Q27, B"
+  },
+  {
+   "id": "ral-9005",
+   "name": "Tiefschwarz RAL 9005",
+   "hex": "#0e0e10",
+   "beleg": "Q1 Bestelltabellen (Spalte RAL 9005), A; Hex aus Edge-Konfigurator Q27, B"
+  },
+  {
+   "id": "ral-9010",
+   "name": "Reinweiss RAL 9010",
+   "hex": null,
+   "beleg": "Q2 S. 69 (Kaltwassersaetze R410A), Q1 S. 28 (Rauchschalter), A; Hex offen"
+  }
+ ],
+ "produkte": [
+  {
+   "id": "sidecooler-cw-enterprise-30",
+   "name": "SideCooler CW Enterprise 30 kW",
+   "typ": "Reihenkuehlgeraet Kaltwasser (zwischen zwei Racks)",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": 2000
+   },
+   "beleg_masse": "Q1 S. 41, A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "17-stellig, z. B. CWN11...",
+     "farbe": null,
+     "hinweis": "keine festen Bestellnummern im Katalog; Bestellung ueber Typenschluessel Q1 S. 43"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 30,
+    "bezug": "Vorlauf 18 / Ruecklauf 24 C",
+    "wasser_m3h": 4.5,
+    "druckverlust_kpa": 72,
+    "luft_m3h": 5000,
+    "luefter": 5,
+    "leistungsaufnahme_w": 850,
+    "gewicht_kg": {
+     "t1000": 158,
+     "t1200": 168
+    },
+    "betriebsdruck_bar": 10,
+    "anschluss_kaltwasser": "1 1/4 Zoll AG",
+    "schutzart": "IP54",
+    "absicherung": "16 A, 3 x 2,5 mm2",
+    "beleg": "Q1 S. 41, A"
+   },
+   "varianten": [
+    "Bauform O/C/H/Y",
+    "Tiefe 1000/1200 (1400 laut Typenschluessel)",
+    "Anschluss unten/oben/durch Sockelrahmengestell",
+    "Farbe 7035/9005",
+    "Sockel 0/100/200/Sockelrahmengestell"
+   ],
+   "hinweise": [
+    "Aeltere Katalogausgabe Q2 S. 45 nennt bei 15/21 C 4,3 m3/h und 68 kPa (siehe konflikte)",
+    "Logic Interface mit Touchpanel, Master-Slave bis 64 Geraete (Q1 S. 39)"
+   ]
+  },
+  {
+   "id": "sidecooler-cw-enterprise-40",
+   "name": "SideCooler CW Enterprise 40 kW",
+   "typ": "Reihenkuehlgeraet Kaltwasser",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": 2200
+   },
+   "beleg_masse": "Q1 S. 41, A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "17-stellig, Hoehe H",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 40,
+    "bezug": "18/24 C",
+    "wasser_m3h": 5.8,
+    "druckverlust_kpa": 92,
+    "luft_m3h": 6000,
+    "luefter": 6,
+    "leistungsaufnahme_w": 1020,
+    "gewicht_kg": {
+     "t1000": 175,
+     "t1200": 182
+    },
+    "anschluss_kaltwasser": "1 1/4 Zoll AG",
+    "schutzart": "IP54",
+    "beleg": "Q1 S. 41, A"
+   },
+   "varianten": [
+    "wie 30 kW, aber Hoehe 2200 und bis 6 Luefter"
+   ],
+   "hinweise": [
+    "Q2 S. 45: 4,5 m3/h, 64 kPa bei 15/21 C"
+   ]
+  },
+  {
+   "id": "sidecooler-cw-hpc-60",
+   "name": "SideCooler CW HPC 60 kW",
+   "typ": "Reihenkuehlgeraet Kaltwasser Hochleistung",
+   "masse_mm": {
+    "b": 300,
+    "t": 1200,
+    "h": 2200
+   },
+   "beleg_masse": "Q1 S. 45, A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "17-stellig, H 2200, 5 Ventilatoren",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 60,
+    "wasser_m3h": 8.5,
+    "druckverlust_kpa": 96,
+    "betriebsdruck_bar": 6,
+    "anschluss_kaltwasser": "1 1/2 Zoll AG",
+    "luft_m3h": 8000,
+    "leistungsaufnahme_w": 2650,
+    "luefter": 5,
+    "gewicht_kg": 210,
+    "schutzart": "IP54",
+    "beleg": "Q1 S. 45, A"
+   },
+   "varianten": [
+    "Q2 S. 49: Tiefe 1200/1400, 195-210 kg, mit Tuernotoeffnung und Isolierung lieferbar"
+   ],
+   "hinweise": [
+    "Waermemengenzaehler B526000475 (Q1 S. 45)",
+    "Q2: 102 kPa bei 15/21 C (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-cw-2022",
+   "name": "SideCooler CW (Generation Handbuch 2022)",
+   "typ": "Reihenkuehlgeraet Kaltwasser, Vorgaenger/Handbuchstand",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200,
+     1400
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q3 S. 19-21, A (Rahmen 297, Deckel 298)",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "19-stellig (Q3 S. 13)",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "datenuebersicht_s37": [
+     {
+      "kw": 20,
+      "luefter": 0,
+      "h": 2000,
+      "t": 1000,
+      "kpa": 42,
+      "pa": 10,
+      "wasser_m3h": 2.9,
+      "luft_m3h": 4000,
+      "w": 450
+     },
+     {
+      "kw": 25,
+      "luefter": 5,
+      "h": 2000,
+      "t": 1000,
+      "kpa": 65,
+      "pa": 20,
+      "wasser_m3h": 3.6,
+      "luft_m3h": 5000,
+      "w": 770
+     },
+     {
+      "kw": 22,
+      "luefter": 0,
+      "h": 2000,
+      "t": 1200,
+      "kpa": 51,
+      "pa": 8,
+      "wasser_m3h": 3.15,
+      "luft_m3h": 4400,
+      "w": 550
+     },
+     {
+      "kw": 28,
+      "luefter": 5,
+      "h": 2000,
+      "t": 1200,
+      "kpa": 82,
+      "pa": 15,
+      "wasser_m3h": 4.1,
+      "luft_m3h": 5600,
+      "w": 860
+     },
+     {
+      "kw": 24,
+      "luefter": 0,
+      "h": 2200,
+      "t": 1000,
+      "kpa": 60,
+      "pa": 18,
+      "wasser_m3h": 3.4,
+      "luft_m3h": 4800,
+      "w": 690
+     },
+     {
+      "kw": 26,
+      "luefter": 6,
+      "h": 2200,
+      "t": 1000,
+      "kpa": 71,
+      "pa": 16,
+      "wasser_m3h": 3.7,
+      "luft_m3h": 5300,
+      "w": 820
+     },
+     {
+      "kw": 28,
+      "luefter": 0,
+      "h": 2200,
+      "t": 1200,
+      "kpa": 82,
+      "pa": 8,
+      "wasser_m3h": 4.1,
+      "luft_m3h": 5600,
+      "w": 860
+     },
+     {
+      "kw": 38,
+      "luefter": 6,
+      "h": 2200,
+      "t": 1200,
+      "kpa": 150,
+      "pa": 20,
+      "wasser_m3h": 5.4,
+      "luft_m3h": 7100,
+      "w": 930
+     }
+    ],
+    "beleg_daten": "Q3 S. 37, A (Spalte 'luefter' = Lueftermodule laut Tabelle; Bedeutung 0 = Tabellenwert, siehe Handbuch)",
+    "gewicht_kg": {
+     "h2000_t1000": [
+      145,
+      158
+     ],
+     "h2000_t1200": [
+      155,
+      168
+     ],
+     "h2200_t1000": [
+      160,
+      175
+     ],
+     "h2200_t1200": [
+      167,
+      182
+     ],
+     "hinweis": "ohne/mit Luefter",
+     "beleg": "Q3 S. 19, A"
+    },
+    "luefter_je_modul_w": 170,
+    "luefter_je_modul_a": 1.4,
+    "max_luefter": {
+     "h2000": 5,
+     "h2200": 6
+    },
+    "spannung_v": "200-264",
+    "betriebsdruck_bar": "10 (optional 16)",
+    "schall_db": "54/65 bei 50 % (geschlossen/offen), 67/83 bei 100 %",
+    "anschluss_kaltwasser": "1 1/4 Zoll AG konisch",
+    "kondensat": "1/2 Zoll Schlauchtuelle (Q5); Kondensatablauf 5/8 Zoll (Q3 S. 32)",
+    "beleg": "Q3 S. 15/31/32/36, Q5, A"
+   },
+   "varianten": [
+    "Bauform O/C/H",
+    "Medium W (Wasser) / D (DX)",
+    "Spritzschutz/Filter G3/G4 ein- oder beidseitig",
+    "Waermeuebertragung S/V",
+    "Tuernotoeffnung 0-4"
+   ],
+   "hinweise": [
+    "Waermeuebertrager-Gitter in Fotos blau, Lueftermodule mit Wabenlochung (Q3 S. 18 und Titelbild, B)"
+   ]
+  },
+  {
+   "id": "sidecooler-cw-2017-wue",
+   "name": "SideCooler CW mit vergroesserter Waermeuebertragerflaeche (Datenblatt 2017)",
+   "typ": "Reihenkuehlgeraet Kaltwasser, alt",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q7 (Typenschluessel), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "19-stellig (Fassung 2017)",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": "10-50",
+    "luefter": "EC-Radial, 7300 m3/h mit 6 Luefter",
+    "ventil": "3-Wege, umschaltbar auf 2-Wege",
+    "vorlauf_c": "6-30",
+    "anschluss": "DN32 G 1 1/4 AG",
+    "betriebsdruck_bar": 6,
+    "schutzart": "IP20",
+    "beleg": "Q7, A"
+   },
+   "varianten": [
+    "Rahmen 1 = Sockel 100 (ohne Verrohrung), 2 = Sockel 200",
+    "Anschluss S = im Sockel 200 mit Schnellkupplung",
+    "Medium D = R410A"
+   ],
+   "hinweise": [
+    "nur fuer Bestandsgeraete/Vergleich; 6 bar gegenueber 10 bar in Q1/Q3 (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-dx-4-5",
+   "name": "SideCooler DX 4,5 kW",
+   "typ": "Reihenkuehlgeraet Direktverdampfer (Kaeltemittel R32) mit Aussengeraet",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 49 (Innengeraet 300 x 2000/2200 x 1000/1200), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "Medium D (Q3 S. 13); Katalog Q1 nennt keine Bestellnummern",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennleistung_kw": "4,5",
+    "luefter_bei_nennleistung": 2,
+    "luft_m3h": 1400,
+    "leistungsaufnahme_w": 300,
+    "waermeuebertragerflaeche_m2": 8.4,
+    "rohrinhalt_dm3": 0.8,
+    "gewicht_kg_t1000_t1200": [
+     150,
+     160
+    ],
+    "schall_dba": 79,
+    "leitung_fluessig_gas_mm": "10/16",
+    "aussengeraet": {
+     "modell": "Mitsubishi PUZ-ZM50VKA",
+     "b_h_t_mm": [
+      809,
+      630,
+      300
+     ],
+     "gewicht_kg": 46,
+     "kaeltemittelfuellung_kg": 2.5,
+     "leistungsaufnahme_kw": 0.89,
+     "strom_a": 4.01,
+     "einspeisung": "230 V / 1~",
+     "schall_1m_dba": 44,
+     "kuehlleistung_35_35_kw": 4.5
+    },
+    "beleg": "Q1 S. 49, A"
+   },
+   "varianten": [
+    "Bauform O/C/H wie CW",
+    "Leitungslaenge max. 50 m, Hoehenunterschied max. 30 m, Vorfuellung reicht fuer 30 m (Q1 S. 49)"
+   ],
+   "hinweise": [
+    "Mindestlast 40 % von Beginn an (Q1 S. 49)",
+    "Handbuch Q4 nennt R410A und Aussengeraete PUHZ-ZRP (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-dx-8",
+   "name": "SideCooler DX 8 kW",
+   "typ": "Reihenkuehlgeraet Direktverdampfer (Kaeltemittel R32) mit Aussengeraet",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 49 (Innengeraet 300 x 2000/2200 x 1000/1200), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "Medium D (Q3 S. 13); Katalog Q1 nennt keine Bestellnummern",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennleistung_kw": "8",
+    "luefter_bei_nennleistung": 2,
+    "luft_m3h": 2500,
+    "leistungsaufnahme_w": 300,
+    "waermeuebertragerflaeche_m2": 18.4,
+    "rohrinhalt_dm3": 1.6,
+    "gewicht_kg_t1000_t1200": [
+     150,
+     160
+    ],
+    "schall_dba": 79,
+    "leitung_fluessig_gas_mm": "10/16",
+    "aussengeraet": {
+     "modell": "Mitsubishi PUZ-ZM71VHA",
+     "b_h_t_mm": [
+      950,
+      943,
+      330
+     ],
+     "gewicht_kg": 71,
+     "kaeltemittelfuellung_kg": 3.5,
+     "leistungsaufnahme_kw": 1.89,
+     "strom_a": 8.04,
+     "einspeisung": "230 V / 1~",
+     "schall_1m_dba": 47,
+     "kuehlleistung_35_35_kw": 8
+    },
+    "beleg": "Q1 S. 49, A"
+   },
+   "varianten": [
+    "Bauform O/C/H wie CW",
+    "Leitungslaenge max. 50 m, Hoehenunterschied max. 30 m, Vorfuellung reicht fuer 30 m (Q1 S. 49)"
+   ],
+   "hinweise": [
+    "Mindestlast 40 % von Beginn an (Q1 S. 49)",
+    "Handbuch Q4 nennt R410A und Aussengeraete PUHZ-ZRP (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-dx-10",
+   "name": "SideCooler DX 10 kW",
+   "typ": "Reihenkuehlgeraet Direktverdampfer (Kaeltemittel R32) mit Aussengeraet",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 49 (Innengeraet 300 x 2000/2200 x 1000/1200), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "Medium D (Q3 S. 13); Katalog Q1 nennt keine Bestellnummern",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennleistung_kw": "10",
+    "luefter_bei_nennleistung": 3,
+    "luft_m3h": 3500,
+    "leistungsaufnahme_w": 470,
+    "waermeuebertragerflaeche_m2": 18.4,
+    "rohrinhalt_dm3": 1.6,
+    "gewicht_kg_t1000_t1200": [
+     154,
+     168
+    ],
+    "schall_dba": 85,
+    "leitung_fluessig_gas_mm": "10/16",
+    "aussengeraet": {
+     "modell": "Mitsubishi PUZ-ZM100YDA",
+     "b_h_t_mm": [
+      1050,
+      1338,
+      370
+     ],
+     "gewicht_kg": 121,
+     "kaeltemittelfuellung_kg": 5.0,
+     "leistungsaufnahme_kw": 2.5,
+     "strom_a": 12.53,
+     "einspeisung": "230 V / 1~",
+     "schall_1m_dba": 49,
+     "kuehlleistung_35_35_kw": 11
+    },
+    "beleg": "Q1 S. 49, A"
+   },
+   "varianten": [
+    "Bauform O/C/H wie CW",
+    "Leitungslaenge max. 50 m, Hoehenunterschied max. 30 m, Vorfuellung reicht fuer 30 m (Q1 S. 49)"
+   ],
+   "hinweise": [
+    "Mindestlast 40 % von Beginn an (Q1 S. 49)",
+    "Handbuch Q4 nennt R410A und Aussengeraete PUHZ-ZRP (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-dx-15",
+   "name": "SideCooler DX 15 kW",
+   "typ": "Reihenkuehlgeraet Direktverdampfer (Kaeltemittel R32) mit Aussengeraet",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 49 (Innengeraet 300 x 2000/2200 x 1000/1200), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "Medium D (Q3 S. 13); Katalog Q1 nennt keine Bestellnummern",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennleistung_kw": "15",
+    "luefter_bei_nennleistung": 4,
+    "luft_m3h": 4600,
+    "leistungsaufnahme_w": 650,
+    "waermeuebertragerflaeche_m2": 37.2,
+    "rohrinhalt_dm3": 3.6,
+    "gewicht_kg_t1000_t1200": [
+     160,
+     170
+    ],
+    "schall_dba": 85,
+    "leitung_fluessig_gas_mm": "10/16",
+    "aussengeraet": {
+     "modell": "Mitsubishi PUZ-ZM140YDA",
+     "b_h_t_mm": [
+      1050,
+      1338,
+      370
+     ],
+     "gewicht_kg": 129,
+     "kaeltemittelfuellung_kg": 5.0,
+     "leistungsaufnahme_kw": 4.06,
+     "strom_a": 6.49,
+     "einspeisung": "400 V / 3~",
+     "schall_1m_dba": 50,
+     "kuehlleistung_35_35_kw": 14
+    },
+    "beleg": "Q1 S. 49, A"
+   },
+   "varianten": [
+    "Bauform O/C/H wie CW",
+    "Leitungslaenge max. 50 m, Hoehenunterschied max. 30 m, Vorfuellung reicht fuer 30 m (Q1 S. 49)"
+   ],
+   "hinweise": [
+    "Mindestlast 40 % von Beginn an (Q1 S. 49)",
+    "Handbuch Q4 nennt R410A und Aussengeraete PUHZ-ZRP (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-dx-20",
+   "name": "SideCooler DX 20 kW",
+   "typ": "Reihenkuehlgeraet Direktverdampfer (Kaeltemittel R32) mit Aussengeraet",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 49 (Innengeraet 300 x 2000/2200 x 1000/1200), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "Medium D (Q3 S. 13); Katalog Q1 nennt keine Bestellnummern",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennleistung_kw": "20",
+    "luefter_bei_nennleistung": 5,
+    "luft_m3h": 6200,
+    "leistungsaufnahme_w": 820,
+    "waermeuebertragerflaeche_m2": 37.2,
+    "rohrinhalt_dm3": 3.6,
+    "gewicht_kg_t1000_t1200": [
+     160,
+     170
+    ],
+    "schall_dba": 87,
+    "leitung_fluessig_gas_mm": "10/22",
+    "aussengeraet": {
+     "modell": "Mitsubishi PUZ-ZM200YKA",
+     "b_h_t_mm": [
+      1050,
+      1338,
+      370
+     ],
+     "gewicht_kg": 129,
+     "kaeltemittelfuellung_kg": 7.7,
+     "leistungsaufnahme_kw": 6.21,
+     "strom_a": 10.0,
+     "einspeisung": "400 V / 3~",
+     "schall_1m_dba": 58,
+     "kuehlleistung_35_35_kw": 22
+    },
+    "beleg": "Q1 S. 49, A"
+   },
+   "varianten": [
+    "Bauform O/C/H wie CW",
+    "Leitungslaenge max. 50 m, Hoehenunterschied max. 30 m, Vorfuellung reicht fuer 30 m (Q1 S. 49)"
+   ],
+   "hinweise": [
+    "Mindestlast 40 % von Beginn an (Q1 S. 49)",
+    "Handbuch Q4 nennt R410A und Aussengeraete PUHZ-ZRP (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-dx-25",
+   "name": "SideCooler DX 25 kW",
+   "typ": "Reihenkuehlgeraet Direktverdampfer (Kaeltemittel R32) mit Aussengeraet",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 49 (Innengeraet 300 x 2000/2200 x 1000/1200), A",
+   "artikel": [
+    {
+     "system": "Typenschluessel",
+     "nummer": "Medium D (Q3 S. 13); Katalog Q1 nennt keine Bestellnummern",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennleistung_kw": "28 (Spalte 'DX 25')",
+    "luefter_bei_nennleistung": "5/6",
+    "luft_m3h": 7200,
+    "leistungsaufnahme_w": 1050,
+    "waermeuebertragerflaeche_m2": 59.4,
+    "rohrinhalt_dm3": 5.4,
+    "gewicht_kg_t1000_t1200": [
+     165,
+     175
+    ],
+    "schall_dba": 90,
+    "leitung_fluessig_gas_mm": "12/28",
+    "aussengeraet": {
+     "modell": "Mitsubishi PUZ-ZM250YKA",
+     "b_h_t_mm": [
+      1050,
+      1338,
+      370
+     ],
+     "gewicht_kg": 135,
+     "kaeltemittelfuellung_kg": 7.7,
+     "leistungsaufnahme_kw": 7.26,
+     "strom_a": 11.5,
+     "einspeisung": "400 V / 3~",
+     "schall_1m_dba": 58,
+     "kuehlleistung_35_35_kw": 28
+    },
+    "beleg": "Q1 S. 49, A"
+   },
+   "varianten": [
+    "Bauform O/C/H wie CW",
+    "Leitungslaenge max. 50 m, Hoehenunterschied max. 30 m, Vorfuellung reicht fuer 30 m (Q1 S. 49)"
+   ],
+   "hinweise": [
+    "Mindestlast 40 % von Beginn an (Q1 S. 49)",
+    "Handbuch Q4 nennt R410A und Aussengeraete PUHZ-ZRP (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "slot-incooler",
+   "name": "IS-1 Slot-InCooler",
+   "typ": "Einbaukuehlgeraet im Rack (zwischen 19-Zoll-Ebene und Seitenwand)",
+   "masse_mm": {
+    "b": 105,
+    "t": [
+     934,
+     1134
+    ],
+    "h": 1710
+   },
+   "beleg_masse": "Q1 S. 35, A (Tiefe 934 bei Racktiefe 1000, 1134 bei 1200 - Zuordnung C)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B503201011",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1000,
+     "anschluss": "oben",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201211",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1200,
+     "anschluss": "oben",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221011",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1000,
+     "anschluss": "oben",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221211",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1200,
+     "anschluss": "oben",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201021",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1000,
+     "anschluss": "oben",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201221",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1200,
+     "anschluss": "oben",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221021",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1000,
+     "anschluss": "oben",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221221",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1200,
+     "anschluss": "oben",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201010",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1000,
+     "anschluss": "unten",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201210",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1200,
+     "anschluss": "unten",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221010",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1000,
+     "anschluss": "unten",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221210",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1200,
+     "anschluss": "unten",
+     "einbauseite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201020",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1000,
+     "anschluss": "unten",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503201220",
+     "farbe": null,
+     "rack_h": 2000,
+     "rack_t": 1200,
+     "anschluss": "unten",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221020",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1000,
+     "anschluss": "unten",
+     "einbauseite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B503221220",
+     "farbe": null,
+     "rack_h": 2200,
+     "rack_t": 1200,
+     "anschluss": "unten",
+     "einbauseite": "rechts"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 7,
+    "bezug": "18/24 C",
+    "wasser_m3h": 1.1,
+    "druckverlust_kpa": 40,
+    "luft_m3h": 1500,
+    "gewicht_kg": 85,
+    "luefter": 4,
+    "leistungsaufnahme_w": 650,
+    "schutzart": "IP20",
+    "anschluss": "1 Zoll DN25",
+    "kondensat": "1/2 Zoll",
+    "beleg": "Q1 S. 33/35, A"
+   },
+   "varianten": [
+    "Racks 2000/2200 hoch x 1000/1200 tief",
+    "Einbau linke oder rechte Schrankseite",
+    "Anschlussbaugruppe oben oder unten",
+    "16 Artikel"
+   ],
+   "hinweise": [
+    "Q2 nennt 10 kW bei 15/21 C, 1,8 m3/h, 85 kPa, 4000 m3/h (siehe konflikte)",
+    "Anschluss-Set B526000449",
+    "Symmetrische Anordnung der 19-Zoll-Ebene bei 800 mm breiten Racks (Q1 S. 33)",
+    "Artikelschluessel: B5032 + Hoehe (0=2000, 2=2200) + Tiefe (10/12) + Anschluss/Seite (11 oben-links, 21 oben-rechts, 10 unten-links, 20 unten-rechts), C aus Tabelle Q1 S. 35"
+   ]
+  },
+  {
+   "id": "backcooler-600",
+   "name": "IS-1 BackCooler 600 (Typtext 'BackCooler 23 3R')",
+   "typ": "passive Kuehltuer (ersetzt Ruecktuer, Kaltwasser)",
+   "masse_mm": {
+    "b": 600,
+    "t": 120,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 54, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B512620100",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620150",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622100",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622150",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620300",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620350",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622300",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622350",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620200",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620250",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622200",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622250",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620400",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512620450",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622400",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512622450",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 19,
+    "bezug": "18/24 C",
+    "wasser_m3h": 3.0,
+    "druckverlust_kpa": 19,
+    "betriebsdruck_bar": 10,
+    "luft_m3h_max": 4000,
+    "gewicht_kg": 53,
+    "anschluss": "1 1/4 Zoll",
+    "max_raumfeuchte": "8 g/kg",
+    "medium": "Wasser oder Wasser-Glykol bis 33 %",
+    "filter": "2 Gleichrichter G3 / ISO Coarse 50 %",
+    "beleg": "Q1 S. 53/54, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Anschlussbaugruppe oben/unten",
+    "Tueranschlag links/rechts",
+    "RAL 7035/9005",
+    "40 kW auf Anfrage"
+   ],
+   "hinweise": [
+    "passiv: keine eigenen Luefter, Luftstrom kommt von den Server-Lueftern; aktive Unterstuetzung mit IVU",
+    "Handbuch Q8 nennt Werte bei 15/21 C (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "backcooler-700",
+   "name": "IS-1 BackCooler 700 (Typtext 'BackCooler 23 3R')",
+   "typ": "passive Kuehltuer (ersetzt Ruecktuer, Kaltwasser)",
+   "masse_mm": {
+    "b": 700,
+    "t": 120,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 54, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B512720100",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720150",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722100",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722150",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720300",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720350",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722300",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722350",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720200",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720250",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722200",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722250",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720400",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512720450",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722400",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512722450",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 23,
+    "bezug": "18/24 C",
+    "wasser_m3h": 3.6,
+    "druckverlust_kpa": 18,
+    "betriebsdruck_bar": 10,
+    "luft_m3h_max": 5000,
+    "gewicht_kg": 54,
+    "anschluss": "1 1/4 Zoll",
+    "max_raumfeuchte": "8 g/kg",
+    "medium": "Wasser oder Wasser-Glykol bis 33 %",
+    "filter": "2 Gleichrichter G3 / ISO Coarse 50 %",
+    "beleg": "Q1 S. 53/54, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Anschlussbaugruppe oben/unten",
+    "Tueranschlag links/rechts",
+    "RAL 7035/9005",
+    "40 kW auf Anfrage"
+   ],
+   "hinweise": [
+    "passiv: keine eigenen Luefter, Luftstrom kommt von den Server-Lueftern; aktive Unterstuetzung mit IVU",
+    "Handbuch Q8 nennt Werte bei 15/21 C (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "backcooler-800",
+   "name": "IS-1 BackCooler 800 (Typtext 'BackCooler 23 3R')",
+   "typ": "passive Kuehltuer (ersetzt Ruecktuer, Kaltwasser)",
+   "masse_mm": {
+    "b": 800,
+    "t": 120,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 54, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B512820100",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820150",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822100",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822150",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820300",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820350",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822300",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822350",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "oben",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820200",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820250",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822200",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822250",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820400",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512820450",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822400",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B512822450",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "anschluss": "unten",
+     "tueranschlag": "rechts"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "nennkuehlleistung_kw": 30,
+    "bezug": "18/24 C",
+    "wasser_m3h": 4.7,
+    "druckverlust_kpa": 29,
+    "betriebsdruck_bar": 10,
+    "luft_m3h_max": 6000,
+    "gewicht_kg": 55,
+    "anschluss": "1 1/4 Zoll",
+    "max_raumfeuchte": "8 g/kg",
+    "medium": "Wasser oder Wasser-Glykol bis 33 %",
+    "filter": "2 Gleichrichter G3 / ISO Coarse 50 %",
+    "beleg": "Q1 S. 53/54, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Anschlussbaugruppe oben/unten",
+    "Tueranschlag links/rechts",
+    "RAL 7035/9005",
+    "40 kW auf Anfrage"
+   ],
+   "hinweise": [
+    "passiv: keine eigenen Luefter, Luftstrom kommt von den Server-Lueftern; aktive Unterstuetzung mit IVU",
+    "Handbuch Q8 nennt Werte bei 15/21 C (siehe konflikte)"
+   ]
+  },
+  {
+   "id": "ivu-600",
+   "name": "IVU Inside Ventilation Unit fuer BackCooler 600",
+   "typ": "Lueftereinheit innen am BackCooler (aktive Unterstuetzung)",
+   "masse_mm": {
+    "b": 403,
+    "t": 153,
+    "h": [
+     1702,
+     1902
+    ]
+   },
+   "beleg_masse": "Q1 S. 57, A (H 1702 bei Rack 2000, 1902 bei 2200)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506020600",
+     "farbe": "ral-9005",
+     "rack_h": 2000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506022600",
+     "farbe": "ral-9005",
+     "rack_h": 2200
+    }
+   ],
+   "farben": [
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "luefter": "4 EC-Axiallufter, je 1125 m3/h bei 100 Pa, max. 4500 m3/h",
+    "leistungsaufnahme_w": 570,
+    "strom_a": 10,
+    "steuerspannung_v": 24,
+    "netz": "C14 mit Auszugsicherung",
+    "schutzart": "IP20",
+    "gewicht_kg": 20,
+    "schall_dba": 76,
+    "sensor": "Stroemungssensor +/-2,5 m/s an 1-HE-Schottblende, Sollwert 1,5 m/s",
+    "beleg": "Q1 S. 56/57, Q10, A"
+   },
+   "varianten": [
+    "Rackhoehe 2000/2200",
+    "optionale A/B-Umschaltbox (siehe konflikte Artikelnummer)"
+   ],
+   "hinweise": [
+    "Montage auf die Befestigungspunkte des abgebauten Filterrahmens des BackCoolers mit Torx T25 (Q10)"
+   ]
+  },
+  {
+   "id": "ivu-700",
+   "name": "IVU Inside Ventilation Unit fuer BackCooler 700",
+   "typ": "Lueftereinheit innen am BackCooler (aktive Unterstuetzung)",
+   "masse_mm": {
+    "b": 503,
+    "t": 153,
+    "h": [
+     1702,
+     1902
+    ]
+   },
+   "beleg_masse": "Q1 S. 57, A (H 1702 bei Rack 2000, 1902 bei 2200)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506020700",
+     "farbe": "ral-9005",
+     "rack_h": 2000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506022700",
+     "farbe": "ral-9005",
+     "rack_h": 2200
+    }
+   ],
+   "farben": [
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "luefter": "4 EC-Axiallufter, je 1125 m3/h bei 100 Pa, max. 4500 m3/h",
+    "leistungsaufnahme_w": 570,
+    "strom_a": 10,
+    "steuerspannung_v": 24,
+    "netz": "C14 mit Auszugsicherung",
+    "schutzart": "IP20",
+    "gewicht_kg": 20,
+    "schall_dba": 76,
+    "sensor": "Stroemungssensor +/-2,5 m/s an 1-HE-Schottblende, Sollwert 1,5 m/s",
+    "beleg": "Q1 S. 56/57, Q10, A"
+   },
+   "varianten": [
+    "Rackhoehe 2000/2200",
+    "optionale A/B-Umschaltbox (siehe konflikte Artikelnummer)"
+   ],
+   "hinweise": [
+    "Montage auf die Befestigungspunkte des abgebauten Filterrahmens des BackCoolers mit Torx T25 (Q10)"
+   ]
+  },
+  {
+   "id": "ivu-800",
+   "name": "IVU Inside Ventilation Unit fuer BackCooler 800",
+   "typ": "Lueftereinheit innen am BackCooler (aktive Unterstuetzung)",
+   "masse_mm": {
+    "b": 603,
+    "t": 153,
+    "h": [
+     1702,
+     1902
+    ]
+   },
+   "beleg_masse": "Q1 S. 57, A (H 1702 bei Rack 2000, 1902 bei 2200)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506020800",
+     "farbe": "ral-9005",
+     "rack_h": 2000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506022800",
+     "farbe": "ral-9005",
+     "rack_h": 2200
+    }
+   ],
+   "farben": [
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "luefter": "4 EC-Axiallufter, je 1125 m3/h bei 100 Pa, max. 4500 m3/h",
+    "leistungsaufnahme_w": 570,
+    "strom_a": 10,
+    "steuerspannung_v": 24,
+    "netz": "C14 mit Auszugsicherung",
+    "schutzart": "IP20",
+    "gewicht_kg": 20,
+    "schall_dba": 76,
+    "sensor": "Stroemungssensor +/-2,5 m/s an 1-HE-Schottblende, Sollwert 1,5 m/s",
+    "beleg": "Q1 S. 56/57, Q10, A"
+   },
+   "varianten": [
+    "Rackhoehe 2000/2200",
+    "optionale A/B-Umschaltbox (siehe konflikte Artikelnummer)"
+   ],
+   "hinweise": [
+    "Montage auf die Befestigungspunkte des abgebauten Filterrahmens des BackCoolers mit Torx T25 (Q10)"
+   ]
+  },
+  {
+   "id": "inrack-dlc-standard",
+   "name": "InRack DLC Standard (50 kW)",
+   "typ": "Kuehlmittelverteiler (CDU) als 19-Zoll-Einschub, Wasser/Wasser",
+   "masse_mm": {
+    "b": 442,
+    "t": 1002,
+    "h": 268
+   },
+   "beleg_masse": "Q13 (268 x 442 x 1002), Q1 S. 61 (6 HE, T 1000 ohne Kupplungen), A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": null,
+     "farbe": "ral-9005",
+     "hinweis": "keine Bestellnummer in Q1/Q11-Q13"
+    }
+   ],
+   "farben": [
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 50,
+    "volumenstrom_m3h": 4.5,
+    "primaer_vl_rl_c": "39/44",
+    "sekundaer_vl_rl_c": "50/55",
+    "druckverlust_it_kpa": 50,
+    "druckverlust_primaer_kpa": 22,
+    "anschluss_manifold": "DN32 (1 1/4 Zoll Ueberwurfmutter flachdichtend)",
+    "anschluss_it": "DN8 1/4 Zoll AG",
+    "leistungsaufnahme_max_kw": 2,
+    "ausgaenge": "4 potenzialfreie",
+    "rack": "IS-1 800 x 2200 x 1400",
+    "beleg": "Q1 S. 59-61, Q13, A"
+   },
+   "varianten": [
+    "Standard: Ethernet/USB seitlich an der Steuereinheit",
+    "Extreme: Ethernet/USB hinten an der Anschlussbox (Q13)"
+   ],
+   "hinweise": [
+    "Primaer max. 55 C, sekundaer max. 65 C, je 3 bar (Q13)",
+    "Q2 S. 65 'In-RackCooler' 268 x 442 x 1002, 26/30/50 kW bei 5/6/10 K = Vorgaenger"
+   ]
+  },
+  {
+   "id": "inrack-dlc-extreme",
+   "name": "InRack DLC Extreme (150 kW)",
+   "typ": "Kuehlmittelverteiler (CDU) als 19-Zoll-Einschub, Wasser/Wasser",
+   "masse_mm": {
+    "b": 442,
+    "t": 1002,
+    "h": 268
+   },
+   "beleg_masse": "Q13 (268 x 442 x 1002), Q1 S. 61 (6 HE, T 1000 ohne Kupplungen), A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": null,
+     "farbe": "ral-9005",
+     "hinweis": "keine Bestellnummer in Q1/Q11-Q13"
+    }
+   ],
+   "farben": [
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 150,
+    "volumenstrom_m3h": 15,
+    "primaer_vl_rl_c": "40/50",
+    "sekundaer_vl_rl_c": "43/55",
+    "druckverlust_it_kpa": 170,
+    "druckverlust_primaer_kpa": 80,
+    "anschluss_manifold": "DN32 (1 1/4 Zoll Ueberwurfmutter flachdichtend)",
+    "anschluss_it": "DN8 1/4 Zoll AG",
+    "leistungsaufnahme_max_kw": 2,
+    "ausgaenge": "4 potenzialfreie",
+    "rack": "IS-1 800 x 2200 x 1400",
+    "beleg": "Q1 S. 59-61, Q13, A"
+   },
+   "varianten": [
+    "Standard: Ethernet/USB seitlich an der Steuereinheit",
+    "Extreme: Ethernet/USB hinten an der Anschlussbox (Q13)"
+   ],
+   "hinweise": [
+    "Primaer max. 55 C, sekundaer max. 65 C, je 3 bar (Q13)",
+    "Q2 S. 65 'In-RackCooler' 268 x 442 x 1002, 26/30/50 kW bei 5/6/10 K = Vorgaenger"
+   ]
+  },
+  {
+   "id": "manifold-1500",
+   "name": "Manifold 1500",
+   "typ": "senkrechter Verteiler (Vor- und Ruecklauf) fuer DLC-Server",
+   "masse_mm": {
+    "b": 50,
+    "t": 50,
+    "h": 1601
+   },
+   "beleg_masse": "Q1 S. 63 (L x B x H 50 x 50 x 1601), A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B508061305",
+     "farbe": null,
+     "kupplung": "UQD02 (UNF 7/16-20)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061300",
+     "farbe": null,
+     "kupplung": "UQD02 (UNF 7/16-20)",
+     "zustand": "verpackt"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061315",
+     "farbe": null,
+     "kupplung": "UQD04 (UNF 9/16-18)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061310",
+     "farbe": null,
+     "kupplung": "UQD04 (UNF 9/16-18)",
+     "zustand": "verpackt"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061325",
+     "farbe": null,
+     "kupplung": "UQD06 (UNF 3/4-16)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061320",
+     "farbe": null,
+     "kupplung": "UQD06 (UNF 3/4-16)",
+     "zustand": "verpackt"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061335",
+     "farbe": null,
+     "kupplung": "UQD08 (UNF 7/8-14)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061330",
+     "farbe": null,
+     "kupplung": "UQD08 (UNF 7/8-14)",
+     "zustand": "verpackt"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "gewicht_kg": 12.81,
+    "anschluesse": 31,
+    "anschluss_haupt": "Tri Clamp 42,2/50,5",
+    "entlueftung": "oben G 1/2",
+    "entleerung": "unten 3/4",
+    "werkstoff": "Edelstahl 304",
+    "druck_bar": 15,
+    "temperatur_c": "-20 bis +100",
+    "beleg": "Q1 S. 63, A"
+   },
+   "varianten": [
+    "Kupplungsgroesse UQD02/04/06/08",
+    "montiert oder verpackt"
+   ],
+   "hinweise": [
+    "Paar aus 2 Vierkantrohren (Vor-/Ruecklauf) in Renderings blau (Q27, B)",
+    "Teilung der Abgaenge nicht angegeben (offen)"
+   ]
+  },
+  {
+   "id": "manifold-1800",
+   "name": "Manifold 1800",
+   "typ": "senkrechter Verteiler (Vor- und Ruecklauf) fuer DLC-Server",
+   "masse_mm": {
+    "b": 50,
+    "t": 50,
+    "h": 1906
+   },
+   "beleg_masse": "Q1 S. 63 (L x B x H 50 x 50 x 1906), A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B508061345",
+     "farbe": null,
+     "kupplung": "UQD02 (UNF 7/16-20)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061340",
+     "farbe": null,
+     "kupplung": "UQD02 (UNF 7/16-20)",
+     "zustand": "verpackt"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061355",
+     "farbe": null,
+     "kupplung": "UQD04 (UNF 9/16-18)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061350",
+     "farbe": null,
+     "kupplung": "UQD04 (UNF 9/16-18)",
+     "zustand": "verpackt"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061365",
+     "farbe": null,
+     "kupplung": "UQD06 (UNF 3/4-16)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061360",
+     "farbe": null,
+     "kupplung": "UQD06 (UNF 3/4-16)",
+     "zustand": "verpackt"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061375",
+     "farbe": null,
+     "kupplung": "UQD08 (UNF 7/8-14)",
+     "zustand": "montiert"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B508061370",
+     "farbe": null,
+     "kupplung": "UQD08 (UNF 7/8-14)",
+     "zustand": "verpackt"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "gewicht_kg": 15.37,
+    "anschluesse": 38,
+    "anschluss_haupt": "Tri Clamp 42,2/50,5",
+    "entlueftung": "oben G 1/2",
+    "entleerung": "unten 3/4",
+    "werkstoff": "Edelstahl 304",
+    "druck_bar": 15,
+    "temperatur_c": "-20 bis +100",
+    "beleg": "Q1 S. 63, A"
+   },
+   "varianten": [
+    "Kupplungsgroesse UQD02/04/06/08",
+    "montiert oder verpackt"
+   ],
+   "hinweise": [
+    "Paar aus 2 Vierkantrohren (Vor-/Ruecklauf) in Renderings blau (Q27, B)",
+    "Teilung der Abgaenge nicht angegeben (offen)"
+   ]
+  },
+  {
+   "id": "protectacool-rack",
+   "name": "ProtectaCool Rack",
+   "typ": "Wasseraufbereitung im IS-1 Rack",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": null
+   },
+   "beleg_masse": "keine Masse in Q1 S. 65 und Q16 (offen)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": null,
+     "farbe": null,
+     "hinweis": "keine Bestellnummer"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "leistung_kw_je_rack": "100 (Q1 S. 65) / 150 (Q16)",
+    "parallel_kw": 1000,
+    "komponenten": [
+     "Vakuumentgaser",
+     "Schlamm-/Magnetitabscheider",
+     "Druckhaltung",
+     "Entsalzung",
+     "Verrohrung",
+     "IS-1 Rack mit Strom und Licht",
+     "GLT-/IP-Anbindung"
+    ],
+    "beleg": "Q1 S. 65, Q16, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bauteile von Spirotech, im Bild gelb (Q27, B)",
+    "Leistungsangabe widerspruechlich (konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-r290-11",
+   "name": "Kaltwassersatz R290 11,3 kW mit Freikuehlung",
+   "typ": "Kaltwassersatz Aussenaufstellung, Kaeltemittel Propan",
+   "masse_mm": {
+    "b": 1025,
+    "t": 1700,
+    "h": 2121
+   },
+   "beleg_masse": "Q1 S. 69 (L x B x H), A - L hier als t eingetragen",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802700",
+     "farbe": null,
+     "rolle": "Slave"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B7802740",
+     "farbe": null,
+     "rolle": "Master"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw_24_18": 11.3,
+    "leistungsaufnahme_kw": 3.62,
+    "strom_a": 9.33,
+    "luft_m3h": 6211,
+    "gwp": 3,
+    "fuellung_kg": 1.2,
+    "co2_aequivalent_t": 3.6,
+    "wasser_m3h": 1.806,
+    "freikuehlung_kw": 11,
+    "schall_db": 74,
+    "schall_10m_db": 42,
+    "puffer_l": 30,
+    "gewicht_kg": 600,
+    "netz": "3/400/50",
+    "beleg": "Q1 S. 69, A"
+   },
+   "varianten": [
+    "Master oder Slave"
+   ],
+   "hinweise": [
+    "Aussenaufstellung bis +45 C (Q15)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-r290-15",
+   "name": "Kaltwassersatz R290 14,9 kW mit Freikuehlung",
+   "typ": "Kaltwassersatz Aussenaufstellung, Kaeltemittel Propan",
+   "masse_mm": {
+    "b": 1025,
+    "t": 1700,
+    "h": 2121
+   },
+   "beleg_masse": "Q1 S. 69 (L x B x H), A - L hier als t eingetragen",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802710",
+     "farbe": null,
+     "rolle": "Slave"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B7802750",
+     "farbe": null,
+     "rolle": "Master"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw_24_18": 14.9,
+    "leistungsaufnahme_kw": 4.26,
+    "strom_a": 9.89,
+    "luft_m3h": 12361,
+    "gwp": 3,
+    "fuellung_kg": 2.3,
+    "co2_aequivalent_t": 6.9,
+    "wasser_m3h": 2.364,
+    "freikuehlung_kw": 14,
+    "schall_db": 78,
+    "schall_10m_db": 46,
+    "puffer_l": 60,
+    "gewicht_kg": 650,
+    "netz": "3/400/50",
+    "beleg": "Q1 S. 69, A"
+   },
+   "varianten": [
+    "Master oder Slave"
+   ],
+   "hinweise": [
+    "Aussenaufstellung bis +45 C (Q15)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-r290-27",
+   "name": "Kaltwassersatz R290 26,9 kW mit Freikuehlung",
+   "typ": "Kaltwassersatz Aussenaufstellung, Kaeltemittel Propan",
+   "masse_mm": {
+    "b": 1025,
+    "t": 2330,
+    "h": 2121
+   },
+   "beleg_masse": "Q1 S. 69 (L x B x H), A - L hier als t eingetragen",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802720",
+     "farbe": null,
+     "rolle": "Slave"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B7802760",
+     "farbe": null,
+     "rolle": "Master"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw_24_18": 26.9,
+    "leistungsaufnahme_kw": 8.64,
+    "strom_a": 18.0,
+    "luft_m3h": 11481,
+    "gwp": 3,
+    "fuellung_kg": 3.0,
+    "co2_aequivalent_t": 9.0,
+    "wasser_m3h": 4.247,
+    "freikuehlung_kw": 22,
+    "schall_db": 80,
+    "schall_10m_db": 48,
+    "puffer_l": 60,
+    "gewicht_kg": 850,
+    "netz": "3/400/50",
+    "beleg": "Q1 S. 69, A"
+   },
+   "varianten": [
+    "Master oder Slave"
+   ],
+   "hinweise": [
+    "Aussenaufstellung bis +45 C (Q15)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-r290-47",
+   "name": "Kaltwassersatz R290 47,0 kW mit Freikuehlung",
+   "typ": "Kaltwassersatz Aussenaufstellung, Kaeltemittel Propan",
+   "masse_mm": {
+    "b": 1025,
+    "t": 2330,
+    "h": 2221
+   },
+   "beleg_masse": "Q1 S. 69 (L x B x H), A - L hier als t eingetragen",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802730",
+     "farbe": null,
+     "rolle": "Slave"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B7802770",
+     "farbe": null,
+     "rolle": "Master"
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw_24_18": 47.0,
+    "leistungsaufnahme_kw": 14.8,
+    "strom_a": 27.9,
+    "luft_m3h": 22958,
+    "gwp": 3,
+    "fuellung_kg": 3.9,
+    "co2_aequivalent_t": 11.7,
+    "wasser_m3h": 7.474,
+    "freikuehlung_kw": 40,
+    "schall_db": 83,
+    "schall_10m_db": 51,
+    "puffer_l": 160,
+    "gewicht_kg": 950,
+    "netz": "3/400/50",
+    "beleg": "Q1 S. 69, A"
+   },
+   "varianten": [
+    "Master oder Slave"
+   ],
+   "hinweise": [
+    "Aussenaufstellung bis +45 C (Q15)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-ohne-fk-5",
+   "name": "Kaltwassersatz 5 kW ohne Freikuehlung (R290)",
+   "typ": "Kaltwassersatz Aussenaufstellung",
+   "masse_mm": {
+    "b": 486,
+    "t": 1126,
+    "h": 873
+   },
+   "beleg_masse": "Q1 S. 71: Masszeile hat nur 4 Wertegruppen; Zuordnung zu den 6 Geraeten ueber Spaltenlage und Gewichte = C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802600",
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw": 5,
+    "luefter": 1,
+    "anschluss": "1\"",
+    "transportgewicht_kg": 112,
+    "betriebsgewicht_kg": 148,
+    "schutzart": "IP X4",
+    "kaeltemittel": "R290",
+    "beleg": "Q1 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bibliothek Q26 cooling_configurations.json fuehrt B7802610 mit 950 x 943 x 330 = Masse des DX-Aussengeraets 8 kW (Fehler, siehe konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-ohne-fk-8",
+   "name": "Kaltwassersatz 8 kW ohne Freikuehlung (R290)",
+   "typ": "Kaltwassersatz Aussenaufstellung",
+   "masse_mm": {
+    "b": 486,
+    "t": 1126,
+    "h": 873
+   },
+   "beleg_masse": "Q1 S. 71: Masszeile hat nur 4 Wertegruppen; Zuordnung zu den 6 Geraeten ueber Spaltenlage und Gewichte = C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802610",
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw": 8,
+    "luefter": 1,
+    "anschluss": "1\"",
+    "transportgewicht_kg": 114,
+    "betriebsgewicht_kg": 150,
+    "schutzart": "IP X4",
+    "kaeltemittel": "R290",
+    "beleg": "Q1 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bibliothek Q26 cooling_configurations.json fuehrt B7802610 mit 950 x 943 x 330 = Masse des DX-Aussengeraets 8 kW (Fehler, siehe konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-ohne-fk-13",
+   "name": "Kaltwassersatz 13 kW ohne Freikuehlung (R290)",
+   "typ": "Kaltwassersatz Aussenaufstellung",
+   "masse_mm": {
+    "b": 522,
+    "t": 1276,
+    "h": 973
+   },
+   "beleg_masse": "Q1 S. 71: Masszeile hat nur 4 Wertegruppen; Zuordnung zu den 6 Geraeten ueber Spaltenlage und Gewichte = C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802620",
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw": 13,
+    "luefter": 1,
+    "anschluss": "1\"",
+    "transportgewicht_kg": 152,
+    "betriebsgewicht_kg": 190,
+    "schutzart": "IP X4",
+    "kaeltemittel": "R290",
+    "beleg": "Q1 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bibliothek Q26 cooling_configurations.json fuehrt B7802610 mit 950 x 943 x 330 = Masse des DX-Aussengeraets 8 kW (Fehler, siehe konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-ohne-fk-18",
+   "name": "Kaltwassersatz 18 kW ohne Freikuehlung (R290)",
+   "typ": "Kaltwassersatz Aussenaufstellung",
+   "masse_mm": {
+    "b": 509,
+    "t": 1126,
+    "h": 1378
+   },
+   "beleg_masse": "Q1 S. 71: Masszeile hat nur 4 Wertegruppen; Zuordnung zu den 6 Geraeten ueber Spaltenlage und Gewichte = C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802630",
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw": 18,
+    "luefter": 2,
+    "anschluss": "1\"",
+    "transportgewicht_kg": 168,
+    "betriebsgewicht_kg": 208,
+    "schutzart": "IP X4",
+    "kaeltemittel": "R290",
+    "beleg": "Q1 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bibliothek Q26 cooling_configurations.json fuehrt B7802610 mit 950 x 943 x 330 = Masse des DX-Aussengeraets 8 kW (Fehler, siehe konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-ohne-fk-22",
+   "name": "Kaltwassersatz 22 kW ohne Freikuehlung (R290)",
+   "typ": "Kaltwassersatz Aussenaufstellung",
+   "masse_mm": {
+    "b": 540,
+    "t": 1276,
+    "h": 1580
+   },
+   "beleg_masse": "Q1 S. 71: Masszeile hat nur 4 Wertegruppen; Zuordnung zu den 6 Geraeten ueber Spaltenlage und Gewichte = C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802640",
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw": 22,
+    "luefter": 2,
+    "anschluss": "1 1/4\"",
+    "transportgewicht_kg": 240,
+    "betriebsgewicht_kg": 281,
+    "schutzart": "IP X4",
+    "kaeltemittel": "R290",
+    "beleg": "Q1 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bibliothek Q26 cooling_configurations.json fuehrt B7802610 mit 950 x 943 x 330 = Masse des DX-Aussengeraets 8 kW (Fehler, siehe konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-ohne-fk-26",
+   "name": "Kaltwassersatz 26 kW ohne Freikuehlung (R290)",
+   "typ": "Kaltwassersatz Aussenaufstellung",
+   "masse_mm": {
+    "b": 540,
+    "t": 1276,
+    "h": 1580
+   },
+   "beleg_masse": "Q1 S. 71: Masszeile hat nur 4 Wertegruppen; Zuordnung zu den 6 Geraeten ueber Spaltenlage und Gewichte = C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802650",
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlleistung_kw": 26,
+    "luefter": 2,
+    "anschluss": "1 1/4\"",
+    "transportgewicht_kg": 250,
+    "betriebsgewicht_kg": 291,
+    "schutzart": "IP X4",
+    "kaeltemittel": "R290",
+    "beleg": "Q1 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Bibliothek Q26 cooling_configurations.json fuehrt B7802610 mit 950 x 943 x 330 = Masse des DX-Aussengeraets 8 kW (Fehler, siehe konflikte)"
+   ]
+  },
+  {
+   "id": "kaltwassersatz-r410a-alt",
+   "name": "Kaltwassersaetze R410A (nicht mehr im Katalog 09/2026)",
+   "typ": "Kaltwassersatz, alt",
+   "masse_mm": {
+    "b": [
+     1008,
+     953,
+     996,
+     1175,
+     1174
+    ],
+    "t": [
+     463,
+     445,
+     395,
+     400,
+     400
+    ],
+    "h": [
+     790,
+     910,
+     1320,
+     1592,
+     1600
+    ]
+   },
+   "beleg_masse": "Q2 S. 69, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "7802840",
+     "farbe": "ral-9010",
+     "kw": 4.7
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802800",
+     "farbe": "ral-9010",
+     "kw": 7.6
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802810",
+     "farbe": "ral-9010",
+     "kw": 13.5
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802820",
+     "farbe": "ral-9010",
+     "kw": 16.9
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802830",
+     "farbe": "ral-9010",
+     "kw": 22.5
+    }
+   ],
+   "farben": [
+    "ral-9010"
+   ],
+   "ausstattung": {
+    "gewicht_kg": [
+     95,
+     110,
+     148,
+     219,
+     240
+    ],
+    "anschluss": [
+     "1\"",
+     "1\"",
+     "1 1/4\"",
+     "1 1/4\"",
+     "1 1/4\""
+    ],
+    "beleg": "Q2 S. 69, A"
+   },
+   "varianten": [
+    "Reihenfolge der Listen = Artikelreihenfolge"
+   ],
+   "hinweise": [
+    "Auslaufmodell; Nachfolger R290 (Q1 S. 69/71)"
+   ]
+  },
+  {
+   "id": "freikuehler-alt",
+   "name": "Freikuehler (nicht mehr im Katalog 09/2026)",
+   "typ": "Trockenkuehler, alt",
+   "masse_mm": {
+    "b": [
+     1130,
+     1578,
+     1130,
+     1130,
+     1130
+    ],
+    "t": [
+     1839,
+     1823,
+     3993,
+     3993,
+     3993
+    ],
+    "h": 1333
+   },
+   "beleg_masse": "Q2 S. 71, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "7802900",
+     "farbe": null,
+     "kw": 15
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802910",
+     "farbe": null,
+     "kw": 25
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802980",
+     "farbe": null,
+     "kw": 30
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802920",
+     "farbe": null,
+     "kw": 40
+    },
+    {
+     "system": "SAS",
+     "nummer": "7802960",
+     "farbe": null,
+     "kw": 49
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "gewicht_leer_kg": [
+     264,
+     303,
+     315,
+     521,
+     521
+    ],
+    "gewicht_gefuellt_kg": [
+     290,
+     330,
+     351,
+     583,
+     583
+    ],
+    "flansch_dn": [
+     20,
+     25,
+     25,
+     32,
+     32
+    ],
+    "luefter": [
+     1,
+     1,
+     1,
+     2,
+     2
+    ],
+    "beleg": "Q2 S. 71, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Zubehoer Schaltschrank 7802985, Ventile 7802990/7802995 (Q2 S. 71)"
+   ]
+  },
+  {
+   "id": "wallcooler-alt",
+   "name": "WallCooler 4 kW (nicht mehr im Katalog 09/2026)",
+   "typ": "Seitenwand-Kuehlgeraet Kaltwasser",
+   "masse_mm": {
+    "b": 300,
+    "t": 800,
+    "h": 1500
+   },
+   "beleg_masse": "Q2 S. 29/31, A (Web nennt Tiefe 1000, siehe konflikte)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B57315082710003",
+     "farbe": "ral-7035",
+     "seite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B57315082715003",
+     "farbe": "ral-9005",
+     "seite": "links"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B57315082710004",
+     "farbe": "ral-7035",
+     "seite": "rechts"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B57315082715004",
+     "farbe": "ral-9005",
+     "seite": "rechts"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 4,
+    "bezug": "15/21 C",
+    "wasser_m3h": 0.57,
+    "druckverlust_kpa": 30,
+    "betriebsdruck_bar": 10,
+    "luft_m3h": 1850,
+    "anschluss": "3/4 Zoll DN20",
+    "kondensat": "1/2 Zoll",
+    "gewicht_kg": 85,
+    "luefter": 2,
+    "leistungsaufnahme_w": 340,
+    "beleg": "Q2 S. 29/31, A"
+   },
+   "varianten": [
+    "Einbau links/rechts",
+    "passende Seitenwaende mit Ausschnitt (Zubehoer)"
+   ],
+   "hinweise": [
+    "Display in der Tuer; bei Einzelrack Kippschutzkonsole (Q2)",
+    "im Edge Rack Typ 0 verwendet (Q19)"
+   ]
+  },
+  {
+   "id": "sidecooler-economy-10-alt",
+   "name": "SideCooler Economy 10 kW (nicht mehr im Katalog 09/2026)",
+   "typ": "Reihenkuehlgeraet Kaltwasser, einfache Ausfuehrung",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q2 S. 37-39, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "siehe Tabelle Q2 S. 37 (Suffix 030 = 30 kW)",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 10,
+    "wasser_m3h": 1.3,
+    "druckverlust_kpa": 85,
+    "luft_m3h": 3000,
+    "luefter": 3,
+    "leistungsaufnahme_w": 510,
+    "gewicht_kg_t1000_t1200": "140/150",
+    "anschluss": "1 Zoll DN25",
+    "schutzart": "IP54",
+    "beleg": "Q2 S. 37-39, A"
+   },
+   "varianten": [
+    "ohne Seitenwaende / Seitenwand rechts / Seitenwand links"
+   ],
+   "hinweise": [
+    "Druckfehler: 10 kW 2000 x 1200 'ohne Seitenwaende' traegt B57322122240/245 = gleiche Nummer wie 2200 x 1200 Seitenwand rechts (konflikte)"
+   ]
+  },
+  {
+   "id": "sidecooler-economy-30-alt",
+   "name": "SideCooler Economy 30 kW (nicht mehr im Katalog 09/2026)",
+   "typ": "Reihenkuehlgeraet Kaltwasser, einfache Ausfuehrung",
+   "masse_mm": {
+    "b": 300,
+    "t": [
+     1000,
+     1200
+    ],
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q2 S. 37-39, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "siehe Tabelle Q2 S. 37 (Suffix 030 = 30 kW)",
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 30,
+    "wasser_m3h": 3.0,
+    "druckverlust_kpa": 82,
+    "luft_m3h": 4000,
+    "luefter": 4,
+    "leistungsaufnahme_w": 680,
+    "gewicht_kg_t1000_t1200": "145/155",
+    "anschluss": "1 Zoll DN25",
+    "schutzart": "IP54",
+    "beleg": "Q2 S. 37-39, A"
+   },
+   "varianten": [
+    "ohne Seitenwaende / Seitenwand rechts / Seitenwand links"
+   ],
+   "hinweise": [
+    "Druckfehler: 10 kW 2000 x 1200 'ohne Seitenwaende' traegt B57322122240/245 = gleiche Nummer wie 2200 x 1200 Seitenwand rechts (konflikte)"
+   ]
+  },
+  {
+   "id": "filterluefter-klein",
+   "name": "Filterluefter klein",
+   "typ": "Lueftergitter mit Filter fuer Wand-/Tuerausschnitt",
+   "masse_mm": {
+    "b": 148,
+    "t": 64.5,
+    "h": 148
+   },
+   "beleg_masse": "Q17 (148 x 148 x 64,5), A; Zuordnung Tiefe = 64,5/126 C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "7680000",
+     "farbe": "ral-7035"
+    }
+   ],
+   "farben": [
+    "ral-7035"
+   ],
+   "ausstattung": {
+    "leistung_w": "19/18",
+    "luft_m3h": 63,
+    "schall_db": 42,
+    "brandklasse": "UL94 V0",
+    "anschluss": "C13-Adapter",
+    "beleg": "Q17, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Lamellenfront mit senkrechtem Mittelsteg (Q27, B)",
+    "Ausschnittmass nicht angegeben (offen)"
+   ]
+  },
+  {
+   "id": "filterluefter-gross",
+   "name": "Filterluefter gross",
+   "typ": "Lueftergitter mit Filter fuer Wand-/Tuerausschnitt",
+   "masse_mm": {
+    "b": 250,
+    "t": 126,
+    "h": 250
+   },
+   "beleg_masse": "Q17 (250 x 250 x 126), A; Zuordnung Tiefe = 64,5/126 C",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "7680500",
+     "farbe": "ral-7035"
+    }
+   ],
+   "farben": [
+    "ral-7035"
+   ],
+   "ausstattung": {
+    "leistung_w": "45/39",
+    "luft_m3h": 250,
+    "schall_db": 52,
+    "brandklasse": "UL94 V0",
+    "anschluss": "C13-Adapter",
+    "beleg": "Q17, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Lamellenfront mit senkrechtem Mittelsteg (Q27, B)",
+    "Ausschnittmass nicht angegeben (offen)"
+   ]
+  },
+  {
+   "id": "austrittsfilter-klein",
+   "name": "Austrittsfilter klein",
+   "typ": "passives Gitter mit Filter (Luftaustritt)",
+   "masse_mm": {
+    "b": 148,
+    "t": null,
+    "h": 148
+   },
+   "beleg_masse": "Q17 (Frontmass wie Filterluefter, C - Tiefe offen)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "7681000",
+     "farbe": "ral-7035"
+    }
+   ],
+   "farben": [
+    "ral-7035"
+   ],
+   "ausstattung": {
+    "beleg": "Q17, A"
+   },
+   "varianten": [],
+   "hinweise": []
+  },
+  {
+   "id": "austrittsfilter-gross",
+   "name": "Austrittsfilter gross",
+   "typ": "passives Gitter mit Filter (Luftaustritt)",
+   "masse_mm": {
+    "b": 250,
+    "t": null,
+    "h": 250
+   },
+   "beleg_masse": "Q17 (Frontmass wie Filterluefter, C - Tiefe offen)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "7681500",
+     "farbe": "ral-7035"
+    }
+   ],
+   "farben": [
+    "ral-7035"
+   ],
+   "ausstattung": {
+    "beleg": "Q17, A"
+   },
+   "varianten": [],
+   "hinweise": []
+  },
+  {
+   "id": "einhausung-gang",
+   "name": "Kaltgang-/Warmgang-Einhausung (System)",
+   "typ": "Gangeinhausung aus Tueren, Dach und Abschluessen",
+   "masse_mm": {
+    "b": [
+     1000,
+     1200,
+     1800
+    ],
+    "t": null,
+    "h": [
+     2000,
+     2200,
+     2400,
+     2600
+    ]
+   },
+   "beleg_masse": "Q1 S. 19-30 (Gangbreite 1000-1800, Schrankhoehe 2000-2600), A; b = Gangbreite",
+   "artikel": [],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "material": "Sandwich: 1 mm Stahlschalen mit 20-30 mm Styrodur; Dach Polycarbonat UL94 HB",
+    "steuerung": "AREA Controller: 2 potenzialfreie Kontakte, 4 analoge und 4 digitale Eingaenge",
+    "beleg": "Q1 S. 19-30, A"
+   },
+   "varianten": [
+    "Kaltgang oder Warmgang",
+    "Tuerarten: Schiebetuer 2-flg. mechanisch/elektrisch, 1-flg., Fluegeltuer 2-flg."
+   ],
+   "hinweise": [
+    "Fuer IS-1 ab Racktiefe 1000 (Schiebetuer, Q1)"
+   ]
+  },
+  {
+   "id": "schiebetuer-2fl-mechanisch",
+   "name": "Schiebetuer zweifluegelig mechanisch",
+   "typ": "Gangtuer",
+   "masse_mm": {
+    "b": [
+     1000,
+     1200,
+     1800
+    ],
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 22, A (b = Gangbreite)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506340000",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": "1000/1200"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340700",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340600",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340300",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340900",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340050",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": "1000/1200"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340750",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340650",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340350",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506340950",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1800
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "lichte_breite": "ca. Gangbreite - 150",
+    "lichte_hoehe": "ca. 2000",
+    "tuerblatt": "1 mm Stahlschale + 30 mm Styrodur, ESG 3 mm, Blenden 1,5 mm",
+    "griffe": "Muschelgriffe beidseitig",
+    "funktion": "offen kraftschluessig arretierbar, schliesst selbsttaetig, SmartStop",
+    "lieferumfang": "2 Tuerblaetter mit Schienentraeger, 2 Schliesser, 2 SmartStop",
+    "beleg": "Q1 S. 22, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Gangbreite 1000/1200/1800"
+   ],
+   "hinweise": [
+    "2000 hoch: gleiche Nummer fuer Gangbreite 1000 und 1200"
+   ]
+  },
+  {
+   "id": "schiebetuer-2fl-elektrisch",
+   "name": "Schiebetuer zweifluegelig elektrisch",
+   "typ": "Gangtuer motorisch",
+   "masse_mm": {
+    "b": [
+     1000,
+     1200,
+     1800
+    ],
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 22, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B509122000",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": "1000/1200"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509182000",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509102200",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509122200",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509182200",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509122050",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": "1000/1200"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509182050",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509102250",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509122250",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B509182250",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1800
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "bedienung": "Push-to-open/close",
+    "schliesst_nach_s": "0-30",
+    "geschwindigkeit_m_s": {
+     "oeffnen": 0.4,
+     "schliessen": 0.2
+    },
+    "schliesskraft_n": 30,
+    "netz": "230 VAC",
+    "beleg": "Q1 S. 22, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "2000 hoch: gleiche Nummer fuer Gangbreite 1000 und 1200",
+    "Lichte Masse wie mechanische Ausfuehrung (Q1 S. 22)"
+   ]
+  },
+  {
+   "id": "schiebetuer-1fl",
+   "name": "Schiebetuer einfluegelig",
+   "typ": "Gangtuer",
+   "masse_mm": {
+    "b": [
+     1000,
+     1200
+    ],
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 23, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506344650",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344660",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344690",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344710",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344670",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344680",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344720",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344730",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1200
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "funktion": "Soft-Close, Zugkrafteinstellung",
+    "beleg": "Q1 S. 23, A"
+   },
+   "varianten": [],
+   "hinweise": []
+  },
+  {
+   "id": "fluegeltuer-2fl",
+   "name": "Fluegeltuer zweifluegelig",
+   "typ": "Gangtuer mit Drehfluegeln",
+   "masse_mm": {
+    "b": [
+     1000,
+     1200,
+     1800
+    ],
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q1 S. 24, A",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B6349000",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349100",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349300",
+     "farbe": "ral-7035",
+     "h": 2000,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349400",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349500",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349700",
+     "farbe": "ral-7035",
+     "h": 2200,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349050",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349150",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349350",
+     "farbe": "ral-9005",
+     "h": 2000,
+     "gangbreite": 1800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349450",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1000
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349550",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1200
+    },
+    {
+     "system": "SAS",
+     "nummer": "B6349750",
+     "farbe": "ral-9005",
+     "h": 2200,
+     "gangbreite": 1800
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "oeffnung": "Festhaltewinkel ca. 120 Grad (einstellbar)",
+    "rahmen": "Alu-Profil 40 x 40",
+    "fuellung": "Alu-Verbund 3 mm, Abdeckungen 2 mm, PC 4 mm",
+    "lichte_masse": "1000 x 2000",
+    "griffe": "Buegelgriffe",
+    "beleg": "Q1 S. 24, A"
+   },
+   "varianten": [],
+   "hinweise": [
+    "Nummern im Katalog nur 8-stellig gedruckt (B6349000); Langform unklar, siehe offen/konflikte"
+   ]
+  },
+  {
+   "id": "gangdach-element",
+   "name": "Gangdach-Element",
+   "typ": "Dachelement fuer Einhausung",
+   "masse_mm": {
+    "b": [
+     300,
+     600,
+     700,
+     800
+    ],
+    "t": [
+     1000,
+     1200,
+     1800
+    ],
+    "h": null
+   },
+   "beleg_masse": "Q1 S. 24, A (b = Laenge in Gangrichtung, t = Gangbreite)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506341300",
+     "farbe": null,
+     "gangbreite": 1000,
+     "elementlaenge": 300
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341600",
+     "farbe": null,
+     "gangbreite": 1000,
+     "elementlaenge": 600
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341000",
+     "farbe": null,
+     "gangbreite": 1000,
+     "elementlaenge": 700
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341920",
+     "farbe": null,
+     "gangbreite": 1000,
+     "elementlaenge": 800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341700",
+     "farbe": null,
+     "gangbreite": 1200,
+     "elementlaenge": 300
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341100",
+     "farbe": null,
+     "gangbreite": 1200,
+     "elementlaenge": 600
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341900",
+     "farbe": null,
+     "gangbreite": 1200,
+     "elementlaenge": 700
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341400",
+     "farbe": null,
+     "gangbreite": 1200,
+     "elementlaenge": 800
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341800",
+     "farbe": null,
+     "gangbreite": 1800,
+     "elementlaenge": 300
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341200",
+     "farbe": null,
+     "gangbreite": 1800,
+     "elementlaenge": 600
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341910",
+     "farbe": null,
+     "gangbreite": 1800,
+     "elementlaenge": 700
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506341500",
+     "farbe": null,
+     "gangbreite": 1800,
+     "elementlaenge": 800
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "material": "Polycarbonat 6 mm auf Alu-T-Profil 50 x 50 x 2, 2 Vorreiber",
+    "beleg": "Q1 S. 24, A"
+   },
+   "varianten": [
+    "Laenge passend zur Rackbreite 300/600/700/800"
+   ],
+   "hinweise": []
+  },
+  {
+   "id": "edge-rack-typ-0",
+   "name": "Edge Rack / Edge Row Typ 0 (5 kW)",
+   "typ": "Mikro-Rechenzentrum aus IS-1 Racks (vorkonfiguriert)",
+   "masse_mm": {
+    "b": 1100,
+    "t": 1200,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q18, Q19 S. 13/14, A (Hoehe zzgl. optionalem Sockel 100/200)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null,
+     "hinweis": "keine Bestellnummer, Projektgeschaeft"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 5,
+    "racks": 1,
+    "nutzhoehe_datenblatt": "27/31 HE + 4 HE vertikal",
+    "nutzhoehe_anleitung": "30/34 HE",
+    "kuehlung": "WallCooler, max. 1850 m3/h",
+    "usv_datenblatt": "6 kVA, 12 min, 1-phasig",
+    "usv_anleitung": "6 kVA / 6 kW, 12 min",
+    "vorsicherung": "MCB C40A",
+    "pdus": "2 x 32 A 1-phasig, je 24 x C13 + 4 x C19",
+    "e_lock": "stand-alone",
+    "gewicht_kg": 388,
+    "schall_dba": "<= 82",
+    "schutzart": "IP54",
+    "loeschmittel": "NOVEC 1230 (Wagner Titanus RackSens 2 HE mit Akku)",
+    "powerbox": "Typ-B-RCM, manueller Bypass",
+    "monitoring": "8 Analog-, 76 Digitalsensoren, 2 Relais",
+    "beleg": "Q18, Q19 S. 13/14, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Sockel ohne/100/200 (Konfigurator zusaetzlich Sockelrahmengestell 300-600, Q27)"
+   ],
+   "hinweise": [
+    "Typ 0 = Einzelrack mit WallCooler seitlich; Typ 1 = Einzelrack mit Slot-InCooler; Typ 2-4 = Technikrack + 1-3 Nutzracks (Q19 S. 19-23)"
+   ]
+  },
+  {
+   "id": "edge-rack-typ-1",
+   "name": "Edge Rack / Edge Row Typ 1 (10 kW)",
+   "typ": "Mikro-Rechenzentrum aus IS-1 Racks (vorkonfiguriert)",
+   "masse_mm": {
+    "b": 800,
+    "t": 1200,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q18, Q19 S. 13/14, A (Hoehe zzgl. optionalem Sockel 100/200)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null,
+     "hinweis": "keine Bestellnummer, Projektgeschaeft"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 10,
+    "racks": 1,
+    "nutzhoehe_datenblatt": "26/30 HE + 4 HE vertikal",
+    "nutzhoehe_anleitung": "26/30 HE",
+    "kuehlung": "Slot-InCooler, max. 4000 m3/h",
+    "usv_datenblatt": "10 kVA, 15 min, 3/1-phasig",
+    "usv_anleitung": "10 kVA / 10 kW, 21 min",
+    "vorsicherung": "MCB C63A",
+    "pdus": "2 x 32 A 1-phasig, je 24 x C13 + 4 x C19",
+    "e_lock": "stand-alone",
+    "gewicht_kg": 498,
+    "schall_dba": "<= 82",
+    "schutzart": "IP54",
+    "loeschmittel": "NOVEC 1230 (Wagner Titanus RackSens 2 HE mit Akku)",
+    "powerbox": "Typ-B-RCM, manueller Bypass",
+    "monitoring": "8 Analog-, 76 Digitalsensoren, 2 Relais (Datenblatt Q18)",
+    "beleg": "Q18, Q19 S. 13/14, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Sockel ohne/100/200 (Konfigurator zusaetzlich Sockelrahmengestell 300-600, Q27)"
+   ],
+   "hinweise": [
+    "Typ 0 = Einzelrack mit WallCooler seitlich; Typ 1 = Einzelrack mit Slot-InCooler; Typ 2-4 = Technikrack + 1-3 Nutzracks (Q19 S. 19-23)"
+   ]
+  },
+  {
+   "id": "edge-rack-typ-2",
+   "name": "Edge Rack / Edge Row Typ 2 (15 kW)",
+   "typ": "Mikro-Rechenzentrum aus IS-1 Racks (vorkonfiguriert)",
+   "masse_mm": {
+    "b": 1600,
+    "t": 1200,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q18, Q19 S. 13/14, A (Hoehe zzgl. optionalem Sockel 100/200)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null,
+     "hinweis": "keine Bestellnummer, Projektgeschaeft"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 15,
+    "racks": 2,
+    "nutzhoehe_datenblatt": "63/71 HE + 8 HE vertikal",
+    "nutzhoehe_anleitung": "63/71 HE",
+    "kuehlung": "2 x Slot-InCooler, je max. 4000 m3/h",
+    "usv_datenblatt": "20 kVA, 15 min",
+    "usv_anleitung": "20 kVA / 20 kW, 28 min",
+    "vorsicherung": "MCB C63A",
+    "pdus": "4 x 16 A 3-phasig, je 30 x C13 + 6 x C19 (DS) / 2 PDUs je 36 x C13 + 6 x C19 (Anleitung)",
+    "e_lock": "stand-alone",
+    "gewicht_kg": 878,
+    "schall_dba": "<= 82",
+    "schutzart": "IP54",
+    "loeschmittel": "NOVEC 1230 (Wagner Titanus RackSens 2 HE mit Akku)",
+    "powerbox": "Typ-B-RCM, manueller Bypass",
+    "monitoring": "16 Analog-, 76 Digitalsensoren, 2 Relais",
+    "beleg": "Q18, Q19 S. 13/14, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Sockel ohne/100/200 (Konfigurator zusaetzlich Sockelrahmengestell 300-600, Q27)"
+   ],
+   "hinweise": [
+    "Typ 0 = Einzelrack mit WallCooler seitlich; Typ 1 = Einzelrack mit Slot-InCooler; Typ 2-4 = Technikrack + 1-3 Nutzracks (Q19 S. 19-23)"
+   ]
+  },
+  {
+   "id": "edge-rack-typ-3",
+   "name": "Edge Rack / Edge Row Typ 3 (20 kW)",
+   "typ": "Mikro-Rechenzentrum aus IS-1 Racks (vorkonfiguriert)",
+   "masse_mm": {
+    "b": 2400,
+    "t": 1200,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q18, Q19 S. 13/14, A (Hoehe zzgl. optionalem Sockel 100/200)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null,
+     "hinweis": "keine Bestellnummer, Projektgeschaeft"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 20,
+    "racks": 3,
+    "nutzhoehe_datenblatt": "104/116 HE + 16 HE vertikal",
+    "nutzhoehe_anleitung": "104/116 HE",
+    "kuehlung": "2 x Slot-InCooler, je max. 4000 m3/h",
+    "usv_datenblatt": "20 kVA, 15 min",
+    "usv_anleitung": "20 kVA / 20 kW, 22 min",
+    "vorsicherung": "MCB C63A",
+    "pdus": "6 x 16 A 3-phasig",
+    "e_lock": "wireless",
+    "gewicht_kg": 1053,
+    "schall_dba": "<= 82",
+    "schutzart": "IP54",
+    "loeschmittel": "NOVEC 1230 (Wagner Titanus RackSens 2 HE mit Akku)",
+    "powerbox": "Typ-B-RCM, manueller Bypass",
+    "monitoring": "24 Analog-, 76 Digitalsensoren, 2 Relais",
+    "beleg": "Q18, Q19 S. 13/14, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Sockel ohne/100/200 (Konfigurator zusaetzlich Sockelrahmengestell 300-600, Q27)"
+   ],
+   "hinweise": [
+    "Typ 0 = Einzelrack mit WallCooler seitlich; Typ 1 = Einzelrack mit Slot-InCooler; Typ 2-4 = Technikrack + 1-3 Nutzracks (Q19 S. 19-23)"
+   ]
+  },
+  {
+   "id": "edge-rack-typ-4",
+   "name": "Edge Rack / Edge Row Typ 4 (30 kW)",
+   "typ": "Mikro-Rechenzentrum aus IS-1 Racks (vorkonfiguriert)",
+   "masse_mm": {
+    "b": 3500,
+    "t": 1200,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Q18, Q19 S. 13/14, A (Hoehe zzgl. optionalem Sockel 100/200)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null,
+     "hinweis": "keine Bestellnummer, Projektgeschaeft"
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "kuehlleistung_kw": 30,
+    "racks": 4,
+    "nutzhoehe_datenblatt": "139/155 HE + 32 HE vertikal",
+    "nutzhoehe_anleitung": "139/155 HE",
+    "kuehlung": "SideCooler, max. 6000 m3/h",
+    "usv_datenblatt": "30 kVA, 15 min",
+    "usv_anleitung": "30 kVA / 30 kW, 22 min",
+    "vorsicherung": "MCB C80A",
+    "pdus": "6 x 16 A 3-phasig",
+    "e_lock": "wireless",
+    "gewicht_kg": 1374,
+    "schall_dba": "<= 70",
+    "schutzart": "IP54",
+    "loeschmittel": "NOVEC 1230 (Wagner Titanus RackSens 2 HE mit Akku)",
+    "powerbox": "Typ-B-RCM, manueller Bypass",
+    "monitoring": "32 Analog-, 76 Digitalsensoren, 2 Relais",
+    "beleg": "Q18, Q19 S. 13/14, A"
+   },
+   "varianten": [
+    "Hoehe 2000/2200",
+    "Sockel ohne/100/200 (Konfigurator zusaetzlich Sockelrahmengestell 300-600, Q27)"
+   ],
+   "hinweise": [
+    "Typ 0 = Einzelrack mit WallCooler seitlich; Typ 1 = Einzelrack mit Slot-InCooler; Typ 2-4 = Technikrack + 1-3 Nutzracks (Q19 S. 19-23)"
+   ]
+  },
+  {
+   "id": "micro-dc-2",
+   "name": "Micro DC 2",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 2,
+    "racks": 1,
+    "nutzbare_he_produktseite": "bis 45",
+    "freie_he_konfigurator": "bis 41",
+    "kuehlung": "Luft/Luft: 2 aktive Luefter in Fronttuer, thermostatgesteuert",
+    "usv": "3 kVA / 3 kW, 6 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "micro-dc-6",
+   "name": "Micro DC 6",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 6,
+    "racks": 1,
+    "nutzbare_he_produktseite": "max. 34",
+    "freie_he_konfigurator": "bis 34",
+    "kuehlung": "Luft/Wasser: Slot-InCooler",
+    "usv": "6 kVA / 6 kW, 12 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "micro-dc-10",
+   "name": "Micro DC 10",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 10,
+    "racks": 1,
+    "nutzbare_he_produktseite": "max. 30",
+    "freie_he_konfigurator": "bis 38",
+    "kuehlung": "Luft/Wasser: SideCooler",
+    "usv": "10 kVA / 10 kW, 15 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "micro-dc-50",
+   "name": "Micro DC 50",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 50,
+    "racks": 1,
+    "nutzbare_he_produktseite": "max. 38",
+    "freie_he_konfigurator": "bis 38",
+    "kuehlung": "Wasser/Wasser: InRack DLC + SideCooler fuer Restwaerme",
+    "usv": "extern 50 kVA / 50 kW, 8 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "mini-dc-10",
+   "name": "Mini DC 10",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 10,
+    "racks": 2,
+    "nutzbare_he_produktseite": "max. 77",
+    "freie_he_konfigurator": "bis 77",
+    "kuehlung": "2 x Slot-InCooler",
+    "usv": "10 kVA / 10 kW, 15 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "mini-dc-15",
+   "name": "Mini DC 15",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 15,
+    "racks": 2,
+    "nutzbare_he_produktseite": "max. 71",
+    "freie_he_konfigurator": "bis 87",
+    "kuehlung": "SideCooler",
+    "usv": "15 kVA / 15 kW, 19 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "mini-dc-20",
+   "name": "Mini DC 20",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 20,
+    "racks": 3,
+    "nutzbare_he_produktseite": "max. 115",
+    "freie_he_konfigurator": "bis 128",
+    "kuehlung": "SideCooler",
+    "usv": "20 kVA / 20 kW, 22 min",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "mini-dc-30",
+   "name": "Mini DC 30",
+   "typ": "Edge Micro-/Mini-Data-Center (aktuelle Webbezeichnung)",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "beleg_masse": "Hoehe aus Edge-Konfigurator (43 HE = 2000, 47 HE = 2200 ohne Sockel), Q27, A; Breite/Tiefe nicht angegeben (offen)",
+   "artikel": [
+    {
+     "system": "Edge-Konfigurator",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [
+    "ral-7035",
+    "ral-9005"
+   ],
+   "ausstattung": {
+    "leistung_kw": 30,
+    "racks": 4,
+    "nutzbare_he_produktseite": "max. 156",
+    "freie_he_konfigurator": "bis 187",
+    "kuehlung": "SideCooler",
+    "usv": "30 kVA / 30 kW, Zeit nicht angegeben",
+    "beleg": "Q20 (Kuehlart, Racks), Q27 Abschnitt 7.1 (Web/Konfigurator, nicht offline pruefbar), A/B"
+   },
+   "varianten": [
+    "Fronttuer Sichttuer oder geschlossen, Anschlag rechts/links",
+    "Ruecktuer einfluegelig (Micro DC 6, Mini DC optional zweifluegelig)",
+    "Sockel 0/100/200/Sockelrahmengestell 300-600",
+    "Schloss RFID-Schwenkhebel oder PHZ 40 mm",
+    "PDU Basic/Metered/Switched"
+   ],
+   "hinweise": [
+    "Mini DC 30 entspricht dem frueheren Edge Row Typ 4 (Q27)"
+   ]
+  },
+  {
+   "id": "edge-holz",
+   "name": "Edge-Loesung Holz (Holz-Serverschrank)",
+   "typ": "Stand- oder Wandschrank aus Spanplatte",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": null
+   },
+   "beleg_masse": "keine Masse in Q22 (offen)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "werkstoff": "Spanpressplatte P2 nach DIN EN 312, E1",
+    "gwp": -188,
+    "dekore": [
+     "Lichtgrau",
+     "Weiss",
+     "Graphit",
+     "Ahorn",
+     "Buche",
+     "Eiche",
+     "Kirsch"
+    ],
+    "bauform": "Standschrank (Rollen optional) oder Wandschrank",
+    "ebene": "19 Zoll oder ETSI 21 Zoll",
+    "lieferung": "Flat-Pack",
+    "kuehlung": "CW auf Anfrage",
+    "beleg": "Q22, A"
+   },
+   "varianten": [],
+   "hinweise": []
+  },
+  {
+   "id": "edge-filiale",
+   "name": "Edge-Filialloesung",
+   "typ": "vorkonfektioniertes Filial-Rack",
+   "masse_mm": {
+    "b": null,
+    "t": null,
+    "h": null
+   },
+   "beleg_masse": "keine Masse in Q21 (offen)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": null,
+     "farbe": null
+    }
+   ],
+   "farben": [],
+   "ausstattung": {
+    "kuehlung": "passiv mit Lueftern und Filtern oder aktiv wassergekuehlt",
+    "transport": "Transport- und Rammschutzpalette",
+    "beleg": "Q21, A"
+   },
+   "varianten": [],
+   "hinweise": []
+  }
+ ],
+ "zubehoer": [
+  {
+   "id": "anschluss-set-enterprise",
+   "name": "Anschluss-Set SideCooler Enterprise (1 1/2 Zoll)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B526000448",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "sidecooler-cw-enterprise-30",
+    "sidecooler-cw-enterprise-40"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 41, A"
+  },
+  {
+   "id": "waermemengenzaehler-enterprise",
+   "name": "Waermemengenzaehler SideCooler Enterprise",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B526000455",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "sidecooler-cw-enterprise-30",
+    "sidecooler-cw-enterprise-40"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 41, A",
+   "hinweis": "'Standardset + WMZ' = B526000448 + B526000455"
+  },
+  {
+   "id": "waermemengenzaehler-hpc",
+   "name": "Waermemengenzaehler SideCooler HPC",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B526000475",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "sidecooler-cw-hpc-60"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 45, A"
+  },
+  {
+   "id": "anschluss-set-slot-in",
+   "name": "Anschluss-Set Slot-InCooler (Strangregulierventil, 2 Flexschlaeuche 1 1/4 Zoll, Kugelhahn 1 1/4 Zoll)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B526000449",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "slot-incooler"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 35, A"
+  },
+  {
+   "id": "backcooler-schottblende",
+   "name": "BackCooler Schottblende",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506783950",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506783960",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "backcooler-600",
+    "backcooler-700",
+    "backcooler-800"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 54, A"
+  },
+  {
+   "id": "backcooler-regelventil-energy",
+   "name": "Regelventil Belimo Energy Valve mit Klemmkasten und Tauchhuelse",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506789100",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "backcooler-600",
+    "backcooler-700",
+    "backcooler-800"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 55, A"
+  },
+  {
+   "id": "backcooler-regelventil-energy-flex",
+   "name": "Regelventil Belimo Energy Valve + 2 Flexschlaeuche 1 1/4 Zoll",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506789110",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "backcooler-600",
+    "backcooler-700",
+    "backcooler-800"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 55, A"
+  },
+  {
+   "id": "backcooler-strangregulierventil",
+   "name": "Strangregulierventil + 2 Flexschlaeuche + Kugelhahn 1 1/4 Zoll",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506789120",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "backcooler-600",
+    "backcooler-700",
+    "backcooler-800"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 55, A"
+  },
+  {
+   "id": "ivu-ab-box",
+   "name": "IVU A/B-Umschaltbox (optional)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506347600 (laut Q1 S. 57 - Dublette, siehe konflikte)",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "ivu-600",
+    "ivu-700",
+    "ivu-800"
+   ],
+   "masse_mm": {
+    "b": 160,
+    "t": 77,
+    "h": 145
+   },
+   "beleg": "Q1 S. 57, A (Masse 160 x 145 x 77, Zuordnung zu b/t/h C)",
+   "gewicht_g": 450,
+   "umschaltzeit_s": 0.5,
+   "last": "16 A, 3600 VA"
+  },
+  {
+   "id": "dx-aussengeraet-4-5",
+   "name": "Aussengeraet Mitsubishi PUZ-ZM50VKA fuer SideCooler DX 4,5",
+   "artikel": [],
+   "passt_zu": [
+    "sidecooler-dx-4-5"
+   ],
+   "masse_mm": {
+    "b": 809,
+    "t": 300,
+    "h": 630
+   },
+   "beleg": "Q1 S. 49, A",
+   "hinweis": "Bestellnummer nicht im Katalog"
+  },
+  {
+   "id": "dx-aussengeraet-8",
+   "name": "Aussengeraet Mitsubishi PUZ-ZM71VHA fuer SideCooler DX 8",
+   "artikel": [],
+   "passt_zu": [
+    "sidecooler-dx-8"
+   ],
+   "masse_mm": {
+    "b": 950,
+    "t": 330,
+    "h": 943
+   },
+   "beleg": "Q1 S. 49, A",
+   "hinweis": "Bestellnummer nicht im Katalog"
+  },
+  {
+   "id": "dx-aussengeraet-10",
+   "name": "Aussengeraet Mitsubishi PUZ-ZM100YDA fuer SideCooler DX 10",
+   "artikel": [],
+   "passt_zu": [
+    "sidecooler-dx-10"
+   ],
+   "masse_mm": {
+    "b": 1050,
+    "t": 370,
+    "h": 1338
+   },
+   "beleg": "Q1 S. 49, A",
+   "hinweis": "Bestellnummer nicht im Katalog"
+  },
+  {
+   "id": "dx-aussengeraet-15",
+   "name": "Aussengeraet Mitsubishi PUZ-ZM140YDA fuer SideCooler DX 15",
+   "artikel": [],
+   "passt_zu": [
+    "sidecooler-dx-15"
+   ],
+   "masse_mm": {
+    "b": 1050,
+    "t": 370,
+    "h": 1338
+   },
+   "beleg": "Q1 S. 49, A",
+   "hinweis": "Bestellnummer nicht im Katalog"
+  },
+  {
+   "id": "dx-aussengeraet-20",
+   "name": "Aussengeraet Mitsubishi PUZ-ZM200YKA fuer SideCooler DX 20",
+   "artikel": [],
+   "passt_zu": [
+    "sidecooler-dx-20"
+   ],
+   "masse_mm": {
+    "b": 1050,
+    "t": 370,
+    "h": 1338
+   },
+   "beleg": "Q1 S. 49, A",
+   "hinweis": "Bestellnummer nicht im Katalog"
+  },
+  {
+   "id": "dx-aussengeraet-25",
+   "name": "Aussengeraet Mitsubishi PUZ-ZM250YKA fuer SideCooler DX 25",
+   "artikel": [],
+   "passt_zu": [
+    "sidecooler-dx-25"
+   ],
+   "masse_mm": {
+    "b": 1050,
+    "t": 370,
+    "h": 1338
+   },
+   "beleg": "Q1 S. 49, A",
+   "hinweis": "Bestellnummer nicht im Katalog"
+  },
+  {
+   "id": "kws-schwingungsdaempfer",
+   "name": "Schwingungsdaempfer SD2",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802660",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "kaltwassersatz-ohne-fk-5",
+    "kaltwassersatz-ohne-fk-8",
+    "kaltwassersatz-ohne-fk-13",
+    "kaltwassersatz-ohne-fk-18",
+    "kaltwassersatz-ohne-fk-22",
+    "kaltwassersatz-ohne-fk-26"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 71, A"
+  },
+  {
+   "id": "kws-netztrennschalter",
+   "name": "Netztrennschalter RVS",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802670",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "kaltwassersatz-ohne-fk-5",
+    "kaltwassersatz-ohne-fk-8",
+    "kaltwassersatz-ohne-fk-13",
+    "kaltwassersatz-ohne-fk-18",
+    "kaltwassersatz-ohne-fk-22",
+    "kaltwassersatz-ohne-fk-26"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 71, A"
+  },
+  {
+   "id": "kws-kabelfernbedienung",
+   "name": "Kabel-Fernbedienung",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7802680",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "kaltwassersatz-ohne-fk-5",
+    "kaltwassersatz-ohne-fk-8",
+    "kaltwassersatz-ohne-fk-13",
+    "kaltwassersatz-ohne-fk-18",
+    "kaltwassersatz-ohne-fk-22",
+    "kaltwassersatz-ohne-fk-26"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 71, A"
+  },
+  {
+   "id": "wallcooler-seitenwand",
+   "name": "Seitenwand fuer WallCooler (Paare 7035/9005)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "526201010",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201015",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201020",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201025",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201210",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201215",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201220",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526201225",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221010",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221015",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221020",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221025",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221210",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221215",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221220",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "526221225",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "wallcooler-alt"
+   ],
+   "masse_mm": {},
+   "beleg": "Q2 S. 31, A",
+   "hinweis": "Schluessel: 5262 + Hoehe (0=2000, 2=2200) + Tiefe (10/12) + Seite (1x links, 2x rechts) + Farbe (0/5), C"
+  },
+  {
+   "id": "gitterrostplatte",
+   "name": "Gitterrostplatte (Doppelboden)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "6351400",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "6351450",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 597,
+    "t": 597,
+    "h": 40
+   },
+   "beleg": "Q2 S. 24, A",
+   "maschenweite": "33 x 33",
+   "freier_querschnitt": "80 %",
+   "last_n": 5000,
+   "hinweis": "nur aeltere Katalogausgabe; Farbzuordnung 00/50 = 7035/9005 C"
+  },
+  {
+   "id": "tuerverlaengerung-2fl",
+   "name": "Tuerverlaengerung zweifluegelig",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506345000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506345050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506346000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506346050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506346300",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506346350",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "schiebetuer-2fl-mechanisch",
+    "schiebetuer-2fl-elektrisch"
+   ],
+   "masse_mm": {
+    "h": [
+     100,
+     200,
+     300
+    ]
+   },
+   "beleg": "Q1 S. 23, A",
+   "hinweis": "H300 neu gegenueber Q2"
+  },
+  {
+   "id": "schiebetuerabdeckung-oben",
+   "name": "Schiebetuerabdeckung oben (fuer Dacherhoehung 200, Stahl 1,5 mm)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506344000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344100",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344150",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344200",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344250",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "schiebetuer-2fl-mechanisch"
+   ],
+   "masse_mm": {
+    "b": [
+     1000,
+     1200,
+     1800
+    ]
+   },
+   "beleg": "Q1 S. 23, A"
+  },
+  {
+   "id": "tuerverlaengerung-1fl",
+   "name": "Tuerverlaengerung einfluegelig",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506347000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506348000",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347010",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506348010",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347050",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506348050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347060",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506348060",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347350",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506348350",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347360",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506348360",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "schiebetuer-1fl"
+   ],
+   "masse_mm": {
+    "h": [
+     100,
+     200,
+     300
+    ],
+    "b": [
+     1000,
+     1200
+    ]
+   },
+   "beleg": "Q1 S. 24, A",
+   "material": "Stahlblechschale 1 mm mit Styrodur 30 mm"
+  },
+  {
+   "id": "led-dachelement",
+   "name": "LED-Leuchte als Dachelement",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506342100",
+     "farbe": null
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506342180",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "gangdach-element"
+   ],
+   "masse_mm": {
+    "b": 1197,
+    "t": 297,
+    "h": 50
+   },
+   "beleg": "Q1 S. 25, A",
+   "hinweis": "B506342100 fuer Gangbreite 1200, B506342180 fuer 1800; ersetzt ein Dachelement B300; 50 W, 4450 lm, IP20"
+  },
+  {
+   "id": "dacherhoehung",
+   "name": "Dacherhoehung (Sandwich, L 2400, Alu-F/L-Profil)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506345100",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506345150",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506345200",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506345250",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "h": [
+     100,
+     200
+    ],
+    "b": 2400
+   },
+   "beleg": "Q1 S. 25, A"
+  },
+  {
+   "id": "wandauflagewinkel",
+   "name": "Wandauflagewinkel (Alu-L 50 x 50 x 2, L 2400)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506356250",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 2400
+   },
+   "beleg": "Q1 S. 25, A"
+  },
+  {
+   "id": "gangabschluss",
+   "name": "Gangabschlusselement (3 Sandwichelemente H 800, L 1200/1800, Ganghoehe bis 2400)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506349000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506350100",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506350150",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": [
+     1200,
+     1800
+    ],
+    "h": 800
+   },
+   "beleg": "Q1 S. 26, A",
+   "hinweis": "B506349000 bis Gangbreite 1200, B506350100 bis 1800"
+  },
+  {
+   "id": "ausgleichselement",
+   "name": "Ausgleichselement bis 800 (2 Sandwich B 800 x H 1200)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506344300",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506344350",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 800,
+    "h": 1200
+   },
+   "beleg": "Q1 S. 26, A"
+  },
+  {
+   "id": "installationsadapter",
+   "name": "Installationsadapter (Membran DG36/DG53)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506349100",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349150",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349200",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349250",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "h": [
+     100,
+     200
+    ]
+   },
+   "beleg": "Q1 S. 26, A"
+  },
+  {
+   "id": "dachinstallationsleiste",
+   "name": "Dachinstallationsleiste B 200",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506349300",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349350",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349400",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349450",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349600",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506349650",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 200,
+    "t": [
+     1000,
+     1200,
+     1800
+    ]
+   },
+   "beleg": "Q1 S. 27, A"
+  },
+  {
+   "id": "stroemungssensor",
+   "name": "Stroemungssensor (D 9 x L 110, 5 m Kabel, +/-5 m/s -> 0-10 V)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506347100",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 9,
+    "t": 110
+   },
+   "beleg": "Q1 S. 27, A"
+  },
+  {
+   "id": "pt1000",
+   "name": "Temperaturfuehler PT1000 (Huelse D 5 x L 50), Kabel 2/3/5 m",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506347200",
+     "farbe": null
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347300",
+     "farbe": null
+    },
+    {
+     "system": "SAS",
+     "nummer": "B506347500",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 5,
+    "t": 50
+   },
+   "beleg": "Q1 S. 27, A"
+  },
+  {
+   "id": "rauchschalter",
+   "name": "Rauchschalter (RAL 9010, IP42)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B506347600",
+     "farbe": "ral-9010"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 28, A"
+  },
+  {
+   "id": "leckagesensor",
+   "name": "Leckagesensor (auf Anfrage)",
+   "artikel": [],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "b": 44,
+    "t": 16,
+    "h": 29
+   },
+   "beleg": "Q1 S. 28, A",
+   "hinweis": "3 m Kabel, fuer ENW-E12 (110308xx) / MR-LD6 (11084413); alte Ausfuehrung 506347650, 64 x 15,6 x 12,7 (Q2)"
+  },
+  {
+   "id": "blindblende-kunststoff-1he",
+   "name": "Blindblende Kunststoff 1 HE (VE 10)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7978400",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B7978450",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {
+    "h": 44.45
+   },
+   "beleg": "Q1 S. 28, A (Hoehe 1 HE = 44,45 C)"
+  },
+  {
+   "id": "snapin-blende",
+   "name": "SnapIn-Blende Stahl 1,25 mm, 1/2/3/5 HE",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B507976000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507976050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507976500",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507976550",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507977000",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507977050",
+     "farbe": "ral-9005"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507976800",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507976850",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 28, A",
+   "hinweis": "VE: 1 HE 10, 2 HE 5, 3 HE 5, 5 HE 2"
+  },
+  {
+   "id": "kabeleinfuehrblende-buerste",
+   "name": "Kabeleinfuehrblende SnapIn mit Buerste 1 HE (Stahl 1,5)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B507977600",
+     "farbe": "ral-7035"
+    },
+    {
+     "system": "SAS",
+     "nummer": "B507977650",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "einhausung-gang"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 29, A"
+  },
+  {
+   "id": "aktivluefter-modul",
+   "name": "Aktivluefter-Modul 2-fach (Gehaeuse 0,75 verzinkt, Gitter ABS, 22/21 W, 162/195 m3/h)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B7719300",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "IS-1 Dach/Rack"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 29, A",
+   "ersatzluefter": "B7719100",
+   "netzleitung_2m": "B6763200"
+  },
+  {
+   "id": "thermostat",
+   "name": "Thermostat 0-60 C, IP30",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B6763000",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "aktivluefter-modul"
+   ],
+   "masse_mm": {},
+   "beleg": "Q1 S. 29, A"
+  },
+  {
+   "id": "drehzahlregler-19",
+   "name": "19-Zoll-Drehzahlregler 1 HE (LC-Display gruen -> rot, blinkt bei Alarm, Front RAL 9005)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B6670500",
+     "farbe": "ral-9005"
+    }
+   ],
+   "passt_zu": [
+    "IS-1 Rack 19-Zoll"
+   ],
+   "masse_mm": {
+    "b": 482.6,
+    "t": 210,
+    "h": 44.45
+   },
+   "beleg": "Q1 S. 30, A (Front 482,6, Gehaeuse 437, Einbautiefe 210; Hoehe 1 HE C)"
+  },
+  {
+   "id": "luefter-einschub-1he",
+   "name": "Luefter-Einschub 1 HE mit 6 Lueftern (900 m3/h, 124 W)",
+   "artikel": [
+    {
+     "system": "SAS",
+     "nummer": "B6670520",
+     "farbe": null
+    }
+   ],
+   "passt_zu": [
+    "IS-1 Rack 19-Zoll"
+   ],
+   "masse_mm": {
+    "t": 375,
+    "h": 44.45
+   },
+   "beleg": "Q1 S. 30, A"
+  }
+ ],
+ "regeln": [
+  {
+   "wenn": "SideCooler Enterprise, Lueftermodule = 6",
+   "dann": "nur Hoehe 2200 oder 2400 (H/M)",
+   "beleg": "Q1 S. 43, A"
+  },
+  {
+   "wenn": "SideCooler Hoehe 2000 (CW 2022)",
+   "dann": "max. 5 Lueftermodule; bei 2200 max. 6",
+   "beleg": "Q3 S. 15, A"
+  },
+  {
+   "wenn": "SideCooler HPC 60 kW",
+   "dann": "Hoehe 2200, 5 Ventilatoren, Tiefe 1200 (Q2: 1200/1400), Anschluss 1 1/2 Zoll, Betriebsdruck 6 bar",
+   "beleg": "Q1 S. 43/45, A"
+  },
+  {
+   "wenn": "Typenschluessel Anschluss = S",
+   "dann": "nur mit Sockelrahmengestell oder Doppelboden",
+   "beleg": "Q1 S. 43, A"
+  },
+  {
+   "wenn": "Typenschluessel Hoehe = M (2400)",
+   "dann": "nur Fassung 2026; in CW 2022/2017 nicht vorhanden",
+   "beleg": "Q1 S. 43, Q3 S. 13, A"
+  },
+  {
+   "wenn": "Spritzschutz/Filter (CW 2022, Stelle 7) > 0",
+   "dann": "nur Bauform C oder H",
+   "beleg": "Q3 S. 13, A"
+  },
+  {
+   "wenn": "SideCooler wird zwischen Racks gestellt",
+   "dann": "Gesamtbreite = Summe Rahmenbreiten (Nenn - 3) + 4,5 je Seitenwand + 3 je Trennwand",
+   "beleg": "Q3 S. 21, A"
+  },
+  {
+   "wenn": "Lueftungsarchitektur O (offen)",
+   "dann": "Kaltluft in den Raum/Kaltgang; C = geschlossener Kreislauf Rack-Kuehler; H = hybrid hinten geschlossen; Y = hybrid vorne geschlossen",
+   "beleg": "Q1 S. 43, Q3 S. 17, A"
+  },
+  {
+   "wenn": "SideCooler DX",
+   "dann": "Mindestlast 40 % von Beginn an; Leitung max. 50 m, Hoehenunterschied max. 30 m; Vorfuellung reicht fuer 30 m",
+   "beleg": "Q1 S. 49, A"
+  },
+  {
+   "wenn": "SideCooler DX Leistung",
+   "dann": "Aussengeraet fest zugeordnet: 4,5 -> PUZ-ZM50VKA, 8 -> ZM71VHA, 10 -> ZM100YDA, 15 -> ZM140YDA, 20 -> ZM200YKA, 25 -> ZM250YKA",
+   "beleg": "Q1 S. 47, A"
+  },
+  {
+   "wenn": "Slot-InCooler",
+   "dann": "nur IS-1 Rack Hoehe 2000/2200, Tiefe 1000/1200; Einbauseite links oder rechts; Anschluss oben oder unten",
+   "beleg": "Q1 S. 35, A"
+  },
+  {
+   "wenn": "Slot-InCooler in 800 breitem Rack",
+   "dann": "19-Zoll-Ebene symmetrisch angeordnet",
+   "beleg": "Q1 S. 33, A"
+  },
+  {
+   "wenn": "BackCooler",
+   "dann": "ersetzt die Ruecktuer; Rackbreite 600/700/800, Hoehe 2000/2200; Anschluss oben/unten und Tueranschlag links/rechts waehlen",
+   "beleg": "Q1 S. 53/54, A"
+  },
+  {
+   "wenn": "IVU",
+   "dann": "nur zusammen mit BackCooler gleicher Breite und Hoehe (Montage am Filterrahmen); Sensor an 1-HE-Schottblende",
+   "beleg": "Q10, Q1 S. 57, A; Breitenzuordnung 600->403, 700->503, 800->603 C"
+  },
+  {
+   "wenn": "InRack DLC",
+   "dann": "Rack IS-1 800 x 2200 x 1400; Einschub 6 HE ganz unten; dazu Manifold 1500/1800 passend zur Rackhoehe",
+   "beleg": "Q1 S. 59-63, Q27 (Q13 S. 16), A; Manifold-Rackhoehen-Zuordnung offen"
+  },
+  {
+   "wenn": "Manifold Kupplungsgroesse",
+   "dann": "UQD02/04/06/08 je nach Server; montiert oder verpackt",
+   "beleg": "Q1 S. 63, A"
+  },
+  {
+   "wenn": "Schiebetuer Einhausung",
+   "dann": "fuer IS-1 ab Racktiefe 1000; Gangbreite 1000/1200/1800; Hoehe 2000/2200 (+ Tuerverlaengerung 100/200/300)",
+   "beleg": "Q1 S. 22/23, A"
+  },
+  {
+   "wenn": "Dacherhoehung 200 mit zweifluegeliger Schiebetuer",
+   "dann": "Schiebetuerabdeckung oben passend zur Gangbreite",
+   "beleg": "Q1 S. 23, A"
+  },
+  {
+   "wenn": "LED-Dachelement",
+   "dann": "ersetzt ein Dachelement B 300; nur Gangbreite 1200 (B506342100) oder 1800 (B506342180)",
+   "beleg": "Q1 S. 25, A"
+  },
+  {
+   "wenn": "Gangdach-Element",
+   "dann": "Elementlaenge = Rackbreite 300/600/700/800, Artikel nach Gangbreite",
+   "beleg": "Q1 S. 24, A (Zuordnung Laenge = Rackbreite C)"
+  },
+  {
+   "wenn": "Gangabschluss",
+   "dann": "bis Gangbreite 1200: B506349000/050; bis 1800: B506350100/150; Ganghoehe bis 2400",
+   "beleg": "Q1 S. 26, A"
+  },
+  {
+   "wenn": "Edge Rack Typ",
+   "dann": "Typ 0 = 1 Rack 1100 breit (WallCooler); Typ 1 = 1 Rack 800 (Slot-In); Typ 2 = 2 Racks 1600 (2 Slot-In); Typ 3 = 3 Racks 2400 (2 Slot-In); Typ 4 = 4 Racks 3500 (SideCooler)",
+   "beleg": "Q18, Q19 S. 13/14, A"
+  },
+  {
+   "wenn": "Edge Rack Typ 3 oder 4",
+   "dann": "e-lock wireless; Typ 0-2 e-lock stand-alone",
+   "beleg": "Q19 S. 13/14, A"
+  },
+  {
+   "wenn": "Edge-Konfigurator Rackhoehe",
+   "dann": "43 HE = 2000, 47 HE = 2200 (ohne Sockel); Sockel 0/100/200/Sockelrahmengestell 300-600",
+   "beleg": "Q27 (Edge-Konfigurator), A"
+  },
+  {
+   "wenn": "Micro DC 2 oder Micro DC 50",
+   "dann": "PDU nur Metered oder Switched; Micro DC 2 ohne Kaltwassersatz, Freikuehlung und Wasseraufbereitung",
+   "beleg": "Q27, Q20, A"
+  },
+  {
+   "wenn": "Kaltwassersatz R290",
+   "dann": "als Master oder Slave bestellen",
+   "beleg": "Q1 S. 69, A"
+  }
+ ],
+ "konstruktion": [
+  {
+   "bauteil": "SideCooler Korpus",
+   "beschreibung": "Selbsttragendes Gehaeuse aus verzinkten Blechen (St37 verzinkt und beschichtet) im IS-1-Raster; Nennbreite 300, Rahmen 297, Dachdeckel 298",
+   "masse_mm": {
+    "b": [
+     297,
+     298,
+     300
+    ],
+    "h": [
+     2000,
+     2200
+    ],
+    "t": [
+     1000,
+     1200,
+     1400
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q3 S. 20/21/31/36",
+   "fuer_3d": "Rahmen = Nenn - 3; Deckel 298; Tuer-/Wandstaerken aus Q26 parameters.json (Seitenwand 0,75, Rahmen/Tuer 1,5) als C"
+  },
+  {
+   "bauteil": "SideCooler Stellfuesse",
+   "beschreibung": "4 Stellfuesse; Abstand quer 234,5; Abstand tief TS = Nenntiefe - 65,5",
+   "masse_mm": {
+    "quer": 234.5,
+    "ts": {
+     "1000": 934.5,
+     "1200": 1134.5,
+     "1400": 1334.5
+    }
+   },
+   "anzahl": 4,
+   "belegklasse": "A",
+   "quelle": "Q3 S. 20/21, Q6 S. 4",
+   "fuer_3d": "Fussmitten aus Rahmenkante: Randmass 35,8 quer und 31,8 tief (Q3 S. 21)"
+  },
+  {
+   "bauteil": "SideCooler Waermeuebertrager",
+   "beschreibung": "Zwei Hochleistungs-Waermeuebertrager V-foermig (Draufsicht), Spritzschutz davor; warme Luft kommt von hinten, Luefter vorne druecken gekuehlte Luft seitlich bzw. nach vorn",
+   "masse_mm": {},
+   "anzahl": 2,
+   "belegklasse": "A",
+   "quelle": "Q3 S. 16/19",
+   "fuer_3d": "Gitter in Fotos blau (B, Q3 S. 18); Winkel der V-Form offen"
+  },
+  {
+   "bauteil": "SideCooler Lueftermodule",
+   "beschreibung": "Bis 6 EC-Radial-Lueftermodule senkrecht uebereinander an der Front (Foto: rechts im Geraet), je mit 4 Eckschrauben befestigt, im Betrieb tauschbar, 2 Stecker; Wabenlochung, gelbe Aufkleber",
+   "masse_mm": {},
+   "anzahl": "0-6",
+   "belegklasse": "A/B",
+   "quelle": "Q1 S. 39, Q3 S. 15/18, Q5, Titelbild Q3",
+   "fuer_3d": "Modulmasse fehlen (offen); Raster aus Hoehe/Anzahl ableitbar nur als D"
+  },
+  {
+   "bauteil": "SideCooler Tueren",
+   "beschreibung": "Front- und Ruecktuer perforiert, einzeln oder gemeinsam zu oeffnen; Schwenkhebelgriff; im Titelbild Anschlag rechts. Enterprise-Tuer im Webbild mit schmalem Sichtfenster und Touch-Display oben. Tuernotoeffnung optional: je Tuer 2 Elektromagnete (Ruhestrom), Gasdruckdaempfer oeffnet bei Uebertemperatur, Rauch, Stromausfall oder Taster",
+   "masse_mm": {},
+   "anzahl": 2,
+   "belegklasse": "A/B",
+   "quelle": "Q3 S. 16, Q4, Q27 (Webbild)",
+   "fuer_3d": "Lochbild der Perforation offen; Display-Lage Hoehe offen"
+  },
+  {
+   "bauteil": "SideCooler Touch-Display (Logic Interface)",
+   "beschreibung": "Touchpanel; Hauptmenue mit SCHAEFER-Logo, Alarm-Taste, 6 Tasten (Automatik, Login, Luefter, Einstellungen, Benutzer, Info), Flaggen DE/EN, SW-Version. Uebersicht: Luftpfeil rot nach blau mit Abluft-, Zuluft-, Vorlauf-, Ruecklauftemperatur, Lueftendrehzahl %, Feuchte %, Ventiloeffnung %. Redundanzmenue 'Konfiguration wechsel' (Zuschalt-/Abschaltschwelle, Wechselzeit)",
+   "masse_mm": {
+    "bild_px": [
+     480,
+     272
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q1 S. 39, Q3 S. 45-60 (Screenshots)",
+   "fuer_3d": "Screenshots 480 x 272 px als Textur nutzbar (bilder.json); 13 Sensoren, Master-Slave bis 64 Geraete"
+  },
+  {
+   "bauteil": "SideCooler Steuerung",
+   "beschreibung": "Steuerungseinschub oben, ausziehbar und gegen Herausfallen gesichert; Abdeckblech mit Torx-25-Schrauben 5,5 x 13 (Art. 30006220); Sicherungen Luefter 1+2 / 3+4 / 5+6, Relais K3/K4, Eingaenge X28/X29",
+   "masse_mm": {},
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q3 S. 28-30, Q5",
+   "fuer_3d": "Box-Masse offen"
+  },
+  {
+   "bauteil": "SideCooler Rohrbaugruppe",
+   "beschreibung": "Rohrbaugruppe mit Regelventil zwischen den Waermeuebertragern; beim Transport innen, wird abgesenkt (Anschluss unten) oder ueber Buegel hochgeschoben (oben); Kugelhahn umstellbar 2-/3-Wege (Griff laengs = 3-Wege, quer = 2-Wege)",
+   "masse_mm": {
+    "oben_achse_von_vorn": 761,
+    "abstand_abgaenge": 150
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q3 S. 16/20/34",
+   "fuer_3d": "siehe anschluesse"
+  },
+  {
+   "bauteil": "SideCooler Sensorik innen",
+   "beschreibung": "Differenzdruckschalter (empfohlen 120 Pa, erreichbar nach Abbau der oberen 2 Luefter), Rauchschalter optional an der Decke, Leckagesensor vorne rechts, Kondensatpumpe rechts vorne am Haltewinkel (Foerderhoehe 7 m), Feuchtesensor Standard",
+   "masse_mm": {},
+   "anzahl": null,
+   "belegklasse": "A",
+   "quelle": "Q3 S. 31/32/35",
+   "fuer_3d": "nur fuer Explosions-/Innenansicht"
+  },
+  {
+   "bauteil": "Slot-InCooler",
+   "beschreibung": "2 ineinander verschiebbare Module: Modul 1 Luefter + Elektrobox, Modul 2 Waermeuebertrager + Regelventil + Anschluesse; Einbau zwischen 19-Zoll-Ebene und IS-1-Seitenwand; Display mit Zulufttemperatur und LED",
+   "masse_mm": {
+    "b": 105,
+    "t": [
+     934,
+     1134
+    ],
+    "h": 1710
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q1 S. 33/35",
+   "fuer_3d": "Hoehenlage im Rack und Display-Position offen"
+  },
+  {
+   "bauteil": "BackCooler Tuer",
+   "beschreibung": "Kuehltuer 120 tief ersetzt die Ruecktuer, oeffnet bis 180 Grad ueber wasserfuehrende Drehgelenk-Scharniere; 2 Gleichrichtermatten (beige) in Gleitnuten werkzeuglos ziehbar, Mittelriegel; verschiebbare Lufttrennung mit Buerstenleisten (Schrauben oben/unten); 1-HE-Schottblenden auf Zapfen",
+   "masse_mm": {
+    "b": [
+     600,
+     700,
+     800
+    ],
+    "t": 120,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A/B",
+   "quelle": "Q1 S. 53/54, Q8, Q27 (Bild)",
+   "fuer_3d": "Anschlussblock: Hoehe 38,5, seitlicher Versatz 26/28,5/31, Drehgelenk Ø60 (Q27 aus Q8 S. 19, nicht auf VM geprueft)"
+  },
+  {
+   "bauteil": "IVU",
+   "beschreibung": "Flache Lueftereinheit innen am BackCooler; 4 runde Axialluefter (2 oben, 2 unten), Bedienfeld mittig mit rot-gelbem Hauptschalter und Tasten ^ > v < DEL ALT ESC OK; Startbild zeigt Modus, m/s und Luefter-%; Alarm: Display rot '!ALARM!', Luefter 1-4 von oben nach unten",
+   "masse_mm": {
+    "b": [
+     403,
+     503,
+     603
+    ],
+    "t": 153,
+    "h": [
+     1702,
+     1902
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A/B",
+   "quelle": "Q1 S. 57, Q10, Q27 (Bild)",
+   "fuer_3d": "Lueftergroesse und Abstaende offen"
+  },
+  {
+   "bauteil": "InRack DLC Einschub",
+   "beschreibung": "19-Zoll-Einschub 6 HE, RAL 9005, hellgraue Front mit querformatigem Touch-Display (Bild); ganz unten im Rack; nach vorn herausziehbar; A/B-Umschaltung vorne Q1/Q2; Pumpen 3 x Speck, Belimo-Ventile",
+   "masse_mm": {
+    "b": 442,
+    "t": 1002,
+    "h": 268
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q13, Q1 S. 61, Q27",
+   "fuer_3d": "Standard: Front 183 hinter Rack-Vorderkante; Anschluesse hinten 2 x 2 (106/132 horizontal, 109 vertikal, 44 ueber Bodenrahmen); Extreme: Front 307/407 zurueck, Anschluesse rechts senkrecht (153/226) und links unten (55/58) - alles aus Q27 (Q13 S. 16), nicht auf VM geprueft"
+  },
+  {
+   "bauteil": "Manifold",
+   "beschreibung": "2 Edelstahl-Vierkantrohre 50 x 50 (Vor- und Ruecklauf) senkrecht im Rack, UQD-Kupplungen; oben Entlueftung, unten Entleerung, Tri-Clamp-Hauptanschluss",
+   "masse_mm": {
+    "b": 50,
+    "t": 50,
+    "h": [
+     1601,
+     1906
+    ]
+   },
+   "anzahl": 2,
+   "belegklasse": "A",
+   "quelle": "Q1 S. 63",
+   "fuer_3d": "Abgangsteilung offen; Renderings blau (B)"
+  },
+  {
+   "bauteil": "Kaltwassersatz R290",
+   "beschreibung": "Aussengeraet mit halbhermetischem Hubkolbenverdichter, Axialventilatoren oben (1-2 sichtbar im Bild), Pufferspeicher 30-160 l",
+   "masse_mm": {
+    "l": [
+     1700,
+     2330
+    ],
+    "b": 1025,
+    "h": [
+     2121,
+     2221
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q1 S. 69, Q15",
+   "fuer_3d": "Ventilatorlage nur aus Bild (B)"
+  },
+  {
+   "bauteil": "DX-Aussengeraet",
+   "beschreibung": "Mitsubishi-Aussengeraet (PUZ-ZM), 1 bzw. 2 Ventilatoren frontseitig (Bild Q1 S. 50)",
+   "masse_mm": {
+    "b": [
+     809,
+     950,
+     1050
+    ],
+    "h": [
+     630,
+     943,
+     1338
+    ],
+    "t": [
+     300,
+     330,
+     370
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A",
+   "quelle": "Q1 S. 49/50",
+   "fuer_3d": "Ventilatorzahl je Groesse nur B"
+  },
+  {
+   "bauteil": "Einhausung Schiebetuer",
+   "beschreibung": "Zweifluegelig, laeuft an Schienentraeger oben; Tuerblatt Stahlschale 1 mm + 30 mm Styrodur mit ESG-Sichtfenster 3 mm; lichte Breite ca. Gangbreite - 150, lichte Hoehe ca. 2000; Muschelgriffe; Foto Q1 S. 31: schwarze Ausfuehrung mit hohem schmalem Glasfenster und Tuersturz-Blende",
+   "masse_mm": {
+    "lichte_h": 2000
+   },
+   "anzahl": 2,
+   "belegklasse": "A/B",
+   "quelle": "Q1 S. 22/31",
+   "fuer_3d": "Fensterbreite und -lage aus Foto (B), keine Masse"
+  },
+  {
+   "bauteil": "Einhausung Dach",
+   "beschreibung": "Polycarbonat 6 mm auf Alu-T-Profil 50 x 50 x 2 mit 2 Vorreibern; Elementlaenge = Rackbreite; LED-Element 1197 x 297 x 50 ersetzt ein 300er Element",
+   "masse_mm": {
+    "profil": [
+     50,
+     50,
+     2
+    ],
+    "pc": 6
+   },
+   "anzahl": null,
+   "belegklasse": "A",
+   "quelle": "Q1 S. 24/25",
+   "fuer_3d": "Dachelement = Gangbreite x Rackbreite"
+  },
+  {
+   "bauteil": "Edge Rack / Row",
+   "beschreibung": "IS-1 Racks T 1200 mit Technikrack (USV, Powerbox, Monitoring, RackSens-Loeschanlage 2 HE, e-lock) und Nutzracks; Kuehlung Typ 0 seitlich (WallCooler), Typ 1-3 Slot-In im Rack, Typ 4 SideCooler in der Reihe; Dach-Stromschienen mit roten Abgangskaesten (Bilder)",
+   "masse_mm": {
+    "b": [
+     1100,
+     800,
+     1600,
+     2400,
+     3500
+    ],
+    "t": 1200,
+    "h": [
+     2000,
+     2200
+    ]
+   },
+   "anzahl": null,
+   "belegklasse": "A/B",
+   "quelle": "Q18, Q19 S. 13-23, Q27",
+   "fuer_3d": "Typ 0: 1100 = 800 Rack + 300 WallCooler (C); Typ 4: 3500 = 4 x 800 + 300 SideCooler (C)"
+  },
+  {
+   "bauteil": "Filterluefter",
+   "beschreibung": "Quadratischer Kunststoffrahmen RAL 7035, Lamellenfront mit ca. 16-17 Lamellen und senkrechtem Mittelsteg",
+   "masse_mm": {
+    "klein": [
+     148,
+     148,
+     64.5
+    ],
+    "gross": [
+     250,
+     250,
+     126
+    ]
+   },
+   "anzahl": 1,
+   "belegklasse": "A/B",
+   "quelle": "Q17, Q27",
+   "fuer_3d": "Einbauausschnitt offen"
+  }
+ ],
+ "konflikte": [
+  {
+   "thema": "Bibliothek: Masse Kaltwassersatz B7802610 (8 kW ohne Freikuehlung)",
+   "angaben": [
+    {
+     "wert": "950 x 943 x 330 (w950_h943_d330)",
+     "quelle": "Q26 data/cooling_configurations.json"
+    },
+    {
+     "wert": "1126 x 486 x 873 (Zuordnung C)",
+     "quelle": "Q1 S. 71"
+    }
+   ],
+   "bewertung": "Bibliothek hat die Masse des DX-Aussengeraets 8 kW (Q1 S. 49) uebernommen - Fehler."
+  },
+  {
+   "thema": "Slot-InCooler Leistung",
+   "angaben": [
+    {
+     "wert": "7 kW bei 18/24 C, 1,1 m3/h, 40 kPa, 1500 m3/h",
+     "quelle": "Q1 S. 35"
+    },
+    {
+     "wert": "10 kW bei 15/21 C, 1,8 m3/h, 85 kPa, 4000 m3/h",
+     "quelle": "Q2"
+    },
+    {
+     "wert": "Edge Typ 1: 10 kW, max. 4000 m3/h",
+     "quelle": "Q18, Q19 S. 13"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler Enterprise Bezugswerte",
+   "angaben": [
+    {
+     "wert": "18/24 C: 4,5/5,8 m3/h, 72/92 kPa",
+     "quelle": "Q1 S. 41"
+    },
+    {
+     "wert": "15/21 C: 4,3/4,5 m3/h, 68/64 kPa",
+     "quelle": "Q2 S. 45"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler HPC",
+   "angaben": [
+    {
+     "wert": "96 kPa, T 1200, 210 kg",
+     "quelle": "Q1 S. 45"
+    },
+    {
+     "wert": "102 kPa bei 15/21 C, T 1200/1400, 195-210 kg",
+     "quelle": "Q2 S. 49"
+    }
+   ]
+  },
+  {
+   "thema": "BackCooler 600 Druckverlust / Bezugstemperatur",
+   "angaben": [
+    {
+     "wert": "19 kPa bei 18/24 C",
+     "quelle": "Q1 S. 54"
+    },
+    {
+     "wert": "25 kPa bei 15/21 C (700: 18, 800: 20 kPa)",
+     "quelle": "Q8"
+    }
+   ]
+  },
+  {
+   "thema": "BackCooler Typtext",
+   "angaben": [
+    {
+     "wert": "'IS-1 BackCooler 23 3R' fuer alle Breiten 600/700/800",
+     "quelle": "Q1 S. 54"
+    },
+    {
+     "wert": "Leistung je Breite 19/23/30 kW",
+     "quelle": "Q1 S. 54"
+    }
+   ],
+   "bewertung": "Typtext vermutlich Stammdaten-Altlast (Q26 conflicts.json C54-rating)."
+  },
+  {
+   "thema": "IVU A/B-Box Artikelnummer",
+   "angaben": [
+    {
+     "wert": "B506347600 (A/B-Box)",
+     "quelle": "Q1 S. 57"
+    },
+    {
+     "wert": "B506347600 (Rauchschalter)",
+     "quelle": "Q1 S. 28"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler Economy Artikelnummer",
+   "angaben": [
+    {
+     "wert": "10 kW 2000 x 1200 ohne Seitenwaende = B57322122240/245",
+     "quelle": "Q2 S. 37"
+    },
+    {
+     "wert": "10 kW 2200 x 1200 Seitenwand rechts = B57322122240/245",
+     "quelle": "Q2 S. 37"
+    }
+   ],
+   "bewertung": "Doppelte Nummer, erste vermutlich Druckfehler (Muster waere B57320122200/205)."
+  },
+  {
+   "thema": "ProtectaCool Leistung",
+   "angaben": [
+    {
+     "wert": "bis 100 kW pro Rack",
+     "quelle": "Q1 S. 65"
+    },
+    {
+     "wert": "150 kW",
+     "quelle": "Q16"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler DX Kaeltemittel und Aussengeraete",
+   "angaben": [
+    {
+     "wert": "R32, Mitsubishi PUZ-ZM...YDA",
+     "quelle": "Q1 S. 47/49"
+    },
+    {
+     "wert": "R410A, PUHZ-ZRP...",
+     "quelle": "Q4, Q2"
+    },
+    {
+     "wert": "R32-Aussengeraete ...YKA statt YDA",
+     "quelle": "Q2"
+    }
+   ]
+  },
+  {
+   "thema": "DX-Aussengeraet 4,5 kW Gewicht",
+   "angaben": [
+    {
+     "wert": "46 kg",
+     "quelle": "Q1 S. 49"
+    },
+    {
+     "wert": "43 kg",
+     "quelle": "Q2"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler DX Mindestlast",
+   "angaben": [
+    {
+     "wert": "40 %",
+     "quelle": "Q1 S. 49"
+    },
+    {
+     "wert": "30 % (englische Fassung)",
+     "quelle": "Q27"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler DX Spalte 'DX 25'",
+   "angaben": [
+    {
+     "wert": "Spaltenkopf DX 25",
+     "quelle": "Q1 S. 49"
+    },
+    {
+     "wert": "Nennleistung 28 kW, Kuehlleistung 35/35 C 28 kW",
+     "quelle": "Q1 S. 49"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler DX Leistung ohne Luefter",
+   "angaben": [
+    {
+     "wert": "bis 10 kW ohne Luefter",
+     "quelle": "Q4"
+    },
+    {
+     "wert": "CW ohne Luefter bis 28 kW",
+     "quelle": "Q3 S. 15"
+    }
+   ],
+   "bewertung": "kein echter Widerspruch (verschiedene Medien), nur Hinweis"
+  },
+  {
+   "thema": "Betriebsdruck SideCooler CW",
+   "angaben": [
+    {
+     "wert": "6 bar",
+     "quelle": "Q7 (2017)"
+    },
+    {
+     "wert": "10 bar (optional 16)",
+     "quelle": "Q3 S. 15, Q1 S. 41"
+    }
+   ]
+  },
+  {
+   "thema": "Sockelcodes im Typenschluessel",
+   "angaben": [
+    {
+     "wert": "2017: 1 = 100, 2 = 200",
+     "quelle": "Q7"
+    },
+    {
+     "wert": "2022: 2 = 100, 3 = 200",
+     "quelle": "Q3 S. 13"
+    },
+    {
+     "wert": "2026: 1 = 200, 2 = 100, 3 = Sockelrahmengestell",
+     "quelle": "Q1 S. 43"
+    }
+   ]
+  },
+  {
+   "thema": "Lueftermodule im Typenschluessel 2022",
+   "angaben": [
+    {
+     "wert": "alle Werte 0-6 mit Text '1 Stck. Modul'",
+     "quelle": "Q3 S. 13"
+    },
+    {
+     "wert": "Anzahl 0-6",
+     "quelle": "Q1 S. 43"
+    }
+   ],
+   "bewertung": "Druckfehler im Handbuch"
+  },
+  {
+   "thema": "Leckagesensor",
+   "angaben": [
+    {
+     "wert": "auf Anfrage, 44 x 16 x 29, 3 m Kabel",
+     "quelle": "Q1 S. 28"
+    },
+    {
+     "wert": "506347650, 64 x 15,6 x 12,7",
+     "quelle": "Q2 S. 24"
+    }
+   ]
+  },
+  {
+   "thema": "LED-Dachelement Laenge",
+   "angaben": [
+    {
+     "wert": "1197 mm",
+     "quelle": "Q1 S. 25"
+    },
+    {
+     "wert": "auch fuer Gangbreite 1800 (B506342180)",
+     "quelle": "Q1 S. 25"
+    }
+   ],
+   "bewertung": "Laenge 1197 passt zu GB 1200, bei 1800 unklar (Q26 conflicts.json C25-LED)"
+  },
+  {
+   "thema": "Fluegeltuer Artikelnummern",
+   "angaben": [
+    {
+     "wert": "B6349000 ... (8-stellig gedruckt)",
+     "quelle": "Q1 S. 24"
+    },
+    {
+     "wert": "B506349000 = Gangabschlusselement",
+     "quelle": "Q1 S. 26"
+    }
+   ],
+   "bewertung": "Kurzform nicht einfach auf B50... erweiterbar"
+  },
+  {
+   "thema": "WallCooler Tiefe",
+   "angaben": [
+    {
+     "wert": "800",
+     "quelle": "Q2 S. 29/31"
+    },
+    {
+     "wert": "1000",
+     "quelle": "Q27 (Webseite)"
+    }
+   ]
+  },
+  {
+   "thema": "Edge Rack Typ 0 Nutzhoehe",
+   "angaben": [
+    {
+     "wert": "27/31 HE + 4 HE vertikal",
+     "quelle": "Q18"
+    },
+    {
+     "wert": "30/34 HE",
+     "quelle": "Q19 S. 13"
+    }
+   ]
+  },
+  {
+   "thema": "Edge Rack USV-Ueberbrueckungszeiten",
+   "angaben": [
+    {
+     "wert": "12/15/15/15/15 min (Typ 0-4)",
+     "quelle": "Q18"
+    },
+    {
+     "wert": "12/21/28/22/22 min bei 100 % Last, cos phi 0,7",
+     "quelle": "Q19 S. 13/14"
+    }
+   ]
+  },
+  {
+   "thema": "Edge Typ 2 PDUs",
+   "angaben": [
+    {
+     "wert": "4 x 16 A 3-phasig, je 30 x C13 + 6 x C19",
+     "quelle": "Q18"
+    },
+    {
+     "wert": "2 PDUs je 36 x C13 + 6 x C19",
+     "quelle": "Q19 S. 13"
+    }
+   ]
+  },
+  {
+   "thema": "Micro/Mini DC nutzbare HE",
+   "angaben": [
+    {
+     "wert": "Produktseite: z. B. Mini DC 15 max. 71 HE",
+     "quelle": "Q27"
+    },
+    {
+     "wert": "Konfigurator: Mini DC 15 bis 87 HE",
+     "quelle": "Q27"
+    }
+   ]
+  },
+  {
+   "thema": "SideCooler Breite",
+   "angaben": [
+    {
+     "wert": "Nenn 300",
+     "quelle": "Q1 S. 41"
+    },
+    {
+     "wert": "Rahmen 297",
+     "quelle": "Q3 S. 21"
+    },
+    {
+     "wert": "Dachdeckel 298",
+     "quelle": "Q3 S. 20"
+    }
+   ],
+   "bewertung": "kein Fehler: verschiedene Bezugsmasse (Q26 conflicts.json SC-width)"
+  }
+ ],
+ "offen": [
+  {
+   "frage": "Massgenaue Front- und Rueckansicht SideCooler Enterprise/HPC (Tuerlochung, Sichtfenster, Display-Lage, Griffhoehe)",
+   "warum": "fuer 3D-Modell der Tuer; nur Fotos vorhanden (B)",
+   "moegliche_quelle": "CAD/STEP beim Hersteller anfragen; Webbild https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/IT-Cooling-Enterprise_743x565px.jpg"
+  },
+  {
+   "frage": "Masse und Raster der Lueftermodule (Hoehe je Modul, Abstand, Lochbild)",
+   "warum": "Frontansicht und Konfigurator (0-6 Module) brauchen Position je Modul",
+   "moegliche_quelle": "Q3 Bedienungsanleitung CW, Ersatzteilliste; Anfrage Hersteller"
+  },
+  {
+   "frage": "Bezugskante der 656,1/237,5-mm-Masse (vorn oder hinten)",
+   "warum": "Zeichnung Q3 S. 20 / Q6 S. 4 beschriftet Vorder-/Rueckseite nicht",
+   "moegliche_quelle": "manual-sidecooler_cw-20220909.pdf S. 20 im Original-PDF (Vektor) pruefen: https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/manual-sidecooler_cw-20220909.pdf"
+  },
+  {
+   "frage": "SideCooler DX Masszeichnungen (Q4 S. 16/25/28/29)",
+   "warum": "Lage der Kaeltemittelanschluesse; Zeichnungen auf der VM nicht als Bild vorhanden",
+   "moegliche_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/Manual_Sidecooler_DX_2022_DE.pdf"
+  },
+  {
+   "frage": "Bestellnummern SideCooler Enterprise/HPC/DX",
+   "warum": "Katalog nennt nur Typenschluessel",
+   "moegliche_quelle": "SAS-Stammdaten / Vertrieb"
+  },
+  {
+   "frage": "Slot-InCooler: Hoehenlage im Rack, Display-Position, Zuordnung Tiefe 934/1134 zu Racktiefe",
+   "warum": "Einbau im 3D-Rack",
+   "moegliche_quelle": "Montageanleitung Slot-InCooler (nicht im Register); Webbild https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/slot-in_cooler_743x565.jpg"
+  },
+  {
+   "frage": "BackCooler Anschlussbild (Q8 S. 19) selbst pruefen",
+   "warum": "Werte 50,5/32,5/Ø60/38,5 stammen nur aus Bericht Q27",
+   "moegliche_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Backcooler/Bedienungsanleitung_BackCooler_Passiv_DE.pdf"
+  },
+  {
+   "frage": "InRack DLC Masszeichnung (Q13 S. 16) selbst pruefen",
+   "warum": "Positionen 183/307/407 und Anschlussraster stammen nur aus Q27",
+   "moegliche_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/InRackcooler/SCHAEFER_IT_Systems_Manual_In-Rack-DLC.pdf"
+  },
+  {
+   "frage": "IVU: Lueftergroesse, Lage Bedienfeld und Stecker",
+   "warum": "Frontansicht 3D",
+   "moegliche_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/IVU/Manual_IVU_DE.pdf; Bild Inside_Ventilation_Unit.png"
+  },
+  {
+   "frage": "Manifold: Teilung der Abgaenge, Zaehlweise 31/38 (je Rohr oder gesamt), Zuordnung 1500/1800 zu Rackhoehe",
+   "warum": "3D und Konfiguratorregel",
+   "moegliche_quelle": "Hersteller-Datenblatt Manifold; Q1 S. 63"
+  },
+  {
+   "frage": "ProtectaCool Rack: Masse, Gewicht, Anschluesse",
+   "warum": "kein Mass in Q1/Q16",
+   "moegliche_quelle": "Anfrage Hersteller; https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/ProtectaCool_Rack/SCHAEFER_IT-Systems_Flyer_PROTECTA_COOL_RACK_DE.pdf"
+  },
+  {
+   "frage": "Kaltwassersatz ohne Freikuehlung: eindeutige Zuordnung der 4 Masssaetze zu 6 Geraeten",
+   "warum": "Zuordnung nur C",
+   "moegliche_quelle": "Original-PDF IT_Cooling_DE.pdf S. 71 in voller Aufloesung; https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/IT_Cooling_DE.pdf"
+  },
+  {
+   "frage": "Fluegeltuer zweifluegelig: vollstaendige Artikelnummern",
+   "warum": "Katalog druckt 8-stellig (B6349000)",
+   "moegliche_quelle": "SAS-Stammdaten"
+  },
+  {
+   "frage": "Micro/Mini DC: Breite, Tiefe, Gewicht je Variante",
+   "warum": "Web/Broschuere/Konfigurator nennen keine Masse",
+   "moegliche_quelle": "https://www.schaefer-it-systems.de/de/edge-computing/micro-data-center/ ; https://www.schaefer-it-systems.de/de/edge-computing/mini-data-center/"
+  },
+  {
+   "frage": "Edge Holz und Edge Filiale: Masse und Varianten",
+   "warum": "Flyer ohne Masse",
+   "moegliche_quelle": "Q21/Q22, Anfrage Hersteller"
+  },
+  {
+   "frage": "Filterluefter/Austrittsfilter: Einbauausschnitt und Tiefe Austrittsfilter",
+   "warum": "Ausschnitt in Tuer/Wand im 3D",
+   "moegliche_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Filterluefter/filterluefter-und-austrittsluefter_pdb201905.pdf"
+  },
+  {
+   "frage": "Aktivluefter-Modul und Thermostat: Abmessungen, Dachausschnitt",
+   "warum": "keine Masse im Katalog",
+   "moegliche_quelle": "Q1 S. 29; Gesamtkatalog https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/IT_Gesamtkatalog_D.pdf"
+  },
+  {
+   "frage": "Hex-Farbwert RAL 9010 und Farbe Kaltwassersaetze R290",
+   "warum": "Farbe fuer 3D",
+   "moegliche_quelle": "Hersteller-Datenblatt Q15"
+  },
+  {
+   "frage": "Gesamtkatalog 12/2021 (Wand-/Dachkuehlgeraete, NT-Box-Luefter, IS-1-Dach mit Lueftervorbereitung) nicht selbst gelesen",
+   "warum": "aeltere Kuehlprodukte nur aus Q27 bekannt",
+   "moegliche_quelle": "produktwissen/quellen/text/it-gesamtkatalog/ ; https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/IT_Gesamtkatalog_D.pdf"
+  }
+ ],
+ "typenschluessel": {
+  "hinweis": "Drei Fassungen. Bibliothek Q26 data/sidecooler_codes.json (cw2017/cw2022/enterprise2026) gegen Q1 S. 43, Q3 S. 13, Q7 geprueft: Felder stimmen.",
+  "enterprise_2026": {
+   "stellen": 17,
+   "beleg": "Q1 S. 43, A",
+   "beispiel_aufbau": "Bauform Medium Hoehe Tiefe Farbe Rahmen Luefter Anschluss Set Pumpe WMZ Rauch Schnittstelle Temp Tuer EA Netz",
+   "felder": [
+    {
+     "pos": 1,
+     "name": "Bauform / Lueftungsarchitektur",
+     "werte": {
+      "O": "offen",
+      "C": "geschlossen",
+      "H": "hybrid (hinten geschlossen)",
+      "Y": "hybrid (vorne geschlossen)"
+     }
+    },
+    {
+     "pos": 2,
+     "name": "Medium",
+     "werte": {
+      "W": "Wasser"
+     }
+    },
+    {
+     "pos": 3,
+     "name": "Hoehe",
+     "werte": {
+      "N": 2000,
+      "H": 2200,
+      "M": 2400
+     }
+    },
+    {
+     "pos": 4,
+     "name": "Tiefe",
+     "werte": {
+      "1": 1000,
+      "2": 1200,
+      "3": 1400
+     }
+    },
+    {
+     "pos": 5,
+     "name": "Farbe",
+     "werte": {
+      "1": "RAL 7035",
+      "2": "RAL 9005"
+     }
+    },
+    {
+     "pos": 6,
+     "name": "Rahmen/Sockel",
+     "werte": {
+      "0": "ohne",
+      "1": "Sockel 200",
+      "2": "Sockel 100",
+      "3": "Sockelrahmengestell > 300"
+     }
+    },
+    {
+     "pos": 7,
+     "name": "Lueftermodule",
+     "werte": {
+      "0-6": "Anzahl; 6 nur bei Hoehe 2200/2400"
+     }
+    },
+    {
+     "pos": 8,
+     "name": "Kuehlanschluss",
+     "werte": {
+      "U": "unten",
+      "O": "oben",
+      "S": "durch Sockelrahmengestell oder Doppelboden"
+     }
+    },
+    {
+     "pos": 9,
+     "name": "Anschluss-Set",
+     "werte": {
+      "U": "laut Katalog"
+     }
+    },
+    {
+     "pos": 10,
+     "name": "Kondensatpumpe",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 11,
+     "name": "Waermemengenzaehler",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 12,
+     "name": "Raucherkennung",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 13,
+     "name": "Schnittstelle",
+     "werte": {
+      "S": "Standard (Modbus/SNMP)",
+      "B": "BACnet"
+     }
+    },
+    {
+     "pos": 14,
+     "name": "Temperatursensoren",
+     "werte": {
+      "0-4": "Anzahl ueberwachter Schraenke"
+     }
+    },
+    {
+     "pos": 15,
+     "name": "Tuerueberwachung",
+     "werte": {
+      "0-4": "Anzahl Schraenke"
+     }
+    },
+    {
+     "pos": 16,
+     "name": "Ein-/Ausgaenge",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 17,
+     "name": "Netz",
+     "werte": {
+      "0": "einfach",
+      "1": "A/B-Einspeisung"
+     }
+    }
+   ],
+   "zusatz": "Fuer HPC in Hoehe 2200 und mit 5 Ventilatoren moeglich (Q1 S. 43)"
+  },
+  "cw_2022": {
+   "stellen": 19,
+   "beleg": "Q3 S. 13 (Bild), A",
+   "felder": [
+    {
+     "pos": 1,
+     "name": "Bauform",
+     "werte": {
+      "O": "offen",
+      "C": "geschlossen",
+      "H": "hybrid"
+     }
+    },
+    {
+     "pos": 2,
+     "name": "Medium",
+     "werte": {
+      "W": "Wasser",
+      "D": "DX"
+     }
+    },
+    {
+     "pos": 3,
+     "name": "Hoehe",
+     "werte": {
+      "N": 2000,
+      "H": 2200
+     }
+    },
+    {
+     "pos": 4,
+     "name": "Tiefe",
+     "werte": {
+      "1": 1000,
+      "2": 1200,
+      "3": "Sondertiefe"
+     }
+    },
+    {
+     "pos": 5,
+     "name": "Farbe",
+     "werte": {
+      "1": "RAL 7035",
+      "2": "RAL 9005"
+     }
+    },
+    {
+     "pos": 6,
+     "name": "Rahmen",
+     "werte": {
+      "0": "ohne",
+      "2": "Sockel 100",
+      "3": "Sockel 200 (auf Anfrage)"
+     }
+    },
+    {
+     "pos": 7,
+     "name": "Spritzschutz/Filter",
+     "werte": {
+      "0": "ohne",
+      "1": "G3 einseitig",
+      "2": "G4 einseitig",
+      "3": "G3 beidseitig",
+      "4": "G4 beidseitig"
+     },
+     "hinweis": "nur SC-C und SC-H"
+    },
+    {
+     "pos": 8,
+     "name": "Lueftermodule",
+     "werte": {
+      "0-6": "Anzahl (gedruckt bei allen Werten '1 Stck. Modul' = Druckfehler); 6 nur H 2200"
+     }
+    },
+    {
+     "pos": 9,
+     "name": "Kuehlanschluss",
+     "werte": {
+      "U": "unten",
+      "O": "oben",
+      "S": "Sockel"
+     }
+    },
+    {
+     "pos": 10,
+     "name": "Waermeuebertragung",
+     "werte": {
+      "S": "Standard",
+      "V": "vergroessert"
+     }
+    },
+    {
+     "pos": 11,
+     "name": "Kondensatpumpe",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 12,
+     "name": "Waermemengenzaehler",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 13,
+     "name": "Tuernotoeffnung",
+     "werte": {
+      "0-4": "Anzahl"
+     }
+    },
+    {
+     "pos": 14,
+     "name": "Raucherkennung",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 15,
+     "name": "Schnittstelle",
+     "werte": {
+      "S": "Standard",
+      "B": "BACnet"
+     }
+    },
+    {
+     "pos": 16,
+     "name": "Schranktemperatur",
+     "werte": {
+      "0-4": "Anzahl"
+     }
+    },
+    {
+     "pos": 17,
+     "name": "Tuerueberwachung",
+     "werte": {
+      "0-4": "Anzahl"
+     }
+    },
+    {
+     "pos": 18,
+     "name": "Ein-/Ausgaenge",
+     "werte": {
+      "0": "nein",
+      "1": "ja"
+     }
+    },
+    {
+     "pos": 19,
+     "name": "Netz",
+     "werte": {
+      "0": "einfach",
+      "1": "A/B"
+     }
+    }
+   ]
+  },
+  "cw_2017": {
+   "stellen": 19,
+   "beleg": "Q7, A",
+   "unterschiede_zu_2022": [
+    "Rahmen 1 = Sockel 100 (ohne Verrohrung), 2 = Sockel 200",
+    "Filter nur 0",
+    "Anschluss S = im Sockel 200 mit Schnellkupplung",
+    "Waermeuebertrager S = 2-reihig hydrophil, V = groesserer Lamellenabstand",
+    "Medium D = R410A",
+    "Tuernotoeffnung ueber Magnete"
+   ]
+  },
+  "sockelcode_vergleich": {
+   "2017": {
+    "1": 100,
+    "2": 200
+   },
+   "2022": {
+    "2": 100,
+    "3": 200
+   },
+   "2026": {
+    "1": 200,
+    "2": 100,
+    "3": "Sockelrahmengestell > 300"
+   },
+   "beleg": "Q7, Q3 S. 13, Q1 S. 43, A",
+   "warnung": "gleiche Ziffer bedeutet je Fassung anderen Sockel"
+  }
+ },
+ "anschluesse": [
+  {
+   "produkt": "sidecooler-cw (alle)",
+   "medium": "Kaltwasser Vor-/Ruecklauf",
+   "groesse": "1 1/4 Zoll AG konisch (HPC: 1 1/2 Zoll AG)",
+   "lage": "Standard unten (Durchfuehrung im Boden), optional oben durch Dachdeckel (Platte 110 x 220, Bohrung Ø35); Achse 656,1 mm von der in der Zeichnung oberen Kante",
+   "beleg": "Q3 S. 20, Q6 S. 4, Q1 S. 41/45, A"
+  },
+  {
+   "produkt": "sidecooler-cw (alle)",
+   "medium": "Rohrbaugruppe oben (T 1200)",
+   "groesse": "2 Abgaenge senkrecht 150 mm auseinander",
+   "lage": "761 mm von der Vorderkante zur Anschlussachse; unterer Abgang ca. 30-170 mm ueber Dach (verschiebbar)",
+   "beleg": "Q3 S. 20 / Q26 parameters.json, A (Mindest-/Hoechstwert als ca. gelesen, B)"
+  },
+  {
+   "produkt": "sidecooler-cw (alle)",
+   "medium": "Kondensat",
+   "groesse": "Ø16,5 aussen; 1/2 Zoll Schlauchtuelle; Ablauf 5/8 Zoll",
+   "lage": "Unterseite, 237,5 mm von der oberen Zeichnungskante",
+   "beleg": "Q3 S. 20/32, Q5, Q6 S. 4, A"
+  },
+  {
+   "produkt": "sidecooler-cw (alle)",
+   "medium": "Strom",
+   "groesse": "C16A bzw. 2 x gL 16 A, 3 x 2,5 mm2; Netz A an X1, Netz B an X2",
+   "lage": "Steuerung oben, Zuleitung ueber hintere Abdeckung mit Kabelverschraubungen",
+   "beleg": "Q3 S. 27/36, Q5, A"
+  },
+  {
+   "produkt": "sidecooler-cw (alle)",
+   "medium": "Daten",
+   "groesse": "Modbus RTU DSUB9, Ethernet-Switch (RJ45)",
+   "lage": "durch das Dach, Kabelkanal zur Steuerung",
+   "beleg": "Q3 S. 28, Q5, A"
+  },
+  {
+   "produkt": "sidecooler-dx",
+   "medium": "Kaeltemittel R32",
+   "groesse": "Fluessig/Gas 10/16 (4,5-15 kW), 10/22 (20 kW), 12/28 mm (25 kW)",
+   "lage": "Leitungen aus dem Geraet nachziehen nach Abbau der unteren Luefter (Q4)",
+   "beleg": "Q1 S. 49, Q4, A"
+  },
+  {
+   "produkt": "slot-incooler",
+   "medium": "Kaltwasser",
+   "groesse": "1 Zoll DN25; Kondensat 1/2 Zoll",
+   "lage": "Anschlussbaugruppe oben oder unten (Bestellvariante)",
+   "beleg": "Q1 S. 35, A"
+  },
+  {
+   "produkt": "backcooler",
+   "medium": "Kaltwasser",
+   "groesse": "1 1/4 Zoll AG; Flexschlaeuche flachdichtend 1 1/4 Zoll IG (DN32)",
+   "lage": "Anschlussbaugruppe oben oder unten an der Scharnierseite; 2 Anschluesse senkrecht uebereinander, Achsabstand 50,5 mm, 32,5 mm vom Rand, Drehgelenk Ø60",
+   "beleg": "Q1 S. 54, Q8, A; Zeichnungsmasse ueber Q27 (Q8 S. 19, Zeichnung nicht auf VM)"
+  },
+  {
+   "produkt": "backcooler",
+   "medium": "Entlueftung/Entleerung",
+   "groesse": "Schrader-Ventil",
+   "lage": "Entlueftung oberhalb der Tuer, Entleerung unterhalb",
+   "beleg": "Q8, A"
+  },
+  {
+   "produkt": "ivu",
+   "medium": "Strom",
+   "groesse": "C14 mit Auszugsicherung (Netzkabel C13 bauseits), Kontaktblock 3-polig, Rundstecker Sensor",
+   "lage": "am Geraet (genaue Lage offen)",
+   "beleg": "Q1 S. 57, Q10, A"
+  },
+  {
+   "produkt": "inrack-dlc",
+   "medium": "Primaer-VL, Primaer-RL, Sekundaer-VL, Sekundaer-RL",
+   "groesse": "je 1 1/4 Zoll AG (Manifoldseite DN32 Ueberwurf flachdichtend); IT-Seite DN8 1/4 Zoll AG",
+   "lage": "hinten, Nr. 1-4; Entlueftung und Erdungspunkt hinten",
+   "beleg": "Q13, Q1 S. 61, A"
+  },
+  {
+   "produkt": "manifold",
+   "medium": "Vor-/Ruecklauf zu Servern",
+   "groesse": "UQD02/04/06/08, Haupt Tri Clamp 42,2/50,5, Entlueftung G1/2 oben, Entleerung 3/4 unten",
+   "lage": "31 (1500) bzw. 38 (1800) Abgaenge je Rohr? (Zaehlweise offen)",
+   "beleg": "Q1 S. 63, A"
+  },
+  {
+   "produkt": "kaltwassersatz-ohne-fk",
+   "medium": "Kaltwasser",
+   "groesse": "1 Zoll (5-18 kW), 1 1/4 Zoll (22/26 kW)",
+   "lage": "offen",
+   "beleg": "Q1 S. 71, A"
+  }
+ ],
+ "beispielkonfigurationen": [
+  {
+   "name": "Krankenhaus (Referenz)",
+   "inhalt": "Edge Row Typ 4: IS-1 800 x 1200 x 2000; SideCooler Enterprise Kaltwasser 300 x 1200 x 2000, 30 kW, 5 Lueftermodule; USV 30 kW / 15 min; iFlex 3 x 16 A; Dach-Stromschienen; Powerbox; Monitoring 842+ mit 12 DI; RackSens NOVEC; e-lock RFID",
+   "beleg": "Q23, A"
+  },
+  {
+   "name": "Logistik (Referenz)",
+   "inhalt": "IS-1 800 x 1200 x 2000, IP54; Slot-InCooler 10 kW; iQdata Kaltwassersatz mit Schwingungsdaempfern; 1,5 kVA USV; redundante iFlex Input-metered PDUs; Monitoring 842+ mit 12 DI; RackSens NOVEC 1230; Rammschutzpalette",
+   "beleg": "Q24, A"
+  },
+  {
+   "name": "Unternehmen (Referenz)",
+   "inhalt": "IS-1 Vierschrank-System 800 x 1200 x 2000 fuer Edge Row Typ 4+; redundante SideCooler Enterprise Kaltwasser 300 x 1200 x 2000 mit 8 Lueftermodulen je 0,20 kW; Online-USV 30 kW / 15 min; 12 redundante iFlex-PDUs 3 x 16 A; Stromschienen mit Abgangskaesten auf dem Dach; RMS 442; RackSens NOVEC 1230",
+   "beleg": "Q25, A"
+  },
+  {
+   "name": "Micro DC 44-Server (DLC)",
+   "inhalt": "DLC-Server (Thomas-Krenn), InRack DLC Standard, Manifold, SideCooler, redundante 3-phasige PDU, bis 50 kW",
+   "beleg": "Q14, A"
+  }
+ ],
+ "abgrenzung": [
+  {
+   "thema": "iFlex und xFlex",
+   "aussage": "iFlex und xFlex sind Rack-PDUs (Stromverteilung: Basic, Input/Output Metered, Switched, Managed), keine Kuehlprodukte. Sie gehoeren zur Familie Power und werden hier nur in Edge-Ausstattungen erwaehnt.",
+   "beleg": "Q28 (it-iflex S. 1, it-xflex-datenblatt S. 1), A"
+  },
+  {
+   "thema": "Bibliothek Q26",
+   "aussage": "Alle 517 Module sind 'reconstructed', keine CAD-Freigabe. Gegen Handbuecher geprueft: Slot-In 16, BackCooler 48, IVU 6, Manifold 16, Kaltwassersatz R290 8, Typenschluessel - stimmen. Fehler: B7802610.",
+   "beleg": "Q26 EXAKTHEIT_PRUEFUNG.md, OFFENE_MASSE.md, A"
+  }
+ ]
+}

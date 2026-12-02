@@ -1,0 +1,641 @@
+{
+ "vorhanden": [
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p035.png",
+   "zeigt": "Katalogseite 35: Slot-InCooler Daten und 16 Bestellnummern (als Bild gerendert, lesbar)",
+   "produkt": "slot-incooler",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p041.png",
+   "zeigt": "Katalogseite 41: SideCooler Enterprise Datentabelle (als Bild gerendert, lesbar)",
+   "produkt": "sidecooler-cw-enterprise-30",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p043.png",
+   "zeigt": "Katalogseite 43: Typenschluessel 17-stellig (als Bild gerendert, lesbar)",
+   "produkt": "sidecooler-cw-enterprise-30",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p045.png",
+   "zeigt": "Katalogseite 45: SideCooler HPC Daten (als Bild gerendert, lesbar)",
+   "produkt": "sidecooler-cw-hpc-60",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p049.png",
+   "zeigt": "Katalogseite 49: SideCooler DX Datentabelle mit Aussengeraeten (als Bild gerendert, lesbar)",
+   "produkt": "sidecooler-dx-8",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p054.png",
+   "zeigt": "Katalogseite 54: BackCooler Daten und 48 Bestellnummern (als Bild gerendert, lesbar)",
+   "produkt": "backcooler-600",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p057.png",
+   "zeigt": "Katalogseite 57: IVU Daten und Bestellnummern (als Bild gerendert, lesbar)",
+   "produkt": "ivu-600",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p061.png",
+   "zeigt": "Katalogseite 61: InRack DLC Daten (als Bild gerendert, lesbar)",
+   "produkt": "inrack-dlc-standard",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p063.png",
+   "zeigt": "Katalogseite 63: Manifold Daten und Bestellnummern (als Bild gerendert, lesbar)",
+   "produkt": "manifold-1500",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p069.png",
+   "zeigt": "Katalogseite 69: Kaltwassersaetze R290 (als Bild gerendert, lesbar)",
+   "produkt": "kaltwassersatz-r290-11",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Cooling_DE_p071.png",
+   "zeigt": "Katalogseite 71: Kaltwassersaetze ohne Freikuehlung (Masszeile mit 4 Wertegruppen) (als Bild gerendert, lesbar)",
+   "produkt": "kaltwassersatz-ohne-fk-5",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/manual-sidecooler_cw-20220909_p013.png",
+   "zeigt": "Handbuch CW S. 13: Typenschluessel 19-stellig",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Typenschluessel"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/manual-sidecooler_cw-20220909_p018.png",
+   "zeigt": "Handbuch CW S. 18: Fotos mit Rahmen, blaue Waermeuebertrager-Gitter, Lueftermodule senkrecht, Explosionsbild mit Dachdeckel, Seitenwand, Tueren",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Foto + Explosion",
+   "nutzbar_fuer": [
+    "3D Aufbau",
+    "Farbe/Material"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/manual-sidecooler_cw-20220909_p019.png",
+   "zeigt": "Handbuch CW S. 19: Draufsicht Luftweg (V-Waermeuebertrager), Gewichtstabelle",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Draufsicht",
+   "nutzbar_fuer": [
+    "3D Innenaufbau",
+    "Gewichte"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/manual-sidecooler_cw-20220909_p020.png",
+   "zeigt": "Handbuch CW S. 20: Masszeichnung Rohrbaugruppe oben (761, 150), Deckel (298, 566 + 220, Ø35, 656,1), Unterseite (234,5, Kondensat Ø16,5 bei 237,5), Fussabstand TS",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Masszeichnung oben/unten/seitlich",
+   "nutzbar_fuer": [
+    "3D Masse",
+    "Anschluesse"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/manual-sidecooler_cw-20220909_p021.png",
+   "zeigt": "Handbuch CW S. 21: Reihenmasse IS-1 300-1200 (B, Y, T, Z), Gesamtbreite, Randmasse 35,8/31,8",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Masszeichnung Reihe",
+   "nutzbar_fuer": [
+    "Anbau an Racks",
+    "Konfigurator Breitenrechnung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/sidecooler-cw-vergroesserter-wue_pdb201906_p002.png",
+   "zeigt": "Datenblatt 2017 S. 2 (Inhalt nicht einzeln geprueft; laut Q26 Typenschluessel/Daten)",
+   "produkt": "sidecooler-cw-2017-wue",
+   "variante": null,
+   "ansicht": "Datenblatt",
+   "nutzbar_fuer": [
+    "Typenschluessel 2017"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/sidecooler-cw-vergroesserter-wue_pdb201906_p003.png",
+   "zeigt": "Datenblatt 2017 S. 3 (Inhalt nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2017-wue",
+   "variante": null,
+   "ansicht": "Datenblatt",
+   "nutzbar_fuer": [
+    "Datenpruefung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/3afd325aed1a3edd.jpg",
+   "zeigt": "Titelbild Handbuch CW: SideCooler RAL 7035, Fronttuer perforiert offen (Anschlag rechts), Display-Gehaeuse auf Tuerinnenseite, Steuerbox oben, 5-6 Lueftermodule mit Wabenlochung",
+   "produkt": "sidecooler-cw-2022",
+   "variante": "RAL 7035",
+   "ansicht": "Foto Front offen",
+   "nutzbar_fuer": [
+    "3D Front",
+    "Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/3eb71417032a57fe.jpg",
+   "zeigt": "Handbuch CW S. 18: Foto/Explosion SideCooler (laut visual-index)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Foto",
+   "nutzbar_fuer": [
+    "3D Aufbau"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/943248d9d4a527ba.jpg",
+   "zeigt": "Handbuch CW S. 18: zweites Bild (laut visual-index, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Foto",
+   "nutzbar_fuer": [
+    "3D Aufbau"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/f02c2daf8c65c19e.jpg",
+   "zeigt": "Handbuch CW S. 19: Draufsicht/Luftweg (laut visual-index)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Draufsicht",
+   "nutzbar_fuer": [
+    "3D Innenaufbau"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/8b297826697619bd.jpg",
+   "zeigt": "Handbuch CW S. 20: Masszeichnung (Rasterbild)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Masszeichnung",
+   "nutzbar_fuer": [
+    "3D Masse"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/1fda0ffb1d22ef2b.png",
+   "zeigt": "Handbuch CW S. 20: Masszeichnung Teil 2 (Rasterbild)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Masszeichnung",
+   "nutzbar_fuer": [
+    "3D Masse"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/c3c90479fd54f2c4.png",
+   "zeigt": "Handbuch CW S. 21: Reihenmasse (Rasterbild)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Masszeichnung",
+   "nutzbar_fuer": [
+    "Anbau an Racks"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/185cce0db3e7ab4e.jpg",
+   "zeigt": "Schnellstart 2017 S. 4: Ansicht von oben (298, 566, 220, 110, Ø35, 656,1) und von unten (234,5, 237,5, Ø16,5, 656,1), Tabelle T/TS 934,5/1134,5/1334,5",
+   "produkt": "sidecooler-cw-2017-wue",
+   "variante": null,
+   "ansicht": "Masszeichnung oben/unten",
+   "nutzbar_fuer": [
+    "3D Masse",
+    "Anschluesse"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/ff6a9298e7d5fac3.jpg",
+   "zeigt": "Handbuch CW S. 25: Elektroanschluss (laut Seitentext)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Anschluesse"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/3b1ce90cd42e31bf.jpg",
+   "zeigt": "Handbuch CW S. 27: Anschluss Netz A/B (X1/X2)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Anschluesse Strom"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/c36a76f10d57323c.jpg",
+   "zeigt": "Handbuch CW S. 28: CAD von oben, gelbe Transportoesen an 4 Ecken, Dach mit Kabelausschnitten, Seitenwand mit Scharnier",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Draufsicht CAD",
+   "nutzbar_fuer": [
+    "3D Dach",
+    "Kabeldurchfuehrung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/2d5804db83a82ea6.jpg",
+   "zeigt": "Handbuch CW S. 29: Steuerung herausziehen (Abdeckblech)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "3D Steuerbox"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/6a636409779286c4.jpg",
+   "zeigt": "Handbuch CW S. 30: Steuerung ausgezogen",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "3D Steuerbox"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/00cf61b14d719f34.jpg",
+   "zeigt": "Handbuch CW S. 32: Kondensatmanagement",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Anschluesse Kondensat"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/d3f590ac47661bb3.jpg",
+   "zeigt": "Handbuch CW S. 33: Waermemengenzaehler",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Zubehoer"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/e0e242a6bea23e58.jpg",
+   "zeigt": "Handbuch CW S. 34: Rohrbaugruppe absenken/hochschieben",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Anschluesse Wasser"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/3525f12f50270392.jpg",
+   "zeigt": "Handbuch CW S. 35: Differenzdruckschalter und Rauchschalter an der Decke",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Detail innen",
+   "nutzbar_fuer": [
+    "3D Innenaufbau"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/d8f5274434d4d27c.png",
+   "zeigt": "Display Hauptmenue: SCHAEFER-Logo, Alarm-Taste, 6 Tasten, Flaggen DE/EN, SW v2161206",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot 477 x 270",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/2b5eb03507273548.png",
+   "zeigt": "Display 'Konfiguration wechsel': Zuschaltschwelle 90 %, Abschaltschwelle 25 %, Wartezeit 10 min, Wechselzeit 1 h, Temp.-Limit 28 C, Rueckschaltverzoegerung 30 min",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot 484 x 272",
+   "nutzbar_fuer": [
+    "Display-Textur",
+    "Redundanzregel"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/6992119000d37214.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 46 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/8eaf01c83a2a4c83.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 47 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/2778e982f7fc1fe7.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 48 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/2e251e24a581044b.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 50 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/2c5e2be02d719543.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 51 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/78839ac6b84274cd.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 54 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/695d23c244998b13.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 56 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/0fd25d8e1ed25206.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 58 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/4fed4c205fdcf6d5.png",
+   "zeigt": "Display-Screenshot Handbuch CW S. 60 (Menue, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2022",
+   "variante": null,
+   "ansicht": "Screenshot",
+   "nutzbar_fuer": [
+    "Display-Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/8e44db330aeffc56.jpg",
+   "zeigt": "Katalog S. 31: Foto Einhausung schwarz mit zweifluegeliger Schiebetuer (hohes schmales Glasfenster, Muschelgriff, Sturzblende), Rackreihe mit Schwenkhebelgriffen",
+   "produkt": "einhausung-gang",
+   "variante": "RAL 9005",
+   "ansicht": "Foto schraeg",
+   "nutzbar_fuer": [
+    "3D Schiebetuer",
+    "Farbe"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/6f22931d4d7ce67e.jpg",
+   "zeigt": "Katalog S. 50: Rendering SideCooler DX zwischen Racks mit Kalt-/Warmgang, 2 Aussengeraete mit je 2 Ventilatoren",
+   "produkt": "sidecooler-dx-8",
+   "variante": null,
+   "ansicht": "Rendering",
+   "nutzbar_fuer": [
+    "Prinzip",
+    "Aussengeraet-Optik"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/c9374f9a266fba6f.jpg",
+   "zeigt": "Katalog Titelseite (Bild)",
+   "produkt": null,
+   "variante": null,
+   "ansicht": "Titel",
+   "nutzbar_fuer": [
+    "Stimmung"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/10dfa6821a219432.png",
+   "zeigt": "Katalog S. 64: ProtectaCool Rack (Bild, nicht einzeln geprueft)",
+   "produkt": "protectacool-rack",
+   "variante": null,
+   "ansicht": "Bild",
+   "nutzbar_fuer": [
+    "Optik"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/f9c5e9a75c5b3df0.jpg",
+   "zeigt": "Katalog S. 55: BackCooler Regelungskonzept (Bild, nicht einzeln geprueft)",
+   "produkt": "backcooler-600",
+   "variante": null,
+   "ansicht": "Bild",
+   "nutzbar_fuer": [
+    "Prinzip"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/ed181b95c044ceaf.jpg",
+   "zeigt": "Datenblatt 2017 S. 1: SideCooler (Bild, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2017-wue",
+   "variante": null,
+   "ansicht": "Foto",
+   "nutzbar_fuer": [
+    "Optik"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/7bdb5db8a410af9b.png",
+   "zeigt": "Datenblatt 2017 S. 6 (Bild, nicht einzeln geprueft)",
+   "produkt": "sidecooler-cw-2017-wue",
+   "variante": null,
+   "ansicht": "Bild",
+   "nutzbar_fuer": [
+    "Pruefen"
+   ]
+  }
+ ],
+ "fehlend": [
+  {
+   "was": "Produktbild SideCooler Enterprise (Tuer mit Sichtfenster, Display oben)",
+   "warum": "Frontansicht 3D; Webserver gesperrt",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/IT-Cooling-Enterprise_743x565px.jpg"
+  },
+  {
+   "was": "Produktbild SideCooler DX und Explosionsbild",
+   "warum": "Aufbau DX",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/IT-Cooling-DX_743x565px.jpg ; https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Sidecooler-DX-expl.jpg"
+  },
+  {
+   "was": "Produktbild Slot-InCooler",
+   "warum": "Lage/Display im Rack",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/slot-in_cooler_743x565.jpg"
+  },
+  {
+   "was": "Produktbild WallCooler",
+   "warum": "Optik Edge Typ 0",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/wallcooler_743x565.jpg"
+  },
+  {
+   "was": "Produktbild BackCooler",
+   "warum": "Rueckansicht mit Gleichrichtermatten",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Back-Cooler.jpg"
+  },
+  {
+   "was": "Produktbild IVU",
+   "warum": "Frontansicht 4 Luefter + Bedienfeld",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Inside_Ventilation_Unit.png"
+  },
+  {
+   "was": "Produktbilder DLC (geschlossen/offen)",
+   "warum": "Einschub-Front, Display",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Direct_Liquid_Cooling/SCHAEFER_IT-Systems_direct_liquid_cooling.png ; https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Direct_Liquid_Cooling/SCHAEFER_IT-Systems_direct_liquid_cooling_offen.png"
+  },
+  {
+   "was": "Manifold-Rendering",
+   "warum": "Optik Verteiler",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Manifoldsystem-745x670.png"
+  },
+  {
+   "was": "ProtectaCool Rack Bild",
+   "warum": "Optik, keine Masse vorhanden",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/ProtectaCool_Rack/IT-Systems_Protecta_Cool_Rack_745_x_670.png"
+  },
+  {
+   "was": "Kaltwassersatz-Bilder",
+   "warum": "Ventilatorlage",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Kaltwassersaetze_1_743x565.jpg ; https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Kaltwassersaetze_2_743x565.jpg"
+  },
+  {
+   "was": "Filterluefter-Bild",
+   "warum": "Lamellenfront",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Filterluefter_743x565px.jpg"
+  },
+  {
+   "was": "Einhausung-Bild",
+   "warum": "Gesamtansicht Gang",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Cooling/Cooling-Einhausung.jpg"
+  },
+  {
+   "was": "Micro/Mini DC Variantenbilder",
+   "warum": "Edge-Varianten 3D",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/Bilder/Angebot/Edge_Computing/Mini_und_Micro/Micro-MDC2-743x565.png (analog MDC6, MDC10, MDC50, Mini-MDC10/15/20/30)"
+  },
+  {
+   "was": "Edge-Konfigurator Variantenbilder",
+   "warum": "Abgleich Konfigurator",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/edge-configurator/assets/images/variants/micro_dc_2.png (analog micro_dc_6/10/50, mdc10/15/20/30)"
+  },
+  {
+   "was": "Masszeichnungen SideCooler DX (Handbuch S. 16/25/28/29)",
+   "warum": "nicht auf VM als Bild",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Sidecooler/Manual_Sidecooler_DX_2022_DE.pdf"
+  },
+  {
+   "was": "Anschlussbild BackCooler (Handbuch S. 19)",
+   "warum": "nur ueber Bericht Q27",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/Backcooler/Bedienungsanleitung_BackCooler_Passiv_DE.pdf"
+  },
+  {
+   "was": "Masszeichnung InRack DLC (Handbuch S. 16)",
+   "warum": "nur ueber Bericht Q27",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Cooling/InRackcooler/SCHAEFER_IT_Systems_Manual_In-Rack-DLC.pdf"
+  },
+  {
+   "was": "Bilder der .jp2-Dateien in der Bibliothek (Katalogseiten)",
+   "warum": "auf der VM kein Konverter (kein PIL/convert); Seitenbilder 319 x 450 px zu klein",
+   "url_oder_quelle": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/*.jp2 am Mac ansehen"
+  },
+  {
+   "was": "Edge Rack Varianten-Schemata (Anleitung S. 16, 19-23)",
+   "warum": "Bilder der Typen 0-4 nicht extrahiert",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Edge_Computing/Bedienungsanleitung_Edge_Rack_Row_D.pdf"
+  }
+ ]
+}

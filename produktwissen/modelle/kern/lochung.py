@@ -11,6 +11,8 @@ einer halben, ungelochten Zelle, damit das Feld rechteckig bleibt (so sind gesta
 
 Koordinaten: 2D (u, v) in der Plattenebene in mm (siehe geo.EBENEN), Dicke entlang w ab w0.
 """
+import copy
+import json
 import math
 
 import bmesh
@@ -133,7 +135,11 @@ class Feld:
         return {"name": self.name, "x0": self.x0, "y0": self.y0, "nx": self.nx, "ny": self.ny, "px": self.px,
                 "py": self.py, "versetzt": self.versetzt, "loch": self.loch, "anzahl": self.anzahl(),
                 "breite": round(self.x1 - self.x0, 3), "hoehe": round(self.y1 - self.y0, 3),
-                "offen_anteil": round(offene_flaeche(self.loch, self.px, self.py), 4)}
+                "offen_anteil": round(sum(offene_flaeche(l, self.px, self.py) for l in self._lochliste())
+                                      / self.ny, 4)}
+
+    def _lochliste(self):
+        return list(self.loch) if isinstance(self.loch, (list, tuple)) else [self.loch] * self.ny
 
 
 def feld_zentriert(cx, cy, nx, ny, px, py, loch, versetzt=False, name="FELD"):
@@ -231,7 +237,26 @@ def _mesh_aus_arrays(name, verts, faces_flat, groessen):
 
 
 def _feld_arrays(feld, dicke, ebene, w0, versatz, lochwand=True):
-    """Ecken/Flächen eines Feldes (alle Zellen, vorne + hinten + Lochwände) als numpy-Arrays."""
+    """Ecken/Flächen eines Feldes (alle Zellen, vorne + hinten + Lochwände) als numpy-Arrays.
+
+    feld.loch darf eine Liste (eine Lochform je Reihe, z. B. verlaufende Durchmesser) sein.
+    """
+    if isinstance(feld.loch, (list, tuple)):
+        teile = []
+        for spez in {json.dumps(l, sort_keys=True) for l in feld.loch}:
+            sp = json.loads(spez)
+            reihen = {j for j, l in enumerate(feld.loch) if l == sp}
+            f2 = copy.copy(feld)
+            f2.loch, f2.nur_reihen = sp, reihen
+            teile.append(_feld_arrays(f2, dicke, ebene, w0, versatz, lochwand))
+        vs, fs, gs, basis = [], [], [], 0
+        for v, f, g in teile:
+            vs.append(v)
+            fs.append(f + basis)
+            gs.append(g)
+            basis += len(v)
+        return np.concatenate(vs), np.concatenate(fs), np.concatenate(gs)
+    nur = getattr(feld, "nur_reihen", None)
     loch_poly = form_aus(feld.loch)
     pts, tris, nl, na = _zellvorlage(feld.px, feld.py, loch_poly, mitten=feld.versetzt)
     hpts, htris = _halbzelle(feld.px, feld.py)
@@ -239,6 +264,8 @@ def _feld_arrays(feld, dicke, ebene, w0, versatz, lochwand=True):
 
     mitten_voll, mitten_halb = [], []
     for j in range(feld.ny):
+        if nur is not None and j not in nur:
+            continue
         yc = feld.y0 + (j + 0.5) * feld.py
         if feld.reihe_versetzt(j):
             mitten_halb.append((feld.x0 + feld.px / 4, yc))

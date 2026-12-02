@@ -1,0 +1,336 @@
+{
+ "vorhanden": [
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-server.webp",
+   "zeigt": "IS-1 Serverrack geschlossen, perforierte Tür, Tür rechts angeschlagen (3 Scharnierblöcke), Schwenkhebelgriff links",
+   "produkt": "is1-server",
+   "variante": "RAL 9005 (Foto)",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Farbe/Look",
+    "Scharnierlage (B)",
+    "Griffposition (B)"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-server-offen.webp",
+   "zeigt": "IS-1 Serverrack geöffnet, 19\"-Ebene sichtbar",
+   "produkt": "is1-server",
+   "variante": "offen",
+   "ansicht": "Front schräg offen",
+   "nutzbar_fuer": [
+    "Lochwinkel-Lage (B)",
+    "Türöffnung"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-netzwerk.webp",
+   "zeigt": "IS-1 Netzwerkrack mit Glastür und belüftetem Sockel (2 Schlitzbänder)",
+   "produkt": "is1-netzwerk",
+   "variante": "Glastür",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Glastür-Rahmenbreite (B)",
+    "Sockelschlitze (B)"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-netzwerk-offen.webp",
+   "zeigt": "IS-1 Netzwerkrack geöffnet",
+   "produkt": "is1-netzwerk",
+   "variante": "offen",
+   "ansicht": "Front schräg offen",
+   "nutzbar_fuer": [
+    "Innenansicht"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-colocation.webp",
+   "zeigt": "IS-1 Colocationrack, 3 übereinanderliegende Türen mit je eigenem Griff links, 2 Scharniere rechts",
+   "produkt": "is1-colo3",
+   "variante": "3 Abteile",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Abteil-Türteilung (B)"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-colocation-offen.webp",
+   "zeigt": "IS-1 Colocationrack geöffnet",
+   "produkt": "is1-colo3",
+   "variante": "offen",
+   "ansicht": "Front schräg offen",
+   "nutzbar_fuer": [
+    "Trennböden (B)"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-ip54.webp",
+   "zeigt": "IS-1 Schutzschrank IP54 mit geschlossenem Sockel",
+   "produkt": "is1-ip54",
+   "variante": "Glastür",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Sockel geschlossen (B)"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-ip54-offen.webp",
+   "zeigt": "IS-1 Schutzschrank IP54 geöffnet",
+   "produkt": "is1-ip54",
+   "variante": "offen",
+   "ansicht": "Front schräg offen",
+   "nutzbar_fuer": [
+    "Innenansicht"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-px.webp",
+   "zeigt": "PX Rack mit Glastür, rechts angeschlagen, Griff links",
+   "produkt": "px",
+   "variante": "Glastür",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Scharnierlage (B)",
+    "innenliegende Tür"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-px-offen.webp",
+   "zeigt": "PX Rack geöffnet, Tiefenträger mit Lochung sichtbar",
+   "produkt": "px",
+   "variante": "offen",
+   "ansicht": "Front schräg offen",
+   "nutzbar_fuer": [
+    "Tiefenträger (B)"
+   ]
+  },
+  {
+   "pfad": "schaefer-konfigurator-live/public/assets/img/fotos/rack-nt.webp",
+   "zeigt": "NT Box Wandgehäuse",
+   "produkt": "nt-box",
+   "variante": "Glastür",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Look"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p014.png",
+   "zeigt": "Maßzeichnung IS-1 (Vorder-/Seitenansicht/Draufsicht, Maßbuchstaben A–H)",
+   "produkt": "is1",
+   "variante": "alle",
+   "ansicht": "Zeichnung",
+   "nutzbar_fuer": [
+    "Maßkette A–H"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p015.png",
+   "zeigt": "Nomenklatur und Maßtabelle IS-1 (Tabelle 2024 verschoben)",
+   "produkt": "is1",
+   "variante": "alle",
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Nomenklatur",
+    "Breiten/Tiefen"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p053.png",
+   "zeigt": "PX Maßzeichnung: NB, NH, BF, TF, LB, Dachfelder (Bürsten-/Lüfterfeld), Fenster 404",
+   "produkt": "px",
+   "variante": "alle",
+   "ansicht": "Zeichnung",
+   "nutzbar_fuer": [
+    "PX-Maßkette",
+    "Dachausbrüche (schematisch)"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p066.png",
+   "zeigt": "NT Box vormontiert/Flat-Pack Tabelle",
+   "produkt": "nt-box",
+   "variante": "alle",
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Artikel/Maße"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p068.png",
+   "zeigt": "NT Box 3-teilig Tabelle",
+   "produkt": "nt-box-3teilig",
+   "variante": "alle",
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Artikel/Maße"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p070.png",
+   "zeigt": "NT Mini Rack Tabelle",
+   "produkt": "nt-mini-rack",
+   "variante": "Glas/perforiert",
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Artikel/Maße"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/IT_Rack_D_p072.png",
+   "zeigt": "NT Box Slimline Tabelle",
+   "produkt": "nt-slimline",
+   "variante": "4/6 HE",
+   "ansicht": "Tabelle",
+   "nutzbar_fuer": [
+    "Artikel/Maße"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/drawings/manual-sidecooler_cw-20220909_p021.png",
+   "zeigt": "Aufstellmaße IS-1 mit SideCooler: Rahmenbreite B 297–797, Fußabstand Y 234,5–734,5, Tiefe T/Z, Zuschläge Seitenwand/Trennwand, Maße 31,8 und 35,8",
+   "produkt": "is1",
+   "variante": "alle",
+   "ansicht": "Zeichnung",
+   "nutzbar_fuer": [
+    "Fußlage",
+    "Anreihmaß"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/abeab1d3d49e0de2.jpg",
+   "zeigt": "Hexagonallochung (Wabe) Nahaufnahme, RAL 9005 und 7035",
+   "produkt": "is1-tuer-belueftet",
+   "variante": "Wabe SW 6-6.7",
+   "ansicht": "Detail frontal",
+   "nutzbar_fuer": [
+    "Lochorientierung (B)",
+    "Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/9f7a698c9683620b.jpg",
+   "zeigt": "Wabenlochung Tür (Zubehörseite Türen), dünne Stege",
+   "produkt": "is1-tuer-belueftet",
+   "variante": "Wabe",
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Textur"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/71fe480eb56b7e0a.png",
+   "zeigt": "IS-1 19\"-Lochwinkel: Quadratlochung vorn, waagrechte Langlöcher seitlich, gedruckte HE-Zahlen beidseitig",
+   "produkt": "is1-lochwinkel",
+   "variante": "",
+   "ansicht": "Detail",
+   "nutzbar_fuer": [
+    "Lochwinkel-Modell (B)"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/8b69eca3882cd781.png",
+   "zeigt": "Erdungsset IS-1",
+   "produkt": "is1-erdungsset",
+   "variante": "",
+   "ansicht": "Produktbild",
+   "nutzbar_fuer": [
+    "Zubehör-Icon"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/e3b8ad3afc35f09f.png",
+   "zeigt": "PX Rack Gruppe (Netzwerk/Server)",
+   "produkt": "px",
+   "variante": "Glas/belüftet",
+   "ansicht": "Front schräg",
+   "nutzbar_fuer": [
+    "Look",
+    "Türarten"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/4330e7597d2d26ad.png",
+   "zeigt": "NT Box: Glastür (im Bild links angeschlagen – umsteckbar), rundes Schloss rechts, Seitenwand mit Schlitzreihen oben/unten und Rundlochfeld, Schlüssellochbohrungen in Rückwand, Kabelabfangschiene",
+   "produkt": "nt-box",
+   "variante": "Glastür",
+   "ansicht": "Front schräg offen",
+   "nutzbar_fuer": [
+    "NT-Modell (B)"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/6f5acc8c09cd0c20.png",
+   "zeigt": "NT Box Dach mit Bürstenschlitz",
+   "produkt": "nt-box",
+   "variante": "",
+   "ansicht": "Detail oben",
+   "nutzbar_fuer": [
+    "Kabeleinführung (B)"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/images/3f6887ce513a3039.png",
+   "zeigt": "Render (überbelichtet) Bodenrahmen/Dach – kaum auswertbar",
+   "produkt": "is1",
+   "variante": "",
+   "ansicht": "Render",
+   "nutzbar_fuer": [
+    "nicht nutzbar für Maße"
+   ]
+  },
+  {
+   "pfad": "RACK_COOLING_DIGITAL_LIBRARY/sources/pages/IT_Rack_D/",
+   "zeigt": "Katalogseiten IT_Rack_D als JPG 319x450 (zu klein zum Lesen)",
+   "produkt": "alle",
+   "variante": "",
+   "ansicht": "Seitenbilder",
+   "nutzbar_fuer": [
+    "Layout-Übersicht"
+   ]
+  }
+ ],
+ "fehlend": [
+  {
+   "was": "Datenblätter IS-1 Server-/Netzwerk-/IP54-/Colocation-Rack mit Maßzeichnungen",
+   "warum": "Profilquerschnitt, Ausbrüche, Scharnierlage fehlen",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Rack/serverrack_pdb201905.pdf; netzwerkrack_pdb201905.pdf; schutzschrank-ip54_pdb201905.pdf; colocation-rack_pdb201908.pdf"
+  },
+  {
+   "was": "Datenblätter PX Netzwerk-/Server-Rack, NT Box Flat-Pack, Montageanleitung NT Box",
+   "warum": "PX-Sockelhöhe, Füße, NT-Scharniere/Bohrbild",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Netzwerktechnik/px-netzwerkschrank_pdb201905.pdf; px-serverschrank_pdb201905.pdf; nt-box-flat-pack_pdb201905.pdf; montageanleitung-nt-box-it-201201de.pdf"
+  },
+  {
+   "was": "Checkliste Standardmontage Positionen",
+   "warum": "HE-Nullpunkt, Einbaupositionen",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Rack/Checkliste_Standardmontage_Positionen.pdf"
+  },
+  {
+   "was": "Katalogseiten als Bild in hoher Auflösung (Q1 S. 24–36, 55–61, 74/75)",
+   "warum": "Haken der NT-Kompatibilitätsmatrix, Express-Symbole, Zubehörfotos (Bibliothek enthält meist nur JP2, auf der VM nicht darstellbar)",
+   "url_oder_quelle": "produktwissen/quellen/seiten/ und quellen/pdfbilder/ (nur auf dem Mac)"
+  },
+  {
+   "was": "Fotos Scharnier/Drehachse IS-1 (Nahaufnahme), Rückansicht, Draufsicht Dach, Untersicht Bodenrahmen",
+   "warum": "Drehachse, Dachausbrüche, Bodenöffnung für 3D",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/de/angebot/rack/serverrack-is1/"
+  },
+  {
+   "was": "Fotos/Zeichnung IS-1 Sockelgestell",
+   "warum": "Aufbau und Maße",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/de/angebot/rack/is-1-sockelgestell/"
+  },
+  {
+   "was": "CAD-Daten (STEP) IS-1/PX/NT",
+   "warum": "exakte Geometrie statt Rekonstruktion",
+   "url_oder_quelle": "Hersteller auf Anfrage (keine öffentliche Quelle in den Registern)"
+  },
+  {
+   "was": "Fotos Colocation-Innenleben (Trennböden, Kabelkanäle)",
+   "warum": "Abteilaufbau",
+   "url_oder_quelle": "https://www.schaefer-it-systems.de/fileadmin/Redakteur/IT/PDFs_Mediathek/Datenblaetter/Rack/colocation-rack_pdb201908.pdf"
+  }
+ ]
+}
