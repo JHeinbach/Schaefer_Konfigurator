@@ -1,0 +1,53 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+13.2.2 Erste Inbetriebnahme
+Vor der ersten Inbetriebnahme des InRack DLCs muss die Einheit mit Wasser gefüllt sein, da die
+eingebauten Wasserpumpen im Sekundärkreis niemals trocken laufen dürfen.
+
+Zudem muss das mitgelieferte Regelventil „Belimo EPIV“ an der Anschlussbuchse (-XMV1)
+angeschlossen und verschraubt werden, die sich auf der Rückseite der Einheit befindet. (vgl. Kapitel
+12 Regelventil anschließen)
+
+1. Schalten Sie die Kühleinheit an beiden Netzschaltern auf Stellung „0“
+
+
+
+
+                                        Q1
+                                        Netzeinspei-
+                                        sung A
+
+                                                                       Feinsicherung
+                                                                       5x20mm
+                                                                       Max. 6A
+                                        Q2                             mittelträge
+
+                                        Netzeinspei-
+                                        sung B
+
+
+
+
+2. Verbinden Sie die Kühleinheit mit zwei Kaltgeräte Anschlusskabeln (Vorsicherung:10 A) an den
+   Netzeinspeisestellen.
+
+3. Schalten Sie die Kühleinheit an den Netzschaltern auf Stellung „1“
+
+Nachdem die Einheit eingeschaltet ist, bootet die Steuerung des Systems. Dies ist daran zu erkennen,
+dass die LED am Display rot leuchtet.
+Nach erfolgreichem Booten wird die Übersichtsseite (komplettes Strangschema), sowie eine dauerhaft
+leuchtende, grüne LED am Terminal angezeigt.
+
+Sollte die Steuerung mit angezeigten Fehlern hochgefahren sein, entnehmen Sie bitte den Fehlertext
+und lesen Sie das Kapitel 19 Fehlerbehebung.
+
+
+
+
+    25 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

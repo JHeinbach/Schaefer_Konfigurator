@@ -1,0 +1,31 @@
+Bedienungsanleitung
+Cooling – BackCooler
+
+
+                                             Schrader-Entleerungsventil.
+                                             Zum Entleeren Schutzkappe
+                                             entfernen.
+
+
+
+
+        Lufttrennung warmer / kalter Bereich
+Zur Anpassung der Lufttrennung, an die jeweiligen IT-Komponenten, ist diese verschiebbar. Die Abdichtung
+erfolgt mit speziellen Bürstenleisten, welche eine hohe Luftdichtigkeit garantieren. Dadurch kann der warme
+Bereich im Rack besonders klein gehalten werden und die Wärmeabstrahlung in den Raum wird auf ein
+Minimum reduziert.
+Die Lufttrennung wird auf den kürzesten Server (Blades) eingestellt.
+Die IT- Komponenten befinden sich zum größten Teil im kalten Rackbereich. Für Switche muss keine extra
+Luftführung vorgesehen werden, da sich diese sich ebenfalls im kalten Serverbereich befinden.
+
+
+Prinzipskizze:
+
+ Verschiebbare Lufttrennung.
+
+
+
+
+ Bürstenleisten zur
+ zusätzlichen Abdeckung
+

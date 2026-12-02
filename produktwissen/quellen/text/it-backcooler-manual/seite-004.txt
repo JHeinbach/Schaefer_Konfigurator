@@ -1,0 +1,54 @@
+Bedienungsanleitung
+Cooling – BackCooler
+     Sicherheit
+        Allgemeine Beschreibung
+
+Der BackCooler ist ein Hochleistungskühlgerät zur Kühlung von IT- Komponenten, ohne zusätzliche
+Ventilatoren.
+Durch den geringen luftseitigen Druckverlust ist eine besonders energiesparende Kühlung möglich. Die
+Wärme wird in unmittelbarer Nähe der Entstehung abgeführt, so dass der Raum nicht thermisch
+belastet wird.
+
+        Arbeitssicherheitssymbole
+Diese Anleitung enthält grundlegende Hinweise, die bei der Installation, dem Betrieb und der Wartung
+des Geräts zwingend beachtet werden müssen. Daher müssen Installateure und Fachpersonal/
+Fachbenutzer diese Hinweise vor dem Aufbau und der Inbetriebnahme des Gerätes lesen und
+befolgen.
+
+
+
+                  Lesen Sie alle Informationen in dieser Anleitung sorgfältig durch und achten Sie
+                  besonders auf die links mit dem Symbol markierten Regeln. Die Nichtbeachtung
+                  dieser Regeln kann zu Sach- und Personenschäden sowie zu Schäden an der
+                  Umgebung und dem Gerät führen.
+
+
+ Der Hersteller haftet weder für den fehlerhaften Umgang mit dem Klimagerät noch für nicht
+ genehmigte Änderungen und die Nichtbeachtung von Hinweisen in dieser Anleitung .
+
+
+
+
+                  Der Betreiber muss diese Anleitung aufbewahren und dem jeweiligen Personal für
+                  Installation, Inbetriebnahme, Nutzung und Wartung zur Verfügung stellen.
+
+
+
+
+                  Gefahrenstelle! Sicherheitshinweis! Achtung!
+
+
+
+
+                  Achtung! Gefahr durch elektrische Spannung und Strom!
+
+
+
+
+                  Vorsicht! Heiße Oberfläche, Verbrennungsgefahr!
+
+
+
+
+                  Vorsicht! Drehende Teile!
+

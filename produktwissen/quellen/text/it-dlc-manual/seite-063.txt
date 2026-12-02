@@ -1,0 +1,44 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+Fehler in Fehlerliste       Beschreibung                        Mögliche Ursache und Abhilfe
+                                                                    -    Anlage neu starten
+
+Fühlerbruch                 Es wurde ein Fühlerbruch                -    Fühler auf Quetschungen überprüfen und ggf.
+Taupunkt                    erkannt                                      austauschen.
+                                                                    -    Anlage neu starten
+Fühlerbruch Temp            Es wurde ein Fühlerbruch                -    Fühler auf Quetschungen überprüfen und ggf.
+Sensor Zulauf Server
+                            erkannt                                      austauschen.
+B8
+                                                                    -    Anlage neu starten
+Netz "A" prüfen             Es ist kein A-Netz                      -    Netz A an Einspeisung anschließen
+                            angeschlossen, Q1                       -    Q1 einschalten
+                            ausgeschaltet oder Netzausfall          -    Netzausfall beseitigen
+
+Netz "B" prüfen             Es ist kein B-Netz                      -    Netz B an Einspeisung anschließen
+                            angeschlossen, Q2                       -    Q2 einschalten
+                            ausgeschaltet oder Netzausfall          -    Netzausfall beseitigen
+                                                                    -    Melderelais im Inneren der Steuereinheit
+                                                                         prüfen
+Netztransfer A zu B         Es ist kein A-Netz                      -    Netz A an Einspeisung anschließen
+                            angeschlossen, Q1                       -    Q1 einschalten
+                            ausgeschaltet oder Netzausfall          -    Netzausfall beseitigen
+                            Netz A
+Netzumschaltung             Es wurde ein Zustand
+illegaler Zustand
+                            detektiert, der nicht                   -    Bitte Kundenservice verständigen.
+                            zugelassen ist.
+Leckage Sensor              Es wurde Wasser am                      -    Es ist zu überprüfen, ob eine Leckage in der
+                            Leckage-Sensor erkannt                       Hydraulikbox vorliegt.
+                                                                    -    Auf Kondensat prüfen
+
+
+
+
+   63 von 64                           SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                           Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

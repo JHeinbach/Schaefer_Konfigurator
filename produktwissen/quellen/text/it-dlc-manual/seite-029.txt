@@ -1,0 +1,28 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+13.4.4 Potentialfreie Ausgänge
+Über diese potentialfreien Ausgänge können einzelne vordefinierte Meldesignale über den
+Schließerkontakt abgefragt werden. Es sind insgesamt vier Schließerkontakte vorhanden, die
+Indexzahlen zugeordnet sind, die wiederum über die Steuerung gewählt werden können.
+
+ Kontaktpaar                                            Ausgang
+ 1,2                                                    Index 0
+ 3,4                                                    Index 1
+ 5,6                                                    Index 2
+ 7,8                                                    Index 3
+
+
+
+
+    Schauen Sie zur Konfiguration der Ausgänge auch ins Kapitel 16.6.3 I/O Konfiguration.
+
+
+
+
+   29 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

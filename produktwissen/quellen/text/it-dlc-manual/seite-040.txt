@@ -1,0 +1,40 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.1.4 Infobildschirm
+
+Durch Auswahl des Buttons        gelangt man in den Informationsbildschirm.
+Hier können die folgenden Daten ausgelesen werden:
+
+ Wert                                     Beschreibung
+ SW-Version                               Aktuelle Softwareversion der Steuerung
+ LZS-Version                              Aktuelles Laufzeitsystem
+ Kernel-Version                           Aktuelle Kernelversion
+ Bootloaderversion                        Aktuelle Bootloaderversion
+ IP-Adresse                               Aktuelle IP-Adresse des Systems
+                                          Aktuelle Seriennummer des Terminals
+ Seriennummer Terminal
+                                          (nötig bei Nachbestellung BACnet IP)
+
+
+
+16.2 Benutzereinstellungen
+
+16.2.1 Systemanmeldung
+Damit im Betrieb Einstellungen vorgenommen werden können, wie z.B. Alarmierungsgrenzwerte,
+Sollwerte oder LAN-Einstellungen, müssen Sie sich im System anmelden.
+
+
+ Rufen Sie im Hauptmenü die Anmeldung über                   auf
+
+ Geben Sie im folgenden Fenster den Benutzernamen und Kennwort ein
+
+
+
+
+   40 von 64                        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

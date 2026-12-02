@@ -1,0 +1,18 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+       Es wird generell der Einsatz eines Schmutzfängers mit Siebweite < 0,8mm im
+       Primärvorlauf empfohlen, um eventuelle Störungen am Plattenwärmetauscher zu
+       vermeiden.
+       Zur unterbrechungsfreien Wartung empfehlen wir einen zweiten Schmutzfänger als
+       Bypassstrecke.
+
+
+
+
+   18 von 64                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

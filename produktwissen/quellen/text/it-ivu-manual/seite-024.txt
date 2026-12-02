@@ -1,0 +1,55 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+         Maximale Ventilatorendrehzahl im Fehlerfall
+                  HINWEIS
+
+                  Die Funktion Alarm_Max sollte standardmäßig immer aktiviert sein und nur bei
+                  einer Fehleranalyse deaktiviert werden.
+
+    1. Zum Bildschirm „Betriebsparameter“ navigieren (siehe Abschnitt 7.2).
+    2. Mit der Taste ALT in den Modus „Bearbeiten“ wechseln.
+
+
+
+
+    3. Einstellungen für die maximale Ventilatorendrehzahl im Fehlerfall bearbeiten. Es gibt folgende
+       Optionen:
+           a. Alarm_Max eingeschaltet (Häkchen gesetzt): Die Ventilatordrehzahl wird im Fehlerfall
+                auf 100 % gesetzt.
+           b. Alarm_Max ausgeschaltet (kein Häkchen gesetzt): Die Ventilatordrehzahl wird im
+                Fehlerfall nicht auf 100 % gesetzt.
+    2. Einstellungen mit der Taste OK speichern.
+
+         Sollwert für Strömungsgeschwindigkeit einstellen
+Im Automatikbetrieb
+
+Im Automatikbetrieb wird die Lüfterdrehzahl so eingeregelt, dass sich am Strömungssensor in der
+Luftschottung (Kalt/Warm-Trennung) die unter dem Menüdisplay Betriebsparameter vorgegebene
+Luftstromgeschwindigkeit (im Beispiel oben +1,5m/s) einstellt.
+
+Durch die Einhaltung dieser Geschwindigkeit werden die optimalen Druckverhältnisse im Rack
+sichergestellt und es kommt nicht zu einer unerwünschten Rückströmung von warmer Luft bzw.
+Serverabluft in den Zuluftbereich der Server.
+
+Im manuellen Betrieb
+
+Voraussetzung
+
+    •    Der Startbildschirm wird angezeigt.
+Ablauf
+
+    1. Taste v betätigen, um den Bildschirm mit den Betriebsparametern zu öffnen.
+    2. Mit den Tasten < und > den Wert unter Strömung_soll anpassen. Der Wert muss positiv sein.
+       Es gibt folgende Optionen:
+           a. Wert verringen: Die Ventilatordrehzahl sinkt
+           b. Wert erhöhen: Die Ventilatordrehzahl steigt
+    3. Eingestellte Optionen mit der Taste OK speichern.
+    4. Über die Taste ESC zum Starbildschirm zurückkehren.
+
+
+
+
+ Seite 24 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

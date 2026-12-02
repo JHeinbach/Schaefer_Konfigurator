@@ -1,0 +1,49 @@
+Bedienungsanleitung
+Cooling – BackCooler
+BackCooler 800 x 2000/2200 mm:
+
+
+ Technische Daten
+ Kühlung
+ Nennkühlleistung *
+                                          30 kW
+ (Vorlauf:15°C/Rücklauf:21°C)
+ Kaltwasservolumenstrom *                 4,7 m³/h
+ Kühlmedium                               Wasser oder Wasser-Glykol Gemisch bis 33%
+ Wasserseitiger Druckverlust *            20 KPa
+ Max. Betriebsdruck                       10 bar
+ Max. Luftvolumenstrom *                  6.000 m³/h
+ Max. Raumfeuchte                         8 g/kg tr. Luft
+ Anschluss Kaltwasser                     1 ¼“
+ Abmessungen und Gewicht
+ Breite                                   120 mm
+ Tiefe                                    800 mm
+ Höhe                                     2000/2200 mm
+ Gewicht                                  55 kg
+
+*In Abhängigkeit von der Kundenspezifischen Auslegung
+
+
+BackCooler 700 x 2000/2200 mm:
+
+
+ Technische Daten
+ Kühlung
+ Nennkühlleistung *
+                                          23 kW
+ (Vorlauf:15°C/Rücklauf:21°C)
+ Kaltwasservolumenstrom *                 3,6 m³/h
+ Kühlmedium                               Wasser oder Wasser-Glykol Gemisch bis 33%
+ Wasserseitiger Druckverlust *            18 KPa
+ Max. Betriebsdruck                       10 bar
+ Max. Luftvolumenstrom *                  5000 m³/h
+ Max. Raumfeuchte                         8 g/kg tr. Luft
+ Anschluss Kaltwasser                     1 ¼“
+ Abmessungen und Gewicht
+ Breite                                   120 mm
+ Tiefe                                    700 mm
+ Höhe                                     2000/2200 mm
+ Gewicht                                  54 kg
+
+*In Abhängigkeit von der Kundenspezifischen Auslegung
+

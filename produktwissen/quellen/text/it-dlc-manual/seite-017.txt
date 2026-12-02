@@ -1,0 +1,64 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+5 Anforderungen an die Wasserqualität
+               Zur sicheren Funktion vom iQdata InRack DLC muss das Kühlwasser in einer
+               abgestimmten Wassermenge, Temperatur und Druck vorliegen. Die Wasserqualität
+               muss der Richtlinie BTGA/VDI6044 entsprechen oder u.s. Tabelle folgen.
+
+       Die Anforderungen an die primärseitige Wasserqualität stellen sich neben den im Anhang
+       dargestellten Daten wie folgt dar:
+
+       Um eine maximale Lebensdauer der Anlage sicherzustellen, muss das zugeführte Kühlwasser
+       der Kühlwasserrichtlinie BTGA / VDI6044 entsprechen. Das verwendete Kühlwasser muss
+       weich genug sein, um Ablagerungen zu verhindern, darf aber auch nicht zu weich sein, da
+       dies zur Korrosion der Anlage führen würde.
+
+       Die folgende Tabelle enthält die wichtigsten Verunreinigungen sowie die Verfahren zu ihrer
+       Beseitigung:
+
+          Verschmutzung des Wassers                Beseitigungsverfahren
+          Mechanische Verunreinigungen             Filtern des Wassers
+          (dp > 0,8 mm)
+          Übermäßige Härte                         Weichmachen des Wassers durch Ionenaustausch
+          Mäßiger Gehalt an mechanischen           Beigabe von Dispergier- oder Stabilisierungsmitteln
+          Verunreinigungen und
+          Härtebildnern
+          Mäßiger Gehalt an chemischen             Beigabe von Passivierungsmitteln und Hemmstoffen
+          Verunreinigungen
+          Biologische Verunreinigungen             Beigabe von Bioziden
+          (Bakterien und Algen)
+
+       Es wird empfohlen, so weit wie möglich die folgenden hydrologischen Daten zu erreichen:
+
+          Hydrologische Daten
+          Wasserinhaltsstoff und            Einheit      Werte (für kupfergelötete Rohre)
+          Kennwerte
+          pH-Wert                                        7 – 9 (unter Beachtung des SI-Indexes)
+          Sättigungs-Index SI                            -0,2 < 0 < 0,2
+          (delta pH-Wert)
+          Gesamthärte                       °dH          6 - 15
+          Leitfähigkeit                     μS/cm        10...500
+          Abfilterbare Stoffe               mg/l         <30
+          Chloride                          mg/kg        <100
+                                                         oberhalb 100°C sind keine Chloride zulässig
+          Freies Chlor                      mg/l         <0,5
+          Schwefelwasserstoff (H2S)         mg/l         <0,05
+          Ammoniak (NH3/NH4+ )              mg/l         <2
+          Sulfat                            mg/l         <100
+          Hydrogenkarbonat                  mg/l         <300
+          Hydrogenkarbonat / Sulfat         mg/l         >1,0
+          Sulfid                            mg/l         <1
+          Nitrat                            mg/l         <100
+          Nitrit                            mg/l         <0,1
+          Eisen                             mg/l         <0,2
+          Mangan                            mg/l         <0,1
+          Freie aggressive Kohlensäure      mg/l         <20
+
+         Max. Konzentration Frostschutzmittel (Glykol) 35%
+   17 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

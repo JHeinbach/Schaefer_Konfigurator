@@ -1,0 +1,65 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+         Technische Daten
+Die nachfolgenden Informationen beschreiben die wichtigsten Spezifikationen des Gesamtprodukts.
+
+         SCHÄFER IT-Systems Inside Ventilation Unit
+ Technische Daten
+ Gehäuse
+ Abmessungen,                                                               Maße Inside Ventilation Unit,
+                                      Nennmaß Rack, H x B (mm)
+ entsprechend BackCooler-Größe:                                             H x B x T (mm)
+ Art. Nr. 506020600                                2000 x 600                         1.702 x 403 x 153
+ Art. Nr. 506020700                                2000 x 700                         1.702 x 503 x 153
+ Art. Nr. 506020800                                2000 x 800                         1.702 x 603 x 153
+ Art. Nr. 506022600                                2200 x 600                         1.902 x 403 x 153
+ Art. Nr. 506022700                                2200 x 700                         1.902 x 503 x 153
+ Art. Nr. 506022800                                2200 x 800                         1.902 x 603 x 153
+ Gewicht                                                                                    20 kg
+ Kühlung
+                                      4 Stück EC-Axialventilatoren, stufenlos regelbar,
+ Ventilatoren
+                                      jeweils 1125 m³/h bei Δp = 100 Pa
+ Luftvolumenstrom max.                4500 m³/h
+ Lärmemission                         76 dB(A)
+ Elektronik
+ Netzanschluss                        1 ph-230 V / 50 Hz
+                                      C14 Einbaustecker (gemäß IEC 60320) inkl. Auszugsicherungsbügel
+ Leistungsaufnahme max.               570 W
+ Vorsicherung                         10 A
+ Steuerspannung                       24 V
+ Schutzgrad                           IP20
+ Sensoren
+ Bidirektionaler Luftstromsensor      Messung der Strömungsgeschwindigkeit wN von Luft
+                                      Messbereich: -2,5…0…+2,5 m/s
+                                      Messgenauigkeit: ±5% v. Mw. + (1 % v. MBE; min. 0,05 m/s)
+                                      Anschluss über Rundsteckverbinder
+ Externe Schnittstellen
+ Potentialfreier Ausgang               Sammelstörmeldung bei:
+                                           -     Ventilatorstörung
+                                           -     Kabelbruch am Luftstromsensor
+                                           -     Ausfall der Regelung
+                                       Die Störung wird zusätzlich am Display in Rot angezeigt. Dort lässt sich die
+                                       vorhandene Strömungsgeschwindigkeit ablesen und die Nummer des
+                                       defekten Ventilators wird angezeigt.
+ Elektrischer Anschluss                Einbaustecker inkl. Auszugssicherung
+ Digitaler Ausgang                     3-polig, potentialfrei
+ Anschluss für bidirektionalen         Rundstecker
+ Luftstromsensor
+
+Tabelle 1: Technische Daten der Inside Ventilation Unit
+
+         Umgebungsbedingungen
+ Umgebungsbedingung                         Wert
+ Umgebungstemperatur                        -25 °C bis 60°C
+ Relative Luftfeuchte                       max. 80 % (nicht kondensierend)
+ Einsatzbereich                             Innenbereich
+
+Tabelle 2: Umgebungsbedingungen der Inside Ventilation Unit
+
+
+ Seite 12 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

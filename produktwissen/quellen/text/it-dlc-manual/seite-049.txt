@@ -1,0 +1,33 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.6.1 SNMP
+Über SNMP können relevante Daten aus dem System ausgelesen und gesetzt werden.
+
+
+Mit Klick auf den Button      gelangen Sie in das Konfigurationsfenster.
+Hier können die benötigten Varianten von SNMP aktiviert und die Zugriffseinstellungen angepasst
+werden.
+
+16.6.1.1 Allgemeine Parameter
+In den allgemeinen Parametern können Sie die Beschreibung und den Standort, sowie den
+zuständigen Kontakt hinterlegen. Diese Werte können dann per SNMP get (siehe Liste MIB-
+Dateistruktur) ausgelesen werden.
+
+
+
+
+16.6.1.2 SNMP V2 einrichten
+Um SNMP V2 zu aktivieren, wechseln Sie per Druck auf die Pfeile in das Fenster. Aktivieren Sie das
+Protokoll und vergeben Sie die Community Strings mit der Sie die Werte auslesen oder schreiben
+wollen (siehe Liste MIB-Dateistruktur).
+
+
+
+
+   49 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

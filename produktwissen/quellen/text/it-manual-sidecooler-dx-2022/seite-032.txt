@@ -1,0 +1,47 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+
+
+
+ Gefahr!
+ Während des Startvorgangs laufen alle Lüfter mit 100% Maximaldrehzahl
+ Es dürfen keine Fremdkörper in den Schutzgittern sich befinden.
+
+
+
+
+ Hauptschalter Q1 einschalten
+ Hauptschalter Q2 (wenn vorhanden) einschalten
+ Sicherungen F1 – F5 einschalten
+
+
+ Nach erfolgtem Einschalten des Sidecooler startet die Steuerung. Während des Startvorgangs leuchtet
+ die LED am Terminal rot. Sobald die Steuerung betriebsbereit ist, leuchtet die LED dauerhaft grün.
+
+ Die Regelung beginnt mit Ihrem Startvorgang und die Lüfter des Gerätes fahren im Notlauf auf 100%
+ der Maximalgeschwindigkeit hoch.
+
+
+
+
+                                                                                                Modbus RTU
+
+                                                                                                (RS485 /
+                                                                                                DSUB 9)
+                                                     Ethernet Switch
+
+                                                Trafo Aktoren etc.
+
+                                           Trafo Steuerung + PAC
+
+                                       Sicherung Lüfter 5+6
+
+                                  Sicherung Lüfter 3+4
+
+                              Sicherung Lüfter 1+2
+
+
+    32 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,41 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+16.6.4 Sensorkalibrierung (nur Servicelevel)
+In der Sensorkalibrierung besteht die Möglichkeit, Abweichungen der Sensormesswerte zu einem
+Referenzwert zu korrigieren, indem Ausgleichswerte eingegeben werden.
+
+
+
+
+     Anpassungen an dieser Stelle können zu ungewollten Verhalten der Regelung führen.
+       Daher sind diese Einstellungen nur durch eine Fachkraft vorzunehmen und nur auf
+                                   „Servicelevel“ änderbar.
+
+
+
+In den Bereich der Sensorkalibrierung gelangen Sie durch Betätigen des Buttons                    .
+
+
+
+
+Mit Drücken auf die zu den jeweiligen Fühlern gehörenden Wertfelder kann jeder einzelne
+Korrekturfaktor geändert werden.
+
+Durch Drücken auf      und      kann zwischen den Sensorarten (Temperatur, Druck und
+Durchfluss/Taupunkt) gewechselt werden.
+Im Auslieferungszustand stehen alle Werte auf „0“, da keine Korrektur nötig ist.
+
+Auch hier gibt es, aufgrund der verschiedenen, eingesetzten Komponenten in den beiden
+Bauartvarianten, einen Unterschied in der Darstellung:
+
+
+
+
+    54 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

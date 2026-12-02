@@ -1,0 +1,32 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+
+17 Ändern der Sprache
+Die Sprache kann für das Terminal sowie für den Webzugriff geändert werden.
+
+Hierbei ist zu beachten, dass bei einer Sprachumstellung am Terminal die Sprache im Web nicht mit
+umgestellt wird. Umgekehrt ist dies genauso der Fall.
+
+17.1 Sprache Umstellen für Webansicht
+Um die Sprache in der Webansicht umzustellen, geben Sie die IP-Adresse im Browser ein. Im
+Anmeldebildschirm können Sie durch Klicken auf eine der beiden Flaggen die Sprache wechseln.
+
+
+
+
+17.2 Sprache umstellen für Terminalansicht
+Um die Sprache am Terminal umzustellen, melden Sie sich bitte als ein beliebiger Benutzer an.
+
+Klicken Sie auf eine der beiden Flaggen in der oberen rechten Ecke, um die Sprache zu wählen.
+
+
+
+
+   56 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

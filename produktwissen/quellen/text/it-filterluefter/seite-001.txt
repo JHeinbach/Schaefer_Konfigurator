@@ -1,0 +1,46 @@
+PRODUKTDATENBLATT
+
+Filterlüfter und Austrittsfilter
+iQdata Rack – Zubehör
+
+
+
+
+ Technische Daten:
+ Material                                Kunststoff, UL94 V0
+ Farbe                                   Pulverbeschichtet, RAL 7035
+
+
+ Lieferumfang
+ 1x      Filterlüfter
+ 1x      Adapterkabel auf C13
+ 1x      Montagematerial
+
+
+ Artikel-Nr.:
+ Artikel-Nr.                                         7680000                           7680500
+ Abmessungen H x B x T in mm                         148 x 148 x 64,5                  250 x 250 x 126
+ Betriebsspannung                                    230 V 50/60 Hz                    230 V 50/60 Hz
+ Stromaufnahme in A                                  0,11                              0,3
+ Leistungsaufnahme in W                              19/18                             45/39
+ Drehzahl in UPM                                     2650/3100                         2760/3030
+ Temperaturbereich in °C                             -10 bis +50                       -10 bis +50
+ Lebensdauer in h                                    27500                             40000
+ Schallpegel in db(A)                                42                                52
+ Luftfördermenge freiblasend in m³/h                 63                                250
+ Staubabsorbation (10 µm)                            85 %                              85 %
+ Zulassungen                                         CE / UL / CSA                     CE / UL / CSA
+g
+Austrittsfilter
+
+ Artikel-Nr.:
+ Artikel-Nr.                                         7681000                           7681500
+ Abmessungen H x B in mm                             148 x 148                         250 x 250
+
+
+
+                              SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+               Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                 Stand: 21.03.2019 (technische Änderungen vorbehalten)
+                                                                                                           Seite 1 von 1
+

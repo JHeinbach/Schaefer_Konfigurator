@@ -1,0 +1,26 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.6.1.3 SNMP V3 einrichten
+Um SNMP V3 zu aktivieren, wechseln Sie per Druck auf die Pfeile in das Fenster. Aktivieren Sie das
+Protokoll. Bei SNMP V3 können Sie zudem die gewünschten Parameter zur Verschlüsselung und
+Authentifizierung angeben.
+
+
+
+
+16.6.1.4 SNMP Trap V2/3 einrichten
+Um SNMP Trap V2/3 zu aktivieren wechseln Sie per Druck auf die Pfeile in das Fenster. Aktivieren
+Sie das gewünschte Protokoll und geben Sie die IP des Trap-Receivers an. Bei SNMP Trap V2/3
+können Sie zudem die gewünschten Parameter zur Verschlüsselung und Authentifizierung angeben,
+wenn V3 ausgewählt ist.
+
+
+
+
+   50 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

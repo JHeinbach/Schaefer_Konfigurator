@@ -1,0 +1,64 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Sicherheit
+ Allgemeine Beschreibung
+ Der Sidecooler ist ein Hochleistungskühlgerät zur Kühlung von IT- Komponenten in verschiedenen
+ Leistungsbereichen bis zu einer Wärmelast von 28 kW. Mit dem Sidecooler ist ein geschlossener,
+ hybrider oder offener Betrieb möglich. Durch zwei V-Förmig angeordnete Verdampfer, welche
+ miteinander verbunden sind, hat der Sidecooler einen sehr geringen luftseitigen Druckverlust.
+ Somit ist ein besonders energiesparender Betrieb möglich.
+
+ Die Kältemittelleitungen werden von unten (optional von oben) in den Sidecooler eingeführt. Zur
+ entsprechenden Leistungsgröße, des Sidecooler ist immer die dazugehörige Außeneinheit vorzusehen.
+
+ Die Außeneinheit, welche bauseitig mit Spannung versorgt werden muss, wird mit dem Sidecooler über
+ Kältemittelleitungen und einer Steuerungsleitung (bauseits zu verlegen) verbunden.
+
+ Arbeitssicherheitssymbole
+ Diese Anleitung enthält grundlegende Hinweise, die bei der Installation, dem Betrieb und der Wartung
+ des Geräts zwingend beachtet werden müssen. Daher müssen Installateure und
+ Fachpersonal/Fachbenutzer diese Hinweise vor dem Aufbau und der Inbetriebnahme des Geräts lesen
+ und befolgen.
+
+
+
+                  Lesen Sie alle Informationen in dieser Anleitung sorgfältig durch und achten Sie
+                  besonders auf die links mit dem Symbol markierten Regeln. Die Nichtbeachtung
+                  dieser Regeln kann zu Sach- und Personenschäden sowie zu Schäden an der
+                  Umgebung und dem Gerät führen.
+
+
+  Der Hersteller haftet weder für den fehlerhaften Umgang mit dem Klimagerät noch für nicht
+  genehmigte Änderungen und die Nichtbeachtung von Hinweisen in dieser Anleitung .
+
+
+
+
+                  Der Kunde muss diese Anleitung aufbewahren und dem jeweiligen Personal
+                  für Installation, Inbetriebnahme, Nutzung und Wartung zur Verfügung stellen.
+
+
+
+
+                  Gefahrenstelle! Sicherheitshinweis! Achtung!
+
+
+
+
+                  Achtung! Gefahr durch elektrische Spannung und Strom
+
+
+
+
+                  Vorsicht! Heiße Oberfläche, Verbrennungsgefahr
+
+
+
+
+                  Vorsicht! Drehende Teile
+
+
+    6 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

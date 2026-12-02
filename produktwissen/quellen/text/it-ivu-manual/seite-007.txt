@@ -1,0 +1,60 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+        Kennzeichnungen am Produkt und seinen Komponenten
+An dem Produkt sind Kennzeichnungen angebracht, die Informationen zum sicheren Umgang mit dem
+Produkt liefern und vor Gefährdungen warnen. Die Kennzeichnungen müssen über die gesamte
+Lebensdauer des Produkts in gut lesbarem Zustand gehalten und bei Beschädigungen umgehend
+ersetzt werden.
+
+Typenschild
+
+An dem Produkt ist an gut sichtbarer Stelle ein Typenschild angebracht. Das Typenschild enthält
+mindestens die folgenden Angaben:
+
+    •   Der Firmenname und die vollständige Anschrift des Herstellers
+    •   Die Bezeichnung, Seriennummer, Artikelnummer des Produkts
+    •   Die wichtigsten technischen Daten
+Hinweisschild
+
+                                  Hinweisschild: „ACHTUNG! Bei ausgeschaltetem Hauptschalter
+                                  unter Spannung“
+                                  Position: Anschluss Stromversorgung an der linken Außenseite der
+                                  Inside Ventilation Unit
+
+
+        Darstellung von Warnhinweisen in dieser Betriebsanleitung
+Warnhinweise sind mit dem allgemeinen Warnzeichen, einem Signalwort, wo erforderlich einer
+Gefährdungsbeschreibung sowie Maßnahmen zur Vermeidung der Gefährdung versehen.
+
+                 GEFAHR
+                 Dieses Symbol kennzeichnet eine unmittelbar drohende Gefahr für das Leben und die
+                 Gesundheit von Personen.
+                 Das Nichtbeachten dieser Hinweise hat schwere Gesundheitsschädigungen bis hin
+                 zu lebensgefährlichen Verletzungen zur Folge.
+                 WARNUNG
+                 Dieses Symbol kennzeichnet eine möglicherweise drohende Gefahr für das Leben
+                 und die Gesundheit von Personen.
+                 Das Nichtbeachten dieser Hinweise kann schwere Gesundheitsschädigungen bis hin
+                 zu lebensgefährlichen Verletzungen zur Folge haben.
+                 VORSICHT
+                 Dieses Symbol kennzeichnet eine möglicherweise gefährliche Situation.
+                 Das Nichtbeachten dieser Hinweise kann Verletzungen zur Folge haben oder zu
+                 Sachbeschädigungen führen.
+
+                 HINWEIS
+                 Dieses Symbol gibt wichtige Hinweise für den sachgerechten Umgang mit dem
+                 Produkt.
+                 Das Nichtbeachten dieser Hinweise kann Sachschäden zur Folge haben.
+
+
+An geeigneten Stellen dieser Bedienungsanleitung kann das allgemeine Warnzeichen durch ein
+spezifischeres Warnzeichen ersetzt oder weiterführende Gefährdungs- und Gebotszeichen verwendet
+werden.
+
+
+
+
+ Seite 7 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,57 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+
+
+ Gewichtstabelle Sidecooler
+
+
+                                                           Gewicht [kg]
+     Bautiefe
+                                 Bauhöhe 2.000mm                                Bauhöhe 2.200mm
+                             Ohne                                          Ohne
+                                              Mit Ventilatoren                                 Mit Ventilatoren
+    1.000 mm               Ventilatoren                                  Ventilatoren
+                              145                   158                     160                       175
+    1.200 mm                   155                  168                       167                     182
+
+    Sondertiefe                  -                   -                         -                        -
+
+
+
+ Anschlüsse der Kältemittelleitungen
+                Achtung!
+                Die Geräte erfordern einen Kondensat Anschluss. Dieser kann von unten oder von oben
+                (zusätzlich Kondensatpumpe erforderlich) erfolgen. Die Flüssig- und Gasleitung darf nur
+                von ausreichend qualifizierten Personen an das Außengerät angeschlossen werden.
+
+                Achtung!
+                Die Herstellung der Kältemittelanschlüsse beinhaltet die folgenden Arbeitsschritte:
+                1. Auswahl und Verlegung der Rohrleitungen.
+                2. Schließen des Kreislaufs und Prüfung der Dichtung.
+                3. Vakuum erstellen.
+                4. Zusätzlich Kühlmittel nachfüllen.
+
+                Info!
+                Entsprechend der EN 378 werden Kältemittel in gesundheits-und sicherheitsbezogene
+                Gruppeneingeteilt: R410A gehört zur Gruppe L1 (nicht brennbar nicht toxisch
+
+
+
+
+         Flüssigkeitsleitung
+         (mit der kleineren
+         Venturidüse)
+
+
+
+         Gasleitung
+         (mit der größeren
+         Venturidüse)
+
+
+
+
+   26 von 100                                                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                            Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

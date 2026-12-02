@@ -1,0 +1,61 @@
+Bedienungsanleitung
+Cooling – BackCooler
+                Info!
+                Für die Notkühlung der IT-Komponenten über die Raumluft bei Ausfall der Kühlung kann
+                eine automatische Türnotöffnung auf Anfrage angeboten werden.
+
+
+
+
+  Übersicht und Abmessungen
+                                             ,,,, ,, "" j                                 ~ • 1' -
+
+
+
+
+                                          934,5/1134,5
+
+                 1                                                              1
+
+
+
+
+           -   -~.                           ...
+                                                            ~
+                                                                        ~           ~
+                                                                                    ..,              •
+                                                                    -
+
+    "'                                                                                                   >D
+
+
+
+
+    .J.                                                                                                  .,.;
+                                                                                                         0
+    ,...
+    ...                                                                                                  CO
+
+
+
+
+                                                                    -
+
+                                                                                          -"'~)
+                                                                                          □~-[
+           -    .,                                                          !.
+                                            . ..                            . ,,
+                                                                            '
+                                                                            '
+Schematische Integration BackCooler
+
+                                                            Rack
+
+                     BackCooler
+
+
+
+
+                                                                    Verschiebbare
+                                                                     Lufttrennung
+

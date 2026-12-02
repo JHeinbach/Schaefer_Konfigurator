@@ -1,0 +1,45 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.5 Regelungsparameter
+
+
+         Eine falsche Parametrierung kann zu ungewolltem Regelungsverhalten führen.
+       Bei Änderungen der Parameter muss in sehr kleinen Schritten vorgegangen werden.
+         Änderungen sollten nur von qualifiziertem Fachpersonal vorgenommen werden.
+
+
+
+
+     Die folgenden Einstellungen können nur mit dem Benutzerlevel „Service“ vorgenommen
+                                           werden.
+
+
+
+Klicken Sie im Menü Maschinenkonfiguration auf den Button                      um in das Fenster zur
+Konfiguration der Regler zu gelangen:
+
+ Variante        Darstellung
+
+
+
+
+ 2
+
+
+
+
+Hier sind alle Regler dargestellt, die konfiguriert werden können. Die Regler entsprechen den zuvor
+schon in Kapitel 15 Funktionsweise der Regelung genannten Regelstrecken.
+
+
+
+
+Daher folgt eine allgemeine Beschreibung.
+
+     47 von 64                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                            Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,25 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.1.2 Anzeige aktueller Alarmliste
+
+Sobald ein Fehler im System erkannt worden ist, kann dieser durch Klick auf                  angezeigt
+werden.
+
+
+
+
+Es werden alle anstehenden Alarme mit der Zeit des Eintretens angezeigt.
+Bereits aufgehobene Alarme werden mit einer „Geht“-Zeit angezeigt.
+Alle Alarme können über „USER ERROR RESET“ zurückgesetzt werden, wenn die Fehler nicht mehr
+vorliegen.
+
+
+
+
+   37 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

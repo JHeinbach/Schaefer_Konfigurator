@@ -1,0 +1,54 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+12 Regelventil anschließen
+Schließen Sie das primäre Regelventil auf der Rückseite des InRack DLCs mit Hilfe des M12
+Rundsteckverbinders an. Drehen Sie dazu den Stecker und die Buchse an den Rändelmuttern so
+lange zusammen, bis Sie ein leichtes Rasten verspüren.
+Die Verbindung ist nun gegeben.
+
+Das Regelventil wird im primären Kaltwasservorlauf (extern) verbaut, dabei ist die auf dem Ventil
+angegebene Fließrichtung zu beachten.
+
+Integriert im Regelventil ist ein Volumenstrommessgerät, welches den aktuellen Volumenstrom über
+Ultraschall erfasst und an die Steuerung weiterleitet. Um die spezifizierte Messgenauigkeit zu
+erreichen, ist eine Beruhigungstrecke bzw. Einlaufstrecke in Flussrichtung vor dem Durchflusssensor
+vorzusehen. Diese muss mindestens 5 x DN betragen (bei diesem Regelventil 5 x DN32 = 160mm).
+Zusammen mit der Temperaturdifferenz des primären Kaltwassers und des ermittelten
+Volumenstromes wird über eine Wärmemengenformel die stets aktuelle Kühlleistung ermittelt und im
+Display dargestellt, sowie über SNMP und Modbus zum Auslesen bereitgestellt.
+
+
+
+
+                                                                                             1 ¼“ oder 2“
+
+
+
+
+                                   1 ¼“ oder 2“
+
+
+ Funktionsdaten:
+ Rohranschlüsse:              Innengewinde nach ISO 7-1
+ Einbauanlage:                Stehend bis liegend (bezogen auf die Spindel)
+ Handverstellung:             Getriebeausrastung (mit Drucktase, arretierbar)
+ Messprinzip:                 Ultraschall Volumenstrommessung
+
+
+ Sicherheit:
+ Schutzklasse ICE/EN:          III Schutzkleinspannung
+                               IP 54 (bei Verwendung von Schutzkappe oder Schutztülle für RJ45-
+ Schutzart IEC/EN:
+                               Buchse)
+ Verschmutzungsgrad:           der Umgebung 3
+
+
+
+
+    23 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

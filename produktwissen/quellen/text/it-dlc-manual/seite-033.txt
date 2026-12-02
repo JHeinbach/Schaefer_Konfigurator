@@ -1,0 +1,29 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+
+
+                                       Ausführung 0 … 10 V
+                                       Pin     Belegung
+                                       1          +Ub
+                                       2          GND
+                                       3          Uout
+                                       4          -
+
+
+
+14.5 Taupunktfühler
+An der Rückseite des InRack DLCs befindet sich ein Taupunktfühler.
+Dieser ist mit zwei Muttern befestigt und muss zum Austausch nur vom vierpoligen
+Rundsteckverbinder gelöst werden.
+
+
+
+
+   33 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

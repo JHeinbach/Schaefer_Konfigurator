@@ -1,0 +1,65 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+13.3 Kontrolle der Feinsicherungen
+Es befinden sich vier Feinsicherungen in der Elektronikbox.
+
+Sollte beim Einschalten der Hauptschalter keine Reaktion des InRack DLCs festgestellt werden,
+prüfen Sie zunächst, ob eine korrekte Spannungsversorgung besteht und die Kaltgerätestecker richtig
+sitzen.
+
+Zudem müssen die Feinsicherungen in den Schubladen unterhalb der Schalter kontrolliert werden.
+(siehe Punkt 1 in Kapitel 13.2 Elektrischen Anschluss herstellen)
+
+Wenn die Steuerung nicht aufleuchtet, aber beim Schalten der Netzschalter ein deutliches Klacken der
+eingebauten Schaltschütze zu vernehmen ist, prüfen Sie zunächst die beiden Feinsicherungen -F3
+und -F4 in der Frontplatte der Steuerungseinheit. Tauschen Sie diese ggf. aus, wenn diese defekt
+sind.
+
+
+
+
+                                                   -F3
+                                                   Spannungsversorgung
+                                                   Steuermodul
+                                                   5x20mm
+                                                   Max. 0,5A mittelträge
+
+
+                                                                             -F4
+                                                                             Sensoren und
+                                                                             Aktorenansteuerung
+                                                                             5x20mm
+                                                                             Max. 1A mittelträge
+
+
+
+
+                                                    -F4
+                                                    Spannungsversorgung
+                                                    Steuermodul
+                                                    5x20mm
+                                                    Max. 0,5A mittelträge
+
+
+                                                                              -F5
+                                                                              Sensoren und
+                                                                              Aktorenansteuerung
+                                                                              5x20mm
+                                                                              Max. 1A mittelträge
+
+
+
+
+Sollten diese noch intakt sein, prüfen Sie die im Inneren der Steuerungseinheit eingebauten
+elektronischen Sicherungen (vgl. 16.1.3 Sicherungsüberwachung (Meldung „Pumpen Sicherung“).
+
+
+
+
+    26 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

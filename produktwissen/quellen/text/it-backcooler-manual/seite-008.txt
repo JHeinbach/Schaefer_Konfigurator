@@ -1,0 +1,41 @@
+Bedienungsanleitung
+Cooling – BackCooler
+        Allgemeine Sicherheitshinweise
+
+Dieses Klimagerät wurde für den professionellen Einsatz gemäß geltenden Bestimmungen entwickelt
+und konstruiert. Bitte überprüfen Sie die vollständige Liste der geltenden Bestimmungen für die
+beigefügte Erklärung zur CE-Konformität. Das Gerät wurde mit hochwertigen Komponenten gefertigt,
+auf Zuverlässigkeit und Sicherheit geprüft (s. beigefügten Prüfbericht) und mit einer Garantie versehen.
+
+Diese Bedienungsanleitung enthält die grundlegenden Anweisungen, die bei Installation, Bedienung
+und Wartung des Systems zu befolgen sind. Sie ist daher vor der Installation und Inbetriebnahme vom
+Installateur sowie dem zuständigen Fachpersonal/Betreiber zu lesen und zu beachten. Die
+Bedienungsanleitung muss ständig am Einsatzort des Systems verfügbar sein.
+
+
+
+  Arbeiten dürfen nur von ausgebildetem Personal durchgeführt werden.
+  Beachtung der Bestimmungen zur Vermeidung von Unfällen.
+  Beim Anheben und Absetzen des Gerätes besondere Vorsicht walten lassen.
+  Das Gerät sichern, um ein Umkippen zu vermeiden.
+  Keine Schutzpaneele entfernen. Sicherheitsvorrichtungen dürfen nicht überbrückt werden.
+  Die entsprechenden EN- und IEC-Standards für den elektrischen Anschluss des Gerätes und
+       die Bedingungen der Energieversorgungsunternehmen beachten.
+      Bei Arbeiten am Gerät die Spannungsversorgung abschalten.
+
+  Die nationalen Bestimmungen des Landes beachten, in dem das Gerät installiert wird.
+  Bei Transport, Installation, gewöhnlicher oder außergewöhnlicher Wartung ist vom Bedien- und
+       Wartungspersonal individuelle Schutzkleidung zu tragen (d.h. Handschuhe, Brille, Helm,
+       Schuhe), gemäß den Vorgaben des Sicherheitsbeauftragten und der geltenden Bestimmungen.
+       Kühlwasserzusätze können zu Verätzungen an Haut und Augen führen. Schutzbrille und
+       Schutzhandschuhe tragen.
+      Das Gerät darf nur gemäß der SCHÄFER IT-Systems-Spezifikation zum Kühlen verwendet
+       werden.
+      Vor allen Wartungsmaßnahmen die Hinweise im entsprechenden Kapitel lesen und befolgen.
+
+  Materialkompatibilität im gesamten Hydraulikkreis beachten.
+  Der Hersteller haftet nicht für Schäden durch fehlerhaften Umgang mit dem Klimagerät oder
+       durch nicht genehmigte Änderungen am Gerät.
+      Besonderes Werkzeug zum Öffnen des Gerätes ist sichtbar in der Nähe des Gerätes zu
+       platzieren.
+

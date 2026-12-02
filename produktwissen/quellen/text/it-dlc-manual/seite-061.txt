@@ -1,0 +1,68 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+Fehler in Fehlerliste       Beschreibung                        Mögliche Ursache und Abhilfe
+                            Vorlauf und sek. Rücklauf               -    Überprüfen der Einstellungen in der
+                            wurde unterschritten                         Steuerung, sowie des Anlagendruckes auf
+                                                                         Auffälligkeiten
+Fehler Volumenstrom         Grenzwert des                           -    Pumpendrehzahl muss erhöht werden, ggf.
+Sensor
+                            Minimalvolumenstroms                         Grenzwert anpassen
+                            unterschritten                          -    Es besteht evtl. eine Leckage im Rohrsystem.
+                                                                         Überprüfen
+                                                                    -    Sensor defekt/ Kabelbruch, prüfen
+Drehzahlfehler              Die Drehzahl der Pumpe 1                -    Pumpendrehzahl im Display überprüfen
+Pumpe 1
+                            weicht vom                              -    Pumpensicherung prüfen
+                            Ansteuerungssignal ab
+                                                                    -    Pumpe evtl. defekt
+                                                                    -    Verständigen Sie den Kundendienst
+Drehzahlfehler              Die Drehzahl der Pumpe 2                -    Pumpendrehzahl im Display überprüfen
+Pumpe 2
+                            weicht vom                              -    Pumpensicherung prüfen
+                            Ansteuerungssignal ab
+                                                                    -    Pumpe evtl. defekt
+                                                                    -    Verständigen Sie den Kundendienst
+Drehzahlfehler              Die Drehzahl der Pumpe 3                -    Pumpendrehzahl im Display überprüfen
+Pumpe 3
+                            weicht vom                              -    Pumpensicherung prüfen
+                            Ansteuerungssignal ab
+                                                                    -    Pumpe evtl. defekt
+                                                                    -    Verständigen Sie den Kundendienst
+Pumpen Sicherung            Eine der elektronischen                 -    Deckel der Elektronikeinheit öffnen und Status
+                            Sicherungen hat ausgelöst                    der elektronischen Sicherungen prüfen
+                                                                    -    „Reset Pumpen Sicherung“ betätigen
+Durchfluss                  Grenzwert des                           -    Pumpendrehzahl muss erhöht werden, ggf.
+unterschritten
+                            sekundärseitigen                             Grenzwert anpassen
+                            Minimalvolumenstroms                    -    Es besteht evtl. eine Leckage im
+                            unterschritten                               Sekundärkreis. Überprüfen des
+                                                                         Sekundärkreislaufes
+                                                                    -    Sensor defekt/ Kabelbruch, prüfen
+Primär Durchfluss           Keine Verbindung zum                    -    Steckverbindung überprüfen
+Kabelbruch
+                            Regelventil vorhanden                   -    Auf Kabelbruch prüfen
+                                                                    -    Primärkreis gefüllt
+
+Übertemperatur              Es wurde erkannt, dass                  -    Temperatur zu hoch. Überprüfen der
+primär Vorlauf              Temperatur größer                            Temperatur des Primärkreises (KWS)
+                            eingestellter                           -    Grenzwert falsch eingestellt. Überprüfen der
+                            Grenzwerttemperatur ist.                     eingestellten Grenzwerte
+                                                                    -    Fühlerkorrekturwert eingetragen. Überprüfen,
+                                                                         ob ein Korrekturwert eingetragen ist, der den
+                                                                         Ausgabewert anpasst.
+
+Übertemperatur              Es wurde erkannt, dass                  -    Temperatur zu hoch. Temperatur des
+primär Rücklauf             Temperatur größer                            Primärkreises (KWS)
+                            eingestellter                           -    Grenzwert falsch eingestellt. Überprüfen der
+                            Grenzwerttemperatur ist.                     eingestellten Grenzwerte
+                                                                    -    Fühlerkorrekturwert eingetragen. Überprüfen,
+                                                                         ob ein Korrekturwert eingetragen ist, der den
+                                                                         Ausgabewert anpasst.
+
+   61 von 64                           SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                           Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

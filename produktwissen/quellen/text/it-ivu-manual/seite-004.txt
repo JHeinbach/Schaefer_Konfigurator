@@ -1,0 +1,55 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+        Über diese Betriebsanleitung
+Diese Betriebsanleitung enthält Informationen und Anweisungen, die für den sicheren Betrieb des
+Produkts erforderlich sind.
+
+    •   Die Betriebsanleitung vor der ersten Bedienung sorgfältig durchlesen.
+    •   Die Betriebsanleitung über die gesamte Nutzungsdauer des Produkts an einem leicht
+        zugänglichen Ort aufbewahren, um sie jederzeit als Nachschlagewerk zur Verfügung zu haben.
+    •   Die Anweisungen in dieser Betriebsanleitung und insbesondere das
+        Kapitel 2 Sicherheit bei Verwendung des Produkts befolgen.
+    •   Die Abbildungen in dieser Betriebsanleitung dienen lediglich demonstrativen Zwecken und
+        können vom tatsächlichen Erscheinungsbild bei Auslieferung abweichen.
+
+Bei Fragen oder Unsicherheiten im Umgang mit dem Produkt an SCHÄFER IT-Systems wenden.
+
+        Aktualisierung der Betriebsanleitung
+SCHÄFER IT-Systems behält sich das Recht vor, das Produkt und die dazugehörige Betriebsanleitung
+zu aktualisieren, ohne Verpflichtung, frühere Produkte und Betriebsanleitungen entsprechend zu
+ändern. Setzen Sie sich mit SCHÄFER IT-Systems in Verbindung, um aktuelle Versionen oder
+diesbezügliche Änderungen, die als Bestandteil der Betriebsanleitung zu betrachten sind, anzufordern
+oder zu beschaffen.
+
+        Mitgeltende Dokumente
+Um das Produkt bestimmungemäß verwenden zu können, sind neben dieser Betriebsanleitung die
+folgenden mitgeltenden Dokumente zu beachten und zu befolgen. SCHÄFER IT-Systems stellt bei
+Auslieferung alle Zulieferer-Dokumentationen von Komponenten bereit, die lediglich weiterverarbeitet
+wurden. Die mitgeltenden Dokumente sind ein integraler Bestandteil dieser Betriebsanleitung.
+
+    •   Bedienungsanleitung für BackCooler von SCHÄFER IT-Systems
+    •   Bedienungsanleitung für Easy-Steuerung von Eaton
+    •   Montageanleitung für Inside Ventilation Unit for BackCooler von SCHÄFER IT-Systems
+
+        Urheberrecht
+Ohne die schriftliche Zustimmung von SCHÄFER IT-Systems darf kein Teil dieser Betriebsanleitung,
+auch nicht auszugsweise, vervielfältigt werden.
+
+        Darstellungskonventionen
+Hervorhebungen im Text
+
+Zum Erhöhen der Lesbarkeit sind einzelne Begriffe, Absätze oder Informationen mit Auszeichnungen
+versehen. Die Auszeichnungen haben dabei die folgenden Bedeutungen:
+
+    1. Handlungsanweisungen nacheinander in der beschriebenen Reihenfolge durchführen.
+    ✓ Handlungsresultate zeigen das Ergebnis einer Handlung oder eines Handlungsschrittes an.
+    •   Aufzählungen.
+
+
+
+
+ Seite 4 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

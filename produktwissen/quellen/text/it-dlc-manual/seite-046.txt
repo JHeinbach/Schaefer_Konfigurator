@@ -1,0 +1,64 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.4.2 Grenzwerte
+Über die Grenzwerte werden diejenigen Werte definiert, die an der Einheit einen Alarm auslösen oder
+einen (wenn konfiguriert) SNMP Trap versenden.
+
+
+Durch Klick auf den Button          gelangen Sie in das Fenster zur Einstellung der Grenzwerte.
+
+
+
+
+Folgende Grenzwerte können mit Klick auf das zugehörige Textfeld verändert werden:
+
+                                                                                                 Potentialfreier
+       Grenzwert                    Bei                  Alarmliste            SNMP Trap
+                                                                                                   Kontakt*
+      Primärkreis                                     Übertemperatur-
+   Vorlauftemperatur
+                              Überschreitung
+                                                           alarm
+                                                                                                      
+      Primärkreis                                     Übertemperatur-
+  Rücklauf Temperatur
+                              Überschreitung
+                                                           alarm
+                                                                                                      
+    Sekundärkreis                                     Übertemperatur-
+   Vorlauftemperatur
+                              Überschreitung
+                                                           alarm
+                                                                                                      
+    Sekundärkreis                                     Übertemperatur-
+  Rücklauftemperatur
+                              Überschreitung
+                                                           alarm
+                                                                                                      
+     Sekundärkreis                                      Min Druckdiff.
+     Differenzdruck
+                              Unterschreitung
+                                                        unterschritten
+                                                                                                      
+                                                      Leckage Alarm für
+     Sekundärkreis
+     Mindestdruck
+                              Unterschreitung         Vor und Rücklauf                                
+                                                           getrennt
+                                                      Sek. Vorl. / Rückl.
+       Voralarm
+     Mindestdruck
+                              Unterschreitung           Mindestdruck                                  
+                                                          Voralarm
+*als Sammelstörmeldung in Abhängigkeit der Einstellungen im Menü der I/O´s.
+
+
+
+
+   46 von 64                         SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                         Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,58 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Komponenten & bestimmungsgemäßer Einsatz
+ Bestimmungsgemäßer Einsatz
+ Der Sidecooler wurde zur Abführung von Wärmeenergie aus IT- Komponente entwickelt und ist für die
+ Aufstellung in wettergeschützten Räumen vorgesehen.
+
+ Das Kühlsystem verhindert Probleme durch hohe Temperaturen und führt die Wärmeenergie über die
+ Kältemittelleitung zur Außeneinheit ab.
+
+ Die Hauptfunktion des Gerätes ist die Kühlung sowie optional, das Abpumpen des anfallenden
+ Kondensates.
+
+ Schäfer IT-Systems haftet nicht für Funktionsstörungen, die auf die Missachtung dieser Hinweise
+ zurückzuführen sind.
+
+
+
+
+ Nicht bestimmungsgemäßer Einsatz
+ Das Klimagerät kann nicht auf beweglichen, vibrierenden, schwingenden, schiefen (nicht geebneten)
+ Teilen installiert werden.
+
+ Allgemein kann das Klimagerät nicht in folgenden Bereichen installiert werden:
+
+         ▪       mit starker Wärmestrahlung
+         ▪       mit starken Magnetfeldern
+         ▪       mit offenem Feuer
+         ▪       mit Brandgefahr
+         ▪       mit entzündlichen Produkten
+         ▪       mit explosiver Atmosphäre
+         ▪       mit salzhaltiger Atmosphäre
+         ▪       mit aggressiver Atmosphäre
+
+
+
+
+ Zum ordnungsgemäßen Betrieb muss die Kälteanlage ausreichend mit Kältemittel gefüllt sein.
+
+
+
+
+ Bitte beachten Sie bei der Installation vom Sidecooler sind folgende Punkte zu beachten:
+
+        ▪    Raumluft sollte gefiltert sein (Filterklasse F7)
+        ▪    Im Serverraum sollte ausreichend Frischluft vorhanden sein.
+        ▪    Bei der geschlossenen Anwendung des Sidecooler beträgt die Wärmebelastung des
+             Raumes ca. 2% der Nennwärmelast.
+
+
+ Bitte wenden Sie sich im Zweifelsfall an die Firma Schäfer IT-Systems
+
+
+
+    17 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

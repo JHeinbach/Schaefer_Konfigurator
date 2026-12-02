@@ -1,0 +1,55 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+              Drehende Teile
+              GEFAHR
+
+              Körperteile und Gliedmaßen, die mit drehenden Teilen (Ventilator) in Kontakt
+              kommen, können schwer verletzt werden. Stellen Sie zu jedem Zeitpunkt sicher,
+              dass alle drehenden Teile mit den dafür vorgesehenen Sicherungen gegen
+              direktes Berühren (Lüfterblech) ausgestattet sind.
+              Vor Arbeiten an drehenden Teilen warten Sie bitte, bis diese zum 100%-Stillstand
+              gekommen sind und ein versehentliches Anlaufen ausgeschlossen werden kann.
+
+                 1. Setzen Sie den Ventilator umgehend still, wenn dieser keine oder eine
+                    unzureichende Schutzvorrichtung aufweist.
+
+                 2. Tragen Sie keine losen herunterhängenden Kleidungs- oder
+                    Schmuckstücke während des Aufenthalts im Gefahrenbereich.
+
+                 3. Binden Sie lange Haare hoch und tragen Sie eine Haube.
+
+
+
+              Geräuschemission
+              WARNUNG
+
+              Je nach Betriebsbedingung kann am Gerät ein Betriebsgeräusch < 70 dB(A)
+              entstehen.
+
+              Hier besteht die Gefahr der Lärmschwerhörigkeit.
+
+              Bei Arbeiten im Bereich des Gerätes treffen Sie bitte folgende Schutzmaßnahmen:
+
+                 1. Benutzen Sie entsprechende PSA wie Gehörschutz.
+
+                 2. Ergreifen Sie entsprechende Schutzmaßnahmen.
+
+
+
+              Heiße Oberflächen
+              VORSICHT
+
+              Während des Betriebes oder im Fehlerfall können einzelne Teile des Gerätes heiß
+              werden!
+              Lassen Sie vor Beginn jeder Arbeit am Gerät heiße Teile abkühlen.
+
+
+
+
+   9 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

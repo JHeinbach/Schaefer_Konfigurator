@@ -1,0 +1,51 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.6.2.4 Netzumschaltung A/B (nur Servicelevel)
+Durch Setzen eines Hakens an dieser Stelle werden in der Steuerung die Meldungen zum Netzstatus
+aktiviert.
+
+Die Netzumschaltung funktioniert unabhängig von der hier gewählten Einstellung, jedoch besteht
+dadurch die Möglichkeit auch ohne eine Fehlermeldung den InRack DLC nur mit einem Netzanschluss
+zu betreiben.
+
+16.6.3 I/O Konfiguration
+
+
+Im Menüpunkt „I/O-Konfiguration“         haben Sie die Möglichkeit verschiedene Einstellungen an
+den integrierten potentialfreien Ausgängen vorzunehmen.
+
+Durch Drücken auf         und      kann zwischen den Ausgangsindexen gewechselt werden. (vgl.
+Kapitel 13.4.4 Potentialfreie Ausgänge)
+
+
+
+
+Die einzelnen Ausgänge sind standardmäßig voreingestellt und brauchen nicht geändert werden. Alle
+Ausgänge können über die Schaltfläche „Low Aktiv“ invertiert werden.
+
+  Kontaktpaar   Ausgangsindex      Ausgangstyp                Beschreibung
+                                                                 - Schaltet, sobald ein Fehler in der
+  1,2           0                  DA Sammelstörung                Fehlerliste vorliegt
+                                                                 - Fehlerliste muss wieder quittiert werden
+                                                                 - Pumpen Sicherung ausgelöst
+                                                                 - Drehzahlfehler Pumpen
+  3,4           1                  DA Pumpenstörung
+                                                                 - Grenzwert für Mindestdruckdifferenz
+                                                                   unterschritten
+                                                                 - Aktueller Systemdruck unter Grenzwert
+  5,6           2                  DA Leckage sekundär             Mindestdruck
+                                                                 - Leckagesensor hat ausgelöst
+                                                                 - Temperaturdifferenz Taupunkt zu
+  7,8           3                  DA Taupunktalarm
+                                                                   Vorlauf nur 0,5K
+
+
+
+
+   53 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

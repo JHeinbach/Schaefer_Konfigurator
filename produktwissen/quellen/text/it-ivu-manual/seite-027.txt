@@ -1,0 +1,39 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+          Fehlerbehebung
+In der nachfolgenden Tabelle sind mögliche Fehler und Störungen aufgelistet, die bei der Verwendung
+der SCHÄFER IT-Systems Inside Ventilation Unit auftreten können.
+
+Bei Unklarheiten oder Fehlerzuständen, die hier nicht aufgeführt sind oder deren Ursache nicht
+identifizierbar ist, SCHÄFER IT-Systems kontaktieren.
+
+Zur Fehlerbehebung zusätzlich die Hinweise in den mitgeltenden Dokumenten beachten.
+
+ Fehler                              Mögliche Ursache                       Maßnahme zur Behebung
+ Ausfall eines oder mehrerer         Ventilatormotor schwergängig,          Ventilatoren untereinander bei
+ Ventilatoren                        Verkabelung defekt,                    spannungsfreier Schaltung
+                                     Steckkontakte haben keinen             elektrisch tauschen, um zu
+                                     korrekten Kontakt                      prüfen, ob der Fehler bleibt
+                                                                            oder mitwandert. Bleibt er,
+                                                                            muss die Verkabelung (interne
+                                                                            Verdrahtung) überprüft werden.
+                                                                            Wandert der Fehler, ist der
+                                                                            Ventilator defekt und muss
+                                                                            ausgetauscht werden
+ Ausfall der Bedieneinheit           Überspannung,                          Bei spannungsfreier Schaltung
+                                     Kurzschluss der Elektronik,            den Defekt beheben, ggfs.
+                                     Spannungsausfall der IVU,              austauschen.
+                                     Steckkontakte haben keinen
+                                     richtigen Kontakt
+ Strömungssensor                     Strömungssensor defekt                 Sensor prüfen
+                                     Kabelbruch                             Kabel prüfen
+                                     Lose Steckverbindung                   Steckverbindung prüfen
+
+
+
+
+ Seite 27 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

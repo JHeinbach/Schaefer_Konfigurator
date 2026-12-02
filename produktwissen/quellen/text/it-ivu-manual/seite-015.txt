@@ -1,0 +1,45 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+Die SCHÄFER IT-Systems Inside Ventilation Unit ist eine Nachrüstkomponente für den Rücktürkühler
+BackCooler, z. B., wenn die Leistung der Server geringer ausfällt als bei Bestellung des BackCoolers
+zunächst angenommen. Die Inside Ventilation Unit verbessert die Luftzirkulation und die Kühlung der in
+dem Schrank untergebrachten Server und Netzwerkgeräte, besonders, wenn die serverseitige
+Luftleistung nicht ausreicht, um den Druckverlust des Wärmeübertragers auszugleichen.
+
+Ein Hitzestau zwischen Serverrückseite und BackCooler kann dazu führen, dass es zu einer
+Rückströmung warmer Luft über die Schottung auf die Serverzuluftseite kommt. Das kann beispielsweise
+bei unterschiedlicher Verteilung aktiver IT-Komponenten im Rack passieren.
+
+Die Inside Ventilation Unit besteht aus folgenden Komponenten:
+
+    •    Gehäuse
+    •    Vier Ventilatoren
+    •    Bedienfeld
+    •    Kaltgeräteeinbaustecker
+    •    Kontaktblock (potentialfrei)
+    •    Anschluss für Strömungswächter
+Das Produkt ist für Dauerbetrieb ausgelegt. Für Einzelkomponenten sind die entsprechenden
+Lebensdauern zu beachten.
+
+         Redundanz
+Die Ventilatoren wurden so ausgelegt, dass bei Ausfall eines Ventilators die verbleibenden Ventilatoren
+den zur Kühlung benötigten Luftvolumenstrom allein fördern können. Fällt ein Ventilator aus, wird das
+von der Regelung erkannt und die übrigen Ventilatoren laufen dann mit einer Drehzahl von 100 %.
+
+         Automatikbetrieb / Handbetrieb
+Das Produkt verfügt über die folgenden Betriebsarten:
+
+    •    Automatikbetrieb: Die Drehzahl der Lüfter wird automatisch durch die Steuerung geregelt.
+    •    Handbetrieb: Die Drehzahl der Lüfter wird manuell in der Steuerung eingestellt (siehe Abschnitt
+         7.7 Drehzahl manuell einstellen). HINWEIS! Bei zu gering eingestellter Lüfterdrehzahl kann es
+         in diesem Modus zu Hitzestau im Warmgangbereich des Racks kommen, was zu einer
+         Überhitzung der eingebauten Komponente führen kann.
+Näheres zum Wechsel der beiden Betriebsarten siehe Abschnitt 7.6 Betriebsmodus wählen.
+
+
+
+
+ Seite 15 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

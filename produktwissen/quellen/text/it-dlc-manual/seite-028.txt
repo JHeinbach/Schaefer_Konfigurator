@@ -1,0 +1,57 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+13.4.1 Ethernet-Schnittstelle
+Die Ethernet-Schnittstelle dient der Kommunikation über LAN.
+Neben dem Zugriff direkt über das Terminal, kann auch über das Netzwerk auf die Steuerung
+zugegriffen werden. Um über Netzwerk auf das Gerät zuzugreifen, muss dem Gerät zuvor eine im
+Netz gültige IP-Adresse zugewiesen sein. Wie Sie die IP-Adresse einstellen, entnehmen Sie bitte
+dem Kapitel 16.4.1.2 LAN-Einstellungen.
+
+Öffnen Sie zum Zugriff Ihren Browser und geben Sie in das Adressfeld „https://DieIpAdresse“ ein. In
+der Weboberfläche können Sie sich mit den gleichen Benutzerdaten anmelden wie am Terminal.
+Somit besteht die Möglichkeit, das Gerät auch aus der Ferne zu administrieren und zu parametrieren.
+Die Web-Ansicht ist analog zum Terminal gehalten und somit intuitiv zu bedienen.
+
+Folgende Protokolle werden zudem von der Steuerung über die Netzwerkschnittstelle unterstützt:
+
+ Protokoll                                               Version
+ SNMP                                                    V2c, V3
+ SNMP Trap                                               V2c, V3
+
+ Modbus                                                  TCP
+
+ HTTP(S)
+ FTP
+
+13.4.2 USB-Schnittstelle
+Mit Hilfe eines USB-Speichermediums können über diesen Anschluss Softwareupdates eingespielt
+werden.
+
+13.4.3 Potentialfreier Kontakt Betriebsstatus
+Dieser Wechslerkontakt (Öffner/Schließer) kann dazu genutzt werden, um zu überwachen, ob die
+Steuerung betriebsbereit ist. Sollte dieser Kontakt nicht geschaltet sein, laufen die Pumpen ebenfalls
+nicht, da kein Ansteuerungssignal mehr vorhanden ist.
+
+Die Belegung der Kontakte lautet wie folgt:
+
+ Kontakt                                                 Funktion
+ 1                                                       COM
+ 2                                                       NC
+ 3                                                       NO
+
+
+
+
+     Beachten Sie, dass im Betrieb (d.h. Steuerung aktiv und somit i.O.) der Schließer (NO)
+                         geschlossen und der Öffner (NC) geöffnet ist!
+
+
+
+
+    28 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

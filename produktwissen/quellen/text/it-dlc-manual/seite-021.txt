@@ -1,0 +1,27 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+9 Sicherheitsventil
+Um die Anlage sicher zu betreiben ist ein Sicherheitsventil nötig.
+Es muss sich im primären sowie im sekundären Kaltwasserkreislauf jeweils ein Sicherheitsventil
+befinden, da im InRack DLC keins verbaut ist.
+
+
+
+
+                                   Abb. ähnlich
+
+Im sekundären Kaltwasserkreislauf muss ein Sicherheitsventil mit einem Ansprechverhalten von 3 bar
+verbaut sein.
+Das Sicherheitsventil im primären Kaltwasserkreislauf muss dem Rohrnetz angepasst sein
+(max.10bar).
+
+
+
+
+   21 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

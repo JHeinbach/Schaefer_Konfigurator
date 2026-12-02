@@ -1,0 +1,43 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.3 Einstellen von Sollwerten
+Im Bereich „Sollwerte“ werden alle Regelwerte editiert, die für einen gewünschten Betrieb nötig sind.
+
+In den Sollwert Bereich gelangen Sie über das Hauptmenü durch Drücken der Schaltfläche       .
+Im nachfolgenden Fenster können Sie die angezeigten Sollwerte jeweils in den hellblauen Wertfeldern
+editieren. Die Eingaben werden automatisch gespeichert und übernommen.
+
+
+
+
+  Index      Wert                  Beschreibung
+                                   Die Solltemperatur für den sekundären Vorlauf T2 auf die geregelt
+  0          Solltemperatur        werden soll
+
+                                   Der Offset zum Taupunkt, über den die Solltemperatur gehalten
+  1          Taupunkt Offset       werden soll (um Kondensatbildung zu verhindern)
+
+  2          Delta Temp
+             Pumpenregler
+                                   Temperaturunterschied T1-T2
+
+                                   Mindestdruckdifferenz zwischen vor und nach den Pumpen, die
+  3          Soll Min Diff-Druck   durch Anpassen der Mindestdrehzahl im Automatikbetrieb
+                                   eingeregelt werden soll
+
+
+
+
+Die Solltemperatur wird intelligent geregelt. Steigt die Taupunkttemperatur so weit, dass sie an die
+Solltemperatur heranreicht, wird die Solltemperatur automatisch um den Offset angehoben.
+
+
+
+
+      42 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                          Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,47 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+         Demontage und Entsorgung
+Dieses Kapitel beschreibt die notwendigen Handlungen zur sicheren Demontage und Entsorgung des
+Produkts.
+
+         Demontage
+                 VORSICHT
+                 Die Demontage darf nur durch unterwiesenes Fachpersonal oder Servicetechniker
+                 von SCHÄFER IT-Systems durchgeführt werden.
+
+Die einschlägigen Sicherheitsvorschriften und mitgeltenden Unterlagen des Herstellers (z. B.,
+Stücklisten, Elektropläne) sind zu beachten.
+
+Um das Produkt zu demontieren, folgende Schritte vornehmen:
+
+    1. Hauptschalter in Position AUS ( O ) schalten.
+    2. Das Produkt von der Stromversorgung trennen.
+    3. Die Verkabelung entfernen.
+    4. Die Inside Ventilation Unit auf der Innenseite der Rücktür von den Befestigungspunkten
+       abschrauben.
+    5. Die externe Schottblende mit dem Luftstromsensor entfernen.
+    6. Die Inside Ventilation Unit ordnungsgemäß in der Originalverpacken verstauen.
+
+         Hinweise zur Entsorgung
+Bei der Entsorgung des Produkts und seiner Bestandteile die Entsorgungsrichtlinien der jeweiligen
+Länder beachten. Die Entsorgung der Anlage, ist nur durch speziell ausgebildete Personen und
+Fachfirmen durchzuführen.
+
+ Element                   Vorgaben
+
+ Verpackung                Regionale Vorgaben zur Entsorgung beachten
+
+ Maschine                  Maschine demontieren und nach Wertstoffen trennen:
+                              • Kunststoffe
+                                •   Stahl, Blech
+                                •   Nichteisenmetalle
+                                •   Elektro- / Elektronikgeräte
+
+
+
+
+ Seite 28 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

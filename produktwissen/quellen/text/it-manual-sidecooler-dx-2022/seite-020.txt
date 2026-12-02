@@ -1,0 +1,46 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+  Lärmpegel bei
+  Nennkühlleistung, offene     dB (A)    79        79          85           85          87           90
+  Ausführung
+  Anschlüsse Innengerät
+  Durchmesser
+                                mm                              10                                   12
+  Flüssigkeitsleitung
+  Gasleitung                    mm                       16                             22           28
+  Kondensatleitung              Mm                               1/2
+  Außengerät technische                  zum Sidecooler immer die dazugehörige Außeneinheit
+  Angaben                                                    bestellen
+  Abmessungen Außengerät
+  Breite                        mm       809      950         1050          1050      1050         1050
+  Höhe                          mm       630      943         1338          1338      1338         1338
+  Tiefe                         mm       300      330          330           330       330          330
+  Nettogewicht                  kg        45       75          135           135       196          198
+  Inhalt Kältemittel            kg       2,5      3,5          5,0           5,0      10,5         10,5
+  Max. Leitungslänge
+  (Abstand /                     m                                   50 / 30
+  Höhenunterschied)
+  Leitungsanschlüsse
+  Flüssigkeitsleitung           mm                              10                                   12
+  Gasleitung                    mm                       16                             22           28
+  Vorfüllung mit Kältemittel
+  ausreichend für                m                                     30
+  Leitungslänge
+  Lärmpegel (im Abstand
+                               dB (A)    44        47          49           50          58           58
+  von 1 m, Höhe 1,5 m)
+  Leistungsaufnahmen             kW      0,89     1,89         2,5          4,06      6,21          7,26
+  Stromverbrauch                  A      4,01     8,04        12,53         6,49      10,0          11,5
+  Elektrische Einspeisung      V/ph/Hz          230/1/50                            400/3/50
+  Außentemperaturbereich         °C                           - 15 bis + 43 °C
+  Kühlleistung Außenluft
+  35°C/Rückluft 35°C             kW      4,5        8          11           14          22           28
+  /25%Feuchte
+
+
+
+
+  20 von 100                                                    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                 Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                   Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

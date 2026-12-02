@@ -1,0 +1,47 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+         Störmeldeweiterleitung und Anschluss an Gebäudeleittechnik
+Die Schaltung des Meldewechselkontakts erfolgt je nach Einstellung (siehe Abschnitt 7.8.1,
+„Fehlermeldung über potentialfreien Kontakt“). Beim Ausfall der Versorgungsspannung sowie bei
+Reglerausfall erfolgt ebenfalls eine Meldung über den Kontakt.
+
+                 HINWEIS
+                 Die maximale Belastbarkeit beachten (24 V DC +-10 % / 250 mA).
+
+                 Bei Beschaltung der Kontakte mit Induktivität externe Schutzbeschaltung herstellen.
+
+Die Inside Ventilation Unit ist mit einem potentialfreien Kontakt (Wechsler) zur Weiterleitung von
+Störmeldungen z. B. auf eine Gebäudeleittechnik, ausgestattet. Der Anschluss erfolgt bauseits. Das
+Koppelrelais befindet sich in der integrierten E-Box. Der Meldekontakt kann als Schließer oder Öffner
+aufgeführt werden.
+
+    1. Die Kontakte 11 und 14 als Öffner beschalten.
+    2. Die Kontakte 11 und 12 als Schließer beschalten.
+    3. Den Abgriff der Relaiskontakte über den seitlichen dreipoligen Buchsenkontakt anschließen.
+Die Weiterleitung einer Sammelstörmeldung, die vom Produkt ausgeht, kann über den potentialfreien
+Kontakt des Koppelrelais K3 realisiert werden.
+
+
+
+
+                                                 1    2    3
+                                               COM | NC | NO
+
+                                   Abbildung 6: Potentialfreier Kontakt
+
+                                   1        Gemeinsamer Erdanschluss
+                                   2        Öffner
+                                   3        Schließer
+
+         Inbetriebnahme
+Das Produkt wird parametriert von SCHÄFER IT-Systems ausgeliefert. Das Produkt muss noch
+verkabelt werden, (siehe Schaltplan im Anhang unter Schaltpläne für die Verkabelung der Inside
+Ventilation Unit).
+
+
+
+
+ Seite 18 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,45 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.6.2 Allgemein
+Im Bereich „Allgemein“ können die untenstehenden Punkte verwaltet werden.
+
+
+
+Klicken Sie auf        um in das Konfigurationsfenster zu gelangen.
+
+
+ Userlevel        Darstellung
+
+
+
+
+ Superuser
+
+
+
+
+ Service
+
+
+
+
+16.6.2.1 Pumpensystem An-/ Ausschalten
+Das Gerät verfügt über drei, mit gleicher Drehzahl laufende Pumpen. Über die Schaltfläche
+„Sekundärkreis Pumpe“ in den Allgemeinen Einstellungen, kann die Ansteuerung der Pumpen
+grundsätzlich aktiviert, bzw. deaktiviert werden.
+
+Bei Ein- sowie Ausschalten wird eine Sicherheitsabfrage gestartet, die aktiv entweder bestätigt oder
+abgelehnt werden muss. Bei Ablehnung wird der aktuelle Status nicht verändert.
+
+Wenn der in den Grenzwerten definierte Mindestdruck (vgl. 16.4.2 Grenzwerte) nicht an beiden
+Sensoren im System vorliegt, laufen die Pumpen aus Sicherheitsgründen auch nicht an.
+
+
+
+    51 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

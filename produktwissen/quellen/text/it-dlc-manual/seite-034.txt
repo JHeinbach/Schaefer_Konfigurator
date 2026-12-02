@@ -1,0 +1,29 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+15 Funktionsweise der Regelung
+Grundsätzlich ist es das Ziel, durch den InRack DLC eine konstante Kaltwassertemperatur
+(einstellbar) mit gleichmäßigem Volumenstrom bei der Serverdirektkühlung zu erreichen. Dies wird
+über zwei Regelstrecken im eingebauten Regler realisiert.
+
+15.1 Regelung sekundärseitige Kaltwasservorlauftemperatur
+Es wird permanent der aktuelle Istwert der sekundären Vorlauftemperatur T2 gemessen. Steigt dieser
+Wert über den eingestellten Sollwert, regelt das primäre Ventil mit den hier hinterlegten
+Regelparametern so lange nach, bis sich wieder der eingestellte Sollwert ergibt.
+
+
+
+
+          sekundärseitige
+        Vorlauftemperatur T2                                                            primärseitiges
+                                                                                         Regelventil
+
+
+
+
+   34 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,55 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+   •    Das Produkt ist ausschließlich in Verbindung mit einer durch den Betreiber zu installierenden
+        und für die Anwendung geeigneten Überspannungsschutzeinrichtung zu betreiben.
+   •    Fehlerstrom-Schutzschalter mit einem Auslösestrom von 300 mA bieten keinen
+        Personenschutz.
+   •    Das Produkt darf nur mit den in den technischen Daten definierten elektrischen
+        Anschlussspezifikationen betrieben werden.
+   •    Hinweise zur Absicherung der Installation dem beiliegendem Schaltplan entnehmen.
+   •    Die Dimensionierung von Leitungsschutzschaltern und Leitungsquerschnitten ist den örtlichen
+        Gegebenheiten anzupassen. Die örtlich geltenden Technischen Anschlussbedingungen (TAB)
+        sind zu beachten.
+
+        Gefährdungen beim Betrieb
+   •    Das Produkt in einer sauberen Umgebung betreiben, die frei von Feuchtigkeit, entflammbaren
+        Flüssigkeiten, Gasen und ätzenden Substanzen ist.
+   •    Während des Betriebes oder im Fehlerfall können einzelne Teile des Produkts heiß werden.
+        Vor dem Beginn jeglicher Arbeiten am Produkt heiße Teile abkühlen lassen.
+   •    Angaben auf dem Typenschild der Inside Ventilation Unit beachten. Vor der Installation die
+        vorhandenen Kapazitäten prüfen, um Gefährdungen der Betriebssicherheit (Ausfallsicherheit)
+        zu vermeiden.
+   •    Bei angelegter Betriebsspannung läuft der Motor, z. B. nach Netzausfall, automatisch wieder an
+        und es besteht Verletzungsgefahr. Nicht im Gefahrenbereich des Produktes aufhalten.
+   •    Je nach Betriebsbedingung kann am Produkt bei geschlossener Racktür ein Betriebsgeräusch
+        von bis zu 76 dB(A) entstehen. Entsprechende Schutzmaßnahmen treffen und entsprechende
+        persönliche Schutzausrüstung wie Gehörschutz benutzen.
+   •    Bei Kontakt mit sich drehenden Teilen (z. B. Ventilatoren) besteht Verletzungsgefahr.
+            o Sich drehende Teile ausschließlich mit intakten Schutzvorrichtungen / Abdeckungen
+                betreiben.
+            o Sicherstellen, dass sich keine Fremdkörper in den Schutzvorrichtungen befinden.
+            o Bei Arbeiten an dem Produkt stets geeignete persönliche Schutzausrüstung tragen.
+            o Haare zusammenbinden.
+            o Keine losen Kleidungsstücke oder Schmuck im Gefahrenbereich tragen.
+
+        Lagerung und Entsorgung
+   •    Das Produkt in aufrechter Position in geschlossenen Räumen lagern und vor Nässe, Frost und
+        anderen Witterungseinflüssen schützen.
+   •    Wertstoffe fachgerecht der Wiederverwendung zuführen.
+
+        Verhalten im Notfall
+   •    Das Produkt im Notfall umgehend über den Hauptschalter oder die betreiberseitige
+        Stromversorgung abschalten.
+   •    Das Produkt nicht mit Wasser löschen. Zur Brandbekämpfung für das Löschen elektrischer
+        Anlagen geeignete Löschmittel verwenden.
+   •    Bei Fehlfunktion und ungewöhnlichem Betriebsverhalten SCHÄFER IT-Systems kontaktieren.
+   •    Nach einem Brandfall den Hersteller kontaktieren. Das Produkt nach einem Brand nicht ohne
+        Freigabe durch SCHÄFER IT-Systems starten.
+
+
+
+
+Seite 10 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

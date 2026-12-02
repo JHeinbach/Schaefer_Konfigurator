@@ -1,0 +1,66 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+
+
+ Technische Daten
+
+  Technische Daten
+  Allgemeine technische         kW      DX 4,5     DX 8       DX 10       DX 15        DX 20       DX 25
+  Angaben
+  Nennkühlleistung
+  Sidecooler, trocken, ohne     kW       4,5        8,1       11,4           15,3       22,4          28
+  Latente Wärme
+  Regelung Kühlleistung                                  Stufenlos von 30% bis 100 %
+  Kältemitteltyp                                                 R410A / R32
+  Sidecooler technische
+  Angaben
+  Anzahl Ventilatoren bei
+                               Stück      2          2          3              4          5          5/6
+  Nennkühlleistung
+  max. mögliche Anzahl der
+  Ventilatoren (Höhe 2000 /    Stück     5/6        5/6        5/6            5/6        5/6         5/6
+  2200 mm)
+  Luftdurchsatz bei
+                               m³/h     1400       2500       3500           4600      6200         7200
+  Nennkühlleistung
+  Luftdurchsatz bei max.
+  Ventilatorbestückung         m³/h                              6300 / 7000
+  (Höhe 2000 / 2200 mm)
+  Max. Leistung pro EC-
+                               Watt                                    170
+  Ventilator
+  Max. Strom pro Ventilator     A                                      1,4
+  Max Strom bei
+  vollständiger                Watt                                    1050
+  Ventilatorbestückung
+  Einspeisung elektrisch
+                              V/ph/Hz                                230/1/50
+  Innengerät
+  Leistungsaufnahme bei
+                               Watt      300       300         470            650       820         1050
+  Nennkühlleistung
+  Filterklasse und Stück
+                                                               EU 3 oder EU 4
+  (Option)
+  Verdampfer
+  Oberfläche                   qm        8,4       18,4      18,4       37,2      37,2               59,4
+  Rohrinhalt                   dm³       0,8        1,6       1,6        3,6       3,6                5,4
+  Material                                       Rohrleitung Kupfer / Lamellen Aluminium
+  Abmessungen Innengerät
+  Breite                       mm        300       300         300         300           300        300
+                                        2000 /    2000 /      2000 /      2000 /       2000 /      2000 /
+  Höhe                         mm
+                                        2200      2200        2200        2200          2200       2200
+                                        1000 /    1000 /      1000 /      1000 /       1000 /      1000 /
+  Tiefe                        mm
+                                        1200      1200        1200        1200          1200       1200
+  Gewicht Innengerät (mit
+                                        150 /      150 /      154 /          160 /     160 /        165 /
+  Ventilatoren) Bauhöhe         kg
+                                        160        160        168            170       170          175
+  2000 / 2200 mm
+
+   19 von 100                                                    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                    Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

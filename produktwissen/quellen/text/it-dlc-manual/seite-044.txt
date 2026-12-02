@@ -1,0 +1,45 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+
+
+16.4.1.2 LAN-Einstellungen
+In diesem Bereich wird die LAN-IP-Adresse eingestellt, über welche das Gerät im Netz erreichbar sein
+soll.
+Diese Einstellung sind wichtig für die Erreichbarkeit über folgende Dienste:
+
+  Wert                                 Beschreibung
+                                       HTTPS steht für "Hypertext Transfer Protocol Secure“. Alle Daten
+  HTTPs                                werden verschlüsselt versendet. (Einspielen eines SSL-Zertifikates
+                                       notwendig)
+                                       Modbus TCP ist ein Standard für die industrielle Kommunikation über
+  Modbus TCP
+                                       Ethernet.
+                                       BACnet ist ein Netzwerkprotokoll für die Gebäudeautomation.
+  BACnet
+                                       (optional bestellbar)
+                                       Protokoll zum Austausch von Daten zwischen verschiedenen
+  FTP
+                                       Rechnern unabhängig vom Betriebssystem.
+                                       Protokoll zur Verwaltung und Steuerung von Netzwerken.
+  SNMP
+                                       Dient dem Transport von Management- und Statusinformationen
+                                       Time-Server Protokoll, zum Erhalt der aktuellen Zeit von einem
+  SNTP
+                                       Zeitserver
+
+
+
+Rufen Sie die Eingabemaske für die Netzwerkeinstellungen auf und tragen Sie in den Feldern alle
+relevanten Daten Ihres Netzes ein und bestätigen Sie mit „OK“.
+
+
+
+
+   44 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

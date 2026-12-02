@@ -1,0 +1,38 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+         Bedienung der Regelung
+Die Steuerung der Inside Ventilation Unit erfolgt über die Bedieneinheit.
+
+Detaillierte Informationen zur Bedieneinheit siehe separate Dokumentation.
+
+
+
+
+                                        Abbildung 8: Bedieneinheit
+
+
+                  Taste             Modus Navigation                       Modus Bearbeiten
+
+ 1                ^                 -                                      Wert erhöhen,
+                                                                           Einstellungspunkt einschalten
+ 2                >                 Bildschirm „Betriebsmodus“             Nächster Einstellungspunkt
+                                    aufrufen
+ 3                v                 Bildschirm „Betriebsparameter“         Wert verringern,
+                                    aufrufen                               Einstellungspunkt einschalten
+ 4                <                 Bildschirm                             Vorheriger Einstellungspunkt
+                                    „Strömungsgeschwindigkeit“
+                                    aufrufen
+ 5                DEL               -                                      Vorheriger Einstellungspunkt
+ 6                ALT               Wechsel in Modus „Bearbeiten“          Zum nächsten Einstellwert
+                                                                           springen
+ 7                ESC               Startbildschirm aufrufen               Abbruch der Eingabe,
+                                                                           Wechsel in Modus „Navigation“
+ 8                OK                                                       Werte speichern
+
+
+
+
+ Seite 20 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

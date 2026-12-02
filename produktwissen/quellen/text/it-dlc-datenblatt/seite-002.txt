@@ -1,0 +1,47 @@
+Maße
+Abmessungen IS-1 Serverrack
+Breite                                                                800 mm
+Höhe                                                                 2.200 mm
+Tiefe                                                                 1.400 mm
+Abmessungen Wärmeübertragereinschub
+Breite                                                                   19“
+Höhe                                                                    6 HE
+Tiefe                                                       1.000 mm, ohne Kupplungen
+
+
+Technische Daten
+
+                                            Standard                                             Extreme
+Kühlleistung (bis zu)                        50 kW                                               150 kW
+Volumenstrom                                4,5 m³/h                                             15 m³/h
+Kaltwasservorlauf, primär                     39 °C                                                40 °C
+Kaltwasserrücklauf, primär                    44 °C                                                50 °C
+Kaltwasservorlauf, sekundär                   50 °C                                                43 °C
+Kaltwasserrücklauf, sekundär                  55 °C                                                55 °C
+Differenzdruck für IT-Komponenten            50 kPa                                              170 kPa
+Differenzdruck primär                        22 kPa                                               80 kPa
+Anzahl der anschließbaren IT-Komponenten              In Abhängigkeit des verwendeten Manifold
+Anschluss an Manifold                                       DN32 (1¼“ ÜM flachdichtend)
+Anschluss an IT-Komponenten                        DN8 (¼“ AG gew. dich. Manifold, Leck. freie Ku.)
+Netzanschluss                                                     1 ph-230V / 50 Hz
+Leistungsaufnahme                                                     max. 2 kW
+
+
+
+
+                                                                                                                           Dr.-Nr. 0223/03.25 · Technische Änderungen vorbehalten.
+Kommunikationsschnittstellen
+
+Schnittstellen                             Modbus TCP, http / https, BACnet IP (optional), SNMP V2 und V3
+Potentialfreie Ausgänge                                        4 Stück (konfigurierbar)
+
+
+
+
+                                                               SCHÄFER Ausstattungssysteme GmbH
+                                                               Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                               Vertrieb und Produktion:
+                                                               Industriestr 41 · 57518 Betzdorf · Germany
+                                                               T +49 2741 283-770 · F +49 2741 283-798
+                                                               sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

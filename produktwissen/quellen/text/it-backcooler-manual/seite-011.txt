@@ -1,0 +1,38 @@
+Bedienungsanleitung
+Cooling – BackCooler
+        ▪    mit salzhaltiger Atmosphäre
+        ▪    mit aggressiver Atmosphäre
+
+
+Bitte wenden Sie sich im Zweifelsfall an den Hersteller.
+
+
+
+
+Zur sicheren Funktion vom BackCooler muss Kühlwasser in einer abgestimmten Wassermenge,
+Temperatur und Druck vorliegen. Wasserqualität gemäß VGB-R 455 P einhalten (siehe Anhang).
+
+
+
+
+Bitte beachten Sie bei der Installation der Raumklimaanlage folgende Punkte:
+
+    ▪   Bei sehr niedrigen Kaltwassertemperaturen sollte die Luft entsprechend
+        konditioniert sein (8 g/kg tr. Luft)
+    ▪   Die Raumluft sollte gefiltert sein (Filterklasse F 7)
+    ▪   Im Serverraum sollte ausreichend Frischluft vorhanden sein
+    ▪   Je nach der Wassertemperatur im BackCooler und der Rackgröße
+        beträgt die Wärmebelastung des Raumes max. 2 % der Nennwärmelast
+
+
+
+
+    Technische Daten
+
+
+  Montagehinweise
+  Der BackCooler wird direkt an der Rückseite des IS-1 Schrankes montiert und vermeidet damit einen
+  Eintritt von warmer Serverabluft in den Aufstellungsraum. Der BackCooler ersetzt die Rücktür des
+  Serverschrankes und kann bis 180° geöffnet werden. Ein Verdrehen der Anschlussleitungen wird
+  durch spezielle wasserführende Scharniere vermieden.
+

@@ -1,0 +1,59 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+13 Elektroanschluss
+
+
+13.1 Prüfen des Gerätes auf Beschädigung
+Prüfen Sie vor der ersten Inbetriebnahme, ob das Gerät Beschädigungen jeglicher Art aufweist, die
+die elektrische Sicherheit beeinträchtigen könnten. Beschädigungen können dazu führen, dass
+gefährliche Spannungen am Gerätegehäuse anliegen können.
+Nehmen Sie das Gerät erst in Betrieb, wenn alle Beschädigungen behoben wurden.
+
+13.2 Elektrischen Anschluss herstellen
+
+
+
+13.2.1 Netzeinspeisung mit A/B-Netz
+Der InRack DLC ist standardmäßig mit einer automatisch umschaltenden A/B-Einspeisung
+ausgerüstet. Dadurch ergibt sich die Möglichkeit, den InRack DLC aus zwei unabhängig voneinander
+stehenden Netzen zu versorgen. Die Umschaltung von Netz A auf Netz B erfolgt hierbei automatisch,
+ohne einen Ausfall der Anlage (Steuerung).
+
+Die Umschalteinrichtung befindet sich in der vorderen Steuerungseinheit des InRack DLCs. Über die
+Hauptschalter (Q1 & Q2) kann jedes Netz einzeln weg- oder hinzugeschaltet werden.
+
+
+
+  Zu Wartungszwecken bei denen Bereiche mit spannungsführenden Teilen geöffnet werden
+                         sind beide Netzschalter abzuschalten.
+
+Die Umschaltung erfolgt durch Schütze, die dem Netz A einen Vorrang geben, wenn beide Netze zur
+Verfügung stehen. Nur wenn Netz A ausfällt, wird automatisch auf Netz B ohne Unterbrechung
+umgeschaltet. Sobald wieder Spannung am Netz A anliegt, wird wieder automatisch zurückgeschaltet.
+Durch die Umschaltung zurück auf Netz A wird intern keine Alarmmeldung generiert.
+
+Die Netzverfügbarkeit beider Netze wird permanent durch die Regelung des InRack DLCs überwacht
+und im Fehlerfall wird eine Meldung ausgegeben, dass Netz A oder B fehlt. Zudem wird eine Meldung
+ausgegeben, wenn aus Netz B gespeist wird.
+
+ Meldung                                    Bedeutung
+ Netz A prüfen                              Netz A nicht vorhanden
+
+ Netz B prüfen                              Netz B nicht vorhanden
+
+ Netztransfer A zu B                        Umschaltung auf Netz B ist erfolgt
+
+                                            Es wurde ein nicht normaler Zustand ermittelt,
+ Netzumschaltung illegaler Zustand
+                                            z.B. Gerät aktiv, aber Rückmeldung beider Netze fehlt
+
+
+
+
+   24 von 64                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                          Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,41 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.1.3 Sicherungsüberwachung (Meldung „Pumpen Sicherung“)
+Die Pumpen der beiden InRack DLC Systeme „Standard“ und „Extreme“ sind über ein BUS-System an
+die Steuerung angeschlossen und über die untenstehenden Sicherungen abgesichert.
+
+#     Sicherung                       Steckverbinder Position                Pumpenadresse Position im
+      Extreme           Standard      (nur Extreme)                                        Display
+ 1        -F1              -F1:1          -XM16         Vorne                     10            Links
+ 2          -F2            -F1:2            -XM17               Mitte                 11                  Mitte
+ 3          -F3            -F2:1            -XM18              Hinten                 12                 Rechts
+
+
+     1.          Das Ein- und Ausschalten der Sicherung erfolgt jeweils über einen Schalter:
+
+
+
+
+               InRack DLC Standard                                          InRack DLC Extreme
+      (Pumpe 1,2 und 3 von links nach rechts,                            (Schalter auf der Oberseite)
+          vierte Taste wird nicht benötigt)
+
+
+Die Sicherungen besitzen als Meldeausgang je einen Schließer (Klemmen 13/14, im oberen Bereich),
+der im Betriebszustand „ok“ geschlossen ist.
+Sobald eine Pumpe wegen z.B. Kurzschluss/Überlast abgeschaltet wird, meldet die Sicherung den
+Ausfall über einen Digitalen Eingang der Steuerung und es wird in der Fehlerliste „Pumpen Sicherung“
+angezeigt.
+
+Zudem blinkt die jeweilige Sicherung rot.
+
+
+
+
+     38 von 64                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                            Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

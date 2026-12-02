@@ -1,0 +1,47 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Kommunikationsverbindung Außeneinheit und PAC IF
+ Jeder Sidecooler DX verfügt über eine Kommunikationseinheit PAC-IF013B-E.
+ Damit die Kommunikation mit dem Außengerät aufgebaut werden kann, muss bauseitig eine
+ Kommunikationsleitung an jeden Sidecooler gelegt werden.
+
+
+
+
+ Die PAC-IF013B-E wird vom Sidecooler mit Spannung (230VAC) versorgt und ist über die Sicherung F4
+ an der Front des Sidecooler abgesichert.
+
+ Bitte beachten Sie, die Dipschalter am Außengerät so einzustellen, dass die Spannungsversorgung für
+ die PAC nicht vom Außengerät kommt.
+
+  Dipschalter Außengerät                       Stellung
+  SW8-1                                        OFF
+  SW8-2                                        OFF
+  SW8-3                                        ON
+
+
+
+
+ Anschlussstelle für Kommunikationskabel von Außengerät
+
+ Der Anschlussstecker „XAEG“ für die Kommunikation mit der Außeneinheit befindet sich auf der
+ Rückseite des Sidecoolers und kann je nach Bedarf nach oben oder unten herausgeführt werden.
+
+ Bauseitig ist von Außengerät ein den Beanspruchungen gerecht werdenens Kabel bis zum Stecker
+ „XAEG“ zu legen.
+
+  Kommunikationsleitung:                       Anschlusstecker „XAEG“
+  Empfohlene Leitung:                          Ölflex Classic 110LT 2G1,5mm²
+  Max. Leitungslänge:                          40m
+
+
+
+  Außengerät:                                  Anschlusstecker „XAEG“
+  Klemme: S3                                   Klemme: 1
+  Klemme: S2                                   Klemme: 2
+
+
+    36 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

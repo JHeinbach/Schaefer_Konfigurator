@@ -1,0 +1,49 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+    1. Zum Bildschirm „Strömungsgeschwindigkeiten“ navigieren (siehe Abschnitt 7.2).
+       Folgende Werte werden angezeigt:
+    •     Istwert
+    •     Sollwert
+
+
+
+
+    2. Mit der Taste ESC zum Starbildschirm zurückkehren.
+
+        Betriebsmodus wählen
+Der Betriebsmodus legt fest, ob die Drehzahl der Lüfter automatisch (Betriebsart „Automatik“) oder
+manuell (Betriebsart „Handbetrieb“) geregelt wird.
+
+    1.    Zum Bildschirm „Betriebsmodus“ navigieren (siehe Abschnitt 7.2).
+    2.    Mit der Taste ALT in den Modus „Bearbeiten“ wechseln.
+    3.    Zum gewünschten Einstellungspunkt navigieren.
+    4.    HINWEIS Es darf immer nur ein Betriebsmodus gewählt werden. Bei Doppelanwahl erscheint
+          eine Fehlermeldung.
+          Einstellungspunkte ein- oder ausschalten.
+
+
+
+
+    5. Einstellungen mit der Taste OK speichern.
+
+        Drehzahl manuell einstellen
+Um die Drehzahl der Ventilatoren im Handbetrieb manuell festzulegen, folgende Schritte durchführen.
+
+Voraussetzung
+
+    •     Das Produkt befindet sich im Betriebsmodus „Manuell“ (siehe Abschnitt 7.6).
+Ablauf
+
+    1.    Zum Bildschirm „Betriebsmodus“ navigieren (siehe Abschnitt 7.2).
+    2.    Mit der Taste ALT in den Modus „Bearbeiten“ wechseln.
+    3.    Zum gewünschten Einstellungspunkt navigieren.
+    4.    Den Wert für die Drehzahl einstellen (in Prozent der Maximaldrehzahl).
+    5.    Die Werte mit der Taste OK speichern.
+
+
+
+
+ Seite 22 von        SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36                  Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                          Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

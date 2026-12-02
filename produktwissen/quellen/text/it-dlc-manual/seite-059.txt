@@ -1,0 +1,51 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+ Register         Function-Code 3/4
+
+ 29               Sollwert lesen: Ventilstellung min. in % x
+ 30               Sollwert lesen: Ventilstellung max. in % x
+ 31               Sollwert lesen: Regelintervall in Sekunden
+ 32               Sollwert lesen: Delta Temp. Pumpenregelung
+ 35...99          (n. v.)
+ 100              Primärkreis Vorlauftemperatur in °C × 10 (1/10 Grad)
+ 101              Primärkreis Rücklauftemperatur in °C × 10 (1/10 Grad)
+ 102              Sekundärkreis Vorlauftemperatur in °C × 10 (1/10 Grad)
+ 103              Sekundärkreis Rücklauftemperatur in °C × 10 (1/10 Grad)
+ 104              Zulauftemperatur Server
+ 105              Druck Sekundär Vorlauf in mbar
+ 106              Druck Sekundär Rücklauf in mbar
+ 107              Aktueller Volumenstrom in m³/h x 10 (1/10 m³/h)
+ 108              Aktuelle Wärmelast in kW x 10 (1/10 kW)
+ 109              Aktuelle Ventilstellung in % x 10
+ 110              Netz Status A 0=nicht Aktiviert, 1=ok, 2=nicht ok
+ 111              Netz Status B 0=nicht Aktiviert, 1=ok, 2=nicht ok 3=ok und Aktiv
+ 112              Sek. Volumenstrom m³/h *100
+
+
+Die Register 400 bis 434 können nur geschrieben werden. Gesendete Sollwerte (z.B. Register 420,
+Sollwert Temperatur Sekundär Vorlauf) können ab Register 20 zurückgelesen werden.
+ Register         Function-Code 6/16
+
+ 400...419        (n. v.)
+ 420              Sollwert schreiben: Temperatur der Vorlauf Sekundärkreis in °C × 10 (1/10 Grad)
+                  Zurücklesen in Register 20
+ 421              Sollwert schreiben: Delta Tau in °C × 10 (1/10 Grad)
+                  Zurücklesen in Register 21
+ 422              Sollwert schreiben: Grenzwert Primär Vorlauf in °C × 10 (1/10 Grad)
+                  Zurücklesen in Register 22
+ 423              Sollwert schreiben Grenzwert Primär Rücklauf in °C × 10 (1/10 Grad)
+                  Zurücklesen in Register 23
+ 424              Sollwert schreiben: Grenzwert Sekundär Vorlauf in °C × 10 (1/10 Grad)
+                  Zurücklesen in Register 24
+ 425              Sollwert schreiben: Grenzwert Sekundär Rücklauf °C × 10 (1/10 Grad)
+                  Zurücklesen in Register 25
+ 426              Sollwert schreiben: Grenzwert Sekundärkreis Differenzdruck in mbar
+                  Zurücklesen in Register 26
+
+      59 von 64                    SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

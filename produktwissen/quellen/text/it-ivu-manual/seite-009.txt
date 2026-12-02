@@ -1,0 +1,62 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+       Erforderliche Qualifikation nach Lebensphasen des Produkts
+
+         Lebensphase                      Verantwortlicher / Qualifikation
+
+         Transport                        Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+                                          Fachpersonal
+
+         Aufstellung                      Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+                                          Fachpersonal
+         Vorbereitung der                 Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+         Installation                     Fachpersonal
+
+         Inbetriebnahme                   Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+                                          Fachpersonal
+                                          Unterwiesenes Fachpersonal
+         Bedienung
+                                          Fachkenntnisse im Bereich elektrischer Netzwerksysteme
+         Instandhaltung / Wartung         Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+         / Reinigung                      Fachpersonal
+
+         Außerbetriebnahme                Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+                                          Fachpersonal
+
+         Demontage                        Servicepersonal SCHÄFER IT-Systems oder unterwiesenes
+                                          Fachpersonal
+         Entsorgung                       Unterwiesenes Fachpersonal
+
+
+       Sicherheitshinweise
+
+       Gefährdungen durch Elektrik
+  •    Beim Arbeiten an spannungsführenden Teilen besteht Lebensgefahr durch Erleiden eines
+       elektrischen Schocks. Die fünf Regeln der Elektrotechnik beachten.
+              o   Freischalten
+              o   Gegen Wiedereinschalten sichern
+              o   Spannungsfreiheit feststellen
+              o   Erden und Kurzschließen
+              o   Benachbarte, unter Spannung stehende Teile abdecken oder abschranken
+  •    Auch nach Abschalten des Produktes können noch gefährliche Spannungen anliegen. Arbeiten
+       am Produkt erst fünf Minuten nach Abschalten beginnen.
+  •    Der elektrische Anschluss ist gemäß den geltenden rechtlichen Bestimmungen im
+       Verwendungsland auszuführen.
+  •    Kontakt von Flüssigkeiten mit spannungsführenden Teilen des Produkts verhindern. Den
+       Kontakt des Produkts mit offenem Feuer verhindern.
+  •    Vor jeglichen Arbeiten an dem Produkt die elektrische Ausrüstung auf Beschädigungen, lose
+       Verbindungen oder Verschleiß prüfen und Mängel unverzüglich beseitigen.
+  •    Das Produkt darf nur an eine Stromversorgung angeschlossen werden, die über einen
+       Schutzkontakt verfügen.
+  •    Sicherstellen, dass die Anlage an ein geeignetes Versorgungsnetz gemäß EN 62040
+       angeschlossen wird. Hierzu zählen in der Regel das TN-S Netz. Der Neutralleiter und die
+       Schutzerde dürfen dabei innerhalb der Gesamtinstallation (bis zu den Verbrauchern) nicht
+       unterbrochen werden.
+
+
+
+
+Seite 9 von       SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+    36                 Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

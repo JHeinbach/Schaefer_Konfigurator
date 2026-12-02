@@ -1,0 +1,44 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+        Betriebsparameter anzeigen
+Es können Einstellungen zu verschiedenen Betriebsparametern, wie der Anzeige von Fehlermeldungen
+oder der Ventilatordrehzahl im Fehlerfall vorgenommen werden.
+
+    1. Zum Bildschirm „Betriebsparameter“ navigieren (siehe Abschnitt 7.2). Folgende
+       Betriebsparameter werden angezeigt:
+
+
+
+
+    •     Keine_Meldung: Anzeigeoptionen für Fehlermeldungen über den potentialfreien Kontakt im
+          Fehlerfall
+    •     Alarm_Max: Einstelloptionen für die maximale Ventilatorendrehzahl im Fehlerfall
+    •     Strömung_soll: Der Sollwert für die Strömungsgeschwindigkeit in m/s
+    2. Mit der Taste ESC zum Starbildschirm zurückkehren.
+
+          Fehlermeldung über potentialfreien Kontakt
+                   HINWEIS
+                   Der Einstellungspunkt „Keine_Meldung“ sollte standardmäßig deaktiviert sein und nur
+                   nach einer Fehleranalyse bei Bedarf aktiviert werden, damit keine Störmeldung mehr
+                   anliegt.
+
+    1. Zum Bildschirm „Betriebsparameter“ navigieren (siehe Abschnitt 7.2).
+    2. Mit der Taste ALT in den Modus „Bearbeiten“ wechseln.
+
+
+
+
+    3. Einstellungen für die Ausgabe von Fehlermeldungen bearbeiten. Es gibt folgende Optionen:
+           a. Keine_Meldung eingeschaltet (Häkchen gesetzt): Es wird keine externe
+                Fehlermeldung im Fehlerfall ausgegeben.
+           b. Keine_Meldung ausgeschaltet (kein Häkchen gesetzt): Es wird eine externe
+                Fehlermeldung im Fehlerfall ausgegeben.
+    4. Einstellungen mit der Taste OK speichern.
+
+
+
+
+ Seite 23 von     SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36               Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,58 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+        Sicherheit
+Die nachfolgenden Hinweise und Informationen ermöglichen den sicheren und bestimmungsgemäßen
+Umgang mit dem Produkt. Hierzu sind, neben den in dieser Betriebsanleitung aufgeführten
+Informationen, sämtliche Informationen in den mitgeltenden Dokumenten zu beachten und zu befolgen.
+
+        Bestimmungsgemäße Verwendung
+Die SCHÄFER IT-Systems Inside Ventilation Unit ist eine Nachrüstkomponente für den Rücktürkühler
+BackCooler und ausschließlich für den Einbau in diesen bestimmt. Ihr Zweck ist es, die Luftzirkulation
+zu verbessern und die Kühlung der in dem Schrank untergebrachten Server und Netzwerkgeräte zu
+optimieren, besonders, wenn die serverseitige Luftleistung nicht ausreicht. Die Inside Ventilation Unit
+überwindet den Druckverlust des Wärmeübertragers.
+
+Zur bestimmungsgemäßen Verwendung gehören auch:
+
+    •   Das Beachten und Befolgen der Informationen in dieser Betriebsanleitung.
+    •   Das Einhalten der planmäßigen Inspektions- und Wartungsarbeiten aller enthaltenen
+        Komponenten.
+
+        Vorhersehbare Fehlanwendungen
+Das Produkt darf nicht zweckentfremdet verwendet werden. Ferner gelten insbesondere die folgenden
+Anwendungen als nicht bestimmungsgemäß:
+
+    •   Das Vornehmen selbstständiger An- oder Umbaumaßnahmen an dem Produkt, die über die in
+        dieser Betriebsanleitung beschriebenen Tätigkeiten hinausgehen.
+    •   Das Verwenden von nicht durch den Hersteller zugelassen Ersatz-, Verschleiß- und
+        Verbrauchsteilen.
+
+        Einsatzgrenzen
+
+        Verwendungsgrenzen
+Die Inside Ventilation Unit ist ausschließlich für den industriellen Einsatz vorgesehen und nicht für die
+allgemeine Verwendung durch Verbraucher. Ein Betrieb ist nur im Rahmen der bestimmungsgemäßen
+Verwendung zulässig. Dabei sind die festgelegten Werkstoffe, Abmessungen und Umweltbedingungen
+zu berücksichtigen.
+
+        Zeitliche Grenzen
+Die Inside Ventilation Unit unterliegt keiner festen zeitlichen Grenze, wenn die erforderlichen
+Wartungsarbeiten und Prüfungen fristgerecht durchgeführt werden.
+
+        Grenzen für den Einsatzort
+Die Inside Ventilation Unit darf nicht außerhalb von Gebäuden benutzt werden und ist in trockenen
+Räumen aufzustellen. Staubablagerungen und hohe Temperaturschwankungen sind zu vermeiden,
+ebenfalls direkte Sonneneinstrahlung. Der Einsatz in Bereichen mit Explosionsgefahr durch Gase oder
+Stäube ist nicht zulässig.
+
+Der Aufstellort muss eben und waagerecht sein und die Maschine ist sicher zu verankern, um ein
+Kippen zu verhindern.
+
+
+
+
+ Seite 6 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

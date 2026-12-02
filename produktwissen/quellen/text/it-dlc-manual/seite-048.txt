@@ -1,0 +1,51 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.5.1 Einstellen der Regelparameter
+Im Bereich der Regelparameter können die zum Regeln notwendigen Werte geändert werden.
+
+  Parameter       Bezeichnung                                      PID-Regleranteil
+
+  Kp              Verstärkung                                      Proportionalanteil
+  Tn              Nachstellzeit                                    Integralanteil
+  Tv              Vorhaltezeit                                     Differentialanteil
+
+Bei einem Regelkreis in der Kältetechnik wird in der Regel nur ein Wert für Kp und Tn vergeben.
+
+Um einen schnellen Regler zu erhalten, wird Kp groß gewählt, z.B. 5 und Tn klein, z.B. 10 Sekunden.
+Ein schneller Regler mit einem großen proportionalen Wert (Kp) regelt sehr schnell nach, schießt aber
+immer über das Ziel hinaus und regelt in die entgegengesetzte Richtung.
+
+Um einen trägeren Regler zu erhalten, wird der Kp Wert klein gewählt und der Tn groß.
+Z.B. Kp=2 und Tn = 30 s
+
+Dieser Regler ist nun Träger, nähert sich jedoch ohne Überschwingen dem eingestellten Sollwert.
+
+16.5.2 Regelintervall
+Das Intervall definiert, wie oft der Regler aktiv werden soll. Eine Einstellung von 2.00 s wird
+empfohlen.
+
+16.5.3 Handbetrieb
+Es ist auch möglich die Ventile und Pumpen im Modus „Handbetrieb“ zu betreiben. Hierzu aktivieren
+Sie das Häkchen an der entsprechenden Stelle und geben im Textfeld die gewünschte
+Öffnungsposition, bzw. relative Pumpendrehzahl, ein. Die Pumpen drehen dann entsprechend der
+Prozenteingabe relativ zu ihrer Maximaldrehzahl. Das Ventil öffnet so weit, bis der eingestellte
+prozentuale Wert des Maximalvolumenstroms erreicht ist. (siehe Kapitel 16.6.4 Sensorkalibrierung)
+
+16.5.4 Minimal- und Maximalwert
+Es können jeweils Grenzen eingegeben werden, in denen die automatische Regelung agieren darf.
+
+16.6 Kommunikationsparameter
+Der InRack DLC bietet verschiedene Möglichkeiten zur Integration in ein bestehendes Gebäudeleit-
+und Monitoringsystem. Informationen zum hardwaretechnischen Anschluss finden Sie in Kapitel 13.4
+Monitoringanschlüsse und Kommunikationsschnittstellen.
+
+
+
+
+    48 von 64                        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                         Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

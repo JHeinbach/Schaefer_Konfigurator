@@ -1,0 +1,53 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Elektroanschlüsse
+
+
+
+
+ WARNUNG!
+ Unsachgemäße Arbeiten können zu einem Stromschlag oder zum Tod führen. Bei Arbeiten an dem
+ Gerät sind die örtlichen Sicherheitsbestimmungen zu beachten.
+
+ Bei Arbeiten an der Stromversorgung oder anderen Spannungsführenden Teilen der Anlage, ist diese
+ zuvor Spannungsfrei zu schalten und gegen Wiedereinschalten zu sichern.
+
+
+
+
+ Freischalten
+ gegen Wiedereinschalten sichern
+ Spannungsfreiheit feststellen
+ Erden & Kurzschließen
+ Benachbarte unter Spannung stehende Teile abdecken oder ab Schranken
+
+
+ Das Arbeiten und der Anschluss der Anlage dürfen nur von befugten Elektrofachkräften ausgeführt
+ werden.
+
+ Sobald alle Vorsichtsmaßnahmen für die Montage getroffen worden sind, können Sie mit dem
+ Elektroanschluss beginnen.
+
+ Prüfen Sie, ob Spannung und Frequenz, wie vom Hersteller angegeben, anliegen, und ob die
+ Dimensionierung der Vorsicherungen mit den Angaben auf dem Typenschild übereinstimmen.
+
+
+
+
+ Spannungsversorgung herstellen
+
+
+ alle Hauptschalter (Q1 – Q2) und Leitungsschutzschalter (F1 – F5) am Gerät ausschalten
+ Anschluss der Netzversorgungsleitungen gemäß Stromlaufplan (A oder A/B Netz)
+ Erdungsverbindungen prüfen und messen
+ Abdeckungen ordnungsgemäß anbringen
+ Prüfen aller drehenden Teile, dass keine Fremdkörper vorhanden sind.
+ Nach erfolgtem Anschluss an die Netzversorgung nehmen Sie das Gerät in Betrieb.
+
+
+
+
+    31 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

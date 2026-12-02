@@ -1,0 +1,53 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Hinweise zum Umgang mit dem Kältemittel R32
+ Das Kältemittel R32 fällt in die Kategorie A2L (schwer entflammbar). Daher müssen bei Installation und
+ Wartung die Sicherheitsmaßnahmen und Vorgaben beachtet werden, um R32 sicher einsetzen zu
+ können.
+
+
+ Sicherheitshinweise für das Kältemittel R32
+
+ Folgende Sicherheitshinweise sind im Umgang mit R32 zu beachten:
+
+     ✓   Beachten Sie bei allen Arbeiten die Angaben aus der DIN EN 378 und die Herstellerangaben.
+
+     ✓   Führen Sie sämtliche Arbeiten nur aus, wenn Sie gemäß BGR 500 und DIN EN 378 über die
+         entsprechende Sachkunde verfügen.
+
+     ✓   Es dürfen ausschließlich spezifizierte Kältemittel verwendet werden.
+
+     ✓   Wie andere Kältemittel auch ist R32 schwerer als Luft und sammelt sich daher am Boden an.
+         Wenn sich R32 am Boden eines Raumes ansammelt, kann es in einem kleinen Raum eine
+         Konzentration erreichen, die ein zündfähiges Gemisch aus Sauerstoff und R32 ergibt. Um dies
+         zu vermeiden, ist es erforderlich, für ausreichende Belüftung des Arbeitsumfeldes zu sorgen.
+         Besteht in einem Raum mit unzureichender Belüftung ein Leck im Kältemittelsystem, ist offenes
+         Feuer so lange zu vermeiden, bis das Arbeitsumfeld ordnungsgemäß belüftet wird.
+
+     ✓   Dieselbe Vorsichtsmaßnahme ist bei Hartlötarbeiten einzuhalten.
+
+     ✓   Sorgen Sie vor Arbeitsbeginn für ausreichende Belüftung, falls während der Arbeiten Kältemittel
+         austritt. Kommt das Kältemittelgas mit Flammen in Kontakt, können giftige Gase entstehen.
+
+     ✓   Halten Sie bei Installation oder Wartung Zündquellen wie Gasverbrennungsgeräte oder
+         elektrische Heizgeräte fern vom Arbeitsumfeld.
+
+     ✓   Achten Sie beim Installieren oder Bewegen einer Klimaanlage darauf, dass keine Fremdstoffe
+         wie z.B. Luft in den Kältemittelkreislauf eindringen. Die Vermischung mit Luft oder anderen
+         Gasen führt zu ungewöhnlich hohem Druck im Kältemittelkreislauf und kann zum Bersten der
+         Anlage führen.
+
+     ✓   Nach Beendigung der Installationsarbeiten muss sichergestellt werden, dass kein Kältemittel
+         ausgetreten ist.
+
+     ✓   Wird eine Klimaanlage in einem kleinen Raum installiert, muss gewährleistet werden, dass die
+         Kältemittelfüllmenge auf keinen Fall den Sauerstoffgehalt der Raumluft verdrängt. Die
+         Grenzwerte sind zwingend einzuhalten.
+
+
+
+
+    15 von 100                                                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                        Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

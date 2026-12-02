@@ -1,0 +1,66 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+              Gefährliche elektrische Spannung und Ströme
+
+              GEFAHR
+              Während jeglicher Arbeit am Gerät wie z.B. Reinigung oder Wartung, muss das
+              Gerät spannungsfrei sein. Spannungsfreiheit muss sichergestellt werden und es
+              müssen geeignete Vorkehrungen zum Schutz gegen unbeabsichtigtes
+              Wiedereinschalten getroffen werden.
+
+              Spannung an Klemmen auch bei abgeschaltetem Gerät
+              Gefahr
+
+              Auch nach Abschalten des Gerätes können noch gefährliche Spannung anliegen.
+              Arbeiten am Gerät erst fünf Minuten nach Abschalten beginnen.
+
+
+
+              Gefahr der Betriebs- & Ausfallsicherheit
+              VORSICHT
+
+              Arbeiten, die durch nicht qualifiziertes Personal am Gerät ausgeführt werden wie
+              z.B. Reinigung, Wartung oder Reparatur kann die Betriebssicherheit des Gerätes
+              gefährden.
+
+              Um eine lange Lebensdauer des Gerätes zu gewähren, muss dieses Gerät
+              regelmäßig durch Fachpersonal gereinigt bzw. gewartet werden.
+
+
+
+              Gefahr durch Überspannung
+
+              HINWEIS
+              Durch z.B. Schalthandlungen im Netz oder bei einem Blitzeinschlag kann es zu
+              gefährlichen Überspannungen im Netz kommen, die durch geeignete Maßnahmen
+              absorbiert werden müssen. Durch diese Überspannungen kann das Gerät bzw.
+              Bauteile zerstört werden und zu einem Ausfall führen.
+
+              Es ist durch den Betreiber des Gerätes sicher zu stellen, dass eine für das Gerät
+              ausreichende Überspannungsschutzeinrichtung fachmännisch installiert ist.
+
+              Es wird empfohlen, ein Überspannungsschutz des Typ SPD3 zu verwenden und in
+              der unmittelbaren Nähe (max. 10 m) des Gerätes zu installieren.
+
+
+
+              Fehlerstromschutzschalter
+              HINWEIS
+
+              Es sind ausschließlich Fehlerstromschutzschalter (RCD) des Typs A oder B
+              zulässig.
+              Ein Personenschutz ist beim Betrieb des Gerätes mit Fehlerstromschutzschalter
+              (RCD) nicht möglich. Beim Einschalten des Gerätes kann es zu impulsförmigen
+              Ladeströmen durch Kondensatoren und den eingebauten EMV-Netzfilter kommen,
+              was zu einem unverzögerten Ansprechen der Fehlerstromschutzschalter (RCD)
+              führen kann. Wir empfehlen den Einsatz von FI-Schaltern mit einer
+              Ansprechschwelle von 300 mA und verzögerter Auslösung (superresistent,
+              Charakteristik K).
+
+   8 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                  Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

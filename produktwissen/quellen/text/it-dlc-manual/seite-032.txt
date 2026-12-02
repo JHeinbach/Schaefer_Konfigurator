@@ -1,0 +1,50 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+14.4 Drucksensoren
+Bei den verwendeten Drucksensoren handelt es sich um Sensoren mit G1/4“ Prozessanschluss.
+Die Ansteuerung und Spannungsversorgung geschieht über drei Leiter.
+Der Sensor selbst benötigt +24VDC, GND und einen Leiter für 10V Rückmeldung.
+
+
+
+
+    1. Gerät abschalten und gegen Wiedereinschalten sichern.
+    2. Liegt ein Defekt an der Sensorelektronik vor, muss das Gerät komplett entleert werden.
+   3. Nach Entleerung kann die Anschlusskappe (schwarz) am Sensor durch die
+      Kreuzschlitzschraube gelöst und abgezogen werden.
+   4. Defekten Sensor mit einem geeigneten Werkzeug ausbauen / herausschrauben in
+      Linksdrehrichtung.
+   5. Gewinde an der Verrohrung von Dichtungsresten befreien.
+   6. Gewinde am Sensor mit Dichtband (Teflon) eindichten.
+   7. Gerät wieder mit Wasser befüllen und am getauschten Sensor auf Dichtheit prüfen.
+   8. Gerät wieder in Betrieb nehmen und die Anzeige der Werte kontrollieren.
+Technische Daten Drucksensor
+Eingangsgröße
+Nenndruck rel. / abs.                                                           4 bar
+Überlast                                                                        20 bar
+Berstdruck ≥                                                                    25 bar
+Ausgangssignal / Hilfsenergie
+Optionen 3-Leiter                                                 0 ... 10 V / UB = 14 ... 30 VDC
+Temperatureinsatzbereiche
+Messstoff                                                                   -40 ... 125 °C
+Elektronik / Umgebung                                                        -40 ... 85 °C
+Lager                                                                       -40 ... 100 °C
+Elektrische Schutzmaßnahmen
+Kurzschlussfestigkeit                                                     permanent
+Verpolschutz                                           bei vertauschten Anschlüssen keine Schädigung,
+                                                                   aber auch keine Funktion
+Elektromagnetische Verträglichkeit                    Störaussendung und Störfestigkeit nach EN 61326
+Mechanische Festigkeit
+Vibration                                             20 g RMS / 10 ... 2000 Hz nach DIN EN 60068-2-6
+Schock                                                 500 g / 1 ms Halbsinus nach DIN EN 60068-2-27
+Werkstoffe
+Druckanschluss                                                            Edelstahl 1.4404
+Gehäuse                                                                   Edelstahl 1.4404
+
+    32 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

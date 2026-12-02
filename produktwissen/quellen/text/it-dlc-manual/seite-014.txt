@@ -1,0 +1,19 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+Mittels Kombisensor werden ständig Temperatur und Luftfeuchte ermittelt und die entsprechende
+Taupunktemperatur im Display angezeigt. Die Temperatur des Serverkreislaufes, welche automatisch
+immer über der Taupunktemperatur liegt, kann frei eingestellt werden. Dadurch wird die
+Kondensatbildung an den IT-Komponenten verhindert und eine Isolierung ist sekundärseitig nicht
+notwendig. Um mögliche, sekundärseitige Leckagen frühzeitig zu erkennen, wird die Anlage
+drucküberwacht.
+
+
+
+
+   14 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

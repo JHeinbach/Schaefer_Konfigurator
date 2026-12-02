@@ -1,0 +1,52 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+         Navigation in Menüstruktur
+    Strömungs-                 Taste                                      Taste        Betriebsmodus-
+                                             Startbildschirm
+ geschwindigkeiten                                                                         auswahl
+
+
+                                    4                                      2
+
+
+                                7                                              7
+
+
+
+
+                                                  3
+                               Taste                     7
+
+
+                                           Betriebsparameter
+
+
+
+
+         Startbildschirm
+Der Startbildschirm zeigt die aktuelle Gerätekonfiguration mit den folgenden Werten an:
+
+    •    Betriebsmodus (manuell oder Automatik)
+    •    Aktuelle Strömungsgeschwindigkeit (an der Luftschottung in m/s)
+    •    Lüfterdrehzahl in %, relativ zur Maximaldrehzahl
+
+
+
+
+                                        Abbildung 9: Starbildschirm
+
+Über den Startbildschirm können alle Neben- und Untermenüdisplays zum Anzeigen von
+Anlagenwerten und Einstellen der Kühleinheit angewählt werden.
+
+         Strömungsgeschwindigkeiten anzeigen
+Die Strömungsgeschwindigkeit der Luft innerhalb des Systems wird fortlaufen gemessen und
+gegenüber dem eingestellten Sollwert abgeglichen. Der Bildschirm "Strömungsgeschwindigkeiten" zeigt
+die Ist- und Sollwerte an.
+
+
+
+
+ Seite 21 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

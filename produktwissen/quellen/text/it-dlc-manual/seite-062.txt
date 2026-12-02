@@ -1,0 +1,70 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+Fehler in Fehlerliste       Beschreibung                        Mögliche Ursache und Abhilfe
+
+Übertemperatur              Es wurde erkannt, dass                  -    Temperatur zu hoch. Überprüfen der
+sekundär Vorlauf            Temperatur größer                            Temperatur des Sekundärkreises.
+                            eingestellter                           -    Grenzwert falsch eingestellt. Überprüfen der
+                            Grenzwerttemperatur ist.                     eingestellten Grenzwerte
+                                                                    -    Fühlerkorrekturwert eingetragen. Überprüfen,
+                                                                         ob ein Korrekturwert eingetragen ist, der den
+                                                                         Ausgabewert anpasst.
+
+Übertemperatur              Es wurde erkannt, dass                  -    Temperatur zu hoch. Überprüfen der
+sekundär Rücklauf           Temperatur größer                            Temperatur des Sekundärkreises.
+                            eingestellter                           -    Grenzwert falsch eingestellt. Überprüfen der
+                            Grenzwerttemperatur ist.                     eingestellten Grenzwerte
+                                                                    -    Fühlerkorrekturwert eingetragen. Überprüfen,
+                                                                         ob ein Korrekturwert eingetragen ist, der den
+                                                                         Ausgabewert anpasst.
+
+Taupunkttemp > Sek.         Es wurde erkannt, dass die              -    Regelventil arbeitet nicht. Überprüfen der
+Vorlauf Temp.               aktuelle Taupunkttemperatur >                Steckverbindung des Regelventils (XMV1).
+                            als Vorlauf Temperatur                  -    Regelventil im Handbetrieb. Überprüfen, ob
+                            sekundär                                     Handbetrieb in Regelparametern aktiviert.
+                                                                    -    Taupunktsensor defekt. Überprüfen, ob
+                                                                         Taupunktsensor arbeitet. Bei defekt wird -40°C
+                                                                         angezeigt in der Übersicht.
+                                                                    -    Fühlerkorrekturwert eingetragen. Überprüfen,
+                                                                         ob ein Korrekturwert eingetragen ist, der den
+                                                                         Ausgabewert anpasst.
+
+I/O                         Das Display (MTB1) kann                 -    Gerät außer Betrieb nehmen und BUS
+Verbindungsfehler           keine Kommunikation mit der                  Verbindung prüfen.
+                            Inneneinheit (EKM1) über den            -    Verbindungsklemme des CAN Bus intern hat
+                            CAN Bus aufbauen                             keinen Kontakt. Überprüfen von
+                                                                         Verbindungsklemme (MTB1:X7 <-> EKM1:X5)
+DKM Modul fehlt             Es konnte keine Verbindung              -    Interne Verdrahtung prüfen
+                            zum Anschlussmodul des sek.             -    Kommunikationsmodul evtl. defekt
+                            Durchflusssensors hergestellt
+                                                                    -    Strömungssensor fälschlicherweise aktiviert,
+                            werden
+                                                                         obwohl nicht vorhanden
+
+Werkseinstellung:           Es wurde kein                           -    Werksseitig wurde kein Werkseinstellungsfile
+File nicht gefunden         Werkseinstellungsfile                        erstellt
+                            gefunden bei Klick auf
+                            „Werkseinstellung“
+
+Fühlerbruch                 Es wurde ein Fühlerbruch                -    Fühler auf Quetschungen überprüfen und ggf.
+sekundär Vorlauf            erkannt                                      austauschen
+                                                                    -    Anlage neu starten
+
+Fühlerbruch                 Es wurde ein Fühlerbruch                -    Fühler auf Quetschungen überprüfen und ggf.
+sekundär Rücklauf           erkannt                                      austauschen
+                                                                    -    Anlage neu starten
+
+Fühlerbruch primär          Es wurde ein Fühlerbruch                -    Fühler auf Quetschungen überprüfen und ggf.
+Vorlauf                     erkannt                                      austauschen
+                                                                    -    Anlage neu starten
+
+Fühlerbruch primär          Es wurde ein Fühlerbruch                -    Fühler auf Quetschungen überprüfen und ggf.
+Rücklauf                    erkannt                                      austauschen Anlage neu starten
+
+   62 von 64                           SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                           Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

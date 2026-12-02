@@ -1,0 +1,30 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16 Bedienung der Steuerung
+16.1 Systemübersicht
+
+16.1.1 Anzeige Übersicht aller Messwerte
+
+Klicken Sie im Hauptmenü auf          um in den Übersichtsmodus zu gelangen.
+Es erscheint folgendes Fenster:
+
+
+
+
+In der Übersicht erhält man alle relevanten Messwerte des Systems. Fehler werden durch ein rotes
+Blinken angezeigt.
+
+
+
+Über die Schaltfläche        oben rechts gelangen Sie ins Hauptmenü zurück.
+
+
+
+
+   36 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

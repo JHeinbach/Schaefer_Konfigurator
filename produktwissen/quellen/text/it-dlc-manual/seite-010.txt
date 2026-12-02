@@ -1,0 +1,44 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+               Umgang mit Kühlmittel
+               Achtung
+
+               Halten Sie die nationalen Vorschriften des Landes ein, in dem das Gerät
+               aufgebaut wird.
+
+                   1. Gemäß WasgefStAnlV (Verordnung über Anlagen zum Umgang mit
+                      wassergefährdenden Stoffen) und §62 WHG (Wasserhaushaltsgesetz)
+                      steht sowohl der Betreiber als auch der Erbauer in der Verantwortung.
+                      Glykol gehört zur WGK 1 (Wassergefährdungsklasse 1) und darf damit
+                      nicht ins Grundwasser geraten.
+
+                   2. Anlagen sind so zu erstellen und zu betreiben, dass keine
+                      wassergefährdenden Stoffe austreten können.
+
+                   3. Ergänzend gelten landesrechtliche Vorgaben sind zu beachten.
+
+                   4. Entsprechend den Angaben des Sicherheitsbeauftragten und der
+                      geltenden Vorschriften muss das Personal beim Transport, der Installation
+                      und bei gewöhnlichen sowie außergewöhnlichen Wartungsmaßnahmen
+                      Schutzbekleidung tragen (d.h. Handschuhe, Gläser, Helme, Schuhe).
+
+
+               Vor jeder Arbeit im Inneren des Gerätes ist die Netzverbindung zu trennen und
+               das Gerät abzuschalten sowie gegen unbeabsichtigtes Wiedereinschalten zu
+               sichern.
+               Nur ausgebildete Fachleute dürfen an dieser Anlage arbeiten.
+
+               Bei Arbeiten an der Einheit gelten die aktuell gültigen Normen und Vorschriften.
+               Die Nichteinhaltung kann schwere Verletzungen oder gar den Tod mit sich
+               bringen.
+
+
+
+
+   10 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                   Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

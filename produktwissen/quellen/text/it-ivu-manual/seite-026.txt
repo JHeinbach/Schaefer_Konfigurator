@@ -1,0 +1,44 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+         Instandhaltung und Wartung
+                  GEFAHR
+                  Beim Arbeiten an spannungsführenden Teilen besteht Lebensgefahr durch Erleiden
+                  eines elektrischen Schocks. Vor dem Durchführen von Instandhaltungs- oder
+                  Wartungsarbeiten die fünf Regeln der Elektrotechnik beachten.
+                      • Freischalten
+                      •    Gegen Wiedereinschalten sichern
+                      •    Spannungsfreiheit feststellen
+                      •    Erden und Kurzschließen
+                      •    Benachbarte, unter Spannung stehende Teile abdecken oder abschranken
+
+                  GEFAHR
+                  Spannung an Klemmen auch bei abgeschaltetem Gerät
+                  Auch nach Abschalten des Gerätes können noch gefährliche Spannungen anliegen.
+                  Arbeiten am Gerät erst fünf Minuten nach Abschalten beginnen.
+
+
+Der Umfang der durchzuführenden Wartungstätigkeiten richtet sich nach den beschriebenen
+Wartungstätigkeiten der verbauten Einzelkomponenten.
+
+Details zu Instandhaltungs- und Wartungstätigkeiten werden je nach System mit der Serviceabteilung
+von SCHÄFER IT-Systems festgelegt.
+
+         Wartungsplan
+Folgende Wartungstätigkeiten jährlich durchführen:
+
+    •    Ventilatoren auf leichten Lauf prüfen.
+    •    Ventilatoren auf Verschmutzung prüfen.
+    •    Steckverbinder auf korrekten Sitz prüfen.
+    •    Bei Verwendung des DAs: Auf Funktion prüfen.
+    •    Funktion des Luftstromsensors prüfen (Drehzahländerung der Lüfter im Automatikbetrieb).
+    •    Ventilatoren und Gleichrichter des Luftstromsensors prüfen.
+    •    Die Gleichrichterfiltermatte am Luftstromsensor prüfen und ggfs. tauschen.
+
+
+
+
+ Seite 26 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

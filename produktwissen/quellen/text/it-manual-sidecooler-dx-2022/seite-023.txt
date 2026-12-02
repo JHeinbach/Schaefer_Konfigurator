@@ -1,0 +1,41 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+                 Achtung!
+                 Bei Ausfall der Kühlanlage sind die Türen der Racks zu öffnen, um einen Wärmestau im
+                 inneren der Racks zu vermeiden. Die Wärme wird in diesem Fall als thermische Last an
+                 den Aufstellungsraum abgegeben.
+
+
+                 Info!
+                 Für Wartungszwecke können sowohl Front- und Rücktür gemeinsam oder auch einzeln
+                 geöffnet werden.
+
+
+
+                 Info!
+                 Nach Absprache kann eine automatische Türnotöffnung angeboten werden, welche eine
+                 Kühlung der IT- Komponenten durch die Raumluft ermöglicht.
+
+
+
+
+ Funktionsprinzip hybride Lüftungsarchitektur
+
+
+
+
+ Bei der hybriden Lüftungsarchitektur ist die Rückseite der Rack Reihe als Warmgang ausgebildet.
+
+ Mit dieser Variante wird eine komplette Warmgangeinhausung ersetzt. Durch die offene Architektur auf
+ der Vorderseite der Rack-Reihe wird mit einer redundanten Kühlung gearbeitet.
+
+ Eine vorhandene Raumfeuerlöschanlage wirkt dabei ohne zusätzlichen Installationsaufwand auf die
+ Rackreihe, da Löschgas ungehindert durch die perforierten Vordertüren eintreten kann.
+
+
+
+
+    23 von 100                                                        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                         Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

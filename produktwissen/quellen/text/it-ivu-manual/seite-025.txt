@@ -1,0 +1,39 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+         Anzeige eines Alarmzustands
+Bei einem anstehenden Alarm wechselt das Display die Farbe zu Rot, der Hinweis !ALARM! erscheint
+und zeigt die jeweilige Alarmursachen direkt an.
+
+
+
+
+Abbildung 10: Beispiele für Alarmanzeigen
+
+Die Anzeige ersetzt in diesem Augenblick den Startbildschirm. Die Neben- und Untermenüdisplays
+können weiterhin aufgerufen werden.
+
+Es wird zwischen zwei Alarmursachen unterschieden:
+
+    •    Lüfter 1 bis 4: Defekt oder Drehzahlabweichung eines oder mehrerer Lüfter
+    •    Strömungssensor: Kabelbruch am Luftstromsensor oder Stecker am Gehäuse gelöst
+Es können ein oder mehrere Alarme gleichzeitig angezeigt werden. Die Lüfter, für welche die Alarme
+gelten, werden von oben nach unten aufsteigend aufgelistet. Folgendes Fehlerbild würde
+beispielsweise auf einen Drehzahlfehler des obersten Ventilators hinweisen:
+
+
+
+
+                                       Abbildung 11: Alarmanzeige
+
+Sobald kein aktiver Fehler mehr vorhanden ist, verschwindet die Alarmmeldung und die Anlage regelt
+wieder wie zuvor.
+
+Zur detaillierten Fehlerbeschreibung siehe Kapitel 9 Fehlerbehebung.
+
+
+
+
+ Seite 25 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

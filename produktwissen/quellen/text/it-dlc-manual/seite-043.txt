@@ -1,0 +1,38 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.4 Einstellen von Maschinenparametern
+
+
+         Eine falsche Parametrierung kann zu ungewollten Regelungsverhalten führen.
+
+In den Maschinenparametern werden alle für einen reibungslosen Betrieb notwendigen Parameter
+gesetzt.
+Es ist darauf zu achten, dass nur Personal mit Fachkenntnissen die Parameter ändern darf, um
+ungewünschtes Regelverhalten zu vermeiden.
+
+Durch Drücken des Buttons           gelangen Sie in das Menü der Maschinenkonfiguration.
+Dieses unterteilt sich in verschiedene Bereiche:
+
+
+
+
+16.4.1 Systemparameter
+In dieser Ebene werden Parameter verwaltet, die grundlegend für den Betrieb des gesamten Systems
+sind. Dazu zählen Datum/Uhrzeit, Netzwerkparameter und Werkseinstellungen.
+
+16.4.1.1 Einstellen der Uhrzeit
+
+
+Über den Button        gelangen Sie in den Bereich zum Einstellen der Uhrzeit. Hier kann zwischen
+manueller Uhrzeit und Einstellen der Uhrzeit über einen SNTP Server gewählt werden.
+
+
+
+
+   43 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

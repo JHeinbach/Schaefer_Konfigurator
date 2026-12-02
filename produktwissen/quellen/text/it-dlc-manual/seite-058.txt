@@ -1,0 +1,56 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+ SNMP InRack DLC
+         .19.3.51                      INTEGER          TempSens1                       Temperatur Primär Rücklauf
+             .19.3.52                  INTEGER          TempSens2                       Temperatur Sekundär Vorlauf
+             .19.3.53                  INTEGER          TempSens3                       Temperatur Sekundär Rücklauf
+             .19.3.54                  INTEGER          TempSens4                       Temperatur Serverzulauf
+             .19.3.80                  INTEGER          PressureSens0                   Druck Sekundär Vorlauf
+             .19.3.81                  INTEGER          PressureSens1                   Druck Sekundär Rücklauf
+             .19.3.90                  INTEGER          ActVolumeFlow                   Aktueller Durchfluss (m³/h x 10)
+             .19.3.100                 INTEGER          ActCoolEnergy                   Aktuelle Wärmelast (kW x 10)
+             .19.3.110                 INTEGER          ActValveSetpoint                Aktuelle Stellgröße
+                                                                                        Durchflussventil (% x 10)
+             .19.3.120                 INTEGER          ActSetTemp                      Aktueller Regel Sollwert (°C x 10)
+             .19.3.130                 INTEGER          ActDewPoint                     Aktueller Taupunkt (°C x 10)
+             .19.3.140                 INTEGER          Pump1SpeedError                 Drehzahlfehler Pump 1
+             .19.3.141                 INTEGER          Pump2SpeedError                 Drehzahlfehler Pump 2
+             .19.3.142                 INTEGER          Pumpe3SpeedError                Drehzahlfehler Pump 3
+             .19.3.143                 INTEGER          PumpsFuseError                  Sicherung Pumpen
+             .19.3.152                 INTEGER          power_A_state                   Netz A status 0=nicht Akktiv 1=ok
+                                                                                        2=nicht ok
+             .19.3.153                 INTEGER          power_B_state                   Netz B status 0=nicht Akktiv 1=ok
+                                                                                        2=nicht ok
+
+
+
+18.2 Modbus Register
+Registerbelegung für Modbus TCP. Bei Modbus TCP wartet der Server auf eine Verbindung auf Port
+502. Die Registerbelegungen gelten für TCP.
+
+Die Register von 0 bis 112 können nur gelesen werden:
+
+ Register               Function-Code 3/4
+
+ 0...9                  (n. v.)
+ 10                     Upper Word der Software Version
+ 11                     Lower Word der Software Version
+ 12                     Betriebsstatus 0=Off 1=On
+ 13...19                (n. v.)
+ 20                     Sollwert lesen: Temperatur Vorlauf Sekundärkreis °C × 10 (1/10 Grad)
+ 21                     Sollwert lesen: Delta Tau °C × 10 (1/10 Grad)
+ 22                     Sollwert lesen: Grenzwert Primärkreis Vorlauftemperatur °C × 10 (1/10 Grad)
+ 23                     Sollwert lesen: Grenzwert Primärkreis Rücklauftemperatur °C × 10 (1/10 Grad)
+ 24                     Sollwert lesen: Grenzwert Sekundärkreis Vorlauftemperatur °C × 10 (1/10 Grad)
+ 25                     Sollwert lesen: Grenzwert Sekundärkreis Rücklauftemperatur °C × 10 (1/10 Grad)
+ 26                     Sollwert lesen: Sekundärkreis Differenzdruck in mbar
+ 27                     Sollwert lesen: Sekundärkreis Mindestdruck in mbar
+ 28                     Sollwert lesen: Hand Ventilstellung in %
+
+      58 von 64                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                          Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                             Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

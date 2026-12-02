@@ -1,0 +1,55 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+
+
+Vor Anschalten der Pumpen muss das komplette System mit Wasser gefüllt und entlüftet sein!
+  In diesem System sind Hocheffizienz-Nassläufer-Pumpen verbaut, die zur Schmierung das
+                                    Wasser benötigen.
+
+
+
+
+  Eine Anmeldung mindestens im Superuserlevel ist erforderlich, um die Pumpen aktivieren,
+                             bzw. deaktivieren zu können.
+
+   Eine Aktivierung oder Deaktivierung über die Weboberfläche ist nicht möglich, da diese
+  Funktion handwerklichen Arbeiten am InRack DLC dient und daher nur vor Ort geschaltet
+       werden kann. (d.h. am Display deaktiviert, kann im Web nicht aktiviert werden)
+Um die Pumpen dennoch zu stoppen, besteht auch in der Weboberfläche die Möglichkeit diese
+             auf Handbetrieb 0% umzustellen. (siehe Kapitel 16.5.3 Handbetrieb)
+
+16.6.2.2 Screenshot erstellen (nur Servicelevel)
+Durch Aktivieren der Schaltfläche „Screenshot“ wird in jedem Fenster ein Druckersymbol angezeigt.
+
+
+
+Durch Betätigen des Buttons wird vom aktuell angezeigten Fenster ein Screenshot erstellt und über
+den USB-Port auf ein USB-Speichermedium ausgegeben.
+
+Nach Klick auf das Drucksymbol verschwindet dieses und der Bildschirm dunkelt ab. Sobald das
+Symbol wieder erscheint, wurde die Datei erfolgreich erstellt.
+
+
+
+
+Während der Aufzeichnung eines Screenshots kann die Maschine nicht bedient werden, jedoch
+                     wird die Regelung des Gerätes nicht beeinflusst.
+
+   Achten Sie darauf, dass sich keine Updatedatei auf dem USB-Speichermedium befindet!
+
+16.6.2.3 Lüfter Temperatur (T2) (nur Servicelevel)
+An dieser Stelle kann ein Wert für die sekundärseitige Vorlauftemperatur am Fühler T2 eingegeben
+werden, ab der sich der Ventilator an der Außenwand des Hydraulikraums (vgl. Kapitel 14.3 Ventilator
+Hydraulikraum (optional)) einschaltet.
+
+Der Lüfter dient nur zum Abführen von warmer Luft bei höheren Wassertemperaturen und läuft daher
+ausschließlich mit einer gleichbleibenden Geschwindigkeit. Es gibt keine sonstigen
+Regelungsmöglichkeiten.
+   52 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

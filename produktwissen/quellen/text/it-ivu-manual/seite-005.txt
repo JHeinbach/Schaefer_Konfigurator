@@ -1,0 +1,25 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+Kennzahlen
+
+Wo erforderlich, erfolgt eine Erläuterung des beschreibenden Textes in Form von Abbildungen. Unter
+Abbildungen befinden sich Legenden, die den Bezug zu einer Position im Bild mithilfe von
+Positionsnummern herstellt.
+
+Verweise
+
+Verweise auf Informationen innerhalb dieser Betriebsanleitung sind in Klammern hinter der betreffenden
+Textstelle dargestellt. Beispiel: (siehe Abschnitt 1.4 Darstellungskonventionen).
+
+Verweise auf Informationen außerhalb dieser Betriebsanleitung sind unterhalb der betreffenden
+Textstelle mit einer abgrenzenten Linie oben und unten dargestellt. Beispiel:
+
+Siehe Benutzerhandbuch Firma Mustermann.
+
+
+
+
+ Seite 5 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

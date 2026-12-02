@@ -1,0 +1,44 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Herstellen der Netzeinspeisung mit A/B Netz
+ A/B Einspeisung ist optional und muss bei Bestellung separat angegeben werden.
+
+
+
+
+ Warnung!
+ Netzseitige Absicherung & Empfohlene Leitungsquerschnitte
+
+ Um das Gerät bei Kurzschluss zu schützen und innerhalb der vorgeschriebenen Zeiten im TN Netz
+ sicher abzuschalten, empfehlen wir den Einsatz von Sicherungseinsätzen des Typ gL/gG mit einer
+ Sicherung von 16A. Der empfohlene minimale Leitungsquerschnitt ist 2,5mm ².
+
+ Alternativ zur Standardeinspeisung kann der Sidecooler, auch nachträglich, mit einer automatisch
+ umschaltenden A/B Einspeisung ausgerüstet werden (optional). Hierbei ergibt sich die Möglichkeit, den
+ Sidecooler aus zwei unabhängig voneinander stehenden Netzen zu versorgen.
+
+ Die Umschaltung von Netz A auf Netz B erfolgt hierbei automatisch, ohne einen Ausfall des Sidecooler
+ (Steuerung)
+
+ Die Umschalteinrichtung befindet sich an der Rückseite des Sidecooler
+ Über die Hauptschalter (Q1 & Q2) kann jedes Netz einzeln weg- oder hinzugeschaltet werden.
+
+ Zu Wartungszwecken bei denen Bereiche mit Spannungsführenden Teilen geöffnet werden sind
+ beide Netzschalter abzuschalten
+
+ Bei Anschluss oder bei Änderung der Spannungsversorgung müssen, die zum aktuellen Zeitraum
+ gültigen Vorschriften beachtet werden. Der Anschluss und die Inbetriebnahme dar nur durch
+ Fachpersonal erfolgen
+
+ Die bauseitigen Netzanschlusskabel werden an den Klemmen X1 und X2 angeschlossen.
+
+ Hierzu muss das hintere Abdeckblech entfernt werden und das Anschlusskabel durch die PG
+ Verschraubungen in die Box eingeführt und zugentlastet werden.
+
+
+
+
+    34 von 100                                                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                       Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

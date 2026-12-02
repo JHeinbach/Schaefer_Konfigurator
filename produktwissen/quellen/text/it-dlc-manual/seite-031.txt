@@ -1,0 +1,38 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+14.2 Temperatursensoren
+Bei den verwendeten Temperatursensoren handelt es sich um Sensoren des Typen „PT1000“ mit
+Zweileiteranschluss. Die Sensoren sind in Tauchhülsen eingesetzt und mit einer Schraube gegen
+Herausrutschen gesichert.
+
+                                  1. Gerät spannungslos schalten und gegen Wiedereinschalten
+                                     sichern.
+                                  2. Ausdehnungsgefäß lösen und ablegen.
+                                  3. Sicherungsschraube lösen.
+                                  4. Sensor herausziehen.
+                                  5. Sensor in vorderer Steuerungseinheit (Klemmleiste -X8)
+                                     abklemmen und entfernen.
+                                  6. Neuen Sensor anschließen und in umgekehrter Reihenfolge
+                                     montieren wie zuvor beschrieben.
+ Sicherungs-     Tauchhülse
+  schraube
+
+
+14.3 Ventilator Hydraulikraum (optional)
+Es kann optional, zum Schutz der elektronischen Komponenten, ein Ventilator im Seitenblech des
+Hydraulikraums angebracht werden. Dieser sorgt ab einer einstellbaren Wassertemperatur (siehe
+dazu Kapitel 16.6.2.3 Lüfter Temperatur (T2)) dafür, dass warme Luft aus dem hinteren Anlagenteil
+nach außen abgeführt wird. Zum Austausch müssen die vier von der Außenseite eingesetzten
+Befestigungsschrauben gelöst und die Anschlussleitung von der Klemmenleiste -XL1 abgeklemmt
+werden.
+
+
+
+
+   31 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

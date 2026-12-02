@@ -1,0 +1,40 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+         Bedienung
+         Ein- und Ausschalten
+                  GEFAHR
+                  Drehende Teile
+                  Während des Startvorgangs laufen alle Lüfter mit 100 % Maximaldrehzahl. Es dürfen
+                  sich beim Einschalten keine Fremdkörper in den Schutzgittern befinden.
+
+Das Ein- und Ausschalten erfolgt über den Hauptschalter.
+
+
+
+
+                                        Abbildung 7: Hauptschalter
+
+         Einschalten
+Voraussetzungen
+
+    •    Die Inside Ventilation Unit ist montiert.
+Ablauf
+    1. Die Rücktür öffnen.
+    2. Alle Anschlüsse auf korrekte Verbindung prüfen.
+    3. Sicherstellen, dass sich keine Personen im Gefahrenbereich befinden.
+    4. Den Hauptschalter in Position EIN ( I ) schalten.
+    5. Die Rücktür schließen.
+
+         Ausschalten
+    1. Die Rücktür öffnen.
+    2. Den Hauptschalter in Position AUS ( O ) schalten.
+    3. Die Rücktür schließen.
+
+
+
+
+ Seite 19 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,32 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+Aktivierung von DHCP
+
+Es kann auch die Funktion DHCP (Dynamic Host Configuration Protocol) gewählt werden, wodurch die
+automatische Adresszuweisung von einen entsprechenden Server im Netzwerk erfolgt.
+
+Die IP-Adresse wird dann im Info-Bildschirm angezeigt (siehe 16.1.4 Infobildschirm).
+
+
+
+
+   Nach erfolgreicher Eingabe der IP-Adresse wird empfohlen, das Gerät neu zu starten. Somit wird
+sichergestellt, dass alle Dienste neu initialisiert werden und fehlerfrei mit der neuen IP-Adresse laufen.
+
+  Denken Sie daran, die Netzwerkeinstellungen an Ihrem Endgerät (z.B. Netzwerkkarte des PCs) so
+                 einzustellen, dass es sich im gleichen IP-Adressbereich befindet.
+
+16.4.1.3 Werkseinstellung
+Im Punkt Werkseinstellung haben Sie die Möglichkeit, das Gerät auf Auslieferungszustand
+zurückzusetzen.
+
+
+
+
+    45 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                     Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                        Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

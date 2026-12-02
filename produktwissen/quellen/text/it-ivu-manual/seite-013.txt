@@ -1,0 +1,41 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+         Funktionsbeschreibung
+Dieses Kapitel liefert Informationen über den Aufbau und die Funktion des Geräts und seiner
+Hauptkomponenten.
+
+         Produktbeschreibung
+
+
+
+
+                    1
+
+
+
+
+                    2
+
+                    3
+
+
+                    4
+
+
+
+
+                                Abbildung 1: Produktübersicht (Schema)
+
+                               1       Ventilator
+                               2       Bedieneinheit
+                               3       Medienanschlüsse
+                               4       Gehäuse
+
+
+
+
+ Seite 13 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                     Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

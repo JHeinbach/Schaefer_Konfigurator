@@ -1,0 +1,75 @@
+InRack DLC Systeme –
+wirtschaftlich und variabel
+einsetzbar
+Direct Liquid Cooling (kurz: DLC) sind mit Flüssigkeit gekühlte
+Systeme und bieten eine deutlich höhere Effektivität und Effizienz
+im Vergleich zu Luft. Mit den 19"-InRack DLC Systemen Standard
+(50 kW) und Extreme (150 kW) stellt SCHÄFER IT-Systems ein extrem
+leistungsfähiges und energiesparendes Kühlungssystem zur Ver-
+fügung. Ein kompakter Hochleistungs-Plattenwärmeübertrager
+trennt das primäre Kaltwassernetz vom Kühlkreislauf. Ein externes
+Regelventil steuert die Kaltwasservorlauftemperatur des sekun-
+dären Serverkreislaufs. Das integrierte Monitoring-System über-
+wacht kontinuierlich alle relevanten Parameter. Die Temperatur im
+Serverkreislauf, die stets über der Taupunkttemperatur liegt, kann
+flexibel eingestellt werden, um Kondensatbildung an den IT-Kom-
+ponenten zu vermeiden; eine Isolierung ist daher nicht erforder-
+lich. Zudem sorgt die Drucküberwachung für effektiven Schutz vor
+möglichen Leckagen. Die gesamten InRack DLC Lösungen können
+in 19"-Schranklösungen eingebaut oder nachgerüstet werden.
+
+Benefits                                                                      Features
+
+ Durch die Direktwasserkühlung ist eine platzsparende Konstruktion möglich
+                                                                               Thermische Leistung bis 150 kW, variabler Einsatz
+  und mehr thermische Energie wird übertragen
+
+ Durch höhere Systemtemperaturen kann die Wärmeenergie einfacher
+                                                                               Bis zu einer Wassertemperatur von ca. 60 °C
+  genutzt werden
+
+
+ Raumgewinn durch kompakte Bauweise                                           Mehr Platz für weitere Komponenten wie z. B. PDUs oder Verrohrung
+
+
+ Geringe Leistungsaufnahme, somit trägt diese wesentlich zur
+                                                                               Leistungseffiziente Komponenten, wie z. B. kompakte Wasserpumpen
+  Stromverbrauchseffektivität (PUE) bei
+
+
+ Problemlose Integration in Managementsysteme                                 Standardisierte Schnittstellen wie Modbus, SNMP
+
+
+                                                                               Integrierter Leckagesensor erkennt Wasseraustritt der InRack DLC Systeme
+ Integrierte Erkennung und Meldung führt zu kurzen Reaktionszeiten
+                                                                               Drucksensoren sorgen dafür, dass die Pumpen ab eines bestimmten
+  und einem hohen Servicelevel
+                                                                                unterschreiten des Drucks abschalten
+
+                                                                               Lose mitgelieferter Wärmemengenzähler für den Primärkreis dient zur
+ Echtzeitdarstellung der erfassten Werte
+                                                                                Erfassung der thermischen Energie und des Volumenstroms
+
+                                                                               Integrierte Taupunkttemperatur Überwachung sorgt dafür, dass die
+ Keine Kondensatbildung in der Serverumgebung
+                                                                                Wassertemperatur oberhalb der luftseitigen Taupunkttemperatur liegt
+
+
+
+
+                                                                                                                                                             Dr.-Nr. 0174/03.25 · Technische Änderungen vorbehalten
+ Gesicherte Spannungsversorgung, auch bei Netzausfall                         Integrierte A/B Umschaltung sorgt für eine unterbrechungsfreie Umschaltung
+
+
+ Variabilität der Verteilung, einfache und schnellere Abläufe                 Manifold Systeme in unterschiedlichen Ausführungen
+
+
+
+
+                                                                                                SCHÄFER Ausstattungssysteme GmbH
+                                                                                                Pfannenbergstr. 1 · 57290 Neunkirchen · Germany
+                                                                                                Vertrieb und Produktion:
+                                                                                                Industriestr 41 · 57518 Betzdorf · Germany
+                                                                                                T +49 2741 283-770 · F +49 2741 283-798
+                                                                                                sales@schaefer-it-systems.de · www.schaefer-it-systems.de
+

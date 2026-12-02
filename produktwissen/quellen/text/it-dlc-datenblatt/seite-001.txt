@@ -1,0 +1,22 @@
+Technische Daten
+InRack DLC Standard und Extreme
+Produktbeschreibung
+
+Die von SCHÄFER IT-Systems entwickelten InRack DLCs Standard        Beim InRack DLC Standard ist das Ausdehnungsgefäß integriert. Ein
+und Extreme ermöglichen eine sichere und energiesparende            integriertes Monitoringsystem überwacht kontinuierlich alle rele-
+Kühlung von direkt wassergekühlten IT-Komponenten.                  vanten Werte. Über einen Kombisensor werden kontinuierlich
+                                                                    Temperatur und Luftfeuchtigkeit sowie die zugehörige Taupunkt-
+Zur Trennung des primären Objekt-Kaltwassernetzes vom Kühl-         temperatur ermittelt. Die Temperatur des Serverkreises, die auto-
+kreislauf wird ein besonders platzsparender Hochleistungs-          matisch immer über der Taupunktemperatur liegt, ist frei einstellbar.
+Plattenwärmetauscher eingesetzt. Ein extern angeordnetes            Dadurch wird eine Kondensatbildung an den IT-Komponenten
+Regelventil regelt die Kaltwasservorlauftemperatur des sekundären   verhindert und eine sekundärseitige Isolierung ist nicht notwendig.
+Serverkreislaufs auf die jeweils gewünschten Sollwerte.
+Die Sicherheitsgruppe und das Ausdehnungsgefäß schützen das         Um mögliche Leckagen frühzeitig zu erkennen, wird das System
+System auf der Sekundärseite und sind extern, aber im Schrank       drucküberwacht. Ein zusätzlicher Leckagesensor überwacht den
+oder an einem anderen Ort untergebracht.                            Innenraum auf möglichen Wasseraustritt.
+
+
+
+
+www.schaefer-it-systems.de
+

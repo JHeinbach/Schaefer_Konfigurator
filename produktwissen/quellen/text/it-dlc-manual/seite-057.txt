@@ -1,0 +1,63 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+18 Anhang
+18.1 SNMP-OIDs
+SNMP InRack DLC
+
+
+.1.3.6.1.4.1.49646.19
+RackCoolerMib
+
+
+          OID                                         Name                            Descr
+
+
+.19.1     status (read-only)
+          .19.1.1                    STRING           device                          Device
+          .19.1.2                    STRING           vendor                          Vendor Name
+          .19.1.3                    INTEGER          swVersion                       Software version
+          .19.1.8                    STRING           lastTrapMsg                     Letzter gesendeter Trap
+          .19.1.10                   INTEGER          numAlert                        Anzahl Aktuelle Fehler
+          .19.1.11                   STRING           alert1                          Fehlermeldungstext
+          .19.1.12                   STRING           alert2                          Fehlermeldungstext
+          .19.1.13                   STRING           alert3                          Fehlermeldungstext
+          .19.1.14                   STRING           alert4                          Fehlermeldungstext
+          .19.1.15                   STRING           alert5                          Fehlermeldungstext
+          .19.1.16                   STRING           alert6                          Fehlermeldungstext
+          .19.1.17                   STRING           alert7                          Fehlermeldungstext
+          .19.1.18                   STRING           alert8                          Fehlermeldungstext
+          .19.1.19                   STRING           alert9                          Fehlermeldungstext
+          .19.1.20                   STRING           alert10                         Fehlermeldungstext
+
+
+.19.2     control (read-write)
+          .19.2.1                    INTEGER          setpointTemperature             Soll Temperatur (°C x 10)
+          .19.2.2                    INTEGER          setpointDeltaTau                Taupunkt Offset (°C x 10) 2..5°C
+          .19.2.3                    INTEGER          setpointThresholdPriFlow        Grenzwert Primärkreis Vorlauf
+                                                                                      Temp. (°C x 10)
+          .19.2.4                    INTEGER          setpointThresholdPriRet         Grenzwert Sekundärkreis
+                                                                                      Rücklauf Temp. (°C x 10)
+          .19.2.5                    INTEGER          setpointThresholdSecFlow        Grenzwert Sekundärkreis Vorlauf
+                                                                                      Temp. (°C x 10
+          .19.2.6                    INTEGER          setpointThresholdSecRet         Grenzwert Sekundärkreis
+                                                                                      Rücklauf Temp. (°C x 10)
+          .19.2.7                    INTEGER          setpointThresholdDiffPress      Grenzwert Sekundärkreis
+                                                                                      Mindestdruck (bar x 10)
+          .19.2.8                    INTEGER          setpointThresholdMinPress       Grenzwert Sekundärkreis
+                                                                                      Mindestdruck (bar x 10)
+          .19.2.9                    INTEGER          setpointPumpControler           Delta Temp Pumpenregler
+          .19.2.10                   INTEGER          demand_treshold_on
+          .19.2.11                   INTEGER          demand_treshold_off
+
+
+.19.3     sensors (read-only)
+          .19.3.50                   INTEGER          TempSens0                       Temperatur Primär Vorlauf
+
+
+   57 von 64                           SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                        Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                           Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

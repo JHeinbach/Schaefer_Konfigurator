@@ -1,0 +1,28 @@
+Bedienungsanleitung
+Cooling – BackCooler
+Funktionsprinzip geschlossene Lüftungsarchitektur
+
+
+
+
+Durch die geschlossene Lüftungsarchitektur erfolgt die Kühlung zwischen BackCooler und Rack völlig
+unabhängig von den Raumtemperaturen. Durch die passive Kühlung treten zusätzliche
+Schallemissionen aufgrund fehlender Lüfter nicht auf.
+
+Um eine ausreichende Kühlung im Serverschrank zu erreichen, muss sichergestellt sein, dass die
+Kühlluft durch die IT-Komponenten geführt wird und nicht seitlich daran vorbeiströmen kann. Um dies
+zu gewährleisten, ist es notwendig, die Racks in einen Warmluftbereich und Kaltluftbereich durch ein
+Schottset, und ggf. Blindblenden zu unterteilen.
+
+
+
+
+             Achtung!
+             Bei Ausfall der Kühlanlage sind die Türen der Racks zu öffnen, um einen Wärmestau im
+             Inneren der Racks zu vermeiden. Die Wärme wird in diesem Fall als thermische Last an
+             den Aufstellungsraum abgegeben.
+
+             Info!
+             Für Wartungszwecke können sowohl Front- und Rücktür gemeinsam oder auch einzeln
+             geöffnet werden.
+

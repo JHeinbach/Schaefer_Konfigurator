@@ -1,0 +1,57 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+8 Ausdehnungsgefäß InRack DLC Standard
+Um die Anlage zu schützen ist diese mit einem Membranausdehnungsgefäß ausgerüstet.
+Gleichzeitig wir im Ausdehnungsgefäß eine Wasserreserve gebildet, die für eine kurze Zeit
+Wasserverluste durch Leckage ausgleicht.
+
+
+
+
+                                                                    Ventil zum Befüllen, bzw. Ablassen
+                                                                    des Gases im Ausdehnungsgefäß
+
+
+    Absperrventil mit
+    Entleerungsventil
+
+
+
+
+                              Entleerungsventil zum
+                              Druck/Wasser ablassen und Entlüften
+
+
+Vordruck
+Der Vordruck sollte mindestens 0,7 bar betragen. Überschlägig kann der Vordruck mit 0,3 bar über
+dem statischen Druck des sekundären Kaltwassernetzes angenommen werden.
+
+Von Werk aus ist ein Vordruck von 1,4 bar eingestellt.
+
+Um den Vordruck im Ausdehnungsgefäß zu kontrollieren und den Rohrstrang zu entlüften, ist ein
+Absperrventil mit Entleerung verbaut.
+Die Entleerung befindet sich auf der Ausdehnungsgefäßseite, um den Vordruck auch im Betrieb
+kontrollieren zu können.
+
+Um den Vordruck während des Betriebs kontrollieren zu können, muss man als erstes das Ventil am
+Absperrventil schließen. Danach über die Entleerung den Druck und Wasser zum Ausdehnungsgefäß
+ablassen. Dabei am besten einen kleinen Behälter unter die Entleerung halten, damit kein Wasser in
+den InRack DLC gelangt. Anschließend kann man am Ventil des Ausdehnungsgefäßes den Vordruck
+kontrollieren und gegebenenfalls anpassen.
+Wenn der Vordruck kontrolliert/angepasst wurde, schließt man das Entleerungsventil und öffnet
+langsam das Ventil am Absperrventil.
+Anschließend das Ausdehnungsgefäß mit dem Entleerungsventil entlüften. Zum Abschluss den
+sekundären Systemdruck prüfen und bei gefallenem Druck wieder mit Wasser bis zum gewünschten
+Druck füllen.
+
+
+
+
+   20 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

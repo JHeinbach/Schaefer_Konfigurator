@@ -1,0 +1,49 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+         Installation und Inbetriebnahme
+         Anforderungen an den Aufstellort
+Die Betriebsbedingungen gem. der technischen Daten beachten (siehe Abschnitt Technische Daten.)
+
+         Vorbereitung der Installation
+                  VORSICHT
+                  Die Installation und Inbetriebnahme darf nur durch unterwiesenes Fachpersonal oder
+                  Servicetechniker von SCHÄFER IT-Systems durchgeführt werden.
+
+Teile des Filterrahmens müssen demontiert werden. Die Befestigungspunkte werden für die Inside
+Ventilation Unit wiederverwendet.
+
+Siehe Betriebsanleitung BackCooler.
+
+         Installation
+
+         Montage am BackCooler
+Voraussetzungen
+
+    •    Das Produkt ist ausgepackt.
+    •    Der Filterrahmen des BackCoolers ist demontiert, siehe Betriebsanleitung BackCooler.
+    •    Benötigte Werkzeuge: Schraubendreher (Torx T25)
+    •    Ein Anschlusskabel zur Stromversorgung (C13, gemäß IEC 60320) ist bauseitig vorhanden.
+Durchführung
+    1. Die Inside Ventilation Unit auf die Befestigungspunkte des demontierten Filterrahmens
+       aufsetzen und festschrauben.
+    2. Externe Schottblende mit dem Luftstromsensor befestigen (siehe Abbildung 4).
+    3. Das Kabel seitlich bis zum Anschlussfeld der IVU verlegen.
+    4. Stecker des Luftstromsensors in den zugehörigen Anschluss einstecken.
+    5. Sicherstellen, dass der Hauptschalter der IVU ausgeschaltet ist (Position AUS / O).
+    6. Anschlusskabel zur Stromversorgung in den zugehörigen Anschluss einstecken.
+    7. Optional: Kabel zur Weiterleitung von Störmeldungen anschließen (siehe Abschnitt 6.3.2).
+
+
+
+
+            Abbildung 4: Luftströmungssensor                    Abbildung 5: Anschlüsse an der Inside
+                                                                          Ventilation Unit
+
+
+
+
+ Seite 17 von    SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+      36              Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                      Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,54 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+
+
+
+
+ Allgemeine Hinweise zum Kältemittelkreislauf
+ Das Power Inverter Außengerät ist mit Kältemittel R410A vorgefüllt.
+
+    Bezeichnung Außengerät                     Max. Kühlleistung [kW]               Kältemittel- Vorfüllung [kg]
+  PUHZ-ZRP 35 VKA                                        4,5                                      2,2
+  PUHZ-ZRP 71 VHA                                        8,1                                      3,5
+  PUHZ-ZRP 100 YKA                                      11,4                                      5,0
+  PUHZ-ZRP 140 YKA                                      15,3                                      5,0
+  PUHZ-ZRP 200 YKA                                      22,4                                      7,1
+  PUHZ-ZRP 250 YKA                                      28,0                                      7,7
+
+
+
+  Beispiel für Berechnung der Zusatzfüllung Kältemittel
+                        Hauptleitung           Hauptleitung        Abzweigleitung             Abzweigleitung
+  Zusatzfüllmenge       Ø12,0 Gesamt-          Ø10,0 Gesamt-       Ø10,0 Gesamt-              Ø 6,0 Gesamt-
+                    =                      +                   +                          +                      -   3,6 kg
+  [kg]                  länge [m] x 0,11       länge [m]           länge [m] x                länge [m] x
+                        [kg/m]                 x0,09[kg/m]         0,06[kg/m]                 0,02[kg/m]
+
+
+
+
+ Die Auswahl der Gas- und Flüssigkeitsleitung erfolgt auf Grundlage der Tabelle unter Punkt 3.2.
+
+ Für längere Leitungslängen, bzw. Höhenunterschiede sind die Kältemittelleitungen zu berechnen und
+ zu dimensionieren.
+
+
+
+ Im Sidecooler sind bereits Regel- und Messarmaturen eingebaut.
+
+ Über die im Sidecooler eingebaute Schnittstelle PAC-IF013 B erfolgt die Kommunikation zur
+ Außeneinheit. Weitere Informationen zur PAC-IF entnehmen Sie bitte dem Kapitel
+ „Kommunikationsverbindung Außeneinheit und PAC IF“
+
+
+
+
+  Abbildung: Anschluss von unten
+
+
+
+
+    27 von 100                                                            SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                           Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                             Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

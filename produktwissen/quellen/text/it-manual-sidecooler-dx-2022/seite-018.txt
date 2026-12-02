@@ -1,0 +1,55 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Allgemeine Technische Angaben
+ Technische Angaben
+ Gehäusewerkstoff         Rahmen aus Stahl, St 37 /
+                          Stahlblech verzinkt und beschichtet
+
+ Temperatur am            10°C bis 35°C
+ Aufstellungsort
+
+ Absolute Feuchte am      empfohlen 8 g H2O/ kg Luft
+ Aufstellungsort
+
+ Kältemittel              R410A
+
+ Kältemittelanschluss     von unten (optional von oben)
+ Kondensatanschluss       von unten
+                          optional mit Kondensat pumpe nach oben
+
+ Ventilatoren             ohne Ventilatoren in der Variante geschlossen und Hybrid
+                          bis 10 kW möglich (abhängig von IT-Komponenten und
+                          Rackpostionierung).
+                          Ventilator Module nachrüstbar
+                          bis 6 Ventilatoren für Bauhöhe 2200 mm
+                          bis 5 Ventilatoren für Bauhöhe 2000 mm
+
+ Luftaustritt nach        15 - 27°C gemäß ASHRAE
+ Verdampfer
+
+ Temperaturdifferenz      ca. 15K, abhängig von Serverequipment bzw.
+ über Server              mit Ventilatoren einstellbar
+
+ Schallpegel              54 dB(A) Schalldruck in 1m Entfernung
+                          50% Lüfter Geschwindigkeit)
+
+                          59 dB(A) Schalldruck in 1m Entfernung
+                          50% Lüfter Geschwindigkeit)
+
+ Schutzklasse             I
+ Überspannungskategorie   I
+
+ Nennspannung             200 V bis 264 V
+                          50 / 60 Hz
+ Stromaufnahme            Max. 10,2A
+ Ventilator               Max. 170W / Ventilator
+                          max. 1,4A / Ventilator
+ Lagertemperatur          -10°C bis +45°C
+ Lagerfeuchte             90% nicht kondensierend
+ Absicherung              Bei A/B Netz: gL/gG 16A
+                          Bei A Netz: C16A
+ Leitungsquerschnitt      Mind. 2,5mm²
+   18 von 100                                                  SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                  Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

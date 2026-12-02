@@ -1,0 +1,46 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+Die folgenden Korrekturfaktoren sind konfigurierbar:
+
+                Fühler/Sensor                                            Beschreibung
+
+  Primärkreis Vorlauftemperatur               Verschiebt den gemessenen Wert des Sensors T5
+
+  Primärkreis Rücklauftemperatur              Verschiebt den gemessenen Wert des Sensors T3
+
+  Sekundärkreis Vorlauftemperatur             Verschiebt den gemessenen Wert des Sensors T2
+
+  Sekundärkreis Rücklauftemperatur            Verschiebt den gemessenen Wert des Sensors T1
+
+  Sekundärkreis Vorlauf Druck                 Verschiebt den gemessenen Wert des Drucksensors
+
+  Sekundärkreis Rücklauf Druck                Verschiebt den gemessenen Wert des Drucksensors
+
+  Taupunkt                                    Verschiebt den gemessenen Wert des Taupunktfühlers
+
+  Durchfluss                                  Verschiebt den gemessenen Wert des primärseitigen
+                                              Durchflusssensors
+
+                                              Einstellen des max. Volumenstromes des verbauten
+                                              primärseitigen Regelventils.
+  Durchflussmesser max.                       (Die im Feld dahinter angezeigte Spannung entspricht dem am
+                                              Analogeingang der Steuerung aktuell vorliegenden Signal vom
+                                              Regelventil.)
+
+
+
+
+  Der Wert im Feld „Durchflussmesser max.“ muss immer auf den aktuell programmierten,
+ maximalen Volumenstrom des primärseitigen Ventils MV1 eingestellt sein, damit der richtige
+                       Wert im Automatikbildschirm angezeigt wird.
+
+
+
+
+    55 von 64                        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                         Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

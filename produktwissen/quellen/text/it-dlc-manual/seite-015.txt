@@ -1,0 +1,56 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+
+3 Technische Daten
+ Technische Daten                           InRack DLC Standard      InRack DLC Extreme
+Gehäuse                                           Stahlblech Pulverbeschichtet RAL9005
+Maße, H x B x T (mm)                                  268 (6 HE) x 442 (19") x 1.002
+Kühlleistung (bis zu)                                50 kW                     150 kW
+Primärer Kaltwasserkreislauf (Gebäudeseite)
+Kaltwassertemperatur max.                                         55 °C
+Volumenstrom nominal                                4,5 m³/h                   15 m³/h
+Betriebsdruck max.                                                              3 bar
+Anschluss an Kaltwasser                                                    1 1/4“ (DN 32)
+Sekundärer Kaltwasserkreislauf (IT – Seite)
+Kaltwassertemperatur max.                                                       65 °C
+Volumenstrom max.                                              4,5 m³/h                        15 m³/h
+Betriebsdruck max.                                                              3 bar
+Anschluss an Kaltwasser                                                    1 1/4“ (DN 32)
+Kennzahlen
+Netzanschluss A + B Netz                                                  1 ph-230V / 50 Hz
+Leistungsaufnahme max.                                                        ca. 2 kW
+Vorsicherung                                                     10 A                           12 A
+
+Steuerspannung                                                    24 V                          48 V
+Sensoren
+Leckage                                                        Innerhalb der InRack DLC Systeme
+Druck                                                            Sekundär Vorlauf und Rücklauf
+                                                                     Messbereich: 0…4bar
+                                                                   Messgenauigkeit: ± 1%f.s.
+Temperatur                                                        Primär Vorlauf und Rücklauf
+                                                                 Sekundär Vorlauf und Rücklauf
+
+Fluid                                                          • Primär: Wärmemengenzähler
+                                                             Messgenauigkeit: ± 2% vom Messwert
+
+
+
+Externe Schnittstellen
+Schnittstellen                                           Modbus TCP, http/https, BACnet IP (optional),
+                                                                     SNMP V2 und V3
+Potentialfreie Ausgänge                                          • Sammelstörmeldung
+                                                                   • Pumpenstörung
+                                                                  • Leckage sekundär
+                                                                    • Taupunktalarm
+Steuersignal Regelventil im primären Netz                                 2 – 10 V
+
+
+
+
+    15 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

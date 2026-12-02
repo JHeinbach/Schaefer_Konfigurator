@@ -1,0 +1,30 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+14 Austausch von Komponenten
+Alle Sensoren im System sind austauschbar, jedoch sind die allgemeinen Bestimmungen und die
+Sicherheitsanweisungen in dieser Anleitung zu beachten.
+
+Nach einem Sensortausch muss diese wieder kalibriert werden. Schauen Sie dazu bitte in Kapitel
+16.6.4 Sensorkalibrierung nach.
+
+14.1 Leckagesensor
+Im hinteren Hydraulikteil des InRack DLCs befindet sich zudem ein zweipoliger Wassersensor, der
+eine Meldung im Display generiert, wenn sich, beispielsweise durch eine Leckage im Rohrsystem,
+Wasser am Boden des hinteren Anlagenteils sammelt.
+
+
+
+
+Er muss getauscht werden, wenn eine Meldung erfolgt, obwohl kein Wasser in der Box steht oder
+beispielsweise die Kontakte korrodiert sind. Dazu muss die Befestigungsschraube gelöst und die
+Anschlussleitung an der Klemmenleiste -X8 in der vorderen Steuerungseinheit abgeklemmt werden.
+Der neue Sensor ist dann in umgekehrter Reihenfolge wieder zu montieren.
+
+
+   30 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,64 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+ 427                Sollwert schreiben: Grenzwert Sekundärkreis Mindestdruck in mbar
+                    Zurücklesen in Register 27
+ 432                Sollwert schreiben: Delta Temp. Pumpenregelung
+                    Zurücklesen in Register 32
+
+
+Die digitalen Bit-Signale können nur gelesen werden:
+ Bitadresse         Function-Code 1/ 2
+
+ 0                  Sammelstörung Pumpen System
+ 1                  Fehler Pumpe 1
+ 2                  Fehler Pumpe 2
+ 3                  Fehler Pumpe 3
+ 4                  Fehler Sicherungen Pumpe n
+ 5...15             (n. v.)
+
+
+19 Fehlerbehebung
+ Fehler in Fehlerliste        Beschreibung                       Mögliche Ursache und Abhilfe
+
+ Leckage                      Mindestdruck am Drucksensor            -    Es besteht evtl. eine Leckage im
+ Sekundärkreis Zulauf         im sekundärseitigen Vorlauf                 Sekundärkreis. Überprüfen des
+                              unterschritten                              Sekundärkreislaufes
+                                                                     -    Anlagendruck sekundär < Mindestdruck.
+                                                                          Überprüfen der Einstellungen in der
+                                                                          Steuerung, sowie des Anlagendruckes auf
+                                                                          Auffälligkeiten
+
+ Leckage                      Mindestdruck am Drucksensor            -    Es besteht evtl. eine Leckage im
+ Sekundärkreis                im sekundärseitigen Rücklauf                Sekundärkreis. Überprüfen des
+ Rücklauf                     unterschritten                              Sekundärkreislaufes
+                                                                     -    Anlagendruck sekundär < Mindestdruck
+                                                                          Überprüfen der Einstellungen in der
+                                                                          Steuerung, sowie des Anlagendruckes auf
+                                                                          Auffälligkeiten
+ Sek. Vorl. Druck             Der Voralarmwert des                   -    Es besteht evtl. eine Leckage im
+ Voralarm
+                              Mindestdruckes im                           Sekundärkreis. Überprüfen des
+                              sekundärseitigen Vorlauf                    Sekundärkreislaufes
+                              wurde unterschritten                   -    Anlagendruck sekundär < Voralarm
+                                                                          Mindestdruck. Überprüfen der Einstellungen in
+                                                                          der Steuerung, sowie des Anlagendruckes auf
+                                                                          Auffälligkeiten
+ Sek. Rückl. Druck            Der Voralarmwert des                   -    Es besteht evtl. eine Leckage im
+ Voralarm
+                              Mindestdruckes im                           Sekundärkreis. Überprüfen des
+                              sekundärseitigen Rücklauf                   Sekundärkreislaufes
+                              wurde unterschritten                   -    Anlagendruck sekundär < Voralarm
+                                                                          Mindestdruck. Überprüfen der Einstellungen in
+                                                                          der Steuerung, sowie des Anlagendruckes auf
+                                                                          Auffälligkeiten
+ Min Druckdiff.               Der Grenzwert der                      -    Pumpendrehzahl muss erhöht werden, System
+ Unterschritten
+                              Druckdifferenz zwischen sek.                regelt entsprechend dem Sollwert nach
+
+     60 von 64                          SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                         Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                            Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

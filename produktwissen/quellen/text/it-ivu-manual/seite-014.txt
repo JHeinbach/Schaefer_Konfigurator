@@ -1,0 +1,46 @@
+Betriebsanleitung
+SCHÄFER IT-Systems Inside Ventilation Unit
+
+
+
+
+                              1
+
+
+
+                              2
+
+
+                              3
+
+
+
+
+                              Abbildung 2: Medienanschlüsse (Schema)
+
+                              1       Anschluss Stromversorgung
+                              2       Potentialfreier Ausgang
+                              3       Anschluss für bidirektionalen
+                                      Luftstromsensor
+
+
+
+
+                                      1        2             3
+
+
+
+
+                               Abbildung 3: Bedienelemente (Schema)
+
+                              1       Hauptschalter
+                              2       Elektrische Steuerung
+                              3       Bedieneinheit
+
+
+
+
+Seite 14 von   SCHÄFER IT-Systems  SCHÄFER Ausstattungssysteme GmbH  Industriestraße 41  D-57518 Betzdorf
+     36             Telefon: +49 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                    Stand: 08.07.2024 (technische Änderungen vorbehalten)
+

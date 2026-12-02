@@ -1,0 +1,58 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Sicherheit und Umweltanforderungen
+
+ Die folgenden Bestimmungen gelten für den Betrieb von Kälteanlagen innerhalb der Europäischen
+ Union.
+
+
+
+
+   Die eingesetzten Bauteile müssen der Druckgeräterichtlinie, EC/97/23 und EN 378 Teil 1-4
+        entsprechen
+
+   Unabhängig von Konstruktion, Ausstattung und Inspektion vor Auslieferung unterliegt auch der
+        Betreiber von derartigen Anlagen Verpflichtungen gemäß EN 378 und nationalen
+        Bestimmungen.
+
+
+
+
+  Dies betreffen die Installation, den Betrieb und der wiederholten Prüfung
+
+  Einbau:                                  entsprechend EN 378
+                                           Bestimmung von Notfallmaßnahmen (Unfälle,
+  Betrieb:
+                                           Funktionsstörungen)
+                                           Führung eines Geräteprotokolls
+  Erstellen einer verkürzten Anleitung     Aufbewahrung in der Nähe des Geräts
+  und Benachrichtigung:                     Garantierter Zugang für zuständiges Personal im Falle
+                                              von Reparaturen und wiederholter Inspektion
+  Wiederholte Inspektion:                  entsprechend EN 378
+
+
+
+
+                            Der Betreiber ist für die Durchführung verantwortlich
+
+
+
+
+ Vom Betreiber ist sicherzustellen, dass alle Wartungs-, Inspektions- und Montagearbeiten von
+ zugelassenem und qualifiziertem Fachpersonal durchgeführt werden, welches die Bedienungsanleitung
+ eingehend studiert hat.
+
+ Der in der Bedienungsanleitung beschriebene Vorgang zur Abschaltung des Systems ist unbedingt
+ einzuhalten. Vor Wartungsarbeiten muss das Gerät über den Netzschalter abgeschaltet und ein
+ Warnzeichen angezeigt werden, um ein versehentliches Einschalten zu vermeiden.
+
+ Die Funktionstüchtigkeit der Sicherheitsvorrichtungen muss während der gesamten Nutzungsdauer des
+ Geräts gewährleistet sein.
+
+
+
+
+    12 von 100                                                        SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                       Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                         Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

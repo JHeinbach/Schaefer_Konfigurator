@@ -1,0 +1,57 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+6 Anschluss an Kaltwassernetz
+
+
+
+
+                                                           1
+                                                               2                                                1
+                                                           3
+                                                               4                                                3
+                                                           2
+                4
+
+
+
+Der wasserseitige Anschluss, primär sowie sekundär ist 1 ¼“ Außengewinde.
+
+ Definierung Wasserseitiger Anschluss:
+                1            Primär Vorlauf
+                2            Primär Rücklauf
+                3            Sekundär Vorlauf
+                4            Sekundär Rücklauf
+
+
+
+7 Befüllung vom IT- Kaltwassernetz (sekundärer
+  Kaltwasserkreis)
+Der sekundäre Kaltwasserkreis wird über das Manifold (Verteiler) befüllt. Es wird empfohlen in den
+Manifold (Verteiler) einen automatischen Entlüfter zu verbauen. Um den InRack DLC separat zu
+Entlüften befindet sich auf der Rückseite ein Entlüftungsventil.
+
+
+
+
+                                                           1
+                                                           2
+                                                       1
+
+
+
+
+                       1 – Entlüftung Sekundärkreis 2 – Entlüftung Primärkreis
+
+
+                    Die Anlage darf nur bis zu einem Druck von 3,0 bar befüllt werden.
+                    Wird dieser Wert überschritten öffnet sich das Sicherheitsventil und Wasser strömt
+                    aus dem Ventil.
+
+
+    19 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

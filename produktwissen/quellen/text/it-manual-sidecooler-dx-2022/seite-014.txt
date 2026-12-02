@@ -1,0 +1,49 @@
+Bedienungsanleitung
+iQdata Sidecooler DX
+ Umgang mit Kältemittel
+ Handhabung von Kältemitteln (DX-Geräte)
+ Entsprechend der EN 378 werden Kältemittel in gesundheits-und sicherheitsbezogene Gruppen
+ eingeteilt: R410A gehört zur Gruppe L1 (nicht brennbar nicht toxisch).
+
+   Einhaltung der gesetzlich vorgeschriebenen Vorschriften und Richtlinien
+   Durchführung nur von kompetentem Personal
+   Die Verantwortung für die richtige Kühlmittel- und Anlagenteileentsorgung obliegt dem
+        Bediener.
+
+   Die Inhalation von hochkonzentrierten Kühlmitteln ruft eine betäubende Wirkung hervor.
+   Bei plötzlichem Austritt von hochkonzentrierten Kühlmitteln muss der Raum umgehend
+        evakuiert werden. Erst nach einer angemessenen Entlüftung darf der Raum wieder betreten
+        werden.
+
+   Sind Arbeiten in der Gegenwart von hochkonzentrierten Kühlmitteln unvermeidlich, müssen
+        Atemschutzgeräte getragen werden. Das bezieht sich aber nicht auf herkömmlichen
+        Filtermasken. Halten Sie sich an das Atemschutzdatenblatt.
+
+   Sicherheitsgläser-und Handschuhe müssen getragen werden.
+   Bei der Arbeit nicht essen, trinken oder rauchen.
+   Flüssige Kältemittel dürfen nicht auf die Haut gelangen.
+   Nur in gut belüfteten Bereichen einsetzen.
+   Keine Kühlmitteldämpfe einatmen.
+   Warnung vor absichtlichem Missbrauch
+   Vor dem Beginn von Löt-und Schweißarbeiten entfernen Sie alle Kühlmittel aus der Anlage.
+   Schweiß-und Lötarbeiten in Klimaanlagen ohne Kühlmittel sind nur in ausreichend belüfteten
+        Räumlichkeiten durchzuführen.
+
+   Wenn aus dem Gerät ein penetranter Geruch wahrzunehmen ist, bedeutet das, dass sich das
+        Kühlmittel aufgrund von Überhitzung zersetzt hat. Verlassen Sie sofort den Raum und betreten
+        ihn erst nach ausreichender Entlüftung wieder bzw. legen eine für Säuregase geeignete
+        Gasmaske an.
+
+   Bei Unfällen ist es absolut unverzichtbar, Erste-Hilfe-Maßnahmen einzuhalten.
+   Kühlmittel mit FC tragen zur globalen Erwärmung und damit zum Klimawechsel bei. Daher
+        muss FC entsprechend den Vorschriften entsorgt werden. Das heißt, dies darf nur von
+        qualifizierten Unternehmen und gesetzlich anerkannten Kühlmittelentsorgungs- unternehmen
+        vorgenommen werden.
+
+
+
+
+    14 von 100                                                     SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                                                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-
+                                                                      Stand: 12.07.2022 (technische Änderungen vorbehalten)
+

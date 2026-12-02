@@ -1,0 +1,54 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+2 Allgemeine Beschreibung
+Der InRack DLC ist ein Hochleistungskühlgerät zur direkten Kühlung von IT-Komponenten und ist in
+zwei Leistungsklassen mit bis zu 150 kW erhältlich. Durch die direkte Kühlung der IT-Komponenten
+kann komplett auf Lüfter verzichtet und die Wärme direkt am Entstehungsort aufgenommen und
+abgeführt werden. Ein eingebauter Hochleistungswärmeübertrager trennt den Kaltwasserkreislauf der
+IT- Komponenten vom gebäudeseitigen Kaltwasserkreislauf. So wird das Kaltwassernetz vom
+Gebäude nicht mit dem Kaltwasser der Serverkühlung durchmischt.
+
+Im InRack DLC Standard sind drei energiesparende, drehzahlgeregelte Pumpen verbaut, wobei eine
+der Pumpen der Redundanz dient. Beim InRack DLC Extreme existiert keine sekundäre Redundanz.
+Bei Störung einer Pumpe wird dies durch die Steuerung erkannt und von den verbleibenden Pumpen
+wird der benötigte Volumenstrom automatisch ausgeglichen.
+Der InRack DLC ist mit einer automatischen Leckageüberwachung des IT- Kaltwassernetz, welche
+permanent den Druck in der Anlage überwacht und bei eventueller Leckage einen entsprechenden
+Alarm auslöst. Durch die Drucküberwachung wird ein Trockenlauf der Pumpen verhindert, um weitere
+Schäden zu verhindern.
+
+Ein Regelventil passt die Kühlleistung im primären Kreis an den jeweiligen Bedarf an, im sekundären
+Kreis wird der Bedarf über die Drehzahlregelung der Pumpen realisiert.
+Der Kaltwasseranschluss erfolgt an der Rückseite des InRack DLCs. Beim InRack DLC Standard
+werden die Elektroversorgung und Daten-Abgriffe an der Seite der vorne angeordneten
+Steuerungseinheit angeschlossen, während sie beim InRack DLC Extreme an der Rückseite der
+integrierten Elektroanschlussbox erfolgen.
+
+2.1 Beschreibung der Bauvarianten
+Es gibt eine Bauart und zwei Leistungsklassen des InRack DLCs:
+
+
+
+
+                                  InRack DLC Standard                      InRack DLC Extreme
+  Primärseitige Bauteile
+  Temperatursensoren              2x PT1000 (T3/T5)                        2x PT1000 (T3/T5)
+  2-Wege Regelventil              Belimo EP032R+MP                         Belimo EP050R+MP
+  Wasseranschluss                 2x 1 1/4" Außengewinde                   2x 1 1/4" Außengewinde
+  Sekundärseitige Bauteile
+  Temperatursensoren              2x PT1000 (T1/T2)                        2x PT1000 (T1/T2)
+  Temperatur/Feuchtesensor        PCMini52-3-XX-D-T3-CA-F02-               PCMini52-3-XX-D-T3-CA-F02
+  Drucktransmitter                2x DMP 331                               2x DMP 331
+  Pumpe                           3x Speck MY3-MM                          3x Speck MY20-60MM
+  Wasseranschluss                 2x 1 1/4" Außengewinde                   2x 1 1/4" Außengewinde
+
+
+
+
+   13 von 64                       SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                    Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                       Stand: 27.01.2026 (technische Änderungen vorbehalten)
+

@@ -1,0 +1,48 @@
+  Bedienungsanleitung
+-
+  InRack DLC Standard
+  InRack DLC Extreme
+
+16.2.2 Benutzer anlegen und verwalten
+Damit nicht alle Benutzer kompletten Zugriff auf das System haben, gibt es insgesamt drei
+Hierarchieebenen.
+
+Ab dem User Level „admin“ ist es möglich, die Benutzer zu verwalten.
+Generell werden immer nur vier Userzeilen angezeigt, die angepasst werden können.
+Nur mit einer Anmeldung im „Service-Level“ ist es möglich, auch den User mit Level „Service“ zu
+verändern.
+
+  Username        Passwort                    Level
+  user                       1111             user
+  superuser                  1111             admin
+  service                      -              service
+
+
+User Level
+
+  Index           User Level                  Berechtigung
+  0               kein                        Nur Übersicht sehen
+  1               user                        Soll- und Schwellwerte verändern
+  2               admin                       Soll-, Schwell- und Grenzwerte sowie Systemparameter ändern
+  3               service                     Vollzugriff auf alle Parameter
+
+
+
+
+Rufen Sie im Hauptmenü den Punkt „Benutzerverwaltung“ auf, indem Sie auf den Button
+klicken.
+
+Im nachfolgenden Fenster können Sie nun vorhandene Benutzer editieren oder neue Benutzer
+hinzufügen.
+Es können insgesamt bis zu fünf Benutzer angelegt werden (einer davon als Service).
+
+
+
+
+  Die Benutzerdaten beziehen sich sowohl auf die Anmeldung am Terminal als auch auf der
+                                     Weboberfläche.
+
+      41 von 64                      SCHÄFER IT-Systems  Industriestraße 41  D-57518 Betzdorf
+                      Telefon: +49 (0) 2741/283-770  sales@schaefer-it-systems.de  www.schaefer-it-systems.de
+                                         Stand: 27.01.2026 (technische Änderungen vorbehalten)
+
