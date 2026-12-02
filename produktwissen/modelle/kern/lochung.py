@@ -122,9 +122,9 @@ class Feld:
 
     def _kanten_x(self, j):
         # Zellpunkte der Randreihe: normale Reihe x0 + i*px; versetzte Reihe x0, x1 und x0 + px/2 + i*px
-        if self.reihe_versetzt(j):
-            xs = {round(self.x0, 6), round(self.x1, 6)}
-            xs |= {round(self.x0 + self.px / 2 + i * self.px, 6) for i in range(self.nx)}
+        if self.versetzt:
+            # bei versetzten Feldern liegen in jeder Reihe Zellecken im Raster px/2 (Kantenmitten bzw. Halbzellen)
+            xs = {round(self.x0 + k * self.px / 2, 6) for k in range(2 * self.nx + 1)}
         else:
             xs = {round(self.x0 + i * self.px, 6) for i in range(self.nx + 1)}
         return sorted(xs)
@@ -158,17 +158,44 @@ def feld_aus_lochbild(lochbild_x0, lochbild_y0, nx, ny, px, py, loch, versetzt=F
 # Geometrie
 # ---------------------------------------------------------------------------
 
-def _zellvorlage(px, py, loch_poly):
-    """Triangulierung einer Zelle (4 Ecken + Lochkontur). Rückgabe: 2D-Punkte, Dreiecke, Anzahl Lochpunkte."""
-    aussen = [(-px / 2, -py / 2), (px / 2, -py / 2), (px / 2, py / 2), (-px / 2, py / 2)]
+def _zellvorlage(px, py, loch_poly, mitten=False):
+    """Triangulierung einer Zelle (4 Ecken, bei versetzten Feldern zusätzlich Mitte unten/oben + Lochkontur).
+
+    Die Kantenmitten sind nötig, weil die Zellecken der Nachbarreihe dort liegen (sonst T-Stöße, offene Fläche).
+    Trianguliert wird mit den 4 Ecken; die beiden Dreiecke an Unter-/Oberkante werden an der Mitte geteilt
+    (keine Nulldreiecke). Rückgabe: 2D-Punkte, Dreiecke, Anzahl Lochpunkte, Anzahl Außenpunkte.
+    """
+    ecken = [(-px / 2, -py / 2), (px / 2, -py / 2), (px / 2, py / 2), (-px / 2, py / 2)]
     loch = geo.ccw(loch_poly)
     for x, y in loch:
         if abs(x) >= px / 2 - 1e-4 or abs(y) >= py / 2 - 1e-4:
             raise ValueError("Loch ragt bis an die Zellgrenze – Steg (Teilung minus Lochmaß) muss > 0 sein")
-    tris = geometry.tessellate_polygon([[Vector((x, y, 0)) for x, y in aussen],
-                                        [Vector((x, y, 0)) for x, y in reversed(loch)]])
-    pts = aussen + loch
-    return np.array(pts, dtype=np.float64), np.array(tris, dtype=np.int64), len(loch)
+    nl = len(loch)
+    tris = [tuple(t) for t in geo.triangulieren([ecken, list(reversed(loch))])]
+    # Lochpunkte stehen in der Triangulierung in umgekehrter Reihenfolge -> zurück auf ccw-Indizes 4 + k
+    tris = [tuple(i if i < 4 else 4 + (nl - 1 - (i - 4)) for i in t) for t in tris]
+    if not mitten:
+        return np.array(ecken + loch, dtype=np.float64), np.array(tris, dtype=np.int64), nl, 4
+    # neue Nummerierung: 0 c0, 1 Mitte unten, 2 c1, 3 c2, 4 Mitte oben, 5 c3, ab 6 Loch
+    um = {0: 0, 1: 2, 2: 3, 3: 5}
+    neu = []
+    for t in tris:
+        t6 = tuple(um[i] if i < 4 else i + 2 for i in t)
+        menge = set(t6)
+        for (a, b, m) in ((0, 2, 1), (3, 5, 4)):
+            if a in menge and b in menge:
+                rest = [i for i in t6 if i not in (a, b)][0]
+                k = t6.index(a)
+                # Reihenfolge erhalten: a -> b -> rest bzw. b -> a -> rest
+                if t6[(k + 1) % 3] == b:
+                    neu += [(a, m, rest), (m, b, rest)]
+                else:
+                    neu += [(b, m, rest), (m, a, rest)]
+                break
+        else:
+            neu.append(t6)
+    aussen = [ecken[0], (0.0, -py / 2), ecken[1], ecken[2], (0.0, py / 2), ecken[3]]
+    return np.array(aussen + loch, dtype=np.float64), np.array(neu, dtype=np.int64), nl, 6
 
 
 def _halbzelle(px, py):
@@ -206,7 +233,7 @@ def _mesh_aus_arrays(name, verts, faces_flat, groessen):
 def _feld_arrays(feld, dicke, ebene, w0, versatz, lochwand=True):
     """Ecken/Flächen eines Feldes (alle Zellen, vorne + hinten + Lochwände) als numpy-Arrays."""
     loch_poly = form_aus(feld.loch)
-    pts, tris, nl = _zellvorlage(feld.px, feld.py, loch_poly)
+    pts, tris, nl, na = _zellvorlage(feld.px, feld.py, loch_poly, mitten=feld.versetzt)
     hpts, htris = _halbzelle(feld.px, feld.py)
     np_z = len(pts)
 
@@ -240,8 +267,8 @@ def _feld_arrays(feld, dicke, ebene, w0, versatz, lochwand=True):
         glist += [np.full(len(fv), 3), np.full(len(fh), 3)]
         if lochwand:
             k = np.arange(nl)
-            a = 4 + k
-            b = 4 + (k + 1) % nl
+            a = na + k
+            b = na + (k + 1) % nl
             off1 = (np.arange(n) * np_z)[:, None]
             q = np.stack([a[None, :] + off1, b[None, :] + off1,
                           b[None, :] + off1 + n * np_z, a[None, :] + off1 + n * np_z], axis=2).reshape(-1, 4)
@@ -268,28 +295,46 @@ def _feld_arrays(feld, dicke, ebene, w0, versatz, lochwand=True):
 
 def lochblech(bm, aussen, felder=(), dicke=1.0, ebene="XZ", w0=0.0, versatz=(0.0, 0.0, 0.0), ausschnitte=(),
               lochwand=True, zusammenfuegen=True):
-    """Blech mit beliebig vielen Lochfeldern und einzelnen Ausschnitten (Schloss, Griffmulde, Kabeldurchlass).
+    """Blech mit beliebig vielen Lochfeldern (`Feld`, `Wabenfeld`) und einzelnen Ausschnitten (Schloss, Griffmulde …).
 
     aussen:      2D-Umriss der Platte (mm)
-    felder:      Liste von `Feld`; dürfen sich nicht überlappen und müssen innerhalb des Umrisses liegen
+    felder:      Liste von Feldern; dürfen sich nicht überlappen und müssen innerhalb des Umrisses liegen
     ausschnitte: weitere 2D-Polygone (einzelne Löcher), die kein Feld berühren
+    Ablauf: Platte mit Feldkanten als Ausschnitt -> Zellen je Feld in numpy erzeugen und verschweißen ->
+            nur Plattenecken und Feldrandecken in bmesh verschweißen (schnell auch bei > 50 000 Löchern).
     Rückgabe:    dict mit Feldbeschreibungen (für Extras/Prüfbericht)
     """
     loecher = [f.umriss() for f in felder] + list(ausschnitte)
     vorher = len(bm.verts)
-    geo.platte(bm, aussen, loecher, dicke, ebene, w0, versatz)
+    geo.platte(bm, aussen, loecher, dicke, ebene, w0, versatz, ohne_wand=range(len(felder)))
+    bm.verts.ensure_lookup_table()
+    platten_ecken = list(bm.verts[vorher:])
+    rand_ecken = []
     for f in felder:
-        verts, faces, groessen = _feld_arrays(f, dicke, ebene, w0, versatz, lochwand)
+        if hasattr(f, "arrays"):
+            verts, faces, groessen = f.arrays(dicke, ebene, w0, versatz, lochwand)
+        else:
+            verts, faces, groessen = _feld_arrays(f, dicke, ebene, w0, versatz, lochwand)
         if not len(verts):
             continue
+        verts, faces = _schweissen(verts, faces)
         me = _mesh_aus_arrays("_lochfeld_tmp", verts, faces, groessen)
+        # Randecken = Ecken an Kanten, die nur zu einer Fläche gehören
+        kante_je_loop = np.zeros(len(me.loops), dtype=np.int32)
+        me.loops.foreach_get("edge_index", kante_je_loop)
+        kanten_zahl = np.bincount(kante_je_loop, minlength=len(me.edges))
+        kanten_ecken = np.zeros(len(me.edges) * 2, dtype=np.int32)
+        me.edges.foreach_get("vertices", kanten_ecken)
+        rand_idx = set(kanten_ecken.reshape(-1, 2)[kanten_zahl == 1].ravel().tolist())
+        basis = len(bm.verts)
         bm.from_mesh(me)
         bpy.data.meshes.remove(me)
-    if zusammenfuegen:
         bm.verts.ensure_lookup_table()
-        neu = bm.verts[vorher:]
-        bmesh.ops.remove_doubles(bm, verts=list(neu), dist=1e-4 * S)
-        flaechen = list({f for v in bm.verts[vorher:] if v.is_valid for f in v.link_faces})
+        rand_ecken += [bm.verts[basis + i] for i in rand_idx]
+    if zusammenfuegen and felder:
+        bmesh.ops.remove_doubles(bm, verts=platten_ecken + rand_ecken, dist=1e-3 * S)  # 1 µm: über float32-Raster bei 2,5 m (0,24 µm)
+        bm.verts.ensure_lookup_table()
+        flaechen = list({f for v in bm.verts[vorher:] for f in v.link_faces})
         bmesh.ops.recalc_face_normals(bm, faces=flaechen)
     return {"felder": [f.beschreibung() for f in felder], "loecher_gesamt": sum(f.anzahl() for f in felder)}
 
@@ -298,6 +343,188 @@ def lochreihe(bm, aussen_u0, v, anzahl, teilung, loch, dicke, ebene, w0, versatz
     """Hilfsfunktion: einzelne Lochreihe als Ausschnittliste (z. B. Rasterleiste 25 mm). Gibt Polygone zurück."""
     poly = form_aus(loch)
     return [geo.verschieben2d(poly, aussen_u0 + i * teilung, v) for i in range(anzahl)]
+
+
+# ---------------------------------------------------------------------------
+# Wabenfeld: versetztes Gitter mit Sechseck-Zellen (Voronoi-Zellen), verzahnte Reihen
+# ---------------------------------------------------------------------------
+
+def _wabenzelle(px, py):
+    """Voronoi-Zelle des versetzten Gitters (Nachbarn bei (±px, 0) und (±px/2, ±py)): Sechseck mit Spitze oben.
+
+    Für py = px·√3/2 ist es das regelmäßige Sechseck mit Schlüsselweite px. Gültig für py > px/2.
+    """
+    if py <= px / 2 + 1e-9:
+        raise ValueError("Wabenfeld: Reihenabstand py muss größer als px/2 sein")
+    ys = (py * py - px * px / 4.0) / (2.0 * py)      # Höhe der Seitenecken
+    yt = (px * px / 4.0 + py * py) / (2.0 * py)      # Höhe der Spitze
+    return [(0.0, -yt), (px / 2, -ys), (px / 2, ys), (0.0, yt), (-px / 2, ys), (-px / 2, -ys)]
+
+
+def _in_konvex(pt, poly, rand=1e-4):
+    x, y = pt
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        kr = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)
+        laenge = math.hypot(x2 - x1, y2 - y1)
+        if kr / laenge < rand:
+            return False
+    return True
+
+
+def _schweissen(verts, faces_flat, raster=1e-5):
+    """Verschweißt gleiche Ecken (numpy, Raster in m). Rückgabe: neue Ecken, umnummerierte Flächenliste."""
+    schluessel = np.round(verts / raster).astype(np.int64)
+    _, erste, inv = np.unique(schluessel, axis=0, return_index=True, return_inverse=True)
+    inv = inv.ravel()
+    return verts[erste], inv[np.asarray(faces_flat, dtype=np.int64)]
+
+
+def _randschleife(polys):
+    """Außenkontur (gegen den Uhrzeigersinn) der Vereinigung lückenlos aneinanderliegender, ccw-Polygone.
+
+    Kanten, die zweimal (gegenläufig) vorkommen, sind innen; die übrigen werden zu einer Schleife verkettet.
+    """
+    def k(p):
+        return (round(p[0], 5), round(p[1], 5))
+
+    kanten = {}
+    for poly in polys:
+        n = len(poly)
+        for i in range(n):
+            a, b = k(poly[i]), k(poly[(i + 1) % n])
+            kanten[(a, b)] = kanten.get((a, b), 0) + 1
+    rand = {a: b for (a, b) in kanten if (b, a) not in kanten}
+    if not rand:
+        return []
+    start = min(rand)
+    schleife, p = [start], rand[start]
+    while p != start:
+        schleife.append(p)
+        p = rand.pop(p)
+        if len(schleife) > len(kanten) + 2:
+            raise RuntimeError("Feldkante nicht geschlossen (Zellen liegen nicht lückenlos aneinander)")
+    # kollineare Zwischenpunkte bleiben bewusst erhalten (sie sind Zellecken und werden verschweißt)
+    return schleife
+
+
+class Wabenfeld:
+    """Lochfeld mit verzahnten Reihen (Wabe/Rundloch 60°): Lochmitten im versetzten Gitter, Zellen = Sechsecke.
+
+    x0, y0:  linke untere Lochmitte (mm) der ersten Reihe
+    nx, ny:  Löcher in den geraden Reihen (0, 2, 4 …) und Anzahl Reihen
+    px, py:  Lochteilung in der Reihe und Reihenabstand (regelmäßige Wabe: py = px·√3/2)
+    ungerade: 'kuerzer' (nx−1 Löcher, symmetrisch zwischen den Löchern der Nachbarreihen) oder
+              'gleich' (nx Löcher, um px/2 nach rechts versetzt)
+    ausrichtung: 'reihen' (Reihen waagerecht in u) oder 'spalten' (um 90° gedreht: Reihen senkrecht in v)
+    Die Feldkante folgt den Zellkanten (Zickzack), das umgebende Blech schließt dort exakt an.
+    """
+
+    versetzt = True
+
+    def __init__(self, x0, y0, nx, ny, px, py, loch, ungerade="kuerzer", ausrichtung="reihen", name="WABE"):
+        self.x0, self.y0, self.nx, self.ny = float(x0), float(y0), int(nx), int(ny)
+        self.px, self.py = float(px), float(py)
+        self.loch, self.ungerade, self.ausrichtung, self.name = loch, ungerade, ausrichtung, name
+        zelle = _wabenzelle(self.px, self.py)
+        for pt in form_aus(loch):
+            if not _in_konvex(pt, zelle):
+                raise ValueError("Loch ragt über die Wabenzelle – Steg muss > 0 sein")
+
+    def _lokal(self):
+        """Lochmitten im Reihen-System (u längs Reihe, v quer)."""
+        out = []
+        for j in range(self.ny):
+            v = j * self.py
+            if j % 2 == 0:
+                out += [(i * self.px, v) for i in range(self.nx)]
+            elif self.ungerade == "kuerzer":
+                out += [((i + 0.5) * self.px, v) for i in range(self.nx - 1)]
+            else:
+                out += [((i + 0.5) * self.px, v) for i in range(self.nx)]
+        return out
+
+    def _abb(self, u, v):
+        if self.ausrichtung == "spalten":
+            return (self.x0 - v, self.y0 + u)          # 90° gegen den Uhrzeigersinn, Orientierung bleibt erhalten
+        return (self.x0 + u, self.y0 + v)
+
+    def lochmitten(self):
+        return [self._abb(u, v) for u, v in self._lokal()]
+
+    def anzahl(self):
+        return len(self._lokal())
+
+    def zellen(self):
+        zelle = _wabenzelle(self.px, self.py)
+        return [[self._abb(u + a, v + b) for a, b in zelle] for u, v in self._lokal()]
+
+    def umriss(self):
+        return _randschleife(self.zellen())
+
+    def huelle(self):
+        pts = [p for z in self.zellen() for p in z]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    def beschreibung(self):
+        x0, y0, x1, y1 = self.huelle()
+        return {"name": self.name, "art": "wabe", "erste_lochmitte": [self.x0, self.y0], "nx": self.nx,
+                "ny": self.ny, "px": self.px, "py": self.py, "ungerade": self.ungerade,
+                "ausrichtung": self.ausrichtung, "loch": self.loch, "anzahl": self.anzahl(),
+                "breite": round(x1 - x0, 3), "hoehe": round(y1 - y0, 3),
+                "offen_anteil": round(offene_flaeche(self.loch, self.px, 2 * self.py) * 2, 4)}
+
+    def arrays(self, dicke, ebene, w0, versatz, lochwand=True):
+        zelle = _wabenzelle(self.px, self.py)
+        loch = geo.ccw(form_aus(self.loch))
+        if self.ausrichtung == "spalten":
+            zelle = [(-b, a) for a, b in zelle]
+            loch = [(-b, a) for a, b in loch]
+        nz, nl = len(zelle), len(loch)
+        tris = np.array(geometry.tessellate_polygon([[Vector((x, y, 0)) for x, y in zelle],
+                                                     [Vector((x, y, 0)) for x, y in reversed(loch)]]), dtype=np.int64)
+        pts = np.array(zelle + loch, dtype=np.float64)
+        m = np.array(self.lochmitten(), dtype=np.float64).reshape(-1, 2)
+        n, npz = len(m), len(pts)
+        uv = (pts[None, :, :] + m[:, None, :]).reshape(-1, 2)
+        verts = np.concatenate([_uvw_zu_xyz(uv, w0, ebene, versatz), _uvw_zu_xyz(uv, w0 + dicke, ebene, versatz)])
+        off = (np.arange(n) * npz)[:, None, None]
+        fv = (tris[None, :, :] + off).reshape(-1, 3)
+        fh = (tris[None, :, ::-1] + off).reshape(-1, 3) + n * npz
+        flist, glist = [fv.ravel(), fh.ravel()], [np.full(len(fv), 3), np.full(len(fh), 3)]
+        if lochwand:
+            k = np.arange(nl)
+            a, b = nz + k, nz + (k + 1) % nl
+            o1 = (np.arange(n) * npz)[:, None]
+            q = np.stack([a + o1, b + o1, b + o1 + n * npz, a + o1 + n * npz], axis=2).reshape(-1, 4)
+            flist.append(q.ravel())
+            glist.append(np.full(len(q), 4))
+        return verts, np.concatenate(flist), np.concatenate(glist)
+
+
+def wabenfeld_in_bereich(x0, y0, x1, y1, px, py, loch, ungerade="kuerzer", ausrichtung="reihen", name="WABE",
+                         rand=0.0):
+    """Größtes zentriertes Wabenfeld, dessen Zellen ganz im Bereich (abzüglich `rand`) liegen."""
+    zelle = _wabenzelle(px, py)
+    yt = max(b for _, b in zelle)
+    if ausrichtung == "spalten":
+        lang, quer = (y1 - y0) - 2 * rand, (x1 - x0) - 2 * rand
+    else:
+        lang, quer = (x1 - x0) - 2 * rand, (y1 - y0) - 2 * rand
+    nx = int(math.floor(lang / px + 1e-6))
+    ny = int(math.floor((quer - 2 * yt) / py + 1e-6)) + 1
+    breite = nx * px
+    hoehe = (ny - 1) * py + 2 * yt
+    if ausrichtung == "spalten":
+        cu0 = y0 + ((y1 - y0) - breite) / 2 + px / 2
+        cv0 = x1 - ((x1 - x0) - hoehe) / 2 - yt
+        return Wabenfeld(cv0, cu0, nx, ny, px, py, loch, ungerade, ausrichtung, name)
+    cu0 = x0 + ((x1 - x0) - breite) / 2 + px / 2
+    cv0 = y0 + ((y1 - y0) - hoehe) / 2 + yt
+    return Wabenfeld(cu0, cv0, nx, ny, px, py, loch, ungerade, ausrichtung, name)
 
 
 # ---------------------------------------------------------------------------

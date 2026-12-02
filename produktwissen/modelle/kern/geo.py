@@ -178,15 +178,67 @@ def _v(ebene, u, v, w, versatz):
     return Vector(((x + versatz[0]) * S, (y + versatz[1]) * S, (z + versatz[2]) * S))
 
 
-def platte(bm, aussen, loecher=(), dicke=1.0, ebene="XZ", w0=0.0, versatz=(0.0, 0.0, 0.0)):
+def punkt_in_poly(xs, ys, poly):
+    """Vektorisierter Punkt-in-Polygon-Test (gerade/ungerade-Regel) für numpy-Arrays xs, ys."""
+    import numpy as np
+    drin = np.zeros(np.shape(xs), dtype=bool)
+    p = np.asarray(poly, dtype=np.float64)
+    x1, y1 = p[:, 0], p[:, 1]
+    x2, y2 = np.roll(x1, -1), np.roll(y1, -1)
+    for i in range(len(p)):
+        bed = (y1[i] > ys) != (y2[i] > ys)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            xs_k = (x2[i] - x1[i]) * (ys - y1[i]) / (y2[i] - y1[i] + 1e-300) + x1[i]
+        drin ^= bed & (xs < xs_k)
+    return drin
+
+
+def triangulieren(schleifen):
+    """Dreiecke (Indizes in die aneinandergehängten Schleifen) für Außenkontur schleifen[0] mit Löchern schleifen[1:].
+
+    Robust auch bei langen Zickzack-Kanten (Wabenfelder): Constrained Delaunay (mathutils.geometry.delaunay_2d_cdt),
+    Dreiecke außerhalb der Kontur oder in Löchern werden über ihren Schwerpunkt verworfen. Rückfall: Scanfill.
+    """
+    import numpy as np
+    alle = [p for s in schleifen for p in s]
+    kanten, i0 = [], 0
+    for s in schleifen:
+        n = len(s)
+        kanten += [(i0 + i, i0 + (i + 1) % n) for i in range(n)]
+        i0 += n
+    try:
+        erg = geometry.delaunay_2d_cdt([Vector(p) for p in alle], kanten, [], 0, 1e-7)
+        out_v, _, out_f, orig_v = erg[0], erg[1], erg[2], erg[3]
+        if len(out_v) != len(alle):
+            raise ValueError("CDT hat Ecken ergänzt oder verschmolzen (Konturen berühren/schneiden sich)")
+        abb = [o[0] if o else -1 for o in orig_v]
+        if min(abb) < 0:
+            raise ValueError("CDT-Ecke ohne Ursprung")
+        tris = np.array([[abb[a] for a in f] for f in out_f if len(f) == 3], dtype=np.int64)
+        P = np.asarray(alle, dtype=np.float64)
+        c = P[tris].mean(axis=1)
+        behalten = punkt_in_poly(c[:, 0], c[:, 1], schleifen[0])
+        for loch in schleifen[1:]:
+            behalten &= ~punkt_in_poly(c[:, 0], c[:, 1], loch)
+        tris = tris[behalten]
+        a, b, cc = P[tris[:, 0]], P[tris[:, 1]], P[tris[:, 2]]
+        fl = (b[:, 0] - a[:, 0]) * (cc[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (cc[:, 0] - a[:, 0])
+        tris[fl < 0] = tris[fl < 0][:, ::-1]
+        return [tuple(t) for t in tris[np.abs(fl) > 1e-12].tolist()]
+    except (ValueError, TypeError, IndexError):
+        vecs = [[Vector((u, v, 0.0)) for u, v in s] for s in schleifen]
+        return geometry.tessellate_polygon(vecs)
+
+
+def platte(bm, aussen, loecher=(), dicke=1.0, ebene="XZ", w0=0.0, versatz=(0.0, 0.0, 0.0), ohne_wand=()):
     """Massive Platte aus 2D-Umriss mit Löchern. Löcher dürfen sich weder überlappen noch den Rand berühren.
 
     Für sehr viele gleichartige Löcher (über ca. 1500) `lochung.lochblech()` verwenden (zellweise, absturzsicher).
     Die Platte reicht in Normalenrichtung der Ebene von w0 bis w0 + dicke.
+    ohne_wand: Indizes in `loecher`, deren Lochwand entfällt (dort schließt ein anderes Teil an, z. B. ein Lochfeld).
     """
     schleifen = [ccw(aussen)] + [list(reversed(ccw(l))) for l in loecher]
-    vecs = [[Vector((u, v, 0.0)) for u, v in s] for s in schleifen]
-    dreiecke = geometry.tessellate_polygon(vecs)
+    dreiecke = triangulieren(schleifen)
     alle = [p for s in schleifen for p in s]
     vorn = [bm.verts.new(_v(ebene, u, v, w0, versatz)) for u, v in alle]
     hinten = [bm.verts.new(_v(ebene, u, v, w0 + dicke, versatz)) for u, v in alle]
@@ -198,8 +250,11 @@ def platte(bm, aussen, loecher=(), dicke=1.0, ebene="XZ", w0=0.0, versatz=(0.0, 
         except ValueError:
             pass
     i0 = 0
-    for s in schleifen:
+    for si, s in enumerate(schleifen):
         n = len(s)
+        if si - 1 in ohne_wand:
+            i0 += n
+            continue
         for i in range(n):
             j = (i + 1) % n
             try:

@@ -1,11 +1,13 @@
 """Inhalt: Gemeinsamer 3D-Kern für alle SCHÄFER-Produktmodelle der Wissensdatenbank (Blender 4.5, Python).
 
 Einbinden in einem Generator-Skript, das mit
-  /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python <skript.py> -- <argumente>
+  Mac:   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python <skript.py> -- <argumente>
+  Linux: ~/.venv-pw/bin/python <skript.py> <argumente>   (Blender 4.5.4 als Modul `bpy`)
 läuft:
 
     import sys, os
-    sys.path.insert(0, "/Users/jakobheinbach/Documents/Documents/Schäfer IT Systeme/produktwissen/modelle")
+    PW = os.environ.get("PRODUKTWISSEN") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    sys.path.insert(0, os.path.join(PW, "modelle"))
     from kern import geo, lochung, blech, beschlaege, material, szene, export, render, pruefung
 
 Grundregeln (Modellvertrag `_SCHAEFER_3D_KIT/CONTRACT.md`):
@@ -17,3 +19,5 @@ Grundregeln (Modellvertrag `_SCHAEFER_3D_KIT/CONTRACT.md`):
 """
 
 KERN_VERSION = "1.0.0"
+
+import bpy  # noqa: F401  – lädt Blender zuerst, damit `bmesh` auch beim Betrieb als Python-Modul (bpy-Wheel) verfügbar ist

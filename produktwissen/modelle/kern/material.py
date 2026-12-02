@@ -2,7 +2,7 @@
 prozedural erzeugte, exportierbare Bildtexturen (Holz, Feinstruktur) und Umfärben für Prüf-Renderings.
 
 Farbzonen tragen die Standard-RAL-Farbe als Grundfarbe; Struktur nur über Normal-/Rauheitskarte, damit die Plattform
-korrekt umfärben kann. Hex-Werte stammen aus `_SCHAEFER_3D_KIT/schemas/ral_colors.json` (= Plattform `RAL_COLORS`).
+korrekt umfärben kann. Hex-Werte stammen aus `kern/ral_farben.json` (= Plattform `RAL_COLORS`, surface-library.js).
 """
 import json
 import math
@@ -10,7 +10,7 @@ import os
 
 import bpy
 
-RAL_DATEI = "/Users/jakobheinbach/Documents/Documents/3D Modelle/_SCHAEFER_3D_KIT/schemas/ral_colors.json"
+RAL_DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ral_farben.json")  # = Plattform RAL_COLORS
 
 # Ergänzungen, die in der Plattformliste fehlen (Hex nach RAL-Referenz, Belegklasse C)
 RAL_ZUSATZ = {
